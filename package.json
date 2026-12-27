@@ -102,7 +102,8 @@
     "novelty:check": "tsx scripts/novelty-check.ts",
     "codemod:roles": "tsx scripts/codemod-type-roles.ts",
     "skills:stats": "tsx scripts/print-skill-pool-stats.ts",
-    "balance:horizon": "tsx scripts/balance-horizon.ts"
+    "balance:horizon": "tsx scripts/balance-horizon.ts",
+    "late:report": "tsx scripts/late-report.ts"
   },
   "dependencies": {
     "@google/genai": "^2.13.0",
