@@ -11,6 +11,7 @@ import {
   linkRoadmapSkillCore,
   linkTemplateSkillCore,
   loadSkillChoices,
+  unarchiveSkillCore,
   type SkillChoices,
 } from "@/lib/competency-server";
 
@@ -84,6 +85,14 @@ export async function archiveSkill(id: string, opts?: SkillActionOptions): Promi
   return run("archiveSkill", opts, async (userId) => {
     if (!isId(id)) return { ok: false, error: "That skill is gone." };
     return archiveSkillCore(userId, id);
+  });
+}
+
+/** Undoes an archive: the skill and its kept links count again, unless a live rule refuses it by now. */
+export async function unarchiveSkill(id: string, opts?: SkillActionOptions): Promise<SkillResult<{ id: string }>> {
+  return run("unarchiveSkill", opts, async (userId) => {
+    if (!isId(id)) return { ok: false, error: "That skill is gone." };
+    return unarchiveSkillCore(userId, id);
   });
 }
 

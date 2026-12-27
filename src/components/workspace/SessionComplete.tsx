@@ -40,6 +40,7 @@ import { cx } from "@/components/ui/cx";
 import { formatAmount, formatMultiplier } from "@/components/ui/format";
 import {
   backTomorrowOf,
+  clearedHere,
   headlineOf,
   ideaMovesOf,
   levelRowsOf,
@@ -50,6 +51,8 @@ import {
   relearnedOf,
   sessionCardFacts,
   sessionTallyOf,
+  unshownOf,
+  voidLineOf,
   type CardResult,
   type Mark,
   type QuestView,
@@ -75,6 +78,7 @@ interface Props {
   dayKept: { streak: number | null } | null;
   /** Still due today after this session, in every field. */
   remainingDue: number;
+  /** The soonest cards after today, this session's among them (review-model nextDueOf); null: nothing, or not known yet. */
   upcoming: { label: string; count: number } | null;
   /** Fields this session left with nothing due today. */
   fieldsCleared: string[];
@@ -120,6 +124,7 @@ export function SessionComplete({
   onBackToReview,
 }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const headRef = useRef<HTMLHeadingElement | null>(null);
   const questRef = useRef<HTMLElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const tally = sessionTallyOf(results, marks);
@@ -128,17 +133,21 @@ export function SessionComplete({
   const back = backTomorrowOf(results);
   const relearned = relearnedOf(results);
   const recapLine = recapLineOf(tally);
+  const voidLine = voidLineOf(marks);
+  const unshown = unshownOf(marks, results, waiting);
   const levels = levelRowsOf(results, merged);
   const restored = levelsRestoredOf(results);
   const moves = ideaMovesOf(results, today);
   const movesLine = movesLineOf(moves);
-  const clearedNow = questAfter.cleared && !questBefore.cleared;
+  const clearedNow = clearedHere(questBefore, questAfter, results, marks);
   const minutes = Math.max(1, Math.round((endedAt - startedAt) / 60_000));
 
   // The reveal (Full: 70 ms stagger; Calm: opacity only; Still: nothing) and the one T1.
   useEffect(() => {
     // The run's merged Seals have now been seen (the in-panel ones acked themselves; this covers the rest).
     ackShown(merged);
+    // The last card's button is gone: the result takes the focus, and a screen reader reads it.
+    headRef.current?.focus({ preventScroll: true });
     const root = rootRef.current;
     root?.querySelectorAll(":scope > [data-reveal]").forEach((el, i) => {
       void play(el, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 360, delay: i * 70 });
@@ -185,10 +194,11 @@ export function SessionComplete({
       {boss && <div data-reveal="">{boss}</div>}
 
       <section className="rv-rc-hero" data-reveal="" aria-labelledby="rv-rc-h">
-        <h1 id="rv-rc-h">{headline}</h1>
+        <h1 id="rv-rc-h" ref={headRef} tabIndex={-1}>{headline}</h1>
         {clearedNow && !wholeDay && <p>{headlineOf(tally)}.</p>}
         {recapLine && tally.cards > 0 && <p data-recap-relearned="">{recapLine}</p>}
         <RecallLine recall={recall} monthOnly={wholeDay !== null && !clearedNow} />
+        {voidLine && <p role="status">{voidLine}</p>}
         <p>{dueLine.trim()}</p>
         {waiting > 0 && <p role="status">{waitingLine(waiting)}</p>}
       </section>
@@ -397,7 +407,7 @@ export function SessionComplete({
       <details className="rv-more" data-reveal="">
         <summary>
           <CurrencyGlyph kind="pts" />
-          {points(receipt.total)} review points
+          {points(receipt.total)} review points{unshown > 0 ? ` · ${unshown} answer${unshown === 1 ? "" : "s"} not shown` : ""}
           <Icon name="chev" size={16} />
         </summary>
         <table className="rv-rtab" style={{ marginTop: 8 }}>
@@ -431,6 +441,13 @@ export function SessionComplete({
             </tr>
           </tfoot>
         </table>
+        {unshown > 0 && (
+          <p className="rc-note">
+            {unshown === 1
+              ? "1 answer was saved, but the reply was lost: its points and level are not shown here."
+              : `${unshown} answers were saved, but the replies were lost: their points and levels are not shown here.`}
+          </p>
+        )}
         {bonuses.map((r) => (
           <p key={r.id} className="rc-note">
             {r.title}: paid includes the {formatAmount(r.masteryBonus)} mastery bonus.

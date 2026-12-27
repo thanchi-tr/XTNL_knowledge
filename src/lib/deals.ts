@@ -8,6 +8,7 @@
  *   stagePatchOf    moving to Won or Lost stamps closedAt (now); moving back to New or Quoted clears it; the same stage
  *                   keeps everything
  *   formatMoney / parseMoney   "$1,250" (cents only when there are some: "$1,250.50"); "1250", "$1,250", "1 250.5"
+ *   cleanDealPlace  what a move's Undo puts back: the day the deal closed and its place in the column
  *   pipelineOf / stageTotalsOf the four columns (sortOrder, then oldest first) and each one's count and value
  *   openDealsOf     the open ones (New and Quoted): their count and value (a customer's Overview, the page's head)
  *   dealCloseLabel  "Close by Fri 30 Oct", "Overdue · 12 Oct" for an open deal past its day; "Won Tue 20 Oct"
@@ -50,6 +51,28 @@ export function isOpenStage(s: DealStage): boolean {
 export function stagePatchOf(prev: { stage: DealStage; closedAt: Date | null }, next: DealStage, now: Date): { stage: DealStage; closedAt: Date | null } {
   if (next === prev.stage) return { stage: prev.stage, closedAt: prev.closedAt };
   return { stage: next, closedAt: isOpenStage(next) ? null : now };
+}
+
+/** Where a deal was before a move: the day it closed (ISO, null while open) and its place in its column. */
+export interface DealPlace {
+  closedAt: string | null;
+  sortOrder: number;
+}
+
+/** What a move's Undo hands back: the deal's own close day and place. Null: a closed deal with no close day kept. */
+export function dealPlaceOf(d: { stage: DealStage; closedAt: string | null; sortOrder: number }): DealPlace | null {
+  return isOpenStage(d.stage) ? { closedAt: null, sortOrder: d.sortOrder } : d.closedAt ? { closedAt: d.closedAt, sortOrder: d.sortOrder } : null;
+}
+
+/** That place, checked for the stage it goes back to: Won and Lost closed at an instant already past, New and Quoted open. */
+export function cleanDealPlace(raw: unknown, stage: DealStage, now: Date): Clean<{ closedAt: Date | null; sortOrder: number }> {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const n = r.sortOrder;
+  if (typeof n !== "number" || !Number.isSafeInteger(n) || Math.abs(n) > 2_147_483_647) return no(DEAL_PLACE_BAD);
+  if (isOpenStage(stage)) return r.closedAt === null ? yes({ closedAt: null, sortOrder: n }) : no(DEAL_PLACE_BAD);
+  const at = typeof r.closedAt === "string" ? new Date(r.closedAt) : null;
+  if (!at || Number.isNaN(at.getTime()) || at.getTime() > now.getTime()) return no(DEAL_PLACE_BAD);
+  return yes({ closedAt: at, sortOrder: n });
 }
 
 /** The "Move to…" menu: every other stage, in the pipeline's order. */
@@ -113,6 +136,7 @@ export const DEAL_TITLE_EMPTY = "Say what the deal is.";
 export const DEAL_TITLE_LONG = `Keep the title to ${DEAL_TITLE_MAX} characters.`;
 export const DEAL_NOTE_LONG = `Keep the note to ${DEAL_NOTE_MAX} characters.`;
 export const DEAL_STAGE_BAD = "Pick a stage: New, Quoted, Won or Lost.";
+export const DEAL_PLACE_BAD = "That deal can't go back as it was. Use Move to… instead.";
 export const DEAL_CLOSE_BAD = "Pick the day it should close, or leave it empty.";
 export const DEAL_CUSTOMER_BAD = "That customer can't be linked here.";
 export const DEAL_GONE = "That deal no longer exists.";

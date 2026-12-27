@@ -6,6 +6,7 @@
  * every one.
  *
  *   NoteAction    [Make a card] (makeCardFromNote) or [Add an answer] (/add?draft=<id>); nothing for a link or a single word
+ *   noteStanding  what happens to it next: note-card's words, or that it stopped and needs your answer
  *   needsYou      whether a note waits for that tap: a question always, a statement only when it hasn't filed itself
  */
 import { useState, useTransition } from "react";
@@ -17,6 +18,7 @@ import { snippetOf } from "@/lib/brain-search";
 import { foldText } from "@/lib/fold-text";
 import { Button } from "@/components/ui/Button";
 import { Snippet } from "./Snippet";
+import { focusFirstNew, useFocusNext } from "./focus";
 import { whenWords, type BrainNote } from "./library-model";
 
 /** Past this, a statement that is still a note did not file itself (no model, or it stopped): offer the tap. */
@@ -33,6 +35,11 @@ export function noteKindWords(note: BrainNote): string {
   return NOTE_FILING_LIVE && !note.stuck && planNote(note.text).kind === "card" ? "Waiting to become a card" : "Note";
 }
 
+/** What a note's row and its page say happens next. One that stopped filing itself waits for you, whatever its words look like. */
+export function noteStanding(note: BrainNote): string {
+  return note.stuck ? "Needs your answer" : noteStateLine(note.text);
+}
+
 type Made = { kind: "card" | "attached"; ideaId: string };
 
 /** What a finished tap says. */
@@ -46,14 +53,17 @@ export function NoteAction({ note, variant = "quiet" }: { note: BrainNote; varia
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const plan = planNote(note.text);
+  const focusNext = useFocusNext();
 
   function make() {
     setError(null);
     start(async () => {
       try {
         const res = await makeCardFromNote(note.id);
-        if (res.ok) setMade(res.value);
-        else setError(res.error);
+        if (res.ok) {
+          setMade(res.value);
+          focusNext(`made-${note.id}`);
+        } else setError(res.error);
       } catch {
         setError("Couldn't reach the server. The note is kept; try again.");
       }
@@ -62,7 +72,7 @@ export function NoteAction({ note, variant = "quiet" }: { note: BrainNote; varia
 
   if (made) {
     return (
-      <p className="br-made" role="status">
+      <p className="br-made" role="status" tabIndex={-1} data-focus={`made-${note.id}`}>
         {MADE_COPY[made.kind]}{" "}
         <Link className="link" href={`/library/${made.ideaId}`}>
           Open
@@ -104,7 +114,7 @@ function NoteRow({ note, now, words }: { note: BrainNote; now: number; words: re
         <span className={label ? "br-ask br-t3" : "br-t br-t3"}>{note.text}</span>
         {snippet && <Snippet parts={snippet} />}
         <span className="t-meta">
-          {when.charAt(0).toUpperCase() + when.slice(1)} · {noteStateLine(note.text)}
+          {when.charAt(0).toUpperCase() + when.slice(1)} · {noteStanding(note)}
         </span>
       </Link>
       <NoteAction note={note} />
@@ -139,7 +149,10 @@ export function NoteList({
         ))}
       </ul>
       {shown.length < notes.length && (
-        <Button variant="quiet" className="br-more" onClick={() => setAll(true)}>
+        <Button variant="quiet" className="br-more" onClick={(e) => {
+          focusFirstNew(e);
+          setAll(true);
+        }}>
           Show all {notes.length.toLocaleString("en-GB")}
         </Button>
       )}

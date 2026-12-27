@@ -7,19 +7,34 @@
  * one replaces it). Errors are said inline; a save is announced politely and
  * the action re-renders the page in its own response (refresh: true). A
  * saved unit is handed to the capture sheet as well (saveWeightUnit). Nothing
- * is paid for a weigh-in.
+ * is paid for a weigh-in. A dropped connection is said inline too, with the
+ * figure kept. "Yesterday" on a page whose day is over (`dayOver`) is not
+ * sent: which day it means has changed, so the form asks for a look first.
  */
 import { useId, useState, useTransition, type FormEvent } from "react";
 import type { DayKey } from "@/lib/life-day";
 import type { WeightUnit, WeightView } from "@/lib/weight";
 import { announce } from "@/lib/celebrate";
+import { reach } from "@/lib/reach";
 import { Button } from "@/components/ui/Button";
 import { saveWeightUnit } from "@/components/capture/capture-store";
 import { ChipButton } from "@/components/ui/Chip";
 import { logLabel, parseFigure, yesterdayOf } from "./weight-copy";
 import { REFRESH, wasReplaced, type WeightActions } from "./types";
+import { DAY_MOVED_ON } from "./DayTurn";
 
-export function WeightForm({ view, today, actions }: { view: WeightView; today: DayKey; actions: WeightActions }) {
+export function WeightForm({
+  view,
+  today,
+  actions,
+  dayOver,
+}: {
+  view: WeightView;
+  today: DayKey;
+  actions: WeightActions;
+  /** True when the page's day is over (the card then asks for the page again). */
+  dayOver?: () => boolean;
+}) {
   const id = useId();
   const [text, setText] = useState("");
   const [yesterday, setYesterday] = useState(false);
@@ -43,6 +58,10 @@ export function WeightForm({ view, today, actions }: { view: WeightView; today: 
   function submit(e: FormEvent) {
     e.preventDefault();
     setSaved(null);
+    if (yesterday && dayOver?.()) {
+      setError(DAY_MOVED_ON);
+      return;
+    }
     const parsed = parseFigure(text, unit);
     if (!parsed.ok) {
       setError(parsed.error);
@@ -51,7 +70,7 @@ export function WeightForm({ view, today, actions }: { view: WeightView; today: 
     setError(null);
     const day = yesterday ? yKey : undefined;
     startTransition(async () => {
-      const res = await actions.logWeight({ value: parsed.value, unit, day }, REFRESH);
+      const res = await reach(() => actions.logWeight({ value: parsed.value, unit, day }, REFRESH));
       if (!res.ok) {
         setError(res.error);
         return;
@@ -70,7 +89,7 @@ export function WeightForm({ view, today, actions }: { view: WeightView; today: 
     setUnit(next);
     setError(null);
     startUnit(async () => {
-      const res = await actions.setWeightGoal({ unit: next }, REFRESH);
+      const res = await reach(() => actions.setWeightGoal({ unit: next }, REFRESH));
       if (!res.ok) {
         setUnit(view.unit);
         setError(res.error);

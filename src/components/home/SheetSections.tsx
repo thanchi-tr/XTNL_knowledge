@@ -30,13 +30,11 @@ import { SectionHeader } from "@/components/ui/Tabs";
 import { SkillLogo } from "@/components/skills/SkillLogo";
 import { cx } from "@/components/ui/cx";
 import type { ReactNode } from "react";
-import { RADAR_VIEWBOX_ATTR, polygonPoints, type RadarLayout, type TopAttribute } from "./sheet-math";
+import { RADAR_VIEWBOX_ATTR, mpFigure, polygonPoints, type RadarLayout, type TopAttribute } from "./sheet-math";
 import { GoalLadder, type RungCounts } from "./GoalLadder";
 import { LastSeenMeter } from "./LastSeenMeter";
 
 export { knowledgeLine } from "./sheet-math";
-
-const whole = (v: number) => Math.round(v).toLocaleString("en-GB");
 
 /** The radar's heading (D6): the 13 are Traits; "Attributes" is the Status card's, the five axes. */
 export const TRAITS_TITLE = "Traits";
@@ -55,7 +53,7 @@ export function ReadyCallout({ ready, balance }: { ready: { code: string; name: 
       <div className="t">
         <b>{ready.more > 0 ? `${ready.more + 1} emblems are ready` : "An emblem is ready"}</b>
         <span className="t-meta">
-          {skill.name} · {RANK_META[skill.rank].label} · {whole(ready.cost)} of your {whole(balance)} MP
+          {skill.name} · {RANK_META[skill.rank].label} · {mpFigure(ready.cost)} of your {mpFigure(balance)} MP
         </span>
       </div>
       <Button variant="secondary" href={href} aria-label={`View ${skill.name}`}>

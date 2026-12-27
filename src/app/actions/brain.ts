@@ -26,7 +26,7 @@ import { visitHref } from "@/lib/places";
 import { isMissingPlacesTable } from "@/lib/places-server";
 import { matchesWords, rankOf, snippetOf, wordsOf } from "@/lib/brain-search";
 import { EXPORT_FIELDS, EXPORT_LIVE, EXPORT_PAGE, EXPORT_SECTIONS, selectOf, toPlain, type ExportRow, type ExportSection } from "@/lib/brain-export";
-import { loadVariants } from "@/lib/idea-variants-server";
+import { variantsOf } from "@/lib/idea-variants-server";
 
 const isId = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 64;
 const RELATED_MAX = 5;
@@ -287,7 +287,7 @@ async function ideaRows(take: number, after: { id: { gt: string } } | undefined)
       enrichments: { orderBy: { createdAt: "asc" }, select: selectOf(EXPORT_FIELDS.enrichment) },
     },
   });
-  const wordings = await loadVariants(rows.map((r) => r.id));
+  const wordings = await variantsOf(rows.map((r) => r.id));
   return rows.map(({ domain, ...r }) => ({ ...r, field: domain.field.name, fieldId: domain.field.id, domain: { id: domain.id, name: domain.name }, wordings: wordings.get(r.id) ?? [] }));
 }
 

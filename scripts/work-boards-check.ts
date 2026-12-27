@@ -452,6 +452,7 @@ function ui(board: ReturnType<typeof scoping>) {
   const css = read("src/components/shell/work-tabs.css");
   check("the '+': named 'Add a work tab', opens a name prompt (a dialog), 44 px target", /ADD_WORK_TAB_LABEL = "Add a work tab"/.test(add) && /aria-label=\{ADD_WORK_TAB_LABEL\}/.test(add) && /aria-haspopup="dialog"/.test(add) && /\.work-add \{[^}]*min-width: 44px; min-height: 44px;/.test(css));
   check("the prompt: the name is checked (cleanWorkBoardName), then createWorkBoard refreshes and goes to the new tab", /cleanWorkBoardName\(name\)/.test(add) && /createWorkBoard\(clean\.name, \{ refresh: true \}\)/.test(add) && /router\.push\(workBoardHref\(res\.value\.id\)\)/.test(add));
+  check("the prompt: its field asks the Sheet for the focus (data-autofocus; React's autoFocus writes no attribute, so the Sheet took it back), and Back closes it with the page", /\bdata-autofocus\b/.test(add) && !/\bautoFocus\b/.test(add) && /useCloseOnRoute\(\(\) => setOpen\(false\)\);/.test(add));
   check("work-tabs.css: tokens only (no hex, rgb() or hsl()), in @layer components", !/#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(/i.test(css.replace(/\/\*[\s\S]*?\*\//g, "")) && css.trimStart().startsWith("@layer theme, base, components, art, effects, utilities;"));
 
   // The tab's board moved to /today/work/<id>/tasks (the Office workspace's Tasks page, 2026-10-20); its index is the Agenda.
@@ -527,8 +528,9 @@ function ui(board: ReturnType<typeof scoping>) {
   const settings = code("src/components/settings/WorkTabsSection.tsx");
   check(
     "Settings › Work tabs: each archived tab with Restore (restoreWorkBoard), off with all three in use and said why",
-    /restoreWorkBoard\(tab\.id, \{ refresh: true \}\)/.test(settings) && /disabled=\{full \|\| busy !== null\}/.test(settings) && /const full = data\.open >= WORK_BOARD_CAP;/.test(settings) && /id="work-tabs"/.test(settings)
+    /restoreWorkBoard\(tab\.id, \{ refresh: true \}\)/.test(settings) && /disabled=\{full\} aria-disabled=\{busy !== null \|\| undefined\}/.test(settings) && /if \(busy !== null\) return;/.test(settings) && /const full = data\.open >= WORK_BOARD_CAP;/.test(settings) && /id="work-tabs"/.test(settings)
   );
+  check("Settings › Work tabs: a restored tab's row leaves with its button, so the focus moves to 'Open it' on the line that says so", /if \(restored\) openRef\.current\?\.focus\(\);/.test(settings) && /<Link ref=\{openRef\}/.test(settings));
   check("Settings: the page reads the archived tabs and the open count (fails soft: no section)", /listArchivedWorkBoards\(userId\), listOpenWorkBoards\(userId\)/.test(code("src/app/settings/page.tsx")) && /\{data\.workTabs && <WorkTabsSection data=\{data\.workTabs\} \/>\}/.test(code("src/components/settings/SettingsView.tsx")));
 
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };

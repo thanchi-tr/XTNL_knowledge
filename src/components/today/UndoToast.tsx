@@ -2,20 +2,20 @@
 
 import { useEffect, useId, useRef } from "react";
 
-/** The removal whose Undo last took focus. */
-let lastFocused: string | null = null;
+/** The removals and moves whose Undo has taken focus (two can be on offer at once). */
+const focused = new Set<string>();
 
 /** Moves focus to an Undo once per removal id (the row that held focus has just gone). */
 export function focusUndoOnce(id: string, el: HTMLElement | null | undefined): void {
-  if (!el || lastFocused === id) return;
-  lastFocused = id;
+  if (!el || focused.has(id)) return;
+  focused.add(id);
   el.focus({ preventScroll: true });
 }
 
 interface Props {
   /** Identifies this removal: focus moves to Undo once per id. */
   id: string;
-  /** 'Archived', 'Dropped'. */
+  /** 'Archived', 'Dropped', 'Moved to tomorrow'. */
   verb: string;
   title: string;
   onUndo: () => void;
@@ -23,7 +23,7 @@ interface Props {
 
 /**
  * 'Dropped · Book dentist · Undo', as a status line inside a sheet, for ten
- * seconds after a Drop made there. (On the board the same Undo is a toast
+ * seconds after a Drop or a move made there. (On the board the same Undo is a toast
  * in the app's ToastDock; inside a sheet the dock would sit under the
  * scrim, so the sheet carries its own line.)
  *
@@ -46,7 +46,17 @@ export function UndoToast({ id, verb, title, onUndo }: Props) {
       <span id={textId} className="txt">
         <span className="ink-2">{verb}</span> · <b>{title}</b>
       </span>
-      <button ref={ref} type="button" className="btn btn-quiet" onClick={onUndo} aria-describedby={textId}>
+      <button
+        ref={ref}
+        type="button"
+        className="btn btn-quiet"
+        onClick={(e) => {
+          // The line goes with this tap: the focus stays in its sheet.
+          e.currentTarget.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true });
+          onUndo();
+        }}
+        aria-describedby={textId}
+      >
         Undo
       </button>
     </div>

@@ -9,7 +9,8 @@ import {
   LOADOUT_SLOTS,
   type UnlockBlocker,
 } from "@/lib/skill-effects";
-import { getMasteryBalanceFresh, submitAttestation } from "@/lib/mastery";
+import { getMasteryBalanceFresh, submitAttestation, type AttestationResult } from "@/lib/mastery";
+import { isDuplicateActivity } from "@/lib/activity";
 import { invalidate } from "@/lib/cache";
 import { ATTRIBUTE_META } from "@/lib/attributes";
 import { formatExpiry } from "@/lib/format-date";
@@ -20,6 +21,10 @@ import { opensAfter, requirementsOf } from "@/components/skills/ladder";
 import { buildUnlockEvent, firstOfDepth, mergeUnlockEvents } from "@/components/skills/unlock-event";
 
 export type SkillActionResult<T> = { ok: true; value: T } | { ok: false; error: string };
+
+const UNLOCK_UNSURE = "Couldn't confirm the unlock. Try again: it can't be charged twice.";
+const LOADOUT_FAILED = "Couldn't change the loadout. Try again.";
+const GRADE_FAILED = "Couldn't grade it. Your text is still here. Try again.";
 
 function describeBlockers(blockers: UnlockBlocker[]): string {
   return blockers
@@ -83,11 +88,12 @@ export async function unlockSkill(skillCode: string): Promise<SkillActionResult<
   const userId = getCurrentUserId();
   // Both fresh: this spends points. Pricing a purchase off a cached balance
   // is exactly the kind of staleness that lets a player overspend.
-  const [progression, masteryBalance, before] = await Promise.all([
-    loadProgressionFresh(userId),
-    getMasteryBalanceFresh(userId),
-    snapshotOrNull(userId),
-  ]);
+  const read = await Promise.all([loadProgressionFresh(userId), getMasteryBalanceFresh(userId), snapshotOrNull(userId)]).catch((err: unknown) => {
+    console.error("unlockSkill could not read the balance:", err);
+    return null;
+  });
+  if (!read) return { ok: false, error: "Couldn't check your balance, so nothing was spent. Try again." };
+  const [progression, masteryBalance, before] = read;
 
   const blockers = unlockBlockers(
     skill,
@@ -109,10 +115,13 @@ export async function unlockSkill(skillCode: string): Promise<SkillActionResult<
         data: { userId, skillCode: skill.code, masteryPaid: skill.masteryCost },
       }),
     ]);
-  } catch {
+  } catch (err) {
     // @@unique([userId, skillCode]) race — the ALREADY_OWNED check above
     // raced with another unlock of the same skill between check and write.
-    return { ok: false, error: "That skill was already unlocked." };
+    if (isDuplicateActivity(err)) return { ok: false, error: "That emblem was already unlocked." };
+    // Anything else may have happened before or after the commit: the unique key makes another try safe.
+    console.error("unlockSkill failed:", err);
+    return { ok: false, error: UNLOCK_UNSURE };
   }
   invalidate("progress");
 
@@ -162,12 +171,18 @@ export async function submitMasteryAttestation(
   }
 
   const userId = getCurrentUserId();
-  const result = await submitAttestation(userId, ideaId, trimmed);
+  let result: AttestationResult;
+  try {
+    result = await submitAttestation(userId, ideaId, trimmed);
+  } catch (err) {
+    console.error("submitMasteryAttestation failed:", err);
+    return { ok: false, error: GRADE_FAILED };
+  }
 
   if (result.status === "rate_limited") {
     return {
       ok: false,
-      error: `Already graded one attestation today — next one available ${formatExpiry(result.nextAvailableAt)}.`,
+      error: `One attestation is graded already today. The next is available ${formatExpiry(result.nextAvailableAt)}.`,
     };
   }
 
@@ -205,28 +220,33 @@ export async function equipSkill(
     return { ok: false, error: `Slot must be 0-${LOADOUT_SLOTS - 1}.` };
   }
 
-  const owned = await prisma.unlockedSkill.findUnique({
-    where: { userId_skillCode: { userId, skillCode } },
-    select: { id: true },
-  });
-  if (!owned) {
-    return { ok: false, error: "Unlock this skill before equipping it." };
-  }
-
-  await prisma.$transaction(async (tx) => {
-    if (slot !== null) {
-      // Bench whatever is already here. Equipping into an occupied slot
-      // swaps rather than erroring — the bar is a place you rearrange.
-      await tx.unlockedSkill.updateMany({
-        where: { userId, equippedSlot: slot },
-        data: { equippedSlot: null },
-      });
-    }
-    await tx.unlockedSkill.update({
+  try {
+    const owned = await prisma.unlockedSkill.findUnique({
       where: { userId_skillCode: { userId, skillCode } },
-      data: { equippedSlot: slot },
+      select: { id: true },
     });
-  });
+    if (!owned) {
+      return { ok: false, error: "Unlock this emblem before equipping it." };
+    }
+
+    await prisma.$transaction(async (tx) => {
+      if (slot !== null) {
+        // Bench whatever is already here. Equipping into an occupied slot
+        // swaps rather than erroring — the bar is a place you rearrange.
+        await tx.unlockedSkill.updateMany({
+          where: { userId, equippedSlot: slot },
+          data: { equippedSlot: null },
+        });
+      }
+      await tx.unlockedSkill.update({
+        where: { userId_skillCode: { userId, skillCode } },
+        data: { equippedSlot: slot },
+      });
+    });
+  } catch (err) {
+    console.error("equipSkill failed:", err);
+    return { ok: false, error: LOADOUT_FAILED };
+  }
 
   invalidate("progress");
   return { ok: true, value: { slot } };
@@ -238,10 +258,15 @@ export async function clearSlot(slot: number): Promise<SkillActionResult<{ slot:
   if (!Number.isInteger(slot) || slot < 0 || slot >= LOADOUT_SLOTS) {
     return { ok: false, error: `Slot must be 0-${LOADOUT_SLOTS - 1}.` };
   }
-  await prisma.unlockedSkill.updateMany({
-    where: { userId, equippedSlot: slot },
-    data: { equippedSlot: null },
-  });
+  try {
+    await prisma.unlockedSkill.updateMany({
+      where: { userId, equippedSlot: slot },
+      data: { equippedSlot: null },
+    });
+  } catch (err) {
+    console.error("clearSlot failed:", err);
+    return { ok: false, error: LOADOUT_FAILED };
+  }
   invalidate("progress");
   return { ok: true, value: { slot } };
 }

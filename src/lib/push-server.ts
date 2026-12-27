@@ -366,8 +366,8 @@ export interface TestPushDeps extends SubscribeDeps {
 
 /**
  * POST (JSON from this site only): sends TEST_PUSH_PAYLOAD to every subscription the current user has
- * (sendToUser), at most once a minute (429 with `retryAfter` seconds otherwise). Answers the send's counts and
- * why nothing went (`skipped`: no-vapid, no-subscriptions, store-error).
+ * (sendToUser), at most once a minute (429 with `retryAfter` seconds otherwise). A test that reached no device uses up
+ * nothing: turn notifications on and the next one goes at once. Answers the send's counts and why nothing went (`skipped`: no-vapid, no-subscriptions, store-error).
  */
 export async function handleTestPush(request: Request, deps: TestPushDeps = {}): Promise<Response> {
   const read = await readJson(request);
@@ -381,8 +381,10 @@ export async function handleTestPush(request: Request, deps: TestPushDeps = {}):
       const retryAfter = Math.max(1, Math.ceil((TEST_PUSH_GAP_MS - (now - last)) / 1000));
       return Response.json({ error: "One test a minute", retryAfter }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(retryAfter) } });
     }
+    // Set before the send, so two quick requests can't both pass; given back when nothing went out.
     limiter.set(userId, now);
     const r = await sendToUser(userId, TEST_PUSH_PAYLOAD, { topic: "test-push", ttlSeconds: 300, store: deps.store, sender: deps.sender, env: deps.env, now: deps.now });
+    if (r.sent === 0) limiter.delete(userId);
     return json({ subscriptions: r.subscriptions, sent: r.sent, removed: r.removed, failed: r.failed, skipped: r.skipped });
   } catch (err) {
     console.error("[push] test failed", errorText(err));

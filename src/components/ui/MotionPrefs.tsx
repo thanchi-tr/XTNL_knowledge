@@ -8,7 +8,7 @@
  *   useMotionPref() → { prefs, motion, setPref }
  *     prefs   FeedbackPrefs (theme, motion, sound, haptics, autoAdvance)
  *     motion  the resolved level on html[data-motion]: "full" | "calm" | "still"
- *     setPref(key, value)   writes html[data-*], the localStorage mirror the pre-paint
+ *     setPref(key, value)   writes html[data-*] and the theme-color meta tag, the localStorage mirror the pre-paint
  *                           script reads, and (theme, motion, autoAdvance) L3's savePrefs
  *   readPrefs(), currentMotion()   non-React readers
  *
@@ -18,6 +18,7 @@
  */
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { savePrefs } from "@/app/actions/celebrations";
+import { THEME_BAR } from "@/components/shell/prepaint";
 import {
   DEFAULT_PREFS,
   DEVICE_PREFS_STORAGE_KEY,
@@ -50,10 +51,22 @@ export function currentMotion(): MotionLevel {
   return resolveMotion(readPrefs().motion, reducedMotion());
 }
 
+/** The colour of the browser's own bar: the page's, in this theme. The pre-paint script makes the tag. */
+function paintBrowserBar(theme: FeedbackPrefs["theme"]) {
+  let tag = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!tag) {
+    tag = document.createElement("meta");
+    tag.name = "theme-color";
+    document.head.appendChild(tag);
+  }
+  tag.content = THEME_BAR[theme];
+}
+
 function apply(prefs: FeedbackPrefs) {
   const root = document.documentElement;
   root.setAttribute("data-theme", prefs.theme);
   root.setAttribute("data-motion", resolveMotion(prefs.motion, reducedMotion()));
+  paintBrowserBar(prefs.theme);
 }
 
 function emit() {
@@ -103,6 +116,8 @@ export function useMotionPref(): { prefs: FeedbackPrefs; motion: MotionLevel; se
 
 export function MotionPrefsProvider({ children }: { children?: ReactNode }) {
   useEffect(() => {
+    // The pre-paint script's tag, put back if React had to draw the whole document again.
+    paintBrowserBar(readPrefs().theme);
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const onMq = () => {
       if (readPrefs().motion === "system") {

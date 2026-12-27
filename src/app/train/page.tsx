@@ -8,6 +8,7 @@ import { durationLabel } from "@/lib/exercise";
 import { deleteWeight, logWeight, setWeightGoal } from "@/app/actions/weight";
 import { Button } from "@/components/ui/Button";
 import { WeightCard } from "@/components/train/WeightCard";
+import { LoadFailed } from "@/components/train/LoadAgain";
 import { SessionWeekSummary, todaySessionsLine } from "@/components/train/ExerciseWeek";
 
 // A weigh-in and a walk turn over with the life day (04:00) — never statically cache it.
@@ -27,7 +28,7 @@ const km = (v: number): string => `${v.toFixed(v < 10 ? 2 : 1).replace(/\.?0+$/,
  * logged) with "Log exercise" to Body › Exercise. Before it, the walks'
  * totals (sessions, distance, time and climb from Monday) with "Log a walk",
  * as always. Both reads are cached per life day and fail soft (the empty
- * views) before their migrations. No new data: what Body tracks is what it
+ * views) before their migrations; a read that failed says so, with Try again. No new data: what Body tracks is what it
  * logs, weight and sessions.
  */
 export default async function TrainPage() {
@@ -42,8 +43,15 @@ export default async function TrainPage() {
   return (
     <div className="page narrow">
       <div style={{ paddingTop: 12, display: "flex", flexDirection: "column", gap: 16 }}>
-        <WeightCard view={view} today={today} actions={{ logWeight, deleteWeight, setWeightGoal }} />
-        {walks.kindsReady ? (
+        <WeightCard view={view} today={today} actions={{ logWeight, deleteWeight, setWeightGoal }} watchDay />
+        {walks.failed ? (
+          <section className="card pad-l wt-ex-card" aria-labelledby="train-ex-h">
+            <h2 id="train-ex-h" className="t-eyebrow wt-eyebrow">
+              Exercise · this week
+            </h2>
+            <LoadFailed what="sessions" retry />
+          </section>
+        ) : walks.kindsReady ? (
           <section className="card pad-l wt-ex-card" aria-labelledby="train-ex-h">
             <h2 id="train-ex-h" className="t-eyebrow wt-eyebrow">
               Exercise · this week

@@ -18,10 +18,14 @@
  *
  * An edit's footer also marks it done (with "Log to history" for a customer's task: an action, prefilled from the
  * channel, and a brief, prefilled from the title, written to their log in the same transaction), opens a done one
- * again, and archives (with Undo in the dock).
+ * again, and archives (with Undo in the dock). Each of these saves what was typed first; Done and Open again stop when
+ * it cannot be saved, Archive goes on and says so.
+ *
+ * What is typed is a draft on this device until it is saved (WorkDraft.tsx): Back, a reload or a failed save keeps it.
  */
 import Link from "next/link";
-import { useId, useMemo, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { usePathname } from "next/navigation";
 import { archiveScheduledTask, createScheduledTask, doneScheduledTask, editScheduledTask, reopenScheduledTask, restoreScheduledTask } from "@/app/actions/scheduled-tasks";
 import { createTaskCollection, customerOrderOptions } from "@/app/actions/crm";
 import { COLLECTION_NAME_MAX, cleanCollectionInput, type CollectionOrderRef } from "@/lib/crm";
@@ -30,14 +34,19 @@ import {
   CHANNEL_WORDS,
   SCHEDULED_DETAIL_MAX,
   SCHEDULED_TITLE_MAX,
+  allDayPassed,
+  channelOf,
   cleanScheduledInput,
   logActionOf,
+  reminderPassed,
   whenLineOf,
   type Channel,
   type ScheduledTaskInput,
 } from "@/lib/scheduled-tasks";
 import { CUSTOMER_ACTIONS, CUSTOMER_ACTION_LABEL, INTERACTION_BRIEF_MAX, cleanAction, cleanBrief, type CustomerAction } from "@/lib/customers";
 import { customerLabelOf, matchCustomers, prepareIndex, type WorkIndex } from "@/lib/customer-search";
+import { reach } from "@/lib/reach";
+import { newRowId } from "@/lib/work-once";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
@@ -45,24 +54,25 @@ import { Switch } from "@/components/ui/Switch";
 import { pushToast } from "@/components/ui/toast-store";
 import { ActionMark, ChannelGlyph } from "./ChannelGlyph";
 import { CustomerResult } from "./WorkSearch";
-import { closeScheduledSheet, useScheduledSheet, type SheetRequest, type WorkFrameBoard } from "./work-store";
+import { DraftNote, useWorkDraft } from "./WorkDraft";
+import { focusSoon } from "./focus";
+import { tellTasksChanged } from "./tasks-changed";
+import { undo } from "./undo";
+import { isRef, type DraftRules } from "./work-draft";
+import { clearScheduledSheet, closeScheduledSheet, useScheduledSheet, type SheetRequest, type WorkFrameBoard } from "./work-store";
 
-export const SCHEDULED_UNREACHABLE = "Couldn't reach the server. Check the connection and try again.";
 const PICKER_CAP = 6;
 const count = (s: string) => [...s].length;
-
-type Result<T> = { ok: true; value: T } | { ok: false; error: string };
-async function call<T>(fn: () => Promise<Result<T>>): Promise<Result<T>> {
-  try {
-    return await fn();
-  } catch {
-    return { ok: false, error: SCHEDULED_UNREACHABLE };
-  }
-}
 
 /** The sheet, mounted once by the work header: it follows the work store's requests. */
 export function ScheduledSheetHost({ board, index }: { board: WorkFrameBoard; index: WorkIndex | null }) {
   const req = useScheduledSheet();
+  const pathname = usePathname();
+  // The frame stays while the page under it changes (Back, a link): the sheet closes with its page. When the frame
+  // itself goes, the request goes too, so the sheet never opens by itself on the next visit. Passive on purpose: a
+  // frame that suspends for a moment keeps its open form. What was typed is kept as a draft either way.
+  useEffect(() => closeScheduledSheet, [pathname]);
+  useEffect(() => clearScheduledSheet, []);
   if (!req) return null;
   return <ScheduledTaskSheet key={req.key} req={req} board={board} index={index} />;
 }
@@ -70,43 +80,136 @@ export function ScheduledSheetHost({ board, index }: { board: WorkFrameBoard; in
 /** The Collection picker's "New collection…" choice. */
 const NEW_COLLECTION = "__new";
 
+type Picked = { id: string; number: string; name: string };
+
 /** The customer a task starts with, as the picker shows it. */
-function customerOf(req: SheetRequest, index: WorkIndex | null): { id: string; number: string; name: string } | null {
-  if (req.task?.customer) return req.task.customer;
+function customerOf(req: SheetRequest, index: WorkIndex | null): Picked | null {
+  if (req.task?.customer) return { id: req.task.customer.id, number: req.task.customer.number, name: req.task.customer.name };
   if (req.customer) return req.customer;
   if (!req.customerId) return null;
   const c = index?.customers.find((x) => x.id === req.customerId);
   return c ? { id: c.id, number: c.number, name: c.name } : null;
 }
 
+/** Everything typed or picked in the sheet, kept as a draft until it is saved. */
+interface TaskForm {
+  title: string;
+  day: string;
+  time: string;
+  allDay: boolean;
+  channel: Channel;
+  customer: Picked | null;
+  collection: { id: string; name: string } | null;
+  detail: string;
+  remind: boolean;
+  newOpen: boolean;
+  newName: string;
+  newOrder: string;
+  logOpen: boolean;
+  logOn: boolean;
+  /** Null: as the task's own way of contact and title have it. */
+  logAction: CustomerAction | null;
+  logBrief: string | null;
+}
+
+function formOf(req: SheetRequest, index: WorkIndex | null): TaskForm {
+  const edit = req.task;
+  const collection = edit?.collection ?? req.collection ?? null;
+  return {
+    title: edit?.title ?? req.title ?? "",
+    day: req.when.slice(0, 10),
+    time: edit?.allDay ? "09:00" : req.when.slice(11, 16),
+    allDay: edit?.allDay ?? false,
+    channel: edit?.channel ?? req.channel ?? "CALL",
+    customer: customerOf(req, index),
+    collection: collection ? { id: collection.id, name: collection.name } : null,
+    detail: edit?.detail ?? "",
+    remind: edit?.remind ?? true,
+    newOpen: false,
+    newName: "",
+    newOrder: "",
+    logOpen: false,
+    logOn: true,
+    logAction: null,
+    logBrief: null,
+  };
+}
+
+const TASK_DRAFT: DraftRules<TaskForm> = {
+  checks: {
+    channel: (v) => channelOf(v) !== null,
+    customer: (v) => isRef(v, ["number", "name"]),
+    collection: (v) => isRef(v, ["name"]),
+    logAction: (v) => v === null || cleanAction(v).ok,
+    logBrief: (v) => v === null || typeof v === "string",
+  },
+  together: [
+    ["day", "time", "allDay"],
+    ["customer", "collection", "newOpen", "newName", "newOrder"],
+  ],
+  quiet: ["newOpen", "logOpen", "logOn"],
+};
+
+/** Which draft a request opens: the task's own, or a new one's by where it starts from. */
+export function taskDraftKey(boardId: string, req: Pick<SheetRequest, "task" | "customerId" | "title" | "collection">): string {
+  return req.task ? `task:${req.task.id}` : ["task-new", boardId, req.customerId ?? "", req.collection?.id ?? "", req.title ?? ""].join(":");
+}
+
+/** The task's own fields, as the server takes them. */
+export function taskInputOf(v: Omit<TaskForm, "newOpen" | "newName" | "newOrder" | "logOpen" | "logOn" | "logAction" | "logBrief">): ScheduledTaskInput {
+  const { title, detail, day, time, allDay, channel, remind, customer } = v;
+  const collectionId = v.collection?.id ?? null;
+  return { title, detail, when: allDay ? day : `${day}T${time}`, allDay, channel, remind, customerId: customer?.id ?? null, collectionId: customer ? collectionId : null };
+}
+
+/** Something in the task's own fields differs from what is saved (an untouched task is never written again). */
+export function taskChanged(saved: ScheduledTaskInput, now: ScheduledTaskInput): boolean {
+  return JSON.stringify(saved) !== JSON.stringify(now);
+}
+
 function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: WorkFrameBoard; index: WorkIndex | null }) {
   const ids = useId();
   const edit = req.task;
-  const [title, setTitle] = useState(edit?.title ?? req.title ?? "");
-  const [day, setDay] = useState(req.when.slice(0, 10));
-  const [time, setTime] = useState(edit?.allDay ? "09:00" : req.when.slice(11, 16));
-  const [allDay, setAllDay] = useState(edit?.allDay ?? false);
-  const [channel, setChannel] = useState<Channel>(edit?.channel ?? req.channel ?? "CALL");
-  const [customer, setCustomerState] = useState(() => customerOf(req, index));
-  // The task's collection (one of its customer's), and the ones made in this sheet (not in the index until it reloads).
-  const startCollection = edit?.collection ?? req.collection ?? null;
-  const startCustomerId = customerOf(req, index)?.id ?? null;
-  const [collectionId, setCollectionId] = useState<string | null>(startCollection?.id ?? null);
+  const draft = useWorkDraft<TaskForm>(taskDraftKey(board.id, req), formOf(req, index), req.open, TASK_DRAFT);
+  const { v, setV } = draft;
+  const { title, day, time, allDay, channel, customer, detail, remind, newOpen, newName, newOrder, logOpen, logOn } = v;
+  const set =
+    <K extends keyof TaskForm>(k: K) =>
+    (value: TaskForm[K]) =>
+      setV((x) => ({ ...x, [k]: value }));
+  const setTitle = set("title");
+  const setDay = set("day");
+  const setTime = set("time");
+  const setAllDay = set("allDay");
+  const setChannel = set("channel");
+  const setDetail = set("detail");
+  const setRemind = set("remind");
+  const setNewOpen = set("newOpen");
+  const setNewName = set("newName");
+  const setNewOrder = set("newOrder");
+  const setLogOpen = set("logOpen");
+  const setLogOn = set("logOn");
+  const setLogAction = set("logAction");
+  const setLogBrief = set("logBrief");
+  const collectionId = v.collection?.id ?? null;
+  const setCollection = set("collection");
+  // The log's action and brief follow the way of contact and the title until they are changed by hand.
+  const logAction = v.logAction ?? logActionOf(channel);
+  const logBrief = v.logBrief ?? title;
+  /** The task as the server has it: what the fields are compared with. */
+  const [saved, setSaved] = useState<ScheduledTaskInput>(() => taskInputOf(draft.start));
+  // The collections made in this sheet (not in the index until it reloads).
   const [made, setMade] = useState<{ id: string; customerId: string; name: string }[]>([]);
-  const [newOpen, setNewOpen] = useState(false);
-  const [newName, setNewName] = useState("");
-  const [newOrder, setNewOrder] = useState("");
-  const [orders, setOrders] = useState<CollectionOrderRef[] | null>(null);
+  /** The id the next collection made here is added under (work-once.ts): a second try is still one collection. */
+  const collectionRow = useRef<string | null>(null);
+  const collectionRowId = () => (collectionRow.current ??= newRowId());
+  const [orders, setOrders] = useState<CollectionOrderRef[] | "failed" | null>(null);
   const [newError, setNewError] = useState<string | null>(null);
   const [picking, setPicking] = useState("");
-  const [detail, setDetail] = useState(edit?.detail ?? "");
-  const [remind, setRemind] = useState(edit?.remind ?? true);
   const [error, setError] = useState<string | null>(null);
-  const [logOpen, setLogOpen] = useState(false);
-  const [logOn, setLogOn] = useState(true);
-  const [logAction, setLogAction] = useState<CustomerAction | null>(logActionOf(edit?.channel ?? "OTHER"));
-  const [logBrief, setLogBrief] = useState(edit?.title ?? "");
   const [pending, start] = useTransition();
+  /** When the sheet opened: whether the 09:00 of an all-day task has gone by. */
+  const [openedAt] = useState(() => new Date());
 
   const showCustomer = board.crmOn || Boolean(edit?.customer);
   const prepared = useMemo(() => (index ? prepareIndex(index.customers) : null), [index]);
@@ -114,39 +217,52 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
   const done = Boolean(edit?.doneAt);
 
   /** Another customer (or none) takes the task out of its collection. */
-  function setCustomer(next: { id: string; number: string; name: string } | null) {
+  function setCustomer(next: Picked | null) {
     if (next?.id !== customer?.id) {
-      setCollectionId(null);
+      setCollection(null);
+      collectionRow.current = null;
       setNewOpen(false);
       setOrders(null);
     }
-    setCustomerState(next);
+    set("customer")(next);
+    focusSoon(next ? `${ids}-cust-x` : `${ids}-cust`);
   }
 
   // The chosen customer's open collections: the frame's index, the ones made here, and the task's own (closed, say).
-  const indexed = customer ? (index?.collections ?? []).filter((c) => c.customerId === customer.id) : [];
-  const collections = customer
-    ? [
-        ...indexed,
-        ...made.filter((c) => c.customerId === customer.id && !indexed.some((x) => x.id === c.id)),
-        ...(startCollection && customer.id === startCustomerId && !indexed.some((x) => x.id === startCollection.id) ? [{ id: startCollection.id, customerId: customer.id, name: startCollection.name }] : []),
-      ]
-    : [];
+  const collections: { id: string; name: string }[] = [];
+  if (customer) {
+    const own = draft.start.collection && customer.id === draft.start.customer?.id ? [draft.start.collection] : [];
+    const theirs = [...(index?.collections ?? []).filter((c) => c.customerId === customer.id), ...made.filter((c) => c.customerId === customer.id), ...own, ...(v.collection ? [v.collection] : [])];
+    for (const c of theirs) if (!collections.some((x) => x.id === c.id)) collections.push(c);
+  }
+
+  // The customer's orders, for a new collection: read when it opens (a restored draft may hold it open).
+  const ordersOf = board.ordersOn && newOpen && customer && orders === null ? customer.id : null;
+  useEffect(() => {
+    if (!ordersOf || !req.open) return;
+    let live = true;
+    void reach(() => customerOrderOptions(ordersOf)).then((res) => {
+      if (live) setOrders(res.ok ? res.value : "failed");
+    });
+    return () => {
+      live = false;
+    };
+  }, [ordersOf, req.open]);
 
   function pickCollection(value: string) {
     setNewError(null);
     if (value !== NEW_COLLECTION) {
       setNewOpen(false);
-      setCollectionId(value || null);
+      const c = collections.find((x) => x.id === value);
+      setCollection(c ? { id: c.id, name: c.name } : null);
       return;
     }
     setNewOpen(true);
+    collectionRow.current = null;
     setNewName("");
     setNewOrder("");
-    if (board.ordersOn && customer && orders === null) {
-      const forId = customer.id;
-      void call(() => customerOrderOptions(forId)).then((res) => setOrders(res.ok ? res.value : []));
-    }
+    if (orders === "failed") setOrders(null);
+    focusSoon(`${ids}-coll-name`);
   }
 
   function addCollection() {
@@ -160,65 +276,104 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
     const forCustomer = customer.id;
     setNewError(null);
     start(async () => {
-      const res = await call(() => createTaskCollection(forCustomer, value));
+      const res = await reach(() => createTaskCollection(forCustomer, value, { refresh: true, id: collectionRowId() }));
       if (!res.ok) {
         setNewError(res.error);
         return;
       }
-      setMade((m) => [...m, { id: res.value.id, customerId: forCustomer, name: res.value.name }]);
-      setCollectionId(res.value.id);
-      setNewOpen(false);
+      joinCollection({ id: res.value.id, customerId: forCustomer, name: res.value.name });
+      focusSoon(`${ids}-coll`);
     });
   }
 
+  /** A collection just made: the task goes into it, and its form closes. */
+  function joinCollection(c: { id: string; customerId: string; name: string }) {
+    collectionRow.current = null;
+    setMade((m) => [...m, c]);
+    setV((x) => ({ ...x, collection: { id: c.id, name: c.name }, newOpen: false, newName: "", newOrder: "" }));
+  }
+
   function input(): ScheduledTaskInput {
-    return { title, detail, when: allDay ? day : `${day}T${time}`, allDay, channel, remind, customerId: customer?.id ?? null, collectionId: customer ? collectionId : null };
+    return taskInputOf(v);
+  }
+
+  /** What is typed and not saved: checked here first (`error`), or null when there is nothing to save. */
+  function unsaved(): { value: ScheduledTaskInput; collection: { name: string; orderId: string | null } | null } | { error: string } | null {
+    const value = input();
+    // A collection named but not yet added is made first, and the task goes into it (a save never drops the name).
+    const collection = newOpen && customer && newName.trim() ? { name: newName, orderId: newOrder || null } : null;
+    if (edit && !collection && !taskChanged(saved, value)) return null;
+    const local = cleanScheduledInput(value);
+    if (!local.ok) return { error: local.error };
+    if (collection) {
+      const checked = cleanCollectionInput(collection);
+      if (!checked.ok) return { error: checked.error };
+    }
+    return { value, collection };
+  }
+
+  /** Writes it: the named collection, then the task. An edit then compares with what was just saved. */
+  async function write(u: { value: ScheduledTaskInput; collection: { name: string; orderId: string | null } | null }) {
+    let value = u.value;
+    if (u.collection && customer) {
+      const forCustomer = customer.id;
+      const wanted = u.collection;
+      const res = await reach(() => createTaskCollection(forCustomer, wanted, { id: collectionRowId() }));
+      if (!res.ok) return res;
+      joinCollection({ id: res.value.id, customerId: forCustomer, name: res.value.name });
+      value = { ...value, collectionId: res.value.id };
+    }
+    const res = await reach(() => (edit ? editScheduledTask(edit.id, value, { refresh: true }) : createScheduledTask(board.id, value, { refresh: true, id: draft.rowId() })));
+    if (res.ok) setSaved(value);
+    return res;
+  }
+
+  /** It is all saved: the draft goes, the sheet closes, and the reminder banner looks again. */
+  function finish() {
+    draft.discard();
+    closeScheduledSheet();
+    tellTasksChanged();
   }
 
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (pending) return;
-    const value = input();
-    const local = cleanScheduledInput(value);
-    if (!local.ok) {
-      setError(local.error);
+    const u = unsaved();
+    if (!u) {
+      finish();
       return;
     }
-    // A collection named but not yet added is made first, and the task goes into it (Schedule never drops the name).
-    const pendingCollection = newOpen && customer && newName.trim() ? { name: newName, orderId: newOrder || null } : null;
-    if (pendingCollection) {
-      const checked = cleanCollectionInput(pendingCollection);
-      if (!checked.ok) {
-        setNewError(checked.error);
-        return;
-      }
+    if ("error" in u) {
+      setError(u.error);
+      return;
     }
     setError(null);
     start(async () => {
-      if (pendingCollection && customer) {
-        const forCustomer = customer.id;
-        const made = await call(() => createTaskCollection(forCustomer, pendingCollection));
-        if (!made.ok) {
-          setNewError(made.error);
-          return;
-        }
-        setMade((m) => [...m, { id: made.value.id, customerId: forCustomer, name: made.value.name }]);
-        setCollectionId(made.value.id);
-        setNewOpen(false);
-        value.collectionId = made.value.id;
-      }
-      const res = await call(() => (edit ? editScheduledTask(edit.id, value, { refresh: true }) : createScheduledTask(board.id, value, { refresh: true })));
+      const res = await write(u);
       if (!res.ok) {
         setError(res.error);
         return;
       }
-      closeScheduledSheet();
+      finish();
       if (!edit) pushToast({ key: `st-new-${res.value.id}`, title: "Scheduled", body: `${res.value.title} · ${whenLineOf(res.value, new Date())}` });
     });
   }
 
+  /** What is typed goes in first (Done and Open again never drop it). False: it could not, and the sheet says why. */
+  async function saveFirst(u: ReturnType<typeof unsaved>): Promise<boolean> {
+    if (!u || "error" in u) return true;
+    const res = await write(u);
+    if (!res.ok) setError(res.error);
+    return res.ok;
+  }
+
   function markDone(withLog: boolean) {
     if (!edit) return;
+    const u = unsaved();
+    if (u && "error" in u) {
+      setError(u.error);
+      return;
+    }
     let log: { action: string; brief: string } | null = null;
     if (withLog) {
       const action = cleanAction(logAction);
@@ -231,52 +386,76 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
     }
     setError(null);
     start(async () => {
-      const res = await call(() => doneScheduledTask(edit.id, log, { refresh: true }));
+      if (!(await saveFirst(u))) return;
+      const res = await reach(() => doneScheduledTask(edit.id, log, { refresh: true }));
       if (!res.ok) {
-        setError(res.error);
+        setError(u ? `${res.error} Your changes are saved.` : res.error);
         return;
       }
-      closeScheduledSheet();
+      finish();
       const interactionId = res.value.interactionId;
       pushToast({
         key: `st-done-${edit.id}`,
         title: log ? "Done and logged" : "Done",
-        body: edit.title,
+        body: title.trim(),
         holdMs: 10_000,
-        action: { label: "Undo", onAction: () => void call(() => reopenScheduledTask(edit.id, interactionId, { refresh: true })) },
+        action: { label: "Undo", onAction: () => undo(() => reopenScheduledTask(edit.id, interactionId, { refresh: true })) },
       });
     });
   }
 
   function reopen() {
     if (!edit) return;
+    const u = unsaved();
+    if (u && "error" in u) {
+      setError(u.error);
+      return;
+    }
+    setError(null);
     start(async () => {
-      const res = await call(() => reopenScheduledTask(edit.id, null, { refresh: true }));
+      if (!(await saveFirst(u))) return;
+      const res = await reach(() => reopenScheduledTask(edit.id, null, { refresh: true }));
       if (!res.ok) {
         setError(res.error);
         return;
       }
-      closeScheduledSheet();
+      finish();
     });
   }
 
+  /** What is typed is saved with it when it can be; a field that is wrong, or a refusal, never holds the archive back. */
   function archive() {
     if (!edit) return;
+    const u = unsaved();
+    setError(null);
     start(async () => {
-      const res = await call(() => archiveScheduledTask(edit.id, { refresh: true }));
+      let kept = true;
+      if (u) kept = !("error" in u) && (await write(u)).ok;
+      const res = await reach(() => archiveScheduledTask(edit.id, { refresh: true }));
       if (!res.ok) {
         setError(res.error);
         return;
       }
-      closeScheduledSheet();
+      if (kept) finish();
+      else {
+        // The draft stays: after Undo the sheet opens with what was typed.
+        closeScheduledSheet();
+        tellTasksChanged();
+      }
       pushToast({
         key: `st-arch-${edit.id}`,
         title: "Scheduled task archived",
-        body: edit.title,
+        body: kept ? title.trim() : `${edit.title}. Your last changes were not saved.`,
         holdMs: 10_000,
-        action: { label: "Undo", onAction: () => void call(() => restoreScheduledTask(edit.id, { refresh: true })) },
+        action: { label: "Undo", onAction: () => undo(() => restoreScheduledTask(edit.id, { refresh: true })) },
       });
     });
+  }
+
+  /** The log block opens at the top of a form taller than a phone, far from its button: it takes the focus there. */
+  function toggleLog() {
+    setLogOpen(!logOpen);
+    if (!logOpen) focusSoon(`${ids}-log`);
   }
 
   const titleId = `${ids}-title`;
@@ -290,11 +469,16 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
       description={edit ? `On ${board.name}${done ? " · done" : ""}` : `On ${board.name}. When, what, how, and for whom.`}
       footer={
         <div className="st-foot">
+          {error && (
+            <p className="st-err st-foot-err" role="alert">
+              {error}
+            </p>
+          )}
           <Button variant="primary" size="lg" type="submit" form={`${ids}-form`} disabled={pending}>
             {pending ? "Saving…" : edit ? "Save" : "Schedule"}
           </Button>
           {edit && !done && (
-            <Button variant="secondary" onClick={() => (edit.customer ? setLogOpen((o) => !o) : markDone(false))} disabled={pending} aria-expanded={edit.customer ? logOpen : undefined}>
+            <Button variant="secondary" onClick={() => (customer ? toggleLog() : markDone(false))} disabled={pending} aria-expanded={customer ? logOpen : undefined}>
               Mark done
             </Button>
           )}
@@ -312,15 +496,24 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
       }
     >
       <form id={`${ids}-form`} className="st-form" onSubmit={save} noValidate>
-        {edit && !done && edit.customer && logOpen && (
+        <DraftNote
+          show={draft.restored}
+          disabled={pending}
+          onAgain={() => {
+            draft.startAgain();
+            setError(null);
+            setNewError(null);
+          }}
+        />
+        {edit && !done && customer && logOpen && (
           <fieldset className="st-log">
             <legend className="st-label">Mark done</legend>
             <div className="st-switch-row">
               <span>
                 Log to history
-                <span className="t-meta">An entry in {customerLabelOf(edit.customer)}&apos;s log, now.</span>
+                <span className="t-meta">An entry in {customerLabelOf(customer)}&apos;s log, now.</span>
               </span>
-              <Switch checked={logOn} onChange={setLogOn} label="Log to history" />
+              <Switch id={`${ids}-log`} checked={logOn} onChange={setLogOn} label="Log to history" />
             </div>
             {logOn && (
               <>
@@ -363,7 +556,7 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
           <div className="st-switch-row">
             <span>
               All day
-              <span className="t-meta">{allDay ? "The day only; its reminder at 09:00." : "At a time."}</span>
+              <span className="t-meta">{!allDay ? "At a time." : remind && allDayPassed(day, openedAt) ? "The day only. Its 09:00 has passed: for a reminder, turn this off and pick a time." : "The day only; its reminder at 09:00."}</span>
             </span>
             <Switch checked={allDay} onChange={setAllDay} label="All day" />
           </div>
@@ -390,7 +583,7 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
             {customer ? (
               <div className="st-picked">
                 <span className="st-picked-l">{customerLabelOf(customer)}</span>
-                <button type="button" className="st-x" onClick={() => setCustomer(null)} aria-label={`Remove the customer ${customerLabelOf(customer)}`}>
+                <button id={`${ids}-cust-x`} type="button" className="st-x" onClick={() => setCustomer(null)} aria-label={`Remove the customer ${customerLabelOf(customer)}`}>
                   <Icon name="x" />
                 </button>
               </div>
@@ -497,9 +690,9 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
                     <label className="st-label" htmlFor={`${ids}-coll-order`}>
                       For an order <span className="t-meta">optional</span>
                     </label>
-                    <select id={`${ids}-coll-order`} className="st-input st-select" value={newOrder} onChange={(e) => setNewOrder(e.target.value)} disabled={orders === null}>
-                      <option value="">{orders === null ? "Loading their orders…" : orders.length === 0 ? "No orders for them" : "No order"}</option>
-                      {(orders ?? []).map((o) => (
+                    <select id={`${ids}-coll-order`} className="st-input st-select" value={newOrder} onChange={(e) => setNewOrder(e.target.value)} disabled={!Array.isArray(orders)}>
+                      <option value="">{orders === null ? "Loading their orders…" : orders === "failed" ? "Couldn't load their orders" : orders.length === 0 ? "No orders for them" : "No order"}</option>
+                      {(Array.isArray(orders) ? orders : []).map((o) => (
                         <option key={o.id} value={o.id}>
                           {o.item}
                           {o.ordered ? " (ordered)" : ""}
@@ -522,6 +715,7 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
                     onClick={() => {
                       setNewOpen(false);
                       setNewError(null);
+                      focusSoon(`${ids}-coll`);
                     }}
                     disabled={pending}
                   >
@@ -546,7 +740,7 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
             <span className="t-meta">
               {remind ? (
                 <>
-                  At its time: the bell, a banner while the app is open, and a notification on each device turned on in <Link href="/settings#notifications">Settings › Notifications</Link>.
+                  At its time: the bell, a banner while the app is open, and a notification on each device turned on in <Link href="/settings#notifications" target="_blank" rel="noopener">Settings › Notifications</Link>.
                 </>
               ) : (
                 "Off: it stays on the agenda, with no reminder."
@@ -555,13 +749,7 @@ function ScheduledTaskSheet({ req, board, index }: { req: SheetRequest; board: W
           </span>
           <Switch checked={remind} onChange={setRemind} label="Reminder" />
         </div>
-        {edit?.remindSentAt && remind && <p className="st-hint">Its reminder was sent. Move the time to be reminded again.</p>}
-
-        {error && (
-          <p className="st-err" role="alert">
-            {error}
-          </p>
-        )}
+        {edit?.remindSentAt && !reminderPassed(edit) && remind && <p className="st-hint">Its reminder was sent. Move the time to be reminded again.</p>}
       </form>
     </Sheet>
   );

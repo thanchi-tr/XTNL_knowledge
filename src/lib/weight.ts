@@ -99,6 +99,8 @@ export interface WeightView {
   loggedToday: boolean;
   /** A note when the loss is faster than SAFE_LOSS_KG_PER_WEEK. */
   fastLossNote: string | null;
+  /** The read failed (weight-server): nothing here means "nothing logged", and the unit is not the user's. */
+  failed?: boolean;
 }
 
 /** A capture line that is a weigh-in, not a task: 'weight 72.4', 'w 72.4kg', '72.4 kg', 'weight 160 lb yesterday'. */

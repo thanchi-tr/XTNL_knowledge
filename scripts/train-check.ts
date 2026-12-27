@@ -13,7 +13,7 @@
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
-import { createElement } from "react";
+import { createElement, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { compile } from "tailwindcss";
 import { KG_PER_LB, MIN_READINGS_FOR_RATE, type WeightView } from "../src/lib/weight";
@@ -41,6 +41,7 @@ import {
 } from "../src/components/train/weight-copy";
 import { FIXTURE_TODAY, WEIGHT_FIXTURES, type WeightFixtureName } from "../src/components/train/fixtures";
 import { EMPTY_COPY, WeightCard } from "../src/components/train/WeightCard";
+import { useLastGood } from "../src/components/train/last-good";
 import { GoalFields } from "../src/components/train/GoalForm";
 import { wasReplaced, type WeightActions } from "../src/components/train/types";
 
@@ -195,6 +196,28 @@ for (const k of Object.keys(WEIGHT_FIXTURES) as WeightFixtureName[]) {
   html[k] = renderToStaticMarkup(createElement(WeightCard, { view: WEIGHT_FIXTURES[k].view, today: T, actions: FAKE }));
 }
 const text = (k: WeightFixtureName) => textOf(html[k]);
+{
+  // A read that failed is never "nothing logged".
+  const h = renderToStaticMarkup(createElement(WeightCard, { view: { ...WEIGHT_FIXTURES.empty.view, failed: true }, today: T, actions: FAKE }));
+  const said = textOf(h);
+  check(
+    "failed: the card says the weigh-ins couldn't load and are kept, never 'No weigh-ins yet', with no form (its unit isn't known), no target and no history",
+    said.includes("Couldn't load your weigh-ins. What you logged is kept.") && !said.includes(EMPTY_COPY) && !/<form|<input|Set a target|wt-hist/.test(h),
+    said
+  );
+  // A card on screen keeps its last read over a failed one: the hook, drawn once with each view in turn.
+  type V = { n: number; failed?: boolean };
+  const Turns = ({ views }: { views: V[] }) => {
+    const [i, setI] = useState(0);
+    const shown = useLastGood<V>(views[i]);
+    if (i < views.length - 1) setI(i + 1);
+    return createElement("b", null, String(shown.n));
+  };
+  const lastOf = (...views: V[]) => renderToStaticMarkup(createElement(Turns, { views })).replace(/<[^>]+>/g, "");
+  eq("a failed read keeps what loaded before it; the next good one takes over; with none loaded it is the failed view", [lastOf({ n: 1 }, { n: 2, failed: true }), lastOf({ n: 1 }, { n: 2, failed: true }, { n: 3 }), lastOf({ n: 1 }, { n: 3 }), lastOf({ n: 2, failed: true })].join(), "1,3,3,2");
+  const src = read("src/components/train/WeightCard.tsx");
+  check("the weight card draws that last read (today's weigh-in looked up for the day it is now), and says it may be out of date", /const good = useLastGood\(given\);/.test(src) && /loggedToday: good\.series\.some\(\(p\) => p\.day === today && p\.kg != null\)/.test(src) && /\{given\.failed && <LoadFailed what="weigh-ins" behind retry=\{watchDay\} \/>\}/.test(src));
+}
 const attrs = (h: string, re: RegExp) => [...h.matchAll(re)].map((m) => m[1]);
 
 {

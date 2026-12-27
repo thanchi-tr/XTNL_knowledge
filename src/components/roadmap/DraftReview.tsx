@@ -218,7 +218,7 @@ import {
   type EditorRow,
   type GeminiV4Parts,
 } from "./roadmap-ui-model";
-import { useRoadmapAction, useRoadmapRuntime } from "./roadmap-runtime";
+import { runUndo, useRoadmapAction, useRoadmapRuntime } from "./roadmap-runtime";
 import { ItemEditor, type ItemEditorScope } from "./ItemEditor";
 import { MilestoneCard, type MilestoneCardContext } from "./MilestoneCard";
 import { RunFacts } from "./RunFacts";
@@ -574,7 +574,7 @@ function DraftHeader({ header, run, view, mode, next, keysOnly, gates }: { heade
         pushToast({
           title: mode === "replan" ? "Re-plan discarded" : "Draft discarded",
           body: mode === "replan" ? "Your accepted plan is unchanged." : "Nothing was on Today.",
-          action: { label: "Undo", onAction: () => void runtime.actions.undoDiscard(header.id).then(() => runtime.refresh()) },
+          action: { label: "Undo", onAction: () => void runUndo(runtime, (a) => a.undoDiscard(header.id), "Still discarded") },
         })
     );
   // Honest eyebrows ("… · not accepted yet") are honesty marks (§8); the others are app words.
@@ -1141,7 +1141,7 @@ function DraftFooter({
           title: "Plan accepted",
           body: mode === "replan" ? `Version ${v.version}. Started milestones stay as they are.` : `Version ${v.version}. Nothing is on Today until you start milestone ${next?.ord ?? 1}.`,
           holdMs: ACCEPT_UNDO_MS,
-          action: { label: "Undo", onAction: () => void runtime.actions.undoAccept(header.id, v.version).then(() => runtime.refresh()) },
+          action: { label: "Undo", onAction: () => void runUndo(runtime, (a) => a.undoAccept(header.id, v.version), "The plan is still accepted") },
         })
     );
   };

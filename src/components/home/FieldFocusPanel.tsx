@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { setFieldFocus } from "@/app/actions/focus";
 import type { FieldFocus } from "@/lib/field-focus";
+import { reach } from "@/lib/reach";
 import { Switch } from "@/components/ui/Tabs";
 import "@/components/library/study.css";
 import "@/components/settings/settings.css";
@@ -31,7 +32,8 @@ interface Props {
 export function FieldFocusPanel({ fields, variant = "card" }: Props) {
   const [isPending, startTransition] = useTransition();
   const [local, setLocal] = useState(fields);
-  const [error, setError] = useState<string | null>(null);
+  /** The failure, under the switch that was tapped. */
+  const [error, setError] = useState<{ fieldId: string; text: string } | null>(null);
   // Reconcile when the server sends a fresh list (a render-time adjustment, not an effect).
   const [lastProps, setLastProps] = useState(fields);
   if (lastProps !== fields) {
@@ -43,9 +45,9 @@ export function FieldFocusPanel({ fields, variant = "card" }: Props) {
     setError(null);
     setLocal((prev) => prev.map((f) => (f.fieldId === fieldId ? { ...f, interested: next } : f)));
     startTransition(async () => {
-      const res = await setFieldFocus(fieldId, next);
+      const res = await reach(() => setFieldFocus(fieldId, next));
       if (!res.ok) {
-        setError(res.error);
+        setError({ fieldId, text: res.error });
         setLocal(fields);
       }
     });
@@ -63,11 +65,6 @@ export function FieldFocusPanel({ fields, variant = "card" }: Props) {
         {focused} of {local.length} active. The rest keep reviewing, but owe nothing new.
         {isPending ? " Saving…" : ""}
       </p>
-      {error && (
-        <p role="alert" className="st-error" style={{ marginTop: 6 }}>
-          {error}
-        </p>
-      )}
       <ul className="foc-list" style={{ marginTop: 8 }}>
         {local.map((f) => (
           <li key={f.fieldId}>
@@ -82,10 +79,15 @@ export function FieldFocusPanel({ fields, variant = "card" }: Props) {
               <Switch
                 checked={f.interested}
                 onChange={(next) => toggle(f.fieldId, next)}
-                disabled={isPending}
+                busy={isPending}
                 label={`${f.fieldName} active`}
               />
             </div>
+            {error?.fieldId === f.fieldId && (
+              <p role="alert" className="st-error" style={{ marginBottom: 8 }}>
+                {error.text}
+              </p>
+            )}
           </li>
         ))}
       </ul>

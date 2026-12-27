@@ -9,7 +9,8 @@
  * and the log entry in ONE transaction). Every write clears the 'life' cache (the bell) and the 'work' cache (the
  * workspace's search index).
  *
- *   createScheduledCore · editScheduledCore      the sheet; moving dueAt ALWAYS clears remindSentAt
+ *   createScheduledCore · editScheduledCore      the sheet; moving dueAt ALWAYS clears remindSentAt; sent twice under
+ *                                                one id, a new task is added once (work-once.ts)
  *   doneScheduledCore(…, { log })                Done, and optionally a CustomerInteraction for its customer
  *                                                (an action and a brief, prefilled from the channel and the title)
  *   reopenScheduledCore(…, { interactionId })    Done's Undo (the logged entry archived again); the reminder's sent
@@ -60,6 +61,8 @@ import {
   focusParamOf,
   keptDueAt,
   remindSentAtAfter,
+  remindSentAtOnSave,
+  reminderPassed,
   snoozePresetOf,
   snoozeTarget,
   type BannerTask,
@@ -67,6 +70,7 @@ import {
   type ScheduledView,
 } from "./scheduled-tasks";
 import { addDays, dayEndOf, dayStartOf, todayKey } from "./life-day";
+import { addOnce, onceIdOf } from "./work-once";
 import { matchCustomers, matchTitles, prepareIndex, type CustomerMatch, type TaskMatch, type WorkIndex } from "./customer-search";
 
 export type ScheduledResult<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -155,7 +159,8 @@ export interface ScheduledDb {
   task(userId: string, id: string): Promise<(ScheduledWithCustomer & { board: ScheduledBoardRow }) | null>;
   /** A task by the CallBack or CustomerTask it was backfilled from (an old link), the user's. */
   byLegacy(userId: string, kind: "callback" | "customerTask", legacyId: string): Promise<{ id: string; boardId: string; customerId: string | null } | null>;
-  insert(row: Omit<ScheduledRow, "id" | "remindSentAt" | "doneAt" | "archivedAt">): Promise<{ id: string }>;
+  /** Adds it; under `id` when given (work-once.ts), which throws a P2002 when it is taken. */
+  insert(row: Omit<ScheduledRow, "id" | "remindSentAt" | "doneAt" | "archivedAt"> & { remindSentAt?: Date | null }, id?: string | null): Promise<{ id: string }>;
   /** Writes `data` where the task is the user's and `where` holds; the rows changed (0 or 1). */
   patch(userId: string, id: string, where: PatchWhere, data: ScheduledWrite): Promise<number>;
   /** Done (on an open, not-done task) and, when given, its log entry: one transaction. */
@@ -206,7 +211,7 @@ export const prismaScheduledDb: ScheduledDb = {
       where: { userId, ...(kind === "callback" ? { legacyCallBackId: legacyId } : { legacyCustomerTaskId: legacyId }) },
       select: { id: true, boardId: true, customerId: true },
     }),
-  insert: (row) => prisma.scheduledTask.create({ data: row, select: { id: true } }),
+  insert: (row, id) => prisma.scheduledTask.create({ data: { ...row, id: id ?? undefined }, select: { id: true } }),
   patch: async (userId, id, where, data) =>
     (
       await prisma.scheduledTask.updateMany({
@@ -335,8 +340,11 @@ async function viewById(db: ScheduledDb, userId: string, id: string): Promise<Sc
 
 // ── Writes ──────────────────────────────────────────────────────────────────
 
-/** Adds a scheduled task to an open tab. Its reminder starts unsent. */
-export async function createScheduledCore(userId: string, boardId: string, raw: unknown, db: ScheduledDb = prismaScheduledDb): Promise<ScheduledResult<ScheduledView>> {
+/**
+ * Adds a scheduled task to an open tab. Its reminder starts unsent (remindSentAtOnSave: all day, past its 09:00, there is
+ * none to send). `id` is the sheet's own for it: sent twice, the task is there once.
+ */
+export async function createScheduledCore(userId: string, boardId: string, raw: unknown, db: ScheduledDb = prismaScheduledDb, now: Date = new Date(), id: unknown = null): Promise<ScheduledResult<ScheduledView>> {
   const board = await openBoard(db, userId, boardId);
   if (!board.ok) return fail(board.error);
   const input = cleanScheduledInput(raw);
@@ -346,16 +354,26 @@ export async function createScheduledCore(userId: string, boardId: string, raw: 
   if (!customer.ok) return fail(customer.error);
   const collection = await collectionGate(db, userId, board.value, v.collectionId ?? null, customer.value, null);
   if (!collection.ok) return fail(collection.error);
-  const row = await db.insert({ userId, boardId, customerId: customer.value, dueAt: v.dueAt, allDay: v.allDay, title: v.title, detail: v.detail, channel: v.channel, remind: v.remind, collectionId: collection.value });
-  changed();
-  return viewById(db, userId, row.id);
+  const own = onceIdOf(id);
+  return addOnce(
+    own,
+    async () => {
+      const row = await db.insert(
+        { userId, boardId, customerId: customer.value, dueAt: v.dueAt, allDay: v.allDay, title: v.title, detail: v.detail, channel: v.channel, remind: v.remind, remindSentAt: remindSentAtOnSave(null, v, now), collectionId: collection.value },
+        own
+      );
+      changed();
+      return viewById(db, userId, row.id);
+    },
+    (taken) => editScheduledCore(userId, taken, raw, db, now)
+  );
 }
 
 /**
  * Edits a task: every field. A moved dueAt clears remindSentAt (it is armed again for the new time). A collection left
  * out stays while the customer does (another customer, or none, takes the task out of it).
  */
-export async function editScheduledCore(userId: string, id: string, raw: unknown, db: ScheduledDb = prismaScheduledDb): Promise<ScheduledResult<ScheduledView>> {
+export async function editScheduledCore(userId: string, id: string, raw: unknown, db: ScheduledDb = prismaScheduledDb, now: Date = new Date()): Promise<ScheduledResult<ScheduledView>> {
   const prev = await openTask(db, userId, id);
   if (!prev.ok) return fail(prev.error);
   const input = cleanScheduledInput(raw);
@@ -377,7 +395,7 @@ export async function editScheduledCore(userId: string, id: string, raw: unknown
     detail: v.detail,
     channel: v.channel,
     remind: v.remind,
-    remindSentAt: remindSentAtAfter(prev.value, dueAt),
+    remindSentAt: remindSentAtOnSave(prev.value, { dueAt, allDay: v.allDay, remind: v.remind }, now),
   });
   if (n === 0) return fail(SCHEDULED_ARCHIVED);
   changed();
@@ -527,6 +545,7 @@ type DueRowRead = {
   channel: string;
   dueAt: Date;
   allDay: boolean;
+  remindSentAt: Date | null;
   board: { name: string };
   customer: { id: string; name: string; number: string } | null;
 };
@@ -539,6 +558,7 @@ const DUE_SELECT = {
   channel: true,
   dueAt: true,
   allDay: true,
+  remindSentAt: true,
   board: { select: { name: true } },
   customer: { select: { id: true, name: true, number: true } },
 } as const;
@@ -561,7 +581,8 @@ const BANNER_READ = 50;
 
 /**
  * The in-app reminder's tasks (/api/scheduled/due): reminder on, not done or archived, on an open tab, customer kept,
- * due from BANNER_BEHIND_MS ago to BANNER_AHEAD_MS ahead. It never touches remindSentAt (that is the push's).
+ * due from BANNER_BEHIND_MS ago to BANNER_AHEAD_MS ahead. It never touches remindSentAt (that is the push's);
+ * an all-day one saved after its 09:00 is not among them (reminderPassed), as it is not pushed.
  */
 export async function loadBannerTasks(userId: string, now: Date): Promise<BannerTask[]> {
   const rows: DueRowRead[] = await prisma.scheduledTask.findMany({
@@ -578,7 +599,7 @@ export async function loadBannerTasks(userId: string, now: Date): Promise<Banner
     orderBy: [{ dueAt: "asc" }, { id: "asc" }],
     take: BANNER_READ,
   });
-  return rows.map((r) => ({
+  return rows.filter((r) => !reminderPassed(r)).map((r) => ({
     id: r.id,
     boardId: r.boardId,
     boardName: r.board.name,

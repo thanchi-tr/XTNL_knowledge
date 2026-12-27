@@ -5,7 +5,7 @@ import { getCurrentUserId } from "@/lib/user";
 import { PLACES_LOAD_FAILED, PLACES_NOT_READY, PLACES_PATH, VISIT_GONE, draftOfVisit, isVisitId, visitHref } from "@/lib/places";
 import { loadVisitDetail } from "@/lib/places-server";
 import { saveVisit, updateVisit } from "@/app/actions/places";
-import { PlaceFormRoute } from "@/components/places/PlacesRoutes";
+import { PlaceFormRoute, RetryLoad } from "@/components/places/PlacesRoutes";
 import { Button } from "@/components/ui/Button";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +27,7 @@ export default async function EditVisitPage({ params }: { params: Promise<{ id: 
         <div className="pl-page">
           <p className="t-body pl-note">{line}</p>
           <div className="pl-acts">
+            {!detail.ready && detail.failed && <RetryLoad />}
             <Button variant="secondary" href={PLACES_PATH} icon="back">
               All visits
             </Button>

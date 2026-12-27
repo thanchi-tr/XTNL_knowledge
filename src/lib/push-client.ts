@@ -6,6 +6,8 @@
  *   PushState · PushResult           every answer carries a `line` the UI can show as is
  *   pushSupported()                  true when reminders can be turned on here (no prompt, no request)
  *   pushStatus()                     on, off, denied, ios-install, unsupported or not-configured, with its line
+ *   confirmPush()                    after 'on': saves this browser's subscription to the server again, in case the
+ *                                    server's row is gone; still on, with a line that says so, when that fails
  *   currentSubscription()            this browser's subscription, or null (never registers the worker)
  *   enablePush()                     call it from a tap: asks permission FIRST (Safari shows the prompt only inside
  *                                    a user gesture), then registers /sw.js, subscribes with
@@ -42,6 +44,7 @@ export const PUSH_LINES: Record<PushState, string> = {
 };
 
 const DISMISSED_LINE = "Notifications weren't allowed, so reminders stay off.";
+const UNCONFIRMED_LINE = "On in this browser, but the server couldn't confirm it. Reload to check again.";
 const UNSAVED_LINE = "This device subscribed, but the server didn't save it. Try again.";
 
 const result = (state: PushState, line: string = PUSH_LINES[state]): PushResult => ({ ok: state === "on" || state === "off", state, line });
@@ -180,6 +183,28 @@ export async function enablePush(): Promise<PushResult> {
   } catch {
     return Notification.permission === "denied" ? result("denied") : result("error");
   }
+}
+
+/**
+ * Settings' check once pushStatus() reads 'on': the browser holding a subscription doesn't mean the server still has
+ * it (a failed send deletes the row), so it is saved again (an upsert by endpoint). Off when the subscription was made
+ * with another VAPID key: the server can't send to it, and turning reminders on replaces it. It never asks for
+ * permission and never subscribes.
+ */
+export async function confirmPush(): Promise<PushResult> {
+  const blocked = blocker();
+  if (blocked) return result(blocked);
+  if (Notification.permission === "denied") return result("denied");
+  const sub = await currentSubscription();
+  if (!sub) return result("off");
+  try {
+    const held = sub.options?.applicationServerKey;
+    if (held && !sameKey(held, keyBytes(vapidPublicKey()))) return result("off");
+    if (await withTimeout(callApi("POST", sub.toJSON()), READY_TIMEOUT_MS)) return result("on");
+  } catch {
+    // Too slow, or the browser refused: on here, unconfirmed there.
+  }
+  return result("on", UNCONFIRMED_LINE);
 }
 
 /** Turns reminders off for this device. */

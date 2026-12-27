@@ -8,6 +8,9 @@
  * as the user types, so "Not now" and leaving /you keep the text, and the
  * form starts from it. Its own module, so /you's card doesn't load the form.
  *
+ * That key is a new goal's. A saved draft's unsaved edits wait under the draft's own key (roadmap-goals'
+ * intakeAutosaveKeyOf(id)), which the callers pass: one draft's edits never show on a new goal, or on another draft.
+ *
  *   INTAKE_STORAGE_KEY · readStoredIntake · writeStoredIntake · readUnsentAim · writeUnsentAim
  */
 
@@ -15,9 +18,9 @@
 export const INTAKE_STORAGE_KEY = "xtnl:roadmap:intake";
 
 /** The stored form as raw data (RoadmapForm checks its shape with restorableIntake). */
-export function readStoredIntake(): unknown {
+export function readStoredIntake(key: string = INTAKE_STORAGE_KEY): unknown {
   try {
-    const raw = window.localStorage.getItem(INTAKE_STORAGE_KEY);
+    const raw = window.localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as unknown) : null;
   } catch {
     return null;
@@ -25,10 +28,10 @@ export function readStoredIntake(): unknown {
 }
 
 /** Writes (or with null removes) the stored form; a failure is silent: the form still works. */
-export function writeStoredIntake(value: object | null): void {
+export function writeStoredIntake(value: object | null, key: string = INTAKE_STORAGE_KEY): void {
   try {
-    if (value) window.localStorage.setItem(INTAKE_STORAGE_KEY, JSON.stringify(value));
-    else window.localStorage.removeItem(INTAKE_STORAGE_KEY);
+    if (value) window.localStorage.setItem(key, JSON.stringify(value));
+    else window.localStorage.removeItem(key);
   } catch {
     // Storage off or full: nothing is lost from the screen.
   }

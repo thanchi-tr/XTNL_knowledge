@@ -75,6 +75,18 @@ export function bandSearchWidth(viewport: number): number {
   return contentWidth(viewport) - L.NEW_W - L.TARGET - 2 * L.BAND_GAP;
 }
 
+/** The gap between a menu and its button (work.css .wk-menu-list). */
+export const MENU_GAP = 4;
+
+/**
+ * Whether a menu opens over its button: only when it does not fit under it and there is more room over it. All in
+ * viewport px: the button's top and bottom, the menu's height, and the free band between the top bar and the tab bar.
+ */
+export function menuGoesUp(m: { top: number; bottom: number; height: number; from: number; to: number }): boolean {
+  const under = m.to - m.bottom;
+  return m.height + MENU_GAP > under && m.top - m.from > under;
+}
+
 /** Phase 2's measured parts (customers.css .crm-tabs, deals.css .dl-switch), 344 px first. */
 export const CRM_LAYOUT = {
   /** A customer's tab: its padding each side, the gap between tabs, and the strip's own padding. */

@@ -22,8 +22,6 @@ import { mpFigure, type LifeMpCell, type TitleDistance } from "./sheet-math";
 import { CREDIT_UNIT, crFigure, walletTodayLine } from "@/lib/credits";
 import { LastSeenMeter } from "./LastSeenMeter";
 
-const whole = (v: number) => Math.floor(v).toLocaleString("en-GB");
-
 interface Props {
   level: number;
   progress: number;
@@ -97,7 +95,7 @@ export function CharacterHero(p: Props) {
         <div>
           <div className="v">
             <CurrencyGlyph kind="mp" />
-            <span data-mp-balance="">{whole(p.balance)}</span>
+            <span data-mp-balance="">{mpFigure(p.balance)}</span>
           </div>
           <div className="k">mastery points</div>
         </div>
@@ -120,7 +118,7 @@ export function CharacterHero(p: Props) {
         )}
         <div>
           <div className="v">{p.mastered.toLocaleString("en-GB")}</div>
-          <div className="k">ideas mastered</div>
+          <div className="k">{p.mastered === 1 ? "idea" : "ideas"} mastered</div>
         </div>
         <div>
           <div className="v">

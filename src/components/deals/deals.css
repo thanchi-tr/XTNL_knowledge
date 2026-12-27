@@ -41,7 +41,8 @@
 
   /* ---------- the columns ---------- */
   .dl-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
-  .dl-col { display: none; padding: 2px 0 6px; overflow: clip; min-width: 0; }
+  /* Never clipped: a card's Move to menu opens past the column's end. */
+  .dl-col { display: none; padding: 2px 0 6px; min-width: 0; }
   .dl-col[data-active] { display: block; }
   @container main (min-width: 900px) {
     .dl-switch { display: none; }

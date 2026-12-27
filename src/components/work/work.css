@@ -91,6 +91,8 @@
     background: var(--overlay); box-shadow: var(--shadow-pop);
   }
   .wk-menu-list.start { right: auto; left: 0; }
+  /* No room under the button (the last row of a page): it opens over it (WorkMenu, work-layout.ts menuGoesUp). */
+  .wk-menu-list[data-up] { top: auto; bottom: calc(100% + 4px); }
   .wk-menu-item {
     display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-ctl);
     background: transparent; color: var(--ink-0); font: 600 14px var(--font-ui); text-align: left; cursor: pointer;
@@ -123,7 +125,8 @@
     .wk-agenda-grid { grid-template-columns: minmax(0, 1fr) 300px; }
     .wk-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; position: sticky; top: 12px; }
   }
-  .wk-sec { padding: 2px 0 4px; overflow: clip; }
+  /* Never clipped: a row's Snooze menu opens past the section's end. */
+  .wk-sec { padding: 2px 0 4px; }
   .wk-sec-h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 14px 4px; font: 700 12px/16px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-1); }
   .wk-sec-t { min-width: 0; }
   .wk-count { font: 600 12px/16px var(--font-ui); letter-spacing: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -274,6 +277,10 @@
   .st-err { margin: 0; font: 600 13px/18px var(--font-ui); color: var(--ink-0); }
   .st-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .st-foot .btn-primary { flex: 1 1 140px; }
+  .st-foot-err { flex: 1 0 100%; }
+  /* A form that holds what was typed last time and never saved: the line, and "Start again". */
+  .wk-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 4px 6px 12px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--raised); }
+  .wk-draft p { flex: 1 1 160px; margin: 0; font: 400 13px/18px var(--font-ui); color: var(--ink-1); }
   .st-log { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--line-2); border-radius: var(--r-card); background: var(--sunken); }
 
   /* A customer row found by the search (the Customers page): name · ID marked, the match's own line beneath. */

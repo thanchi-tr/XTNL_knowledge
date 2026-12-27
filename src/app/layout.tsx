@@ -29,8 +29,7 @@ const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-inte
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false });
 
 export const viewport: Viewport = {
-  // The page colour (--bar is the same), so the browser's own chrome continues the top bar.
-  themeColor: "#0a0d13",
+  // No themeColor: it depends on the theme, so the pre-paint script writes that tag (components/shell/prepaint.ts).
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -62,8 +61,9 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* Runs during parsing, before first paint: theme and motion from the
-            prefs mirror, motion defaulting to prefers-reduced-motion. */}
+        {/* Runs during parsing, before first paint: theme (with the browser bar's
+            colour) and motion from the prefs mirror, motion defaulting to
+            prefers-reduced-motion. */}
         <script dangerouslySetInnerHTML={{ __html: PREPAINT_SCRIPT }} />
       </head>
       <body>

@@ -13,8 +13,8 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { cached, invalidate } from "./cache";
-import { dateColumn, type DayKey } from "./life-day";
-import { STEPS_MAX, STEPS_NOT_READY, cleanStepTitle, stepsAllowed, type Subtask, type SubtaskDay } from "./subtasks";
+import { dateColumn, dayStartOf, type DayKey } from "./life-day";
+import { STEPS_MAX, STEPS_NOT_READY, cleanStepTitle, paidShareOf, stepsAllowed, type Subtask, type SubtaskDay } from "./subtasks";
 
 export type StepResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -30,24 +30,59 @@ export function isMissingSubtaskTable(err: unknown): boolean {
 
 const okId = (id: unknown): id is string => typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id);
 
-/** Every template's live steps and the ones ticked on `day`; a missing table (or any failure, logged) reads as none. */
+/**
+ * Every template's live steps and the ones ticked on `day`. A one-off's ticks stay from day to day, so its earlier ones
+ * are read too, with the share of its price those days paid (one more wave, only for such a task that has steps, or had
+ * some: with every step removed it comes back with no items, and what they paid still counts). A missing table (or any
+ * failure, logged) reads as none.
+ */
 export function loadSubtasks(userId: string, day: DayKey): Promise<Record<string, SubtaskDay>> {
   return cached(`subtasks:${userId}:${day}`, ["life", "activity"], async () => {
     try {
-      const [steps, ticks] = await Promise.all([
+      const dayCol = dateColumn(day);
+      const [everyStep, ticks, oneOffs] = await Promise.all([
         prisma.taskSubtask.findMany({
-          where: { userId, archivedAt: null },
+          where: { userId },
           orderBy: [{ templateId: "asc" }, { ord: "asc" }, { createdAt: "asc" }],
-          select: { id: true, templateId: true, title: true, ord: true },
+          select: { id: true, templateId: true, title: true, ord: true, archivedAt: true },
         }),
-        prisma.taskSubtaskTick.findMany({ where: { userId, day: dateColumn(day) }, select: { subtaskId: true } }),
+        prisma.taskSubtaskTick.findMany({ where: { userId, day: dayCol }, select: { subtaskId: true } }),
+        prisma.taskTemplate.findMany({
+          where: {
+            userId,
+            recurrence: null,
+            archivedAt: null,
+            kind: { in: ["TASK", "HABIT"] },
+            OR: [{ completedAt: null }, { completedAt: { gte: dayStartOf(day) } }],
+          },
+          select: { id: true },
+        }),
       ]);
       const ticked = new Set(ticks.map((x) => x.subtaskId));
       const out: Record<string, SubtaskDay> = {};
+      const steps = everyStep.filter((s) => !s.archivedAt);
+      const withSteps = new Set(everyStep.map((s) => s.templateId));
+      const carried = oneOffs.map((t) => t.id).filter((id) => withSteps.has(id));
+      const paid = new Map<string, Parameters<typeof paidShareOf>[0][number][]>();
+      if (carried.length > 0) {
+        const [earlier, events] = await Promise.all([
+          prisma.taskSubtaskTick.findMany({ where: { userId, templateId: { in: carried }, day: { lt: dayCol } }, select: { subtaskId: true } }),
+          prisma.activityEvent.findMany({
+            where: { userId, templateId: { in: carried }, source: { in: ["TASK", "UNDO"] }, day: { not: dayCol } },
+            select: { id: true, templateId: true, source: true, dedupeKey: true, receipt: true },
+          }),
+        ]);
+        for (const x of earlier) ticked.add(x.subtaskId);
+        for (const e of events) if (e.templateId) paid.set(e.templateId, [...(paid.get(e.templateId) ?? []), e]);
+      }
       for (const s of steps) {
         const d = (out[s.templateId] ??= { items: [], done: [] });
         d.items.push({ id: s.id, title: s.title, ord: s.ord });
         if (ticked.has(s.id)) d.done.push(s.id);
+      }
+      for (const [id, rows] of paid) {
+        const before = paidShareOf(rows);
+        if (before > 0) (out[id] ??= { items: [], done: [] }).before = before;
       }
       return out;
     } catch (err) {

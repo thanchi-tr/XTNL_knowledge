@@ -14,6 +14,7 @@ import {
   editLiftSet,
   finishLift,
   logLiftSet,
+  readLift,
   removeLiftEntry,
   startLift,
 } from "@/app/actions/training";
@@ -52,7 +53,8 @@ export default async function ExercisePage() {
           view={view}
           actions={{ logWalk, deleteExercise, logSession, deleteSession }}
           lift={lift}
-          liftActions={{ startLift, addLiftEntry, removeLiftEntry, logLiftSet, confirmLiftSet, editLiftSet, deleteLiftSet, finishLift, discardLift, createMovement }}
+          liftActions={{ startLift, addLiftEntry, removeLiftEntry, logLiftSet, confirmLiftSet, editLiftSet, deleteLiftSet, finishLift, discardLift, createMovement, readLift }}
+          watchDay
         />
       </div>
     </div>

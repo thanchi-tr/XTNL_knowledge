@@ -1,0 +1,120 @@
+/**
+ * A check-in not saved yet, kept on this device (localStorage) so Back, a tab tap or a reload never costs what was
+ * typed. Check in only: Edit starts from its visit. Browser only, and every read and write is in a try/catch (storage
+ * may be off, full or blocked; the form works without it). Never in a URL and never sent anywhere.
+ *
+ * What is kept: the name, the address, the ratings and the summary; the date and time only once the user has changed
+ * it (or sent it), so a draft opened later never records the moment it was started as the moment of the visit. Photos
+ * are never kept. A draft that was sent and not answered (`sentName`) also keeps its key (clientId), its time and its
+ * location, exactly as sent: the visit may already be saved, and sending the same again answers that one visit.
+ * `sentLocal` is the time it was sent with, whatever the form's time is changed to later (isSameVisit).
+ *
+ * It goes on Cancel (unless it was sent and not answered), and by itself after PLACE_DRAFT_KEEP_MS untouched.
+ *
+ *   draftFrom(raw)            stored data checked field by field, or null when it holds nothing typed
+ *   readDraft · writeDraft    the stored draft (writing one with nothing typed removes it)
+ *   dropDraft()               removes it (Cancel)
+ *   clearDraftOf(clientId)    removes the draft that save sent, and no other
+ *   isSameVisit(sent, …)      whether what the form says now is still the visit that was sent
+ */
+import { dayKeyOf } from "@/lib/life-day";
+import { ADDRESS_MAX, NAME_MAX, SUMMARY_MAX, cleanLocation, cleanRatings, givenRatings, instantOfWallInput, isClientId, placeKeyOf, type PlaceLocation, type Ratings } from "@/lib/places";
+
+export const PLACE_DRAFT_KEY = "xtnl:places:checkin";
+/** As long as a work sheet's draft (work-draft.ts). */
+export const PLACE_DRAFT_KEEP_MS = 7 * 86_400_000;
+
+export interface FormDraft {
+  placeName: string;
+  address: string;
+  ratings: Ratings;
+  summary: string;
+  /** A datetime-local value the user chose or sent; null: the form's own now. */
+  visitedLocal: string | null;
+  location: PlaceLocation | null;
+  /** The place's name in a save whose answer never came; null when none was sent. */
+  sentName: string | null;
+  /** The date and time in that save; kept only with sentName. */
+  sentLocal: string | null;
+  /** That save's key; kept only with sentName. */
+  clientId: string | null;
+}
+
+/** Something typed or rated: what makes a draft worth keeping. */
+export function hasWords(d: Pick<FormDraft, "placeName" | "address" | "summary" | "ratings">): boolean {
+  return `${d.placeName}${d.address}${d.summary}`.trim().length > 0 || givenRatings(d.ratings).length > 0;
+}
+
+/**
+ * The form still names the visit that was sent: the same place, on the same life day. Another place, or the same place
+ * on another day, is another visit, and is never written over the one that may be saved.
+ */
+export function isSameVisit(sent: { name: string; local: string | null }, placeName: string, visitedLocal: string): boolean {
+  if (placeKeyOf(sent.name) !== placeKeyOf(placeName)) return false;
+  const then = instantOfWallInput(sent.local);
+  const now = instantOfWallInput(visitedLocal);
+  return !then || !now || dayKeyOf(then) === dayKeyOf(now);
+}
+
+export function draftFrom(raw: unknown): FormDraft | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const r = raw as Record<string, unknown>;
+  const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+  const time = (v: unknown) => (typeof v === "string" && instantOfWallInput(v) ? v : null);
+  const ratings = cleanRatings(r.ratings);
+  const sent = typeof r.sentName === "string" && isClientId(r.clientId);
+  const location = sent ? cleanLocation(r.location) : null;
+  const out: FormDraft = {
+    placeName: text(r.placeName, NAME_MAX),
+    address: text(r.address, ADDRESS_MAX),
+    ratings: ratings.ok ? ratings.value : { service: null, food: null, premises: null, parking: null },
+    summary: text(r.summary, SUMMARY_MAX),
+    visitedLocal: time(r.visitedLocal),
+    location: location?.ok ? location.value : null,
+    sentName: sent ? text(r.sentName, NAME_MAX) : null,
+    // A draft kept before sentLocal was: its own time is the one that was sent.
+    sentLocal: sent ? (time(r.sentLocal) ?? time(r.visitedLocal)) : null,
+    clientId: sent ? (r.clientId as string) : null,
+  };
+  return hasWords(out) ? out : null;
+}
+
+export function dropDraft(): void {
+  try {
+    window.localStorage.removeItem(PLACE_DRAFT_KEY);
+  } catch {
+    // Storage off: nothing is kept.
+  }
+}
+
+export function readDraft(now: number = Date.now()): FormDraft | null {
+  try {
+    const raw = window.localStorage.getItem(PLACE_DRAFT_KEY);
+    if (!raw) return null;
+    const kept = JSON.parse(raw) as { at?: unknown } | null;
+    if (typeof kept?.at !== "number" || now - kept.at > PLACE_DRAFT_KEEP_MS) {
+      dropDraft();
+      return null;
+    }
+    return draftFrom(kept);
+  } catch {
+    return null;
+  }
+}
+
+export function writeDraft(d: FormDraft, now: number = Date.now()): void {
+  try {
+    if (!hasWords(d)) {
+      window.localStorage.removeItem(PLACE_DRAFT_KEY);
+      return;
+    }
+    const sent = d.sentName !== null && d.clientId !== null;
+    window.localStorage.setItem(PLACE_DRAFT_KEY, JSON.stringify({ ...d, ...(sent ? {} : { location: null, sentName: null, sentLocal: null, clientId: null }), at: now }));
+  } catch {
+    // Storage off or full: nothing is lost from the screen.
+  }
+}
+
+export function clearDraftOf(clientId: string): void {
+  if (readDraft()?.clientId === clientId) dropDraft();
+}

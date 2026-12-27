@@ -350,7 +350,7 @@ const sideTpl = (id: string, expires: DayKey, over: Partial<BoardTemplate> = {})
   );
   check(
     "…the drawer offers no Defer… on a side quest (Abort… still drops it); the server reads its key",
-    /\{props\.onDefer && !completesItself\(t\.autoMetric\) && !row\.side && \(/.test(read("src/components/today/TaskDrawer.tsx")) && /captureKey: true,\s*\} satisfies Prisma\.TaskTemplateSelect;/.test(code("src/lib/task-decisions-server.ts")) && /captureKey: r\.captureKey \?\? null,/.test(code("src/lib/task-decisions-server.ts"))
+    /\{props\.onDefer && !completesItself\(t\.autoMetric\) && !row\.side && !partHabit && \(/.test(read("src/components/today/TaskDrawer.tsx")) && /captureKey: true,\s*\} satisfies Prisma\.TaskTemplateSelect;/.test(code("src/lib/task-decisions-server.ts")) && /captureKey: r\.captureKey \?\? null,/.test(code("src/lib/task-decisions-server.ts"))
   );
   const close = closeItemsOf({ must: b1.must, todayRows: b1.todayRows, today: WED, live: true });
   check("never on Close the day's list (it asks nothing of the day); an ordinary one-off still is", !close.some((i) => i.title === walk.title) && close.some((i) => i.title === chore.title) && !closeItemsOf({ must: b1.must, todayRows: b1.todayRows, today: WED, live: false }).some((i) => i.title === walk.title));

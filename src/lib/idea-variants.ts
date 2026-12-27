@@ -30,12 +30,12 @@ export function variantsAllowed(type: QuestionType | string): boolean {
 /** The variants as typed: trimmed, empty ones and repeats of the original or of each other dropped, VARIANTS_MAX at most. */
 export function cleanVariants(raw: unknown, original = ""): string[] {
   if (!Array.isArray(raw)) return [];
-  const seen = new Set([norm(original)]);
+  const seen = new Set([wordingKey(original)]);
   const out: string[] = [];
   for (const v of raw) {
     if (typeof v !== "string") continue;
     const t = v.trim().slice(0, VARIANT_MAX_CHARS).trim();
-    const k = norm(t);
+    const k = wordingKey(t);
     if (!t || seen.has(k)) continue;
     seen.add(k);
     out.push(t);
@@ -44,7 +44,8 @@ export function cleanVariants(raw: unknown, original = ""): string[] {
   return out;
 }
 
-const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+/** Two wordings with the same key are the same wording. */
+export const wordingKey = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 
 /** The original's prompt as the form shows it (the text a variant replaces). */
 export function promptOfQuestion(type: QuestionType | string, question: string): string {

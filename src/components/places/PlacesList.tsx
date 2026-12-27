@@ -9,9 +9,9 @@
  * filters what is already on the page: nothing is sent and nothing goes in the URL.
  *
  * States: not ready (the tables aren't on this database yet), the read failed (never drawn as an empty list), empty,
- * and no match. `initialQuery` and `initiallyOpen` are a fixture's (no match, a group opened); the page passes neither.
+ * and no match. `retry` is the page's Try again (PlacesRoutes), drawn when the read failed. `initialQuery` and `initiallyOpen` are a fixture's (no match, a group opened); the page passes neither.
  */
-import { useDeferredValue, useId, useMemo, useState } from "react";
+import { useDeferredValue, useId, useMemo, useState, type ReactNode } from "react";
 import type { DayKey } from "@/lib/life-day";
 import {
   PLACES_EMPTY,
@@ -80,7 +80,7 @@ function PlaceGroup({ entry, today, initiallyOpen = false }: { entry: Extract<Li
   );
 }
 
-export function PlacesList({ view, initialQuery = "", initiallyOpen = false }: { view: PlacesView; initialQuery?: string; initiallyOpen?: boolean }) {
+export function PlacesList({ view, retry, initialQuery = "", initiallyOpen = false }: { view: PlacesView; retry?: ReactNode; initialQuery?: string; initiallyOpen?: boolean }) {
   const id = useId();
   const [query, setQuery] = useState(initialQuery);
   const deferred = useDeferredValue(query);
@@ -100,6 +100,7 @@ export function PlacesList({ view, initialQuery = "", initiallyOpen = false }: {
       <div className="pl-page" data-state={view.failed ? "failed" : "not-ready"}>
         {head}
         <p className="t-body pl-note">{view.failed ? PLACES_LOAD_FAILED : PLACES_NOT_READY}</p>
+        {view.failed && retry && <div className="pl-acts">{retry}</div>}
       </div>
     );
   }

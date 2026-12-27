@@ -22,6 +22,7 @@ import { RANK_MATERIAL } from "@/lib/materials";
 import { depthOf } from "@/lib/skill-form";
 import { getSkill, type Skill } from "@/lib/skill-pool";
 import { RANK_META } from "@/lib/skill-visuals";
+import { mpFigure } from "@/components/home/sheet-math";
 import type { Requirement } from "./ladder";
 
 export interface UnlockInput {
@@ -73,16 +74,16 @@ export function buildUnlockEvent(i: UnlockInput): CelebrationEvent {
     epithet: `${paths} path · depth ${depth}`,
     lore: skill.flavour,
     grants,
-    cost: `Spent ${whole(skill.masteryCost)} MP · ${whole(i.balanceAfter)} left`,
+    cost: `Spent ${whole(skill.masteryCost)} MP · ${mpFigure(i.balanceAfter)} left`,
     cause: unlockCause(skill, i.requirements),
     amounts: [{ kind: "mp", value: -skill.masteryCost, label: "MP spent" }],
     material: RANK_MATERIAL[skill.rank],
     art: { type: "emblem", code: skill.code, rank: skill.rank, depth },
     href: `/skills/${attributeSlug(skill.attributes[0])}?emblem=${encodeURIComponent(skill.code)}`,
-    say: `${rankLabel} emblem unlocked: ${skill.name}. Spent ${whole(skill.masteryCost)} MP, ${whole(i.balanceAfter)} left.`,
+    say: `${rankLabel} emblem unlocked: ${skill.name}. Spent ${whole(skill.masteryCost)} MP, ${mpFigure(i.balanceAfter)} left.`,
   };
   const what: WhatMoved[] = [
-    { label: "Mastery points", value: `${whole(i.balanceBefore)} → ${whole(i.balanceAfter)}` },
+    { label: "Mastery points", value: `${mpFigure(i.balanceBefore)} → ${mpFigure(i.balanceAfter)}` },
     { label: "Emblems owned", value: `${i.ownedBefore} → ${i.ownedBefore + 1} of ${i.poolSize}` },
   ];
   const key = unlockDedupeKey(skill.code);

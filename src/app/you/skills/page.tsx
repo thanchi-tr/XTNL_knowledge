@@ -3,7 +3,7 @@ import { getCurrentUserId } from "@/lib/user";
 import { loadSkillsPage, type SkillsPageField } from "@/lib/competency-server";
 import { loadConditionBasis } from "@/lib/skill-decay-server";
 import { skillConditionOf, type Condition } from "@/lib/skill-decay";
-import { addSkill, addSuggestedSkill, archiveSkill, editSkill, linkRoadmapSkill } from "@/app/actions/competency";
+import { addSkill, addSuggestedSkill, archiveSkill, editSkill, linkRoadmapSkill, unarchiveSkill } from "@/app/actions/competency";
 import { ShellTitle } from "@/components/shell/ShellTitle";
 import { SectionHeader } from "@/components/ui/Tabs";
 import { CompetencyBoard } from "@/components/home/CompetencyBoard";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Skills" };
 export const dynamic = "force-dynamic";
 
 /** The page's writes (blueprint P5): the server actions, passed to the client board. */
-const SKILL_ACTIONS = { addSkill, addSuggestedSkill, editSkill, archiveSkill, linkRoadmapSkill };
+const SKILL_ACTIONS = { addSkill, addSuggestedSkill, editSkill, archiveSkill, unarchiveSkill, linkRoadmapSkill };
 
 /** A Field's level as the list shows it ("8.4"). */
 const levelText = (v: number) => (Math.floor(v * 10) / 10).toLocaleString("en-GB", { maximumFractionDigits: 1 });

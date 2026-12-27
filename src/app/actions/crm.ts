@@ -32,6 +32,11 @@ export interface CrmActionOptions {
   refresh?: boolean;
 }
 
+export interface AddCrmOptions extends CrmActionOptions {
+  /** The sheet's id for the new row (WorkDraft rowId): a second try never adds it twice. */
+  id?: string;
+}
+
 async function run<T>(label: string, opts: CrmActionOptions | undefined, fn: (userId: string) => Promise<CrmResult<T>>): Promise<CrmResult<T>> {
   try {
     const res = await fn(getCurrentUserId());
@@ -53,8 +58,8 @@ export async function setCustomerStatus(customerId: string, status: CustomerStat
   return run("setCustomerStatus", opts, (userId) => setCustomerStatusCore(userId, customerId, status));
 }
 
-export async function addCustomerCheck(customerId: string, input: CheckInput, opts?: CrmActionOptions): Promise<CrmResult<{ id: string }>> {
-  return run("addCustomerCheck", opts, (userId) => addCheckCore(userId, customerId, input));
+export async function addCustomerCheck(customerId: string, input: CheckInput, opts?: AddCrmOptions): Promise<CrmResult<{ id: string }>> {
+  return run("addCustomerCheck", opts, (userId) => addCheckCore(userId, customerId, input, undefined, undefined, opts?.id));
 }
 
 export async function editCustomerCheck(checkId: string, input: CheckInput, opts?: CrmActionOptions): Promise<CrmResult<{ id: string }>> {
@@ -70,8 +75,8 @@ export async function restoreCustomerCheck(checkId: string, opts?: CrmActionOpti
 }
 
 /** Starts a task collection for a customer (optionally for one of their orders). Answers it, for the sheet to pick. */
-export async function createTaskCollection(customerId: string, input: CollectionInput, opts?: CrmActionOptions): Promise<CrmResult<{ id: string; name: string }>> {
-  return run("createTaskCollection", opts, (userId) => createCollectionCore(userId, customerId, input));
+export async function createTaskCollection(customerId: string, input: CollectionInput, opts?: AddCrmOptions): Promise<CrmResult<{ id: string; name: string }>> {
+  return run("createTaskCollection", opts, (userId) => createCollectionCore(userId, customerId, input, undefined, opts?.id));
 }
 
 export async function editTaskCollection(collectionId: string, input: CollectionInput, opts?: CrmActionOptions): Promise<CrmResult<{ id: string }>> {

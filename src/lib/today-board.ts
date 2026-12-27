@@ -15,7 +15,7 @@
  * unparseable rule falls back to a one-off, a missing stat to zero.
  */
 import type { TaskStyle } from "./task-style";
-import { paidByStepsOf, stepsAllowed, type Subtask, type SubtaskDay } from "./subtasks";
+import { isPartPaid, paidByStepsOf, restShareOf, stepsAllowed, wholeTickReceipt, type Subtask, type SubtaskDay } from "./subtasks";
 import { addDays, daysBetween, dayKeyOf, weekdayOf, LIFE_TZ, DAY_START_HOUR, type DayKey } from "./life-day";
 import type {
   ActivityInput,
@@ -340,7 +340,7 @@ export interface PaidRecord {
 export interface BoardData {
   /** Each template's chosen icon and colour (task-style-server loadTaskStyles); absent or missing: the defaults. */
   styles?: Record<string, TaskStyle>;
-  /** Each template's steps and the ones ticked today (subtasks-server loadSubtasks); absent: no task has steps. */
+  /** Each template's steps and the ones ticked today, a one-off's on any day (subtasks-server loadSubtasks); absent: no task has steps. */
   subtasks?: Record<string, SubtaskDay>;
   today: DayKey;
   yesterday: DayKey;
@@ -584,6 +584,8 @@ export interface PlanInput {
   makeUp?: boolean;
   /** A task broken into steps: the steps ticked of all (life-grade priceTask: K = done ÷ total on a full completion). */
   steps?: StepShare | null;
+  /** This share finishes the task: a one-off whose earlier days paid the rest of it (subtasks.ts restShareOf). */
+  finishes?: boolean;
   /**
    * Momentum (momentum.md §A.4, §A.5, §B.3): the perks, the frog, the tick's
    * instant and (on the server's payment only) the sealed roll. Absent, or a
@@ -660,10 +662,10 @@ const msOf = (at: Date | string | number): number => (typeof at === "number" ? a
  * the same, and a step tick only once it completes the task (M and X apply,
  * and the row is a chain link and counts toward k and the 3-a-day cap).
  */
-export function momentumReachOf(p: Pick<PlanInput, "mvv" | "auto" | "makeUp" | "steps" | "session"> & { mode: LifePayMode }): { paying: boolean; qualifies: boolean } {
+export function momentumReachOf(p: Pick<PlanInput, "mvv" | "auto" | "makeUp" | "steps" | "finishes" | "session"> & { mode: LifePayMode }): { paying: boolean; qualifies: boolean } {
   const share = p.mode === "FULL" ? stepShareOf(p.steps) : null;
   const paying = p.mode === "FULL" && !p.session && !p.auto && !p.makeUp && (!share || share.done > 0);
-  return { paying, qualifies: paying && (!share || share.done === share.total) };
+  return { paying, qualifies: paying && (!share || share.done === share.total || !!p.finishes) };
 }
 
 /**
@@ -1362,6 +1364,8 @@ export interface BoardRow {
   pendingNext?: PendingNext | null;
   /** Its steps (subtasks), on today's rows only; absent or null: no steps. */
   steps?: RowSteps | null;
+  /** An open one-off whose steps paid a part of it on another day, whether or not the row shows steps. Absent: no part. */
+  partPaid?: true;
   /**
    * A today row whose task can still be ticked for yesterday (yesterdayBookable, not done or judged yesterday): the
    * drawer's and the Yesterday sheet's "Did it yesterday", with what it pays against yesterday's ledger.
@@ -1402,14 +1406,21 @@ export interface RowPages {
   target: number | null;
 }
 
-/** A row's steps: the list, the ones ticked today, and how the ticks pay (src/lib/subtasks.ts). */
+/** A row's steps: the list, the ones ticked (today, or for a one-off on any day so far), and how the ticks pay (src/lib/subtasks.ts). */
 export interface RowSteps {
   items: Subtask[];
   done: string[];
-  /** Paid by its steps for a part (not every step): the row stays open, its tick finishes the rest. */
+  /** Paid today by its steps for a part, and not finished: the row stays open, its tick finishes the rest. */
   partial: boolean;
   /** Paid by a whole tick (Done, the minimum, a make-up): the steps are a checklist only. */
   checklist: boolean;
+  /** An open one-off's: the share of its price other days paid through its steps (SubtaskDay.before). Absent: none. */
+  before?: number;
+}
+
+/** A row whose steps paid a part of it already, today or on an earlier day: only the rest is left, never its minimum. */
+export function partDone(r: Pick<BoardRow, "steps" | "partPaid">): boolean {
+  return !!r.partPaid || (!!r.steps && (r.steps.partial || !!r.steps.before));
 }
 
 export interface GoalCard {
@@ -1656,7 +1667,8 @@ function upcomingPlace(day: DayKey, today: DayKey, word: "next" | "from"): Board
  *   done       a one-off done today (or recorded for yesterday this
  *              morning), a habit done today
  *   must       compulsory and due today
- *   planned    a one-off due today, carried, or a deadline within two days
+ *   planned    a one-off due today, carried, a deadline within two days, or
+ *              one moved to today (or put off to a day that has come)
  *   habits     a repeating task due today (a TARGET still short of target)
  *   later      a one-off planned for, or put off to, a later day
  *   upcoming   a repeating task not due today ('Coming up'), or one not
@@ -1682,11 +1694,15 @@ export function placementOf(t: BoardTemplate, ctx: PlaceContext): Placement {
 
   if (!rule) {
     // One-offs. Done today (or recorded for yesterday this morning) stays on
-    // the board ticked, so it can be undone; done earlier is gone.
-    const doneInst = insts.find(
-      (i) => isDoneStatus(i.status) && (i.day === today || (i.day === yesterday && i.source === "record-yesterday"))
-    );
+    // the board ticked, so it can be undone; done earlier is gone. One whose
+    // steps paid a part is not done (completedAt is not set): it keeps its own
+    // place, so 'Tomorrow' takes it off today like any other.
+    const doneInst = t.completedAt
+      ? insts.find((i) => isDoneStatus(i.status) && (i.day === today || (i.day === yesterday && i.source === "record-yesterday")))
+      : undefined;
     if (t.completedAt && !doneInst) return only({ lane: "done", label: "Done" });
+    // Yesterday takes no record once its steps paid a part of it, then or today: the rest is ticked on today's row.
+    const forYesterday = yesterdayRecordable(t, null, yesterday, null) && !insts.some((i) => (i.day === yesterday || i.day === today) && isDoneStatus(i.status));
     // A side quest (blueprint P31): its deadline is its expiry, said as one ('Side quest · expires Fri'), never late.
     const sideDay = sideExpiresOf(t);
     const due = sideDay ? { label: sideLabelOf(sideDay, today), late: false, carriedFrom: null } : dueLabelOf(t, today);
@@ -1700,7 +1716,7 @@ export function placementOf(t: BoardTemplate, ctx: PlaceContext): Placement {
     // A side quest past its expiry (D35): gone from today at no cost, never late, never counted, its tick refused
     // (completionBlockOf). Yesterday's record window still holds one that expired yesterday, as it holds any deadline.
     if (sideDay && sideDay < today) {
-      const rows: PlacedRow[] = yesterdayRecordable(t, null, yesterday, null) ? [{ lane: "yesterday", day: yesterday, extra: { dueLabel: `${SIDE_LABEL} · by yesterday` } }] : [];
+      const rows: PlacedRow[] = forYesterday ? [{ lane: "yesterday", day: yesterday, extra: { dueLabel: `${SIDE_LABEL} · by yesterday` } }] : [];
       return only(PLACE_SIDE_EXPIRED, { rows });
     }
     // Put off to a later day: off the board until then, deadline untouched.
@@ -1719,14 +1735,15 @@ export function placementOf(t: BoardTemplate, ctx: PlaceContext): Placement {
       const rows: PlacedRow[] = [];
       // Due yesterday: late if done now, but still on time if it was done
       // yesterday and only the tick is late — the record window's promise.
-      if (yesterdayRecordable(t, null, yesterday, null)) rows.push({ lane: "yesterday", day: yesterday, extra: { dueLabel: "by yesterday" } });
+      if (forYesterday) rows.push({ lane: "yesterday", day: yesterday, extra: { dueLabel: "by yesterday" } });
       // A side quest's place is its own words ('Side quest · expires Fri'), so the capture toast says it too.
       const planned: BoardPlace = sideDay && due.label ? { lane: "planned", label: due.label } : PLACE_PLANNED;
       if (gap <= 0) {
         rows.push({ lane: t.compulsory ? "must" : "today", day: today, extra: { dueLabel: due.label, late: due.late } });
         return only(t.compulsory ? PLACE_MUST : planned, { rows });
       }
-      if (gap <= DEADLINE_LOOKAHEAD_DAYS) {
+      // Near its day, or planned for a day that has come ('Move to today', a put-off that is over): today asks for it.
+      if (gap <= DEADLINE_LOOKAHEAD_DAYS || t.planDay) {
         rows.push({ lane: "today", day: today, extra: { dueLabel: due.label } });
         return only(planned, { rows });
       }
@@ -2016,7 +2033,7 @@ export function buildBoard(data: BoardData, ops: readonly BoardOp[] = [], nowMs?
     const strength = rule && stats ? (doneToday ? stats.strength.ifDone : stats.strength.before) : null;
     const streakDays = rule && stats ? (day === today ? stats.streak.before.days : stats.streakDaysYesterday) : 0;
     const auto = day === today ? autoStateOf(t, counts) : null;
-    const projection = planCompletion({ template: t, day, today, slot, ledger: ledgerFor(d, day), streakDays, momentum: projectionMomentumOf(d, t, ledgerFor(d, day)), proof: proofFactsOf(d), streak: planStreakOf(d, day) }).receipt;
+    const projection = planCompletion({ template: t, day, today, slot, ledger: ledgerFor(d, day), streakDays, ...restStepsOf(d, t), momentum: projectionMomentumOf(d, t, ledgerFor(d, day)), proof: proofFactsOf(d), streak: planStreakOf(d, day) }).receipt;
     // Proof of work (P23): a proof row's tick needs its minutes or a timer; its open timer rides on today's row only
     // (proof.ts timerBelongsTo: today's, or one still running across 04:00). A Record yesterday row has none: a timer
     // can only time today, and today's never counts for yesterday.
@@ -2028,13 +2045,14 @@ export function buildBoard(data: BoardData, ops: readonly BoardOp[] = [], nowMs?
     const sideDay = sideExpiresOf(t);
     const sideRow: RowSide | null = sideDay ? { expiresDay: sideDay } : null;
     let state: RowState = done.length > 0 ? "done" : skipped ? "skipped" : "open";
-    // Steps (today only): ticked steps that paid a part keep the row open, its tick finishing the rest.
+    // Steps (today only): ticked steps that paid a part keep the row open, its tick finishing the rest. Until then
+    // yesterday is not on offer: a part of it was done today.
     const sub = day === today && stepsAllowed(t) ? d.subtasks?.[t.id] : undefined;
     const paidRow = latestDone ? (d.paid[latestDone.id] ?? null) : null;
     const paidSteps = paidByStepsOf(paidRow?.receipt ?? null);
     const steps: RowSteps | null =
       sub && sub.items.length > 0
-        ? { items: sub.items, done: sub.done, partial: !!paidSteps && paidSteps.done < paidSteps.total, checklist: done.length > 0 && !paidSteps }
+        ? { items: sub.items, done: sub.done, partial: isPartPaid({ recurring: !!rule, completed: !!t.completedAt }, paidSteps), checklist: done.length > 0 && !paidSteps, ...(sub.before && !t.completedAt ? { before: sub.before } : {}) }
         : null;
     if (steps?.partial && state === "done") state = "open";
     // A forgotten tick: today's row can book yesterday too, when the server would.
@@ -2042,6 +2060,7 @@ export function buildBoard(data: BoardData, ops: readonly BoardOp[] = [], nowMs?
     const recordYesterday =
       day === today &&
       lane !== "yesterday" &&
+      !steps?.partial &&
       !(!rule && t.completedAt) &&
       !mustDecidedOn(t.id, yesterday) &&
       !onYesterday.some((i) => isDoneStatus(i.status) || SETTLED_STATUSES.has(i.status)) &&
@@ -2054,6 +2073,7 @@ export function buildBoard(data: BoardData, ops: readonly BoardOp[] = [], nowMs?
               slot: 0,
               ledger: ledgerFor(d, yesterday),
               streakDays: rule && stats ? stats.streakDaysYesterday : 0,
+              ...restStepsOf(d, t),
               momentum: projectionMomentumOf(d, t, ledgerFor(d, yesterday)),
               proof: proofFactsOf(d),
               streak: planStreakOf(d, yesterday),
@@ -2100,6 +2120,7 @@ export function buildBoard(data: BoardData, ops: readonly BoardOp[] = [], nowMs?
           : null,
       pendingNext: pendingNextOf(t, today),
       steps,
+      ...(!rule && !t.completedAt && d.subtasks?.[t.id]?.before ? { partPaid: true as const } : {}),
       recordYesterday,
       deferNote: day === today ? deferNoteOf(decisions[t.id], today, nowMs) : null,
       // Proof of work (P23): only while BoardData.proof is sent, so every row before the launch is exactly as before.
@@ -2244,12 +2265,13 @@ function owedNow(owed: readonly OwedCard[], ledger: DayLedger, today: DayKey): O
  * not a study task, and not a deadline due today or already past (moving
  * it cannot make it any less late, so the tile never suggests it). Ties go
  * to the longer card, which frees more time. Never a side quest (P31): it
- * asks nothing of the day, and moving it would only outlive its expiry.
+ * asks nothing of the day, and moving it would only outlive its expiry. Nor a
+ * habit whose steps paid a part today: its move is a skip, and it is kept.
  */
 export function cheapestMovable(rows: readonly BoardRow[]): BoardRow | null {
   let best: BoardRow | null = null;
   for (const r of rows) {
-    if (r.state !== "open" || r.template.compulsory || r.auto || r.side) continue;
+    if (r.state !== "open" || r.template.compulsory || r.auto || r.side || (r.steps?.partial && ruleOf(r.template))) continue;
     if (r.template.dueKind === "DEADLINE" && r.template.dueDay && r.template.dueDay <= r.day) continue;
     if (
       !best ||
@@ -2278,10 +2300,22 @@ export function projectRow(data: BoardData, r: BoardRow, opts: { minutes?: numbe
     mvv: opts.mvv,
     ledger: ledgerFor(data, r.day),
     streakDays: r.streakDays,
+    ...restStepsOf(data, r.template),
     momentum: projectionMomentumOf(data, r.template, ledgerFor(data, r.day)),
     proof: proof && opts.wall != null ? { ...proof, wall: opts.wall } : proof,
     streak: planStreakOf(data, r.day),
   }).receipt;
+}
+
+/**
+ * What finishing a one-off prices when its steps already paid a part of it on other days (SubtaskDay.before): the rest,
+ * as the server pays it. Nothing for every other task, whose price is then exactly the plain one.
+ */
+export function restStepsOf(data: Pick<BoardData, "subtasks">, t: Pick<BoardTemplate, "id" | "recurrence">): Pick<PlanInput, "steps" | "finishes"> {
+  const s = ruleOf(t) ? undefined : data.subtasks?.[t.id];
+  if (!s?.before) return {};
+  const total = Math.max(1, s.items.length);
+  return { steps: restShareOf({ done: total, total, before: s.before }), finishes: true };
 }
 
 /** A projection's proof facts (P23): the launch day only (no wall-clock bound: the server's payment reads it); null while BoardData.proof is absent. */
@@ -2650,12 +2684,13 @@ export function applyOps(data: BoardData, ops: readonly BoardOp[]): BoardData {
       mvv: op.mvv,
       ledger,
       streakDays: stats ? (op.day === d.today ? stats.streak.before.days : stats.streakDaysYesterday) : 0,
+      ...restStepsOf(d, t),
       // Momentum: priced at the tap (S and M; a crit only ever comes back on the server's receipt).
       ...(d.momentum ? { momentum: { launchDay: d.momentum.launchDay, perks: d.momentum.perks, frogTemplateId: d.momentum.frogTemplateId, at: op.at } } : {}),
       // The streak multiplier (P29): the same d the row projected.
       ...(d.streak ? { streak: planStreakOf(d, op.day) } : {}),
     });
-    const receipt = op.receipt ?? plan.receipt;
+    const receipt = op.receipt ?? wholeTickReceipt(plan.receipt);
     const instanceId = op.instanceId ?? `opt:${op.id}`;
     const eventId = `opt-ev:${op.id}`;
     d.instances = d.instances.filter((i) => !(i.templateId === t.id && i.day === op.day && i.slot === op.slot));

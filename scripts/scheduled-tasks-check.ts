@@ -79,6 +79,7 @@ import {
   focusParamOf,
   logActionOf,
   nextBannerInMs,
+  nextWorkChangeMs,
   prunedShown,
   reminderLinesOf,
   reminderStateOf,
@@ -97,6 +98,8 @@ import {
   type BannerTask,
   type DueScheduled,
   type ScheduledView,
+  allDayPassed,
+  reminderPassed,
 } from "../src/lib/scheduled-tasks";
 import {
   PHONE_MIN_DIGITS,
@@ -136,7 +139,9 @@ import { CUSTOMER_ACTIONS, CUSTOMER_ACTION_ICON, CUSTOMER_ACTION_LABEL, INTERACT
 import { TASK_ICONS } from "../src/lib/task-style";
 import { WORK_BOARD_ARCHIVED, WORK_BOARD_GONE, workBoardHref, workTasksHref } from "../src/lib/work-boards";
 import { activeSub, subsOf, titleFor, workSectionOf, workSubsOf } from "../src/components/shell/nav";
-import { WORK_LAYOUT, actsWidth, bandSearchWidth, contentWidth, rowBodyWidth, subnavWidth } from "../src/components/work/work-layout";
+import { MENU_GAP, WORK_LAYOUT, actsWidth, bandSearchWidth, contentWidth, menuGoesUp, rowBodyWidth, subnavWidth } from "../src/components/work/work-layout";
+import { addOnce, isTaken, newRowId, onceIdOf } from "../src/lib/work-once";
+import { DRAFT_KEEP_MS, DRAFT_PREFIX, draftChanges, draftRowId, dropDraft, isRef, mergeDraft, pruneDrafts, readDraft, writeDraft } from "../src/components/work/work-draft";
 import { contrast, deltaE, parseColor, wash, type Rgb } from "../src/app/dev/style/color-lab";
 
 let passed = 0;
@@ -283,6 +288,19 @@ function rules() {
     [min(60).toISOString(), syd("2026-10-20T18:00").toISOString(), syd("2026-10-21T09:00").toISOString(), syd("2026-10-26T09:00").toISOString(), min(10).toISOString()]
   );
   const late = syd("2026-10-20T19:00");
+  const iso = (s: string) => syd(s).toISOString();
+  const nextAt = (now: string, tasks: { dueAt: string; allDay: boolean; done: boolean }[]) => {
+    const t = nextWorkChangeMs(tasks, syd(now), TZ);
+    return t === null ? null : new Date(t).toISOString();
+  };
+  const timed = [{ dueAt: iso("2026-10-20T14:00"), allDay: false, done: false }, { dueAt: iso("2026-10-20T11:00"), allDay: false, done: true }, { dueAt: iso("2026-10-20T10:30"), allDay: true, done: false }, { dueAt: iso("2026-10-21T02:00"), allDay: false, done: false }, { dueAt: iso("2026-10-21T09:00"), allDay: false, done: false }];
+  eq(
+    "clock: an open page is next stale when an open timed task's time passes, or at 18:00 (no 'this evening' any more); a done or all-day task never, nor tomorrow's",
+    [nextAt("2026-10-20T10:00", timed), nextAt("2026-10-20T14:00", timed), nextAt("2026-10-20T19:00", timed), nextAt("2026-10-21T02:00", timed), nextAt("2026-10-20T10:00", [])],
+    [iso("2026-10-20T14:00"), iso("2026-10-20T18:00"), iso("2026-10-21T02:00"), null, iso("2026-10-20T18:00")]
+  );
+  check("clock: once it passes, the task is overdue where it was today", sectionOfTask({ dueAt: iso("2026-10-20T14:00"), allDay: false, doneAt: null }, syd("2026-10-20T13:59"), TZ) === "today" && sectionOfTask({ dueAt: iso("2026-10-20T14:00"), allDay: false, doneAt: null }, syd("2026-10-20T14:01"), TZ) === "overdue");
+  drafts();
   check("snooze: after 18:00 'this evening' is gone from the menu", snoozeTarget("evening", late, TZ) === null && !snoozePresetsOf(late, TZ).some((p) => p.preset === "evening") && snoozePresetsOf(NOW, TZ).map((p) => p.preset).join() === SNOOZE_MENU.join());
   check("snooze: at 01:30 Wed (still Tuesday's life day) 'tomorrow' is Wed 09:00; on a Monday 'next Monday' is a week on", snoozeTarget("tomorrow", syd("2026-10-21T01:30"), TZ)?.toISOString() === syd("2026-10-21T09:00").toISOString() && snoozeTarget("monday", syd("2026-10-26T12:00"), TZ)?.toISOString() === syd("2026-11-02T09:00").toISOString());
 
@@ -437,9 +455,10 @@ class MemDb implements ScheduledDb {
     const r = this.rows.find((x) => x.userId === userId && (kind === "callback" ? x.legacyCallBackId : x.legacyCustomerTaskId) === legacyId);
     return r ? { id: r.id, boardId: r.boardId, customerId: r.customerId } : null;
   }
-  async insert(row: Omit<ScheduledRow, "id" | "remindSentAt" | "doneAt" | "archivedAt">) {
-    const id = `st${String(++this.seq).padStart(3, "0")}`;
-    this.rows.push({ ...row, id, remindSentAt: null, doneAt: null, archivedAt: null, legacyCallBackId: null, legacyCustomerTaskId: null });
+  async insert(row: Omit<ScheduledRow, "id" | "remindSentAt" | "doneAt" | "archivedAt"> & { remindSentAt?: Date | null }, given?: string | null) {
+    if (given && this.rows.some((r) => r.id === given)) throw Object.assign(new Error("Unique constraint failed"), { code: "P2002" });
+    const id = given ?? `st${String(++this.seq).padStart(3, "0")}`;
+    this.rows.push({ ...row, id, remindSentAt: row.remindSentAt ?? null, doneAt: null, archivedAt: null, legacyCallBackId: null, legacyCustomerTaskId: null });
     return { id };
   }
   async patch(userId: string, id: string, where: PatchWhere, data: ScheduledWrite) {
@@ -570,6 +589,42 @@ async function cores() {
   eq("agenda focus: ?task=<id>; ?task=<old customer task id>; ?callback=<old call back id>; another tab's or an unknown one is said; none", [focus(byId), focus(byTaskLegacy), focus(byCallBack), focus(foreign), focus(unknown), focus(none)], [[id, false], [id, false], [lid, false], [null, true], [null, true], [null, false]]);
   eq("agenda: an unknown or another user's tab is gone; an archived one says so", [(await loadAgenda(U, "zz", { now: NOW }, db)).kind, (await loadAgenda(U, "wbTheirs", { now: NOW }, db)).kind, (await loadAgenda(U, "wbOld", { now: NOW }, db)).kind], ["gone", "gone", "archived"]);
   eq("?task= on a customer page resolves an old customer task's id too", [(await resolveTaskParam(U, "ctOld", db))?.id, await resolveTaskParam(U, "nope", db)], [id, null]);
+
+  // Sent twice (the answer to the first try was lost): one task, with what was typed last.
+  const once = newRowId();
+  const before = db.rows.length;
+  const first = await createScheduledCore(U, "wb1", input({ title: "Ring Bob" }), db, NOW, once);
+  const second = await createScheduledCore(U, "wb1", input({ title: "Ring Bob back" }), db, NOW, once);
+  check("sent twice under one id: added once, the second try's words over the first", first.ok && second.ok && first.value.id === once && second.value.id === once && db.rows.length === before + 1 && db.rows.find((r) => r.id === once)?.title === "Ring Bob back");
+  const theirs = await createScheduledCore("u2", "wbTheirs", input({ title: "Mine now" }), db, NOW, once);
+  check("sent twice: another user's id reaches nothing of theirs", !theirs.ok && db.rows.length === before + 1 && db.rows.find((r) => r.id === once)?.title === "Ring Bob back");
+  const odd = await createScheduledCore(U, "wb1", input(), db, NOW, "st001");
+  check("an id that is not a sheet's own is not used (a new one is made; no row is reached by it)", odd.ok && odd.value.id !== "st001" && db.rows.length === before + 2);
+
+  eq("the sheet's word: 09:00 today has gone by, tomorrow's has not, and a day not picked yet is neither", [allDayPassed("2026-10-20", NOW), allDayPassed("2026-10-21", NOW), allDayPassed("", NOW), allDayPassed("2026-1", NOW)], [true, false, false, false]);
+
+  // All day, saved after its 09:00 (NOW is 15:00 on 20 Oct): no push the moment it is saved.
+  const day = (d: string, over: Record<string, unknown> = {}) => input({ title: "All day", when: d, allDay: true, ...over });
+  const at = async (raw: unknown) => {
+    const r = await createScheduledCore(U, "wb1", raw, db, NOW);
+    return db.rows.find((x) => x.id === (r.ok ? r.value.id : ""))!;
+  };
+  const late = await at(day("2026-10-20"));
+  const ahead = await at(day("2026-10-21"));
+  const quiet = await at(day("2026-10-20", { remind: false }));
+  const timed = await at(input({ when: "2026-10-20T09:00" }));
+  const due = (r: typeof late) => scheduledRemindDue(r, NOW);
+  eq("all day: saved for today after 09:00 the dispatcher does not send it at once; for tomorrow it waits; a time picked is as before", [due(late), reminderPassed(late), ahead.remindSentAt, due(timed), quiet.remindSentAt], [false, true, null, true, null]);
+  await editScheduledCore(U, late.id, day("2026-10-21"), db, NOW);
+  check("all day: moved to a day ahead, its reminder is armed again", late.remindSentAt === null && !reminderPassed(late));
+  await editScheduledCore(U, late.id, day("2026-10-20"), db, NOW);
+  check("all day: moved back to today after 09:00, it is not sent at once", reminderPassed(late) && !due(late));
+  await editScheduledCore(U, quiet.id, day("2026-10-20"), db, NOW);
+  check("all day: its reminder turned on after 09:00 is not sent at once", reminderPassed(quiet) && !due(quiet));
+  const armed = await createScheduledCore(U, "wb1", day("2026-10-20", { title: "Armed" }), db, new Date(NOW.getTime() - 8 * 3_600_000));
+  const armedRow = db.rows.find((x) => x.id === (armed.ok ? armed.value.id : ""))!;
+  await editScheduledCore(U, armedRow.id, day("2026-10-20", { title: "Armed, renamed" }), db, NOW);
+  check("all day: one armed before 09:00 and not sent yet is still to be sent after another field is edited", armedRow.title === "Armed, renamed" && armedRow.remindSentAt === null && due(armedRow));
 
   // The due route.
   const res = await handleDueRequest({ userId: () => U, now: () => NOW, load: async (u, n) => [{ id: `for-${u}`, boardId: "wb1", boardName: "B", title: n.toISOString(), channel: "CALL", dueAt: n.toISOString(), allDay: false, customer: null }] });
@@ -704,6 +759,33 @@ async function wiring() {
   const rcss = read("src/components/work/reminders.css");
   check("banner css: above the tab bar on a phone (clear of the capture button), top right from 600, under the toasts, motion only when Full", /bottom: calc\(var\(--tabbar-h\) \+ 12px \+ env\(safe-area-inset-bottom\)\)/.test(rcss) && /left: 12px; right: 12px;/.test(rcss) && /@media \(min-width: 600px\) \{ \.wrm \{ left: auto; right: 20px; bottom: auto; top: calc\(var\(--topbar-h\) \+ 12px\); width: 380px; \} \}/.test(rcss) && /z-index: calc\(var\(--z-toast\) - 1\)/.test(rcss) && /html\[data-motion="full"\] \.wrm-card\[data-fresh\]/.test(rcss) && /prefers-reduced-motion: reduce/.test(rcss));
 
+  check("banner: an answer takes out what is no longer due as it was; a failed or offline read changes nothing; a change on this page asks at once", /if \(!res\.ok\) return;/.test(wr) && /if \(!Array\.isArray\(list\)\) return;\s*setTasks\(list\);\s*setStack\(\(s\) => \(s\.length > 0 \? stillDue\(s, list\) : s\)\);/.test(wr) && /addEventListener\(TASKS_CHANGED, onBack\)/.test(wr) && /removeEventListener\(TASKS_CHANGED, onBack\)/.test(wr));
+  check("banner: a refusal is said under the task it was for", /line\?\.id === head\.id && <span className="wrm-line">/.test(wr));
+  const acts = code(read("src/components/work/useScheduledActions.ts"));
+  const taskSheet = code(read("src/components/work/ScheduledTaskSheet.tsx"));
+  check("banner: Done, Snooze, open again (the rows), every save, Done and Archive (the sheet) and an Undo tell it (tasks-changed.ts)", /if \(!res\.ok\) \{[\s\S]*?return;\s*\}\s*tellTasksChanged\(\);/.test(acts) && /function finish\(\) \{\s*draft\.discard\(\);\s*closeScheduledSheet\(\);\s*tellTasksChanged\(\);/.test(taskSheet) && /if \(res\.ok\) \{\s*tellTasksChanged\(\);/.test(code(read("src/components/work/undo.ts"))));
+
+  // The clock: an open work page moves on by itself.
+  const workHeader = code(read("src/components/work/WorkHeader.tsx"));
+  const clock = code(read("src/components/work/useWorkClock.ts"));
+  check("clock: the frame (every work page) asks again when a task's time passes, at 18:00 and at the 04:00 day turn, never while a sheet is open", /useDayTurn\(todayKey\(new Date\(nowIso\)\), hold\);\s*useWorkClock\(timed, nowIso, hold\);/.test(workHeader) && /const hold = useWorkHold\(\) \|\| menuOpen;/.test(workHeader));
+  check("clock: a timer on screen, and on coming back; never offline (a failed refresh would load the whole page anew), never in a loop", /window\.setTimeout\(look,/.test(clock) && /addEventListener\("visibilitychange", look\)/.test(clock) && /navigator\.onLine === false/.test(clock) && /times >= ASKS_MAX\) return;/.test(clock) && /router\.refresh\(\);/.test(clock));
+
+  // The sheet: nothing typed is lost, and it never opens by itself.
+  const store = code(read("src/components/work/work-store.ts"));
+  check("sheet: it closes with the page under it and is forgotten when the frame goes, so it never opens by itself on the next visit", /useEffect\(\(\) => closeScheduledSheet, \[pathname\]\);\s*useEffect\(\(\) => clearScheduledSheet, \[\]\);/.test(taskSheet) && /export function clearScheduledSheet\(\): void \{\s*if \(state\.sheet\) emit\(\{ \.\.\.state, sheet: null \}\);/.test(store));
+  check("sheet: what is typed is a draft until it is saved, said over the form; its Settings link opens beside the app, not over it", /useWorkDraft<TaskForm>\(taskDraftKey\(board\.id, req\)/.test(taskSheet) && /<DraftNote/.test(taskSheet) && /href="\/settings#notifications" target="_blank" rel="noopener"/.test(taskSheet));
+  const doneFn = taskSheet.slice(taskSheet.indexOf("function markDone("), taskSheet.indexOf("function reopen("));
+  const reopenFn = taskSheet.slice(taskSheet.indexOf("function reopen("), taskSheet.indexOf("function archive("));
+  const archiveFn = taskSheet.slice(taskSheet.indexOf("function archive("), taskSheet.indexOf("const titleId"));
+  check("sheet: Mark done (and Open again) saves what was typed first, and stops with the reason when it can't", [doneFn, reopenFn].every((f) => /const u = unsaved\(\);\s*if \(u && "error" in u\) \{\s*setError\(u\.error\);\s*return;/.test(f) && f.indexOf("if (!(await saveFirst(u))) return;") > 0) && doneFn.indexOf("saveFirst(u)") < doneFn.indexOf("doneScheduledTask(") && reopenFn.indexOf("saveFirst(u)") < reopenFn.indexOf("reopenScheduledTask("));
+  check("sheet: Archive saves what it can, is never held back by a field that is wrong, and says when the last changes were not saved (their draft stays)", /if \(u\) kept = !\("error" in u\) && \(await write\(u\)\)\.ok;/.test(archiveFn) && !/saveFirst/.test(archiveFn) && /Your last changes were not saved\./.test(archiveFn) && /if \(kept\) finish\(\);\s*else \{\s*closeScheduledSheet\(\);/.test(archiveFn));
+  check("sheet: the log goes to the customer chosen now, not the one it was opened with", /\{edit && !done && customer && logOpen && \(/.test(taskSheet) && /customer \? toggleLog\(\) : markDone\(false\)/.test(taskSheet) && /log, now\./.test(taskSheet) && !/edit\.customer \?/.test(taskSheet));
+  check("sheet: Mark done moves the focus to the log block it opens at the top (off again, it stays)", /function toggleLog\(\) \{\s*setLogOpen\(!logOpen\);\s*if \(!logOpen\) focusSoon\(`\$\{ids\}-log`\);/.test(taskSheet) && /<Switch id=\{`\$\{ids\}-log`\} checked=\{logOn\}/.test(taskSheet));
+  check("sheet: an all-day task whose 09:00 has passed says so; its reminder is never called sent, here or in its row", /remind && allDayPassed\(day, openedAt\) \? "The day only\. Its 09:00 has passed: for a reminder, turn this off and pick a time\."/.test(taskSheet) && /edit\?\.remindSentAt && !reminderPassed\(edit\) && remind/.test(taskSheet) && /task\.remind && !done && !reminderPassed\(task\) && \(/.test(code(read("src/components/work/ScheduledRow.tsx"))));
+  check("banner: an all-day task saved after its 09:00 is not shown at once", /rows\.filter\(\(r\) => !reminderPassed\(r\)\)\.map\(/.test(bannerRead));
+  check("sheet: a refusal sits by the buttons that were tapped; a row's in the row", /<div className="st-foot">\s*\{error && \(/.test(taskSheet) && /\{problem && \(\s*<p className="st-err" role="alert">/.test(code(read("src/components/work/ScheduledRow.tsx"))) && /problem=\{actions\.problemOf\(t\.id\)\}/.test(code(read("src/components/work/AgendaView.tsx"))) && /problem=\{actions\.problemOf\(t\.id\)\}/.test(code(read("src/components/customers/CustomerTasks.tsx"))));
+
   // The bell and the dispatcher read ScheduledTask.
   const notif = code(read("src/lib/notifications.ts"));
   check("bell: notifications.ts reads the due scheduled tasks (a failed read is no line)", /return scheduledNotices\(await loadScheduledBellRows\(userId, now\), now\);\s*\} catch \{\s*return \[\];/.test(notif) && !/callbacks/.test(notif));
@@ -757,6 +839,84 @@ async function wiring() {
   await render();
 }
 
+/** What was typed and not saved (work-draft.ts), over a storage in memory. */
+function drafts() {
+  const kept = new Map<string, string>();
+  const store = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k), key: (i: number) => [...kept.keys()][i] ?? null, get length() { return kept.size; } };
+  type F = { title: string; day: string; time: string; on: boolean; who: { id: string; name: string } | null; open: boolean };
+  const start: F = { title: "Ring Jane", day: "2026-10-20", time: "10:00", on: true, who: null, open: false };
+  const rules = { checks: { who: (v: unknown) => isRef(v, ["name"]) }, together: [["day", "time"]] as (keyof F)[][], quiet: ["open"] as (keyof F)[] };
+  const t0 = NOW.getTime();
+  writeDraft(store, "a", start, { ...start, title: "Ring Jane back", time: "11:00" }, t0, rules);
+  eq("draft: only what differs is kept (a day with its time), and it comes back over the newest saved values", [JSON.parse(kept.get(`${DRAFT_PREFIX}a`) ?? "{}").changed, readDraft(store, "a", { ...start, on: false }, t0 + 1000, rules)], [{ title: "Ring Jane back", time: "11:00", day: "2026-10-20" }, { ...start, title: "Ring Jane back", time: "11:00", on: false }]);
+  check("draft: once the saved values say the same, there is none to show", readDraft(store, "a", { ...start, title: "Ring Jane back", time: "11:00" }, t0, rules) === null);
+  writeDraft(store, "a", start, { ...start, open: true }, t0, rules);
+  check("draft: nothing typed keeps nothing (a fold opened is not typing), and what was kept goes", !kept.has(`${DRAFT_PREFIX}a`) && Object.keys(draftChanges(start, { ...start, open: true }, rules)).length === 0);
+  eq("draft: a value of the wrong kind, a stray field and a broken customer are left out", mergeDraft(start, { title: 5, day: "2026-10-21", who: { id: 1 }, extra: "x" }, rules), { ...start, day: "2026-10-21" });
+  kept.set(`${DRAFT_PREFIX}bad`, "{not json");
+  check("draft: an unreadable one is none, never an error", readDraft(store, "bad", start, t0, rules) === null);
+  writeDraft(store, "old", start, { ...start, title: "x" }, t0 - DRAFT_KEEP_MS - 1, rules);
+  writeDraft(store, "new", start, { ...start, title: "y" }, t0, rules);
+  kept.set("xtnl:other", "stays");
+  pruneDrafts(store, t0);
+  dropDraft(store, "new");
+  eq("draft: it goes by itself after a week, and at once when dropped; no other key is touched", [...kept.keys()], ["xtnl:other"]);
+  const full = { ...store, setItem: () => { throw new Error("full"); } };
+  let threw = false;
+  try {
+    writeDraft(full, "z", start, { ...start, title: "z" }, t0, rules);
+  } catch {
+    threw = true;
+  }
+  check("draft: a full or blocked storage never breaks the sheet", !threw);
+}
+
+/** A new row is added once, however often it is sent (work-once.ts), and the draft that keeps its id. */
+async function onlyOnce() {
+  section("a new row is added once (work-once.ts)");
+  const a = newRowId();
+  check("an id: the server takes the sheet's own shape and nothing else", onceIdOf(a) === a && a !== newRowId() && [undefined, null, 5, "", "st001", `${a}0`, a.toUpperCase(), "../x"].every((x) => onceIdOf(x) === null));
+  const taken = Object.assign(new Error("Unique constraint failed"), { code: "P2002" });
+  const down = new Error("db down");
+  const said = async (id: string | null, e: Error | null) => {
+    try {
+      return await addOnce(id, () => (e ? Promise.reject(e) : Promise.resolve("added")), async (x) => `again ${x === a}`);
+    } catch (x) {
+      return x === e ? "threw" : "other";
+    }
+  };
+  eq("addOnce: added; taken under its own id, the edit; taken with no id, or any other error, thrown", [await said(a, null), await said(a, taken), await said(null, taken), await said(a, down), isTaken(taken), isTaken(down)], ["added", "again true", "threw", "threw", true, false]);
+
+  const kept = new Map<string, string>();
+  const store = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k), key: (i: number) => [...kept.keys()][i] ?? null, get length() { return kept.size; } };
+  writeDraft(store, "a", { title: "" }, { title: "Ring Jane" }, NOW.getTime());
+  check("draft: not tried yet, no id", draftRowId(store, "a") === null);
+  writeDraft(store, "a", { title: "" }, { title: "Ring Jane" }, NOW.getTime(), {}, a);
+  eq("draft: the id its save was tried with comes back with it after a reload", [draftRowId(store, "a"), readDraft(store, "a", { title: "" }, NOW.getTime())], [a, { title: "Ring Jane" }]);
+  kept.set(`${DRAFT_PREFIX}a`, JSON.stringify({ at: NOW.getTime(), changed: {}, row: "st001" }));
+  check("draft: an id that is not a sheet's own is none; an unreadable draft neither", draftRowId(store, "a") === null && draftRowId(store, "none") === null);
+
+  const hook = code(read("src/components/work/WorkDraft.tsx"));
+  check("draft: one id an opening; a restored draft saved as it was keeps its own, a changed one or Start again takes a new one", /row\.current = \(restored && kept && same\(v, kept\.value\) && kept\.row\) \|\| newRowId\(\);/.test(hook) && /startAgain: \(\) => \{\s*row\.current = null;/.test(hook));
+  const adds: [string, RegExp][] = [
+    ["src/components/work/ScheduledTaskSheet.tsx", /createScheduledTask\(board\.id, value, \{ refresh: true, id: draft\.rowId\(\) \}\)/],
+    ["src/components/work/ScheduledTaskSheet.tsx", /createTaskCollection\(forCustomer, wanted, \{ id: collectionRowId\(\) \}\)/],
+    ["src/components/deals/DealSheet.tsx", /createDeal\(board\.id, value, \{ refresh: true, id: draft\.rowId\(\) \}\)/],
+    ["src/components/deals/DealCard.tsx", /createOrderFromDeal\(order\.id, value, \{ refresh: true, id: rowId \}\)/],
+    ["src/components/orders/OrdersView.tsx", /addWorkOrder\(board\.id, value, \{ refresh: true, id: rowId \}\)/],
+    ["src/components/orders/CustomerOrders.tsx", /addWorkOrder\(board\.id, value, \{ refresh: true, id: rowId \}\)/],
+    ["src/components/customers/CollectionSheet.tsx", /createTaskCollection\(customer\.id, value, \{ refresh: true, id: draft\.rowId\(\) \}\)/],
+    ["src/components/customers/CustomerChecks.tsx", /addCustomerCheck\(customer\.id, value, \{ refresh: true, id: rowId \}\)/],
+    ["src/components/customers/CustomersView.tsx", /createCustomer\(board\.id, value, \{ refresh: true, id: rowId \}\)/],
+    ["src/components/customers/CustomerView.tsx", /addCustomerInfo\(customer\.id, value, \{ refresh: true, id: rowId \}\)/],
+    ["src/components/customers/CustomerView.tsx", /addInteraction\(customer\.id, value, \{ refresh: true, id: rowId \}\)/],
+  ];
+  const without = adds.filter(([f, re]) => !re.test(code(read(f)))).map(([f, re]) => `${f} ${re.source.slice(0, 24)}`);
+  check("every sheet that adds something sends its id", without.length === 0, without.join("; "));
+  const actions = ["crm", "customers", "deals", "scheduled-tasks", "work-orders"].map((f) => code(read(`src/app/actions/${f}.ts`))).join("\n");
+  check("every action that adds something hands the id to its core", (actions.match(/opts\?\.id\b/g) ?? []).length === 9, String((actions.match(/opts\?\.id\b/g) ?? []).length));
+}
+
 /** The Agenda and a row, rendered with next/navigation stubbed. */
 async function render() {
   const M = Module as unknown as { _load: (req: string, parent: unknown, isMain: boolean) => unknown; _extensions: Record<string, (m: { exports: unknown }) => void> };
@@ -769,6 +929,24 @@ async function render() {
     return load.call(this, req, parent, isMain);
   };
   try {
+    const { stillDue } = await import("../src/components/work/WorkReminders");
+    const bt = (id: string, due: string, title = `Task ${id}`): BannerTask => ({ id, boardId: "wb1", boardName: "Acme", title, channel: "CALL", dueAt: syd(due).toISOString(), allDay: false, customer: null });
+    const stack = [bt("a", "2026-10-20T10:00"), bt("b", "2026-10-20T10:05"), bt("c", "2026-10-20T10:10")];
+    eq(
+      "banner: done elsewhere (a) and moved elsewhere (b) leave it, a renamed one (c) shows its new words, and nothing joins it here",
+      stillDue(stack, [bt("b", "2026-10-20T12:00"), bt("c", "2026-10-20T10:10", "New words"), bt("d", "2026-10-20T10:00")]).map((t) => [t.id, t.title]),
+      [["c", "New words"]]
+    );
+    const { taskInputOf, taskChanged, taskDraftKey } = await import("../src/components/work/ScheduledTaskSheet");
+    const form = { title: "Ring Jane", day: "2026-10-20", time: "10:00", allDay: false, channel: "CALL" as const, customer: { id: "cu1", number: "C-1", name: "Jane" }, collection: { id: "co1", name: "NBN" }, detail: "", remind: true };
+    const saved = taskInputOf(form);
+    eq(
+      "sheet: an untouched task is not written again; any field changed is",
+      [taskChanged(saved, taskInputOf({ ...form })), ...[{ title: "x" }, { detail: "said yes" }, { day: "2026-10-21" }, { time: "10:01" }, { allDay: true }, { channel: "EMAIL" as const }, { customer: null }, { collection: null }, { remind: false }].map((p) => taskChanged(saved, taskInputOf({ ...form, ...p })))],
+      [false, true, true, true, true, true, true, true, true, true]
+    );
+    eq("sheet: a task without a customer carries no collection", taskInputOf({ ...form, customer: null }).collectionId, null);
+    check("sheet: each task and each kind of new task has its own draft", new Set([taskDraftKey("wb1", { task: null, customerId: null }), taskDraftKey("wb1", { task: null, customerId: "cu1" }), taskDraftKey("wb2", { task: null, customerId: null }), taskDraftKey("wb1", { task: null, customerId: "cu1", title: "Follow up with Jane" })]).size === 4);
     const { AgendaView } = await import("../src/components/work/AgendaView");
     const v = (id: string, dueAt: Date, over: Partial<ScheduledView> = {}): ScheduledView => ({ id, boardId: "wb1", dueAt: dueAt.toISOString(), allDay: false, title: `Task ${id}`, detail: null, channel: "CALL", remind: true, remindSentAt: null, doneAt: null, customer: null, ...over });
     const rows = [
@@ -821,6 +999,34 @@ function fit() {
       /querySelector<HTMLElement>\('\[aria-current="page"\]'\)/.test(code(read("src/components/work/WorkHeader.tsx"))),
     `${subnavWidth(four)} / ${subnavWidth(five)}`
   );
+  // A row's menu is seen whole: nothing it sits in clips it, and it opens over its button when only that has room.
+  const clips = [
+    ["work.css", ".wk-sec", css],
+    ["work.css", ".st-list", css],
+    ["work.css", ".st-row", css],
+    ["work.css", ".wk-agenda-main", css],
+    ["deals.css", ".dl-col", read("src/components/deals/deals.css")],
+    ["deals.css", ".dl-list", read("src/components/deals/deals.css")],
+    ["deals.css", ".dl-card", read("src/components/deals/deals.css")],
+    ["customers.css", ".crm-sec", read("src/components/customers/customers.css")],
+    ["customers.css", ".crm-coll", read("src/components/customers/customers.css")],
+    ["customers.css", ".crm-done", read("src/components/customers/customers.css")],
+  ].filter(([, sel, text]) => [...text.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].some((m) => m[1].split(",").some((s) => s.trim() === sel) && /overflow(-[xy])?:|contain:|clip-path:/.test(m[2])));
+  check("menus: a section or list that holds a row's menu (Snooze, Move to) never clips it", clips.length === 0, clips.map((c) => `${c[0]} ${c[1]}`).join(", "));
+  const band = { from: 56, to: 740 }; // under the top bar, over the tab bar, on an 820 px screen
+  eq(
+    "menus: open under the button while they fit, over it when only that has room, under it when neither does and under has more",
+    [
+      menuGoesUp({ top: 200, bottom: 244, height: 280, ...band }),
+      menuGoesUp({ top: 680, bottom: 724, height: 280, ...band }),
+      menuGoesUp({ top: 412, bottom: 740 - 280 - MENU_GAP, height: 280, ...band }),
+      menuGoesUp({ top: 413, bottom: 740 - 280 - MENU_GAP + 1, height: 280, ...band }),
+      menuGoesUp({ top: 100, bottom: 144, height: 700, ...band }),
+    ],
+    [false, true, false, true, false]
+  );
+  const wm = code(read("src/components/work/WorkMenu.tsx"));
+  check("menus: the side is picked before it is painted, between the bars, and the CSS draws it with the same gap", /useLayoutEffect\(\(\) => \{[\s\S]*?toggleAttribute\("data-up", menuGoesUp\(/.test(wm) && /querySelector\("\.tabbar"\)/.test(wm) && css.includes(`.wk-menu-list[data-up] { top: auto; bottom: calc(100% + ${MENU_GAP}px); }`) && css.includes(`top: calc(100% + ${MENU_GAP}px);`));
   check("344: the banner is 320 px wide (12 px each side) and its three actions wrap if they must", /\.wrm-acts \{ display: flex; flex-wrap: wrap;/.test(read("src/components/work/reminders.css")));
   check("344: the result list and the menus never run off the screen (the band's full width; a menu aligned to its button's end, at most 100vw − 32)", /\.wk-results \{[^}]*left: 0; right: 0;/.test(css) && /\.wk-menu-list \{[^}]*right: 0;[^}]*max-width: calc\(100vw - 32px\);/.test(css));
 }
@@ -871,6 +1077,7 @@ function tokens() {
     rules();
     lookup();
     await cores();
+    await onlyOnce();
     sql();
     await wiring();
     fit();

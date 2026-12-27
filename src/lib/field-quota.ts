@@ -1,8 +1,9 @@
 import { prisma } from "./prisma";
+import { recordActivity } from "./activity";
 import { cached } from "./cache";
 import { applyDebuff } from "./debuffs";
 import { loadMaintenanceIds } from "./field-focus";
-import { addDays, dayKeyOf, dayStartOf, weekStartKeyOf, weekStartOf } from "./life-day";
+import { addDays, dayKeyOf, dayStartOf, weekStartKeyOf, weekStartOf, type DayKey } from "./life-day";
 import { runsBetween } from "./nightly-runs";
 import { fieldBreadth } from "./xp";
 
@@ -61,13 +62,22 @@ export interface FieldQuota {
   met: boolean;
 }
 
-async function loadQuotasUncached(weekStart: Date): Promise<FieldQuota[]> {
+/** A standing with the Field's creation date. */
+interface DatedQuota extends FieldQuota {
+  createdAt: Date;
+}
+
+/** Whether a Field owes ideas for the week from `weekStart`: one made during it, or after it, had no full week. */
+const owesWeek = (q: DatedQuota, weekStart: Date): boolean => q.createdAt.getTime() <= weekStart.getTime();
+
+async function loadQuotasUncached(weekStart: Date): Promise<DatedQuota[]> {
   const fields = await prisma.field.findMany({
     orderBy: { name: "asc" },
     select: {
       id: true,
       name: true,
       level: true,
+      createdAt: true,
       domains: {
         select: {
           level: true,
@@ -88,16 +98,18 @@ async function loadQuotasUncached(weekStart: Date): Promise<FieldQuota[]> {
       added,
       short: Math.max(0, quota - added),
       met: added >= quota,
+      createdAt: f.createdAt,
     };
   });
 }
 
 /**
- * Every Field's standing for the current week.
+ * The standing of every Field that owes ideas in the current week.
  *
- * Fields in maintenance are dropped entirely rather than reported as met:
- * they are not owed, so showing them as satisfying a quota would misstate
- * what the player is actually being asked for.
+ * Fields in maintenance, and Fields made during the week, are dropped
+ * entirely rather than reported as met: they are not owed (the judge below
+ * leaves out the same ones), so showing them as satisfying a quota, or as
+ * short of one, would misstate what the player is actually being asked for.
  */
 export async function loadWeeklyQuotas(userId: string, now: Date = new Date()): Promise<FieldQuota[]> {
   const weekStart = currentWeekAnchor(now);
@@ -105,7 +117,7 @@ export async function loadWeeklyQuotas(userId: string, now: Date = new Date()): 
     cached(`quotas:${weekStart.toISOString()}`, ["fields", "ideas"], () => loadQuotasUncached(weekStart)),
     loadMaintenanceIds(userId),
   ]);
-  return all.filter((q) => !maintained.has(q.fieldId));
+  return all.filter((q) => owesWeek(q, weekStart) && !maintained.has(q.fieldId));
 }
 
 // ============================================================================
@@ -138,8 +150,18 @@ export type QuotaEnforcement =
  * in that week, and `findFirst` below sees it. That coupling is deliberate
  * but load-bearing: shortening the duration below a week would let the daily
  * Cron re-apply it. `STAGNATION_MIN_HOURS` documents the floor.
+ *
+ * A week that passed is ruled on once too, by an xp-0 ledger row named for it
+ * (`quotaPassKey`). The standings are read as they are today, so without the
+ * row a card archived on Tuesday, a Field taken out of maintenance or a Topic
+ * gone up a level would fail a week that Monday had already cleared.
  */
 export const STAGNATION_MIN_HOURS = 168;
+
+/** The ledger key of a passed week, by its Monday. */
+export function quotaPassKey(monday: DayKey): string {
+  return `quota:${monday}`;
+}
 
 /** A week the nightly job ran fewer times than this is not judged: the app was away for most of it. */
 export const QUOTA_MIN_RUNS = 4;
@@ -165,7 +187,14 @@ export async function enforceWeeklyQuotas(
   // The week being judged is the one that just closed, not the one underway.
   // Stepped back by calendar days, not by 7 × 24 h, so a DST change inside
   // the week cannot shift its start by an hour.
-  const lastWeekStart = dayStartOf(addDays(weekStartKeyOf(dayKeyOf(now)), -7));
+  const lastMonday = addDays(weekStartKeyOf(dayKeyOf(now)), -7);
+  const lastWeekStart = dayStartOf(lastMonday);
+  const dedupeKey = quotaPassKey(lastMonday);
+  const passed = await prisma.activityEvent.findUnique({ where: { userId_dedupeKey: { userId, dedupeKey } }, select: { id: true } });
+  if (passed) return { status: "skipped", why: "already_run" };
+  const pass = () =>
+    recordActivity(userId, { source: "ADJUST", sink: "NONE", xp: 0, occurredAt: now, countsForStreak: false, detail: "weekly quota · nothing owed", dedupeKey });
+
   if (!weekJudged(runs, lastWeekStart, weekStart)) return { status: "skipped", why: "not_running" };
   const [all, maintained] = await Promise.all([
     loadQuotasUncached(lastWeekStart),
@@ -175,13 +204,19 @@ export async function enforceWeeklyQuotas(
   // putting a Field down mid-week should excuse it, not punish a decision the
   // player has already made.
   const quotas = all.filter((q) => !maintained.has(q.fieldId));
-  if (quotas.length === 0) return { status: "skipped", why: "no_fields" };
+  if (quotas.length === 0) {
+    if (all.length > 0) await pass();
+    return { status: "skipped", why: "no_fields" };
+  }
 
-  // A Field created mid-week was never given a full week to meet its quota,
-  // so it is exempt from the first judgement it would otherwise face.
-  const judged = quotas.filter((q) => q.quota > 0);
+  // A Field created during the week, or after it closed, was never given a
+  // full week to meet its quota: it is first judged on the week after.
+  const judged = quotas.filter((q) => owesWeek(q, lastWeekStart));
   const short = judged.filter((q) => !q.met);
-  if (short.length === 0) return { status: "clear", fields: judged.length };
+  if (short.length === 0) {
+    await pass();
+    return { status: "clear", fields: judged.length };
+  }
 
   const magnitude = Math.min(PENALTY_CAP, short.length * PENALTY_PER_FIELD);
   const names = short.map((q) => q.fieldName);

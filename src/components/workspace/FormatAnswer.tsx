@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { QuestionType } from "@prisma/client";
 import { decodeListQuestion, decodeOrderQuestion, decodeNumericQuestion, clozeBlank } from "@/lib/idea-payload";
 import { Button } from "@/components/ui/Button";
@@ -161,9 +161,18 @@ function OrderAnswer({ question, disabled, pending, aside, onSubmit }: Inner) {
   const [chosen, setChosen] = useState<number[]>([]);
   const sequence = chosen.map((at) => items[at]);
   const remaining = items.map((item, at) => ({ item, at })).filter(({ at }) => !chosen.includes(at));
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const placed = useRef(0);
+  // The step tapped has moved: the next one to place takes the focus, or Check once none is left.
+  useEffect(() => {
+    if (placed.current === chosen.length) return;
+    placed.current = chosen.length;
+    formRef.current?.querySelector<HTMLElement>(".rv-pick .rv-pill, button[type=submit]")?.focus({ preventScroll: true });
+  }, [chosen]);
 
   return (
     <form
+      ref={formRef}
       className="rv-form"
       onSubmit={(e) => {
         e.preventDefault();

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "@/components/places/places.css";
 import { getCurrentUserId } from "@/lib/user";
 import { loadPlacesView } from "@/lib/places-server";
-import { PlacesList } from "@/components/places/PlacesList";
+import { PlacesListRoute } from "@/components/places/PlacesRoutes";
 
 // The list is the user's own rows, and its day words turn over with the life day (04:00): never statically cache it.
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export default async function PlacesPage() {
   const view = await loadPlacesView(getCurrentUserId(), new Date());
   return (
     <div className="page narrow">
-      <PlacesList view={view} />
+      <PlacesListRoute view={view} />
     </div>
   );
 }

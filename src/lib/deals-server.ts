@@ -7,9 +7,10 @@
  *
  *   createDealCore / editDealCore        the sheet; a stage change goes through stagePatchOf (Won or Lost stamps
  *                                        closedAt, back clears it) and puts the deal at the end of its new column
- *   moveDealCore(userId, id, stage)      the card's "Move to…" (the same patch)
+ *   moveDealCore(userId, id, stage)      the card's "Move to…" (the same patch); its Undo hands back the deal's place
+ *                                        (deals.ts DealPlace), so the day it closed and its order are kept
  *   archiveDealCore / restoreDealCore    archive and its Undo
- *   createOrderFromDealCore              a Won deal with no order yet becomes a line on the tab's order list through
+ *   createOrderFromDealCore              a Won deal with no order on the list (none, or archived) becomes a line on the tab's order list through
  *                                        work-orders-server addOrderCore (its own gate: the order list must be on),
  *                                        then the deal keeps the order's id (Deal.orderId)
  *   loadDealsPage / loadCustomerDeals    the Deals page's read, and a customer's Deals tab and Overview
@@ -21,7 +22,8 @@ import { prisma } from "./prisma";
 import { dateColumn, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
 import { WORK_BOARD_ARCHIVED, WORK_BOARD_GONE, isBoardId } from "./work-boards";
 import { isRowId } from "./customers";
-import { addOrderCore } from "./work-orders-server";
+import { addOrderCore, type AddOrderOptions } from "./work-orders-server";
+import { addOnce, onceIdOf } from "./work-once";
 import {
   DEALS_CRM_OFF,
   DEAL_ARCHIVED,
@@ -32,6 +34,7 @@ import {
   DEAL_NOT_WON,
   DEAL_STAGE_BAD,
   cleanDealInput,
+  cleanDealPlace,
   dealStageOf,
   pipelineOf,
   stagePatchOf,
@@ -112,12 +115,13 @@ export interface DealDb {
   deal(userId: string, id: string): Promise<DealWithBoard | null>;
   /** The highest sortOrder among the tab's kept deals in a stage (0 with none). */
   maxSortOrder(userId: string, boardId: string, stage: DealStage): Promise<number>;
-  createDeal(userId: string, boardId: string, f: DealFields & { sortOrder: number }): Promise<{ id: string }>;
+  /** Adds it; under `id` when given (work-once.ts), which throws a P2002 when it is taken. */
+  createDeal(userId: string, boardId: string, f: DealFields & { sortOrder: number }, id?: string | null): Promise<{ id: string }>;
   /** A kept deal only; rows changed. */
   updateDeal(userId: string, id: string, data: Partial<DealFields & { sortOrder: number }>): Promise<number>;
   /** Archives (at) a kept deal or restores (null) an archived one; rows changed. */
   setDealArchived(userId: string, id: string, at: Date | null): Promise<number>;
-  /** Links the order a Won deal became: only while the deal is kept, Won and has none; rows changed. */
+  /** Links the order a Won deal became: only while the deal is kept, Won and has none on the list; rows changed. */
   setDealOrder(userId: string, id: string, orderId: string): Promise<number>;
 }
 
@@ -152,10 +156,10 @@ export const prismaDealDb: DealDb = {
   customerDeals: (userId, customerId) => prisma.deal.findMany({ relationLoadStrategy: "join", where: { userId, customerId, archivedAt: null }, select: DEAL_SELECT, orderBy: [{ createdAt: "desc" }], take: CUSTOMER_DEALS_MAX }),
   deal: (userId, id) => prisma.deal.findFirst({ relationLoadStrategy: "join", where: { id, userId }, select: { ...DEAL_SELECT, board: { select: TAB_SELECT } } }),
   maxSortOrder: async (userId, boardId, stage) => (await prisma.deal.aggregate({ where: { userId, boardId, stage, archivedAt: null }, _max: { sortOrder: true } }))._max.sortOrder ?? 0,
-  createDeal: (userId, boardId, f) => prisma.deal.create({ data: { userId, boardId, ...f }, select: { id: true } }),
+  createDeal: (userId, boardId, f, id) => prisma.deal.create({ data: { id: id ?? undefined, userId, boardId, ...f }, select: { id: true } }),
   updateDeal: async (userId, id, data) => (await prisma.deal.updateMany({ where: { id, userId, archivedAt: null }, data })).count,
   setDealArchived: async (userId, id, at) => (await prisma.deal.updateMany({ where: { id, userId, archivedAt: at ? null : { not: null } }, data: { archivedAt: at } })).count,
-  setDealOrder: async (userId, id, orderId) => (await prisma.deal.updateMany({ where: { id, userId, archivedAt: null, stage: "WON", orderId: null }, data: { orderId } })).count,
+  setDealOrder: async (userId, id, orderId) => (await prisma.deal.updateMany({ where: { id, userId, archivedAt: null, stage: "WON", OR: [{ orderId: null }, { order: { is: { archivedAt: { not: null } } } }] }, data: { orderId } })).count,
 };
 
 // ── The view ────────────────────────────────────────────────────────────────
@@ -214,8 +218,8 @@ async function customerGate(db: DealDb, userId: string, board: DealTabRow, custo
 
 // ── Writes ──────────────────────────────────────────────────────────────────
 
-/** Adds a deal at the end of its column (New unless a stage is given; Won or Lost is stamped closed now). */
-export async function createDealCore(userId: string, boardId: string, input: unknown, now: Date = new Date(), db: DealDb = prismaDealDb): Promise<DealResult<{ id: string }>> {
+/** Adds a deal at the end of its column (New unless a stage is given; Won or Lost is stamped closed now). `id`: the sheet's own for it (work-once.ts). */
+export async function createDealCore(userId: string, boardId: string, input: unknown, now: Date = new Date(), db: DealDb = prismaDealDb, id: unknown = null): Promise<DealResult<{ id: string }>> {
   const tab = await openTab(db, userId, boardId);
   if (!tab.ok) return fail(tab.error);
   const f = cleanDealInput(input);
@@ -224,7 +228,7 @@ export async function createDealCore(userId: string, boardId: string, input: unk
   if (!customer.ok) return fail(customer.error);
   const stage = stagePatchOf({ stage: "NEW", closedAt: null }, f.value.stage, now);
   const sortOrder = (await db.maxSortOrder(userId, boardId, stage.stage)) + 1;
-  const row = await db.createDeal(userId, boardId, {
+  const fields = {
     title: f.value.title,
     valueCents: f.value.valueCents,
     stage: stage.stage,
@@ -233,8 +237,13 @@ export async function createDealCore(userId: string, boardId: string, input: unk
     customerId: customer.value,
     closedAt: stage.closedAt,
     sortOrder,
-  });
-  return ok({ id: row.id });
+  };
+  const own = onceIdOf(id);
+  return addOnce(
+    own,
+    async () => ok({ id: (await db.createDeal(userId, boardId, fields, own)).id }),
+    (taken) => editDealCore(userId, taken, input, now, db)
+  );
 }
 
 /** Edits a kept deal: every field (a customer left out keeps the deal's own). A new stage moves it to that column's end. */
@@ -262,8 +271,11 @@ export async function editDealCore(userId: string, dealId: string, input: unknow
   return ok({ id: dealId });
 }
 
-/** "Move to…": the deal goes to the end of that column; Won or Lost stamps closedAt now, back to New or Quoted clears it. */
-export async function moveDealCore(userId: string, dealId: string, stageRaw: unknown, now: Date = new Date(), db: DealDb = prismaDealDb): Promise<DealResult<{ id: string; stage: DealStage; closedAt: string | null }>> {
+/**
+ * "Move to…": the deal goes to the end of that column; Won or Lost stamps closedAt now, back to New or Quoted clears it.
+ * With `place` (the move's Undo) it goes back to the day it closed and the place it had, both checked.
+ */
+export async function moveDealCore(userId: string, dealId: string, stageRaw: unknown, now: Date = new Date(), db: DealDb = prismaDealDb, place?: unknown): Promise<DealResult<{ id: string; stage: DealStage; closedAt: string | null }>> {
   const row = await openDeal(db, userId, dealId);
   if (!row.ok) return fail(row.error);
   const next = dealStageOf(stageRaw);
@@ -271,7 +283,13 @@ export async function moveDealCore(userId: string, dealId: string, stageRaw: unk
   const prevStage = dealStageOf(row.value.stage) ?? "NEW";
   const p = stagePatchOf({ stage: prevStage, closedAt: row.value.closedAt }, next, now);
   if (p.stage !== prevStage) {
-    const sortOrder = (await db.maxSortOrder(userId, row.value.boardId, p.stage)) + 1;
+    let sortOrder: number;
+    if (place !== undefined && place !== null) {
+      const back = cleanDealPlace(place, next, now);
+      if (!back.ok) return fail(back.error);
+      p.closedAt = back.value.closedAt;
+      sortOrder = back.value.sortOrder;
+    } else sortOrder = (await db.maxSortOrder(userId, row.value.boardId, p.stage)) + 1;
     if ((await db.updateDeal(userId, dealId, { stage: p.stage, closedAt: p.closedAt, sortOrder })) === 0) return fail(DEAL_ARCHIVED);
   }
   return ok({ id: dealId, stage: p.stage, closedAt: p.closedAt ? p.closedAt.toISOString() : null });
@@ -294,14 +312,16 @@ export async function restoreDealCore(userId: string, dealId: string, db: DealDb
 
 export interface OrderFromDealDeps {
   /** The order list's own add (work-orders-server addOrderCore): its gate holds the order list being on. */
-  addOrder?: (userId: string, boardId: string, input: unknown, now: Date) => Promise<{ ok: true; value: { id: string } } | { ok: false; error: string }>;
+  addOrder?: (userId: string, boardId: string, input: unknown, now: Date, opts: AddOrderOptions) => Promise<{ ok: true; value: { id: string } } | { ok: false; error: string }>;
 }
 
 /**
- * "Create order" on a Won deal with none yet: the order sheet's input (prefilled from the customer and the deal's
+ * "Create order" on a Won deal with none on the list (none yet, or one archived since, which the page shows as none): the order sheet's input (prefilled from the customer and the deal's
  * title: deals.ts orderPrefillOf) goes through the order list's own core, then the deal keeps the new order's id. The
- * two writes are not one transaction: the link is written only where the deal still has none (setDealOrder), so a
- * second tap that raced the first leaves the deal on its first order.
+ * two writes are not one transaction: the link is written only where the deal still has none on the list (setDealOrder), so a
+ * second tap that raced the first leaves the deal on its first order. The order is the deal's own customer's, by their
+ * row and not their ID number (archived since, their number may be another's by now). `id` is the sheet's own for the
+ * order (work-once.ts): a second try after a lost answer finds it, linked or not, and never adds another.
  */
 export async function createOrderFromDealCore(
   userId: string,
@@ -309,13 +329,17 @@ export async function createOrderFromDealCore(
   input: unknown,
   now: Date = new Date(),
   db: DealDb = prismaDealDb,
-  deps: OrderFromDealDeps = {}
+  deps: OrderFromDealDeps = {},
+  id: unknown = null
 ): Promise<DealResult<{ dealId: string; orderId: string }>> {
   const row = await openDeal(db, userId, dealId);
   if (!row.ok) return fail(row.error);
   if (row.value.stage !== "WON") return fail(DEAL_NOT_WON);
-  if (row.value.orderId) return fail(DEAL_HAS_ORDER);
-  const made = await (deps.addOrder ?? ((u, b, i, n) => addOrderCore(u, b, i, n)))(userId, row.value.boardId, input, now);
+  const own = onceIdOf(id);
+  if (row.value.orderId && !row.value.order?.archivedAt && row.value.orderId !== own) return fail(DEAL_HAS_ORDER);
+  const c = row.value.customer;
+  const link = c ? { id: c.id, number: c.number, name: c.name, phone: c.phone } : null;
+  const made = await (deps.addOrder ?? ((u, b, i, n, o) => addOrderCore(u, b, i, n, undefined, o)))(userId, row.value.boardId, input, now, { id: own, link });
   if (!made.ok) return fail(made.error);
   await db.setDealOrder(userId, dealId, made.value.id);
   return ok({ dealId, orderId: made.value.id });

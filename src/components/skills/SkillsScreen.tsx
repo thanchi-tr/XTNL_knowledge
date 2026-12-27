@@ -7,13 +7,14 @@
 import Link from "next/link";
 import type { Attribute } from "@prisma/client";
 import { attributeSlug } from "@/lib/attribute-themes";
-import { getMasteryBalance } from "@/lib/mastery";
+import { getMasteryBalance, loadNextDecayDay, masteryDecayNotice } from "@/lib/mastery";
 import { loadProgressRates } from "@/lib/progress-rate";
 import { loadProgression } from "@/lib/skill-effects";
 import { getCurrentUserId } from "@/lib/user";
 import { Icon } from "@/components/ui/Icon";
 import { ShellTitle } from "@/components/shell/ShellTitle";
-import { defaultPath, pathSummary, type LadderContext } from "./ladder";
+import { shortDayLabel } from "@/components/home/sheet-math";
+import { defaultPath, pathSummary, readyEmblems, type LadderContext } from "./ladder";
 import { PathChips } from "./PathChips";
 import { PathHeader } from "./PathHeader";
 import { PathLadder } from "./PathLadder";
@@ -45,13 +46,15 @@ export async function SkillsScreen({ attribute: requested, view }: { attribute: 
   const summary = pathSummary(ctx);
   const attribute = requested ?? defaultPath(ctx, summary);
   const rates = view === "graph" ? await loadProgressRates(userId) : null;
+  // Idle MP erodes only while an emblem could be bought (mastery.ts decayStaleMastery): then the page says when.
+  const decayDay = readyEmblems(ctx).length > 0 ? await loadNextDecayDay(userId) : null;
   const base = `/skills/${attributeSlug(attribute)}`;
 
   return (
     <>
       <ShellTitle eyebrow="You" title="Emblems" />
       <PathChips current={attribute} summary={summary} />
-      <PathHeader attribute={attribute} summary={summary[attribute]} balance={ctx.balance} />
+      <PathHeader attribute={attribute} summary={summary[attribute]} balance={ctx.balance} notice={decayDay ? masteryDecayNotice(shortDayLabel(decayDay)) : null} />
       <EffectsNotice debuffs={progression.debuffs} boons={progression.boons} />
 
       {view === "graph" ? (

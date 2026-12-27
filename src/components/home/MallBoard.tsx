@@ -28,6 +28,7 @@
  */
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type RefObject } from "react";
 import { announce, enqueue } from "@/lib/celebrate";
+import { reach } from "@/lib/reach";
 import { playGlyph } from "@/lib/glyph-motion";
 import { LIFE_TZ } from "@/lib/life-day";
 import {
@@ -68,6 +69,7 @@ import type { CelebrationEvent } from "@/lib/celebration-types";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { SectionHeader } from "@/components/ui/Tabs";
+import { isFormOf, useKeptDraft } from "./useKeptDraft";
 
 /** A purchase's answer, as the page's action returns it (mall-server BuyResult with its moments). */
 export interface BuyAnswer {
@@ -138,7 +140,7 @@ export function MallBoard({ data, actions }: { data: MallBoardData; actions: Mal
   // One column on a phone (the credits, the note, the rewards, then the purchases and the archive); two from 760 px of
   // the page (you.css .you-grid), the purchases under the rewards there too, nearest the Buy that made them.
   return (
-    <div className="you-grid ml-board">
+    <div className="you-grid ml-board" tabIndex={-1}>
       <div className="you-stack">
         <WalletCard wallet={data.wallet} goodDay={data.goodDay} balanceRef={balanceRef} />
         <section className="card ml-note" aria-label="How the Mall works">
@@ -224,6 +226,12 @@ export function WalletCard({ wallet, goodDay, balanceRef }: { wallet: CreditsWal
 /** "≈ 2 good days" as the row says it; "price hint: calibrating" while there is no good day. */
 const hintText = (hint: string) => (hint === PRICE_HINT_CALIBRATING ? "price hint: calibrating" : hint);
 
+/** The answer never came, so it may have gone through: the same client id makes another try the same purchase. */
+const BUY_UNREACHED = "Couldn't confirm the purchase. Check the connection and try again: it can't be charged twice.";
+
+/** Under the armed Archive: what a second tap does. */
+export const ARCHIVE_REWARD_NOTE = "It moves to Archived and can't be brought back here. To buy it again, list it again.";
+
 function RewardRow({
   reward: r,
   writesOn,
@@ -240,6 +248,7 @@ function RewardRow({
   onEdit: () => void;
   onBought: (v: BuyAnswer) => void;
 }) {
+  const row = useRef<HTMLDivElement | null>(null);
   const [armed, setArmed] = useState(false);
   const [buyArmed, setBuyArmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -256,12 +265,14 @@ function RewardRow({
     }
     setError(null);
     startTransition(async () => {
-      const res = await actions.archiveReward(r.id, REFRESH);
+      const res = await reach(() => actions.archiveReward(r.id, REFRESH));
       setArmed(false);
       if (!res.ok) {
         setError(res.error);
         return;
       }
+      // The row goes with its buttons: focus moves to the board, never to nowhere.
+      row.current?.closest<HTMLElement>(".ml-board")?.focus({ preventScroll: true });
       announce(`${r.title} archived.`);
     });
   }
@@ -276,7 +287,7 @@ function RewardRow({
     clientId.current ??= newClientId();
     const id = clientId.current;
     startTransition(async () => {
-      const res = await actions.buyReward(r.id, id, REFRESH);
+      const res = await reach(() => actions.buyReward(r.id, id, REFRESH), BUY_UNREACHED);
       setBuyArmed(false);
       if (!res.ok) {
         setError(res.error);
@@ -292,7 +303,7 @@ function RewardRow({
   const why = buy && !buy.can ? buy.why : null;
 
   return (
-    <div className="ml-row">
+    <div ref={row} className="ml-row">
       <div className="ml-row-h">
         <b>{r.title}</b>
         <span className="ml-price">{r.priceLine}</span>
@@ -328,6 +339,7 @@ function RewardRow({
           )}
         </div>
       )}
+      {armed && <p className="t-meta">{ARCHIVE_REWARD_NOTE}</p>}
       {why && <p className="t-meta ml-why">{why}</p>}
       {done && <p className="t-meta ml-done">{done}</p>}
       {error && error !== why && (
@@ -379,21 +391,23 @@ export function purchaseFigureOf(p: Pick<PurchaseView, "refunded" | "priceLine">
 }
 
 function PurchaseRow({ purchase: p, open, actions }: { purchase: PurchaseView; open: boolean; actions: MallActions }) {
+  const row = useRef<HTMLDivElement | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   function undo() {
     setError(null);
     startTransition(async () => {
-      const res = await actions.undoBuy(p.id, REFRESH);
+      const res = await reach(() => actions.undoBuy(p.id, REFRESH));
       if (!res.ok) {
         setError(res.error);
         return;
       }
+      row.current?.focus({ preventScroll: true });
       announce(res.value.duplicate ? `${p.title} was already undone.` : undoneLine(p.title, res.value.price));
     });
   }
   return (
-    <div className="ml-row" data-refunded={p.refunded ? "" : undefined}>
+    <div ref={row} tabIndex={-1} className="ml-row" data-refunded={p.refunded ? "" : undefined}>
       <div className="ml-row-h">
         <b>{p.title}</b>
         {/* Undone: it spent its price and got it back, so the figure is struck through, never a '+' that reads as income. */}
@@ -417,14 +431,22 @@ function PurchaseRow({ purchase: p, open, actions }: { purchase: PurchaseView; o
   );
 }
 
+const NEW_REWARD = { title: "", category: "TREAT", price: "", note: "", cooldown: "" };
+type RewardText = typeof NEW_REWARD;
+const isRewardForm = isFormOf(NEW_REWARD);
+const isRewardText = (v: unknown): v is RewardText => isRewardForm(v) && (MALL_CATEGORIES as readonly string[]).includes(v.category);
+
 /** The sheet's body: a new reward, or `reward`'s fields to edit. */
 export function RewardFields({ goodDay, reward, actions, onDone }: { goodDay: GoodDay; reward?: RewardView; actions: MallActions; onDone: () => void }) {
   const id = useId();
-  const [title, setTitle] = useState(reward?.title ?? "");
-  const [category, setCategory] = useState<MallCategory>(reward?.category ?? "TREAT");
-  const [price, setPrice] = useState(reward ? String(reward.price) : "");
-  const [note, setNote] = useState(reward?.note ?? "");
-  const [cooldown, setCooldown] = useState(reward?.cooldownDays != null ? String(reward.cooldownDays) : "");
+  // A new reward's text is kept on the device until it is listed; an edit starts from the saved reward each time.
+  const [first] = useState<RewardText>(() =>
+    reward ? { title: reward.title, category: reward.category, price: String(reward.price), note: reward.note ?? "", cooldown: reward.cooldownDays != null ? String(reward.cooldownDays) : "" } : NEW_REWARD
+  );
+  const draft = useKeptDraft("mall-reward", first, isRewardText, reward === undefined);
+  const { title, price, note, cooldown } = draft.value;
+  const category = draft.value.category as MallCategory;
+  const put = (patch: Partial<RewardText>) => draft.set({ ...draft.value, ...patch });
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const parsed = validatePrice(price);
@@ -442,11 +464,12 @@ export function RewardFields({ goodDay, reward, actions, onDone }: { goodDay: Go
       cooldownDays: cooldown.trim() ? cooldown : null,
     };
     startTransition(async () => {
-      const res = reward ? await actions.editReward(reward.id, fields, REFRESH) : await actions.addReward(fields, REFRESH);
+      const res = await reach(() => (reward ? actions.editReward(reward.id, fields, REFRESH) : actions.addReward(fields, REFRESH)));
       if (!res.ok) {
         setError(res.error);
         return;
       }
+      draft.clear();
       announce(`${title.trim() || reward?.title || "Reward"} ${reward ? "saved" : "added"}.`);
       onDone();
     });
@@ -465,13 +488,13 @@ export function RewardFields({ goodDay, reward, actions, onDone }: { goodDay: Go
         autoComplete="off"
         value={title}
         placeholder="What you'd like to earn"
-        onChange={(e) => setTitle(e.target.value)}
+        onChange={(e) => put({ title: e.target.value })}
         disabled={pending}
       />
       <label htmlFor={`${id}-c`} className="st-label">
         Category
       </label>
-      <select id={`${id}-c`} className="st-input" value={category} onChange={(e) => setCategory(e.target.value as MallCategory)} disabled={pending} aria-describedby={`${id}-ch`}>
+      <select id={`${id}-c`} className="st-input" value={category} onChange={(e) => put({ category: e.target.value })} disabled={pending} aria-describedby={`${id}-ch`}>
         {MALL_CATEGORIES.map((c) => (
           <option key={c} value={c}>
             {MALL_CATEGORY_LABEL[c]}
@@ -492,7 +515,7 @@ export function RewardFields({ goodDay, reward, actions, onDone }: { goodDay: Go
           inputMode="numeric"
           autoComplete="off"
           value={price}
-          onChange={(e) => setPrice(e.target.value)}
+          onChange={(e) => put({ price: e.target.value })}
           disabled={pending}
           aria-describedby={`${id}-ph`}
         />
@@ -506,7 +529,7 @@ export function RewardFields({ goodDay, reward, actions, onDone }: { goodDay: Go
       <label htmlFor={`${id}-n`} className="st-label">
         Note (optional)
       </label>
-      <input id={`${id}-n`} className="st-input" type="text" maxLength={REWARD_NOTE_MAX} autoComplete="off" value={note} onChange={(e) => setNote(e.target.value)} disabled={pending} />
+      <input id={`${id}-n`} className="st-input" type="text" maxLength={REWARD_NOTE_MAX} autoComplete="off" value={note} onChange={(e) => put({ note: e.target.value })} disabled={pending} />
       <label htmlFor={`${id}-d`} className="st-label">
         Cooldown (optional)
       </label>
@@ -519,7 +542,7 @@ export function RewardFields({ goodDay, reward, actions, onDone }: { goodDay: Go
           autoComplete="off"
           value={cooldown}
           placeholder="none"
-          onChange={(e) => setCooldown(e.target.value)}
+          onChange={(e) => put({ cooldown: e.target.value })}
           disabled={pending}
           aria-describedby={`${id}-dh`}
         />
@@ -539,7 +562,14 @@ export function RewardFields({ goodDay, reward, actions, onDone }: { goodDay: Go
         <Button type="submit" variant="primary" disabled={pending || title.trim() === "" || price.trim() === ""}>
           {reward ? "Save" : "Add the reward"}
         </Button>
-        <Button variant="quiet" onClick={onDone} disabled={pending}>
+        <Button
+          variant="quiet"
+          onClick={() => {
+            draft.clear();
+            onDone();
+          }}
+          disabled={pending}
+        >
           Cancel
         </Button>
       </div>

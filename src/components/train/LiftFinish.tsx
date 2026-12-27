@@ -11,9 +11,10 @@
  *   LiftSummary  the server's answer, said as it came: the logged line (exercise.ts sessionLoggedLineOf), the totals,
  *                each movement (its sets, top set and e1RM), the new bests (PR moments: lines, never a celebration
  *                or a ledger row), a big jump held back with its Keep or Confirm, and the hard sets per group. No
- *                praise, no "!", nothing said as paid.
+ *                praise, no "!", nothing said as paid. It takes the focus on opening (Finish lift is gone), and "Fix
+ *                sets" opens the lift's sets under it (LiftFix, `children`): a wrong figure is put right, not deleted.
  */
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { ChipButton } from "@/components/ui/Chip";
 import { SESSION_LIMITS, SESSION_RECORD_COPY, sessionRefusalOf } from "@/lib/exercise";
@@ -53,6 +54,7 @@ export function FinishPanel({
   onFinish,
   onBack,
   onDiscard,
+  onDisarm,
 }: {
   lift: LiftSessionView;
   draft: FinishDraft;
@@ -70,6 +72,8 @@ export function FinishPanel({
   onFinish: () => void;
   onBack: () => void;
   onDiscard: () => void;
+  /** The focus left Discard on its Sure? step: it asks again from the start. */
+  onDisarm?: () => void;
 }) {
   const id = useId();
   const heading = useRef<HTMLHeadingElement | null>(null);
@@ -81,7 +85,7 @@ export function FinishPanel({
   const { minutes, by } = finishPreviewOf(lift, draft, lastSetMs);
   const refused = by !== "NO_SETS" && sessionRefusalOf({ kind: "LIFT", distanceKm: 0, durationMin: minutes, angleDeg: 0, poolM: null, avgWatts: null, variant: null }) != null;
   const counting = link != null && draft.countsAs;
-  const note = counting ? (refused ? SESSION_RECORD_COPY.NOTE_REFUSED : SESSION_RECORD_COPY.NOTE_LINKED) : `${SESSION_RECORD_COPY.NOTE} ${SESSION_RECORD_COPY.LINK_HINT}.`;
+  const note = counting ? (refused ? SESSION_RECORD_COPY.NOTE_REFUSED : SESSION_RECORD_COPY.NOTE_LINKED) : `${SESSION_RECORD_COPY.NOTE} ${link ? `${SESSION_RECORD_COPY.LINK_HINT}.` : SESSION_RECORD_COPY.NO_LINK}`;
   return (
     <section className="wt-lift-fin" aria-labelledby={`${id}-h`}>
       <h4 id={`${id}-h`} ref={heading} tabIndex={-1} className="wt-lift-name">
@@ -140,7 +144,7 @@ export function FinishPanel({
         </p>
       )}
       <div className="wt-lift-acts">
-        <Button variant="quiet" onClick={onDiscard} disabled={busy} aria-label={discardArmed ? "Sure? Discard it: this lift and its sets" : "Discard lift and its sets"}>
+        <Button variant="quiet" onClick={onDiscard} onBlur={onDisarm} disabled={busy} aria-label={discardArmed ? "Sure? Discard it: this lift and its sets" : "Discard lift and its sets"}>
           {discardArmed ? "Sure? Discard it" : "Discard lift"}
         </Button>
       </div>
@@ -155,6 +159,10 @@ export function LiftSummary({
   error,
   onAnswer,
   onDone,
+  takeFocus = false,
+  fixOpen = false,
+  onFix,
+  children,
 }: {
   finished: FinishedLift;
   answers: Readonly<Record<string, JumpAnswer>>;
@@ -162,14 +170,26 @@ export function LiftSummary({
   error: string | null;
   onAnswer: (held: HeldJump) => void;
   onDone: () => void;
+  /** Just finished on this page: the heading takes the focus (never for a state a fixture opens on). */
+  takeFocus?: boolean;
+  /** "Fix sets" is open: `children` is the panel. */
+  fixOpen?: boolean;
+  /** Absent: no "Fix sets" (nothing here can read the lift's sets). */
+  onFix?: () => void;
+  children?: ReactNode;
 }) {
   const id = useId();
+  const heading = useRef<HTMLHeadingElement | null>(null);
+  const focusFirst = useRef(takeFocus);
+  useEffect(() => {
+    if (focusFirst.current) heading.current?.focus({ preventScroll: true });
+  }, []);
   const unit = finished.unit;
   const s = finished.summary;
   const groups = groupLineOf(s.groups);
   return (
     <section className="wt-lift-sum" aria-labelledby={`${id}-h`}>
-      <h3 id={`${id}-h`} className="wt-lift-title">
+      <h3 id={`${id}-h`} ref={heading} tabIndex={-1} className="wt-lift-title">
         {finished.session.label ?? "Lift"} · summary
       </h3>
       <p className="wt-lift-sum-l">{finished.line}</p>
@@ -210,7 +230,13 @@ export function LiftSummary({
         <Button variant="primary" className="wt-log" onClick={onDone} disabled={busy}>
           Done
         </Button>
+        {onFix && (
+          <Button variant="secondary" aria-expanded={fixOpen} onClick={onFix}>
+            {fixOpen ? LIFT_COPY.FIX_CLOSE : LIFT_COPY.FIX_SETS}
+          </Button>
+        )}
       </div>
+      {children}
     </section>
   );
 }

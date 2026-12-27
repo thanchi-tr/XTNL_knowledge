@@ -17,6 +17,8 @@ export const metadata: Metadata = { title: "Stats" };
 export const dynamic = "force-dynamic";
 
 const n = (v: number) => v.toLocaleString("en-GB");
+/** The word after a count: "1 topic", "2 topics". */
+const word = (count: number, one: string) => (count === 1 ? one : `${one}s`);
 const lvl = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
 
 /**
@@ -91,13 +93,15 @@ export default async function StatsPage() {
         <div className="card tile">
           <div className="v num">
             {s.fields}
-            <small>Fields</small>
+            <small>{word(s.fields, "Field")}</small>
           </div>
-          <div className="k">{n(s.domains)} topics</div>
+          <div className="k">
+            {n(s.domains)} {word(s.domains, "topic")}
+          </div>
         </div>
         <div className="card tile">
           <div className="v num">{n(s.ideas)}</div>
-          <div className="k">ideas tracked</div>
+          <div className="k">{word(s.ideas, "idea")} tracked</div>
         </div>
         <div className="card tile">
           <div className="v">
@@ -107,7 +111,7 @@ export default async function StatsPage() {
         </div>
         <div className="card tile">
           <div className="v num">{n(s.mastered)}</div>
-          <div className="k">ideas mastered</div>
+          <div className="k">{word(s.mastered, "idea")} mastered</div>
         </div>
         <div className="card tile">
           <div className="v num">
@@ -198,7 +202,7 @@ export default async function StatsPage() {
           </div>
 
           <div>
-            <SectionHeader title="Review queue" aside={`${n(queueTotal)} active ideas`} />
+            <SectionHeader title="Review queue" aside={`${n(queueTotal)} active ${word(queueTotal, "idea")}`} />
             <section className="card pad">
               {queueTotal === 0 ? (
                 <p className="t-meta">Nothing in the queue yet.</p>

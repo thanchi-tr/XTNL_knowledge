@@ -116,7 +116,7 @@ import {
   settledFor,
   type DutyEnv,
 } from "./duty-economy";
-import { DECAY_GRACE_REASON, lifeLaunchDay, lifeWritesEnabled, parseWeekRowKey, type LifeEnv } from "./life-economy";
+import { DECAY_GRACE_REASON, lifeLaunchDay, lifeWritesEnabled, parseWeekRowKey, startedAfterLaunch, type LifeEnv } from "./life-economy";
 import { parsePendingChange, type RestRow } from "./duty-rule";
 import { isTrack, toBand } from "./life-grade";
 import { parseRule } from "./recurrence";
@@ -1416,22 +1416,24 @@ export interface LifeCronDeps {
 
 /**
  * Whether scripts/life-launch.ts --apply has finished for this user: its
- * DECAY_GRACE row 'life launch <day>' exists. The same marker read as
- * life-weeks-server's private launchHasFinished, which gates maybeJudgeWeeks;
- * the cron calls judgeClosedWeeks directly, so it checks the marker itself.
- * After an 'everything' reset deletes the marker, the cron leaves the
- * backfill and the one launch moment to life-launch, as page loads do.
+ * DECAY_GRACE row 'life launch <day>' exists. The same rule as
+ * life-weeks-server's launchHasFinished, which gates maybeJudgeWeeks; the
+ * cron calls judgeClosedWeeks directly, so it checks for itself. With no
+ * row, a life begun after the launch day is finished too: a wipe and an
+ * 'everything' reset delete the row, and that life has no backfill to wait for.
  */
 export async function lifeLaunchFinished(
   userId: string,
   launchDay: DayKey,
-  client: Pick<PrismaClient, "masteryLedgerEntry"> = prisma
+  client: Pick<PrismaClient, "masteryLedgerEntry" | "lifeSettings"> = prisma
 ): Promise<boolean> {
   const row = await client.masteryLedgerEntry.findFirst({
     where: { userId, reason: DECAY_GRACE_REASON, detail: launchGraceDetail(launchDay) },
     select: { id: true },
   });
-  return row != null;
+  if (row) return true;
+  const settings = await client.lifeSettings.findUnique({ where: { userId }, select: { epochDay: true } });
+  return startedAfterLaunch(settings ? dayOf(settings.epochDay) : null, launchDay);
 }
 
 /**

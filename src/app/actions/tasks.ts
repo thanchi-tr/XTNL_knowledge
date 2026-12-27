@@ -31,10 +31,13 @@ import {
   unarchiveCore,
   undoCaptureCore,
   undoCompletionCore,
+  undoGoalProgressCore,
+  undoMoveCore,
   type ClarifyOutcome,
   type Completion,
   type InboxChoice,
   type LifeResult,
+  type MoveStood,
   type RuleChangeOutcome,
   type StepTick,
   type UnarchiveOutcome,
@@ -352,6 +355,21 @@ export async function rescheduleTask(templateId: string, to: "tomorrow" | DayKey
   return run("rescheduleTask", opts, (userId) => rescheduleCore(userId, templateId, to));
 }
 
+/** A day the board sent back, or null: anything that is not a DayKey is none. */
+const dayOrNull = (x: unknown): DayKey | null => (typeof x === "string" && DAY_KEY_RE.test(x) ? x : null);
+
+/**
+ * The Undo of 'Tomorrow' on a one-off: back to the day it stood on (`was`, the row the board showed before the tap),
+ * only while it still stands where that tap left it. It never sets, moves or drops a deadline's own day.
+ */
+export async function undoMoveTask(templateId: string, was: MoveStood, opts?: TaskActionOptions): Promise<TaskActionResult<null>> {
+  if (!isId(templateId)) return noId();
+  if (!was || typeof was !== "object") return { ok: false, error: "Nothing to undo." };
+  const dueKind = was.dueKind === "DEADLINE" || was.dueKind === "PLANNED" ? was.dueKind : null;
+  const stood: MoveStood = { dueDay: dayOrNull(was.dueDay), dueKind, planDay: dayOrNull(was.planDay) };
+  return run("undoMoveTask", opts, (userId) => undoMoveCore(userId, templateId, stood));
+}
+
 /**
  * Archives a task. Nothing with history is ever deleted. M2 (F3): a must,
  * once Duty is live and past its 60-minute typo grace, is archived only from
@@ -450,6 +468,13 @@ export async function goalProgress(
   return run("goalProgress", opts, (userId) =>
     aroundTick(userId, { scope: GOAL_PARTS }, () => goalProgressCore(userId, templateId, typeof qty === "number" ? qty : 1, new Date(), opId))
   );
+}
+
+/** Takes one '+1' back (the `opId` it was sent with), within ten minutes, on the same day, while the goal is open. */
+export async function undoGoalProgress(templateId: string, opId: string, opts?: TaskActionOptions): Promise<TaskActionResult<null>> {
+  if (!isId(templateId)) return noId();
+  if (!isId(opId)) return { ok: false, error: "Nothing to undo." };
+  return run("undoGoalProgress", opts, (userId) => undoGoalProgressCore(userId, templateId, opId));
 }
 
 /** Closing a goal can move the goals, a track's depth (and so its level) and the character level. */

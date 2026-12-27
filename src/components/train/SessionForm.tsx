@@ -16,13 +16,17 @@
  *            "Log it as a walk?" for a run at a walking pace (its time carried as minutes, its incline as the angle)
  *   link     "Counts as: <habit>" pre-selected when the server found a personal exercise habit due today: the
  *            habit's own tick, at its usual price, and said when the draft would not count; nothing else here pays.
- *            With no habit to tick, the note says a record counts only when linked (LINK_HINT, D12)
+ *            Switched off, the note says to link it (LINK_HINT, D12); with no habit to offer it says when it could count
+ *            (NO_LINK), never to link something the page has no control for
  *
- * Each save carries its own clientId, so a retried tap answers the row the first one wrote.
+ * Each save carries its own clientId, so a retried tap answers the row the first one wrote; if the figures were changed
+ * in between, the form says what is stored and keeps what is typed. A dropped connection keeps everything typed too.
+ * The day is today until one is picked (`f.day` blank), so it moves on with the page past 04:00.
  */
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { addDays, type DayKey } from "@/lib/life-day";
 import { announce } from "@/lib/celebrate";
+import { reach } from "@/lib/reach";
 import { Button } from "@/components/ui/Button";
 import { ChipButton } from "@/components/ui/Chip";
 import {
@@ -34,6 +38,7 @@ import {
   distanceLabelOf,
   factsPartsOf,
   kindOfferOf,
+  savedFirstLineOf,
   sessionLoggedLineOf,
   sessionRefusalLineOf,
   sessionRefusalOf,
@@ -42,6 +47,7 @@ import {
   type SessionView,
 } from "@/lib/exercise";
 import type { ExerciseResult, LoggedSession } from "@/lib/exercise-server";
+import { DAY_MOVED_ON } from "./DayTurn";
 
 /** What the form sends (actions/exercise.ts LogSessionInput takes it): numbers as typed, checked again on the server. */
 export interface SessionSend {
@@ -67,6 +73,7 @@ export type LogSessionAction = (input: SessionSend) => Promise<ExerciseResult<Lo
 
 /** The form's fields as typed: the distance in the kind's own unit (km, or m for a swim and a row). */
 export interface SessionDraft {
+  /** The day picked; blank is today, whichever day that is when it is sent. */
   day?: DayKey;
   duration?: string;
   distance?: string;
@@ -175,6 +182,9 @@ const EMPTY: Required<SessionDraft> = { day: "", duration: "", distance: "", ang
 /** A draft's given fields only (a key passed as undefined keeps the field as it was). */
 const given = (d: SessionDraft | undefined): SessionDraft => Object.fromEntries(Object.entries(d ?? {}).filter(([, x]) => x !== undefined)) as SessionDraft;
 
+/** A picked day as the form keeps it: today is blank, so it moves on with the page. */
+const pickedOf = (day: DayKey | undefined, today: DayKey): DayKey => (day && day !== today ? day : "");
+
 const newClientId = (): string => globalThis.crypto?.randomUUID?.() ?? `c${Date.now().toString(36)}${Math.floor(performance.now() * 1000).toString(36)}`;
 
 export function SessionForm({
@@ -186,6 +196,8 @@ export function SessionForm({
   initial,
   saved: savedAtFirst = null,
   onOffer,
+  onSend,
+  dayOver,
   disabled = false,
   more = false,
 }: {
@@ -201,6 +213,10 @@ export function SessionForm({
   saved?: string | null;
   /** "Log it as a walk?": the card switches to the walk form with this draft. */
   onOffer?: (kind: ExerciseKind, draft: SessionDraft) => void;
+  /** Log was tapped: the card clears what its list last said. */
+  onSend?: () => void;
+  /** True when the page's day is over (the card then asks for the page again): nothing meant for today is sent. */
+  dayOver?: () => boolean;
   disabled?: boolean;
   /** A fixture's More, open at first (the name, incline, heart rates and "How hard"). */
   more?: boolean;
@@ -208,7 +224,7 @@ export function SessionForm({
   const id = useId();
   const spec = KIND_SPECS[kind];
   const metres = spec.distanceUnit === "m";
-  const [f, setF] = useState<Required<SessionDraft>>(() => ({ ...EMPTY, day: today, variant: spec.variant?.fallback ?? null, ...given(initial) }));
+  const [f, setF] = useState<Required<SessionDraft>>(() => ({ ...EMPTY, variant: spec.variant?.fallback ?? null, ...given(initial), day: pickedOf(initial?.day, today) }));
   const [countsAs, setCountsAs] = useState(true);
   const [clientId, setClientId] = useState(newClientId);
   const [error, setError] = useState<string | null>(null);
@@ -231,16 +247,21 @@ export function SessionForm({
   const live = [...parts, ...(offer ? ["a walking pace"] : refusal ? [sessionRefusalLineOf(kind, refusal).replace(/^Recorded · /, "")] : [])];
   const again = againDraftOf(sessions, kind, today);
   // "Counts as" (live days only): the habit the server found due today, for a session dated today.
-  const linked = link && f.day === today ? link : null;
+  const linked = link && (f.day || today) === today ? link : null;
   const counting = linked != null && countsAs;
   const ph = PLACEHOLDER[kind] ?? { duration: "45" };
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSaved(null);
+    onSend?.();
+    if (f.day === "" && dayOver?.()) {
+      setError(DAY_MOVED_ON);
+      return;
+    }
     // A pool's swim is counted in lengths (the core would ask for the metres).
     if (pooled && f.lengths.trim() === "") {
-      setError("How many lengths, please.");
+      setError("Type how many lengths you swam.");
       return;
     }
     if (!draft.ok) {
@@ -250,16 +271,22 @@ export function SessionForm({
     setError(null);
     const countsAsId = linked && countsAs ? linked.templateId : null;
     start(async () => {
-      const res = await logSession({ ...raw, clientId, ...(countsAsId ? { countsAs: countsAsId } : {}) });
+      const res = await reach(() => logSession({ ...raw, clientId, ...(countsAsId ? { countsAs: countsAsId } : {}) }));
       if (!res.ok) {
         setError(res.error);
+        return;
+      }
+      if (res.value.differs) {
+        // The first try landed with other figures: what is stored is said, and what is typed stays.
+        setClientId(newClientId());
+        setError(savedFirstLineOf(res.value));
         return;
       }
       const line = sessionLoggedLineOf(res.value, res.value.refusal, res.value.link);
       setSaved(line);
       announce(line);
       setClientId(newClientId());
-      setF((d) => ({ ...EMPTY, day: today, variant: d.variant, poolM: d.poolM }));
+      setF((d) => ({ ...EMPTY, variant: d.variant, poolM: d.poolM }));
     });
   }
 
@@ -277,7 +304,7 @@ export function SessionForm({
         <div className="wt-ex-opts" role="group" aria-label="Again">
           <ChipButton
             onClick={() => {
-              setF({ ...EMPTY, ...given(draftOfSession(kind, again.draft)), day: today });
+              setF({ ...EMPTY, ...given(draftOfSession(kind, again.draft)), day: "" });
               setError(null);
               setSaved(null);
             }}
@@ -309,7 +336,7 @@ export function SessionForm({
         {field("Duration (min)", "duration", { placeholder: ph.duration, mode: "text" })}
         <label className="wt-ex-f">
           <span className="wt-label">Day</span>
-          <input className="wt-input" type="date" value={f.day} max={today} min={addDays(today, -365)} onChange={(e) => set({ day: e.currentTarget.value || today })} disabled={busy} />
+          <input className="wt-input" type="date" value={f.day || today} max={today} min={addDays(today, -365)} onChange={(e) => set({ day: pickedOf(e.currentTarget.value, today) })} disabled={busy} />
         </label>
         {spec.watts && kind === "CYCLE" && field("Avg watts", "avgWatts", { placeholder: "150", mode: "numeric" })}
       </div>
@@ -396,7 +423,7 @@ export function SessionForm({
         </div>
       )}
       <p className="t-meta wt-ex-note">
-        {counting ? (refusal ? SESSION_RECORD_COPY.NOTE_REFUSED : SESSION_RECORD_COPY.NOTE_LINKED) : refusal ? SESSION_RECORD_COPY.NOTE : `${SESSION_RECORD_COPY.NOTE} ${SESSION_RECORD_COPY.LINK_HINT}.`}
+        {counting ? (refusal ? SESSION_RECORD_COPY.NOTE_REFUSED : SESSION_RECORD_COPY.NOTE_LINKED) : refusal ? SESSION_RECORD_COPY.NOTE : `${SESSION_RECORD_COPY.NOTE} ${linked ? `${SESSION_RECORD_COPY.LINK_HINT}.` : SESSION_RECORD_COPY.NO_LINK}`}
       </p>
       <Button type="submit" variant="primary" className="wt-log" disabled={busy}>
         Log {spec.noun}

@@ -82,6 +82,8 @@ import {
 } from "@/app/actions/roadmap";
 import { archiveTask, rescheduleGoal, unarchiveTask } from "@/app/actions/tasks";
 import { createField } from "@/app/actions/taxonomy";
+import { pushToast } from "@/components/ui/toast-store";
+import { reach } from "@/lib/reach";
 import { DRAFT_REFRESH_MS, TOPIC_RUN_STALE_MS, type RoadmapActionResult, type TopicChainView } from "@/lib/roadmap-types";
 
 /** Every server call the roadmap UI makes, by its real signature. */
@@ -372,6 +374,17 @@ export function useRoadmapRuntime(): RoadmapRuntime {
 }
 
 type AnyResult<T> = RoadmapActionResult<T> | { ok: true; value: T } | { ok: false; error: string };
+
+/**
+ * A toast's Undo. The toast has closed by the time the server answers, so a refusal or a lost connection says so in
+ * another one (`failed` names what still stands); the page re-reads only once the undo went through. Answers whether it did.
+ */
+export async function runUndo<T>(runtime: RoadmapRuntime, call: (a: RoadmapActions) => Promise<AnyResult<T>>, failed: string): Promise<boolean> {
+  const res = await reach(() => call(runtime.actions));
+  if (res.ok) runtime.refresh();
+  else pushToast({ title: failed, body: res.error });
+  return res.ok;
+}
 
 /**
  * Runs one action at a time with its pending state and error; refreshes the

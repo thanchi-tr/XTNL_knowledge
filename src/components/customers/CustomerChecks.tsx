@@ -12,6 +12,7 @@ import { CHECK_FIELDS, CHECK_LABELS, dayLabel, type CustomerCheckView } from "@/
 import type { DayKey } from "@/lib/life-day";
 import { Button } from "@/components/ui/Button";
 import { pushToast } from "@/components/ui/toast-store";
+import { undo } from "@/components/work/undo";
 import { CheckSheet, UNREACHABLE, type CheckFormValue } from "./CustomerSheets";
 
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -23,7 +24,7 @@ async function call<T>(fn: () => Promise<Result<T>>): Promise<Result<T>> {
   }
 }
 
-export function CustomerChecks({ customer, checks, today }: { customer: { id: string; name: string }; checks: CustomerCheckView[]; today: DayKey }) {
+export function CustomerChecks({ customer, checks, today }: { customer: { id: string; name: string }; /** Null: they could not be read. */ checks: CustomerCheckView[] | null; today: DayKey }) {
   // The sheet's data stays after it closes, so it slides away before the next opening replaces it.
   const [sheet, setSheet] = useState<{ check: CustomerCheckView | null; initial: CheckFormValue } | null>(null);
   const [open, setOpen] = useState(false);
@@ -39,12 +40,14 @@ export function CustomerChecks({ customer, checks, today }: { customer: { id: st
     <section className="card crm-sec" aria-labelledby="crm-check-h">
       <div className="crm-sec-h">
         <h2 id="crm-check-h">Check</h2>
-        {checks.length > 0 && <span className="t-meta">{checks.length}</span>}
+        {checks && checks.length > 0 && <span className="t-meta">{checks.length}</span>}
         <Button variant="secondary" icon="plus" onClick={() => show(null)} aria-haspopup="dialog">
           Add check
         </Button>
       </div>
-      {checks.length === 0 ? (
+      {checks === null ? (
+        <p className="crm-sec-note">Their checks couldn&apos;t be read. Try again in a moment.</p>
+      ) : checks.length === 0 ? (
         <p className="crm-sec-note">No checks yet. Record their Rate, Home and Work, and the day it was recorded.</p>
       ) : (
         <ol className="crm-checks">
@@ -72,14 +75,15 @@ export function CustomerChecks({ customer, checks, today }: { customer: { id: st
       {sheet && (
         <CheckSheet
           key={key}
+          draftKey={sheet.check ? `check:${sheet.check.id}` : `check-new:${customer.id}`}
           open={open}
           onClose={() => setOpen(false)}
           editing={sheet.check !== null}
           initial={sheet.initial}
           today={today}
-          onSave={async (value) => {
+          onSave={async (value, rowId) => {
             const c = sheet.check;
-            const res = c ? await call(() => editCustomerCheck(c.id, value, { refresh: true })) : await call(() => addCustomerCheck(customer.id, value, { refresh: true }));
+            const res = c ? await call(() => editCustomerCheck(c.id, value, { refresh: true })) : await call(() => addCustomerCheck(customer.id, value, { refresh: true, id: rowId }));
             if (!res.ok) return res.error;
             setOpen(false);
             return null;
@@ -97,10 +101,7 @@ export function CustomerChecks({ customer, checks, today }: { customer: { id: st
                     body: `${CHECK_LABELS.recordedAt} ${dayLabel(c.recordedAt, today)}`,
                     action: {
                       label: "Undo",
-                      onAction: () =>
-                        void call(() => restoreCustomerCheck(c.id, { refresh: true })).then((r) => {
-                          if (!r.ok) pushToast({ title: "Couldn't undo that", body: r.error });
-                        }),
+                      onAction: () => undo(() => restoreCustomerCheck(c.id, { refresh: true })),
                     },
                   });
                   return null;

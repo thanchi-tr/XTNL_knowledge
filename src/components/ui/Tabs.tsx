@@ -3,7 +3,8 @@
  *
  *   <TabLinks items={[{ href, label }]} current="/today" label="Today pages"/>   40 px, aria-current
  *   <Segmented value="full" options={[{ value, label }]} onChange label="Motion"/>  40 px, aria-pressed
- *   <Switch checked onChange label="Rest tomorrow"/>   52×32 inside a 44 hit area, role=switch
+ *   <Switch checked onChange label="Rest tomorrow"/>   52×32 inside a 44 hit area, role=switch;
+ *                                    `busy` while its change saves: it ignores taps and keeps the focus
  *   <SectionHeader title="Must" aside="0 of 3 kept" as="h2"/>   diamond + caps heading + right aside; wraps
  *   <PageActions>…buttons…</PageActions>   in-page headers carry actions only (the title lives in the top bar)
  *   <Skeleton w h r/> · <SkeletonCard lines/>   static blocks at their final geometry, no shimmer
@@ -70,6 +71,7 @@ export function Switch({
   onChange,
   label,
   disabled,
+  busy,
   className,
   id,
 }: {
@@ -78,6 +80,8 @@ export function Switch({
   /** The accessible name; say it in words next to the switch as well. */
   label: string;
   disabled?: boolean;
+  /** Its change is being saved: taps do nothing, and a keyboard keeps its place (a disabled control loses the focus). */
+  busy?: boolean;
   className?: string;
   id?: string;
 }) {
@@ -88,9 +92,13 @@ export function Switch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      aria-disabled={busy || undefined}
+      aria-busy={busy || undefined}
       disabled={disabled}
       className={cx("switch-hit", className)}
-      onClick={() => onChange(!checked)}
+      onClick={() => {
+        if (!busy) onChange(!checked);
+      }}
     >
       <span className="switch" aria-hidden="true" />
     </button>

@@ -13,7 +13,7 @@
  * time in this browser gets one quiet toast naming it, with the codex one
  * tap away; the codex also has its own button.
  */
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { clearSlot, equipSkill } from "@/app/actions/skills";
 import { mark } from "@/lib/celebrate";
@@ -21,6 +21,7 @@ import { markSetsSeen, loadSeenSetIds } from "@/lib/combo-discovery";
 import { resolveResonance, type ActiveSet } from "@/lib/loadout-sets";
 import { GRADE_VISUALS } from "@/lib/resonance-visuals";
 import { motionLevel } from "@/lib/motion";
+import { reach } from "@/lib/reach";
 import { depthOf } from "@/lib/skill-form";
 import type { Skill } from "@/lib/skill-pool";
 import { RANK_META } from "@/lib/skill-visuals";
@@ -74,6 +75,16 @@ export function LoadoutGrid({ slots, bench, frozen }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [codex, setCodex] = useState(false);
   const glintSeq = useRef(0);
+  // Filling or freeing a slot swaps its button for another: the slot takes focus back once it can be pressed again.
+  const focusSlot = useRef<number | null>(null);
+  const slotList = useRef<HTMLUListElement | null>(null);
+  useEffect(() => {
+    if (isPending || focusSlot.current === null) return;
+    const slot = focusSlot.current;
+    focusSlot.current = null;
+    const at = document.activeElement;
+    if (at === null || at === document.body) slotList.current?.querySelector<HTMLElement>(`[data-slot="${slot}"] button`)?.focus({ preventScroll: true });
+  }, [isPending]);
 
   const active = useMemo(() => local.filter((s) => s.skill && s.active).map((s) => s.skill!), [local]);
   const resonance = useMemo(() => resolveResonance(active), [active]);
@@ -114,28 +125,31 @@ export function LoadoutGrid({ slots, bench, frozen }: Props) {
       setGlint({ slot, n: glintSeq.current });
       window.setTimeout(() => setGlint((g) => (g && g.n === glintSeq.current ? null : g)), 700);
     }
-    void mark({ kind: "equip", id: `equip:${skill.code}:${slot}`, text: `${skill.name} equipped in slot ${slot + 1}` });
-    announceNewSets(before, resolveResonance(next.filter((s) => s.skill && s.active).map((s) => s.skill!)).sets);
+    focusSlot.current = slot;
     startTransition(async () => {
-      const res = await equipSkill(skill.code, slot);
+      const res = await reach(() => equipSkill(skill.code, slot));
       if (!res.ok) {
         setError(res.error);
         setLocal(slots);
         setLocalBench(bench);
         return;
       }
+      // Said once the server has it: a failed equip is never logged or named a new combination.
+      void mark({ kind: "equip", id: `equip:${skill.code}:${slot}`, text: `${skill.name} equipped in slot ${slot + 1}` });
+      announceNewSets(before, resolveResonance(next.filter((s) => s.skill && s.active).map((s) => s.skill!)).sets);
       router.refresh();
     });
   }
 
   function unequip(slot: number) {
     setError(null);
+    focusSlot.current = slot;
     const removed = local.find((s) => s.slot === slot)?.skill ?? null;
     setLocal((prev) => prev.map((s) => (s.slot === slot ? { ...s, skill: null, active: false, frozen: null } : s)));
     if (removed) setLocalBench((b) => [...b, removed]);
     setPick(null);
     startTransition(async () => {
-      const res = await clearSlot(slot);
+      const res = await reach(() => clearSlot(slot));
       if (!res.ok) {
         setError(res.error);
         setLocal(slots);
@@ -157,9 +171,9 @@ export function LoadoutGrid({ slots, bench, frozen }: Props) {
           </h2>
           <span className="t-meta num">{filled} of {local.length}</span>
         </div>
-        <ul className="lo-slots">
+        <ul ref={slotList} className="lo-slots">
           {local.map((s) => (
-            <li key={s.slot}>
+            <li key={s.slot} data-slot={s.slot}>
               {s.skill ? (
                 <button
                   type="button"
@@ -259,7 +273,14 @@ export function LoadoutGrid({ slots, bench, frozen }: Props) {
         title={pick ? (pick.mode === "swap" ? `Swap slot ${pick.slot + 1}` : `Equip into slot ${pick.slot + 1}`) : "Equip"}
         description={localBench.length > 0 ? `${localBench.length} on the bench` : undefined}
       >
-        {localBench.length === 0 ? (
+        {localBench.length === 0 && filled === 0 ? (
+          <>
+            <p className="t-meta">You have no emblems yet. Unlock your first one from a path.</p>
+            <Button variant="secondary" icon="star" href="/skills" style={{ marginTop: 12 }}>
+              See the paths
+            </Button>
+          </>
+        ) : localBench.length === 0 ? (
           <p className="t-meta">Every emblem you own is equipped. Unlock more from a path to widen the choice.</p>
         ) : (
           <ul className="pick-list">

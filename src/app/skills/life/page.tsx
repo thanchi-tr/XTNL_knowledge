@@ -23,7 +23,8 @@ export const dynamic = "force-dynamic";
  * (settleMomentum: idempotent, single flight, and nothing at all before launch), then reads the tree.
  *
  * Before MOMENTUM_LAUNCH_DAY the Life chip is hidden from the path chips and nothing here is read or
- * written: a typed URL gets a calm "not started yet" card.
+ * written: a typed URL gets a calm "not started yet" card. Once live, a failed read goes to the error page and its Try
+ * again: that card would be untrue then.
  */
 export default async function LifeSkillsPage() {
   const now = new Date();
@@ -31,7 +32,7 @@ export default async function LifeSkillsPage() {
   const today = todayKey(now);
   const live = momentumLive(today);
   const settled = live ? await settleMomentum(userId, today, { now }) : null;
-  const [{ ctx }, tree] = await Promise.all([loadSkillsContext(), live ? loadLifeTree(userId, { now }).catch(() => null) : Promise.resolve(null)]);
+  const [{ ctx }, tree] = await Promise.all([loadSkillsContext(), live ? loadLifeTree(userId, { now }) : Promise.resolve(null)]);
   const summary = pathSummary(ctx);
 
   return (

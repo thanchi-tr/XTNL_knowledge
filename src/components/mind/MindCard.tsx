@@ -27,7 +27,7 @@
  * the route in its own response (refresh: true), so a fixture that saves nothing still shows what happened. A deleted
  * check-in takes its receipt with it, and focus never falls to <body> when Undo goes.
  */
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { addDays, type DayKey } from "@/lib/life-day";
 import {
   DELETE_ALL_CONFIRM,
@@ -126,6 +126,7 @@ export function MindCard({
   holdUndo = false,
   sheetOpen = false,
   draft,
+  retry,
 }: {
   view: MindView;
   actions: MindActions;
@@ -136,6 +137,8 @@ export function MindCard({
   /** Fixtures: start with the sheet open. */
   sheetOpen?: boolean;
   draft?: CheckInDraft;
+  /** The page's Try again (LoadAgain), drawn when the read failed. */
+  retry?: ReactNode;
 }) {
   const id = useId();
   const [open, setOpen] = useState(sheetOpen);
@@ -146,6 +149,8 @@ export function MindCard({
   const [seenPause, setSeenPause] = useState(view.pausedUntil);
   const [said, setSaid] = useState("");
   const [error, setError] = useState<string | null>(null);
+  /** A pause that didn't save: said beside its buttons, at the card's foot. */
+  const [pauseError, setPauseError] = useState<string | null>(null);
   // Bumped by Delete all: the older pages already loaded start over (empty).
   const [cleared, setCleared] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -168,24 +173,26 @@ export function MindCard({
         </h2>
         <p className="t-body mind-lead">{view.failed ? MIND_LOAD_FAILED_LINE : MIND_NOT_READY_LINE}</p>
         <p className="t-meta">{view.failed ? "What you logged is kept." : "Nothing can be logged until then."}</p>
+        {view.failed && retry}
         <SafetyLine />
       </section>
     );
   }
 
-  /** Runs one write; `done` gets its value. A refusal or a lost answer is said once, inline. */
-  function write<T>(call: () => Promise<{ ok: true; value: T } | { ok: false; error: string }>, done: (value: T) => void) {
+  /** Runs one write; `done` gets its value. A refusal or a lost answer is said once, inline (`say`: beside its own button). */
+  function write<T>(call: () => Promise<{ ok: true; value: T } | { ok: false; error: string }>, done: (value: T) => void, say: (error: string) => void = setError) {
     setError(null);
+    setPauseError(null);
     startTransition(async () => {
       try {
         const res = await call();
         if (!res.ok) {
-          setError(res.error);
+          say(res.error);
           return;
         }
         done(res.value);
       } catch {
-        setError(UNREACHABLE);
+        say(UNREACHABLE);
       }
     });
   }
@@ -216,7 +223,8 @@ export function MindCard({
         setSaid(v.pausedUntil ? pausedLineOf(v.pausedUntil) : "Check-ins are on again.");
         // Pause sits at the card's foot and Resume at its head: focus follows the control that replaced it.
         focusFirst(entryRef);
-      }
+      },
+      length ? setPauseError : setError
     );
   }
 
@@ -308,7 +316,7 @@ export function MindCard({
           <p className="t-meta">None in the last {STRIP_DAYS} days.</p>
         )}
         {olderCount > 0 && <OlderChecks key={cleared} count={olderCount} today={view.today} actions={actions} gone={gone} onGone={gotGone} />}
-        {!paused && <PauseControls onPause={setPaused} pending={pending} />}
+        {!paused && <PauseControls onPause={setPaused} pending={pending} error={pauseError} />}
         <DeleteAll
           deleteAll={actions.deleteAllChecks}
           onDone={(n) => setSaid(deletedAllLineOf(n))}
@@ -396,9 +404,16 @@ function CheckList({
 }) {
   const id = useId();
   const [armed, setArmed] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** Why a delete failed, said under its own row. */
+  const [error, setError] = useState<{ id: string; text: string } | null>(null);
   const [said, setSaid] = useState("");
   const [pending, startTransition] = useTransition();
+  /** The deleted row took the focus with it: the list's own line takes it, without scrolling. */
+  const focusList = () =>
+    requestAnimationFrame(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      document.getElementById(`${id}-h`)?.focus({ preventScroll: true });
+    });
 
   function del(c: MoodCheckView) {
     if (armed !== c.id) {
@@ -411,21 +426,22 @@ function CheckList({
         const res = await actions.deleteCheck(c.id, REFRESH);
         setArmed(null);
         if (!res.ok) {
-          setError(res.error);
+          setError({ id: c.id, text: res.error });
           return;
         }
         onGone(c.id);
         setSaid(`Deleted the check-in of ${whenOf(c, today)}.`);
+        focusList();
       } catch {
         setArmed(null);
-        setError(UNREACHABLE);
+        setError({ id: c.id, text: UNREACHABLE });
       }
     });
   }
 
   return (
     <div className="mind-hist">
-      <p id={`${id}-h`} className="t-meta">
+      <p id={`${id}-h`} tabIndex={-1} className="t-meta">
         {caption}
       </p>
       <ul className="mind-list" aria-labelledby={`${id}-h`}>
@@ -439,6 +455,11 @@ function CheckList({
                 <span className="mind-item-when t-num">{when}</span>
                 <span className="mind-item-what">{d.head}</span>
                 <span className="mind-item-sub t-num">{d.sub}</span>
+                {error?.id === c.id && (
+                  <span role="alert" className="t-error">
+                    {error.text}
+                  </span>
+                )}
               </div>
               <button
                 type="button"
@@ -454,11 +475,6 @@ function CheckList({
           );
         })}
       </ul>
-      {error && (
-        <p role="alert" className="t-error">
-          {error}
-        </p>
-      )}
       <p className="sr-only" role="status">
         {said}
       </p>
@@ -539,7 +555,7 @@ function OlderChecks({
   );
 }
 
-function PauseControls({ onPause, pending }: { onPause: (length: PauseLength) => void; pending: boolean }) {
+function PauseControls({ onPause, pending, error }: { onPause: (length: PauseLength) => void; pending: boolean; error: string | null }) {
   return (
     <div className="mind-ctl">
       <h3 className="t-eyebrow">Pause</h3>
@@ -551,6 +567,11 @@ function PauseControls({ onPause, pending }: { onPause: (length: PauseLength) =>
           </Button>
         ))}
       </div>
+      {error && (
+        <p role="alert" className="t-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

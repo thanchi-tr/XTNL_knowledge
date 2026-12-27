@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { getCurrentUserId } from "@/lib/user";
 import { archiveDealCore, createDealCore, createOrderFromDealCore, editDealCore, moveDealCore, restoreDealCore, type DealResult } from "@/lib/deals-server";
-import type { DealInput, DealStage } from "@/lib/deals";
+import type { DealInput, DealPlace, DealStage } from "@/lib/deals";
 import type { WorkOrderInput } from "@/lib/work-orders";
 
 /**
@@ -18,6 +18,11 @@ export interface DealActionOptions {
   refresh?: boolean;
 }
 
+export interface AddDealOptions extends DealActionOptions {
+  /** The sheet's id for the new row (WorkDraft rowId): a second try never adds it twice. */
+  id?: string;
+}
+
 async function run<T>(label: string, opts: DealActionOptions | undefined, fn: (userId: string) => Promise<DealResult<T>>): Promise<DealResult<T>> {
   try {
     const res = await fn(getCurrentUserId());
@@ -29,17 +34,17 @@ async function run<T>(label: string, opts: DealActionOptions | undefined, fn: (u
   }
 }
 
-export async function createDeal(boardId: string, input: DealInput, opts?: DealActionOptions): Promise<DealResult<{ id: string }>> {
-  return run("createDeal", opts, (userId) => createDealCore(userId, boardId, input));
+export async function createDeal(boardId: string, input: DealInput, opts?: AddDealOptions): Promise<DealResult<{ id: string }>> {
+  return run("createDeal", opts, (userId) => createDealCore(userId, boardId, input, undefined, undefined, opts?.id));
 }
 
 export async function editDeal(dealId: string, input: DealInput, opts?: DealActionOptions): Promise<DealResult<{ id: string }>> {
   return run("editDeal", opts, (userId) => editDealCore(userId, dealId, input));
 }
 
-/** "Move to…": NEW | QUOTED | WON | LOST (Won and Lost stamp closedAt; back clears it). */
-export async function moveDeal(dealId: string, stage: DealStage, opts?: DealActionOptions): Promise<DealResult<{ id: string; stage: DealStage; closedAt: string | null }>> {
-  return run("moveDeal", opts, (userId) => moveDealCore(userId, dealId, stage));
+/** "Move to…": NEW | QUOTED | WON | LOST (Won and Lost stamp closedAt; back clears it). Its Undo hands back `place`: the day it closed and its order. */
+export async function moveDeal(dealId: string, stage: DealStage, opts?: DealActionOptions & { place?: DealPlace | null }): Promise<DealResult<{ id: string; stage: DealStage; closedAt: string | null }>> {
+  return run("moveDeal", opts, (userId) => moveDealCore(userId, dealId, stage, undefined, undefined, opts?.place));
 }
 
 export async function archiveDeal(dealId: string, opts?: DealActionOptions): Promise<DealResult<{ id: string }>> {
@@ -51,6 +56,6 @@ export async function restoreDeal(dealId: string, opts?: DealActionOptions): Pro
 }
 
 /** A Won deal becomes a line on the tab's order list (the order list must be on); the deal keeps the order. */
-export async function createOrderFromDeal(dealId: string, input: WorkOrderInput, opts?: DealActionOptions): Promise<DealResult<{ dealId: string; orderId: string }>> {
-  return run("createOrderFromDeal", opts, (userId) => createOrderFromDealCore(userId, dealId, input));
+export async function createOrderFromDeal(dealId: string, input: WorkOrderInput, opts?: AddDealOptions): Promise<DealResult<{ dealId: string; orderId: string }>> {
+  return run("createOrderFromDeal", opts, (userId) => createOrderFromDealCore(userId, dealId, input, undefined, undefined, undefined, opts?.id));
 }

@@ -94,6 +94,27 @@ export function cleanTags(raw: unknown): Clean<string[]> {
   return yes(tags);
 }
 
+/**
+ * What the tag field does with what is typed or pasted ("nbn, vip"), a comma between two: each one that can be a tag
+ * joins `tags`; one that can't (too long, or past TAG_MAX) stays in `typed`, with why, so nothing goes unsaid. A blank
+ * or a repeat is dropped.
+ */
+export function commitTags(tags: readonly string[], raw: string): { tags: string[]; typed: string; error: string | null } {
+  const next = [...tags];
+  const left: string[] = [];
+  let error: string | null = null;
+  for (const part of raw.split(",")) {
+    const t = normalizeTag(part);
+    if (!t || next.includes(t)) continue;
+    const why = chars(t) > TAG_MAX_CHARS ? TAG_LONG : next.length >= TAG_MAX ? TAGS_MANY : null;
+    if (why) {
+      left.push(part.trim());
+      error ??= why;
+    } else next.push(t);
+  }
+  return { tags: next, typed: left.join(", "), error };
+}
+
 /** The tab's tags, the most recently active customer first, each once (the rows are that tab's own). */
 export function recentTagsOf(rows: readonly { tags?: readonly string[] | null; activity?: number }[], max: number = RECENT_TAGS_MAX): string[] {
   const sorted = [...rows].sort((a, b) => (b.activity ?? 0) - (a.activity ?? 0));

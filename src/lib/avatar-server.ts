@@ -42,6 +42,7 @@ import {
   cleanTargetInput,
   computedReadingsOf,
   currentOf,
+  fieldIdOf,
   isAvatarAttribute,
   lastWeekOf,
   planTargetEdit,
@@ -417,6 +418,11 @@ function writeFailed(label: string, err: unknown): { ok: false; error: string } 
   return { ok: false, error: SAVE_FAILED };
 }
 
+/** One target twice: the same thing measured, under the same name, to the same figure by the same day. */
+function sameTarget(row: AvatarTargetRow, t: AvatarTargetData): boolean {
+  return row.attribute === t.attribute && row.metric === t.metric && fieldIdOf(row.scope) === fieldIdOf(t.scope) && row.label.toLowerCase() === t.label.toLowerCase() && row.unit === t.unit && row.targetValue === t.targetValue && row.targetDay === t.targetDay;
+}
+
 /**
  * Adds a target: a new lineage whose first row's id is its lineage id. Refused when writes are off, past the caps
  * (avatar.ts capacityError; Train's weight target counts under Vitality), or when the input isn't one
@@ -452,8 +458,11 @@ export async function addAvatarTargetCore(userId: string, input: AvatarTargetInp
     const facts = await factsFor(userId, now, [probe], d.store, d.reads);
     const weightSet = facts.weight?.goal.targetKg != null;
     const cap = isAvatarAttribute(attribute) ? capacityError(live, attribute, weightSet) : null;
-    if (cap) return { ok: false, error: cap };
     const clean = cleanTargetInput(input, { today, fields: facts.fields ?? [], current: currentOf(probe, facts, today).value });
+    // The same target again is the first save's lost reply tried again: that one stands, never a second (the baseline may have moved since).
+    const same = clean.ok ? live.find((r) => sameTarget(r, clean.value)) : undefined;
+    if (same) return { ok: true, value: { id: same.id } };
+    if (cap) return { ok: false, error: cap };
     if (!clean.ok) return clean;
     const id = d.newId();
     const sortOrder = Math.max(-1, ...live.filter((r) => r.attribute === clean.value.attribute).map((r) => r.sortOrder)) + 1;

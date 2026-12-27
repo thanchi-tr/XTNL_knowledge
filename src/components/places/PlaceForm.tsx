@@ -11,7 +11,16 @@
  * (upload), so a lost photo never costs the visit. One clientId per check-in, made at the
  * first Save and sent again on a retry, so a resend saves it once. When a photo doesn't send, the form says how many,
  * keeps the visit, and offers to send them again (each to the place it was given, so a retry replaces, never adds) or
- * to go on without them. `onDone(id)` is the page's navigation (PlaceFormRoute) or a fixture's line.
+ * to go on without them. `onDone(id)` is the page's navigation (PlaceFormRoute) or a fixture's line; `onUnsent` says
+ * the visit is saved though a photo isn't, so the page can refresh what Back would show. While a save or a photo is on
+ * its way there is no Cancel (it would cancel nothing), and a line asks the user to stay until the photos are sent.
+ * `onCancel` is the page's way out of the form; without it Cancel takes the form's place in the history.
+ *
+ * `keepDraft` (Check in on its page) keeps what is typed on this device (draft-store.ts) and brings it back after
+ * Back, a tab tap or a reload, with a line that says so and a way to clear it. It goes as soon as the visit is saved,
+ * and on Cancel, unless it was sent and never answered: that visit may be saved, and only its key can tell.
+ * A form nobody has touched moves its time on when it comes back into view, and one whose time was never changed when
+ * Back opens it again, so it still starts at now.
  *
  * Only the Save button saves (a type="button" with its own click): the form's submit is always cancelled, so the
  * keyboard's Enter, Next or Go in a one-line field never saves a half-filled check-in. Enter in Place moves to
@@ -22,7 +31,7 @@
  * refused, the unsent footer, the location refused); the pages never pass them. Nothing here imports a server module,
  * and nothing here touches a URL.
  */
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ACCURACY_MAX,
   ADDRESS_MAX,
@@ -30,10 +39,14 @@ import {
   NAME_NEEDED,
   RATING_KEYS,
   RATING_LABELS,
+  SAVE_FAILED,
   SUMMARY_MAX,
+  instantOfWallInput,
   locationLineOf,
   overallOf,
+  placeKeyOf,
   stripInvisible,
+  wallInputOf,
   type PlaceDraft,
   type PlaceLocation,
   type RatingKey,
@@ -44,6 +57,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PhotoPicker, usePickedPhotos, type NewPick, type PickedPhoto } from "./PhotoPicker";
 import { StarInput } from "./StarInput";
 import { Stars } from "./Stars";
+import { clearDraftOf, dropDraft, hasWords, isSameVisit, readDraft, writeDraft, type FormDraft } from "./draft-store";
 import { encodePhoto } from "./photo-encode";
 import { uploadPhoto } from "./upload";
 import type { EncodePhoto, SaveVisitInput, UploadPhoto, VisitFormActions } from "./types";
@@ -52,6 +66,12 @@ export const LOCATING = "Finding where you are…";
 export const LOCATION_OFF = "Location is off for this site. Allow it in the browser to add one.";
 export const LOCATION_FAILED = "Couldn't get a location. Try again.";
 export const LOCATION_NONE = "This browser can't share a location.";
+export const LOCATION_ADDED = "Location added.";
+export const STILL_LOCATING = "Still finding your location. Save again in a moment, or tap Stop looking.";
+export const STAY_FOR_PHOTOS = "Stay here until the photos are sent.";
+export const DRAFT_BACK = "What you typed before is back. Photos and your location aren't kept.";
+export const DRAFT_AGAIN = "It's back.";
+export const DRAFT_SENT = "Your last save may not have gone through. What you sent is back, without its photos. Save it again to be sure.";
 const UNREACHABLE = "Couldn't reach the server. Try again.";
 
 /** A UUID v4: crypto.randomUUID on a secure context, else the same shape from getRandomValues (plain http on a LAN). */
@@ -67,6 +87,31 @@ export function newClientId(): string {
 /** '2 photos didn't send.' */
 export function unsentLineOf(n: number): string {
   return n === 1 ? "1 photo didn't send. The visit is saved." : `${n} photos didn't send. The visit is saved.`;
+}
+
+/** The line once a kept draft is cleared: `photos` picked in this form stay (they can't be put back). */
+export function clearedLineOf(photos: number): string {
+  return photos === 0 ? "Cleared." : photos === 1 ? "Cleared. Your photo is still here." : "Cleared. Your photos are still here.";
+}
+
+/** When this browser first showed a form drawn at a time (a datetime-local value). Back shows an old one again. */
+const firstShown = new Map<string, number>();
+
+/**
+ * The time now on a form the server drew at `local`: that time plus how long ago this browser first showed it. Counted,
+ * never read off the device's clock, which may be wrong or in another zone. Only in the browser, after mount.
+ */
+export function formNow(local: string, now: number = Date.now()): string {
+  const first = firstShown.get(local) ?? now;
+  firstShown.set(local, first);
+  const at = instantOfWallInput(local);
+  return at ? wallInputOf(new Date(at.getTime() + Math.max(0, now - first))) : local;
+}
+
+/** The focus is inside `box`, or nowhere (the control that held it was disabled or has gone). */
+function focusIsLostOr(box: HTMLElement | null): boolean {
+  const at = document.activeElement;
+  return !at || at === document.body || !!box?.contains(at);
 }
 
 export type FormPhase = "edit" | "saving" | "sending" | "unsent";
@@ -88,6 +133,9 @@ export function PlaceForm({
   knownPlaces = [],
   notice = null,
   onDone,
+  onUnsent,
+  onCancel,
+  keepDraft = false,
   cancelHref,
   encode = encodePhoto,
   upload = uploadPhoto,
@@ -106,6 +154,12 @@ export function PlaceForm({
   /** One plain line over the form (the tables not ready). */
   notice?: string | null;
   onDone: (id: string) => void;
+  /** The visit is saved, and a photo of it isn't. */
+  onUnsent?: () => void;
+  /** Cancel's own way out, in place of the link to cancelHref. */
+  onCancel?: () => void;
+  /** Check in on its page: keep what is typed on this device until it is saved. */
+  keepDraft?: boolean;
   cancelHref: string;
   encode?: EncodePhoto;
   upload?: UploadPhoto;
@@ -131,8 +185,110 @@ export function PlaceForm({
   const photos = usePickedPhotos(draft.photos, encode, initialPhotos);
   const clientId = useRef<string | null>(null);
   const nameRef = useRef<HTMLInputElement | null>(null);
+  const locRef = useRef<HTMLDivElement | null>(null);
+  const footRef = useRef<HTMLDivElement | null>(null);
   const locked = phase !== "edit";
   const overall = overallOf(ratings);
+  const looking = locLine === LOCATING;
+  const nameMissing = error === NAME_NEEDED;
+
+  // ── The draft kept on this device (keepDraft) ──
+  const [loaded, setLoaded] = useState(false);
+  /** The time was picked (or sent), not the form's own now. */
+  const [whenPicked, setWhenPicked] = useState(false);
+  /** The save whose answer never came; `earlier`: sent before this form was opened. */
+  const [sent, setSent] = useState<{ name: string; local: string | null; earlier: boolean } | null>(null);
+  /** The line over the form: a draft came back, or it was just cleared (and can be put back), or put back. */
+  const [kept, setKept] = useState<{ is: "typed" | "sent" | "again" } | { is: "cleared"; was: FormDraft } | null>(null);
+  const typed = useMemo<Omit<FormDraft, "clientId">>(
+    () => ({ placeName, address, ratings, summary, visitedLocal: whenPicked ? visitedLocal : null, location, sentName: sent?.name ?? null, sentLocal: sent?.local ?? null }),
+    [placeName, address, ratings, summary, whenPicked, visitedLocal, location, sent]
+  );
+  const words = hasWords(typed);
+
+  function fill(d: FormDraft) {
+    setPlaceName(d.placeName);
+    setAddress(d.address);
+    setRatings({ ...d.ratings });
+    setSummary(d.summary);
+    setLocation(d.location);
+    if (d.visitedLocal !== null) setVisitedLocal(d.visitedLocal);
+    setWhenPicked(d.visitedLocal !== null);
+    setSent(d.sentName === null ? null : { name: d.sentName, local: d.sentLocal, earlier: true });
+    clientId.current = d.clientId;
+  }
+
+  // The form's own now is the server's time when the page was drawn, plus how long this browser has had that page.
+  useEffect(() => {
+    if (keepDraft) formNow(draft.visitedLocal);
+  }, [keepDraft, draft.visitedLocal]);
+
+  // Storage exists only after mount (the server has none, and the first client render must match it).
+  const restored = useRef(false);
+  /** Cancelled: on the way out. */
+  const left = useRef(false);
+  useEffect(() => {
+    if (!keepDraft || restored.current) return;
+    restored.current = true;
+    const d = readDraft();
+    if (d) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      fill(d);
+      // Changed to another place since it was sent: these words were never sent.
+      setKept({ is: d.sentName === null || placeKeyOf(d.sentName) !== placeKeyOf(d.placeName) ? "typed" : "sent" });
+    }
+    if (!d || d.visitedLocal === null) setVisitedLocal(formNow(draft.visitedLocal));
+    setLoaded(true);
+  }, [keepDraft, draft.visitedLocal]);
+
+  useEffect(() => {
+    if (!loaded || phase !== "edit" || left.current) return;
+    writeDraft({ ...typed, clientId: clientId.current });
+  }, [loaded, phase, typed]);
+
+  const untouched = keepDraft && !locked && !words && !whenPicked && location === null && !looking && photos.items.length === 0;
+  useEffect(() => {
+    if (!untouched) return;
+    const look = () => {
+      if (document.visibilityState === "visible") setVisitedLocal(formNow(draft.visitedLocal));
+    };
+    document.addEventListener("visibilitychange", look);
+    return () => document.removeEventListener("visibilitychange", look);
+  }, [untouched, draft.visitedLocal]);
+
+  function clearTyped() {
+    setKept({ is: "cleared", was: { ...typed, clientId: clientId.current } });
+    fill({ placeName: "", address: "", ratings: { service: null, food: null, premises: null, parking: null }, summary: "", visitedLocal: null, location: null, sentName: null, sentLocal: null, clientId: null });
+    setVisitedLocal(formNow(draft.visitedLocal));
+    lookNo.current++; // a location still being found is not added after the clear
+    setLocLine(null);
+    setError(null);
+  }
+
+  function putBack(was: FormDraft) {
+    fill(was);
+    setKept({ is: was.sentName === null ? "again" : "sent" });
+  }
+
+  // ── Focus follows a control that goes (only when it was there, so typing elsewhere is never interrupted) ──
+  const moveInLoc = useRef(false);
+  useEffect(() => {
+    if (!moveInLoc.current) return;
+    moveInLoc.current = false;
+    locRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+  }, [location]);
+
+  const lastPhase = useRef(phase);
+  useEffect(() => {
+    const was = lastPhase.current;
+    lastPhase.current = phase;
+    if (was === phase || phase === "saving" || phase === "sending") return;
+    if (!focusIsLostOr(footRef.current)) return;
+    if (phase === "edit" && nameMissing) nameRef.current?.focus();
+    else footRef.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({ preventScroll: true });
+  }, [phase, nameMissing]);
+
+  const lookNo = useRef(0);
 
   /** "Use my location": the one place the browser is asked, and only on this tap. */
   function locate() {
@@ -140,16 +296,39 @@ export function PlaceForm({
       setLocLine(LOCATION_NONE);
       return;
     }
+    const no = ++lookNo.current;
     setLocLine(LOCATING);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        if (no !== lookNo.current) return;
         const acc = Number.isFinite(pos.coords.accuracy) ? Math.min(ACCURACY_MAX, Math.round(pos.coords.accuracy)) : null;
         setLocation({ lat: Math.round(pos.coords.latitude * 1e6) / 1e6, lng: Math.round(pos.coords.longitude * 1e6) / 1e6, accuracyM: acc });
-        setLocLine(null);
+        moveInLoc.current = focusIsLostOr(locRef.current);
+        doneLooking(LOCATION_ADDED);
       },
-      (err) => setLocLine(err.code === 1 ? LOCATION_OFF : LOCATION_FAILED),
+      (err) => {
+        if (no === lookNo.current) doneLooking(err.code === 1 ? LOCATION_OFF : LOCATION_FAILED);
+      },
       { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 }
     );
+  }
+
+  /** The look is over: its line, and the Save that waited for it no longer says so. */
+  function doneLooking(line: string | null) {
+    setLocLine(line);
+    setError((cur) => (cur === STILL_LOCATING ? null : cur));
+  }
+
+  /** "Stop looking": an answer that still comes is ignored. */
+  function stopLooking() {
+    lookNo.current++;
+    doneLooking(null);
+  }
+
+  function removeLocation() {
+    moveInLoc.current = true;
+    setLocation(null);
+    setLocLine(null);
   }
 
   function setRating(k: RatingKey, v: number | null) {
@@ -198,10 +377,22 @@ export function PlaceForm({
       setError("A photo is still being prepared. Save again in a moment.");
       return;
     }
+    if (looking) {
+      setError(STILL_LOCATING);
+      return;
+    }
     setError(null);
     setPhase("saving");
+    // A draft sent before this form was opened keeps its key only while it is the same visit: another place, or another
+    // day there, is never written over that one.
+    if (sent?.earlier && !isSameVisit(sent, placeName, visitedLocal)) {
+      clientId.current = null;
+      setSent(null);
+    }
     clientId.current ??= newClientId();
-    const input: SaveVisitInput = { placeName, address, location, visitedLocal, ratings, summary, clientId: clientId.current };
+    const key = clientId.current;
+    if (keepDraft) writeDraft({ ...typed, visitedLocal, location, sentName: placeName, sentLocal: visitedLocal, clientId: key });
+    const input: SaveVisitInput = { placeName, address, location, visitedLocal, ratings, summary, clientId: key };
     // The stored photos removed in this form, by their full image's id: a retry sends the same ids, which the server
     // no longer holds, so it removes nothing more; a photo this page never drew is never named.
     const kept = new Set(photos.items.flatMap((it) => (it.kind === "stored" ? [it.fullId] : [])));
@@ -213,16 +404,23 @@ export function PlaceForm({
       res = { ok: false, error: UNREACHABLE };
     }
     if (!res.ok) {
+      // No answer, or a write that broke off: it may be saved all the same, so its key, time and location are kept.
+      if (res.error === UNREACHABLE || res.error === SAVE_FAILED) {
+        setSent({ name: placeName, local: visitedLocal, earlier: false });
+        setWhenPicked(true);
+      }
       setError(res.error);
       setPhase("edit");
       return;
     }
+    if (keepDraft) clearDraftOf(key);
     const saved = res.value.id;
     setSavedId(saved);
-    setPhase("sending");
+    if (photos.items.some((it) => it.kind === "new" && (it.status === "ready" || it.status === "unsent"))) setPhase("sending");
     const unsent = await send(saved, res.value.photoCount);
     if (unsent > 0) {
       setPhase("unsent");
+      onUnsent?.();
       return;
     }
     onDone(saved);
@@ -232,17 +430,30 @@ export function PlaceForm({
     if (!savedId) return;
     setPhase("sending");
     const unsent = await send(savedId, 0);
-    if (unsent > 0) setPhase("unsent");
-    else onDone(savedId);
+    if (unsent > 0) {
+      setPhase("unsent");
+      onUnsent?.();
+    } else onDone(savedId);
   }
 
   const unsentCount = photos.items.filter((it) => it.kind === "new" && it.status === "unsent").length;
   const sendingCount = photos.items.filter((it) => it.kind === "new" && (it.status === "uploading" || it.status === "uploaded")).length;
+  const newPhotos = photos.items.filter((it) => it.kind === "new").length;
   const toSend = photos.items.filter((it) => it.kind === "new" && it.status !== "failed").length;
 
   return (
     <form className="pl-form" onSubmit={(e) => e.preventDefault()} noValidate data-form={mode}>
       {notice && <p className="t-meta pl-note">{notice}</p>}
+      {kept && !locked && !(kept.is === "cleared" && words) && (
+        <div className="pl-kept">
+          <p className="t-meta pl-note" role="status">
+            {kept.is === "cleared" ? clearedLineOf(newPhotos) : kept.is === "sent" ? DRAFT_SENT : kept.is === "again" ? DRAFT_AGAIN : DRAFT_BACK}
+          </p>
+          <Button variant="quiet" onClick={() => (kept.is === "cleared" ? putBack(kept.was) : clearTyped())}>
+            {kept.is === "cleared" ? "Put it back" : "Clear it"}
+          </Button>
+        </div>
+      )}
 
       <section className="card pl-sec" aria-labelledby={`${id}-where`}>
         <h2 id={`${id}-where`} className="pl-sec-h">
@@ -258,7 +469,10 @@ export function PlaceForm({
             className="pl-input"
             name="placeName"
             value={placeName}
-            onChange={(e) => setPlaceName(e.target.value)}
+            onChange={(e) => {
+              setPlaceName(e.target.value);
+              setError((cur) => (cur === NAME_NEEDED ? null : cur));
+            }}
             maxLength={NAME_MAX}
             required
             autoComplete="off"
@@ -266,8 +480,14 @@ export function PlaceForm({
             onKeyDown={enterMovesTo(`${id}-address`)}
             list={knownPlaces.length > 0 ? `${id}-known` : undefined}
             disabled={locked}
-            aria-invalid={error === NAME_NEEDED ? true : undefined}
+            aria-invalid={nameMissing ? true : undefined}
+            aria-describedby={nameMissing ? `${id}-name-error` : undefined}
           />
+          {nameMissing && (
+            <p id={`${id}-name-error`} className="t-error" role="alert">
+              {NAME_NEEDED}
+            </p>
+          )}
           {knownPlaces.length > 0 && (
             <datalist id={`${id}-known`}>
               {knownPlaces.map((n) => (
@@ -293,27 +513,29 @@ export function PlaceForm({
             disabled={locked}
           />
         </div>
-        <div className="pl-loc">
+        <div className="pl-loc" ref={locRef}>
           {location ? (
             <>
               <p className="pl-loc-line">
                 <Icon name="pin" size={16} />
                 <span>{locationLineOf(location)}</span>
               </p>
-              <Button variant="quiet" onClick={() => setLocation(null)} disabled={locked}>
+              <Button variant="quiet" onClick={removeLocation} disabled={locked}>
                 Remove location
               </Button>
             </>
+          ) : looking ? (
+            <Button variant="secondary" onClick={stopLooking} disabled={locked}>
+              Stop looking
+            </Button>
           ) : (
-            <Button variant="secondary" icon="pin" onClick={locate} disabled={locked || locLine === LOCATING}>
+            <Button variant="secondary" icon="pin" onClick={locate} disabled={locked}>
               Use my location
             </Button>
           )}
-          {locLine && (
-            <p className="t-meta pl-note" role="status">
-              {locLine}
-            </p>
-          )}
+          <p className="t-meta pl-note pl-loc-said" role="status">
+            {locLine}
+          </p>
         </div>
       </section>
 
@@ -321,7 +543,19 @@ export function PlaceForm({
         <h2 id={`${id}-when`} className="pl-sec-h">
           <label htmlFor={`${id}-at`}>When</label>
         </h2>
-        <input id={`${id}-at`} className="pl-input" type="datetime-local" name="visitedLocal" value={visitedLocal} onChange={(e) => setVisitedLocal(e.target.value)} required disabled={locked} />
+        <input
+          id={`${id}-at`}
+          className="pl-input"
+          type="datetime-local"
+          name="visitedLocal"
+          value={visitedLocal}
+          onChange={(e) => {
+            setVisitedLocal(e.target.value);
+            setWhenPicked(true);
+          }}
+          required
+          disabled={locked}
+        />
       </section>
 
       <section className="card pl-sec" aria-labelledby={`${id}-rate`}>
@@ -354,7 +588,7 @@ export function PlaceForm({
         </p>
       </section>
 
-      {error && (
+      {error && !nameMissing && (
         <p className="t-error" role="alert">
           {error}
         </p>
@@ -364,8 +598,9 @@ export function PlaceForm({
           Sending photos… {Math.min(sendingCount, toSend)} of {toSend}
         </p>
       )}
+      {(phase === "saving" || phase === "sending") && toSend > 0 && <p className="t-meta pl-note">{STAY_FOR_PHOTOS}</p>}
       {phase === "unsent" && savedId ? (
-        <div className="pl-foot" role="group" aria-label="Photos not sent">
+        <div className="pl-foot" ref={footRef} role="group" aria-label="Photos not sent">
           <p className="t-error" role="alert" style={{ flexBasis: "100%" }}>
             {unsentLineOf(unsentCount)}
           </p>
@@ -377,13 +612,29 @@ export function PlaceForm({
           </Button>
         </div>
       ) : (
-        <div className="pl-foot">
+        <div className="pl-foot" ref={footRef}>
           <Button type="button" variant="primary" size="lg" onClick={() => void save()} disabled={locked}>
             {phase === "saving" ? "Saving…" : phase === "sending" ? "Sending photos…" : mode === "edit" ? "Save changes" : "Save check-in"}
           </Button>
-          <Button variant="quiet" size="lg" href={cancelHref}>
-            Cancel
-          </Button>
+          {!locked && (
+            <Button
+              variant="quiet"
+              size="lg"
+              href={cancelHref}
+              replace
+              onNavigate={(e) => {
+                if (keepDraft && !sent) dropDraft();
+                // The form stays up until the next page is ready: nothing it still hears may write the draft back.
+                left.current = true;
+                lookNo.current++;
+                if (!onCancel) return;
+                e.preventDefault();
+                onCancel();
+              }}
+            >
+              Cancel
+            </Button>
+          )}
         </div>
       )}
     </form>

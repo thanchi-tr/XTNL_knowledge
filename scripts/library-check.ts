@@ -18,6 +18,7 @@
  * Run: npx tsx scripts/library-check.ts
  */
 import "./_no-model";
+import { elementOf, elementWhere, mountHooks, onDevice } from "./_hooks";
 import Module from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -517,7 +518,33 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
     (code(read(`src/components/${f}.tsx`)).match(/\}[ \t]+[^{}<>\n]*&(?:[a-z]+|#\d+);/g) ?? []).map((m) => `${f}: ${m}`)
   );
   check("words: no text with an entity follows an expression, where the build would eat the space", glued.length === 0, glued.join(" | "));
-  check("words: the way to write a card has one name here", ![view, home, lib, code(read("src/components/taxonomy/TaxonomyManager.tsx"))].some((s) => s.includes("New idea")) && /<Button variant="primary" href="\/add" icon="plus">\s*Write a card/.test(view));
+  check("words: the way to write a card has one name here", ![view, home, lib, code(read("src/components/taxonomy/TaxonomyManager.tsx"))].some((s) => s.includes("New idea")) && /icon="plus">\s*Write a card/.test(view));
+  check("field page: 'Write a card' on an empty Field opens the form in that Field", /<Button variant="primary" href=\{`\/add\?field=\$\{encodeURIComponent\(summary\.id\)\}`\} icon="plus">/.test(view) && !/href="\/add"/.test(view));
+  check(
+    "field page: archiving closes the sheet and says so on the page, since the list no longer holds the card",
+    /onArchived=\{\(id\) => \{\s*setSaid\(\{ text: "Archived\. Kept and searchable, no longer reviewed\.", ideaId: id \}\);\s*closeDetail\(\);/.test(view) && !/onArchived/.test(lib)
+  );
+  const detailSrc = code(read("src/components/library/IdeaDetail.tsx"));
+  check("detail: the owner hears of an archive only after it was saved, never of Bring back, and before the refresh", /if \(!res\.ok\) \{\s*setError\(res\.error\);\s*return;\s*\}\s*setArchivedAs\(on\);[\s\S]{0,120}if \(on\) onArchived\?\.\(idea\.id\);\s*router\.refresh\(\);/.test(detailSrc));
+  const manager = code(read("src/components/taxonomy/TaxonomyManager.tsx"));
+  check(
+    "lost connection: every save here answers in words beside its own form, never the error page (edit, delete, composition, new Field, new Topic, reset)",
+    ["editIdea(", "deleteIdea("].every((c) => detailSrc.includes(`=> ${c}`) && (detailSrc.match(new RegExp(c.replace("(", "\\("), "g")) ?? []).length === 1) &&
+      (detailSrc.match(/await reach\(/g) ?? []).length === 2 &&
+      ["updateFieldComposition(fieldId, draftWeights)", "createField(name)", "createDomain(fieldId, name)"].every((c) => manager.includes(`await reach(() => ${c}, TYPED_KEPT)`)) &&
+      ["field", "topic", "composition"].every((at) => manager.includes(`said("${at}")`) && manager.includes(`setError({ at: "${at}", text: res.error })`)) &&
+      /await reach\(\(\) => resetKnowledgeBase\(scope, confirmation\)/.test(code(read("src/components/taxonomy/DangerZone.tsx")))
+  );
+  check(
+    "filters: a level box keeps what is typed until it is left or Enter, then settles; a change from outside fills it",
+    (lib.match(/<LevelInput\b/g) ?? []).length === 2 && /onChange=\{\(e\) => setText\(e\.target\.value\)\}/.test(lib) && /onBlur=\{\(e\) => setText\(String\(onSettle\(e\)\)\)\}/.test(lib) && /if \(e\.key === "Enter"\) e\.currentTarget\.blur\(\);/.test(lib) && /if \(seen !== value\) \{\s*setSeen\(value\);\s*setText\(String\(value\)\);/.test(lib)
+  );
+  check(
+    "day: the Brain, a Field, a card and a note each ask for the new day once theirs is over",
+    [lib, view, detailSrc, code(read("src/components/library/NotePage.tsx"))].every((s) => /useDayTurn\(dayKeyOf\(new Date\(now\)\), /.test(s)) && /useDayTurn\(day, /.test(code(read("src/components/AddIdeaForm.tsx"))) && /day=\{todayKey\(\)\}/.test(read("src/app/add/page.tsx"))
+  );
+  const extras = code(read("src/components/library/useIdeaExtras.ts"));
+  check("reads: a history or a list of wordings that failed to load is \"failed\", never empty", [lib, extras].every((s) => !s.includes("historyOf([])") && !/list: \[\]/.test(s) && /list \?\? "failed"/.test(s)) && /Couldn&apos;t load its review history\./.test(detailSrc));
   check("colour: the pop-up, the pages and the Brain paint tokens only (no hex)", !/\.(fld|br|lib|idea)-[\w-]+[^{]*\{[^}]*#[0-9a-f]{3,8}\b/i.test(css));
   check("calm: no outline and no divider on the Brain, the lists, the idea or the note", !/\.(br|lib|idea|fld)-[\w-]+[^{}]*\{[^}]*border(-top|-bottom)?: 1px/.test(css));
 }
@@ -572,6 +599,7 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   check("library: one wave of reads, and up to three notes filed after the response", /Promise\.all\(\[loadFieldInsights\(userId, now\), loadNotes\(userId\), loadSearchExtras\(\)\]\)/.test(libPage) && /after\(\(\) => sweepNotes\(getCurrentUserId\(\), \{ max: 3 \}\)\)/.test(libPage));
 
   // The copy.
+  check("export: wordings that couldn't be read stop the copy, rather than leave them out of it unsaid", /await variantsOf\(rows\.map/.test(act) && !/loadVariants/.test(act) && /if \(!isMissingVariantTable\(err\)\) throw err;/.test(read("src/lib/idea-variants-server.ts")));
   const columns = Object.values(EXPORT_FIELDS).flat().join(" ");
   check("export: no column of customers, work boards, push subscriptions, embeddings, health or env", !/customer|board|deal|endpoint|p256dh|auth|embedding|heart|weight|env|secret|token/i.test(columns), columns);
   const exporter = act.slice(act.indexOf("async function ideaRows"));
@@ -607,6 +635,16 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
 (Module as unknown as { _extensions: Record<string, (m: { exports: unknown }) => void> })._extensions[".css"] = (m) => {
   m.exports = {};
 };
+/** What picking a suggested goal answers: the one server call these checks make. */
+const PICK: { answer: { ok: true; value: null } | { ok: false; error: string } } = { answer: { ok: true, value: null } };
+{
+  const mod = Module as unknown as { _load: (request: string, ...rest: unknown[]) => unknown };
+  const load = mod._load;
+  mod._load = (request, ...rest) => {
+    const real = load.call(mod, request, ...rest);
+    return /app[\\/]actions[\\/]goals(\.ts)?$/.test(request) ? { ...(real as object), pickGoal: async () => PICK.answer } : real;
+  };
+}
 
 async function rendered() {
   const { createElement } = await import("react");
@@ -686,6 +724,9 @@ async function rendered() {
   for (const want of ["L9 · mastery at 12", "Next: L10 after 2 clean recalls · 1 of 2 done", "Due in 12 days", "Starts fading", "Loses L9 around"])
     check(`render: the idea detail says "${want}"`, detail.includes(want), detail);
 
+  const unread = text(R(createElement(IdeaDetail, { idea: nine, now: NOW, history: "failed", variants: "failed" })));
+  check("render: a history that didn't load says so, not that there were no reviews", unread.includes("Couldn't load its review history") && !unread.includes("No reviews recorded"), unread);
+
   const domains = [
     domainSectionOf({ id: "d-prob", name: "Probability", geminiNamed: false, level: 5, totalPoints: 1300, droppedFrom: null, droppedAt: null }, [nine, old5]),
     domainSectionOf({ id: "d-desc", name: "Descriptive", geminiNamed: false, level: 3, totalPoints: 500, droppedFrom: 4, droppedAt: NOW - DAY }, [m14]),
@@ -714,6 +755,122 @@ async function rendered() {
     { id: "n-l", text: "https://example.com/a", createdAt: NOW - 3 * DAY },
     { id: "n-w", text: "Bonds fall when rates rise", createdAt: NOW - 4 * DAY },
   ];
+  {
+    const { NoteList } = await import("../src/components/library/NoteList");
+    const { NotePage } = await import("../src/components/library/NotePage");
+    const stuck: BrainNote = { id: "n-x", text: "Bonds fall when rates rise", createdAt: NOW - 60_000, stuck: true };
+    const row = text(R(createElement(NoteList, { notes: [stuck], now: NOW })));
+    const page = text(R(createElement(NotePage, { note: stuck, now: NOW })));
+    const calm = text(R(createElement(NoteList, { notes: [{ ...stuck, stuck: false }], now: NOW })));
+    check(
+      "note: one that stopped filing itself says 'Needs your answer' in the list and on its page; one still going does not",
+      [row, page].every((t) => t.includes("Needs your answer") && t.includes("Add an answer")) && !calm.includes("Needs your answer"),
+      `${row} | ${page} | ${calm}`
+    );
+  }
+  {
+    const { readTyped, writeTyped } = await import("../src/components/goals/useTyped");
+    const map = new Map<string, string>();
+    const env = { storage: { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) } };
+    const start = { goal: "", hoursPerWeek: "5" };
+    writeTyped("g", { goal: "Run 10 km", hoursPerWeek: "5" }, start, env);
+    eq("goals: what is typed is kept on the device, and only that", readTyped("g", env), { goal: "Run 10 km" });
+    writeTyped("g", { goal: " ", hoursPerWeek: "5" }, start, env);
+    eq("goals: … and gone once it says no more than the form began with", [readTyped("g", env), map.size], [null, 0]);
+    map.set("g", "[1]");
+    eq("goals: a malformed entry reads as nothing kept", [readTyped("g", env), readTyped("g", { storage: null })], [null, null]);
+    const gl = [code(read("src/components/goals/GoalForm.tsx")), code(read("src/components/goals/GoalPage.tsx"))];
+    check(
+      "goals: an answer typed in the box stays there when it matches an option on the way ('Java' in 'JavaScript')",
+      /value=\{l\.options\.includes\(answers\[i\]\) && !inBox\[l\.text\] \? "" : answers\[i\]\}/.test(gl[1]) && /onChange=\{\(e\) => answer\(l\.text, e\.target\.value, true\)\}/.test(gl[1]) && /onClick=\{\(\) => answer\(l\.text, o, false\)\}/.test(gl[1])
+    );
+    {
+      const { GoalPage } = await import("../src/components/goals/GoalPage");
+      const away = (hasCards: boolean) =>
+        text(R(createElement(GoalPage, { usd: 0, goal: { id: "g1", goal: "Learn Rust", archived: true, phase: "READY", stages: [{ milestones: [{ key: "0.0", state: "now", hasCards }] }] } as never })));
+      check(
+        "goals: a goal put away says its cards are still in your reviews only when it has some",
+        away(true).includes("This goal is put away. Its cards are still in your reviews.") && away(false).includes("This goal is put away.") && !away(false).includes("Its cards"),
+        `${away(true)} | ${away(false)}`
+      );
+    }
+    {
+      const { GoalPage } = await import("../src/components/goals/GoalPage");
+      const { GoalForm } = await import("../src/components/goals/GoalForm");
+      const goal = (o: object) => ({ id: "g1", goal: "Learn Spanish", level: "", hoursPerWeek: 5, weeks: null, fieldName: "Spanish", phase: "CONFIRM", stages: [], planning: null, nextStage: null, busy: false, error: null, archived: false, finished: false, time: null, pace: null, size: { status: "OK", subject: "Spanish", lines: [], sizeHours: 20, mustDo: ["x"], execution: false, executionWhy: "", finishTask: "t", finishPass: "", assumed: [], family: "KNOW" }, ...o });
+      const part = (g: object, name: string) => {
+        const page = mountHooks(GoalPage as unknown as (p: object) => unknown, { goal: g, usd: 0 }, () => router);
+        const el = elementOf(page.tree(), name)!;
+        page.unmount();
+        return mountHooks(el.type as (p: object) => unknown, { ...el.props, runner: { running: false, error: null, run: async () => null } }, () => router);
+      };
+      type Box = { value: string; onChange: (e: unknown) => void };
+      const topic = (m: ReturnType<typeof part>) => elementWhere(m.tree(), (e) => e.props.id === "gl-topic")!.props as unknown as Box;
+      await onDevice(() => {
+        const a = part(goal({}), "Confirm");
+        topic(a).onChange({ target: { value: "Languages for the trip" } });
+        a.unmount();
+        const same = part(goal({}), "Confirm");
+        const changed = part(goal({ goal: "Bake sourdough bread", fieldName: "Baking" }), "Confirm");
+        eq("goals: a topic typed for a goal comes back for that goal, and never for the one it is changed to", [topic(same).value, topic(changed).value], ["Languages for the trip", "Baking"]);
+        same.unmount();
+        changed.unmount();
+      });
+      const form = (initial: object) => mountHooks(GoalForm as unknown as (p: object) => unknown, { initial, keep: "xtnl:goal:g1:words", submitLabel: "Save", onSubmit: async () => null }, () => router);
+      const words = (m: ReturnType<typeof form>) => [elementWhere(m.tree(), (e) => e.props.maxLength === GOAL_MAX), elementWhere(m.tree(), (e) => e.props.max === HOURS_MAX)].map((e) => e!.props as unknown as Box);
+      const { GOAL_MAX, HOURS_MAX } = await import("../src/lib/goal-view");
+      await onDevice(async (store) => {
+        const was = { goal: "Become a data scientist", level: "", hoursPerWeek: "5", weeks: "" };
+        const a = form(was);
+        words(a)[1].onChange({ target: { value: "8" } });
+        a.unmount();
+        const b = form({ ...was, goal: "Write SQL queries that join tables" });
+        eq("goals: a reworded form brings back only what was changed in it, over the goal as it is saved now", words(b).map((x) => x.value), ["Write SQL queries that join tables", "8"]);
+        b.unmount();
+        const ask = part(goal({ goal: was.goal, phase: "ASK", size: { status: "SPLIT", lines: [{ text: "Write SQL queries", options: [] }] } }), "Ask");
+        const kept = store.has("xtnl:goal:g1:words");
+        const pick = elementWhere(ask.tree(), (e) => e.props.className === "gl-row")!.props.onClick as () => void;
+        PICK.answer = { ok: false, error: "No" };
+        pick();
+        await new Promise((done) => setTimeout(done, 0));
+        const refused = store.has("xtnl:goal:g1:words");
+        PICK.answer = { ok: true, value: null };
+        pick();
+        await new Promise((done) => setTimeout(done, 0));
+        eq("goals: … and goes once a suggested goal is picked in its place, not when the pick failed", [kept, refused, store.has("xtnl:goal:g1:words")], [true, true, false]);
+        ask.unmount();
+      });
+    }
+    check("goals: cleared only once saved, or cancelled", /if \(said === null\) typed\.clear\(\);/.test(gl[0]) && /typed\.clear\(\);\s*onCancel\(\);/.test(gl[0]) && /if \(!\(await save\(work\)\)\) return;\s*typed\.clear\(\);/.test(gl[1]) && /if \(!ok\) return;\s*typed\.clear\(\);/.test(gl[1]));
+  }
+  await onDevice(() => {
+    // The card's own sheet: an edit kept while the card changed elsewhere, then a change while the editor is open.
+    const card = (o: object = {}) => ({ ...nine, questionType: "SHORT" as const, question: "Whta is pace?", answer: "time / distance", ...o });
+    const open = (idea: LibraryIdea) => mountHooks(IdeaDetail as unknown as (p: object) => unknown, { idea, now: NOW, history: null, variants: [] }, () => router);
+    const editor = (idea: LibraryIdea, shown: ReturnType<typeof open>) => {
+      const el = elementOf(shown.tree(), "IdeaEditForm")!;
+      return { m: mountHooks(el.type as (p: object) => unknown, { ...el.props, idea }, () => router), props: el.props };
+    };
+    const boxes = (m: { tree: () => unknown }) => [3, 3].map((rows, i) => elementWhere(m.tree(), (e) => e.type === "textarea" && e.props.rows === rows && (e.props["data-autofocus"] === true) === (i === 0))!.props as unknown as { value: string; onChange: (e: unknown) => void });
+    const first = open(card());
+    (elementWhere(first.tree(), (e) => e.props["data-focus"] === "idea-edit")!.props.onClick as () => void)();
+    const a = editor(card(), first);
+    boxes(a.m)[0].onChange({ target: { value: "What is pace?" } });
+    a.m.unmount();
+    first.unmount();
+    const newer = card({ answer: "time / distance, in minutes per km" });
+    const again = open(newer);
+    const b = editor(newer, again);
+    eq("edit: a kept edit comes back over the card as it is now: the typo fixed here, the answer corrected elsewhere", boxes(b.m).map((x) => x.value), ["What is pace?", "time / distance, in minutes per km"]);
+    b.m.render({ ...b.props, idea: card({ answer: "minutes per km" }) });
+    b.m.unmount();
+    again.unmount();
+    const last = open(card({ answer: "minutes per km" }));
+    const c = editor(card({ answer: "minutes per km" }), last);
+    eq("edit: … and so does one whose card changed while the editor was open", boxes(c.m).map((x) => x.value), ["What is pace?", "minutes per km"]);
+    c.m.unmount();
+    last.unmount();
+  });
   const props = {
     ideas: [nine, old5, m14],
     notes,

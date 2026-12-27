@@ -1,6 +1,7 @@
 /**
  * The path header on its sky (final-you.html ?tab=skills): the attribute's
- * glyph, "Statistic path", "11 of 57 unlocked · 1 ready", and the MP to spend.
+ * glyph, "Statistic path", "11 of 57 unlocked · 1 ready", and the MP to spend
+ * (with the day unspent MP goes down, while an emblem could be bought).
  *
  * The sky is the one from the depth ladder (sky.ts) at the deepest emblem
  * owned on this path, present in proportion to how much of the path is
@@ -16,12 +17,11 @@ import { NO_RESONANCE } from "@/lib/loadout-sets";
 import { SKY_LADDER } from "@/lib/sky";
 import { CurrencyGlyph } from "@/components/ui/Icon";
 import { ResonanceAtmosphere } from "./ResonanceAtmosphere";
+import { mpFigure } from "@/components/home/sheet-math";
 import { AttributeGlyph } from "./PathChips";
 import type { PathSummary } from "./ladder";
 
-const whole = (v: number) => Math.floor(v).toLocaleString("en-GB");
-
-export function PathHeader({ attribute, summary, balance }: { attribute: Attribute; summary: PathSummary; balance: number }) {
+export function PathHeader({ attribute, summary, balance, notice = null }: { attribute: Attribute; summary: PathSummary; balance: number; notice?: string | null }) {
   const hue = themeFor(attribute).color;
   const sky = SKY_LADDER[Math.max(1, Math.min(15, summary.deepest)) - 1];
   const rarity = summary.total > 0 ? summary.owned / summary.total : 0;
@@ -50,11 +50,16 @@ export function PathHeader({ attribute, summary, balance }: { attribute: Attribu
           <div className="cur">
             <CurrencyGlyph kind="mp" />
             <span className="num" data-mp-balance="">
-              {whole(balance)}
+              {mpFigure(balance)}
             </span>
           </div>
           <div className="t-meta">MP to spend</div>
         </div>
+        {notice && (
+          <p className="t-meta" style={{ flexBasis: "100%", margin: 0, textAlign: "right" }}>
+            {notice}
+          </p>
+        )}
       </div>
     </section>
   );

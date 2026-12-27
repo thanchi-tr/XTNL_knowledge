@@ -30,6 +30,8 @@
  *   §9  the UI: the star groups (accessible radio groups of six, 44 px), 16 px inputs, the 12 px floor, tokens only, no
  *       motion, "Use my location" only on its tap, no EXIF passthrough (only the canvas's blobs are sent), the two file
  *       inputs, the list, the form, a visit, the fixtures and their audit, the shell's Places section, Tailwind;
+ *       and what follows a write, run on a stand-in browser: a refresh waits for the server, and leaving a form or a
+ *       deleted visit never leaves it in the history;
  *   §10 the chain (life:check runs this right after work-orders-check; places:check runs it alone).
  *
  * No database: importing places-server.ts only builds the idle Prisma client, and every call the server makes here goes
@@ -137,13 +139,16 @@ import {
 import { prisma } from "../src/lib/prisma";
 import { ALL_TAGS } from "../src/lib/cache";
 import { SECTIONS, sectionById } from "../src/components/shell/nav";
-import { DETAIL_FIXTURES, FIXTURE_VISITS, LIST_FIXTURES, LUMEN_LATEST, PLACES_FIXTURE_NOW, PLACES_FIXTURE_STATES, PLACES_FIXTURE_TODAY, fixturePhotos } from "../src/components/places/fixtures";
+import { DETAIL_FIXTURES, FIXTURE_VISITS, LIST_FIXTURES, LUMEN_LATEST, PLACES_FIXTURE_NOW, PLACES_FIXTURE_STATES, PLACES_FIXTURE_TODAY, UNSENT_PICKS, fixturePhotos } from "../src/components/places/fixtures";
 import { StarInput } from "../src/components/places/StarInput";
-import { LOCATION_OFF, PlaceForm } from "../src/components/places/PlaceForm";
+import { DRAFT_AGAIN, LOCATION_OFF, PlaceForm, STAY_FOR_PHOTOS, clearedLineOf, formNow } from "../src/components/places/PlaceForm";
+import { PLACE_DRAFT_KEEP_MS, PLACE_DRAFT_KEY, clearDraftOf, draftFrom, isSameVisit, readDraft, writeDraft, type FormDraft } from "../src/components/places/draft-store";
+import { SERVER_LOOK_MS, afterWrite } from "../src/components/places/after-write";
 import { NO_MATCH, PlacesList } from "../src/components/places/PlacesList";
 import { DELETE_CONFIRM, VisitDetail } from "../src/components/places/VisitDetail";
 import { PlacesFixtures } from "../src/app/dev/style/places/PlacesFixtures";
 import { overflowLineOf } from "../src/components/places/PhotoPicker";
+import { elementWhere, mountHooks, onDevice } from "./_hooks";
 import type { DeleteVisit, VisitFormActions } from "../src/components/places/types";
 
 const ROOT = resolve(__dirname, "..");
@@ -1405,10 +1410,10 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     for (const s of specsOf(read(f))) {
       if ((s.spec === "@/lib/places-server" || s.spec === "@/app/actions/places") && s.typeOnly) continue;
       if (s.spec === "next/navigation" && f === "src/components/places/PlacesRoutes.tsx") continue;
-      if (!/^(react|next\/link|@\/lib\/places|@\/lib\/life-day|@\/components\/ui\/[\w-]+|\.\/[\w.-]+)$/.test(s.spec)) stray.push(`${f}: ${s.spec}${s.typeOnly ? " (type)" : ""}`);
+      if (!/^(react|next\/link|@\/lib\/places|@\/lib\/life-day|@\/lib\/reach|@\/components\/ui\/[\w-]+|\.\/[\w.-]+)$/.test(s.spec)) stray.push(`${f}: ${s.spec}${s.typeOnly ? " (type)" : ""}`);
     }
   }
-  check("the components import React, Link, places, life-day, the ui kit and each other; the server and the actions only as types; the router only in PlacesRoutes", stray.length === 0, stray.join(", "));
+  check("the components import React, Link, places, life-day, the lost-connection helpers, the ui kit and each other; the server and the actions only as types; the router only in PlacesRoutes", stray.length === 0, stray.join(", "));
   const routes = ["src/app/places/photo/route.ts", "src/app/places/photo/[id]/route.ts"].map((f) => code(read(f)));
   check(
     "the two route files hand the request to their handler and nothing else (a route file exports its methods and segment config)",
@@ -1592,7 +1597,14 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   check(`the 12 px floor: every font size in places.css is 12 px or more (${sizes.length} sizes)`, sizes.length > 10 && sizes.every((s) => s >= 12), sizes.filter((s) => s < 12).join(", "));
   const raw = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
   check("tokens only: no hex, rgb(), hsl() or named colour in places.css (no new colour)", !/#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(|:\s*(white|black|red|green|blue|gold|orange)\b/i.test(raw));
-  check("no hue says anything: never --owed, --kept, --warn, --held, --must or a currency's colour", !/--(owed|kept|warn|held|must|habit|xp|pts|mp)\b/.test(raw));
+  const invalidRule = '.pl-input[aria-invalid="true"] { border-color: var(--owed); }';
+  check(
+    "no hue says anything about a visit: never --owed, --kept, --warn, --held, --must or a currency's colour, but for the border of an input that is missing its value (its line says so in words)",
+    raw.split(invalidRule).length === 2 && !/--(owed|kept|warn|held|must|habit|xp|pts|mp)\b/.test(raw.replace(invalidRule, ""))
+  );
+  const mouse = RULES.filter((r) => r.selector === ".pl-geo" && r.at.some((a) => /@media \(hover: hover\) and \(pointer: fine\)/.test(a)));
+  check("the geo: link is not drawn where a mouse is (a computer has no app for it); the coordinates stay", mouse.length === 1 && /display:\s*none/.test(mouse[0].body));
+  check("a line drawn over a picture has its own backing", /background:\s*var\(--overlay\)/.test(bodyOf(".pl-tile img + .pl-tile-note > span")) && !/background/.test(bodyOf(".pl-tile-note")));
   check("nothing animates: no keyframes, animation or transition", !/@keyframes|animation|transition/.test(raw));
   check("in @layer components after the layer order; every class namespaced pl-", raw.trimStart().startsWith("@layer theme, base, components, art, effects, utilities;") && /@layer components \{/.test(raw) && [...raw.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].every((m) => m[1].startsWith("pl-") || ["btn", "i", "card"].includes(m[1])));
   const pages = ["src/app/places/page.tsx", "src/app/places/new/page.tsx", "src/app/places/[id]/page.tsx", "src/app/places/[id]/edit/page.tsx", "src/app/dev/style/places/page.tsx"];
@@ -1674,6 +1686,105 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   );
 }
 {
+  // After a write: what Back shows, and a user who has left.
+  const routes = code(read("src/components/places/PlacesRoutes.tsx"));
+  const after = fnBody(routes, "useAfterWrite");
+  check("every write on a page ends in afterWrite (its behaviour is in afterWriteChecks); no page refreshes on its own but Try again", /return \(to\) => afterWrite\(router, to, \(\) => here\.current\);/.test(after) && (routes.match(/router\.(?:refresh|replace|push|back)\(/g) ?? []).length === 1 && /router\.refresh\(\)/.test(fnBody(routes, "RetryLoad")));
+  check("a saved form, a cancelled one and a deleted visit all leave the history: Back can't reopen them", !/router\.push\(/.test(routes) && /onDone=\{\(id\) => after\(visitHref\(id\)\)\}/.test(routes) && /onDeleted=\{\(\) => after\(PLACES_PATH\)\}/.test(routes) && /onCancel=\{\(\) => after\(props\.cancelHref\)\}/.test(routes) && /href=\{cancelHref\}\s*replace\s*onNavigate=\{\(e\) => \{\s*if \(keepDraft && !sent\) dropDraft\(\);\s*left\.current = true;\s*lookNo\.current\+\+;\s*if \(!onCancel\) return;\s*e\.preventDefault\(\);\s*onCancel\(\);/.test(code(read("src/components/places/PlaceForm.tsx"))));
+  check(
+    "a user who left while it was sent is never pulled back: the navigation needs the page still there (a ref set by the effect, cleared by its cleanup); the refresh runs either way, and after a photo that didn't send",
+    /here\.current = true;\s*return \(\) => \{\s*here\.current = false;/.test(after) && /onUnsent=\{\(\) => after\(null\)\}/.test(routes) && (code(read("src/components/places/PlaceForm.tsx")).match(/setPhase\("unsent"\);\s*onUnsent\?\.\(\);/g) ?? []).length === 2
+  );
+  check("the list and a visit ask for the new day at 04:00 (Today and Yesterday turn over)", /useDayTurn\(props\.view\.today\)/.test(routes) && /useDayTurn\(props\.detail\.today\)/.test(routes) && /<PlacesListRoute view=\{view\} \/>/.test(read("src/app/places/page.tsx")));
+  const at = (phase: "saving" | "sending", photos: typeof UNSENT_PICKS | undefined) =>
+    textOf(html(createElement(PlaceForm, { mode: "new", draft: blankDraft(PLACES_FIXTURE_NOW), actions: FAKE, onDone: noop, cancelHref: "/places", initialPhase: phase, initialPhotos: photos })));
+  check("no Cancel while a save or a photo is on its way (it would cancel nothing), and a line asks to stay until the photos are sent", !at("saving", undefined).includes("Cancel") && !at("sending", UNSENT_PICKS).includes("Cancel") && at("sending", UNSENT_PICKS).includes(STAY_FOR_PHOTOS));
+  check("with no photo nothing speaks of photos being sent", !at("saving", undefined).includes(STAY_FOR_PHOTOS) && !at("saving", undefined).includes("Sending photos") && /if \(photos\.items\.some\([^\n]*\)\) setPhase\("sending"\);/.test(code(read("src/components/places/PlaceForm.tsx"))));
+  const retry = createElement("button", null, "Try again");
+  const listAt = (k: "list-failed" | "list-not-ready") => html(createElement(PlacesList, { view: LIST_FIXTURES[k], retry }));
+  const failedVisit = { ...DETAIL_FIXTURES["visit-not-ready"], failed: true };
+  check(
+    "a failed read has a Try again to tap (the list, a visit, Edit); one not ready yet has none",
+    listAt("list-failed").includes("<button>Try again</button>") && !listAt("list-not-ready").includes("<button>") &&
+      html(createElement(VisitDetail, { detail: failedVisit, deleteVisit: FAKE_DELETE, onDeleted: noop, retry })).includes("<button>Try again</button>") &&
+      !html(createElement(VisitDetail, { detail: DETAIL_FIXTURES["visit-not-ready"], deleteVisit: FAKE_DELETE, onDeleted: noop, retry })).includes("<button>") &&
+      /\{!detail\.ready && detail\.failed && <RetryLoad \/>\}/.test(read("src/app/places/[id]/edit/page.tsx")) && (routes.match(/retry=\{<RetryLoad \/>\}/g) ?? []).length === 2
+  );
+}
+{
+  // The draft kept on the device, on a stand-in for localStorage.
+  const store = new Map<string, string>();
+  const g = globalThis as unknown as { window?: unknown };
+  const hadWindow = "window" in g;
+  const realWindow = g.window;
+  g.window = { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } };
+  const KEY = "11111111-2222-4333-8444-555555555555";
+  const typed: FormDraft = { placeName: "Café Lumen", address: "", ratings: { service: 4, food: null, premises: null, parking: null }, summary: "Busy after 10", visitedLocal: null, location: { lat: -33.8, lng: 151.2, accuracyM: 12 }, sentName: null, sentLocal: null, clientId: KEY };
+  const sent: FormDraft = { ...typed, visitedLocal: "2026-11-01T12:30", sentName: "Café Lumen", sentLocal: "2026-11-01T12:30" };
+  try {
+    writeDraft(typed);
+    eq("a half-written check-in survives leaving: the name, ratings and summary come back; the location, the untouched time and a key no save used don't", readDraft(), { ...typed, location: null, clientId: null });
+    writeDraft(sent);
+    eq("a check-in sent but never answered comes back exactly as sent, with its key, so sending it again answers one visit", readDraft(), sent);
+    writeDraft({ ...sent, visitedLocal: "2026-11-02T09:00" });
+    eq("…and once its time is changed it still knows the time that was sent; one kept before that was stored takes its own time", [readDraft()?.sentLocal, draftFrom({ ...sent, sentLocal: undefined })?.sentLocal], ["2026-11-01T12:30", "2026-11-01T12:30"]);
+    clearDraftOf("99999999-2222-4333-8444-555555555555");
+    check("…only the save that sent it clears it", store.has(PLACE_DRAFT_KEY));
+    clearDraftOf(KEY);
+    check("…and once saved it is gone from the device", !store.has(PLACE_DRAFT_KEY) && readDraft() === null);
+    writeDraft(typed);
+    writeDraft({ ...typed, placeName: " ", summary: "", ratings: { ...typed.ratings, service: null } });
+    check("a form with nothing typed keeps nothing", store.size === 0);
+    const T0 = Date.UTC(2026, 10, 1);
+    writeDraft(typed, T0);
+    const inTime = readDraft(T0 + PLACE_DRAFT_KEEP_MS)?.placeName;
+    check("a draft carries its date: back for a week, then gone from the device, as one with no date is", inTime === "Café Lumen" && readDraft(T0 + PLACE_DRAFT_KEEP_MS + 1) === null && store.size === 0 && (store.set(PLACE_DRAFT_KEY, JSON.stringify(typed)), readDraft(T0) === null && store.size === 0));
+    store.set(PLACE_DRAFT_KEY, "{not json");
+    check("storage that can't be read is no draft, never an error", readDraft() === null && draftFrom([]) === null && draftFrom({ placeName: 3 }) === null);
+    eq("a stored draft is checked field by field (a bad time, rating or location is dropped, a long name cut to its limit)", draftFrom({ placeName: "x".repeat(200), ratings: { service: 9 }, visitedLocal: "soon", location: { lat: 500, lng: 0 }, sentName: "x", clientId: KEY }), { placeName: "x".repeat(80), address: "", ratings: { service: null, food: null, premises: null, parking: null }, summary: "", visitedLocal: null, location: null, sentName: "x", sentLocal: null, clientId: KEY });
+  } finally {
+    if (hadWindow) g.window = realWindow;
+    else delete g.window;
+  }
+  const src = code(read("src/components/places/PlaceForm.tsx"));
+  const saveFn = src.slice(src.indexOf("async function save()"), src.indexOf("async function retry()"));
+  check(
+    "the draft, by source: kept only by Check in's page, stored before the save is sent, cleared as soon as it answers ok and before any photo; a draft sent earlier never writes over that visit when it names another place",
+    /keepDraft=\{props\.mode === "new"\}/.test(read("src/components/places/PlacesRoutes.tsx")) && !/keepDraft/.test(read("src/app/dev/style/places/PlacesFixtures.tsx")) &&
+      saveFn.indexOf("writeDraft(") > 0 && saveFn.indexOf("writeDraft(") < saveFn.indexOf("actions.saveVisit(") && saveFn.indexOf("if (!res.ok)") < saveFn.indexOf("clearDraftOf(key)") && saveFn.indexOf("clearDraftOf(key)") < saveFn.indexOf("await send(") &&
+      /if \(sent\?\.earlier && !isSameVisit\(sent, placeName, visitedLocal\)\) \{\s*clientId\.current = null;/.test(saveFn)
+  );
+  const was = { name: "Café Lumen", local: "2026-11-02T12:30" };
+  eq(
+    "a check-in sent before is the same visit only at the same place on the same life day (04:00 to 04:00): its time put right is, the next day there is not, nor another place",
+    [isSameVisit(was, "cafe  lumen", "2026-11-02T12:30"), isSameVisit(was, "Café Lumen", "2026-11-02T19:00"), isSameVisit(was, "Café Lumen", "2026-11-03T03:30"), isSameVisit(was, "Café Lumen", "2026-11-03T12:30"), isSameVisit(was, "Harbour Fish Bar", "2026-11-02T12:30")],
+    [true, true, true, false, false]
+  );
+  {
+    const T0 = 1_800_000_000_000;
+    eq(
+      "a form's own now: the time it was drawn at when first shown, and moved on by how long ago that was when Back shows the same page again (over midnight too); the next draw counts for itself",
+      [formNow("2026-11-01T12:05", T0), formNow("2026-11-01T12:05", T0 + 85 * 60_000), formNow("2026-11-01T12:05", T0 + 12 * 3_600_000), formNow("2026-11-01T13:40", T0 + 95 * 60_000), formNow("2026-11-01T12:05", T0 - 60_000)],
+      ["2026-11-01T12:05", "2026-11-01T13:30", "2026-11-02T00:05", "2026-11-01T13:40", "2026-11-01T12:05"]
+    );
+  }
+  check(
+    "…set as the form opens unless the draft names a time, and again when an untouched form comes back into view",
+    /if \(!d \|\| d\.visitedLocal === null\) setVisitedLocal\(formNow\(draft\.visitedLocal\)\);\s*setLoaded\(true\);/.test(src) && /=== "visible"\) setVisitedLocal\(formNow\(draft\.visitedLocal\)\);/.test(src)
+  );
+  eq("Clear it says so, and that photos picked here stay", [clearedLineOf(0), clearedLineOf(1), clearedLineOf(3)], ["Cleared.", "Cleared. Your photo is still here.", "Cleared. Your photos are still here."]);
+  check(
+    "Put it back says only that it is back (the location is back too), or a sent draft's own line; a location still being found is not added after a clear",
+    DRAFT_AGAIN === "It's back." && /setKept\(\{ is: was\.sentName === null \? "again" : "sent" \}\);/.test(src) && /kept\.is === "cleared" \? clearedLineOf\(newPhotos\) : kept\.is === "sent" \? DRAFT_SENT : kept\.is === "again" \? DRAFT_AGAIN : DRAFT_BACK/.test(src) && /lookNo\.current\+\+;\s*setLocLine\(null\);/.test(fnBody(src, "PlaceForm"))
+  );
+  check("Save waits for a location still being found, and the look can be stopped", /if \(looking\) \{\s*setError\(STILL_LOCATING\);\s*return;/.test(saveFn) && /onClick=\{stopLooking\}/.test(src) && /if \(no !== lookNo\.current\) return;/.test(src));
+  check("'Name the place.' is drawn under its input, which names it, and not again by Save; typing clears it", /aria-describedby=\{nameMissing \? `\$\{id\}-name-error` : undefined\}/.test(src) && /<p id=\{`\$\{id\}-name-error`\} className="t-error" role="alert">/.test(src) && /\{error && !nameMissing && \(/.test(src) && /setPlaceName\(e\.target\.value\);\s*setError\(/.test(src));
+  const blankForm = html(createElement(PlaceForm, { mode: "new", draft: blankDraft(PLACES_FIXTURE_NOW), actions: FAKE, onDone: noop, cancelHref: "/places" }));
+  check("the location's line is a status region that stays mounted (empty, out of the flow), so 'Location added.' is heard", /<p class="t-meta pl-note pl-loc-said" role="status"><\/p>/.test(blankForm) && /position:\s*absolute/.test(bodyOf(".pl-loc-said:empty")) && /doneLooking\(LOCATION_ADDED\)/.test(src));
+  const picker = code(read("src/components/places/PhotoPicker.tsx"));
+  check("focus follows a control that goes: the next photo's Remove, or Take a photo; the location's other button", /removedAt\.current = i;\s*onRemove\(it\.key\);/.test(picker) && /next\?\.focus\(\);\s*\}, \[items\]\);/.test(picker) && /moveInLoc\.current = true;\s*setLocation\(null\);/.test(src) && /moveInLoc\.current = focusIsLostOr\(locRef\.current\);/.test(src));
+}
+{
   // The list.
   const l = (k: keyof typeof LIST_FIXTURES) => html(createElement(PlacesList, { view: LIST_FIXTURES[k] }));
   const grouped = l("list-grouped");
@@ -1740,7 +1851,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     // Each new state draws what the 344 audit should measure (the fixtures page itself, its fake actions).
     const fx = (s: (typeof PLACES_FIXTURE_STATES)[number]) => html(createElement(PlacesFixtures, { state: s }));
     const tiles = fx("form-photo-states");
-    const tileLines = [...tiles.matchAll(/<span class="pl-tile-note">([^<]*)<\/span>/g)].map((m) => m[1].replace(/&#x27;|&#39;/g, "'"));
+    const tileLines = [...tiles.matchAll(/<span class="pl-tile-note"><span>([^<]*)<\/span><\/span>/g)].map((m) => m[1].replace(/&#x27;|&#39;/g, "'"));
     check(
       "form-photo-states: four tiles (the most), preparing, not an image, too large and not sent, each with its Remove; the refused ones said in the alert",
       same(tileLines, ["Preparing…", PHOTO_NOT_IMAGE, PHOTO_TOO_BIG, "Not sent yet"]) && [1, 2, 3, 4].every((n) => tiles.includes(`aria-label="Remove photo ${n}"`)) && textOf(tiles).includes("2 photos couldn't be prepared") && (tiles.match(/<input type="file"[^>]*disabled=""/g) ?? []).length === 2,
@@ -1823,6 +1934,168 @@ async function tailwindCollisions() {
   check("every class the Places components draw is the kit's or namespaced pl-*", own.every((n) => n.startsWith("pl-")), own.filter((n) => !n.startsWith("pl-")).join(", "));
 }
 
+/**
+ * after-write.ts, run for real on a stand-in for the browser: a history the router's own calls move, a network that can
+ * be down (serverAnswers' own small request), and the events a phone sends when it comes back.
+ */
+/** The real form on a stand-in device: Cancel, then the next Check in. */
+async function cancelChecks() {
+  const LOST = "Couldn't reach the server. Try again.";
+  let left = 0;
+  const open = (answer: () => Promise<never>) => {
+    const m = mountHooks(PlaceForm as (p: Parameters<typeof PlaceForm>[0]) => unknown, { mode: "new", draft: blankDraft(NOW), actions: { saveVisit: answer, updateVisit: answer } as unknown as VisitFormActions, keepDraft: true, onDone: noop, onCancel: () => void left++, cancelHref: "/places" }, () => null);
+    const field = (name: string) => elementWhere(m.tree(), (e) => e.props.name === name)!.props as { value: string; onChange: (e: unknown) => void };
+    const tap = (label: string, how: "onClick" | "onNavigate") => (elementWhere(m.tree(), (e) => e.props.children === label)!.props[how] as (e: unknown) => void)({ preventDefault() {} });
+    return { m, field, tap };
+  };
+  const never = async (): Promise<never> => {
+    throw new Error("offline");
+  };
+  await onDevice(async (store) => {
+    const a = open(never);
+    a.field("placeName").onChange({ target: { value: "Café Lumen" } });
+    a.field("placeAddress").onChange({ target: { value: "12 King St" } });
+    const typed = store.has(PLACE_DRAFT_KEY);
+    a.tap("Cancel", "onNavigate");
+    a.field("placeAddress").onChange({ target: { value: "a late answer" } });
+    check("a cancelled form still on screen can't write its draft back", !store.has(PLACE_DRAFT_KEY));
+    a.m.unmount();
+    const b = open(never);
+    eq("Cancel forgets the draft: the next Check in starts blank", [typed, left, store.has(PLACE_DRAFT_KEY), b.field("placeName").value, b.field("placeAddress").value], [true, 1, false, "", ""]);
+    b.field("placeName").onChange({ target: { value: "Harbour Fish Bar" } });
+    b.tap("Save check-in", "onClick");
+    await new Promise((done) => setTimeout(done, 0));
+    const said = elementWhere(b.m.tree(), (e) => e.props.children === LOST) !== null;
+    const key = readDraft()?.clientId ?? null;
+    b.tap("Cancel", "onNavigate");
+    b.m.unmount();
+    const c = open(never);
+    eq("…but not one whose answer never came: it comes back with its key, so that visit is never saved twice", [said, key !== null, readDraft()?.clientId === key, c.field("placeName").value], [true, true, true, "Harbour Fish Bar"]);
+    c.m.unmount();
+  });
+}
+
+async function afterWriteChecks() {
+  console.log("— after a write");
+  type Page = { url: string; sameDocument: boolean };
+  const g = globalThis as unknown as Record<string, unknown>;
+  const names = ["window", "document", "fetch", "navigator"] as const;
+  const real = names.map((n) => Object.getOwnPropertyDescriptor(globalThis, n));
+  const tick = () => new Promise((r) => setTimeout(r, 60));
+  let up = true;
+  let asked = 0;
+  let timers = 0;
+  const did: string[] = [];
+  let pages: Page[] = [];
+  let index = 0;
+  const win = new EventTarget() as EventTarget & Record<string, unknown>;
+  const doc = new EventTarget() as EventTarget & Record<string, unknown>;
+  const looks = new Map<number, () => void>();
+  const at = (path: string, sameDocument = true): Page => ({ url: `https://app.test${path}`, sameDocument });
+  const start = (paths: Page[]) => {
+    pages = paths;
+    index = paths.length - 1;
+    did.length = 0;
+    asked = 0;
+  };
+  const now = () => new URL(pages[index].url).pathname;
+  const router = {
+    replace: (href: string) => {
+      did.push(`replace ${href}`);
+      pages = [...pages.slice(0, index), at(href)];
+    },
+    back: () => {
+      did.push("back");
+      setTimeout(() => {
+        index--;
+        win.dispatchEvent(new Event("popstate"));
+      }, 0);
+    },
+    refresh: () => void did.push(`refresh ${now()}`),
+  };
+  const set = (n: string, value: unknown) => Object.defineProperty(globalThis, n, { value, configurable: true, writable: true });
+  Object.assign(win, {
+    setTimeout,
+    clearTimeout,
+    setInterval: (fn: () => void, ms: number) => {
+      check("a waiting refresh looks again every half minute", ms === SERVER_LOOK_MS && ms === 30_000);
+      looks.set(++timers, fn);
+      return timers;
+    },
+    clearInterval: (n: number) => void looks.delete(n),
+    navigation: { get currentEntry() { return { index }; }, entries: () => pages },
+  });
+  doc.visibilityState = "visible";
+  set("window", win);
+  set("document", doc);
+  set("navigator", { onLine: true });
+  set("fetch", async () => {
+    asked++;
+    if (!up) throw new TypeError("Failed to fetch");
+    return new Response(null, { status: 200 });
+  });
+  const here = () => true;
+  try {
+    // A photo that didn't send because the signal dropped.
+    up = false;
+    start([at("/places"), at("/places/new")]);
+    afterWrite(router, null, here);
+    await tick();
+    check("a photo lost with the connection: the server is asked first, and with no answer nothing refreshes (offline a refresh is the browser's error page, and the unsent photos go with it)", asked === 1 && did.length === 0, `${asked} ${did.join(", ")}`);
+    for (const fn of looks.values()) fn();
+    await tick();
+    check("…it looks again while the network is down, and still leaves the page alone", asked === 2 && did.length === 0, `${asked} ${did.join(", ")}`);
+    afterWrite(router, null, here);
+    await tick();
+    check("…a second failed try waits in place of the first, never beside it", looks.size === 1 && did.length === 0, String(looks.size));
+    doc.visibilityState = "hidden";
+    up = true;
+    win.dispatchEvent(new Event("online"));
+    await tick();
+    check("…a page nobody is looking at waits", did.length === 0, did.join(", "));
+    doc.visibilityState = "visible";
+    doc.dispatchEvent(new Event("visibilitychange"));
+    await tick();
+    eq("…and once the server answers it refreshes, once, and stops looking", [did, looks.size], [["refresh /places/new"], 0]);
+    win.dispatchEvent(new Event("online"));
+    await tick();
+    eq("…for good", did, ["refresh /places/new"]);
+
+    // The user left while it was sent, and the network went.
+    up = false;
+    start([at("/places"), at("/places/new"), at("/today")]);
+    afterWrite(router, "/places/v1", () => false);
+    await tick();
+    check("a user who left is never pulled back, and with no network the page they moved to is left alone", did.length === 0, did.join(", "));
+    up = true;
+    win.dispatchEvent(new Event("online"));
+    await tick();
+    eq("…it refreshes where they are once the server answers", [did, now()], [["refresh /today"], "/today"]);
+
+    // Where a saved, cancelled or deleted page leaves the history.
+    const leave = async (from: Page[], to: string) => {
+      start(from);
+      afterWrite(router, to, here);
+      await tick();
+      return [did.slice(), pages.slice(0, index + 1).map((p) => new URL(p.url).pathname)];
+    };
+    eq("a new check-in: its visit takes the form's place, then a refresh", await leave([at("/places"), at("/places/new")], "/places/v1"), [["replace /places/v1", "refresh /places/v1"], ["/places", "/places/v1"]]);
+    eq("an edit opened from its visit goes back to it and refreshes it there, so the next Back is Visits, not the same visit again", await leave([at("/places"), at("/places/v1"), at("/places/v1/edit")], "/places/v1"), [["back", "refresh /places/v1"], ["/places", "/places/v1"]]);
+    eq("a check-in cancelled goes back to Visits: the form is behind nothing", await leave([at("/today"), at("/places"), at("/places/new")], "/places"), [["back", "refresh /places"], ["/today", "/places"]]);
+    eq("…opened from another section, Visits takes its place", await leave([at("/today"), at("/places/new")], "/places"), [["replace /places", "refresh /places"], ["/today", "/places"]]);
+    eq("a deleted visit goes back to the list it was opened from", await leave([at("/places"), at("/places/v1")], "/places"), [["back", "refresh /places"], ["/places"]]);
+    eq("a page from before a reload is not gone back to (that is a full load), nor is one with no page before it", [(await leave([at("/places/v1", false), at("/places/v1/edit")], "/places/v1"))[0], (await leave([at("/places/v1/edit")], "/places/v1"))[0]], [["replace /places/v1", "refresh /places/v1"], ["replace /places/v1", "refresh /places/v1"]]);
+    win.navigation = undefined;
+    eq("a browser that can't say what came before: the page takes the form's place", (await leave([at("/places/v1"), at("/places/v1/edit")], "/places/v1"))[0], ["replace /places/v1", "refresh /places/v1"]);
+  } finally {
+    names.forEach((n, i) => {
+      const d = real[i];
+      if (d) Object.defineProperty(globalThis, n, d);
+      else delete g[n];
+    });
+  }
+}
+
 function chainChecks() {
   console.log("— chain");
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
@@ -1845,6 +2118,16 @@ function chainChecks() {
   } finally {
     console.error = realError;
     console.warn = realWarn;
+  }
+  try {
+    await cancelChecks();
+  } catch (e) {
+    check("the Cancel checks run", false, String(e));
+  }
+  try {
+    await afterWriteChecks();
+  } catch (e) {
+    check("the after-write checks run", false, String(e));
   }
   try {
     await tailwindCollisions();

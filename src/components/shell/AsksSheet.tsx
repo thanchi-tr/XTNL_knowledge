@@ -4,7 +4,8 @@
  * FROZEN CONTRACT — the Asks bell and sheet (L0-foundation). Replaces the
  * floating NotificationBubble.
  *
- *   <AsksBell/>     top-bar icon button with an ink count (asks.count; nothing at 0)
+ *   <AsksBell/>     top-bar icon button with an ink count (asks.count; nothing at 0). Any
+ *                   route change, Back included, closes its sheet.
  *   <AsksSheet open onClose items/>   the derived feed as rows: a tone diamond, the
  *                   title, one line of detail and the row's one action. The rows
  *                   that ask come first and are exactly the bell's count; Duty's
@@ -24,6 +25,7 @@ import { IconButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { cx } from "@/components/ui/cx";
+import { useCloseOnRoute } from "./useCloseOnRoute";
 import { useShell } from "./shell-store";
 import { RECORD_YESTERDAY_EVENT, RECORD_YESTERDAY_HREF } from "@/lib/shortcuts";
 import { askSectionsOf, type ShellAsk } from "./shell-types";
@@ -35,6 +37,7 @@ export function AsksBell() {
   const [open, setOpen] = useState(false);
   const asks = useShell((s) => s.data?.asks ?? null);
   const count = asks?.count ?? 0;
+  useCloseOnRoute(() => setOpen(false));
   return (
     <>
       <IconButton

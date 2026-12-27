@@ -1,9 +1,11 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { HeldGlyph } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Tabs";
+import { SheetSay, hasSay } from "./SheetSay";
 
 /** One open item and the moves the server accepts for it. */
 export interface CloseItem {
@@ -55,6 +57,10 @@ export function CloseDaySheet({
   busy,
   doneLabel = "Close today",
   onDone,
+  saving = false,
+  error = null,
+  notice = null,
+  undo,
 }: {
   open: boolean;
   onClose: () => void;
@@ -67,6 +73,13 @@ export function CloseDaySheet({
   busy?: boolean;
   doneLabel?: string;
   onDone?: () => void;
+  /** The line and mood are on their way: the sheet closes once they are saved. */
+  saving?: boolean;
+  /** Why the last tap here did not save, and what the last one did when it needs words (the board's card is behind the sheet). */
+  error?: string | null;
+  notice?: string | null;
+  /** The Undo line for something moved or dropped here, while it lasts. */
+  undo?: ReactNode;
 }) {
   return (
     <Sheet
@@ -75,10 +88,15 @@ export function CloseDaySheet({
       title="Close the day"
       description={description}
       footer={
-        onDone ? (
-          <Button variant="primary" size="lg" block onClick={onDone}>
-            {doneLabel}
-          </Button>
+        onDone || hasSay({ error, notice, undo }) ? (
+          <div className="sheet-say-foot">
+            <SheetSay error={error} notice={notice} undo={undo} />
+            {onDone && (
+              <Button variant="primary" size="lg" block onClick={onDone} disabled={saving} aria-busy={saving || undefined}>
+                {saving ? "Saving…" : doneLabel}
+              </Button>
+            )}
+          </div>
         ) : undefined
       }
     >

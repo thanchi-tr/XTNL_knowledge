@@ -73,7 +73,16 @@ import { activityData } from "../src/lib/activity";
 import { countsForStreakOf } from "../src/lib/streak-curve";
 import { instanceOutcome, outcomesOf } from "../src/lib/habit";
 import { FULL_DAY_MP } from "../src/lib/full-day";
-import { lifeMintData, mintLifeMasteryOps } from "../src/lib/mastery";
+import {
+  MASTERY_DECAY_RATE,
+  MASTERY_DECAY_RULE,
+  MASTERY_IDLE_GRACE_DAYS,
+  countedIdleDays,
+  lifeMintData,
+  masteryDecayNotice,
+  mintLifeMasteryOps,
+  nextDecayAt,
+} from "../src/lib/mastery";
 import { prisma } from "../src/lib/prisma";
 import {
   GOAL_CLOSE_BEFORE_LAUNCH,
@@ -99,6 +108,7 @@ import {
   KEPT_MIN_DAYS,
   KEPT_MIN_RAW,
   LIFE_LAUNCH_DAY,
+  startedAfterLaunch,
   LIFE_MP,
   LIFE_MP_REASONS,
   LIFE_MP_WEEK_CAP,
@@ -1589,7 +1599,7 @@ console.log("\n§8 review fixes");
   const momentAt = launch.indexOf("detectCelebrations(withTracksAtZero(afterSnap)");
   const graceAt = launch.indexOf("reason: DECAY_GRACE_REASON, detail: launchGraceDetail(launchDay) } })");
   check("C4: the one launch moment comes after the judge, and the DECAY_GRACE marker is written last", momentAt > launch.indexOf("moments: false") && graceAt > momentAt);
-  check("C4: maybeJudgeWeeks judges only once the launch's DECAY_GRACE row exists", /if \(!\(await launchHasFinished\(userId, launchDay\)\)\) return;\s*await judgeClosedWeeks\(userId, now\);/.test(judgeSrv) && /detail: launchGraceDetail\(launchDay\)/.test(judgeSrv) && /`life launch \$\{launchDay\}`/.test(judgeSrv));
+  check("C4: maybeJudgeWeeks judges only once the launch's DECAY_GRACE row exists, or the life began after the launch day", /if \(!\(await launchHasFinished\(userId, launchDay, ledger\.epochDay\)\)\) return;\s*await judgeClosedWeeks\(userId, now\);/.test(judgeSrv) && /detail: launchGraceDetail\(launchDay\)/.test(judgeSrv) && /`life launch \$\{launchDay\}`/.test(judgeSrv));
 
   // C1 backstop: the judge's after snapshot gets its own Date (the main fix and its test are in celebration-check).
   check("C1: judgeClosedWeeks gives each settle snapshot its own Date", /captureSnapshot\(userId, \{ scope: "settle", now: new Date\(now\.getTime\(\)\) \}\)/.test(judgeSrv));
@@ -2036,7 +2046,7 @@ console.log("\n§9 M2 week judge");
   check("server: both gates carry the epoch (settledFor's floor)", /settledThroughDay: ledger\.settledThroughDay \?\? null, epochDay: ledger\.epochDay \}/.test(srv) && /settledThroughDay: settings\.settledThroughDay \? keyOfDateColumn\(settings\.settledThroughDay\) : null,\s*epochDay,/.test(srv));
   check(
     "server: launchHasFinished is exported for the daily cron (judgeClosedWeeks skips the M5 launch marker)",
-    /export async function launchHasFinished\(userId: string, launchDay: DayKey \| null\): Promise<boolean> \{\s*if \(launchDay == null\) return false;/.test(srv)
+    /export async function launchHasFinished\(userId: string, launchDay: DayKey \| null, epochDay: DayKey \| null = null\): Promise<boolean> \{\s*if \(launchDay == null\) return false;/.test(srv)
   );
   check("server: the ledger read takes the WEEK receipt and the cursor", /receipt: true \}/.test(strip("src/lib/life-tracks-server.ts")) && /settledThroughDay: true/.test(strip("src/lib/life-tracks-server.ts")));
 }
@@ -2056,6 +2066,7 @@ async function cheapCheck(): Promise<void> {
   const SUN = "2026-10-18";
   const now = new Date("2026-10-21T02:00:00Z"); // Wed 21 Oct, 13:00 in Sydney
   let cursor: Date | null = null;
+  let epoch = MON;
   const weekRow = (track: Track) => ({ track, dedupeKey: weekRowKey(track, weekKeyOf(MON)), day: new Date(`${SUN}T00:00:00Z`), qty: 1, detail: "Kept · 3 days · 30.0 raw XP", receipt: null });
   const refuse = (name: string) => () => {
     calls.push(name);
@@ -2076,7 +2087,7 @@ async function cheapCheck(): Promise<void> {
   db.lifeSettings = {
     findUnique: () => {
       calls.push("lifeSettings");
-      return Promise.resolve({ epochDay: new Date(`${MON}T00:00:00Z`), settledThroughDay: cursor });
+      return Promise.resolve({ epochDay: new Date(`${epoch}T00:00:00Z`), settledThroughDay: cursor });
     },
   };
   db.activityEvent = {
@@ -2106,12 +2117,21 @@ async function cheapCheck(): Promise<void> {
     const noLaunch = await launchHasFinished("cheap-none", null);
     check("launchHasFinished: no launch day is false, with no read", noLaunch === false && calls.length === 0, calls.join());
     cursor = new Date("2026-10-20T00:00:00Z"); // settled through Tuesday: the gate opens
+    epoch = "2026-09-28"; // before the launch day, 2026-10-01
     calls.length = 0;
     await maybeJudgeWeeks("cheap-open", now);
     check(
       "cheap check: once settled through Sunday it goes on to judge (launch marker, then the judge's own fresh read)",
       calls[0] === "lifeSettings" && calls.includes("launchHasFinished") && calls.filter((c) => c === "lifeSettings").length === 2 && calls.some((c) => c.startsWith("taskTemplate.")),
       calls.join()
+    );
+    epoch = MON; // a life begun after the launch day: nothing to launch, so no marker is asked for
+    calls.length = 0;
+    await maybeJudgeWeeks("cheap-later", now);
+    check("cheap check: a life begun after the launch day goes on to judge with no launch-marker read", !calls.includes("launchHasFinished") && calls.some((c) => c.startsWith("taskTemplate.")), calls.join());
+    check(
+      "startedAfterLaunch: only a real epoch after a real launch day",
+      startedAfterLaunch("2026-10-02", "2026-10-01") && !startedAfterLaunch("2026-10-01", "2026-10-01") && !startedAfterLaunch("2026-09-28", "2026-10-01") && !startedAfterLaunch(null, "2026-10-01") && !startedAfterLaunch("2026-10-02", null)
     );
   } finally {
     console.error = quiet;
@@ -2745,6 +2765,43 @@ async function roadmapClosePath(): Promise<void> {
     console.error = quiet;
     for (const [k, v] of saved) db[k] = v;
   }
+}
+
+// ── idle MP is said before it goes (you-3) ────────────────────────────────
+{
+  const at = (iso: string) => new Date(iso);
+  const HOUR = 3_600_000;
+  const DAY = 24 * HOUR;
+  const since = at("2027-01-01T10:00:00.000Z");
+  const nightly = (from: string, n: number) => Array.from({ length: n }, (_, i) => new Date(at(from).getTime() + i * DAY + 12 * 60_000));
+  // The job's own test (countedIdleDays ≥ the grace), walked night by night, against the day the page states.
+  const firstCharge = (now: Date, runs: Date[]): Date => {
+    const all = [...runs];
+    for (let t = Math.ceil(now.getTime() / DAY) * DAY; ; t += DAY) {
+      const night = new Date(t + 12 * 60_000);
+      // The job records its run first (api/cron/degrade), then charges.
+      all.push(night);
+      if (countedIdleDays(since, night, all) >= MASTERY_IDLE_GRACE_DAYS) return night;
+    }
+  };
+  const cases: [string, Date, Date[]][] = [
+    ["unlocked today, every night run", at("2027-01-01T12:00:00.000Z"), []],
+    ["five nights in", at("2027-01-06T12:00:00.000Z"), nightly("2027-01-02T00:00:00.000Z", 5)],
+    ["the last day before it goes", at("2027-01-11T12:00:00.000Z"), nightly("2027-01-02T00:00:00.000Z", 10)],
+    ["four nights the job never ran", at("2027-01-10T12:00:00.000Z"), nightly("2027-01-02T00:00:00.000Z", 5)],
+  ];
+  for (const [name, now, runs] of cases) {
+    const said = nextDecayAt(since, now, runs).getTime();
+    const real = firstCharge(now, runs).getTime();
+    check(`idle MP: the day stated is the night the job would charge (${name})`, said <= real && real - said < HOUR && said > now.getTime() - HOUR, `${new Date(said).toISOString()} vs ${new Date(real).toISOString()}`);
+  }
+  check(
+    "idle MP: the notice and the rule carry the rate and the grace the charge uses, in words",
+    masteryDecayNotice("8 Jan") === `Unspent MP: ${MASTERY_DECAY_RATE * 100}% goes on 8 Jan unless you unlock something.` && MASTERY_DECAY_RULE.includes(`every ${MASTERY_IDLE_GRACE_DAYS} days until you unlock one`) && !/\bnightly\b|—/.test(MASTERY_DECAY_RULE)
+  );
+  const screen = readFileSync(join(process.cwd(), "src/components/skills/SkillsScreen.tsx"), "utf8");
+  const header = readFileSync(join(process.cwd(), "src/components/skills/PathHeader.tsx"), "utf8");
+  check("idle MP: Emblems reads the day only while an emblem can be bought, and shows it by the balance", /readyEmblems\(ctx\)\.length > 0/.test(screen) && /masteryDecayNotice\(/.test(screen) && /notice=\{/.test(screen) && /\{notice\b/.test(header));
 }
 
 // ── lane A appends §2b and §4–§7 above this line ─────────────────────────

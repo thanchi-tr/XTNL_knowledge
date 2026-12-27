@@ -39,12 +39,6 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Review" };
 
-function daysLabel(days: number): string {
-  if (days <= 0) return "later today";
-  if (days === 1) return "tomorrow";
-  return `in ${days} days`;
-}
-
 /**
  * Ideas › Review, the Ideas landing (the three sections: Ideas, Tasks, Body):
  * the hub ("15 ready", Start, then Recent, encounters and what is in effect) and, on
@@ -175,13 +169,15 @@ export default async function ReviewPage() {
     />
   );
 
-  // The soonest thing that is *not* due yet, so an empty queue can say when to come back.
+  // The soonest thing that is *not* due yet, so an empty queue can say when to come back. The cards still to retry are
+  // left out: the hub adds them, and every card answered since, itself (review-model nextDueOf).
+  const retrying = new Set(missed.map((c) => c.id));
   const allIdeas = allFields.flatMap((f) => f.domains.flatMap((d) => d.ideas.map((i) => ({ idea: i, domainName: d.name, domainGeminiNamed: geminiNamedOf(d) }))));
-  const notYetDue = allIdeas.filter(({ idea }) => !isDue(idea.dueDate, now)).sort((a, b) => a.idea.dueDate.getTime() - b.idea.dueDate.getTime());
+  const notYetDue = allIdeas.filter(({ idea }) => !isDue(idea.dueDate, now) && !retrying.has(idea.id)).sort((a, b) => a.idea.dueDate.getTime() - b.idea.dueDate.getTime());
   const nextDate = notYetDue[0]?.idea.dueDate ?? null;
   const upcoming = nextDate
     ? {
-        label: daysLabel(daysUntilDue(nextDate, now)),
+        days: daysUntilDue(nextDate, now),
         // Everything landing on the same day, not just the single soonest.
         count: notYetDue.filter(({ idea }) => daysUntilDue(idea.dueDate, now) === daysUntilDue(nextDate, now)).length,
       }
@@ -246,9 +242,10 @@ export default async function ReviewPage() {
       totalDue={totalDue}
       bosses={bosses}
       upcoming={upcoming}
-      scheduledCount={notYetDue.length}
+      scheduledCount={notYetDue.length + retries.length}
       quest={quest}
       recall={recall}
+      loadedAt={now.getTime()}
       today={today}
       dayKept={streak.last7Days[streak.last7Days.length - 1] === true}
       dayStreak={streak.current}

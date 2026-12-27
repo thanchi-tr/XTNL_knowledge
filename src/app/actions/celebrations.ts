@@ -8,7 +8,6 @@
  *   listPending()           → CelebrationEvent[]   unseen T2/T3, oldest first
  *   ackCelebration(id)      → void                 sets shownAt, so nothing replays on the other device
  *   ackCelebrations(ids)    → number               the same for several (the in-panel Seals of a recap)
- *   listMoments()           → CelebrationEvent[]   every T2/T3 for You › Moments, newest first
  *   savePrefs(patch)        → { ok, prefs }        Settings › Feedback, persisted in UserPrefs
  *   loadPrefs()             → the account's chosen theme / motion / autoAdvance (only keys ever saved), or null
  *
@@ -19,7 +18,7 @@
  * until the lead applies the migration).
  */
 import { getCurrentUserId } from "@/lib/user";
-import { ackFor, listMomentsFor, listPendingFor, loadPrefsFor, savePrefsFor, cleanPrefsPatch, type AccountPrefs } from "@/lib/celebrations";
+import { ackFor, listPendingFor, loadPrefsFor, savePrefsFor, cleanPrefsPatch, type AccountPrefs } from "@/lib/celebrations";
 import { parsePrefs, type CelebrationEvent, type FeedbackPrefs } from "@/lib/celebration-types";
 
 export async function listPending(): Promise<CelebrationEvent[]> {
@@ -45,15 +44,6 @@ export async function ackCelebrations(ids: string[]): Promise<number> {
   } catch (err) {
     console.error("[celebrations] ack", err);
     return 0;
-  }
-}
-
-export async function listMoments(): Promise<CelebrationEvent[]> {
-  try {
-    return await listMomentsFor(getCurrentUserId());
-  } catch (err) {
-    console.error("[celebrations] listMoments", err);
-    return [];
   }
 }
 

@@ -56,7 +56,7 @@ import {
 } from "./roadmap-copy";
 import { pushToast } from "@/components/ui/toast-store";
 import { ACCEPT_UNDO_MS } from "@/lib/roadmap-types";
-import { useRoadmapAction } from "./roadmap-runtime";
+import { runUndo, useRoadmapAction } from "./roadmap-runtime";
 import { addCardHref } from "./roadmap-links";
 import { isGeminiName, parentNamesOf, rowChipOf, topicMarkOf } from "./topic-map-model";
 import { ParentsSheet } from "./ParentsSheet";
@@ -139,7 +139,7 @@ export function TopicSheet({ open, onClose, roadmapId, map, row, draft, namesOn,
           title: pickedParentToast(s.name),
           body: `Version ${res.version}`,
           holdMs: ACCEPT_UNDO_MS,
-          action: { label: "Undo", onAction: () => void runtime.actions.undoAccept(roadmapId, res.version).then(() => runtime.refresh()) },
+          action: { label: "Undo", onAction: () => void runUndo(runtime, (a) => a.undoAccept(roadmapId, res.version), "The edit still stands") },
         });
       }
     );

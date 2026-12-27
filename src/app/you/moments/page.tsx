@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { listMoments } from "@/app/actions/celebrations";
+import { listMomentsFor } from "@/lib/celebrations";
+import { getCurrentUserId } from "@/lib/user";
 import { Chip } from "@/components/ui/Chip";
 import { SectionHeader } from "@/components/ui/Tabs";
 import { MomentArt } from "@/components/home/MomentArt";
@@ -10,14 +11,19 @@ export const metadata: Metadata = { title: "Moments" };
 
 export const dynamic = "force-dynamic";
 
+/** The most one page lists (listMomentsFor's own limit). */
+const MOMENTS_SHOWN = 500;
+
 /**
  * You › Moments (final-you.html ?tab=moments): every Seal (T2) and
  * Ascension (T3) you earned, newest first, by month, each with its art.
  * Each plays once when it happens; Replay (T3 only) is here and nowhere else.
  * Months and days are read in the life zone (../_lib/moments.ts).
+ * A failed read goes to the error page and its Try again: it is never shown
+ * as an empty history.
  */
 export default async function MomentsPage() {
-  const moments = (await listMoments()).filter((m) => m.tier >= 2);
+  const moments = await listMomentsFor(getCurrentUserId(), MOMENTS_SHOWN);
   if (moments.length === 0) {
     return (
       <section className="card empty-c">
@@ -32,8 +38,8 @@ export default async function MomentsPage() {
   return (
     <>
       <p className="t-meta" style={{ margin: "0 0 12px" }}>
-        Every Seal and Ascension you earned, newest first. Each plays once when it happens; you can replay an Ascension
-        here on purpose.
+        {moments.length < MOMENTS_SHOWN ? "Every Seal and Ascension you earned" : `Your latest ${MOMENTS_SHOWN} Seals and Ascensions`}, newest
+        first. Each plays once when it happens; you can replay an Ascension here on purpose.
       </p>
       {momentMonths(moments).map((g) => (
         <div key={g.month} style={{ marginBottom: 16 }}>

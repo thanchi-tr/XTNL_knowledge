@@ -376,11 +376,12 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
 .today-lane .lane-h h2:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 
 /* ── The drawer: everything a row does besides the tick ───────────────── */
-/* A row's steps: under the title, one 40 px checkbox row each; a tick re-prices the task (src/lib/subtasks.ts). */
+/* A row's steps: under the title, one 44 px checkbox row each; a tick re-prices the task (src/lib/subtasks.ts). */
 .t-steps { margin: -4px 8px 10px 50px; }
 @container main (max-width: 420px) { .t-steps { margin-left: 44px; margin-right: 6px; } }
 .t-steps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.t-step { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 8px; border-radius: 10px; cursor: pointer; }
+.t-step { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; border-radius: 10px; cursor: pointer; }
+.t-step[aria-busy="true"] .t-step-title { opacity: .7; }
 .t-step:hover { background: var(--tonal); }
 .t-step-box { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink-0); cursor: pointer; }
 .t-step-box:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -483,6 +484,8 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
 .today-goals .goal-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .today-goals .goal-acts .goal-carried { font-size: 14px; line-height: 20px; color: var(--ink-1); flex: 1 1 140px; min-width: 0; }
 .today-goals .goal-acts .btn-chip { min-width: 44px; justify-content: center; }
+.today-goals .goal-acts .today-input { flex: 1 1 180px; }
+.today-goals .goal-empty .link { min-height: 44px; }
 /* The Close and Reschedule sheets are portalled to <body>: their rules are not under .today-goals. */
 .goal-close { display: grid; gap: 8px; }
 .goal-close .goal-close-head { font-size: 20px; line-height: 26px; font-weight: 600; color: var(--ink-0); }
@@ -498,6 +501,24 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
 .today-upcoming li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; }
 .today-upcoming-title { min-width: 0; color: var(--ink-1); overflow-wrap: anywhere; }
 .today-upcoming-day { flex: none; color: var(--ink-2); }
+/* A task off the board today (OffBoardLine.tsx): a 44 px line that opens to Move to today, Rename and Archive. */
+.today-upcoming .off-line { display: block; }
+.off-line-h { display: flex; align-items: center; gap: 8px; }
+.off-line-open {
+  flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; margin: 0 -8px; padding: 4px 8px;
+  border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left;
+}
+.off-line-open:hover { background: var(--tonal); }
+.off-line-open:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.off-line-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.off-line-txt .today-upcoming-day { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.off-line-open svg.chev { flex: none; transition: transform var(--t-quick) var(--ease-out); }
+.off-line-open svg.chev.open { transform: rotate(90deg); }
+.off-line-acts { padding: 4px 0 10px; }
+/* What a sheet says about a tap made in it (SheetSay.tsx), in its sticky footer above any button. */
+.sheet-say-foot { flex: 1 1 auto; min-width: 0; display: grid; gap: 8px; }
+.sheet-say-foot .today-undo-line { margin-bottom: 0; }
+.sheet-say { margin: 0; overflow-wrap: anywhere; }
 
 /* ── Done today (DonePile.tsx) and Board clear (BoardClearCard.tsx) ────────
    Done today sits above Inbox and Anytime: "Done today · 5 · +23.4 XP" (a work tab: no XP), the latest

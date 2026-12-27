@@ -494,7 +494,7 @@ async function buildFeed(userId: string, now: Date): Promise<NotificationFeed> {
       group: "Due",
       tone: "good",
       title: "Weekly quota met",
-      detail: `Every field has its new ideas in. ${quotas.length} field${quotas.length === 1 ? "" : "s"} clear.`,
+      detail: `Every field that owes ideas this week has them in. ${quotas.length} field${quotas.length === 1 ? "" : "s"} clear.`,
     });
   }
 

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { createGoal } from "@/app/actions/goals";
 import { goalHref, isRunning, type GoalView } from "@/lib/goal-view";
 import { Button } from "@/components/ui/Button";
+import { useFocusNext } from "@/components/library/focus";
 import { GoalForm } from "./GoalForm";
 
 /** "Milestone 2 of 6: Sustain a steady pace". */
@@ -29,6 +30,7 @@ export function GoalsHome({ goals, canPlan }: { goals: GoalView[]; canPlan: bool
   const [opening, startOpening] = useTransition();
   const [open, setOpen] = useState(goals.every((g) => g.archived));
   const [away, setAway] = useState(false);
+  const focusNext = useFocusNext();
   const live = goals.filter((g) => !g.archived);
   const archived = goals.filter((g) => g.archived);
   const rows = (list: GoalView[]) => (
@@ -56,6 +58,7 @@ export function GoalsHome({ goals, canPlan }: { goals: GoalView[]; canPlan: bool
             You get milestones of equal length, each built on the one before, with cards for every topic.
           </p>
           <GoalForm
+            keep="xtnl:goal:new"
             submitLabel="Plan it"
             busy={opening}
             onSubmit={async (d) => {
@@ -64,11 +67,21 @@ export function GoalsHome({ goals, canPlan }: { goals: GoalView[]; canPlan: bool
               startOpening(() => router.push(goalHref(r.value.id)));
               return null;
             }}
-            onCancel={live.length > 0 ? () => setOpen(false) : undefined}
+            onCancel={
+              live.length > 0
+                ? () => {
+                    setOpen(false);
+                    focusNext("goal-new");
+                  }
+                : undefined
+            }
           />
         </section>
       ) : (
-        <Button variant="primary" size="lg" icon="plus" onClick={() => setOpen(true)}>
+        <Button variant="primary" size="lg" icon="plus" data-focus="goal-new" onClick={() => {
+          setOpen(true);
+          focusNext("goal-form");
+        }}>
           New goal
         </Button>
       )}
@@ -84,16 +97,24 @@ export function GoalsHome({ goals, canPlan }: { goals: GoalView[]; canPlan: bool
         <section>
           {away ? (
             <>
-              <h2 className="gl-h">Put away</h2>
+              <h2 className="gl-h" tabIndex={-1} data-focus="goal-away">
+                Put away
+              </h2>
               {rows(archived)}
             </>
           ) : (
-            <Button variant="quiet" onClick={() => setAway(true)}>
+            <Button variant="quiet" onClick={() => {
+              setAway(true);
+              focusNext("goal-away");
+            }}>
               {archived.length} put away
             </Button>
           )}
         </section>
       )}
+      <p className="gl-meta">
+        Goals captured with &quot;goal:&quot; are on <Link href="/today" className="link">Today</Link>, not here.
+      </p>
     </>
   );
 }

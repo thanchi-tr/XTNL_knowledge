@@ -7,16 +7,21 @@
  * order (the item), the date (today by default) and the Ordered switch. On a
  * tab that keeps a customer list, a "Customer ID" field comes first: an ID
  * that matches one of the tab's customers (ignoring case) fills a blank name
- * and contact as it is typed, and links the line to them; an unknown ID is
+ * and contact as it is typed, and links the line to them (a corrected ID
+ * takes the first one's details out again: fillFromCustomer); an unknown ID is
  * said under the field, and the server refuses it too. On a customer's own
  * page the customer is fixed (shown, not typed) and the item takes focus.
  *
  * Each field is checked with the same clean* the server uses; the sheet
  * hands a clean input to its caller's save, which answers an error line or
  * null. Edit adds Archive (the caller offers Undo). A parent remounts the
- * sheet (its `key`) each time it opens, so the fields start from `initial`.
+ * sheet (its `key`) each time it opens, so the fields start from `initial`,
+ * or from what was typed last time and never saved (`draftKey`; WorkDraft.tsx).
  */
 import { useId, useState, useTransition, type ReactNode } from "react";
+import { DraftNote, useWorkDraft } from "@/components/work/WorkDraft";
+import { revealProblem } from "@/components/work/focus";
+import { isRef, type DraftRules } from "@/components/work/work-draft";
 import {
   ORDER_CONTACT_MAX,
   ORDER_CUSTOMER_MAX,
@@ -50,6 +55,32 @@ export interface OrderFormValue {
   ordered: boolean;
   /** The customer ID as typed ("" for none). */
   customer: string;
+}
+
+/** The form, and the customer whose name and contact last filled it (still theirs while a new ID is being typed). */
+export interface OrderForm extends OrderFormValue {
+  filledBy: OrderCustomerRef | null;
+}
+
+const ORDER_DRAFT: DraftRules<OrderForm> = {
+  checks: { filledBy: (v) => isRef(v, ["number", "name"]) },
+  quiet: ["filledBy"],
+};
+
+/**
+ * A typed customer ID, and what it fills: a blank name and contact, or ones the last matched customer filled. The last
+ * match is remembered through IDs that match nobody, so correcting 1042 to 1043 one key at a time swaps Jane's details
+ * for Bob's. Words typed by hand stay.
+ */
+export function fillFromCustomer(x: OrderForm, value: string, customers: readonly OrderCustomerRef[]): OrderForm {
+  const was = x.filledBy;
+  const now = matchOrderCustomer(customers, value);
+  let { name, contact } = x;
+  if (now) {
+    if (!name.trim() || (was && name === was.name)) name = now.name;
+    if (!contact.trim() || (was && contact === (was.phone ?? ""))) contact = now.phone ?? "";
+  }
+  return { ...x, customer: value, name, contact, filledBy: now ?? was };
 }
 
 type FieldKey = "item" | "name" | "contact" | "date" | "customer" | "form";
@@ -93,6 +124,7 @@ export function OrderSheet({
   fixedCustomer,
   onSave,
   onArchive,
+  draftKey = null,
 }: {
   open: boolean;
   onClose: () => void;
@@ -107,12 +139,16 @@ export function OrderSheet({
   linked?: { number: string } | null;
   /** A customer page: the line is for this customer (shown, not typed). */
   fixedCustomer?: OrderCustomerRef | null;
-  onSave: (value: WorkOrderInput) => Promise<string | null>;
+  /** `rowId` is a new line's own id (WorkDraft): sent again after a lost answer, it is still one line. */
+  onSave: (value: WorkOrderInput, rowId: string) => Promise<string | null>;
   /** Edit only: archive the line (the caller offers Undo). */
   onArchive?: () => Promise<string | null>;
+  /** Names what is being typed, so it is kept on this device until it is saved (null: not kept). */
+  draftKey?: string | null;
 }) {
   const id = useId();
-  const [v, setV] = useState(initial);
+  const draft = useWorkDraft<OrderForm>(draftKey, { ...initial, filledBy: matchOrderCustomer(customers, initial.customer) }, open, ORDER_DRAFT);
+  const { v, setV } = draft;
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [pending, start] = useTransition();
   const clear = (k: FieldKey) => (errors[k] || errors.form) && setErrors((e) => ({ ...e, [k]: undefined, form: undefined }));
@@ -129,16 +165,7 @@ export function OrderSheet({
 
   /** A typed ID that matches a customer fills a blank name and contact (or ones the last match filled). */
   function onCustomer(value: string) {
-    setV((x) => {
-      const was = matchOrderCustomer(customers, x.customer);
-      const now = matchOrderCustomer(customers, value);
-      let { name, contact } = x;
-      if (now) {
-        if (!name.trim() || (was && name === was.name)) name = now.name;
-        if (!contact.trim() || (was && contact === (was.phone ?? ""))) contact = now.phone ?? "";
-      }
-      return { ...x, customer: value, name, contact };
-    });
+    setV((x) => fillFromCustomer(x, value, customers));
     clear("customer");
   }
 
@@ -158,6 +185,7 @@ export function OrderSheet({
     else if (customerField && !fixedCustomer && customer.value && !matched && !sameAsLinked(customer.value)) next.customer = orderCustomerUnknown(customer.value);
     if (!item.ok || !name.ok || !contact.ok || !date.ok || !customer.ok || Object.keys(next).length > 0) {
       setErrors(next);
+      revealProblem(`${id}-form`);
       return;
     }
     const value: WorkOrderInput = { item: item.value, name: name.value, contact: contact.value ?? "", date: date.value ?? "", ordered: v.ordered };
@@ -165,11 +193,14 @@ export function OrderSheet({
     start(async () => {
       let error: string | null;
       try {
-        error = await onSave(value);
+        error = await onSave(value, draft.rowId());
       } catch {
         error = ORDER_UNREACHABLE;
       }
-      if (error) setErrors({ form: error });
+      if (error) {
+        setErrors({ form: error });
+        revealProblem(`${id}-form`);
+      } else draft.discard();
     });
   }
 
@@ -182,13 +213,17 @@ export function OrderSheet({
       } catch {
         error = ORDER_UNREACHABLE;
       }
-      if (error) setErrors({ form: error });
+      if (error) {
+        setErrors({ form: error });
+        revealProblem(`${id}-form`);
+      }
     });
   }
 
   return (
     <Sheet open={open} onClose={() => !pending && onClose()} title={editing ? "Edit order" : "Add order"} description={description}>
       <form
+        id={`${id}-form`}
         className="crm-form"
         noValidate
         onSubmit={(e) => {
@@ -196,6 +231,14 @@ export function OrderSheet({
           save();
         }}
       >
+        <DraftNote
+          show={draft.restored}
+          disabled={pending}
+          onAgain={() => {
+            draft.startAgain();
+            setErrors({});
+          }}
+        />
         {fixedCustomer ? (
           <div className="crm-field">
             <span className="crm-field-l">Customer</span>
@@ -286,7 +329,15 @@ export function OrderSheet({
           <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Saving…" : editing ? "Save" : "Add order"}
           </Button>
-          <Button type="button" variant="quiet" onClick={onClose} disabled={pending}>
+          <Button
+            type="button"
+            variant="quiet"
+            onClick={() => {
+              draft.discard();
+              onClose();
+            }}
+            disabled={pending}
+          >
             Cancel
           </Button>
         </div>

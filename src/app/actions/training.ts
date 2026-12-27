@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { getCurrentUserId } from "@/lib/user";
 import {
+  LIFT_COPY,
   addEntryCore,
   archiveMovementCore,
   confirmSetCore,
@@ -13,11 +14,13 @@ import {
   editSetCore,
   finishLiftMomentsCore,
   logSetCore,
+  readLiftCore,
   startLiftCore,
   type AddedEntry,
   type ConfirmedSet,
   type EditedSet,
   type FinishedLift,
+  type LiftSessionView,
   type LoggedSet,
   type StartedLift,
   type TrainingResult,
@@ -38,13 +41,13 @@ import type { CelebrationEvent } from "@/lib/celebration-types";
  * checks it again (training.ts cleanSetInput, training-library cleanUserMovementInput). Loads come as weightKg (as
  * stored) or as weight in the unit shown (WeightGoal.unit, which the server reads). Each answers { ok, value } or
  * { ok: false, error } and never throws; each write re-renders the current route (refresh(), a Server Action call
- * only; the cores invalidate the process cache's 'training' and 'exercise' tags). confirmLiftSet is a read and
- * re-renders nothing: no column holds an answer, so the page keeps it and sends it with finishLift (answers).
+ * only; the cores invalidate the process cache's 'training' and 'exercise' tags). readLift (a finished lift's sets,
+ * for "Fix sets") and confirmLiftSet are reads and re-render nothing: no column holds an answer, so the page keeps it and sends it with finishLift (answers).
  */
-async function run<T>(label: string, fn: (userId: string) => Promise<TrainingResult<T>>, opts: { refresh?: boolean } = {}): Promise<TrainingResult<T>> {
+async function run<T>(label: string, fn: (userId: string) => Promise<TrainingResult<T>>, opts: { refresh?: boolean; refreshOn?: string } = {}): Promise<TrainingResult<T>> {
   try {
     const res = await fn(getCurrentUserId());
-    if (res.ok && opts.refresh !== false) refresh();
+    if (res.ok ? opts.refresh !== false : res.error === opts.refreshOn) refresh();
     return res;
   } catch (err) {
     console.error(`${label} failed:`, err);
@@ -126,12 +129,14 @@ export interface LogLiftSetInput {
   restSec?: number | null;
   /** ISO: when it was done (the phone's queue); the server's clock when omitted. */
   doneAt?: string;
+  /** The page's retry of a ✓ whose answer was lost: if that set landed with other figures, it is corrected to these. */
+  revise?: boolean;
 }
 
 export async function logLiftSet(input: LogLiftSetInput): Promise<TrainingResult<LoggedSet>> {
   return run("logLiftSet", (userId) => {
     const i: Record<string, unknown> = isObject(input) ? input : {};
-    return logSetCore(userId, { ...setFieldsOf(i), restSec: i.restSec, sessionId: i.sessionId, entryId: i.entryId, clientId: i.clientId, ord: i.ord, doneAt: i.doneAt });
+    return logSetCore(userId, { ...setFieldsOf(i), restSec: i.restSec, sessionId: i.sessionId, entryId: i.entryId, clientId: i.clientId, ord: i.ord, doneAt: i.doneAt, revise: i.revise === true });
   });
 }
 
@@ -161,6 +166,11 @@ export async function editLiftSet(input: EditLiftSetInput): Promise<TrainingResu
     const i: Record<string, unknown> = isObject(input) ? input : {};
     return editSetCore(userId, { ...setFieldsOf(i), setId: i.setId });
   });
+}
+
+/** One finished lift's movements and sets, for "Fix sets". A read: it re-renders nothing. */
+export async function readLift(sessionId: string): Promise<TrainingResult<LiftSessionView>> {
+  return run("readLift", (userId) => readLiftCore(userId, sessionId), { refresh: false });
 }
 
 export async function deleteLiftSet(setId: string): Promise<TrainingResult<{ deleted: boolean }>> {
@@ -209,22 +219,27 @@ export interface CreateMovementInput {
   restSec?: number | string | null;
 }
 
+/** A name taken by a movement the page hasn't seen (another tab, a lost answer) re-renders it too, so the list shows it. */
 export async function createMovement(input: CreateMovementInput): Promise<TrainingResult<UserMovementView>> {
-  return run("createMovement", (userId) => {
-    const i: Record<string, unknown> = isObject(input) ? input : {};
-    return createMovementCore(userId, {
-      name: i.name,
-      pattern: i.pattern,
-      equipment: i.equipment,
-      primary: i.primary,
-      secondary: i.secondary,
-      load: i.load,
-      bodyFraction: i.bodyFraction,
-      unilateral: i.unilateral,
-      stepKg: i.stepKg,
-      restSec: i.restSec,
-    });
-  });
+  return run(
+    "createMovement",
+    (userId) => {
+      const i: Record<string, unknown> = isObject(input) ? input : {};
+      return createMovementCore(userId, {
+        name: i.name,
+        pattern: i.pattern,
+        equipment: i.equipment,
+        primary: i.primary,
+        secondary: i.secondary,
+        load: i.load,
+        bodyFraction: i.bodyFraction,
+        unilateral: i.unilateral,
+        stepKg: i.stepKg,
+        restSec: i.restSec,
+      });
+    },
+    { refreshOn: LIFT_COPY.MOVEMENT_TAKEN }
+  );
 }
 
 export async function archiveMovement(id: string): Promise<TrainingResult<{ id: string; key: string; archived: true }>> {

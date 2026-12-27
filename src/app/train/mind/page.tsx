@@ -4,6 +4,9 @@ import { getCurrentUserId } from "@/lib/user";
 import { countChecks, loadMindView } from "@/lib/mind-server";
 import { deleteAllChecks, deleteCheck, dismissLowPattern, loadOlderChecks, logCheck, pauseChecks } from "@/app/actions/mind";
 import { MindCard, MindOff } from "@/components/mind/MindCard";
+import { DayTurn } from "@/components/train/DayTurn";
+import { LoadAgain } from "@/components/train/LoadAgain";
+import { todayKey } from "@/lib/life-day";
 
 // A check-in turns over with the life day (04:00), and the view is the user's own rows — never statically cache it.
 export const dynamic = "force-dynamic";
@@ -21,7 +24,7 @@ export const metadata: Metadata = { title: "Mind" };
  * live: false — the page then says that check-ins arrive with the next update, and reads only how many are stored
  * (countChecks: a count, never a value), so any kept from before (a rolled-back switch, a rehearsal server's rows) can
  * still be removed with "Delete all check-ins". A missing table reads as ready: false and the card says so; a failed
- * read says it couldn't load. The reads are cached under 'mind'; every write invalidates them. A record, never a
+ * read says it couldn't load, with Try again. The reads are cached under 'mind'; every write invalidates them. A record, never a
  * reward: nothing here pays, and nothing in the economy reads it.
  */
 export default async function MindPage() {
@@ -31,9 +34,11 @@ export default async function MindPage() {
   const stored = view.live ? 0 : await countChecks(userId);
   return (
     <div className="page narrow">
+      {/* Left open past 04:00 the page asks for the new day; a check-in half made stays (it is dated when it is saved). */}
+      <DayTurn day={todayKey(now)} />
       <div style={{ paddingTop: 12, display: "flex", flexDirection: "column", gap: 16 }}>
         {view.live ? (
-          <MindCard view={view} actions={{ logCheck, deleteCheck, deleteAllChecks, pauseChecks, dismissLowPattern, loadOlderChecks }} />
+          <MindCard view={view} actions={{ logCheck, deleteCheck, deleteAllChecks, pauseChecks, dismissLowPattern, loadOlderChecks }} retry={<LoadAgain />} />
         ) : (
           <MindOff stored={stored} deleteAllChecks={deleteAllChecks} />
         )}

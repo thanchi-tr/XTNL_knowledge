@@ -168,7 +168,10 @@ async function notifications() {
   check("…inside toggle(), with nothing awaited before it (the permission prompt needs the tap)", /enablePush\(\)/.test(toggle) && !/await /.test(toggle.slice(0, toggle.indexOf("enablePush()"))));
   check("…and toggle is only the switch's tap handler", [...src.matchAll(/\btoggle\b/g)].length === 2 && /<Switch [^>]*onChange=\{toggle\}/.test(src));
   const effects = [...src.matchAll(/useEffect\(\(\) => \{([\s\S]*?)\n {2}\}, \[/g)].map((m) => m[1]);
-  check("…never from an effect (on load it only reads pushStatus, which never prompts)", effects.length === 1 && !/enablePush|toggle/.test(effects[0]) && /pushStatus\(\)/.test(effects[0]));
+  check("…never from an effect (on load it only reads pushStatus, which never prompts, and confirms an 'on' with the server)", effects.length === 1 && !/enablePush|toggle/.test(effects[0]) && /pushStatus\(\)/.test(effects[0]) && /if \(r\.state !== "on"\) return say\(r\);[\s\S]*say\(await confirmPush\(\)\);/.test(effects[0]));
+  check("a tap outranks the check on load, and turning off waits for it (its save can't land after the delete)", /if \(alive && !tapped\.current\) setStatus\(r\);/.test(effects[0]) && /tapped\.current = true;/.test(toggle) && /confirming\.current\.then\(\(\) => disablePush\(\)\)/.test(toggle));
+  check("turning the switch clears the last test's line (it told the user to do just that)", /setTestLine\(null\);/.test(toggle));
+  await confirming();
   const files: string[] = [];
   const walk = (d: string) => {
     for (const f of readdirSync(d)) {
@@ -209,6 +212,59 @@ async function notifications() {
   check("render: it names scheduled task reminders (never 'call back')", /Scheduled task reminders/.test(html) && !/call back/i.test(html));
   check("Settings: the section is in SettingsView", /<NotificationsSection \/>/.test(code(read("src/components/settings/SettingsView.tsx"))));
   check("the scheduled task sheet's reminder points to Settings › Notifications", /href="\/settings#notifications"/.test(read("src/components/work/ScheduledTaskSheet.tsx")));
+}
+
+/** push-client confirmPush, run: a browser that holds a subscription, and what the server says to it. */
+async function confirming() {
+  const VAPID = "AQIDBA";
+  const key = (...bytes: number[]) => new Uint8Array(bytes).buffer;
+  const names = ["window", "navigator", "Notification", "fetch"] as const;
+  const was = names.map((n) => Object.getOwnPropertyDescriptor(globalThis, n));
+  const wasKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const posts: string[] = [];
+  let asked = 0;
+  const as = (held: { key: ArrayBuffer | null } | null, answer: () => Promise<{ ok: boolean }>) => {
+    const sub = held && { endpoint: "https://fcm.googleapis.com/fcm/send/x", options: { applicationServerKey: held.key }, toJSON: () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/x" }) };
+    const reg = { pushManager: { getSubscription: async () => sub } };
+    const put = (name: string, value: unknown) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    put("window", { PushManager: {}, Notification: {}, isSecureContext: true, atob: (s: string) => Buffer.from(s, "base64").toString("latin1"), matchMedia: () => ({ matches: false }) });
+    put("navigator", { userAgent: "Chrome", platform: "Win32", maxTouchPoints: 0, serviceWorker: { getRegistration: async () => reg } });
+    put("Notification", { permission: "granted", requestPermission: async () => (asked++, "granted") });
+    put("fetch", async (url: string, init: { method: string; body: string }) => {
+      posts.push(`${init.method} ${url} ${init.body}`);
+      return answer();
+    });
+  };
+  try {
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = VAPID;
+    const { confirmPush, pushStatus } = await import("../src/lib/push-client");
+    as({ key: key(1, 2, 3, 4) }, async () => ({ ok: true }));
+    const status = await pushStatus();
+    const quiet = posts.length === 0;
+    const saved = await confirmPush();
+    check("confirm: a subscription this browser holds is saved to the server again, once, and reads on; pushStatus itself sends nothing", status.state === "on" && quiet && saved.state === "on" && posts.length === 1 && posts[0].startsWith("POST /api/push/subscribe {"), posts.join(" | "));
+    as({ key: key(1, 2, 3, 4) }, async () => {
+      throw new TypeError("offline");
+    });
+    const offline = await confirmPush();
+    as({ key: key(1, 2, 3, 4) }, async () => ({ ok: false }));
+    const refused = await confirmPush();
+    check("confirm: when the server can't be reached or won't save it, the switch stays on and the line says it is unconfirmed", [offline, refused].every((r) => r.state === "on" && r.line === "On in this browser, but the server couldn't confirm it. Reload to check again."), JSON.stringify([offline, refused]));
+    posts.length = 0;
+    as({ key: key(9, 9, 9, 9) }, async () => ({ ok: true }));
+    const stale = await confirmPush();
+    as(null, async () => ({ ok: true }));
+    const none = await confirmPush();
+    check("confirm: a subscription made with another VAPID key reads off and is not saved; none reads off; it never prompts", stale.state === "off" && none.state === "off" && posts.length === 0 && asked === 0);
+  } finally {
+    names.forEach((n, i) => {
+      const d = was[i];
+      if (d) Object.defineProperty(globalThis, n, d);
+      else delete (globalThis as Record<string, unknown>)[n];
+    });
+    if (wasKey === undefined) delete process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+    else process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = wasKey;
+  }
 }
 
 // ── 4. The bell and the capture sheet ─────────────────────────────────────

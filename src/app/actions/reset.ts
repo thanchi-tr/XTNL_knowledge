@@ -183,8 +183,18 @@ export async function resetKnowledgeBase(scope: ResetScope, confirmation: string
     return { ok: false, error: `Type ${spec.phrase} exactly, in capitals, to confirm.` };
   }
 
-  const userId = getCurrentUserId();
+  try {
+    return await runReset(scope, getCurrentUserId());
+  } catch (err) {
+    // The ideas and the taxonomy go table by table, so a failure can leave some deleted: say that, and drop every cached read.
+    console.error("resetKnowledgeBase failed:", err);
+    invalidateAll();
+    return { ok: false, error: "The reset stopped partway. Reload to see what is left, then run it again." };
+  }
+}
 
+/** The deletes, once the typed phrase has passed the gate above. */
+async function runReset(scope: ResetScope, userId: string): Promise<ResetResult> {
   // ── Life only ───────────────────────────────────────────────────────
   // Independent of the knowledge scopes below, which nest inside each other;
   // this one touches no idea, Field or skill.
@@ -293,8 +303,8 @@ export async function resetKnowledgeBase(scope: ResetScope, confirmation: string
   deleted.masteryEntries = (await prisma.masteryLedgerEntry.deleteMany({ where: { userId } })).count;
   deleted.activeBoons = (await prisma.activeBoon.deleteMany({ where: { userId } })).count;
   deleted.activeDebuffs = (await prisma.activeDebuff.deleteMany({ where: { userId } })).count;
-  // Capital and augments were missed here before, so "a completely new
-  // account" kept its passive currency and its emblem upgrades.
+  // Capital and augments were missed here before, so this scope kept the
+  // passive currency and the emblem upgrades it said it removed.
   deleted.capitalEntries = (await prisma.capitalLedgerEntry.deleteMany({ where: { userId } })).count;
   deleted.augments = (await prisma.emblemAugment.deleteMany({ where: { userId } })).count;
 
@@ -316,6 +326,7 @@ export async function getResetPreview(): Promise<Record<string, number>> {
     capitalEntries,
     augments,
     tasks,
+    notes,
     taskInstances,
     activityEvents,
     restDays,
@@ -330,7 +341,9 @@ export async function getResetPreview(): Promise<Record<string, number>> {
     prisma.masteryLedgerEntry.count(),
     prisma.capitalLedgerEntry.count({ where: { userId } }),
     prisma.emblemAugment.count({ where: { userId } }),
-    prisma.taskTemplate.count({ where: { userId } }),
+    prisma.taskTemplate.count({ where: { userId, kind: { not: "IDEA_DRAFT" } } }),
+    // The notes still waiting in Brain share the tasks' table, so 'life' and 'everything' delete them: counted by name.
+    prisma.taskTemplate.count({ where: { userId, kind: "IDEA_DRAFT", archivedAt: null } }),
     prisma.taskInstance.count({ where: { userId } }),
     prisma.activityEvent.count({ where: { userId } }),
     // M2: declared rest, sick and vacation days (the 'life' scope deletes them); 0 before life_duty is applied.
@@ -349,6 +362,7 @@ export async function getResetPreview(): Promise<Record<string, number>> {
     capitalEntries,
     augments,
     tasks,
+    notes,
     taskInstances,
     activityEvents,
     roadmaps: roadmapCounts.roadmaps,

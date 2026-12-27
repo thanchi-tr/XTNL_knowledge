@@ -29,12 +29,15 @@ import { Meter } from "@/components/ui/Meter";
 import { Sheet } from "@/components/ui/Sheet";
 import { cx } from "@/components/ui/cx";
 import { ActionError } from "@/components/home/ActionError";
-import { formatReq, nodeState, requirementsOf, type LadderContext } from "./ladder";
+import { mpFigure } from "@/components/home/sheet-math";
+import { reach } from "@/lib/reach";
+import { formatReq, nodeState, requirementsOf, type LadderContext, type Requirement } from "./ladder";
 import { SkillLogo } from "./SkillLogo";
 import { UnlockButton } from "./UnlockButton";
 
-const whole = (v: number) => Math.round(v).toLocaleString("en-GB");
-const fig = (v: number) => (Number.isInteger(v) ? whole(v) : v.toLocaleString("en-GB", { maximumFractionDigits: 1 }));
+const fig = (v: number) => v.toLocaleString("en-GB", { maximumFractionDigits: 1 });
+/** A requirement's figure: MP exactly (a balance of 3.96 is not 4), a score to one decimal. */
+const haveOf = (r: Requirement) => (r.kind === "mastery" ? mpFigure(r.have) : fig(r.have));
 
 interface DetailProps {
   skill: Skill;
@@ -64,7 +67,7 @@ export function EmblemDetail({ skill, ctx, equippedSlot, freeSlot, onDone, showN
     if (freeSlot === undefined) return;
     setEquipError(null);
     startTransition(async () => {
-      const res = await equipSkill(skill.code, freeSlot);
+      const res = await reach(() => equipSkill(skill.code, freeSlot));
       if (!res.ok) {
         setEquipError(res.error);
         return;
@@ -138,13 +141,11 @@ export function EmblemDetail({ skill, ctx, equippedSlot, freeSlot, onDone, showN
                 <span className="fig num">
                   {r.kind === "prerequisite"
                     ? `${r.have} of ${r.need}`
-                    : r.kind === "mastery"
-                      ? `${whole(r.have)}`
-                      : fig(r.have)}
+                    : haveOf(r)}
                   {r.met ? " · met" : ""}
                 </span>
               </div>
-              <Meter thin value={r.need > 0 ? r.have / r.need : 1} label={`${r.label}: ${fig(r.have)} of ${formatReq(r.need)}${r.met ? ", met" : ""}`} />
+              <Meter thin value={r.need > 0 ? r.have / r.need : 1} label={`${r.label}: ${haveOf(r)} of ${formatReq(r.need)}${r.met ? ", met" : ""}`} />
             </div>
           ))}
           <div className="cost">
@@ -152,7 +153,7 @@ export function EmblemDetail({ skill, ctx, equippedSlot, freeSlot, onDone, showN
             <b className="cur">
               <CurrencyGlyph kind="mp" />
               <span>
-                {whole(skill.masteryCost)} · balance {whole(ctx.balance)} → {ctx.balance >= skill.masteryCost ? whole(ctx.balance - skill.masteryCost) : `short by ${whole(skill.masteryCost - ctx.balance)}`}
+                {mpFigure(skill.masteryCost)} · balance {mpFigure(ctx.balance)} → {ctx.balance >= skill.masteryCost ? mpFigure(ctx.balance - skill.masteryCost) : `short by ${mpFigure(skill.masteryCost - ctx.balance)}`}
               </span>
             </b>
           </div>

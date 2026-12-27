@@ -99,6 +99,7 @@ export function CustomerOrders({
 
       <OrderSheet
         key={key}
+        draftKey={`order-new:${board.id}:${customer.id}`}
         open={open}
         onClose={() => setOpen(false)}
         editing={false}
@@ -107,8 +108,8 @@ export function CustomerOrders({
         customerField={false}
         customers={[customer]}
         fixedCustomer={customer}
-        onSave={async (value) => {
-          const res = await addWorkOrder(board.id, value, { refresh: true });
+        onSave={async (value, rowId) => {
+          const res = await addWorkOrder(board.id, value, { refresh: true, id: rowId });
           if (!res.ok) return res.error;
           setOpen(false);
           return null;
@@ -117,6 +118,7 @@ export function CustomerOrders({
       {collect && (
         <CollectionSheet
           key={`coll-${key}`}
+          draftKey={`collection-new:${customer.id}:${collect.id}`}
           open={collectOpen}
           onClose={() => setCollectOpen(false)}
           customer={{ id: customer.id, name: customer.name }}

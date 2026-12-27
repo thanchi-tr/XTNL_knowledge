@@ -25,7 +25,7 @@ import { useEffect, useId, useMemo, useRef, useState, useTransition } from "reac
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createCustomer, restoreCustomer } from "@/app/actions/customers";
-import { customerHref, dueChipText, type ArchivedCustomerItem, type CrmBoardView, type CustomerListItem } from "@/lib/customers";
+import { customerHref, dueChipText, typedIdOf, type ArchivedCustomerItem, type CrmBoardView, type CustomerListItem } from "@/lib/customers";
 import {
   DEFAULT_STATUS,
   STATUS_FILTERS,
@@ -48,6 +48,7 @@ import { Icon } from "@/components/ui/Icon";
 import { cx } from "@/components/ui/cx";
 import { CustomerResult } from "@/components/work/WorkSearch";
 import { FOLLOW_UP_ANCHOR, FollowUpList } from "@/components/work/FollowUps";
+import { useKeepPlace } from "@/components/work/focus";
 import { CustomerFormSheet, UNREACHABLE } from "./CustomerSheets";
 import { StatusChip } from "./StatusChip";
 
@@ -138,13 +139,16 @@ export function CustomersView({
   const [addKey, setAddKey] = useState(0);
   const [addInitial, setAddInitial] = useState({ number: "", name: "" });
   const [restoring, setRestoring] = useState<string | null>(null);
-  const [archError, setArchError] = useState<string | null>(null);
+  /** Why a restore was refused, said in its row. */
+  const [archError, setArchError] = useState<{ id: string; text: string } | null>(null);
   const [, start] = useTransition();
+  const keepPlace = useKeepPlace(restoring !== null);
   // The filters (Phase 2): the address's on arrival, then the strip's and the select's (replaceState keeps them).
   const [status, setStatus] = useState<StatusFilter>(() => statusFilterOf(searchParams.get(STATUS_PARAM)));
   const [tag, setTag] = useState<string | null>(() => tagFilterOf(searchParams.get(TAG_PARAM)));
   const filtered = useMemo(() => filterCustomers(customers, { status, tag }), [customers, status, tag]);
   const index = useMemo(() => prepareIndex(filtered), [filtered]);
+  const everyone = useMemo(() => (filtered === customers ? index : prepareIndex(customers)), [filtered, customers, index]);
   const statusCounts = useMemo(() => statusCountsOf(customers), [customers]);
   const tags = useMemo(() => tagCountsOf(customers), [customers]);
   const recentTags = useMemo(() => recentTagsOf(customers), [customers]);
@@ -206,6 +210,7 @@ export function CustomersView({
   }
 
   function restore(c: ArchivedCustomerItem) {
+    keepPlace();
     setRestoring(c.id);
     setArchError(null);
     start(async () => {
@@ -216,7 +221,7 @@ export function CustomersView({
         res = { ok: false, error: UNREACHABLE };
       }
       setRestoring(null);
-      if (!res.ok) setArchError(res.error);
+      if (!res.ok) setArchError({ id: c.id, text: res.error });
     });
   }
 
@@ -225,9 +230,11 @@ export function CustomersView({
   const follow = followUps ? followUps.filter((f) => keptIds.has(f.customer.id)) : null;
   const typed = query.trim();
   const found = search?.total ?? 0;
-  // Nothing found: a typed ID starts the new customer's ID; typed words (a name) start their name.
-  const typedIsId = typed !== "" && !/\s/.test(typed) && (!numeric || /^\d+$/.test(typed));
-  const addFromTyped = typed !== "" && found === 0;
+  // Nothing found in a filter: who it leaves out, so a customer already on the list is not added again.
+  const leftOut = filtering && typed !== "" && found === 0 ? (matchCustomers(everyone, query, { limit: SEARCH_LIST_MAX })?.total ?? 0) : 0;
+  // Nobody at all: a typed ID starts the new customer's ID; typed words (a name) start their name.
+  const typedIsId = typedIdOf(typed, numeric);
+  const addFromTyped = typed !== "" && found === 0 && leftOut === 0;
 
   return (
     <div className="page narrow cq-main crm-page">
@@ -288,7 +295,9 @@ export function CustomersView({
           <p className="t-meta" id={`${id}-sum`} aria-live="polite" style={{ margin: 0 }}>
             {typed
               ? found === 0
-                ? `No customer matches “${typed}”.`
+                ? leftOut > 0
+                  ? `No match in this filter, ${leftOut} outside it.`
+                  : `No customer matches “${typed}”.`
                 : search?.results[0]?.rank === 0
                   ? `${found} found. The exact ID is first; Enter opens it.`
                   : `${found} found. Enter opens the first.`
@@ -298,9 +307,21 @@ export function CustomersView({
                   ? `${filtered.length} of ${customers.length} customer${customers.length === 1 ? "" : "s"}.`
                   : `${customers.length} customer${customers.length === 1 ? "" : "s"}.`}
           </p>
-          <Button variant="secondary" icon="plus" onClick={() => (addFromTyped && typedIsId ? openAdd(typed) : openAdd(suggestion ?? "", addFromTyped ? typed : ""))}>
-            {addFromTyped && typedIsId ? "Add this ID" : "Add customer"}
-          </Button>
+          {leftOut > 0 ? (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                filter({ status: "all", tag: null });
+                inputRef.current?.focus();
+              }}
+            >
+              Show everyone
+            </Button>
+          ) : (
+            <Button variant="secondary" icon="plus" onClick={() => (addFromTyped && typedIsId ? openAdd(typed) : openAdd(suggestion ?? "", addFromTyped ? typed : ""))}>
+              {addFromTyped && typedIsId ? "Add this ID" : "Add customer"}
+            </Button>
+          )}
         </div>
         {customers.length > 0 && (
           <div className="crm-filters">
@@ -411,6 +432,11 @@ export function CustomersView({
                 <span className="crm-num">#{c.number}</span>
                 <span className="crm-row-main">
                   <b>{c.name}</b>
+                  {archError?.id === c.id && (
+                    <span className="crm-error" role="alert">
+                      {archError.text}
+                    </span>
+                  )}
                 </span>
                 <Button variant="secondary" onClick={() => restore(c)} disabled={restoring !== null}>
                   {restoring === c.id ? "Restoring…" : "Restore"}
@@ -418,16 +444,12 @@ export function CustomersView({
               </li>
             ))}
           </ul>
-          {archError && (
-            <p className="crm-error" role="alert" style={{ padding: "0 14px 12px" }}>
-              {archError}
-            </p>
-          )}
         </details>
       )}
 
       <CustomerFormSheet
         key={addKey}
+        draftKey={`customer-new:${board.id}:${addInitial.name || (addInitial.number === (suggestion ?? "") ? "" : addInitial.number)}`}
         open={addOpen}
         onClose={() => setAddOpen(false)}
         title="Add customer"
@@ -437,8 +459,8 @@ export function CustomersView({
         others={customers}
         recentTags={recentTags}
         submitLabel="Add customer"
-        onSave={async (value) => {
-          const res = await createCustomer(board.id, value, { refresh: true });
+        onSave={async (value, rowId) => {
+          const res = await createCustomer(board.id, value, { refresh: true, id: rowId });
           if (!res.ok) return res.error;
           setAddOpen(false);
           router.push(customerHref(board.id, res.value.id));

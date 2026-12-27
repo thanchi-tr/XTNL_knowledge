@@ -99,7 +99,9 @@ export async function createField(rawName: string): Promise<TaxonomyResult<Creat
     });
     invalidate("fields");
     return { ok: true, value: field };
-  } catch {
+  } catch (err) {
+    // Only the unique name means "already exists". Anything else is thrown, and the page says it didn't go through.
+    if (!(err instanceof Prisma.PrismaClientKnownRequestError) || err.code !== "P2002") throw err;
     return { ok: false, error: `A Field named "${name}" already exists.` };
   }
 }

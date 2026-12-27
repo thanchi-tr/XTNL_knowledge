@@ -4,7 +4,7 @@ import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { ideaHistory } from "@/app/actions/ideas";
 import { loadNote } from "@/lib/brain-server";
-import { loadVariants } from "@/lib/idea-variants-server";
+import { readVariants } from "@/lib/idea-variants-server";
 import { ideaOutlook } from "@/lib/forgetting";
 import { loadModifiers } from "@/lib/skill-effects";
 import { getCurrentUserId } from "@/lib/user";
@@ -113,7 +113,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ id: strin
     if (kept?.ideaId) redirect(`/library/${kept.ideaId}`);
     notFound();
   }
-  const [{ rows, now: nowDate, graceExtraDays }, variants] = await Promise.all([loadHistory(row.id), loadVariants([row.id])]);
+  const [{ rows, now: nowDate, graceExtraDays }, variants] = await Promise.all([loadHistory(row.id), readVariants(row.id)]);
   const now = nowDate.getTime();
 
   const idea: LibraryIdea = {
@@ -161,7 +161,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ id: strin
           </div>
           <h2>{headline}</h2>
         </header>
-        <IdeaDetailPage idea={idea} now={now} history={historyOf(rows)} variants={variants.get(idea.id) ?? []} />
+        <IdeaDetailPage idea={idea} now={now} history={historyOf(rows)} variants={variants ?? "failed"} />
       </div>
     </div>
   );

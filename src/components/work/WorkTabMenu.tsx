@@ -7,9 +7,10 @@
  * Phase 2: Off · 7 · 14 · 30 · 60 · 90 days, a radio group; the Agenda's Follow up and the Customers count follow it)
  * and Archive, behind a confirm that says what
  * archiving does (the tab leaves the strip and frees its place; every task, customer and scheduled task is kept;
- * Settings › Work tabs restores it). After an archive the app goes back to the personal Board.
+ * Settings › Work tabs restores it). After an archive the app goes back to the personal Board. A refusal is said in
+ * the section it belongs to, by the control that was tapped.
  */
-import { useId, useState, useTransition } from "react";
+import { useId, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { archiveWorkBoard, renameWorkBoard } from "@/app/actions/work-boards";
 import { setCrm } from "@/app/actions/customers";
@@ -17,9 +18,11 @@ import { setOrdersOn } from "@/app/actions/work-orders";
 import { setFollowUpDays } from "@/app/actions/crm";
 import { FOLLOW_UP_CHOICES, followUpLabel } from "@/lib/crm";
 import { WORK_BOARD_NAME_MAX, cleanWorkBoardName } from "@/lib/work-boards";
+import { reach } from "@/lib/reach";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
+import { focusSoon } from "./focus";
 import type { WorkFrameBoard } from "./work-store";
 import "@/components/shell/work-tabs.css";
 
@@ -34,7 +37,8 @@ export const ORDERS_SWITCH_NOTE = "An order list for this tab: who it is for, wh
 /** The menu's follow-up alert (Phase 2): who it flags, and where. */
 export const FOLLOW_UP_NOTE = "Customers with no contact for this long and nothing scheduled, or with an overdue task, show under Follow up on the Agenda. Inactive customers never do.";
 
-const UNREACHABLE = "Couldn't reach the server. Check the connection and try again.";
+/** The menu's sections, each saying its own refusal. */
+type Section = "name" | "crm" | "orders" | "follow" | "archive";
 
 export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; open: boolean; onClose: () => void }) {
   const router = useRouter();
@@ -43,7 +47,7 @@ export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; o
   const [followWant, setFollowWant] = useState<{ days: number | null } | null>(null);
   const [name, setName] = useState(board.name);
   const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ in: Section; text: string } | null>(null);
   const [pending, start] = useTransition();
   /** A switch's state while its write is in flight (then the refreshed prop). */
   const [crmWant, setCrmWant] = useState<boolean | null>(null);
@@ -53,14 +57,9 @@ export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; o
     setError(null);
     (which === "crm" ? setCrmWant : setOrdersWant)(on);
     start(async () => {
-      let res: { ok: true } | { ok: false; error: string };
-      try {
-        res = which === "crm" ? await setCrm(board.id, on, { refresh: true }) : await setOrdersOn(board.id, on, { refresh: true });
-      } catch {
-        res = { ok: false, error: UNREACHABLE };
-      }
+      const res = which === "crm" ? await reach(() => setCrm(board.id, on, { refresh: true })) : await reach(() => setOrdersOn(board.id, on, { refresh: true }));
       (which === "crm" ? setCrmWant : setOrdersWant)(null);
-      if (!res.ok) setError(res.error);
+      if (!res.ok) setError({ in: which, text: res.error });
     });
   }
 
@@ -68,21 +67,16 @@ export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; o
     setError(null);
     setFollowWant({ days });
     start(async () => {
-      let res: Awaited<ReturnType<typeof setFollowUpDays>>;
-      try {
-        res = await setFollowUpDays(board.id, days, { refresh: true });
-      } catch {
-        res = { ok: false, error: UNREACHABLE };
-      }
+      const res = await reach(() => setFollowUpDays(board.id, days, { refresh: true }));
       setFollowWant(null);
-      if (!res.ok) setError(res.error);
+      if (!res.ok) setError({ in: "follow", text: res.error });
     });
   }
 
   function rename() {
     const clean = cleanWorkBoardName(name);
     if (!clean.ok) {
-      setError(clean.error);
+      setError({ in: "name", text: clean.error });
       return;
     }
     if (clean.name === board.name) {
@@ -91,14 +85,9 @@ export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; o
     }
     setError(null);
     start(async () => {
-      let res: Awaited<ReturnType<typeof renameWorkBoard>>;
-      try {
-        res = await renameWorkBoard(board.id, clean.name, { refresh: true });
-      } catch {
-        res = { ok: false, error: UNREACHABLE };
-      }
+      const res = await reach(() => renameWorkBoard(board.id, clean.name, { refresh: true }));
       if (!res.ok) {
-        setError(res.error);
+        setError({ in: "name", text: res.error });
         return;
       }
       onClose();
@@ -108,20 +97,22 @@ export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; o
   function archive() {
     setError(null);
     start(async () => {
-      let res: Awaited<ReturnType<typeof archiveWorkBoard>>;
-      try {
-        res = await archiveWorkBoard(board.id, { refresh: true });
-      } catch {
-        res = { ok: false, error: UNREACHABLE };
-      }
+      const res = await reach(() => archiveWorkBoard(board.id, { refresh: true }));
       if (!res.ok) {
-        setError(res.error);
+        setError({ in: "archive", text: res.error });
         return;
       }
       onClose();
       router.replace("/today");
     });
   }
+
+  const problem = (section: Section): ReactNode =>
+    error?.in === section && (
+      <p role="alert" className="work-name-error">
+        {error.text}
+      </p>
+    );
 
   return (
     <Sheet open={open} onClose={() => !pending && onClose()} title={board.name} description={WORK_CARD_NOTE}>
@@ -143,12 +134,13 @@ export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; o
             }}
             maxLength={WORK_BOARD_NAME_MAX + 8}
             aria-label="Work tab name"
-            aria-invalid={error ? true : undefined}
+            aria-invalid={error?.in === "name" ? true : undefined}
           />
           <Button type="submit" variant="secondary" disabled={pending || !name.trim()}>
             Save
           </Button>
         </form>
+        {problem("name")}
         <p>Up to {WORK_BOARD_NAME_MAX} characters.</p>
       </div>
 
@@ -158,6 +150,7 @@ export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; o
           <p>{CRM_SWITCH_NOTE}</p>
           <Switch checked={crmWant ?? board.crmOn} onChange={(on) => toggle("crm", on)} label="Customer list" disabled={pending} />
         </div>
+        {problem("crm")}
       </div>
 
       <div className="work-menu-sec">
@@ -166,6 +159,7 @@ export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; o
           <p>{ORDERS_SWITCH_NOTE}</p>
           <Switch checked={ordersWant ?? board.ordersOn} onChange={(on) => toggle("orders", on)} label="Order list" disabled={pending} />
         </div>
+        {problem("orders")}
       </div>
 
       {board.crmOn && (
@@ -183,6 +177,7 @@ export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; o
               );
             })}
           </div>
+          {problem("follow")}
         </div>
       )}
 
@@ -195,23 +190,34 @@ export function WorkTabMenu({ board, open, onClose }: { board: WorkFrameBoard; o
               <Button variant="danger" onClick={archive} disabled={pending}>
                 {pending ? "Archiving…" : `Archive ${board.name}`}
               </Button>
-              <Button variant="quiet" onClick={() => setConfirming(false)} disabled={pending}>
+              <Button
+                id={`${ids}-keep`}
+                variant="quiet"
+                onClick={() => {
+                  setConfirming(false);
+                  focusSoon(`${ids}-archive`);
+                }}
+                disabled={pending}
+              >
                 Keep it
               </Button>
             </>
           ) : (
-            <Button variant="secondary" onClick={() => setConfirming(true)} disabled={pending}>
+            <Button
+              id={`${ids}-archive`}
+              variant="secondary"
+              onClick={() => {
+                setConfirming(true);
+                focusSoon(`${ids}-keep`);
+              }}
+              disabled={pending}
+            >
               Archive…
             </Button>
           )}
         </div>
+        {problem("archive")}
       </div>
-
-      {error && (
-        <p role="alert" className="work-name-error">
-          {error}
-        </p>
-      )}
     </Sheet>
   );
 }

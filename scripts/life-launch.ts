@@ -38,6 +38,8 @@
  *      (skipped when it exists), because life can make an emblem affordable and start the
  *      5%/day decay sooner. It is also the launch-finished marker: until it exists, page
  *      loads (maybeJudgeWeeks) judge nothing, so none can pre-empt steps 1 and 3 (C4).
+ *      A life begun after the launch day (a wipe, an 'everything' reset) needs none of this:
+ *      its weeks are judged without the row (life-economy startedAfterLaunch).
  * A second --apply writes 0 rows.
  */
 import "dotenv/config";

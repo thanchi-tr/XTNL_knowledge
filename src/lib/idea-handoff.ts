@@ -13,10 +13,14 @@
  *    the line it holds in memory.
  * 2. The autosave: the form's content (format and fields, never Field or
  *    Domain) in localStorage, so a reload, a closed tab or Android killing
- *    the TWA never loses a half-written card. Restore precedence on load:
- *    ?draft > handoff > autosave (restoreAddForm).
+ *    the TWA never loses a half-written card. Each snapshot is one card's
+ *    (its own id, and the note it came from when it was opened with ?draft),
+ *    so writing another card never replaces it: it moves to a small list of
+ *    unfinished cards (ADD_ASIDE_KEY) and the form offers it. Restore
+ *    precedence on load: the note's own snapshot or the note itself (?draft)
+ *    > handoff > autosave (restoreAddForm).
  * 3. The small editing reducers the form runs on keys: a LIST / ORDER /
- *    MULTI row's Enter and Backspace (rowKeyEdit), and the cloze 'Blank it'
+ *    MULTI / other wording row's Enter and Backspace (rowKeyEdit), and the cloze 'Blank it'
  *    wrap (wrapSelection).
  *
  * Client-safe and dependency-free, so idea-capture-check.ts tests every rule
@@ -94,11 +98,11 @@ function defaultStore(kind: "session" | "local"): StorageLike | null {
   }
 }
 
-function storeOf(env: { storage?: StorageLike | null } | undefined, kind: "session" | "local"): StorageLike | null {
+export function storeOf(env: { storage?: StorageLike | null } | undefined, kind: "session" | "local"): StorageLike | null {
   return env && env.storage !== undefined ? env.storage : defaultStore(kind);
 }
 
-function readRaw(store: StorageLike | null, key: string): string | null {
+export function readRaw(store: StorageLike | null, key: string): string | null {
   if (!store) return null;
   try {
     return store.getItem(key);
@@ -116,7 +120,7 @@ function removeQuietly(store: StorageLike | null, key: string): void {
   }
 }
 
-function parseJson(raw: string | null): unknown {
+export function parseJson(raw: string | null): unknown {
   if (raw === null || raw === "") return null;
   try {
     return JSON.parse(raw);
@@ -301,19 +305,31 @@ export function addContentKey(s: AddContentState): string {
 
 export type AutosaveEncoding = { kind: "empty" } | { kind: "too-big"; chars: number } | { kind: "ok"; json: string };
 
+/** Whose content a snapshot holds. All optional: a snapshot from before these existed has none. */
+export interface SnapshotOwner {
+  /** The card being written: a fresh id each time the form starts a new one. "" for a snapshot from before ids. */
+  card?: string;
+  /** The note (/add?draft=) the card was opened from. Creating the card files that note and no other. */
+  draftId?: string | null;
+  /** The capture sheet's line the card was carried from, cleared once the card exists. */
+  sheetText?: string | null;
+}
+
+/** A card left unfinished on this device. */
+export interface AddSnapshot extends Required<SnapshotOwner> {
+  state: AddContentState;
+  at: number;
+}
+
 /** What writing this snapshot would store: nothing (empty), nothing (over the cap), or the JSON. */
-export function encodeAddAutosave(s: AddContentState, now: number): AutosaveEncoding {
+export function encodeAddAutosave(s: AddContentState, now: number, owner: SnapshotOwner = {}): AutosaveEncoding {
   if (isEmptyAddContent(s)) return { kind: "empty" };
-  const json = JSON.stringify({ v: 1, at: now, state: s });
+  const json = JSON.stringify({ v: 1, at: now, card: owner.card || undefined, draftId: owner.draftId || undefined, sheetText: owner.sheetText || undefined, state: s });
   return json.length > ADD_AUTOSAVE_MAX_CHARS ? { kind: "too-big", chars: json.length } : { kind: "ok", json };
 }
 
-/** A stored snapshot back as content, or null when it is missing, empty or malformed in any field. */
-export function decodeAddAutosave(raw: string | null): AddContentState | null {
-  if (raw === null || raw.length > ADD_AUTOSAVE_MAX_CHARS) return null;
-  const v = parseJson(raw);
-  if (!v || typeof v !== "object" || (v as { v?: unknown }).v !== 1) return null;
-  const st = (v as { state?: unknown }).state;
+/** Stored content back as the form's fields, or null when any field is malformed. An empty form is content here. */
+export function addContentOfStored(st: unknown): AddContentState | null {
   if (!st || typeof st !== "object" || Array.isArray(st)) return null;
   const s = st as Record<string, unknown>;
   if (typeof s.type !== "string" || !(ADD_FORMATS as readonly string[]).includes(s.type)) return null;
@@ -333,23 +349,82 @@ export function decodeAddAutosave(raw: string | null): AddContentState | null {
   // Variants may be empty (unlike the row lists), and a snapshot from before them has none.
   const variants = s.variants;
   out.variants = Array.isArray(variants) && variants.length <= AUTOSAVE_ROWS_MAX && variants.every((x) => typeof x === "string") ? [...(variants as string[])] : [];
-  return isEmptyAddContent(out) ? null : out;
+  return out;
+}
+
+const ownerText = (v: unknown): string => (isText(v, HANDOFF_FIELD_MAX) ? v : "");
+
+/** One parsed snapshot, or null when it is empty or malformed in any field of its content. */
+function snapshotOf(v: unknown): AddSnapshot | null {
+  if (!v || typeof v !== "object" || (v as { v?: unknown }).v !== 1) return null;
+  const snap = v as Record<string, unknown>;
+  const state = addContentOfStored(snap.state);
+  if (!state || isEmptyAddContent(state)) return null;
+  return {
+    state,
+    at: typeof snap.at === "number" && Number.isFinite(snap.at) ? snap.at : 0,
+    card: ownerText(snap.card),
+    draftId: ownerText(snap.draftId) || null,
+    sheetText: ownerText(snap.sheetText) || null,
+  };
+}
+
+/** A stored snapshot with whose it is, or null when it is missing, empty or malformed. */
+export function decodeAddSnapshot(raw: string | null): AddSnapshot | null {
+  return raw === null || raw.length > ADD_AUTOSAVE_MAX_CHARS ? null : snapshotOf(parseJson(raw));
+}
+
+/** A stored snapshot back as content alone. */
+export function decodeAddAutosave(raw: string | null): AddContentState | null {
+  return decodeAddSnapshot(raw)?.state ?? null;
+}
+
+const storedOf = (s: AddSnapshot) => ({ v: 1, at: s.at, card: s.card || undefined, draftId: s.draftId || undefined, sheetText: s.sheetText || undefined, state: s.state });
+
+/** localStorage key of the unfinished cards kept while another is written: a JSON array of snapshots, oldest first. */
+export const ADD_ASIDE_KEY = "xtnl:add:aside";
+/** Far more unfinished cards than a person leaves; past it the oldest goes. */
+export const ADD_ASIDE_MAX = 50;
+
+function readAside(store: StorageLike | null): AddSnapshot[] {
+  const v = parseJson(readRaw(store, ADD_ASIDE_KEY));
+  if (!Array.isArray(v)) return [];
+  const seen = new Set<string>();
+  return v.flatMap((x) => {
+    const snap = snapshotOf(x);
+    if (!snap || seen.has(snap.card)) return [];
+    seen.add(snap.card);
+    return [snap];
+  });
+}
+
+/** Throws when the store does: the caller decides what a failed write means. */
+function writeAside(store: StorageLike, list: AddSnapshot[]): void {
+  if (list.length === 0) store.removeItem(ADD_ASIDE_KEY);
+  else store.setItem(ADD_ASIDE_KEY, JSON.stringify(list.slice(-ADD_ASIDE_MAX).map(storedOf)));
 }
 
 export type AutosaveWrite = "saved" | "cleared" | "too-big" | "unavailable";
 
-/** Writes the snapshot, or removes the entry when the form is empty. Never throws. */
-export function writeAddAutosave(s: AddContentState, env?: HandoffEnv): AutosaveWrite {
+/**
+ * Writes this card's snapshot, or removes it when the form is empty. A
+ * snapshot of another card is never replaced: it moves to the unfinished
+ * list first, and emptying this form leaves it alone. Never throws.
+ */
+export function writeAddAutosave(s: AddContentState, env?: HandoffEnv & SnapshotOwner): AutosaveWrite {
   const store = storeOf(env, "local");
   if (!store) return "unavailable";
-  const enc = encodeAddAutosave(s, env?.now ?? Date.now());
+  const card = env?.card ?? "";
+  const enc = encodeAddAutosave(s, env?.now ?? Date.now(), env);
   try {
-    if (enc.kind === "empty") {
-      store.removeItem(ADD_AUTOSAVE_KEY);
-      return "cleared";
-    }
     // Over the cap the last snapshot that fitted stays: older text beats none.
     if (enc.kind === "too-big") return "too-big";
+    const stored = decodeAddSnapshot(store.getItem(ADD_AUTOSAVE_KEY));
+    if (enc.kind === "empty") {
+      if (!stored || stored.card === card) store.removeItem(ADD_AUTOSAVE_KEY);
+      return "cleared";
+    }
+    if (stored && stored.card !== card) writeAside(store, [...readAside(store).filter((x) => x.card !== card && x.card !== stored.card), stored]);
     store.setItem(ADD_AUTOSAVE_KEY, enc.json);
     return "saved";
   } catch {
@@ -357,19 +432,66 @@ export function writeAddAutosave(s: AddContentState, env?: HandoffEnv): Autosave
   }
 }
 
-/** The stored snapshot, or null. A malformed entry is removed. */
-export function readAddAutosave(env?: HandoffEnv): AddContentState | null {
+/** The stored snapshot with whose it is, or null. A malformed entry is removed. */
+export function readAddSnapshot(env?: HandoffEnv): AddSnapshot | null {
   const store = storeOf(env, "local");
   const raw = readRaw(store, ADD_AUTOSAVE_KEY);
   if (raw === null) return null;
-  const state = decodeAddAutosave(raw);
-  if (!state) removeQuietly(store, ADD_AUTOSAVE_KEY);
-  return state;
+  const snap = decodeAddSnapshot(raw);
+  if (!snap) removeQuietly(store, ADD_AUTOSAVE_KEY);
+  return snap;
 }
 
-/** Forgets the snapshot: on created, merged, linked, enriched and Discard. */
-export function clearAddAutosave(env?: HandoffEnv): void {
-  removeQuietly(storeOf(env, "local"), ADD_AUTOSAVE_KEY);
+/** The stored snapshot's content, or null. A malformed entry is removed. */
+export function readAddAutosave(env?: HandoffEnv): AddContentState | null {
+  return readAddSnapshot(env)?.state ?? null;
+}
+
+/** Forgets this card's snapshot, wherever it is kept: on created, merged, linked, enriched and Clear. Other cards stay. */
+export function clearAddAutosave(env?: HandoffEnv & { card?: string }): void {
+  const store = storeOf(env, "local");
+  if (!store) return;
+  const card = env?.card ?? "";
+  const stored = readAddSnapshot(env);
+  if (stored && stored.card === card) removeQuietly(store, ADD_AUTOSAVE_KEY);
+  try {
+    const aside = readAside(store);
+    if (aside.some((x) => x.card === card)) writeAside(store, aside.filter((x) => x.card !== card));
+  } catch {
+    /* it stays on the list, and is offered as unfinished */
+  }
+}
+
+/** The unfinished cards on this device other than `card`, the next one to open first. */
+export function unfinishedCards(card: string, env?: HandoffEnv): AddSnapshot[] {
+  const store = storeOf(env, "local");
+  const main = readAddSnapshot(env);
+  const rest = readAside(store).filter((x) => x.card !== card && x.card !== main?.card);
+  return main && main.card !== card ? [...rest, main] : rest;
+}
+
+/**
+ * Makes a kept card the one being written: it becomes the autosave, and the
+ * snapshot it takes the place of joins the end of the unfinished list. Null
+ * when there is no such card or the store refuses, with nothing lost.
+ */
+export function openUnfinished(card: string, env?: HandoffEnv): AddSnapshot | null {
+  const store = storeOf(env, "local");
+  const main = readAddSnapshot(env);
+  if (main?.card === card) return main;
+  const aside = readAside(store);
+  const next = aside.find((x) => x.card === card);
+  if (!store || !next) return null;
+  try {
+    // The one leaving is on the list before it is overwritten, and the one opening leaves the list last.
+    const kept = main ? [...aside.filter((x) => x.card !== main.card), main] : aside;
+    if (main) writeAside(store, kept);
+    store.setItem(ADD_AUTOSAVE_KEY, JSON.stringify(storedOf(next)));
+    writeAside(store, kept.filter((x) => x.card !== card));
+    return next;
+  } catch {
+    return null;
+  }
 }
 
 /** The two stores the restore reads (defaults: sessionStorage and localStorage). */
@@ -382,22 +504,30 @@ export interface RestoreEnv {
 export type AddRestore =
   | { source: "draft" }
   | { source: "handoff"; handoff: IdeaHandoff }
-  | { source: "autosave"; state: AddContentState }
+  | ({ source: "autosave" } & AddSnapshot)
   | { source: "none" };
 
 /**
  * What fills the form on load: ?draft > handoff > autosave.
  *
- * With a draft nothing is read, so the handoff is not consumed (it expires
- * on its own) and the autosave is left for a later visit. A handoff wins
- * over the autosave without touching it.
+ * With a draft (`draftId`, the note's id) only an unfinished card written
+ * from that same note is read, so its edits come back; otherwise the note
+ * itself fills the form. The handoff is not consumed (it expires on its own)
+ * and any other card is left for a later visit. A handoff wins over the
+ * autosave without touching it. An autosave brings back the note it came
+ * from too, so creating it files that note.
  */
-export function restoreAddForm(hasDraft: boolean, env?: RestoreEnv): AddRestore {
-  if (hasDraft) return { source: "draft" };
+export function restoreAddForm(draftId: string | null, env?: RestoreEnv): AddRestore {
+  const local: HandoffEnv | undefined = env && "local" in env ? { storage: env.local } : undefined;
+  if (draftId) {
+    const own = unfinishedCards("", local).concat(readAddSnapshot(local) ?? []).find((x) => x.draftId === draftId);
+    const snap = own ? openUnfinished(own.card, local) : null;
+    return snap ? { source: "autosave", ...snap } : { source: "draft" };
+  }
   const handoff = takeIdeaHandoff(env && "session" in env ? { storage: env.session, now: env.now } : { now: env?.now });
   if (handoff) return { source: "handoff", handoff };
-  const state = readAddAutosave(env && "local" in env ? { storage: env.local } : undefined);
-  return state ? { source: "autosave", state } : { source: "none" };
+  const snap = readAddSnapshot(local);
+  return snap ? { source: "autosave", ...snap } : { source: "none" };
 }
 
 // ── Row keys (LIST, ORDER and MULTI) ───────────────────────────────────────

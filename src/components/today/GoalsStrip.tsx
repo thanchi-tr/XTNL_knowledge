@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef, useState } from "react";
+import Link from "next/link";
 import type { Horizon } from "@/lib/life-types";
 import type { GoalCard } from "@/lib/today-board";
 import { Chip, ChipButton } from "@/components/ui/Chip";
@@ -24,6 +26,10 @@ interface Props {
   onClose?: (goalId: string) => void;
   /** Opens the Reschedule sheet for a goal carried past its due day. */
   onReschedule?: (goalId: string) => void;
+  /** Saves a goal's new name; `saved` closes the form, so a name that did not save stays typed in it. */
+  onRename?: (goalId: string, title: string, saved: () => void) => void;
+  /** Archives a goal (its history kept), with the caller's Undo. */
+  onArchive?: (goalId: string) => void;
   /** A goal just captured: outlined for a moment, and said (TodayBoard finds it by data-template-id). */
   justAdded?: string | null;
   /** The live fix (contracts §22.11): a milestone goal's Gemini-named Domain names, by template id, and the page's mark (pv.named). */
@@ -85,9 +91,11 @@ function PaysText({ text }: { text: string }) {
  * archived by a reset or by hand, or its row replaced by Start again) reads
  * 'not measured · pays nothing' with its note on a line of its own: its
  * close pays 0 whatever it stated, so the card never shows '× progress'.
- * No +1 (it is measured from your records), and never an owed tone.
+ * No +1 (it is measured from your records), and never an owed tone. Its name
+ * and its place belong to its roadmap, so it has no Edit either: every other
+ * goal opens to Rename and Archive.
  */
-export function GoalsStrip({ goals, busy, onProgress, launched = false, onClose, onReschedule, justAdded = null, namedTitles, off = false }: Props) {
+export function GoalsStrip({ goals, busy, onProgress, launched = false, onClose, onReschedule, onRename, onArchive, justAdded = null, namedTitles, off = false }: Props) {
   if (off) return null;
   const list = HORIZON_ORDER.flatMap((h) => goals[h]);
 
@@ -98,7 +106,11 @@ export function GoalsStrip({ goals, busy, onProgress, launched = false, onClose,
         {list.length === 0 ? (
           <p className="goal goal-empty t-meta">
             Capture one with <span className="t-mono">goal: read 12 books by dec</span>, then link steps to it with{" "}
-            <span className="t-mono">^read</span>.
+            <span className="t-mono">^read</span>. To plan something to learn, use{" "}
+            <Link href="/library/goals" className="link">
+              Brain › Goals
+            </Link>
+            .
           </p>
         ) : (
           list.map((g) => {
@@ -175,11 +187,63 @@ export function GoalsStrip({ goals, busy, onProgress, launched = false, onClose,
                     )}
                   </div>
                 )}
+                {onRename && onArchive && g.metric !== "ROADMAP" && <GoalEdit goalId={g.template.id} title={title} busy={busy} onRename={onRename} onArchive={onArchive} />}
               </div>
             );
           })
         )}
       </div>
     </section>
+  );
+}
+
+/** A goal's Edit: Rename and Archive, folded away so the card stays a goal and not a form. */
+function GoalEdit({ goalId, title, busy, onRename, onArchive }: { goalId: string; title: string; busy: boolean; onRename: NonNullable<Props["onRename"]>; onArchive: NonNullable<Props["onArchive"]> }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const toggle = useRef<HTMLButtonElement | null>(null);
+  const clean = draft?.trim() ?? "";
+  const close = () => {
+    setDraft(null);
+    toggle.current?.focus({ preventScroll: true });
+  };
+  return (
+    <>
+      <div className="goal-acts">
+        <button ref={toggle} type="button" className="chip btn-chip" aria-expanded={draft !== null} aria-label={`Edit ${title}`} onClick={() => (draft === null ? setDraft(title) : close())}>
+          Edit
+        </button>
+      </div>
+      {draft !== null && (
+        <form
+          className="goal-acts"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!clean || busy) return;
+            if (clean === title) return close();
+            onRename(goalId, clean, close);
+          }}
+        >
+          <input
+            className="today-input"
+            value={draft}
+            maxLength={200}
+            aria-label={`New name for ${title}`}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Escape") return;
+              e.preventDefault();
+              close();
+            }}
+            autoFocus
+          />
+          <button type="submit" className="chip btn-chip" disabled={busy || !clean}>
+            {busy ? "Saving…" : "Rename"}
+          </button>
+          <button type="button" className="chip btn-chip" disabled={busy} onClick={() => onArchive(goalId)} title="Archive it. Undo stays on screen for 10 seconds.">
+            Archive
+          </button>
+        </form>
+      )}
+    </>
   );
 }

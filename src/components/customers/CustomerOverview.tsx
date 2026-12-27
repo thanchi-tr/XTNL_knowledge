@@ -31,8 +31,8 @@ export function CustomerOverview({
   /** Their scheduled tasks: open soonest first, then the done ones. */
   tasks: ScheduledView[];
   interactions: InteractionView[];
-  /** Their open collections, grouped with their tasks (crm.ts groupByCollection). */
-  groups: CollectionGroup<ScheduledView>[];
+  /** Their open collections, grouped with their tasks (crm.ts groupByCollection); null where they could not be read. */
+  groups: CollectionGroup<ScheduledView>[] | null;
   /** Their deals, or null where they could not be read. */
   deals: DealView[] | null;
   followUp: FollowUpView | null;
@@ -134,7 +134,9 @@ export function CustomerOverview({
           </div>
           <div className="crm-ov-row">
             <span className="crm-ov-k">Collections</span>
-            {groups.length === 0 ? (
+            {groups === null ? (
+              <span className="crm-ov-v crm-ov-none">Couldn&apos;t be read. Try again in a moment.</span>
+            ) : groups.length === 0 ? (
               <span className="crm-ov-v crm-ov-none">None open.</span>
             ) : (
               <ul className="crm-ov-v crm-ov-list">

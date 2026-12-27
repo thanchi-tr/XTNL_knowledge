@@ -89,7 +89,10 @@ interface Props extends RunLine {
   dayStreakIfKept: number | null;
   onAnswer: (answer: ReviewAnswer, display: string, picked: string | null) => void;
   onNext: () => void;
+  /** Back to the card as it is asked. */
   onRetry: () => void;
+  /** "Try again" after no reply: sends the same answer again. Without it the button goes back to the card. */
+  onResend?: () => void;
   onRequestExit: () => void;
   /** "I was right": count the missed answer on this card as right (overrideReview); its state, while it is on its way. */
   onOverride?: () => void;
@@ -126,6 +129,7 @@ export function ReviewRunner({
   onAnswer,
   onNext,
   onRetry,
+  onResend,
   onRequestExit,
   onOverride,
   override = null,
@@ -133,6 +137,7 @@ export function ReviewRunner({
   const card = queue[Math.min(index, queue.length - 1)] ?? null;
   const topRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const againRef = useRef<HTMLButtonElement | null>(null);
   const rateSeen = useFlag(RATE_SEEN_KEY, true);
 
   const result = phase.kind === "answered" ? phase.result : null;
@@ -152,7 +157,7 @@ export function ReviewRunner({
   const drawnAt = useRef(0);
   useEffect(() => {
     drawnAt.current = performance.now();
-  }, [open, index]);
+  }, [open, index, card?.id]);
   /** False for a moment after the card or its answer appears: the second half of a double tap acts on nothing. */
   const settled = () => performance.now() - drawnAt.current >= ARM_MS;
   function show() {
@@ -205,13 +210,20 @@ export function ReviewRunner({
   }, [results, dayStreakIfKept, today]);
 
   // A new card takes focus on its question (no ring: tabIndex -1), so the keyboard and a screen reader land on it;
-  // typed formats focus their own input.
+  // typed formats focus their own input, bar an order, which has none. Changing between the two ways counts as new.
   const typing = card != null && card.questionType !== "MULTI" && !rated;
   useEffect(() => {
-    if (phase.kind === "ask" && !typing) cardRef.current?.querySelector<HTMLElement>(".rv-q")?.focus({ preventScroll: true });
+    const at = cardRef.current;
+    if (phase.kind !== "ask" || (typing && at?.contains(document.activeElement))) return;
+    at?.querySelector<HTMLElement>(".rv-q")?.focus({ preventScroll: true });
     // Per card, not per phase.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+  }, [index, card?.id, typing]);
+
+  // No reply: the message sits under the card, so its button takes the focus, and the page scrolls to it.
+  useEffect(() => {
+    if (phase.kind === "error") againRef.current?.focus();
+  }, [phase]);
 
   // Keys (src/lib/shortcuts.ts 'review-answer', 'review-next'): 1–9 answer a multiple choice, and 1 / 2 rate a
   // showing answer; Enter or → shows the answer, or moves on once armed. Never Space: it is the browsers' page-down.
@@ -222,7 +234,7 @@ export function ReviewRunner({
       if (belongsElsewhere(e.target)) return;
       if (document.querySelector(".sheet.show, [data-capture-sheet]")) return;
       const n = Number(e.key);
-      if (phase.kind === "ask" && card?.questionType === "MULTI") {
+      if ((phase.kind === "ask" || phase.kind === "error") && card?.questionType === "MULTI") {
         if (Number.isInteger(n) && n >= 1 && n <= Math.min(9, options.length)) {
           e.preventDefault();
           const opt = options[n - 1];
@@ -297,7 +309,17 @@ export function ReviewRunner({
           </p>
         )}
 
-        <div ref={cardRef} className="rv-stage">
+        {/* After no reply, a changed answer is a new one: the message and its Try again (the old answer) step aside for Check. */}
+        <div
+          ref={cardRef}
+          className="rv-stage"
+          onInput={() => {
+            if (phase.kind === "error") onRetry();
+          }}
+          onClick={(e) => {
+            if (phase.kind === "error" && e.target instanceof Element && e.target.closest(".rv-form button[type=button]:not(.rv-show)")) onRetry();
+          }}
+        >
           {phase.kind === "saving" ? (
             <p className="rv-saving" role="status">
               Saving your last answers…
@@ -354,7 +376,7 @@ export function ReviewRunner({
         {phase.kind === "error" && (
           <div className="rv-alert" role="alert">
             <span>{phase.message}</span>
-            <Button variant="secondary" onClick={onRetry}>
+            <Button ref={againRef} variant="secondary" onClick={onResend ?? onRetry}>
               Try again
             </Button>
           </div>

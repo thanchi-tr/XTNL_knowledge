@@ -127,6 +127,7 @@ export function knowledgeRow(now: readonly FieldLevelRow[], weekAgo: readonly Fi
 }
 
 export function knowledgeLine(k: KnowledgeRow): string {
+  if (k.fields === 0) return "No Fields yet. Add a card to start one.";
   const fields = k.fields === 1 ? "1 Field" : `${k.fields} Fields, the best counts fully`;
   if (k.gained === null) return `${fields} · this week's gain shows once a week of snapshots exists`;
   if (k.gained <= 0.0005) return `${fields} · no Field moved this week`;

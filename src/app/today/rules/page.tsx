@@ -76,6 +76,7 @@ import { longDayLabel, mpFigure } from "@/components/home/sheet-math";
 import { CurrencyGlyph } from "@/components/ui/Icon";
 import { SectionHeader } from "@/components/ui/Tabs";
 import { FULL_DAY_MP, QUEST_CAP } from "@/lib/full-day";
+import { MASTERY_DECAY_RULE } from "@/lib/mastery";
 import {
   BAND_BASE,
   BAND_META,
@@ -812,7 +813,7 @@ function TracksRules() {
         </table>
       </div>
       <p>
-        A goal states its MP when it is set, and that figure never changes. Closing is final: a goal closed below its bar
+        {MASTERY_DECAY_RULE} A goal states its MP when it is set, and that figure never changes. Closing is final: a goal closed below its bar
         pays nothing. A goal past its due day is carried, never owed, until you reschedule or close it. Goal depth is capped
         at {GOAL_DEPTH_CAP} per track. Goals never pay XP.
       </p>

@@ -42,13 +42,16 @@ export interface LogWalkInput {
   note?: string;
   /** Live days only: the personal EXERCISE habit this walk counts as (a walk dated today). Ignored before launch. */
   countsAs?: string | null;
+  /** The form's key for this save: a resend answers the walk it wrote, once (checked in the core). */
+  clientId?: string;
 }
 
 export async function logWalk(input: LogWalkInput): Promise<ExerciseResult<LoggedWalk & { celebrations?: CelebrationEvent[] }>> {
   return run("logWalk", async (userId) => {
     if (!input || typeof input !== "object") return { ok: false, error: "Nothing to log." };
     const countsAs = typeof input.countsAs === "string" && input.countsAs.length > 0 && input.countsAs.length <= 64 ? input.countsAs : null;
-    return logWalkMomentsCore(userId, input, new Date(), { countsAs });
+    const clientId = typeof input.clientId === "string" && input.clientId !== "" ? input.clientId : null;
+    return logWalkMomentsCore(userId, input, new Date(), { countsAs, clientId });
   });
 }
 

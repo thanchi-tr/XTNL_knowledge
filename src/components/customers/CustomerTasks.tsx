@@ -19,10 +19,15 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { pushToast } from "@/components/ui/toast-store";
 import { ScheduledRow } from "@/components/work/ScheduledRow";
+import { focusSoon } from "@/components/work/focus";
+import { undo } from "@/components/work/undo";
 import { useScheduledActions } from "@/components/work/useScheduledActions";
 import { openScheduledSheet } from "@/components/work/work-store";
 import { CollectionSheet, type CollectionFormValue } from "./CollectionSheet";
 import { UNREACHABLE } from "./CustomerSheets";
+
+/** How many of a group's done tasks its fold shows at first, the latest. */
+const DONE_MAX = 20;
 
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 async function call<T>(fn: () => Promise<Result<T>>): Promise<Result<T>> {
@@ -37,7 +42,7 @@ export function CustomerTasks({
   boardId,
   customer,
   tasks,
-  collections,
+  collections: read,
   highlightTask,
   now,
   ordersOn,
@@ -47,8 +52,8 @@ export function CustomerTasks({
   customer: { id: string; number: string; name: string };
   /** Their scheduled tasks: open soonest first, then the done ones. */
   tasks: ScheduledView[];
-  /** Their collections, open and closed. */
-  collections: CollectionView[];
+  /** Their collections, open and closed; null where they could not be read. */
+  collections: CollectionView[] | null;
   highlightTask: string | null;
   now: Date;
   ordersOn: boolean;
@@ -56,6 +61,7 @@ export function CustomerTasks({
   orderRefs: CollectionOrderRef[] | null;
 }) {
   const actions = useScheduledActions();
+  const collections = useMemo(() => read ?? [], [read]);
   const [, start] = useTransition();
   const grouped = useMemo(() => groupByCollection(tasks, collections), [tasks, collections]);
   const overdue = tasks.filter((t) => !t.doneAt && sectionOfTask(t, now) === "overdue").length;
@@ -63,6 +69,8 @@ export function CustomerTasks({
   const [sheet, setSheet] = useState<{ editing: CollectionView | null; initial: CollectionFormValue } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetKey, setSheetKey] = useState(0);
+  /** The groups whose done tasks are all shown, not only the latest DONE_MAX (a collection's id, or "none"). */
+  const [allDone, setAllDone] = useState<readonly string[]>([]);
 
   useEffect(() => {
     if (!highlightTask) return;
@@ -87,7 +95,7 @@ export function CustomerTasks({
         key: `coll-close-${c.id}`,
         title: closed ? "Collection closed" : "Collection open again",
         body: c.name,
-        action: closed ? { label: "Undo", onAction: () => void call(() => closeTaskCollection(c.id, false, { refresh: true })) } : undefined,
+        action: closed ? { label: "Undo", onAction: () => undo(() => closeTaskCollection(c.id, false, { refresh: true })) } : undefined,
       });
     });
   }
@@ -100,6 +108,7 @@ export function CustomerTasks({
       section={sectionOfTask(t, now) ?? "done"}
       highlighted={t.id === highlightTask}
       busy={actions.busy === t.id}
+      problem={actions.problemOf(t.id)}
       showCustomer={false}
       showCollection={false}
       onDone={() => actions.done(t)}
@@ -109,16 +118,33 @@ export function CustomerTasks({
     />
   );
 
-  const doneFold = (g: CollectionGroup<ScheduledView>) =>
-    g.done.length > 0 && (
+  const doneFold = (g: CollectionGroup<ScheduledView>) => {
+    if (g.done.length === 0) return null;
+    const key = g.collection?.id ?? "none";
+    // The task the page was opened for is always among them.
+    const all = allDone.includes(key) || g.done.slice(DONE_MAX).some((t) => t.id === highlightTask);
+    return (
       <details className="crm-done" open={hlTask?.doneAt && g.done.some((t) => t.id === hlTask.id) ? true : undefined}>
         <summary>
           <Icon name="chev" />
           Done · {g.done.length}
         </summary>
-        <ol className="st-list">{g.done.slice(0, 20).map(row)}</ol>
+        <ol className="st-list">{(all ? g.done : g.done.slice(0, DONE_MAX)).map(row)}</ol>
+        {!all && g.done.length > DONE_MAX && (
+          <Button
+            variant="quiet"
+            onClick={() => {
+              // The button goes; the first task it brings takes the focus.
+              focusSoon(taskAnchorId(g.done[DONE_MAX].id));
+              setAllDone((a) => [...a, key]);
+            }}
+          >
+            Show all {g.done.length}
+          </Button>
+        )}
       </details>
     );
+  };
 
   const group = (g: CollectionGroup<ScheduledView>) => {
     const c = g.collection;
@@ -191,12 +217,8 @@ export function CustomerTasks({
           Schedule a task
         </Button>
       </div>
+      {read === null && <p className="crm-sec-note">Their collections couldn&apos;t be read, so every task is in one list.</p>}
       {highlightTask && !hlTask && <p className="crm-sec-note">That task is no longer here.</p>}
-      {actions.error && (
-        <p className="crm-error" role="alert" style={{ padding: "0 14px" }}>
-          {actions.error}
-        </p>
-      )}
       {empty ? (
         <p className="crm-sec-note">Nothing scheduled. A task here shows on the tab&apos;s agenda and reminds you at its time. Group the tasks of one job (a new service, an order) in a collection.</p>
       ) : flat ? (
@@ -228,6 +250,7 @@ export function CustomerTasks({
       {sheet && (
         <CollectionSheet
           key={sheetKey}
+          draftKey={sheet.editing ? `collection:${sheet.editing.id}` : `collection-new:${customer.id}`}
           open={sheetOpen}
           onClose={() => setSheetOpen(false)}
           customer={customer}

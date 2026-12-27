@@ -10,24 +10,30 @@
  * the current one marked (and scrolled into the strip's view: a narrow phone scrolls the strip, never the page),
  * Customers and Orders with a quiet count ("2 due today · 3 to follow up", "3 to order") while there is one.
  *
+ * It moves the workspace on with the clock: every page under it is drawn for one moment, so it asks the server again
+ * when a task's time passes, at 18:00 (useWorkClock) and at the 04:00 day turn (useDayTurn), never while a sheet is open.
+ *
  * It hosts the one scheduled task sheet (ScheduledSheetHost) and publishes the tab and its search index to the pages
  * (work-store). No game furniture: no XP, no streak, no momentum, no celebration.
  */
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { customersHref } from "@/lib/customers";
 import { ordersHref } from "@/lib/work-orders";
 import { dealsHref } from "@/lib/deals";
 import type { WorkIndex } from "@/lib/customer-search";
 import { workSectionOf, workSubsOf } from "@/components/shell/nav";
+import { todayKey } from "@/lib/life-day";
 import { Icon } from "@/components/ui/Icon";
+import { useDayTurn } from "@/components/ui/useDayTurn";
 import { WorkGlyph } from "./ChannelGlyph";
 import { ScheduledSheetHost } from "./ScheduledTaskSheet";
 import { WorkMenu } from "./WorkMenu";
 import { WORK_MENU_LABEL, WorkTabMenu } from "./WorkTabMenu";
 import { WorkSearch } from "./WorkSearch";
-import { openScheduledSheet, setWorkContext, type WorkFrameBoard } from "./work-store";
+import { useWorkClock } from "./useWorkClock";
+import { openScheduledSheet, setWorkContext, useWorkHold, type WorkFrameBoard } from "./work-store";
 
 export const NEW_MENU_LABEL = "New";
 
@@ -42,11 +48,19 @@ export function WorkHeader({ board, index, counts = { customers: null, orders: n
   const router = useRouter();
   const section = workSectionOf(pathname);
   const subs = workSubsOf(board);
-  const [menuOpen, setMenuOpen] = useState(false);
+  // The page the tab's menu was opened on: going to another page (Back) closes it, since this header stays.
+  const [menuAt, setMenuAt] = useState<string | null>(null);
+  const menuOpen = menuAt !== null && menuAt === pathname;
   const [menuKey, setMenuKey] = useState(0);
   const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => setWorkContext({ board, index }), [board, index]);
+
+  // The clock: a task's time, 18:00 and the 04:00 day turn each ask for the page again.
+  const hold = useWorkHold() || menuOpen;
+  const timed = useMemo(() => index?.tasks ?? [], [index]);
+  useDayTurn(todayKey(new Date(nowIso)), hold);
+  useWorkClock(timed, nowIso, hold);
 
   // The current page stays in the strip's view (the strip scrolls on its own; block "nearest" never moves the page).
   useEffect(() => {
@@ -97,7 +111,7 @@ export function WorkHeader({ board, index, counts = { customers: null, orders: n
           aria-haspopup="dialog"
           onClick={() => {
             setMenuKey((k) => k + 1);
-            setMenuOpen(true);
+            setMenuAt(pathname);
           }}
         >
           <Icon name="dot3" />
@@ -112,7 +126,7 @@ export function WorkHeader({ board, index, counts = { customers: null, orders: n
           </Link>
         ))}
       </nav>
-      <WorkTabMenu key={menuKey} board={board} open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <WorkTabMenu key={menuKey} board={board} open={menuOpen} onClose={() => setMenuAt(null)} />
       <ScheduledSheetHost board={board} index={index} />
     </header>
   );

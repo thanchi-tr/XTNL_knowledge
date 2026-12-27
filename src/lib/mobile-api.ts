@@ -13,7 +13,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { QuestionType } from "@prisma/client";
 import { addDays, type DayKey } from "./life-day";
-import { buildBoard, shortDate, weekdayName, type Board, type BoardData, type BoardRow } from "./today-board";
+import { buildBoard, partDone, shortDate, weekdayName, type Board, type BoardData, type BoardRow } from "./today-board";
 import { boardClearOf, madeUpLineOf, makeUpViewOf, recordByLabel, rowAccentOf, splitTodayLane, yesterdaySheetOf } from "../components/today/board-ui";
 import { launchRefusal } from "./duty-plan";
 import type { OwedCard } from "./duty-view";
@@ -573,7 +573,8 @@ function mobileTaskOf(r: BoardRow, lane: MobileLane, data: Pick<BoardData, "styl
     lane,
     status,
     minutes: r.estMinutes,
-    mvv: r.template.mvv ?? null,
+    // Never offered once its steps paid a part of it: the server refuses it then, as the web hides it.
+    mvv: partDone(r) ? null : (r.template.mvv ?? null),
     icon: data.styles?.[r.template.id]?.icon ?? null,
     dueLabel: r.dueLabel,
     xpHint: isDone(status) ? (r.paid ? round1(r.paid.xp) : null) : round1(r.projection.xp),

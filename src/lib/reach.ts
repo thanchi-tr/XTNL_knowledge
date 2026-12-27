@@ -21,6 +21,28 @@ export async function reach<T>(call: () => Promise<T>, error: string = UNREACHAB
   }
 }
 
+/** A probe with no reply by then has failed. */
+const PROBE_MS = 8000;
+
+/**
+ * Whether the app's server answers at all: a small static file, never from a cache. `navigator.onLine` alone can't tell:
+ * a phone with a dead signal still says true. Ask before `router.refresh()` on a page nobody tapped: with no network,
+ * Next turns a refresh into a full page load, which offline is the browser's own error page.
+ */
+export async function serverAnswers(): Promise<boolean> {
+  if (navigator.onLine === false) return false;
+  const stop = new AbortController();
+  const timer = window.setTimeout(() => stop.abort(), PROBE_MS);
+  try {
+    await fetch("/sw.js", { method: "HEAD", cache: "no-store", signal: stop.signal });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 /** redirect() and notFound() travel as thrown errors whose digest starts with NEXT_: they belong to the router. */
 export function isRouterSignal(e: unknown): boolean {
   return typeof e === "object" && e !== null && "digest" in e && typeof e.digest === "string" && e.digest.startsWith("NEXT_");

@@ -9,7 +9,7 @@
  * own, and the real score, so the gap always looks closeable. Either way the
  * encounter was a full session of genuine reviews, and the screen says so.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BossResolution } from "@/lib/bosses";
 import { BOON_META, type BoonKind } from "@/lib/boon-meta";
 import { DEBUFF_META } from "@/lib/debuff-meta";
@@ -90,6 +90,11 @@ export function BoonChoice({
   const [busy, setBusy] = useState<BoonKind | null>(null);
   const [chosen, setChosen] = useState<BoonKind | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const gotRef = useRef<HTMLParagraphElement | null>(null);
+  // The buttons are gone: the boon chosen takes the focus.
+  useEffect(() => {
+    if (chosen) gotRef.current?.focus({ preventScroll: true });
+  }, [chosen]);
 
   async function choose(kind: BoonKind) {
     if (busy || chosen) return;
@@ -105,7 +110,7 @@ export function BoonChoice({
     <div className="rv-col" style={{ gap: 8 }}>
       <div className="t-eyebrow">{chosen ? "Your boon" : "Choose a boon"}</div>
       {chosen ? (
-        <p className="t-body">
+        <p ref={gotRef} className="t-body rv-boon-got" tabIndex={-1}>
           <b>{BOON_META[chosen].label}</b> · {BOON_META[chosen].effectText(BOON_META[chosen].magnitude)} for {BOON_META[chosen].durationHours} hours.
         </p>
       ) : (
@@ -114,7 +119,7 @@ export function BoonChoice({
             {choices.map((k) => {
               const m = BOON_META[k];
               return (
-                <button key={k} type="button" className="rv-boon" aria-pressed={busy === k} disabled={busy !== null} onClick={() => void choose(k)}>
+                <button key={k} type="button" className="rv-boon" aria-pressed={busy === k} aria-disabled={busy !== null || undefined} onClick={() => void choose(k)}>
                   <b>{m.label}</b>
                   <span className="rv-boon-fx">{m.effectText(m.magnitude)}</span>
                   <span className="t-meta">{m.blurb}</span>

@@ -9,7 +9,7 @@
 import type { QuestionType } from "@prisma/client";
 import type { SubmitReviewResult } from "../../app/actions/review";
 import type { CelebrationEvent } from "../../lib/celebration-types";
-import { daysBetween, type DayKey } from "../../lib/life-day";
+import { addDays, daysBetween, type DayKey } from "../../lib/life-day";
 import { seededRandom } from "../../lib/motion";
 import { comboIsCapped, comboMultiplier, COMBO_CAP } from "../../lib/xp";
 import { dropText, strikeText, type SessionCardFact } from "../../lib/review-facts";
@@ -159,6 +159,8 @@ export interface Mark {
   retry?: boolean;
   /** It had been saved before, so which way it went is not known here: it counts as answered, not as recalled. */
   unsure?: boolean;
+  /** Always with `unsure`: the server changed nothing for it, because the card is no longer due or its idea is gone. */
+  void?: "not-due" | "gone";
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -184,6 +186,46 @@ export function gotLineOf(day: DayKey | null, about: number | null, today: DayKe
   if (about == null) return null;
   if (about <= 1) return "Back tomorrow";
   return about < 14 ? `In about ${about} days` : `In about ${Math.round(about / 7)} weeks`;
+}
+
+/** The soonest cards that aren't due yet, as the page read them: how many days away, and how many land then. */
+export interface NextDue {
+  days: number;
+  count: number;
+}
+
+/**
+ * The hub's and the recap's "Next: 7 tomorrow", with the cards answered since the page was loaded. `page` leaves out the
+ * cards still to retry; `retries` are those (due tomorrow, their first miss set that) and `due` the page's due cards.
+ * Null when nothing is scheduled, or when a card's day isn't known yet: then no figure is given rather than a wrong one.
+ */
+export function nextDueOf(p: {
+  page: NextDue | null;
+  retries: readonly { id: string }[];
+  due: readonly { id: string }[];
+  answered: (id: string) => boolean;
+  returns: ReadonlyMap<string, DayKey | null>;
+  today: DayKey;
+}): { label: string; count: number } | null {
+  const tomorrow = addDays(p.today, 1);
+  const back = [
+    ...p.retries.map((c) => (p.returns.has(c.id) ? (p.returns.get(c.id) ?? null) : tomorrow)),
+    ...p.due.filter((c) => p.answered(c.id)).map((c) => p.returns.get(c.id) ?? null),
+  ];
+  const known = back.filter((d) => d !== null);
+  if (known.length < back.length) return null;
+  const all: NextDue[] = [...known.map((d) => ({ days: Math.max(1, daysBetween(p.today, d)), count: 1 })), ...(p.page ? [p.page] : [])];
+  if (all.length === 0) return null;
+  const days = Math.min(...all.map((n) => n.days));
+  return { label: days === 1 ? "tomorrow" : `in ${days} days`, count: all.reduce((n, x) => n + (x.days === days ? x.count : 0), 0) };
+}
+
+/** What resolveBossAttempt (lib/bosses.ts) answers once an encounter has its verdict: it is on cooldown, or resolved. */
+export const VERDICT_KEPT: readonly string[] = ["This boss is still on cooldown.", "This encounter has already been resolved."];
+
+/** The line for a verdict that was refused. Sent again after a lost reply, one of VERDICT_KEPT means the first one landed. */
+export function verdictNoteOf(error: string, again: boolean): string {
+  return again && VERDICT_KEPT.includes(error) ? "The verdict was already saved. Go back to Review to see it." : error;
 }
 
 /** The line under "Not yet". */
@@ -349,6 +391,17 @@ export function afterRecorded(line: RunLine, marks: readonly Mark[], card: RunCa
   return { ...lineAfter(line, next, card, { correct: passed ?? true, boss }), marks: next };
 }
 
+/** A mark whose answer the server refused: the card was asked, and nothing about it changed. */
+export function voidMark(mark: Mark, why: "not-due" | "gone"): Mark {
+  return { ...mark, unsure: true, void: why };
+}
+
+/** A line without some of the cards from position `from` on; what is before it has been asked, or is on screen. */
+export function withoutCards(line: RunLine, from: number, out: (card: RunCard) => boolean): RunLine {
+  const stay = (c: RunCard) => !out(c);
+  return { queue: line.queue.filter((c, i) => i < from || stay(c)), spares: line.spares.filter(stay), waiting: line.waiting.filter(stay) };
+}
+
 /** The missed cards a run leaves behind, to be retried today: those waiting, and the returns it hasn't asked. */
 export function leftToRetry(run: RunLine & { marks: readonly Mark[] }, boss = false): RunCard[] {
   if (!boss) return [...run.queue.slice(run.marks.length).filter((c) => c.retry), ...run.waiting];
@@ -444,6 +497,17 @@ export function questShown(start: { done: number; target: number }, results: rea
   return { ...q, done, cleared: q.target > 0 && done >= q.target };
 }
 
+/**
+ * Whether this session cleared the quest. Beside an answer that changed nothing, the page's own start was behind (those
+ * cards were done elsewhere), so only the server's count after each answer can tell.
+ */
+export function clearedHere(before: QuestView, after: QuestView, results: readonly CardResult[], marks: readonly Mark[]): boolean {
+  if (!after.cleared || before.cleared) return false;
+  if (!marks.some((m) => m.void)) return true;
+  const first = results[0]?.result.quest.done;
+  return first !== undefined && first <= after.target && questNow(before, results).cleared;
+}
+
 // ── The recap ─────────────────────────────────────────────────────────────
 
 /** The session's tally with its recall counts read from the marks, so an answer still saving is counted too. */
@@ -457,8 +521,23 @@ export function sessionFirstTry(marks: readonly Mark[]): FirstTry {
   return { right: t.firstTry, cards: t.cards };
 }
 
-/** "12 of 15 recalled", or "2 of 2 relearned" for a session of retries. */
+/** Answers saved by a reply that was lost: their points and levels are on the ledger and in no result here. */
+export function unshownOf(marks: readonly Mark[], results: readonly CardResult[], waiting: number): number {
+  return Math.max(0, marks.filter((m) => !m.void).length - results.length - waiting);
+}
+
+/** What the recap says of the answers that changed nothing; null when there are none. */
+export function voidLineOf(marks: readonly Pick<Mark, "void">[]): string | null {
+  const n = (why: Mark["void"]) => marks.filter((m) => m.void === why).length;
+  const say = (k: number, one: string, many: string) => (k > 0 ? `${k} answer${k === 1 ? "" : "s"} changed nothing: ${k === 1 ? one : many}.` : null);
+  const due = say(n("not-due"), "that card is no longer due", "those cards are no longer due");
+  const gone = say(n("gone"), "that idea was deleted", "those ideas were deleted");
+  return [due && `${due} You may have reviewed ${n("not-due") === 1 ? "it" : "them"} on another device.`, gone].filter(Boolean).join(" ") || null;
+}
+
+/** "12 of 15 recalled", or "2 of 2 relearned" for a session of retries. With no answer known, no figure. */
 export function headlineOf(t: Pick<Tally, "cards" | "firstTry" | "relearned" | "notYet">): string {
+  if (t.cards + t.relearned + t.notYet === 0) return "Session done";
   return t.cards === 0 && t.relearned + t.notYet > 0 ? `${t.relearned} of ${t.relearned + t.notYet} relearned` : `${t.firstTry} of ${t.cards} recalled`;
 }
 

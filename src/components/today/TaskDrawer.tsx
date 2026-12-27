@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BANDS, completesItself, type Band, type Receipt } from "@/lib/life-types";
-import { MINUTE_CHIPS, ruleOf, type BoardRow } from "@/lib/today-board";
+import { MINUTE_CHIPS, partDone, ruleOf, type BoardRow } from "@/lib/today-board";
 import { SIZING_MAX_ATTEMPTS, effBand } from "@/lib/life-grade";
 import { gradeChipOf, planBornBasisOf } from "@/lib/life-lexicon";
 import { isRoadmapCaptureKey } from "@/lib/roadmap-types";
@@ -47,7 +47,8 @@ interface Props {
   onSkip: () => void;
   onTomorrow: () => void;
   onAgain: () => void;
-  onRename: (title: string) => void;
+  /** `failed` opens the editor again with what was typed when the new name did not save. */
+  onRename: (title: string, failed: () => void) => void;
   onArchive: () => void;
   onOverride: (override: number) => void;
   onResize: () => void;
@@ -61,6 +62,8 @@ interface Props {
   stepsSave?: StepsSave;
   /** Ticks it for yesterday, when row.recordYesterday says the server would (a forgotten tick). */
   onYesterday?: () => void;
+  /** The 'Did it yesterday' of this task is on its way. */
+  yesterdayBusy?: boolean;
   /**
    * A work tab's drawer (work-boards.ts): no price on any button, and no Size panel (a size prices XP, and work pays
    * none; the server refuses a self-rating or a resize too). Absent: the personal Board's drawer, exactly as before.
@@ -129,6 +132,8 @@ export function TaskDrawer(props: Props) {
   const open = row.state === "open" || row.state === "skipped";
   const recurring = !!ruleOf(t);
   const study = !!row.auto;
+  // A habit whose steps paid a part today is ticked for the day: the server refuses a skip or a defer until they are unticked.
+  const partHabit = recurring && !!row.steps?.partial;
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(t.title);
 
@@ -251,7 +256,7 @@ export function TaskDrawer(props: Props) {
                 Done{row.steps && !row.steps.checklist && !proof && !pages ? " · every step" : ""} · {doneWhat}
                 {blocked ? "" : price(doneXp)}
               </button>
-              {t.mvv && props.minimumProjection && (
+              {t.mvv && props.minimumProjection && !partDone(row) && (
                 <button type="button" className="today-pill" disabled={busy} onClick={props.onMinimum}>
                   Do minimum: {t.mvv}
                   {price(props.minimumProjection.xp)}
@@ -281,7 +286,7 @@ export function TaskDrawer(props: Props) {
       )}
 
       <div className="today-drawer-row">
-        {open && recurring && !t.compulsory && row.lane !== "yesterday" && row.state !== "skipped" && (
+        {open && recurring && !partHabit && !t.compulsory && row.lane !== "yesterday" && row.state !== "skipped" && (
           <button type="button" className="today-pill" disabled={busy} onClick={props.onSkip} title={props.work ? "Not today; its streak holds" : "0 XP; the streak holds"}>
             Skip today
           </button>
@@ -292,7 +297,7 @@ export function TaskDrawer(props: Props) {
           </button>
         )}
         {row.recordYesterday && props.onYesterday && (
-          <button type="button" className="today-pill" disabled={busy || yesterdayBlocked} onClick={props.onYesterday} title="Forgot to tick it? It counts on yesterday, as if ticked then.">
+          <button type="button" className="today-pill" disabled={busy || yesterdayBlocked || !!props.yesterdayBusy} aria-busy={props.yesterdayBusy || undefined} onClick={props.onYesterday} title="Forgot to tick it? It counts on yesterday, as if ticked then.">
             Did it yesterday
             {price(row.recordYesterday.xp)}
           </button>
@@ -323,11 +328,12 @@ export function TaskDrawer(props: Props) {
       {open && !recurring && row.lane !== "yesterday" && !tomorrow.show && tomorrow.reason && (
         <p className="today-drawer-note">{tomorrow.reason}</p>
       )}
+      {partHabit && !t.compulsory && <p className="today-drawer-note">A part of it is done today. To skip it, untick its steps first.</p>}
       {/* Defer and abort (task-decisions.ts): each opens its sheet (a reason, and when, or how far). A side quest (P31) has
           no Defer…: it asks nothing of the day, and put off past its expiry it would only be gone (Abort… still drops it). */}
       {open && row.lane !== "yesterday" && (props.onDefer || props.onAbort) && (
         <div className="today-drawer-row" role="group" aria-label="Put it off, or drop it">
-          {props.onDefer && !completesItself(t.autoMetric) && !row.side && (
+          {props.onDefer && !completesItself(t.autoMetric) && !row.side && !partHabit && (
             <button type="button" className="today-pill td-act" disabled={busy} onClick={props.onDefer} aria-haspopup="dialog" title="Off the board until a time you pick, with a reason">
               Defer…
             </button>
@@ -388,8 +394,14 @@ export function TaskDrawer(props: Props) {
           onSubmit={(e) => {
             e.preventDefault();
             const clean = title.trim();
-            if (clean && clean !== t.title) props.onRename(clean);
+            // The field goes: the focus moves to the task's own title, which stays.
+            e.currentTarget.closest(".t-row")?.querySelector<HTMLElement>(".r-open")?.focus({ preventScroll: true });
             setEditing(false);
+            if (clean && clean !== t.title)
+              props.onRename(clean, () => {
+                setTitle(clean);
+                setEditing(true);
+              });
           }}
         >
           <input

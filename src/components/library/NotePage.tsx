@@ -7,9 +7,12 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { clarifyInbox } from "@/app/actions/tasks";
-import { noteStateLine, planNote } from "@/lib/note-card";
+import { planNote } from "@/lib/note-card";
+import { dayKeyOf } from "@/lib/life-day";
 import { Button } from "@/components/ui/Button";
-import { NoteAction } from "./NoteList";
+import { useDayTurn } from "@/components/ui/useDayTurn";
+import { NoteAction, noteStanding } from "./NoteList";
+import { useFocusNext } from "./focus";
 import { LONG_TEXT, shortDate, type BrainNote } from "./library-model";
 
 export function NotePage({ note, now }: { note: BrainNote; now: number }) {
@@ -18,6 +21,8 @@ export function NotePage({ note, now }: { note: BrainNote; now: number }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const plan = planNote(note.text);
+  const focusNext = useFocusNext();
+  useDayTurn(dayKeyOf(new Date(now)), armed || pending);
 
   function letGo() {
     setError(null);
@@ -38,7 +43,7 @@ export function NotePage({ note, now }: { note: BrainNote; now: number }) {
         {note.text}
       </p>
       <p className="t-meta">
-        Kept {shortDate(note.createdAt, now)}. {noteStateLine(note.text)}
+        Kept {shortDate(note.createdAt, now)}. {noteStanding(note)}
       </p>
       <div className="idea-acts">
         <NoteAction note={note} variant="primary" />
@@ -53,12 +58,27 @@ export function NotePage({ note, now }: { note: BrainNote; now: number }) {
             <Button variant="danger" onClick={letGo} disabled={pending}>
               {pending ? "Letting go…" : "Let it go"}
             </Button>
-            <Button variant="quiet" onClick={() => setArmed(false)} disabled={pending}>
+            <Button
+              variant="quiet"
+              data-focus="note-keep"
+              onClick={() => {
+                setArmed(false);
+                focusNext("note-drop");
+              }}
+              disabled={pending}
+            >
               Keep it
             </Button>
           </>
         ) : (
-          <Button variant="quiet" onClick={() => setArmed(true)}>
+          <Button
+            variant="quiet"
+            data-focus="note-drop"
+            onClick={() => {
+              setArmed(true);
+              focusNext("note-keep");
+            }}
+          >
             Let go
           </Button>
         )}

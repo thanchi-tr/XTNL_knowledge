@@ -51,6 +51,7 @@ export function ExportRow() {
   useEffect(() => free, []);
 
   async function download() {
+    if (reading) return;
     let rows = 0;
     free();
     setState({ kind: "reading", rows });
@@ -109,7 +110,7 @@ export function ExportRow() {
           </p>
         )}
       </div>
-      <Button variant="secondary" onClick={() => void download()} disabled={reading}>
+      <Button variant="secondary" onClick={() => void download()} aria-disabled={reading || undefined}>
         {reading ? `${state.rows.toLocaleString("en-GB")} rows…` : "Download"}
       </Button>
     </div>

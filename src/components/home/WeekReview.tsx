@@ -57,7 +57,7 @@ import { mustNoticeOf, restoredNoticeOf } from "@/lib/daily-quests";
 import { announce } from "@/lib/celebrate";
 import { acceptLoss, cancelRest, declareRest, doMinimum, makeUp, undoMakeUp, type MakeUpResult } from "@/app/actions/duty";
 import { markWeekReviewed } from "@/app/actions/rituals";
-import { clarifyInbox, closeGoal, goalProgress, previewGoalClose, rescheduleGoal, setDailyCapacity, unarchiveTask } from "@/app/actions/tasks";
+import { archiveTask, clarifyInbox, closeGoal, goalProgress, previewGoalClose, renameTask, rescheduleGoal, setDailyCapacity, unarchiveTask, undoGoalProgress } from "@/app/actions/tasks";
 import { presentAll } from "@/components/celebrate/stage";
 import { goalClosedNotice, goalRescheduledNotice, makeUpOptsOf } from "@/components/today/board-ui";
 import { CapacityPanel } from "@/components/today/CapacityTile";
@@ -68,6 +68,8 @@ import { UndoToast } from "@/components/today/UndoToast";
 import { MakeUpCard, type MakeUp, type MakeUpState } from "@/components/today/m2/MakeUpCard";
 import { WEEK_STEPS, WeekCard, WeekRunner } from "@/components/today/m2/WeekRunner";
 import { Button } from "@/components/ui/Button";
+import { pushToast } from "@/components/ui/toast-store";
+import { useDayTurn } from "@/components/ui/useDayTurn";
 import { Chip } from "@/components/ui/Chip";
 import type { TrackSigil } from "@/components/ui/Icon";
 import { ActionError } from "./ActionError";
@@ -292,10 +294,38 @@ export function WeekReview(props: WeekReviewProps) {
       .flat()
       .find((g) => g.template.id === goalId)?.template.title ?? "Goal";
 
+  /** '+1', with its Undo as on Today: the tap is one stored row, and Undo takes that row back. */
   function progressGoal(goalId: string) {
+    const title = goalTitleOf(goalId);
+    const opId = `${goalId}-${Date.now().toString(36)}`;
     act(
-      () => goalProgress(goalId, 1, { ...REFRESH, opId: `${goalId}-${Date.now().toString(36)}` }),
-      (v) => presentAll(v.celebrations)
+      () => goalProgress(goalId, 1, { ...REFRESH, opId }),
+      (v) => {
+        presentAll(v.celebrations);
+        pushToast({
+          key: `goal-plus:${goalId}`,
+          title: "+1 counted",
+          body: title,
+          action: { label: "Undo", onAction: () => act(() => undoGoalProgress(goalId, opId, REFRESH), () => announce(`Undone. The +1 on ${title} is taken back.`)) },
+          holdMs: 10_000,
+        });
+      }
+    );
+  }
+
+  /** Archives a goal (its history kept), with the same Undo as on Today. */
+  function archiveGoal(goalId: string) {
+    const title = goalTitleOf(goalId);
+    act(
+      () => archiveTask(goalId, REFRESH),
+      () =>
+        pushToast({
+          key: `goal-archived:${goalId}`,
+          title: "Archived",
+          body: title,
+          action: { label: "Undo", onAction: () => act(() => unarchiveTask(goalId, REFRESH), () => announce(`Undone. ${title} is back.`)) },
+          holdMs: 10_000,
+        })
     );
   }
 
@@ -424,6 +454,10 @@ export function WeekReview(props: WeekReviewProps) {
     );
   }
 
+  // Left open past 04:00, the review moves to the new day: which rest days are offered, what is owed and until when.
+  // Never under a sheet, or while a write is on its way.
+  useDayTurn(today, inboxOpen || pending || !!goalClose?.open || !!goalResched?.open);
+
   // ── The steps ─────────────────────────────────────────────────────────────
   const inboxCount = board.inbox.length;
   const goalCount = Object.values(board.goals).flat().length;
@@ -450,7 +484,11 @@ export function WeekReview(props: WeekReviewProps) {
         <p className="t-meta">One tap each: today, tomorrow, anytime, a goal, an idea, or drop it. Nothing here is owed.</p>
         {inboxCount > 0 && (
           <div>
-            <Button variant="secondary" onClick={() => setInboxOpen(true)} aria-haspopup="dialog">
+            <Button variant="secondary" onClick={() => {
+                setError(null);
+                setNotice(null);
+                setInboxOpen(true);
+              }} aria-haspopup="dialog">
               Sort the inbox
             </Button>
           </div>
@@ -472,6 +510,8 @@ export function WeekReview(props: WeekReviewProps) {
           launched={props.launched}
           onClose={props.launched ? openGoalClose : undefined}
           onReschedule={(id) => setGoalResched((c) => ({ id, title: goalTitleOf(id), error: null, open: true, nonce: (c?.nonce ?? 0) + 1 }))}
+          onRename={(id, title, saved) => act(() => renameTask(id, title, REFRESH), saved)}
+          onArchive={archiveGoal}
         />
         {feedback}
       </>
@@ -616,6 +656,8 @@ export function WeekReview(props: WeekReviewProps) {
         busy={busy}
         onClarify={clarify}
         onClose={() => setInboxOpen(false)}
+        error={inboxOpen ? error : null}
+        notice={inboxOpen ? notice : null}
         undo={dropped && inboxOpen ? <UndoToast id={dropped.opId} verb="Dropped" title={dropped.title} onUndo={undoDrop} /> : null}
       />
 

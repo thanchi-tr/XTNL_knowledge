@@ -5,11 +5,13 @@
  * choice, each a 44 px target. The button says it has a popup and whether it is open; opening moves focus to the
  * first item, the arrows (and Home / End) move through them, Enter or Space picks, Escape (the app's one Escape stack,
  * capture/layers.ts) and Tab close it and focus returns to the button. A tap outside closes it. It opens below its
- * button, aligned to the button's end so it never runs off a 344 px screen.
+ * button, or over it when only that has room (the last row above the tab bar), aligned to the button's end so it never
+ * runs off a 344 px screen. Nothing that holds one may clip it (no overflow on its section).
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { pushEscapeLayer } from "@/components/capture/layers";
 import { cx } from "@/components/ui/cx";
+import { menuGoesUp } from "./work-layout";
 
 export interface WorkMenuItem {
   id: string;
@@ -49,6 +51,18 @@ export function WorkMenu({
     setOpen(false);
     if (refocus) btnRef.current?.focus();
   };
+
+  // Before it is painted: the side with room for it, between the top bar and the tab bar (hidden ones measure nothing).
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const at = btnRef.current?.getBoundingClientRect();
+    if (!open || !menu || !at) return;
+    const topbar = document.querySelector(".topbar")?.getBoundingClientRect();
+    const tabbar = document.querySelector(".tabbar")?.getBoundingClientRect();
+    const from = topbar && topbar.height > 0 ? Math.max(0, topbar.bottom) : 0;
+    const to = tabbar && tabbar.height > 0 ? Math.min(window.innerHeight, tabbar.top) : window.innerHeight;
+    menu.toggleAttribute("data-up", menuGoesUp({ top: at.top, bottom: at.bottom, height: menu.offsetHeight, from, to }));
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;

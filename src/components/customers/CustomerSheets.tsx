@@ -10,7 +10,9 @@
  * (components/work/ScheduledTaskSheet.tsx). Each checks its fields with the same clean* the server
  * uses, says what is wrong under the field, and hands a clean input to its
  * caller's save, which answers an error line or null. A parent remounts a
- * sheet (its `key`) each time it opens, so the fields start from `initial`.
+ * sheet (its `key`) each time it opens, so the fields start from `initial`, or
+ * from what was typed last time and never saved (`draftKey`; WorkDraft.tsx). A
+ * refused save takes the focus to the first field that is wrong (focus.ts).
  */
 import { useId, useState, useTransition, type ReactNode } from "react";
 import {
@@ -57,6 +59,9 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { ActionMark } from "@/components/work/ChannelGlyph";
+import { DraftNote, useWorkDraft } from "@/components/work/WorkDraft";
+import { revealProblem } from "@/components/work/focus";
+import type { DraftRules } from "@/components/work/work-draft";
 import { TagField } from "./TagField";
 
 export const UNREACHABLE = "Couldn't reach the server. Check the connection and try again.";
@@ -110,6 +115,13 @@ export interface CustomerFormOutput {
   tags: string[];
 }
 
+/** The form, and what is still typed in the tag field. */
+type CustomerForm = CustomerFormValue & { tagTyped: string };
+
+const CUSTOMER_DRAFT: DraftRules<CustomerForm> = {
+  checks: { status: (v) => (CUSTOMER_STATUSES as readonly unknown[]).includes(v), tags: (v) => Array.isArray(v) && v.every((t) => typeof t === "string") },
+};
+
 type CustomerField = "number" | "name" | "nickname" | "phone" | "email" | "company" | "address" | "tags";
 
 export function CustomerFormSheet({
@@ -125,6 +137,7 @@ export function CustomerFormSheet({
   onSave,
   children,
   recentTags = [],
+  draftKey = null,
 }: {
   open: boolean;
   onClose: () => void;
@@ -138,15 +151,18 @@ export function CustomerFormSheet({
   /** The customer being edited (their own ID is not "taken"). */
   selfId?: string;
   submitLabel: string;
-  onSave: (value: CustomerFormOutput) => Promise<string | null>;
+  onSave: (value: CustomerFormOutput, rowId: string) => Promise<string | null>;
   /** More below the form (the edit sheet's Archive). */
   children?: ReactNode;
   /** The tab's recent tags (crm.ts recentTagsOf), offered as tags are typed. */
   recentTags?: readonly string[];
+  draftKey?: string | null;
 }) {
   const id = useId();
-  const [v, setV] = useState(initial);
-  const [tagTyped, setTagTyped] = useState("");
+  const draft = useWorkDraft<CustomerForm>(draftKey, { ...initial, tagTyped: "" }, open, CUSTOMER_DRAFT);
+  const { v, setV } = draft;
+  const tagTyped = v.tagTyped;
+  const setTagTyped = (next: string) => setV((x) => ({ ...x, tagTyped: next }));
   const [errors, setErrors] = useState<Partial<Record<CustomerField | "form", string>>>({});
   const [pending, start] = useTransition();
   const set = (k: Exclude<CustomerField, "tags">) => (value: string) => {
@@ -163,7 +179,7 @@ export function CustomerFormSheet({
     const company = cleanCompany(v.company);
     const address = cleanAddress(v.address);
     // Whatever is still typed in the tag field is a tag too.
-    const tags = cleanTags(tagTyped.trim() ? [...v.tags, tagTyped] : v.tags);
+    const tags = cleanTags([...v.tags, ...tagTyped.split(",")]);
     const next: typeof errors = {};
     if (!number.ok) next.number = number.error;
     else if (others && numberUsed(others, number.value, selfId)) next.number = CUSTOMER_NUMBER_TAKEN;
@@ -176,6 +192,7 @@ export function CustomerFormSheet({
     if (!tags.ok) next.tags = tags.error;
     if (!number.ok || !name.ok || !nickname.ok || !phone.ok || !email.ok || !company.ok || !address.ok || !tags.ok || Object.keys(next).length > 0) {
       setErrors(next);
+      revealProblem(`${id}-form`);
       return;
     }
     start(async () => {
@@ -191,14 +208,16 @@ export function CustomerFormSheet({
           company: company.value,
           address: address.value,
           tags: tags.value,
-        });
+        }, draft.rowId());
       } catch {
         error = UNREACHABLE;
       }
-      if (error) setErrors(error === CUSTOMER_NUMBER_TAKEN ? { number: error } : { form: error });
-      else {
-        setV((x) => ({ ...x, tags: tags.value }));
-        setTagTyped("");
+      if (error) {
+        setErrors(error === CUSTOMER_NUMBER_TAKEN ? { number: error } : { form: error });
+        revealProblem(`${id}-form`);
+      } else {
+        draft.discard();
+        setV((x) => ({ ...x, tags: tags.value, tagTyped: "" }));
       }
     });
   }
@@ -206,6 +225,7 @@ export function CustomerFormSheet({
   return (
     <Sheet open={open} onClose={() => !pending && onClose()} title={title} description={description}>
       <form
+        id={`${id}-form`}
         className="crm-form"
         noValidate
         onSubmit={(e) => {
@@ -213,6 +233,14 @@ export function CustomerFormSheet({
           save();
         }}
       >
+        <DraftNote
+          show={draft.restored}
+          disabled={pending}
+          onAgain={() => {
+            draft.startAgain();
+            setErrors({});
+          }}
+        />
         <Field id={`${id}-num`} label="Customer ID" error={errors.number}>
           <input
             id={`${id}-num`}
@@ -303,7 +331,15 @@ export function CustomerFormSheet({
           <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Saving…" : submitLabel}
           </Button>
-          <Button type="button" variant="quiet" onClick={onClose} disabled={pending}>
+          <Button
+            type="button"
+            variant="quiet"
+            onClick={() => {
+              draft.discard();
+              onClose();
+            }}
+            disabled={pending}
+          >
             Cancel
           </Button>
         </div>
@@ -333,38 +369,45 @@ export function InfoSheet({
   initial,
   onSave,
   onArchive,
+  draftKey = null,
 }: {
   open: boolean;
   onClose: () => void;
   editing: boolean;
   initial: InfoFormValue;
   /** recordedAt is left out while the time is as the sheet opened it: now on an add (the server's), kept on an edit. */
-  onSave: (value: { detail: string; recordedAt?: string }) => Promise<string | null>;
+  onSave: (value: { detail: string; recordedAt?: string }, rowId: string) => Promise<string | null>;
   /** Edit only: archive the info (the page offers Undo). */
   onArchive?: () => Promise<string | null>;
+  draftKey?: string | null;
 }) {
   const id = useId();
-  const [v, setV] = useState(initial);
+  const draft = useWorkDraft<InfoFormValue>(draftKey, initial, open);
+  const { v, setV } = draft;
   const [errors, setErrors] = useState<Partial<Record<"detail" | "when" | "form", string>>>({});
   const [pending, start] = useTransition();
 
   function save() {
     const detail = cleanInfoDetail(v.detail);
-    const untouched = v.when === initial.when;
+    const untouched = v.when === draft.start.when;
     const at = instantOfLocalInput(v.when);
     const ahead = !untouched && at !== null && at.getTime() > Date.now() + RECORDED_AHEAD_MS;
     if (!detail.ok || !at || ahead) {
       setErrors({ detail: detail.ok ? undefined : detail.error, when: !at ? WHEN_BAD : ahead ? RECORDED_FUTURE : undefined });
+      revealProblem(`${id}-form`);
       return;
     }
     start(async () => {
       let error: string | null;
       try {
-        error = await onSave(untouched ? { detail: detail.value } : { detail: detail.value, recordedAt: at.toISOString() });
+        error = await onSave(untouched ? { detail: detail.value } : { detail: detail.value, recordedAt: at.toISOString() }, draft.rowId());
       } catch {
         error = UNREACHABLE;
       }
-      if (error) setErrors(error === RECORDED_FUTURE ? { when: error } : { form: error });
+      if (error) {
+        setErrors(error === RECORDED_FUTURE ? { when: error } : { form: error });
+        revealProblem(`${id}-form`);
+      } else draft.discard();
     });
   }
 
@@ -377,13 +420,17 @@ export function InfoSheet({
       } catch {
         error = UNREACHABLE;
       }
-      if (error) setErrors({ form: error });
+      if (error) {
+        setErrors({ form: error });
+        revealProblem(`${id}-form`);
+      }
     });
   }
 
   return (
     <Sheet open={open} onClose={() => !pending && onClose()} title={editing ? "Edit info" : "Add info"} description="What you know about them, and when it was recorded.">
       <form
+        id={`${id}-form`}
         className="crm-form"
         noValidate
         onSubmit={(e) => {
@@ -391,6 +438,14 @@ export function InfoSheet({
           save();
         }}
       >
+        <DraftNote
+          show={draft.restored}
+          disabled={pending}
+          onAgain={() => {
+            draft.startAgain();
+            setErrors({});
+          }}
+        />
         <Field id={`${id}-detail`} label="Info" aside={`${count(v.detail.trim())}/${CUSTOMER_INFO_MAX}`} error={errors.detail}>
           <textarea
             id={`${id}-detail`}
@@ -423,7 +478,15 @@ export function InfoSheet({
           <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Saving…" : editing ? "Save" : "Add info"}
           </Button>
-          <Button type="button" variant="quiet" onClick={onClose} disabled={pending}>
+          <Button
+            type="button"
+            variant="quiet"
+            onClick={() => {
+              draft.discard();
+              onClose();
+            }}
+            disabled={pending}
+          >
             Cancel
           </Button>
         </div>
@@ -456,6 +519,8 @@ export interface InteractionFormValue {
   brief: string;
 }
 
+const INTERACTION_DRAFT: DraftRules<InteractionFormValue> = { checks: { action: (v) => v === null || cleanAction(v).ok } };
+
 export function InteractionSheet({
   open,
   onClose,
@@ -463,16 +528,19 @@ export function InteractionSheet({
   initial,
   onSave,
   onArchive,
+  draftKey = null,
 }: {
   open: boolean;
   onClose: () => void;
   editing: boolean;
   initial: InteractionFormValue;
-  onSave: (value: { at: string; action: CustomerAction; brief: string }) => Promise<string | null>;
+  onSave: (value: { at: string; action: CustomerAction; brief: string }, rowId: string) => Promise<string | null>;
   onArchive?: () => Promise<string | null>;
+  draftKey?: string | null;
 }) {
   const id = useId();
-  const [v, setV] = useState(initial);
+  const draft = useWorkDraft<InteractionFormValue>(draftKey, initial, open, INTERACTION_DRAFT);
+  const { v, setV } = draft;
   const [errors, setErrors] = useState<Partial<Record<"when" | "action" | "brief" | "form", string>>>({});
   const [pending, start] = useTransition();
 
@@ -482,16 +550,20 @@ export function InteractionSheet({
     const brief = cleanBrief(v.brief);
     if (!at || !action.ok || !brief.ok) {
       setErrors({ when: at ? undefined : WHEN_BAD, action: action.ok ? undefined : action.error, brief: brief.ok ? undefined : brief.error });
+      revealProblem(`${id}-form`);
       return;
     }
     start(async () => {
       let error: string | null;
       try {
-        error = await onSave({ at: at.toISOString(), action: action.value, brief: brief.value });
+        error = await onSave({ at: at.toISOString(), action: action.value, brief: brief.value }, draft.rowId());
       } catch {
         error = UNREACHABLE;
       }
-      if (error) setErrors({ form: error });
+      if (error) {
+        setErrors({ form: error });
+        revealProblem(`${id}-form`);
+      } else draft.discard();
     });
   }
 
@@ -504,7 +576,10 @@ export function InteractionSheet({
       } catch {
         error = UNREACHABLE;
       }
-      if (error) setErrors({ form: error });
+      if (error) {
+        setErrors({ form: error });
+        revealProblem(`${id}-form`);
+      }
     });
   }
 
@@ -512,6 +587,7 @@ export function InteractionSheet({
   return (
     <Sheet open={open} onClose={() => !pending && onClose()} title={editing ? "Edit entry" : "Log an interaction"} description="Their log keeps the newest first.">
       <form
+        id={`${id}-form`}
         className="crm-form"
         noValidate
         onSubmit={(e) => {
@@ -519,6 +595,14 @@ export function InteractionSheet({
           save();
         }}
       >
+        <DraftNote
+          show={draft.restored}
+          disabled={pending}
+          onAgain={() => {
+            draft.startAgain();
+            setErrors({});
+          }}
+        />
         <Field id={`${id}-when`} label="When" error={errors.when}>
           <input
             id={`${id}-when`}
@@ -574,7 +658,15 @@ export function InteractionSheet({
           <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Saving…" : editing ? "Save" : "Add to log"}
           </Button>
-          <Button type="button" variant="quiet" onClick={onClose} disabled={pending}>
+          <Button
+            type="button"
+            variant="quiet"
+            onClick={() => {
+              draft.discard();
+              onClose();
+            }}
+            disabled={pending}
+          >
             Cancel
           </Button>
         </div>
@@ -620,6 +712,7 @@ export function CheckSheet({
   today,
   onSave,
   onArchive,
+  draftKey = null,
 }: {
   open: boolean;
   onClose: () => void;
@@ -627,11 +720,13 @@ export function CheckSheet({
   initial: CheckFormValue;
   /** Today's life day: Record at's default and its latest. */
   today: string;
-  onSave: (value: { rate: string | null; home: string | null; work: string | null; recordedAt: string }) => Promise<string | null>;
+  onSave: (value: { rate: string | null; home: string | null; work: string | null; recordedAt: string }, rowId: string) => Promise<string | null>;
   onArchive?: () => Promise<string | null>;
+  draftKey?: string | null;
 }) {
   const id = useId();
-  const [v, setV] = useState(initial);
+  const draft = useWorkDraft<CheckFormValue>(draftKey, initial, open);
+  const { v, setV } = draft;
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const set = (k: keyof CheckFormValue) => (value: string) => {
@@ -643,16 +738,20 @@ export function CheckSheet({
     const clean = cleanCheckInput(v, today);
     if (!clean.ok) {
       setError(clean.error);
+      revealProblem(`${id}-form`);
       return;
     }
     start(async () => {
       let e: string | null;
       try {
-        e = await onSave(clean.value);
+        e = await onSave(clean.value, draft.rowId());
       } catch {
         e = UNREACHABLE;
       }
-      if (e) setError(e);
+      if (e) {
+        setError(e);
+        revealProblem(`${id}-form`);
+      } else draft.discard();
     });
   }
 
@@ -665,7 +764,10 @@ export function CheckSheet({
       } catch {
         e = UNREACHABLE;
       }
-      if (e) setError(e);
+      if (e) {
+        setError(e);
+        revealProblem(`${id}-form`);
+      }
     });
   }
 
@@ -673,6 +775,7 @@ export function CheckSheet({
   return (
     <Sheet open={open} onClose={() => !pending && onClose()} title={editing ? "Edit check" : "Add check"} description="Rate, Home and Work: fill in at least one.">
       <form
+        id={`${id}-form`}
         className="crm-form"
         noValidate
         onSubmit={(e) => {
@@ -680,6 +783,14 @@ export function CheckSheet({
           save();
         }}
       >
+        <DraftNote
+          show={draft.restored}
+          disabled={pending}
+          onAgain={() => {
+            draft.startAgain();
+            setError(null);
+          }}
+        />
         {CHECK_FIELDS.map((f, i) => (
           <Field key={f} id={`${id}-${f}`} label={label(f)} aside={`${count(v[f].trim())}/${CHECK_FIELD_MAX}`}>
             <input
@@ -700,7 +811,15 @@ export function CheckSheet({
           <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Saving…" : editing ? "Save" : "Add check"}
           </Button>
-          <Button type="button" variant="quiet" onClick={onClose} disabled={pending}>
+          <Button
+            type="button"
+            variant="quiet"
+            onClick={() => {
+              draft.discard();
+              onClose();
+            }}
+            disabled={pending}
+          >
             Cancel
           </Button>
         </div>

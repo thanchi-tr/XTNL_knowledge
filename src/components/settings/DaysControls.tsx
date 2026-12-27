@@ -47,7 +47,7 @@ export function RestWeekdaysPicker({
  * 'Accept the loss' on its make-up card (nothing is written off by itself;
  * the miss stays on the ledger). Off by default: debt stays until it is made up.
  */
-export function AcceptLossRow({ checked, onChange, disabled }: { checked: boolean; onChange: (next: boolean) => void; disabled?: boolean }) {
+export function AcceptLossRow({ checked, onChange, busy }: { checked: boolean; onChange: (next: boolean) => void; busy?: boolean }) {
   return (
     <div className="set-row">
       <div className="n">
@@ -58,7 +58,7 @@ export function AcceptLossRow({ checked, onChange, disabled }: { checked: boolea
             : "Off: debt stays until it is made up."}
         </span>
       </div>
-      <Switch checked={checked} onChange={onChange} disabled={disabled} label={`Accept a loss on debt ${WRITE_OFF_MIN_DAYS} days old or more`} />
+      <Switch checked={checked} onChange={onChange} busy={busy} label={`Accept a loss on debt ${WRITE_OFF_MIN_DAYS} days old or more`} />
     </div>
   );
 }

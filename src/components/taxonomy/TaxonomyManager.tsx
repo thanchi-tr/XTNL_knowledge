@@ -13,12 +13,19 @@ import { createField, createDomain, updateFieldComposition } from "@/app/actions
 import type { TaxonomyTree } from "@/lib/taxonomy";
 import { ATTRIBUTES, ATTRIBUTE_META, COMPOSITION_TOTAL, type Composition } from "@/lib/attributes";
 import { Button } from "@/components/ui/Button";
+import { reach } from "@/lib/reach";
+import { useFocusNext } from "@/components/library/focus";
 import { levelText, plural } from "@/components/library/library-model";
 import "@/components/library/study.css";
 
 interface Props {
   initialTree: TaxonomyTree[];
 }
+
+/** Which form a refusal belongs to: it is said beside that one. */
+type At = "field" | "topic" | "composition";
+
+const TYPED_KEPT = "Couldn't reach the server. What you typed is still here. Try again.";
 
 export function TaxonomyManager({ initialTree }: Props) {
   const router = useRouter();
@@ -28,7 +35,8 @@ export function TaxonomyManager({ initialTree }: Props) {
   // One open "add Domain" row and one open composition editor at a time.
   const [openFieldId, setOpenFieldId] = useState<string | null>(null);
   const [newDomainName, setNewDomainName] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ at: At; text: string } | null>(null);
+  const focusNext = useFocusNext();
   const [compositionFieldId, setCompositionFieldId] = useState<string | null>(null);
   const [draftWeights, setDraftWeights] = useState<Composition | null>(null);
 
@@ -39,17 +47,27 @@ export function TaxonomyManager({ initialTree }: Props) {
   }
 
   function closeComposition() {
+    if (compositionFieldId) focusNext(`comp-${compositionFieldId}`);
     setCompositionFieldId(null);
     setDraftWeights(null);
+    setError(null);
   }
+
+  /** The message beside the form it is about. */
+  const said = (at: At) =>
+    error?.at === at && (
+      <p role="alert" className="st-error">
+        {error.text}
+      </p>
+    );
 
   function handleSaveComposition(fieldId: string) {
     if (!draftWeights) return;
     setError(null);
     startTransition(async () => {
-      const res = await updateFieldComposition(fieldId, draftWeights);
+      const res = await reach(() => updateFieldComposition(fieldId, draftWeights), TYPED_KEPT);
       if (!res.ok) {
-        setError(res.error);
+        setError({ at: "composition", text: res.error });
         return;
       }
       closeComposition();
@@ -65,12 +83,13 @@ export function TaxonomyManager({ initialTree }: Props) {
     if (!name) return;
     setError(null);
     startTransition(async () => {
-      const res = await createField(name);
+      const res = await reach(() => createField(name), TYPED_KEPT);
       if (!res.ok) {
-        setError(res.error);
+        setError({ at: "field", text: res.error });
         return;
       }
       setNewFieldName("");
+      focusNext("new-field");
       router.refresh();
     });
   }
@@ -81,13 +100,14 @@ export function TaxonomyManager({ initialTree }: Props) {
     if (!name) return;
     setError(null);
     startTransition(async () => {
-      const res = await createDomain(fieldId, name);
+      const res = await reach(() => createDomain(fieldId, name), TYPED_KEPT);
       if (!res.ok) {
-        setError(res.error);
+        setError({ at: "topic", text: res.error });
         return;
       }
       setNewDomainName("");
       setOpenFieldId(null);
+      focusNext(`topic-${fieldId}`);
       router.refresh();
     });
   }
@@ -108,6 +128,7 @@ export function TaxonomyManager({ initialTree }: Props) {
         </label>
         <input
           id="st-new-field"
+          data-focus="new-field"
           type="text"
           className="st-input"
           value={newFieldName}
@@ -120,11 +141,7 @@ export function TaxonomyManager({ initialTree }: Props) {
         </Button>
       </form>
 
-      {error && (
-        <p role="alert" className="st-error">
-          {error}
-        </p>
-      )}
+      {said("field")}
 
       {initialTree.length === 0 && (
         <p className="card lib-empty ink-1">No fields yet. Create one above to start the structure your ideas file into.</p>
@@ -148,6 +165,7 @@ export function TaxonomyManager({ initialTree }: Props) {
                 <div className="acts">
                   <Button
                     variant="quiet"
+                    data-focus={`comp-${field.id}`}
                     aria-expanded={composing}
                     onClick={() => (composing ? closeComposition() : openComposition(field))}
                   >
@@ -156,6 +174,7 @@ export function TaxonomyManager({ initialTree }: Props) {
                   <Button
                     variant="quiet"
                     icon={adding ? undefined : "plus"}
+                    data-focus={`topic-${field.id}`}
                     aria-expanded={adding}
                     onClick={() => {
                       setOpenFieldId(adding ? null : field.id);
@@ -193,6 +212,7 @@ export function TaxonomyManager({ initialTree }: Props) {
                       </label>
                     ))}
                   </div>
+                  {said("composition")}
                   <div className="st-row">
                     <Button variant="primary" onClick={() => handleSaveComposition(field.id)} disabled={isPending}>
                       Save composition
@@ -224,6 +244,7 @@ export function TaxonomyManager({ initialTree }: Props) {
                       Create
                     </Button>
                   </div>
+                  {said("topic")}
                   <p className="st-hint" style={{ marginTop: 0 }}>
                     An empty topic fills when you pick it in Write a card; discovery only routes to topics that already hold ideas.
                   </p>

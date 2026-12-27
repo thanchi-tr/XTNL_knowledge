@@ -28,6 +28,7 @@ import { cached, invalidate } from "./cache";
 import { dateColumn, keyOfDateColumn, todayKey } from "./life-day";
 import { WORK_BOARD_ARCHIVED, WORK_BOARD_GONE, isBoardId } from "./work-boards";
 import { CRM_OFF, CUSTOMER_ARCHIVED, CUSTOMER_GONE, isRowId } from "./customers";
+import { addOnce, onceIdOf } from "./work-once";
 import {
   CHECK_GONE,
   COLLECTION_ARCHIVED,
@@ -41,6 +42,7 @@ import {
   cleanFollowUpDays,
   followUpOf,
   followUpsOf,
+  readStatus,
   sortChecks,
   statusOf,
   type CollectionOrderRef,
@@ -136,7 +138,8 @@ export interface CrmDb {
   /** A customer's kept checks (any order). */
   checks(userId: string, customerId: string): Promise<CheckRow[]>;
   check(userId: string, id: string): Promise<(CheckRow & { customer: CrmCustomerRow }) | null>;
-  createCheck(userId: string, customerId: string, f: CheckFields): Promise<{ id: string }>;
+  /** Adds it; under `id` when given (work-once.ts), which throws a P2002 when it is taken. */
+  createCheck(userId: string, customerId: string, f: CheckFields, id?: string | null): Promise<{ id: string }>;
   /** A kept check only; rows changed. */
   updateCheck(userId: string, id: string, f: CheckFields): Promise<number>;
   /** Archives (at) a kept check or restores (null) an archived one; rows changed. */
@@ -144,7 +147,7 @@ export interface CrmDb {
   /** A customer's collections, open and closed (not archived), each with its order. */
   collections(userId: string, customerId: string): Promise<CollectionRow[]>;
   collection(userId: string, id: string): Promise<(CollectionRow & { customer: CrmCustomerRow }) | null>;
-  createCollection(userId: string, f: { boardId: string; customerId: string; name: string; note: string | null; orderId: string | null }): Promise<{ id: string; name: string }>;
+  createCollection(userId: string, f: { boardId: string; customerId: string; name: string; note: string | null; orderId: string | null }, id?: string | null): Promise<{ id: string; name: string }>;
   /** Writes `data` where the collection is the user's and `where` holds (open: not archived; archived); rows changed. */
   updateCollection(userId: string, id: string, where: { open?: boolean; archived?: boolean }, data: CollectionWrite): Promise<number>;
   /** One order of the user's. */
@@ -187,14 +190,14 @@ export const prismaCrmDb: CrmDb = {
   checks: (userId, customerId) =>
     prisma.customerCheck.findMany({ where: { userId, customerId, archivedAt: null }, select: CHECK_SELECT, orderBy: [{ recordedAt: "desc" }, { createdAt: "desc" }], take: CHECKS_MAX }),
   check: (userId, id) => prisma.customerCheck.findFirst({ relationLoadStrategy: "join", where: { id, userId }, select: { ...CHECK_SELECT, customer: { select: CUSTOMER_SELECT } } }),
-  createCheck: (userId, customerId, f) => prisma.customerCheck.create({ data: { userId, customerId, ...f }, select: { id: true } }),
+  createCheck: (userId, customerId, f, id) => prisma.customerCheck.create({ data: { id: id ?? undefined, userId, customerId, ...f }, select: { id: true } }),
   updateCheck: async (userId, id, f) => (await prisma.customerCheck.updateMany({ where: { id, userId, archivedAt: null }, data: f })).count,
   setCheckArchived: async (userId, id, at) =>
     (await prisma.customerCheck.updateMany({ where: { id, userId, archivedAt: at ? null : { not: null } }, data: { archivedAt: at } })).count,
   collections: (userId, customerId) =>
     prisma.taskCollection.findMany({ relationLoadStrategy: "join", where: { userId, customerId, archivedAt: null }, select: COLLECTION_SELECT, orderBy: [{ createdAt: "desc" }], take: COLLECTIONS_MAX }),
   collection: (userId, id) => prisma.taskCollection.findFirst({ relationLoadStrategy: "join", where: { id, userId }, select: { ...COLLECTION_SELECT, customer: { select: CUSTOMER_SELECT } } }),
-  createCollection: (userId, f) => prisma.taskCollection.create({ data: { userId, ...f }, select: { id: true, name: true } }),
+  createCollection: (userId, f, id) => prisma.taskCollection.create({ data: { id: id ?? undefined, userId, ...f }, select: { id: true, name: true } }),
   updateCollection: async (userId, id, where, data) =>
     (
       await prisma.taskCollection.updateMany({
@@ -329,13 +332,18 @@ export async function setCustomerStatusCore(userId: string, customerId: string, 
 // ── Checks ─────────────────────────────────────────────────────────────────
 
 /** Records a check: Rate, Home, Work (at least one) and Record at (today's life day unless one is picked). */
-export async function addCheckCore(userId: string, customerId: string, input: unknown, now: Date = new Date(), db: CrmDb = prismaCrmDb): Promise<CrmResult<{ id: string }>> {
+export async function addCheckCore(userId: string, customerId: string, input: unknown, now: Date = new Date(), db: CrmDb = prismaCrmDb, id: unknown = null): Promise<CrmResult<{ id: string }>> {
   const c = await openCustomer(db, userId, customerId);
   if (!c.ok) return fail(c.error);
   const f = cleanCheckInput(input, todayKey(now));
   if (!f.ok) return fail(f.error);
-  const row = await db.createCheck(userId, customerId, { rate: f.value.rate, home: f.value.home, work: f.value.work, recordedAt: dateColumn(f.value.recordedAt) });
-  return ok({ id: row.id });
+  const fields = { rate: f.value.rate, home: f.value.home, work: f.value.work, recordedAt: dateColumn(f.value.recordedAt) };
+  const own = onceIdOf(id);
+  return addOnce(
+    own,
+    async () => ok({ id: (await db.createCheck(userId, customerId, fields, own)).id }),
+    (taken) => editCheckCore(userId, taken, input, now, db)
+  );
 }
 
 /** Edits a check: its three fields and its day (left out: today's; the sheet always sends it). */
@@ -367,16 +375,26 @@ export async function restoreCheckCore(userId: string, checkId: string, db: CrmD
 // ── Task collections ───────────────────────────────────────────────────────
 
 /** Starts a collection for a kept customer: a name, optionally one of their orders on this tab, a note. */
-export async function createCollectionCore(userId: string, customerId: string, input: unknown, db: CrmDb = prismaCrmDb): Promise<CrmResult<{ id: string; name: string }>> {
+export async function createCollectionCore(userId: string, customerId: string, input: unknown, db: CrmDb = prismaCrmDb, id: unknown = null): Promise<CrmResult<{ id: string; name: string }>> {
   const c = await openCustomer(db, userId, customerId);
   if (!c.ok) return fail(c.error);
   const f = cleanCollectionInput(input);
   if (!f.ok) return fail(f.error);
   const order = await orderGate(db, userId, c.value.board, customerId, f.value.orderId ?? null, null);
   if (!order.ok) return fail(order.error);
-  const row = await db.createCollection(userId, { boardId: c.value.boardId, customerId, name: f.value.name, note: f.value.note, orderId: order.value });
-  invalidate("work");
-  return ok({ id: row.id, name: row.name });
+  const own = onceIdOf(id);
+  return addOnce<CrmResult<{ id: string; name: string }>>(
+    own,
+    async () => {
+      const row = await db.createCollection(userId, { boardId: c.value.boardId, customerId, name: f.value.name, note: f.value.note, orderId: order.value }, own);
+      invalidate("work");
+      return ok({ id: row.id, name: row.name });
+    },
+    async (taken) => {
+      const res = await editCollectionCore(userId, taken, input, db);
+      return res.ok ? ok({ id: taken, name: f.value.name }) : res;
+    }
+  );
 }
 
 /** Edits a collection: its name, note and order (left out: its own). */
@@ -441,15 +459,16 @@ const daysOf = (b: CrmTabRow) => (b.followUpDays === undefined ? FOLLOW_UP_DEFAU
 
 /**
  * The Agenda's Follow up: the tab's kept customers who need one (crm.ts followUpsOf), with the tab's days. Null where
- * the tab is not the user's, is archived, or keeps no customer list (no section is drawn).
+ * the tab is not the user's, is archived, or keeps no customer list (no section is drawn). `watched` counts the
+ * customers it can name (every kept one that is not Inactive): with none, nobody is "in touch" either.
  */
-export async function loadFollowUps(userId: string, boardId: string, now: Date = new Date(), db: CrmDb = prismaCrmDb): Promise<{ days: number | null; rows: FollowUp[] } | null> {
+export async function loadFollowUps(userId: string, boardId: string, now: Date = new Date(), db: CrmDb = prismaCrmDb): Promise<{ days: number | null; rows: FollowUp[]; watched: number } | null> {
   if (!isBoardId(boardId)) return null;
   const [b, facts] = await Promise.all([db.board(userId, boardId), loadFollowUpFacts(userId, boardId, db)]);
   const gate = tabGate(b, userId);
   if (!gate.ok) return null;
   const days = daysOf(gate.value);
-  return { days, rows: followUpsOf(facts, days, now) };
+  return { days, rows: followUpsOf(facts, days, now), watched: facts.filter((f) => readStatus(f.status) !== "INACTIVE").length };
 }
 
 /** The work frame's Customers count: how many need a follow-up. */

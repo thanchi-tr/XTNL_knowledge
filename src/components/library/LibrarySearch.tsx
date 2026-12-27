@@ -32,12 +32,15 @@ import { ChipButton } from "@/components/ui/Chip";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { SectionHeader } from "@/components/ui/Tabs";
+import { useDayTurn } from "@/components/ui/useDayTurn";
+import { dayKeyOf } from "@/lib/life-day";
 import { Collections, Connected, DueToday, Fields, FirstField, Recent } from "./BrainHome";
 import { Elsewhere } from "./Elsewhere";
-import { IdeaDetail } from "./IdeaDetail";
+import { IdeaDetail, type Loaded } from "./IdeaDetail";
 import { IdeaRow } from "./IdeaRow";
 import { FieldSheet } from "./FieldSheet";
 import { NoteList } from "./NoteList";
+import { focusFirstNew } from "./focus";
 import { useHydrated } from "./useHydrated";
 import { byDomainLevel, collectionsOf, recallText, type FieldSummary } from "./field-model";
 // Revision 5, lane 9 (contracts ruling 67): pv.named after a Domain Gemini named
@@ -143,6 +146,9 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
     if (next.fill) setQ(filters.q);
   }
   const [filtersOpen, setFiltersOpen] = useState(false);
+  /** The open idea is being edited, moved or saved. */
+  const [detailBusy, setDetailBusy] = useState(false);
+  useDayTurn(dayKeyOf(new Date(now)), detailBusy || filtersOpen);
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   /** Domain groups folded shut (by Domain id). */
@@ -280,6 +286,8 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
   // ── The open idea (?idea=<id>) ────────────────────────────────────────────
   const openIdea = openId ? (live.find((i) => i.id === openId) ?? null) : null;
   const [histories, setHistories] = useState<Record<string, IdeaHistory>>({});
+  /** The open idea's history couldn't be read: said, not shown as "no reviews". Opening it again retries. */
+  const [historyUnread, setHistoryUnread] = useState(false);
   useEffect(() => {
     if (!openId || histories[openId]) return;
     let cancelled = false;
@@ -288,29 +296,30 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
         if (!cancelled) setHistories((h) => ({ ...h, [openId]: historyOf(rows) }));
       })
       .catch(() => {
-        if (!cancelled) setHistories((h) => ({ ...h, [openId]: historyOf([]) }));
+        if (!cancelled) setHistoryUnread(true);
       });
     return () => {
       cancelled = true;
     };
   }, [openId, histories]);
 
-  // Its other wordings, read afresh on every open (an edit in the sheet changes them); null while they load.
-  const [openVariants, setOpenVariants] = useState<{ id: string; list: string[] } | null>(null);
+  // Its other wordings, read afresh on every open (an edit in the sheet changes them); null while they load, "failed" when they didn't.
+  const [openVariants, setOpenVariants] = useState<{ id: string; list: Loaded<string[]> } | null>(null);
   const [variantsOf, setVariantsOf] = useState(openId);
   if (variantsOf !== openId) {
     setVariantsOf(openId);
     setOpenVariants(null);
+    setHistoryUnread(false);
   }
   useEffect(() => {
     if (!openId) return;
     let cancelled = false;
     ideaVariants(openId)
       .then((list) => {
-        if (!cancelled) setOpenVariants({ id: openId, list });
+        if (!cancelled) setOpenVariants({ id: openId, list: list ?? "failed" });
       })
       .catch(() => {
-        if (!cancelled) setOpenVariants({ id: openId, list: [] });
+        if (!cancelled) setOpenVariants({ id: openId, list: "failed" });
       });
     return () => {
       cancelled = true;
@@ -506,7 +515,10 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
                   ))}
                 </ul>
                 {shown.length < rows.length && (
-                  <Button variant="quiet" className="lib-more" onClick={() => setExpanded((s) => new Set(s).add(label))}>
+                  <Button variant="quiet" className="lib-more" onClick={(e) => {
+                    focusFirstNew(e);
+                    setExpanded((s) => new Set(s).add(label));
+                  }}>
                     Show all {rows.length.toLocaleString("en-GB")}
                   </Button>
                 )}
@@ -564,7 +576,10 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
                   </div>
                 ))}
                 {hidden > 0 && (
-                  <Button variant="quiet" className="lib-more" onClick={() => setExpanded((s) => new Set(s).add(field.id))}>
+                  <Button variant="quiet" className="lib-more" onClick={(e) => {
+                    focusFirstNew(e);
+                    setExpanded((s) => new Set(s).add(field.id));
+                  }}>
                     Show all {total.toLocaleString("en-GB")}
                   </Button>
                 )}
@@ -613,8 +628,9 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
               key={openIdea.id}
               idea={openIdea}
               now={now}
-              history={histories[openIdea.id] ?? null}
+              history={histories[openIdea.id] ?? (historyUnread ? "failed" : null)}
               variants={openVariants?.id === openIdea.id ? openVariants.list : null}
+              onBusy={setDetailBusy}
               onDeleted={(id) => {
                 setRemoved((s) => new Set(s).add(id));
                 closeDetail();
@@ -651,7 +667,10 @@ function BestMatches({ rows, words, now, onOpen }: { rows: LibraryIdea[]; words:
         ))}
       </ul>
       {shown.length < rows.length && (
-        <Button variant="quiet" className="lib-more" onClick={() => setAll(true)}>
+        <Button variant="quiet" className="lib-more" onClick={(e) => {
+          focusFirstNew(e);
+          setAll(true);
+        }}>
           Show all {rows.length.toLocaleString("en-GB")}
         </Button>
       )}
@@ -823,15 +842,15 @@ function FilterSheet({
           <label className="sr-only" htmlFor="lf-min">
             Lowest level
           </label>
-          <input
+          <LevelInput
             id="lf-min"
-            className="st-input num"
-            type="number"
-            inputMode="numeric"
-            min={1}
             max={LEVEL_FILTER_MAX}
             value={f.minLevel}
-            onChange={(e) => onChange({ minLevel: Math.min(f.maxLevel, Math.max(1, Number(e.target.value) || 1)) })}
+            onSettle={(e) => {
+              const minLevel = Math.min(f.maxLevel, Math.round(Math.max(1, Number(e.target.value) || 1)));
+              onChange({ minLevel });
+              return minLevel;
+            }}
           />
           <span className="ink-2" aria-hidden="true">
             to
@@ -839,22 +858,51 @@ function FilterSheet({
           <label className="sr-only" htmlFor="lf-max">
             Highest level
           </label>
-          <input
+          <LevelInput
             id="lf-max"
-            className="st-input num"
-            type="number"
-            inputMode="numeric"
-            min={1}
             max={LEVEL_FILTER_MAX}
             value={f.maxLevel}
-            onChange={(e) =>
-              onChange({ maxLevel: Math.max(f.minLevel, Math.min(LEVEL_FILTER_MAX, Number(e.target.value) || LEVEL_FILTER_MAX)) })
-            }
+            onSettle={(e) => {
+              const maxLevel = Math.max(f.minLevel, Math.round(Math.min(LEVEL_FILTER_MAX, Number(e.target.value) || LEVEL_FILTER_MAX)));
+              onChange({ maxLevel });
+              return maxLevel;
+            }}
           />
           <span className="t-meta">of {LEVEL_FILTER_MAX}</span>
         </div>
       </div>
     </Sheet>
+  );
+}
+
+/**
+ * One end of the level range. What is typed stays as typed until the box is left (or Enter): settling every keystroke
+ * turned an emptied box into 1 and a "1" on its way to 12 into the lowest level there is. A change from outside (Clear
+ * all, a removed filter) fills it.
+ */
+function LevelInput({ id, value, max, onSettle }: { id: string; value: number; max: number; onSettle: (e: React.FocusEvent<HTMLInputElement>) => number }) {
+  const [text, setText] = useState(String(value));
+  const [seen, setSeen] = useState(value);
+  if (seen !== value) {
+    setSeen(value);
+    setText(String(value));
+  }
+  return (
+    <input
+      id={id}
+      className="st-input num"
+      type="number"
+      inputMode="numeric"
+      enterKeyHint="done"
+      min={1}
+      max={max}
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={(e) => setText(String(onSettle(e)))}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+    />
   );
 }
 

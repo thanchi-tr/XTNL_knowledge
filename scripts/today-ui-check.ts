@@ -311,6 +311,10 @@ import {
   goalRescheduledNotice,
 } from "../src/components/today/board-ui";
 import { GoalsStrip } from "../src/components/today/GoalsStrip";
+import { OffBoardLine } from "../src/components/today/OffBoardLine";
+import { SheetSay, hasSay } from "../src/components/today/SheetSay";
+import { closeDraftKey, parseCloseDraft, useCloseDraft } from "../src/components/today/close-draft";
+import { mountHooks, onDevice } from "./_hooks";
 import { GOAL_ALREADY_CLOSED, type GoalPayout } from "../src/lib/goals";
 import {
   AIM_FIRST,
@@ -3268,8 +3272,8 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
     boardSrc.indexOf('{elsewhere != null && elsewhere !== false && <div className="o2">{elsewhere}</div>}') >= 0 &&
       boardSrc.indexOf('{elsewhere != null && elsewhere !== false && <div className="o2">{elsewhere}</div>}') < boardSrc.indexOf('<div className="o2 ask-host">') &&
       boardSrc.indexOf('<div className="o2 ask-host">') < boardSrc.indexOf('<div className="c2"') &&
-      /<PlanCard[\s\S]*?yesterdayOpen=\{yesterdayOpenCount\}\s*onYesterday=\{\(\) => setYesterdayOpen\(true\)\}/.test(boardSrc) &&
-      /onCapacity=\{\(\) => setCapacityOpen\(true\)\}/.test(boardSrc)
+      /<PlanCard[\s\S]*?yesterdayOpen=\{yesterdayOpenCount\}\s*onYesterday=\{\(\) => openFresh\(setYesterdayOpen\)\}/.test(boardSrc) &&
+      /onCapacity=\{\(\) => openFresh\(setCapacityOpen\)\}/.test(boardSrc)
   );
   check(
     "sections: the page computes the strip from what it already loads (the board's due count, this week's open quests, the ready encounters, the Body section's weigh-in) and hands it to the board as a slot, none when empty",
@@ -5859,6 +5863,106 @@ asyncChecks.push(
     html.slice(0, 900)
   );
   check("P32 card on Today: no rate, no target, no '%' (D17: the audit's alone)", !/%|\b85\b/.test(html.replace(/Week of 26 Oct/, "")));
+}
+
+// ── A task off the board, a failure beside the tap, and nothing typed lost (review round 1, today-1 to today-6) ──
+{
+  const strip = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const boardSrc = strip(read("src/components/today/TodayBoard.tsx"));
+  const css = read("src/components/today/today.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const line = (p: Partial<Parameters<typeof OffBoardLine>[0]>) =>
+    renderToStaticMarkup(createElement(OffBoardLine, { templateId: "t1", title: "Dentist", when: "Tue 5 Jan", onRename: () => {}, onArchive: () => {}, ...p }));
+
+  // today-1: the lines of Anytime's three lists.
+  const shut = line({});
+  check("off the board: a line is one disclosure button, shut at first, and still the row a capture finds", /<li class="off-line" data-template-id="t1">/.test(shut) && /<button type="button" class="off-line-open r-open" aria-expanded="false">/.test(shut) && !shut.includes("Archive"));
+  const later = line({ initiallyOpen: true, onToday: () => {} });
+  const habit = line({ initiallyOpen: true });
+  check("off the board: a one-off opens to Move to today, Rename and Archive; a repeating task to Rename and Archive only", ["Move to today", "Rename", "Archive"].every((w) => later.includes(`>${w}</button>`)) && !habit.includes("today<") && ["Rename", "Archive"].every((w) => habit.includes(`>${w}</button>`)));
+  check("off the board: the line is a 44 px target", (cssValue(css, ".off-line-open", "min-height") ?? 0) >= 44 && (cssValue(css, ".t-step", "min-height") ?? 0) >= 44);
+  check(
+    "off the board: Deferred, Planned later and Coming up all draw it, with Move to today never on a repeating task",
+    (boardSrc.match(/<OffBoardLine/g) ?? []).length === 3 && (boardSrc.match(/\{\.\.\.offBoardOf\(/g) ?? []).length === 3 && /onToday: t && !ruleOf\(t\) \? \(\) => moveToToday\(t\) : undefined/.test(boardSrc) && /rescheduleTask\(t\.id, current\.today, REFRESH\)/.test(boardSrc)
+  );
+  check("off the board: its Archive is the board's own (a must waits its seven days)", /onArchive: \(\) => t && archive\(t\)/.test(boardSrc) && /function archive\(t: BoardTemplate\) \{[\s\S]*?ruleChangeOf\(t, \{ archived: true \}, ruleCtx\(\)\)[\s\S]*?remove\(/.test(boardSrc));
+  check(
+    "tomorrow: every move goes through moveRows, which keeps where each task stood and offers one Undo for the batch",
+    (boardSrc.match(/rescheduleTask\([^\n]*"tomorrow"/g) ?? []).length === 1 &&
+      /was: \{ dueDay: t\.dueDay, dueKind: t\.dueKind, planDay: t\.planDay \?\? null \}/.test(boardSrc) &&
+      /const rollAll = \(\) => moveRows\(/.test(boardSrc) &&
+      (boardSrc.match(/key: "today-moved"/g) ?? []).length === 1 &&
+      /undoMoveTask\(it\.templateId, it\.was, REFRESH\)/.test(boardSrc)
+  );
+
+  // today-2: a failure is said where the tap was.
+  check("failure: with no sheet open it is a toast too, beside the card, and goes with the error", /if \(!error \|\| sheetOpen\) return;\s*const id = pushToast\(\{ key: "today-error", body: error,[\s\S]*?return \(\) => dismissToast\(id\);\s*\}, \[error, sheetOpen\]\);/.test(boardSrc) && boardSrc.includes('data-kind="error"'));
+  check(
+    "failure: the Inbox, Close the day, Capacity and Record yesterday sheets each say their own",
+    ["\\{\\.\\.\\.sayIn\\(inboxOpen\\)\\}", "\\{\\.\\.\\.sayIn\\(closeOpen\\)\\}", "<SheetSay \\{\\.\\.\\.capacitySay\\}", "<SheetSay \\{\\.\\.\\.yesterdaySay\\}"].every((x) => new RegExp(x).test(boardSrc)) &&
+      ["InboxSheet", "CloseDaySheet"].every((f) => /<div className="sheet-say-foot">\s*<SheetSay error=\{error\} notice=\{notice\} undo=\{undo\} \/>/.test(read(`src/components/today/${f}.tsx`))) &&
+      /error=\{inboxOpen \? error : null\}/.test(read("src/components/home/WeekReview.tsx"))
+  );
+  const said = renderToStaticMarkup(createElement(SheetSay, { error: "It failed.", notice: "It worked." }));
+  check("failure: a sheet says the error before any notice, as an alert, and draws nothing with nothing to say", /role="alert"[^>]*>It failed\.</.test(said) && !said.includes("It worked.") && !hasSay({}) && hasSay({ notice: "x" }));
+  check("failure: a sheet opened later never starts on an earlier tap's error", ["Inbox", "Capacity", "Yesterday", "Close", "TimeOff"].every((s) => boardSrc.includes(`openFresh(set${s}Open)`)));
+
+  // Nothing typed is lost.
+  check("typed: Close the day stays open until its line is saved, and clears it only then", /const closeDone = \(\) => \{[\s\S]*?saveReflection\(current\.today, clean, mood, REFRESH\),\s*\(\) => \{\s*draftClose\(\{ note: "", mood: null \}\);\s*setCloseOpen\(false\);/.test(boardSrc));
+  check(
+    "typed: that line is kept on the device for its own day, and only a real one comes back",
+    closeDraftKey("2026-10-01") !== closeDraftKey("2026-10-02") &&
+      JSON.stringify(parseCloseDraft('{"note":"Good","mood":4}')) === '{"note":"Good","mood":4}' &&
+      [null, "", "x", "[]", "7", '{"note":"","mood":null}', '{"mood":9}'].every((r) => parseCloseDraft(r) === null)
+  );
+  onDevice((store) => {
+    store.set(closeDraftKey("2026-10-03"), '{"note":"Kept","mood":2}');
+    const line = mountHooks((p: { day: string }) => useCloseDraft(p.day), { day: "2026-10-01" }, () => null);
+    const now = () => line.tree() as ReturnType<typeof useCloseDraft>;
+    now()[1]({ note: "Long day", mood: 4 });
+    const typed = [now()[0], store.has(closeDraftKey("2026-10-01"))];
+    line.render({ day: "2026-10-02" });
+    const next = now()[0];
+    now()[1]({ ...next, mood: 3 });
+    const stored = store.get(closeDraftKey("2026-10-02"));
+    line.render({ day: "2026-10-03" });
+    check(
+      "typed: when the board moves to a new day the line and mood become that day's own, or empty; yesterday's are never kept under it",
+      JSON.stringify([typed, next, stored, now()[0]]) === JSON.stringify([[{ note: "Long day", mood: 4 }, true], { note: "", mood: null }, '{"note":"","mood":3}', { note: "Kept", mood: 2 }]) && /const \[\{ note, mood \}, draftClose\] = useCloseDraft\(data\.today\);/.test(boardSrc),
+      JSON.stringify([typed, next, stored, now()[0]])
+    );
+    line.unmount();
+  });
+  check("typed: a name that did not save opens the drawer's editor again with it; a minimum stays in its form", /onRename\(clean, \(\) => \{\s*setTitle\(clean\);\s*setEditing\(true\);/.test(read("src/components/today/TaskDrawer.tsx")) && /onAddMinimum\(clean, \(\) => \{\s*setAdding\(false\);/.test(read("src/components/today/MissPrompt.tsx")));
+  check(
+    "lost connection: the drawer's loads and saves all go through reach() (today-3)",
+    ["src/components/task-style/TaskMonth.tsx", "src/components/task-style/MonthDoneCard.tsx", "src/components/task-style/TaskStylePicker.tsx", "src/components/today/StepsEditor.tsx", "src/components/today/CompetencyLink.tsx"].every((f) => /reach\(/.test(read(f)) && !/(?<!=> )\b(?:load|save)\([^)]*\)\.then|await (?:save|load|call)\(/.test(read(f))) &&
+      /if \(!res\.ok\) \{\s*setShown\(before\);/.test(read("src/components/task-style/TaskStylePicker.tsx"))
+  );
+
+  // today-4 and today-6: goals.
+  const goals = fixtureRoadmapBoard().goals;
+  const strip4 = renderToStaticMarkup(createElement(GoalsStrip, { goals, busy: false, onProgress: () => {}, launched: true, onClose: () => {}, onReschedule: () => {}, onRename: () => {}, onArchive: () => {} }));
+  const all = Object.values(goals).flat();
+  check("goals: Edit (Rename and Archive) on every goal but a roadmap's", all.some((g) => g.metric === "ROADMAP") && (strip4.match(/aria-label="Edit /g) ?? []).length === all.filter((g) => g.metric !== "ROADMAP").length);
+  check("goals: +1 offers an Undo that takes back that very tap, on Today and in the weekly review", [boardSrc, read("src/components/home/WeekReview.tsx")].every((s) => /goalProgress\(goalId, 1, \{ \.\.\.REFRESH, opId \}\)/.test(s) && /undoGoalProgress\(goalId, opId, REFRESH\)/.test(s)));
+  const empty = renderToStaticMarkup(createElement(GoalsStrip, { goals: { SHORT: [], MID: [], LONG: [] }, busy: false, onProgress: () => {} }));
+  check("goals: with none, Today points to Brain › Goals for something to learn", empty.includes('href="/library/goals"') && empty.includes("Brain › Goals"));
+
+  // today-5 and the day's turn.
+  check("yesterday: 'Did it yesterday' waits for its own answer, in the drawer and in the sheet", /yesterdayBusy=\{!!yesterdayWrites\[row\.template\.id\]\}/.test(boardSrc) && /disabled=\{busyTemplates\.has\(r\.template\.id\) \|\| !!yesterdayWrites\[r\.template\.id\]\}/.test(boardSrc) && /yesterdayBlocked \|\| !!props\.yesterdayBusy/.test(read("src/components/today/TaskDrawer.tsx")));
+  check(
+    "day turn: Today asks the server before it loads the new day, on a wake, a reconnect or a tap, and a tap offline is told so (today-3)",
+    /const up = await serverAnswers\(\);\s*askingDay\.current = false;\s*if \(up\) router\.refresh\(\);\s*else if \(tapped\) setNotice\(/.test(boardSrc) &&
+      /if \(boardDayEnded\(dataRef\.current\.today, now\)\) void loadNewDay\(false\);/.test(boardSrc) &&
+      boardSrc.includes('window.addEventListener("online", onVisible)') &&
+      (boardSrc.match(/void loadNewDay\(true\)/g) ?? []).length === 2 &&
+      !/onClick=\{\(\) => router\.refresh\(\)\}/.test(boardSrc)
+  );
+  check(
+    "two quick taps: a saved tap holds the board until its own answer's props, even when an earlier tap's just landed (today-6)",
+    /if \(reflected\(dataRef\.current, next\)\) return \[\];\s*return \[\{ op: next, settled: true \}\];/.test(boardSrc) && /if \(kept\) steps\[s\] = \{ done, settled: true \};/.test(boardSrc) && !/=== p\.base|=== base/.test(boardSrc)
+  );
+  check("day turn: Habits, the week page and the weekly review move on at 04:00", ["habits", "week"].every((p) => read(`src/app/today/${p}/page.tsx`).includes("<DayTurn day={today} />")) && /useDayTurn\(today, inboxOpen \|\| pending/.test(read("src/components/home/WeekReview.tsx")));
 }
 
 // The async checks (withMoments) settle before the tally.

@@ -82,6 +82,8 @@ import {
   type WorkOrderFields,
   type WorkOrderRow,
 } from "../src/lib/work-orders-server";
+import { createOrderFromDealCore, type DealDb, type OrderFromDealDeps } from "../src/lib/deals-server";
+import { newRowId } from "../src/lib/work-once";
 import { dateColumn, keyOfDateColumn, todayKey } from "../src/lib/life-day";
 import { WORK_BOARD_ARCHIVED, WORK_BOARD_GONE, workBoardIdOf } from "../src/lib/work-boards";
 import { activeSub, captureModeOf, sectionOf, titleFor, workSubsOf } from "../src/components/shell/nav";
@@ -280,8 +282,9 @@ class FakeOrders implements WorkOrderDb {
     const p = this.people.find((x) => x.userId === userId && x.boardId === boardId && x.archivedAt === null && x.number.toLowerCase() === number.toLowerCase());
     return p ? { id: p.id, number: p.number, name: p.name, phone: p.phone } : null;
   }
-  async createOrder(userId: string, boardId: string, f: WorkOrderFields) {
-    const row: WorkOrderRow = { id: `wo${++this.seq}`, userId, boardId, ...f, archivedAt: null, createdAt: new Date(Date.UTC(2026, 9, 1) + this.seq * 1000) };
+  async createOrder(userId: string, boardId: string, f: WorkOrderFields, given?: string | null) {
+    if (given && this.rows.some((x) => x.id === given)) throw Object.assign(new Error("Unique constraint failed"), { code: "P2002" });
+    const row: WorkOrderRow = { id: given ?? `wo${++this.seq}`, userId, boardId, ...f, archivedAt: null, createdAt: new Date(Date.UTC(2026, 9, 1) + this.seq * 1000) };
     this.rows.push(row);
     this.writes++;
     return { ...row };
@@ -417,6 +420,42 @@ async function cores() {
   const dId = idOf(dated);
   await setOrderedCore(U, dId, true, later, db);
   check("tick: a dated line keeps its date", keyOfDateColumn(row(dId).date as Date) === "2026-10-20" && row(dId).ordered);
+
+  // The tick's Undo on a line that had no date: the date the tick gave it goes too.
+  row(ndId).date = null;
+  await setOrderedCore(U, ndId, true, later, db);
+  await setOrderedCore(U, ndId, false, new Date(later.getTime() + 86_400_000), db, true);
+  check("tick, Undo: a line that had no date has none again (Undo the next day too)", !row(ndId).ordered && row(ndId).orderedAt === null && row(ndId).date === null);
+  await setOrderedCore(U, ndId, true, later, db);
+  row(ndId).date = dateColumn("2026-10-30");
+  await setOrderedCore(U, ndId, false, later, db, true);
+  check("tick, Undo: a date picked since the tick stays", keyOfDateColumn(row(ndId).date as Date) === "2026-10-30");
+  row(ndId).date = dateColumn(today);
+
+  // A Won deal's order is its own customer's, by their row: archived since, their number may be another's by now.
+  db.people.push(
+    { id: "cu1042", userId: U, boardId: "bOn", number: "1042", name: "Jane Lee", phone: "0400 111 222", archivedAt: at(2026) },
+    { id: "cuNew", userId: U, boardId: "bOn", number: "1042", name: "Someone Else", phone: "0499 999 999", archivedAt: null }
+  );
+  const jane = db.people.find((p) => p.id === "cu1042")!;
+  const deal: { orderId: string | null } = { orderId: null };
+  const dealDb = {
+    deal: async () => ({ id: "dl1", userId: U, boardId: "bOn", stage: "WON", archivedAt: null, orderId: deal.orderId, order: null, customer: { ...jane }, board: { id: "bOn", userId: U, name: "Acme", archivedAt: null, crmOn: true, ordersOn: true } }),
+    setDealOrder: async (_u: string, _d: string, o: string) => ((deal.orderId = o), 1),
+  } as unknown as DealDb;
+  const real: OrderFromDealDeps = { addOrder: (u, b, i, n, o) => addOrderCore(u, b, i, n, db, o) };
+  const orderRow = newRowId();
+  const count = db.rows.length;
+  const fromDeal = await createOrderFromDealCore(U, "dl1", { item: "Fibre", name: "", contact: "", customer: "1042" }, now, dealDb, real, orderRow);
+  check("order from a deal: linked to the deal's own customer, archived since, never to the one who has their old number", fromDeal.ok && row(orderRow).customerId === "cu1042" && row(orderRow).name === "Jane Lee" && row(orderRow).contact === "0400 111 222", JSON.stringify(fromDeal));
+  const fromDeal2 = await createOrderFromDealCore(U, "dl1", { item: "Fibre 100", name: "Jane Lee", contact: "", customer: "1042" }, now, dealDb, real, orderRow);
+  check("order from a deal sent twice: one line, still that customer's, with what was typed last", fromDeal2.ok && db.rows.length === count + 1 && row(orderRow).item === "Fibre 100" && row(orderRow).customerId === "cu1042" && deal.orderId === orderRow, JSON.stringify(fromDeal2));
+  const twice = newRowId();
+  await addOrderCore(U, "bOn", { item: "Pens", name: "Jo" }, now, db, { id: twice });
+  await addOrderCore(U, "bOn", { item: "Pens, blue", name: "Jo" }, now, db, { id: twice });
+  check("a line sent twice under one id is added once", db.rows.length === count + 2 && row(twice).item === "Pens, blue");
+  db.rows = db.rows.filter((r) => r.id !== twice && r.id !== orderRow);
+  db.people = db.people.filter((p) => p.id !== "cu1042" && p.id !== "cuNew");
 
   // Archive and restore.
   eq("archive: ok, and again ok", [await archiveOrderCore(U, dId, now, db), await archiveOrderCore(U, dId, now, db)], [{ ok: true, value: { id: dId } }, { ok: true, value: { id: dId } }]);
@@ -555,12 +594,13 @@ function wiring() {
   check("list: the contact is a tel: or mailto: link (contactLinkOf), else words", /const link = o\.contact \? contactLinkOf\(o\.contact\) : null;/.test(view) && /<a className="ord-contact" href=\{link\.href\}/.test(view));
   check("list: the date in words (orderDateLabel), overdue lines marked", /orderDateLabel\(o\.date, today, o\.ordered\)/.test(view) && /data-overdue=\{overdue \? "" : undefined\}/.test(view));
   check("list: the filters are a radio group of To order · Ordered · All with counts, To order first", /useState<OrderFilter>\("todo"\)/.test(view) && /ORDER_FILTERS\.map\(\(f\) => \(\s*<label key=\{f\} className="ord-filter">\s*<input\s+type="radio"/.test(view) && /<span className="ord-n">\{counts\[f\]\}<\/span>/.test(view));
-  check("list: a tick shows at once (useOptimistic) and offers Undo; Archive offers Undo (restoreWorkOrder)", /useOptimistic\(orders,/.test(view) && /setWorkOrderOrdered\(o\.id, ordered, \{ refresh: true \}\)/.test(view) && /label: "Undo", onAction: \(\) => undo\(\(\) => setWorkOrderOrdered\(o\.id, false, \{ refresh: true \}\)\)/.test(view) && /title: "Order archived"[\s\S]*?label: "Undo", onAction: \(\) => undo\(\(\) => restoreWorkOrder\(o\.id, \{ refresh: true \}\)\)/.test(view));
+  check("list: a tick shows at once (useOptimistic) and offers Undo; Archive offers Undo (restoreWorkOrder)", /useOptimistic\(orders,/.test(view) && /setWorkOrderOrdered\(o\.id, ordered, \{ refresh: true \}\)/.test(view) && /label: "Undo", onAction: \(\) => undo\(\(\) => setWorkOrderOrdered\(o\.id, false, \{ refresh: true, undated: o\.date === null \}\)\)/.test(view) && /title: "Order archived"[\s\S]*?label: "Undo", onAction: \(\) => undo\(\(\) => restoreWorkOrder\(o\.id, \{ refresh: true \}\)\)/.test(view));
   check("list: Add order opens the sheet dated today; an empty list invites the first order", /initial: \{ item: "", name: "", contact: "", date: today, ordered: false, customer: "" \}/.test(view) && /Nothing on the order list yet/.test(view));
   check("list: the Customer ID field only where the tab keeps a customer list (or the line is linked)", /customerField=\{board\.crmOn \|\| Boolean\(sheet\.order\?\.customer\)\}/.test(view));
   const sheet = code("src/components/orders/OrderSheet.tsx");
   check("sheet: a date field and the Ordered switch; every field checked with the server's clean*", /type="date"/.test(sheet) && /<Switch checked=\{v\.ordered\}/.test(sheet) && ["cleanOrderItem(", "cleanOrderName(", "cleanOrderContact(", "cleanOrderDate(", "cleanOrderCustomer("].every((c) => sheet.includes(c)));
-  check("sheet: a typed customer ID that matches fills a blank name and contact; an unknown one is said", /matchOrderCustomer\(customers, value\)/.test(sheet) && /if \(!name\.trim\(\) \|\| \(was && name === was\.name\)\) name = now\.name;/.test(sheet) && /orderCustomerUnknown\(customer\.value\)/.test(sheet));
+  check("sheet: a typed customer ID that matches fills a blank name and contact; an unknown one is said", /matchOrderCustomer\(customers, value\)/.test(sheet) && /if \(!name\.trim\(\) \|\| \(was && name === was\.name\)\) name = now\.name;/.test(sheet) && /orderCustomerUnknown\(customer\.value\)/.test(sheet) && /setV\(\(x\) => fillFromCustomer\(x, value, customers\)\)/.test(sheet));
+  check("sheet: what is typed is kept until it is saved (each line its own), dropped on a save and on Cancel", /useWorkDraft<OrderForm>\(draftKey, /.test(sheet) && /\} else draft\.discard\(\);/.test(sheet) && /draft\.discard\(\);\s*onClose\(\);/.test(sheet) && /draftKey=\{sheet\.order \? `order:\$\{sheet\.order\.id\}` : `order-new:\$\{board\.id\}`\}/.test(view));
 
   // The work frame (2026-10-20; it replaced the tab card): Orders in its sub-navigation, the switch in its menu.
   const slot = code("src/components/work/WorkHeaderSlot.tsx");
@@ -633,6 +673,29 @@ async function render() {
   };
   try {
     const { OrdersView } = await import("../src/components/orders/OrdersView");
+    const { fillFromCustomer } = await import("../src/components/orders/OrderSheet");
+    const jane = { id: "c1", number: "1042", name: "Jane", phone: "0400 000 001" };
+    const bob = { id: "c2", number: "1043", name: "Bob", phone: null };
+    const blank = { item: "", name: "", contact: "", date: "", ordered: false, customer: "", filledBy: null };
+    const typing = (from: typeof blank | ReturnType<typeof fillFromCustomer>, ids: string[]) => ids.reduce((x, id) => fillFromCustomer(x, id, [jane, bob]), from as ReturnType<typeof fillFromCustomer>);
+    const said = (x: ReturnType<typeof fillFromCustomer>) => [x.customer, x.name, x.contact];
+    eq(
+      "sheet: a corrected ID (1042, 104, 1043) swaps the first customer's name and phone for the second's; words typed by hand stay; an edit's own customer counts as the one that filled it",
+      [
+        said(typing(blank, ["1", "10", "104", "1042"])),
+        said(typing(blank, ["1042", "104", "1043"])),
+        said(typing({ ...typing(blank, ["1042"]), name: "Jane's sister" }, ["104", "1043"])),
+        said(typing({ ...blank, customer: "1042", name: "Jane", contact: "0400 000 001", filledBy: jane }, ["104", "", "1043"])),
+        said(typing(blank, ["1042", "104", "9"])),
+      ],
+      [
+        ["1042", "Jane", "0400 000 001"],
+        ["1043", "Bob", ""],
+        ["1043", "Jane's sister", ""],
+        ["1043", "Bob", ""],
+        ["9", "Jane", "0400 000 001"],
+      ]
+    );
     const { OrdersGate } = await import("../src/components/orders/OrdersGate");
     const { CustomerOrders } = await import("../src/components/orders/CustomerOrders");
     const T = "2026-10-14";

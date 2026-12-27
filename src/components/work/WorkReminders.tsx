@@ -13,6 +13,10 @@
  * "3 due · Next: <title>" (the actions act on the next one). With it, a soft sound and a short haptic, by this
  * device's own Settings › Feedback choices (on by default; silent in Still), and no movement unless motion is Full.
  *
+ * It leaves as soon as its task is no longer due: each answer from the server takes out what was done, moved or
+ * archived somewhere else (another device, the Agenda behind it), and an action made on this page asks at once
+ * (tasks-changed.ts). A failed or offline read changes nothing.
+ *
  * Once per device per due time: each task's id@dueAt is recorded in localStorage (BANNER_STORAGE_KEY; every read and
  * write in try/catch, pruned after a few days) when it shows, so a reload or another page never shows it twice, and a
  * snoozed or moved task (a new dueAt) shows again. It never marks a reminder sent: that is the push dispatcher's.
@@ -36,9 +40,12 @@ import {
 } from "@/lib/scheduled-tasks";
 import { DEVICE_PREFS_STORAGE_KEY, PREFS_STORAGE_KEY, readStoredPrefs } from "@/lib/celebration-types";
 import { motionLevel } from "@/lib/motion";
+import { reach } from "@/lib/reach";
 import { Icon } from "@/components/ui/Icon";
 import { pushToast } from "@/components/ui/toast-store";
 import { ChannelGlyph } from "./ChannelGlyph";
+import { TASKS_CHANGED } from "./tasks-changed";
+import { undo } from "./undo";
 import "./reminders.css";
 
 export const DUE_ROUTE = "/api/scheduled/due";
@@ -105,13 +112,10 @@ function chimeOnce(): void {
   }
 }
 
-type Result<T> = { ok: true; value: T } | { ok: false; error: string };
-async function call<T>(fn: () => Promise<Result<T>>): Promise<Result<T>> {
-  try {
-    return await fn();
-  } catch {
-    return { ok: false, error: "Couldn't reach the server. Try again." };
-  }
+/** The banner's tasks after an answer: only the ones still due as they were, in their newest words. */
+export function stillDue(stack: readonly BannerTask[], tasks: readonly BannerTask[]): BannerTask[] {
+  const now = new Map(tasks.map((t) => [bannerKeyOf(t), t]));
+  return stack.flatMap((t) => now.get(bannerKeyOf(t)) ?? []);
 }
 
 export function WorkReminders() {
@@ -119,7 +123,8 @@ export function WorkReminders() {
   const [stack, setStack] = useState<BannerTask[]>([]);
   const [tick, setTick] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [line, setLine] = useState<string | null>(null);
+  /** Why the last action on a task failed: said under that task only. */
+  const [line, setLine] = useState<{ id: string; text: string } | null>(null);
   const [fresh, setFresh] = useState(false);
   /** The clock the banner's words read (the server's, learnt from each answer), set when a task joins it. */
   const [clock, setClock] = useState(0);
@@ -135,13 +140,16 @@ export function WorkReminders() {
         const server = Date.parse(body.nowIso);
         if (Number.isFinite(server)) skew.current = server - Date.now();
       }
-      setTasks(Array.isArray(body.tasks) ? body.tasks : []);
+      const list = body.tasks;
+      if (!Array.isArray(list)) return;
+      setTasks(list);
+      setStack((s) => (s.length > 0 ? stillDue(s, list) : s));
     } catch {
       /* offline: keep what we have; the next poll asks again */
     }
   }, []);
 
-  // The read: now, every minute while visible, and whenever the page comes back.
+  // The read: now, every minute while visible, whenever the page comes back, and after a task changes on this page.
   useEffect(() => {
     const first = window.setTimeout(() => void load(), 0);
     const poll = window.setInterval(() => void load(), BANNER_POLL_MS);
@@ -149,11 +157,13 @@ export function WorkReminders() {
       if (document.visibilityState === "visible") void load();
     };
     window.addEventListener("focus", onBack);
+    window.addEventListener(TASKS_CHANGED, onBack);
     document.addEventListener("visibilitychange", onBack);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(poll);
       window.removeEventListener("focus", onBack);
+      window.removeEventListener(TASKS_CHANGED, onBack);
       document.removeEventListener("visibilitychange", onBack);
     };
   }, [load]);
@@ -203,23 +213,23 @@ export function WorkReminders() {
 
   function done(t: BannerTask) {
     setBusy(true);
-    void call(() => doneScheduledTask(t.id, null, { refresh: true })).then((res) => {
+    void reach(() => doneScheduledTask(t.id, null, { refresh: true })).then((res) => {
       setBusy(false);
       if (!res.ok) {
-        setLine(res.error);
+        setLine({ id: t.id, text: res.error });
         return;
       }
       drop(t.id);
-      pushToast({ key: `st-done-${t.id}`, title: "Done", body: t.title, holdMs: 10_000, action: { label: "Undo", onAction: () => void call(() => reopenScheduledTask(t.id, null, { refresh: true })) } });
+      pushToast({ key: `st-done-${t.id}`, title: "Done", body: t.title, holdMs: 10_000, action: { label: "Undo", onAction: () => undo(() => reopenScheduledTask(t.id, null, { refresh: true })) } });
     });
   }
 
   function snooze(t: BannerTask) {
     setBusy(true);
-    void call(() => snoozeScheduledTask(t.id, "10min", { refresh: true })).then((res) => {
+    void reach(() => snoozeScheduledTask(t.id, "10min", { refresh: true })).then((res) => {
       setBusy(false);
       if (!res.ok) {
-        setLine(res.error);
+        setLine({ id: t.id, text: res.error });
         return;
       }
       drop(t.id);
@@ -240,7 +250,7 @@ export function WorkReminders() {
               <span className="wrm-eyebrow">{stack.length > 1 ? "Scheduled tasks" : "Scheduled task"} · {head.boardName}</span>
               <b className="wrm-title">{bannerHeadOf(stack)}</b>
               <span className="wrm-meta">{bannerMetaOf(head, new Date(clock))}</span>
-              {line && <span className="wrm-line">{line}</span>}
+              {line?.id === head.id && <span className="wrm-line">{line.text}</span>}
             </div>
             <button type="button" className="wrm-x" onClick={() => setStack([])} aria-label={stack.length > 1 ? "Dismiss these reminders" : "Dismiss this reminder"}>
               <Icon name="x" />

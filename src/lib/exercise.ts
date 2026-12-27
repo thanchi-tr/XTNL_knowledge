@@ -1755,6 +1755,8 @@ export const SESSION_RECORD_COPY = {
   RECORD: "A record · it pays nothing",
   /** D12's trade-off, said on the card: a record kind writes nothing to Move, the BODY quest or the run by itself. */
   LINK_HINT: "Link it to a habit to count it",
+  /** With no habit to offer (no "Counts as" chip is drawn): where one would come from. */
+  NO_LINK: "It can count when an exercise habit is due today on Today.",
   /** The form's line for a record kind, before it is saved (no "Counts as" habit offered). */
   NOTE: "Kept as a record. Only walks pay XP for now.",
   /** The same, with "Counts as" offered: the habit's tick is what pays, at its usual price. */
@@ -1794,6 +1796,14 @@ export function sessionLoggedLineOf(
   if (link?.kind === "ALREADY") return `${logged} ${link.title} was ticked already today · this pays nothing more`;
   if (link?.kind === "NOT_COUNTED") return `${logged} A record · not counted as the habit: ${link.error.replace(/\.$/, "")}`;
   return `${logged} ${SESSION_RECORD_COPY.RECORD}`;
+}
+
+/**
+ * A resend after a lost answer whose figures were changed in between (exercise-server `differs`): what is stored, and
+ * the one way to change it. The typed fields are kept beside it.
+ */
+export function savedFirstLineOf(s: Parameters<typeof sessionRecordLineOf>[0]): string {
+  return `Your first try was saved. ${sessionRecordLineOf(s)} To change it, delete it below, then log it again.`;
 }
 
 /** '1 run', '2 games', '3 HIIT sessions': a count of a kind's sessions, in the kind's own noun. */

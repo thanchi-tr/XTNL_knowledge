@@ -480,7 +480,7 @@ const run = (f: Fake, batch: Partial<HcBatch>, env: Record<string, string> = LIV
   const ex = code("src/lib/exercise-server.ts");
   check(
     "logWalkCore: a Health Connect walk's session and its INGEST row are one transaction (the session's id minted first); a raced key is HC_WALK_INGESTED",
-    /const row = opts\.ingest \? await createIngested\(userId, data, v\.day, opts\.ingest, now\) : await prisma\.exerciseSession\.create\(\{ data, select: SESSION_SELECT \}\);/.test(ex) &&
+    /const row = opts\.ingest \? await createIngested\(userId, data, v\.day, opts\.ingest, now\) : await createTypedWalk\(data, clientId\);/.test(ex) &&
       /const id = globalThis\.crypto\.randomUUID\(\);\s*const event = ingestEventInput\(id, day, receipt, now\);/.test(ex) &&
       /await prisma\.\$transaction\(\[prisma\.exerciseSession\.create\(\{ data: \{ \.\.\.data, id \}, select: SESSION_SELECT \}\), activityOp\(userId, event\)\]\);/.test(ex) &&
       /if \(opts\.ingest && isDuplicateActivity\(err\)\) return \{ ok: false, error: HC_WALK_INGESTED \};/.test(ex)
@@ -497,8 +497,8 @@ const run = (f: Fake, batch: Partial<HcBatch>, env: Record<string, string> = LIV
   );
   const action = code("src/app/actions/exercise.ts");
   check(
-    "Train › Exercise passes only countsAs (never ingest or recordOnly): a walk typed by hand writes and pays exactly as before, unless Health Connect already brought it in",
-    /return logWalkMomentsCore\(userId, input, new Date\(\), \{ countsAs \}\);/.test(action) && !/ingest|recordOnly/.test(action)
+    "Train › Exercise passes only countsAs and its save key (never ingest or recordOnly): a walk typed by hand writes and pays exactly as before, unless Health Connect already brought it in",
+    /return logWalkMomentsCore\(userId, input, new Date\(\), \{ countsAs, clientId \}\);/.test(action) && !/ingest|recordOnly/.test(action)
   );
   const srv = code("src/lib/health-ingest-server.ts");
   check(

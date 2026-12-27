@@ -77,16 +77,10 @@ export function DealsView({ board, deals, today }: { board: DealsBoardView; deal
         )}
       </section>
 
-      {sheets.error && (
-        <p className="crm-error" role="alert">
-          {sheets.error}
-        </p>
-      )}
-
       {deals.length === 0 ? (
         <section className="card crm-empty" aria-label="No deals yet">
           <h2>No deals yet</h2>
-          <p>Add a deal: what it is, what it is worth and where it stands (New, Quoted, Won or Lost). A won deal becomes an order in one tap.</p>
+          <p>Add a deal: what it is, what it is worth and where it stands (New, Quoted, Won or Lost). You can turn a won deal into an order.</p>
           <Button variant="primary" icon="plus" onClick={() => sheets.openNew()} aria-haspopup="dialog">
             Add the first deal
           </Button>
@@ -112,6 +106,7 @@ export function DealsView({ board, deals, today }: { board: DealsBoardView; deal
                         today={today}
                         boardId={board.id}
                         busy={sheets.busy === d.id}
+                        problem={sheets.problemOf(d.id)}
                         onEdit={() => sheets.openEdit(d)}
                         onMove={(to) => sheets.move(d, to)}
                         onCreateOrder={() => (board.ordersOn ? sheets.openOrder(d) : sheets.openEdit(d))}

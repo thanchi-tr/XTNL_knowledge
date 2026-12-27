@@ -150,7 +150,8 @@ export interface OrderedState {
 /**
  * A line ticked (ordered) or unticked. Ticked: orderedAt is now (an already
  * ticked line keeps its own), and a line with no date takes today. Unticked:
- * orderedAt is cleared; the date stays.
+ * orderedAt is cleared; the date stays (the tick's own Undo takes back a date
+ * it gave: work-orders-server setOrderedCore).
  */
 export function orderedPatch(prev: OrderedState, ordered: boolean, now: Date, today: DayKey): OrderedState {
   if (ordered) return { ordered: true, orderedAt: prev.ordered && prev.orderedAt ? prev.orderedAt : now, date: prev.date ?? today };

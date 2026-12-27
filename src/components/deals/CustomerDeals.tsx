@@ -33,11 +33,6 @@ export function CustomerDeals({
           Add deal
         </Button>
       </div>
-      {sheets.error && (
-        <p className="crm-error" role="alert" style={{ padding: "0 14px" }}>
-          {sheets.error}
-        </p>
-      )}
       {deals === null ? (
         <p className="crm-sec-note">Their deals couldn&apos;t be read. Try again in a moment.</p>
       ) : deals.length === 0 ? (
@@ -53,6 +48,7 @@ export function CustomerDeals({
               showCustomer={false}
               showStage
               busy={sheets.busy === d.id}
+              problem={sheets.problemOf(d.id)}
               onEdit={() => sheets.openEdit(d)}
               onMove={(to) => sheets.move(d, to)}
               onCreateOrder={() => (board.ordersOn ? sheets.openOrder(d) : sheets.openEdit(d))}

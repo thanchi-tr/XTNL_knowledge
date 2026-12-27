@@ -9,6 +9,7 @@
 import { useEffect, useId, useState, type FocusEvent, type MouseEvent } from "react";
 import type { DayKey } from "@/lib/life-day";
 import { WEEKDAY_INITIALS, monthGridOf, monthKeyOf, monthLabelOf, shiftMonth, type MonthDoneTask, type MonthKey } from "@/lib/task-style";
+import { reach } from "@/lib/reach";
 import { monthDone } from "@/app/actions/task-style";
 import { TaskIcon } from "./TaskIcon";
 
@@ -36,7 +37,7 @@ export function MonthDoneCard({
   useEffect(() => {
     if (data && data.month === month) return;
     let live = true;
-    load(month).then((res) => {
+    void reach(() => load(month)).then((res) => {
       if (!live) return;
       if (res.ok) {
         setData(res.value);
@@ -48,6 +49,11 @@ export function MonthDoneCard({
     };
   }, [month, data, load]);
 
+  /** Another month: what the last one could not load is not about it. */
+  const go = (by: number) => {
+    setError(null);
+    setMonth((m) => shiftMonth(m, by));
+  };
   const days = data && data.month === month ? data.days : null;
   const tally = new Map<string, { task: MonthDoneTask; n: number }>();
   for (const list of Object.values(days ?? {})) for (const t of list) tally.set(t.templateId, { task: t, n: (tally.get(t.templateId)?.n ?? 0) + 1 });
@@ -66,14 +72,14 @@ export function MonthDoneCard({
         Done this month
       </h2>
       <div className="tsk-month-h">
-        <button type="button" className="tsk-nav" aria-label="Previous month" onClick={() => setMonth((m) => shiftMonth(m, -1))}>
+        <button type="button" className="tsk-nav" aria-label="Previous month" onClick={() => go(-1)}>
           ‹
         </button>
         <span className="tsk-month-t">
           {monthLabelOf(month)}
-          <span className="t-meta"> · {days ? `${ticks} done` : "…"}</span>
+          <span className="t-meta"> · {days ? `${ticks} done` : error ? "not loaded" : "…"}</span>
         </span>
-        <button type="button" className="tsk-nav" aria-label="Next month" disabled={month >= current} onClick={() => setMonth((m) => shiftMonth(m, 1))}>
+        <button type="button" className="tsk-nav" aria-label="Next month" disabled={month >= current} onClick={() => go(1)}>
           ›
         </button>
       </div>
@@ -129,7 +135,11 @@ export function MonthDoneCard({
       ) : (
         days && <p className="t-meta" style={{ margin: 0 }}>Nothing ticked this month yet.</p>
       )}
-      {error && <p className="t-meta tsk-err">{error}</p>}
+      {error && (
+        <p className="t-meta tsk-err" role="alert">
+          {error}
+        </p>
+      )}
       {tip && (
         <span className="tsk-tip" role="tooltip" style={{ left: Math.max(8, tip.x), top: tip.y }}>
           {tip.text}

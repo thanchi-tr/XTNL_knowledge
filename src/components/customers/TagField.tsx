@@ -4,10 +4,11 @@
  * A customer's tags (Phase 2, crm.ts; the call backs' tag field, 781b49d CallBackSheet): the chosen ones as chips (a
  * tap removes one), a field where Enter or a comma adds what is typed (Backspace on an empty field takes the last off),
  * and the tab's recent tags offered beneath (those that start with what is typed first). Lowercase, ≤ TAG_MAX_CHARS
- * each, ≤ TAG_MAX. The parent holds both the tags and the typed text, so a save takes whatever is still typed too.
+ * each, ≤ TAG_MAX. A tap that takes its own button away (a tag removed, one added) leaves the focus in the field. The parent holds both the tags and the typed text, so a save takes whatever is still typed too.
  */
-import { TAG_LONG, TAG_MAX, TAG_MAX_CHARS, TAGS_MANY, normalizeTag, tagSuggestionsOf } from "@/lib/crm";
+import { TAG_MAX, TAG_MAX_CHARS, commitTags, tagSuggestionsOf } from "@/lib/crm";
 import { Icon } from "@/components/ui/Icon";
+import { focusSoon } from "@/components/work/focus";
 
 export function TagField({
   id,
@@ -32,40 +33,19 @@ export function TagField({
   const full = tags.length >= TAG_MAX;
   const suggestions = full ? [] : tagSuggestionsOf(recent, typed, tags);
 
-  /** Adds a tag (typed or tapped); says why when it cannot. */
-  function add(raw: string): boolean {
-    const t = normalizeTag(raw);
-    if (!t) return true;
-    if ([...t].length > TAG_MAX_CHARS) {
-      onError(TAG_LONG);
-      return false;
-    }
-    if (!tags.includes(t)) {
-      if (tags.length >= TAG_MAX) {
-        onError(TAGS_MANY);
-        return false;
-      }
-      onTags([...tags, t]);
-    }
-    onTyped("");
-    onError(null);
-    return true;
+  /** Adds what is typed or tapped, `rest` still being typed after it; what can't be a tag stays in the field, with why. */
+  function add(raw: string, rest = "") {
+    const r = commitTags(tags, raw);
+    if (r.tags.length !== tags.length) onTags(r.tags);
+    onTyped([r.typed, rest.trimStart()].filter(Boolean).join(", "));
+    // After onTags: a change of the tags clears the last line.
+    onError(r.error);
   }
 
   function onChange(v: string) {
     // A pasted 'nbn, vip' or a typed comma commits what came before it.
-    if (v.includes(",")) {
-      const parts = v.split(",");
-      const last = parts.pop() ?? "";
-      let next = [...tags];
-      for (const p of parts) {
-        const t = normalizeTag(p);
-        if (t && !next.includes(t) && [...t].length <= TAG_MAX_CHARS && next.length < TAG_MAX) next = [...next, t];
-      }
-      onTags(next);
-      onTyped(last);
-      return;
-    }
+    const comma = v.lastIndexOf(",");
+    if (comma >= 0) return add(v.slice(0, comma), v.slice(comma + 1));
     onTyped(v);
     onError(null);
   }
@@ -82,7 +62,15 @@ export function TagField({
         <ul className="crm-tags-on" aria-label="Their tags">
           {tags.map((t) => (
             <li key={t}>
-              <button type="button" className="crm-tag-x" onClick={() => onTags(tags.filter((x) => x !== t))} aria-label={`Remove the tag ${t}`}>
+              <button
+                type="button"
+                className="crm-tag-x"
+                onClick={() => {
+                  onTags(tags.filter((x) => x !== t));
+                  focusSoon(id);
+                }}
+                aria-label={`Remove the tag ${t}`}
+              >
                 {t}
                 <Icon name="x" />
               </button>
@@ -106,7 +94,7 @@ export function TagField({
           }
         }}
         placeholder={full ? `${TAG_MAX} tags: remove one to add another` : "vip, nbn, referral"}
-        maxLength={TAG_MAX_CHARS * 3}
+        maxLength={TAG_MAX * (TAG_MAX_CHARS + 2) * 2}
         autoComplete="off"
         autoCapitalize="none"
         enterKeyHint="enter"
@@ -116,7 +104,16 @@ export function TagField({
       {suggestions.length > 0 && (
         <div className="crm-tag-sugs" role="group" aria-label="This tab's recent tags">
           {suggestions.map((s) => (
-            <button key={s} type="button" className="crm-tag-sug" onClick={() => add(s)} aria-label={`Add the tag ${s}`}>
+            <button
+              key={s}
+              type="button"
+              className="crm-tag-sug"
+              onClick={() => {
+                add(s);
+                focusSoon(id);
+              }}
+              aria-label={`Add the tag ${s}`}
+            >
               {s}
             </button>
           ))}

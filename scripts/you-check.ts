@@ -96,12 +96,16 @@
  * It imports roadmap modules, so scripts/_no-model.ts comes first.
  */
 import "./_no-model";
+import { elementWhere, mountHooks, onDevice } from "./_hooks";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ATTRIBUTES, type AttributeScores } from "../src/lib/attributes";
 import { honestyProblem, type CelebrationEvent } from "../src/lib/celebration-types";
+import { UNREACHABLE, reach } from "../src/lib/reach";
+import { isFormOf, isText, readKept, writeKept, type DraftStorage } from "../src/components/home/useKeptDraft";
+import { ringLine, ringSeenOf } from "../src/components/home/StatsParts";
 import { NEUTRAL_MODIFIERS, unlockBlockers } from "../src/lib/skill-gates";
 import { SKILL_POOL, getSkill, type Skill } from "../src/lib/skill-pool";
 import { depthOf } from "../src/lib/skill-form";
@@ -2300,7 +2304,7 @@ async function carryOverChecks() {
     "danger zone: the counts line states the roadmaps, and the chosen scope's roadmap line shows with it",
     /countOf\(counts, "roadmaps", "roadmap", "roadmaps"\)/.test(danger) && /\{spec && roadmapLine && <p className="t-meta">\{roadmapLine\}<\/p>\}/.test(danger) && /const roadmapLine = scope \? roadmapResetLine\(scope, counts\) : null;/.test(danger)
   );
-  check("danger zone: an archived roadmap reads 'roadmaps archived' in the summary, with no minus (it is kept)", /roadmapsArchived: "roadmaps archived"/.test(danger) && /KEPT_KEYS\.has\(k\) \? "" : MINUS/.test(danger));
+  check("danger zone: an archived roadmap reads 'roadmaps archived' in the summary, with no minus (it is kept)", /roadmapsArchived: "roadmaps archived"/.test(codeOf(read("src/lib/reset-scopes.ts"))) && /RESET_DONE_LABEL\[k\]/.test(danger) && /KEPT_KEYS\.has\(k\) \? "" : MINUS/.test(danger));
 }
 
 /**
@@ -2961,6 +2965,167 @@ async function groundRulesChecks() {
   );
 }
 
+/** A failed save, a lost connection, a draft left behind and a day that turned: nothing typed is lost, and nothing untrue is said. */
+async function failureChecks() {
+  const eq = (name: string, got: unknown, want: unknown) => check(name, JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got));
+  const code = (f: string) => read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+  // you-2: an action that throws inside a transition takes the whole page with it, so each one goes through reach().
+  const throughReach: Record<string, number> = {
+    "src/components/home/CompetencyBoard.tsx": 6,
+    "src/components/home/AvatarEditor.tsx": 4,
+    "src/components/home/MallBoard.tsx": 4,
+    "src/components/home/StatsParts.tsx": 1,
+    "src/components/home/FieldFocusPanel.tsx": 1,
+    "src/components/skills/AttestationForm.tsx": 1,
+    "src/components/skills/EmblemDetail.tsx": 1,
+    "src/components/skills/LoadoutBar.tsx": 2,
+    "src/components/skills/LoadoutGrid.tsx": 2,
+    "src/components/skills/UnlockButton.tsx": 1,
+  };
+  const bare = /await (?:actions\.\w+|submitMasteryAttestation|equipSkill|clearSlot|unlockSkill|claimCapital|setFieldFocus)\(/;
+  const loose = Object.entries(throughReach).filter(([f, n]) => bare.test(code(f)) || (code(f).match(/\breach\(\(\) =>/g) ?? []).length !== n);
+  check("actions: every write on You and Emblems goes through reach(), so a lost connection is a line on the page", loose.length === 0, loose.map(([f]) => f).join(", "));
+  const lost = await reach(async () => Promise.reject(new Error("offline")));
+  check("actions: a thrown action answers with a plain sentence", !lost.ok && lost.error === UNREACHABLE);
+  // The roadmap's writes: run() catches, and a toast's Undo says when it failed instead of saying nothing.
+  const rm = readdirSync(join(ROOT, "src/components/roadmap")).filter((f) => f.endsWith(".tsx")).map((f) => `src/components/roadmap/${f}`);
+  const silent = rm.filter((f) => /void runtime\.actions\.\w+\([^)]*\)\.then\(\(\) =>/.test(code(f)));
+  check("roadmap: no Undo ignores a refusal or a lost connection (runUndo)", silent.length === 0 && /if \(res\.ok\) runtime\.refresh\(\);\s*else pushToast\(\{ title: failed, body: res\.error \}\);/.test(code("src/components/roadmap/roadmap-runtime.tsx")), silent.join(", "));
+
+  // you-1: the essay is kept on the device from the first letter, and cleared only once it is graded.
+  const store = new Map<string, string>();
+  const device: DraftStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => void store.set(k, v), removeItem: (k) => void store.delete(k) };
+  writeKept(device, "attestation", "Rate limits, weighed.", "");
+  const kept = readKept(device, "attestation", isText);
+  writeKept(device, "attestation", "", "");
+  const full: DraftStorage = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("full"); }, removeItem: () => {} };
+  writeKept(full, "attestation", "text", "");
+  check("drafts: typed text survives a reload, is gone once saved, and a blocked or full storage breaks nothing", kept === "Rate limits, weighed." && store.size === 0 && readKept(full, "attestation", isText) === null && readKept(null, "attestation", isText) === null);
+  store.set("xtnl:draft:x", '{"name":4}');
+  check("drafts: another shape is never restored", readKept(device, "x", isFormOf({ name: "" })) === null && readKept(device, "x", isText) === null);
+  const essay = code("src/components/skills/AttestationForm.tsx");
+  const refused = essay.indexOf("if (!res.ok)");
+  check(
+    "essay: kept as it is typed, cleared only after the grade arrived, and a return says it isn't sent",
+    /useKeptDraft\("attestation", "", isText\)/.test(essay) && refused > 0 && essay.indexOf("draft.clear()") > refused && (essay.match(/draft\.clear\(\)/g) ?? []).length === 1 && /onChange=\{\(e\) => draft\.set\(e\.target\.value\)\}/.test(essay) && /It isn&apos;t sent yet\./.test(essay)
+  );
+  for (const [f, key] of [["CompetencyBoard", "new-skill"], ["AvatarEditor", "avatar-target"], ["MallBoard", "mall-reward"]] as const) check(`drafts: ${f}'s new form keeps what is typed`, new RegExp(`useKeptDraft\\("${key}"`).test(code(`src/components/home/${f}.tsx`)));
+
+  // you-4: a saved roadmap draft's unsaved edits have their own key, come back as unsaved, and never touch a new goal's.
+  const form = await import("../src/components/roadmap/RoadmapForm");
+  const saved = form.emptyIntakeDraft("2027-01-01");
+  const edited = { ...saved, aim: "Pass the exam" };
+  check("roadmap form: each saved draft keeps its edits under its own key; a new goal keeps the shared one", form.intakeKeyOf(null) === form.INTAKE_STORAGE_KEY && form.intakeKeyOf("rm1") !== form.INTAKE_STORAGE_KEY && form.intakeKeyOf("rm1") !== form.intakeKeyOf("rm2"));
+  check("roadmap form: edits come back over the saved draft; the same as the saved draft brings nothing", form.draftEditsOf(saved, edited)?.aim === "Pass the exam" && form.draftEditsOf(saved, { ...saved }) === null && form.draftEditsOf(saved, null) === null);
+  {
+    // Only the hours were changed here; the aim and the exam were changed elsewhere since.
+    const newer = { ...saved, aim: "Trade options well", examAnswer: true, exam: "CFA" };
+    const back = form.draftEditsOf(newer, { ...saved, hours: "8", from: saved });
+    eq("roadmap form: only the answers changed here come back, over the draft as it is saved now", [back?.hours, back?.aim, back?.exam, back && "from" in back], ["8", "Trade options well", "CFA", false]);
+    eq("roadmap form: an Area comes back whole, never one Area's Domains under another", form.draftEditsOf({ ...saved, fieldId: "f2", domainIds: ["d9"] }, { ...saved, fieldId: "f1", domainIds: ["d1", "d2"], from: { ...saved, fieldId: "f1", domainIds: ["d1"] } })?.fieldId, "f1");
+    check("roadmap form: nothing changed here brings nothing, whatever was saved since", form.draftEditsOf(newer, { ...saved, from: saved }) === null);
+  }
+  {
+    const { roadmapFixture } = await import("../src/app/dev/style/roadmap/fixtures");
+    const { AIM_MAX } = await import("../src/lib/roadmap-types");
+    const base = roadmapFixture("intake-depth").intake!;
+    const view = (over: object) => ({ ...base, draft: { ...base.draft!, intake: { ...base.draft!.intake, ...over } } });
+    const open = (v: unknown) => {
+      const m = mountHooks(form.RoadmapForm as unknown as (p: { view: unknown }) => unknown, { view: v }, (ctx) => (ctx as unknown as { _currentValue: unknown })._currentValue);
+      return { m, box: (test: (p: Record<string, unknown>) => boolean) => elementWhere(m.tree(), (e) => test(e.props))!.props as { value: string; onChange: (e: unknown) => void } };
+    };
+    const hours = (p: Record<string, unknown>) => p["aria-label"] === "Hours a week" && "value" in p;
+    const aim = (p: Record<string, unknown>) => p.maxLength === AIM_MAX && "value" in p;
+    await onDevice(() => {
+      const a = open(view({ aim: "Trade well", hoursPerWeek: 4 }));
+      a.box(hours).onChange({ target: { value: "8" } });
+      a.m.unmount();
+      const b = open(view({ aim: "Trade options well", hoursPerWeek: 4 }));
+      eq("roadmap form: the page itself keeps what its edits began from, so leaving it and coming back to a newer draft keeps both", [b.box(aim).value, b.box(hours).value], ["Trade options well", "8"]);
+      b.m.unmount();
+    });
+  }
+  const fm = code("src/components/roadmap/RoadmapForm.tsx");
+  const submit = fm.slice(fm.indexOf("const submit = async ("), fm.indexOf("const discard = async"));
+  check(
+    "roadmap form: once saved, a retry saves to that goal (never a second one), and leaving the page writes what was still waiting",
+    /saveIntake\(intake, savedId \? \{ roadmapId: savedId \} : newGoal\)/.test(submit) && submit.indexOf("setSavedId(id)") > submit.indexOf("if (!saved.ok)") && /const \[newGoal\] = useState\(target\);/.test(fm) && /addEventListener\("pagehide", flush\)/.test(fm) && /They aren&apos;t saved yet/.test(fm)
+  );
+
+  // you-5: a new title starts the ring again near 0%, so the two percentages are never compared.
+  const at = { nextAt: 6, pct: 4, next: "Student", current: "Apprentice" };
+  eq("ring: a new title says so, never a drop", ringLine(ringSeenOf(3, 96), at), "Your title is Apprentice now, so this measures the way to Student.");
+  eq("ring: the same title compares", [ringLine(ringSeenOf(6, 1), at), ringLine(ringSeenOf(6, 9), at)], ["+3% since your last visit.", "Down 5% since your last visit."]);
+  check("ring: the first visit compares nothing, and nothing says it never drops", !/visit/.test(ringLine(null, at)) && !/never drops/i.test(read("src/components/home/StatsParts.tsx")));
+
+  // you-6: MP is stated to two places, so a price just out of reach never reads as in reach.
+  eq("mp: 3.6 and 3.96 are never rounded to 4", [mpFigure(3.6), mpFigure(3.96), mpFigure(4)], ["3.6", "3.96", "4"]);
+  const rounded = ["CharacterHero", "SheetSections"].map((f) => `src/components/home/${f}.tsx`).concat(["UnlockButton", "PathHeader"].map((f) => `src/components/skills/${f}.tsx`)).filter((f) => !/mpFigure\(|mpFigure\}/.test(code(f)));
+  check("mp: every balance on You and Emblems is stated through mpFigure", rounded.length === 0, rounded.join(", "));
+
+  // you-8, you-9, you-10
+  check("goal date: an emptied day can't be sent, and says what to do", /disabled=\{pending \|\| !day\}/.test(code("src/components/roadmap/RoadmapView.tsx")) && /: "Pick a day"\}/.test(code("src/components/roadmap/RoadmapView.tsx")));
+  const moments = code("src/app/you/moments/page.tsx");
+  check("moments: a failed read reaches the error page; it is never an empty history", /await listMomentsFor\(/.test(moments) && !/listMoments\(|catch/.test(moments));
+  check("life perks: a failed read is never 'not started yet'", !/loadLifeTree\([^)]*\)\.catch/.test(code("src/app/skills/life/page.tsx")));
+  eq("knowledge: no Fields yet is said as that", knowledgeLine(knowledgeRow([], [])), "No Fields yet. Add a card to start one.");
+
+  // you-11: an archive says what it does before the second tap, and a skill's can be undone.
+  const board = code("src/components/home/CompetencyBoard.tsx");
+  check(
+    "archive: a skill's armed button says it can be undone only for a while, and its toast offers Undo; a target's and a reward's say they can't be brought back here",
+    /\{armed && <p className="t-meta">\{ARCHIVE_SKILL_NOTE\}<\/p>\}/.test(board) && /label: "Undo", onAction: \(\) => undoArchive\(s, unarchive\)/.test(board) && /unarchiveSkill/.test(code("src/app/you/skills/page.tsx")) && /armed === t\.id && <p className="st-note">\{ARCHIVE_TARGET_NOTE\}/.test(code("src/components/home/AvatarEditor.tsx")) && /\{armed && <p className="t-meta">\{ARCHIVE_REWARD_NOTE\}<\/p>\}/.test(code("src/components/home/MallBoard.tsx"))
+  );
+  // The day's turn at 04:00, held while something is typed or a sheet is open.
+  const turn = code("src/components/home/DayTurn.tsx");
+  check("day turn: You and Emblems ask for the new day, never while a field or a sheet has focus", ["src/app/you/layout.tsx", "src/app/skills/layout.tsx"].every((f) => /<DayTurn day=\{todayKey\(\)\} \/>/.test(code(f))) && /textarea/.test(turn) && /aria-modal/.test(turn) && /useDayTurn\(day, hold\)/.test(turn));
+
+  // Round 2. A discarded draft that comes back fills the form again; the form never sits blank over an open draft it would save over.
+  const takes = form.takesOpenDraft;
+  const blank = { savedId: null, follow: {}, typed: false };
+  eq(
+    "roadmap form: a discard leaves it blank, never refilled by the same draft while the page still shows it",
+    [takes("a", { ...blank, follow: { skip: "a" } }), takes(null, { ...blank, follow: { skip: "a" } })],
+    [false, false]
+  );
+  eq(
+    "roadmap form: an undone discard fills it, whatever was typed meanwhile or whichever draft it had moved on to; once in, never again",
+    [takes("a", { savedId: null, follow: { want: "a" }, typed: true }), takes("a", { savedId: "b", follow: { want: "a" }, typed: false }), takes("b", { savedId: "b", follow: { want: "a" }, typed: false }), takes("a", { savedId: "a", follow: { want: "a" }, typed: true })],
+    [true, true, false, false]
+  );
+  eq(
+    "roadmap form: another goal's open draft fills the blank form a discard leaves, but nothing replaces what is typed, or a form already on a draft",
+    [takes("b", { ...blank, follow: { skip: "a" } }), takes("b", blank), takes("b", { ...blank, typed: true }), takes("b", { ...blank, savedId: "a" })],
+    [true, true, false, false]
+  );
+  const undone = fm.slice(fm.indexOf("const undoDiscard = async ("), fm.indexOf("const problem = "));
+  check(
+    "roadmap form: a discard's Undo puts the unsaved edits back on the device, then takes the draft in only if the server restored it",
+    undone.indexOf("writeStored(edits, intakeKeyOf(id))") > 0 && undone.indexOf("runUndo(") > undone.indexOf("writeStored(edits") && /if \(await runUndo\([^;]*\)\) setFollow\(\{ want: id \}\);/.test(undone) && /void undoDiscard\(id, edits\)/.test(fm) && /setSavedId\(draft\.roadmapId\);/.test(fm)
+  );
+  check(
+    "roadmap form: after a save it opens the goal and refreshes in the next task (beside a navigation the router drops the refresh, and Back reopens the old form)",
+    /window\.setTimeout\(\(\) => \{\s*runtime\.push\(goalHrefOf\(ROADMAP_HREF, id\)\);\s*runtime\.refresh\(\);\s*\}, 0\);/.test(submit)
+  );
+
+  // The chips' strip, 320 px wide from x = 12.
+  const { stripScrollFor } = await import("../src/components/skills/PathStrip");
+  const strip = { left: 12, width: 320, scroll: 0 };
+  eq("path chips: a chip in full view moves nothing; one off either edge, or cut by it, goes to the middle", [stripScrollFor(strip, { left: 14, width: 80 }), stripScrollFor(strip, { left: 252, width: 80 }), stripScrollFor(strip, { left: 912, width: 100 }), stripScrollFor(strip, { left: 300, width: 100 }), stripScrollFor({ ...strip, scroll: 700 }, { left: -688, width: 80 })], [0, 0, 790, 178, 0]);
+  check("path chips: the strip alone scrolls (never the page), once for each path", /el\.scrollLeft = stripScrollFor\(/.test(code("src/components/skills/PathStrip.tsx")) && !/scrollIntoView/.test(code("src/components/skills/PathStrip.tsx")) && /\}, \[current\]\);/.test(code("src/components/skills/PathStrip.tsx")) && /<PathStrip current=\{current\}>/.test(code("src/components/skills/PathChips.tsx")));
+
+  check("unlock: a refusal re-reads the page (already unlocked, or fewer MP); a lost connection does not, since offline a refresh is the browser's error page", /setArmed\(false\);\s*if \(!\("unreached" in res\)\) router\.refresh\(\);\s*return;/.test(code("src/components/skills/UnlockButton.tsx")));
+  const perks = code("src/components/skills/LifeTree.tsx");
+  check("life perks: each confirm sheet opens with no error from an earlier try", (perks.match(/setError\(null\);\s*(?:setConfirm\(p\)|setRespecOpen\(true\));/g) ?? []).length === 2 && (perks.match(/setConfirm\(p\)/g) ?? []).length === 1 && (perks.match(/setRespecOpen\(true\)/g) ?? []).length === 1);
+  const grid = code("src/components/skills/LoadoutGrid.tsx");
+  check("loadout: with no emblem owned an empty slot says so and leads to the paths; 'every emblem you own' only when there is one", /localBench\.length === 0 && filled === 0 \? \([\s\S]*?You have no emblems yet\.[\s\S]*?href="\/skills"[\s\S]*?\) : localBench\.length === 0 \? \([\s\S]*?Every emblem you own is equipped\./.test(grid));
+
+  const purse = (mastered: number) => renderToStaticMarkup(createElement(CharacterHero, { level: 1, progress: 0, title: "Novice", epithet: "", transcendent: false, dominant: null, distance: titleDistance(1), tracks: null, balance: 0, mastered, owned: 0, poolSize: 10, seenKey: "check:one" }));
+  check("counts: one idea is mastered, two ideas are", purse(1).includes(">idea mastered<") && purse(2).includes(">ideas mastered<") && purse(0).includes(">ideas mastered<"));
+  const stats = code("src/app/you/stats/page.tsx");
+  check("counts: Stats' totals name one Field, topic and idea as one", !/<small>Fields<|\} topics<|>ideas (?:tracked|mastered)<|\} active ideas/.test(stats) && ["s.fields, \"Field\"", "s.domains, \"topic\"", "s.ideas, \"idea\"", "s.mastered, \"idea\"", "queueTotal, \"idea\""].every((w) => stats.includes(`word(${w})`)));
+}
+
 (async () => {
   await redirects();
   await dayCardsGuardChecks();
@@ -2970,6 +3135,7 @@ async function groundRulesChecks() {
   await momentumChecks();
   await groundRulesChecks();
   await carryOverChecks();
+  await failureChecks();
   const tw = await tailwindUtilities();
   cssChecks(tw.test, tw.via);
   sourceChecks(tw.test, tw.via);

@@ -10,7 +10,9 @@
  *   compact (<600): bottom sheet, radius 24, grabber, max 88dvh, keyboard-aware (--kb).
  *   from 600: right drawer 420 wide. variant="center": centred 560 dialog (Capture).
  *   Scrim (blur allowed: it is transient), focus trap, the app's one Escape stack
- *   (components/capture/layers.ts), focus returns to the opener.
+ *   (components/capture/layers.ts), focus returns to the opener; when the opener is gone
+ *   (the sheet removed its row), to the sheet still open underneath, else to the page.
+ *   A field marked data-autofocus takes the focus on opening; so does one that focused itself.
  *   Portalled to <body>: never inside <main> (the @container would trap it).
  *   aria-modal dialog labelled by its title. Nothing renders while closed.
  *   closeLabel (default 'Close') names the dismiss button: a sheet whose own action is
@@ -42,6 +44,14 @@ interface SheetProps {
 
 const EXIT_MS = 300;
 
+/** The opener is gone: the focus goes to the sheet still open underneath, else to the page, unless something else has taken it. */
+function focusWithoutOpener(panel: HTMLElement | null): void {
+  const active = document.activeElement;
+  if (active && active !== document.body && !panel?.contains(active)) return;
+  const under = [...document.querySelectorAll<HTMLElement>(".sheet.show")].filter((s) => s !== panel).pop();
+  (under ?? document.getElementById("main"))?.focus({ preventScroll: true });
+}
+
 export function Sheet({ open, onClose, title, description, variant = "auto", id, children, footer, className, hideClose, closeLabel = "Close" }: SheetProps) {
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(false);
@@ -69,7 +79,10 @@ export function Sheet({ open, onClose, title, description, variant = "auto", id,
     setShown(false);
     const t = window.setTimeout(() => setMounted(false), motionLevel() === "still" ? 0 : EXIT_MS);
     const opener = openerRef.current;
-    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    if (opener instanceof HTMLElement) {
+      if (opener.isConnected) opener.focus({ preventScroll: true });
+      else focusWithoutOpener(panelRef.current);
+    }
     return () => window.clearTimeout(t);
   }, [open]);
 
@@ -79,7 +92,11 @@ export function Sheet({ open, onClose, title, description, variant = "auto", id,
     const pop = pushEscapeLayer(() => closeRef.current());
     const panel = panelRef.current;
     const first = panel?.querySelector<HTMLElement>("[autofocus], [data-autofocus]") ?? panel;
-    const t = window.setTimeout(() => first?.focus({ preventScroll: true }), 60);
+    const t = window.setTimeout(() => {
+      // A field inside that already has the focus (React's autoFocus, or a quick tap) keeps it.
+      if (panel && document.activeElement !== panel && panel.contains(document.activeElement)) return;
+      first?.focus({ preventScroll: true });
+    }, 60);
     const vv = window.visualViewport;
     const syncKb = () => {
       if (!panel || !vv) return;

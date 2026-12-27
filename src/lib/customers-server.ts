@@ -36,6 +36,7 @@ import { prisma } from "./prisma";
 import { invalidate } from "./cache";
 import { WORK_BOARD_ARCHIVED, WORK_BOARD_GONE, isBoardId } from "./work-boards";
 import { loadCustomerScheduled } from "./scheduled-tasks-server";
+import { addOnce, onceIdOf } from "./work-once";
 import type { ScheduledView } from "./scheduled-tasks";
 import { cleanAddress, cleanCompany, cleanEmail, cleanStatus, cleanTags, readStatus, type CustomerStatus } from "./crm";
 import {
@@ -57,7 +58,7 @@ import {
   cleanWhen,
   compareNumbers,
   dueCountOf,
-  endOfLocalDay,
+  endOfDueDay,
   idsNumeric,
   infoFirstLine,
   isCustomerAction,
@@ -159,7 +160,8 @@ export interface CustomerDb {
   /** One customer, open or archived, with its tab. */
   customer(userId: string, id: string): Promise<CustomerWithBoard | null>;
   /** Throws a P2002 when an open customer on the tab has the same ID ignoring case. */
-  createCustomer(userId: string, boardId: string, f: CustomerFields): Promise<CustomerRow>;
+  /** A new row goes under `id` when one is given (work-once.ts); taken, it throws a P2002 too. */
+  createCustomer(userId: string, boardId: string, f: CustomerFields, id?: string | null): Promise<CustomerRow>;
   /** An open customer only; the number of rows changed. Throws a P2002 like createCustomer. */
   updateCustomer(userId: string, id: string, f: CustomerFields): Promise<number>;
   /** Archives (at) an open customer or restores (null) an archived one; rows changed. A restore can throw a P2002. */
@@ -167,7 +169,7 @@ export interface CustomerDb {
   /** A customer's kept infos (any order). */
   infos(userId: string, customerId: string): Promise<CustomerInfoRow[]>;
   info(userId: string, id: string): Promise<(CustomerInfoRow & { customer: CustomerWithBoard }) | null>;
-  createInfo(userId: string, customerId: string, f: InfoFields): Promise<CustomerInfoRow>;
+  createInfo(userId: string, customerId: string, f: InfoFields, id?: string | null): Promise<CustomerInfoRow>;
   /** A kept info only; rows changed. */
   updateInfo(userId: string, id: string, f: InfoFields): Promise<number>;
   setInfoArchived(userId: string, id: string, at: Date | null): Promise<number>;
@@ -176,12 +178,12 @@ export interface CustomerDb {
   /** A customer's kept log entries (any order). */
   interactions(userId: string, customerId: string): Promise<InteractionRow[]>;
   interaction(userId: string, id: string): Promise<(InteractionRow & { customer: CustomerWithBoard }) | null>;
-  createInteraction(userId: string, customerId: string, f: InteractionFields): Promise<InteractionRow>;
+  createInteraction(userId: string, customerId: string, f: InteractionFields, id?: string | null): Promise<InteractionRow>;
   /** A kept entry only; rows changed. */
   updateInteraction(userId: string, id: string, f: InteractionFields): Promise<number>;
   setInteractionArchived(userId: string, id: string, at: Date | null): Promise<number>;
   /** The open (not done, not archived) scheduled tasks of the tab's kept customers due before `before`. */
-  dueTasks(userId: string, boardId: string, before: Date): Promise<{ customerId: string; dueAt: Date }[]>;
+  dueTasks(userId: string, boardId: string, before: Date): Promise<{ customerId: string; dueAt: Date; allDay: boolean }[]>;
   /** Each kept customer's latest activity on the tab (their last change, their newest log entry), ms. */
   activity(userId: string, boardId: string): Promise<{ customerId: string; at: number }[]>;
   /** A customer's scheduled tasks (scheduled-tasks-server loadCustomerScheduled in the app). */
@@ -210,14 +212,14 @@ export const prismaCustomerDb: CustomerDb = {
       take: archived ? ARCHIVED_CUSTOMERS_MAX : OPEN_CUSTOMERS_MAX,
     }),
   customer: (userId, id) => prisma.customer.findFirst({ where: { id, userId }, select: CUSTOMER_WITH_BOARD }),
-  createCustomer: (userId, boardId, f) => prisma.customer.create({ data: { userId, boardId, ...f }, select: CUSTOMER_SELECT }),
+  createCustomer: (userId, boardId, f, id) => prisma.customer.create({ data: { id: id ?? undefined, userId, boardId, ...f }, select: CUSTOMER_SELECT }),
   updateCustomer: async (userId, id, f) => (await prisma.customer.updateMany({ where: { id, userId, archivedAt: null }, data: f })).count,
   setCustomerArchived: async (userId, id, at) =>
     (await prisma.customer.updateMany({ where: { id, userId, archivedAt: at ? null : { not: null } }, data: { archivedAt: at } })).count,
   infos: (userId, customerId) =>
     prisma.customerInfo.findMany({ where: { userId, customerId, archivedAt: null }, select: INFO_SELECT, orderBy: [{ recordedAt: "desc" }, { createdAt: "desc" }], take: INFOS_MAX }),
   info: (userId, id) => prisma.customerInfo.findFirst({ where: { id, userId }, select: { ...INFO_SELECT, customer: { select: CUSTOMER_WITH_BOARD } } }),
-  createInfo: (userId, customerId, f) => prisma.customerInfo.create({ data: { userId, customerId, ...f }, select: INFO_SELECT }),
+  createInfo: (userId, customerId, f, id) => prisma.customerInfo.create({ data: { id: id ?? undefined, userId, customerId, ...f }, select: INFO_SELECT }),
   updateInfo: async (userId, id, f) => (await prisma.customerInfo.updateMany({ where: { id, userId, archivedAt: null }, data: f })).count,
   setInfoArchived: async (userId, id, at) =>
     (await prisma.customerInfo.updateMany({ where: { id, userId, archivedAt: at ? null : { not: null } }, data: { archivedAt: at } })).count,
@@ -230,15 +232,15 @@ export const prismaCustomerDb: CustomerDb = {
   interactions: (userId, customerId) =>
     prisma.customerInteraction.findMany({ where: { userId, customerId, archivedAt: null }, select: INTERACTION_SELECT, orderBy: [{ at: "desc" }, { createdAt: "desc" }], take: INTERACTIONS_MAX }),
   interaction: (userId, id) => prisma.customerInteraction.findFirst({ where: { id, userId }, select: { ...INTERACTION_SELECT, customer: { select: CUSTOMER_WITH_BOARD } } }),
-  createInteraction: (userId, customerId, f) => prisma.customerInteraction.create({ data: { userId, customerId, ...f }, select: INTERACTION_SELECT }),
+  createInteraction: (userId, customerId, f, id) => prisma.customerInteraction.create({ data: { id: id ?? undefined, userId, customerId, ...f }, select: INTERACTION_SELECT }),
   updateInteraction: async (userId, id, f) => (await prisma.customerInteraction.updateMany({ where: { id, userId, archivedAt: null }, data: f })).count,
   setInteractionArchived: async (userId, id, at) =>
     (await prisma.customerInteraction.updateMany({ where: { id, userId, archivedAt: at ? null : { not: null } }, data: { archivedAt: at } })).count,
   dueTasks: (userId, boardId, before) =>
     prisma.scheduledTask.findMany({
       where: { userId, boardId, doneAt: null, archivedAt: null, dueAt: { lt: before }, customer: { is: { archivedAt: null } } },
-      select: { customerId: true, dueAt: true },
-    }) as Promise<{ customerId: string; dueAt: Date }[]>,
+      select: { customerId: true, dueAt: true, allDay: true },
+    }) as Promise<{ customerId: string; dueAt: Date; allDay: boolean }[]>,
   activity: async (userId, boardId) => {
     const [customers, latest] = await Promise.all([
       prisma.customer.findMany({ where: { userId, boardId, archivedAt: null }, select: { id: true, updatedAt: true }, take: OPEN_CUSTOMERS_MAX }),
@@ -400,17 +402,26 @@ export async function setCrmCore(userId: string, boardId: string, on: boolean, d
 
 // ── Customers ──────────────────────────────────────────────────────────────
 
-/** Adds a customer to the tab. An ID already used on it (ignoring case) is refused. */
-export async function createCustomerCore(userId: string, boardId: string, input: unknown, db: CustomerDb = prismaCustomerDb): Promise<CustomerResult<{ id: string; number: string }>> {
+/**
+ * Adds a customer to the tab. An ID already used on it (ignoring case) is refused, unless it is this same customer
+ * sent again: `id` is the sheet's own for the row (work-once.ts).
+ */
+export async function createCustomerCore(userId: string, boardId: string, input: unknown, db: CustomerDb = prismaCustomerDb, id: unknown = null): Promise<CustomerResult<{ id: string; number: string }>> {
   const board = await openBoard(db, userId, boardId);
   if (!board.ok) return fail(board.error);
   const f = customerFieldsOf(input);
   if (!f.ok) return fail(f.error);
+  const own = onceIdOf(id);
   try {
-    const row = await db.createCustomer(userId, boardId, f.value);
+    const row = await db.createCustomer(userId, boardId, f.value, own);
     invalidate("work");
     return ok({ id: row.id, number: row.number });
   } catch (err) {
+    // Either key may have been the taken one: the row's own (they were added the first time), or the number.
+    if (isNumberTaken(err) && own && (await db.customer(userId, own))) {
+      const res = await editCustomerCore(userId, own, input, db);
+      return res.ok ? ok({ id: own, number: f.value.number }) : res;
+    }
     if (isNumberTaken(err)) return fail(CUSTOMER_NUMBER_TAKEN);
     throw err;
   }
@@ -464,13 +475,17 @@ export async function restoreCustomerCore(userId: string, customerId: string, db
 // ── Info ───────────────────────────────────────────────────────────────────
 
 /** Records an info about a kept customer: a detail, recorded now unless a time (not ahead of now) is given. */
-export async function addInfoCore(userId: string, customerId: string, input: unknown, now: Date = new Date(), db: CustomerDb = prismaCustomerDb): Promise<CustomerResult<{ id: string }>> {
+export async function addInfoCore(userId: string, customerId: string, input: unknown, now: Date = new Date(), db: CustomerDb = prismaCustomerDb, id: unknown = null): Promise<CustomerResult<{ id: string }>> {
   const c = await openCustomer(db, userId, customerId);
   if (!c.ok) return fail(c.error);
   const f = infoFieldsOf(input, now, now);
   if (!f.ok) return fail(f.error);
-  const row = await db.createInfo(userId, customerId, f.value);
-  return ok({ id: row.id });
+  const own = onceIdOf(id);
+  return addOnce(
+    own,
+    async () => ok({ id: (await db.createInfo(userId, customerId, f.value, own)).id }),
+    (taken) => editInfoCore(userId, taken, input, now, db)
+  );
 }
 
 /** Edits an info: its detail and when it was recorded (left out: kept). */
@@ -501,15 +516,22 @@ export async function restoreInfoCore(userId: string, infoId: string, db: Custom
 // ── Interactions ───────────────────────────────────────────────────────────
 
 /** Logs an interaction: when, what happened (one of the four), and a brief. */
-export async function addInteractionCore(userId: string, customerId: string, input: unknown, db: CustomerDb = prismaCustomerDb): Promise<CustomerResult<{ id: string }>> {
+export async function addInteractionCore(userId: string, customerId: string, input: unknown, db: CustomerDb = prismaCustomerDb, id: unknown = null): Promise<CustomerResult<{ id: string }>> {
   const c = await openCustomer(db, userId, customerId);
   if (!c.ok) return fail(c.error);
   const f = interactionFieldsOf(input);
   if (!f.ok) return fail(f.error);
-  const row = await db.createInteraction(userId, customerId, f.value);
-  // Their latest activity: the search's tie-break.
-  invalidate("work");
-  return ok({ id: row.id });
+  const own = onceIdOf(id);
+  return addOnce(
+    own,
+    async () => {
+      const row = await db.createInteraction(userId, customerId, f.value, own);
+      // Their latest activity: the search's tie-break.
+      invalidate("work");
+      return ok({ id: row.id });
+    },
+    (taken) => editInteractionCore(userId, taken, input, db)
+  );
 }
 
 export async function editInteractionCore(userId: string, interactionId: string, input: unknown, db: CustomerDb = prismaCustomerDb): Promise<CustomerResult<{ id: string }>> {
@@ -551,7 +573,7 @@ export type CustomersPageData =
 
 /**
  * The customer list page, in one wave: the tab, its kept customers, its
- * archived ones, the scheduled tasks due by tonight, each customer's newest
+ * archived ones, the scheduled tasks due by the end of the day (04:00), each customer's newest
  * info (its first line, the row's quiet subtitle) and their latest activity
  * (the search's tie-break). Customers by ID (natural order).
  */
@@ -561,15 +583,15 @@ export async function loadCustomersPage(userId: string, boardId: string, now: Da
     db.board(userId, boardId),
     db.customers(userId, boardId, false),
     db.customers(userId, boardId, true),
-    db.dueTasks(userId, boardId, endOfLocalDay(now)),
+    db.dueTasks(userId, boardId, endOfDueDay(now)),
     db.latestInfos(userId, boardId),
     db.activity(userId, boardId),
   ]);
   if (!board || board.userId !== userId) return { kind: "gone" };
   if (board.archivedAt) return { kind: "archived", board: boardView(board) };
   if (!board.crmOn) return { kind: "off", board: boardView(board) };
-  const byCustomer = new Map<string, Date[]>();
-  for (const t of due) byCustomer.set(t.customerId, [...(byCustomer.get(t.customerId) ?? []), t.dueAt]);
+  const byCustomer = new Map<string, { dueAt: Date; allDay: boolean }[]>();
+  for (const t of due) byCustomer.set(t.customerId, [...(byCustomer.get(t.customerId) ?? []), t]);
   const infoOf = new Map(infos.map((i) => [i.customerId, infoFirstLine(i.detail) || null]));
   const activityOf = new Map(activity.map((a) => [a.customerId, a.at]));
   const customers = open
@@ -653,10 +675,10 @@ export async function loadCustomerPage(userId: string, boardId: string, customer
   };
 }
 
-/** The work frame's Customers count: open scheduled tasks due by tonight for the tab's kept customers, and the overdue ones. */
+/** The work frame's Customers count: open scheduled tasks due by the end of the day (04:00) for the tab's kept customers, and the overdue ones. */
 export async function customerDueCountCore(userId: string, boardId: string, now: Date = new Date(), db: CustomerDb = prismaCustomerDb): Promise<CustomerResult<DueCount>> {
   const board = await openBoard(db, userId, boardId);
   if (!board.ok) return fail(board.error);
-  const due = await db.dueTasks(userId, boardId, endOfLocalDay(now));
-  return ok(dueCountOf(due.map((t) => t.dueAt), now));
+  const due = await db.dueTasks(userId, boardId, endOfDueDay(now));
+  return ok(dueCountOf(due, now));
 }

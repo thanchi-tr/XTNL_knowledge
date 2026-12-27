@@ -20,6 +20,11 @@ export interface WorkOrderActionOptions {
   refresh?: boolean;
 }
 
+export interface AddWorkOrderOptions extends WorkOrderActionOptions {
+  /** The sheet's id for the new row (WorkDraft rowId): a second try never adds it twice. */
+  id?: string;
+}
+
 async function run<T>(label: string, opts: WorkOrderActionOptions | undefined, fn: (userId: string) => Promise<OrderResult<T>>): Promise<OrderResult<T>> {
   try {
     const res = await fn(getCurrentUserId());
@@ -36,17 +41,17 @@ export async function setOrdersOn(boardId: string, on: boolean, opts?: WorkOrder
   return run("setOrdersOn", opts, (userId) => setOrdersOnCore(userId, boardId, on));
 }
 
-export async function addWorkOrder(boardId: string, input: WorkOrderInput, opts?: WorkOrderActionOptions): Promise<OrderResult<{ id: string }>> {
-  return run("addWorkOrder", opts, (userId) => addOrderCore(userId, boardId, input));
+export async function addWorkOrder(boardId: string, input: WorkOrderInput, opts?: AddWorkOrderOptions): Promise<OrderResult<{ id: string }>> {
+  return run("addWorkOrder", opts, (userId) => addOrderCore(userId, boardId, input, undefined, undefined, { id: opts?.id }));
 }
 
 export async function editWorkOrder(orderId: string, input: WorkOrderInput, opts?: WorkOrderActionOptions): Promise<OrderResult<{ id: string }>> {
   return run("editWorkOrder", opts, (userId) => editOrderCore(userId, orderId, input));
 }
 
-/** The ordered tick: on stamps orderedAt (and today as the date when the line had none); off clears it. */
-export async function setWorkOrderOrdered(orderId: string, ordered: boolean, opts?: WorkOrderActionOptions): Promise<OrderResult<{ id: string; ordered: boolean }>> {
-  return run("setWorkOrderOrdered", opts, (userId) => setOrderedCore(userId, orderId, ordered));
+/** The ordered tick: on stamps orderedAt (and today as the date when the line had none); off clears it. `undated`: the tick's Undo on a line that had no date takes that date away again. */
+export async function setWorkOrderOrdered(orderId: string, ordered: boolean, opts?: WorkOrderActionOptions & { undated?: boolean }): Promise<OrderResult<{ id: string; ordered: boolean }>> {
+  return run("setWorkOrderOrdered", opts, (userId) => setOrderedCore(userId, orderId, ordered, undefined, undefined, opts?.undated));
 }
 
 export async function archiveWorkOrder(orderId: string, opts?: WorkOrderActionOptions): Promise<OrderResult<{ id: string }>> {

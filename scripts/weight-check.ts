@@ -429,7 +429,10 @@ check(
   (server.match(/cached\(`weight\w+:\$\{userId\}[^`]*`, \["weight"\]/g) ?? []).length === 2 &&
     (server.match(/invalidate\("weight"\)/g) ?? []).length >= 4
 );
-check("reads fail soft: both loaders catch and return the empty goal or view", /return EMPTY_GOAL;/.test(server) && /return weightView\(\[\], EMPTY_GOAL, today\);/.test(server));
+check(
+  "reads fail soft: both loaders catch and return the empty goal or view; the view says failed for any fault but a missing table (training-check runs it on the stub)",
+  /return EMPTY_GOAL;/.test(server) && /const none = weightView\(\[\], EMPTY_GOAL, today\);\s*return isMissingTable\(err\) \? none : \{ \.\.\.none, failed: true \};/.test(server)
+);
 
 const ECONOMY = [
   "life-economy",

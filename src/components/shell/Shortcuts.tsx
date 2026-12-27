@@ -51,6 +51,7 @@ import {
 import { startTour } from "@/lib/tour-contract";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
+import { useCloseOnRoute } from "./useCloseOnRoute";
 import "./shortcuts.css";
 
 /** A running review session: its runner owns the keys. */
@@ -220,6 +221,7 @@ export function Shortcuts() {
   const seq = useRef<SequenceState>(SEQUENCE_IDLE);
   const timer = useRef<number | null>(null);
   const pathRef = useRef(pathname);
+  useCloseOnRoute(() => setHelpOpen(false));
 
   useEffect(() => {
     pathRef.current = pathname;

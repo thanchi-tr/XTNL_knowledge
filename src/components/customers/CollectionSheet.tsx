@@ -5,7 +5,7 @@
  * tab, a note) or edit one, close it once its work is done (or open it again), and archive it (with Undo in the dock:
  * its tasks stay, shown under "No collection"). It calls the actions itself, so a customer's Tasks tab and their order
  * ("Start a collection", prefilled with the order's item) open the same sheet. A parent remounts it (its `key`) each
- * time it opens, so the fields start from `initial`.
+ * time it opens, so the fields start from `initial`, or from what was typed last time and never saved (`draftKey`).
  */
 import { useEffect, useId, useState, useTransition } from "react";
 import { archiveTaskCollection, closeTaskCollection, createTaskCollection, customerOrderOptions, editTaskCollection, restoreTaskCollection } from "@/app/actions/crm";
@@ -13,6 +13,9 @@ import { COLLECTION_NAME_MAX, COLLECTION_NOTE_MAX, cleanCollectionInput, type Co
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { pushToast } from "@/components/ui/toast-store";
+import { DraftNote, useWorkDraft } from "@/components/work/WorkDraft";
+import { revealProblem } from "@/components/work/focus";
+import { undo } from "@/components/work/undo";
 import { UNREACHABLE } from "./CustomerSheets";
 
 const count = (s: string) => [...s].length;
@@ -41,6 +44,7 @@ export function CollectionSheet({
   initial,
   ordersOn,
   orders: given = null,
+  draftKey = null,
 }: {
   open: boolean;
   onClose: () => void;
@@ -52,11 +56,14 @@ export function CollectionSheet({
   ordersOn: boolean;
   /** The customer's orders when the page has them; null: read when the sheet opens. */
   orders?: CollectionOrderRef[] | null;
+  /** Names what is being typed, so it is kept on this device until it is saved (null: not kept). */
+  draftKey?: string | null;
 }) {
   const id = useId();
-  const [v, setV] = useState(initial);
+  const draft = useWorkDraft<CollectionFormValue>(draftKey, initial, open);
+  const { v, setV } = draft;
   const [error, setError] = useState<string | null>(null);
-  const [orders, setOrders] = useState<CollectionOrderRef[] | null>(given);
+  const [orders, setOrders] = useState<CollectionOrderRef[] | "failed" | null>(given);
   const [pending, start] = useTransition();
 
   // The customer's orders, read once when the page did not hand them over.
@@ -64,7 +71,7 @@ export function CollectionSheet({
     if (!ordersOn || orders !== null) return;
     let live = true;
     void call(() => customerOrderOptions(customer.id)).then((res) => {
-      if (live) setOrders(res.ok ? res.value : []);
+      if (live) setOrders(res.ok ? res.value : "failed");
     });
     return () => {
       live = false;
@@ -76,19 +83,26 @@ export function CollectionSheet({
     if (error) setError(null);
   };
 
+  /** Says why, where it is seen: the buttons under the form sit below it on a phone. */
+  function fail(text: string) {
+    setError(text);
+    revealProblem(`${id}-form`);
+  }
+
   function save() {
     const value = { name: v.name, note: v.note, orderId: v.orderId || null };
     const local = cleanCollectionInput(value);
     if (!local.ok) {
-      setError(local.error);
+      fail(local.error);
       return;
     }
     start(async () => {
-      const res = editing ? await call(() => editTaskCollection(editing.id, value, { refresh: true })) : await call(() => createTaskCollection(customer.id, value, { refresh: true }));
+      const res = editing ? await call(() => editTaskCollection(editing.id, value, { refresh: true })) : await call(() => createTaskCollection(customer.id, value, { refresh: true, id: draft.rowId() }));
       if (!res.ok) {
-        setError(res.error);
+        fail(res.error);
         return;
       }
+      draft.discard();
       onClose();
       if (!editing) pushToast({ key: `coll-new-${customer.id}`, title: "Collection started", body: `${local.value.name} · ${customer.name}` });
     });
@@ -99,7 +113,7 @@ export function CollectionSheet({
     start(async () => {
       const res = await call(() => closeTaskCollection(editing.id, closed, { refresh: true }));
       if (!res.ok) {
-        setError(res.error);
+        fail(res.error);
         return;
       }
       onClose();
@@ -107,7 +121,7 @@ export function CollectionSheet({
         key: `coll-close-${editing.id}`,
         title: closed ? "Collection closed" : "Collection open again",
         body: editing.name,
-        action: closed ? { label: "Undo", onAction: () => void call(() => closeTaskCollection(editing.id, false, { refresh: true })) } : undefined,
+        action: closed ? { label: "Undo", onAction: () => undo(() => closeTaskCollection(editing.id, false, { refresh: true })) } : undefined,
       });
     });
   }
@@ -117,7 +131,7 @@ export function CollectionSheet({
     start(async () => {
       const res = await call(() => archiveTaskCollection(editing.id, { refresh: true }));
       if (!res.ok) {
-        setError(res.error);
+        fail(res.error);
         return;
       }
       onClose();
@@ -126,13 +140,13 @@ export function CollectionSheet({
         title: "Collection archived",
         body: `${editing.name}: its tasks stay, under No collection.`,
         holdMs: 10_000,
-        action: { label: "Undo", onAction: () => void call(() => restoreTaskCollection(editing.id, { refresh: true })) },
+        action: { label: "Undo", onAction: () => undo(() => restoreTaskCollection(editing.id, { refresh: true })) },
       });
     });
   }
 
   // An order linked before the list was read (or archived since) still shows as the choice it is.
-  const options = orders ?? [];
+  const options = Array.isArray(orders) ? orders : [];
   const missing = v.orderId && !options.some((o) => o.id === v.orderId) ? (editing?.order?.id === v.orderId ? editing.order : null) : null;
   return (
     <Sheet
@@ -142,6 +156,7 @@ export function CollectionSheet({
       description={editing ? `${customer.name}${editing.closedAt ? " · closed" : ""}` : `For ${customer.name}: the tasks of one job, a new service, an order.`}
     >
       <form
+        id={`${id}-form`}
         className="crm-form"
         noValidate
         onSubmit={(e) => {
@@ -149,6 +164,14 @@ export function CollectionSheet({
           save();
         }}
       >
+        <DraftNote
+          show={draft.restored}
+          disabled={pending}
+          onAgain={() => {
+            draft.startAgain();
+            setError(null);
+          }}
+        />
         <div className="crm-field">
           <label className="crm-field-l" htmlFor={`${id}-name`}>
             Name
@@ -164,8 +187,8 @@ export function CollectionSheet({
               For an order
               <span className="t-meta">optional</span>
             </label>
-            <select id={`${id}-order`} className="crm-input crm-select" value={v.orderId} onChange={(e) => set("orderId")(e.target.value)} disabled={orders === null}>
-              <option value="">{orders === null ? "Loading their orders…" : options.length === 0 && !missing ? `No orders for ${customer.name}` : "No order"}</option>
+            <select id={`${id}-order`} className="crm-input crm-select" value={v.orderId} onChange={(e) => set("orderId")(e.target.value)} disabled={!Array.isArray(orders)}>
+              <option value="">{orders === null ? "Loading their orders…" : orders === "failed" ? "Couldn't load their orders" : options.length === 0 && !missing ? `No orders for ${customer.name}` : "No order"}</option>
               {missing && <option value={missing.id}>{missing.item}</option>}
               {options.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -189,7 +212,15 @@ export function CollectionSheet({
           <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Saving…" : editing ? "Save" : "Start collection"}
           </Button>
-          <Button type="button" variant="quiet" onClick={onClose} disabled={pending}>
+          <Button
+            type="button"
+            variant="quiet"
+            onClick={() => {
+              draft.discard();
+              onClose();
+            }}
+            disabled={pending}
+          >
             Cancel
           </Button>
         </div>

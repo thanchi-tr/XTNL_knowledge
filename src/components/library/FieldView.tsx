@@ -28,7 +28,10 @@ import { IdeaRow } from "./IdeaRow";
 import { RenameField, TopicTools } from "./TopicTools";
 import { FieldSummaryView } from "./FieldSheet";
 import { useHydrated } from "./useHydrated";
+import { focusFirstNew } from "./focus";
 import { useIdeaExtras } from "./useIdeaExtras";
+import { useDayTurn } from "@/components/ui/useDayTurn";
+import { dayKeyOf } from "@/lib/life-day";
 import { FIELD_STATUSES, dropText, fadingText, fieldStatusOf, raisesText, recallText, showsDropLine, type DomainSection, type FieldSummary } from "./field-model";
 import { STATUS_NAME, URL_KEYS, dueTodayOf, ideaHeadline, matchesStatus, plural, statusCounts, type LibraryStatus } from "./library-model";
 
@@ -47,10 +50,11 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
   /** What the last rename, merge or move did, and the idea it leads to. */
   const [said, setSaid] = useState<{ text: string; ideaId?: string } | null>(null);
   const saidRef = useRef<HTMLParagraphElement | null>(null);
-  // The control that did it is gone: focus goes to the words that say so.
+  // The control that did it is gone: focus goes to the words that say so. After a move or an archive the sheet closes
+  // first and gives the focus back to a row that is about to leave, so this waits for it.
   useEffect(() => {
-    if (said) saidRef.current?.focus();
-  }, [said]);
+    if (said && !openId) saidRef.current?.focus();
+  }, [said, openId]);
   const pushedIdea = useRef(false);
 
   const all = useMemo(() => domains.flatMap((d) => d.ideas).filter((i) => !removed.has(i.id)), [domains, removed]);
@@ -78,6 +82,7 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
   }, [openId]);
 
   function openDetail(id: string) {
+    setSaid(null);
     window.history.pushState(null, "", urlOf(status, id));
     pushedIdea.current = true;
   }
@@ -93,6 +98,8 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
   }
 
   const openIdea = openId ? (all.find((i) => i.id === openId) ?? null) : null;
+  const [detailBusy, setDetailBusy] = useState(false);
+  useDayTurn(dayKeyOf(new Date(now)), detailBusy || editing !== null);
   const { history, variants } = useIdeaExtras(openIdea ? openIdea.id : null);
 
   return (
@@ -129,7 +136,7 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
           {domains.length === 0 ? (
             <>
               <p className="ink-1">No topics here yet. A new idea in {summary.name} starts one.</p>
-              <Button variant="primary" href="/add" icon="plus">
+              <Button variant="primary" href={`/add?field=${encodeURIComponent(summary.id)}`} icon="plus">
                 Write a card
               </Button>
             </>
@@ -201,7 +208,10 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
                   </ul>
                 )}
                 {rows.length > shown.length && (
-                  <Button variant="quiet" className="lib-more" onClick={() => setExpanded((s) => new Set(s).add(d.id))}>
+                  <Button variant="quiet" className="lib-more" onClick={(e) => {
+                    focusFirstNew(e);
+                    setExpanded((s) => new Set(s).add(d.id));
+                  }}>
                     Show all {rows.length.toLocaleString("en-GB")}
                   </Button>
                 )}
@@ -225,6 +235,12 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
               now={now}
               history={history}
               variants={variants}
+              onBusy={setDetailBusy}
+              onArchived={(id) => {
+                // This page lists only what is in review, so the refresh takes the idea and its sheet away: say it here.
+                setSaid({ text: "Archived. Kept and searchable, no longer reviewed.", ideaId: id });
+                closeDetail();
+              }}
               onMoved={(to) => {
                 if (to.fieldId === summary.id) return;
                 setSaid({ text: `Moved to ${to.domainName}, in ${to.fieldName}.`, ideaId: to.ideaId });

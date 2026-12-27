@@ -74,6 +74,7 @@ import { goalPercent } from "@/lib/goals";
 import { payBar } from "@/lib/life-economy";
 import { addDays, daysBetween } from "@/lib/life-day";
 import { mustNoteIn, restoredNoticeOf } from "@/lib/daily-quests";
+import { reach } from "@/lib/reach";
 import {
   ACCEPT_UNDO_MS,
   AIM_RANKS,
@@ -180,7 +181,7 @@ import {
   type RankPlanEntry,
   type SeenBases,
 } from "./roadmap-ui-model";
-import { useRoadmapAction, useRoadmapRuntime } from "./roadmap-runtime";
+import { runUndo, useRoadmapAction, useRoadmapRuntime } from "./roadmap-runtime";
 import { usePauseSeen } from "./roadmap-pauses";
 import { ItemEditor } from "./ItemEditor";
 import { editorScopeOf, DraftReview, DraftRunning } from "./DraftReview";
@@ -287,11 +288,11 @@ function RescheduleSheet({ open, onClose, goalId, ord, today }: { open: boolean;
             New due day
           </label>
           <input id="rm-resched" type="date" className="st-input" min={addDays(today, 1)} value={day} onChange={(e) => setDay(e.target.value)} />
-          <p className="st-hint">{dayWithWeekday(day, today)} · the goal on Today moves with it; its pay rules don&apos;t change.</p>
+          <p className="st-hint">{day ? dayWithWeekday(day, today) : "Pick a day"} · the goal on Today moves with it; its pay rules don&apos;t change.</p>
         </div>
         {error && <ActionError>{error}</ActionError>}
-        <Button variant="primary" size="lg" block disabled={pending} onClick={() => run((a) => a.rescheduleGoal(goalId, day), () => onClose())}>
-          {pending ? "Moving…" : `Move to ${dayWithWeekday(day, today)}`}
+        <Button variant="primary" size="lg" block disabled={pending || !day} onClick={() => run((a) => a.rescheduleGoal(goalId, day), () => onClose())}>
+          {pending ? "Moving…" : day ? `Move to ${dayWithWeekday(day, today)}` : "Pick a day"}
         </Button>
       </div>
     </Sheet>
@@ -1254,7 +1255,7 @@ function LockParents({ lock, roadmapId, canPick }: { lock: MilestoneLockView; ro
           title: pickedParentToast(s.name),
           body: `Version ${res.version}`,
           holdMs: ACCEPT_UNDO_MS,
-          action: { label: "Undo", onAction: () => void runtime.actions.undoAccept(roadmapId, res.version).then(() => runtime.refresh()) },
+          action: { label: "Undo", onAction: () => void runUndo(runtime, (a) => a.undoAccept(roadmapId, res.version), "The edit still stands") },
         })
     );
   };
@@ -1711,11 +1712,12 @@ function Aftercare({ view }: { view: RoadmapView }) {
                           action: {
                             label: "Undo",
                             onAction: () =>
-                              void runtime.actions.unarchiveTask(r.templateId).then((res) => {
+                              void reach(() => runtime.actions.unarchiveTask(r.templateId)).then((res) => {
                                 // Daily quests (D14): a must brought back near or past the cap stays a must, and says so.
                                 const note = res.ok ? mustNoteIn(res.value) : null;
                                 if (note) pushToast({ title: "Back on Today", body: restoredNoticeOf(r.title, note) });
-                                return runtime.refresh();
+                                if (res.ok) runtime.refresh();
+                                else pushToast({ title: "Still archived", body: res.error });
                               }),
                           },
                         })

@@ -11,6 +11,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { mergeDomains, moveIdea, renameDomain, renameField, topicChoices, type MovedIdea, type TaxonomyResult } from "@/app/actions/taxonomy";
 import { Button } from "@/components/ui/Button";
+import { useFocusNext } from "./focus";
 
 const OFFLINE = "Couldn't reach the server. Try again.";
 const NAME_MAX = 80;
@@ -170,6 +171,7 @@ export function TopicTools({ topic, others, onDone }: { topic: { id: string; nam
   const { error, pending, run, clear } = useAction();
   const target = others.find((t) => t.id === into);
   const box = useFocusOnOpen<HTMLDivElement>();
+  const focusNext = useFocusNext();
   const done = (what: string) => {
     onDone(what);
     router.refresh();
@@ -184,6 +186,7 @@ export function TopicTools({ topic, others, onDone }: { topic: { id: string; nam
           </label>
           <select
             id={id}
+            data-focus="merge-into"
             className="st-input"
             value={target ? into : ""}
             disabled={pending}
@@ -214,6 +217,7 @@ export function TopicTools({ topic, others, onDone }: { topic: { id: string; nam
               onClick={() => {
                 setInto("");
                 clear();
+                focusNext("merge-into");
               }}
             >
               Keep both

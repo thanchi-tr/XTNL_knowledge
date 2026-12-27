@@ -572,6 +572,19 @@ export function cleanSkillInput(input: SkillInput, ctx: { live: readonly SkillRo
   return { ok: true, value: { name, attribute: input.attribute, kind, fieldId } };
 }
 
+/**
+ * Why an archived skill can't come back, or null: the live rules an add meets, since others may have been made
+ * meanwhile (under SKILLS_MAX, its name free, and no other live skill taking the walks).
+ */
+export function restoreRefusalOf(row: SkillRow, live: readonly SkillRow[]): string | null {
+  const others = live.filter((s) => s.archivedAt == null && s.id !== row.id);
+  if (others.length >= SKILLS_MAX) return `There are ${SKILLS_MAX} skills already. Archive one first.`;
+  const dup = nameTaken(others, row.name);
+  if (dup) return `You have a skill named ${dup.name} already.`;
+  const walks = row.kind === "EXERCISE" ? others.find((s) => s.kind === "EXERCISE") : undefined;
+  return walks ? `Walks already count toward ${walks.name}.` : null;
+}
+
 /** What an edit may change: the name, the attribute (not an exercise skill's: walks are Vitality's) and an Intellect skill's Field. */
 export interface SkillPatch {
   name?: string | null;

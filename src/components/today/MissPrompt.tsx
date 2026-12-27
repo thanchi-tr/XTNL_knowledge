@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { MissPromptCopy } from "./board-ui";
 
 /**
@@ -23,13 +23,14 @@ export function MissPrompt({
 }: {
   copy: MissPromptCopy;
   busy?: boolean;
-  /** Saves the minimum version ('10 pushups'); immediate. */
-  onAddMinimum: (text: string) => void;
+  /** Saves the minimum version ('10 pushups'); immediate. `saved` closes the form, so a line that did not save stays typed in it. */
+  onAddMinimum: (text: string, saved: () => void) => void;
   onStop: () => void;
   onNotNow: () => void;
 }) {
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState("");
+  const input = useRef<HTMLInputElement | null>(null);
   const clean = text.trim();
   return (
     <section className="today-ask miss-prompt" aria-label="A must missed in a row">
@@ -42,13 +43,16 @@ export function MissPrompt({
             className="mp-form"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!clean) return;
-              onAddMinimum(clean);
-              setAdding(false);
-              setText("");
+              if (!clean || busy) return;
+              input.current?.focus();
+              onAddMinimum(clean, () => {
+                setAdding(false);
+                setText("");
+              });
             }}
           >
             <input
+              ref={input}
               className="today-input"
               value={text}
               maxLength={80}
@@ -64,7 +68,7 @@ export function MissPrompt({
               autoFocus
             />
             <button type="submit" className="today-pill" disabled={busy || !clean}>
-              Save
+              {busy ? "Saving…" : "Save"}
             </button>
           </form>
         )}

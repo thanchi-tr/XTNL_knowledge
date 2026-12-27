@@ -7,10 +7,10 @@
  * together; it can't be undone), and the other visits to the same place with their count and average.
  *
  * States: not ready (the tables aren't on this database yet), the read failed, and a visit that isn't here, each one
- * plain line with the way back to Visits. `deleteVisit` is the server action (page) or a fake (fixtures); onDeleted is
+ * plain line with the way back to Visits, and Try again (`retry`, the page's, PlacesRoutes) when the read failed. `deleteVisit` is the server action (page) or a fake (fixtures); onDeleted is
  * the page's navigation (PlacesRoutes) or a fixture's line; `initiallyArmed` is a fixture's (the Delete confirm open).
  */
-import { Fragment, useEffect, useId, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   PLACES_LOAD_FAILED,
   PLACES_NOT_READY,
@@ -43,7 +43,7 @@ function Back() {
   );
 }
 
-export function VisitDetail({ detail, deleteVisit, onDeleted, initiallyArmed = false }: { detail: VisitDetailView; deleteVisit: DeleteVisit; onDeleted: () => void; initiallyArmed?: boolean }) {
+export function VisitDetail({ detail, deleteVisit, onDeleted, retry, initiallyArmed = false }: { detail: VisitDetailView; deleteVisit: DeleteVisit; onDeleted: () => void; retry?: ReactNode; initiallyArmed?: boolean }) {
   const { visit } = detail;
   if (!detail.ready || !visit) {
     const line = !detail.ready ? (detail.failed ? PLACES_LOAD_FAILED : PLACES_NOT_READY) : VISIT_GONE;
@@ -51,6 +51,7 @@ export function VisitDetail({ detail, deleteVisit, onDeleted, initiallyArmed = f
       <div className="pl-page" data-state={!detail.ready ? (detail.failed ? "failed" : "not-ready") : "gone"}>
         <p className="t-body pl-note">{line}</p>
         <div className="pl-acts">
+          {!detail.ready && detail.failed && retry}
           <Back />
         </div>
       </div>
@@ -136,7 +137,7 @@ export function VisitDetail({ detail, deleteVisit, onDeleted, initiallyArmed = f
   );
 }
 
-/** Edit, and Delete behind its confirm (focus follows the swap, never on the first render). */
+/** Edit, and Delete behind its confirm (focus follows the swap, and comes back when a delete fails; never on the first render). */
 function DeleteBar({ id, deleteVisit, onDeleted, initiallyArmed = false }: { id: string; deleteVisit: DeleteVisit; onDeleted: () => void; initiallyArmed?: boolean }) {
   const qid = useId();
   const [armed, setArmed] = useState(initiallyArmed);
@@ -147,9 +148,11 @@ function DeleteBar({ id, deleteVisit, onDeleted, initiallyArmed = false }: { id:
   const moved = useRef(false);
 
   useEffect(() => {
-    if (!moved.current) return;
+    if (!moved.current || pending) return;
+    const at = document.activeElement;
+    if (at && at !== document.body && !boxRef.current?.contains(at)) return;
     boxRef.current?.querySelector<HTMLButtonElement>("button:not(:disabled), a")?.focus();
-  }, [armed]);
+  }, [armed, pending]);
 
   function arm(on: boolean) {
     moved.current = true;
@@ -158,6 +161,8 @@ function DeleteBar({ id, deleteVisit, onDeleted, initiallyArmed = false }: { id:
   }
 
   function run() {
+    moved.current = true;
+    setError(null);
     startTransition(async () => {
       try {
         const res = await deleteVisit(id);

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { todayKey } from "@/lib/life-day";
+import { serverAnswers } from "@/lib/reach";
 
 /** How often an open page looks at the clock. It also looks when it comes back into view. */
 export const DAY_TURN_CHECK_MS = 60_000;
@@ -18,21 +19,31 @@ export function useDayTurn(day: string, hold = false): void {
   const asked = useRef<string | null>(null);
   useEffect(() => {
     if (hold) return;
-    const look = () => {
-      if (document.visibilityState !== "visible") return;
+    let live = true;
+    let looking = false;
+    const look = async () => {
+      if (looking || document.visibilityState !== "visible") return;
       const now = todayKey();
       if (now === day || asked.current === now) return;
+      // A phone woken after 04:00 often has no network yet: it waits, and looks again when it has.
+      looking = true;
+      const up = await serverAnswers();
+      looking = false;
+      if (!live || !up) return;
       asked.current = now;
       router.refresh();
     };
-    look();
+    void look();
     const timer = window.setInterval(look, DAY_TURN_CHECK_MS);
     document.addEventListener("visibilitychange", look);
     window.addEventListener("focus", look);
+    window.addEventListener("online", look);
     return () => {
+      live = false;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", look);
       window.removeEventListener("focus", look);
+      window.removeEventListener("online", look);
     };
   }, [day, hold, router]);
 }

@@ -28,6 +28,11 @@ export interface ScheduledActionOptions {
   refresh?: boolean;
 }
 
+export interface AddScheduledOptions extends ScheduledActionOptions {
+  /** The sheet's id for the new row (WorkDraft rowId): a second try never adds it twice. */
+  id?: string;
+}
+
 const UNSAVED = "Couldn't save that. Try again.";
 
 async function run<T>(label: string, opts: ScheduledActionOptions | undefined, fn: (userId: string) => Promise<ScheduledResult<T>>): Promise<ScheduledResult<T>> {
@@ -45,9 +50,9 @@ const isId = (v: unknown): v is string => typeof v === "string" && v.length > 0 
 const GONE = { ok: false as const, error: "That scheduled task no longer exists." };
 
 /** Schedules a task on a work tab. */
-export async function createScheduledTask(boardId: string, input: ScheduledTaskInput, opts?: ScheduledActionOptions): Promise<ScheduledResult<ScheduledView>> {
+export async function createScheduledTask(boardId: string, input: ScheduledTaskInput, opts?: AddScheduledOptions): Promise<ScheduledResult<ScheduledView>> {
   if (!isId(boardId)) return { ok: false, error: "That work tab no longer exists." };
-  return run("createScheduledTask", opts, (userId) => createScheduledCore(userId, boardId, input));
+  return run("createScheduledTask", opts, (userId) => createScheduledCore(userId, boardId, input, undefined, undefined, opts?.id));
 }
 
 /** Edits a scheduled task (moving its time arms its reminder again). */

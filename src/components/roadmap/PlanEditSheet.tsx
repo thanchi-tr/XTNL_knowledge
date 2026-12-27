@@ -21,7 +21,7 @@ import { pushToast } from "@/components/ui/toast-store";
 import { ActionError } from "@/components/home/ActionError";
 import { DomainName } from "@/components/glyph/NamedMark";
 import { ACCEPT_UNDO_MS, STAGE_KEYS, STAGE_LEVEL, STAGE_NAMES, topicNameMatchesOf, type LibraryDomain, type MilestoneRowView, type PlanEdit, type PlanEditResult, type PlanEditView } from "@/lib/roadmap-types";
-import { useRoadmapAction } from "./roadmap-runtime";
+import { runUndo, useRoadmapAction } from "./roadmap-runtime";
 
 /** What the sheet edits: one milestone's row, or a new milestone. */
 export type PlanEditTarget = { kind: "ROW"; row: MilestoneRowView } | { kind: "NEW" };
@@ -75,7 +75,7 @@ export function PlanEditBody({ row, plan, library, onClose }: { row: MilestoneRo
           title: planEditToastTitle(edit, r),
           body: r.created && plan.fieldName ? `New Domain in ${plan.fieldName} · version ${r.version}` : `Version ${r.version}`,
           holdMs: ACCEPT_UNDO_MS,
-          action: { label: "Undo", onAction: () => void runtime.actions.undoAccept(plan.roadmapId, r.version).then(() => runtime.refresh()) },
+          action: { label: "Undo", onAction: () => void runUndo(runtime, (a) => a.undoAccept(plan.roadmapId, r.version), "The edit still stands") },
         });
       }
     );

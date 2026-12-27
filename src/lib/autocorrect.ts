@@ -40,7 +40,7 @@ const TYPOS: Record<string, string> = {
   recieve: "receive",
   recieved: "received",
   seperate: "separate",
-  seperated: "separate",
+  seperated: "separated",
   definately: "definitely",
   occured: "occurred",
   occuring: "occurring",
@@ -152,8 +152,9 @@ const EXPANSIONS: Record<string, string> = {
 const SYMBOLS: [RegExp, string][] = [
   [/->/g, "→"],
   [/<-/g, "←"],
-  [/=>/g, "⇒"],
+  // Before the arrow it holds, or that one would take its last two characters.
   [/<=>/g, "⇔"],
+  [/=>/g, "⇒"],
   [/\.\.\./g, "…"],
   [/(\s)--(\s)/g, "$1—$2"],
   [/\+-/g, "±"],
@@ -186,6 +187,11 @@ function isProtected(token: string): boolean {
   return /\d|[_`\\^*+=<>{}[\]()|~$@#%]/.test(token);
 }
 
+/** The entry a dictionary holds itself: "constructor" is a word, not Object's own property. */
+function entryOf(dictionary: Record<string, string>, word: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(dictionary, word) ? dictionary[word] : undefined;
+}
+
 export interface Correction {
   from: string;
   to: string;
@@ -197,8 +203,8 @@ export function correctWord(word: string): Correction | null {
   if (!word) return null;
 
   const lower = word.toLowerCase();
-  const typo = TYPOS[lower];
-  const expansion = typo ? undefined : EXPANSIONS[lower];
+  const typo = entryOf(TYPOS, lower);
+  const expansion = typo ? undefined : entryOf(EXPANSIONS, lower);
   if (!typo && !expansion) return null;
 
   // Only words the dictionary already claims reach this guard.
@@ -228,7 +234,7 @@ function matchCase(original: string, replacement: string): string {
  */
 function correctTaskWord(word: string): Correction | null {
   if (!word || word !== word.toLowerCase() || /\d/.test(word)) return null;
-  const to = Object.prototype.hasOwnProperty.call(TYPOS, word) ? TYPOS[word] : undefined;
+  const to = entryOf(TYPOS, word);
   return to ? { from: word, to, kind: "typo" } : null;
 }
 

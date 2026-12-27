@@ -103,6 +103,7 @@ import { StageLadder } from "@/components/glyph/StageLadder";
 import { GLYPH_MEANS } from "@/components/glyph/paths/means";
 import { playGlyph } from "@/lib/glyph-motion";
 import { addDays, daysBetween } from "@/lib/life-day";
+import { reach } from "@/lib/reach";
 import type { Track } from "@/lib/life-types";
 import {
   AIM_DEPTHS,
@@ -159,6 +160,7 @@ import { VAGUE_AIM_IDLE_MS, vagueAimHint } from "@/lib/roadmap-invite";
 import { takeAimHandoff, type StoredAimHandoff } from "@/lib/roadmap-handoff";
 import { clearSheetDraftIf } from "@/lib/idea-handoff";
 import { goalHrefOf } from "@/lib/roadmap-goals";
+import { draftChanges } from "@/components/work/work-draft";
 import {
   ACTIVITY_NOT_SAVED_LINE,
   AIM_CALL_PLACEHOLDER,
@@ -230,7 +232,8 @@ import {
   unassignedLinesLine,
 } from "./roadmap-copy";
 import { ROADMAP_HREF } from "./roadmap-links";
-import { useRoadmapRuntime } from "./roadmap-runtime";
+import { runUndo, useRoadmapRuntime } from "./roadmap-runtime";
+import { intakeAutosaveKeyOf } from "@/lib/roadmap-goals";
 import { INTAKE_STORAGE_KEY, readStoredIntake, writeStoredIntake } from "./roadmap-autosave";
 import { GlyphButton, RoadmapGlyph } from "./RoadmapGlyph";
 import { IntakeActivities } from "./ActivityConfirm";
@@ -618,13 +621,61 @@ export function restorableIntake(v: unknown): v is IntakeDraft {
   return d.aim.trim().length > 0 || Boolean(d.fieldId) || Boolean(d.areaTrack) || (Array.isArray(d.domainIds) && d.domainIds.length > 0);
 }
 
-function readStored(): IntakeDraft | null {
-  const v = readStoredIntake();
+/** A stored form; a saved draft's also keeps `from`, the saved draft its edits began from. */
+export type StoredIntake = IntakeDraft & { from?: IntakeDraft };
+
+const withStart = (d: IntakeDraft, from: IntakeDraft | null): StoredIntake => (from ? { ...d, from } : d);
+
+function readStored(key: string): StoredIntake | null {
+  const v = readStoredIntake(key);
   return restorableIntake(v) ? v : null;
 }
 
-function writeStored(d: IntakeDraft | null) {
-  writeStoredIntake(d);
+function writeStored(d: StoredIntake | null, key: string) {
+  writeStoredIntake(d, key);
+}
+
+/** Where a form's unsaved text waits on the device: a saved draft's under its own id, a new goal's under the shared key (the /you card's too). */
+export function intakeKeyOf(roadmapId: string | null): string {
+  return roadmapId ? intakeAutosaveKeyOf(roadmapId) : INTAKE_STORAGE_KEY;
+}
+
+/** Answers that only make sense together: when one was changed here, all of them come back. */
+const EDITED_TOGETHER: readonly (readonly (keyof IntakeDraft)[])[] = [
+  ["fieldId", "areaTrack", "track", "domainIds", "newDomainNames"],
+  ["dateMode", "targetDay"],
+  ["examAnswer", "exam", "examDay"],
+  ["typicalHours", "typicalSource"],
+  ["syllabus", "syllabusSource"],
+];
+
+/**
+ * A saved draft with the edits this device kept for it, or null when they say nothing the server doesn't have. Only the
+ * answers changed here come back: the others are the draft's as it is saved now.
+ */
+export function draftEditsOf(saved: IntakeDraft, stored: StoredIntake | null): IntakeDraft | null {
+  if (!stored) return null;
+  // Spread over the same keys in the same order, so equal forms read as equal text.
+  const next = { ...saved, ...draftChanges<IntakeDraft>({ ...saved, ...stored.from }, { ...saved, ...stored }, { together: EDITED_TOGETHER }) };
+  return JSON.stringify(next) === JSON.stringify(saved) ? null : next;
+}
+
+/** What the form does about the page's open draft: `skip` was just discarded here, `want` is one whose discard was undone. */
+export interface DraftFollow {
+  skip?: string;
+  want?: string;
+}
+
+/**
+ * Whether the form fills itself from the page's open draft. After a discard the form is blank and saves to the open
+ * draft (saveIntake's rule for no target), so it must never sit blank over one: an undone discard, or another goal's
+ * draft that is next in line, fills it. Never the draft just discarded (the page may not have re-read yet), and never
+ * over what is being typed, unless the user asked for that draft back.
+ */
+export function takesOpenDraft(openId: string | null, form: { savedId: string | null; follow: DraftFollow; typed: boolean }): boolean {
+  if (openId === null || openId === form.savedId) return false;
+  if (openId === form.follow.want) return true;
+  return form.savedId === null && openId !== form.follow.skip && !form.typed;
 }
 
 /** The chosen Domains as the coverage and the line match read them (the Area's own first, then the ones from other Fields). */
@@ -1183,6 +1234,14 @@ export function RoadmapForm({
     return pick && picked ? pickFieldDraft({ ...blank, aim: pick.aim.slice(0, AIM_MAX) }, picked, view.takenDomains) : blank;
   });
   const [restored, setRestored] = useState(false);
+  // The goal this form saves to: its open draft, or the one its first save made (a later step may still have failed).
+  const [savedId, setSavedId] = useState<string | null>(view.draft?.roadmapId ?? null);
+  const storeKey = intakeKeyOf(savedId);
+  const [follow, setFollow] = useState<DraftFollow>({});
+  // The page has re-read since the discard: the same draft back again would be one that was restored.
+  if (follow.skip && view.draft?.roadmapId !== follow.skip) setFollow({});
+  // A new goal's createKey for this form's whole life: the page makes another at every render, and a second key is a second goal.
+  const [newGoal] = useState(target);
   const [handoff, setHandoff] = useState<StoredAimHandoff | null>(null);
   // The handed-over aim reached the form (the no-draft merge, or "Use it" on an open draft): only then does the capture line go.
   const [handoffUsed, setHandoffUsed] = useState(false);
@@ -1210,6 +1269,8 @@ export function RoadmapForm({
   const loaded = useRef(false);
   // Set by the user's own edits only: a visit that changes nothing stores nothing.
   const dirty = useRef(false);
+  // The saved draft this form began from (null: a new goal), kept beside the edits: only what was changed here comes back over a newer one.
+  const startedFrom = useRef<IntakeDraft | null>(view.draft ? d : null);
   const inset = useKeyboardInset();
   // The fixtures (/dev/style/roadmap, the checks) never read or write the device's stored form.
   const storage = !runtime.fixture;
@@ -1231,9 +1292,17 @@ export function RoadmapForm({
       // A stored form is an external system read once after mount.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (h) setHandoff(h);
+      // This draft's own unsaved edits come back, and the note says they aren't saved. The same as the saved draft: forgotten.
+      const key = intakeKeyOf(view.draft.roadmapId);
+      const edits = draftEditsOf(draftOfIntake(view.draft.intake), readStored(key));
+      if (edits) {
+        dirty.current = true;
+        setD(edits);
+        setRestored(true);
+      } else writeStored(null, key);
       return;
     }
-    const stored = readStored();
+    const stored = readStored(INTAKE_STORAGE_KEY);
     if (h) {
       // The old plan's own Domains when the handoff carried them; otherwise only the ones the aim names (F-R5-8), as pickField.
       const next = handoffDraftOf({ ...emptyIntakeDraft(view.today), ...(stored ?? {}) }, h, view.fields, view.takenDomains);
@@ -1271,12 +1340,43 @@ export function RoadmapForm({
     return () => window.removeEventListener("hashchange", follow);
   }, [ids.syllabus]);
 
-  // Autosave the unsent form (debounced) once the user has changed something.
+  // Autosave the unsent form (debounced) once the user has changed something; leaving the page writes what is still waiting.
+  const waiting = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!loaded.current || !dirty.current || !storage) return;
-    const t = window.setTimeout(() => writeStored(d), 400);
+    const write = () => {
+      waiting.current = null;
+      if (dirty.current) writeStored(withStart(d, startedFrom.current), storeKey);
+    };
+    waiting.current = write;
+    const t = window.setTimeout(write, 400);
     return () => window.clearTimeout(t);
-  }, [d, storage]);
+  }, [d, storage, storeKey]);
+  useEffect(() => {
+    const flush = () => waiting.current?.();
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
+
+  // An open draft that arrives after mount (a discard undone, or the next goal's after a discard) fills the form.
+  useEffect(() => {
+    const draft = view.draft;
+    if (!draft || !takesOpenDraft(draft.roadmapId, { savedId, follow, typed: dirty.current })) return;
+    // What was typed meanwhile waits on the device under its own key, as an unsent form does.
+    waiting.current?.();
+    const saved = draftOfIntake(draft.intake);
+    const edits = storage ? draftEditsOf(saved, readStored(intakeKeyOf(draft.roadmapId))) : null;
+    dirty.current = edits !== null;
+    startedFrom.current = saved;
+    setD(edits ?? saved);
+    setRestored(edits !== null);
+    setSavedId(draft.roadmapId);
+    setProblems({});
+    setError(null);
+  }, [view.draft, savedId, follow, storage]);
 
   // Focus follows a Domain chip's move (F-R5-8): never left on <body> when the tapped chip unmounts.
   useEffect(() => {
@@ -1411,7 +1511,7 @@ export function RoadmapForm({
     setBusy(path);
     try {
       // The draft this form edits, by its id; a new goal by its createKey; neither: the open draft (as before).
-      const saved = await runtime.actions.saveIntake(intake, view.draft ? { roadmapId: view.draft.roadmapId } : target);
+      const saved = await runtime.actions.saveIntake(intake, savedId ? { roadmapId: savedId } : newGoal);
       if (!saved.ok) {
         setError(saved.error);
         return;
@@ -1419,6 +1519,11 @@ export function RoadmapForm({
       // The capture sheet kept its line until the intake saved (F-R4-7): now it goes, if its aim reached this intake and it is still the same line.
       if (storage && handoff?.sheetText && clearsCaptureLine(handoff, handoffUsed)) clearSheetDraftIf(handoff.sheetText);
       const id = saved.value.roadmapId;
+      // Saved: the next step may still fail, so from here the form saves to this goal, and its text waits under it.
+      if (storage) writeStored(null, storeKey);
+      // The form as it was sent, not the saved goal read back: nothing here has changed since.
+      startedFrom.current = d;
+      setSavedId(id);
       // The activity card's answer confirmed on this form, given against these words (contracts §19; its key). Not saved (refused, or the words changed): the draft asks again.
       if (activity && activityAnswer && activityAnswer.key === activity.key) {
         const answered = await runtime.actions.setActivityVerdicts(id, activityAnswer).catch(() => null);
@@ -1430,10 +1535,14 @@ export function RoadmapForm({
         setError(next.error);
         return;
       }
-      if (storage) writeStored(null);
+      if (storage) writeStored(null, intakeKeyOf(id));
       dirty.current = false;
-      runtime.push(goalHrefOf(ROADMAP_HREF, id));
-      runtime.refresh();
+      // In the next task: the action above is still the router's running one, and it drops a refresh asked for beside a
+      // navigation. The refresh is what keeps Back from reopening this form as it was before the save.
+      window.setTimeout(() => {
+        runtime.push(goalHrefOf(ROADMAP_HREF, id));
+        runtime.refresh();
+      }, 0);
     } catch {
       setError("That didn't go through. Check your connection and try again; your form is kept.");
     } finally {
@@ -1444,12 +1553,30 @@ export function RoadmapForm({
   const discard = async () => {
     if (!view.draft) return;
     const id = view.draft.roadmapId;
-    const res = await runtime.actions.discardDraft(id);
-    if (res.ok) {
-      setD(emptyIntakeDraft(view.today));
-      pushToast({ title: "Draft discarded", action: { label: "Undo", onAction: () => void runtime.actions.undoDiscard(id).then(() => runtime.refresh()) } });
-      runtime.refresh();
-    } else setError(res.error);
+    const edits = dirty.current ? withStart(d, startedFrom.current) : null;
+    setError(null);
+    const res = await reach(() => runtime.actions.discardDraft(id));
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    dirty.current = false;
+    startedFrom.current = null;
+    if (storage) writeStored(null, storeKey);
+    setD(emptyIntakeDraft(view.today));
+    setRestored(false);
+    setProblems({});
+    setSavedId(null);
+    setFollow({ skip: id });
+    pushToast({ title: "Draft discarded", action: { label: "Undo", onAction: () => void undoDiscard(id, edits) } });
+    runtime.refresh();
+  };
+
+  /** The toast's Undo: the draft comes back into the form too, with the edits it held that were never saved. */
+  const undoDiscard = async (id: string, edits: StoredIntake | null) => {
+    // Back on the device first: the page may re-read before the answer is handled here.
+    if (storage && edits) writeStored(edits, intakeKeyOf(id));
+    if (await runUndo(runtime, (a) => a.undoDiscard(id), "Still discarded")) setFollow({ want: id });
   };
 
   const problem = (k: IntakeField) =>
@@ -1628,6 +1755,30 @@ export function RoadmapForm({
           <span style={{ flex: 1 }}>{handoffNote(handoff.source, handoff.aim, handoffCarriedOf(handoff, view.fields))}</span>
         </section>
       )}
+      {restored && view.draft && (
+        <section className="card rm-note" style={{ marginBottom: 14 }} data-wc-fold="">
+          <RoadmapGlyph name="info" />
+          <span style={{ flex: 1 }}>
+            Your changes to this draft are back. They aren&apos;t saved yet ·{" "}
+            <button
+              type="button"
+              className="rm-ilink"
+              onClick={() => {
+                if (view.draft) {
+                  const saved = draftOfIntake(view.draft.intake);
+                  startedFrom.current = saved;
+                  setD(saved);
+                }
+                if (storage) writeStored(null, storeKey);
+                dirty.current = false;
+                setRestored(false);
+              }}
+            >
+              Use the saved draft
+            </button>
+          </span>
+        </section>
+      )}
       {restored && !view.draft && !handoff && (
         <section className="card rm-note" style={{ marginBottom: 14 }} data-wc-fold="">
           <RoadmapGlyph name="info" />
@@ -1638,7 +1789,7 @@ export function RoadmapForm({
               className="rm-ilink"
               onClick={() => {
                 setD(emptyIntakeDraft(view.today));
-                if (storage) writeStored(null);
+                if (storage) writeStored(null, INTAKE_STORAGE_KEY);
                 dirty.current = false;
                 setRestored(false);
               }}

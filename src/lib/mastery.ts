@@ -5,12 +5,12 @@ import { cached, invalidate } from "./cache";
 import { gradeMasteryAttestation } from "./gemini";
 import { SKILL_POOL } from "./skill-pool";
 import { loadProgressionFresh, unlockBlockers } from "./skill-effects";
-import { dayEndOf, dayKeyOf, dayStartOf } from "./life-day";
+import { dayEndOf, dayKeyOf, dayStartOf, type DayKey } from "./life-day";
 import { activityOp, invalidateActivity, isDuplicateActivity } from "./activity";
-import { DECAY_GRACE_REASON, isMintReasonIn, mintDetail, round2, type LifeMintInput, type LifeMintReason, type LifeMpReason } from "./life-economy";
+import { DECAY_GRACE_REASON, isMintReasonIn, mintDetail, round2, type LifeMintInput, type LifeMintReason } from "./life-economy";
 import { lifeMpModelOn } from "./momentum";
 import type { ActivityInput } from "./life-types";
-import { runsAfter } from "./nightly-runs";
+import { loadNightlyRuns, runsAfter } from "./nightly-runs";
 
 /**
  * The mastery-point economy. `MasteryLedgerEntry` is append-only (see its
@@ -258,9 +258,9 @@ export function mintLifeMasteryOps(userId: string, mint: LifeMint): Prisma.Prism
 // Idle-point decay
 // ============================================================================
 
-/** Days of not spending before idle points start eroding. */
+/** Days without an unlock before idle points erode; each charge starts the same count again. */
 export const MASTERY_IDLE_GRACE_DAYS = 10;
-/** Fraction of the balance lost per decay tick (one tick per day, from the Cron). */
+/** Fraction of the balance one charge takes: one charge every MASTERY_IDLE_GRACE_DAYS days at most (the Cron only looks nightly). */
 export const MASTERY_DECAY_RATE = 0.05;
 /** Below this, decay stops entirely — a small balance is never worth eroding to nothing. */
 export const MASTERY_DECAY_FLOOR = 1;
@@ -269,6 +269,53 @@ export const MASTERY_DECAY_FLOOR = 1;
 export function countedIdleDays(since: Date, now: Date, runs?: readonly Date[] | null): number {
   const calendar = Math.floor((now.getTime() - since.getTime()) / 86_400_000);
   return runs ? Math.min(calendar, runsAfter(runs, since, now) + 1) : calendar;
+}
+
+const DAY_MS = 86_400_000;
+/** The nightly job is due at 00:00 UTC (vercel.json) and may start up to an hour late. */
+const NIGHTLY_LAG_MS = 3_600_000;
+
+/**
+ * The first nightly run that would take idle points, while an emblem can be bought: the grace is over, and enough
+ * nights have run (countedIdleDays' two limits, read forward). The earliest it can be, so a warning is never late.
+ */
+export function nextDecayAt(since: Date, now: Date, runs?: readonly Date[] | null): Date {
+  const nightFrom = (at: number) => Math.ceil((at - NIGHTLY_LAG_MS) / DAY_MS) * DAY_MS;
+  let next = nightFrom(now.getTime());
+  if (runs?.some((r) => r.getTime() >= next && r.getTime() <= now.getTime())) next += DAY_MS;
+  let at = Math.max(next, nightFrom(since.getTime() + MASTERY_IDLE_GRACE_DAYS * DAY_MS));
+  if (runs) {
+    const nightsLeft = MASTERY_IDLE_GRACE_DAYS - 1 - runsAfter(runs, since, now);
+    at = Math.max(at, next + (nightsLeft - 1) * DAY_MS);
+  }
+  return new Date(at);
+}
+
+const DECAY_PERCENT = `${Math.round(MASTERY_DECAY_RATE * 100)}%`;
+
+/** What Emblems says under the balance while an emblem can be bought. `day` as the page writes it ("8 Jan"). */
+export function masteryDecayNotice(day: string): string {
+  return `Unspent MP: ${DECAY_PERCENT} goes on ${day} unless you unlock something.`;
+}
+
+/** The rule in words, for the rules page. */
+export const MASTERY_DECAY_RULE = `Unspent MP goes down only while there is an emblem you could buy. ${DECAY_PERCENT} of the balance goes once ${MASTERY_IDLE_GRACE_DAYS} days have passed since your last unlock, then ${DECAY_PERCENT} every ${MASTERY_IDLE_GRACE_DAYS} days until you unlock one. While you save for something you can't buy yet, nothing goes.`;
+
+/**
+ * The life day the next charge falls on if nothing is unlocked, for a balance that can already buy an emblem (the
+ * caller checks that). Null when it can't be read: the page then says nothing rather than guess.
+ */
+export async function loadNextDecayDay(userId: string, now: Date = new Date()): Promise<DayKey | null> {
+  try {
+    const [since, runs] = await Promise.all([
+      cached(`masteryIdleSince:${userId}`, ["progress"], async () => (await idleSince(userId, now)).getTime()),
+      loadNightlyRuns(userId),
+    ]);
+    return dayKeyOf(nextDecayAt(new Date(since), now, runs));
+  } catch (err) {
+    console.error("[mastery] the idle clock could not be read:", err instanceof Error ? err.message.slice(0, 200) : err);
+    return null;
+  }
 }
 
 export type DecayResult =
@@ -286,7 +333,7 @@ export type DecayResult =
  * working toward an Apex or Ultimate, which cost thousands — nothing
  * decays, no matter how long it takes. Without that check this mechanic
  * would make the top of the tree mathematically unreachable, since no
- * realistic income rate outruns 5%/day compounding.
+ * realistic income rate outruns a charge that never stops.
  *
  * Idempotent per life day, so running the Cron twice cannot double-charge.
  *
@@ -304,16 +351,7 @@ export async function decayStaleMastery(userId: string, now: Date = new Date(), 
   });
   if (decayedToday) return { status: "skipped", why: "already_today" };
 
-  // The idle clock resets on any real spend, and on the previous decay tick
-  // so erosion is paced daily rather than compounding from one old date. A
-  // zero-delta DECAY_GRACE row (M5's launch writes one: life can make an
-  // emblem affordable overnight) resets it too.
-  const lastActivity = await prisma.masteryLedgerEntry.findFirst({
-    where: { userId, reason: { in: ["SKILL_UNLOCK", "DECAY", DECAY_GRACE_REASON] } },
-    orderBy: { createdAt: "desc" },
-    select: { createdAt: true },
-  });
-  const since = lastActivity?.createdAt ?? (await earliestLedgerDate(userId, now));
+  const since = await idleSince(userId, now);
   const idleDays = countedIdleDays(since, now, runs);
   if (idleDays < MASTERY_IDLE_GRACE_DAYS) return { status: "skipped", why: "within_grace" };
 
@@ -338,6 +376,20 @@ export async function decayStaleMastery(userId: string, now: Date = new Date(), 
   invalidate("progress");
 
   return { status: "decayed", amount, balanceAfter: Math.round((balance - amount) * 100) / 100, idleDays };
+}
+
+/**
+ * When the idle clock last started. It resets on any real spend, and on the previous charge, so a charge comes every
+ * MASTERY_IDLE_GRACE_DAYS days rather than nightly from one old date. A zero-delta DECAY_GRACE row (M5's launch writes
+ * one: life can make an emblem affordable overnight) resets it too. With none of these it is the first ledger row.
+ */
+async function idleSince(userId: string, now: Date): Promise<Date> {
+  const lastActivity = await prisma.masteryLedgerEntry.findFirst({
+    where: { userId, reason: { in: ["SKILL_UNLOCK", "DECAY", DECAY_GRACE_REASON] } },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true },
+  });
+  return lastActivity?.createdAt ?? (await earliestLedgerDate(userId, now));
 }
 
 async function earliestLedgerDate(userId: string, fallback: Date): Promise<Date> {

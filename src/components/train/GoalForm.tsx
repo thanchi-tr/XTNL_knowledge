@@ -16,6 +16,7 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import { addDays, type DayKey } from "@/lib/life-day";
 import type { WeightView } from "@/lib/weight";
 import { announce } from "@/lib/celebrate";
+import { reach } from "@/lib/reach";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { byDatePassedNote, byDatePrefill, figure, goalSaveInput, sameTargetText, shortDay, startSentence } from "./weight-copy";
@@ -67,7 +68,7 @@ export function GoalFields({ view, today, actions, onDone }: { view: WeightView;
     setError(null);
     const by = s.input.targetDay === undefined ? view.goal.targetDay : s.input.targetDay;
     startTransition(async () => {
-      const res = await actions.setWeightGoal(s.input, REFRESH);
+      const res = await reach(() => actions.setWeightGoal(s.input, REFRESH));
       if (!res.ok) {
         setError(res.error);
         return;
@@ -84,7 +85,7 @@ export function GoalFields({ view, today, actions, onDone }: { view: WeightView;
     }
     setError(null);
     startTransition(async () => {
-      const res = await actions.setWeightGoal({ targetKg: null, targetDay: null }, REFRESH);
+      const res = await reach(() => actions.setWeightGoal({ targetKg: null, targetDay: null }, REFRESH));
       if (!res.ok) {
         setError(res.error);
         setArmClear(false);

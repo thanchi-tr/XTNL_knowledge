@@ -27,7 +27,7 @@
  *              (tour-contract startTour)
  *   Study and data
  *              Today's focus (a fact) · Fields of interest (a sheet) ·
- *              Health sync (M4) · Download a copy (ExportRow) · Data (Recompute attribution and the resets,
+ *              Health Connect (a fact: its switch is in the Android app) · Download a copy (ExportRow) · Data (Recompute attribution and the resets,
  *              typed-phrase confirm) · How XP works
  *
  * Honest numbers only: nothing here shows a setting that does nothing yet as
@@ -40,6 +40,7 @@ import { setDailyCapacity } from "@/app/actions/tasks";
 import { setAimSuggestions } from "@/app/actions/roadmap";
 import { REST_PER_WEEK, WRITE_OFF_MIN_DAYS } from "@/lib/duty-economy";
 import type { DayKey } from "@/lib/life-day";
+import { reach } from "@/lib/reach";
 import { dutyPhaseOf, weekdayDateLabel } from "@/lib/rituals";
 import type { FieldFocus } from "@/lib/field-focus";
 import type { AutoAdvancePref, HapticsPref, MotionLevel, SoundPref, ThemePref } from "@/lib/celebration-types";
@@ -54,6 +55,7 @@ import { useMotionPref } from "@/components/ui/MotionPrefs";
 import { Sheet } from "@/components/ui/Sheet";
 import { SectionHeader, Segmented, Skeleton, Switch } from "@/components/ui/Tabs";
 import { formatNumber } from "@/components/ui/format";
+import { useDayTurn } from "@/components/ui/useDayTurn";
 import { AcceptLossRow } from "./DaysControls";
 import { EXPORT_LIVE } from "@/lib/brain-export";
 import { ExportRow } from "./ExportRow";
@@ -67,6 +69,8 @@ export interface SettingsData {
   capacity: { minutes: number; set: boolean };
   focus: { fieldName: string; multiplier: number } | null;
   fields: FieldFocus[];
+  /** The life day the page was drawn for (its focus and its Days rows are that day's); past 04:00 it asks for the new one. Absent (fixtures): never. */
+  day?: DayKey;
   /**
    * Duty (M2; optional, a compatible extension): today, the launch day
    * (duty-economy dutyLaunchDay(), on the server) and LifeSettings.debtWriteOff.
@@ -112,6 +116,7 @@ function subscribeHash(cb: () => void) {
 }
 
 export function SettingsView({ data }: { data: SettingsData }) {
+  const [capacityOpen, setCapacityOpen] = useState(false);
   return (
     <div className="set-grid">
       <div className="set-stack">
@@ -120,9 +125,9 @@ export function SettingsView({ data }: { data: SettingsData }) {
         <ShortcutsSection />
       </div>
       <div className="set-stack">
-        <DaysSection capacity={data.capacity} duty={data.duty ?? null} aimSuggestions={data.aimSuggestions} />
+        <DaysSection capacity={data.capacity} duty={data.duty ?? null} aimSuggestions={data.aimSuggestions} open={capacityOpen} setOpen={setCapacityOpen} />
         {data.workTabs && <WorkTabsSection data={data.workTabs} />}
-        <StudyDataSection data={data} />
+        <StudyDataSection data={data} hold={capacityOpen} />
       </div>
     </div>
   );
@@ -140,7 +145,7 @@ function FeedbackSection() {
         <div className="set-row">
           <div className="n">
             <b>Theme</b>
-            <span>Night is the default. Vellum is the light theme; it ships after launch.</span>
+            <span>Night is the default. Vellum is the light theme.</span>
           </div>
           <Segmented<ThemePref>
             label="Theme"
@@ -259,8 +264,20 @@ function ShortcutsSection() {
 
 // ─── Days ───────────────────────────────────────────────────────────────────
 
-function DaysSection({ capacity, duty, aimSuggestions }: { capacity: SettingsData["capacity"]; duty: SettingsData["duty"] | null; aimSuggestions?: boolean }) {
-  const [open, setOpen] = useState(false);
+function DaysSection({
+  capacity,
+  duty,
+  aimSuggestions,
+  open,
+  setOpen,
+}: {
+  capacity: SettingsData["capacity"];
+  duty: SettingsData["duty"] | null;
+  aimSuggestions?: boolean;
+  /** The capacity sheet (the view holds it: a refresh for a new day waits while a sheet is open). */
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}) {
   const phase = duty ? dutyPhaseOf(duty.today, duty.launchDay) : "off";
   const from = duty?.launchDay ? `From ${weekdayDateLabel(duty.launchDay)}` : null;
   return (
@@ -299,7 +316,7 @@ function DaysSection({ capacity, duty, aimSuggestions }: { capacity: SettingsDat
                 <span>
                   {phase === "live"
                     ? "Rest tomorrow, sick today, or a vacation from tomorrow: Time off, beside Close the day on Today. Never backdated."
-                    : `Rest and vacation for days ${from?.toLowerCase() ?? "from the launch day"} can already be declared on Today. Never backdated.`}
+                    : `Rest and vacation for days ${from?.replace(/^From/, "from") ?? "from the launch day"} can already be declared on Today. Never backdated.`}
                 </span>
               </div>
               <Button variant="quiet" href="/today">
@@ -339,7 +356,7 @@ function DebtWriteOffRow({ initial }: { initial: boolean }) {
   }
   return (
     <>
-      <AcceptLossRow checked={on} onChange={change} disabled={pending} />
+      <AcceptLossRow checked={on} onChange={change} busy={pending} />
       {error && (
         <p className="st-error" role="alert" style={{ padding: "0 4px 8px" }}>
           {error}
@@ -385,7 +402,7 @@ export function AimSuggestionsRow({ initial, write = setAimSuggestions }: { init
           <b>{AIM_SUGGESTIONS_COPY.name}</b>
           <span>{AIM_SUGGESTIONS_COPY.note}</span>
         </div>
-        <Switch checked={on} onChange={change} disabled={pending} label={AIM_SUGGESTIONS_COPY.label} />
+        <Switch checked={on} onChange={change} busy={pending} label={AIM_SUGGESTIONS_COPY.label} />
       </div>
       {error && (
         <p className="st-error" role="alert" style={{ padding: "0 4px 8px" }}>
@@ -421,7 +438,7 @@ function CapacitySheet({ open, onClose, capacity }: { open: boolean; onClose: ()
     setError(null);
     start(async () => {
       // refresh: the action re-renders this route in the same response.
-      const res = await setDailyCapacity(choice, { refresh: true });
+      const res = await reach(() => setDailyCapacity(choice, { refresh: true }));
       if (!res.ok) {
         setError(res.error);
         return;
@@ -487,15 +504,21 @@ function CapacitySheet({ open, onClose, capacity }: { open: boolean; onClose: ()
 
 // ─── Study and data ─────────────────────────────────────────────────────────
 
-function StudyDataSection({ data }: { data: SettingsData }) {
+/** Refreshes the page once its life day has ended (useDayTurn), waiting while a sheet is open. Draws nothing. */
+function DayTurn({ day, hold }: { day: DayKey; hold: boolean }) {
+  useDayTurn(day, hold);
+  return null;
+}
+
+function StudyDataSection({ data, hold }: { data: SettingsData; hold: boolean }) {
   const [focusOpen, setFocusOpen] = useState(false);
   // Data opens by itself for /settings#data (the link from Fields & Domains).
   const hashIsData = useSyncExternalStore(subscribeHash, () => window.location.hash === "#data", () => false);
   const [dataState, setDataState] = useState<"auto" | "open" | "closed">("auto");
   const dataOpen = dataState === "open" || (dataState === "auto" && hashIsData);
   const active = data.fields.filter((f) => f.interested).length;
-  // The reset counts are read when Data opens (twelve counts are not worth
-  // every Settings visit), and re-read in place after a reset.
+  // The reset counts are read each time Data opens (they are not worth every
+  // Settings visit), and re-read in place after a reset.
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
   const [countsError, setCountsError] = useState(false);
   useEffect(() => {
@@ -513,6 +536,12 @@ function StudyDataSection({ data }: { data: SettingsData }) {
     };
   }, [dataOpen, counts]);
 
+  function openData() {
+    setCounts(null);
+    setCountsError(false);
+    setDataState("open");
+  }
+
   function closeData() {
     setDataState("closed");
     setCountsError(false);
@@ -522,6 +551,7 @@ function StudyDataSection({ data }: { data: SettingsData }) {
   return (
     <section aria-labelledby="set-study">
       <SectionHeader id="set-study" title="Brain and data" />
+      {data.day && <DayTurn day={data.day} hold={hold || focusOpen || dataOpen} />}
       <div className="card set">
         <div className="set-row">
           <div className="n">
@@ -548,14 +578,20 @@ function StudyDataSection({ data }: { data: SettingsData }) {
             Choose
           </Button>
         </div>
-        <LaterRow name="Health sync" when="Later, on Body" note="Samsung Health via Health Connect: steps, workouts and heart rate." />
+        <div className="set-row">
+          <div className="n">
+            <b>Health Connect</b>
+            <span>Walks, workouts and weigh-ins from Health Connect. Turn it on in the Android app: Settings › Health Connect.</span>
+          </div>
+          <Chip>In the Android app</Chip>
+        </div>
         {EXPORT_LIVE && <ExportRow />}
         <div className="set-row" id="data">
           <div className="n">
             <b>Re-attribute and resets</b>
             <span>Recompute what each field trains, or start fresh. Resets need a typed phrase.</span>
           </div>
-          <Button variant="danger" onClick={() => setDataState("open")} aria-haspopup="dialog">
+          <Button variant="danger" onClick={openData} aria-haspopup="dialog">
             Data…
           </Button>
         </div>

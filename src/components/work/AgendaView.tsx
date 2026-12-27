@@ -61,7 +61,7 @@ export function AgendaView({
   focusMissing: boolean;
   nowIso: string;
   /** The tab's follow-ups and its alert's days (crm-server loadFollowUps); null: off, or the read failed. */
-  followUps?: { days: number | null; rows: FollowUpView[] } | null;
+  followUps?: { days: number | null; rows: FollowUpView[]; watched: number } | null;
 }) {
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const agenda = useMemo(() => agendaOf(rows, now), [rows, now]);
@@ -75,7 +75,7 @@ export function AgendaView({
   // Follow-ups are on while the list is on and the alert is not Off (and its read came back).
   const followDays = board.crmOn && followUps && followUps.days !== null ? followUps.days : null;
   const follow = followDays !== null && followUps ? followUps.rows : null;
-  const followSection = follow !== null && followDays !== null ? <FollowUpSection key="follow" boardId={board.id} rows={follow} days={followDays} /> : null;
+  const followSection = follow !== null && followDays !== null ? <FollowUpSection key="follow" boardId={board.id} rows={follow} days={followDays} watched={followUps?.watched ?? 0} /> : null;
 
   // The link's focus: open its section, highlight it, then drop the parameter (deferred, like the board's ?sheet=).
   useEffect(() => {
@@ -118,6 +118,7 @@ export function AgendaView({
           section={id}
           highlighted={highlight === t.id}
           busy={actions.busy === t.id}
+          problem={actions.problemOf(t.id)}
           onDone={() => actions.done(t)}
           onReopen={() => actions.reopen(t)}
           onSnooze={(p) => actions.snooze(t, p)}
@@ -134,11 +135,6 @@ export function AgendaView({
           {missing && (
             <p className="wk-note" role="status">
               {AGENDA_MISSING_LINE}
-            </p>
-          )}
-          {actions.error && (
-            <p className="wk-note" role="alert">
-              {actions.error}
             </p>
           )}
           {total === 0 || (agenda.overdue.length + agenda.today.length + agenda.upcoming.length + agenda.later.length + agenda.done.length === 0) ? (
@@ -209,7 +205,7 @@ export function AgendaView({
                 </h2>
                 {follow !== null && followDays !== null ? (
                   follow.length === 0 ? (
-                    <p className="wk-sec-note">{followUpEmptyLine(followDays)}</p>
+                    <p className="wk-sec-note">{followUpEmptyLine(followDays, followUps?.watched ?? 0)}</p>
                   ) : (
                     <FollowUpList boardId={board.id} rows={follow} compact />
                   )

@@ -3,16 +3,17 @@
 /**
  * One idea, as the Library's sheet and the /library/[id] page show it: its question (unless the title above already
  * says it; its other wordings behind "+n wordings") and answer, what it connects to (IdeaThread), then Edit (any written
- * format, the format and the collection too), Move (to another Topic), Archive or Bring back, and a quiet two-step
+ * format, the format and the collection too; an edit that isn't saved is kept on this device and opens again with the
+ * card, idea-edit-draft.ts), Move (to another Topic), Archive or Bring back, and a quiet two-step
  * Delete.
  *
  * Its memory is one line that opens: the level (mastery is a fixed target: 12) in the words the Library's rows speak
  * ("L9 · mastery at 12"), the outlook (forgetting.ts ideaOutlook: what the next level needs, when it is due, when it
  * starts fading, when it would lose a level, its daily decay), its status and format, and the history strip from the life
- * ledger. History arrives as `history` (null while it loads; the sheet fetches it on open). Nothing here is estimated:
+ * ledger. History arrives as `history` (null while it loads, "failed" when it didn't; the sheet fetches it on open). Nothing here is estimated:
  * every figure is read from the row or the ledger, and the strip says when older misses were never recorded.
  */
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { setIdeaArchived } from "@/app/actions/brain";
@@ -23,8 +24,11 @@ import { displayAnswer, displayQuestion } from "@/lib/idea-display";
 import { countClozeBlanks, parseCloze } from "@/lib/idea-payload";
 import { LABEL_MAX_CHARS, isLabel, labelLeaks, labelProblem } from "@/lib/idea-label";
 import { encodeIdeaContent } from "@/lib/idea-payload";
-import { EDIT_FORMATS, EDIT_ROWS_MAX, contentOfAddState, editStateOf, switchEditFormat } from "@/lib/idea-edit";
+import { EDIT_FORMATS, EDIT_ROWS_MAX, contentOfAddState, editStateOf, plainNumberProblem, switchEditFormat } from "@/lib/idea-edit";
+import { carryEdit, clearEditDraft, isEdited, readEditDraft, writeEditDraft, type EditFields, type StoredCard } from "@/lib/idea-edit-draft";
 import type { AddContentState } from "@/lib/idea-handoff";
+import { dayKeyOf } from "@/lib/life-day";
+import { reach } from "@/lib/reach";
 import { VARIANTS_MAX, VARIANT_MAX_CHARS, moreWordingsLabel, promptOfContent, variantsAllowed, variantsEdit } from "@/lib/idea-variants";
 import { IdeaThread } from "./IdeaThread";
 import { ShortAnswerOptions } from "./ShortAnswerOptions";
@@ -38,6 +42,9 @@ import { Icon } from "@/components/ui/Icon";
 import { SegmentStrip } from "@/components/ui/Meter";
 import { PromiseRing } from "@/components/ui/PromiseRing";
 import { Skeleton } from "@/components/ui/Tabs";
+import { useDayTurn } from "@/components/ui/useDayTurn";
+import { keepFocus, useFocusNext } from "./focus";
+import { useHydrated } from "./useHydrated";
 import {
   COLLECTION_LABELS,
   COLLECTION_NAME,
@@ -59,27 +66,53 @@ import {
   type LibraryIdea,
 } from "./library-model";
 
+/** null while it loads, "failed" when it couldn't be read. */
+export type Loaded<T> = T | "failed" | null;
+
 interface IdeaDetailProps {
   idea: LibraryIdea;
   now: number;
-  /** null while loading. */
-  history: IdeaHistory | null;
-  /** The question's other wordings (idea-variants.ts), in order; null while loading. */
-  variants: readonly string[] | null;
+  history: Loaded<IdeaHistory>;
+  /** The question's other wordings (idea-variants.ts), in order. */
+  variants: Loaded<readonly string[]>;
   /** Called after a delete succeeded (the sheet closes; the page leaves). */
   onDeleted?: (id: string) => void;
   /** Called after a move was saved, before the refresh. */
   onMoved?: (to: MovedIdea) => void;
+  /** Called after it was archived, before the refresh: for an owner whose list no longer shows it. */
+  onArchived?: (id: string) => void;
+  /** Whether something is open or being saved here, so the owner doesn't refresh under it. */
+  onBusy?: (busy: boolean) => void;
 }
 
-export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMoved }: IdeaDetailProps) {
+export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMoved, onArchived, onBusy }: IdeaDetailProps) {
   const router = useRouter();
   /** Archived or brought back here, before the refresh says so. */
   const [archivedAs, setArchivedAs] = useState<boolean | null>(null);
   const idea = archivedAs === null || archivedAs === row.isArchived ? row : { ...row, isArchived: archivedAs };
   const [editing, setEditing] = useState(false);
+  /** An edit of this card this device kept, looked for once the page has hydrated (the server has no storage to read). */
+  const [kept, setKept] = useState<EditFields | null>(null);
+  const [looked, setLooked] = useState(false);
+  /** The card whose kept edit turned out to be saved already: the edit goes, so it can never come back over a later change. */
+  const [spent, setSpent] = useState<string | null>(null);
+  const hydrated = useHydrated();
+  if (hydrated && !looked) {
+    setLooked(true);
+    const draft = EDITABLE_TYPES.includes(row.questionType) ? readEditDraft(row.id) : null;
+    // Only what was changed comes back: the rest is the card as it is now.
+    const found = draft && carryEdit(draft, draft.start, storedOf(row));
+    // One that says what the card already says was saved after all.
+    if (found && isEdited(found, storedOf(row))) {
+      setKept(found);
+      setEditing(true);
+    } else if (found) setSpent(row.id);
+  }
+  useEffect(() => {
+    if (spent !== null) clearEditDraft(spent);
+  }, [spent]);
   const [moving, setMoving] = useState(false);
-  const moveButton = useRef<HTMLButtonElement | null>(null);
+  const focusNext = useFocusNext();
   const [armed, setArmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** What the last action did. */
@@ -87,10 +120,15 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
   /** The wordings an edit just stored (they show before the refresh brings them back). */
   const [savedVariants, setSavedVariants] = useState<readonly string[] | null>(null);
   const [pending, start] = useTransition();
+  const busy = editing || moving || armed || pending;
+  useEffect(() => {
+    onBusy?.(busy);
+    return () => onBusy?.(false);
+  }, [busy, onBusy]);
   const mastered = isMastered(idea);
   const formula = idea.questionType === "FORMULA";
   const wordings = savedVariants ?? variants;
-  const shownWordings = wordings && variantsAllowed(idea.questionType) ? wordings : [];
+  const shownWordings = Array.isArray(wordings) && variantsAllowed(idea.questionType) ? wordings : [];
   const question = displayQuestion(idea.questionType, idea.question);
   const answer = displayAnswer(idea.questionType, idea.answer);
   const band = idea.difficulty > 0 ? DIFFICULTY_META[bandFor(idea.difficulty)] : null;
@@ -106,12 +144,14 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
   function remove() {
     setError(null);
     start(async () => {
-      const res = await deleteIdea(idea.id);
+      const res = await reach(() => deleteIdea(idea.id));
       if (!res.ok) {
         setError(res.error);
         setArmed(false);
+        focusNext("idea-delete");
         return;
       }
+      clearEditDraft(idea.id);
       onDeleted?.(idea.id);
       router.refresh();
     });
@@ -128,6 +168,7 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
       }
       setArchivedAs(on);
       setSaid(on ? "Kept and searchable, no longer reviewed." : "Back in review.");
+      if (on) onArchived?.(idea.id);
       router.refresh();
     });
   }
@@ -138,9 +179,16 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
         idea={idea}
         variants={wordings}
         now={now}
-        onCancel={() => setEditing(false)}
+        kept={kept}
+        onCancel={() => {
+          setEditing(false);
+          setKept(null);
+          focusNext("idea-edit");
+        }}
         onSaved={(v) => {
           setEditing(false);
+          setKept(null);
+          focusNext("idea-edit");
           setSaid("Saved. Level, due date and history are unchanged.");
           if (v && "saved" in v) setSavedVariants(v.saved);
           // The edit stands; its wordings didn't save (the table not there yet, or a failed write): say so.
@@ -199,7 +247,7 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
             <b className="num">{idea.level}</b>
           </PromiseRing>
           <p className="t-meta">
-            {history && history.total > 0 && `${historySummary(history)} · `}added {shortDate(idea.createdAt, now)}
+            {history && history !== "failed" && history.total > 0 && `${historySummary(history)} · `}added {shortDate(idea.createdAt, now)}
           </p>
         </div>
 
@@ -227,6 +275,8 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
         <section className="idea-hist" aria-label="Review history">
           {history === null ? (
             <Skeleton h={6} r={2} className="idea-hist-skel" />
+          ) : history === "failed" ? (
+            <p className="st-note">Couldn&apos;t load its review history. Close this and open it again to retry.</p>
           ) : history.total === 0 ? (
             <p className="st-note">No reviews recorded yet.</p>
           ) : (
@@ -265,10 +315,11 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
           onCancel={() => {
             setMoving(false);
             // The form is gone: back to the button that opened it.
-            requestAnimationFrame(() => moveButton.current?.focus());
+            focusNext("idea-move");
           }}
           onMoved={(to) => {
             setMoving(false);
+            focusNext("idea-move");
             setSaid(`Moved to ${to.domainName}, in ${to.fieldName}.`);
             onMoved?.(to);
             router.refresh();
@@ -284,7 +335,15 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
               <Button variant="danger" onClick={remove} disabled={pending}>
                 {pending ? "Deleting…" : "Delete idea"}
               </Button>
-              <Button variant="quiet" onClick={() => setArmed(false)} disabled={pending}>
+              <Button
+                variant="quiet"
+                data-focus="idea-keep"
+                onClick={() => {
+                  setArmed(false);
+                  focusNext("idea-delete");
+                }}
+                disabled={pending}
+              >
                 Keep it
               </Button>
             </>
@@ -293,17 +352,20 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
               {editable && (
                 <Button
                   variant="secondary"
+                  data-focus="idea-edit"
                   onClick={() => {
                     setSaid(null);
+                    setError(null);
                     setEditing(true);
+                    focusNext("idea-edit-form");
                   }}
                 >
                   Edit
                 </Button>
               )}
               <Button
-                ref={moveButton}
                 variant="quiet"
+                data-focus="idea-move"
                 onClick={() => {
                   setSaid(null);
                   setError(null);
@@ -323,8 +385,10 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
               )}
               <Button
                 variant="quiet"
+                data-focus="idea-delete"
                 onClick={() => {
                   setArmed(true);
+                  focusNext("idea-keep");
                   setError(null);
                 }}
               >
@@ -343,36 +407,57 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
   );
 }
 
+/** The stored card as the editor's fields, its other wordings aside. */
+const storedOf = (idea: LibraryIdea): StoredCard => ({ state: editStateOf(idea), collection: idea.collectionLabel, label: ideaHeadline(idea) });
+
 /**
  * Edit in place, any format the add form writes (EDITABLE_TYPES), the format itself included, the question's
  * other wordings and the idea's label. A correction: no points, no dedup; level, due date, strikes and history stay (idea-edit.ts has the
- * rules, editIdea the write). The wordings are sent only when they differ from what is stored (variantsEdit).
+ * rules, editIdea the write). The wordings are sent only when they differ from what is stored (variantsEdit), and can be
+ * changed only once the stored ones are here: a save replaces the whole list. Until it is saved or cancelled the edit is
+ * kept on this device (idea-edit-draft.ts), so closing the sheet or losing the connection doesn't lose it.
  */
 function IdeaEditForm({
   idea,
   variants,
   now,
+  kept,
   onCancel,
   onSaved,
 }: {
   idea: LibraryIdea;
-  variants: readonly string[] | null;
+  variants: Loaded<readonly string[]>;
   now: number;
+  /** The unsaved edit to start from, when this device kept one. */
+  kept: EditFields | null;
   onCancel: () => void;
   onSaved: (variants: EditIdeaResult["variants"]) => void;
 }) {
   const qId = useId();
   const aId = useId();
   const labelId = useId();
-  const [state, setState] = useState<AddContentState>(() => editStateOf(idea, variants ?? []));
-  // The wordings as stored, which an edit compares against. In the sheet they may arrive after Edit opened.
-  const [stored, setStored] = useState(variants);
-  if (stored === null && variants !== null) {
-    setStored(variants);
-    setState((s) => (s.variants.length === 0 ? { ...s, variants: [...variants] } : s));
+  /** The wordings as stored, which an edit compares against. In the sheet they may arrive after Edit opened. */
+  const arrived = Array.isArray(variants) ? variants : null;
+  const [stored, setStored] = useState<readonly string[] | null>(arrived);
+  /** Changed here (or in the kept edit): the stored list no longer fills them. */
+  const [wordingsTouched, setWordingsTouched] = useState(kept?.wordings === true);
+  const [state, setState] = useState<AddContentState>(() => (kept ? { ...kept.state, variants: kept.wordings ? kept.state.variants : [...(arrived ?? [])] } : editStateOf(idea, arrived ?? [])));
+  if (stored === null && arrived !== null) {
+    setStored(arrived);
+    if (!wordingsTouched) setState((s) => ({ ...s, variants: [...arrived] }));
   }
-  const [collection, setCollection] = useState(idea.collectionLabel);
-  const [label, setLabel] = useState(() => ideaHeadline(idea));
+  const [collection, setCollection] = useState(kept?.collection ?? idea.collectionLabel);
+  const [label, setLabel] = useState(() => kept?.label ?? ideaHeadline(idea));
+  // The card changed under an open editor (the refresh after a save, another tab): fields nobody has touched follow it.
+  const [base, setBase] = useState(() => storedOf(idea));
+  const latest = storedOf(idea);
+  if (JSON.stringify(latest) !== JSON.stringify(base)) {
+    setBase(latest);
+    const next = carryEdit({ state, collection, label, wordings: false }, base, latest);
+    setState((s) => ({ ...next.state, variants: s.variants }));
+    setCollection(next.collection);
+    setLabel(next.label);
+  }
   /** Sent when it was typed here, or is a real label already: the one the form shows is the one kept. */
   const labelSent = label !== ideaHeadline(idea) || isLabel(idea.title);
   const labelWrong = label !== ideaHeadline(idea) ? labelProblem(label) : null;
@@ -383,20 +468,31 @@ function IdeaEditForm({
   const moved = state.type !== idea.questionType;
   const takesVariants = variantsAllowed(state.type);
 
+  // Kept as it is typed, and let go once it says only what the card already says.
+  useEffect(() => {
+    const now: EditFields = { state, collection, label, wordings: wordingsTouched };
+    if (isEdited(now, storedOf(idea))) writeEditDraft(idea.id, { ...now, start: storedOf(idea) });
+    else clearEditDraft(idea.id);
+  }, [idea, state, collection, label, wordingsTouched]);
+
   function save() {
     if (!content) return;
     if (labelWrong) {
       setError(labelWrong);
       return;
     }
-    const wordings = takesVariants ? variantsEdit(state.variants, stored ?? [], promptOfContent(content)) : null;
+    const wordings = takesVariants && stored ? variantsEdit(state.variants, stored, promptOfContent(content)) : null;
     setError(null);
     start(async () => {
-      const res = await editIdea({ ideaId: idea.id, content, collectionLabel: collection, ...(labelSent ? { label } : {}), ...(wordings ? { variants: wordings } : {}) });
+      const res = await reach(
+        () => editIdea({ ideaId: idea.id, content, collectionLabel: collection, ...(labelSent ? { label } : {}), ...(wordings ? { variants: wordings } : {}) }),
+        "Couldn't reach the server. Your edit is still here. Try again."
+      );
       if (!res.ok) {
         setError(res.error);
         return;
       }
+      clearEditDraft(idea.id);
       onSaved(res.value.variants);
     });
   }
@@ -413,11 +509,19 @@ function IdeaEditForm({
   return (
     <form
       className="idea-edit"
+      aria-label="Edit this card"
+      tabIndex={-1}
+      data-focus="idea-edit-form"
       onSubmit={(e) => {
         e.preventDefault();
         save();
       }}
     >
+      {kept && (
+        <p className="st-note" role="status">
+          Your unsaved edit is back. Save it, or cancel to keep the card as it was.
+        </p>
+      )}
       <div role="group" aria-label="Format">
         <span className="st-label">Format</span>
         <div className="idea-edit-types">
@@ -477,8 +581,8 @@ function IdeaEditForm({
         <>
           {prompt("Question", state.numericPrompt, (v) => set({ numericPrompt: v }), { rows: 2 })}
           <div className="add-three">
-            <EditInput label="Value" mono inputMode="decimal" value={state.numericValue} onChange={(v) => set({ numericValue: v })} />
-            <EditInput label="Tolerance ±" mono inputMode="decimal" value={state.numericTolerance} onChange={(v) => set({ numericTolerance: v })} />
+            <EditInput label="Value" mono inputMode="decimal" value={state.numericValue} onChange={(v) => set({ numericValue: v })} problem={plainNumberProblem(state.numericValue)} />
+            <EditInput label="Tolerance ±" mono inputMode="decimal" value={state.numericTolerance} onChange={(v) => set({ numericTolerance: v })} problem={plainNumberProblem(state.numericTolerance)} />
             <EditInput label="Unit" value={state.numericUnit} onChange={(v) => set({ numericUnit: v })} />
           </div>
         </>
@@ -511,7 +615,10 @@ function IdeaEditForm({
         />
       )}
 
-      {takesVariants && (
+      {takesVariants && !stored && (
+        <p className="st-note">{variants === "failed" ? "Couldn't load its other wordings, so they stay as they are." : "Loading its other wordings."}</p>
+      )}
+      {takesVariants && stored && (
         <EditRows
           legend="Other wordings"
           hint="Reviews ask the question or one of these, at random."
@@ -522,7 +629,10 @@ function IdeaEditForm({
           maxLength={VARIANT_MAX_CHARS}
           placeholder="Another way to ask it"
           rows={state.variants}
-          onRows={(rows) => set({ variants: rows })}
+          onRows={(rows) => {
+            setWordingsTouched(true);
+            set({ variants: rows });
+          }}
         />
       )}
 
@@ -565,7 +675,14 @@ function IdeaEditForm({
         <Button type="submit" variant="primary" disabled={!content || pending}>
           {pending ? "Saving…" : "Save"}
         </Button>
-        <Button variant="quiet" onClick={onCancel} disabled={pending}>
+        <Button
+          variant="quiet"
+          onClick={() => {
+            clearEditDraft(idea.id);
+            onCancel();
+          }}
+          disabled={pending}
+        >
           Cancel
         </Button>
       </div>
@@ -575,14 +692,19 @@ function IdeaEditForm({
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
-function EditInput({ label, value, onChange, mono, inputMode }: { label: string; value: string; onChange: (v: string) => void; mono?: boolean; inputMode?: "decimal" }) {
+function EditInput({ label, value, onChange, mono, inputMode, problem = null }: { label: string; value: string; onChange: (v: string) => void; mono?: boolean; inputMode?: "decimal"; problem?: string | null }) {
   const id = useId();
   return (
     <div>
       <label className="st-label" htmlFor={id}>
         {label}
       </label>
-      <input id={id} type="text" className={mono ? "st-input t-mono" : "st-input"} inputMode={inputMode} value={value} onChange={(e) => onChange(e.target.value)} />
+      <input id={id} type="text" className={mono ? "st-input t-mono" : "st-input"} inputMode={inputMode} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={problem ? true : undefined} aria-describedby={problem ? `${id}-p` : undefined} />
+      {problem && (
+        <p className="st-error" id={`${id}-p`} role="alert">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }
@@ -646,7 +768,10 @@ function EditRows({
             onChange={(e) => onRows(rows.map((r, j) => (j === i ? e.target.value : r)))}
           />
           {rows.length > min && (
-            <Button variant="quiet" aria-label={`Remove ${noun} ${i + first}`} onClick={() => onRows(rows.filter((_, j) => j !== i), i)}>
+            <Button variant="quiet" aria-label={`Remove ${noun} ${i + first}`} onClick={(e) => {
+              onRows(rows.filter((_, j) => j !== i), i);
+              keepFocus(e);
+            }}>
               <Icon name="x" />
             </Button>
           )}
@@ -654,7 +779,15 @@ function EditRows({
       ))}
       {rows.length < max && (
         <div className="st-row">
-          <Button variant="quiet" icon="plus" onClick={() => onRows([...rows, ""])}>
+          <Button
+            variant="quiet"
+            icon="plus"
+            data-add=""
+            onClick={(e) => {
+              onRows([...rows, ""]);
+              keepFocus(e);
+            }}
+          >
             Add {noun}
           </Button>
         </div>
@@ -664,7 +797,9 @@ function EditRows({
 }
 
 /** The /library/[id] page's client half: the same detail, and a delete that leaves for the Library. */
-export function IdeaDetailPage({ idea, now, history, variants }: { idea: LibraryIdea; now: number; history: IdeaHistory; variants: string[] }) {
+export function IdeaDetailPage({ idea, now, history, variants }: { idea: LibraryIdea; now: number; history: IdeaHistory; variants: Loaded<string[]> }) {
   const router = useRouter();
-  return <IdeaDetail idea={idea} now={now} history={history} variants={variants} onDeleted={() => router.replace("/library")} />;
+  const [busy, setBusy] = useState(false);
+  useDayTurn(dayKeyOf(new Date(now)), busy);
+  return <IdeaDetail idea={idea} now={now} history={history} variants={variants} onDeleted={() => router.replace("/library")} onBusy={setBusy} />;
 }

@@ -12,7 +12,7 @@
  */
 import Link from "next/link";
 import { customerHref, phoneHref } from "@/lib/customers";
-import { customerChipOf, detailPreviewOf, rowWhenOf, smsHref, snoozePresetsOf, taskAnchorId, type AgendaSectionId, type ScheduledView, type SnoozePreset } from "@/lib/scheduled-tasks";
+import { customerChipOf, detailPreviewOf, reminderPassed, rowWhenOf, smsHref, snoozePresetsOf, taskAnchorId, type AgendaSectionId, type ScheduledView, type SnoozePreset } from "@/lib/scheduled-tasks";
 import { Icon } from "@/components/ui/Icon";
 import { Tick } from "@/components/ui/Tick";
 import { ChannelGlyph, WorkGlyph } from "./ChannelGlyph";
@@ -24,6 +24,7 @@ export function ScheduledRow({
   section,
   highlighted,
   busy,
+  problem = null,
   onDone,
   onReopen,
   onSnooze,
@@ -36,6 +37,8 @@ export function ScheduledRow({
   section: AgendaSectionId;
   highlighted: boolean;
   busy: boolean;
+  /** Why its last action was refused, said here in the row. */
+  problem?: string | null;
   onDone: () => void;
   onReopen: () => void;
   onSnooze: (preset: SnoozePreset) => void;
@@ -61,7 +64,7 @@ export function ScheduledRow({
         <button type="button" className="st-open" onClick={onEdit} aria-haspopup="dialog">
           <ChannelGlyph channel={task.channel} className="st-glyph" />
           <span className="st-title">{task.title}</span>
-          {task.remind && !done && (
+          {task.remind && !done && !reminderPassed(task) && (
             <span className="st-bell" title={task.remindSentAt ? "Reminder sent" : "Reminder on"}>
               <Icon name="bell" />
               <span className="sr-only">{task.remindSentAt ? ", reminder sent" : ", reminder on"}</span>
@@ -112,6 +115,11 @@ export function ScheduledRow({
               ]}
             />
           </div>
+        )}
+        {problem && (
+          <p className="st-err" role="alert">
+            {problem}
+          </p>
         )}
       </div>
       <Tick className="st-done" state={done ? "done" : "open"} label={done ? `Done: ${task.title}. Open it again` : `Done: ${task.title}`} disabled={busy} onClick={done ? onReopen : onDone} />

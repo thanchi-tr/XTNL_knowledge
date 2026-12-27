@@ -8,6 +8,7 @@
 import { useEffect, useState } from "react";
 import type { DayKey } from "@/lib/life-day";
 import { WEEKDAY_INITIALS, monthGridOf, monthKeyOf, monthLabelOf, shiftMonth, shownStyleOf, type MonthKey, type TaskDayMark, type TaskStyle } from "@/lib/task-style";
+import { reach } from "@/lib/reach";
 import { taskMonth } from "@/app/actions/task-style";
 
 type Loader = (templateId: string, month: MonthKey) => Promise<{ ok: true; value: { month: MonthKey; marks: Record<DayKey, TaskDayMark> } } | { ok: false; error: string }>;
@@ -19,7 +20,7 @@ export function TaskMonth({ templateId, title, today, style, load = taskMonth }:
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    load(templateId, month).then((res) => {
+    void reach(() => load(templateId, month)).then((res) => {
       if (!live) return;
       if (res.ok) {
         setData(res.value);
@@ -30,20 +31,25 @@ export function TaskMonth({ templateId, title, today, style, load = taskMonth }:
       live = false;
     };
   }, [templateId, month, load]);
+  /** Another month: what the last one could not load is not about it. */
+  const go = (by: number) => {
+    setError(null);
+    setMonth((m) => shiftMonth(m, by));
+  };
   const marks = data && data.month === month ? data.marks : null;
   const done = marks ? Object.values(marks).filter((m) => m === "done").length : 0;
   const hex = shownStyleOf(style).hex;
   return (
     <div className="tsk-month" aria-label={`${title}: ${monthLabelOf(month)}`}>
       <div className="tsk-month-h">
-        <button type="button" className="tsk-nav" aria-label="Previous month" onClick={() => setMonth((m) => shiftMonth(m, -1))}>
+        <button type="button" className="tsk-nav" aria-label="Previous month" onClick={() => go(-1)}>
           ‹
         </button>
         <span className="tsk-month-t">
           {monthLabelOf(month)}
-          <span className="t-meta"> · {marks ? `${done} day${done === 1 ? "" : "s"} done` : "…"}</span>
+          <span className="t-meta"> · {marks ? `${done} day${done === 1 ? "" : "s"} done` : error ? "not loaded" : "…"}</span>
         </span>
-        <button type="button" className="tsk-nav" aria-label="Next month" disabled={month >= current} onClick={() => setMonth((m) => shiftMonth(m, 1))}>
+        <button type="button" className="tsk-nav" aria-label="Next month" disabled={month >= current} onClick={() => go(1)}>
           ›
         </button>
       </div>
@@ -79,7 +85,11 @@ export function TaskMonth({ templateId, title, today, style, load = taskMonth }:
           ))}
         </tbody>
       </table>
-      {error && <p className="t-meta tsk-err">{error}</p>}
+      {error && (
+        <p className="t-meta tsk-err" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

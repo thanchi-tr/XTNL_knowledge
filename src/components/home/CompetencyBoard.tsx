@@ -4,7 +4,7 @@
  * You › Skills (blueprint 1.5; P5, decisions D7, D8 and D9): the named competencies, by hours. Each skill shows its
  * tier and the meter through it ("Tier 2 · 100–500 h · 358 h to Tier 3"), its hours in the plan's words ("≈ 142 h (task
  * estimates, not timed)") and what feeds it; it can be renamed, moved to another attribute, given a Field (Intellect)
- * or archived. Below them: a new skill, the suggestions (task families ticked SUGGEST_MIN_COMPLETIONS times or more,
+ * or archived (a toast offers Undo; after that it can't be brought back here, and the armed button says so). Below them: a new skill, the suggestions (task families ticked SUGGEST_MIN_COMPLETIONS times or more,
  * one tap makes the skill and links the family), and the roadmaps, each naming the skill its practices feed.
  *
  * A record, never a reward: nothing here pays, and the page says so (a tier-up is a Seal a tick plays; D9). The
@@ -19,7 +19,8 @@
  * idle past the grace says so under its hours ("Guitar 82% · 12 days idle · a tick of a task linked to it restores
  * it"). Its hours and its tier never move: a condition is a reading. Nothing shows at 100% or while the switch is off.
  */
-import { useId, useState, useTransition, type FormEvent } from "react";
+import { useId, useRef, useState, useTransition, type FormEvent } from "react";
+import { reach } from "@/lib/reach";
 import { announce } from "@/lib/celebrate";
 import {
   EXERCISE_ATTRIBUTE,
@@ -45,6 +46,8 @@ import { Meter } from "@/components/ui/Meter";
 import { Sigil, type TrackSigil } from "@/components/ui/Icon";
 import { SectionHeader } from "@/components/ui/Tabs";
 import { useSettledPick } from "@/components/ui/useSettledPick";
+import { pushToast } from "@/components/ui/toast-store";
+import { isFormOf, useKeptDraft } from "./useKeptDraft";
 
 /** The page's writes (src/app/actions/competency.ts), passed in by the page. */
 export interface CompetencyActions {
@@ -52,6 +55,8 @@ export interface CompetencyActions {
   addSuggestedSkill: (key: string, opts?: { refresh?: boolean }) => Promise<SkillResult<{ id: string; linked: number }>>;
   editSkill: (id: string, patch: SkillPatch, opts?: { refresh?: boolean }) => Promise<SkillResult<{ id: string }>>;
   archiveSkill: (id: string, opts?: { refresh?: boolean }) => Promise<SkillResult<null>>;
+  /** The archive's Undo. Absent (a fixture): the archive offers none. */
+  unarchiveSkill?: (id: string, opts?: { refresh?: boolean }) => Promise<SkillResult<{ id: string }>>;
   linkRoadmapSkill: (roadmapId: string, competencyId: string | null, opts?: { refresh?: boolean }) => Promise<SkillResult<{ competencyId: string | null }>>;
 }
 
@@ -81,19 +86,23 @@ export const SKILLS_RULE = `A skill's hours are the minutes of the ticks on the 
 /** The attribute's sigil (the Status card's: Vitality is Body's, Intellect Knowledge's). */
 const SIGIL: Readonly<Record<SkillAttribute, TrackSigil>> = { VITALITY: "body", INTELLECT: "know", CRAFT: "craft", DUTY: "duty", CARE: "care" };
 
+/** Under the armed Archive: what a second tap does. */
+export const ARCHIVE_SKILL_NOTE = "It leaves this page. You can undo that for a few seconds, not later. Its tasks stay.";
+
 export function CompetencyBoard({ data, actions }: { data: CompetencyBoardData; actions: CompetencyActions }) {
+  const list = useRef<HTMLElement | null>(null);
   return (
     <div className="sk-board">
       <div>
         <SectionHeader title={SKILLS_TITLE} aside={data.skills.length > 0 ? skillCountLabel(data.skills.length) : SKILLS_ASIDE} />
-        <section className="card sk-list" aria-label={SKILLS_TITLE}>
+        <section ref={list} tabIndex={-1} className="card sk-list" aria-label={SKILLS_TITLE}>
           {!data.ready && <p className="st-note sk-pad">{SKILLS_NOT_READY}</p>}
           {data.ready && !data.writesOn && <p className="st-note sk-pad">{SKILLS_WRITES_OFF_NOTE}</p>}
           {data.ready && data.skills.length === 0 && (
             <p className="st-note sk-pad">No skills yet. A skill is a named practice: link the tasks you tick for it (from a task&apos;s drawer, or a suggestion below), and its hours come from their minutes.</p>
           )}
           {data.skills.map((s) => (
-            <SkillRowView key={s.id} skill={s} data={data} actions={actions} />
+            <SkillRowView key={s.id} skill={s} data={data} actions={actions} onGone={() => list.current?.focus({ preventScroll: true })} />
           ))}
         </section>
         <p className="t-meta sk-rule">{SKILLS_RULE}</p>
@@ -115,7 +124,16 @@ function feedsLine(s: SkillView): string {
   return parts.join(" · ");
 }
 
-function SkillRowView({ skill: s, data, actions }: { skill: SkillView; data: CompetencyBoardData; actions: CompetencyActions }) {
+/** Brings an archived skill back from its toast, and says why when it can't. */
+function undoArchive(s: SkillView, unarchive: NonNullable<CompetencyActions["unarchiveSkill"]>) {
+  void reach(() => unarchive(s.id, REFRESH)).then((res) => {
+    if (res.ok) announce(`${s.name} is back.`);
+    else pushToast({ title: `${s.name} is still archived`, body: res.error });
+  });
+}
+
+function SkillRowView({ skill: s, data, actions, onGone }: { skill: SkillView; data: CompetencyBoardData; actions: CompetencyActions; onGone: () => void }) {
+  const editButton = useRef<HTMLButtonElement | null>(null);
   const [editing, setEditing] = useState(false);
   const [armed, setArmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,13 +148,22 @@ function SkillRowView({ skill: s, data, actions }: { skill: SkillView; data: Com
     }
     setError(null);
     startTransition(async () => {
-      const res = await actions.archiveSkill(s.id, REFRESH);
+      const res = await reach(() => actions.archiveSkill(s.id, REFRESH));
       setArmed(false);
       if (!res.ok) {
         setError(res.error);
         return;
       }
-      announce(`${s.name} archived.`);
+      // The row goes with its buttons: focus moves to the list, never to nowhere.
+      onGone();
+      const unarchive = actions.unarchiveSkill;
+      pushToast({
+        key: `skill-archived:${s.id}`,
+        title: `${s.name} archived`,
+        body: "Its tasks stay.",
+        holdMs: 10_000,
+        action: unarchive ? { label: "Undo", onAction: () => undoArchive(s, unarchive) } : undefined,
+      });
     });
   }
 
@@ -160,7 +187,7 @@ function SkillRowView({ skill: s, data, actions }: { skill: SkillView; data: Com
         <div className="t-meta">{feedsLine(s)}</div>
         {data.writesOn && (
           <div className="st-row sk-acts">
-            <Button variant="quiet" onClick={() => setEditing((e) => !e)} disabled={pending} aria-expanded={editing} aria-label={editing ? `Close ${s.name}` : `Edit ${s.name}`}>
+            <Button ref={editButton} variant="quiet" onClick={() => setEditing((e) => !e)} disabled={pending} aria-expanded={editing} aria-label={editing ? `Close ${s.name}` : `Edit ${s.name}`}>
               {editing ? "Close" : "Edit"}
             </Button>
             <Button variant={armed ? "secondary" : "quiet"} onClick={archive} onBlur={() => setArmed(false)} disabled={pending} aria-label={armed ? `Archive it? ${s.name}` : `Archive ${s.name}`}>
@@ -168,12 +195,23 @@ function SkillRowView({ skill: s, data, actions }: { skill: SkillView; data: Com
             </Button>
           </div>
         )}
+        {armed && <p className="t-meta">{ARCHIVE_SKILL_NOTE}</p>}
         {error && (
           <p role="alert" className="st-error">
             {error}
           </p>
         )}
-        {editing && <EditSkill skill={s} data={data} actions={actions} onDone={() => setEditing(false)} />}
+        {editing && (
+          <EditSkill
+            skill={s}
+            data={data}
+            actions={actions}
+            onDone={() => {
+              setEditing(false);
+              editButton.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
       </div>
     </div>
   );
@@ -191,7 +229,7 @@ function EditSkill({ skill: s, data, actions, onDone }: { skill: SkillView; data
     e.preventDefault();
     setError(null);
     startTransition(async () => {
-      const res = await actions.editSkill(s.id, { name, attribute, fieldId: attribute === "INTELLECT" && fieldId ? fieldId : null }, REFRESH);
+      const res = await reach(() => actions.editSkill(s.id, { name, attribute, fieldId: attribute === "INTELLECT" && fieldId ? fieldId : null }, REFRESH));
       if (!res.ok) {
         setError(res.error);
         return;
@@ -258,13 +296,19 @@ function FieldPick({ id, fields, value, onChange, disabled }: { id: string; fiel
   );
 }
 
+type NewSkill = { name: string; attribute: SkillAttribute; kind: SkillKind; fieldId: string };
+const NEW_SKILL: NewSkill = { name: "", attribute: "CRAFT", kind: "PRACTICE", fieldId: "" };
+const isRecord = isFormOf(NEW_SKILL);
+const isNewSkill = (v: unknown): v is NewSkill => isRecord(v) && SKILL_ATTRIBUTES.includes(v.attribute) && (v.kind === "PRACTICE" || v.kind === "EXERCISE");
+
 /** A new skill: a name, an attribute, practice or exercise (Vitality only, while no skill takes the walks), a Field for Intellect. */
 function AddSkill({ data, actions }: { data: CompetencyBoardData; actions: CompetencyActions }) {
   const id = useId();
-  const [name, setName] = useState("");
-  const [attribute, setAttribute] = useState<SkillAttribute>("CRAFT");
-  const [kind, setKind] = useState<SkillKind>("PRACTICE");
-  const [fieldId, setFieldId] = useState("");
+  const draft = useKeptDraft("new-skill", NEW_SKILL, isNewSkill);
+  const { name, attribute, kind } = draft.value;
+  // A Field kept from an earlier visit may be gone since: then none is picked.
+  const fieldId = data.fields.some((f) => f.id === draft.value.fieldId) ? draft.value.fieldId : "";
+  const put = (patch: Partial<NewSkill>) => draft.set({ ...draft.value, ...patch });
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const walksTaken = data.skills.some((s) => s.kind === "EXERCISE");
@@ -275,14 +319,13 @@ function AddSkill({ data, actions }: { data: CompetencyBoardData; actions: Compe
     e.preventDefault();
     setError(null);
     startTransition(async () => {
-      const res = await actions.addSkill({ name, attribute, kind: canExercise ? kind : "PRACTICE", fieldId: attribute === "INTELLECT" && fieldId ? fieldId : null }, REFRESH);
+      const res = await reach(() => actions.addSkill({ name, attribute, kind: canExercise ? kind : "PRACTICE", fieldId: attribute === "INTELLECT" && fieldId ? fieldId : null }, REFRESH));
       if (!res.ok) {
         setError(res.error);
         return;
       }
       announce(`${name.trim()} added.`);
-      setName("");
-      setKind("PRACTICE");
+      draft.clear({ ...NEW_SKILL, attribute, fieldId });
     });
   }
 
@@ -293,11 +336,11 @@ function AddSkill({ data, actions }: { data: CompetencyBoardData; actions: Compe
         <label htmlFor={`${id}-n`} className="st-label">
           Name
         </label>
-        <input id={`${id}-n`} className="st-input" type="text" maxLength={SKILL_NAME_MAX} autoComplete="off" value={name} placeholder="Writing, guitar, Spanish…" onChange={(e) => setName(e.target.value)} disabled={pending || !data.writesOn || full} />
+        <input id={`${id}-n`} className="st-input" type="text" maxLength={SKILL_NAME_MAX} autoComplete="off" value={name} placeholder="Writing, guitar, Spanish…" onChange={(e) => put({ name: e.target.value })} disabled={pending || !data.writesOn || full} />
         <label htmlFor={`${id}-a`} className="st-label">
           Attribute
         </label>
-        <select id={`${id}-a`} className="st-input" value={attribute} onChange={(e) => setAttribute(e.target.value as SkillAttribute)} disabled={pending || !data.writesOn || full}>
+        <select id={`${id}-a`} className="st-input" value={attribute} onChange={(e) => put({ attribute: e.target.value as SkillAttribute })} disabled={pending || !data.writesOn || full}>
           {SKILL_ATTRIBUTES.map((a) => (
             <option key={a} value={a}>
               {STATUS_NAME[a]}
@@ -309,7 +352,7 @@ function AddSkill({ data, actions }: { data: CompetencyBoardData; actions: Compe
             <legend className="st-label">Walks</legend>
             <div className="st-row">
               {(["PRACTICE", "EXERCISE"] as const).map((k) => (
-                <Button key={k} type="button" variant={(canExercise ? kind : "PRACTICE") === k ? "secondary" : "quiet"} aria-pressed={(canExercise ? kind : "PRACTICE") === k} onClick={() => setKind(k)} disabled={pending || !data.writesOn || (k === "EXERCISE" && !canExercise)}>
+                <Button key={k} type="button" variant={(canExercise ? kind : "PRACTICE") === k ? "secondary" : "quiet"} aria-pressed={(canExercise ? kind : "PRACTICE") === k} onClick={() => put({ kind: k })} disabled={pending || !data.writesOn || (k === "EXERCISE" && !canExercise)}>
                   {k === "EXERCISE" ? "Walks count" : "Tasks only"}
                 </Button>
               ))}
@@ -317,7 +360,7 @@ function AddSkill({ data, actions }: { data: CompetencyBoardData; actions: Compe
             {walksTaken && <p className="st-hint">Walks already count toward {data.skills.find((s) => s.kind === "EXERCISE")?.name}.</p>}
           </fieldset>
         )}
-        {attribute === "INTELLECT" && <FieldPick id={`${id}-f`} fields={data.fields} value={fieldId} onChange={setFieldId} disabled={pending || !data.writesOn || full} />}
+        {attribute === "INTELLECT" && <FieldPick id={`${id}-f`} fields={data.fields} value={fieldId} onChange={(v) => put({ fieldId: v })} disabled={pending || !data.writesOn || full} />}
         {error && (
           <p role="alert" className="st-error">
             {error}
@@ -336,23 +379,26 @@ function AddSkill({ data, actions }: { data: CompetencyBoardData; actions: Compe
 
 /** Task families ticked often enough to be a skill: one tap names it and links the family. */
 function Suggestions({ data, actions }: { data: CompetencyBoardData; actions: CompetencyActions }) {
-  const [error, setError] = useState<string | null>(null);
+  /** The failure, under the row that was tapped. */
+  const [error, setError] = useState<{ key: string; text: string } | null>(null);
+  const list = useRef<HTMLElement | null>(null);
   const [pending, startTransition] = useTransition();
   function take(s: SkillSuggestion) {
     setError(null);
     startTransition(async () => {
-      const res = await actions.addSuggestedSkill(s.key, REFRESH);
+      const res = await reach(() => actions.addSuggestedSkill(s.key, REFRESH));
       if (!res.ok) {
-        setError(res.error);
+        setError({ key: s.key, text: res.error });
         return;
       }
+      list.current?.focus({ preventScroll: true });
       announce(`${s.name} is a skill now.`);
     });
   }
   return (
     <div>
       <SectionHeader title="From your tasks" aside={`ticked ${SUGGEST_MIN_COMPLETIONS}+ times`} />
-      <section className="card sk-list" aria-label="Suggested skills">
+      <section ref={list} tabIndex={-1} className="card sk-list" aria-label="Suggested skills">
         {data.suggestions.map((s) => (
           <div key={s.key} className="sk-sug">
             <div className="sk-sug-t">
@@ -366,13 +412,13 @@ function Suggestions({ data, actions }: { data: CompetencyBoardData; actions: Co
             <Button variant="secondary" onClick={() => take(s)} disabled={pending || !data.writesOn} aria-label={`Make it a skill: ${s.name}`}>
               Make it a skill
             </Button>
+            {error?.key === s.key && (
+              <p role="alert" className="st-error" style={{ flexBasis: "100%" }}>
+                {error.text}
+              </p>
+            )}
           </div>
         ))}
-        {error && (
-          <p role="alert" className="st-error sk-pad">
-            {error}
-          </p>
-        )}
       </section>
     </div>
   );
@@ -381,12 +427,13 @@ function Suggestions({ data, actions }: { data: CompetencyBoardData; actions: Co
 /** Each roadmap and the skill its practices and steps feed (a practice linked to a skill of its own keeps that one). */
 function Roadmaps({ data, actions }: { data: CompetencyBoardData; actions: CompetencyActions }) {
   const id = useId();
-  const [error, setError] = useState<string | null>(null);
+  /** The failure, under the roadmap whose pick it was. */
+  const [error, setError] = useState<{ key: string; text: string } | null>(null);
   const { chosen, pick } = useSettledPick(async (roadmapId, value, latest) => {
     const competencyId = value || null;
-    const res = await actions.linkRoadmapSkill(roadmapId, competencyId, REFRESH);
+    const res = await reach(() => actions.linkRoadmapSkill(roadmapId, competencyId, REFRESH));
     if (!latest()) return;
-    if (!res.ok) setError(res.error);
+    if (!res.ok) setError({ key: roadmapId, text: res.error });
     else announce(competencyId ? "Roadmap linked." : "Roadmap unlinked.");
   });
   function link(roadmapId: string, value: string) {
@@ -410,13 +457,13 @@ function Roadmaps({ data, actions }: { data: CompetencyBoardData; actions: Compe
                 </option>
               ))}
             </select>
+            {error?.key === r.id && (
+              <p role="alert" className="st-error">
+                {error.text}
+              </p>
+            )}
           </div>
         ))}
-        {error && (
-          <p role="alert" className="st-error">
-            {error}
-          </p>
-        )}
       </section>
     </div>
   );

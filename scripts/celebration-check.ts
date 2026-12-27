@@ -662,6 +662,11 @@ function staging() {
   check("voice: an in-panel Seal says itself once per id per tab", firstAnnouncement("say-1") && !firstAnnouncement("say-1") && firstAnnouncement("say-2"));
   const seal = read(lanePath("SealCard.tsx"));
   check("voice: only an inline, animated Seal that asks (announce) speaks; the recap list (animate={false}) stays silent", /inline && announce && animate && firstAnnouncement\(ev\.id\)/.test(seal));
+  // The card focuses its own Done button on arrival; counted as the user's focus, it held the Seal (and the next moment) for good.
+  check(
+    "hold: a docked Seal leaves by itself after 9 s: the focus it gives its own button never pauses it, the user's does",
+    /const SEAL_HOLD_MS = 9000;/.test(seal) && /given\.current = done;\s*done\?\.focus\(/.test(seal) && /onFocus=\{\(e\) => \{\s*if \(e\.target !== given\.current\) pause\(\);/.test(seal) && /if \(document\.hasFocus\(\)\) given\.current = null;/.test(seal) && !/onFocus=\{pause\}/.test(seal)
+  );
 }
 
 // ── 12. Life (M5 refit F9): weeks, tracks, the character, goals ─────────────

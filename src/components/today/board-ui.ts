@@ -1520,7 +1520,8 @@ export function closeItemsOf(p: { must: readonly BoardRow[]; todayRows: readonly
   }
   if (p.live) {
     for (const r of habits) {
-      if (r.state !== "open" || r.template.compulsory || r.heldToday || r.auto || r.day !== p.today) continue;
+      // One whose steps paid a part today is kept already: the server refuses its skip.
+      if (r.state !== "open" || r.template.compulsory || r.heldToday || r.auto || r.day !== p.today || r.steps?.partial) continue;
       out.push({ key: r.key, title: r.template.title, meta: "Habit · a skip holds its streak, 0 XP", choices: [{ id: "skip", label: "Skip today" }] });
     }
   }

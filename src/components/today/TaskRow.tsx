@@ -53,6 +53,10 @@ interface Props {
   taskStyle?: TaskStyle | null;
   /** Ticks one of the row's steps (row.steps); without it the steps are not drawn. */
   onStep?: (stepId: string, done: boolean, from: Element | null) => void;
+  /** Steps on their way to the server, by id: each box shows what it was just set to. */
+  stepWrites?: Readonly<Record<string, boolean>> | null;
+  /** The row's tick sent every step: it waits for the answer, as it does for its own write. */
+  tickBusy?: boolean;
   /**
    * A work tab's row (work-boards.ts): work pays no XP, so no price pill, no 'paid' and no track (a game word); a
    * done row reads 'Done 08:05'. Absent: the personal Board's row, exactly as before.
@@ -161,7 +165,8 @@ export function TaskRow(props: Props) {
             shape={must ? "diamond" : "circle"}
             state={tickState}
             label={tickNameOf(row)}
-            disabled={busy || row.state === "locked" || (done && !undoable)}
+            disabled={busy || !!props.tickBusy || row.state === "locked" || (done && !undoable)}
+            aria-busy={props.tickBusy || undefined}
             onClick={done ? props.onUndo : () => props.onTick(pillRef.current)}
             onPointerDown={pressOn}
             onPointerUp={pressOff}
@@ -215,7 +220,7 @@ export function TaskRow(props: Props) {
           )}
         </div>
         {!pile && row.steps && props.onStep && row.state !== "locked" && (
-          <StepsList steps={row.steps} compulsory={t.compulsory} paidXp={!props.work && row.paid && !row.paid.undone ? row.paid.xp : null} busy={busy} onStep={props.onStep} />
+          <StepsList steps={row.steps} compulsory={t.compulsory} paidXp={!props.work && row.paid && !row.paid.undone ? row.paid.xp : null} busy={busy} writing={props.stepWrites} onStep={props.onStep} />
         )}
         {drawerOpen && (
           <div id={drawerId} className="r-drawer">

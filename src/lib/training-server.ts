@@ -25,7 +25,9 @@
  *   addEntryCore(userId, raw, now?)         → AddedEntry: a library movement or the user's own (not archived), at the
  *                                             next place or the one asked for (the same movement there already is a
  *                                             replay); a bodyweight movement snapshots the day's (else the latest)
- *                                             body weight, and with none it counts reps only (repsOnly says so)
+ *                                             body weight, and with none it counts reps only (repsOnly says so) until
+ *                                             a weigh-in is logged: the open lift's next set or its Finish then keeps
+ *                                             that one on it (lateBodyKg), never a finished lift
  *   deleteEntryCore(userId, entryId)        → a movement and its sets out of the open lift, one transaction
  *   logSetCore(userId, raw, now?)           → LoggedSet: one insert per "Set done", keyed by clientId (a resend answers
  *                                             the set it wrote); its place taken under the movement's row lock (two
@@ -33,6 +35,10 @@
  *                                             drop chain, the load), with its rest timer (restAfterOf) and its big jump
  *                                             against the 8 weeks before this lift (bigJumpOf: "Big jump: 100 kg (best
  *                                             80). Keep it?"), for the row's Keep or Fix
+ *                                             The page's own retry (revise) with other figures corrects the set the first
+ *                                             send wrote, while the lift is open; the phone's resend never does
+ *   readLiftCore(userId, sessionId)         → LiftSessionView: one finished lift with its movements and sets, for "Fix
+ *                                             sets" (never the open one, never a Health Connect import)
  *   confirmSetCore(userId, raw, now?)       → ConfirmedSet: Keep (or Confirm) checked against the set's jump. No column
  *                                             holds an answer: the page keeps it and Finish carries it (answers)
  *   editSetCore(userId, raw, now?)          → EditedSet: Fix. Open or finished: an edit after Finish changes the records
@@ -110,6 +116,7 @@ import {
   type MovementPattern,
   type Muscle,
   type RawUserMovementInput,
+  type UserMovementInput,
   type SetKind,
 } from "./training-library";
 import {
@@ -217,6 +224,8 @@ export const LIFT_COPY = {
   REPEAT_GONE: "That lift is no longer here to repeat.",
   ANSWER: "Keep or Confirm, please.",
   CHECK: "That doesn't fit. Check the numbers.",
+  STILL_OPEN: "That lift is still open. Fix its sets in the lift above.",
+  READ_FAILED: "Couldn't load that lift. Try again.",
 } as const;
 
 // ── Errors ────────────────────────────────────────────────────────────────
@@ -685,6 +694,15 @@ async function readBodyReadings(userId: string, day: DayKey, take = 1): Promise<
 /** A reading kept as an entry's snapshot only inside ExerciseEntry_bodyKg_check (20..400). */
 const snapshotKg = (kg: number | null): number | null => (kg != null && kg >= SET_LIMITS.BODY_KG_MIN && kg <= SET_LIMITS.BODY_KG_MAX ? kg : null);
 
+/**
+ * The body weight an open lift's bodyweight movement counts, for one added before there was any weigh-in: the reading
+ * there is now for the lift's day (as addEntryCore would snapshot it), else null. A movement that has its snapshot
+ * keeps it, and a finished lift is never read here: its figures stay as they were counted.
+ */
+async function lateBodyKg(userId: string, day: DayKey): Promise<number | null> {
+  return snapshotKg(bodyKgOn(await readBodyReadings(userId, day), day));
+}
+
 /** One movement's sets that count, and the first life day read whole when they ran past its cap (null: all of them). */
 interface KeyHistory {
   sets: RecordSetRow[];
@@ -913,6 +931,7 @@ export async function loadLiftView(userId: string, now: Date = new Date()): Prom
 
 function readView(userId: string, now: Date): Promise<ViewRead> {
   const today = todayKey(now);
+  const none = (failed: boolean): ViewRead => ({ view: emptyView(today, failed), stale: false, orphans: [] });
   return cached(`lift:${userId}:${today}`, ["training", "exercise", "weight"], async (): Promise<ViewRead> => {
     try {
       const [headers, recentEntries, movements, readings, goal] = await Promise.all([
@@ -950,6 +969,11 @@ function readView(userId: string, now: Date): Promise<ViewRead> {
       const openSets = openHeader ? recentSets.filter((s) => s.sessionId === openHeader.id) : [];
       const lastSetAt = lastOf(openSets);
       const stale = openHeader != null && isStale(openHeader, lastSetAt, now);
+      // A weigh-in logged since a bodyweight movement was added: shown on the open lift (its next set or Finish keeps it).
+      if (openView && readings.length > 0) {
+        const late = snapshotKg(bodyKgOn(readings, openView.day));
+        openView.entries = openView.entries.map((e) => (e.bodyKg == null && late != null && resolve(e.movementKey)?.load === "BW" ? { ...e, bodyKg: late } : e));
+      }
       const ended = sessions.filter((s) => s.endedAt != null);
       // The records and the moments: every finished lift of these movements, read whole, the moments in one pass.
       const finished = assembleRecords(byId, history.entries, history.sets).filter(isRecordedLift);
@@ -971,10 +995,13 @@ function readView(userId: string, now: Date): Promise<ViewRead> {
       };
       return { view, stale, orphans };
     } catch (err) {
-      if (notReady(err)) return { view: emptyView(today, false), stale: false, orphans: [] };
-      console.error("Training: the lift view failed to load; showing none.", err);
-      return { view: emptyView(today, true), stale: false, orphans: [] };
+      // Any other fault is thrown past the cache, so the next load reads again.
+      if (!notReady(err)) throw err;
+      return none(false);
     }
+  }).catch((err): ViewRead => {
+    console.error("Training: the lift view failed to load; showing none.", err);
+    return none(true);
   });
 }
 
@@ -1350,6 +1377,12 @@ export interface RawLogSetInput extends RawSetInput {
   entryId?: unknown;
   /** The ✓'s key (the phone's queue carries its own): a resend answers the set it wrote. */
   clientId?: unknown;
+  /**
+   * The page's retry of a ✓ whose answer was lost, with the row as it reads now: when that set landed and the figures
+   * were changed since, the set is corrected (editSetCore) while the lift is open. The phone's queue never sends it: its
+   * resend is the same figures, and writes nothing.
+   */
+  revise?: unknown;
   /** When it was done (ISO; the phone's queue): kept inside the lift's start and now. The server's clock when none. */
   doneAt?: unknown;
 }
@@ -1413,6 +1446,9 @@ async function jumpFor(
   return { jump, jumpLine: jump ? bigJumpLineOf(jump, m.load, unit) : null };
 }
 
+/** What a corrected retry is compared on (its place, its time and its key stay). */
+const REVISED = ["kind", "chainOf", "weightKg", "reps", "rir", "toFailure", "amrap", "durationSec", "distanceM"] as const;
+
 export async function logSetCore(userId: string, raw: RawLogSetInput, now: Date = new Date()): Promise<TrainingResult<LoggedSet>> {
   const input = objectOf<RawLogSetInput>(raw);
   if (!isId(input.entryId)) return fail(LIFT_COPY.ENTRY_GONE);
@@ -1441,19 +1477,50 @@ export async function logSetCore(userId: string, raw: RawLogSetInput, now: Date 
     if (!found || found.kind !== "LIFT") return fail(LIFT_COPY.NO_LIFT);
     const session: GuardRow = found;
     const key = entry.movementKey;
-    const bodyKg = decimalOf(entry.bodyKg);
+    let bodyKg = decimalOf(entry.bodyKg);
     const at = { id: session.id, day: keyOfDateColumn(session.day) };
     const answer = async (row: SetRow, replay: boolean): Promise<TrainingResult<LoggedSet>> => {
       const set = setViewOf(row, session.endedAt);
       return ok({ set, replay, ...(await jumpFor(userId, set, m, key, bodyKg, at, unit, resolve)), restSec: restAfterOf(set.kind, null, m) });
     };
+    /** A resend's answer: the set it wrote, corrected first when the page's retry carries other figures (revise). */
+    const resent = async (row: SetRow): Promise<TrainingResult<LoggedSet>> => {
+      if (input.revise !== true || openErrorOf(session, lastSetAt, now) != null) return answer(row, true);
+      const raw = setFieldsOf(input);
+      const kind = present(raw.kind) ? raw.kind : "WORKING";
+      const segment = kind === "DROP" || kind === "MINI";
+      const others = entrySets.filter((s) => s.id !== row.id && s.ord !== row.ord);
+      // The row as it reads now, whole: a field left out is a field cleared, never the first send's figure.
+      const revised: RawSetInput = {
+        kind,
+        chainOf: !segment ? null : present(raw.chainOf) ? raw.chainOf : (row.chainOf ?? headBefore(others, row.ord)),
+        ...(present(raw.weightKg) ? { weightKg: raw.weightKg } : { weight: raw.weight ?? null }),
+        reps: raw.reps ?? null,
+        rir: raw.rir ?? null,
+        toFailure: raw.toFailure === true,
+        amrap: raw.amrap === true,
+        durationSec: raw.durationSec ?? null,
+        distanceM: raw.distanceM ?? null,
+      };
+      const clean = cleanSetInput({ ...revised, ord: row.ord }, { movement: m, unit, others: others.map(linkOf), bodyKg });
+      if (!clean.ok) return clean;
+      const v = clean.value;
+      const was = setViewOf(row, null);
+      if (REVISED.every((k) => v[k] === was[k])) return answer(row, true);
+      const edited = await editSetCore(userId, { ...revised, setId: row.id }, now);
+      if (!edited.ok) return edited;
+      return ok({ ...edited.value, replay: false, restSec: restAfterOf(edited.value.set.kind, null, m) });
+    };
     // A resend (a retried ✓, the phone's queue): the set it wrote is the answer, whatever happened to the lift since.
     const mine = entrySets.find((s) => s.clientId === clientId);
-    if (mine) return answer(mine, true);
+    if (mine) return resent(mine);
     const why = openErrorOf(session, lastSetAt, now);
     if (why || !session.startedAt) return refusalOf(userId, why ?? LIFT_COPY.NOT_LIVE, now, session.id);
     const doneAt = doneAtOf(input.doneAt, session.startedAt, now);
     if (!doneAt) return fail(LIFT_COPY.DONE_AT);
+    // "Log a weigh-in to count your body weight": one logged since the movement was added counts from this set on.
+    const late = bodyKg == null && m.load === "BW" ? await lateBodyKg(userId, at.day) : null;
+    if (late != null) bodyKg = late;
 
     const fields = setFieldsOf(input);
     const kind = present(fields.kind) ? fields.kind : "WORKING";
@@ -1475,6 +1542,7 @@ export async function logSetCore(userId: string, raw: RawLogSetInput, now: Date 
       const out = await prisma.$transaction(async (tx) => {
         const locked = await tx.exerciseEntry.updateMany({ where: { id: entryId, userId }, data: { updatedAt: now } });
         if (locked.count === 0) return fail(LIFT_COPY.ENTRY_GONE);
+        if (late != null) await tx.exerciseEntry.updateMany({ where: { id: entryId, userId, bodyKg: null }, data: { bodyKg: decimal(late), updatedAt: now } });
         const sets = await tx.exerciseSet.findMany({ where: { userId, entryId }, select: SET_SELECT });
         const sent = sets.find((s) => s.clientId === clientId);
         if (sent) return ok({ row: sent, replay: true });
@@ -1512,10 +1580,11 @@ export async function logSetCore(userId: string, raw: RawLogSetInput, now: Date 
       // The clientId landed first (a raced resend): that set is the answer, and nothing new is written.
       const prior = isUniqueViolation(err) ? await prisma.exerciseSet.findFirst({ where: { userId, clientId }, select: SET_SELECT }) : null;
       if (!prior) return writeError("a set wasn't saved", err);
-      return answer(prior, true);
+      return resent(prior);
     }
-    if (!made.replay) invalidate("training");
-    return answer(made.row, made.replay);
+    if (made.replay) return resent(made.row);
+    invalidate("training");
+    return answer(made.row, false);
   } catch (err) {
     return writeError("a set wasn't saved", err);
   }
@@ -1671,6 +1740,28 @@ export async function deleteSetCore(userId: string, setId: unknown, now: Date = 
   }
 }
 
+/**
+ * One finished lift with its movements and every set, for "Fix sets" (Recent sessions, the Finish summary): the list
+ * carries only its header. A read. The open lift is the logger's own, and a lift Health Connect brought in has no sets.
+ */
+export async function readLiftCore(userId: string, sessionId: unknown): Promise<TrainingResult<LiftSessionView>> {
+  if (!isId(sessionId)) return fail(LIFT_COPY.NO_LIFT);
+  try {
+    const [row, entries, sets] = await Promise.all([
+      prisma.exerciseSession.findFirst({ where: { id: sessionId, userId }, select: SESSION_SELECT }),
+      prisma.exerciseEntry.findMany({ where: { userId, sessionId }, select: ENTRY_SELECT }),
+      prisma.exerciseSet.findMany({ where: { userId, sessionId }, select: SET_SELECT }),
+    ]);
+    if (!row || row.kind !== "LIFT" || isImportedSession(row)) return fail(LIFT_COPY.NO_LIFT);
+    if (row.startedAt && !row.endedAt) return fail(LIFT_COPY.STILL_OPEN);
+    return ok(sessionViewOf(row, entries.map((e) => entryViewOf(e, sets.filter((s) => s.entryId === e.id), row.endedAt))));
+  } catch (err) {
+    if (notReady(err)) return fail(TRAINING_NOT_READY);
+    console.error("Training: a finished lift wasn't read.", err);
+    return fail(LIFT_COPY.READ_FAILED);
+  }
+}
+
 // ── Finish ────────────────────────────────────────────────────────────────
 
 export interface RawFinishInput {
@@ -1755,6 +1846,19 @@ function recordsBrokenOf(prior: readonly LiftSession[], current: LiftSessionView
   return out;
 }
 
+/**
+ * The first Finish's bodyweight movements with no body weight yet: a weigh-in logged since they were added is kept on
+ * them, so the sets before it count it too. Written before the lift ends, so it is never a change after Finish.
+ */
+async function withLateBodyKg(userId: string, entries: EntryRow[], resolve: MovementResolver, day: DayKey, now: Date): Promise<EntryRow[]> {
+  const bare = entries.filter((e) => e.bodyKg == null && resolve(e.movementKey)?.load === "BW").map((e) => e.id);
+  if (bare.length === 0) return entries;
+  const kg = await lateBodyKg(userId, day);
+  if (kg == null) return entries;
+  await prisma.exerciseEntry.updateMany({ where: { id: { in: bare }, userId, bodyKg: null }, data: { bodyKg: decimal(kg), updatedAt: now } });
+  return entries.map((e) => (bare.includes(e.id) ? { ...e, bodyKg: decimal(kg), updatedAt: now } : e));
+}
+
 export async function finishLiftCore(userId: string, raw: RawFinishInput, now: Date = new Date(), opts: FinishLiftOptions = {}): Promise<TrainingResult<FinishedLift>> {
   const today = todayKey(now);
   const input = objectOf<RawFinishInput>(raw);
@@ -1777,7 +1881,7 @@ export async function finishLiftCore(userId: string, raw: RawFinishInput, now: D
   const answers = answersOf(input.answers);
   const asked = typeof opts.countsAs === "string" && ID_RE.test(opts.countsAs) ? opts.countsAs : null;
   try {
-    const [row, entries, sets, movements, goal] = await Promise.all([
+    const [row, read, sets, movements, goal] = await Promise.all([
       prisma.exerciseSession.findFirst({ where: { id: sessionId, userId }, select: SESSION_SELECT }),
       prisma.exerciseEntry.findMany({ where: { userId, sessionId }, select: ENTRY_SELECT }),
       prisma.exerciseSet.findMany({ where: { userId, sessionId }, select: SET_SELECT }),
@@ -1789,6 +1893,7 @@ export async function finishLiftCore(userId: string, raw: RawFinishInput, now: D
     if (isImportedSession(row)) return fail(LIFT_COPY.NO_LIFT);
     let replay = row.endedAt != null;
     if (!replay && sets.length === 0) return fail(LIFT_COPY.NO_SETS);
+    const entries = replay ? read : await withLateBodyKg(userId, read, resolverOf(movements), keyOfDateColumn(row.day), now);
     let by: FinishBound | null = null;
     let s: SessionRow = row;
     let write: Promise<{ count: number }> = Promise.resolve({ count: 0 });
@@ -1910,19 +2015,42 @@ export async function discardLiftCore(userId: string, sessionId: unknown): Promi
 
 // ── The user's own movements ──────────────────────────────────────────────
 
+/** A resend of the movement as it was saved (its answer was lost): the same name and every field. */
+const isSameMovement = (v: UserMovementView, c: UserMovementInput): boolean =>
+  v.name === c.name &&
+  v.pattern === c.pattern &&
+  v.equipment === c.equipment &&
+  v.load === c.load &&
+  v.unilateral === c.unilateral &&
+  v.bodyFraction === c.bodyFraction &&
+  v.stepKg === c.stepKg &&
+  v.restSec === c.restSec &&
+  v.primaryMuscles.join() === c.primaryMuscles.join() &&
+  v.secondaryMuscles.join() === c.secondaryMuscles.join();
+
+/**
+ * Add a movement. A name the user has already is refused, unless the live one is exactly what was sent: then this is a
+ * retry whose first answer was lost, and the movement it saved is the answer.
+ */
 export async function createMovementCore(userId: string, raw: RawUserMovementInput): Promise<TrainingResult<UserMovementView>> {
+  const clean = cleanUserMovementInput(objectOf<RawUserMovementInput>(raw));
+  if (!clean.ok) return clean;
+  const taken = async (): Promise<TrainingResult<UserMovementView>> => {
+    const row = await prisma.userMovement.findFirst({ where: { userId, normName: clean.value.normName, archivedAt: null }, select: MOVEMENT_SELECT });
+    const view = row && movementViewOf(row);
+    return view && isSameMovement(view, clean.value) ? ok(view) : fail(LIFT_COPY.MOVEMENT_TAKEN);
+  };
   try {
     const live = await prisma.userMovement.findMany({ where: { userId, archivedAt: null }, select: { normName: true }, take: MOVEMENTS_MAX + 1 });
+    if (live.some((r) => r.normName === clean.value.normName)) return await taken();
     if (live.length >= MOVEMENTS_MAX) return fail(LIFT_COPY.MOVEMENTS_FULL);
-    const clean = cleanUserMovementInput(objectOf<RawUserMovementInput>(raw), new Set(live.map((r) => r.normName)));
-    if (!clean.ok) return clean;
     const row = await prisma.userMovement.create({ data: { userId, ...clean.value }, select: MOVEMENT_SELECT });
     invalidate("training");
     const view = movementViewOf(row);
     return view ? ok(view) : fail(SAVE_FAILED);
   } catch (err) {
-    // The live name's partial unique (UserMovement_userId_normName_live_key): another tab added it first.
-    if (isUniqueViolation(err)) return fail(LIFT_COPY.MOVEMENT_TAKEN);
+    // The live name's partial unique (UserMovement_userId_normName_live_key): another tab, or this one's first try, added it first.
+    if (isUniqueViolation(err)) return taken().catch((e) => writeError("a movement wasn't saved", e));
     return writeError("a movement wasn't saved", err);
   }
 }

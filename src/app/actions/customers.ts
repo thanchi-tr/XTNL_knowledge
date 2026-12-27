@@ -38,6 +38,11 @@ export interface CustomerActionOptions {
   refresh?: boolean;
 }
 
+export interface AddCustomerOptions extends CustomerActionOptions {
+  /** The sheet's id for the new row (WorkDraft rowId): a second try never adds it twice. */
+  id?: string;
+}
+
 async function run<T>(label: string, opts: CustomerActionOptions | undefined, fn: (userId: string) => Promise<CustomerResult<T>>): Promise<CustomerResult<T>> {
   try {
     const res = await fn(getCurrentUserId());
@@ -54,8 +59,8 @@ export async function setCrm(boardId: string, on: boolean, opts?: CustomerAction
   return run("setCrm", opts, (userId) => setCrmCore(userId, boardId, on));
 }
 
-export async function createCustomer(boardId: string, input: CustomerInput, opts?: CustomerActionOptions): Promise<CustomerResult<{ id: string; number: string }>> {
-  return run("createCustomer", opts, (userId) => createCustomerCore(userId, boardId, input));
+export async function createCustomer(boardId: string, input: CustomerInput, opts?: AddCustomerOptions): Promise<CustomerResult<{ id: string; number: string }>> {
+  return run("createCustomer", opts, (userId) => createCustomerCore(userId, boardId, input, undefined, opts?.id));
 }
 
 export async function editCustomer(customerId: string, input: CustomerInput, opts?: CustomerActionOptions): Promise<CustomerResult<{ id: string }>> {
@@ -70,8 +75,8 @@ export async function restoreCustomer(customerId: string, opts?: CustomerActionO
   return run("restoreCustomer", opts, (userId) => restoreCustomerCore(userId, customerId));
 }
 
-export async function addCustomerInfo(customerId: string, input: InfoInput, opts?: CustomerActionOptions): Promise<CustomerResult<{ id: string }>> {
-  return run("addCustomerInfo", opts, (userId) => addInfoCore(userId, customerId, input));
+export async function addCustomerInfo(customerId: string, input: InfoInput, opts?: AddCustomerOptions): Promise<CustomerResult<{ id: string }>> {
+  return run("addCustomerInfo", opts, (userId) => addInfoCore(userId, customerId, input, undefined, undefined, opts?.id));
 }
 
 export async function editCustomerInfo(infoId: string, input: InfoInput, opts?: CustomerActionOptions): Promise<CustomerResult<{ id: string }>> {
@@ -86,8 +91,8 @@ export async function restoreCustomerInfo(infoId: string, opts?: CustomerActionO
   return run("restoreCustomerInfo", opts, (userId) => restoreInfoCore(userId, infoId));
 }
 
-export async function addInteraction(customerId: string, input: InteractionInput, opts?: CustomerActionOptions): Promise<CustomerResult<{ id: string }>> {
-  return run("addInteraction", opts, (userId) => addInteractionCore(userId, customerId, input));
+export async function addInteraction(customerId: string, input: InteractionInput, opts?: AddCustomerOptions): Promise<CustomerResult<{ id: string }>> {
+  return run("addInteraction", opts, (userId) => addInteractionCore(userId, customerId, input, undefined, opts?.id));
 }
 
 export async function editInteraction(interactionId: string, input: InteractionInput, opts?: CustomerActionOptions): Promise<CustomerResult<{ id: string }>> {

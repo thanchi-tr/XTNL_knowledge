@@ -6,6 +6,7 @@ import { loadDailyFocus } from "@/lib/daily-focus";
 import { loadProgression } from "@/lib/skill-effects";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/user";
+import { todayKey } from "@/lib/life-day";
 import { ideaDraftContent, validDraftId } from "@/lib/idea-filing";
 import { AddIdeaForm, type AddFormField } from "@/components/AddIdeaForm";
 import { addPreselectOf } from "@/components/roadmap/roadmap-links";
@@ -67,8 +68,8 @@ async function loadFocus() {
 /**
  * Study › New idea: Question, Answer, Create; the rest sits under "More"
  * (AddIdeaForm). A quick-capture draft (?draft=<id>) fills the default Short
- * fields, and creating the idea clears it from the Inbox (the form passes its
- * id; the server archives it). Without a draft, the form fills itself from the
+ * fields (or the unfinished card this device kept for it), and creating the idea
+ * clears it from the Inbox (the form passes its id; the server archives it). Without a draft, the form fills itself from the
  * capture sheet's handoff or its own autosave.
  *
  * This page stays off the `main` container (no cq-main): the word-hint strip
@@ -109,6 +110,7 @@ export default async function AddIdeaPage({
         focus={focus}
         initialFieldId={preselect.fieldId}
         initialDomainId={preselect.domainId}
+        day={todayKey()}
       />
     </div>
   );

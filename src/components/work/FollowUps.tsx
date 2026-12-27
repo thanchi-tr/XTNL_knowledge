@@ -20,9 +20,13 @@ import { openScheduledSheet } from "./work-store";
 /** The Customers page's Follow up group (the Agenda's "See all" lands on it). */
 export const FOLLOW_UP_ANCHOR = "follow-up";
 
-/** Nothing to follow up: one calm line, saying what is watched. */
-export function followUpEmptyLine(days: number): string {
-  return `Everyone is in touch: nobody quiet for more than ${followUpLabel(days)}, and no overdue task.`;
+/**
+ * Nothing to follow up: one calm line, saying what is watched (customers only: a task for nobody may well be overdue).
+ * `watched` is how many customers it can name (crm-server loadFollowUps); with none, nobody is in touch either.
+ */
+export function followUpEmptyLine(days: number, watched: number): string {
+  if (watched === 0) return "No active customers yet. Add one to see who needs a follow-up.";
+  return `Everyone is in touch: nobody quiet for more than ${followUpLabel(days)}, and no customer has an overdue task.`;
 }
 
 /** Opens the scheduled task sheet for a follow-up (prefilled; nothing is saved until Schedule). */
@@ -59,7 +63,7 @@ export function FollowUpList({ boardId, rows, max = FOLLOW_UP_SHOWN, compact = f
 }
 
 /** The Agenda's "Follow up" card: the list (at most FOLLOW_UP_SHOWN, then "See all n on Customers"), or the calm line. */
-export function FollowUpSection({ boardId, rows, days }: { boardId: string; rows: readonly FollowUpView[]; days: number }) {
+export function FollowUpSection({ boardId, rows, days, watched }: { boardId: string; rows: readonly FollowUpView[]; days: number; watched: number }) {
   return (
     <section className="card wk-sec wk-follow-sec" data-sec="follow" aria-labelledby="wk-sec-follow">
       <h2 id="wk-sec-follow" className="wk-sec-h">
@@ -67,7 +71,7 @@ export function FollowUpSection({ boardId, rows, days }: { boardId: string; rows
         <span className="wk-count">{rows.length}</span>
         <span className="wk-sec-aside">quiet over {followUpLabel(days)}, or overdue</span>
       </h2>
-      {rows.length === 0 ? <p className="wk-sec-note">{followUpEmptyLine(days)}</p> : <FollowUpList boardId={boardId} rows={rows} />}
+      {rows.length === 0 ? <p className="wk-sec-note">{followUpEmptyLine(days, watched)}</p> : <FollowUpList boardId={boardId} rows={rows} />}
       {rows.length > FOLLOW_UP_SHOWN && (
         <Link className="wk-watch-row wk-follow-all" href={`${customersHref(boardId)}#${FOLLOW_UP_ANCHOR}`}>
           See all {rows.length} on Customers

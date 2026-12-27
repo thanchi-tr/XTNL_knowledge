@@ -11,14 +11,16 @@
  *                 the next one may go). Its answer is one line (testLineOf).
  *
  * The status is read after mount (pushStatus asks nothing and sends nothing); until then the row says it is
- * checking, so the server and the first client render agree.
+ * checking, so the server and the first client render agree. When this browser is on, confirmPush() then saves its
+ * subscription to the server again, once: the row there can be gone (a failed send deletes it) while the browser still
+ * holds its half. The row keeps saying it is checking until that answers.
  *
  *   Evening momentum nudge (momentum.md §E.7; only once momentum is live, when the page passes `nudge`):
  *                 UserPrefs.nudge through actions/momentum setMomentumNudge. Its words say when it fires: a
  *                 run of 2+ days with nothing that keeps it done yet, at most once a day, at 20:00.
  */
-import { useEffect, useState } from "react";
-import { PUSH_LINES, disablePush, enablePush, pushStatus, type PushResult } from "@/lib/push-client";
+import { useEffect, useRef, useState } from "react";
+import { PUSH_LINES, confirmPush, disablePush, enablePush, pushStatus, type PushResult } from "@/lib/push-client";
 import { MOMENTUM_NUDGE } from "@/lib/momentum";
 import { setMomentumNudge } from "@/app/actions/momentum";
 import { Button } from "@/components/ui/Button";
@@ -96,7 +98,7 @@ function NudgeRow({ initial }: { initial: boolean }) {
         <span>{NUDGE_COPY.note}</span>
         {line && <span role="alert">{line}</span>}
       </div>
-      <Switch checked={on} onChange={flip} disabled={busy} label={NUDGE_COPY.label} />
+      <Switch checked={on} onChange={flip} busy={busy} label={NUDGE_COPY.label} />
     </div>
   );
 }
@@ -108,11 +110,21 @@ export function NotificationsSection({ nudge }: { nudge?: boolean } = {}) {
   const [testBusy, setTestBusy] = useState(false);
   const [testLine, setTestLine] = useState<string | null>(null);
 
+  /** Set by the switch's first tap: what the check on load finds after it is out of date. */
+  const tapped = useRef(false);
+  /** The check on load. Turning off waits for it, so its save can't land after the delete. */
+  const confirming = useRef<Promise<void>>(Promise.resolve());
+
   // Where this device stands: read once after mount. pushStatus never prompts and never subscribes.
   useEffect(() => {
     let alive = true;
-    void pushStatus().then((r) => {
-      if (alive) setStatus(r);
+    const say = (r: PushResult) => {
+      if (alive && !tapped.current) setStatus(r);
+    };
+    confirming.current = pushStatus().then(async (r) => {
+      if (r.state !== "on") return say(r);
+      say({ ...r, line: CHECKING_LINE });
+      say(await confirmPush());
     });
     return () => {
       alive = false;
@@ -122,7 +134,9 @@ export function NotificationsSection({ nudge }: { nudge?: boolean } = {}) {
   /** The switch's tap. enablePush() is called synchronously inside it: its permission prompt needs the gesture. */
   function toggle(next: boolean) {
     setBusy(true);
-    const change = next ? enablePush() : disablePush();
+    setTestLine(null);
+    tapped.current = true;
+    const change = next ? enablePush() : confirming.current.then(() => disablePush());
     void change.then(
       (r) => {
         setStatus(r);
@@ -136,6 +150,7 @@ export function NotificationsSection({ nudge }: { nudge?: boolean } = {}) {
   }
 
   async function sendTest() {
+    if (testBusy) return;
     setTestBusy(true);
     setTestLine(null);
     try {
@@ -169,14 +184,14 @@ export function NotificationsSection({ nudge }: { nudge?: boolean } = {}) {
               {status ? status.line : CHECKING_LINE}
             </span>
           </div>
-          {canToggle && <Switch checked={state === "on"} onChange={toggle} disabled={busy} label="Notifications on this device" />}
+          {canToggle && <Switch checked={state === "on"} onChange={toggle} busy={busy} label="Notifications on this device" />}
         </div>
         <div className="set-row">
           <div className="n">
             <b>Send a test</b>
             <span aria-live="polite">{testLine ?? TEST_IDLE_LINE}</span>
           </div>
-          <Button variant="secondary" onClick={() => void sendTest()} disabled={testBusy}>
+          <Button variant="secondary" onClick={() => void sendTest()} aria-disabled={testBusy || undefined}>
             {testBusy ? "Sending…" : "Send a test"}
           </Button>
         </div>

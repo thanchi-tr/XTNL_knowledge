@@ -831,6 +831,15 @@ export function isLaunched(today: DayKey, launchDay: DayKey | null = lifeLaunchD
 }
 
 /**
+ * Whether a user's life began after the launch day: an account made later, or one emptied since. It has no week from
+ * before the launch, so there is no backfill and no launch moment to leave to scripts/life-launch.ts, and the week
+ * judge need not wait for its row (a wipe and the 'everything' reset both delete it, and nothing writes it again).
+ */
+export function startedAfterLaunch(epochDay: DayKey | null, launchDay: DayKey | null): boolean {
+  return epochDay != null && launchDay != null && epochDay > launchDay;
+}
+
+/**
  * The first life day the tracks read the POWER curve (blueprint 1.3, D5).
  * Null keeps it inert: every level, line, cap and page reads SQUARE exactly
  * as before. Set in the launch commit only, on the user's go. Every track

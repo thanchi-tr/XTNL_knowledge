@@ -370,7 +370,10 @@ for (const r of ROUTES) {
     view.includes("{EXPORT_LIVE && <ExportRow />}") && /EXPORT_LIVE: boolean = process\.env\.NODE_ENV !== "production";/.test(read("src/lib/brain-export.ts")) && /if \(!EXPORT_LIVE \|\| /.test(read("src/app/actions/brain.ts")) && view.indexOf("<ExportRow />") > 0 && view.indexOf("<ExportRow />") < view.indexOf('id="data"') && /if \(!page\.ok\) throw/.test(copy) && copy.indexOf("throw new Error(section)") < copy.indexOf("save(f);") && /Left out: photos, customers and work tabs, health records, points history, daily ticks, push keys\./.test(copy) && /Nothing was saved\. Try again\./.test(copy)
   );
   check("Settings › Feedback writes through useMotionPref().setPref", /useMotionPref\(\)/.test(view) && /setPref\("motion"/.test(view) && /setPref\("autoAdvance"/.test(view));
-  check("Settings › Days saves capacity through the tasks action", /setDailyCapacity\(/.test(view));
+  check("Settings › Days saves capacity through the tasks action; a lost connection is said in the sheet, the typed minutes kept", /const res = await reach\(\(\) => setDailyCapacity\(choice, \{ refresh: true \}\)\);\s*if \(!res\.ok\) \{\s*setError\(res\.error\);\s*return;\s*\}\s*setCustom\(""\);/.test(view));
+  check("Settings: past 04:00 the page asks for the new day (useDayTurn on the page's day), waiting while a sheet is open", /day: today,/.test(code(read("src/app/settings/page.tsx"))) && /<DayTurn day=\{data\.day\} hold=\{hold \|\| focusOpen \|\| dataOpen\} \/>/.test(view) && /useDayTurn\(day, hold\);/.test(view) && /hold=\{capacityOpen\}/.test(view));
+  check("Settings: no line calls Vellum or Health Connect not ready; Health Connect names the Android app's switch", !/ships after launch|Later, on Body|Health sync/.test(view) && /<b>Health Connect<\/b>/.test(view) && /Turn it on in the Android app: Settings › Health Connect\./.test(view) && !/Samsung Health|heart rate/.test(view));
+  check("Settings › Data: the reset counts are read again each time it opens", /function openData\(\) \{\s*setCounts\(null\);/.test(view) && /onClick=\{openData\}/.test(view));
   const danger = code(read("src/components/taxonomy/DangerZone.tsx"));
   check("Data: the resets keep their typed phrase (TypedConfirm on the scope's phrase)", /<TypedConfirm[\s\S]*phrase=\{spec\.phrase\}/.test(danger));
   // What was typed reaches the server: the field's text, read as it changes.
@@ -396,6 +399,27 @@ for (const r of ROUTES) {
       gate > 0 &&
       gate < reset.indexOf("getCurrentUserId()") &&
       gate < reset.indexOf("await prisma.")
+  );
+  check(
+    "Data: a reset that fails partway answers in words (never a thrown error), with every cached read dropped",
+    /try \{\s*return await runReset\(scope, getCurrentUserId\(\)\);\s*\} catch \(err\) \{[\s\S]*?invalidateAll\(\);\s*return \{ ok: false, error: "The reset stopped partway\. Reload to see what is left, then run it again\." \};/.test(reset)
+  );
+  check(
+    "Data: the resets' words name what goes and what stays (notes and work-tab tasks in 'Life only'; no 'completely new account' in 'Everything')",
+    /notes still waiting in Brain/.test(RESET_SCOPES.life.blurb) &&
+      /work tab's Tasks page/.test(RESET_SCOPES.life.blurb) &&
+      !/completely new account/i.test(RESET_SCOPES.everything.blurb) &&
+      /every idea and note/.test(RESET_SCOPES.everything.blurb) &&
+      /Places, body records, check-ins, moments, avatar targets, skills and mall rewards stay\./.test(RESET_SCOPES.everything.blurb) &&
+      /work tabs with their customers and scheduled tasks/.test(RESET_SCOPES.everything.blurb) &&
+      Object.values(RESET_SCOPES).every((s) => !/—/.test(s.blurb))
+  );
+  // What 'Everything' says stays must really be in no delete here.
+  const kept = ["locationCheckin", "locationPhoto", "bodyWeight", "weightGoal", "exerciseSession", "moodCheck", "celebrationEvent", "avatarTarget", "competency", "mallReward", "workBoard", "customer", "scheduledTask", "userPrefs", "pushSubscription"].filter((m) => new RegExp(`prisma\\.${m}\\b`).test(resetAll));
+  check("Data: …and nothing the words say stays is touched by any reset", kept.length === 0, kept.join(", "));
+  check(
+    "Data: the preview counts the waiting notes apart from the tasks",
+    /prisma\.taskTemplate\.count\(\{ where: \{ userId, kind: \{ not: "IDEA_DRAFT" \} \} \}\)/.test(resetAll) && /prisma\.taskTemplate\.count\(\{ where: \{ userId, kind: "IDEA_DRAFT", archivedAt: null \} \}\)/.test(resetAll)
   );
   const focus = code(read("src/app/actions/focus.ts"));
   check(
@@ -600,7 +624,8 @@ async function reviewChecks() {
   check(
     "back: a run opened with the page, a topic's run and the hub all leave those cards out; every answer path adds to them",
     /const seenIds = useSeen\(today\);/.test(view) &&
-      /if \(view !== "run"\) return null;\s*const next = domainParam \? topicRun\(stock, domainParam\) : newRun\(stock, ALL_FIELDS\);\s*return next\.queue\.length > 0 \? next : null;/.test(view) &&
+      /domainParam \? topicRun\(stock, domainParam\) : fieldParam \? fieldRun\(stock, fieldParam\) : newRun\(stock, ALL_FIELDS\)/.test(view) &&
+      /if \(view !== "run"\) return null;\s*const next = askedRun\(\);\s*return next\.queue\.length > 0 \? next : null;/.test(view) &&
       /const isDueStill = \(s: Stock\) => \(c: RunCard\) => !s\.seen\.has\(c\.id\) && !s\.toRetry\.has\(c\.id\);/.test(view) &&
       /mine\(c\) && isDueStill\(s\)\(c\)/.test(view) &&
       (view.match(/addSeen\(today, \[card\.id\]\);/g) ?? []).length === 3

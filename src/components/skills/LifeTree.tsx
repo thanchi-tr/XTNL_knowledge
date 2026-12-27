@@ -77,6 +77,17 @@ export function LifeTree({ tree, learn, respec, settled = false }: { tree: LiveT
   const tiers = ([1, 2, 3, 4] as const).map((tier) => ({ tier, perks: b.perks.filter((p) => p.perk.tier === tier) }));
   const ownedCount = tree.owned.length;
 
+  // Each sheet opens clean: an error from an earlier try is not this one's.
+  function askLearn(p: PerkView) {
+    setError(null);
+    setConfirm(p);
+  }
+
+  function askRespec() {
+    setError(null);
+    setRespecOpen(true);
+  }
+
   async function doLearn(p: PerkView) {
     setBusy(true);
     setError(null);
@@ -169,7 +180,7 @@ export function LifeTree({ tree, learn, respec, settled = false }: { tree: LiveT
                       <Icon name="check" size={16} /> Learned
                     </span>
                   ) : p.state === "learnable" ? (
-                    <Button variant="primary" className="lt-learn" onClick={() => setConfirm(p)} disabled={busy}>
+                    <Button variant="primary" className="lt-learn" onClick={() => askLearn(p)} disabled={busy}>
                       Learn · {p.perk.cost}
                     </Button>
                   ) : (
@@ -184,7 +195,7 @@ export function LifeTree({ tree, learn, respec, settled = false }: { tree: LiveT
 
       <div className="lt-foot">
         {tree.respec.allowed ? (
-          <Button variant="secondary" onClick={() => setRespecOpen(true)} disabled={busy}>
+          <Button variant="secondary" onClick={askRespec} disabled={busy}>
             Respec all · free
           </Button>
         ) : (

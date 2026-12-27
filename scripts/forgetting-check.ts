@@ -42,11 +42,14 @@ import { planFieldLevels, type LevelingField } from "../src/lib/forgetting";
 import { countedField, recomputeAllLevels } from "../src/lib/leveling";
 import { countedDueDate, reachableDays, readNightlyRuns, recordNightlyRun } from "../src/lib/nightly-runs";
 import { countedIdleDays } from "../src/lib/mastery";
-import { enforceWeeklyQuotas, weekJudged } from "../src/lib/field-quota";
+import { enforceWeeklyQuotas, loadWeeklyQuotas, quotaPassKey, weekJudged } from "../src/lib/field-quota";
+import { invalidateAll } from "../src/lib/cache";
+import { maybeJudgeWeeks } from "../src/lib/life-weeks-server";
+import { runLifeCron } from "../src/lib/settlement";
 import { doubtAllowed } from "../src/lib/field-streaks";
 import { getCurrentUserId } from "../src/lib/user";
 import { reviewCard, submitReview } from "../src/app/actions/review";
-import { dateColumn, dayKeyOf } from "../src/lib/life-day";
+import { addDays, dateColumn, dayKeyOf, dayStartOf, weekStartKeyOf } from "../src/lib/life-day";
 import { loadProgressionFresh } from "../src/lib/skill-effects";
 import { readReviewIdea } from "../src/lib/srs";
 import { workAsyncStorage } from "next/dist/server/app-render/work-async-storage.external";
@@ -559,6 +562,141 @@ async function live(): Promise<void> {
   check("levels: an outage holds a Domain's level; unknown runs leave the read as it was", levelOf(countedField(late, first, [first])) > levelOf(late) && countedField(late, first, null) === late);
   const quota = await enforceWeeklyQuotas(USER, first, [first]);
   check("quota: the week before the first run is skipped as not_running", quota.status === "skipped" && quota.why === "not_running");
+
+  // A Field is judged only on a week it existed for from the start (2026-12-28: each new Field drew Stagnation).
+  {
+    const weekStart = dayStartOf(weekStartKeyOf(dayKeyOf(first)));
+    const lastWeek = dayStartOf(addDays(weekStartKeyOf(dayKeyOf(first)), -7));
+    const tuesday = after(weekStart, 1.4);
+    const allWeek = Array.from({ length: 7 }, (_, i) => after(lastWeek, i + 0.4));
+    const mem = (globalThis as unknown as { prisma: Record<string, unknown> }).prisma;
+    const debuffs: { reason: string; magnitude: number }[] = [];
+    let fields: { id: string; name: string; createdAt: Date; added: number }[] = [];
+    mem.field = {
+      findMany: async ({ select }: { select: Record<string, unknown> }) =>
+        fields.map((f) => ({ id: f.id, name: f.name, level: 0, ...(select.createdAt ? { createdAt: f.createdAt } : {}), domains: [{ level: 0, _count: { ideas: f.added } }] })),
+    };
+    mem.activeDebuff = {
+      findFirst: async () => null,
+      create: async ({ data }: { data: { reason: string; magnitude: number } }) => {
+        debuffs.push(data);
+        return data;
+      },
+    };
+    const judge = async (next: typeof fields) => {
+      fields = next;
+      debuffs.length = 0;
+      db.events = db.events.filter((e) => e.dedupeKey !== quotaPassKey(dayKeyOf(lastWeek)));
+      return { got: await enforceWeeklyQuotas(USER, tuesday, allWeek), debuffs: [...debuffs] };
+    };
+    const old = { id: "old", name: "Finance", createdAt: after(lastWeek, -30), added: 5 };
+    const sunday = await judge([old, { id: "s", name: "Sunday's", createdAt: after(lastWeek, 6.5), added: 1 }]);
+    const late = await judge([{ id: "t", name: "Tuesday's", createdAt: after(weekStart, 1.2), added: 0 }]);
+    check(
+      "quota: a Field made late in the judged week, or after it closed, is not judged on that week: no Stagnation",
+      sunday.got.status === "clear" && sunday.got.fields === 1 && sunday.debuffs.length === 0 && late.got.status === "clear" && late.got.fields === 0 && late.debuffs.length === 0,
+      JSON.stringify({ sunday, late })
+    );
+    const short = await judge([{ ...old, added: 1 }, { id: "m", name: "Monday's", createdAt: lastWeek, added: 0 }, { id: "s", name: "Sunday's", createdAt: after(lastWeek, 6.5), added: 0 }]);
+    check(
+      "quota: a Field that had the whole week and came up short still is, and only those Fields are named and counted",
+      short.got.status === "penalised" && short.got.shortFields.join() === "Finance,Monday's" && near(short.got.magnitude, 0.16) && short.debuffs.length === 1 && short.debuffs[0].reason === "QUOTA_MISSED: Finance, Monday's",
+      JSON.stringify(short)
+    );
+
+    // A passed week is ruled on once: the standings are today's, so a later night would read a different week.
+    const wednesday = after(weekStart, 2.4);
+    const again = async (next: typeof fields) => {
+      fields = next;
+      return enforceWeeklyQuotas(USER, wednesday, allWeek);
+    };
+    const met = await judge([{ ...old, added: 2 }]);
+    const archived = await again([{ ...old, added: 0 }]);
+    const row = db.events.filter((e) => e.dedupeKey === quotaPassKey(dayKeyOf(lastWeek)));
+    check(
+      "quota: a week judged clear stays clear: two cards archived the next day bring no Stagnation, and the record pays nothing and holds no streak",
+      met.got.status === "clear" && archived.status === "skipped" && archived.why === "already_run" && debuffs.length === 0 && row.length === 1 && row[0].xp === 0 && row[0].sink === "NONE" && row[0].countsForStreak === false,
+      JSON.stringify({ met, archived, debuffs, row })
+    );
+    mem.fieldMaintenance = { findMany: async () => [{ fieldId: "old" }] };
+    invalidateAll();
+    const excused = await judge([{ ...old, added: 0 }]);
+    delete mem.fieldMaintenance;
+    invalidateAll();
+    const back = await again([{ ...old, added: 0 }]);
+    check(
+      "quota: a week excused by maintenance stays excused when the Field comes back a day later",
+      excused.got.status === "skipped" && excused.got.why === "no_fields" && back.status === "skipped" && back.why === "already_run" && debuffs.length === 0,
+      JSON.stringify({ excused, back })
+    );
+    fields = [{ ...old, added: 0 }];
+    debuffs.length = 0;
+    const nextWeek = await enforceWeeklyQuotas(USER, after(tuesday, 7), Array.from({ length: 7 }, (_, i) => after(weekStart, i + 0.4)));
+    check("quota: the record is that week's alone: the next week is judged on its own", nextWeek.status === "penalised" && debuffs.length === 1, JSON.stringify(nextWeek));
+
+    // What the bell and the Library read: the same Fields the judge will count.
+    fields = [{ ...old, added: 0 }, { id: "n", name: "New", createdAt: after(weekStart, 0.3), added: 0 }];
+    invalidateAll();
+    const owing = await loadWeeklyQuotas(USER, tuesday);
+    invalidateAll();
+    const later = await loadWeeklyQuotas(USER, after(tuesday, 7));
+    check(
+      "quota: a Field made this week owes nothing yet, so the bell counts only the old one; from the next Monday it owes too",
+      owing.map((q) => q.fieldId).join() === "old" && later.map((q) => q.fieldId).join() === "old,n",
+      JSON.stringify({ owing, later })
+    );
+    invalidateAll();
+    delete mem.field;
+    delete mem.activeDebuff;
+  }
+
+  // A wipe and the 'everything' reset delete life-launch's row, and nothing writes it again. The life that starts
+  // after them must still have its weeks judged, by a page load and by the nightly job (2026-12-28: neither ever did).
+  {
+    const mem = (globalThis as unknown as { prisma: Record<string, unknown> }).prisma;
+    const wrote = mem.$executeRaw;
+    const keep = { judge: process.env.XTNL_LIFE_JUDGE, launch: process.env.XTNL_LIFE_LAUNCH_DAY };
+    const quiet = console.error;
+    const now = new Date("2027-01-26T02:00:00Z"); // Tue 26 Jan, 13:00 in Sydney: three weeks from 28 Dec have closed
+    const lazy = (run: () => unknown) => ({ run, then: (ok: (v: unknown) => unknown, no?: (e: unknown) => unknown) => Promise.resolve().then(run).then(ok, no) });
+    const weeks = () => [...new Set(db.events.filter((e) => e.source === "WEEK").map((e) => String(e.dedupeKey).split(":")[2]))].sort().join();
+    const from = async (epoch: string) => {
+      mem.lifeSettings = { findUnique: async () => ({ epochDay: new Date(`${epoch}T00:00:00Z`), settledThroughDay: new Date("2027-01-24T00:00:00Z") }) };
+      resetDb();
+      invalidateAll();
+      await maybeJudgeWeeks(`page-${epoch}`, now);
+      const page = weeks();
+      resetDb();
+      invalidateAll();
+      const answer = await runLifeCron(new Request("https://x.test/api/cron/life", { headers: { authorization: "Bearer k" } }), {
+        env: { CRON_SECRET: "k", XTNL_LIFE_JUDGE: "1" },
+        now: () => now,
+        userId: () => `cron-${epoch}`,
+        settle: async () => ({ launched: true, wrote: false, cursorBefore: null, cursorAfter: null, plans: [], refused: null }),
+      });
+      return { page, cron: weeks(), judge: ((await answer.json()) as { judge: { skipped?: string } }).judge };
+    };
+    process.env.XTNL_LIFE_JUDGE = "1";
+    delete process.env.XTNL_LIFE_LAUNCH_DAY;
+    mem.$executeRaw = () => lazy(() => 1); // the life-mint lock
+    console.error = () => {}; // the moments' and the roadmap's own reads, which this client has no rows for
+    try {
+      const fresh = await from("2026-12-28");
+      const early = await from("2026-09-20");
+      const three = "2026-W53,2027-W01,2027-W02";
+      check("weeks: a life begun after a wipe has its closed weeks judged, by a page load and by the nightly job, with no launch row", fresh.page === three && fresh.cron === three && !fresh.judge.skipped, JSON.stringify(fresh));
+      check("weeks: a life from before the launch day with no launch row still waits for life-launch", early.page === "" && early.cron === "" && early.judge.skipped === "life launch not finished", JSON.stringify(early));
+    } finally {
+      console.error = quiet;
+      mem.$executeRaw = wrote;
+      delete mem.lifeSettings;
+      if (keep.judge === undefined) delete process.env.XTNL_LIFE_JUDGE;
+      else process.env.XTNL_LIFE_JUDGE = keep.judge;
+      if (keep.launch !== undefined) process.env.XTNL_LIFE_LAUNCH_DAY = keep.launch;
+      resetDb();
+      invalidateAll();
+    }
+  }
 }
 
 live()

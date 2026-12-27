@@ -102,7 +102,7 @@ self.addEventListener("pushsubscriptionchange", (event) => {
           await fetch(SUBSCRIBE_API, { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ endpoint: old.endpoint }) });
         }
       } catch {
-        // Nothing to do: the app's next enablePush saves whatever subscription the browser holds.
+        // Nothing to do: opening Settings saves whatever subscription the browser holds (push-client.ts confirmPush).
       }
     })()
   );

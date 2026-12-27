@@ -13,6 +13,8 @@
  *     tells the mounted sheet.
  *   - Restore precedence on /add: ?draft > handoff > autosave, and what each
  *     leaves alone. The autosave codec: empty, cap, malformed.
+ *   - Whose card a snapshot is: a note's edits come back with the note, and
+ *     an unfinished card is set aside, never written over.
  *   - The list-row Enter / Backspace reducer, and the MULTI index remap.
  *   - Blank it (wrapSelection): mid-word, a whole line, never double-wrapped.
  *   - Notes (note-card.ts): the note's full text, one plan per rule, the
@@ -33,9 +35,12 @@
  */
 import "./_no-model";
 import { db, resetDb } from "./_memory-db";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  ADD_ASIDE_KEY,
+  ADD_ASIDE_MAX,
   ADD_AUTOSAVE_KEY,
   ADD_AUTOSAVE_MAX_CHARS,
   EMPTY_ADD_CONTENT,
@@ -44,15 +49,19 @@ import {
   SHEET_DRAFT_CLEARED_EVENT,
   SHEET_DRAFT_KEY,
   addContentKey,
+  clearAddAutosave,
   clearSheetDraftIf,
   decodeAddAutosave,
   encodeAddAutosave,
   isEmptyAddContent,
+  openUnfinished,
   readAddAutosave,
+  readAddSnapshot,
   remapRowIndex,
   restoreAddForm,
   rowKeyEdit,
   takeIdeaHandoff,
+  unfinishedCards,
   wrapSelection,
   writeAddAutosave,
   writeIdeaHandoff,
@@ -91,7 +100,10 @@ import { countClozeBlanks, type IdeaContent } from "../src/lib/idea-payload";
 import { parseCapture } from "../src/lib/capture-parse";
 import { noteTitleOf } from "../src/lib/tasks";
 import { makeCardFromNote } from "../src/app/actions/notes";
-import { linkIdea, submitIdea } from "../src/app/actions/ideas";
+import { enrichIdea, linkIdea, submitIdea } from "../src/app/actions/ideas";
+import { createField } from "../src/app/actions/taxonomy";
+import { autocorrectAtCaret, isBoundaryKey } from "../src/lib/autocorrect";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
 import { getCurrentUserId } from "../src/lib/user";
 import { workAsyncStorage } from "next/dist/server/app-render/work-async-storage.external";
@@ -163,6 +175,12 @@ async function filingWorld(): Promise<void> {
   let calls: string[] = [];
   let levelsDown = false;
   let near: Row[] = [];
+  let wordings: Row[] = [];
+  let added: Row[] = [];
+  let unkept = false;
+  let fieldWrite: unknown = null;
+  let lock: Promise<void> = Promise.resolve();
+  const held = new AsyncLocalStorage<(() => void)[]>();
   let later: (() => unknown)[] = [];
   /** What the one call says of a few words (synthesizeSubjectCard). */
   const SUBJECT = { isFact: false, atomicPrompt: "Why does compound interest reward an early start?", answer: "Each period pays on what was already earned", title: "Early start reward", corePremise: "Growth builds on growth.", tags: ["saving"] };
@@ -173,6 +191,8 @@ async function filingWorld(): Promise<void> {
     Object.entries(where).every(([k, want]) => {
       const have = row[k];
       if (want && typeof want === "object" && "lt" in want) return Number(have) < Number(want.lt);
+      if (want && typeof want === "object" && "has" in want) return Array.isArray(have) && have.includes(want.has);
+      if (want && typeof want === "object" && "in" in want) return (want.in as unknown[]).includes(have);
       return want === undefined || have === want;
     });
   const memory = prisma as unknown as Record<string, unknown>;
@@ -198,6 +218,10 @@ async function filingWorld(): Promise<void> {
     }),
     idea: over("idea", {
       findUnique: async ({ where }: Args) => db.ideas.find((r) => hit(r, where)) ?? null,
+      findFirst: async ({ where }: Args) => {
+        const row = db.ideas.find((r) => hit(r, where));
+        return row ? { ...row, domain: { name: db.domains.find((d) => d.id === row.domainId)?.name, field: { name: "Finance" } } } : null;
+      },
       create: async ({ data }: Args) => (db.ideas.push({ id: `idea${db.ideas.length}`, createdAt: new Date(), isArchived: false, failedAttempts: 0, ...data }), db.ideas.at(-1)),
     }),
     domain: over("domain", {
@@ -208,23 +232,59 @@ async function filingWorld(): Promise<void> {
         return readDomain(a);
       },
     }),
-    field: over("field", { findUniqueOrThrow: async () => db.fields[0], findFirst: async () => db.fields[0] ?? null }),
+    field: over("field", {
+      findUniqueOrThrow: async () => db.fields[0],
+      findFirst: async ({ where }: Args) => (where?.name ? null : (db.fields[0] ?? null)),
+      create: async () => {
+        throw fieldWrite;
+      },
+    }),
+    ideaVariant: over("ideaVariant", {
+      findMany: async ({ where }: Args) => wordings.filter((r) => hit(r, where)),
+      deleteMany: async ({ where }: Args) => void (wordings = wordings.filter((r) => !hit(r, where))),
+      createMany: async ({ data }: { data: Row[] }) => void wordings.push(...data),
+    }),
+    ideaEnrichment: over("ideaEnrichment", {
+      findFirst: async ({ where }: Args) => added.find((r) => hit(r, where)) ?? null,
+      create: async ({ data }: Args) => {
+        if (unkept && String(data?.payload).startsWith("Also asked")) throw new Error("the connection dropped");
+        added.push({ id: `e${added.length}`, ...data });
+        return data;
+      },
+    }),
     // Neighbours, nearest first; the count of close ones reads as none.
     $queryRaw: async (sql: TemplateStringsArray) => (/COUNT/i.test(sql.join("")) ? [{ n: 0 }] : near),
-    $executeRaw: async () => 1,
+    $executeRaw: async (sql: TemplateStringsArray) => {
+      if (!sql.join("").includes("pg_advisory_xact_lock")) return 1;
+      const ahead = lock;
+      let free = () => {};
+      lock = new Promise<void>((done) => (free = done));
+      await ahead;
+      held.getStore()?.push(free);
+      return 1;
+    },
     $transaction: async (work: unknown) => {
       if (typeof work !== "function") return Promise.all(work as Promise<unknown>[]);
-      const before = { ideas: [...db.ideas], points: db.domains.map((d) => d.totalPoints), notes: notes.map((n) => ({ ...n })) };
+      // An advisory lock is held until its transaction ends, as in Postgres.
+      const locks: (() => void)[] = [];
       try {
-        return await work(prisma);
-      } catch (err) {
-        db.ideas = before.ideas;
-        db.domains.forEach((d, i) => (d.totalPoints = before.points[i]));
-        notes = before.notes;
-        throw err;
+        return await held.run(locks, () => rolledBack(work as (tx: unknown) => unknown));
+      } finally {
+        locks.forEach((free) => free());
       }
     },
   });
+  async function rolledBack(work: (tx: unknown) => unknown) {
+    const before = { ideas: [...db.ideas], points: db.domains.map((d) => d.totalPoints), notes: notes.map((n) => ({ ...n })) };
+    try {
+      return await work(prisma);
+    } catch (err) {
+      db.ideas = before.ideas;
+      db.domains.forEach((d, i) => (d.totalPoints = before.points[i]));
+      notes = before.notes;
+      throw err;
+    }
+  }
 
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url: string | URL | Request, init?: RequestInit) => {
@@ -233,7 +293,7 @@ async function filingWorld(): Promise<void> {
     if (down.includes(call)) return Response.json({ error: { code: 400, message: "stand-in: down", status: "UNAVAILABLE" } }, { status: 400 });
     if (call === "embed") return Response.json({ embeddings: [{ values: Array.from({ length: 1536 }, (_, i) => (i === 0 ? 1 : 0)) }] });
     if (call === "synth") asked = String(init?.body);
-    const text = call === "synth" && asked.includes("isFact") ? JSON.stringify({ ...SUBJECT, ...subject }) : call === "synth" ? JSON.stringify({ title: "Early saving", corePremise: "It adds up.", atomicPrompt: "Why does starting early matter?", tags: ["compound-interest"] }) : "Compound Interest";
+    const text = asked.includes("hasNewInformation") && call === "synth" ? JSON.stringify({ hasNewInformation: true, payload: "Debt compounds too." }) : call === "synth" && asked.includes("isFact") ? JSON.stringify({ ...SUBJECT, ...subject }) : call === "synth" ? JSON.stringify({ title: "Early saving", corePremise: "It adds up.", atomicPrompt: "Why does starting early matter?", tags: ["compound-interest"] }) : "Compound Interest";
     return Response.json({ candidates: [{ content: { role: "model", parts: [{ text }] } }] });
   };
   process.env.GEMINI_API_KEY = "stand-in";
@@ -245,6 +305,9 @@ async function filingWorld(): Promise<void> {
     down = state.down ?? [];
     levelsDown = state.levelsDown ?? false;
     near = state.near ?? [];
+    wordings = [];
+    added = [];
+    unkept = false;
     subject = state.subject ?? {};
     calls = [];
     later = [];
@@ -346,6 +409,72 @@ async function filingWorld(): Promise<void> {
     check("real filing: a card typed on /add is still filed with its question's writer down, and with the levels failing", typed.status === "created" && db.ideas.length === 1 && db.ideas[0].question === "Why start early?" && db.ideas[0].title == null, JSON.stringify(typed.status));
     const linked = await inRequest(() => linkIdea({ content: { type: "SHORT", question: "And why not wait?", answer: "Less time to grow" }, collectionLabel: "BOOK", existingIdeaId: db.ideas[0].id as string }));
     check("real filing: a linked card is answered as made when the levels fail after it", "ideaId" in linked && db.ideas.length === 2, JSON.stringify(linked));
+
+    // Keep both, sent again because its answer never arrived.
+    const pair = { id: "old", domainId: "d-old", questionType: "SHORT", question: "What compounds?", answer: "Interest", answerCaseSensitive: false, isArchived: false, endorsements: 0, tags: [], title: null };
+    const holding = (state: Parameters<typeof world>[1] = {}, card: Row = {}) => {
+      world(0, state);
+      db.domains.push({ id: "d-old", name: "Money", fieldId: "f1", level: 0, totalPoints: 0, attributes: [] });
+      db.ideas = [{ ...pair, ...card }];
+    };
+    const both = { content: { type: "SHORT", question: "What grows on itself?", answer: "Interest" } as IdeaContent, collectionLabel: "BOOK" as const, existingIdeaId: "old", variants: ["What earns on what it earned?"] };
+    holding();
+    const try1 = await inRequest(() => linkIdea(both));
+    const paidOnce = db.domains[0].totalPoints;
+    const asksOnce = calls.length;
+    const try2 = await inRequest(() => linkIdea(both));
+    check(
+      "keep both: sent again after a lost reply, it answers with the card already made: one card, paid once, no model call",
+      "ideaId" in try1 && "ideaId" in try2 && try1.ideaId === try2.ideaId && try1.points === try2.points && try2.domainName === "Money" && try2.fieldName === "Finance" && db.ideas.length === 2 && Number(paidOnce) > 0 && db.domains[0].totalPoints === paidOnce && calls.length === asksOnce,
+      JSON.stringify({ try1, try2, ideas: db.ideas.length, paidOnce, now: db.domains[0].totalPoints })
+    );
+    check("keep both: … and its other wording is kept once", eq(wordings.map((w) => [w.ideaId, w.prompt]), [["ideaId" in try1 ? try1.ideaId : "", "What earns on what it earned?"]]) && added.length === 0, JSON.stringify({ wordings, added }));
+    const [at1, at2] = await inRequest(() => Promise.all([linkIdea({ ...both, content: { ...both.content, question: "What snowballs?" } as IdeaContent }), linkIdea({ ...both, content: { ...both.content, question: "What snowballs?" } as IdeaContent })]));
+    check("keep both: … the same when the first try is still running: the second finds its card where it would write", "ideaId" in at1 && "ideaId" in at2 && at1.ideaId === at2.ideaId && db.ideas.length === 3, JSON.stringify([at1, at2]));
+    const other = await inRequest(() => linkIdea({ ...both, content: { ...both.content, answer: "Compound interest" } as IdeaContent }));
+    check("keep both: another answer is another card", "ideaId" in other && db.ideas.length === 4, JSON.stringify(other));
+
+    // Other wordings typed for a card that joins one already here.
+    const same = (over: Row = {}) => [{ id: "old", domainId: "d-old", title: null, corePremise: null, tags: [], similarity: 0.999, question: pair.question, answer: pair.answer, questionType: "SHORT", domainName: "Money", fieldName: "Finance", ...over }];
+    const again2 = { content: { type: "SHORT", question: "What compounds?", answer: "Interest" } as IdeaContent, collectionLabel: "BOOK" as const, variants: ["What grows on itself?", " what compounds? "] };
+    holding({ near: same() });
+    wordings = [{ ideaId: "old", ord: 0, prompt: "What snowballs?" }];
+    const merged = await inRequest(() => submitIdea(again2));
+    check(
+      "merge: the other wordings you typed are asked with the card it matched, beside the ones it had, and the answer says so",
+      merged.status === "merged" && merged.variants?.error === null && eq(wordings.map((w) => w.prompt), ["What snowballs?", "What grows on itself?"]) && added.length === 0 && db.ideas.length === 1,
+      JSON.stringify({ merged: merged.status, wordings, added })
+    );
+    await inRequest(() => submitIdea(again2));
+    check("merge: … sent again, nothing is added twice", wordings.length === 2 && added.length === 0, JSON.stringify({ wordings, added }));
+    holding({ near: same() });
+    wordings = Array.from({ length: 6 }, (_, ord) => ({ ideaId: "old", ord, prompt: `wording ${ord}` }));
+    await inRequest(() => submitIdea(again2));
+    check("merge: a card with no room for another wording keeps it as text", wordings.length === 6 && eq(added.map((a) => a.payload), ["Also asked: What grows on itself?"]), JSON.stringify(added));
+
+    const more = { targetIdeaId: "old", similarity: 0.93, content: { type: "SHORT", question: "What compounds?", answer: "Debt" } as IdeaContent, variants: ["What grows against you?"] };
+    const enrichAs = async (answer: string, broken = false) => {
+      holding();
+      unkept = broken;
+      return inRequest(() => enrichIdea({ ...more, content: { ...more.content, answer } as IdeaContent }));
+    };
+    const differs = await enrichAs("Debt");
+    check(
+      "add to that card: wordings that ask for another answer are never asked there; they are kept as text",
+      differs.status === "enriched" && "variants" in differs && differs.variants?.error === null && wordings.length === 0 && added.at(-1)?.payload === "Also asked: What grows against you?",
+      JSON.stringify({ differs, wordings, added })
+    );
+    const agrees = await enrichAs("interest");
+    check("add to that card: wordings with the same answer are asked there", agrees.status === "enriched" && eq(wordings.map((w) => w.prompt), ["What grows against you?"]) && added.length === 1, JSON.stringify({ agrees, wordings, added }));
+    const lost = await enrichAs("Debt", true);
+    check("add to that card: when they can't be kept, the answer says so and names them; the detail stands", lost.status === "enriched" && "variants" in lost && /weren't saved.*What grows against you\?/.test(lost.variants?.error ?? "") && added.length === 1, JSON.stringify(lost));
+
+    // A Field by hand: only the unique name is "already exists".
+    fieldWrite = new Prisma.PrismaClientKnownRequestError("unique", { code: "P2002", clientVersion: "memory" });
+    const taken = await inRequest(() => createField("Biology"));
+    fieldWrite = new Error("Can't reach database server");
+    const broke = await inRequest(() => createField("Biology").then(() => "answered", () => "thrown"));
+    check("new field: a taken name says so; a dropped connection is never called a taken name", eq(taken, { ok: false, error: 'A Field named "Biology" already exists.' }) && broke === "thrown", JSON.stringify([taken, broke]));
   } finally {
     globalThis.fetch = realFetch;
     process.env.GEMINI_API_KEY = "";
@@ -353,6 +482,14 @@ async function filingWorld(): Promise<void> {
 }
 
 async function main() {
+  // ── Auto-correct on a card (autocorrect.ts) ────────────────────────────
+  {
+    const type = (line: string) => [...line].reduce((t, ch) => (isBoundaryKey(ch) ? autocorrectAtCaret(t + ch, t.length + 1).text : t + ch), "");
+    const words = ["What does a constructor do ", "Constructor runs first ", "constructor, "];
+    check("auto-correct: 'constructor' is a word like any other", words.every((w) => type(w) === w), words.map(type).join("|"));
+    check("auto-correct: <=> is one symbol, and => and <= are still theirs", type("A <=> B ") === "A ⇔ B " && type("A => B ") === "A ⇒ B " && type("a <= b ") === "a ≤ b ", type("A <=> B "));
+  }
+
   // ── fallbackDomainName ─────────────────────────────────────────────────
   check("domain name: the first tag, in Title Case ('cell-biology' → 'Cell Biology')", fallbackDomainName("Biology", ["cell-biology", "energy"], "What is ATP?") === "Cell Biology");
   check("domain name: underscores and spaces in a tag split words too", fallbackDomainName("CS", ["machine_learning"], "x") === "Machine Learning");
@@ -550,20 +687,69 @@ async function main() {
       return { session, local };
     };
     let env = setup();
-    const withDraft = restoreAddForm(true, { ...env, now: 1 });
+    const withDraft = restoreAddForm("note1", { ...env, now: 1 });
     check("restore: ?draft wins over a handoff and an autosave", withDraft.source === "draft");
     check("restore: … and consumes neither (the handoff expires on its own; the autosave waits)", env.session.getItem(IDEA_HANDOFF_KEY) !== null && env.local.getItem(ADD_AUTOSAVE_KEY) !== null);
     env = setup();
-    const handoff = restoreAddForm(false, { ...env, now: 1 });
+    const handoff = restoreAddForm(null, { ...env, now: 1 });
     check("restore: a handoff wins over the autosave", handoff.source === "handoff" && handoff.handoff.question === "From the sheet" && handoff.handoff.sheetText === "idea: From the sheet :: A");
     check("restore: … consuming the handoff, leaving the autosave", env.session.getItem(IDEA_HANDOFF_KEY) === null && env.local.getItem(ADD_AUTOSAVE_KEY) !== null);
-    const next = restoreAddForm(false, { ...env, now: 2 });
+    const next = restoreAddForm(null, { ...env, now: 2 });
     check("restore: with the handoff used, the autosave fills the form", next.source === "autosave" && eq(next.state, typed));
     env = setup();
-    const stale = restoreAddForm(false, { ...env, now: IDEA_HANDOFF_TTL_MS + 5 });
+    const stale = restoreAddForm(null, { ...env, now: IDEA_HANDOFF_TTL_MS + 5 });
     check("restore: an expired handoff falls through to the autosave", stale.source === "autosave");
-    check("restore: nothing anywhere → none", restoreAddForm(false, { session: new MemStorage(), local: new MemStorage(), now: 0 }).source === "none");
-    check("restore: blocked storage → none, never a throw", restoreAddForm(false, { session: THROWING, local: THROWING, now: 0 }).source === "none");
+    check("restore: nothing anywhere → none", restoreAddForm(null, { session: new MemStorage(), local: new MemStorage(), now: 0 }).source === "none");
+    check("restore: blocked storage → none, never a throw", restoreAddForm(null, { session: THROWING, local: THROWING, now: 0 }).source === "none");
+  }
+
+  // ── Whose card it is: a note's edits, and unfinished cards set aside ─────
+  {
+    const local = new MemStorage();
+    const env = { storage: local };
+    const at = (q: string, a = ""): AddContentState => ({ ...EMPTY_ADD_CONTENT, shortQuestion: q, shortAnswer: a });
+    const both = { session: new MemStorage(), local, now: 5 };
+
+    writeAddAutosave(at("Why do bonds fall?", "Rates rise, so"), { ...env, card: "a", draftId: "note1" });
+    const back = restoreAddForm("note1", both);
+    check("note: its card half written, then reloaded: the edits come back, not the note as it was kept", back.source === "autosave" && back.state.shortAnswer === "Rates rise, so" && back.draftId === "note1" && back.card === "a");
+    const plain = restoreAddForm(null, both);
+    check("note: found again without ?draft, the card still files its note", plain.source === "autosave" && plain.draftId === "note1");
+    const other = restoreAddForm("note2", both);
+    check("note: another note opens as itself, and the unfinished card stays", other.source === "draft" && unfinishedCards("b", env).length === 1);
+
+    writeAddAutosave(at("Second note"), { ...env, card: "b", draftId: "note2" });
+    check("aside: writing another card moves the unfinished one to the list, never over it", readAddSnapshot(env)?.card === "b" && unfinishedCards("b", env).map((s) => s.state.shortQuestion).join() === "Why do bonds fall?");
+    const again = restoreAddForm("note1", both);
+    check("aside: opening the first note brings its own card back, and the other one waits", again.source === "autosave" && again.card === "a" && readAddSnapshot(env)?.card === "a" && unfinishedCards("a", env).map((s) => `${s.card}:${s.draftId}`).join() === "b:note2");
+    writeAddAutosave(at("Third"), { ...env, card: "c", sheetText: "idea: Third" });
+    check("aside: opening one puts the present one at the end of the list, so repeated taps go round them all", openUnfinished(unfinishedCards("c", env)[0].card, env)?.card === "b" && unfinishedCards("b", env).map((s) => s.card).join() === "a,c");
+    check("aside: the sheet's line travels with its card", openUnfinished("c", env)?.sheetText === "idea: Third" && openUnfinished("gone", env) === null);
+    writeAddAutosave(EMPTY_ADD_CONTENT, { ...env, card: "new" });
+    check("aside: emptying a new form removes no other card", unfinishedCards("new", env).length === 3);
+    clearAddAutosave({ ...env, card: "c" });
+    clearAddAutosave({ ...env, card: "a" });
+    check("aside: filing or clearing a card forgets that one, wherever it was kept", unfinishedCards("", env).map((s) => s.card).join() === "b" && readAddSnapshot(env) === null && local.getItem(ADD_ASIDE_KEY) !== null);
+    clearAddAutosave({ ...env, card: "b" });
+    check("aside: the last one takes the list with it", local.getItem(ADD_ASIDE_KEY) === null);
+
+    // A snapshot from before cards had ids or notes.
+    local.setItem(ADD_AUTOSAVE_KEY, JSON.stringify({ v: 1, at: 1, state: at("Old one") }));
+    const old = restoreAddForm(null, both);
+    check("autosave: one from before this still restores, with no note", old.source === "autosave" && old.state.shortQuestion === "Old one" && old.draftId === null && old.card === "");
+    writeAddAutosave(at("From the sheet"), { ...env, card: "h" });
+    check("aside: … and is set aside like any other when a new card is written", unfinishedCards("h", env).map((s) => s.state.shortQuestion).join() === "Old one" && openUnfinished("", env)?.state.shortQuestion === "Old one");
+
+    // A store that refuses the list keeps the card already there.
+    const full = new MemStorage();
+    writeAddAutosave(at("Kept"), { storage: full, card: "a" });
+    const refusing: StorageLike = { getItem: (k) => full.getItem(k), removeItem: (k) => full.removeItem(k), setItem: (k, v) => { if (k === ADD_ASIDE_KEY) throw new Error("full"); full.setItem(k, v); } };
+    check("aside: when the list can't be written, the unfinished card is not overwritten", writeAddAutosave(at("Newer"), { storage: refusing, card: "b" }) === "unavailable" && readAddAutosave({ storage: full })?.shortQuestion === "Kept");
+    full.setItem(ADD_ASIDE_KEY, "{broken");
+    check("aside: a malformed list reads as none", unfinishedCards("a", { storage: full }).length === 0 && unfinishedCards("a", { storage: THROWING }).length === 0 && openUnfinished("x", { storage: THROWING }) === null);
+    const many = new MemStorage();
+    for (let i = 0; i < ADD_ASIDE_MAX + 5; i++) writeAddAutosave(at(`q${i}`), { storage: many, card: `k${i}` });
+    check("aside: past the cap the oldest goes", unfinishedCards(`k${ADD_ASIDE_MAX + 4}`, { storage: many }).length === ADD_ASIDE_MAX && unfinishedCards("", { storage: many })[0].card === "k4");
   }
 
   // ── Row keys (LIST, ORDER, MULTI) ──────────────────────────────────────
@@ -872,6 +1058,28 @@ async function main() {
     check("AddIdeaForm: an error status is shown as the form error, the fields untouched", /if \(res\.status === "error"\) \{\n\s+\/\/[^\n]*\n\s+setPendingContent\(null\);\n\s+setFormError\(res\.message\);\n\s+return;/.test(form));
     check("AddIdeaForm: submit, link and enrich all carry the draftId", (form.match(/draftId,?\s*\}\)/g) ?? []).length >= 2 && /linkIdea\(\{[^}]*draftId \}\)/.test(form) && /enrichIdea\(\{[^}]*draftId \}\)/.test(form));
     check("AddIdeaForm: after a create from a draft, ?draft is dropped", /router\.replace\("\/add"/.test(form));
+    const formLf = form.replace(/\r\n/g, "\n");
+    check("AddIdeaForm: every autosave says whose card it is, and the restore is asked for this note", /writeAddAutosave\(latestContent\.current, owner\.current\);/.test(form) && /restoreAddForm\(urlDraftId \?\? null\)/.test(form) && !/writeAddAutosave\(latestContent\.current\);/.test(form));
+    check("AddIdeaForm: once filed, the next words are a new card with no note behind it", /clearSheetDraftIf\(owner\.current\.sheetText\);\n\s+startNewCard\(\);/.test(formLf) && /own\(\{ card: newCardId\(\), draftId: null, sheetText: null \}\)/.test(form));
+    check("AddIdeaForm: an unfinished card is said, with one button that opens it and keeps this one", form.includes("You also have an unfinished card") && /onClick=\{openOther\}/.test(form) && /function openOther\(\) \{\n\s+flushAutosave\(\);/.test(formLf));
+    check("AddIdeaForm: a restored card says it is unfinished, never that it was saved", form.includes("Your unfinished card is back"));
+    check("AddIdeaForm: Check first stands only for the words and the Field it was asked about", /const preview = checked && checked\.key === contentKey && checked\.fieldId === fieldId \? checked\.res : null;/.test(form) && /const asked = \{ key: contentKey, fieldId \};/.test(form) && /setChecked\(\{ \.\.\.asked, res \}\)/.test(form));
+    check("AddIdeaForm: suggested wrong answers fail in words beside the button, not on the error page", /await reach\(\n\s+\(\) =>\n\s+suggestDistractors\(/.test(formLf) && (form.match(/suggestDistractors\(/g) ?? []).length === 1 && !/err instanceof Error \? err\.message : "Could not generate/.test(actions));
+    check(
+      "keep both: the other wordings go with the card, and a failed save of them is said",
+      /linkIdea\(\{[^}]*variants: variantsAllowed\(questionType\) \? variants : undefined, draftId \}\)/.test(form) && (form.match(/if \(res\.variants\?\.error\) setFormError\(res\.variants\.error\);/g) ?? []).length === 3 &&
+        (actions.match(/saveVariantsCore\(idea\.id, input\.variants, promptOfQuestion\(questionType, question\)\)/g) ?? []).length === 2 &&
+        /if \(variantsAllowed\(questionType\) && Array\.isArray\(input\.variants\)/.test(actions.slice(actions.indexOf("export async function linkIdea"), actions.indexOf("export async function deleteIdea")))
+    );
+    check(
+      "AddIdeaForm: Drop mine starts a new card, so the note behind this one is not used up by the next",
+      /function dropMine\(\) \{\n\s+reset\(\);\n\s+forgetAutosave\(\);\n\s+setRestoredFrom\(null\);\n\s+startNewCard\(\);\n\s+leaveDraft\(\);\n/.test(formLf) && /onClick=\{dropMine\}>\s*Drop mine/.test(formLf)
+    );
+    check(
+      "AddIdeaForm: Enter in an other wording adds the next one, never files the card",
+      /data-add-list="WORDING"\s+data-add-row=\{i\}/.test(formLf) && /if \(!e\.defaultPrevented\) onRowKeyDown\(e\);\s*\}\}\s*data-add-list="WORDING"/.test(formLf) && /list === "WORDING" \? \{ min: 0, max: VARIANTS_MAX \}/.test(form) && /else if \(list === "WORDING"\) setVariants\(edit\.items\);/.test(form)
+    );
+    check("AddIdeaForm: a merge and an added detail say what became of the other wordings", /result\.variants && " Your other wordings are kept with it\."/.test(form) && /enrichIdea\(\{[^}]*variants: variantsAllowed\(questionType\) \? variants : undefined, draftId \}\)/.test(form));
     const formCode = form.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
     check(
       "AddIdeaForm: Create answers Alt+Enter (shortcuts.ts 'idea-create', never a browser key), with a keycap",

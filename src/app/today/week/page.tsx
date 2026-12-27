@@ -51,6 +51,7 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { readWeekDecisions } from "@/lib/task-decisions-server";
 import { weekDecisionsViewOf } from "@/lib/task-decisions";
+import { DayTurn } from "@/components/habits/DayTurn";
 import { WeekDecisions } from "@/components/home/WeekDecisions";
 import { WeekAuditCard } from "@/components/home/WeekAudit";
 import { LAST_WEEK_ANCHOR } from "@/lib/audit-decay";
@@ -686,6 +687,7 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
         <WeekDecisions view={decisions} weekLabel={`Week of ${dayMonthLabel(decisionsFrom)}`} />
         <StepsList live={dutyLive} sprint={sprint != null} />
       </div>
+      <DayTurn day={today} />
     </div>
   );
 }

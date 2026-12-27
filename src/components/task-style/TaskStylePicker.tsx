@@ -10,6 +10,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { TASK_COLORS, TASK_COLOR_NAMES, TASK_ICON_NAMES, shownStyleOf, type TaskColor, type TaskIcon as IconName, type TaskStyle } from "@/lib/task-style";
+import { reach } from "@/lib/reach";
 import { setTaskStyle } from "@/app/actions/task-style";
 import { TaskIcon } from "./TaskIcon";
 
@@ -52,11 +53,13 @@ export function TaskStylePicker({ templateId, style, save = setTaskStyle, open: 
 
   const apply = (next: TaskStyle) => {
     const before = shown;
+    // The option tapped (or Default) goes with this tap: the focus moves to the button that opened the pop-up.
+    root.current?.querySelector<HTMLButtonElement>(`[data-pop="${open ?? "icon"}"]`)?.focus({ preventScroll: true });
     setShown(next);
     setError(null);
     setOpen(null);
     start(async () => {
-      const res = await save(templateId, next);
+      const res = await reach(() => save(templateId, next));
       if (!res.ok) {
         setShown(before);
         setError(res.error);

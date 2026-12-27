@@ -80,8 +80,8 @@ export default async function CustomerPage({
         tasks={page.tasks}
         infos={page.infos}
         interactions={page.interactions}
-        checks={crm?.checks ?? []}
-        collections={crm?.collections ?? []}
+        checks={crm ? crm.checks : null}
+        collections={crm ? crm.collections : null}
         deals={deals}
         followUp={crm?.followUp ?? null}
         followUpDays={crm ? crm.followUpDays : null}

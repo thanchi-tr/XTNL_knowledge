@@ -37,3 +37,24 @@ Criteria 1, 2, 3, 4 and 6 start at 100 and lose 25 for a high defect, 8 for a me
 An area's score is the weighted sum. The app's score is the mean of the eight. It passes at 90 or more with no area under 80.
 
 After fixing, new reviewers look again without seeing the first list, and that second score is the one reported.
+
+## Results, 2026-12-28
+
+| Area | Round 1 | Round 2 (reported) |
+|---|---|---|
+| Today | 94.5 | 91.4 |
+| Work | 85.6 | 88.4 |
+| Brain | 86.9 | 95.8 |
+| Review | 89.1 | 91.2 |
+| Body | 90.8 | 97.8 |
+| Places | 88.1 | 96.6 |
+| You | 91.8 | 96.5 |
+| Shell and engine | 91.3 | 90.8 |
+| **App** | **89.8** | **93.6** |
+
+- Round 1: 82 findings, all confirmed, none high, all fixed.
+- Round 2: new reviewers who had not seen the first list. 54 findings, all confirmed: 2 high (no life week judged after a wipe; the Snooze and Move to menus cut off on a section's last row), 7 medium, 45 low. All fixed.
+- Then four agents attacked the fixes: 8 more small faults, fixed; two checkers found 5 small remainders, fixed.
+- The app was not scored again after the round 2 fixes, so 93.6 is the score before them.
+- Speed is 100 everywhere (0.43 to 0.58 s, live median of 5). It was measured before these fixes.
+- Not covered: a real phone, and a real dropped connection during a photo upload.

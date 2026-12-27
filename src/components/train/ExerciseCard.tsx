@@ -19,7 +19,16 @@
  *   history  the last 90 days, newest first, each kind with its name and figures (and "from Health Connect" on a
  *            record it brought in, D21: a lift from there is its minutes alone); Delete asks twice (a walk's takes
  *            its pay back the day it was logged; a record's paid nothing, and a habit it counted as stays ticked:
- *            its Sure? step and its delete line say so, from view.counted)
+ *            its Sure? step and its delete line say so, from view.counted), a Sure? left alone goes back to Delete,
+ *            and what the delete did (or why it failed) is said where the row was, not up at the form. "Fix sets" on
+ *            a finished lift opens its sets to correct or delete one (LiftFix), so a wrong figure never costs the lift
+ *   day      a form shows today until a day is picked, so it moves on by itself when the page does (`watchDay`: the
+ *            page asks for itself again past 04:00). A save tapped before that, meant for today, is not sent: the form
+ *            says a new day has started, and what was typed stays
+ *   failed   a read that failed says so, never "nothing logged yet", with Try again (LoadFailed); a card that had
+ *            loaded keeps what it showed, the lift logger and its rows included, and says it may be out of date
+ *   lost     a dropped connection is said under the form with everything still typed. Each save has a key (a walk's
+ *            once view.kindsReady), so trying again answers what the first try saved, once
  *
  * On a live day (view.live; momentum.md §A.6, §E.4) the card only states what the server decided: the pay line
  * ("Paid +16.6 XP · moderate · 45 effort min", "Logged · walks pay only today or yesterday", "Recorded · faster than
@@ -32,9 +41,10 @@
  * lift view and its actions (actions/training.ts), or fakes. Only the walk marks its paid XP; a record kind never
  * marks, chimes or enqueues, and neither does the lift logger.
  */
-import { useId, useMemo, useState, useTransition, type FormEvent } from "react";
-import { addDays, type DayKey } from "@/lib/life-day";
+import { Fragment, useId, useMemo, useState, useTransition, type FormEvent } from "react";
+import { addDays, todayKey, type DayKey } from "@/lib/life-day";
 import { announce, enqueue, mark } from "@/lib/celebrate";
+import { reach } from "@/lib/reach";
 import type { CelebrationEvent } from "@/lib/celebration-types";
 import { Button } from "@/components/ui/Button";
 import { ChipButton } from "@/components/ui/Chip";
@@ -55,6 +65,7 @@ import {
   kindOfferOf,
   paceLabel,
   recordDeleteNote,
+  savedFirstLineOf,
   sessionDeleteLineOf,
   sessionDurationLabel,
   sessionRefusalOf,
@@ -75,7 +86,12 @@ import type { LiftView } from "@/lib/training-server";
 import { SessionWeekSummary } from "./ExerciseWeek";
 import { SessionForm, type FormKind, type LogSessionAction, type SessionDraft } from "./SessionForm";
 import { LiftLogger, type LiftLoggerInitial } from "./LiftLogger";
-import { LIFT_COPY, type LiftActions } from "./lift-model";
+import { LiftFix } from "./LiftFix";
+import { LIFT_COPY, liftResolverOf, newClientId, type LiftActions } from "./lift-model";
+import { DAY_MOVED_ON, DayTurn } from "./DayTurn";
+import { focusIfLost } from "./focus";
+import { LoadAgain, LoadFailed } from "./LoadAgain";
+import { useLastGood } from "./last-good";
 
 export interface ExerciseActions {
   logWalk: (input: {
@@ -85,7 +101,8 @@ export interface ExerciseActions {
     durationMin: number;
     note?: string;
     countsAs?: string | null;
-  }) => Promise<{ ok: true; value: ExerciseSessionView & { pay?: WalkPay; celebrations?: CelebrationEvent[] } } | { ok: false; error: string }>;
+    clientId?: string;
+  }) => Promise<{ ok: true; value: ExerciseSessionView & { pay?: WalkPay; differs?: boolean; celebrations?: CelebrationEvent[] } } | { ok: false; error: string }>;
   deleteExercise: (id: string) => Promise<{ ok: true; value: WalkDeleteOutcome | null } | { ok: false; error: string }>;
   /** Every other kind (a record): actions/exercise.ts logSession. */
   logSession: LogSessionAction;
@@ -159,11 +176,12 @@ function dayWords(day: DayKey, today: DayKey): string {
 }
 
 export function ExerciseCard({
-  view,
+  view: given,
   actions,
   initial,
-  lift = null,
+  lift: givenLift = null,
   liftActions,
+  watchDay = false,
 }: {
   view: ExerciseView;
   actions: ExerciseActions;
@@ -171,10 +189,20 @@ export function ExerciseCard({
   /** The lift logger's view (training-server loadLiftView); null or absent: Lift says the logger is next. */
   lift?: LiftView | null;
   liftActions?: LiftActions;
+  /** The page's own card: ask for the page again when its day is over. Never a fixture (its day is a fixed one). */
+  watchDay?: boolean;
 }) {
   const id = useId();
+  // A read that failed says nothing about what is logged: what loaded before it stays, for the day it is now.
+  const good = useLastGood(given);
+  const view: ExerciseView = given.failed ? { ...good, today: given.today } : given;
+  const lift = useLastGood(givenLift);
+  /** Nothing has loaded yet: the card says so where the week and the list would be. */
+  const unread = view.failed === true;
+  const behind = !unread && (given.failed === true || (givenLift?.failed === true && lift?.failed !== true));
   const today = view.today;
-  const kinds = view.kindsReady === true;
+  // The lift's tables came with the kinds' columns: a lift view that loaded says they are here when this read failed.
+  const kinds = view.kindsReady === true || (unread && lift?.ready === true);
   const liftReady = kinds && lift != null && lift.ready && liftActions != null;
   const walkFirst = !initial?.kind || initial.kind === "WALK";
   const [kind, setKind] = useState<ExerciseKind>(kinds ? (initial?.kind ?? (liftReady && lift?.open ? "LIFT" : "WALK")) : "WALK");
@@ -183,13 +211,27 @@ export function ExerciseCard({
   const [angle, setAngle] = useState(walkFirst && initial?.draft?.angle ? initial.draft.angle : "0");
   const [distance, setDistance] = useState(walkFirst ? (initial?.draft?.distance ?? "") : "");
   const [duration, setDuration] = useState(walkFirst ? (initial?.draft?.duration ?? "") : "");
-  const [day, setDay] = useState<DayKey>(today);
+  // The day picked, or null: today, whichever day that is by now (never the day the page was opened on).
+  const [picked, setPicked] = useState<DayKey | null>(null);
+  const day = picked ?? today;
+  const pickDay = (d: DayKey | undefined) => setPicked(d && d !== today ? d : null);
+  const [walkKey, setWalkKey] = useState(newClientId);
   const [countsAs, setCountsAs] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(walkFirst ? (initial?.saved ?? null) : null);
   const [confirm, setConfirm] = useState<string | null>(initial?.confirm ?? null);
+  /** What a delete did, or why it failed: said at the row's place in the list. */
+  const [listSaid, setListSaid] = useState<{ at: number; text: string; failed: boolean } | null>(null);
+  /** A finished lift with its "Fix sets" open. */
+  const [fixOf, setFixOf] = useState<string | null>(null);
+  /** Saves refused because the page's day is over: each asks for the page again. */
+  const [asks, setAsks] = useState(0);
   const [pending, start] = useTransition();
-  const listed = useMemo(() => view.sessions.map(asSessionView), [view.sessions]);
+  const sessions = given.failed ? good.sessions : given.sessions;
+  const listed = useMemo(() => sessions.map(asSessionView), [sessions]);
+  const ownMovements = lift?.movements;
+  const resolve = useMemo(() => liftResolverOf(ownMovements ?? []), [ownMovements]);
+  const readLift = liftReady ? liftActions?.readLift : undefined;
 
   const draft = cleanWalkInput({ day, angleDeg: num(angle), distanceKm: num(distance), durationMin: num(duration) }, today);
   const preview = draft.ok ? walkFactsOf(draft.value) : null;
@@ -201,6 +243,20 @@ export function ExerciseCard({
   const walkAgain = kinds ? againDraftOf(listed, "WALK", today) : null;
   const walkOffer = kinds && draft.ok ? kindOfferOf("WALK", sessionRefusalOf({ ...draft.value, kind: "WALK", poolM: null, avgWatts: null, variant: null })) : null;
 
+  const askAgain = () => setAsks((n) => n + 1);
+  /** True when the page's day is over (the page is asked for again): nothing meant for "today" is sent from it. */
+  function dayOver(): boolean {
+    if (!watchDay || todayKey() === today) return false;
+    askAgain();
+    return true;
+  }
+
+  /** The list's Sure? and its last line belong to the tap before this one. */
+  function leaveList() {
+    setConfirm(null);
+    setListSaid(null);
+  }
+
   /** A kind picked: the walk form, or a fresh record form for it (the kind already picked keeps its form as it is). */
   function pick(k: ExerciseKind) {
     if (k === kind) return;
@@ -208,18 +264,20 @@ export function ExerciseCard({
     setSeed((x) => ({ n: x.n + 1 }));
     setError(null);
     setSaved(null);
+    leaveList();
   }
 
   /** "Log it as a run?" / "Log it as a walk?": the same distance, time and day on the other kind's form. */
   function carry(k: ExerciseKind, d: SessionDraft) {
     setError(null);
     setSaved(null);
+    leaveList();
     if (k === "WALK") {
       setDistance(d.distance ?? "");
       setDuration(d.duration ?? "");
       // A run's incline is the walk's angle (above ANGLE_MAX the walk form says so in its own words).
       setAngle(d.angle && d.angle.trim() !== "" ? d.angle : "0");
-      setDay(d.day ?? today);
+      pickDay(d.day);
       setKind("WALK");
       return;
     }
@@ -230,6 +288,11 @@ export function ExerciseCard({
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSaved(null);
+    leaveList();
+    if (picked == null && dayOver()) {
+      setError(DAY_MOVED_ON);
+      return;
+    }
     if (!draft.ok) {
       setError(draft.error);
       return;
@@ -239,9 +302,17 @@ export function ExerciseCard({
     const from = e.currentTarget.querySelector(".wt-log");
     const linked = link && countsAs ? link.templateId : null;
     start(async () => {
-      const res = await actions.logWalk({ day: v.day, angleDeg: v.angleDeg, distanceKm: v.distanceKm, durationMin: v.durationMin, ...(linked ? { countsAs: linked } : {}) });
+      const res = await reach(() =>
+        actions.logWalk({ day: v.day, angleDeg: v.angleDeg, distanceKm: v.distanceKm, durationMin: v.durationMin, ...(linked ? { countsAs: linked } : {}), ...(kinds ? { clientId: walkKey } : {}) })
+      );
       if (!res.ok) {
         setError(res.error);
+        return;
+      }
+      setWalkKey(newClientId());
+      if (res.value.differs) {
+        // The first try landed with other figures: what is stored is said, and what is typed stays.
+        setError(savedFirstLineOf(asSessionView(res.value)));
         return;
       }
       const pay = res.value.pay;
@@ -261,32 +332,44 @@ export function ExerciseCard({
       }
       setDistance("");
       setDuration("");
-      setDay(today);
+      setPicked(null);
     });
   }
 
   function remove(s: ExerciseSessionView) {
+    setListSaid(null);
     if (confirm !== s.id) {
       setConfirm(s.id);
       return;
     }
+    const at = Math.max(0, listed.findIndex((x) => x.id === s.id));
+    /** Said at the row's place: the row goes, so the focus stays with the line. */
+    const say = (text: string, failed = false) => {
+      setConfirm(null);
+      setListSaid({ at, text, failed });
+      if (!failed) announce(text);
+      focusIfLost(() => document.getElementById(`${id}-said`), { preventScroll: true });
+    };
     start(async () => {
       // A record paid nothing: its own delete, the row alone. A walk's may take its pay back.
       if (s.kind !== "WALK") {
-        const res = await actions.deleteSession(s.id);
-        setConfirm(null);
-        if (!res.ok) setError(res.error);
+        const res = await reach(() => actions.deleteSession(s.id));
+        if (!res.ok) say(res.error, true);
         // A habit it counted as stays ticked (its own Undo is on Today): the line says so.
-        else announce(sessionDeleteLineOf(s.kind, view.live ? (view.counted?.[s.id] ?? null) : null));
+        else say(sessionDeleteLineOf(s.kind, view.live ? (view.counted?.[s.id] ?? null) : null));
         return;
       }
-      const res = await actions.deleteExercise(s.id);
-      setConfirm(null);
-      if (!res.ok) setError(res.error);
-      else announce(walkDeleteLine(res.value));
+      const res = await reach(() => actions.deleteExercise(s.id));
+      if (!res.ok) say(res.error, true);
+      else say(walkDeleteLine(res.value));
     });
   }
 
+  const said = (x: { text: string; failed: boolean }) => (
+    <p id={`${id}-said`} tabIndex={-1} className="t-meta wt-msg" role={x.failed ? "alert" : undefined}>
+      {x.text}
+    </p>
+  );
   const w = view.week;
   const walkForm = (
     <form className="wt-ex-form" onSubmit={submit} noValidate>
@@ -297,7 +380,7 @@ export function ExerciseCard({
               setAngle(String(walkAgain.draft.angleDeg));
               setDistance(String(walkAgain.draft.distanceKm));
               setDuration(String(Math.round(walkAgain.draft.durationMin * 10) / 10));
-              setDay(today);
+              setPicked(null);
               setError(null);
               setSaved(null);
             }}
@@ -322,7 +405,7 @@ export function ExerciseCard({
         </label>
         <label className="wt-ex-f">
           <span className="wt-label">Day</span>
-          <input className="wt-input" type="date" value={day} max={today} min={addDays(today, -365)} onChange={(e) => setDay(e.currentTarget.value || today)} disabled={pending} />
+          <input className="wt-input" type="date" value={day} max={today} min={addDays(today, -365)} onChange={(e) => pickDay(e.currentTarget.value)} disabled={pending} />
         </label>
       </div>
       <div className="wt-ex-chips" role="group" aria-label="Quick angle">
@@ -338,13 +421,13 @@ export function ExerciseCard({
       </p>
       {walkOffer && (
         <div className="wt-ex-opts" role="group" aria-label="Another kind">
-          <ChipButton onClick={() => carry(walkOffer.kind, { day, distance, duration, angle: num(angle) > 0 ? angle : "" })} disabled={pending}>
+          <ChipButton onClick={() => carry(walkOffer.kind, { day: picked ?? "", distance, duration, angle: num(angle) > 0 ? angle : "" })} disabled={pending}>
             {walkOffer.line}
           </ChipButton>
         </div>
       )}
       {link && (
-        <div className="wt-ex-chips" role="group" aria-label="Counts as">
+        <div className="wt-ex-opts" role="group" aria-label="Counts as">
           <ChipButton pressed={countsAs} onClick={() => setCountsAs((c) => !c)} disabled={pending}>
             Counts as: {link.title}
           </ChipButton>
@@ -364,10 +447,14 @@ export function ExerciseCard({
 
   return (
     <section className="card pad-l wt-ex-card" aria-labelledby={`${id}-h`}>
+      {watchDay && <DayTurn day={today} ask={asks} />}
       <h2 id={`${id}-h`} className="t-eyebrow wt-eyebrow">
         {kinds ? "Exercise" : "Walking"}
       </h2>
-      {kinds ? (
+      {behind && <LoadFailed what="sessions" behind retry={watchDay} />}
+      {unread ? (
+        <LoadFailed what="sessions" retry={watchDay} />
+      ) : kinds ? (
         <SessionWeekSummary sessions={view.sessions} today={today} />
       ) : (
         <>
@@ -393,7 +480,7 @@ export function ExerciseCard({
         </>
       )}
 
-      {!view.ready && <p className="t-meta wt-ex-warn">{EXERCISE_NOT_READY_LINE}</p>}
+      {!view.ready && !unread && <p className="t-meta wt-ex-warn">{EXERCISE_NOT_READY_LINE}</p>}
 
       {kinds && (
         <div className="wt-ex-kinds" role="group" aria-label="Kind of exercise">
@@ -408,7 +495,12 @@ export function ExerciseCard({
       {kind === "WALK" ? (
         walkForm
       ) : kind === "LIFT" ? (
-        liftReady ? null : <p className="t-meta wt-ex-note">{lift?.failed ? LIFT_COPY.NOT_LOADED : SESSION_RECORD_COPY.LIFT_NEXT}</p>
+        liftReady ? null : (
+          <>
+            <p className="t-meta wt-ex-note">{lift?.failed ? LIFT_COPY.NOT_LOADED : SESSION_RECORD_COPY.LIFT_NEXT}</p>
+            {lift?.failed && watchDay && <LoadAgain />}
+          </>
+        )
       ) : (
         <SessionForm
           key={`${kind}:${seed.n}`}
@@ -420,73 +512,113 @@ export function ExerciseCard({
           initial={seed.draft}
           saved={seed.saved ?? null}
           onOffer={carry}
+          onSend={leaveList}
+          dayOver={dayOver}
           disabled={pending}
           more={seed.n === 0 && initial?.more === true}
         />
       )}
       {liftReady && lift && liftActions && (
         <div hidden={kind !== "LIFT"}>
-          <LiftLogger view={lift} today={today} link={view.live ? (view.link ?? null) : null} actions={liftActions} initial={initial?.lift} />
+          <LiftLogger view={lift} today={today} link={view.live ? (view.link ?? null) : null} actions={liftActions} initial={initial?.lift} onStale={watchDay ? askAgain : undefined} />
         </div>
       )}
-      {kind !== "WALK" && error && (
-        <p className="t-meta wt-msg" role="alert">
-          {error}
-        </p>
-      )}
 
-      <div className="wt-hist">
-        <h3 className="t-eyebrow">{kinds ? "Recent sessions" : "Recent walks"}</h3>
-        {view.sessions.length === 0 ? (
-          <p className="t-meta wt-empty">{kinds ? "No sessions yet. Log your first one above." : "No walks yet. Log your first one above."}</p>
-        ) : (
-          <ul className="wt-list">
-            {listed.map((s) => {
-              if (s.kind !== "WALK") {
-                const r = recordRowOf(s);
-                const noun = KIND_SPECS[s.kind].noun;
-                const counted = view.live ? view.counted?.[s.id] : undefined;
-                return (
-                  <li key={s.id} className="wt-item wt-ex-item">
-                    <span className="wt-ex-item-day">{dayWords(s.day, today)}</span>
-                    <span className="wt-ex-item-main">
-                      <span>
-                        <b>{r.name}</b> · {r.main}
+      {!unread && (
+        <div className="wt-hist">
+          <h3 className="t-eyebrow">{kinds ? "Recent sessions" : "Recent walks"}</h3>
+          {listed.length === 0 && listSaid && said(listSaid)}
+          {view.sessions.length === 0 ? (
+            <p className="t-meta wt-empty">{kinds ? "No sessions yet. Log your first one above." : "No walks yet. Log your first one above."}</p>
+          ) : (
+            <ul className="wt-list">
+              {listed.map((s, i) => {
+                // A failure is said under its row; a delete's line stands where the row was (at the end for the last one).
+                const lineBefore = listSaid && !listSaid.failed && listSaid.at === i ? <li>{said(listSaid)}</li> : null;
+                const lineAfter = listSaid && (listSaid.failed ? listSaid.at === i : listSaid.at >= listed.length && i === listed.length - 1) ? <li>{said(listSaid)}</li> : null;
+                if (s.kind !== "WALK") {
+                  const r = recordRowOf(s);
+                  const noun = KIND_SPECS[s.kind].noun;
+                  const counted = view.live ? view.counted?.[s.id] : undefined;
+                  const fixable = readLift != null && s.kind === "LIFT" && !isImportedSession(s);
+                  const fixing = fixable && fixOf === s.id;
+                  const row = (
+                    <>
+                      <span className="wt-ex-item-day">{dayWords(s.day, today)}</span>
+                      <span className="wt-ex-item-main">
+                        <span>
+                          <b>{r.name}</b> · {r.main}
+                        </span>
+                        {r.sub && <span className="t-meta wt-ex-item-sub">{r.sub}</span>}
+                        {counted && confirm === s.id && <span className="t-meta wt-ex-item-sub">{recordDeleteNote(counted)}</span>}
+                        {fixable && (
+                          <Button variant="quiet" className="wt-ex-fix" aria-expanded={fixing} onClick={() => setFixOf(fixing ? null : s.id)} aria-label={`${fixing ? LIFT_COPY.FIX_CLOSE : LIFT_COPY.FIX_SETS}: ${r.name}, ${dayWords(s.day, today)}`}>
+                            {fixing ? LIFT_COPY.FIX_CLOSE : LIFT_COPY.FIX_SETS}
+                          </Button>
+                        )}
                       </span>
-                      {r.sub && <span className="t-meta wt-ex-item-sub">{r.sub}</span>}
-                      {counted && confirm === s.id && <span className="t-meta wt-ex-item-sub">{recordDeleteNote(counted)}</span>}
-                    </span>
-                    <Button variant="quiet" disabled={pending} onClick={() => remove(s)} aria-label={confirm === s.id ? `Tap again to delete this ${noun}` : `Delete this ${noun}`}>
-                      {confirm === s.id ? "Sure?" : "Delete"}
-                    </Button>
-                  </li>
+                      <Button
+                        variant="quiet"
+                        disabled={pending}
+                        onClick={() => remove(s)}
+                        onBlur={() => setConfirm((c) => (c === s.id ? null : c))}
+                        aria-label={confirm === s.id ? `Tap again to delete this ${noun}` : `Delete this ${noun}`}
+                      >
+                        {confirm === s.id ? "Sure?" : "Delete"}
+                      </Button>
+                    </>
+                  );
+                  return (
+                    <Fragment key={s.id}>
+                      {lineBefore}
+                      {fixable ? (
+                        <li>
+                          <div className="wt-item wt-ex-item">{row}</div>
+                          {fixing && readLift && lift && liftActions && <LiftFix sessionId={s.id} unit={lift.unit} resolve={resolve} readLift={readLift} actions={liftActions} />}
+                        </li>
+                      ) : (
+                        <li className="wt-item wt-ex-item">{row}</li>
+                      )}
+                      {lineAfter}
+                    </Fragment>
+                  );
+                }
+                const f = walkFactsOf(s);
+                const paid = view.live ? view.paid?.[s.id] : undefined;
+                return (
+                  <Fragment key={s.id}>
+                    {lineBefore}
+                    <li className="wt-item wt-ex-item">
+                      <span className="wt-ex-item-day">{dayWords(s.day, today)}</span>
+                      <span className="wt-ex-item-main">
+                        <span>
+                          <b>{km(s.distanceKm)}</b> · {durationLabel(s.durationMin)} · {s.angleDeg}°
+                        </span>
+                        <span className="t-meta wt-ex-item-sub">
+                          {f.speedKmh} km/h · {paceLabel(f.paceMinPerKm)}
+                          {f.climbM > 0 ? ` · climb ${f.climbM} m` : ""}
+                          {paid ? ` · +${xpText(paid.xp)} XP` : ""}
+                        </span>
+                        {paid && confirm === s.id && <span className="t-meta wt-ex-item-sub">{walkDeleteNote(paid)}</span>}
+                      </span>
+                      <Button
+                        variant="quiet"
+                        disabled={pending}
+                        onClick={() => remove(s)}
+                        onBlur={() => setConfirm((c) => (c === s.id ? null : c))}
+                        aria-label={confirm === s.id ? "Tap again to delete this walk" : "Delete this walk"}
+                      >
+                        {confirm === s.id ? "Sure?" : "Delete"}
+                      </Button>
+                    </li>
+                    {lineAfter}
+                  </Fragment>
                 );
-              }
-              const f = walkFactsOf(s);
-              const paid = view.live ? view.paid?.[s.id] : undefined;
-              return (
-                <li key={s.id} className="wt-item wt-ex-item">
-                  <span className="wt-ex-item-day">{dayWords(s.day, today)}</span>
-                  <span className="wt-ex-item-main">
-                    <span>
-                      <b>{km(s.distanceKm)}</b> · {durationLabel(s.durationMin)} · {s.angleDeg}°
-                    </span>
-                    <span className="t-meta wt-ex-item-sub">
-                      {f.speedKmh} km/h · {paceLabel(f.paceMinPerKm)}
-                      {f.climbM > 0 ? ` · climb ${f.climbM} m` : ""}
-                      {paid ? ` · +${xpText(paid.xp)} XP` : ""}
-                    </span>
-                    {paid && confirm === s.id && <span className="t-meta wt-ex-item-sub">{walkDeleteNote(paid)}</span>}
-                  </span>
-                  <Button variant="quiet" disabled={pending} onClick={() => remove(s)} aria-label={confirm === s.id ? "Tap again to delete this walk" : "Delete this walk"}>
-                    {confirm === s.id ? "Sure?" : "Delete"}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+              })}
+            </ul>
+          )}
+        </div>
+      )}
     </section>
   );
 }

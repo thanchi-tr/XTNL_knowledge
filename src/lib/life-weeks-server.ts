@@ -10,7 +10,8 @@
  *   launchGraceDetail(launchDay)                     → 'life launch <day>': the DECAY_GRACE row the
  *                                                      launch script writes last; until it exists
  *                                                      maybeJudgeWeeks judges nothing (M5 review C4)
- *   launchHasFinished(userId, launchDay)             → whether that row exists (M2 review: exported
+ *   launchHasFinished(userId, launchDay, epochDay?)  → whether that row exists, or the user's life began
+ *                                                      after the launch day (M2 review: exported
  *                                                      so the daily cron, which calls judgeClosedWeeks
  *                                                      directly, honours the same marker)
  *
@@ -32,7 +33,9 @@
  *   - Page loads judge nothing until the launch script has finished (its
  *     DECAY_GRACE row 'life launch <day>' exists): the launch judges the
  *     backfill without per-week moments and then plays the one launch moment,
- *     which a page load in between would otherwise pre-empt.
+ *     which a page load in between would otherwise pre-empt. A life begun
+ *     after the launch day (a wipe, an 'everything' reset) has neither, so it
+ *     waits for nothing.
  *
  * M2 (lane B, compatible; m2-refit.md decisions 5, 6, 16, 18, 20 and F11):
  *   - The DUTY gate: a Duty week's DUTY row and its full-day mints wait until
@@ -86,6 +89,7 @@ import {
   lifeLaunchDay,
   lifeWritesEnabled,
   parseMintDetail,
+  startedAfterLaunch,
   weekRowKey,
 } from "./life-economy";
 import { MAKEUP_RESTORE_DAYS, dutyLaunchDay } from "./duty-economy";
@@ -528,12 +532,14 @@ const launchFinished = new Set<string>();
 
 /**
  * Whether scripts/life-launch.ts --apply has finished for this user: its
- * DECAY_GRACE row exists. False with no launch day. Exported for the daily
- * cron (settlement.ts runLifeCron), which judges through judgeClosedWeeks
- * directly and must skip the judge until this is true, as page loads do.
+ * DECAY_GRACE row exists. True with no read when `epochDay` is after the
+ * launch day (startedAfterLaunch): such a life has nothing to launch. False
+ * with no launch day. The daily cron, which judges through judgeClosedWeeks
+ * directly, asks the same through settlement.ts lifeLaunchFinished.
  */
-export async function launchHasFinished(userId: string, launchDay: DayKey | null): Promise<boolean> {
+export async function launchHasFinished(userId: string, launchDay: DayKey | null, epochDay: DayKey | null = null): Promise<boolean> {
   if (launchDay == null) return false;
+  if (startedAfterLaunch(epochDay, launchDay)) return true;
   const key = `${userId}:${launchDay}`;
   if (launchFinished.has(key)) return true;
   const row = await prisma.masteryLedgerEntry.findFirst({
@@ -554,7 +560,8 @@ export async function launchHasFinished(userId: string, launchDay: DayKey | null
  * settledThroughDay — does not count, so a DUTY-only gap never re-reads on
  * every render) and the launch script has finished (its DECAY_GRACE row
  * 'life launch <day>' exists: between the deploy and --apply, page loads
- * leave the backfill and the one launch moment to it). Single flight per
+ * leave the backfill and the one launch moment to it; an epoch after the
+ * launch day has neither, so it never waits). Single flight per
  * user. Never throws: a failure is logged and the next render tries again.
  */
 export function maybeJudgeWeeks(userId: string, now: Date = new Date()): Promise<void> {
@@ -572,7 +579,7 @@ export function maybeJudgeWeeks(userId: string, now: Date = new Date()): Promise
       const judged = new Set(ledger.weeks.map((w) => weekRowKey(w.track, w.weekKey)));
       const gate: DutyGate = { dutyLaunchDay: dutyLaunchDay(), settledThroughDay: ledger.settledThroughDay ?? null, epochDay: ledger.epochDay };
       if (weeksToJudge(today, ledger.epochDay, judged, 1, gate).length === 0) return;
-      if (!(await launchHasFinished(userId, launchDay))) return;
+      if (!(await launchHasFinished(userId, launchDay, ledger.epochDay))) return;
       await judgeClosedWeeks(userId, now);
     })()
       .catch((err) => {

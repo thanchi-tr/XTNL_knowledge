@@ -518,6 +518,25 @@ async function subscribeApi() {
     const noKeys = (await (await handleTestPush(testReq(), { ...tdeps, env: {}, limiter: new Map() })).json()) as { skipped?: string };
     const none = (await (await handleTestPush(testReq(), { ...tdeps, userId: () => "nobody", limiter: new Map() })).json()) as { skipped?: string };
     check("test push: says why nothing went (no VAPID keys, no device)", noKeys.skipped === "no-vapid" && none.skipped === "no-subscriptions");
+    // Told to turn notifications on and send a test: doing exactly that must not meet the once-a-minute limit.
+    {
+      const shared = new Map<string, number>();
+      const seen = fakeSender([]);
+      const empty = fakePushStore([]);
+      const before = await handleTestPush(testReq(), { ...tdeps, store: empty, sender: seen.sender, limiter: shared });
+      clock += 15_000;
+      const on = { ...tdeps, store: fakePushStore([sub("t9")]), sender: seen.sender, limiter: shared };
+      const afterOn = await handleTestPush(testReq(), on);
+      check("test push: one that reached no device uses up nothing (turn them on, test again 15 s later: sent)", before.status === 200 && afterOn.status === 200 && seen.sent.length === 1);
+      const expired = new Map<string, number>();
+      const gone = async () => {
+        throw Object.assign(new Error("gone"), { statusCode: 410 });
+      };
+      const removed = (await (await handleTestPush(testReq(), { ...tdeps, store: fakePushStore([sub("t10")]), sender: gone, limiter: expired })).json()) as { sent?: number; removed?: number };
+      check("test push: nor does one whose only subscription had expired", removed.sent === 0 && removed.removed === 1 && expired.size === 0, JSON.stringify(removed));
+      const [a, b] = await Promise.all([handleTestPush(testReq(), { ...on, limiter: expired }), handleTestPush(testReq(), { ...on, limiter: expired })]);
+      check("test push: two at once still send one (the limit is taken before the send)", [a.status, b.status].sort().join() === "200,429" && seen.sent.length === 2);
+    }
   }
 }
 

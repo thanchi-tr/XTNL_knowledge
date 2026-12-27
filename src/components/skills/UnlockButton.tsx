@@ -23,9 +23,10 @@ import { countTo } from "@/lib/motion";
 import { Button } from "@/components/ui/Button";
 import { present, presentAll } from "@/components/celebrate/stage";
 import { ActionError } from "@/components/home/ActionError";
+import { mpFigure } from "@/components/home/sheet-math";
+import { reach } from "@/lib/reach";
 import { markCataclysm } from "./ceremony-art";
 
-const whole = (v: number) => Math.round(v).toLocaleString("en-GB");
 
 /**
  * The node the art flies from: the emblem's coin on the ladder or the graph
@@ -36,6 +37,9 @@ function originOf(code: string, wrap: HTMLElement | null): Element | null {
   const sel = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(code) : code;
   return document.querySelector(`[data-emblem="${sel}"]`) ?? wrap?.closest(".dt-body")?.querySelector(".dt-art .coin") ?? wrap;
 }
+
+/** The answer never came, so it may have gone through: the server's unique key makes another try safe. */
+const UNLOCK_UNREACHED = "Couldn't confirm the unlock. Check the connection and try again: it can't be charged twice.";
 
 interface Props {
   skillCode: string;
@@ -63,16 +67,17 @@ export function UnlockButton({ skillCode, ready, masteryCost, balance, blockedNo
       return;
     }
     startTransition(async () => {
-      const res = await unlockSkill(skillCode);
+      const res = await reach(() => unlockSkill(skillCode), UNLOCK_UNREACHED);
       if (!res.ok) {
         setError(res.error);
         setArmed(false);
+        // The server said no, so what the page shows is out of date (already unlocked, or fewer MP): read it again.
+        if (!("unreached" in res)) router.refresh();
         return;
       }
       const v = res.value;
       countTo(Array.from(document.querySelectorAll("[data-mp-balance]")), v.balanceBefore, v.balanceAfter, {
-        dp: 0,
-        format: whole,
+        format: mpFigure,
       });
       const [ascension, ...rest] = v.events;
       if (ascension) {
@@ -91,7 +96,7 @@ export function UnlockButton({ skillCode, ready, masteryCost, balance, blockedNo
     return (
       <div>
         <Button variant="gold" size="lg" block disabled>
-          Unlock for {whole(masteryCost)} MP
+          Unlock for {mpFigure(masteryCost)} MP
         </Button>
         {blockedNote && <p className="t-meta dt-note">{blockedNote}</p>}
       </div>
@@ -101,11 +106,11 @@ export function UnlockButton({ skillCode, ready, masteryCost, balance, blockedNo
   return (
     <div ref={wrapRef}>
       <Button variant="gold" size="lg" block onClick={press} disabled={isPending} aria-describedby={`unlock-note-${skillCode}`}>
-        {isPending ? "Unlocking…" : armed ? `Confirm: spend ${whole(masteryCost)} MP` : `Unlock for ${whole(masteryCost)} MP`}
+        {isPending ? "Unlocking…" : armed ? `Confirm: spend ${mpFigure(masteryCost)} MP` : `Unlock for ${mpFigure(masteryCost)} MP`}
       </Button>
       <p id={`unlock-note-${skillCode}`} className="t-meta dt-note" aria-live="polite">
         {armed
-          ? `Balance after: ${whole(after)} MP. This cannot be undone.`
+          ? `Balance after: ${mpFigure(after)} MP. This cannot be undone.`
           : "Two taps: spending MP asks you to confirm."}
       </p>
       {error && <ActionError className="dt-note">{error}</ActionError>}

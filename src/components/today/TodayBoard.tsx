@@ -13,6 +13,7 @@ import {
   canUndo,
   dutyFloorOf,
   onRestMustsIn,
+  partDone,
   projectRow,
   questOf,
   reflected,
@@ -21,6 +22,7 @@ import {
   type BoardData,
   type BoardOp,
   type BoardRow,
+  type BoardTemplate,
   type InboxChoice,
 } from "@/lib/today-board";
 // The server's DailyStreak (streak-curve's plus M2's endedOn, endedAfter, freezeWillCover); type-only, erased from the client bundle.
@@ -58,6 +60,8 @@ import {
   unarchiveTask,
   undoCompletion,
   undoDecision,
+  undoGoalProgress,
+  undoMoveTask,
 } from "@/app/actions/tasks";
 import { timerConfirmOf, timerMinutesOf } from "@/lib/proof";
 import { BOARD_KEYS_OFF_SELECTOR, SEQUENCE_IDLE, decideBoardKey, type BoardKeyId, type SequenceState } from "@/lib/shortcuts";
@@ -87,6 +91,9 @@ import { GOALS_HEADING_ID, GOAL_CLOSE_CHIP, GoalsStrip } from "./GoalsStrip";
 import { GoalCloseSheet, GoalRescheduleSheet, type GoalClosePreview, type GoalCloseRoadmap } from "./GoalSheets";
 import { onSeekTemplate } from "@/components/roadmap/roadmap-events";
 import { InboxSheet } from "./InboxSheet";
+import { OffBoardLine } from "./OffBoardLine";
+import { SheetSay, hasSay } from "./SheetSay";
+import { useCloseDraft } from "./close-draft";
 import { CapacityPanel } from "./CapacityTile";
 import { ReceiptSheet } from "./ReceiptSheet";
 import { UndoToast, focusUndoOnce } from "./UndoToast";
@@ -167,6 +174,7 @@ import {
   type RowMotion,
 } from "./board-ui";
 import { addDays, type DayKey } from "@/lib/life-day";
+import { serverAnswers } from "@/lib/reach";
 import { dayLabel, declaredAheadOf, fullWeekday, restBannerOf, settledNoticeOf, type DeclaredDay, type DutyBoard, type OwedCard } from "@/lib/duty-view";
 import {
   acceptLoss,
@@ -317,10 +325,8 @@ interface GoalReschedTarget {
 
 interface Pending {
   op: BoardOp;
-  /** The server has answered; drop it once the props show it. */
+  /** The server has answered: it holds the board as it is until the props its answer brings, then goes. */
   settled: boolean;
-  /** The props it was applied over, to tell whether a refresh has landed since. */
-  base: BoardData;
 }
 
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -336,6 +342,34 @@ interface Removal {
   /** When its Undo expires (Date.now clock). */
   until: number;
 }
+
+/** One-offs just moved to tomorrow (one, or Close the day's whole batch), with one Undo on screen for REMOVE_UNDO_MS. */
+interface Moved {
+  id: string;
+  items: MovedItem[];
+  timer: number;
+  /** When its Undo expires (Date.now clock). */
+  until: number;
+}
+
+interface MovedItem {
+  /** The hide op that took the row off the board. */
+  opId: string;
+  templateId: string;
+  title: string;
+  /** Where it stood, sent back by Undo: the move overwrites a planned task's day. */
+  was: { dueDay: DayKey | null; dueKind: BoardTemplate["dueKind"]; planDay: DayKey | null };
+}
+
+/** A step on its way to the server: what it was set to, and (once answered) that the refreshed board may take over. */
+interface StepWrite {
+  done: boolean;
+  settled: boolean;
+}
+
+const MOVED_WORD = "Moved to tomorrow";
+/** What the Undo names: the task, or how many. */
+const movedWhat = (m: Moved): string => (m.items.length === 1 ? m.items[0].title : `${m.items.length} tasks`);
 
 const REFRESH = { refresh: true } as const;
 
@@ -411,6 +445,16 @@ function focusedRowIn(board: HTMLElement | null): { el: HTMLElement; own: boolea
   if (!(a instanceof HTMLElement) || !board?.contains(a)) return null;
   const el = a.closest<HTMLElement>(".t-row");
   return el ? { el, own: a.matches("button.tick, .r-open, .r-act") } : null;
+}
+
+/** The step writes still waiting for their answer. */
+function unsettledSteps(all: Record<string, Record<string, StepWrite>>): Record<string, Record<string, StepWrite>> {
+  const next: Record<string, Record<string, StepWrite>> = {};
+  for (const [id, steps] of Object.entries(all)) {
+    const left = Object.entries(steps).filter(([, w]) => !w.settled);
+    if (left.length > 0) next[id] = Object.fromEntries(left);
+  }
+  return next;
 }
 
 function without<V>(record: Record<string, V>, key: string): Record<string, V> {
@@ -605,6 +649,12 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   /** Resizes, self-ratings and renames in flight, by template. */
   const [working, setWorking] = useState<Record<string, DrawerWork>>({});
   const [removal, setRemoval] = useState<Removal | null>(null);
+  const [moved, setMoved] = useState<Moved | null>(null);
+  /** Steps being written, by template then step: their boxes show what was tapped at once (`whole`: the row's own tick sent them all). */
+  const [stepWrites, setStepWrites] = useState<Record<string, Record<string, StepWrite>>>({});
+  const [wholeSteps, setWholeSteps] = useState<Record<string, true>>({});
+  /** 'Did it yesterday' in flight, by template. */
+  const [yesterdayWrites, setYesterdayWrites] = useState<Record<string, true>>({});
   const [capacityBusy, setCapacityBusy] = useState(false);
   /** Defer… and Abort… (task-decisions.ts): the sheet, the task it is open on, and its write in flight. */
   const [decide, setDecide] = useState<{ mode: "defer" | "abort"; templateId: string; target: DecisionTarget; nowMs: number; open: boolean; nonce: number } | null>(null);
@@ -622,9 +672,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   /** Plan time off is open, and its vacation form. */
   const [timeOffOpen, setTimeOffOpen] = useState(false);
   const [vacationOpen, setVacationOpen] = useState(false);
-  /** Close the day's note and mood (never graded). */
-  const [note, setNote] = useState("");
-  const [mood, setMood] = useState<number | null>(null);
+  /** Close the day's note and mood (never graded), as typed: kept on this device for their own day until they are saved. */
+  const [{ note, mood }, draftClose] = useCloseDraft(data.today);
   /** Device-local flags, read after mount (null until then, so the server and first client render agree). */
   const [flags, setFlags] = useState<Record<string, string> | null>(null);
   /** The visual beat of a Tier 1 moment on the board (a lane's KEPT stamp landing), cleared once it has played. */
@@ -655,7 +704,11 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     setSeen({ data, nowIso });
     setClock((c) => Math.max(c, Date.parse(nowIso)));
     setPending((prev) => prev.filter((p) => !p.settled && !reflected(data, p.op)));
-    if (seen.data !== data) setMadeUp((prev) => madeUpAfterRefresh(prev, data));
+    if (seen.data !== data) {
+      setMadeUp((prev) => madeUpAfterRefresh(prev, data));
+      // The refreshed board holds every step already answered; the ones still on their way stay as tapped.
+      setStepWrites(unsettledSteps);
+    }
   }
 
   // Settling reads the latest props, which only matter after a commit.
@@ -669,6 +722,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   }, [nowIso]);
   /** The removal whose Undo is on screen, for its timer. Written only by handlers. */
   const removalRef = useRef<Removal | null>(null);
+  /** The move to tomorrow whose Undo is on screen, for its timer. Written only by handlers. */
+  const movedRef = useRef<Moved | null>(null);
   /** When the player last ticked: a day moment only follows a tap. */
   const actedAt = useRef(0);
   /** When a tick last landed (markTick): a lane kept and the board clear follow a tick, never a defer or a skip. */
@@ -832,10 +887,11 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   /**
    * Sends one write whose optimistic op (if any) is already applied, and on
    * the answer either settles it (with anything the server returned to fold
-   * in) or takes it back and shows the reason.
+   * in) or takes it back and shows the reason (`onFail`: what was typed for
+   * it goes back in its field).
    */
   const send = useCallback(
-    <T,>(op: BoardOp | null, call: () => Promise<Result<T>>, onOk?: (value: T) => Partial<BoardOp> | void) => {
+    <T,>(op: BoardOp | null, call: () => Promise<Result<T>>, onOk?: (value: T) => Partial<BoardOp> | void, onFail?: () => void) => {
       startTransition(async () => {
         let res: Result<T>;
         try {
@@ -846,6 +902,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         if (!res.ok) {
           if (op) setPending((prev) => prev.filter((p) => p.op.id !== op.id));
           setError(res.error);
+          onFail?.();
           return;
         }
         const patch = onOk?.(res.value);
@@ -854,11 +911,11 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           prev.flatMap((p) => {
             if (p.op.id !== op.id) return [p];
             const next = (patch ? { ...p.op, ...patch } : p.op) as BoardOp;
-            const latest = dataRef.current;
             // Already on screen from the refreshed props: nothing left to hold.
-            if (reflected(latest, next)) return [];
-            if (next.kind === "hide" && latest !== p.base) return [];
-            return [{ ...p, op: next, settled: true }];
+            if (reflected(dataRef.current, next)) return [];
+            // Next answers the call before it draws that answer's board, so what is on screen now is from before this
+            // write, even when an earlier write's board has landed since the tap: hold until the next one.
+            return [{ op: next, settled: true }];
           })
         );
       });
@@ -867,16 +924,16 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   );
 
   /** Applies an op now and sends its write. */
-  function dispatch<T>(op: BoardOp | null, call: () => Promise<Result<T>>, onOk?: (value: T) => Partial<BoardOp> | void) {
+  function dispatch<T>(op: BoardOp | null, call: () => Promise<Result<T>>, onOk?: (value: T) => Partial<BoardOp> | void, onFail?: () => void) {
     setError(null);
     setNotice(null);
     setClock((c) => Math.max(c, serverNow()));
-    if (op) setPending((prev) => [...prev, { op, settled: false, base: data }]);
-    send(op, call, onOk);
+    if (op) setPending((prev) => [...prev, { op, settled: false }]);
+    send(op, call, onOk, onFail);
   }
 
   /** A slower write from the drawer (resize, self-rating, rename): marked as working until it answers. */
-  function work<T>(templateId: string, w: DrawerWork, call: () => Promise<Result<T>>, onOk?: (value: T) => void) {
+  function work<T>(templateId: string, w: DrawerWork, call: () => Promise<Result<T>>, onOk?: (value: T) => void, onFail?: () => void) {
     setWorking((prev) => ({ ...prev, [templateId]: w }));
     dispatch(
       null,
@@ -887,7 +944,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           setWorking((prev) => without(prev, templateId));
         }
       },
-      onOk
+      onOk,
+      onFail
     );
   }
 
@@ -957,17 +1015,139 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     });
   }
 
-  // No timer outlives the board.
-  useEffect(() => () => window.clearTimeout(removalRef.current?.timer), []);
+  // ── Tomorrow, with Undo ─────────────────────────────────────────────────
 
-  // The Undo lives in the ToastDock while no sheet covers it (inside the
-  // inbox sheet it is a line of the sheet: the dock sits under the scrim).
+  /** The Undo of a move goes: spent, expired, or its last task's move failed. */
+  function endMoved(id: string) {
+    const m = movedRef.current;
+    if (!m || m.id !== id) return;
+    window.clearTimeout(m.timer);
+    movedRef.current = null;
+    setMoved(null);
+  }
+
+  /**
+   * Moves one-offs to tomorrow, one write each, with one Undo for them all
+   * (the dock holds three toasts, and Close the day can roll more). The Undo
+   * sends back the days each stood on, since the move writes over a planned
+   * task's own day.
+   */
+  function moveRows(rows: readonly BoardRow[]) {
+    if (rows.length === 0 || staleDay()) return;
+    setOpenKey(null);
+    setDrawerMinutes(null);
+    const items: MovedItem[] = rows.map(({ template: t }) => ({
+      opId: nextOpId(),
+      templateId: t.id,
+      title: t.title,
+      was: { dueDay: t.dueDay, dueKind: t.dueKind, planDay: t.planDay ?? null },
+    }));
+    const id = items[0].opId;
+    for (const it of items) {
+      dispatch({ id: it.opId, kind: "hide", templateId: it.templateId }, () => rescheduleTask(it.templateId, "tomorrow", REFRESH), undefined, () => {
+        // It never moved: nothing of it to undo.
+        const m = movedRef.current;
+        if (!m || m.id !== id) return;
+        const left = m.items.filter((x) => x.opId !== it.opId);
+        if (left.length === 0) return endMoved(id);
+        movedRef.current = { ...m, items: left };
+        setMoved(movedRef.current);
+      });
+    }
+    if (movedRef.current) window.clearTimeout(movedRef.current.timer);
+    const next: Moved = { id, items, timer: window.setTimeout(() => endMoved(id), REMOVE_UNDO_MS), until: tapTime() + REMOVE_UNDO_MS };
+    movedRef.current = next;
+    setMoved(next);
+  }
+
+  function undoMoved() {
+    const m = movedRef.current;
+    if (!m) return;
+    endMoved(m.id);
+    // As an archive's Undo: each stays off the board until its return lands, and the moves, sent first, are done by then.
+    const back: string[] = [];
+    let left = m.items.length;
+    const answered = () => {
+      left -= 1;
+      if (left === 0 && back.length > 0) announce(`Undone. ${back.length === 1 ? `${back[0]} is` : `${back.length} tasks are`} back.`);
+    };
+    for (const it of m.items) {
+      dispatch(
+        null,
+        () => undoMoveTask(it.templateId, it.was, REFRESH),
+        () => {
+          setPending((prev) => prev.filter((p) => p.op.id !== it.opId));
+          back.push(it.title);
+          answered();
+        },
+        answered
+      );
+    }
+  }
+
+  // No timer outlives the board.
+  useEffect(
+    () => () => {
+      window.clearTimeout(removalRef.current?.timer);
+      window.clearTimeout(movedRef.current?.timer);
+    },
+    []
+  );
+
+  // An Undo, a failure and a notice live in the ToastDock and on the board's
+  // card while no sheet covers them. Inside a sheet that has them as lines
+  // (`linesInSheet`) the sheet says them: the dock sits under the scrim.
+  const linesInSheet = inboxOpen || closeOpen || capacityOpen || yesterdayOpen;
+  const sheetOpen = linesInSheet || timeOffOpen || !!decide?.open || !!goalClose?.open || !!goalResched?.open || receiptKey !== null;
   const undoRemovalRef = useRef(undoRemoval);
+  const undoMovedRef = useRef(undoMoved);
   useEffect(() => {
     undoRemovalRef.current = undoRemoval;
+    undoMovedRef.current = undoMoved;
   });
   useEffect(() => {
-    if (!removal || inboxOpen) return;
+    if (!moved || linesInSheet) return;
+    const id = pushToast({
+      key: "today-moved",
+      title: MOVED_WORD,
+      body: movedWhat(moved),
+      action: { label: "Undo", onAction: () => undoMovedRef.current() },
+      holdMs: Math.max(0, moved.until - Date.now()),
+    });
+    const t = window.setTimeout(() => {
+      const toasts = document.querySelectorAll<HTMLElement>(".dock .toast");
+      focusUndoOnce(moved.id, toasts[toasts.length - 1]?.querySelector<HTMLElement>("button"));
+    }, 60);
+    return () => {
+      window.clearTimeout(t);
+      dismissToast(id);
+    };
+  }, [moved, linesInSheet]);
+  // A failure is said where the tap was: the card at the top of the board stays until it is dismissed or the next
+  // write starts, and a toast says it at the thumb, since the row may be screens below the card.
+  useEffect(() => {
+    if (!error || sheetOpen) return;
+    const id = pushToast({ key: "today-error", body: error, action: { label: "OK", onAction: () => setError(null) }, holdMs: 10_000 });
+    return () => dismissToast(id);
+  }, [error, sheetOpen]);
+  // A notice too, but only while its card is off screen (it is news, not a failure).
+  const noticeRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!notice || error || sheetOpen) return;
+    const box = noticeRef.current?.getBoundingClientRect();
+    if (box && box.bottom > 0 && box.top < window.innerHeight) return;
+    const id = pushToast({ key: "today-notice", body: notice, action: { label: "OK", onAction: () => setNotice(null) }, holdMs: 8000 });
+    return () => dismissToast(id);
+  }, [notice, error, sheetOpen]);
+  /** Opens a sheet that says its own failures: what an earlier tap said is not about it. */
+  const openFresh = (open: (v: boolean) => void) => {
+    setError(null);
+    setNotice(null);
+    open(true);
+  };
+
+  useEffect(() => {
+    if (!removal || linesInSheet) return;
     const id = pushToast({
       key: "today-removal",
       title: removal.verb,
@@ -984,7 +1164,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       window.clearTimeout(t);
       dismissToast(id);
     };
-  }, [removal, inboxOpen]);
+  }, [removal, linesInSheet]);
 
   // ── The board's clock ───────────────────────────────────────────────────
 
@@ -1009,18 +1189,40 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     return () => window.clearTimeout(t);
   }, [nextTick, clock]);
 
-  // Back on the tab: the clock catches up, and a board from a day that has
-  // since ended reloads as today's.
+  /** Whether the server is being asked for the new day's board. */
+  const askingDay = useRef(false);
+  /**
+   * Loads the new day's board, once the server answers: offline, a refresh becomes the browser's own error page
+   * (reach.ts serverAnswers). A tap that can't have it is told so; a wake waits for the connection (the effect below).
+   */
+  const loadNewDay = useCallback(
+    async (tapped: boolean) => {
+      if (askingDay.current) return;
+      askingDay.current = true;
+      const up = await serverAnswers();
+      askingDay.current = false;
+      if (up) router.refresh();
+      else if (tapped) setNotice("A new day started at 04:00, but the server can't be reached. Check the connection and try again.");
+    },
+    [router]
+  );
+
+  // Back on the tab, or back online: the clock catches up, and a board from
+  // a day that has since ended reloads as today's.
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
       const now = serverNow();
       setClock((c) => Math.max(c, now));
-      if (boardDayEnded(dataRef.current.today, now)) router.refresh();
+      if (boardDayEnded(dataRef.current.today, now)) void loadNewDay(false);
     };
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [router]);
+    window.addEventListener("online", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onVisible);
+    };
+  }, [loadNewDay]);
 
   const dayEnded = boardDayEnded(data.today, clock);
 
@@ -1030,7 +1232,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     if (!boardDayEnded(data.today, now)) return false;
     setClock((c) => Math.max(c, now));
     setNotice("A new day started at 04:00. Loading today's board.");
-    router.refresh();
+    void loadNewDay(true);
     return true;
   }
 
@@ -1167,15 +1369,34 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   /**
    * A row's steps: one step on or off, or every step (stepId null: the row's tick and the drawer's Done when it has
    * steps). The server re-prices what the task pays (the share ticked; a must only when all are done); a gain flies
-   * to the ledger like a tick, a loss is said.
+   * to the ledger like a tick, a loss is said. The tapped boxes change at once (stepWrites) and go back on a failure.
    */
   function tickSteps(row: BoardRow, stepId: string | null, done: boolean, from?: Element | null) {
     if (staleDay()) return;
+    const id = row.template.id;
+    // Every step is already on its way (the tick waits too; this holds the board's key and the drawer to it).
+    if (wholeSteps[id]) return;
+    const ids = stepId ? [stepId] : (row.steps?.items ?? []).map((s) => s.id);
+    // The boxes show the tap now; on the answer they wait for that answer's board (as send's ops do), or go back if it failed.
+    setStepWrites((prev) => ({ ...prev, [id]: { ...prev[id], ...Object.fromEntries(ids.map((s) => [s, { done, settled: false }])) } }));
+    if (!stepId) setWholeSteps((prev) => ({ ...prev, [id]: true }));
+    const answered = (kept: boolean) => {
+      if (!stepId) setWholeSteps((prev) => without(prev, id));
+      setStepWrites((prev) => {
+        const steps = { ...prev[id] };
+        for (const s of ids) {
+          if (kept) steps[s] = { done, settled: true };
+          else delete steps[s];
+        }
+        return Object.keys(steps).length > 0 ? { ...prev, [id]: steps } : without(prev, id);
+      });
+    };
     work(
-      row.template.id,
+      id,
       { kind: "steps" },
-      () => tickStep(row.template.id, stepId, done, REFRESH),
+      () => tickStep(id, stepId, done, REFRESH),
       (v) => {
+        answered(true);
         presentAll(v.celebrations);
         playMomentumT1(v.celebrations);
         if (v.delta > 0) {
@@ -1183,7 +1404,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           markMomentum(row, v.receipt);
         }
         else if (v.delta < 0) announce(`${fmtXp(-v.delta)} life XP taken back with that step.`);
-      }
+      },
+      () => answered(false)
     );
   }
   /**
@@ -1259,16 +1481,24 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
    */
   function recordYesterday(row: BoardRow, minutes: number | null = null, pages: number | null = null) {
     if (staleDay()) return;
+    const id = row.template.id;
+    if (yesterdayWrites[id]) return;
+    setYesterdayWrites((prev) => ({ ...prev, [id]: true }));
     dispatch(
       null,
       // A proof row (P23) records yesterday with the drawer's minutes, a reading task (P24) with its pages; any other row
       // as before.
-      () =>
-        completeTask(
-          row.template.id,
-          { ...(row.proof && minutes != null ? { day: "yesterday", minutes } : { day: "yesterday" }), ...(row.pages ? pagesProofOf(pages) : {}) },
-          REFRESH
-        ),
+      async () => {
+        try {
+          return await completeTask(
+            id,
+            { ...(row.proof && minutes != null ? { day: "yesterday", minutes } : { day: "yesterday" }), ...(row.pages ? pagesProofOf(pages) : {}) },
+            REFRESH
+          );
+        } finally {
+          setYesterdayWrites((prev) => without(prev, id));
+        }
+      },
       (v) => {
         presentAll(v.celebrations);
         playMomentumT1(v.celebrations);
@@ -1398,28 +1628,43 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
 
   function moveToTomorrow(row: BoardRow) {
     if (ruleOf(row.template)) return skip(row);
+    moveRows([row]);
+  }
+
+  /**
+   * A task planned for later, or deferred, back on today's list. It leaves its line at once and is found where it
+   * lands (the seek flashes the row and takes the focus); a failure puts the line back and says why.
+   */
+  function moveToToday(t: BoardTemplate) {
     if (staleDay()) return;
-    setOpenKey(null);
-    setDrawerMinutes(null);
-    dispatch({ id: nextOpId(), kind: "hide", templateId: row.template.id }, () => rescheduleTask(row.template.id, "tomorrow", REFRESH));
+    dispatch(
+      { id: nextOpId(), kind: "hide", templateId: t.id },
+      () => rescheduleTask(t.id, current.today, REFRESH),
+      () => setSeek({ id: t.id, at: Date.now(), sought: true }),
+      () => setRefocus({ rowKey: null, lane: null, anytime: true })
+    );
+  }
+
+  function rename(templateId: string, title: string, saved?: () => void, failed?: () => void) {
+    work(templateId, { kind: "rename", title }, () => renameTask(templateId, title, REFRESH), saved, failed);
   }
 
   /** The clock and launch state a rule change is classified against (duty-rule.ts classifyChange, as the server does). */
   const ruleCtx = () => ({ today: current.today, nowMs: serverNow(), live: board.dutyLive });
 
-  function archive(row: BoardRow) {
+  function archive(t: BoardTemplate) {
     setOpenKey(null);
     setDrawerMinutes(null);
-    const templateId = row.template.id;
+    const templateId = t.id;
     // M2 (F3): once Duty is live, archiving a must (past its 60-minute typo
     // grace) waits seven days. The row stays, with 'must · ends Thu 8 Oct'.
-    const change = row.template.compulsory ? ruleChangeOf(row.template, { archived: true }, ruleCtx()) : null;
+    const change = t.compulsory ? ruleChangeOf(t, { archived: true }, ruleCtx()) : null;
     if (change?.effectiveDay) {
       const day = change.effectiveDay;
-      dispatch(null, () => archiveTask(templateId, REFRESH), (v) => setNotice(deferredNoticeOf(row.template.title, "archive", deferredDayOf(v) ?? day)));
+      dispatch(null, () => archiveTask(templateId, REFRESH), (v) => setNotice(deferredNoticeOf(t.title, "archive", deferredDayOf(v) ?? day)));
       return;
     }
-    remove({ id: templateId, title: row.template.title }, "Archived", () => archiveTask(templateId, REFRESH));
+    remove({ id: templateId, title: t.title }, "Archived", () => archiveTask(templateId, REFRESH));
   }
 
   // ── Defer and abort (task-decisions.ts) ────────────────────────────────
@@ -1481,7 +1726,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       setDrawerMinutes(null);
       // Held until the refreshed props show it (a settled op goes with the next props).
       const hold = decisionOpOf(out, current.today);
-      if (hold) setPending((prev) => [...prev, { op: { id: nextOpId(), ...hold } as BoardOp, settled: true, base: dataRef.current }]);
+      if (hold) setPending((prev) => [...prev, { op: { id: nextOpId(), ...hold } as BoardOp, settled: true }]);
       // A must's series waits out its seven days: the row stays, and says when it leaves.
       if (out.archive?.effect === "deferred" && out.archive.effectiveDay) setNotice(deferredNoticeOf(out.title, "archive", out.archive.effectiveDay));
       const toast = decisionToastOf(out, serverNow());
@@ -1544,22 +1789,42 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     );
   }
 
-  function progressGoal(goalId: string) {
+  /** A write on the goals: their buttons wait for it. */
+  function goalWrite<T>(call: () => Promise<Result<T>>, onOk?: (value: T) => void) {
     setBusyGoals(true);
     dispatch(
       null,
       async () => {
         try {
-          // A fresh key per tap: a tap that reaches the server twice counts once.
-          return await goalProgress(goalId, 1, { ...REFRESH, opId: freshKey() });
+          return await call();
         } finally {
           // Cleared on every outcome, a thrown network error included, so the
           // goal buttons never stay disabled until a reload.
           setBusyGoals(false);
         }
       },
+      onOk
+    );
+  }
+
+  /** '+1' on a goal, with its Undo: the tap is one stored row, and Undo takes that row back (never a minus one). */
+  function progressGoal(goalId: string) {
+    const title = goalTitleOf(goalId);
+    // A fresh key per tap: a tap that reaches the server twice counts once.
+    const opId = freshKey();
+    goalWrite(
+      () => goalProgress(goalId, 1, { ...REFRESH, opId }),
       // A finished goal is a Seal (Short, Mid) or an Ascension (Long).
-      (v) => presentAll(v.celebrations)
+      (v) => {
+        presentAll(v.celebrations);
+        pushToast({
+          key: `goal-plus:${goalId}`,
+          title: "+1 counted",
+          body: title,
+          action: { label: "Undo", onAction: () => goalWrite(() => undoGoalProgress(goalId, opId, REFRESH), () => announce(`Undone. The +1 on ${title} is taken back.`)) },
+          holdMs: REMOVE_UNDO_MS,
+        });
+      }
     );
   }
 
@@ -1876,6 +2141,12 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     !row.auto &&
     canUndo(new Date(row.paid.occurredAt), new Date(clock));
 
+  /** The steps of a task being written, as each was just set; null with none. */
+  const stepsShownOf = (templateId: string): Record<string, boolean> | null => {
+    const steps = stepWrites[templateId];
+    return steps ? Object.fromEntries(Object.entries(steps).map(([id, w]) => [id, w.done])) : null;
+  };
+
   /** A row in a lane (or Anytime, or Record yesterday); `pile` draws it compact in Done today. */
   const rowView = (row: BoardRow, pile: boolean) => {
     const key = row.key;
@@ -1914,6 +2185,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         namedMark={namedTitles?.mark}
         taskStyle={current.styles?.[row.template.id] ?? null}
         onStep={(stepId, done, from) => tickSteps(row, stepId, done, from)}
+        stepWrites={stepsShownOf(row.template.id)}
+        tickBusy={!!wholeSteps[row.template.id]}
         motion={motionOf(row, pile)}
         variant={pile ? "pile" : undefined}
         timer={row.proof ? { busy: w?.kind === "timer", onStart: () => startTimer(row), onStop: () => stopTimer(row), onDiscard: () => discardTimer(row) } : null}
@@ -1927,7 +2200,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           onMinutes={setDrawerMinutes}
           projection={projection}
           minimumProjection={row.template.mvv ? projectRow(current, row, { mvv: true }) : null}
-          busy={busy}
+          busy={busy || !!wholeSteps[row.template.id]}
           working={w}
           onDone={() => (viaSteps(row) ? tickSteps(row, null, true) : tickRow(row, minutes, null, true))}
           onYesterday={() => recordYesterday(row, minutes, pagesPicked)}
@@ -1935,8 +2208,9 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           onSkip={() => skip(row)}
           onTomorrow={() => moveToTomorrow(row)}
           onAgain={() => again(row, minutes, pagesPicked)}
-          onRename={(title) => work(row.template.id, { kind: "rename", title }, () => renameTask(row.template.id, title, REFRESH))}
-          onArchive={() => archive(row)}
+          onRename={(title, failed) => rename(row.template.id, title, undefined, failed)}
+          yesterdayBusy={!!yesterdayWrites[row.template.id]}
+          onArchive={() => archive(row.template)}
           onDefer={() => openDecision(row, "defer")}
           onAbort={() => openDecision(row, "abort")}
           decision={drawerOpen ? drawerDecisionOf(row) : null}
@@ -2046,6 +2320,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     }
     if (id === "board-minimum") {
       if (!row.template.mvv) announce(`${title} has no minimum version.`);
+      else if (partDone(row)) announce(`Part of ${title} is paid already: tick its other steps.`);
       else complete(row, { mvv: true }, rowEl);
       return;
     }
@@ -2406,29 +2681,27 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     else if (choice === "skip") skip(r);
   };
   const rollKeys = rollAllKeysOf(closeItems);
-  const rollAll = () => {
-    for (const key of rollKeys) onCloseChoice(key, "tomorrow");
-  };
+  /** One batch, one Undo (PLANNED one-offs only, so none of them is a skip). */
+  const rollAll = () => moveRows(rollKeys.flatMap((key) => rowByKey.get(key) ?? []));
   const closeDone = () => {
     const clean = note.trim();
-    if (live && (clean || mood != null)) {
-      dutyWrite(
-        () => saveReflection(current.today, clean, mood, REFRESH),
-        () => {
-          setNote("");
-          setMood(null);
-          announce("Noted. Never graded.");
-        }
-      );
-    }
-    setCloseOpen(false);
+    if (!live || (!clean && mood == null)) return setCloseOpen(false);
+    // The sheet closes once the line is saved: a failure is said in it, with the line still there to send again.
+    dutyWrite(
+      () => saveReflection(current.today, clean, mood, REFRESH),
+      () => {
+        draftClose({ note: "", mood: null });
+        setCloseOpen(false);
+        announce("Noted. Never graded.");
+      }
+    );
   };
   const reflection = live
     ? {
         note,
-        onNote: setNote,
+        onNote: (v: string) => draftClose({ note: v, mood }),
         mood,
-        onMood: (m: number) => setMood((x) => (x === m ? null : m)),
+        onMood: (m: number) => draftClose({ note, mood: mood === m ? null : m }),
         restTomorrow: !!restSwitch?.checked,
         onRestTomorrow: (v: boolean) => {
           if (!restSwitch) return;
@@ -2444,7 +2717,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   // The Asks: the Tasks section's only (record yesterday, the weekly review, the week audit), a badge on the plan card, never a card
   // of their own; every one is a tap away. Ideas' Asks (cards past grace, the quota, a penalty) stay in the bell.
   const taskAsks = asks.filter((a) => askHostOf(a) === "tasks");
-  const askAction = (a: (typeof asks)[number]) => (a.id === "yesterday" ? () => setYesterdayOpen(true) : undefined);
+  const askAction = (a: (typeof asks)[number]) => (a.id === "yesterday" ? () => openFresh(setYesterdayOpen) : undefined);
 
   // The 'y' shortcut on this page opens Record yesterday.
   useEffect(() => {
@@ -2491,9 +2764,21 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           <MissPrompt
             copy={missPromptCopyOf(card, viewCtx)}
             busy={dutyBusy}
-            onAddMinimum={(text) => dutyWrite(() => setMinimum(card.templateId, text, null, REFRESH), (v) => setNotice(`${card.title} has a minimum version now: ${v.mvv}.`))}
+            onAddMinimum={(text, saved) =>
+              dutyWrite(
+                () => setMinimum(card.templateId, text, null, REFRESH),
+                (v) => {
+                  saved();
+                  setRefocus({ rowKey: null, lane: "must", anytime: false });
+                  setNotice(`${card.title} has a minimum version now: ${v.mvv}.`);
+                }
+              )
+            }
             onStop={() => dutyWrite(() => setCompulsory(card.templateId, false, REFRESH), (v) => setNotice(unflagLine(card.title, v)))}
-            onNotNow={() => setFlag(missPromptKey(card.templateId, card.lastMissDay), "later")}
+            onNotNow={() => {
+              setFlag(missPromptKey(card.templateId, card.lastMissDay), "later");
+              setRefocus({ rowKey: null, lane: "must", anytime: false });
+            }}
           />
         )}
       </MakeUpCard>
@@ -2523,6 +2808,40 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     );
   };
 
+  /**
+   * What a task off the board today can still take, on its line in Anytime. A one-off (planned later, or deferred) can
+   * come back to today; a repeating one is not due today, so it can't. Both can be renamed and archived.
+   */
+  const offBoardOf = (templateId: string, title: string) => {
+    const t = current.templates.find((x) => x.id === templateId);
+    const w = working[templateId];
+    return {
+      templateId,
+      title,
+      justAdded: justAdded === templateId,
+      busy: busyTemplates.has(templateId) || !!w,
+      pendingTitle: w?.kind === "rename" ? w.title : null,
+      onToday: t && !ruleOf(t) ? () => moveToToday(t) : undefined,
+      onRename: (next: string, saved: () => void) => rename(templateId, next, saved),
+      onArchive: () => t && archive(t),
+    };
+  };
+
+  /** What a sheet over the board says of a tap made in it: the failure, the notice, and the Undo while it lasts. */
+  const sayIn = (open: boolean) => ({
+    error: open ? error : null,
+    notice: open ? notice : null,
+    undo:
+      open && (removal || moved) ? (
+        <>
+          {removal && <UndoToast key={removal.opId} id={removal.opId} verb={removal.verb} title={removal.title} onUndo={undoRemoval} />}
+          {moved && <UndoToast key={moved.id} id={moved.id} verb={MOVED_WORD} title={movedWhat(moved)} onUndo={undoMoved} />}
+        </>
+      ) : null,
+  });
+  const capacitySay = sayIn(capacityOpen);
+  const yesterdaySay = sayIn(yesterdayOpen);
+
   const firstRunHint = (
     <p className="lane-note">
       Nothing planned yet. <span className="hint-compact">Tap + in the tab bar</span>
@@ -2548,13 +2867,13 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           {dayEnded && !notice && (
             <div role="status" className="card today-note o1">
               <span>A new day started at 04:00. This board is yesterday&apos;s.</span>
-              <Button variant="secondary" onClick={() => router.refresh()}>
+              <Button variant="secondary" onClick={() => void loadNewDay(true)}>
                 Load today
               </Button>
             </div>
           )}
           {notice && !error && (
-            <div role="status" className="card today-note o1">
+            <div ref={noticeRef} role="status" className="card today-note o1">
               <span>{notice}</span>
               <Button variant="quiet" onClick={() => setNotice(null)}>
                 OK
@@ -2613,11 +2932,11 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
             <div className="o2 ask-host">
               <PlanCard
                 planned={{ minutes: board.planned, capacity: board.capacity, chosen: chosenCapacity, over: board.over }}
-                onCapacity={() => setCapacityOpen(true)}
+                onCapacity={() => openFresh(setCapacityOpen)}
                 xp={board.lifeXpToday}
                 pts={board.reviewXpToday}
                 yesterdayOpen={yesterdayOpenCount}
-                onYesterday={() => setYesterdayOpen(true)}
+                onYesterday={() => openFresh(setYesterdayOpen)}
               >
                 <AskBadge asks={taskAsks} label="today's tasks" onAction={askAction} />
               </PlanCard>
@@ -2725,6 +3044,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               launched={launched}
               onClose={launched ? openGoalClose : undefined}
               onReschedule={openGoalResched}
+              onRename={(id, title, saved) => goalWrite(() => renameTask(id, title, REFRESH), saved)}
+              onArchive={(id) => remove({ id, title: goalTitleOf(id) }, "Archived", () => archiveTask(id, REFRESH))}
               justAdded={justAdded}
               namedTitles={namedTitles}
             />
@@ -2739,7 +3060,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
             <button
               type="button"
               className="collapsed"
-              onClick={() => setInboxOpen(true)}
+              onClick={() => openFresh(setInboxOpen)}
               aria-haspopup="dialog"
               data-just-added={inboxFlash ? "1" : undefined}
             >
@@ -2775,20 +3096,18 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
                           {hiddenOther.map((i) => {
                             const undoIt = decisionUndoOf(i);
                             return (
-                              <li key={i.templateId} data-template-id={i.templateId} data-just-added={justAdded === i.templateId ? "1" : undefined}>
-                                <span className="dec-when">
-                                  <span className="today-upcoming-title">{i.title}</span>
-                                  <span className="today-upcoming-day">
-                                    {deferredLineOf(i, clock)}
-                                    {i.defers >= 2 ? ` · ${i.defers}×` : ""}
-                                  </span>
-                                </span>
-                                {undoIt && (
-                                  <button type="button" className="dec-undo" onClick={undoIt} disabled={busyTemplates.has(i.templateId)} aria-label={`Undo: defer ${i.title}`}>
-                                    Undo
-                                  </button>
-                                )}
-                              </li>
+                              <OffBoardLine
+                                key={i.templateId}
+                                {...offBoardOf(i.templateId, i.title)}
+                                when={`${deferredLineOf(i, clock)}${i.defers >= 2 ? ` · ${i.defers}×` : ""}`}
+                                aside={
+                                  undoIt && (
+                                    <button type="button" className="dec-undo" onClick={undoIt} disabled={busyTemplates.has(i.templateId)} aria-label={`Undo: defer ${i.title}`}>
+                                      Undo
+                                    </button>
+                                  )
+                                }
+                              />
                             );
                           })}
                         </ul>
@@ -2799,13 +3118,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
                         <p className="t-eyebrow">Planned later</p>
                         <ul>
                           {board.laterRows.map((l) => (
-                            <li key={l.templateId} data-template-id={l.templateId} data-just-added={justAdded === l.templateId ? "1" : undefined}>
-                              <span className="today-upcoming-title">
-                                {l.title}
-                                {justAdded === l.templateId && <span className="sr-only">, just added</span>}
-                              </span>
-                              <span className="today-upcoming-day">{l.label}</span>
-                            </li>
+                            <OffBoardLine key={l.templateId} {...offBoardOf(l.templateId, l.title)} when={l.label} />
                           ))}
                         </ul>
                       </div>
@@ -2815,13 +3128,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
                         <p className="t-eyebrow">Coming up</p>
                         <ul>
                           {upcoming.map((u) => (
-                            <li key={u.templateId} data-template-id={u.templateId} data-just-added={justAdded === u.templateId ? "1" : undefined}>
-                              <span className="today-upcoming-title">
-                                {u.title}
-                                {justAdded === u.templateId && <span className="sr-only">, just added</span>}
-                              </span>
-                              <span className="today-upcoming-day">{u.label}</span>
-                            </li>
+                            <OffBoardLine key={u.templateId} {...offBoardOf(u.templateId, u.title)} when={u.label} />
                           ))}
                         </ul>
                       </div>
@@ -2834,7 +3141,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
 
           {!isWork && (
             <section className="card today-close o11" data-prominent={prominent ? "1" : undefined}>
-              <button type="button" className="close-day" onClick={() => setCloseOpen(true)} aria-haspopup="dialog">
+              <button type="button" className="close-day" onClick={() => openFresh(setCloseOpen)} aria-haspopup="dialog">
                 <span className="ic">
                   <Icon name="moon" />
                 </span>
@@ -2853,7 +3160,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               {/* M2: the always-present way to rest, be sick or plan a vacation, once Duty has a launch day. */}
               {launchDay && (
                 <div className="close-more">
-                  <button type="button" className="close-off" onClick={() => setTimeOffOpen(true)} aria-haspopup="dialog">
+                  <button type="button" className="close-off" onClick={() => openFresh(setTimeOffOpen)} aria-haspopup="dialog">
                     <HeldGlyph kind="rest" size={18} />
                     Time off
                   </button>
@@ -2884,7 +3191,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         busy={busyTemplates.size > 0}
         onClarify={clarify}
         onClose={closeInbox}
-        undo={removal && inboxOpen ? <UndoToast id={removal.opId} verb={removal.verb} title={removal.title} onUndo={undoRemoval} /> : null}
+        {...sayIn(inboxOpen)}
         work={isWork}
       />
 
@@ -2893,7 +3200,14 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         onClose={() => setYesterdayOpen(false)}
         title={ys.title}
         description={ys.description}
-        footer={ys.settle ? <SettleFooter label={ys.settle.label} until={ys.settle.until} lock={ys.settle.lock} onSettle={settleNow} busy={dutyBusy} /> : undefined}
+        footer={
+          ys.settle || hasSay(yesterdaySay) ? (
+            <div className="sheet-say-foot">
+              <SheetSay {...yesterdaySay} />
+              {ys.settle && <SettleFooter label={ys.settle.label} until={ys.settle.until} lock={ys.settle.lock} onSettle={settleNow} busy={dutyBusy} />}
+            </div>
+          ) : undefined
+        }
       >
         {ys.honesty && <p className="y-honesty">{ys.honesty}</p>}
         {board.yesterdayRows.length === 0 ? (
@@ -2909,7 +3223,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               {forgotten.map((r) => (
                 <li key={r.key} className="y-more-row">
                   <span className="y-more-title">{r.template.title}</span>
-                  <button type="button" className="today-pill y-more-btn" disabled={busyTemplates.has(r.template.id)} onClick={() => recordYesterday(r)}>
+                  <button type="button" className="today-pill y-more-btn" disabled={busyTemplates.has(r.template.id) || !!yesterdayWrites[r.template.id]} onClick={() => recordYesterday(r)}>
                     Did it yesterday{isWork ? "" : ` · ≈ ${fmtXp(r.recordYesterday!.xp)}`}
                   </button>
                 </li>
@@ -2919,11 +3233,6 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         )}
         {ys.freeze && (
           <FreezeOption label={ys.freeze.label} sub={ys.freeze.sub} checked={ys.freeze.checked} disabled={ys.freeze.disabled || dutyBusy} onChange={spendFreezeNow} />
-        )}
-        {yesterdayOpen && error && (
-          <p role="alert" className="t-meta">
-            {error}
-          </p>
         )}
       </Sheet>
 
@@ -2971,7 +3280,19 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         />
       )}
 
-      <Sheet open={capacityOpen} onClose={() => setCapacityOpen(false)} title="Capacity" description="Planned time against the day you have.">
+      <Sheet
+        open={capacityOpen}
+        onClose={() => setCapacityOpen(false)}
+        title="Capacity"
+        description="Planned time against the day you have."
+        footer={
+          hasSay(capacitySay) ? (
+            <div className="sheet-say-foot">
+              <SheetSay {...capacitySay} />
+            </div>
+          ) : undefined
+        }
+      >
         <CapacityPanel
           planned={board.planned}
           capacity={board.capacity}
@@ -3035,6 +3356,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         onRollAll={rollKeys.length > 0 ? rollAll : undefined}
         reflection={reflection}
         busy={busyTemplates.size > 0 || dutyBusy}
+        saving={dutyBusy}
+        {...sayIn(closeOpen)}
         doneLabel={live ? "Close today" : "Done"}
         onDone={closeDone}
       />

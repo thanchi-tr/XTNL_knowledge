@@ -96,7 +96,7 @@ import {
   showNextLayerLine,
 } from "./roadmap-copy";
 import { Icon } from "@/components/ui/Icon";
-import { useRoadmapAction } from "./roadmap-runtime";
+import { runUndo, useRoadmapAction } from "./roadmap-runtime";
 import { EstimateChip } from "./EstimateChip";
 import { LayerBand } from "./LayerBand";
 import { CautionChips, TopicSheet } from "./TopicSheet";
@@ -303,7 +303,7 @@ export function TopicMap({ map, mode, gates, seenBasis, today, canTrack = false,
           title: "Plan accepted",
           body: `Version ${v.version}.`,
           holdMs: ACCEPT_UNDO_MS,
-          action: { label: "Undo", onAction: () => void runtime.actions.undoAccept(map.roadmapId, v.version).then(() => runtime.refresh()) },
+          action: { label: "Undo", onAction: () => void runUndo(runtime, (a) => a.undoAccept(map.roadmapId, v.version), "The plan is still accepted") },
         });
       }
     );

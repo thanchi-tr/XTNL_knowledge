@@ -150,7 +150,7 @@ export async function loadWeightGoal(userId: string): Promise<WeightGoalView> {
   }
 }
 
-/** The card's view for today (the empty view when the tables are missing or a read fails). */
+/** The card's view for today: the empty view when the tables are missing, and the same with failed: true when a read fails. */
 export async function loadWeightView(userId: string, now: Date = new Date()): Promise<WeightView> {
   const today = todayKey(now);
   try {
@@ -160,7 +160,8 @@ export async function loadWeightView(userId: string, now: Date = new Date()): Pr
     });
   } catch (err) {
     logReadFailure("loadWeightView", err);
-    return weightView([], EMPTY_GOAL, today);
+    const none = weightView([], EMPTY_GOAL, today);
+    return isMissingTable(err) ? none : { ...none, failed: true };
   }
 }
 

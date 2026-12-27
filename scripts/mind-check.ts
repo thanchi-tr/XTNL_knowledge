@@ -167,7 +167,7 @@ import {
 import { prisma } from "../src/lib/prisma";
 import { ALL_TAGS } from "../src/lib/cache";
 import { MIND_DRAFT, MIND_FIXTURES, MIND_FIXTURE_TODAY, type MindFixtureName } from "../src/components/train/fixtures";
-import { CheckInForm, newClientId, type CheckInDraft } from "../src/components/mind/CheckInSheet";
+import { CheckInForm, newClientId, ownTagOf, tagsToSend, type CheckInDraft } from "../src/components/mind/CheckInSheet";
 import { CheckInStrip } from "../src/components/mind/CheckInStrip";
 import { MIND_EMPTY_COPY, MIND_LOAD_FAILED_LINE, MIND_NOT_READY_LINE, MIND_OFF_LINE, MIND_OLD_ONLY_COPY, MindCard, MindOff, olderLineOf } from "../src/components/mind/MindCard";
 import { MindStrip, MindWeeks, WEEKS_SHOWN, axisFigure, calibratingLine } from "../src/components/mind/MindTrend";
@@ -406,6 +406,25 @@ eq("nothing to log: null, a string, a number", [noteErr(err(null)), noteErr(err(
     TAGS_MAX,
   ]);
   eq("tags: not a list, or a non-text tag, is refused", [noteErr(err(valid({ tags: "Work" }))), noteErr(err(valid({ tags: [7] })))], ["Those tags aren't a list.", "A tag is a short piece of text."]);
+  eq(
+    "a tag typed in '+ tag' and never added goes with Save: trimmed to one line, a known tag in its own spelling, once; a blank one, a repeat or a ninth adds nothing",
+    [
+      tagsToSend(["Work"], "  long   run ", ["Work"]),
+      tagsToSend([], "WORK", ["Work"]),
+      tagsToSend(["Work"], "work", ["Work"]),
+      tagsToSend(["Work"], "   ", ["Work"]),
+      tagsToSend(["Work"], null, ["Work"]),
+      tagsToSend(nine.slice(0, TAGS_MAX), "one more", nine).length,
+      ownTagOf("y".repeat(30), [])?.length,
+    ],
+    [["Work", "long run"], ["Work"], ["Work"], ["Work"], ["Work"], TAGS_MAX, TAG_MAX]
+  );
+  {
+    const sheet = readFileSync(join(__dirname, "../src/components/mind/CheckInSheet.tsx"), "utf8");
+    check("…and Save sends that list (never the picked tags alone)", /const sentTags = tagsToSend\(tags, tagText, allTags\);/.test(sheet) && /tags: sentTags,/.test(sheet));
+    const card = readFileSync(join(__dirname, "../src/components/mind/MindCard.tsx"), "utf8");
+    check("a check-in that won't delete says so on its own row, and a pause that won't save beside its buttons", /\{error\?\.id === c\.id && \(/.test(card) && /<PauseControls onPause=\{setPaused\} pending=\{pending\} error=\{pauseError\} \/>/.test(card));
+  }
   eq("tags: none is an empty list; a long tag is cut to 24", [ok(valid())?.tags, ok(valid({ tags: null }))?.tags, cleanTags(["y".repeat(30)])], [[], [], { ok: true, value: ["y".repeat(TAG_MAX)] }]);
 }
 {
@@ -1351,6 +1370,10 @@ function walk(html: string, visit: (stack: El[]) => void) {
     t("failed").includes(MIND_LOAD_FAILED_LINE) && !t("failed").includes(MIND_EMPTY_COPY) && !t("failed").includes(MIND_NOT_READY) && !checkIn.test(CARDS.failed) &&
       !t("failed").includes(PAUSE_LENGTHS.week.label) && !t("failed").includes(DELETE_ALL_LABEL) && !/mind-list/.test(CARDS.failed)
   );
+  check(
+    "…and the page's Try again sits under that line: drawn when the read failed, never otherwise",
+    (["failed", "notReady", "empty"] as const).map((k) => renderToStaticMarkup(createElement(MindCard, { view: MIND_FIXTURES[k].view, actions: FAKE, retry: "RETRY-HERE" })).includes("RETRY-HERE")).join() === "true,false,false"
+  );
   check("empty: the empty line, Check in, Pause, and Delete all (always there; it answers plainly with nothing to delete)", t("empty").includes(MIND_EMPTY_COPY) && checkIn.test(CARDS.empty) && t("empty").includes(PAUSE_LENGTHS.week.label) && t("empty").includes(DELETE_ALL_LABEL) && !/Older check-ins/.test(t("empty")));
   check(
     "only older ones (none in the shown weeks, some stored): never 'No check-ins yet'; they are said to be kept, with Older check-ins, Show older and Delete all",
@@ -1465,7 +1488,7 @@ function walk(html: string, visit: (stack: El[]) => void) {
   );
   check(
     "…MindCard with the six server actions while live, else MindOff with the stored count and Delete all (both carry the Lifeline line)",
-    /\{view\.live \? \(\s*<MindCard view=\{view\} actions=\{\{ logCheck, deleteCheck, deleteAllChecks, pauseChecks, dismissLowPattern, loadOlderChecks \}\} \/>\s*\) : \(\s*<MindOff stored=\{stored\} deleteAllChecks=\{deleteAllChecks\} \/>\s*\)\}/.test(page)
+    /\{view\.live \? \(\s*<MindCard view=\{view\} actions=\{\{ logCheck, deleteCheck, deleteAllChecks, pauseChecks, dismissLowPattern, loadOlderChecks \}\} retry=\{<LoadAgain \/>\} \/>\s*\) : \(\s*<MindOff stored=\{stored\} deleteAllChecks=\{deleteAllChecks\} \/>\s*\)\}/.test(page)
   );
   check(
     "…while off, the page reads only how many are stored (countChecks: no value), and only then",

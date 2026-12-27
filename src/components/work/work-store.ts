@@ -5,6 +5,9 @@
  * index) and the ONE scheduled task sheet it hosts. The header (WorkHeader.tsx, in the work layout, so it stays while
  * the pages under it change) publishes the context; the Agenda, a customer's page and the New menu open the sheet with
  * openScheduledSheet (Phase 2: prefilled too: the Agenda's "Schedule follow-up", a collection's "Add a task").
+ * The sheet belongs to the frame: it closes when the page under it changes and is forgotten when the frame goes
+ * (clearScheduledSheet), so it never opens by itself on the next visit. holdWork counts the open sheets, so the frame's
+ * clock waits while something is being typed.
  * A tiny external store (useSyncExternalStore), like shell-store.
  */
 import { useSyncExternalStore } from "react";
@@ -46,9 +49,11 @@ export interface SheetRequest {
 interface State {
   ctx: WorkContext;
   sheet: SheetRequest | null;
+  /** How many work sheets are open now. */
+  holds: number;
 }
 
-let state: State = { ctx: { board: null, index: null }, sheet: null };
+let state: State = { ctx: { board: null, index: null }, sheet: null, holds: 0 };
 const listeners = new Set<() => void>();
 let seq = 0;
 
@@ -64,7 +69,7 @@ function subscribe(fn: () => void): () => void {
   };
 }
 
-const SERVER: State = { ctx: { board: null, index: null }, sheet: null };
+const SERVER: State = { ctx: { board: null, index: null }, sheet: null, holds: 0 };
 
 /** The header publishes the tab and its index (on mount, and whenever the frame re-renders with new ones). */
 export function setWorkContext(ctx: WorkContext): void {
@@ -107,8 +112,29 @@ export function openScheduledSheet(req: { task?: ScheduledView | null } & SheetP
 
 /** Closes it (its data stays, so it slides away before the next opening replaces it). */
 export function closeScheduledSheet(): void {
-  if (!state.sheet) return;
+  if (!state.sheet?.open) return;
   emit({ ...state, sheet: { ...state.sheet, open: false } });
+}
+
+/** Forgets it: the frame that drew it has gone. */
+export function clearScheduledSheet(): void {
+  if (state.sheet) emit({ ...state, sheet: null });
+}
+
+/** A work sheet is open: the frame's clock waits. Answers the release. */
+export function holdWork(): () => void {
+  emit({ ...state, holds: state.holds + 1 });
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    emit({ ...state, holds: Math.max(0, state.holds - 1) });
+  };
+}
+
+/** A work sheet is open somewhere under the frame. */
+export function useWorkHold(): boolean {
+  return useSyncExternalStore(subscribe, () => state.holds > 0, () => false);
 }
 
 export function useScheduledSheet(): SheetRequest | null {

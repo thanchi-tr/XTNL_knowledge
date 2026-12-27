@@ -102,6 +102,7 @@ import {
   tagSuggestionsOf,
   type CollectionView,
   type FollowUpFacts,
+  commitTags,
 } from "../src/lib/crm";
 import {
   DEALS_CRM_OFF,
@@ -115,6 +116,7 @@ import {
   DEAL_NOTE_LONG,
   DEAL_NOT_WON,
   DEAL_STAGES,
+  DEAL_PLACE_BAD,
   DEAL_STAGE_BAD,
   DEAL_STAGE_LABEL,
   DEAL_TITLE_EMPTY,
@@ -125,6 +127,7 @@ import {
   MONEY_NEGATIVE,
   cleanDealInput,
   dealCloseLabel,
+  dealPlaceOf,
   dealStageOf,
   dealsHref,
   dealsPathOf,
@@ -214,6 +217,7 @@ import { customerFieldsOf } from "../src/lib/customers-server";
 import { CRM_OFF, CUSTOMER_ARCHIVED, CUSTOMER_GONE } from "../src/lib/customers";
 import { WORK_BOARD_ARCHIVED, WORK_BOARD_GONE } from "../src/lib/work-boards";
 import { ORDERS_OFF } from "../src/lib/work-orders";
+import { newRowId } from "../src/lib/work-once";
 import { activeSub, titleFor, workSectionOf, workSubsOf } from "../src/components/shell/nav";
 import { CRM_LAYOUT, WORK_LAYOUT, contentWidth, customerTabsWidth, dealSegmentWidth, dealSwitchFits, overviewCallsWidth, overviewValueWidth } from "../src/components/work/work-layout";
 import { contrast, parseColor, wash, type Rgb } from "../src/app/dev/style/color-lab";
@@ -266,6 +270,21 @@ function rules() {
     { tags: null, activity: 99 },
   ];
   eq("recent tags: the most recently active customer's first, each once", recentTagsOf(rows), ["referral", "nbn", "vip", "slow payer"]);
+  eq(
+    "tag field: a pasted list becomes tags; a blank or a repeat goes; one too long, or past the most, stays in the field with why",
+    [
+      commitTags(["vip"], "NBN, vip, , #Referral"),
+      commitTags([], `ok, ${"x".repeat(25)}, fine`),
+      commitTags(Array.from({ length: TAG_MAX - 1 }, (_, i) => `t${i}`), "last, one more, and another"),
+      commitTags(["vip"], ""),
+    ],
+    [
+      { tags: ["vip", "nbn", "referral"], typed: "", error: null },
+      { tags: ["ok", "fine"], typed: "x".repeat(25), error: TAG_LONG },
+      { tags: [...Array.from({ length: TAG_MAX - 1 }, (_, i) => `t${i}`), "last"], typed: "one more, and another", error: TAGS_MANY },
+      { tags: ["vip"], typed: "", error: null },
+    ]
+  );
   eq("recent tags: capped", recentTagsOf(rows, 2), ["referral", "nbn"]);
   eq("suggestions: nothing typed, the newest; typed, those starting with it then those holding it; never one already on", [tagSuggestionsOf(["referral", "nbn", "vip", "nbn fibre"], "", ["vip"]), tagSuggestionsOf(["referral", "nbn", "vip", "fibre nbn", "nbn fibre"], "NB", []), tagSuggestionsOf(["a", "b", "c"], "", [], 2)], [["referral", "nbn", "nbn fibre"], ["nbn", "nbn fibre", "fibre nbn"], ["a", "b"]]);
   eq("tag counts: each tag once per customer, the most used first, then by name", tagCountsOf([{ tags: ["vip", "VIP", "nbn"] }, { tags: ["nbn"] }, { tags: ["b"] }, { tags: ["a"] }]), [{ tag: "nbn", count: 2 }, { tag: "a", count: 1 }, { tag: "b", count: 1 }, { tag: "vip", count: 1 }]);
@@ -504,8 +523,9 @@ class MemCrm implements CrmDb {
     const c = k ? this.people.get(k.customerId) : undefined;
     return k && c ? { ...k, customer: this.withBoard(c) } : null;
   }
-  async createCheck(userId: string, customerId: string, f: CheckFields) {
-    const id = `ck${++this.seq}`;
+  async createCheck(userId: string, customerId: string, f: CheckFields, given?: string | null) {
+    if (given && this.checksRows.some((r) => r.id === given)) throw Object.assign(new Error("Unique constraint failed"), { code: "P2002" });
+    const id = given ?? `ck${++this.seq}`;
     this.checksRows.push({ id, userId, customerId, ...f, archivedAt: null, createdAt: new Date(NOW.getTime() + this.seq * 1000) });
     this.writes++;
     return { id };
@@ -532,8 +552,9 @@ class MemCrm implements CrmDb {
     const c = r ? this.people.get(r.customerId) : undefined;
     return r && c ? { ...this.withOrder(r), customer: this.withBoard(c) } : null;
   }
-  async createCollection(userId: string, f: { boardId: string; customerId: string; name: string; note: string | null; orderId: string | null }) {
-    const id = `co${++this.seq}`;
+  async createCollection(userId: string, f: { boardId: string; customerId: string; name: string; note: string | null; orderId: string | null }, given?: string | null) {
+    if (given && this.collectionsRows.some((r) => r.id === given)) throw Object.assign(new Error("Unique constraint failed"), { code: "P2002" });
+    const id = given ?? `co${++this.seq}`;
     this.collectionsRows.push({ id, userId, ...f, closedAt: null, archivedAt: null, createdAt: new Date(NOW.getTime() + this.seq * 1000) });
     this.writes++;
     return { id, name: f.name };
@@ -595,8 +616,9 @@ class MemDeals implements DealDb {
   async maxSortOrder(userId: string, boardId: string, stage: DealStage) {
     return this.rows.filter((r) => r.userId === userId && r.boardId === boardId && r.stage === stage && !r.archivedAt).reduce((m, r) => Math.max(m, r.sortOrder), 0);
   }
-  async createDeal(userId: string, boardId: string, f: DealFields & { sortOrder: number }) {
-    const id = `dl${++this.seq}`;
+  async createDeal(userId: string, boardId: string, f: DealFields & { sortOrder: number }, given?: string | null) {
+    if (given && this.rows.some((r) => r.id === given)) throw Object.assign(new Error("Unique constraint failed"), { code: "P2002" });
+    const id = given ?? `dl${++this.seq}`;
     this.rows.push({ id, userId, boardId, ...f, orderId: null, archivedAt: null, createdAt: new Date(NOW.getTime() + this.seq * 1000) });
     this.writes++;
     return { id };
@@ -616,7 +638,7 @@ class MemDeals implements DealDb {
     return 1;
   }
   async setDealOrder(userId: string, id: string, orderId: string) {
-    const r = this.rows.find((x) => x.id === id && x.userId === userId && !x.archivedAt && x.stage === "WON" && !x.orderId);
+    const r = this.rows.find((x) => x.id === id && x.userId === userId && !x.archivedAt && x.stage === "WON" && (!x.orderId || Boolean(this.orders.get(x.orderId)?.archivedAt)));
     if (!r) return 0;
     r.orderId = orderId;
     this.writes++;
@@ -757,6 +779,18 @@ async function crmCores() {
   eq("collection: close and open again (its tasks untouched); archive (again ok), an archived one can't be closed, Undo restores", [(await setCollectionClosedCore(U, c1Id, true, NOW, db)).ok && db.collectionsRows[0].closedAt?.getTime() === NOW.getTime(), (await setCollectionClosedCore(U, c1Id, false, NOW, db)).ok && db.collectionsRows[0].closedAt === null, (await archiveCollectionCore(U, c1Id, NOW, db)).ok, (await archiveCollectionCore(U, c1Id, NOW, db)).ok, await setCollectionClosedCore(U, c1Id, true, NOW, db), (await restoreCollectionCore(U, c1Id, db)).ok && db.collectionsRows[0].archivedAt === null], [true, true, true, true, err(COLLECTION_ARCHIVED), true]);
   eq("the order picker: the customer's kept orders on this tab; none while the list is off", [(await customerOrderOptionsCore(U, "cu1", db)), await customerOrderOptionsCore(U, "cuNo", db), await customerOrderOptionsCore(U, "cuOld", db)], [{ ok: true, value: [{ id: "wo1", item: "NBN 100", ordered: false }] }, { ok: true, value: [] }, err(CUSTOMER_ARCHIVED)]);
 
+  // Sent twice (the answer to the first try was lost): one row, with what was typed last.
+  const twice = [db.checksRows.length, db.collectionsRows.length];
+  const kId = newRowId();
+  const gId = newRowId();
+  await addCheckCore(U, "cu2", { rate: "$60/mo", recordedAt: "2026-10-20" }, NOW, db, kId);
+  await addCheckCore(U, "cu2", { rate: "$65/mo", recordedAt: "2026-10-20" }, NOW, db, kId);
+  await createCollectionCore(U, "cu2", { name: "Move" }, db, gId);
+  const g2 = await createCollectionCore(U, "cu2", { name: "Move office" }, db, gId);
+  check("a check and a collection sent twice under one id are added once; the sheet gets the collection it can put the task in", db.checksRows.length === twice[0] + 1 && db.collectionsRows.length === twice[1] + 1 && db.checksRows.find((r) => r.id === kId)?.rate === "$65/mo" && g2.ok && g2.value.id === gId && g2.value.name === "Move office");
+  db.checksRows = db.checksRows.filter((r) => r.id !== kId);
+  db.collectionsRows = db.collectionsRows.filter((r) => r.id !== gId);
+
   // The reads.
   db.facts = [
     { id: "cu1", number: "CU1", name: "Customer cu1", phone: null, status: "LEAD", createdAt: NOW.getTime() - 50 * DAY, lastInteractionAt: null, lastDoneAt: null, open: [] },
@@ -765,8 +799,11 @@ async function crmCores() {
   const fu = await loadFollowUps(U, "wb1", NOW, db);
   eq("follow-ups: the tab's days and who needs one", fu ? [fu.days, fu.rows.map((r) => [r.customer.id, r.reasons])] : null, [30, [["cu1", ["No contact for 50 days"]]]]);
   db.boards.get("wb1")!.followUpDays = null;
-  eq("follow-ups: Off is nobody (the days say so); a list switched off or another user's tab is no section", [await loadFollowUps(U, "wb1", NOW, db), await loadFollowUps(U, "wbOff", NOW, db), await loadFollowUps(U, "wbTheirs", NOW, db), await followUpCountCore(U, "wbOff", NOW, db)], [{ days: null, rows: [] }, null, null, err(WORK_BOARD_GONE)]);
+  eq("follow-ups: Off is nobody (the days say so); a list switched off or another user's tab is no section", [await loadFollowUps(U, "wb1", NOW, db), await loadFollowUps(U, "wbOff", NOW, db), await loadFollowUps(U, "wbTheirs", NOW, db), await followUpCountCore(U, "wbOff", NOW, db)], [{ days: null, rows: [], watched: 2 }, null, null, err(WORK_BOARD_GONE)]);
   db.boards.get("wb1")!.followUpDays = 30;
+  db.facts[1].status = "INACTIVE";
+  eq("follow-ups: `watched` counts the customers it can name (an Inactive one is not)", (await loadFollowUps(U, "wb1", NOW, db))?.watched, 1);
+  db.facts[1].status = "CUSTOMER";
   eq("the Customers count", await followUpCountCore(U, "wb1", NOW, db), { ok: true, value: { count: 1 } });
   const page = await loadCustomerCrm(U, "wb1", "cu1", NOW, db);
   check(
@@ -807,6 +844,27 @@ async function dealCores() {
   const mv = await moveDealCore(U, aId, "WON", later, db);
   check("move to Won: closedAt now, the end of the Won column", mv.ok && mv.value.closedAt === later.toISOString() && row(aId).stage === "WON" && row(aId).sortOrder === 2);
   check("move back to Quoted: closedAt cleared", (await moveDealCore(U, aId, "QUOTED", later, db)).ok && row(aId).closedAt === null && row(aId).stage === "QUOTED");
+  // A move's Undo: back to the day it closed and the place it had, both checked.
+  const wasClosed = row(wId).closedAt!.toISOString();
+  const wasPlace = dealPlaceOf({ stage: "WON", closedAt: wasClosed, sortOrder: row(wId).sortOrder });
+  await moveDealCore(U, wId, "QUOTED", later, db);
+  const undone = await moveDealCore(U, wId, "WON", new Date(later.getTime() + DAY), db, wasPlace);
+  check("move: Undo keeps the day it was won and its place in the column", undone.ok && undone.value.closedAt === wasClosed && row(wId).closedAt?.toISOString() === wasClosed && row(wId).sortOrder === 1 && row(wId).stage === "WON");
+  const aPlace = dealPlaceOf({ stage: "QUOTED", closedAt: null, sortOrder: row(aId).sortOrder });
+  await moveDealCore(U, aId, "LOST", later, db);
+  check("move: Undo of a move out of an open stage opens it again, where it was", (await moveDealCore(U, aId, "QUOTED", later, db, aPlace)).ok && row(aId).closedAt === null && row(aId).sortOrder === aPlace?.sortOrder);
+  const beforeBad = JSON.stringify(row(aId));
+  eq(
+    "move: a place that can't be true is refused, nothing written (a day to come, no day for Won, a day for an open stage, a broken order)",
+    [
+      await moveDealCore(U, aId, "WON", NOW, db, { closedAt: new Date(NOW.getTime() + DAY).toISOString(), sortOrder: 1 }),
+      await moveDealCore(U, aId, "WON", NOW, db, { closedAt: null, sortOrder: 1 }),
+      await moveDealCore(U, aId, "NEW", NOW, db, { closedAt: wasClosed, sortOrder: 1 }),
+      await moveDealCore(U, aId, "NEW", NOW, db, { closedAt: null, sortOrder: 1.5 }),
+      JSON.stringify(row(aId)) === beforeBad,
+    ],
+    [err(DEAL_PLACE_BAD), err(DEAL_PLACE_BAD), err(DEAL_PLACE_BAD), err(DEAL_PLACE_BAD), true]
+  );
   eq("move: a stray stage, an archived deal, another user's", [await moveDealCore(U, aId, "DONE", NOW, db), await moveDealCore("u2", aId, "WON", NOW, db)], [err(DEAL_STAGE_BAD), err(DEAL_GONE)]);
   check("edit: every field; the customer left out is kept; a new stage moves it (Lost: closed now)", (await editDealCore(U, aId, { title: "NBN 100 plan", value: "1300", stage: "LOST" }, later, db)).ok && row(aId).title === "NBN 100 plan" && row(aId).valueCents === 130000 && row(aId).customerId === "cu1" && row(aId).closedAt?.getTime() === later.getTime() && row(aId).expectedCloseDay === null);
   db.people.get("cu1")!.archivedAt = new Date(0);
@@ -824,10 +882,34 @@ async function dealCores() {
   const made = await createOrderFromDealCore(U, wId, { item: "Signed", name: "Walk-in" }, NOW, db, { addOrder });
   check("Create order: through the order list's own core, on the deal's tab; the deal keeps the order", made.ok && made.value.orderId === "wo1" && calls.length === 1 && calls[0].boardId === "wb1" && row(wId).orderId === "wo1");
   eq("Create order: once (a deal with its order refuses another)", await createOrderFromDealCore(U, wId, { item: "Again" }, NOW, db, { addOrder }), err(DEAL_HAS_ORDER));
+  db.orders.set("wo1", { id: "wo1", item: "Signed", archivedAt: NOW });
+  const again = await createOrderFromDealCore(U, wId, { item: "Again" }, NOW, db, { addOrder });
+  check("Create order: a deal whose order was archived (the page shows none) can have a new one, and keeps it", again.ok && again.value.orderId === "wo2" && row(wId).orderId === "wo2");
+  row(wId).orderId = "wo1";
+  calls.length = 0;
   const w2 = await createDealCore(U, "wb1", { title: "Second", stage: "WON" }, NOW, db);
   const offRes = await createOrderFromDealCore(U, w2.ok ? w2.value.id : "", { item: "x" }, NOW, db, { addOrder: async () => ({ ok: false as const, error: ORDERS_OFF }) });
   check("Create order: the order list's own refusal (off) comes back as it is, and the deal is untouched", JSON.stringify(offRes) === JSON.stringify(err(ORDERS_OFF)) && row(w2.ok ? w2.value.id : "").orderId === null);
   db.orders.set("wo1", { id: "wo1", item: "Signed", archivedAt: null });
+
+  // Sent twice (the answer to the first try was lost): one row, with what was typed last.
+  const many = db.rows.length;
+  const once = newRowId();
+  const d1 = await createDealCore(U, "wb1", { title: "Fibre", value: "100" }, NOW, db, once);
+  const d2 = await createDealCore(U, "wb1", { title: "Fibre plan", value: "120", stage: "WON" }, NOW, db, once);
+  check("a deal sent twice under one id is added once, the second try's words over the first", d1.ok && d2.ok && d1.value.id === once && d2.value.id === once && db.rows.length === many + 1 && row(once).title === "Fibre plan" && row(once).valueCents === 12_000 && row(once).stage === "WON");
+  const orderId = newRowId();
+  const got: unknown[] = [];
+  const add2 = async (_u: string, _b: string, _i: unknown, _n: Date, o: { id?: unknown; link?: unknown }) => {
+    got.push([o.id, o.link]);
+    db.orders.set(orderId, { id: orderId, item: "Fibre plan", archivedAt: null });
+    return { ok: true as const, value: { id: orderId } };
+  };
+  const o1 = await createOrderFromDealCore(U, once, { item: "Fibre plan" }, NOW, db, { addOrder: add2 }, orderId);
+  const o2 = await createOrderFromDealCore(U, once, { item: "Fibre plan" }, NOW, db, { addOrder: add2 }, orderId);
+  check("Create order sent twice is the same order, not a refusal; the order list's core gets its id", o1.ok && o2.ok && o2.value.orderId === orderId && row(once).orderId === orderId && JSON.stringify(got) === JSON.stringify([[orderId, null], [orderId, null]]), JSON.stringify([o1, o2, got]));
+  eq("Create order: another order for that deal is still refused", await createOrderFromDealCore(U, once, { item: "x" }, NOW, db, { addOrder: add2 }, newRowId()), err(DEAL_HAS_ORDER));
+  db.rows.splice(db.rows.findIndex((r) => r.id === once), 1);
 
   // The reads.
   const pg = await loadDealsPage(U, "wb1", NOW, db);
@@ -970,7 +1052,7 @@ function wiring() {
   const sheet = code("src/components/work/ScheduledTaskSheet.tsx");
   check(
     "the scheduled task sheet: a Collection picker once a customer is chosen (their open ones, 'New collection…' made inline: a name, one of their orders), another customer clears it, and the task carries it",
-    /\{showCustomer && customer && \(/.test(sheet) && /<option value=\{NEW_COLLECTION\}>New collection…<\/option>/.test(sheet) && /createTaskCollection\(forCustomer, value\)/.test(sheet) && /customerOrderOptions\(forId\)/.test(sheet) && /collectionId: customer \? collectionId : null/.test(sheet) && /if \(next\?\.id !== customer\?\.id\) \{\s*setCollectionId\(null\);/.test(sheet)
+    /\{showCustomer && customer && \(/.test(sheet) && /<option value=\{NEW_COLLECTION\}>New collection…<\/option>/.test(sheet) && /createTaskCollection\(forCustomer, value, \{ refresh: true, id: collectionRowId\(\) \}\)/.test(sheet) && /createTaskCollection\(forCustomer, wanted, \{ id: collectionRowId\(\) \}\)/.test(sheet) && /customerOrderOptions\(ordersOf\)/.test(sheet) && /setCollection\(c \? \{ id: c\.id, name: c\.name \} : null\)/.test(sheet) && /collectionId: customer \? collectionId : null/.test(sheet) && /if \(next\?\.id !== customer\?\.id\) \{\s*setCollection\(null\);/.test(sheet)
   );
   check("the sheet's order list is read when 'New collection…' opens, never per keystroke", !/onChange=\{\(e\) => \{[^}]*customerOrderOptions/.test(sheet) && (sheet.match(/customerOrderOptions\(/g) ?? []).length === 1);
   const row = code("src/components/work/ScheduledRow.tsx");
@@ -984,8 +1066,20 @@ function wiring() {
   const co = code("src/components/orders/CustomerOrders.tsx");
   check("a customer's order: 'Start a collection' (prefilled with its item and the order), or the collection it has (a link to Tasks)", /aria-label=\{`Start a collection for \$\{o\.item\}`\}/.test(co) && /initial=\{\{ name: \[\.\.\.collect\.item\]\.slice\(0, COLLECTION_NAME_MAX\)\.join\(""\), note: "", orderId: collect\.id \}\}/.test(co) && /customerTabHref\(board\.id, customer\.id, "tasks"\)/.test(co));
   const dealSheet = code("src/components/deals/DealSheet.tsx");
-  check("a Won deal: Create order (the order sheet prefilled), or, with the order list off, its own switch (setOrdersOn)", /onCreateOrder\?\.\(editing\)/.test(dealSheet) && /setOrdersOn\(board\.id, true, \{ refresh: true \}\)/.test(dealSheet) && /initial=\{orderPrefillOf\(order, today\)\}/.test(code("src/components/deals/DealCard.tsx")) && /createOrderFromDeal\(order\.id, value, \{ refresh: true \}\)/.test(code("src/components/deals/DealCard.tsx")));
-  check("Move to…: a menu (the work frame's WorkMenu: role=menu, the arrows, Escape), the other stages, each move with Undo", /<WorkMenu\s+label=\{`Move \$\{deal\.title\} to…`\}/.test(code("src/components/deals/DealCard.tsx")) && /moveTargetsOf\(deal\.stage\)\.map/.test(code("src/components/deals/DealCard.tsx")) && /onAction: \(\) => void dealCall\(\(\) => moveDeal\(d\.id, from, \{ refresh: true \}\)\)/.test(code("src/components/deals/DealCard.tsx")));
+  check("a Won deal: Create order (the order sheet prefilled), or, with the order list off, its own switch (setOrdersOn)", /onClick=\{createOrder\}/.test(dealSheet) && /if \(!changed\(\)\) \{\s*onCreateOrder\(editing\);/.test(dealSheet) && /editDeal\(editing\.id, value, \{ refresh: true \}\)\);[\s\S]*?onCreateOrder\(\{ \.\.\.editing, title: local\.value\.title/.test(dealSheet) && /setOrdersOn\(board\.id, true, \{ refresh: true \}\)/.test(dealSheet) && /initial=\{orderPrefillOf\(order, today\)\}/.test(code("src/components/deals/DealCard.tsx")) && /createOrderFromDeal\(order\.id, value, \{ refresh: true, id: rowId \}\)/.test(code("src/components/deals/DealCard.tsx")));
+  check("Move to…: a menu (the work frame's WorkMenu: role=menu, the arrows, Escape), the other stages, each move with Undo", /<WorkMenu\s+label=\{`Move \$\{deal\.title\} to…`\}/.test(code("src/components/deals/DealCard.tsx")) && /moveTargetsOf\(deal\.stage\)\.map/.test(code("src/components/deals/DealCard.tsx")) && /const place = dealPlaceOf\(d\);[\s\S]*?onAction: \(\) => undo\(\(\) => moveDeal\(d\.id, from, \{ refresh: true, place \}\)\)/.test(code("src/components/deals/DealCard.tsx")));
+
+  check("the deal sheet: what is typed is kept until it is saved; a refusal sits by the buttons", /useWorkDraft<DealFormValue>\(draftKey, initial, open, DEAL_DRAFT\)/.test(dealSheet) && /<DraftNote/.test(dealSheet) && /<div className="st-foot">\s*\{error && \(/.test(dealSheet));
+  const collSheet = code("src/components/customers/CollectionSheet.tsx");
+  check("the collection sheet: the same draft; orders that could not be read are not called none", /useWorkDraft<CollectionFormValue>/.test(collSheet) && /setOrders\(res\.ok \? res\.value : "failed"\)/.test(collSheet) && /Couldn't load their orders/.test(collSheet) && /setOrders\(res\.ok \? res\.value : "failed"\)/.test(sheet));
+  // Undo: one helper, which says when it failed; no toast's Undo drops its answer.
+  const undoFiles = ["src/components/work/useScheduledActions.ts", "src/components/work/ScheduledTaskSheet.tsx", "src/components/work/WorkReminders.tsx", "src/components/customers/CollectionSheet.tsx", "src/components/customers/CustomerTasks.tsx", "src/components/customers/CustomerChecks.tsx", "src/components/customers/CustomerView.tsx", "src/components/deals/DealCard.tsx", "src/components/deals/DealSheet.tsx", "src/components/orders/OrdersView.tsx"];
+  const silent = undoFiles.filter((f) => {
+    const src = code(f);
+    return !/from "(@\/components\/work|\.)\/undo"/.test(src) || (src.match(/label: "Undo"/g) ?? []).length !== (src.match(/label: "Undo",\s*onAction: \(\) => undo\(/g) ?? []).length || /function undo\(/.test(src);
+  });
+  const undoSrc = code("src/components/work/undo.ts");
+  check("every Undo in the workspace goes through work/undo.ts, which says when it could not be made", silent.length === 0 && /if \(res\.ok\)/.test(undoSrc) && /pushToast\(\{\s*title: UNDO_FAILED,\s*body: res\.error/.test(undoSrc) && /UNDO_FAILED = "Couldn't undo that"/.test(undoSrc), silent.join(", "));
 
   // The caches: the follow-ups' facts and the index under 'work'.
   const crmSrv = code("src/lib/crm-server.ts");
@@ -1036,11 +1130,14 @@ function ui() {
   check("the customer sheet: status (a radio group of the four), email, company, address, tags (the tab's recent ones offered)", /CUSTOMER_STATUSES\.map\(\(s\) => \(\s*<label key=\{s\} className="crm-chip crm-chip-plain">\s*<input type="radio"/.test(sheets) && /label="Email"/.test(sheets) && /label="Company"/.test(sheets) && /label="Address"/.test(sheets) && /<TagField/.test(sheets) && /recent=\{recentTags\}/.test(sheets));
   const tags = code("src/components/customers/TagField.tsx");
   check("tags: Enter or a comma adds, Backspace takes the last off, a chip removes itself (named), the recent ones offered (named)", /e\.key === "Enter" \|\| e\.key === ","/.test(tags) && /e\.key === "Backspace" && typed === "" && tags\.length > 0/.test(tags) && /aria-label=\{`Remove the tag \$\{t\}`\}/.test(tags) && /aria-label=\{`Add the tag \$\{s\}`\}/.test(tags) && /tagSuggestionsOf\(recent, typed, tags\)/.test(tags));
+  check("tags: what can't be a tag stays typed with its reason said last (a change of the tags clears the line); a save takes each word still typed", /onTags\(r\.tags\);\s*onTyped\(\[r\.typed, rest\.trimStart\(\)\]\.filter\(Boolean\)\.join\(", "\)\);\s*onError\(r\.error\);/.test(tags) && /cleanTags\(\[\.\.\.v\.tags, \.\.\.tagTyped\.split\(","\)\]\)/.test(sheets) && /maxLength=\{TAG_MAX \* \(TAG_MAX_CHARS \+ 2\) \* 2\}/.test(tags));
   const list = code("src/components/customers/CustomersView.tsx");
+  check("the list: nobody in the filter but someone outside it: it says so and offers Show everyone, never a second customer; the ID is offered only when nobody matches", /const leftOut = filtering && typed !== "" && found === 0 \?/.test(list) && /const addFromTyped = typed !== "" && found === 0 && leftOut === 0;/.test(list) && /leftOut > 0 \? \(\s*<Button[\s\S]*?filter\(\{ status: "all", tag: null \}\);[\s\S]*?Show everyone[\s\S]*?\) : \(\s*<Button variant="secondary" icon="plus"/.test(list) && /No match in this filter, \$\{leftOut\} outside it\./.test(list));
   check("the list: filters by status (a radio strip with counts) and tag (a select), both in the address (replaceState), over the search too; a status chip on every row", /STATUS_FILTERS\.map\(\(f\) => \(/.test(list) && /params\.set\(STATUS_PARAM, statusParamOf\(s\)\)/.test(list) && /params\.set\(TAG_PARAM, t\)/.test(list) && /const index = useMemo\(\(\) => prepareIndex\(filtered\), \[filtered\]\);/.test(list) && /<StatusChip status=\{c\.status\} \/>/.test(list));
   check("the list: the follow-ups first (#follow-up, the Agenda's See all), each with Schedule follow-up", /id=\{FOLLOW_UP_ANCHOR\}/.test(list) && /<FollowUpList boardId=\{board\.id\} rows=\{follow\} max=\{LIST_MAX\} \/>/.test(list));
   const tasks = code("src/components/customers/CustomerTasks.tsx");
   check("Tasks: grouped by collection with progress and its order chip, Add a task (named) and Close / Open again; No collection last; the closed folded", /groupByCollection\(tasks, collections\)/.test(tasks) && /progressLabel\(g\.progress\)/.test(tasks) && /aria-label=\{`Add a task to \$\{c\.name\}`\}/.test(tasks) && /\{c\.closedAt \? "Open again" : "Close"\}/.test(tasks) && /\{grouped\.open\.map\(group\)\}\s*\{grouped\.none && group\(grouped\.none\)\}/.test(tasks) && /Closed collections · \{grouped\.closed\.length\}/.test(tasks) && /className="st-chip crm-coll-order"/.test(tasks));
+  check("Tasks: past the latest 20 done, Show all n brings the rest and takes the focus to the first of them; a task the page was opened for is always drawn", /const DONE_MAX = 20;/.test(tasks) && /g\.done\.slice\(DONE_MAX\)\.some\(\(t\) => t\.id === highlightTask\)/.test(tasks) && /\(all \? g\.done : g\.done\.slice\(0, DONE_MAX\)\)\.map\(row\)/.test(tasks) && /focusSoon\(taskAnchorId\(g\.done\[DONE_MAX\]\.id\)\);/.test(tasks) && /Show all \{g\.done\.length\}/.test(tasks));
   check("Tasks: a collection's Add a task opens the sheet with its customer and collection set", /openScheduledSheet\(\{ customer, collection: \{ id: c\.id, name: c\.name \} \}\)/.test(tasks));
   const deals = code("src/components/deals/DealsView.tsx");
   check("Deals: the stage switch (a radio group, ?stage= kept with replaceState) and four columns with their count and total", /<fieldset className="dl-switch">/.test(deals) && /type="radio" name=\{`\$\{id\}-stage`\}/.test(deals) && /params\.set\(STAGE_PARAM, s\.toLowerCase\(\)\)/.test(deals) && /data-active=\{stage === s \? "" : undefined\}/.test(deals) && /stageTotalLine\(totals\[s\]\)/.test(deals));
@@ -1131,15 +1228,17 @@ async function render() {
 
     const { FollowUpSection } = await import("../src/components/work/FollowUps");
     const fus = followUpsOf([{ id: "cu1", number: "C-1", name: "Jane", phone: null, status: "LEAD", createdAt: NOW.getTime() - 42 * DAY, lastInteractionAt: null, lastDoneAt: null, open: [{ dueAt: new Date(NOW.getTime() - 60_000).toISOString(), allDay: false }] }], 30, NOW, TZ);
-    const fh = renderToStaticMarkup(createElement(FollowUpSection, { boardId: "wb1", rows: fus, days: 30 }));
+    const fh = renderToStaticMarkup(createElement(FollowUpSection, { boardId: "wb1", rows: fus, days: 30, watched: 3 }));
     check("render Follow up: the customer (a link), why (the overdue part in the owed ink), Schedule follow-up (named)", fh.includes(">Follow up<") && /href="\/today\/work\/wb1\/customers\/cu1"/.test(fh) && fh.includes('<span class="wk-follow-owed">1 overdue</span>') && fh.includes("No contact for 42 days") && fh.includes('aria-label="Schedule follow-up with Jane"'));
-    check("render Follow up: nobody is one calm line", renderToStaticMarkup(createElement(FollowUpSection, { boardId: "wb1", rows: [], days: 30 })).includes("Everyone is in touch"));
+    check("render Follow up: nobody is one calm line", renderToStaticMarkup(createElement(FollowUpSection, { boardId: "wb1", rows: [], days: 30, watched: 3 })).includes("Everyone is in touch"));
+    const { followUpEmptyLine } = await import("../src/components/work/FollowUps");
+    eq("Follow up: the calm line speaks of customers only (a task for nobody may be overdue); with no active customer nobody is called in touch", [followUpEmptyLine(30, 3).endsWith(", and no customer has an overdue task."), followUpEmptyLine(30, 0)], [true, "No active customers yet. Add one to see who needs a follow-up."]);
 
     const { AgendaView } = await import("../src/components/work/AgendaView");
     const sv = (id: string, dueAt: Date, over: Partial<ScheduledView> = {}): ScheduledView => ({ id, boardId: "wb1", dueAt: dueAt.toISOString(), allDay: false, title: `Task ${id}`, detail: null, channel: "CALL", remind: true, remindSentAt: null, doneAt: null, customer: null, ...over });
-    const ah = renderToStaticMarkup(createElement(AgendaView, { board: { id: "wb1", name: "Acme", crmOn: true }, rows: [sv("t1", syd("2026-10-20T17:00"), { collection: { id: "co1", name: "New NBN service" } })], focus: null, focusMissing: false, nowIso: NOW.toISOString(), followUps: { days: 30, rows: fus } }));
+    const ah = renderToStaticMarkup(createElement(AgendaView, { board: { id: "wb1", name: "Acme", crmOn: true }, rows: [sv("t1", syd("2026-10-20T17:00"), { collection: { id: "co1", name: "New NBN service" } })], focus: null, focusMissing: false, nowIso: NOW.toISOString(), followUps: { days: 30, rows: fus, watched: 3 } }));
     check("render Agenda: Follow up right after Today; the side column lists the follow-ups; a row's collection chip", ah.indexOf("wk-sec-today") < ah.indexOf("wk-sec-follow") && ah.indexOf("wk-sec-follow") > 0 && (ah.match(/wk-follow-row/g) ?? []).length === 2 && /<span class="st-coll" title="Collection: New NBN service"><span class="sr-only">Collection: <\/span>New NBN service<\/span>/.test(ah));
-    const off = renderToStaticMarkup(createElement(AgendaView, { board: { id: "wb1", name: "Acme", crmOn: true }, rows: [], focus: null, focusMissing: false, nowIso: NOW.toISOString(), followUps: { days: null, rows: [] } }));
+    const off = renderToStaticMarkup(createElement(AgendaView, { board: { id: "wb1", name: "Acme", crmOn: true }, rows: [], focus: null, focusMissing: false, nowIso: NOW.toISOString(), followUps: { days: null, rows: [], watched: 0 } }));
     check("render Agenda: with the alert Off there is no Follow up (the side column keeps the overdue list)", !off.includes("wk-sec-follow") && off.includes("No customer has an overdue task."));
 
     const { CustomerView } = await import("../src/components/customers/CustomerView");

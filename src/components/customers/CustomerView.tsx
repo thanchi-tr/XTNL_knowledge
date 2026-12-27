@@ -72,6 +72,8 @@ import { Icon } from "@/components/ui/Icon";
 import { pushToast } from "@/components/ui/toast-store";
 import { ActionMark } from "@/components/work/ChannelGlyph";
 import { WorkMenu } from "@/components/work/WorkMenu";
+import { focusSoon } from "@/components/work/focus";
+import { undo } from "@/components/work/undo";
 import { useWorkContext } from "@/components/work/work-store";
 import { CustomerDeals } from "@/components/deals/CustomerDeals";
 import { CustomerChecks } from "./CustomerChecks";
@@ -92,13 +94,6 @@ async function call<T>(fn: () => Promise<{ ok: true; value: T } | { ok: false; e
   } catch {
     return { ok: false, error: UNREACHABLE };
   }
-}
-
-/** A toast's Undo: the restore, and a word when it could not be made. */
-function undo(fn: () => Promise<{ ok: true; value: unknown } | { ok: false; error: string }>) {
-  void call(fn).then((res) => {
-    if (!res.ok) pushToast({ title: "Couldn't undo that", body: res.error });
-  });
 }
 
 /**
@@ -218,9 +213,9 @@ export function CustomerView({
   /** What is known about them, newest recorded first. */
   infos: CustomerInfoView[];
   interactions: InteractionView[];
-  /** Phase 2 (crm-server loadCustomerCrm): their checks, collections and follow-up. */
-  checks: CustomerCheckView[];
-  collections: CollectionView[];
+  /** Phase 2 (crm-server loadCustomerCrm): their checks and collections (null: they could not be read) and follow-up. */
+  checks: CustomerCheckView[] | null;
+  collections: CollectionView[] | null;
   /** Their deals (deals-server loadCustomerDeals); null where they could not be read. */
   deals: DealView[] | null;
   followUp: FollowUpView | null;
@@ -271,12 +266,12 @@ export function CustomerView({
     window.history.replaceState(null, "", `${window.location.pathname}${q ? `?${q}` : ""}${window.location.hash}`);
   }
 
-  const grouped = useMemo(() => groupByCollection(tasks, collections), [tasks, collections]);
+  const grouped = useMemo(() => groupByCollection(tasks, collections ?? []), [tasks, collections]);
   const recentTags = useMemo(() => recentTagsOf(index?.customers ?? []), [index]);
   const openTasks = tasks.filter((t) => !t.doneAt).length;
   const counts: Partial<Record<CustomerTab, number>> = {
     tasks: openTasks,
-    check: checks.length,
+    check: checks?.length ?? 0,
     info: infos.length,
     history: interactions.length,
     orders: ordersTodo,
@@ -331,7 +326,7 @@ export function CustomerView({
   function archiveThisCustomer() {
     setArchiving(true);
     start(async () => {
-      const res = await call(() => archiveCustomer(customer.id));
+      const res = await call(() => archiveCustomer(customer.id, { refresh: true }));
       setArchiving(false);
       if (!res.ok) {
         setError(res.error);
@@ -442,7 +437,7 @@ export function CustomerView({
 
       <div id={`${ids}-panel`} role="tabpanel" aria-labelledby={`${ids}-tab-${tab}`} className="crm-panel">
         {tab === "overview" && (
-          <CustomerOverview customer={customer} tasks={tasks} interactions={interactions} groups={grouped.open} deals={deals} followUp={followUpDays !== null ? followUp : null} now={now} onTab={setTab} />
+          <CustomerOverview customer={customer} tasks={tasks} interactions={interactions} groups={collections ? grouped.open : null} deals={deals} followUp={followUpDays !== null ? followUp : null} now={now} onTab={setTab} />
         )}
 
         {tab === "tasks" && <CustomerTasks boardId={board.id} customer={who} tasks={tasks} collections={collections} highlightTask={highlightTask} now={now} ordersOn={ordersOn} orderRefs={orderRefs} />}
@@ -510,6 +505,7 @@ export function CustomerView({
       {sheet?.kind === "edit" && (
         <CustomerFormSheet
           key={`edit-${sheetKey}`}
+          draftKey={`customer:${customer.id}`}
           open={sheetOpen}
           onClose={close}
           title="Edit customer"
@@ -544,12 +540,27 @@ export function CustomerView({
                   <Button variant="danger" onClick={archiveThisCustomer} disabled={archiving}>
                     {archiving ? "Archiving…" : `Archive ${customer.name}`}
                   </Button>
-                  <Button variant="quiet" onClick={() => setConfirmArchive(false)} disabled={archiving}>
+                  <Button
+                    id={`${ids}-keep`}
+                    variant="quiet"
+                    onClick={() => {
+                      setConfirmArchive(false);
+                      focusSoon(`${ids}-archive`);
+                    }}
+                    disabled={archiving}
+                  >
                     Keep
                   </Button>
                 </>
               ) : (
-                <Button variant="secondary" onClick={() => setConfirmArchive(true)}>
+                <Button
+                  id={`${ids}-archive`}
+                  variant="secondary"
+                  onClick={() => {
+                    setConfirmArchive(true);
+                    focusSoon(`${ids}-keep`);
+                  }}
+                >
                   Archive…
                 </Button>
               )}
@@ -566,13 +577,14 @@ export function CustomerView({
       {sheet?.kind === "info" && (
         <InfoSheet
           key={`info-${sheetKey}`}
+          draftKey={sheet.info ? `info:${sheet.info.id}` : `info-new:${customer.id}`}
           open={sheetOpen}
           onClose={close}
           editing={sheet.info !== null}
           initial={sheet.initial}
-          onSave={async (value) => {
+          onSave={async (value, rowId) => {
             const i = sheet.info;
-            const res = i ? await editCustomerInfo(i.id, value, { refresh: true }) : await addCustomerInfo(customer.id, value, { refresh: true });
+            const res = i ? await editCustomerInfo(i.id, value, { refresh: true }) : await addCustomerInfo(customer.id, value, { refresh: true, id: rowId });
             if (!res.ok) return res.error;
             close();
             return null;
@@ -600,13 +612,14 @@ export function CustomerView({
       {sheet?.kind === "entry" && (
         <InteractionSheet
           key={`entry-${sheetKey}`}
+          draftKey={sheet.entry ? `entry:${sheet.entry.id}` : `entry-new:${customer.id}`}
           open={sheetOpen}
           onClose={close}
           editing={sheet.entry !== null}
           initial={sheet.initial}
-          onSave={async (value) => {
+          onSave={async (value, rowId) => {
             const e = sheet.entry;
-            const res = e ? await editInteraction(e.id, value, { refresh: true }) : await addInteraction(customer.id, value, { refresh: true });
+            const res = e ? await editInteraction(e.id, value, { refresh: true }) : await addInteraction(customer.id, value, { refresh: true, id: rowId });
             if (!res.ok) return res.error;
             close();
             return null;

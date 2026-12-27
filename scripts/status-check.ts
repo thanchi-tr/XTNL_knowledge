@@ -160,6 +160,7 @@ import {
   hoursLineOf,
   hoursText,
   linkRefusalOf,
+  restoreRefusalOf,
   parseSkillSealKey,
   planSkillEdit,
   roadmapLinkRefusalOf,
@@ -184,6 +185,7 @@ import {
   addSkillCore,
   addSuggestedSkillCore,
   archiveSkillCore,
+  unarchiveSkillCore,
   editSkillCore,
   isMissingSkillSchema,
   linkRoadmapSkillCore,
@@ -1188,6 +1190,8 @@ async function avatarChecks(): Promise<void> {
   const added = await addAvatarTargetCore("u1", { attribute: "CARE", metric: "MANUAL", label: "Calls home", target: 3, baseline: 1 }, deps(WRITES_ON));
   const firstId = added.ok ? added.value.id : "";
   check("an add writes the lineage's first row (its id is its lineage) and nothing else", added.ok && f1.rows.length === 1 && f1.rows[0].id === firstId && f1.rows[0].lineageId === firstId && JSON.stringify(f1.calls) === '["insert"]');
+  const again = await addAvatarTargetCore("u1", { attribute: "CARE", metric: "MANUAL", label: " calls  home", target: 3, baseline: 1 }, deps(WRITES_ON));
+  check("the same target sent again (a lost reply, tried again) answers with the first one and stores no second", again.ok && again.value.id === firstId && f1.rows.length === 1 && JSON.stringify(f1.calls) === '["insert"]');
   const logged = await logAvatarReadingCore("u1", firstId, 2, deps(WRITES_ON));
   const edited = await editAvatarTargetCore("u1", firstId, { target: 5 }, deps(WRITES_ON));
   const nextId = edited.ok ? edited.value.id : "";
@@ -1622,6 +1626,13 @@ async function competencyChecks(): Promise<void> {
         s.archivedAt = at.toISOString();
         return 1;
       },
+      async unarchive(_u, id) {
+        calls.push("unarchive");
+        const s = skills.find((x) => x.id === id && x.archivedAt != null);
+        if (!s) return 0;
+        s.archivedAt = null;
+        return 1;
+      },
       async template(_u, id) {
         return templates.find((t) => t.id === id) ?? null;
       },
@@ -1663,6 +1674,7 @@ async function competencyChecks(): Promise<void> {
     await addSuggestedSkillCore("u1", "write words", deps(WRITES_OFF)),
     await editSkillCore("u1", "x", { name: "Y" }, deps(WRITES_OFF)),
     await archiveSkillCore("u1", "x", deps(WRITES_OFF)),
+    await unarchiveSkillCore("u1", "x", deps(WRITES_OFF)),
     await linkTemplateSkillCore("u1", "t-write", "x", deps(WRITES_OFF)),
     await linkRoadmapSkillCore("u1", "r1", "x", deps(WRITES_OFF)),
   ];
@@ -1695,9 +1707,30 @@ async function competencyChecks(): Promise<void> {
     "a roadmap takes a skill; a second skill of the same name is refused; an edit renames; an archive retires it and keeps its links",
     road.ok && f.roadmaps[0].competencyId === skillId && !second.ok && renamed.ok && f.skills[0].name === "Prose" && archived.ok && f.skills[0].archivedAt !== null && f.templates.find((t) => t.id === "t-write")?.competencyId === skillId
   );
+  // The archive's Undo: the skill comes back with its links, under the rules an add meets.
+  const taking = await addSkillCore("u1", { name: "prose", attribute: "CARE" }, deps(WRITES_ON));
+  const clash = await unarchiveSkillCore("u1", skillId, deps(WRITES_ON));
+  const freed = taking.ok ? await archiveSkillCore("u1", taking.value.id, deps(WRITES_ON)) : taking;
+  const restored = await unarchiveSkillCore("u1", skillId, deps(WRITES_ON));
+  const wrote = f.calls.filter((c) => c === "unarchive").length;
+  const twice = await unarchiveSkillCore("u1", skillId, deps(WRITES_ON));
+  const nobody = await unarchiveSkillCore("u1", "nobody", deps(WRITES_ON));
+  const back = await loadSkills("u1", { store: f.store, reads: f.reads, env: WRITES_ON });
+  check(
+    "an archive's Undo brings the skill back with its links and hours (3 h); refused while a live skill holds its name; already live writes nothing; a missing one is refused",
+    !clash.ok && clash.error === "You have a skill named prose already." && freed.ok && restored.ok && f.skills.find((s) => s.id === skillId)?.archivedAt === null && back.skills.find((s) => s.id === skillId)?.hours === 3 && twice.ok && wrote === 1 && f.calls.filter((c) => c === "unarchive").length === 1 && !nobody.ok && nobody.error === SKILL_GONE,
+    JSON.stringify([clash, restored, twice, nobody])
+  );
+  const exA = row("Walks", { kind: "EXERCISE", attribute: "VITALITY", archivedAt: AT.toISOString() });
+  check(
+    "a restore is also refused at the most skills allowed, and while another live skill takes the walks",
+    /skills already/.test(restoreRefusalOf(row("A", { archivedAt: AT.toISOString() }), Array.from({ length: SKILLS_MAX }, (_, i) => row(`s${i}`))) ?? "") &&
+      restoreRefusalOf(exA, [row("Runs", { kind: "EXERCISE", attribute: "VITALITY" })]) === "Walks already count toward Runs." &&
+      restoreRefusalOf(exA, [row("Runs")]) === null
+  );
   check(
     "the cores call only the store's skill and link methods: no write of any other kind",
-    f.calls.every((c) => /^(insert:\d+|update|archive|linkTemplate:[\w-]+|linkRoadmap:[\w-]+)$/.test(c)),
+    f.calls.every((c) => /^(insert:\d+|update|archive|unarchive|linkTemplate:[\w-]+|linkRoadmap:[\w-]+)$/.test(c)),
     f.calls.join(", ")
   );
   const quiet = async <R>(fn: () => Promise<R>): Promise<R> => {
@@ -1750,7 +1783,7 @@ async function competencyChecks(): Promise<void> {
   );
   check(
     "every skill write is gated (SKILL_WRITES_OFF) and clears the 'life' cache tag, so a link's history never reads as a tick's tier-up",
-    (server.match(/if \(!d\.writesOn\) return \{ ok: false, error: SKILL_WRITES_OFF \};/g) ?? []).length === 6 && (server.match(/invalidate\("life"\);/g) ?? []).length === 6
+    (server.match(/if \(!d\.writesOn\) return \{ ok: false, error: SKILL_WRITES_OFF \};/g) ?? []).length === 7 && (server.match(/invalidate\("life"\);/g) ?? []).length === 7
   );
   check(
     "the hours' reads: TASK rows of the linked templates with an 'undo:<id>' row of any source netting them out, the instance's minutes, the walks of kind WALK; the families net of undos too",

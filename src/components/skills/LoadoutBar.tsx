@@ -9,6 +9,7 @@ import { Cataclysm, tierForDepth } from "./Cataclysm";
 import { ComboPopup } from "./ComboPopup";
 import { ComboCodex } from "./ComboCodex";
 import { equipSkill, clearSlot } from "@/app/actions/skills";
+import { reach } from "@/lib/reach";
 import { RANK_META } from "@/lib/skill-visuals";
 import { skinFor, depthOf } from "@/lib/skill-form";
 import { themeFor } from "@/lib/attribute-themes";
@@ -287,7 +288,7 @@ export function LoadoutBar({ slots, bench, ambient = true, persist = true, attac
 
     if (!persist) return;
     startTransition(async () => {
-      const res = await equipSkill(skill.code, slot);
+      const res = await reach(() => equipSkill(skill.code, slot));
       if (!res.ok) {
         // Snap back to whatever the server last told us.
         setError(res.error);
@@ -307,7 +308,7 @@ export function LoadoutBar({ slots, bench, ambient = true, persist = true, attac
 
     if (!persist) return;
     startTransition(async () => {
-      const res = await clearSlot(slot);
+      const res = await reach(() => clearSlot(slot));
       if (!res.ok) {
         setError(res.error);
         setLocalSlots(slots);

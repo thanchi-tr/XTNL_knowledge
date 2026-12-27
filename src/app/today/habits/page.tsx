@@ -9,6 +9,7 @@ import { loadQuestWeek } from "@/lib/daily-quests-server";
 import type { QuestWeek as QuestWeekView } from "@/lib/daily-quests";
 import { HabitCard } from "@/components/habits/HabitCard";
 import { QuestWeek } from "@/components/habits/QuestWeek";
+import { DayTurn } from "@/components/habits/DayTurn";
 import { HabitHash } from "@/components/habits/HabitHash";
 import { Button } from "@/components/ui/Button";
 
@@ -119,6 +120,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
         </>
       )}
       <HabitHash />
+      <DayTurn day={today} />
     </div>
   );
 }

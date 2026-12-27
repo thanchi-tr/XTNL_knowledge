@@ -16,9 +16,11 @@
  * Question, and the Field, Domain and format carry over to the next idea.
  *
  * Nothing typed is lost (capture.md 'Idea capture without the round trip'):
- *   The content autosaves to localStorage; on load the form fills from the
- *   quick-capture draft (?draft), else the capture sheet's handoff, else the
- *   autosave (idea-handoff.ts). Creating from a draft archives it on the
+ *   The content autosaves to localStorage, with the note it came from; on load
+ *   the form fills from the quick-capture draft (?draft: its own unfinished card
+ *   when there is one, else the note), else the capture sheet's handoff, else the
+ *   autosave (idea-handoff.ts). A card left unfinished is never written over: it
+ *   waits, and one line offers it. Creating from a draft archives it on the
  *   server and drops ?draft; creating from a handoff clears the sheet's line.
  *   A model hiccup comes back as {status:'error'}: shown, every field kept.
  * Keys (src/lib/shortcuts.ts 'idea-create', 'idea-blank'; neither is a Chrome
@@ -50,7 +52,10 @@ import {
 } from "@/app/actions/ideas";
 import type { FieldBasis } from "@/lib/field-routing";
 import { countClozeBlanks, parseCloze, type IdeaContent } from "@/lib/idea-payload";
-import { contentOfAddState } from "@/lib/idea-edit";
+import { contentOfAddState, plainNumberProblem } from "@/lib/idea-edit";
+import { reach } from "@/lib/reach";
+import { keepFocus } from "@/components/library/focus";
+import { useDayTurn } from "@/components/ui/useDayTurn";
 import { XP_BASE } from "@/lib/xp";
 import { announce, chime, mark, signedFigure } from "@/lib/celebrate";
 import { useAutocorrect } from "@/components/useAutocorrect";
@@ -72,13 +77,16 @@ import {
   addContentKey,
   clearAddAutosave,
   clearSheetDraftIf,
+  openUnfinished,
   remapRowIndex,
   restoreAddForm,
   rowKeyEdit,
+  unfinishedCards,
   wrapSelection,
   writeAddAutosave,
   type AddContentState,
   type AddFormat,
+  type SnapshotOwner,
 } from "@/lib/idea-handoff";
 import "@/components/library/study.css";
 import "@/components/AddIdeaForm.css";
@@ -116,6 +124,8 @@ interface Props {
   /** /add?field=&domain= (roadmap F21), validated by the page against the user's own Fields: a manual placement to start from. */
   initialFieldId?: string | null;
   initialDomainId?: string | null;
+  /** The life day the page was drawn on: today's focus changes at 04:00. */
+  day: string;
 }
 
 // DIAGRAM isn't offered: authoring hotspots over an image needs a real editor.
@@ -153,6 +163,11 @@ const BASIS_NOTE: Record<FieldBasis, string> = {
   WEAK: "Nothing fits well. A new field may suit it better.",
 };
 
+/** A new card's id for the autosave (idea-handoff.ts SnapshotOwner). randomUUID needs a secure page; the time does as well here. */
+function newCardId(): string {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `card-${Date.now().toString(36)}-${performance.now().toString(36)}`;
+}
+
 /** What a call that never came back says: the text is still in the form, so say that rather than "Failed to fetch". */
 function failureText(err: unknown, fallback: string): string {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "You're offline. What you typed is still here.";
@@ -164,7 +179,7 @@ function failureText(err: unknown, fallback: string): string {
 }
 
 /** Which list a row input belongs to (data-add-list), for the row keys. */
-type RowList = "LIST" | "ORDER" | "MULTI";
+type RowList = "LIST" | "ORDER" | "MULTI" | "WORDING";
 
 /**
  * The on-screen keyboard's height, from visualViewport (as QuickCapture's
@@ -202,7 +217,7 @@ interface CreatedInfo {
 /** The field the word hints belong to, so the strip shows beside the one being typed in. */
 type HintSpot = "question" | "answer" | "options" | "wordings";
 
-export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialAnswer = "", draftId, focus = null, initialFieldId = null, initialDomainId = null }: Props) {
+export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialAnswer = "", draftId: urlDraftId, focus = null, initialFieldId = null, initialDomainId = null, day }: Props) {
   const ids = { q: useId(), a: useId(), field: useId(), domain: useId(), cloze: useId() };
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -241,7 +256,8 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   const [pendingContent, setPendingContent] = useState<IdeaContent | null>(null);
   const [created, setCreated] = useState<CreatedInfo | null>(null);
   const [enrichOutcome, setEnrichOutcome] = useState<{ status: "enriched" | "no_new_information"; ideaId: string } | null>(null);
-  const [preview, setPreview] = useState<PreviewIdeaResult | null>(null);
+  /** Check first's answer, with the words and Field it was asked about. */
+  const [checked, setChecked] = useState<{ key: string; fieldId: string; res: PreviewIdeaResult } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   /** "More": open from the start only when the form starts with something set in there. */
   const [moreOpen, setMoreOpen] = useState(Boolean(initialFieldId));
@@ -263,9 +279,14 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   // ── Restore and autosave (idea-handoff.ts) ──────────────────────────────
   /** Where the content came from on load, for the restore line. */
   const [restoredFrom, setRestoredFrom] = useState<"handoff" | "autosave" | null>(null);
-  /** The sheet line a handoff came from: cleared once the idea is filed. */
-  const handoffLine = useRef<string | null>(null);
-  const restoreDone = useRef(false);
+  /** The note this card files: the page's ?draft, or the one an unfinished card was opened from. None once it is filed. */
+  const [draftId, setDraftId] = useState(urlDraftId);
+  /** Whose words the form holds, as the autosave stores them: this card, its note, and the sheet line it was carried from. */
+  const owner = useRef<Required<SnapshotOwner>>({ card: "", draftId: urlDraftId ?? null, sheetText: null });
+  /** The unfinished cards on this device that are not the one on screen. */
+  const [others, setOthers] = useState(0);
+  /** The ?draft the form was last filled for: null for none, undefined before the first restore. */
+  const restoredFor = useRef<string | null | undefined>(undefined);
   /** True from the render after the restore: the autosave never compares against pre-restore content. */
   const [loaded, setLoaded] = useState(false);
   /** A content key the autosave need not write (what was loaded, or just cleared). */
@@ -297,6 +318,11 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     [questionType, shortQuestion, shortAnswer, shortCaseSensitive, formulaQuestion, formulaAnswer, clozeText, listPrompt, listItems, orderPrompt, orderItems, numericPrompt, numericValue, numericTolerance, numericUnit, options, correctIndex, variants]
   );
   const contentKey = useMemo(() => addContentKey(content), [content]);
+  /** The check stands only for what it was asked about: change a word or the Field and it goes. */
+  const preview = checked && checked.key === contentKey && checked.fieldId === fieldId ? checked.res : null;
+
+  // The words survive a refresh (they are in this form's state), so only a call that is out holds it back.
+  useDayTurn(day, isPending || isPreviewing || distractorsPending);
 
   /** Fills every content field (never Field, Domain or collection). */
   const loadContent = useCallback((c: AddContentState) => {
@@ -352,7 +378,6 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   const chooseFormat = useCallback((type: CreatableQuestionType) => {
     const had = document.activeElement;
     setQuestionType(type);
-    setPreview(null);
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         if (!(had instanceof HTMLElement) || had === document.body || had.isConnected) return;
@@ -385,39 +410,63 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     return () => window.removeEventListener("keydown", onFormatKey);
   }, [chooseFormat]);
 
-  // On load: ?draft > the sheet's handoff > the autosave. Storage only exists
-  // after mount, so this cannot run during render (the server has no storage
-  // and the first client render must match it).
-  useEffect(() => {
-    if (restoreDone.current) return;
-    restoreDone.current = true;
-    const r = restoreAddForm(Boolean(draftId));
-    if (r.source === "handoff") {
-      handoffLine.current = r.handoff.sheetText;
-      // Not skipped by the autosave: the handoff is one use, so the carried
-      // text is saved straight away and survives a reload before Create.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      loadContent({ ...EMPTY_ADD_CONTENT, shortQuestion: r.handoff.question, shortAnswer: r.handoff.answer });
-      setRestoredFrom("handoff");
-    } else if (r.source === "autosave") {
-      skipSaveKey.current = addContentKey(r.state);
-      loadContent(r.state);
-      setRestoredFrom("autosave");
-    } else {
-      // A draft is safe in the Inbox and an empty form has nothing to keep:
-      // neither overwrites an earlier unsaved idea until something is typed.
-      skipSaveKey.current = addContentKey({ ...EMPTY_ADD_CONTENT, shortQuestion: initialQuestion, shortAnswer: initialAnswer });
-    }
-    setLoaded(true);
-    focusFirstField();
-  }, [draftId, initialQuestion, initialAnswer, loadContent, focusFirstField]);
+  /** Whose card the form holds from here on. */
+  const own = useCallback((next: Required<SnapshotOwner>) => {
+    owner.current = next;
+    setDraftId(next.draftId ?? undefined);
+  }, []);
+  const startNewCard = useCallback(() => own({ card: newCardId(), draftId: null, sheetText: null }), [own]);
 
   /** Writes the latest content now, if it changed since the last write. */
   const flushAutosave = useCallback(() => {
     if (!unsaved.current) return;
     unsaved.current = false;
-    writeAddAutosave(latestContent.current);
+    writeAddAutosave(latestContent.current, owner.current);
+    setOthers(unfinishedCards(owner.current.card).length);
   }, []);
+
+  /** The note's own words, as the page read them. */
+  const noteContent = useCallback((): AddContentState => ({ ...EMPTY_ADD_CONTENT, shortQuestion: initialQuestion, shortAnswer: initialAnswer }), [initialQuestion, initialAnswer]);
+
+  // On load: ?draft > the sheet's handoff > the autosave. Storage only exists
+  // after mount, so this cannot run during render (the server has no storage
+  // and the first client render must match it). It runs again when the page
+  // brings another note while the form is open; dropping ?draft changes nothing.
+  useEffect(() => {
+    const first = restoredFor.current === undefined;
+    if (!first && (!urlDraftId || restoredFor.current === urlDraftId)) return;
+    restoredFor.current = urlDraftId ?? null;
+    if (!first) flushAutosave();
+    const r = restoreAddForm(urlDraftId ?? null);
+    if (r.source === "handoff") {
+      // Not skipped by the autosave: the handoff is one use, so the carried
+      // text is saved straight away and survives a reload before Create.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      own({ card: newCardId(), draftId: null, sheetText: r.handoff.sheetText });
+      loadContent({ ...EMPTY_ADD_CONTENT, shortQuestion: r.handoff.question, shortAnswer: r.handoff.answer });
+    } else if (r.source === "autosave") {
+      own({ card: r.card, draftId: r.draftId, sheetText: r.sheetText });
+      skipSaveKey.current = addContentKey(r.state);
+      loadContent(r.state);
+    } else {
+      // A draft is safe in the Inbox and an empty form has nothing to keep:
+      // neither is stored until something is typed.
+      own({ card: newCardId(), draftId: urlDraftId ?? null, sheetText: null });
+      skipSaveKey.current = addContentKey(noteContent());
+      if (!first) loadContent(noteContent());
+    }
+    setRestoredFrom(r.source === "handoff" || r.source === "autosave" ? r.source : null);
+    if (!first) {
+      setResult(null);
+      setPendingContent(null);
+      setCreated(null);
+      setEnrichOutcome(null);
+      setFormError(null);
+    }
+    setOthers(unfinishedCards(owner.current.card).length);
+    setLoaded(true);
+    focusFirstField();
+  }, [urlDraftId, noteContent, own, flushAutosave, loadContent, focusFirstField]);
 
   // Debounced 400 ms; flushed when the page hides or the form unmounts, so the
   // last words typed before Android kills the tab are kept too.
@@ -443,39 +492,78 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     };
   }, [flushAutosave]);
 
-  /** Forgets the autosave: the idea is filed (or the user discarded it). */
+  /** Forgets this card's autosave: the idea is filed (or the user cleared it). */
   const forgetAutosave = useCallback(() => {
     unsaved.current = false;
     skipSaveKey.current = addContentKey(latestContent.current);
-    clearAddAutosave();
+    clearAddAutosave({ card: owner.current.card });
+    setOthers(unfinishedCards(owner.current.card).length);
   }, []);
+
+  /** Takes ?draft off the address: the card on screen is no longer that note's. */
+  function leaveDraft(): boolean {
+    if (!urlDraftId) return false;
+    // Opened again, that note fills the form again.
+    restoredFor.current = null;
+    router.replace("/add", { scroll: false });
+    return true;
+  }
 
   /**
    * Once the idea exists (created, merged, linked or enriched): the autosave
    * goes, the sheet's line goes when it is the one carried here, and a
    * draft's ?draft is dropped (the server archived the draft, so a reload
-   * must not offer it again). Otherwise the page's data is refreshed.
+   * must not offer it again). Otherwise the page's data is refreshed. What is
+   * typed next is a new card, with no note behind it.
    */
   function afterFiled(refresh: boolean) {
     forgetAutosave();
     setRestoredFrom(null);
-    if (handoffLine.current) {
-      clearSheetDraftIf(handoffLine.current);
-      handoffLine.current = null;
-    }
-    if (draftId) router.replace("/add", { scroll: false });
-    else if (refresh) router.refresh();
+    if (owner.current.sheetText) clearSheetDraftIf(owner.current.sheetText);
+    startNewCard();
+    if (!leaveDraft() && refresh) router.refresh();
   }
 
+  /** Clear: these words go. A note's card goes back to the note as it was kept; anything else is an empty new card. */
   function discardRestored() {
-    clearContentFields();
     setResult(null);
     setPendingContent(null);
-    setPreview(null);
     setFormError(null);
     forgetAutosave();
-    handoffLine.current = null;
     setRestoredFrom(null);
+    if (urlDraftId && draftId === urlDraftId) {
+      skipSaveKey.current = addContentKey(noteContent());
+      loadContent(noteContent());
+    } else {
+      clearContentFields();
+      startNewCard();
+    }
+    focusFirstField();
+  }
+
+  /** Puts the next unfinished card in the form; the one on screen takes its place on the list. */
+  function openOther() {
+    flushAutosave();
+    const next = unfinishedCards(owner.current.card)[0];
+    if (!next) {
+      // Finished in another tab since.
+      setOthers(0);
+      return;
+    }
+    const snap = openUnfinished(next.card);
+    if (!snap) {
+      setFormError("This browser didn't let it open. Both cards are still kept.");
+      return;
+    }
+    own({ card: snap.card, draftId: snap.draftId, sheetText: snap.sheetText });
+    skipSaveKey.current = addContentKey(snap.state);
+    loadContent(snap.state);
+    setRestoredFrom("autosave");
+    setCreated(null);
+    setEnrichOutcome(null);
+    setFormError(null);
+    setOthers(unfinishedCards(snap.card).length);
+    if (snap.draftId !== urlDraftId) leaveDraft();
     focusFirstField();
   }
 
@@ -535,13 +623,14 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   function handlePreview() {
     const content = buildContent();
     if (!content) return;
-    setPreview(null);
+    const asked = { key: contentKey, fieldId };
+    setChecked(null);
     setFormError(null);
     startPreview(async () => {
       try {
         const res = await previewIdea({ fieldId: fieldId || undefined, content });
         if ("status" in res) setFormError(res.message);
-        else setPreview(res);
+        else setChecked({ ...asked, res });
       } catch (err) {
         setFormError(failureText(err, "The check didn't finish. Try again."));
       }
@@ -589,7 +678,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
         const typedSince = addContentKey(latestContent.current) !== sentKey;
         setResult(null);
         setPendingContent(null);
-        setPreview(null);
+        setChecked(null);
         if (!typedSince) clearContentFields();
         // The idea stands; its other wordings didn't save (the table not there yet, or a failed write): say so.
         if (res.variants?.error) setFormError(res.variants.error);
@@ -638,17 +727,19 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     if (!(el instanceof HTMLInputElement)) return null;
     const list = el.dataset.addList;
     const index = Number(el.dataset.addRow);
-    if ((list !== "LIST" && list !== "ORDER" && list !== "MULTI") || !Number.isInteger(index)) return null;
+    if ((list !== "LIST" && list !== "ORDER" && list !== "MULTI" && list !== "WORDING") || !Number.isInteger(index)) return null;
     return { list, index };
   }
 
   /** Applies a row key (rowKeyEdit) to its list; false when the key is not one for the rows. */
   function applyRowKey(list: RowList, index: number, key: "Enter" | "Backspace"): boolean {
-    const items = list === "LIST" ? listItems : list === "ORDER" ? orderItems : options;
-    const edit = rowKeyEdit(items, index, key);
+    const items = list === "LIST" ? listItems : list === "ORDER" ? orderItems : list === "WORDING" ? variants : options;
+    // Other wordings are optional and capped; the rest start at two rows.
+    const edit = rowKeyEdit(items, index, key, list === "WORDING" ? { min: 0, max: VARIANTS_MAX } : {});
     if (!edit) return false;
     if (list === "LIST") setListItems(edit.items);
     else if (list === "ORDER") setOrderItems(edit.items);
+    else if (list === "WORDING") setVariants(edit.items);
     else {
       setOptions(edit.items);
       // The right answer and the dashed (suggested) rows follow their rows.
@@ -657,7 +748,11 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     }
     requestAnimationFrame(() => {
       const el = formRef.current?.querySelector<HTMLInputElement>(`[data-add-list="${list}"][data-add-row="${edit.focus}"]`);
-      if (!el) return;
+      if (!el) {
+        // The last wording went: its Add button is what is left.
+        formRef.current?.querySelector<HTMLElement>(".add-variants [data-add]")?.focus();
+        return;
+      }
       el.focus();
       el.setSelectionRange(el.value.length, el.value.length);
     });
@@ -718,7 +813,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     setFormError(null);
     startTransition(async () => {
       try {
-        const res = await linkIdea({ content: pendingContent, collectionLabel, existingIdeaId, draftId });
+        const res = await linkIdea({ content: pendingContent, collectionLabel, existingIdeaId, variants: variantsAllowed(questionType) ? variants : undefined, draftId });
         if ("status" in res) {
           // Nothing was written: the choice stays open and the text is kept.
           setFormError(res.message);
@@ -726,9 +821,11 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
         }
         setResult(null);
         setPendingContent(null);
-        setPreview(null);
+        setChecked(null);
         setEnrichOutcome(null);
         clearContentFields();
+        // The card stands; its other wordings didn't save: say so, as after Create.
+        if (res.variants?.error) setFormError(res.variants.error);
         setCreated({
           ideaId: res.ideaId,
           domainId: res.domainId,
@@ -752,7 +849,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     setFormError(null);
     startTransition(async () => {
       try {
-        const res = await enrichIdea({ targetIdeaId, content: pendingContent, similarity, draftId });
+        const res = await enrichIdea({ targetIdeaId, content: pendingContent, similarity, variants: variantsAllowed(questionType) ? variants : undefined, draftId });
         if (res.status === "error") {
           setFormError(res.message);
           return;
@@ -762,8 +859,10 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
         if (res.status === "enriched") {
           setResult(null);
           setPendingContent(null);
-          setPreview(null);
+          setChecked(null);
           clearContentFields();
+          // The detail is in; its other wordings aren't: say so, with the words.
+          if (res.variants?.error) setFormError(res.variants.error);
           afterFiled(true);
           focusFirstField();
         }
@@ -779,11 +878,15 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     setDistractorError(null);
     startDistractors(async () => {
       const field = fields.find((f) => f.id === (fieldId || preview?.fieldId));
-      const res = await suggestDistractors({
-        correctAnswer: correct,
-        fieldName: field?.name,
-        prompt: options.filter((_, i) => i !== correctIndex).map((o) => o.trim()).filter(Boolean).join(" / ") || undefined,
-      });
+      const res = await reach(
+        () =>
+          suggestDistractors({
+            correctAnswer: correct,
+            fieldName: field?.name,
+            prompt: options.filter((_, i) => i !== correctIndex).map((o) => o.trim()).filter(Boolean).join(" / ") || undefined,
+          }),
+        "Couldn't reach the server. Your options are still here. Try again."
+      );
       if (!res.ok) {
         setDistractorError(res.error);
         return;
@@ -876,11 +979,20 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   function reset() {
     setResult(null);
     setPendingContent(null);
-    setPreview(null);
+    setChecked(null);
     setFormError(null);
     setEnrichOutcome(null);
     clearContentFields();
     focusFirstField();
+  }
+
+  /** Drop mine: these words go. What is typed next is another card, so a note behind this one stays in Notes. */
+  function dropMine() {
+    reset();
+    forgetAutosave();
+    setRestoredFrom(null);
+    startNewCard();
+    leaveDraft();
   }
 
   /** Back to the form with every word as typed. */
@@ -923,7 +1035,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           <h2 id="add-merged-h" className="cf-h" ref={decideRef} tabIndex={-1}>
             You already have this one
           </h2>
-          <p className="t-meta">Counted toward that card. Nothing new was made.</p>
+          <p className="t-meta">Counted toward that card. Nothing new was made.{result.variants && " Your other wordings are kept with it."}</p>
         </div>
         <VerdictCompare verdict={result.decision.verdict} />
         <VerdictDetail verdict={result.decision.verdict} />
@@ -982,7 +1094,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           </div>
           <div className="cf-acts">
             {v.suggest === "discard" && (
-              <Button variant="primary" disabled={isPending} onClick={reset}>
+              <Button variant="primary" disabled={isPending} onClick={dropMine}>
                 Drop mine
               </Button>
             )}
@@ -1058,10 +1170,19 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
       {restoredFrom && (
         <div className="cf-done">
           <p className="cf-done-t t-meta" role="status">
-            {restoredFrom === "handoff" ? "From your quick note" : "Your unfinished idea is back"}
+            {restoredFrom === "handoff" ? "From your quick note" : draftId && !urlDraftId ? "Your unfinished card is back. It began as a note" : "Your unfinished card is back"}
           </p>
           <Button variant="quiet" onClick={discardRestored}>
-            Clear
+            {urlDraftId && draftId === urlDraftId ? "Use the note" : "Clear"}
+          </Button>
+        </div>
+      )}
+
+      {others > 0 && (
+        <div className="cf-done">
+          <p className="cf-done-t t-meta">{others === 1 ? "You also have an unfinished card" : `You also have ${others} unfinished cards`}</p>
+          <Button variant="quiet" onClick={openOther} disabled={isPending} aria-label="Open the unfinished card. This one is kept.">
+            Open
           </Button>
         </div>
       )}
@@ -1178,8 +1299,8 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
             />
           </div>
           <div className="cf-three">
-            <LabelledInput label="Value" mono inputMode="decimal" value={numericValue} onChange={setNumericValue} placeholder="9.81" />
-            <LabelledInput label="Tolerance ±" mono inputMode="decimal" value={numericTolerance} onChange={setNumericTolerance} placeholder="0.05" />
+            <LabelledInput label="Value" mono inputMode="decimal" value={numericValue} onChange={setNumericValue} placeholder="9.81" problem={plainNumberProblem(numericValue)} />
+            <LabelledInput label="Tolerance ±" mono inputMode="decimal" value={numericTolerance} onChange={setNumericTolerance} placeholder="0.05" problem={plainNumberProblem(numericTolerance)} />
             <LabelledInput label="Unit" value={numericUnit} onChange={setNumericUnit} placeholder="m/s²" />
           </div>
         </>
@@ -1222,14 +1343,17 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
                     enterKeyHint="enter"
                   />
                   {items.length > 2 && (
-                    <Button variant="quiet" className="cf-x" aria-label={`Remove ${questionType === "LIST" ? "item" : "step"} ${i + 1}`} onClick={() => setItems(items.filter((_, j) => j !== i))}>
+                    <Button variant="quiet" className="cf-x" aria-label={`Remove ${questionType === "LIST" ? "item" : "step"} ${i + 1}`} onClick={(e) => {
+                      setItems(items.filter((_, j) => j !== i));
+                      keepFocus(e);
+                    }}>
                       <Icon name="x" />
                     </Button>
                   )}
                 </div>
               );
             })}
-            <Button variant="quiet" icon="plus" className="cf-add" onClick={() => addRow(questionType === "LIST" ? setListItems : setOrderItems, questionType === "LIST" ? listItems : orderItems)}>
+            <Button variant="quiet" icon="plus" className="cf-add" data-add="" onClick={() => addRow(questionType === "LIST" ? setListItems : setOrderItems, questionType === "LIST" ? listItems : orderItems)}>
               Add {questionType === "LIST" ? "item" : "step"}
             </Button>
           </fieldset>
@@ -1292,7 +1416,8 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
                   variant="quiet"
                   className="cf-x"
                   aria-label={`Remove option ${i + 1}`}
-                  onClick={() => {
+                  onClick={(e) => {
+                    keepFocus(e);
                     setOptions((prev) => prev.filter((_, idx) => idx !== i));
                     setCorrectIndex((c) => (c >= i && c > 0 ? c - 1 : c));
                     setGeneratedIndices((prev) => new Set([...prev].flatMap((j) => (j === i ? [] : j > i ? j - 1 : j))));
@@ -1305,7 +1430,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           ))}
           {hintBar("options")}
           <div className="cf-acts">
-            <Button variant="quiet" icon="plus" className="cf-add" onClick={() => setOptions((prev) => [...prev, ""])}>
+            <Button variant="quiet" icon="plus" className="cf-add" data-add="" onClick={() => setOptions((prev) => [...prev, ""])}>
               Add option
             </Button>
             {/* The model is better than the author at wrong options that look right. Everything it
@@ -1319,7 +1444,11 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
               {distractorsPending ? "Writing…" : "Suggest wrong ones"}
             </Button>
           </div>
-          {distractorError && <p className="st-error">{distractorError}</p>}
+          {distractorError && (
+            <p className="st-error" role="alert">
+              {distractorError}
+            </p>
+          )}
           {generatedIndices.size > 0 && !distractorError && <p className="st-hint">Read the {generatedIndices.size} dashed ones before creating.</p>}
         </fieldset>
       )}
@@ -1381,7 +1510,6 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
                       setFieldId(e.target.value);
                       // Domains belong to a Field: a carried-over choice would point at one it doesn't own.
                       setDomainId(AUTO_DOMAIN);
-                      setPreview(null);
                     }}
                   >
                     <option value={AUTO_FIELD}>{preview?.routedField ? `${preview.routedField.fieldName} (guess)` : "Guess it"}</option>
@@ -1468,15 +1596,28 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
                       maxLength={VARIANT_MAX_CHARS}
                       onChange={(e) => setAt(e.target.value)}
                       {...(questionType === "FORMULA" ? {} : prose(setAt, "wordings"))}
+                      onKeyDown={(e) => {
+                        if (questionType !== "FORMULA") completeBind.onKeyDown(e);
+                        if (!e.defaultPrevented) onRowKeyDown(e);
+                      }}
+                      data-add-list="WORDING"
+                      data-add-row={i}
+                      enterKeyHint="enter"
                     />
-                    <Button variant="quiet" className="cf-x" aria-label={`Remove wording ${i + 2}`} onClick={() => setVariants((list) => list.filter((_, j) => j !== i))}>
+                    <Button variant="quiet" className="cf-x" aria-label={`Remove wording ${i + 2}`} onClick={(e) => {
+                      setVariants((list) => list.filter((_, j) => j !== i));
+                      keepFocus(e);
+                    }}>
                       <Icon name="x" />
                     </Button>
                   </div>
                 );
               })}
               {variants.length < VARIANTS_MAX && (
-                <Button variant="quiet" icon="plus" className="cf-add" onClick={() => setVariants((list) => [...list, ""])}>
+                <Button variant="quiet" icon="plus" className="cf-add" data-add="" onClick={(e) => {
+                  setVariants((list) => [...list, ""]);
+                  keepFocus(e);
+                }}>
                   Add a wording
                 </Button>
               )}
@@ -1582,6 +1723,7 @@ function LabelledInput({
   placeholder,
   mono,
   inputMode,
+  problem = null,
 }: {
   label: string;
   value: string;
@@ -1589,6 +1731,8 @@ function LabelledInput({
   placeholder?: string;
   mono?: boolean;
   inputMode?: "decimal" | "text";
+  /** Why what is typed can't be used, said under the field. */
+  problem?: string | null;
 }): ReactNode {
   const id = useId();
   return (
@@ -1604,7 +1748,14 @@ function LabelledInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-invalid={problem ? true : undefined}
+        aria-describedby={problem ? `${id}-p` : undefined}
       />
+      {problem && (
+        <p className="st-error" id={`${id}-p`} role="alert">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }

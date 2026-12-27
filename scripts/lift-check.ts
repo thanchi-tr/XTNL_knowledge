@@ -68,7 +68,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Prisma } from "@prisma/client";
 import { LIFE_TZ, addDays, dateColumn, zonedToInstant, type DayKey } from "../src/lib/life-day";
 import { KG_PER_LB } from "../src/lib/weight";
-import { LIFT_LOGGER_READY, SESSION_RECORD_COPY, sessionLoggedLineOf } from "../src/lib/exercise";
+import { LIFT_LOGGER_READY, SESSION_RECORD_COPY, asSessionView, sessionLoggedLineOf } from "../src/lib/exercise";
 import {
   REST_SEC,
   defaultRestOf,
@@ -185,6 +185,7 @@ import {
   isMissingTrainingTable,
   loadLiftView,
   logSetCore,
+  readLiftCore,
   startLiftCore,
   type LiftSetView,
   type TrainingResult,
@@ -192,6 +193,7 @@ import {
 import { deleteSessionCore, loadExerciseView } from "../src/lib/exercise-server";
 import { ExerciseCard, type ExerciseActions } from "../src/components/train/ExerciseCard";
 import { LiftLogger } from "../src/components/train/LiftLogger";
+import { LiftFix } from "../src/components/train/LiftFix";
 import {
   LIFT_COPY,
   bookWith,
@@ -200,6 +202,7 @@ import {
   fixKeepsWeight,
   initialDraftsOf,
   kindGhostOf,
+  liftResolverOf,
   plusDraftOf,
   rowsOf,
   type DraftRow,
@@ -1342,6 +1345,14 @@ async function serverChecks() {
   tables.bodyWeight.push({ id: "bw1", userId: U, day: dateColumn("2026-10-04"), kg: new Prisma.Decimal("80.00"), source: "manual", note: null, measuredAt: at(4, 8), createdAt: at(4, 8), updatedAt: at(4, 8) });
   const mv = await safe(() => createMovementCore(U, { name: "Landmine press", pattern: "PUSH_V", equipment: "BARBELL", primary: ["shoulders"], secondary: ["triceps"] }));
   const dupe = await safe(() => createMovementCore(U, { name: "landmine  PRESS", pattern: "PUSH_V", equipment: "BARBELL", primary: ["shoulders"] }));
+  // A retry whose first answer was lost sends the same movement again: the one it saved is the answer, once.
+  const resent = await safe(() => createMovementCore(U, { name: " Landmine press ", pattern: "PUSH_V", equipment: "BARBELL", primary: ["shoulders"], secondary: ["triceps"] }));
+  const other = await safe(() => createMovementCore(U, { name: "Landmine press", pattern: "PUSH_V", equipment: "BARBELL", primary: ["shoulders"], secondary: ["triceps"], unilateral: true }));
+  check(
+    "the same movement sent again (a lost answer) is answered with the one it saved, and nothing is written twice; with any field changed the name is taken",
+    mv.ok && resent.ok && resent.value.id === mv.value.id && errOfRes(other) === SERVER_COPY.MOVEMENT_TAKEN && tables.userMovement.filter((m) => m.userId === U).length === 1,
+    json([resent, other])
+  );
   const lib = await safe(() => createMovementCore(U, { name: "Bench", pattern: "PUSH_H", equipment: "BARBELL", primary: ["chest"] }));
   check("a movement of the user's own: a 'u:' key; the same name again refused; a library name refused", mv.ok && mv.value.key === `u:${mv.value.id}` && !mv.value.archived && !dupe.ok && /already/.test(errOfRes(dupe) ?? "") && !lib.ok, json([mv, dupe, lib]));
   for (let i = 0; i < MOVEMENTS_MAX; i++) tables.userMovement.push({ id: `flood${i}`, userId: "u-flood", name: `M ${i}`, normName: `m ${i}`, pattern: "ISOLATION", equipment: "MACHINE", primaryMuscles: ["chest"], secondaryMuscles: [], load: "EXT", archivedAt: null });
@@ -1762,6 +1773,72 @@ async function serverChecks() {
     );
   }
 
+  // A weigh-in after the pull-ups: the day's first reading reaches the open lift's bodyweight movements, once.
+  {
+    const BU = "u-weigh";
+    const s1 = must(await safe(() => startLiftCore(BU, { clientId: "bw-1" }, step(at(24, 18)))), "bw start");
+    const pull1 = must(await safe(() => addEntryCore(BU, { sessionId: s1.session.id, movementKey: "pull_up" }, step(at(24, 18, 1)))), "bw entry");
+    must(await safe(() => logSetCore(BU, { entryId: pull1.entry.id, clientId: "bw-s1", reps: 8 }, step(at(24, 18, 5)))), "bw set");
+    const none = tables.exerciseEntry.find((x) => x.id === pull1.entry.id)?.bodyKg ?? null;
+    tables.bodyWeight.push({ id: "bw-late", userId: BU, day: dateColumn("2026-10-24"), kg: new Prisma.Decimal("80.00"), source: "manual", note: null, measuredAt: at(24, 18, 6), createdAt: at(24, 18, 6), updatedAt: at(24, 18, 6) });
+    invalidateAll();
+    const shown = (await safe(() => loadLiftView(BU, step(at(24, 18, 7))))).open?.entries[0]?.bodyKg;
+    const second = must(await safe(() => logSetCore(BU, { entryId: pull1.entry.id, clientId: "bw-s2", weightKg: 10, reps: 6 }, step(at(24, 18, 9)))), "bw set 2");
+    const held = tables.exerciseEntry.find((x) => x.id === pull1.entry.id)?.bodyKg;
+    const done = must(await safe(() => finishLiftCore(BU, { sessionId: s1.session.id }, step(at(24, 18, 20)))), "bw finish");
+    // The other way: weighed in only between the last set and Finish; and a lift already finished, which never changes.
+    const DU2 = "u-weigh-2";
+    const s2 = must(await safe(() => startLiftCore(DU2, { clientId: "bw-2" }, step(at(24, 18)))), "bw2 start");
+    const pull2 = must(await safe(() => addEntryCore(DU2, { sessionId: s2.session.id, movementKey: "pull_up" }, step(at(24, 18, 1)))), "bw2 entry");
+    must(await safe(() => logSetCore(DU2, { entryId: pull2.entry.id, clientId: "bw2-s1", reps: 8 }, step(at(24, 18, 5)))), "bw2 set");
+    const weigh = (day: number) => tables.bodyWeight.push({ id: `bw2-${day}`, userId: DU2, day: dateColumn(`2026-10-${day}`), kg: new Prisma.Decimal("80.00"), source: "manual", note: null, measuredAt: at(day, 18, 6), createdAt: at(day, 18, 6), updatedAt: at(day, 18, 6) });
+    weigh(24);
+    invalidateAll();
+    must(await safe(() => finishLiftCore(DU2, { sessionId: s2.session.id }, step(at(24, 18, 20)))), "bw2 finish");
+    const atFinish = tables.exerciseEntry.find((x) => x.id === pull2.entry.id)?.bodyKg;
+    const e3 = "u-weigh-3";
+    const s3 = must(await safe(() => startLiftCore(e3, { clientId: "bw-3" }, step(at(24, 18)))), "bw3 start");
+    const pull3 = must(await safe(() => addEntryCore(e3, { sessionId: s3.session.id, movementKey: "pull_up" }, step(at(24, 18, 1)))), "bw3 entry");
+    must(await safe(() => logSetCore(e3, { entryId: pull3.entry.id, clientId: "bw3-s1", reps: 8 }, step(at(24, 18, 5)))), "bw3 set");
+    must(await safe(() => finishLiftCore(e3, { sessionId: s3.session.id }, step(at(24, 18, 20)))), "bw3 finish");
+    tables.bodyWeight.push({ id: "bw3", userId: e3, day: dateColumn("2026-10-24"), kg: new Prisma.Decimal("80.00"), source: "manual", note: null, measuredAt: at(24, 19), createdAt: at(24, 19), updatedAt: at(24, 19) });
+    invalidateAll();
+    must(await safe(() => finishLiftCore(e3, { sessionId: s3.session.id }, step(at(24, 19, 1)))), "bw3 replay");
+    const after = tables.exerciseEntry.find((x) => x.id === pull3.entry.id)?.bodyKg ?? null;
+    eq(
+      "a weigh-in made after the pull-ups counts: none at first, then the page shows 80, the next set keeps it and Finish does if no set followed; a lift already finished never changes",
+      [none, shown, second.set.weightKg, Number(held), done.summary.entries[0]?.reps, Number(atFinish), after],
+      [null, 80, 10, 80, 14, 80, null]
+    );
+  }
+
+  // A ✓ whose answer was lost, changed, then tapped again: the page's retry corrects the set; a phone's resend never does.
+  {
+    const RU = "u-revise";
+    const s = must(await safe(() => startLiftCore(RU, { clientId: "rv-1" }, step(at(25, 18)))), "rv start");
+    const e = must(await safe(() => addEntryCore(RU, { sessionId: s.session.id, movementKey: "bench_press" }, step(at(25, 18, 1)))), "rv entry");
+    const first = must(await safe(() => logSetCore(RU, { entryId: e.entry.id, clientId: "rv-s1", weightKg: 60, reps: 5 }, step(at(25, 18, 5)))), "rv set");
+    const phone = must(await safe(() => logSetCore(RU, { entryId: e.entry.id, clientId: "rv-s1", weightKg: 65, reps: 5 }, step(at(25, 18, 6)))), "rv phone");
+    const retry = must(await safe(() => logSetCore(RU, { entryId: e.entry.id, clientId: "rv-s1", weightKg: 65, reps: 5, revise: true }, step(at(25, 18, 7)))), "rv retry");
+    const rows = tables.exerciseSet.filter((x) => x.userId === RU);
+    eq(
+      "a set resent with other figures: the phone's resend answers what is stored (60) and writes nothing; the page's retry (revise) corrects that one set to what the row says (65), never a second set",
+      [phone.set.weightKg, retry.set.id === first.set.id, retry.set.weightKg, rows.length, Number(rows[0]?.weightKg)],
+      [60, true, 65, 1, 65]
+    );
+    const openRead = await safe(() => readLiftCore(RU, s.session.id));
+    must(await safe(() => finishLiftCore(RU, { sessionId: s.session.id }, step(at(25, 18, 20)))), "rv finish");
+    const lateRetry = await safe(() => logSetCore(RU, { entryId: e.entry.id, clientId: "rv-s1", weightKg: 70, reps: 5, revise: true }, step(at(25, 18, 25))));
+    const read1 = await safe(() => readLiftCore(RU, s.session.id));
+    const other = await safe(() => readLiftCore("u-someone", s.session.id));
+    const odd = await safe(() => readLiftCore(RU, "../x"));
+    eq(
+      "readLift: a finished lift's sets for 'Fix sets' (only its own user's; an open one is fixed in the logger); a retry after Finish changes nothing",
+      [openRead, read1.ok && read1.value.entries.map((x) => [x.movementKey, x.sets.map((y) => y.weightKg)]), other, odd, lateRetry.ok && lateRetry.value.set.weightKg],
+      [{ ok: false, error: SERVER_COPY.STILL_OPEN }, [["bench_press", [65]]], { ok: false, error: SERVER_COPY.NO_LIFT }, { ok: false, error: SERVER_COPY.NO_LIFT }, 65]
+    );
+  }
+
   // Refusals before any call.
   calls.length = 0;
   const t9 = at(31, 19);
@@ -1818,6 +1895,13 @@ async function serverChecks() {
     !boom.v.ready && boom.v.failed === true && boom.errors[1] === "Couldn't save that. Try again." && logged.length > loggedBefore && threw === 0,
     json(boom)
   );
+  // A failed read is never kept: the next load, with no write between, reads again.
+  faults.set("exerciseSet.findMany", () => new Error("boom"));
+  invalidateAll();
+  const downView = await safe(() => loadLiftView("u-blip", step(at(31, 17, 10))));
+  faults.clear();
+  const upView = await safe(() => loadLiftView("u-blip", step(at(31, 17, 10))));
+  check("a lift view that failed is not cached: the next load is ready", downView.failed === true && upView.ready && upView.failed == null, json([downView, upView]));
   const fc = must(await safe(() => startLiftCore("u-check", { clientId: "chk-1" }, step(at(31, 18)))), "start check");
   const fce = must(await safe(() => addEntryCore("u-check", { sessionId: fc.session.id, movementKey: "bench_press" }, step(at(31, 18)))), "entry check");
   faults.set("exerciseSet.create", () => new Error('new row for relation "ExerciseSet" violates check constraint "ExerciseSet_reps_check" (23514)'));
@@ -1875,6 +1959,7 @@ const LIFT_FILES = [
   "src/components/train/LiftRecords.tsx",
   "src/components/train/LiftWeek.tsx",
   "src/components/train/LiftFinish.tsx",
+  "src/components/train/LiftFix.tsx",
   "src/components/train/lift-model.ts",
 ];
 const serverSrc = read("src/lib/training-server.ts");
@@ -1966,6 +2051,7 @@ const serverDecls = declsOf(serverSrc);
     startLift: "startLiftCore",
     addLiftEntry: "addEntryCore",
     removeLiftEntry: "deleteEntryCore",
+    readLift: "readLiftCore",
     logLiftSet: "logSetCore",
     confirmLiftSet: "confirmSetCore",
     editLiftSet: "editSetCore",
@@ -1980,8 +2066,8 @@ const serverDecls = declsOf(serverSrc);
     return !new RegExp(`return run\\(\\s*"${a}",`).test(b) || (b.match(/\b\w+Core\(/g) ?? []).join() !== `${core}(`;
   });
   check(
-    "the actions: 'use server', each in the house run() calling its one core (finishLift the moments wrapper), confirmLiftSet re-rendering nothing; nothing else imported that pays",
-    actions.startsWith('"use server";') && off.length === 0 && /\{ refresh: false \}/.test(ad.get("confirmLiftSet") ?? "") && json(importsOf(codeOf(actions), "src/app/actions/training.ts").filter((i) => i.names.length > 0).map((i) => i.spec)) === json(["next/cache", "@/lib/user", "@/lib/training-server"]),
+    "the actions: 'use server', each in the house run() calling its one core (finishLift the moments wrapper), confirmLiftSet and readLift re-rendering nothing; nothing else imported that pays",
+    actions.startsWith('"use server";') && off.length === 0 && /\{ refresh: false \}/.test(ad.get("confirmLiftSet") ?? "") && /\{ refresh: false \}/.test(ad.get("readLift") ?? "") && json(importsOf(codeOf(actions), "src/app/actions/training.ts").filter((i) => i.names.length > 0).map((i) => i.spec)) === json(["next/cache", "@/lib/user", "@/lib/training-server"]),
     off.map(([a]) => a).join(", ")
   );
   const client = LIFT_FILES.filter((f) => f.startsWith("src/components/"));
@@ -1997,21 +2083,22 @@ const serverDecls = declsOf(serverSrc);
 }
 {
   // The walk's pay, byte for byte: the same digests training-check pins (HEAD cf4d297), for the declarations a lift's
-  // delete, list and "Counts as" sit beside. Re-pin one only when a walk's pay is meant to change.
+  // delete, list and "Counts as" sit beside. Re-pin one only when a walk's pay is meant to change
+  // (re-pinned 2026-12-28 with training-check's: the walk's save key and the delete's own failure words; the pay stands).
   const WALK: Record<string, Record<string, string>> = {
     "src/lib/exercise-server.ts": {
-      logWalkCore: "bf738e1780daac65",
+      logWalkCore: "ff6589683dc312fc",
       logWalkMomentsCore: "78d2809b2050a253",
       readLiveWalks: "f64b58308f745208",
       linkWalk: "a0581d87276aab07",
       payOnce: "e806af286ca77bd8",
       payWalkCore: "52142aa8abc8d17b",
-      deleteRecord: "ed82143c033d444c",
-      deleteExerciseCore: "5c01838be5c56f2c",
+      deleteRecord: "eab3cbe3faf88095",
+      deleteExerciseCore: "04cb830d366392b1",
       createIngested: "5d43c33c0cebcd6e",
     },
     "src/lib/momentum.ts": { sessionWeights: "62c6bc9cacb5f386", exerciseDayRaw: "bc8ac67bfd826b29", sessionRaw: "9af1852e6162ca62", walkSessionRaw: "33e91027a427abe0", walkPaysOn: "92cf372b002fd4dc" },
-    "src/app/actions/exercise.ts": { logWalk: "13f0e435f1ddd13f", deleteExercise: "5ac723a11aeb68c4" },
+    "src/app/actions/exercise.ts": { logWalk: "deda4411cab48960", deleteExercise: "5ac723a11aeb68c4" },
   };
   const moved = Object.entries(WALK).flatMap(([f, ds]) => {
     const d = declsOf(read(f));
@@ -2021,7 +2108,7 @@ const serverDecls = declsOf(serverSrc);
   const card = read("src/components/train/ExerciseCard.tsx");
   const atSubmit = card.indexOf("function submit(e: FormEvent<HTMLFormElement>) {");
   const submit = atSubmit < 0 ? "" : card.slice(atSubmit, card.indexOf("\n  }\n", atSubmit) + 4);
-  check("…and ExerciseCard's walk submit (its one mark, its T2/T3 queue) as it was, with the logger beside it", sha(submit) === "60759fe304d9c55e", sha(submit));
+  check("…and ExerciseCard's walk submit (its one mark, its T2/T3 queue) as it was, with the logger beside it", sha(submit) === "bf12ff96e49bf7c4", sha(submit));
 }
 
 // ── §15 The UI ────────────────────────────────────────────────────────────
@@ -2235,7 +2322,7 @@ function uiChecks() {
   const timerTree = treeOf(logger.timer);
   const doneButtons = findAll(timerTree, (n) => n.classes.includes("wt-lift-done") || n.classes.includes("wt-lift-chip") || (n.tag === "input" && n.classes.includes("wt-lift-in")));
   // ✓ (log) reads no timer: it only starts the next rest (setTimer), whatever is counting.
-  const logAt = loggerSrc.indexOf("function log(e: LiftEntryView, key: string) {");
+  const logAt = loggerSrc.indexOf("function log(e: LiftEntryView, key: string, ");
   const logBody = logAt < 0 ? "" : loggerSrc.slice(logAt, loggerSrc.indexOf("\n  function plus(", logAt));
   check(
     "…and never blocks: in the timer fixture ('Rest 2:34', 'of 3:00', Skip) every row's chip, field and ✓ stays usable, nothing is a dialog or modal; ✓ never waits on the timer (it reads none, it starts the next rest), and the timer sets no busy state",
@@ -2290,9 +2377,9 @@ function uiChecks() {
   check("fixtures save nothing: drawing every state called no action", uiCalls.length === 0, uiCalls.join(", "));
   const page = code("src/app/train/exercise/page.tsx");
   check(
-    "the page reads loadLiftView in the same wave and hands the logger its ten actions (archiving a movement is not on the page yet)",
+    "the page reads loadLiftView in the same wave and hands the logger its ten actions and 'Fix sets' its read (archiving a movement is not on the page yet)",
     /const \[view, lift\] = await Promise\.all\(\[loadExerciseView\(userId, now, \{ momentum: true \}\), loadLiftView\(userId, now\), settleMomentum\(userId\)\]\);/.test(page) &&
-      /liftActions=\{\{ startLift, addLiftEntry, removeLiftEntry, logLiftSet, confirmLiftSet, editLiftSet, deleteLiftSet, finishLift, discardLift, createMovement \}\}/.test(page)
+      /liftActions=\{\{ startLift, addLiftEntry, removeLiftEntry, logLiftSet, confirmLiftSet, editLiftSet, deleteLiftSet, finishLift, discardLift, createMovement, readLift \}\}/.test(page)
   );
   // The review's fixes on the page.
   const draw = (k: LiftFixtureName, over: Partial<NonNullable<LiftFixture["initial"]["lift"]>>) =>
@@ -2301,6 +2388,8 @@ function uiChecks() {
   const loggerRaw = read("src/components/train/LiftLogger.tsx");
   const setRowRaw = read("src/components/train/SetRow.tsx");
   const finishRaw = read("src/components/train/LiftFinish.tsx");
+  const modelRaw = read("src/components/train/lift-model.ts");
+  const fixRaw = read("src/components/train/LiftFix.tsx");
   {
     // One Keep answers its own movement's jumps only: the bench row still asks after a squat's Keep of a heavier jump.
     const [setId, asked] = Object.entries(LIFT_FIXTURES.jump.initial.lift?.book?.jumps ?? {})[0] ?? [];
@@ -2412,7 +2501,55 @@ function uiChecks() {
     "'add movement' sends its place (a retry after a lost answer is the server's replay, never a second movement); a place taken by one this page hasn't seen is retried once at the next place; the page's words are the server's",
     /actions\.addLiftEntry\(\{ sessionId, movementKey, \.\.\.\(ord != null \? \{ ord \} : \{\}\) \}\)/.test(loggerRaw) && /first\.error === LIFT_COPY\.ENTRY_TAKEN \? await call\(\(\) => actions\.addLiftEntry\(\{ sessionId, movementKey \}\)\)/.test(loggerRaw) && LIFT_COPY.ENTRY_TAKEN === SERVER_COPY.ENTRY_TAKEN
   );
-  check("Fix keeps a weight left as it showed it (fixKeepsWeight: the stored kg stand, never 100.02 for an lb user's untouched 100)", /const keep = fixKeepsWeight\(fix\.weight, set, unit\)/.test(loggerRaw) && /\.\.\.\(keep \? \{ weightKg: set\.weightKg \} : \{\}\)/.test(loggerRaw));
+  check("Fix keeps a weight left as it showed it (fixKeepsWeight: the stored kg stand, never 100.02 for an lb user's untouched 100)", /const keep = fixKeepsWeight\(fix\.weight, set, unit\)/.test(modelRaw) && /\.\.\.\(keep \? \{ weightKg: set\.weightKg \} : \{\}\)/.test(modelRaw) && /\bfixChangeOf\(/.test(loggerRaw) && /\bfixChangeOf\(/.test(fixRaw));
+  // "Fix sets": a finished lift's own sets, from its row and its summary, never by deleting the lift.
+  {
+    const cardRaw = codeOf(read("src/components/train/ExerciseCard.tsx"));
+    const own = asSessionView({ id: "lift-own", day: LIFT_FIXTURES.ghosts.lift.today, kind: "LIFT", angleDeg: 0, distanceKm: 0, durationMin: 50, note: null, label: "Push day", startedAt: "2026-10-25T08:00:00.000Z", endedAt: "2026-10-25T08:50:00.000Z", clientId: "k-own" });
+    const listOf = (s: typeof own, ready = true) =>
+      renderToStaticMarkup(createElement(ExerciseCard, { view: { ...LIFT_FIXTURES.ghosts.view, sessions: [s] }, actions: FAKE_EX, lift: ready ? LIFT_FIXTURES.ghosts.lift : { ...LIFT_FIXTURES.ghosts.lift, ready: false }, liftActions: FAKE_LIFT }));
+    const run = asSessionView({ ...own, id: "run-own", kind: "RUN", distanceKm: 5, durationMin: 27, label: null });
+    eq(
+      "a finished lift's row in Recent sessions offers 'Fix sets'; a lift Health Connect brought in, a run, and a database without the lift's tables do not",
+      [own, asSessionView({ ...own, clientId: "hc:a1" }), run].map((s) => buttonsNamed(listOf(s), LIFT_COPY.FIX_SETS).length).concat(buttonsNamed(listOf(own, false), LIFT_COPY.FIX_SETS).length),
+      [1, 0, 0, 0]
+    );
+    check("…named for its lift, closed until it is tapped, a 44 px button", /aria-expanded="false"/.test(buttonsNamed(listOf(own), LIFT_COPY.FIX_SETS)[0] ?? "") && /aria-label="Fix sets: Push day, /.test(buttonsNamed(listOf(own), LIFT_COPY.FIX_SETS)[0] ?? "") && /\.btn\.wt-ex-fix \{[^}]*min-height: 44px/.test(read("src/components/train/train.css")));
+    const resolve = liftResolverOf(LIFT_FIXTURES.timer.lift.movements);
+    const open = LIFT_FIXTURES.timer.lift.open;
+    const drawn = open ? renderToStaticMarkup(createElement(LiftFix, { sessionId: open.id, unit: "kg", resolve, readLift: FAKE_LIFT.readLift!, actions: FAKE_LIFT, initial: open })) : "";
+    const sets = open?.entries.reduce((n, e) => n + e.sets.length, 0) ?? 0;
+    check(`the panel draws every set (${sets}) as the logger's own row, each opened by its ✓ or its figure, its kind by its chip`, sets > 0 && (drawn.match(/Fix it"/g) ?? []).length >= sets && !/\bXP\b|\bPaid\b/.test(textOf(drawn)), String((drawn.match(/Fix it"/g) ?? []).length));
+    check("…a set is deleted only on the second tap, and a tap elsewhere takes the Sure? back; every write goes through reach", /if \(!fix\.armed\) \{\s*setFix\(\{ \.\.\.fix, armed: true \}\);\s*return;/.test(fixRaw) && /onBlur=\{\(\) => setFix\(\(f\) => \(f\?\.armed \? \{ \.\.\.f, armed: false \} : f\)\)\}/.test(fixRaw) && !/await (?!reach\()/.test(codeOf(fixRaw)));
+    check("the summary's 'Fix sets' reads the lift again after a change", /<LiftFix\b/.test(loggerRaw) && /onChanged=\{readSummaryAgain\}/.test(loggerRaw) && /<LiftFix\b/.test(cardRaw));
+    eq(
+      "the page knows a lift that closed, was discarded, was finished or is gone by the server's own words",
+      [LIFT_COPY.LEFT_OPEN, LIFT_COPY.LEFT_EMPTY, LIFT_COPY.FINISHED, LIFT_COPY.GONE, LIFT_COPY.DISCARD_FINISHED],
+      [SERVER_COPY.CLOSED, SERVER_COPY.DISCARDED_STALE, SERVER_COPY.FINISHED, SERVER_COPY.NO_LIFT, SERVER_COPY.DISCARD_FINISHED]
+    );
+    const fnOf = (name: string) => {
+      const at = loggerRaw.indexOf(`  function ${name}(`);
+      return at < 0 ? "" : loggerRaw.slice(at, loggerRaw.indexOf("\n  }\n", at));
+    };
+    check(
+      "Discard on a lift finished elsewhere leaves it, and the page is read again, so the list it points to has it",
+      /LIFT_COPY\.GONE, LIFT_COPY\.DISCARD_FINISHED\]\)/.test(loggerRaw) && /if \(!leftOver\(res\.error, sessionId\)\) setError\(res\.error\);/.test(fnOf("discard"))
+    );
+    check(
+      "the summary's Keep or Confirm counts as answered only once Finish took it (after a lost answer it can be tapped again), and a row's Keep that failed asks again",
+      fnOf("answerHeld").indexOf("setBook(") > fnOf("answerHeld").indexOf("if (!res.ok)") && (fnOf("answerHeld").match(/setBook\(/g) ?? []).length === 1 && /if \(!res\.ok\) \{[^}]*answers: omit\(b\.answers, set\.id\)/.test(fnOf("keep"))
+    );
+    check(
+      "a movement saved but not added opens the list on it (saving the form again would say its name is taken); a name taken unseen re-renders the page",
+      /if \(added\) return;[\s\S]*setPicker\(\(p\) => \(p \? \{ query: made\.name \} : p\)\);/.test(fnOf("createAndAdd")) && /key=\{picker\.query \?\? ""\}/.test(loggerRaw) &&
+        /if \(res\.ok \? opts\.refresh !== false : res\.error === opts\.refreshOn\) refresh\(\);/.test(read("src/app/actions/training.ts")) && /\{ refreshOn: LIFT_COPY\.MOVEMENT_TAKEN \}/.test(read("src/app/actions/training.ts"))
+    );
+    // The sessions' read failed, the lift's did not: the logger is there, with its lift, and nothing says "none yet".
+    const half = renderToStaticMarkup(createElement(ExerciseCard, { view: { ...LIFT_FIXTURES.timer.view, sessions: [], ready: false, kindsReady: false, failed: true }, actions: FAKE_EX, lift: LIFT_FIXTURES.timer.lift, liftActions: FAKE_LIFT }));
+    check("the sessions' read failed and the lift's did not: the open lift stays on the page", /class="wt-lift"/.test(half) && textOf(half).includes("Couldn't load your sessions.") && !textOf(half).includes("No sessions yet"), textOf(half).slice(0, 300));
+    check("Discard, Take out and Delete set each go back when the focus leaves them (no armed button waits for a stray tap)", /onBlur=\{onDisarm\}/.test(finishRaw) && (loggerRaw.match(/onBlur=\{/g) ?? []).length >= 2, String((loggerRaw.match(/onBlur=\{/g) ?? []).length));
+    check("a retry of a ✓ whose answer was lost asks for the set to be corrected (revise), a first ✓ never does", /const revise = d\.clientId != null;/.test(loggerRaw) && /\.\.\.\(revise \? \{ revise: true \} : \{\}\)/.test(loggerRaw));
+  }
   check("the kind menu's Drop and Rest-pause rebuild the row's ghost (kindGhostOf), never a drop at the head's load in one tap", /const ghost = kindGhostOf\(rows\.slice\(0, i\), d\.kind, next\.kind, m, unit, e\.bodyKg, lastOf\(e\.movementKey\), key\);/.test(loggerRaw) && /error: null, \.\.\.ghost \}/.test(loggerRaw));
   check("the records panel says from when a capped history is read ('… lifts with it since 3 Jun 2024')", /with it\{history\?\.since \? ` since \$\{sinceTextOf\(history\.since\)\}` : ""\}/.test(read("src/components/train/LiftRecords.tsx")));
 

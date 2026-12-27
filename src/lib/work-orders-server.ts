@@ -27,6 +27,7 @@ import { prisma } from "./prisma";
 import { dateColumn, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
 import { WORK_BOARD_ARCHIVED, WORK_BOARD_GONE, isBoardId } from "./work-boards";
 import { isRowId, numberKey } from "./customers";
+import { addOnce, onceIdOf } from "./work-once";
 import {
   ORDERS_OFF,
   ORDER_ARCHIVED,
@@ -103,7 +104,8 @@ export interface WorkOrderDb {
   customers(userId: string, boardId: string): Promise<OrderCustomerRef[]>;
   /** An open customer of the tab whose ID is `number`, ignoring case. */
   customerByNumber(userId: string, boardId: string, number: string): Promise<OrderCustomerRef | null>;
-  createOrder(userId: string, boardId: string, f: WorkOrderFields): Promise<WorkOrderRow>;
+  /** Adds it; under `id` when given (work-once.ts), which throws a P2002 when it is taken. */
+  createOrder(userId: string, boardId: string, f: WorkOrderFields, id?: string | null): Promise<WorkOrderRow>;
   /** A kept line only; the number of rows changed. */
   updateOrder(userId: string, id: string, f: Partial<WorkOrderFields>): Promise<number>;
   /** Archives (at) a kept line or restores (null) an archived one; rows changed. */
@@ -133,7 +135,7 @@ export const prismaWorkOrderDb: WorkOrderDb = {
   customers: (userId, boardId) => prisma.customer.findMany({ where: { userId, boardId, archivedAt: null }, select: CUSTOMER_REF, orderBy: { createdAt: "asc" }, take: OPEN_CUSTOMERS_MAX }),
   customerByNumber: (userId, boardId, number) =>
     prisma.customer.findFirst({ where: { userId, boardId, archivedAt: null, number: { equals: number, mode: "insensitive" } }, select: CUSTOMER_REF }),
-  createOrder: (userId, boardId, f) => prisma.workOrder.create({ data: { userId, boardId, ...f }, select: ORDER_SELECT }),
+  createOrder: (userId, boardId, f, id) => prisma.workOrder.create({ data: { id: id ?? undefined, userId, boardId, ...f }, select: ORDER_SELECT }),
   updateOrder: async (userId, id, f) => (await prisma.workOrder.updateMany({ where: { id, userId, archivedAt: null }, data: f })).count,
   setOrderArchived: async (userId, id, at) => (await prisma.workOrder.updateMany({ where: { id, userId, archivedAt: at ? null : { not: null } }, data: { archivedAt: at } })).count,
   todoCount: (userId, boardId) => prisma.workOrder.count({ where: { userId, boardId, archivedAt: null, ordered: false } }),
@@ -177,9 +179,10 @@ const blank = (raw: unknown) => typeof raw !== "string" || raw.trim() === "";
  * The item and date are checked first, then the customer (a newly linked
  * customer fills a blank name and contact), then the name and contact, then
  * the ordered tick (orderedPatch). A field left out of an edit keeps the
- * line's own value (the item is always sent).
+ * line's own value (the item is always sent). `link` is a customer the server
+ * already knows (a deal's): the line is theirs, whatever ID was typed.
  */
-async function fieldsOf(db: WorkOrderDb, userId: string, board: OrdersBoardRow, input: unknown, prev: WorkOrderListRow | null, now: Date): Promise<OrderResult<WorkOrderFields>> {
+async function fieldsOf(db: WorkOrderDb, userId: string, board: OrdersBoardRow, input: unknown, prev: WorkOrderListRow | null, now: Date, link: OrderCustomerRef | null = null): Promise<OrderResult<WorkOrderFields>> {
   const i = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const today = todayKey(now);
 
@@ -194,9 +197,9 @@ async function fieldsOf(db: WorkOrderDb, userId: string, board: OrdersBoardRow, 
 
   // The customer: left out keeps the line's own link (none on an add); the same ID keeps it (even to a customer
   // archived since); a new ID must be an open customer of THIS tab, and fills a blank name and contact.
-  let customerId: string | null = prev?.customerId ?? null;
-  let fill: OrderCustomerRef | null = null;
-  if (has(i, "customer")) {
+  let customerId: string | null = link?.id ?? prev?.customerId ?? null;
+  let fill: OrderCustomerRef | null = link;
+  if (!link && has(i, "customer")) {
     const typed = cleanOrderCustomer(i.customer);
     if (!typed.ok) return fail(typed.error);
     if (typed.value === null) customerId = null;
@@ -245,34 +248,49 @@ export async function setOrdersOnCore(userId: string, boardId: string, on: boole
 
 // ── Lines ──────────────────────────────────────────────────────────────────
 
-/** Adds a line to the tab's list: today as its date unless one is given; ticked, it is stamped ordered now. */
-export async function addOrderCore(userId: string, boardId: string, input: unknown, now: Date = new Date(), db: WorkOrderDb = prismaWorkOrderDb): Promise<OrderResult<{ id: string }>> {
-  const board = await openBoard(db, userId, boardId);
-  if (!board.ok) return fail(board.error);
-  const f = await fieldsOf(db, userId, board.value, input, null, now);
-  if (!f.ok) return fail(f.error);
-  const row = await db.createOrder(userId, boardId, f.value);
-  return ok({ id: row.id });
+export interface AddOrderOptions {
+  /** The sheet's own id for the line (work-once.ts): sent twice, the line is there once. */
+  id?: unknown;
+  /** The customer it is for, when the server knows them already (deals-server createOrderFromDealCore); any typed ID is ignored. */
+  link?: OrderCustomerRef | null;
 }
 
-/** Edits a kept line: name, contact, item, date, the tick, the customer. */
-export async function editOrderCore(userId: string, orderId: string, input: unknown, now: Date = new Date(), db: WorkOrderDb = prismaWorkOrderDb): Promise<OrderResult<{ id: string }>> {
+/** Adds a line to the tab's list: today as its date unless one is given; ticked, it is stamped ordered now. */
+export async function addOrderCore(userId: string, boardId: string, input: unknown, now: Date = new Date(), db: WorkOrderDb = prismaWorkOrderDb, opts: AddOrderOptions = {}): Promise<OrderResult<{ id: string }>> {
+  const board = await openBoard(db, userId, boardId);
+  if (!board.ok) return fail(board.error);
+  const f = await fieldsOf(db, userId, board.value, input, null, now, opts.link);
+  if (!f.ok) return fail(f.error);
+  const own = onceIdOf(opts.id);
+  return addOnce(
+    own,
+    async () => ok({ id: (await db.createOrder(userId, boardId, f.value, own)).id }),
+    (taken) => editOrderCore(userId, taken, input, now, db, opts.link)
+  );
+}
+
+/** Edits a kept line: name, contact, item, date, the tick, the customer (`link`: as addOrderCore's). */
+export async function editOrderCore(userId: string, orderId: string, input: unknown, now: Date = new Date(), db: WorkOrderDb = prismaWorkOrderDb, link: OrderCustomerRef | null = null): Promise<OrderResult<{ id: string }>> {
   const row = await openOrder(db, userId, orderId);
   if (!row.ok) return fail(row.error);
-  const f = await fieldsOf(db, userId, row.value.board, input, row.value, now);
+  const f = await fieldsOf(db, userId, row.value.board, input, row.value, now, link);
   if (!f.ok) return fail(f.error);
   if ((await db.updateOrder(userId, orderId, f.value)) === 0) return fail(ORDER_GONE);
   return ok({ id: orderId });
 }
 
-/** Ticks a line ordered (orderedAt now; today as its date when it had none) or back to order (orderedAt cleared). */
-export async function setOrderedCore(userId: string, orderId: string, ordered: boolean, now: Date = new Date(), db: WorkOrderDb = prismaWorkOrderDb): Promise<OrderResult<{ id: string; ordered: boolean }>> {
+/**
+ * Ticks a line ordered (orderedAt now; today as its date when it had none) or back to order (orderedAt cleared).
+ * `undated` is the tick's Undo on a line that had no date: the date the tick gave it goes too (a date picked since stays).
+ */
+export async function setOrderedCore(userId: string, orderId: string, ordered: boolean, now: Date = new Date(), db: WorkOrderDb = prismaWorkOrderDb, undated: boolean = false): Promise<OrderResult<{ id: string; ordered: boolean }>> {
   const row = await openOrder(db, userId, orderId);
   if (!row.ok) return fail(row.error);
   const want = ordered === true;
   if (row.value.ordered !== want) {
     const prevDate = row.value.date ? keyOfDateColumn(row.value.date) : null;
-    const tick = orderedPatch({ ordered: row.value.ordered, orderedAt: row.value.orderedAt, date: prevDate }, want, now, todayKey(now));
+    const given = undated === true && !want && row.value.orderedAt !== null && prevDate === todayKey(row.value.orderedAt);
+    const tick = orderedPatch({ ordered: row.value.ordered, orderedAt: row.value.orderedAt, date: given ? null : prevDate }, want, now, todayKey(now));
     const patch: Partial<WorkOrderFields> = { ordered: tick.ordered, orderedAt: tick.orderedAt };
     if (tick.date !== prevDate) patch.date = tick.date ? dateColumn(tick.date) : null;
     if ((await db.updateOrder(userId, orderId, patch)) === 0) return fail(ORDER_GONE);

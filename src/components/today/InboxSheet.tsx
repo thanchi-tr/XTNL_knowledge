@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import type { BoardTemplate, InboxChoice } from "@/lib/today-board";
 import { Sheet } from "@/components/ui/Sheet";
 import { ChipButton } from "@/components/ui/Chip";
+import { SheetSay, hasSay } from "./SheetSay";
 
 interface Props {
   open: boolean;
@@ -15,6 +16,9 @@ interface Props {
   onClose: () => void;
   /** The Undo line for a Drop made in this sheet, while it lasts (the dock sits under the scrim). */
   undo?: ReactNode;
+  /** Why the last answer did not save, and what the last one did when it needs words: said here, since the board's card is behind the sheet. */
+  error?: string | null;
+  notice?: string | null;
   /** A work tab's inbox (work-boards.ts): Today, Tomorrow, Anytime or Drop; never an idea draft or a goal's step. */
   work?: boolean;
 }
@@ -41,9 +45,9 @@ const noteHref = (templateId: string): string => `/library/${encodeURIComponent(
  * two: Open (its Library page) and Drop. The kit's Sheet: a bottom sheet on a phone (thumb
  * reach), a right drawer from 600; the app's one Escape stack, a focus
  * trap, focus back to the opener. Drop is undoable for ten seconds, in the
- * sheet.
+ * sheet. A failure is said there too, in the footer, beside the tap.
  */
-export function InboxSheet({ open, items, goals, busy, onClarify, onClose, undo, work = false }: Props) {
+export function InboxSheet({ open, items, goals, busy, onClarify, onClose, undo, error = null, notice = null, work = false }: Props) {
   const [pickingGoalFor, setPickingGoalFor] = useState<string | null>(null);
   const choices = work ? CHOICES.filter((c) => c.choice !== "idea") : CHOICES;
 
@@ -53,8 +57,14 @@ export function InboxSheet({ open, items, goals, busy, onClarify, onClose, undo,
       onClose={onClose}
       title="Inbox"
       description={items.length === 0 ? "Nothing to sort." : `${items.length} line${items.length === 1 ? "" : "s"} captured on the go.`}
+      footer={
+        hasSay({ error, notice, undo }) ? (
+          <div className="sheet-say-foot">
+            <SheetSay error={error} notice={notice} undo={undo} />
+          </div>
+        ) : undefined
+      }
     >
-      {undo}
       {items.length === 0 ? (
         <p className="t-meta">
           Anything captured with a trailing <span className="t-mono">?</span> lands here to sort later.

@@ -21,7 +21,8 @@
  *
  *   The search      src/lib/customer-search.ts, the one engine (the work header, this list, the sheet's picker)
  *   nextCustomerNumber(numbers)     the next ID to suggest while every ID on the tab is a number
- *   dueCountOf / dueChipText        the scheduled tasks due by tonight per customer (the list's chips)
+ *   endOfDueDay / dueCountOf / dueChipText   the scheduled tasks due by the end of the life day (04:00, as on the
+ *                                   Agenda) per customer, and how many are overdue (the list's chips)
  *   customersHref / customerHref    /today/work/<board>/customers[/<customer>[?task=<task>]] (an old customer task
  *                                   reminder's tap URL: ?task= resolves to its scheduled task)
  *   cleanInfoDetail / cleanRecordedAt / sortInfos / infoRecordedLabel / infoFirstLine   an info's rules
@@ -31,7 +32,7 @@
  * Work, never the game: nothing here (or in the cores) pays XP, writes the
  * ledger or touches the streak.
  */
-import { LIFE_TZ, zonedToInstant } from "./life-day";
+import { LIFE_TZ, dayEndOf, dayKeyOf, todayKey, zonedToInstant } from "./life-day";
 import { WORK_BOARD_PATH, isBoardId } from "./work-boards";
 import type { TaskIcon } from "./task-style";
 import type { CustomerStatus } from "./crm";
@@ -242,6 +243,12 @@ export function nextCustomerNumber(numbers: readonly string[]): string | null {
   return next.length <= CUSTOMER_NUMBER_MAX ? next : null;
 }
 
+/** Whether words typed in the search look like an ID to add: one word that holds a digit ("Smith" is a name); all digits on a tab whose IDs are numbers. */
+export function typedIdOf(typed: string, numeric: boolean): boolean {
+  const s = typed.trim();
+  return numeric ? DIGITS.test(s) : /\d/.test(s) && !/\s/.test(s);
+}
+
 /** Whether `number` is already another kept customer's ID on the tab (ignoring case): the add sheet's early word. */
 export function numberUsed(customers: readonly { id: string; number: string }[], number: string, except?: string | null): boolean {
   const key = numberKey(number);
@@ -287,10 +294,9 @@ export function instantOfLocalInput(value: string, tz: string = LIFE_TZ): Date |
   return new Date(zonedToInstant(y, mo, d, h, tz).getTime() + mi * 60_000);
 }
 
-/** The next local midnight: a task due before it is due today. */
-export function endOfLocalDay(now: Date, tz: string = LIFE_TZ): Date {
-  const w = wallClockOf(now, tz);
-  return zonedToInstant(w.y, w.m, w.d + 1, 0, tz);
+/** The end of the life day (04:00, as the Agenda reads it): a task due before it is due today, or overdue. */
+export function endOfDueDay(now: Date, tz: string = LIFE_TZ): Date {
+  return dayEndOf(todayKey(now, tz), tz);
 }
 
 const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -342,20 +348,25 @@ export function infoLooksLong(detail: string): boolean {
 
 // ── Their scheduled tasks due today (the list's chips) ─────────────────────
 
-/** Open scheduled tasks due by the end of today (overdue included), and how many of them are overdue. */
+/** Open scheduled tasks due by the end of the life day (overdue included), and how many of them are overdue. */
 export interface DueCount {
   due: number;
   overdue: number;
 }
 
-export function dueCountOf(dueAts: readonly Date[], now: Date, tz: string = LIFE_TZ): DueCount {
-  const end = endOfLocalDay(now, tz).getTime();
+/**
+ * The Agenda's own reading (scheduled-tasks.ts sectionOfTask, which this file cannot import: it imports this one): a
+ * timed task is overdue once its time has passed, an all-day one (kept at 09:00) only once its day has ended.
+ */
+export function dueCountOf(tasks: readonly { dueAt: Date; allDay: boolean }[], now: Date, tz: string = LIFE_TZ): DueCount {
+  const end = endOfDueDay(now, tz).getTime();
+  const today = todayKey(now, tz);
   let due = 0;
   let overdue = 0;
-  for (const d of dueAts) {
-    if (d.getTime() >= end) continue;
+  for (const t of tasks) {
+    if (t.dueAt.getTime() >= end) continue;
     due++;
-    if (d.getTime() < now.getTime()) overdue++;
+    if (t.allDay ? dayKeyOf(t.dueAt, tz) < today : t.dueAt.getTime() < now.getTime()) overdue++;
   }
   return { due, overdue };
 }

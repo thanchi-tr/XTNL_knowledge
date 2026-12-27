@@ -4,6 +4,7 @@
  *
  *   editStateOf(idea, variants)  the stored idea (and its other wordings) back into the add form's fields (idea-handoff.ts AddContentState)
  *   contentOfAddState(state)     the fields → IdeaContent, or null while incomplete (the add form uses it too)
+ *   plainNumber(text)            a typed Value or Tolerance as one number, or null when it isn't one
  *   switchEditFormat(state, to)  a format change that carries the prompt (and items, answer) across
  *   cleanEditContent(raw)        the server's check of what the browser sent: trimmed, or the reason it can't be saved
  *   caseSensitiveAfterEdit(...)  the Idea's answerCaseSensitive after the edit
@@ -94,6 +95,29 @@ export function editStateOf(idea: StoredIdea, variants: readonly string[] = []):
   }
 }
 
+/** What a Value or Tolerance that is not one plain number is told. */
+export const NOT_A_PLAIN_NUMBER = "Write a plain number, like 8849 or 9.81.";
+
+const GROUPED = /^[-+]?\d{1,3}([, \u00a0\u202f])\d{3}(?:\1\d{3})*(?:\.\d+)?$/;
+const PLAIN = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i;
+
+/**
+ * What was typed as one number, or null when it isn't one: "8,849" and "8 849" are 8849, but "9,81", "9.81 m/s" and
+ * "5 to 7" are refused. Reading only the front of them would store an answer nobody wrote.
+ */
+export function plainNumber(text: string): number | null {
+  const typed = text.trim().replace(/^\u2212/, "-");
+  const digits = GROUPED.test(typed) ? typed.replace(/[, \u00a0\u202f]/g, "") : typed;
+  if (!PLAIN.test(digits)) return null;
+  const n = Number(digits);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** What to say beside a number field, or null while it is empty, only just started ("-", "."), or reads as a number. */
+export function plainNumberProblem(text: string): string | null {
+  return /^[-+\u2212]?\.?$/.test(text.trim()) || plainNumber(text) !== null ? null : NOT_A_PLAIN_NUMBER;
+}
+
 /** The fields as IdeaContent: null until the chosen format is complete (the Save and Create buttons wait on it). */
 export function contentOfAddState(s: AddContentState): IdeaContent | null {
   switch (s.type) {
@@ -120,9 +144,9 @@ export function contentOfAddState(s: AddContentState): IdeaContent | null {
       return { type: "ORDER", prompt: s.orderPrompt.trim(), items };
     }
     case "NUMERIC": {
-      const value = Number.parseFloat(s.numericValue);
-      const tolerance = Number.parseFloat(s.numericTolerance || "0");
-      if (!s.numericPrompt.trim() || !Number.isFinite(value) || !Number.isFinite(tolerance)) return null;
+      const value = plainNumber(s.numericValue);
+      const tolerance = s.numericTolerance.trim() ? plainNumber(s.numericTolerance) : 0;
+      if (!s.numericPrompt.trim() || value === null || tolerance === null) return null;
       return { type: "NUMERIC", prompt: s.numericPrompt.trim(), value, tolerance: Math.abs(tolerance), unit: s.numericUnit.trim() || undefined };
     }
     case "MULTI": {
@@ -208,7 +232,7 @@ export function switchEditFormat(s: AddContentState, to: AddFormat): AddContentS
       break;
     case "NUMERIC":
       next.numericPrompt = keep(s.numericPrompt, prompt);
-      if (!s.numericValue.trim() && Number.isFinite(Number.parseFloat(answer))) next.numericValue = answer.trim();
+      if (!s.numericValue.trim() && plainNumber(answer) !== null) next.numericValue = answer.trim();
       break;
     case "CLOZE":
       // A cloze needs its blanks marked by hand; the prompt is a starting point.

@@ -19,30 +19,40 @@ import Link from "next/link";
 import { linkTemplateSkill, skillChoices } from "@/app/actions/competency";
 import type { SkillResult } from "@/lib/competency";
 import type { SkillChoices } from "@/lib/competency-server";
+import { reach } from "@/lib/reach";
 import { SKILLS_PATH } from "@/components/shell/nav";
 import { useSettledPick } from "@/components/ui/useSettledPick";
 
 type Loader = (templateId: string) => Promise<SkillResult<SkillChoices>>;
 type Saver = (templateId: string, competencyId: string | null) => Promise<SkillResult<{ competencyId: string | null }>>;
 
+/** The task's own pick as the page holds it, by id (null: none). */
+function ownPickOf(d: SkillChoices, id: string): SkillChoices["current"] {
+  const c = d.choices.find((x) => x.id === id);
+  return c ? { id: c.id, name: c.name, via: "own" } : null;
+}
+
 export function CompetencyLink({ templateId, load = skillChoices, save = linkTemplateSkill }: { templateId: string; load?: Loader; save?: Saver }) {
   const id = useId();
   const [data, setData] = useState<SkillChoices | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { chosen, pick } = useSettledPick(async (_key, next, latest) => {
-    const res = await save(templateId, next === "" ? null : next);
+    const res = await reach(() => save(templateId, next === "" ? null : next));
     if (!latest()) return;
     if (!res.ok) {
       setError(res.error);
       return;
     }
     // Read again: an unlinked practice falls back to its roadmap's skill.
-    const fresh = await load(templateId);
-    if (latest() && fresh.ok) setData(fresh.value);
+    const fresh = await reach(() => load(templateId));
+    if (!latest()) return;
+    if (fresh.ok) setData(fresh.value);
+    // Saved, but not read back: the pick itself is known, so the select never falls back to the old one.
+    else setData((d) => (d ? { ...d, current: ownPickOf(d, next) } : d));
   });
   useEffect(() => {
     let live = true;
-    load(templateId).then((res) => {
+    void reach(() => load(templateId)).then((res) => {
       if (!live) return;
       if (res.ok) setData(res.value);
       else setError(res.error);

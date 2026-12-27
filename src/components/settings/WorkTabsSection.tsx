@@ -6,9 +6,11 @@
  * task; Restore brings it back, into its own place when that is still free,
  * else the first free one, and only while one is free (at most
  * WORK_BOARD_CAP open): with all three in use the button is off and the row
- * says why. Restore refreshes the route, so the Tasks strip shows the tab at once.
+ * says why. Restore refreshes the route, so the Tasks strip shows the tab at once,
+ * and its row (with the button just tapped) leaves the list: the focus moves to
+ * 'Open it' on the line that says the tab is back.
  */
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { restoreWorkBoard } from "@/app/actions/work-boards";
 import { WORK_BOARD_CAP, workBoardHref, type ArchivedWorkBoard } from "@/lib/work-boards";
@@ -31,9 +33,15 @@ export function WorkTabsSection({ data }: { data: WorkTabsData }) {
   const [error, setError] = useState<{ id: string; text: string } | null>(null);
   const [restored, setRestored] = useState<{ id: string; name: string } | null>(null);
   const [, start] = useTransition();
+  const openRef = useRef<HTMLAnchorElement | null>(null);
   const full = data.open >= WORK_BOARD_CAP;
 
+  useEffect(() => {
+    if (restored) openRef.current?.focus();
+  }, [restored]);
+
   function restore(tab: ArchivedWorkBoard) {
+    if (busy !== null) return;
     setError(null);
     setRestored(null);
     setBusy(tab.id);
@@ -63,7 +71,7 @@ export function WorkTabsSection({ data }: { data: WorkTabsData }) {
               <b>{restored.name} is back</b>
               <span>It is in the Tasks tabs again, with everything it held.</span>
             </div>
-            <Link className="btn btn-quiet" href={workBoardHref(restored.id)}>
+            <Link ref={openRef} className="btn btn-quiet" href={workBoardHref(restored.id)}>
               Open it
             </Link>
           </div>
@@ -87,7 +95,7 @@ export function WorkTabsSection({ data }: { data: WorkTabsData }) {
                   </span>
                 )}
               </div>
-              <Button variant="secondary" onClick={() => restore(tab)} disabled={full || busy !== null} aria-label={`Restore ${tab.name}`}>
+              <Button variant="secondary" onClick={() => restore(tab)} disabled={full} aria-disabled={busy !== null || undefined} aria-label={`Restore ${tab.name}`}>
                 {busy === tab.id ? "Restoring…" : "Restore"}
               </Button>
             </div>

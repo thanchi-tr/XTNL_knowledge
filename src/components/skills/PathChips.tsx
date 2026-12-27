@@ -19,6 +19,7 @@ import { polygonPoints } from "@/components/home/sheet-math";
 import { Icon } from "@/components/ui/Icon";
 import { LIFE_PERKS_PATH, LIFE_PERKS_TITLE } from "@/components/shell/nav";
 import type { PathSummary } from "./ladder";
+import { PathStrip } from "./PathStrip";
 
 /** The Life tab's route (a static segment beside /skills/[attribute]): nav.ts's LIFE_PERKS_PATH. */
 export const LIFE_SKILLS_HREF = LIFE_PERKS_PATH;
@@ -41,7 +42,7 @@ export function AttributeGlyph({ attribute, size = 14, filled = false }: { attri
 export function PathChips({ current, summary, life = momentumLive(todayKey()) }: { current: Attribute | "LIFE"; summary: Record<Attribute, PathSummary>; life?: boolean }) {
   return (
     <nav aria-label="Paths">
-      <ul className="pathchips">
+      <PathStrip current={current}>
         {life && (
           <li>
             <Link href={LIFE_SKILLS_HREF} className="pchip" aria-current={current === "LIFE" ? "page" : undefined} aria-label={LIFE_PERKS_TITLE}>
@@ -67,7 +68,7 @@ export function PathChips({ current, summary, life = momentumLive(todayKey()) }:
             </li>
           );
         })}
-      </ul>
+      </PathStrip>
     </nav>
   );
 }

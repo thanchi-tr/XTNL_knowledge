@@ -96,29 +96,60 @@ export function isResetArchiveReason(reason: string | null | undefined): boolean
   return typeof reason === "string" && reason.startsWith(RESET_ARCHIVE_NOTE);
 }
 
+/**
+ * What the 'Reset complete' list calls each count in ResetSummary.deleted. Every key actions/reset.ts reports has its
+ * words here (shell-check reads that file for them), so the list never shows a code name.
+ */
+export const RESET_DONE_LABEL: Record<string, string> = {
+  ideas: "ideas",
+  enrichments: "idea enrichments",
+  knowledgeEvents: "review and idea records",
+  domains: "topics",
+  fields: "fields",
+  domainAttributes: "topic traits",
+  fieldAttributes: "field traits",
+  snapshots: "field snapshots",
+  fieldStreaks: "field streaks",
+  tasks: "tasks and notes",
+  taskInstances: "task records",
+  restDays: "rest days",
+  activityEvents: "activity events",
+  roadmaps: "roadmaps",
+  roadmapReadings: "roadmap readings",
+  roadmapsArchived: "roadmaps archived",
+  lifeSettings: "life settings",
+  goals: "learning goals",
+  unlockedSkills: "emblems",
+  masteryEntries: "mastery entries",
+  capitalEntries: "capital entries",
+  augments: "augments",
+  activeBoons: "boons",
+  activeDebuffs: "debuffs",
+};
+
 export const RESET_SCOPES: Record<ResetScope, { label: string; phrase: string; blurb: string }> = {
   ideas: {
     label: "Ideas only",
     phrase: "DELETE IDEAS",
     blurb:
-      "Removes every idea and its enrichments, and zeroes each domain's points and level. The reviews, new ideas, attestations and boss fights recorded in your activity history go with them. Fields and domains stay, so the structure you built is still there to file into. It archives your roadmap, since its measures count those cards; its history stays.",
+      "Removes every idea and its enrichments, and zeroes each topic's points and level. The reviews, new ideas, attestations and boss fights recorded in your activity history go with them. Fields and topics stay, so the structure you built is still there to file into. It archives your roadmap, since its measures count those cards; its history stays.",
   },
   knowledge: {
-    label: "Ideas, domains and fields",
+    label: "Ideas, topics and fields",
     phrase: "DELETE KNOWLEDGE",
     blurb:
-      "The above, plus the whole taxonomy and its trait compositions, snapshots and streaks. It archives your roadmap too. Emblems, mastery points, titles and your tasks survive.",
+      "The above, plus every field and topic with their trait compositions, snapshots and streaks. It archives your roadmap too. Emblems, mastery points, titles and your tasks survive.",
   },
   life: {
     label: "Life only",
     phrase: "DELETE LIFE",
     blurb:
-      "Removes every task, habit and goal, their completions and XP, your rest and vacation days, the whole activity history (so the daily streak starts again) and your life settings. It deletes your roadmap and its history. Ideas, the taxonomy, emblems and mastery points are untouched.",
+      "Removes every task, habit and goal, their completions and XP, your rest and vacation days, the whole activity history (so the daily streak starts again) and your life settings. It deletes your roadmap and its history. It also deletes the notes still waiting in Brain, and the tasks on each work tab's Tasks page. Ideas, fields and topics, emblems and mastery points are untouched, and so are your customers and scheduled tasks.",
   },
   everything: {
     label: "Everything, including progression",
     phrase: "DELETE EVERYTHING",
     blurb:
-      "A completely new account: the taxonomy, every idea, every task and the activity history, and all progression — unlocked emblems, the mastery ledger, capital and augments, boss encounters, boons and debuffs. It deletes your roadmap and your learning goals too.",
+      "Removes every field and topic, every idea and note, every task and habit (those on work tabs too), your rest days, the activity history, and all progression: unlocked emblems, the mastery ledger, capital and augments, boss encounters, boons and debuffs. It deletes your roadmap, your learning goals and your life settings too. Places, body records, check-ins, moments, avatar targets, skills and mall rewards stay. So do work tabs with their customers and scheduled tasks, and your theme, sound and notification settings.",
   },
 };

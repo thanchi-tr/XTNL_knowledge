@@ -3,7 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { resetKnowledgeBase } from "@/app/actions/reset";
-import { RESET_ARCHIVE_NOTE, RESET_SCOPES, RESET_SCOPE_ORDER, ROADMAP_RESET_EFFECT, type ResetScope, type ResetSummary } from "@/lib/reset-scopes";
+import { RESET_ARCHIVE_NOTE, RESET_DONE_LABEL, RESET_SCOPES, RESET_SCOPE_ORDER, ROADMAP_RESET_EFFECT, type ResetScope, type ResetSummary } from "@/lib/reset-scopes";
+import { reach } from "@/lib/reach";
+import { useFocusNext } from "@/components/library/focus";
 import { Button } from "@/components/ui/Button";
 import { TypedConfirm } from "@/components/ui/TypedConfirm";
 import { MINUS } from "@/components/ui/format";
@@ -42,8 +44,7 @@ export function roadmapResetLine(scope: ResetScope, counts: Record<string, numbe
     : null;
 }
 
-/** The summary's row for a key (a table's own key otherwise); an archived roadmap is kept, so it shows no minus. */
-const DONE_LABEL: Record<string, string> = { roadmapsArchived: "roadmaps archived" };
+/** An archived roadmap is kept, so its row in the summary shows no minus. */
 const KEPT_KEYS = new Set(["roadmapsArchived"]);
 
 /**
@@ -73,6 +74,8 @@ export function DangerZone({ counts, onReset }: Props) {
   /** The confirm field's text, as typed (never the canonical phrase). */
   const [typed, setTyped] = useState("");
 
+  const focusNext = useFocusNext();
+
   const spec = scope ? RESET_SCOPES[scope] : null;
   const roadmapLine = scope ? roadmapResetLine(scope, counts) : null;
 
@@ -89,12 +92,13 @@ export function DangerZone({ counts, onReset }: Props) {
     setError(null);
     startTransition(async () => {
       // Exactly what was typed: the action decides whether it is the phrase.
-      const res = await resetKnowledgeBase(scope, confirmation);
+      const res = await reach(() => resetKnowledgeBase(scope, confirmation), "The server's answer never came, so some of it may be deleted. Reload to see what is left.");
       if (!res.ok) {
         setError(res.error);
         return;
       }
       setDone(res.value);
+      focusNext("dz-done");
       choose(null);
       router.refresh();
       onReset?.();
@@ -105,7 +109,7 @@ export function DangerZone({ counts, onReset }: Props) {
     const rows = Object.entries(done.deleted).filter(([, n]) => n > 0);
     return (
       <section className="dz-sec" aria-labelledby="dz-done-h" role="status">
-        <h3 id="dz-done-h">Reset complete</h3>
+        <h3 id="dz-done-h" tabIndex={-1} data-focus="dz-done">Reset complete</h3>
         <p className="t-meta">Scope: {RESET_SCOPES[done.scope].label}</p>
         <ul className="dz-list">
           {rows.length === 0 ? (
@@ -113,7 +117,7 @@ export function DangerZone({ counts, onReset }: Props) {
           ) : (
             rows.map(([k, n]) => (
               <li key={k}>
-                <span>{DONE_LABEL[k] ?? k}</span>
+                <span>{RESET_DONE_LABEL[k] ?? k}</span>
                 <span className="t-mono">
                   {KEPT_KEYS.has(k) ? "" : MINUS}
                   {n.toLocaleString("en-GB")}
@@ -123,7 +127,10 @@ export function DangerZone({ counts, onReset }: Props) {
           )}
         </ul>
         <div>
-          <Button variant="secondary" onClick={() => setDone(null)}>
+          <Button variant="secondary" onClick={() => {
+              setDone(null);
+              focusNext("dz-start");
+            }}>
             Done
           </Button>
         </div>
@@ -133,7 +140,7 @@ export function DangerZone({ counts, onReset }: Props) {
 
   return (
     <section className="dz-sec danger" aria-labelledby="dz-h">
-      <h3 id="dz-h">Start fresh</h3>
+      <h3 id="dz-h" tabIndex={-1} data-focus="dz-start">Start fresh</h3>
       <p className="t-meta">Permanent. There is no undo and no backup.</p>
       <p className="dz-counts">
         {[
@@ -145,6 +152,7 @@ export function DangerZone({ counts, onReset }: Props) {
           countOf(counts, "capitalEntries", "capital entry", "capital entries"),
           countOf(counts, "augments", "augment", "augments"),
           countOf(counts, "tasks", "task", "tasks"),
+          countOf(counts, "notes", "note", "notes"),
           countOf(counts, "taskInstances", "task record", "task records"),
           countOf(counts, "activityEvents", "activity event", "activity events"),
           countOf(counts, "roadmaps", "roadmap", "roadmaps"),

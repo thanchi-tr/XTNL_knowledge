@@ -809,9 +809,9 @@ export const OVERRIDE_TYPES: readonly string[] = ["SHORT", "LIST", "CLOZE", "FOR
  * back to cleanStateBefore and its qty), so the pass that follows (applyReviewResult, correct) is judged clean exactly
  * when that answer would have been. A 'retry' row (a re-attempt after the day's lapse) changed nothing, so nothing is
  * put back: the pass that follows relearns the card, as a right retry does. A ward charge a shielded miss spent stays
- * spent. Returns the level the answer was given at.
+ * spent. Returns the level the answer was given at. `counted`: it was already counted as right (the first reply was lost).
  */
-export async function undoMissCore(userId: string, ideaId: string, now: Date = new Date()): Promise<{ ok: true; levelBefore: number } | { ok: false; error: string }> {
+export async function undoMissCore(userId: string, ideaId: string, now: Date = new Date()): Promise<{ ok: true; levelBefore: number } | { ok: false; error: string; counted?: true }> {
   const read = () =>
     Promise.all([
       prisma.idea.findUnique({ where: { id: ideaId }, select: { id: true, level: true, questionType: true, domainId: true, failedAttempts: true } }),
@@ -828,7 +828,12 @@ export async function undoMissCore(userId: string, ideaId: string, now: Date = n
     if (!idea) return { ok: false, error: "That idea no longer exists." };
   }
   const miss = missOf(row);
-  if (!row || !miss) return { ok: false, error: "There's no missed answer on this idea to count as right." };
+  if (!row || !miss) {
+    // Asked again after a lost reply: the first one already took the miss back, and its pass is the latest row.
+    const since = new Date(now.getTime() - OVERRIDE_WINDOW_MS);
+    const counted = row?.detail?.startsWith("advanced") ? await prisma.activityEvent.count({ where: { userId, source: "ADJUST", sourceId: ideaId, detail: { startsWith: "override ·" }, occurredAt: { gte: since } } }) : 0;
+    return counted > 0 ? { ok: false, error: "Already counted as right.", counted: true } : { ok: false, error: "There's no missed answer on this idea to count as right." };
+  }
   if (now.getTime() - row.occurredAt.getTime() > OVERRIDE_WINDOW_MS) return { ok: false, error: "Too late: a miss can be counted as right for 10 minutes after it." };
   const outcome = miss[1];
   const levelBefore = Number(miss[2]);
@@ -851,7 +856,7 @@ export async function undoMissCore(userId: string, ideaId: string, now: Date = n
     if (!isDuplicateActivity(err)) throw err;
     // Taken back once already. If the pass that should have followed never landed, let it land now.
     const passed = await prisma.activityEvent.count({ where: { userId, source: "REVIEW", sourceId: ideaId, detail: { startsWith: "advanced" }, occurredAt: { gte: row.occurredAt } } });
-    return passed > 0 ? { ok: false, error: "Already counted as right." } : { ok: true, levelBefore };
+    return passed > 0 ? { ok: false, error: "Already counted as right.", counted: true } : { ok: true, levelBefore };
   }
   if (restore) await recalculateLeveling(idea.domainId);
   return { ok: true, levelBefore };

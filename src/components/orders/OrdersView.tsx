@@ -32,30 +32,16 @@ import {
   type OrdersBoardView,
 } from "@/lib/work-orders";
 import type { DayKey } from "@/lib/life-day";
+import { reach } from "@/lib/reach";
 import { Button } from "@/components/ui/Button";
 import { Tick } from "@/components/ui/Tick";
 import { pushToast } from "@/components/ui/toast-store";
-import { ORDER_UNREACHABLE, OrderSheet, type OrderFormValue } from "./OrderSheet";
+import { useKeepPlace } from "@/components/work/focus";
+import { undo } from "@/components/work/undo";
+import { OrderSheet, type OrderFormValue } from "./OrderSheet";
 
 /** Lines drawn at once in a filter; "Show more" adds as many again. */
 export const LIST_STEP = 100;
-
-type Result<T> = { ok: true; value: T } | { ok: false; error: string };
-
-async function call<T>(fn: () => Promise<Result<T>>): Promise<Result<T>> {
-  try {
-    return await fn();
-  } catch {
-    return { ok: false, error: ORDER_UNREACHABLE };
-  }
-}
-
-/** A toast's Undo: the reverse write, and a word when it could not be made. */
-function undo(fn: () => Promise<Result<unknown>>) {
-  void call(fn).then((res) => {
-    if (!res.ok) pushToast({ title: "Couldn't undo that", body: res.error });
-  });
-}
 
 /** A line as it reads the moment it is ticked (the server stamps the same: orderedPatch). */
 export function tickedView(o: OrderView, ordered: boolean, at: Date, today: DayKey): OrderView {
@@ -86,7 +72,7 @@ export function OrderWho({ o, showCustomer }: { o: OrderView; showCustomer: bool
   );
 }
 
-function OrderLine({ o, today, showCustomer, onTick, onOpen }: { o: OrderView; today: DayKey; showCustomer: boolean; onTick: () => void; onOpen: () => void }) {
+function OrderLine({ o, today, showCustomer, problem, onTick, onOpen }: { o: OrderView; today: DayKey; showCustomer: boolean; problem: string | null; onTick: () => void; onOpen: () => void }) {
   const overdue = isOrderOverdue(o, today);
   return (
     <li className="ord-row" data-ordered={o.ordered ? "" : undefined} data-overdue={overdue ? "" : undefined}>
@@ -96,6 +82,11 @@ function OrderLine({ o, today, showCustomer, onTick, onOpen }: { o: OrderView; t
         <b className="ord-item">{o.item}</b>
         <OrderWho o={o} showCustomer={showCustomer} />
         <span className="ord-date">{orderDateLabel(o.date, today, o.ordered)}</span>
+        {problem && (
+          <span className="crm-error" role="alert">
+            {problem}
+          </span>
+        )}
       </div>
     </li>
   );
@@ -111,12 +102,14 @@ export function OrdersView({ board, orders, customers, today }: { board: OrdersB
   const [shown, tickShown] = useOptimistic(orders, (list: OrderView[], p: { id: string; ordered: boolean; at: Date }) =>
     sortOrders(list.map((o) => (o.id === p.id ? tickedView(o, p.ordered, p.at, today) : o)))
   );
-  const [error, setError] = useState<string | null>(null);
+  /** Why a tick was refused, said in the line it was on. */
+  const [problem, setProblem] = useState<{ id: string; text: string } | null>(null);
   // The sheet's data stays after it closes, so it slides away (and gives focus back) before the next one replaces it.
   const [sheet, setSheet] = useState<SheetState>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetKey, setSheetKey] = useState(0);
-  const [, start] = useTransition();
+  const [ticking, start] = useTransition();
+  const keepPlace = useKeepPlace(ticking);
 
   const counts = orderCountsOf(shown);
   const overdue = shown.filter((o) => isOrderOverdue(o, today)).length;
@@ -126,7 +119,7 @@ export function OrdersView({ board, orders, customers, today }: { board: OrdersB
     setSheetKey((k) => k + 1);
     setSheet(next);
     setSheetOpen(true);
-    setError(null);
+    setProblem(null);
   }
   const close = () => setSheetOpen(false);
 
@@ -156,12 +149,13 @@ export function OrdersView({ board, orders, customers, today }: { board: OrdersB
 
   function tick(o: OrderView) {
     const ordered = !o.ordered;
-    setError(null);
+    keepPlace();
+    setProblem(null);
     start(async () => {
       tickShown({ id: o.id, ordered, at: new Date() });
-      const res = await call(() => setWorkOrderOrdered(o.id, ordered, { refresh: true }));
+      const res = await reach(() => setWorkOrderOrdered(o.id, ordered, { refresh: true }));
       if (!res.ok) {
-        setError(res.error);
+        setProblem({ id: o.id, text: res.error });
         return;
       }
       if (ordered) {
@@ -169,7 +163,7 @@ export function OrdersView({ board, orders, customers, today }: { board: OrdersB
           key: `ord-tick-${o.id}`,
           title: "Marked ordered",
           body: o.item,
-          action: { label: "Undo", onAction: () => undo(() => setWorkOrderOrdered(o.id, false, { refresh: true })) },
+          action: { label: "Undo", onAction: () => undo(() => setWorkOrderOrdered(o.id, false, { refresh: true, undated: o.date === null })) },
         });
       }
     });
@@ -212,12 +206,6 @@ export function OrdersView({ board, orders, customers, today }: { board: OrdersB
         )}
       </section>
 
-      {error && !sheetOpen && (
-        <p className="crm-error" role="alert">
-          {error}
-        </p>
-      )}
-
       {orders.length === 0 ? (
         <section className="card crm-empty" aria-label="No orders yet">
           <h2>Nothing on the order list yet</h2>
@@ -235,7 +223,7 @@ export function OrdersView({ board, orders, customers, today }: { board: OrdersB
           ) : (
             <ul className="ord-list">
               {visible.slice(0, limit).map((o) => (
-                <OrderLine key={o.id} o={o} today={today} showCustomer={board.crmOn} onTick={() => tick(o)} onOpen={() => openEdit(o)} />
+                <OrderLine key={o.id} o={o} today={today} showCustomer={board.crmOn} problem={problem?.id === o.id ? problem.text : null} onTick={() => tick(o)} onOpen={() => openEdit(o)} />
               ))}
             </ul>
           )}
@@ -255,6 +243,7 @@ export function OrdersView({ board, orders, customers, today }: { board: OrdersB
       {sheet && (
         <OrderSheet
           key={sheetKey}
+          draftKey={sheet.order ? `order:${sheet.order.id}` : `order-new:${board.id}`}
           open={sheetOpen}
           onClose={close}
           editing={sheet.order !== null}
@@ -263,9 +252,9 @@ export function OrdersView({ board, orders, customers, today }: { board: OrdersB
           customerField={board.crmOn || Boolean(sheet.order?.customer)}
           customers={customers}
           linked={sheet.order?.customer ?? null}
-          onSave={async (value) => {
+          onSave={async (value, rowId) => {
             const o = sheet.order;
-            const res = o ? await editWorkOrder(o.id, value, { refresh: true }) : await addWorkOrder(board.id, value, { refresh: true });
+            const res = o ? await editWorkOrder(o.id, value, { refresh: true }) : await addWorkOrder(board.id, value, { refresh: true, id: rowId });
             if (!res.ok) return res.error;
             close();
             // The saved line shows: a filter that would hide it turns to the one it is under.

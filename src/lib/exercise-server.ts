@@ -54,7 +54,9 @@
  * by importSessionCore, closed (both times set), with no movement or set.
  * The added columns (migration 20270104000000_strength_sets) may be missing on a database it has not reached: the
  * view then falls back to the walk-only read (kindsReady false: the card is the walking card it always was), and
- * logSessionCore says so in one plain line (KINDS_NOT_READY). A walk never reads or writes an added column.
+ * logSessionCore says so in one plain line (KINDS_NOT_READY). A walk uses one added column, clientId, and only when the
+ * form sent one (opts.clientId): a resend then answers the walk it wrote (replay) and its one pay. Without the column
+ * the walk is saved as it always was. A resend whose figures were changed since says so (differs); the stored row stands.
  *
  * Momentum (docs/life-plan/momentum.md §A.6, §A.7; INERT until momentumLive(the session's day)). On a live day:
  *   - A logged walk dated today or yesterday writes one WORKOUT row (workout:<sessionId>) through the daily knee,
@@ -160,6 +162,9 @@ export const SESSION_WALK_ELSEWHERE = "A walk is logged with Log walk.";
 /** LIFT is a placeholder in this phase (health-2026-10-27.md D24 phase 4): no lift is written until the set logger. */
 export const LIFT_NOT_YET = "The lift logger arrives next. Lifts can't be saved here yet.";
 const SAVE_FAILED = "Couldn't save that. Try again.";
+const DELETE_FAILED = "Couldn't delete that. Try again.";
+/** A walk's clientId that is not one (ID_RE): said plainly, nothing written. */
+export const WALK_KEY_REFUSED = "That save's key isn't valid. Reload the page and log it again.";
 const GONE = "That session is no longer here.";
 
 /**
@@ -174,8 +179,10 @@ export interface ExerciseView {
   sessions: ListedSession[];
   /** This week's walks (exerciseWeekOf over the walks alone). */
   week: ExerciseWeek;
-  /** False when the table isn't there yet (the form says so instead of failing on save). */
+  /** False when the table isn't there yet (the form says so instead of failing on save), or on a failed read. */
   ready: boolean;
+  /** The read failed for another reason than a missing table: nothing here means "nothing logged". Never cached. */
+  failed?: boolean;
   /**
    * The added columns are there (migration 20270104000000_strength_sets): the card offers every kind. False or absent:
    * the walk-only fallback, and the card is the walking card it always was.
@@ -197,6 +204,10 @@ export interface ExerciseView {
 /** A logged walk, with what it paid on a live day (absent before launch: a record, as always). */
 export interface LoggedWalk extends ExerciseSessionView {
   pay?: WalkPay;
+  /** A resend of the same clientId: the walk that key wrote first, no second walk written. */
+  replay?: boolean;
+  /** That first walk is not what this send asked for (its figures or its day were changed since): the stored ones stand. */
+  differs?: boolean;
 }
 
 /** A logged record session (logSessionCore): the row, why it would never count (null: it would), and "Counts as". */
@@ -206,6 +217,8 @@ export interface LoggedSession extends SessionView {
   link: SessionLinkOutcome | null;
   /** A resend of the same clientId: the row that key wrote first, nothing new written. */
   replay: boolean;
+  /** That first row is not what this send asked for (its figures or its day were changed since): the stored ones stand. */
+  differs?: boolean;
 }
 
 /** The table is not there yet (the migration has not reached this database). */
@@ -314,6 +327,7 @@ let columnsMissingUntil = 0;
 
 export async function loadExerciseView(userId: string, now: Date = new Date(), opts: { momentum?: boolean } = {}): Promise<ExerciseView> {
   const today = todayKey(now);
+  const none = (): ExerciseView => ({ today, sessions: [], week: exerciseWeekOf([], today), ready: false, kindsReady: false });
   const view = await cached(`exercise:${userId}:${today}`, ["exercise"], async (): Promise<ExerciseView> => {
     const where = { userId, day: { gte: dateColumn(addDays(today, -EXERCISE_HISTORY_DAYS)) } };
     const orderBy = [{ day: "desc" as const }, { createdAt: "desc" as const }];
@@ -334,9 +348,13 @@ export async function loadExerciseView(userId: string, now: Date = new Date(), o
       if (!sessions) sessions = (await prisma.exerciseSession.findMany({ where: { ...where, kind: "WALK" }, orderBy, select: SESSION_SELECT })).map(viewOf);
       return { today, sessions, week: exerciseWeekOf(sessions.filter(isWalk), today), ready: true, kindsReady };
     } catch (err) {
-      if (!isMissingExerciseTable(err)) console.error("Exercise: the sessions failed to load; showing none.", err);
-      return { today, sessions: [], week: exerciseWeekOf([], today), ready: !isMissingExerciseTable(err), kindsReady: false };
+      // Any other fault is thrown past the cache, so the next load reads again.
+      if (!isMissingExerciseTable(err)) throw err;
+      return none();
     }
+  }).catch((err): ExerciseView => {
+    console.error("Exercise: the sessions failed to load; the card says so.", err);
+    return { ...none(), failed: true };
   });
   // Momentum's parts only where asked for (Train › Exercise) and only on a live day: before launch the view is exactly the record.
   if (!opts.momentum || !momentumLive(today) || !view.ready) return view;
@@ -453,6 +471,8 @@ export interface LogWalkOptions {
   ingest?: IngestReceipt;
   /** P27 (H17): the history backfill is a record only, whatever its day: no pay and no personal bests. */
   recordOnly?: boolean;
+  /** The form's key for this save (view.kindsReady only): a resend answers the walk it wrote, once, and its one pay. */
+  clientId?: string | null;
 }
 
 const SESSION_SELECT = { id: true, day: true, kind: true, angleDeg: true, distanceKm: true, durationMin: true, note: true } as const;
@@ -461,6 +481,8 @@ export async function logWalkCore(userId: string, raw: Parameters<typeof cleanWa
   const clean = cleanWalkInput(raw, todayKey(now));
   if (!clean.ok) return clean;
   const v = clean.value;
+  const clientId = !opts.ingest && opts.clientId ? opts.clientId : null;
+  if (clientId && !ID_RE.test(clientId)) return { ok: false, error: WALK_KEY_REFUSED };
   // P27: a walk typed by hand that Health Connect already brought in that day (the import's match, the other way
   // round): refused with what is there, nothing written, so one walk is never paid twice.
   if (!opts.ingest) {
@@ -468,17 +490,28 @@ export async function logWalkCore(userId: string, raw: Parameters<typeof cleanWa
     if (twin) return { ok: false, error: alreadyHereLineOf(twin) };
   }
   let session: ExerciseSessionView;
+  let prior: SessionView | null = null;
   try {
     const data = { userId, day: dateColumn(v.day), kind: "WALK", angleDeg: v.angleDeg, distanceKm: v.distanceKm, durationMin: v.durationMin, note: v.note };
-    const row = opts.ingest ? await createIngested(userId, data, v.day, opts.ingest, now) : await prisma.exerciseSession.create({ data, select: SESSION_SELECT });
+    const row = opts.ingest ? await createIngested(userId, data, v.day, opts.ingest, now) : await createTypedWalk(data, clientId);
     invalidate("exercise");
     session = viewOf(row);
   } catch (err) {
     if (isMissingExerciseTable(err)) return { ok: false, error: EXERCISE_NOT_READY };
     // P27: the walk's key landed first (a raced resend): it is here already, and nothing was written.
     if (opts.ingest && isDuplicateActivity(err)) return { ok: false, error: HC_WALK_INGESTED };
-    console.error("Exercise: a walk wasn't saved.", err);
-    return { ok: false, error: SAVE_FAILED };
+    // The form's key landed first (a save whose answer was lost, a double tap): that walk is the answer.
+    prior = clientId && isUniqueViolation(err) ? await sessionByClientId(userId, clientId).catch(() => null) : null;
+    if (!prior || prior.kind !== "WALK") {
+      console.error("Exercise: a walk wasn't saved.", err);
+      return { ok: false, error: SAVE_FAILED };
+    }
+    session = { id: prior.id, day: prior.day, kind: prior.kind, angleDeg: prior.angleDeg, distanceKm: prior.distanceKm, durationMin: prior.durationMin, note: prior.note };
+  }
+  if (prior) {
+    const again: LoggedWalk = { ...session, replay: true, ...(differsFrom(session, v) ? { differs: true } : {}) };
+    if (!momentumLive(session.day) || opts.recordOnly) return { ok: true, value: again };
+    return { ok: true, value: { ...again, pay: await replayedPay(userId, prior, now, opts) } };
   }
   // Before launch (and on any day before it) the walk is a record, never a reward: exactly as it always was.
   if (!momentumLive(session.day)) return { ok: true, value: session };
@@ -487,6 +520,52 @@ export async function logWalkCore(userId: string, raw: Parameters<typeof cleanWa
   // The record is saved whatever the pay does next.
   const pay = await payWalkCore(userId, session, now, opts);
   return { ok: true, value: { ...session, pay } };
+}
+
+/**
+ * A typed walk's row, under the form's key when it sent one. A database the strength_sets migration has not reached has
+ * no such column: the walk is saved without it, as it always was.
+ */
+async function createTypedWalk(data: Prisma.ExerciseSessionUncheckedCreateInput, clientId: string | null): Promise<Row> {
+  if (clientId) {
+    try {
+      return await prisma.exerciseSession.create({ data: { ...data, clientId }, select: SESSION_SELECT });
+    } catch (err) {
+      if (!isMissingSessionColumns(err)) throw err;
+    }
+  }
+  return prisma.exerciseSession.create({ data, select: SESSION_SELECT });
+}
+
+/** The figures a resend may have changed since its first send. A stored float is compared to the thousandth. */
+const COMPARED = ["day", "distanceKm", "durationMin", "angleDeg", "note", "variant", "label", "poolM", "avgWatts", "avgHr", "maxHr", "sessionRpe"] as const;
+
+/** True when the row a clientId wrote first is not what this send asks for, on the fields `sent` carries. */
+function differsFrom(stored: Partial<SessionView>, sent: Partial<SessionView>): boolean {
+  return COMPARED.some((k) => {
+    if (!(k in sent)) return false;
+    const a = stored[k] ?? null;
+    const b = sent[k] ?? null;
+    return typeof a === "number" && typeof b === "number" ? Math.abs(a - b) > 0.0005 : a !== b;
+  });
+}
+
+/**
+ * A resent walk's pay. Paid already: the stored pay is the answer and nothing is written (its "Counts as" was settled
+ * with it). Saved but not paid (the first send stopped between the two): the pay a first save makes, on the habit that
+ * first send ticked if it ticked one, so one walk is never paid twice and never ticks a second habit.
+ */
+async function replayedPay(userId: string, s: SessionView, now: Date, opts: LogWalkOptions): Promise<WalkPay> {
+  try {
+    if ((await readLiveWalks(userId)).some((w) => w.sessionId === s.id)) {
+      const stored = await payOnce(userId, s, null, now);
+      if (stored !== RETRY) return stored;
+    }
+  } catch (err) {
+    console.error("Exercise: a resent walk's pay wasn't read.", err);
+    return { kind: "UNPAID" };
+  }
+  return payWalkCore(userId, s, now, { ...opts, countsAs: (await habitCountedBy(userId, s)) ?? opts.countsAs });
 }
 
 /**
@@ -801,7 +880,7 @@ async function deleteRecord(userId: string, id: string): Promise<ExerciseResult<
   } catch (err) {
     if (isMissingExerciseTable(err)) return { ok: false, error: EXERCISE_NOT_READY };
     console.error("Exercise: a session wasn't deleted.", err);
-    return { ok: false, error: SAVE_FAILED };
+    return { ok: false, error: DELETE_FAILED };
   }
 }
 
@@ -873,7 +952,7 @@ export async function deleteExerciseCore(userId: string, id: string, now: Date =
   } catch (err) {
     if (isMissingExerciseTable(err)) return { ok: false, error: EXERCISE_NOT_READY };
     console.error("Exercise: a session wasn't deleted.", err);
-    return { ok: false, error: SAVE_FAILED };
+    return { ok: false, error: DELETE_FAILED };
   }
 }
 
@@ -1007,7 +1086,7 @@ export async function logSessionCore(userId: string, raw: RawSessionInput, now: 
   if (countsAs && session.day === today) {
     link = refusal ? { kind: "NOT_COUNTED", error: "this session can't count" } : await linkRecord(userId, countsAs, session, now);
   }
-  return { ok: true, value: { ...session, refusal, link, replay } };
+  return { ok: true, value: { ...session, refusal, link, replay, ...(replay && differsFrom(session, v) ? { differs: true } : {}) } };
 }
 
 /**
@@ -1180,7 +1259,7 @@ export async function deleteSessionCore(userId: string, id: string): Promise<Exe
   } catch (err) {
     if (isMissingExerciseTable(err)) return { ok: false, error: EXERCISE_NOT_READY };
     console.error("Exercise: a session wasn't deleted.", err);
-    return { ok: false, error: SAVE_FAILED };
+    return { ok: false, error: DELETE_FAILED };
   }
 }
 

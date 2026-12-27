@@ -285,7 +285,7 @@ export function locationLineOf(loc: PlaceLocation): string {
   return loc.accuracyM === null ? at : `${at} · within ${loc.accuracyM} m`;
 }
 
-/** A geo: link (Android opens a maps app; nothing is sent to a web service by the link itself). */
+/** A geo: link (Android opens a maps app; nothing is sent to a web service by the link itself). A computer has no app for one, so places.css hides it there. */
 export function geoHrefOf(loc: PlaceLocation): string {
   return `geo:${loc.lat},${loc.lng}`;
 }

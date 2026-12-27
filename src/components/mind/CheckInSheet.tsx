@@ -87,6 +87,19 @@ export function newClientId(): string {
 
 const CLOCK = new Intl.DateTimeFormat("en-AU", { timeZone: LIFE_TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
+/** A typed tag as it is kept: one line, at most TAG_MAX, and a tag already offered under its own spelling. Null when blank. */
+export function ownTagOf(text: string | null, known: readonly string[]): string | null {
+  const t = (text ?? "").replace(/\s+/g, " ").trim().slice(0, TAG_MAX).trim();
+  if (!t) return null;
+  return known.find((x) => x.toLowerCase() === t.toLowerCase()) ?? t;
+}
+
+/** The tags Save sends: the picked ones, and one still in the "+ tag" field (typed, never added), as the own word is sent. */
+export function tagsToSend(picked: readonly string[], typed: string | null, known: readonly string[]): string[] {
+  const own = ownTagOf(typed, known);
+  return own && !picked.includes(own) && picked.length < TAGS_MAX ? [...picked, own] : [...picked];
+}
+
 /** 'HH:MM' on a 24-hour clock in the life zone (fixed: the server's render and the browser's agree). */
 export function clockOf(at: string | Date): string {
   const d = typeof at === "string" ? new Date(at) : at;
@@ -211,11 +224,9 @@ export function CheckInForm({ onLogged, logCheck, via, refresh = false, draft }:
   }
 
   function addOwnTag() {
-    const t = (tagText ?? "").replace(/\s+/g, " ").trim().slice(0, TAG_MAX).trim();
-    if (!t) return;
-    const known = allTags.find((x) => x.toLowerCase() === t.toLowerCase());
-    if (!known) setOwnTags((cur) => [...cur, t]);
-    const tag = known ?? t;
+    const tag = ownTagOf(tagText, allTags);
+    if (!tag) return;
+    if (!allTags.includes(tag)) setOwnTags((cur) => [...cur, tag]);
     setTags((cur) => (cur.includes(tag) || cur.length >= TAGS_MAX ? cur : [...cur, tag]));
     setTagText("");
   }
@@ -226,11 +237,12 @@ export function CheckInForm({ onLogged, logCheck, via, refresh = false, draft }:
     const took = tookMs();
     const clientId = (clientIdRef.current ??= newClientId());
     const sentWord = ownWordOn ? ownWord.trim() || null : word;
+    const sentTags = tagsToSend(tags, tagText, allTags);
     setError(null);
     startTransition(async () => {
       try {
         const res = await logCheck(
-          { valence: cell.valence, energy: cell.energy, stress: stressNow, word: sentWord, tags, trigger: "self", via, tookMs: took, clientId },
+          { valence: cell.valence, energy: cell.energy, stress: stressNow, word: sentWord, tags: sentTags, trigger: "self", via, tookMs: took, clientId },
           refresh ? { refresh: true } : undefined
         );
         if (!res.ok) {

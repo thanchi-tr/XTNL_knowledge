@@ -15,9 +15,14 @@ import {
   contentOfAddState,
   editStateOf,
   isEditFormat,
+  NOT_A_PLAIN_NUMBER,
+  plainNumber,
+  plainNumberProblem,
   switchEditFormat,
 } from "../src/lib/idea-edit";
-import { ADD_FORMATS, EMPTY_ADD_CONTENT } from "../src/lib/idea-handoff";
+import { ADD_FORMATS, EMPTY_ADD_CONTENT, type StorageLike } from "../src/lib/idea-handoff";
+import { EDIT_DRAFTS_KEY, EDIT_DRAFTS_MAX, carryEdit, clearEditDraft, isEdited, readEditDraft, writeEditDraft, type EditDraft } from "../src/lib/idea-edit-draft";
+import { correctWord } from "../src/lib/autocorrect";
 import { encodeIdeaContent, type IdeaContent } from "../src/lib/idea-payload";
 import { VARIANTS_MAX, moreWordingsLabel, promptOfContent, promptOfQuestion, variantsAllowed, variantsEdit } from "../src/lib/idea-variants";
 import { EDITABLE_TYPES } from "../src/components/library/library-model";
@@ -109,6 +114,88 @@ check("multiple choice: a blank row above the right option doesn't move the mark
 check("capitals: a short answer says so itself", caseSensitiveAfterEdit({ questionType: "LIST", answerCaseSensitive: false }, SAMPLES[0]) === true);
 check("capitals: kept while the format stays, dropped when it changes", caseSensitiveAfterEdit({ questionType: "LIST", answerCaseSensitive: true }, SAMPLES[3]) === true && caseSensitiveAfterEdit({ questionType: "SHORT", answerCaseSensitive: true }, SAMPLES[3]) === false);
 
+// ── A typed number: read whole, or refused ──────────────────────────────────
+{
+  const N = (t: string) => plainNumber(t);
+  check("number: thousands groups are read whole (8,849 is 8849, not 8)", N("8,849") === 8849 && N("1,234,567.5") === 1234567.5 && N("8 849") === 8849 && N("-1,000") === -1000 && N("8\u00a0849") === 8849);
+  check("number: plain ones as they are, a real minus sign too, and what the editor opens with", N("9.81") === 9.81 && N(" 5. ") === 5 && N(".5") === 0.5 && N("+3") === 3 && N("\u22124.2") === -4.2 && N(String(1e21)) === 1e21 && N(String(1e-7)) === 1e-7);
+  const refused = ["9,81", "1,23,456", "9.81 m/s", "5 to 7", "8,849.", "12,34", "0x10", "1e999", "Infinity", "", " ", "-", "1,000 000", "about 9"].filter((t) => N(t) !== null);
+  check("number: anything that isn't one number is refused, never read from its front ('9,81' is not 981)", refused.length === 0, refused.join(" | "));
+  const form = (value: string, tolerance: string) => contentOfAddState({ ...EMPTY_ADD_CONTENT, type: "NUMERIC", numericPrompt: "Everest, in metres?", numericValue: value, numericTolerance: tolerance });
+  const everest = form("8,849", "1,000");
+  check("number: the value and the tolerance both go through it", everest?.type === "NUMERIC" && everest.value === 8849 && everest.tolerance === 1000 && form("9,81", "0") === null && form("9.81", "0,05") === null);
+  const blank = form("5", " ");
+  check("number: an empty tolerance is 0, an empty value is incomplete", blank?.type === "NUMERIC" && blank.tolerance === 0 && form("", "0") === null);
+  check("number: the field says why, and stays quiet while empty or just started", plainNumberProblem("9,81") === NOT_A_PLAIN_NUMBER && /8849 or 9\.81/.test(NOT_A_PLAIN_NUMBER) && [ "", " ", "-", ".", "8,849"].every((t) => plainNumberProblem(t) === null));
+  const carried = switchEditFormat({ ...EMPTY_ADD_CONTENT, shortQuestion: "How long?", shortAnswer: "5 to 7 days" }, "NUMERIC");
+  check("number: a format switch carries only an answer that is one number", carried.numericValue === "" && switchEditFormat({ ...EMPTY_ADD_CONTENT, shortAnswer: "8,849" }, "NUMERIC").numericValue === "8,849");
+  const both = [read("src/components/AddIdeaForm.tsx"), read("src/components/library/IdeaDetail.tsx")];
+  check("number: both forms show it beside the Value and the Tolerance", both.every((s) => (s.match(/problem=\{plainNumberProblem\((?:state\.)?numeric(?:Value|Tolerance)\)\}/g) ?? []).length === 2 && /aria-describedby=\{problem \? `\$\{id\}-p` : undefined\}/.test(s)));
+}
+
+// ── An edit that isn't saved, kept by card (idea-edit-draft.ts) ─────────────
+{
+  class Mem implements StorageLike {
+    map = new Map<string, string>();
+    getItem = (k: string) => this.map.get(k) ?? null;
+    setItem = (k: string, v: string) => void this.map.set(k, v);
+    removeItem = (k: string) => void this.map.delete(k);
+  }
+  const env = { storage: new Mem() };
+  const card = { state: editStateOf(stored({ type: "SHORT", question: "Capital of France?", answer: "Paris" })), collection: "BOOK" as const, label: "France capital" };
+  const edit: EditDraft = { ...card, state: { ...card.state, shortAnswer: "Paris, since 987" }, wordings: false, start: card };
+  writeEditDraft("c1", edit, env);
+  writeEditDraft("c2", { ...edit, label: "Other" }, env);
+  check("unsaved edit: kept per card and read back as typed", JSON.stringify(readEditDraft("c1", env)) === JSON.stringify(edit) && readEditDraft("c2", env)?.label === "Other" && readEditDraft("c3", env) === null);
+  clearEditDraft("c1", env);
+  check("unsaved edit: cleared for that card alone, and the entry goes with the last", readEditDraft("c1", env) === null && readEditDraft("c2", env) !== null && (clearEditDraft("c2", env), env.storage.getItem(EDIT_DRAFTS_KEY) === null));
+  for (let i = 0; i < EDIT_DRAFTS_MAX + 3; i++) writeEditDraft(`k${i}`, edit, env);
+  check("unsaved edit: past the cap the oldest goes, never the newest", readEditDraft("k0", env) === null && readEditDraft(`k${EDIT_DRAFTS_MAX + 2}`, env) !== null);
+  env.storage.setItem(EDIT_DRAFTS_KEY, JSON.stringify([{ v: 1, id: "bad", state: { type: "SHORT" }, collection: "BOOK", label: "x" }, { v: 1, id: "ok", ...edit }, { v: 1, id: "odd", ...edit, collection: "ELSE" }]));
+  check("unsaved edit: a malformed one is skipped, the others stand", readEditDraft("bad", env) === null && readEditDraft("odd", env) === null && readEditDraft("ok", env) !== null);
+  const throwing: StorageLike = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); }, removeItem() { throw new Error("blocked"); } };
+  check("unsaved edit: blocked or missing storage never throws", !writeEditDraft("c1", edit, { storage: throwing }) && readEditDraft("c1", { storage: throwing }) === null && !writeEditDraft("c1", edit, { storage: null }));
+  env.storage.setItem(EDIT_DRAFTS_KEY, JSON.stringify([{ v: 1, id: "old", ...edit, start: undefined }]));
+  check("unsaved edit: one that doesn't say what it began from is not brought back", readEditDraft("old", env) === null);
+  {
+    // Changed elsewhere since: the answer, the collection and the label.
+    const newer = { state: editStateOf(stored({ type: "SHORT", question: "Capital of France?", answer: "Paris (corrected)" })), collection: "PROPOSAL" as const, label: "Paris" };
+    const typo = carryEdit({ ...card, state: { ...card.state, shortQuestion: "The capital of France?" }, wordings: false }, card, newer);
+    check(
+      "unsaved edit: only the field changed here comes back; a newer answer, collection and label stand",
+      JSON.stringify([typo.state.shortQuestion, typo.state.shortAnswer, typo.collection, typo.label]) === JSON.stringify(["The capital of France?", "Paris (corrected)", "PROPOSAL", "Paris"]) && isEdited(typo, newer),
+      JSON.stringify(typo)
+    );
+    check("unsaved edit: with nothing changed here the card's newer words are all there is", !isEdited(carryEdit({ ...card, wordings: false }, card, newer), newer));
+    const list = { ...card, state: switchEditFormat(card.state, "LIST"), wordings: false };
+    const asList = carryEdit({ ...list, state: { ...list.state, listItems: ["Paris", "Lyon"] } }, card, { ...newer, state: { ...newer.state, shortQuestion: "French cities?" } });
+    check("unsaved edit: a format changed here keeps its rows, and takes the newer question", asList.state.type === "LIST" && asList.state.listPrompt === "French cities?" && asList.state.listItems.join() === "Paris,Lyon", JSON.stringify(asList.state));
+    const moved = { ...card, state: editStateOf(stored({ type: "LIST", prompt: "French cities?", items: ["Paris", "Lyon"] })) };
+    const back = carryEdit(edit, card, moved);
+    check("unsaved edit: an answer changed here is not lost when the card's format changed elsewhere", back.state.type === "SHORT" && back.state.shortQuestion === "French cities?" && back.state.shortAnswer === "Paris, since 987" && isEdited(back, moved), JSON.stringify(back.state));
+    const multi = { ...card, state: editStateOf(stored({ type: "MULTI", options: ["Mean", "Median", "Mode"], correct: "Median" })) };
+    const other = { ...card, state: editStateOf(stored({ type: "MULTI", options: ["Range", "Mean", "Median"], correct: "Median" })) };
+    const picked = carryEdit({ ...multi, state: { ...multi.state, options: ["Mean", "The median", "Mode"] }, wordings: false }, multi, other);
+    check("unsaved edit: the options come back with the right one marked", picked.state.options[picked.state.correctIndex] === "The median", JSON.stringify(picked.state));
+  }
+  const same = { ...card, wordings: false };
+  check("unsaved edit: only what differs from the card counts (spaces at the end, and a format tried and put back, do not)", !isEdited(same, card) && !isEdited({ ...same, state: switchEditFormat(switchEditFormat({ ...card.state, shortAnswer: "Paris " }, "LIST"), "SHORT") }, card) && isEdited(edit, card) && isEdited({ ...same, collection: "PROPOSAL" }, card) && isEdited({ ...same, label: "Paris" }, card) && isEdited({ ...same, wordings: true }, card));
+
+  const detail = read("src/components/library/IdeaDetail.tsx").replace(/\r\n/g, "\n");
+  check(
+    "unsaved edit: written as it is typed; gone on Save, Cancel and Delete, each only after it happened",
+    /if \(isEdited\(now, storedOf\(idea\)\)\) writeEditDraft\(idea\.id, \{ \.\.\.now, start: storedOf\(idea\) \}\);\n\s+else clearEditDraft\(idea\.id\);/.test(detail) &&
+      /if \(!res\.ok\) \{\n\s+setError\(res\.error\);\n\s+return;\n\s+\}\n\s+clearEditDraft\(idea\.id\);\n\s+onSaved\(/.test(detail) &&
+      /onClick=\{\(\) => \{\n\s+clearEditDraft\(idea\.id\);\n\s+onCancel\(\);/.test(detail) &&
+      detail.indexOf("clearEditDraft(idea.id);\n      onDeleted?.(idea.id);") > 0
+  );
+  check("unsaved edit: opening the card again opens the editor with it, and says it isn't saved", /if \(found && isEdited\(found, storedOf\(row\)\)\) \{\n\s+setKept\(found\);\n\s+setEditing\(true\);/.test(detail) && /if \(hydrated && !looked\)/.test(detail) && detail.includes("Your unsaved edit is back."));
+  check("editor: a save that never reached the server keeps the edit and says so", /Couldn't reach the server\. Your edit is still here\. Try again\./.test(detail));
+}
+
+// ── Auto-correct ────────────────────────────────────────────────────────────
+check("auto-correct: seperated becomes separated (it lost its tense)", correctWord("seperated")?.to === "separated" && correctWord("seperate")?.to === "separate");
+
 // ── Other wordings: opened with the idea, saved with the edit ───────────────
 {
   const S = ["Which city is France's capital?", "Name France's capital"];
@@ -162,13 +249,13 @@ check("capitals: kept while the format stays, dropped when it changes", caseSens
   const form = read("src/components/AddIdeaForm.tsx");
   check("add form: builds its content with the same rules (contentOfAddState)", /return contentOfAddState\(content\);/.test(form));
   const detail = read("src/components/library/IdeaDetail.tsx");
-  check("editor: opens on the stored idea, switches format with switchEditFormat, saves contentOfAddState", /useState<AddContentState>\(\(\) => editStateOf\(idea, variants \?\? \[\]\)\)/.test(detail) && /switchEditFormat\(s, t\)/.test(detail) && /const content = contentOfAddState\(state\);/.test(detail));
+  check("editor: opens on the stored idea, switches format with switchEditFormat, saves contentOfAddState", /useState<AddContentState>\(\(\) => \(kept \? [^\n]*: editStateOf\(idea, arrived \?\? \[\]\)\)\);/.test(detail) && /switchEditFormat\(s, t\)/.test(detail) && /const content = contentOfAddState\(state\);/.test(detail));
   check("editor: says what is kept (level, due, strikes, history) and when the format moves", /Kept as it is: level \{idea\.level\}/.test(detail) && /Asked as \{TYPE_NAME\[state\.type\]\}/.test(detail));
 
   // Other wordings: the editor's rows, the write, the view, and where they are loaded.
   check(
     "editor: 'Other wordings' rows (Wording 2…, add, remove down to none, VARIANTS_MAX) for the formats that take them",
-    /\{takesVariants && \(\s*<EditRows\s+legend="Other wordings"[\s\S]*?noun="wording"\s+first=\{2\}\s+min=\{0\}\s+max=\{VARIANTS_MAX\}[\s\S]*?rows=\{state\.variants\}/.test(detail) &&
+    /\{takesVariants && stored && \(\s*<EditRows\s+legend="Other wordings"[\s\S]*?noun="wording"\s+first=\{2\}\s+min=\{0\}\s+max=\{VARIANTS_MAX\}[\s\S]*?rows=\{state\.variants\}/.test(detail) &&
       /const takesVariants = variantsAllowed\(state\.type\);/.test(detail) &&
       /aria-label=\{`\$\{Noun\} \$\{i \+ first\}/.test(detail) &&
       /aria-label=\{`Remove \$\{noun\} \$\{i \+ first\}`\}/.test(detail) &&
@@ -177,7 +264,12 @@ check("capitals: kept while the format stays, dropped when it changes", caseSens
   );
   check(
     "editor: sends the wordings only when they changed (variantsEdit against the stored list and the edited prompt)",
-    /variantsEdit\(state\.variants, stored \?\? \[\], promptOfContent\(content\)\)/.test(detail) && /editIdea\(\{ ideaId: idea\.id, content, collectionLabel: collection, \.\.\.\(labelSent \? \{ label \} : \{\}\), \.\.\.\(wordings \? \{ variants: wordings \} : \{\}\) \}\)/.test(detail)
+    /takesVariants && stored \? variantsEdit\(state\.variants, stored, promptOfContent\(content\)\) : null/.test(detail) && /editIdea\(\{ ideaId: idea\.id, content, collectionLabel: collection, \.\.\.\(labelSent \? \{ label \} : \{\}\), \.\.\.\(wordings \? \{ variants: wordings \} : \{\}\) \}\)/.test(detail)
+  );
+  check(
+    "editor: until the stored wordings are here (or when they didn't load) they can't be changed, and none are sent",
+    /\{takesVariants && !stored && \(/.test(detail) && detail.includes("Couldn't load its other wordings, so they stay as they are.") && /if \(!wordingsTouched\) setState\(\(s\) => \(\{ \.\.\.s, variants: \[\.\.\.arrived\] \}\)\);/.test(detail) &&
+      /export async function readVariants\(ideaId: string\): Promise<string\[\] \| null>/.test(read("src/lib/idea-variants-server.ts")) && /return readVariants\(ideaId\);/.test(actions)
   );
   check(
     "write: sent wordings replace the stored ones after the idea is written, cleaned against the edited question, fail soft",
@@ -196,7 +288,7 @@ check("capitals: kept while the format stays, dropped when it changes", caseSens
   );
   check("view: an edit's saved wordings show at once; a failed save says why", /if \(v && "saved" in v\) setSavedVariants\(v\.saved\);/.test(detail) && /setError\(v && "error" in v \? v\.error : null\);/.test(detail));
   const page = read("src/app/library/[id]/page.tsx");
-  check("page: loads the wordings with loadVariants and passes them in", /loadVariants\(\[row\.id\]\)/.test(page) && /variants=\{variants\.get\(idea\.id\) \?\? \[\]\}/.test(page));
+  check("page: loads the wordings with readVariants and passes them in, a failed read as one", /readVariants\(row\.id\)/.test(page) && /variants=\{variants \?\? "failed"\}/.test(page));
   const sheet = read("src/components/library/LibrarySearch.tsx");
   check(
     "sheet: reads them afresh on each open (null while they load) and passes them in",

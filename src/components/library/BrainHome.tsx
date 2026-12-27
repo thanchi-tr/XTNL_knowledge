@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { linkIdeas, loadConnections, type Connection } from "@/app/actions/brain";
 import { Button } from "@/components/ui/Button";
+import { focusFirstNew, useFocusNext } from "./focus";
 import { NoteAction, needsYou, noteKindWords } from "./NoteList";
 import { noteLabelOf } from "@/lib/idea-label";
 import type { CollectionSummary } from "./field-model";
@@ -109,6 +110,8 @@ export function Connected() {
   const [pair, setPair] = useState<Connection | null>(null);
   const [state, setState] = useState<"ask" | "saving" | "linked">("ask");
   const [error, setError] = useState<string | null>(null);
+  const [declined, setDeclined] = useState(false);
+  const focusNext = useFocusNext();
 
   useEffect(() => {
     let cancelled = false;
@@ -124,6 +127,12 @@ export function Connected() {
     };
   }, []);
 
+  if (declined)
+    return (
+      <p className="br-nodue" role="status" tabIndex={-1} data-focus="conn-done">
+        Kept apart.
+      </p>
+    );
   if (!pair) return null;
 
   async function link(on: boolean) {
@@ -135,6 +144,7 @@ export function Connected() {
       () => false
     );
     setState(ok === on ? "linked" : "ask");
+    focusNext(ok === on ? "conn-undo" : "conn-link");
     if (!ok) setError(on ? "Couldn't link them. Try again." : "Couldn't undo that. Try again.");
   }
 
@@ -147,7 +157,8 @@ export function Connected() {
       onUndo={() => void link(false)}
       onNo={() => {
         turnDown(pairKey(pair));
-        setPair(null);
+        setDeclined(true);
+        focusNext("conn-done");
       }}
     />
   );
@@ -183,12 +194,12 @@ export function ConnectionView({
       </ul>
       <div className="br-acts">
         {state === "linked" ? (
-          <Button variant="quiet" onClick={onUndo}>
+          <Button variant="quiet" data-focus="conn-undo" onClick={onUndo}>
             Undo
           </Button>
         ) : (
           <>
-            <Button variant="quiet" className="br-yes" onClick={onLink} disabled={state === "saving"}>
+            <Button variant="quiet" className="br-yes" data-focus="conn-link" onClick={onLink} disabled={state === "saving"}>
               Link them
             </Button>
             <Button variant="quiet" onClick={onNo} disabled={state === "saving"}>
@@ -239,7 +250,10 @@ export function Fields({ fields, counts, onOpen }: { fields: readonly LibraryFie
         })}
       </ul>
       {shown.length < fields.length && (
-        <Button variant="quiet" className="br-more" onClick={() => setAll(true)}>
+        <Button variant="quiet" className="br-more" onClick={(e) => {
+          focusFirstNew(e);
+          setAll(true);
+        }}>
           All {fields.length} fields
         </Button>
       )}

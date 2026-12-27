@@ -6,7 +6,8 @@
  * exact points (a level-up never hides the payout), and What moved.
  *
  *   Docked (the CelebrationHost plays it): Done button, Escape, auto-dismiss
- *   after 9 s that pauses on hover or focus.
+ *   after 9 s that pauses on hover or focus (the user's: the focus the card
+ *   gives its own Done button on arrival never holds it open).
  *   <SealCard ev={ev} inline/>  inside a result panel, recap or week card:
  *   no button of its own, and it marks the moment seen when it mounts (so it
  *   never replays as a docked Seal on the next open or the other device).
@@ -93,6 +94,8 @@ export function SealCard({ ev, inline = false, onDone, animate = true, announce 
   const closing = useRef(false);
   const hold = useRef<number | null>(null);
   const opener = useRef<HTMLElement | null>(null);
+  // The button the card itself focused on arrival: that is not the user reading, so it never pauses the hold.
+  const given = useRef<EventTarget | null>(null);
   const onDoneRef = useRef(onDone);
 
   useEffect(() => {
@@ -187,7 +190,9 @@ export function SealCard({ ev, inline = false, onDone, animate = true, announce 
         window.setTimeout(() => {
           const active = document.activeElement;
           if (active instanceof Element && active.closest(TYPING)) return;
-          card?.querySelector<HTMLElement>(".acts .btn")?.focus({ preventScroll: true });
+          const done = card?.querySelector<HTMLElement>(".acts .btn") ?? null;
+          given.current = done;
+          done?.focus({ preventScroll: true });
         }, 240)
       );
     }
@@ -211,8 +216,12 @@ export function SealCard({ ev, inline = false, onDone, animate = true, announce 
       data-celebration={ev.kind}
       onMouseEnter={pause}
       onMouseLeave={arm}
-      onFocus={pause}
+      onFocus={(e) => {
+        if (e.target !== given.current) pause();
+      }}
       onBlur={(e) => {
+        // Moved on by the user, so coming back to it pauses. Leaving the app and returning to it does not count.
+        if (document.hasFocus()) given.current = null;
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) arm();
       }}
     >

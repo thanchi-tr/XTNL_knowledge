@@ -8,7 +8,8 @@ import { openCapture } from "@/components/capture/events";
  * The route error boundary. Every page here reads a remote database, so a
  * dropped connection is routine and recoverable, not exotic. It asks
  * /api/health which of the two happened, and says only what it knows: the
- * database is down (and capture still works), or this screen failed.
+ * database is down (and capture still works), or this screen failed. It never
+ * says typed text survived: what was typed on a screen that failed is gone.
  *
  * `unstable_retry` rather than `reset`: these pages fail because a fetch
  * failed, so re-rendering the same failed payload (what `reset` does) would
@@ -19,7 +20,7 @@ const ERROR_COPY = {
     title: "The database can't be reached",
     text: "You can still record: tap Capture. Your words stay on this device and save themselves when it is back.",
   },
-  screen: { title: "This screen didn't load", text: "Nothing you entered was lost." },
+  screen: { title: "This screen didn't load", text: "Nothing already saved was lost. Try again to load it." },
 } as const;
 
 const HEALTH_LIMIT_MS = 4_000;

@@ -39,7 +39,7 @@
  */
 import "./_no-model";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { createRequire } from "node:module";
+import Module, { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import {
   COMBO_CAP,
@@ -94,6 +94,9 @@ import {
   lineOf,
   movesLineOf,
   newCardsOf,
+  nextDueOf,
+  verdictNoteOf,
+  VERDICT_KEPT,
   sessionFirstTry,
   comebackOf,
   cardTitle,
@@ -121,15 +124,25 @@ import {
   sessionTallyOf,
   SESSION_CARDS,
   SESSION_RETURNS_MAX,
+  clearedHere,
+  unshownOf,
+  voidLineOf,
+  voidMark,
+  withoutCards,
   type CardResult,
   type Mark,
+  type RunCard,
 } from "../src/components/workspace/review-model";
 import { EMPTY_OUTBOX, HOLD_MS, RETRY_MS, heldOf, nextToSend, outboxReduce, parseOutbox, waitingOf, type OutboxState } from "../src/components/workspace/grade-outbox";
 import { backLinesOf, backNotesOf, backWhyOf } from "../src/components/workspace/card-back";
+import { addSeen, dropSeen, figuresOn, freshest, keepFigures, leaveToRetry, retryOn, returnsOn, seenOn, setReturn } from "../src/components/workspace/seen-today";
 import { returnsOf, type ReturnIdea } from "../src/app/review/next-return";
 import { degradeDataOf, passPlanOf, strikeDataOf } from "../src/lib/srs";
 import { forgetDedupeKey } from "../src/lib/forgetting";
-import { dayKeyOf } from "../src/lib/life-day";
+import { addDays, dayKeyOf, todayKey } from "../src/lib/life-day";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { elementOf, mountHooks } from "./_hooks";
 import { TYPED_MISS, reviewFixtures } from "../src/app/dev/style/review/fixtures";
 import { displayAnswer } from "../src/lib/idea-display";
 import { verifyAnswer } from "../src/lib/verification";
@@ -563,7 +576,12 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     "override: the miss is read from the idea's own latest REVIEW row (xp 0, its outcome and level), never from the client",
     /source: "REVIEW", sourceId: ideaId \}, orderBy: \{ occurredAt: "desc" \}/.test(undo) && /r\.xp === 0 \? \/\^\(strike\|degraded\|shielded\|retry\) · L\(\\d\+\)\//.test(undo)
   );
-  check("override: once per miss (an ADJUST row keyed review-override:<row>); again only if its pass never landed", /dedupeKey: `review-override:\$\{row\.id\}`/.test(undo) && /if \(!isDuplicateActivity\(err\)\) throw err;/.test(undo) && /return passed > 0 \? \{ ok: false, error: "Already counted as right\." \} : \{ ok: true, levelBefore \};/.test(undo));
+  check("override: once per miss (an ADJUST row keyed review-override:<row>); again only if its pass never landed", /dedupeKey: `review-override:\$\{row\.id\}`/.test(undo) && /if \(!isDuplicateActivity\(err\)\) throw err;/.test(undo) && /return passed > 0 \? \{ ok: false, error: "Already counted as right\.", counted: true \} : \{ ok: true, levelBefore \};/.test(undo));
+  check(
+    "override: asked again after a lost reply, it says the answer is counted already (this idea's latest row is a pass, behind an override in the last 10 minutes)",
+    /row\?\.detail\?\.startsWith\("advanced"\) \? await prisma\.activityEvent\.count\(\{ where: \{ userId, source: "ADJUST", sourceId: ideaId, detail: \{ startsWith: "override ·" \}, occurredAt: \{ gte: since \} \} \}\) : 0;/.test(undo) &&
+      /counted > 0 \? \{ ok: false, error: "Already counted as right\.", counted: true \}/.test(undo)
+  );
   check("override: a degradation is undone: its level and the points it took come back", /ops\.push\(prisma\.idea\.update\(\{ where: \{ id: ideaId \}, data: \{ level: levelBefore \} \}\)\)/.test(undo) && /const refund = levelLossPoints\(levelBefore\);/.test(undo));
   const over = action.slice(action.indexOf("export async function overrideReview"));
   check("override: the action takes the miss back first, then records the answer as a pass", over.indexOf("undoMissCore(userId, input.ideaId, now)") > 0 && over.indexOf("undoMissCore(") < over.indexOf("applyReviewResult(idea.id, true, now, combo"));
@@ -811,7 +829,7 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   check("rating: the button says which ('Again at the end', 'Retry at the end' with no gap for it, then 'Back tomorrow')", comebackOf(wide, [], c.id) === "again" && comebackOf(wide, misses.slice(0, 2), c.id) === "again" && comebackOf(wide, misses.slice(0, 3), c.id) === "tomorrow" && comebackOf(lineOf([c], []), [], c.id) === "later" && notYetLineOf("again") === "Again at the end" && notYetLineOf("later") === "Retry at the end" && notYetLineOf("tomorrow") === "Back tomorrow");
   const ws = code(read("src/components/workspace/WorkspaceView.tsx"));
   check("undo: taking a Not yet back restores the line from before it, spares included", /\.\.\.\(cur\.before\?\.key === m\.key \? cur\.before\.line : \{\}\), before: null/.test(ws));
-  check("retry: what a run leaves unasked can be asked again today, on every way out (recap, hub, another page)", (ws.match(/leaveRetries\(today, (r|runRef\.current)\);/g) ?? []).length === 3 && leftToRetry({ ...lineAfter(lineOf([c], []), [m(false, 0)], c, { correct: false }), marks: [m(false, 0)] }).length === 1);
+  check("retry: what a run leaves unasked can be asked again today, on every way out (recap, hub, another page)", (ws.match(/leaveRetries\((today, r|at\.today, runRef\.current)\);/g) ?? []).length === 3 && leftToRetry({ ...lineAfter(lineOf([c], []), [m(false, 0)], c, { correct: false }), marks: [m(false, 0)] }).length === 1);
   check("retry: the recap offers it as a choice, and says the cards otherwise come back tomorrow", /Retry \{retryCount\} now/.test(read("src/components/workspace/SessionComplete.tsx")) && /they come back tomorrow/.test(read("src/components/workspace/SessionComplete.tsx")));
   const t = sessionTallyOf([], [m(true, 0, "x"), m(false, 1, "y"), m(true, 2, "y"), { ...m(true, 3, "z"), unsure: true }]);
   check("recap: the counts read the marks, so a rating still saving is counted; one saved before is not claimed", t.cards === 2 && t.firstTry === 1 && t.relearned === 1 && t.notYet === 0);
@@ -886,6 +904,383 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const forms = code(read("src/components/workspace/FormatAnswer.tsx"));
   check("order: a sequence is kept by place, so a repeated step can be finished", /const \[chosen, setChosen\] = useState<number\[\]>\(\[\]\);/.test(forms) && !/sequence\.includes/.test(forms));
   check("fixtures: /dev/style/review reaches the question, the answer and a held Undo", /"front", "back", "undo"/.test(read("src/app/dev/style/review/states.ts")) && /"front", "back", "undo"/.test(read("scripts/ui-audit.mjs")) && fx.recall.backs[1].notes.length === 2);
+}
+
+// ── 11. Leaving, returning, a lost connection and a new day (review round 1, 2026-12-28) ──
+{
+  const view = code(read("src/components/workspace/WorkspaceView.tsx"));
+  const part = (from: string, to: string) => view.slice(view.indexOf(`function ${from}(`), view.indexOf(`function ${to}(`));
+
+  // Back to Review.
+  const enter = part("enter", "start");
+  check(
+    "leave: only a run that added a history entry is left with Back; one that took the recap's place keeps what it had",
+    /if \(replace\) window\.history\.replaceState\(null, "", query\);\s*else \{\s*window\.history\.pushState\(null, "", query\);\s*pushedRef\.current = true;\s*\}/.test(enter) && (enter.match(/pushedRef\.current = true/g) ?? []).length === 1,
+    enter
+  );
+  check("leave: with nothing of Review's behind it, the X shows the hub in place", /if \(pushedRef\.current\) \{\s*window\.history\.back\(\);\s*return;\s*\}\s*window\.history\.replaceState\(null, "", pathname\);\s*toHub\(\);/.test(part("backToHub", "claimBoon")));
+
+  // A new day.
+  check("new day: the hub refreshes itself once its day is over; a run, a recap and an offline page hold it", /useDayTurn\(today, mode !== "hub" \|\| !online\);/.test(view));
+  const guarded = ["start", "startNext", "startRetry", "reviewTopic", "challenge"].filter((f) => !new RegExp(`function ${f}\\([^)]*\\) \\{\\s*if \\((?:pendingBoss \\|\\| )?dayOver\\(\\)\\) return`).test(view));
+  check("new day: every way to start a run asks first whether the page's day is over", guarded.length === 0 && /next\.queue\.length > 0 && !dayOver\(\)/.test(view) && /const stale = runRef\.current != null && dayOver\(\);/.test(view), guarded.join(", "));
+  const over = part("dayOver", "toHub");
+  check("new day: it asks for the new day and says so, once per day, so a wrong clock can't block a review", /if \(now <= today \|\| \(askedDayRef\.current === now && !refreshing\)\) return false;/.test(over) && /refresh\(\);/.test(over) && /A new day started at 04:00/.test(over));
+
+  // A refresh without a server.
+  const refresher = code(read("src/components/workspace/use-refresh.ts"));
+  check(
+    "offline: leaving a session never refreshes blindly; the refresh waits for the ratings to be saved and for the server to answer",
+    /useRefresh\(\(mode === "hub" \|\| \(mode === "run" && run\?\.behind === true\)\) && outbox\.waiting === 0\)/.test(view) && !/router\.refresh\(\)/.test(part("toHub", "enter")) && /refresh\(\);/.test(part("toHub", "enter")) && (refresher.match(/router\.refresh\(\)/g) ?? []).length === 1 && /if \(!live \|\| !up\) return;\s*setWanted\(false\);\s*start\(\(\) => router\.refresh\(\)\);/.test(refresher)
+  );
+  check("offline: it looks again when the network or the page comes back, and every 30 s", /addEventListener\("online", onLook\)/.test(refresher) && /addEventListener\("visibilitychange", onLook\)/.test(refresher) && /setInterval\(onLook, REFRESH_LOOK_MS\)/.test(refresher) && /REFRESH_LOOK_MS = 30_000/.test(refresher) && existsSync(join(ROOT, "public/sw.js")));
+
+  // "Next: 7 tomorrow".
+  const T = "2026-12-28";
+  const ids = (...x: string[]) => x.map((id) => ({ id }));
+  const next = (o: Partial<Parameters<typeof nextDueOf>[0]>) => nextDueOf({ page: null, retries: [], due: [], answered: () => true, returns: new Map(), today: T, ...o });
+  check("next: two missed cards come back before what the page had scheduled", eq(next({ page: { days: 3, count: 5 }, due: ids("a", "b"), returns: new Map([["a", "2026-12-29"], ["b", "2026-12-29"]]) }), { label: "tomorrow", count: 2 }));
+  check("next: they are added to what was already due that day; a later one is not", eq(next({ page: { days: 1, count: 5 }, due: ids("a", "b", "c"), returns: new Map([["a", "2026-12-29"], ["b", "2026-12-29"], ["c", "2026-12-30"]]) }), { label: "tomorrow", count: 7 }));
+  check("next: a level 1 card answered right comes back in 2 days", eq(next({ due: ids("a"), returns: new Map([["a", "2026-12-30"]]) }), { label: "in 2 days", count: 1 }));
+  check("next: a card still to retry is due tomorrow until it is relearned", eq(next({ retries: ids("r") }), { label: "tomorrow", count: 1 }) && eq(next({ page: { days: 4, count: 1 }, retries: ids("r"), returns: new Map([["r", "2026-12-31"]]) }), { label: "in 3 days", count: 1 }));
+  check("next: a day not known yet gives no figure, and an unanswered card or one off the list is left out", next({ page: { days: 1, count: 5 }, due: ids("a"), returns: new Map([["a", null]]) }) === null && next({ page: { days: 1, count: 5 }, due: ids("a") }) === null && eq(next({ page: { days: 1, count: 5 }, due: ids("a"), answered: () => false, returns: new Map([["z", "2026-12-29"]]) }), { label: "tomorrow", count: 5 }) && next({}) === null);
+  setReturn(T, "a", "2026-12-29");
+  addSeen(T, ["a"]);
+  leaveToRetry(T, ["a"]);
+  const kept = returnsOn(T).get("a");
+  setReturn(T, "b", "2026-12-30");
+  addSeen(T, ["b"]);
+  dropSeen(T, "b");
+  check("next: the return days outlive the page, Undo takes one out, and another day starts empty", kept === "2026-12-29" && !returnsOn(T).has("b") && !seenOn(T).has("b") && returnsOn("2026-12-29").size === 0);
+  const page = code(read("src/app/review/page.tsx"));
+  check("next: the hub and the recap both read it, and the page leaves the cards to retry to it", (view.match(/upcoming=\{nextDue\}/g) ?? []).length === 2 && /!isDue\(idea\.dueDate, now\) && !retrying\.has\(idea\.id\)/.test(page) && /scheduledCount=\{notYetDue\.length \+ retries\.length\}/.test(page));
+  check("next: every answer path says when its card comes back", (view.match(/setReturn\(today, /g) ?? []).length === 8 && /setReturn\(today, card\.id, result\.nextDueDay\);/.test(view) && /setReturn\(today, grade\.ideaId, value\.nextDueDay\);/.test(view));
+  check("hub: 'No ideas yet' is never said of cards just answered", /scheduledCount=\{scheduledCount \+ cardsIn\(fields, ALL_FIELDS\)\.filter\(\(c\) => seenIds\.has\(c\.id\) && !toRetryIds\.has\(c\.id\)\)\.length\}/.test(view));
+
+  // "I was right", Try again, and the verdict.
+  const runner = code(read("src/components/workspace/ReviewRunner.tsx"));
+  const panel = code(read("src/components/workspace/ResultPanel.tsx"));
+  check("override: nothing moves on while it is on its way, by button or by key", /if \(override\?\.busy\) return;\s*setOverride\(null\);/.test(part("next", "requestExit")) && /onClick=\{onNext\} disabled=\{overriding\}>/.test(panel) && /aria-disabled=\{overriding \|\| undefined\}/.test(panel));
+  check("try again: the answer that got no reply is sent again, under its own key", /attemptRef\.current = \{ at, key, sent: \{ answer: userAnswer, display, picked \} \};/.test(view) && /answer\(sent\.answer, sent\.display, sent\.picked\)/.test(part("resend", "passOver")) && /onClick=\{onResend \?\? onRetry\}/.test(runner) && /onResend=\{resend\}/.test(view) && /if \(showing\) onRetry\(\);/.test(runner));
+  check("try again: it takes the focus, and steps aside once the answer is changed", /if \(phase\.kind === "error"\) againRef\.current\?\.focus\(\);/.test(runner) && /onInput=\{\(\) => \{\s*if \(phase\.kind === "error"\) onRetry\(\);/.test(runner));
+  const judge = part("judge", "wrapUp");
+  const bosses = read("src/lib/bosses.ts");
+  check("verdict: one with no reply can be sent again, from the same marks, one at a time; one refused can't", /"unreached" in res/.test(judge) && /verdict: unsent \? "unsent" : null/.test(judge) && /if \(!boss \|\| judgingRef\.current\) return;/.test(judge) && /onClick=\{\(\) => judge\(run, true\)\}/.test(view));
+  check("verdict: sent twice, it is said to be saved, in the server's own two refusals; any other is passed on", VERDICT_KEPT.length === 2 && VERDICT_KEPT.every((w) => bosses.includes(`why: "${w}"`) && /already saved/.test(verdictNoteOf(w, true)) && verdictNoteOf(w, false) === w) && verdictNoteOf("Other.", true) === "Other.");
+  check("encounter: a late reply never opens a run on another page, or over one already going", /if \(!mountedRef\.current\) return;/.test(part("challenge", "setPhase")) && /if \(runRef\.current\) return;/.test(part("challenge", "setPhase")));
+
+  // The recap's focus, and what leaving says.
+  const recap = code(read("src/components/workspace/SessionComplete.tsx"));
+  check("recap: its result takes the focus, with no ring", /headRef\.current\?\.focus\(\{ preventScroll: true \}\)/.test(recap) && /<h1 id="rv-rc-h" ref=\{headRef\} tabIndex=\{-1\}>/.test(recap) && /\.rv-rc-hero h1 \{ outline: 0;/.test(read("src/components/workspace/review.css")));
+  check("leave: a miss or an unsaved answer is never called saved and paid", !/saved and paid/.test(view) && /outbox\.stalled \? ` \$\{waitingLine\(outbox\.waiting\)\}` : ""/.test(view));
+}
+
+// ── 12. A page that fell behind (review round 2, 2026-12-28) ────────────────
+/**
+ * The real WorkspaceView, its hooks run by scripts/_hooks.ts, over a stand-in server, browser and router: `due` is what a
+ * read finds, so a test can do cards on another device. Every test uses cards of its own: what this tab answered is kept
+ * for the day.
+ */
+async function workspaceChecks(): Promise<void> {
+  const today = todayKey();
+  const tomorrow = addDays(today, 1);
+  const tick = (ms = 5) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // The server.
+  let due: { id: string; field: string }[] = [];
+  let doneToday = 0;
+  let rightToday = 0;
+  let reads = 0;
+  const realNow = Date.now;
+  let clock = realNow();
+  let lostReply = false;
+  const gone = new Set<string>();
+  const saved = new Set<string>();
+  const result = { ...reviewFixtures().results[0].result, celebrations: [], streakSecured: false, nextDueDay: addDays(today, 3) };
+  const actions = {
+    loadBacks: async (ids: string[]) => (await tick(0), { ok: true, backs: ids.filter((id) => !gone.has(id)).map((ideaId) => ({ ideaId, lines: ["a"], list: "none", math: false, why: null, notes: [], gotDay: addDays(today, 3), gotAbout: null, againDay: tomorrow, from: { day: today, note: true } })) }),
+    reviewCard: async (g: { ideaId: string; answerKey: string; self?: string }) => {
+      if (saved.has(g.answerKey)) return { ok: false, code: "recorded", passed: true };
+      if (gone.has(g.ideaId)) return { ok: false, code: "gone" };
+      if (!due.some((c) => c.id === g.ideaId)) return { ok: false, code: "not-due" };
+      due = due.filter((c) => c.id !== g.ideaId);
+      doneToday += 1;
+      if (g.self === "got") rightToday += 1;
+      saved.add(g.answerKey);
+      if (lostReply) {
+        lostReply = false;
+        return { ok: false, code: "unavailable" };
+      }
+      return { ok: true, value: { ...result, correct: g.self === "got", quest: { done: doneToday, target: 15 } } };
+    },
+  };
+  const elsewhere = (ids: string[]) => {
+    due = due.filter((c) => !ids.includes(c.id));
+    doneToday += ids.length;
+    rightToday += ids.length;
+  };
+  /** A read of the page. */
+  const pageNow = () => {
+    reads += 1;
+    clock += 1;
+    const asCard = (c: { id: string; field: string }): RunCard => ({ id: c.id, level: 3, questionType: "SHORT", question: "q", preview: "q", prompt: null, domainName: "D", domainId: "d", fieldName: c.field, lastSeenDay: null, overdue: false });
+    const names = [...new Set(due.map((c) => c.field))];
+    return {
+      fields: names.map((name) => ({ id: `id-${name}`, name, cards: due.filter((c) => c.field === name).map(asCard) })),
+      retries: [], totalDue: due.length, bosses: [], upcoming: null, scheduledCount: 9,
+      quest: { done: doneToday, target: 15 },
+      recall: { today: { right: rightToday, cards: doneToday }, month: { right: rightToday, cards: doneToday } },
+      loadedAt: clock, today, dayKept: false, dayStreak: 0, loadoutStrip: null, effects: { lines: [], boons: [], penalties: [] }, recent: [],
+    };
+  };
+  type Page = ReturnType<typeof pageNow>;
+
+  // The browser and the router.
+  const g = globalThis as unknown as Record<string, unknown>;
+  const had = ["window", "document"].map((k) => [k, g[k]] as const);
+  const hadFetch = globalThis.fetch;
+  const online = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  let entries = [""];
+  const box = new Map<string, string>();
+  const storage = { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v), removeItem: (k: string) => void box.delete(k) };
+  let shown: ReturnType<typeof mountHooks<Page>> | null = null;
+  const win = Object.assign(new EventTarget(), {
+    setTimeout, clearTimeout, setInterval, clearInterval, scrollTo: () => undefined, localStorage: storage, sessionStorage: storage,
+    get location() { return { search: entries[entries.length - 1] }; },
+    history: {
+      pushState: (_: unknown, __: string, to: string) => { entries.push(to.startsWith("?") ? to : ""); shown?.again(); },
+      replaceState: (_: unknown, __: string, to: string) => { entries[entries.length - 1] = to.startsWith("?") ? to : ""; shown?.again(); },
+      back: () => void setTimeout(() => { entries.pop(); shown?.again(); }, 0),
+    },
+  });
+  const bare = () => ({ style: {}, setAttribute: () => undefined, appendChild: () => undefined, classList: { add: () => undefined, remove: () => undefined }, dataset: {}, textContent: "" });
+  const doc = Object.assign(new EventTarget(), { compatMode: "CSS1Compat", visibilityState: "visible", activeElement: null, body: bare(), documentElement: bare(), head: bare(), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: bare });
+  Object.assign(g, { window: win, document: doc });
+  Object.defineProperty(globalThis, "navigator", { value: { onLine: true }, configurable: true });
+  globalThis.fetch = (async () => new Response(null)) as typeof fetch;
+  const mod = Module as unknown as { _load: (request: string, ...rest: unknown[]) => unknown };
+  const load = mod._load;
+  mod._load = (request, ...rest) => (/app[\\/]actions[\\/]review(\.ts)?$|^@\/app\/actions\/review$/.test(request) ? { ...actions, overrideReview: async () => ({ ok: false, error: "x" }) } : /\.css$/.test(request) ? {} : load.call(mod, request, ...rest));
+  try {
+    const { WorkspaceView } = await import("../src/components/workspace/WorkspaceView");
+    const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime");
+    const { PathnameContext, SearchParamsContext } = await import("next/dist/shared/lib/hooks-client-context.shared-runtime");
+    const router = { refresh: () => void setTimeout(() => shown?.render(pageNow()), 1), push: () => undefined, replace: () => undefined };
+    const contextOf = (ctx: unknown): unknown =>
+      ctx === AppRouterContext ? router : ctx === PathnameContext ? "/review" : ctx === SearchParamsContext ? new URLSearchParams(entries[entries.length - 1]) : ((ctx as { _currentValue?: unknown })._currentValue ?? { streak: 0, best: 0, recordResult: () => undefined });
+    const open = (page: Page, at = "") => {
+      entries = ["", at];
+      shown = mountHooks(WorkspaceView as unknown as (p: Page) => unknown, page, contextOf);
+    };
+    const leave = () => {
+      shown?.unmount();
+      shown = null;
+    };
+    const el = (name: string) => elementOf(shown?.tree(), name)?.props as Record<string, never> | undefined;
+    const hub = () => el("SessionSummary") as unknown as { dueCount: number; quest: { done: number }; recall: { today: unknown } | null; selected: string; onStart: () => void; onSelect: (f: string) => void } | undefined;
+    const run = () => el("ReviewRunner") as unknown as { queue: RunCard[]; index: number; marks: Mark[]; note: string | null; phase: { kind: string }; recall: { failed: boolean; onShow: () => void; onRate: (s: string) => void; onReload: () => void } } | undefined;
+    const recap = () => el("SessionComplete") as unknown as { marks: Mark[]; results: CardResult[]; waiting: number; recall: Parameters<typeof recallTodayLine>[0]; questAfter: { done: number }; onNext: () => void; retryCount: number } | undefined;
+    const rate = async (self: "got" | "not-yet") => {
+      run()!.recall.onShow();
+      run()!.recall.onRate(self);
+      await tick(1);
+    };
+    const finishRun = async () => {
+      for (let i = 0; i < 40 && run()?.phase.kind === "ask"; i++) await rate("got");
+      for (let i = 0; i < 100 && !recap(); i++) await tick();
+    };
+    const stock = (tag: string, n: number, field = "F") => Array.from({ length: n }, (_, i) => ({ id: `${tag}${String(i).padStart(2, "0")}`, field }));
+    const day = (cards: typeof due) => {
+      due = cards;
+      doneToday = 0;
+      rightToday = 0;
+    };
+
+    // Back to the hub from an idea opened on the recap.
+    day(stock("back", 30));
+    let page = pageNow();
+    open(page);
+    hub()!.onStart();
+    await finishRun();
+    const first = recap() && [recap()!.marks.length, recallTodayLine(recap()!.recall)];
+    leave();
+    const before = reads;
+    open(page, "?view=recap");
+    const back = hub() && { done: hub()!.quest.done, recall: hub()!.recall?.today, due: hub()!.dueCount };
+    hub()!.onStart();
+    await finishRun();
+    const both = recap() && recallTodayLine(recap()!.recall);
+    leave();
+    check("back: the hub, and the session started from it at once, count what was answered before the page was left", eq([first, back, both], [[15, "Recall today 15 of 15"], { done: 15, recall: { right: 15, cards: 15 }, due: 15 }, "Recall today 30 of 30"]), JSON.stringify([first, back, both]));
+    day(stock("read", 20));
+    page = pageNow();
+    open(page);
+    hub()!.onStart();
+    await tick();
+    await rate("got");
+    await rate("got");
+    leave();
+    await tick(20);
+    open(page);
+    const asIs = hub()!.quest.done;
+    const wasRead = reads;
+    await tick(30);
+    const once = reads - wasRead;
+    await tick(30);
+    check("back: a page from before the answers is read again, once", asIs === 2 && once === 1 && reads - wasRead === 1 && before > 0 && hub()!.quest.done === 2 && hub()!.dueCount === 18, JSON.stringify({ asIs, once, after: reads - wasRead, hub: hub()!.quest }));
+    leave();
+    const fresh = reads;
+    open(pageNow());
+    await tick(30);
+    check("back: a page read after them is not read twice", reads - fresh === 1);
+    leave();
+
+    // One Field's session.
+    day([...stock("bio", 4, "Bio"), ...stock("law", 9, "Law")]);
+    page = pageNow();
+    open(page);
+    hub()!.onSelect("Bio");
+    hub()!.onStart();
+    const address = entries[entries.length - 1];
+    const asked = () => (run()?.queue ?? []).map((c) => c.fieldName);
+    const chosen = asked();
+    await tick();
+    await rate("got");
+    leave();
+    open(page, address);
+    const again = asked();
+    leave();
+    open(page, "?view=run&field=id-Gone");
+    const none = [run() === undefined, hub()?.dueCount];
+    leave();
+    check("field: a session of one Field is that Field's after Back or a reload, and a Field with nothing due opens the hub", address === "?view=run&field=id-Bio" && eq(chosen, ["Bio", "Bio", "Bio", "Bio"]) && eq(again, ["Bio", "Bio", "Bio"]) && eq(none, [true, 12]), JSON.stringify([address, chosen, again, none]));
+
+    // Cards done on another device.
+    day(stock("old", 15));
+    page = pageNow();
+    open(page);
+    elsewhere(due.map((c) => c.id));
+    const quiet = reads;
+    const minutesOn = (n: number) => (Date.now = () => clock + n * 60_000);
+    minutesOn(4);
+    doc.dispatchEvent(new Event("visibilitychange"));
+    await tick(20);
+    const early = reads - quiet;
+    minutesOn(6);
+    doc.dispatchEvent(new Event("visibilitychange"));
+    await tick(20);
+    const late = [reads - quiet, hub()?.dueCount];
+    minutesOn(1);
+    win.dispatchEvent(new Event("focus"));
+    await tick(20);
+    Date.now = realNow;
+    check("other device: the hub is read again when it comes back into view more than 5 minutes old, not sooner, not twice", early === 0 && eq(late, [1, 0]) && reads - quiet === 1, JSON.stringify({ early, late, after: reads - quiet }));
+    leave();
+
+    day(stock("busy", 15));
+    page = pageNow();
+    open(page);
+    hub()!.onStart();
+    await tick();
+    const ids = run()!.queue.map((c) => c.id);
+    elsewhere(ids.slice(0, 13));
+    await rate("not-yet");
+    const returned = run()!.queue.filter((c) => c.id === ids[0]).length;
+    await rate("got");
+    for (let i = 0; i < 20; i++) await tick();
+    const left = { queue: run()?.queue.map((c) => c.id).slice(run()!.index), note: run()?.note, returned };
+    check("other device: a refused answer's card isn't asked again, the page is read, and what is done elsewhere is left out of the run", eq(left.queue, [ids[2], ids[13], ids[14]]) && returned === 2 && /no longer due/.test(left.note ?? ""), JSON.stringify({ left, ids }));
+    await finishRun();
+    const end = recap()!;
+    const tally = sessionTallyOf(end.results, end.marks);
+    check("other device: the recap claims only what was saved", tally.cards === 2 && headlineOf(tally) === "2 of 2 recalled" && end.marks.filter((m) => m.void === "not-due").length === 3 && end.retryCount === 0 && unshownOf(end.marks, end.results, end.waiting) === 0, JSON.stringify(end.marks));
+    leave();
+
+    // A reply that was lost.
+    day(stock("lost", 1));
+    page = pageNow();
+    open(page);
+    hub()!.onStart();
+    await tick();
+    lostReply = true;
+    await rate("got");
+    doc.dispatchEvent(new Event("visibilitychange"));
+    await finishRun();
+    check("lost reply: the answer sent twice is saved once, counted as recalled, and said to be missing from the points", recap() !== undefined && headlineOf(sessionTallyOf(recap()!.results, recap()!.marks)) === "1 of 1 recalled" && unshownOf(recap()!.marks, recap()!.results, recap()!.waiting) === 1 && doneToday === 1, JSON.stringify(recap()?.marks));
+    leave();
+
+    // A card deleted elsewhere.
+    day(stock("del", 6));
+    page = pageNow();
+    open(page);
+    hub()!.onStart();
+    const order = run()!.queue.map((c) => c.id);
+    for (const id of [order[0], order[4]]) gone.add(id);
+    run()!.recall.onShow();
+    await tick(10);
+    check("deleted: a card with no answer side leaves the run, the one on screen too, and the next question takes its place", eq(run()!.queue.map((c) => c.id), [order[1], order[2], order[3], order[5]]) && run()!.phase.kind === "ask" && run()!.index === 0 && !run()!.recall.failed && run()!.note === "2 cards were changed or deleted, so they were left out.", JSON.stringify([run()!.phase, run()!.note, run()!.queue.length]));
+    leave();
+    day(stock("all", 2));
+    page = pageNow();
+    open(page);
+    hub()!.onStart();
+    for (const c of due) gone.add(c.id);
+    due = [];
+    await tick(40);
+    check("deleted: with none left to ask, the hub comes back and is read again", run() === undefined && hub()?.dueCount === 0, JSON.stringify([run()?.phase, hub()?.dueCount]));
+    leave();
+  } finally {
+    await tick(20);
+    mod._load = load;
+    Date.now = realNow;
+    globalThis.fetch = hadFetch;
+    for (const [k, v] of had) g[k] = v;
+    if (online) Object.defineProperty(globalThis, "navigator", online);
+  }
+}
+
+async function runChecks(): Promise<void> {
+  await workspaceChecks();
+
+  // The pure rules. After the runs: the days here are the real one and the next.
+  const D = todayKey();
+  const next = addDays(D, 1);
+  const page = { page: 100, quest: { done: 0, target: 15 }, recall: null };
+  const kept = { page: 100, quest: { done: 15, target: 15 }, recall: null };
+  check("figures: a page shown again by Back takes what this tab left; a newer page brings its own", freshest(kept, page) === kept && freshest(kept, { ...page, page: 101 }).quest.done === 0 && freshest(null, page) === page);
+  const fx = reviewFixtures();
+  const card = (id: string, over: Partial<RunCard> = {}): RunCard => ({ id, level: 3, questionType: "SHORT", question: "q", preview: "q", prompt: null, domainName: "D", fieldName: "F", lastSeenDay: null, overdue: false, ...over });
+  const line = { queue: ["a", "b", "c", "a"].map((id) => card(id)), spares: [card("a")], waiting: [card("d")] };
+  const cut = withoutCards(line, 1, (c) => c.id === "a");
+  check("cut: a card is left out of what is to come, never of what was asked", eq([cut.queue, cut.spares, cut.waiting].map((l) => l.map((c) => c.id)), [["a", "b", "c"], [], ["d"]]));
+  const mark = (id: string, correct = true): Mark => ({ cardId: id, correct, key: `k-${id}` });
+  const voids = [voidMark(mark("a"), "not-due"), voidMark(mark("b", false), "not-due")];
+  const t = sessionTallyOf([], voids);
+  check("refused: an answer that changed nothing is neither recalled nor missed, and the recap says so", t.cards === 0 && t.notYet === 0 && headlineOf(t) === "Session done" && voidLineOf(voids) === "2 answers changed nothing: those cards are no longer due. You may have reviewed them on another device." && voidLineOf([voidMark(mark("a"), "gone")]) === "1 answer changed nothing: that idea was deleted." && voidLineOf([mark("a")]) === null && !/wrong|fail/i.test(voidLineOf(voids)!));
+  const q0 = { done: 0, target: 2, cleared: false };
+  const q2 = { done: 2, target: 2, cleared: true };
+  check("refused: the quest is not said to be cleared here by cards done elsewhere", !clearedHere(q0, q2, [], voids) && clearedHere(q0, q2, [], [mark("a"), mark("b")]) && !clearedHere(q2, q2, [], []));
+  check("lost reply: the recap counts the answers whose points it can't show, not those still saving nor those refused", unshownOf([mark("a"), mark("b"), ...voids], fx.results.slice(0, 1), 0) === 1 && unshownOf([mark("a"), mark("b")], fx.results.slice(0, 1), 1) === 0 && unshownOf([mark("a")], fx.results.slice(0, 1), 0) === 0);
+
+  // The recap as it is drawn.
+  const { SessionComplete } = await import("../src/components/workspace/SessionComplete");
+  const drawn = (marks: Mark[], results: readonly CardResult[]) =>
+    renderToStaticMarkup(createElement(SessionComplete, { results, marks, waiting: 0, merged: [], recall: null, questBefore: q0, questAfter: q2, startedAt: 0, endedAt: 60_000, dayKept: null, remainingDue: 0, upcoming: null, fieldsCleared: [], today: D, nextCount: 0, onNext: () => undefined, retryCount: 0, onRetry: () => undefined, onBackToReview: () => undefined }));
+  const all = drawn(voids, []);
+  const some = drawn([mark(fx.results[0].card.id), mark("b")], fx.results.slice(0, 1));
+  const plain = drawn([mark(fx.results[0].card.id)], fx.results.slice(0, 1));
+  check(
+    "recap: refused answers and lost replies each get their line; neither shows without them",
+    />Session done<\/h1>/.test(all) && /2 answers changed nothing/.test(all) && !/0 of 0/.test(all) && /review points · 1 answer not shown/.test(some) && /its points and level are not shown here/.test(some) && !/not shown|changed nothing/.test(plain)
+  );
+
+  // The day kept outside the page.
+  addSeen(next, ["a", "b"]);
+  leaveToRetry(next, ["b"]);
+  keepFigures(next, kept);
+  leaveToRetry(D, ["z"]);
+  addSeen(D, ["y"]);
+  check("new day: a page from the day before can't wipe what was answered today", eq([[...seenOn(next)], [...retryOn(next)], figuresOn(next)?.quest.done, seenOn(D).size], [["a"], ["b"], 15, 0]));
 }
 
 function walkFiles(d: string, out: string[] = []): string[] {
@@ -964,7 +1359,7 @@ async function tailwindCollisions(): Promise<{ hits: string[]; error: string | n
   }
 }
 
-void tailwindCollisions().then(({ hits, error }) => {
+void runChecks().then(tailwindCollisions).then(({ hits, error }) => {
   check("classes: no class name in the review lane is also a Tailwind utility (block, inline, ring, grow …)", error == null && hits.length === 0, error ?? hits.join("; "));
   const names = laneClassNames();
   check("classes: the scan sees the lane's names (rv-panel, rv-alert, rv-seal, rv-effect)", ["rv-panel", "rv-alert", "rv-seal", "rv-effect"].every((n) => names.has(n)) && names.size > 100, String(names.size));

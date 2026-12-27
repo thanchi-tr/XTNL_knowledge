@@ -18,6 +18,8 @@
  *   fields           what a row's two fields are for a movement (weight and reps, a hold's seconds, a carry's load and
  *                    metres), their labels, keyboards and steps, the ghost's figures and a saved set's (fixKeepsWeight)
  *   copy             LIFT_COPY (plain lines, no praise), the minutes line at Finish, the clock and day words
+ *   Fix              FixDraft, fixDraftOf, fixChangeOf and a row's fields (fieldOf): the open lift's rows and a finished
+ *                    lift's (LiftFix) read and check a saved set the same way
  *   JumpBook         the big jumps asked on the page and their answers (bookWith: an answer carries within its movement)
  */
 import { LIFE_TZ, type DayKey } from "@/lib/life-day";
@@ -30,6 +32,7 @@ import {
   asksWeight,
   carriedAnswerOf,
   chainHeadOf,
+  cleanSetInput,
   figureOf,
   ghostLineOf,
   holdTextOf,
@@ -39,6 +42,7 @@ import {
   shownOf,
   storedKgOf,
   userLiftMovementOf,
+  weightFieldLabelOf,
   type BigJump,
   type ChainLink,
   type FinishBound,
@@ -46,6 +50,7 @@ import {
   type JumpAnswer,
   type LiftMovement,
   type MovementResolver,
+  type RawSetInput,
   type SetMeasure,
 } from "@/lib/training";
 import type {
@@ -62,6 +67,7 @@ import type {
   UserMovementView,
 } from "@/lib/training-server";
 import type { AddLiftEntryInput, ConfirmLiftSetInput, CreateMovementInput, EditLiftSetInput, FinishLiftInput, LogLiftSetInput, StartLiftInput } from "@/app/actions/training";
+import type { SetRowField } from "./SetRow";
 
 // ── The actions ───────────────────────────────────────────────────────────
 
@@ -77,6 +83,8 @@ export interface LiftActions {
   finishLift: (input: FinishLiftInput) => Promise<TrainingResult<FinishedLift & { celebrations?: CelebrationEvent[] }>>;
   discardLift: (sessionId: string) => Promise<TrainingResult<{ discarded: boolean }>>;
   createMovement: (input: CreateMovementInput) => Promise<TrainingResult<UserMovementView>>;
+  /** A finished lift's sets, for "Fix sets". Absent (a fixture's fakes): the button is not drawn. */
+  readLift?: (sessionId: string) => Promise<TrainingResult<LiftSessionView>>;
 }
 
 /** The clock, read in handlers and effects only (a render never reads it). */
@@ -426,6 +434,84 @@ export function steppedOf(value: string, ghost: string, step: number, times: num
   return String(signed ? next : Math.max(0, next));
 }
 
+// ── A saved set's Fix (the open lift's rows, and a finished lift's: LiftFix) ──
+
+/** A saved set open on Fix: its fields as typed. */
+export interface FixDraft {
+  setId: string;
+  weight: string;
+  reps: string;
+  sec: string;
+  dist: string;
+  error: string | null;
+  /** Delete asked once (Sure?). */
+  armed: boolean;
+}
+
+/** 'Set 2', 'Warm-up', 'Drop', 'Rest-pause': a row's name. */
+export function rowWordOf(kind: string, chip: string): string {
+  return kind === "WARMUP" ? "Warm-up" : kind === "DROP" ? "Drop" : kind === "MINI" ? "Rest-pause" : `Set ${chip}`;
+}
+
+/** The two fields of a row, for SetRow; each named with its row ('Set 2: weight, kg', 'Warm-up: reps'). */
+export function fieldOf(key: FieldKey, r: LiftRow, m: LiftMovement, unit: WeightUnit, fix: FixDraft | null, word: string): SetRowField {
+  const what = key === "weight" ? `weight, ${weightFieldLabelOf(m, unit) ?? unit}` : key === "reps" ? (m.unilateral ? "reps a side" : "reps") : key === "sec" ? "hold, seconds" : "distance, metres";
+  const label = `${word}: ${what}`;
+  const fixing = r.type === "set" && fix?.setId === r.set.id;
+  return {
+    key,
+    label,
+    value: r.type === "draft" ? r.draft[key] : fixing && fix ? fix[key] : "",
+    ghost: r.type === "draft" ? ghostTextOf(key, r.draft.ghost, unit) : "",
+    cell: r.type === "set" ? cellTextOf(key, r.set, m, unit) : "",
+    mode: key === "weight" || key === "dist" ? "decimal" : "numeric",
+    step: fieldStepOf(key, m, unit),
+    signed: key === "weight" && m.load === "BW",
+  };
+}
+
+/** What a row would save, read back: a draft's typed figures over its ghost, a fix's typed figures. */
+export function rawOfValues(v: RowValues, m: LiftMovement, fields: ReturnType<typeof rowFieldsOf>): RawSetInput {
+  return {
+    weightKg: fields.a === "weight" || fields.measure === "CARRY" ? v.weightKg : m.load === "BW" ? 0 : null,
+    reps: fields.b === "reps" ? v.reps : null,
+    durationSec: fields.measure === "HOLD" || (fields.measure === "CARRY" && v.distanceM == null) ? v.durationSec : null,
+    distanceM: fields.b === "dist" ? v.distanceM : null,
+  };
+}
+
+/** A fix's typed figures as values (blank is none; a bodyweight weight left blank is body weight). */
+export function fixValuesOf(f: FixDraft, m: LiftMovement, unit: WeightUnit): RowValues {
+  return draftValuesOf(emptyDraftOf(f.setId, { weight: f.weight, reps: f.reps, sec: f.sec, dist: f.dist }), m, unit);
+}
+
+/** A saved set opened on Fix: its fields hold its figures. */
+export function fixDraftOf(set: LiftSetView, unit: WeightUnit): FixDraft {
+  return { setId: set.id, weight: savedTextOf("weight", set, unit), reps: savedTextOf("reps", set, unit), sec: savedTextOf("sec", set, unit), dist: savedTextOf("dist", set, unit), error: null, armed: false };
+}
+
+/** A set's place and chain beside another: what a rule checks it against. */
+export const linksBeside = (sets: readonly LiftSetView[], id: string): ChainLink[] => sets.filter((s) => s.id !== id).map((s) => ({ ord: s.ord, kind: s.kind, chainOf: s.chainOf }));
+
+/** What a Fix would save, or the first thing wrong with it in words. The kind, the effort and the place stay. */
+export function fixChangeOf(
+  fix: FixDraft,
+  set: LiftSetView,
+  sets: readonly LiftSetView[],
+  m: LiftMovement,
+  unit: WeightUnit,
+  bodyKg: number | null
+): { ok: true; value: Pick<RowValues, "weightKg" | "reps" | "durationSec" | "distanceM"> } | { ok: false; error: string } {
+  const typed = rawOfValues(fixValuesOf(fix, m, unit), m, rowFieldsOf(m, unit));
+  // The weight as it was shown stands as stored (lb shows 100 kg as 220.5, which reads back as 100.02 kg).
+  const keep = fixKeepsWeight(fix.weight, set, unit) && typed.weightKg !== undefined && set.weightKg != null;
+  const raw = { ord: set.ord, kind: set.kind, chainOf: set.chainOf, rir: set.rir, toFailure: set.toFailure, amrap: set.amrap, ...typed, ...(keep ? { weightKg: set.weightKg } : {}) };
+  const clean = cleanSetInput(raw, { movement: m, unit, others: linksBeside(sets, set.id), bodyKg });
+  if (!clean.ok) return clean;
+  const c = clean.value;
+  return { ok: true, value: { weightKg: c.weightKg, reps: c.reps, durationSec: c.durationSec, distanceM: c.distanceM } };
+}
+
 // ── Copy ──────────────────────────────────────────────────────────────────
 
 /** The logger's plain lines (no praise, no "!", nothing said as paid). The server's own refusals arrive as its error. */
@@ -441,12 +527,22 @@ export const LIFT_COPY = {
   SAVING: "Saving sets…",
   /** The server's words (training-server LIFT_COPY.ENTRY_TAKEN): "add movement" at a place it has not seen. */
   ENTRY_TAKEN: "That place in the lift is taken already.",
+  /** The server's words for a lift that is no longer open (training-server LIFT_COPY): the page leaves it, and says so. */
+  LEFT_OPEN: "That lift was left open past its day, so it was closed at its last set.",
+  LEFT_EMPTY: "That lift was left open past its day with no sets, so it was discarded.",
+  FINISHED: "That lift is finished. Start a new one to log more.",
+  GONE: "That lift is no longer here.",
+  DISCARD_FINISHED: "That lift is finished. Delete it from the list instead.",
   DROP_REPS: "Drop added. Type its reps.",
   NO_RECORDS: "No records yet. They start once a lift with it is finished.",
   DISCARDED: "Lift discarded. Nothing was kept.",
   ADD: "Add a movement",
   FINISH: "Finish",
   FINISH_LIFT: "Finish lift",
+  FIX_SETS: "Fix sets",
+  FIX_CLOSE: "Close sets",
+  FIX_LOADING: "Loading its sets…",
+  FIX_NONE: "No sets left. Delete the lift from the list if you don't want it.",
   RPE: "How hard was it? (0 to 10, a record only)",
   NAME: "Name (optional)",
   MINUTES: "Minutes, if fewer",

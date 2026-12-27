@@ -91,6 +91,8 @@ export function WorkSearch({ board, index, nowIso }: { board: WorkFrameBoard; in
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [fallback, setFallback] = useState<{ q: string; customers: CustomerMatch[]; more: number; tasks: TaskMatch[] } | null>(null);
+  /** The words the server could not answer for (it was refused, or never reached). */
+  const [failed, setFailed] = useState<string | null>(null);
   const deferred = useDeferredValue(query);
   const prepared = useMemo(() => (index ? prepareIndex(index.customers) : null), [index]);
   // The clock the task lines read ("Today · 14:30"): the frame's render, moved on each time the field takes focus.
@@ -113,8 +115,9 @@ export function WorkSearch({ board, index, nowIso }: { board: WorkFrameBoard; in
       void searchWorkFallback(board.id, q)
         .then((res) => {
           if (res.ok) setFallback({ q, ...res.value });
+          else setFailed(q);
         })
-        .catch(() => undefined);
+        .catch(() => setFailed(q));
     }, FALLBACK_PAUSE_MS);
     return () => window.clearTimeout(t);
   }, [index, deferred, board.id]);
@@ -135,7 +138,9 @@ export function WorkSearch({ board, index, nowIso }: { board: WorkFrameBoard; in
   const countLine = !typed
     ? ""
     : !found
-      ? "Searching…"
+      ? failed === deferred
+        ? "Couldn't search just now. Change a letter to try again."
+        : "Searching…"
       : customerCount + taskCount === 0
         ? `Nothing matches “${query.trim()}”.`
         : [board.crmOn ? `${customerCount} customer${customerCount === 1 ? "" : "s"}` : null, `${taskCount} task${taskCount === 1 ? "" : "s"}`].filter(Boolean).join(" · ");

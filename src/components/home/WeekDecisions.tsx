@@ -20,17 +20,20 @@ export function WeekDecisions({ view, weekLabel }: { view: WeekDecisionsView; we
   /** Restores by decision: in flight, done, or the refusal. */
   const [restore, setRestore] = useState<Record<string, { state: "busy" | "done" | "error"; text?: string }>>({});
 
-  function restoreIt(id: string, templateId: string) {
+  /** `row` takes the focus once the button it was on has gone. */
+  function restoreIt(id: string, templateId: string, row: HTMLElement | null) {
     setRestore((r) => ({ ...r, [id]: { state: "busy" } }));
     startTransition(async () => {
       let res: Awaited<ReturnType<typeof unarchiveTask>>;
       try {
         res = await unarchiveTask(templateId);
       } catch {
-        res = { ok: false, error: "Couldn't reach the server. Try again." };
+        res = { ok: false, error: "Couldn't reach the server. Check the connection and try again." };
       }
       setRestore((r) => ({ ...r, [id]: res.ok ? { state: "done", text: res.value.mustNote?.line } : { state: "error", text: res.error } }));
-      if (res.ok) router.refresh();
+      if (!res.ok) return;
+      if (!document.activeElement || document.activeElement === document.body || row?.contains(document.activeElement)) row?.focus({ preventScroll: true });
+      router.refresh();
     });
   }
 
@@ -59,7 +62,7 @@ export function WeekDecisions({ view, weekLabel }: { view: WeekDecisionsView; we
                 </>
               );
               return (
-                <li key={i.id} className="wk-dec-item">
+                <li key={i.id} className="wk-dec-item" tabIndex={-1}>
                   {i.href ? (
                     <Link href={i.href} className="wk-dec-link">
                       {body}
@@ -68,7 +71,7 @@ export function WeekDecisions({ view, weekLabel }: { view: WeekDecisionsView; we
                     <div className="wk-dec-body">{body}</div>
                   )}
                   {i.restorable && r?.state !== "done" && (
-                    <button type="button" className="wk-dec-restore" disabled={r?.state === "busy"} onClick={() => restoreIt(i.id, i.templateId)} aria-label={`Restore ${i.title}`}>
+                    <button type="button" className="wk-dec-restore" disabled={r?.state === "busy"} onClick={(e) => restoreIt(i.id, i.templateId, e.currentTarget.closest("li"))} aria-label={`Restore ${i.title}`}>
                       {r?.state === "busy" ? "Restoring…" : "Restore"}
                     </button>
                   )}

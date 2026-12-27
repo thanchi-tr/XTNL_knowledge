@@ -4,12 +4,13 @@
  * Pick a customer of the tab (Phase 2's deal sheet; the scheduled task sheet keeps its own, the same engine): the work
  * frame's index and the header's matcher (customer-search.ts), live as you type, "Jane Nguyen · C-1042" with the match
  * marked; Enter takes the top match and never submits the sheet, ↓ moves into the list; the picked one shows with a
- * 44 px × to clear it. Without the index (its read failed) it says so: the field is optional.
+ * 44 px × to clear it (the focus goes to it on a pick, and back to the field on a clear). Without the index (its read failed) it says so: the field is optional.
  */
 import { useMemo, useState } from "react";
 import { customerLabelOf, matchCustomers, prepareIndex } from "@/lib/customer-search";
 import { Icon } from "@/components/ui/Icon";
 import { CustomerResult } from "./WorkSearch";
+import { focusSoon } from "./focus";
 import { useWorkContext } from "./work-store";
 
 export interface PickedCustomer {
@@ -30,7 +31,17 @@ export function CustomerPicker({ id, value, onChange, disabled }: { id: string; 
     return (
       <div className="st-picked">
         <span className="st-picked-l">{customerLabelOf(value)}</span>
-        <button type="button" className="st-x" onClick={() => onChange(null)} disabled={disabled} aria-label={`Remove the customer ${customerLabelOf(value)}`}>
+        <button
+          id={`${id}-x`}
+          type="button"
+          className="st-x"
+          onClick={() => {
+            onChange(null);
+            focusSoon(id);
+          }}
+          disabled={disabled}
+          aria-label={`Remove the customer ${customerLabelOf(value)}`}
+        >
           <Icon name="x" />
         </button>
       </div>
@@ -40,6 +51,7 @@ export function CustomerPicker({ id, value, onChange, disabled }: { id: string; 
   const take = (e: { id: string; number: string; name: string }) => {
     onChange({ id: e.id, number: e.number, name: e.name });
     setQ("");
+    focusSoon(`${id}-x`);
   };
   return (
     <>

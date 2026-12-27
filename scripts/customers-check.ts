@@ -75,7 +75,7 @@ import {
   customersPathOf,
   dueChipText,
   dueCountOf,
-  endOfLocalDay,
+  endOfDueDay,
   idsNumeric,
   infoFirstLine,
   infoLooksLong,
@@ -89,10 +89,12 @@ import {
   sortInfos,
   taskParamOf,
   whenLabel,
+  typedIdOf,
 } from "../src/lib/customers";
+import { newRowId } from "../src/lib/work-once";
 import { matchCustomers, prepareIndex, topMatch } from "../src/lib/customer-search";
 import { TASK_ICONS } from "../src/lib/task-style";
-import type { ScheduledView } from "../src/lib/scheduled-tasks";
+import { sectionOfTask, type ScheduledView } from "../src/lib/scheduled-tasks";
 import {
   addInfoCore,
   addInteractionCore,
@@ -229,6 +231,10 @@ console.log("— the rules (customers.ts) —");
   }
 
   // The next ID, while every ID is a number.
+  eq("a typed search as an ID to add: a word with a digit; a name, two words or nothing is not; digits only where every ID is a number", [
+    ["A-3", "1042", "Smith", "Jane 2", "", " 12 "].map((s) => typedIdOf(s, false)),
+    ["1042", "A-3", "Smith", ""].map((s) => typedIdOf(s, true)),
+  ], [[true, true, false, false, false, true], [true, false, false, false]]);
   eq("next ID: one past the highest, natural not alphabetical ('9','10' → '11')", nextCustomerNumber(["9", "10", "2"]), "11");
   eq("next ID: the zero padding is kept ('0041' → '0042'; '0099' → '0100')", [nextCustomerNumber(["0041", "0007"]), nextCustomerNumber(["0099"])], ["0042", "0100"]);
   eq("next ID: none with no ID yet, or any ID that is not a number, or past 24 digits", [nextCustomerNumber([]), nextCustomerNumber(["12", "A-3"]), nextCustomerNumber(["9".repeat(24)])], [null, null, null]);
@@ -255,7 +261,7 @@ console.log("— the rules (customers.ts) —");
   // The user's clock (LIFE_TZ in the app; Sydney here).
   const now = new Date("2026-10-12T03:30:00.000Z"); // 14:30 in Sydney (AEDT, +11)
   eq("clock: a datetime-local value names the zone's wall time, and back", [localInputOf(now, TZ), instantOfLocalInput("2026-10-12T14:30", TZ)?.toISOString(), instantOfLocalInput("nope", TZ)], ["2026-10-12T14:30", now.toISOString(), null]);
-  eq("clock: today ends at the next local midnight", endOfLocalDay(now, TZ).toISOString(), "2026-10-12T13:00:00.000Z");
+  eq("clock: what is due today runs to the end of the life day (04:00), as on the Agenda; before 04:00 it is still yesterday's", [endOfDueDay(now, TZ).toISOString(), endOfDueDay(instantOfLocalInput("2026-10-12T01:00", TZ) as Date, TZ).toISOString()], ["2026-10-12T17:00:00.000Z", "2026-10-11T17:00:00.000Z"]);
   eq(
     "clock: labels say Today, Tomorrow, Yesterday, else the day (and the year when not this one)",
     ["2026-10-12T14:30", "2026-10-13T09:00", "2026-10-11T16:10", "2026-10-14T09:05", "2027-01-05T09:00"].map((v) => whenLabel(instantOfLocalInput(v, TZ) as Date, now, TZ)),
@@ -264,8 +270,22 @@ console.log("— the rules (customers.ts) —");
 
   // The due count (the work frame's Customers count and the list's chips; scheduled tasks since 2026-10-20).
   const at = (v: string) => instantOfLocalInput(v, TZ) as Date;
-  const count = dueCountOf([at("2026-10-11T09:00"), at("2026-10-12T18:00"), at("2026-10-13T00:30")], now, TZ);
-  eq("due: by tonight, overdue included (tomorrow 00:30 is not due today)", count, { due: 2, overdue: 1 });
+  const task = (v: string, allDay = false) => ({ dueAt: at(v), allDay });
+  const count = dueCountOf([task("2026-10-11T09:00"), task("2026-10-12T18:00"), task("2026-10-13T04:30")], now, TZ);
+  eq("due: by the end of the day, overdue included (tomorrow 04:30 is not due today)", count, { due: 2, overdue: 1 });
+  eq(
+    "due: an all-day task (kept at 09:00) is due today all day, and overdue only once its day has ended",
+    [dueCountOf([task("2026-10-12T09:00", true)], now, TZ), dueCountOf([task("2026-10-11T09:00", true)], now, TZ), dueCountOf([task("2026-10-12T09:00", true)], at("2026-10-13T03:30"), TZ), dueCountOf([task("2026-10-12T09:00", true)], at("2026-10-13T04:30"), TZ)],
+    [{ due: 1, overdue: 0 }, { due: 1, overdue: 1 }, { due: 1, overdue: 0 }, { due: 1, overdue: 1 }]
+  );
+  // The chips and the Agenda read one rule: every task here, at every hour, counts where the Agenda lists it.
+  const spread = ["2026-10-10T09:00", "2026-10-11T09:00", "2026-10-12T00:30", "2026-10-12T03:30", "2026-10-12T09:00", "2026-10-12T14:00", "2026-10-13T01:00", "2026-10-13T09:00"].flatMap((v) => [task(v), task(v, true)]);
+  const agrees = ["2026-10-12T01:00", "2026-10-12T05:00", "2026-10-12T10:00", "2026-10-12T14:30", "2026-10-12T23:59", "2026-10-13T02:00"].filter((h) => {
+    const sections = spread.map((t) => sectionOfTask({ dueAt: t.dueAt.toISOString(), allDay: t.allDay, doneAt: null }, at(h), TZ));
+    const c = dueCountOf(spread, at(h), TZ);
+    return c.overdue === sections.filter((s) => s === "overdue").length && c.due === sections.filter((s) => s === "overdue" || s === "today").length;
+  });
+  eq("due: the counts are the Agenda's Overdue and Today at every hour (sectionOfTask)", agrees.length, 6);
   eq("due: the card's words", [dueChipText({ due: 0, overdue: 0 }), dueChipText({ due: 2, overdue: 0 }), dueChipText({ due: 1, overdue: 1 }), dueChipText(count)], [null, "2 due today", "1 overdue", "1 overdue · 1 today"]);
 
   // The paths: the list, a customer, and the reminder's tap URL.
@@ -340,9 +360,9 @@ class FakeCrm implements CustomerDb {
     const c = this.people.find((x) => x.id === id && x.userId === userId);
     return c ? this.withBoard(this.plain(c)) : null;
   }
-  async createCustomer(userId: string, boardId: string, f: CustomerFields) {
-    if (this.taken(boardId, f.number)) throw this.dup();
-    const row = { id: `cu${++this.seq}`, userId, boardId, ...f, archivedAt: null, createdAt: this.seq };
+  async createCustomer(userId: string, boardId: string, f: CustomerFields, given?: string | null) {
+    if (this.taken(boardId, f.number) || (given && this.people.some((x) => x.id === given))) throw this.dup();
+    const row = { id: given ?? `cu${++this.seq}`, userId, boardId, ...f, archivedAt: null, createdAt: this.seq };
     this.people.push(row);
     this.writes++;
     return this.plain(row);
@@ -372,8 +392,9 @@ class FakeCrm implements CustomerDb {
     const c = this.people.find((x) => x.id === i.customerId)!;
     return { ...i, customer: this.withBoard(this.plain(c)) };
   }
-  async createInfo(userId: string, customerId: string, f: InfoFields) {
-    const row: CustomerInfoRow = { id: `if${++this.seq}`, userId, customerId, ...f, archivedAt: null, createdAt: new Date(Date.UTC(2026, 9, 1) + this.seq * 1000) };
+  async createInfo(userId: string, customerId: string, f: InfoFields, given?: string | null) {
+    if (given && this.notes.some((x) => x.id === given)) throw this.dup();
+    const row: CustomerInfoRow = { id: given ?? `if${++this.seq}`, userId, customerId, ...f, archivedAt: null, createdAt: new Date(Date.UTC(2026, 9, 1) + this.seq * 1000) };
     this.notes.push(row);
     this.writes++;
     return { ...row };
@@ -411,8 +432,9 @@ class FakeCrm implements CustomerDb {
     const c = this.people.find((x) => x.id === i.customerId)!;
     return { ...this.plain(i), customer: this.withBoard(this.plain(c)) };
   }
-  async createInteraction(userId: string, customerId: string, f: InteractionFields) {
-    const row = { id: `in${++this.seq}`, userId, customerId, ...f, archivedAt: null, createdAt: this.seq };
+  async createInteraction(userId: string, customerId: string, f: InteractionFields, given?: string | null) {
+    if (given && this.log.some((x) => x.id === given)) throw this.dup();
+    const row = { id: given ?? `in${++this.seq}`, userId, customerId, ...f, archivedAt: null, createdAt: this.seq };
     this.log.push(row);
     this.writes++;
     return this.plain(row);
@@ -437,7 +459,7 @@ class FakeCrm implements CustomerDb {
         const c = t.customer ? this.people.find((x) => x.id === t.customer!.id) : undefined;
         return t.userId === userId && t.boardId === boardId && !t.doneAt && !t.archivedAt && Date.parse(t.dueAt) < before.getTime() && c?.boardId === boardId && c.archivedAt === null;
       })
-      .map((t) => ({ customerId: t.customer!.id, dueAt: new Date(t.dueAt) }));
+      .map((t) => ({ customerId: t.customer!.id, dueAt: new Date(t.dueAt), allDay: t.allDay }));
   }
   async activity(userId: string, boardId: string) {
     return this.people
@@ -606,6 +628,24 @@ async function cores() {
   st("stDone", aId, "2026-10-10T00:00:00.000Z", { doneAt: "2026-10-10T01:00:00.000Z" });
   st("stArch", aId, "2026-10-11T00:00:00.000Z", { archivedAt: now });
 
+  // Sent twice (the answer to the first try was lost): one row, with what was typed last.
+  const twiceDb = new FakeCrm();
+  twiceDb.boards.push({ id: "bT", userId: U, name: "Shop", archivedAt: null, crmOn: true });
+  const cId = newRowId();
+  const c1 = await createCustomerCore(U, "bT", person("77", "Jo Blogs"), twiceDb, cId);
+  const c2 = await createCustomerCore(U, "bT", person("77", "Jo Bloggs"), twiceDb, cId);
+  const c3 = await createCustomerCore(U, "bT", person("78", "Jo Bloggs"), twiceDb, cId);
+  check("sent twice: a customer is added once and never told their own ID is taken; a corrected ID is taken in", c1.ok && c2.ok && c3.ok && c3.value.id === cId && c3.value.number === "78" && twiceDb.people.length === 1 && twiceDb.people[0].name === "Jo Bloggs" && twiceDb.people[0].number === "78", JSON.stringify([c1, c2, c3]));
+  eq("sent twice: someone else's ID is still refused", await createCustomerCore(U, "bT", person("78"), twiceDb, newRowId()), err(CUSTOMER_NUMBER_TAKEN));
+  const infoId = newRowId();
+  await addInfoCore(U, cId, { detail: "Pays cash" }, now, twiceDb, infoId);
+  await addInfoCore(U, cId, { detail: "Pays by card" }, new Date(now.getTime() + 60_000), twiceDb, infoId);
+  check("sent twice: an info is recorded once, when it first was", twiceDb.notes.length === 1 && twiceDb.notes[0].detail === "Pays by card" && twiceDb.notes[0].recordedAt.getTime() === now.getTime());
+  const logId = newRowId();
+  await addInteractionCore(U, cId, { at: now.toISOString(), action: "CALL", brief: "rang" }, twiceDb, logId);
+  await addInteractionCore(U, cId, { at: now.toISOString(), action: "CALL", brief: "rang back" }, twiceDb, logId);
+  check("sent twice: an entry is logged once", twiceDb.log.length === 1 && twiceDb.log[0].brief === "rang back");
+
   // The reads.
   const list = await loadCustomersPage(U, "bOn", now, db);
   check(
@@ -733,17 +773,22 @@ function wiring() {
   );
   const overview = code("src/components/customers/CustomerOverview.tsx");
   check("customer page (Overview): the phone is a tap-to-call link (tel:), a 44 px button, beside a tap to text (sms:)", /<a className="btn btn-secondary crm-call" href=\{phoneHref\(customer\.phone\)\}/.test(overview) && /<a className="btn btn-secondary crm-call" href=\{smsHref\(customer\.phone\)\}/.test(overview));
-  check("customer page: archiving an entry, or a scheduled task (in its sheet), offers Undo", /title: "Entry archived"[\s\S]*?label: "Undo", onAction: \(\) => undo\(\(\) => restoreInteraction\(e\.id/.test(view) && /title: "Scheduled task archived"[\s\S]*?label: "Undo", onAction: \(\) => void call\(\(\) => restoreScheduledTask\(edit\.id/.test(code("src/components/work/ScheduledTaskSheet.tsx")));
+  check("customer page: archiving an entry, or a scheduled task (in its sheet), offers Undo", /title: "Entry archived"[\s\S]*?label: "Undo", onAction: \(\) => undo\(\(\) => restoreInteraction\(e\.id/.test(view) && /title: "Scheduled task archived"[\s\S]*?label: "Undo", onAction: \(\) => undo\(\(\) => restoreScheduledTask\(edit\.id/.test(code("src/components/work/ScheduledTaskSheet.tsx")));
+  check("customer page: archiving them refreshes the frame, so the header search and the pickers drop them at once", /archiveCustomer\(customer\.id, \{ refresh: true \}\)/.test(view));
   const list = code("src/components/customers/CustomersView.tsx");
   check("list page: the search is live by ID or name (the numeric keyboard while IDs are numbers), Enter opens the top result", /inputMode=\{numericKeys \? "numeric" : "text"\}/.test(list) && /const pick = topMatch\(search\);/.test(list) && /router\.push\(customerHref\(board\.id, pick\.entry\.id\)\)/.test(list) && /matchCustomers\(index, query, \{ limit: SEARCH_LIST_MAX \}\)/.test(list));
   check("list page: the matches in one ranked list (name · ID marked); archived customers folded with Restore", /aria-label="Matching customers"/.test(list) && /<CustomerResult m=\{match\} \/>/.test(list) && /<details className="card crm-arch">/.test(list) && /restoreCustomer\(c\.id, \{ refresh: true \}\)/.test(list));
-  check("list page: Add customer suggests the next ID (and opens on ?new=1, the work frame's New › Customer); a new customer opens on their page", /openAdd\(suggestion \?\? ""\)/.test(list) && /createCustomer\(board\.id, value, \{ refresh: true \}\)/.test(list) && /router\.push\(customerHref\(board\.id, res\.value\.id\)\)/.test(list) && /searchParams\.get\("new"\) === "1"/.test(list));
+  check("list page: Add customer suggests the next ID (and opens on ?new=1, the work frame's New › Customer); a new customer opens on their page", /openAdd\(suggestion \?\? ""\)/.test(list) && /createCustomer\(board\.id, value, \{ refresh: true, id: rowId \}\)/.test(list) && /router\.push\(customerHref\(board\.id, res\.value\.id\)\)/.test(list) && /searchParams\.get\("new"\) === "1"/.test(list));
   const sheets = code("src/components/customers/CustomerSheets.tsx");
+  check(
+    "sheets: every one keeps what is typed until it is saved (useWorkDraft with its note), drops it on a confirmed save and on Cancel, and shows a refusal where it is",
+    (sheets.match(/useWorkDraft</g) ?? []).length === 4 && (sheets.match(/<DraftNote/g) ?? []).length === 4 && (sheets.match(/\} else draft\.discard\(\);/g) ?? []).length === 3 && (sheets.match(/draft\.discard\(\);\s*onClose\(\);/g) ?? []).length === 4 && /else \{\s*draft\.discard\(\);\s*setV\(/.test(sheets) && (sheets.match(/revealProblem\(`\$\{id\}-form`\)/g) ?? []).length >= 8
+  );
   check("sheets: the action chips are a radio group of the four, each a 44 px label", /CUSTOMER_ACTIONS\.map\(\(a\) => \(\s*<label key=\{a\} className="crm-chip">\s*<input\s+type="radio"/.test(sheets));
   check("sheets: date-time fields (an info, an entry), read in the user's zone (instantOfLocalInput); no customer task sheet", (sheets.match(/type="datetime-local"/g) ?? []).length === 2 && (sheets.match(/instantOfLocalInput\(v\.when\)/g) ?? []).length === 2 && !/TaskSheet/.test(sheets));
   check(
     "sheets: an info's detail (1000 at most) and 'Recorded at' (not ahead of now by more than a minute; left out while untouched)",
-    /label="Recorded at"/.test(sheets) && /cleanInfoDetail\(v\.detail\)/.test(sheets) && /at\.getTime\(\) > Date\.now\(\) \+ RECORDED_AHEAD_MS/.test(sheets) && /onSave\(untouched \? \{ detail: detail\.value \} : \{ detail: detail\.value, recordedAt: at\.toISOString\(\) \}\)/.test(sheets)
+    /label="Recorded at"/.test(sheets) && /cleanInfoDetail\(v\.detail\)/.test(sheets) && /at\.getTime\(\) > Date\.now\(\) \+ RECORDED_AHEAD_MS/.test(sheets) && /onSave\(untouched \? \{ detail: detail\.value \} : \{ detail: detail\.value, recordedAt: at\.toISOString\(\) \}, draft\.rowId\(\)\)/.test(sheets)
   );
   check(
     "customer page: Info sits above Interactions; a row is the detail (three lines, then More) and 'Recorded …', tapping opens its sheet; archiving offers Undo",
@@ -756,7 +801,7 @@ function wiring() {
   check("customers.css: an info is clamped to three lines until More opens it", /\.crm-info-d \{[^}]*-webkit-line-clamp: 3;/.test(read("src/components/customers/customers.css")) && /\.crm-info-d\[data-open\] \{/.test(read("src/components/customers/customers.css")));
   check("list page: the newest info's first line is a quiet one-line subtitle", /\{c\.info && <span className="crm-row-info">\{c\.info\}<\/span>\}/.test(list) && /\.crm-row-info \{[^}]*text-overflow: ellipsis; white-space: nowrap;/.test(read("src/components/customers/customers.css")));
   const sts = code("src/components/work/ScheduledTaskSheet.tsx");
-  check("the scheduled task sheet: the reminder is a switch, on by default for a new task", /<Switch checked=\{remind\} onChange=\{setRemind\} label="Reminder" \/>/.test(sts) && /useState\(edit\?\.remind \?\? true\)/.test(sts));
+  check("the scheduled task sheet: the reminder is a switch, on by default for a new task", /<Switch checked=\{remind\} onChange=\{setRemind\} label="Reminder" \/>/.test(sts) && /remind: edit\?\.remind \?\? true,/.test(sts));
 
   // The work frame (2026-10-20; it replaced the tab card): Customers in its sub-navigation, the switch in its menu.
   const slot = code("src/components/work/WorkHeaderSlot.tsx");

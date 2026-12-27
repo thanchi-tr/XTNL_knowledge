@@ -7,7 +7,7 @@
  *   CONFIRM    what it took the goal to be: theme, what you must be able to do, hours and weeks. One tap plans it
  *   READY      the milestone you are on, open; then every stage and milestone in order
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { archiveGoal, confirmGoal, markMilestone, openStage, pickGoal, reviseGoal } from "@/app/actions/goals";
 import type { GoalResult } from "@/lib/goal-plan-server";
@@ -17,9 +17,16 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Meter } from "@/components/ui/Meter";
 import { GoalForm, type GoalDraft } from "./GoalForm";
+import { useFocusNext } from "@/components/library/focus";
 import { useGoalRunner, type GoalRunner } from "./useGoalRunner";
+import { useTyped, writeTyped } from "./useTyped";
+
+/** Where the goal's own form keeps what is typed in it. */
+const wordsKey = (id: string) => `xtnl:goal:${id}:words`;
 
 const draftOf = (g: GoalView): GoalDraft => ({ goal: g.goal, level: g.level, hoursPerWeek: g.hoursPerWeek ? String(g.hoursPerWeek) : "", weeks: g.weeks ? String(g.weeks) : "" });
+/** Some milestone's cards were added, so they are in the reviews. */
+const cardsLeft = (g: GoalView) => g.stages.some((s) => s.milestones?.some((m) => m.hasCards));
 const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
 
 export function GoalPage({ goal, usd }: { goal: GoalView; usd: number }) {
@@ -34,16 +41,40 @@ export function GoalPage({ goal, usd }: { goal: GoalView; usd: number }) {
     const t = setInterval(() => router.refresh(), 4000);
     return () => clearInterval(t);
   }, [elsewhere, router]);
+  // The step or milestone changed and took the button that changed it along: the keyboard starts again at the goal's name.
+  const lead = useRef<HTMLHeadingElement | null>(null);
+  const place = goal.archived ? "away" : `${goal.phase}:${goal.stages.flatMap((s) => s.milestones ?? []).find((m) => m.state === "now")?.key ?? ""}`;
+  const wasAt = useRef(place);
+  useEffect(() => {
+    if (wasAt.current === place) return;
+    wasAt.current = place;
+    if (!document.activeElement || document.activeElement === document.body) lead.current?.focus();
+  }, [place]);
   return (
     <>
       <header>
-        <h2 className="gl-lead">{goal.goal}</h2>
+        <h2 className="gl-lead" ref={lead} tabIndex={-1}>
+          {goal.goal}
+        </h2>
         {goal.size?.status === "OK" && <p className="gl-meta" style={{ marginTop: 6 }}>{kindLine(goal.size)}</p>}
       </header>
       {goal.archived ? <PutAway goal={goal} /> : isRunning(goal.phase) ? <Planning goal={goal} runner={runner} /> : goal.phase === "ASK" ? <Ask goal={goal} runner={runner} /> : goal.phase === "CONFIRM" ? <Confirm goal={goal} runner={runner} /> : <Ready goal={goal} runner={runner} />}
       {!goal.archived && <Foot goal={goal} usd={usd} />}
     </>
   );
+}
+
+/** The goal's form in place of what was there: focus goes to the form, and back to the button (`opener`) when it closes. */
+function useSwap(opener: string): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(false);
+  const focusNext = useFocusNext();
+  return [
+    on,
+    (next) => {
+      setOn(next);
+      focusNext(next ? "goal-form" : opener);
+    },
+  ];
 }
 
 /** One save at a time, its error said beside it. */
@@ -53,7 +84,7 @@ function useSave() {
   async function save(work: () => Promise<GoalResult>): Promise<boolean> {
     setSaving(true);
     setError(null);
-    const r = await work().catch((): GoalResult => ({ ok: false, error: "Couldn't save that. Try again." }));
+    const r = await work().catch((): GoalResult => ({ ok: false, error: "Couldn't reach the server. Try again." }));
     setSaving(false);
     if (!r.ok) setError(r.error);
     return r.ok;
@@ -73,7 +104,7 @@ function Planning({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
   const all: GoalPhase[] = goal.phase === "SIZE" ? ["SIZE"] : goal.stages.length === 1 || (goal.planning ?? 0) > 0 ? ["OUTLINE", "LADDER", "LINKS"] : ["STAGES", "OUTLINE", "LADDER", "LINKS"];
   const at = all.indexOf(goal.phase);
   const error = runner.running ? null : (runner.error ?? goal.error);
-  const [rewording, setRewording] = useState(false);
+  const [rewording, setRewording] = useSwap("goal-reword");
   if (rewording && goal.phase === "SIZE" && !runner.running) return <Reword goal={goal} runner={runner} submitLabel="Plan it" onClose={() => setRewording(false)} />;
   return (
     <section aria-label="Planning" aria-busy={runner.running}>
@@ -101,7 +132,7 @@ function Planning({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
               Try again
             </Button>
             {goal.phase === "SIZE" && (
-              <Button variant="quiet" onClick={() => setRewording(true)}>
+              <Button variant="quiet" data-focus="goal-reword" onClick={() => setRewording(true)}>
                 Reword the goal
               </Button>
             )}
@@ -117,6 +148,7 @@ function Reword({ goal, runner, submitLabel, onClose }: { goal: GoalView; runner
   return (
     <GoalForm
       initial={draftOf(goal)}
+      keep={wordsKey(goal.id)}
       submitLabel={submitLabel}
       onSubmit={async (d) => {
         const r = await reviseGoal(goal.id, d);
@@ -134,12 +166,24 @@ function Reword({ goal, runner, submitLabel, onClose }: { goal: GoalView; runner
 
 function Ask({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
   const size = goal.size;
-  const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [rewording, setRewording] = useState(false);
+  // Kept by the question's own words: when Gemini asks something else, an old answer has no place to go.
+  const typed = useTyped(`xtnl:goal:${goal.id}:answers`, {});
+  const answers = (size?.lines ?? []).map((l) => typed.v[l.text] ?? "");
+  // The questions answered in the box: "Java" on the way to "JavaScript" is still being typed, not the option of that name.
+  const [inBox, setInBox] = useState<Record<string, boolean>>({});
+  const answer = (q: string, a: string, box: boolean) => {
+    typed.set(q, a);
+    setInBox((x) => ({ ...x, [q]: box }));
+  };
+  const [rewording, setRewording] = useSwap("goal-reword");
   const { saving, error, save } = useSave();
   if (!size) return null;
-  const then = async (work: () => Promise<GoalResult>) => {
-    if (await save(work)) void runner.run();
+  const then = async (work: () => Promise<GoalResult>, picked = false) => {
+    if (!(await save(work))) return;
+    typed.clear();
+    // Another goal now: words kept for the one before it go too.
+    if (picked) writeTyped(wordsKey(goal.id), {}, {});
+    void runner.run();
   };
   if (rewording) return <Reword goal={goal} runner={runner} submitLabel="Plan it" onClose={() => setRewording(false)} />;
   const asks = size.status === "ASK";
@@ -161,7 +205,7 @@ function Ask({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
             {l.options.length > 0 && (
               <div className="gl-opts">
                 {l.options.map((o) => (
-                  <button key={o} type="button" className="gl-opt" aria-pressed={answers[i] === o} onClick={() => setAnswers((a) => ({ ...a, [i]: o }))}>
+                  <button key={o} type="button" className="gl-opt" aria-pressed={answers[i] === o && !inBox[l.text]} onClick={() => answer(l.text, o, false)}>
                     {o}
                   </button>
                 ))}
@@ -172,12 +216,12 @@ function Ask({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
               aria-label={`Your own answer: ${l.text}`}
               placeholder={l.options.length ? "Or in your own words" : "Your answer"}
               maxLength={300}
-              value={l.options.includes(answers[i] ?? "") ? "" : (answers[i] ?? "")}
-              onChange={(e) => setAnswers((a) => ({ ...a, [i]: e.target.value }))}
+              value={l.options.includes(answers[i]) && !inBox[l.text] ? "" : answers[i]}
+              onChange={(e) => answer(l.text, e.target.value, true)}
             />
           </fieldset>
         ) : (
-          <button key={l.text} type="button" className="gl-row" style={{ textAlign: "left", border: 0, background: "var(--tonal)", margin: 0, padding: 16, cursor: "pointer" }} disabled={saving} onClick={() => void then(() => pickGoal(goal.id, i))}>
+          <button key={l.text} type="button" className="gl-row" style={{ textAlign: "left", border: 0, background: "var(--tonal)", margin: 0, padding: 16, cursor: "pointer" }} disabled={saving} onClick={() => void then(() => pickGoal(goal.id, i), true)}>
             <b>{l.text}</b>
           </button>
         )
@@ -185,11 +229,11 @@ function Ask({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
       <Err text={error ?? runner.error} />
       <div className="gl-acts">
         {asks && (
-          <Button variant="primary" size="lg" disabled={saving || size.lines.some((_, i) => !answers[i]?.trim())} onClick={() => void then(() => reviseGoal(goal.id, draftOf(goal), size.lines.map((l, i) => ({ q: l.text, a: answers[i] }))))}>
+          <Button variant="primary" size="lg" disabled={saving || size.lines.some((_, i) => !answers[i].trim())} onClick={() => void then(() => reviseGoal(goal.id, draftOf(goal), size.lines.map((l, i) => ({ q: l.text, a: answers[i] }))))}>
             Carry on
           </Button>
         )}
-        <Button variant="quiet" onClick={() => setRewording(true)} disabled={saving}>
+        <Button variant="quiet" data-focus="goal-reword" onClick={() => setRewording(true)} disabled={saving}>
           Reword the goal
         </Button>
       </div>
@@ -213,8 +257,10 @@ function timeWords(g: GoalView): string {
 
 function Confirm({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
   const s = goal.size;
-  const [changing, setChanging] = useState(false);
-  const [field, setField] = useState(goal.fieldName);
+  const [changing, setChanging] = useSwap("goal-reword");
+  // Kept by the goal's own words: a topic typed for one goal never names the cards of the goal it is changed to.
+  const typed = useTyped(`xtnl:goal:${goal.id}:field`, { [goal.goal]: goal.fieldName });
+  const field = typed.v[goal.goal] ?? goal.fieldName;
   const { saving, error, save } = useSave();
   if (!s) return null;
   if (changing) return <Reword goal={goal} runner={runner} submitLabel="Save" onClose={() => setChanging(false)} />;
@@ -252,7 +298,7 @@ function Confirm({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
         <label className="gl-label" htmlFor="gl-topic">
           Keep its cards under
         </label>
-        <input id="gl-topic" className="input" maxLength={80} value={field} onChange={(e) => setField(e.target.value)} />
+        <input id="gl-topic" className="input" maxLength={80} value={field} onChange={(e) => typed.set(goal.goal, e.target.value)} />
       </div>
       <Err text={error} />
       <div className="gl-acts">
@@ -262,13 +308,15 @@ function Confirm({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
           disabled={saving || !field.trim()}
           onClick={() =>
             void save(() => confirmGoal(goal.id, field)).then((ok) => {
-              if (ok) void runner.run();
+              if (!ok) return;
+              typed.clear();
+              void runner.run();
             })
           }
         >
           Plan the milestones
         </Button>
-        <Button variant="quiet" onClick={() => setChanging(true)} disabled={saving}>
+        <Button variant="quiet" data-focus="goal-reword" onClick={() => setChanging(true)} disabled={saving}>
           Change the goal
         </Button>
       </div>
@@ -288,7 +336,7 @@ function Ready({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
       {goal.finished && (
         <section className="gl-card" aria-label="Done">
           <h2>Goal reached</h2>
-          <p className="gl-text">Every milestone is passed.{goal.stages.some((s) => s.milestones?.some((m) => m.hasCards)) && " Its cards stay in your reviews."}</p>
+          <p className="gl-text">Every milestone is passed.{cardsLeft(goal) && " Its cards stay in your reviews."}</p>
         </section>
       )}
       {now && <Current key={now.key} goal={goal} m={now} stage={many ? si : null} count={goal.stages[si].milestones!.length} runner={runner} />}
@@ -522,7 +570,7 @@ function PutAway({ goal }: { goal: GoalView }) {
   const { saving, error, save } = useSave();
   return (
     <section className="gl-form">
-      <p className="gl-text">This goal is put away. Its cards are still in your reviews.</p>
+      <p className="gl-text">This goal is put away.{cardsLeft(goal) && " Its cards are still in your reviews."}</p>
       <Err text={error} />
       <div className="gl-acts">
         <Button variant="primary" disabled={saving} onClick={() => void save(() => archiveGoal(goal.id, false))}>

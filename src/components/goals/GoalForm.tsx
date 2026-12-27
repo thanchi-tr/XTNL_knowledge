@@ -1,9 +1,13 @@
 "use client";
 
-/** The goal in the user's words: what, what they already know, hours a week, and a deadline if there is one. */
+/**
+ * The goal in the user's words: what, what they already know, hours a week, and a deadline if there is one. What is typed
+ * is kept on this device under `keep` (useTyped.ts) until it is saved or cancelled.
+ */
 import { useId, useState, type FormEvent } from "react";
 import { GOAL_MAX, HOURS_MAX, LEVEL_MAX, WEEKS_MAX } from "@/lib/goal-view";
 import { Button } from "@/components/ui/Button";
+import { useTyped } from "./useTyped";
 
 export interface GoalDraft {
   goal: string;
@@ -14,12 +18,15 @@ export interface GoalDraft {
 
 export function GoalForm({
   initial,
+  keep,
   submitLabel,
   onSubmit,
   onCancel,
   busy = false,
 }: {
   initial?: Partial<GoalDraft>;
+  /** The storage key of what is typed here. */
+  keep: string;
   submitLabel: string;
   /** Null when it was saved; otherwise what to say. */
   onSubmit: (d: GoalDraft) => Promise<string | null>;
@@ -28,23 +35,30 @@ export function GoalForm({
   busy?: boolean;
 }) {
   const id = useId();
-  const [d, setD] = useState<GoalDraft>({ goal: "", level: "", hoursPerWeek: "5", weeks: "", ...initial });
+  const typed = useTyped(keep, { goal: "", level: "", hoursPerWeek: "5", weeks: "", ...initial });
+  const d: GoalDraft = { goal: typed.v.goal ?? "", level: typed.v.level ?? "", hoursPerWeek: typed.v.hoursPerWeek ?? "", weeks: typed.v.weeks ?? "" };
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const set = (k: keyof GoalDraft) => (e: { target: { value: string } }) => setD((x) => ({ ...x, [k]: e.target.value }));
+  const set = (k: keyof GoalDraft) => (e: { target: { value: string } }) => typed.set(k, e.target.value);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (saving || busy) return;
     setSaving(true);
     setError(null);
-    const said = await onSubmit(d).catch(() => "Couldn't save that. Try again.");
+    const said = await onSubmit(d).catch(() => "Couldn't reach the server. What you typed is still here. Try again.");
+    if (said === null) typed.clear();
     setSaving(false);
     setError(said);
   }
 
   return (
-    <form className="gl-form" onSubmit={(e) => void submit(e)} noValidate>
+    <form className="gl-form" onSubmit={(e) => void submit(e)} noValidate tabIndex={-1} data-focus="goal-form" aria-label="Your goal">
+      {typed.back && (
+        <p className="gl-meta" role="status">
+          What you typed before is back. It isn&apos;t saved yet.
+        </p>
+      )}
       <div className="gl-field">
         <label className="gl-label" htmlFor={`${id}-g`}>
           What do you want to be able to do?
@@ -81,7 +95,10 @@ export function GoalForm({
           {saving || busy ? "Saving" : submitLabel}
         </Button>
         {onCancel && (
-          <Button variant="quiet" onClick={onCancel} disabled={saving || busy}>
+          <Button variant="quiet" onClick={() => {
+              typed.clear();
+              onCancel();
+            }} disabled={saving || busy}>
             Cancel
           </Button>
         )}

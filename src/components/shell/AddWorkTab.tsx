@@ -12,6 +12,8 @@
  * here and again on the server), and Add. The add refreshes the route (so
  * the strip shows the new tab) and goes to the new board. A refusal (all
  * three taken meanwhile, a name too long) is said in the prompt, the name kept.
+ * Back closes the prompt with the page it was on; the name typed is still there
+ * when it opens again.
  */
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -21,6 +23,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { cx } from "@/components/ui/cx";
+import { useCloseOnRoute } from "./useCloseOnRoute";
 import "./work-tabs.css";
 
 /** The '+''s accessible name. */
@@ -32,6 +35,7 @@ export function AddWorkTab({ variant = "strip" }: { variant?: "strip" | "side" }
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  useCloseOnRoute(() => setOpen(false));
 
   function submit() {
     const clean = cleanWorkBoardName(name);
@@ -102,7 +106,7 @@ export function AddWorkTab({ variant = "strip" }: { variant?: "strip" | "side" }
             aria-label="Work tab name"
             aria-describedby="work-name-hint"
             aria-invalid={error ? true : undefined}
-            autoFocus
+            data-autofocus
           />
           <Button type="submit" variant="primary" disabled={pending || !name.trim()}>
             {pending ? "Adding…" : "Add"}

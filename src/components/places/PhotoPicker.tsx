@@ -11,7 +11,8 @@
  *                                     remove and patch (the form marks each upload); previews are object URLs,
  *                                     revoked on Remove and when the form goes. `initial` is a fixture's list (a
  *                                     tile preparing, refused or not sent); the pages never pass it
- *   <PhotoPicker items onAdd onRemove disabled note/>
+ *   <PhotoPicker items onAdd onRemove disabled note/>   Remove hands the focus to the next photo's Remove, or to Take a
+ *                                     photo when none is left
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { PHOTOS_MAX, PHOTO_NOT_IMAGE, type PhotoImage, type VisitPhoto } from "@/lib/places";
@@ -133,9 +134,18 @@ export function PhotoPicker({
     e.currentTarget.value = "";
     if (files.length > 0) onAdd(files);
   };
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const removedAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (removedAt.current === null) return;
+    const left = rootRef.current?.querySelectorAll<HTMLButtonElement>(".pl-remove") ?? [];
+    const next = left.length > 0 ? left[Math.min(removedAt.current, left.length - 1)] : rootRef.current?.querySelector<HTMLInputElement>('input[type="file"]');
+    removedAt.current = null;
+    next?.focus();
+  }, [items]);
   const failed = items.filter((it): it is NewPick => it.kind === "new" && it.status === "failed");
   return (
-    <div className="pl-field" role="group" aria-labelledby={`${id}-h`}>
+    <div className="pl-field" ref={rootRef} role="group" aria-labelledby={`${id}-h`}>
       <p id={`${id}-h`} className="pl-label">
         Photos <span className="pl-opt">(up to {PHOTOS_MAX})</span>
       </p>
@@ -150,8 +160,21 @@ export function PhotoPicker({
             return (
               <li key={it.key} className="pl-tile">
                 {src && <Photo src={src} width={w} height={h} alt={`Photo ${n}`} />}
-                {line && <span className="pl-tile-note">{line}</span>}
-                <button type="button" className="pl-remove" aria-label={`Remove photo ${n}`} onClick={() => onRemove(it.key)} disabled={disabled}>
+                {line && (
+                  <span className="pl-tile-note">
+                    <span>{line}</span>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="pl-remove"
+                  aria-label={`Remove photo ${n}`}
+                  onClick={() => {
+                    removedAt.current = i;
+                    onRemove(it.key);
+                  }}
+                  disabled={disabled}
+                >
                   <Icon name="x" />
                 </button>
               </li>

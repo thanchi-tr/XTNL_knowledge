@@ -12,12 +12,14 @@ import { EMPTY_OUTBOX, HOLD_MS, heldOf, landedOf, nextToSend, outboxReduce, pars
 export const GRADES_KEY = "xtnl:review:grades";
 
 type Saved = (grade: Grade, value: SubmitReviewResult) => void;
+/** The server had nothing to change: the card is no longer due (done on another device, most likely), or its idea is gone. */
+type Refused = (grade: Grade, code: "not-due" | "gone") => void;
 
 let state: OutboxState = EMPTY_OUTBOX;
 let sending = false;
 let holdTimer = 0;
 let retryTimer = 0;
-let onSaved: Saved | null = null;
+let page: { saved: Saved; refused: Refused } | null = null;
 const mine = new Set<string>();
 const listeners = new Set<() => void>();
 
@@ -66,7 +68,8 @@ function pump(): void {
     .catch(() => ({ ok: false as const, code: "unavailable" as const }))
     .then((reply) => {
       sending = false;
-      if (reply.ok) onSaved?.(g, reply.value);
+      if (reply.ok) page?.saved(g, reply.value);
+      else if (reply.code === "not-due" || reply.code === "gone") page?.refused(g, reply.code);
       dispatch(!reply.ok && reply.code === "unavailable" ? { type: "unavailable", key: g.key, now: Date.now() } : { type: "settled", key: g.key });
     });
 }
@@ -133,15 +136,15 @@ export interface GradeOutbox {
 }
 
 /** The outbox as this page sees it. `onLeft` gets the ratings an earlier page left, oldest first, once. */
-export function useGradeOutbox(opts: { onSaved: Saved; onLeft: (grades: Grade[]) => void }): GradeOutbox {
+export function useGradeOutbox(opts: { onSaved: Saved; onRefused: Refused; onLeft: (grades: Grade[]) => void }): GradeOutbox {
   const s = useSyncExternalStore(subscribe, () => state, () => EMPTY_OUTBOX);
   const optsRef = useRef(opts);
   useEffect(() => {
     optsRef.current = opts;
   });
   useEffect(() => {
-    const saved: Saved = (g, v) => optsRef.current.onSaved(g, v);
-    onSaved = saved;
+    const mounted = { saved: ((g, v) => optsRef.current.onSaved(g, v)) as Saved, refused: ((g, code) => optsRef.current.onRefused(g, code)) as Refused };
+    page = mounted;
     const t = window.setTimeout(() => {
       const left = resume();
       if (left.length > 0) optsRef.current.onLeft(left);
@@ -155,7 +158,7 @@ export function useGradeOutbox(opts: { onSaved: Saved; onLeft: (grades: Grade[])
       window.removeEventListener("pagehide", releaseGrades);
       window.removeEventListener("online", wake);
       document.removeEventListener("visibilitychange", onVisible);
-      if (onSaved === saved) onSaved = null;
+      if (page === mounted) page = null;
       // Leaving the page is letting go.
       releaseGrades();
     };

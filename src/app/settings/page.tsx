@@ -73,6 +73,7 @@ export default async function SettingsPage() {
     capacity: { minutes: life?.dailyCapacityMin ?? DEFAULT_CAPACITY_MIN, set: Boolean(life?.capacitySetAt) },
     focus: focus && focus.multiplier > 1 ? { fieldName: focus.fieldName, multiplier: focus.multiplier } : null,
     fields,
+    day: today,
     // Duty (M2): Settings › Days shows the live rows (Time off on Today, Accept a loss) once the
     // launch day is reached, and 'From Mon 12 Oct' while it is ahead. The launch day is the
     // server's (the browser cannot see XTNL_DUTY_LAUNCH_DAY), read per request.

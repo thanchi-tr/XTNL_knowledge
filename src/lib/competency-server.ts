@@ -15,7 +15,7 @@
  *                                              the skills it may take, or why it can't take one (a work tab's, a goal)
  *   loadTemplateSkill(userId, templateId)      the skill a template feeds, as it stands (POST /tasks/complete's)
  *   readSkillsPart(userId)                     the celebration snapshot's part: each live skill's hours and tier
- *   addSkillCore / addSuggestedSkillCore / editSkillCore / archiveSkillCore
+ *   addSkillCore / addSuggestedSkillCore / editSkillCore / archiveSkillCore / unarchiveSkillCore
  *   linkTemplateSkillCore / linkRoadmapSkillCore   a link set or cleared (a work tab's task and a goal are refused)
  *
  * Every write needs lifeWritesEnabled(env) (production, or XTNL_LIFE_JUDGE=1 on the local rehearsal): dev and prod
@@ -38,6 +38,7 @@ import {
   effectiveSkillOf,
   linkRefusalOf,
   planSkillEdit,
+  restoreRefusalOf,
   roadmapLinkRefusalOf,
   skillsOf,
   suggestionsOf,
@@ -101,6 +102,8 @@ export interface SkillStore {
   update(userId: string, id: string, data: Omit<SkillData, "kind">): Promise<number>;
   /** Archive one live row; how many changed (0 or 1). Its links stay (they count toward nothing while it is archived). */
   archive(userId: string, id: string, at: Date): Promise<number>;
+  /** Bring one archived row back; how many changed (0 or 1). Absent on a store that only reads. */
+  unarchive?(userId: string, id: string): Promise<number>;
   template(userId: string, templateId: string): Promise<LinkTemplate | null>;
   /** Set or clear one personal TASK or HABIT template's link; how many changed (0 or 1). */
   linkTemplate(userId: string, templateId: string, competencyId: string | null): Promise<number>;
@@ -195,6 +198,9 @@ export const prismaSkillStore: SkillStore = {
   },
   async archive(userId, id, at) {
     return (await prisma.competency.updateMany({ where: { id, userId, archivedAt: null }, data: { archivedAt: at } })).count;
+  },
+  async unarchive(userId, id) {
+    return (await prisma.competency.updateMany({ where: { id, userId, archivedAt: { not: null } }, data: { archivedAt: null } })).count;
   },
   async template(userId, templateId) {
     return prisma.taskTemplate.findFirst({ where: { id: templateId, userId }, select: { id: true, title: true, kind: true, boardId: true, competencyId: true } });
@@ -548,6 +554,28 @@ export async function archiveSkillCore(userId: string, id: string, deps: SkillDe
     return { ok: true, value: null };
   } catch (err) {
     return writeFailed("archiveSkillCore", err);
+  }
+}
+
+/**
+ * Undoes an archive: archivedAt is cleared, so its kept links count again. The live rules are read again first
+ * (competency.ts restoreRefusalOf); a skill that is live already is left as it is.
+ */
+export async function unarchiveSkillCore(userId: string, id: string, deps: SkillDeps = {}): Promise<SkillResult<{ id: string }>> {
+  const d = depsOf(deps);
+  if (!d.writesOn) return { ok: false, error: SKILL_WRITES_OFF };
+  try {
+    const [row, live] = await Promise.all([d.store.byId(userId, id), d.store.live(userId)]);
+    if (!row) return { ok: false, error: SKILL_GONE };
+    if (row.archivedAt == null) return { ok: true, value: { id } };
+    const refusal = restoreRefusalOf(row, live);
+    if (refusal) return { ok: false, error: refusal };
+    const changed = (await d.store.unarchive?.(userId, id)) ?? 0;
+    if (changed !== 1) return { ok: false, error: RACED };
+    invalidate("life");
+    return { ok: true, value: { id } };
+  } catch (err) {
+    return writeFailed("unarchiveSkillCore", err);
   }
 }
 

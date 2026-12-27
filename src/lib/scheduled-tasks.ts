@@ -13,9 +13,12 @@
  *                                        read in LIFE_TZ, all day, remind, channel, customer, and since Phase 2 a
  *                                        collection of that customer's: crm.ts), or the line saying why
  *   remindSentAtAfter(prev, nextDueAt)   moving dueAt ALWAYS clears remindSentAt (as remindPatchOf did); else kept
+ *   remindSentAtOnSave(prev, next, now)  what a save writes there: an all-day task armed after its 09:00 is not pushed
+ *                                        late (reminderPassed: its moment had gone by when it was saved)
  *   reminderStateOf(t, now)              none | set | due | sent
  *   agendaOf(rows, now, tz?)             Overdue · Today · Upcoming (14 days) · Later · Done (today and 7 days back),
  *                                        read on the life day (04:00, life-day.ts)
+ *   nextWorkChangeMs(tasks, now)         when an open work page next goes stale by itself (a task's time, 18:00)
  *   snoozePresetsOf(now) · snoozeTarget(preset, now)   +10 min (the banner), +1 hour, this evening 18:00, tomorrow
  *                                        09:00, next Monday 09:00; "Pick…" is the sheet
  *   reminderLinesOf · scheduledPayloadOf · scheduledNotices   what the push, the bell and the banner say
@@ -24,7 +27,7 @@
  *
  * Work, never the game: nothing here pays XP, writes the ledger or touches the streak.
  */
-import { LIFE_TZ, addDays, dayKeyOf, todayKey, weekdayOf, zonedToInstant, type DayKey } from "./life-day";
+import { LIFE_TZ, addDays, dayEndOf, dayKeyOf, todayKey, weekdayOf, zonedToInstant, type DayKey } from "./life-day";
 import { instantOfLocalInput, isRowId, localInputOf, phoneHref, wallClockOf, type CustomerAction } from "./customers";
 import { customerLabelOf } from "./customer-search";
 import type { TaskIcon } from "./task-style";
@@ -181,6 +184,32 @@ export function whenInputOf(dueAt: Date | string, tz: string = LIFE_TZ): string 
  */
 export function remindSentAtAfter(prev: { dueAt: Date; remindSentAt: Date | null }, nextDueAt: Date): Date | null {
   return prev.dueAt.getTime() === nextDueAt.getTime() ? prev.remindSentAt : null;
+}
+
+/**
+ * remindSentAt as a save writes it. An all-day task is reminded at 09:00; saved for a day whose 09:00 has gone by (today,
+ * in the afternoon), its reminder has no moment left, so the dispatcher must not send it at once: it is stamped with its
+ * own dueAt. Only when this save arms it: one already armed (a late dispatcher) is left to be sent.
+ */
+export function remindSentAtOnSave(
+  prev: { dueAt: Date; allDay: boolean; remind: boolean; remindSentAt: Date | null } | null,
+  next: { dueAt: Date; allDay: boolean; remind: boolean },
+  now: Date
+): Date | null {
+  const kept = prev ? remindSentAtAfter(prev, next.dueAt) : null;
+  if (kept) return kept;
+  const armed = prev !== null && prev.remind && prev.allDay && prev.dueAt.getTime() === next.dueAt.getTime();
+  return next.remind && next.allDay && !armed && next.dueAt.getTime() <= now.getTime() ? next.dueAt : null;
+}
+
+/** The task's reminder was never sent: its 09:00 had gone by when it was saved (remindSentAtOnSave). */
+export function reminderPassed(t: { allDay: boolean; dueAt: Date | string; remindSentAt?: Date | string | null }): boolean {
+  return t.allDay && t.remindSentAt != null && new Date(t.remindSentAt).getTime() === new Date(t.dueAt).getTime();
+}
+
+/** All day on `day`, saved at `now`: its 09:00 has gone by (the sheet says so). False for an unreadable day. */
+export function allDayPassed(day: string, now: Date, tz: string = LIFE_TZ): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) && allDayInstantOf(day, tz).getTime() <= now.getTime();
 }
 
 /**
@@ -423,6 +452,26 @@ export function snoozePresetsOf(now: Date, tz: string = LIFE_TZ): { preset: Snoo
     const at = snoozeTarget(preset, now, tz);
     return at ? [{ preset, label: SNOOZE_LABEL[preset], at }] : [];
   });
+}
+
+/**
+ * The next moment, before the life day ends, when an open work page stops being true on its own: an open timed task's
+ * time passes (Today becomes Overdue), or 18:00 comes (Snooze's "This evening" is gone). Null: nothing more today (the
+ * day's own turn at 04:00 is useDayTurn's).
+ */
+export function nextWorkChangeMs(tasks: readonly { dueAt: string; allDay: boolean; done: boolean }[], now: Date, tz: string = LIFE_TZ): number | null {
+  const today = todayKey(now, tz);
+  const from = now.getTime();
+  const end = dayEndOf(today, tz).getTime();
+  let next = Infinity;
+  const evening = hourOn(today, EVENING_HOUR, tz).getTime();
+  if (evening > from) next = evening;
+  for (const t of tasks) {
+    if (t.done || t.allDay) continue;
+    const at = Date.parse(t.dueAt);
+    if (at > from && at < next) next = at;
+  }
+  return next < end ? next : null;
 }
 
 // ── Links ───────────────────────────────────────────────────────────────────

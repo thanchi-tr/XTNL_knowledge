@@ -229,7 +229,7 @@ export function ResultPanel({ open, card: cardNow, result: resultNow, answer: an
               {onOverride && OVERRIDABLE.has(card.questionType) && (
                 <div className="rv-override">
                   <p className="t-meta">{overrideLineOf(card.questionType)}</p>
-                  <Button variant="secondary" size="lg" block onClick={onOverride} disabled={overriding}>
+                  <Button variant="secondary" size="lg" block onClick={onOverride} aria-disabled={overriding || undefined}>
                     {overriding ? "Counting it…" : "I was right: count it"}
                   </Button>
                   {overrideError && (
@@ -251,7 +251,7 @@ export function ResultPanel({ open, card: cardNow, result: resultNow, answer: an
                 Moving on in {AUTO_ADVANCE_MS / 1000} seconds. Tap or point here to stay.
               </p>
             )}
-            <Button ref={nextRef} variant="primary" size="lg" block kbd="Enter" onClick={onNext}>
+            <Button ref={nextRef} variant="primary" size="lg" block kbd="Enter" onClick={onNext} disabled={overriding}>
               {nextLabel}
             </Button>
           </div>

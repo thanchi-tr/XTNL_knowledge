@@ -1619,14 +1619,22 @@ async function executor(): Promise<void> {
     });
     const body = (await unfinished.json()) as { judge: { skipped?: string } };
     check(
-      "the M5 launch not finished (its DECAY_GRACE marker missing, e.g. after an 'everything' reset): settles, skips the judge, answers 200",
+      "the M5 launch not finished (its DECAY_GRACE marker missing on a life from before the launch day): settles, skips the judge, answers 200",
       unfinished.status === 200 && seen3.join() === "settle" && body.judge.skipped === "life launch not finished" && askedFor === LIFE_LAUNCH_DAY,
       JSON.stringify({ seen3, body, askedFor })
     );
     let markerWhere: unknown = null;
-    const marker = (found: boolean) =>
-      ({ masteryLedgerEntry: { findFirst: async (args: { where: unknown }) => ((markerWhere = args.where), found ? { id: "m" } : null) } }) as unknown as Parameters<typeof lifeLaunchFinished>[2];
+    const marker = (found: boolean, epoch: string | null = "2026-09-20") =>
+      ({
+        masteryLedgerEntry: { findFirst: async (args: { where: unknown }) => ((markerWhere = args.where), found ? { id: "m" } : null) },
+        lifeSettings: { findUnique: async () => (epoch ? { epochDay: new Date(`${epoch}T00:00:00Z`) } : null) },
+      }) as unknown as Parameters<typeof lifeLaunchFinished>[2];
     eq("lifeLaunchFinished reads the life-launch marker row", [await lifeLaunchFinished(USER, "2026-10-01", marker(true)), await lifeLaunchFinished(USER, "2026-10-01", marker(false))], [true, false]);
+    eq(
+      "…and with no row, a life begun after the launch day (a wipe, an 'everything' reset) is finished; one begun on it, or with no settings, is not",
+      [await lifeLaunchFinished(USER, "2026-10-01", marker(false, "2026-12-28")), await lifeLaunchFinished(USER, "2026-10-01", marker(false, "2026-10-01")), await lifeLaunchFinished(USER, "2026-10-01", marker(false, null))],
+      [true, false, false]
+    );
     eq("…by reason DECAY_GRACE and detail 'life launch <day>'", markerWhere, { userId: USER, reason: "DECAY_GRACE", detail: "life launch 2026-10-01" });
     const err = console.error;
     console.error = () => {};

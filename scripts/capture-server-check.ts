@@ -121,6 +121,11 @@ import {
   TEMPLATE_SELECT,
   captureGoalFields,
   goalProgressRefusalOf,
+  GOAL_UNDO_CLOSED,
+  GOAL_UNDO_LATE,
+  MOVE_UNDO_CHANGED,
+  planUndoGoalProgress,
+  planUndoMove,
   linkedGoalFields,
   linkedParentOf,
   toBoardTemplate,
@@ -833,7 +838,8 @@ async function doneNowTickChecks(): Promise<void> {
   const placed = (line: string, ticked = false) => {
     const parsed = parseCapture(line, { today: TODAY });
     const s = captureShapeOf(parsed, TODAY);
-    const t = tpl({ id: "new", title: parsed.title, ...s });
+    // A tick closes a one-off (completedAt); an instance without it is a part its steps paid.
+    const t = tpl({ id: "new", title: parsed.title, ...s, ...(ticked && !s.recurrence ? { completedAt: `${TODAY}T10:00:00.000Z` } : {}) });
     const tick: BoardInstance[] = ticked ? [{ id: "i1", templateId: "new", day: TODAY, slot: 0, status: "DONE", source: "manual", xpPaid: 8 }] : [];
     return { parsed, shape: s, t, where: placeOf(t, TODAY, tick) };
   };
@@ -1058,6 +1064,41 @@ async function doneNowTickChecks(): Promise<void> {
       ["MANUAL", "CHILDREN", null].every((m) => goalProgressRefusalOf({ krMetric: m }) === null)
   );
 
+  // The Undo of '+1' and of 'Tomorrow': pure plans.
+  const tappedAt = new Date("2026-10-01T02:00:00Z");
+  const after = (min: number) => new Date(tappedAt.getTime() + min * 60_000);
+  const goalUndo = (goalOpen: boolean, at: Date | null, now: Date) => planUndoGoalProgress({ goalOpen, at, now });
+  check(
+    "goal +1 undo: inside ten minutes on an open goal the row goes; late or on a closed goal it is refused; a repeat writes nothing",
+    JSON.stringify([goalUndo(true, tappedAt, after(9)), goalUndo(true, null, after(1)), goalUndo(true, tappedAt, after(11)), goalUndo(false, tappedAt, after(1))]) ===
+      JSON.stringify([{ ok: true, remove: true }, { ok: true, remove: false }, { ok: false, error: GOAL_UNDO_LATE }, { ok: false, error: GOAL_UNDO_CLOSED }])
+  );
+  const TMW = "2026-10-02";
+  const stood = (dueDay: string | null, dueKind: "DEADLINE" | "PLANNED" | null, planDay: string | null) => ({ dueDay, dueKind, planDay });
+  const movedPlan = stood(TMW, "PLANNED", null);
+  const back = (row: ReturnType<typeof stood>, was: ReturnType<typeof stood>) => {
+    const p = planUndoMove(row, was, TODAY);
+    return p.ok ? `${p.data.dueDay}|${p.data.dueKind}|${p.data.planDay}` : p.error;
+  };
+  check(
+    "tomorrow undo: a planned task goes back to its own day, late or today, and one with no day back to none",
+    back(movedPlan, stood(TODAY, "PLANNED", null)) === `${TODAY}|PLANNED|null` && back(movedPlan, stood("2026-09-28", "PLANNED", null)) === "2026-09-28|PLANNED|null" && back(movedPlan, stood(null, null, null)) === "null|null|null"
+  );
+  check(
+    "tomorrow undo: a deadline keeps its own day and only its put-off is taken back",
+    back(stood("2026-10-09", "DEADLINE", TMW), stood("2026-10-09", "DEADLINE", TODAY)) === `2026-10-09|DEADLINE|${TODAY}`
+  );
+  check(
+    "tomorrow undo: refused once the task moved again, and it can neither set nor shed a deadline, nor put a task on a later day",
+    [
+      back(stood("2026-10-05", "PLANNED", null), stood(TODAY, "PLANNED", null)),
+      back(movedPlan, stood(TODAY, "DEADLINE", null)),
+      back(stood("2026-10-09", "DEADLINE", TMW), stood(TODAY, "PLANNED", null)),
+      back(stood("2026-10-09", "DEADLINE", TMW), stood("2026-10-20", "DEADLINE", null)),
+      back(movedPlan, stood("2026-10-20", "PLANNED", null)),
+    ].every((x) => x === MOVE_UNDO_CHANGED)
+  );
+
   // The wiring, read from the source (comments stripped).
   const ROOT = join(__dirname, "..");
   const code = (rel: string) => readFileSync(join(ROOT, rel), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
@@ -1087,6 +1128,26 @@ async function doneNowTickChecks(): Promise<void> {
   check(
     "roadmap seam 5: goalProgressCore reads krMetric and refuses a ROADMAP goal before it records anything",
     /select: \{ id: true, krMetric: true \}/.test(progress) && progress.indexOf("goalProgressRefusalOf(goal)") > 0 && progress.indexOf("goalProgressRefusalOf(goal)") < progress.indexOf("recordActivity(")
+  );
+  const goalUndoAt = tasks.indexOf("export async function undoGoalProgressCore(");
+  const goalUndoCore = tasks.slice(goalUndoAt, tasks.indexOf("\n}\n", goalUndoAt));
+  check(
+    "goal +1 undo: deletes that one tap's own row (user, source, template and key), and writes no negative row",
+    /const dedupeKey = `goal:\$\{templateId\}:\$\{opId\}`;/.test(goalUndoCore) &&
+      /activityEvent\.deleteMany\(\{ where: \{ id: row\.id, userId, source: "GOAL_PROGRESS", templateId, dedupeKey \} \}\)/.test(goalUndoCore) &&
+      (goalUndoCore.match(/deleteMany/g) ?? []).length === 1 &&
+      !/recordActivity|\.create\(/.test(goalUndoCore) &&
+      /invalidate\("life", "activity"\)/.test(goalUndoCore)
+  );
+  const moveUndoAt = tasks.indexOf("export async function undoMoveCore(");
+  const moveUndoCore = tasks.slice(moveUndoAt, tasks.indexOf("\n}\n", moveUndoAt));
+  check(
+    "tomorrow undo: written compare-and-set on the days it read, on an open one-off of this user",
+    /recurrence: null, inbox: false/.test(moveUndoCore) && /where: \{ id: templateId, userId, archivedAt: null, completedAt: null, dueDay: row\.dueDay, dueKind: row\.dueKind, planDay: row\.planDay \}/.test(moveUndoCore) && /if \(res\.count === 0\) return fail\(MOVE_UNDO_CHANGED\)/.test(moveUndoCore)
+  );
+  check(
+    "too late: the capture toast's 'Archive it from Today' and 'Change it on Today' name something Today has, on a task put off too (today-1)",
+    /<OffBoardLine/.test(code("src/components/today/TodayBoard.tsx")) && /Archive\s*<\/button>/.test(code("src/components/today/OffBoardLine.tsx")) && /Rename\s*<\/button>/.test(code("src/components/today/OffBoardLine.tsx"))
   );
   const actions = code("src/app/actions/tasks.ts");
   const fn = (name: string) => {

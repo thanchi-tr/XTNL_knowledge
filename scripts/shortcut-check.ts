@@ -838,7 +838,12 @@ console.log("\n── (i) Ctrl+C opens New idea; Alt+1–7 pick the format (2026
       /const type = at === null \? undefined : TYPES\[at\];\s*if \(!type\) return;\s*e\.preventDefault\(\);\s*chooseFormat\(type\);/.test(form) &&
       (form.match(/setQuestionType\(/g) ?? []).length === 2 &&
       /setQuestionType\(c\.type\);/.test(form) &&
-      /const chooseFormat = useCallback\(\(type: CreatableQuestionType\) => \{\s*const had = document\.activeElement;\s*setQuestionType\(type\);\s*setPreview\(null\);/.test(form)
+      /const chooseFormat = useCallback\(\(type: CreatableQuestionType\) => \{\s*const had = document\.activeElement;\s*setQuestionType\(type\);/.test(form)
+  );
+  // The check's answer belongs to the content it read, so another format drops it without being told to.
+  check(
+    "wiring: 'Check first' shows only for the very content it checked, so changing the format clears it",
+    /const preview = checked && checked\.key === contentKey && checked\.fieldId === fieldId \? checked\.res : null;/.test(form) && /const contentKey = useMemo\(\(\) => addContentKey\(content\), \[content\]\);/.test(form) && /\[questionType, shortQuestion,/.test(form)
   );
   check(
     "wiring: the key is read by formatKeyIndex, told whether a dialog is open (MODAL_OPEN_SELECTOR), on a window keydown the form removes on unmount, and only while the form is on screen",

@@ -21,7 +21,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { runInNewContext } from "node:vm";
 import { CAPTURE_LABEL, DEV_STYLE_PAGES, LIFE_PERKS_PATH, LIFE_PERKS_TITLE, PROFILE, SECTIONS, activeSub, captureModeOf, groupOf, isProfilePath, longDate, sectionById, sectionOf, subsOf, titleFor } from "../src/components/shell/nav";
-import { PREPAINT_SCRIPT } from "../src/components/shell/prepaint";
+import { PREPAINT_SCRIPT, THEME_BAR } from "../src/components/shell/prepaint";
 import { SHELL_CAPTURE_EVENT } from "../src/components/shell/capture-bridge";
 import { CAPTURE_MODE_START, isBareModeStart } from "../src/components/capture/events";
 import { parseWeightLine } from "../src/lib/weight";
@@ -45,6 +45,7 @@ import {
   toneOf,
   trackLevelsOf,
 } from "../src/components/shell/shell-types";
+import { LIFE_RESET_ORDER, RESET_DONE_LABEL } from "../src/lib/reset-scopes";
 import { dutyNoticesOf, owedNotice, reviewedWeek, weekReviewNotice, yesterdayMustsNotice } from "../src/lib/rituals";
 import { AUDIT_LAUNCH_DAY, AUDIT_READY_TITLE, auditReadyNotices } from "../src/lib/week-audit";
 import { RECORD_YESTERDAY_HREF } from "../src/lib/shortcuts";
@@ -467,6 +468,26 @@ check(
       /onNavigate=\{closeProfileMenu\}/.test(menu) &&
       /useEffect\(\(\) => \{\s*closeProfileMenu\(\);\s*\}, \[pathname\]\);/.test(menu)
   );
+  {
+    const read2 = (f: string) => read(f).replace(/\r\n/g, "\n");
+    const hook = read2("src/components/shell/useCloseOnRoute.ts");
+    check(
+      "shell sheets: any route change (the phone's Back included) closes the Asks sheet, the '+' prompt and the shortcut help",
+      /useEffect\(\(\) => \{\s*latest\.current\(\);\s*\}, \[pathname\]\);/.test(hook) &&
+        /useCloseOnRoute\(\(\) => setOpen\(false\)\);/.test(read2("src/components/shell/AsksSheet.tsx")) &&
+        /useCloseOnRoute\(\(\) => setOpen\(false\)\);/.test(read2("src/components/shell/AddWorkTab.tsx")) &&
+        /useCloseOnRoute\(\(\) => setHelpOpen\(false\)\);/.test(read2("src/components/shell/Shortcuts.tsx"))
+    );
+    const sheet = read2("src/components/ui/Sheet.tsx");
+    check(
+      "Sheet: a field inside that already has the focus keeps it; with the opener gone the focus goes to the sheet underneath, else the page",
+      /panel\.contains\(document\.activeElement\)\) return;\s*first\?\.focus/.test(sheet) && /if \(opener\.isConnected\) opener\.focus\(\{ preventScroll: true \}\);\s*else focusWithoutOpener\(panelRef\.current\);/.test(sheet) && /document\.getElementById\("main"\)/.test(sheet)
+    );
+    const tabs = read2("src/components/ui/Tabs.tsx");
+    check("Switch: busy ignores taps without disabling the control (a disabled one loses the focus)", /if \(!busy\) onChange\(!checked\);/.test(tabs) && /aria-disabled=\{busy \|\| undefined\}/.test(tabs));
+    const boundary = read2("src/app/error.tsx");
+    check("error screen: it never says typed text was kept", !/you entered/i.test(boundary) && /Nothing already saved was lost\./.test(boundary));
+  }
   check("profile menu: AppShell mounts the one menu", (shell.match(/<ProfileMenu \/>/g) ?? []).length === 1);
   eq("profile button: its name holds the visible words ('You', the title)", [crestLabel(null), crestLabel({ level: 14, progress: 0.5, material: "iron", title: "Adept", epithet: "of the Deep Archive", nextTitle: null, nextTitleAt: null, tracks: null, transcendent: false })], [
     "You",
@@ -516,14 +537,16 @@ check(
 for (const raw of [null, "", "{}", "not json", '{"motion":"calm"}', '{"motion":"still","theme":"vellum"}', '{"motion":"full"}', '{"motion":"bogus","theme":"x"}', '{"motion":"system"}']) {
   for (const reduce of [false, true]) {
     const attrs: Record<string, string> = {};
+    const head: { tag: string; name?: string; content?: string }[] = [];
     runInNewContext(PREPAINT_SCRIPT, {
-      document: { documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v) } },
+      document: { documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v) }, createElement: (tag: string) => ({ tag }), head: { appendChild: (el: (typeof head)[number]) => head.push(el) } },
       localStorage: { getItem: () => raw },
       window: { matchMedia: (q: string) => ({ matches: reduce && q.includes("reduce") }) },
       JSON,
     });
     const p = parsePrefs(raw);
     eq(`prepaint: ${raw ?? "null"} (reduce=${reduce})`, attrs, { "data-theme": p.theme, "data-motion": resolveMotion(p.motion, reduce) });
+    eq(`prepaint: ${raw ?? "null"}: one theme-color tag, the theme's own bar`, head, [{ tag: "meta", name: "theme-color", content: THEME_BAR[p.theme] }]);
   }
 }
 {
@@ -539,6 +562,21 @@ for (const raw of [null, "", "{}", "not json", '{"motion":"calm"}', '{"motion":"
     JSON,
   });
   eq("prepaint: blocked storage and no matchMedia → night/full", attrs, { "data-theme": "night", "data-motion": "full" });
+}
+{
+  // The browser's bar follows the theme: tokens.css --bar in each, one tag (none from the layout), repainted on a change.
+  const tokens = read("src/app/styles/tokens.css");
+  const bars = [...tokens.matchAll(/--bar:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase());
+  eq("theme-color: each theme's colour is its --bar in tokens.css (Night first, then Vellum)", bars, [THEME_BAR.night, THEME_BAR.vellum]);
+  const prefs = read("src/components/ui/MotionPrefs.tsx");
+  check("theme-color: every applied theme repaints the tag, and the layout sets no fixed one", /function apply\([\s\S]{0,260}paintBrowserBar\(prefs\.theme\);\s*\}/.test(prefs) && !/^\s*themeColor:/m.test(read("src/app/layout.tsx")));
+}
+{
+  // The 'Reset complete' list never shows a code name: every count actions/reset.ts reports has its words.
+  const reset = read("src/app/actions/reset.ts");
+  const keys = [...new Set([...LIFE_RESET_ORDER, ...[...reset.matchAll(/\bdeleted\.(\w+)\s*=/g)].map((m) => m[1])])];
+  const bare = keys.filter((k) => !RESET_DONE_LABEL[k] || /[A-Z]/.test(RESET_DONE_LABEL[k]));
+  check("reset: every deleted count has plain words, topics for domains", keys.length >= 20 && bare.length === 0 && RESET_DONE_LABEL.domains === "topics", `${keys.length} keys; none for ${bare.join(", ") || "none"}`);
 }
 check("prefs: garbage → defaults", JSON.stringify(parsePrefs({ motion: 7, theme: null })) === JSON.stringify(parsePrefs(null)));
 check("prefs: Still never auto-advances", !autoAdvances({ autoAdvance: "next" }, "still") && autoAdvances({ autoAdvance: "next" }, "full") && !autoAdvances({ autoAdvance: "wait" }, "full"));

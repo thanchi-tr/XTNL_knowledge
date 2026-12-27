@@ -158,7 +158,7 @@ export function MovementPicker({
   return (
     <section className="wt-lift-picker" aria-labelledby={`${id}-h`}>
       <div className="wt-lift-entry-h">
-        <h4 id={`${id}-h`} className="wt-lift-name">
+        <h4 id={`${id}-h`} data-focus="picker" tabIndex={-1} className="wt-lift-name">
           {draft ? "New movement" : "Add a movement"}
         </h4>
         <Button variant="quiet" onClick={onClose} disabled={busy}>

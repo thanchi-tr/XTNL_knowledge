@@ -22,7 +22,8 @@ interface Props {
   onChallenge: (fieldId: string) => void;
   onChooseBoon: (fieldId: string) => void;
   pendingFieldId: string | null;
-  error: string | null;
+  /** Why the encounter last tapped did not open, said on its own card. */
+  error: { fieldId: string; text: string } | null;
 }
 
 function statusLine(b: BossState): string {
@@ -49,12 +50,6 @@ export function BossPanel({ bosses, onChallenge, onChooseBoon, pendingFieldId, e
   return (
     <section aria-labelledby="rv-enc-h" className="rv-col" style={{ gap: 10 }}>
       <SectionHeader id="rv-enc-h" title="Encounters" aside={ready.length > 0 ? `${ready.length} ready` : undefined} />
-      {error && (
-        <p role="alert" className="rv-alert">
-          {error}
-        </p>
-      )}
-
       {boons.map((b) => (
         <article key={`boon:${b.fieldId}`} className="card rv-enc">
           <BossSigil seed={b.fieldId} tier={Math.max(1, b.tier - 1)} className="rv-sig" />
@@ -83,9 +78,14 @@ export function BossPanel({ bosses, onChallenge, onChooseBoon, pendingFieldId, e
               Win {b.masteryReward} MP, a Seal and a boon. Lose: {SHAKEN.effectText(SHAKEN.defaultMagnitude)} for {SHAKEN.durationHours} hours.
             </span>
           </div>
-          <Button variant="secondary" onClick={() => onChallenge(b.fieldId)} disabled={pendingFieldId !== null}>
+          <Button variant="secondary" onClick={() => onChallenge(b.fieldId)} aria-disabled={pendingFieldId !== null || undefined}>
             {pendingFieldId === b.fieldId ? "Summoning…" : "Face it"}
           </Button>
+          {error?.fieldId === b.fieldId && (
+            <p role="alert" className="rv-alert">
+              {error.text}
+            </p>
+          )}
         </article>
       ))}
 

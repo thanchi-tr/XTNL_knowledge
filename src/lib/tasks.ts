@@ -90,7 +90,7 @@ import { isMissingRestDayTable } from "./rest-rules";
 import { loadRoadmapGoalSeries } from "./roadmap-readings";
 import { loadTaskStyles } from "./task-style-server";
 import { isMissingSubtaskTable, loadSubtasks } from "./subtasks-server";
-import { STEPS_NOT_READY, nextTicks, paidByStepsOf, stepPayOf, stepsAllowed } from "./subtasks";
+import { STEPS_NOT_READY, isPartPaid, nextTicks, paidByStepsOf, paidShareOf, partPaidRefusal, restShareOf, stepPayOf, stepsAllowed, wholeTickReceipt } from "./subtasks";
 import { isMissingRoadmapTable, isRoadmapCaptureKey, isSupersededRow, type PositionRow } from "./roadmap-types";
 import { PERSONAL_BOARD, WORK_CLARIFY_REFUSAL, WORK_NO_SIZE, workClarifyAllowed, workKindRefusalOf, type BoardScope } from "./work-boards";
 import { templateDecisionsOf, untilLabelOf, type TemplateDecisions } from "./task-decisions";
@@ -121,6 +121,7 @@ import { closeSessionOps, countSessionOps, loadBoardProof, readCompletionProof, 
 import { loadStreakFacts } from "./streak-mult-server";
 import type { BoardStreak } from "./streak-mult";
 import {
+  DEADLINE_LOOKAHEAD_DAYS,
   EpochSet,
   HISTORY_DAYS,
   PLACE_DONE_TODAY,
@@ -152,6 +153,7 @@ import {
   statsFor,
   streakDaysFor,
   taskEventInput,
+  timingOf,
   undoEventInput,
   weekdayName,
   type BoardData,
@@ -509,7 +511,7 @@ export function kneeRowsOf(day: DayKey, totals: readonly DayTotalRow[]): number 
 }
 
 /** Ids of TASK rows an UNDO has negated ('undo:<eventId>'). */
-function undoneIds(events: readonly TaskEventRow[]): Set<string> {
+function undoneIds(events: readonly Pick<TaskEventRow, "source" | "dedupeKey">[]): Set<string> {
   const out = new Set<string>();
   for (const e of events) {
     if (e.source === "UNDO" && e.dedupeKey?.startsWith("undo:")) out.add(e.dedupeKey.slice(5));
@@ -1764,6 +1766,11 @@ async function readCapturedInstances(userId: string, templateId: string, today: 
   return rows.map(toBoardInstance);
 }
 
+/** A task as its tick just left it (it was read before): a one-off is closed, so its place reads 'Done today'. */
+function tickedNow(t: BoardTemplate, now: Date): BoardTemplate {
+  return ruleOf(t) || t.completedAt ? t : { ...t, completedAt: now.toISOString() };
+}
+
 /**
  * Ticks a done-now capture, so the result's XP is what the tick paid and its
  * place is where the ticked row now sits ('Done today'). A refused or failed
@@ -1787,7 +1794,7 @@ async function tickCaptured(
       ...created,
       projectedXp: v.receipt.xp,
       completed: true,
-      where: placeOf(t, a.today, [...a.instances.filter((i) => i.id !== ticked.id), ticked]),
+      where: placeOf(tickedNow(t, a.now), a.today, [...a.instances.filter((i) => i.id !== ticked.id), ticked]),
     };
   } catch (err) {
     console.error("Done-now tick failed after capture:", err);
@@ -1874,7 +1881,7 @@ export async function tickNamedRowCore(
     completed: !v.duplicate,
     doneNowError: null,
     duplicate: false,
-    where: placeOf(t, core.today, instances, core.stats[t.id]?.lastDone ?? null),
+    where: placeOf(tickedNow(t, now), core.today, instances, core.stats[t.id]?.lastDone ?? null),
     ticked: { from: match.where.label, instanceId: v.instanceId, ...(v.duplicate ? { earlier: true as const } : {}) },
     ...(v.celebrations && v.celebrations.length > 0 ? { celebrations: v.celebrations } : {}),
   });
@@ -2325,9 +2332,13 @@ async function settleOnce(userId: string, read: CompletionRead, a: SettleArgs): 
   const proof = tp.value;
 
   const streakDays = rule && !a.auto ? streakDaysFor(t, rule, history, a.day) : 0;
+  // A one-off whose steps paid a part of it on another day: this tick pays the rest, never the whole price again.
+  const before = rule ? 0 : await stepsPaidElsewhere(userId, t.id, a.day, history);
+  // Nor its minimum on top of that part.
+  if (a.mvv && t.mvv && before > 0) return fail(partPaidRefusal(t.title));
   // Momentum (lane A): only when its facts were read, i.e. momentum is live on a.day; planCompletion holds the gate too.
   const momentum = planMomentumOf(userId, read.momentum, a.now);
-  const plan = planCompletion({
+  const priced = planCompletion({
     template: proof.template,
     day: a.day,
     today: a.today,
@@ -2337,12 +2348,15 @@ async function settleOnce(userId: string, read: CompletionRead, a: SettleArgs): 
     ledger,
     streakDays,
     auto: a.auto,
+    ...(before > 0 ? { steps: restShareOf({ done: 1, total: 1, before }), finishes: true } : {}),
     ...(momentum ? { momentum } : {}),
     ...(a.workoutId ? { session: true } : {}),
     ...(proof.facts ? { proof: proof.facts } : {}),
     // The streak multiplier (P29): the run read in this wave, for the completion's day (planCompletion holds the gate).
     ...(read.streak ? { streak: planStreakOf({ streak: read.streak, today: a.today }, a.day) } : {}),
   });
+  // It stays a whole tick: a step ticked or unticked later never re-prices it (stepTickOnce).
+  const plan = { ...priced, receipt: wholeTickReceipt(priced.receipt) };
 
   // Each undo of this slot bumps the attempt, so re-completing writes a new
   // row under a new key rather than colliding with the one that was undone.
@@ -2500,6 +2514,30 @@ export async function completeInstanceCore(userId: string, templateId: string, o
   // A work tab's task (work-boards.ts): recorded, never paid. No ledger row, no Duty, no price (completeWorkCore).
   if (row.boardId) return completeWorkCore(userId, read, { day, today, slot: null, minutes: opts.minutes, mvv: opts.mvv, now });
   if (read.decidedNotKept) return fail(DECIDED_NOT_KEPT);
+
+  // Its steps paid a part of it already: its minimum is off (settleOnce holds the same for a part another day paid).
+  if (opts.mvv && t.mvv && (day === today || !ruleOf(t)) && partPaidOn(read, day)) return fail(partPaidRefusal(t.title));
+
+  // Its steps paid a part of it today and it still stands open: this tick finishes them, as the board's own does (the
+  // phone sends every tick here).
+  if (day === today && !opts.mvv && partPaidOn(read, today)) {
+    const rest = await stepTickCore(userId, templateId, { stepId: null, done: true }, now);
+    if (!rest.ok) return rest;
+    if (rest.value.instanceId && rest.value.receipt) {
+      return ok({
+        instanceId: rest.value.instanceId,
+        templateId: t.id,
+        eventId: null,
+        day,
+        slot: 0,
+        receipt: rest.value.receipt,
+        status: timingOf(t, day) === "LATE" ? "DONE_LATE" : "DONE",
+        source: "manual",
+        occurredAt: now.toISOString(),
+        duplicate: false,
+      });
+    }
+  }
 
   // Done on that day already (a double tap, a retry): the first tick's receipt.
   const repeat = doneOnDay(read, day);
@@ -2696,6 +2734,32 @@ export interface StepTick {
   receipt: Receipt | null;
 }
 
+/**
+ * A one-off's ledger rows on days other than `day`. Asked only when another day has a done row of it, so an ordinary
+ * tick reads nothing more.
+ */
+async function paidElsewhere(userId: string, templateId: string, day: DayKey, history: readonly BoardInstance[]) {
+  if (!history.some((i) => i.day !== day && isDoneStatus(i.status))) return [];
+  return prisma.activityEvent.findMany({
+    where: { userId, templateId, source: { in: ["TASK", "UNDO"] }, day: { not: dateColumn(day) } },
+    select: { id: true, source: true, dedupeKey: true, occurredAt: true, receipt: true },
+  });
+}
+
+/** The share of a one-off's price that days other than `day` paid through its steps. */
+async function stepsPaidElsewhere(userId: string, templateId: string, day: DayKey, history: readonly BoardInstance[]): Promise<number> {
+  return paidShareOf(await paidElsewhere(userId, templateId, day, history));
+}
+
+/** Whether the one done row of the task on `day` is a part its steps paid, with the task still open. */
+function partPaidOn(read: CompletionRead, day: DayKey): boolean {
+  const done = read.history.filter((i) => i.day === day && isDoneStatus(i.status));
+  if (done.length !== 1 || done[0].slot !== 0) return false;
+  const undone = undoneIds(read.events);
+  const ev = [...read.events].reverse().find((e) => e.source === "TASK" && e.sourceId === done[0].id && !undone.has(e.id));
+  return isPartPaid({ recurring: !!ruleOf(read.t), completed: !!read.t.completedAt }, paidByStepsOf(ev?.receipt ?? null));
+}
+
 /** The day's ledger without one of its TASK rows: the base a re-price is read against. */
 function ledgerWithout(ledger: DayLedger, ev: { id: string; xp: number; rawXp: number | null; sink: string }): DayLedger {
   return {
@@ -2713,6 +2777,9 @@ function ledgerWithout(ledger: DayLedger, ev: { id: string; xp: number; rawXp: n
  * transaction as the ticks, the instance and the guards a completion takes, so the day's ledger always nets to what
  * the task pays now. Nothing ticked, or a must not finished, pays nothing (the instance reads UNDONE). A task already
  * paid by a whole tick (Done, its minimum, a make-up) keeps that payment: its steps are only a checklist then.
+ *
+ * A one-off's ticks stay from day to day, and today pays only the share its earlier days have not (restShareOf). A step
+ * ticked on an earlier day can be unticked, but what that day paid stands, so ticking it again pays nothing twice.
  */
 export async function stepTickCore(
   userId: string,
@@ -2747,27 +2814,33 @@ async function stepTickOnce(
   if (reason) return fail(reason);
   if (!stepsAllowed(t)) return fail("This task can't have steps.");
   const dayCol = dateColumn(day);
+  const rule = ruleOf(t);
+  // A habit's ticks are its day's; a one-off's stay until it is done.
+  const tickDays = rule ? dayCol : { lte: dayCol };
 
   let steps: { id: string }[];
   let ticks: { subtaskId: string }[];
+  let elsewhere: Awaited<ReturnType<typeof paidElsewhere>>;
   try {
-    [steps, ticks] = await Promise.all([
+    [steps, ticks, elsewhere] = await Promise.all([
       prisma.taskSubtask.findMany({ where: { userId, templateId: t.id, archivedAt: null }, orderBy: [{ ord: "asc" }, { createdAt: "asc" }], select: { id: true } }),
-      prisma.taskSubtaskTick.findMany({ where: { userId, templateId: t.id, day: dayCol }, select: { subtaskId: true } }),
+      prisma.taskSubtaskTick.findMany({ where: { userId, templateId: t.id, day: tickDays }, select: { subtaskId: true } }),
+      rule ? [] : paidElsewhere(userId, t.id, day, history),
     ]);
   } catch (err) {
     if (isMissingSubtaskTable(err)) return fail(STEPS_NOT_READY);
     throw err;
   }
   if (steps.length === 0) return fail("This task has no steps.");
+  const paidBefore = paidShareOf(elsewhere);
   const ids = steps.map((s) => s.id);
   if (change.stepId !== null && !ids.includes(change.stepId)) return fail("That step is no longer here.");
   const before = new Set(ticks.map((x) => x.subtaskId).filter((id) => ids.includes(id)));
   const after = nextTicks(ids, before, change);
   const added = [...after].filter((id) => !before.has(id));
-  const removed = ticks.map((x) => x.subtaskId).filter((id) => !after.has(id));
+  const removed = [...before].filter((id) => !after.has(id));
+  const all = after.size === ids.length;
 
-  const rule = ruleOf(t);
   const refusal = tickRefusalFor(read, day, today, !!rule);
   if (refusal) return fail(refusal);
 
@@ -2777,9 +2850,14 @@ async function stepTickOnce(
   const live = inst ? ([...events].reverse().find((e) => e.source === "TASK" && e.sourceId === inst.id && !undone.has(e.id)) ?? null) : null;
   const liveSteps = live ? paidByStepsOf(live.receipt) : null;
   const wholeTick = !!inst && isDoneStatus(inst.status) && !liveSteps;
+  // Or a whole tick recorded for another day closed the one-off (yesterday's, after a part today).
+  const undoneElsewhere = undoneIds(elsewhere);
+  const closedElsewhere =
+    !!t.completedAt &&
+    elsewhere.some((e) => e.source === "TASK" && !undoneElsewhere.has(e.id) && !paidByStepsOf(e.receipt) && e.occurredAt.getTime() >= Date.parse(t.completedAt!));
 
   const tickOps = (): Prisma.PrismaPromise<unknown>[] => [
-    ...(removed.length > 0 ? [prisma.taskSubtaskTick.deleteMany({ where: { userId, templateId: t.id, day: dayCol, subtaskId: { in: removed } } })] : []),
+    ...(removed.length > 0 ? [prisma.taskSubtaskTick.deleteMany({ where: { userId, templateId: t.id, day: tickDays, subtaskId: { in: removed } } })] : []),
     ...(added.length > 0 ? [prisma.taskSubtaskTick.createMany({ data: added.map((subtaskId) => ({ userId, templateId: t.id, subtaskId, day: dayCol })), skipDuplicates: true })] : []),
   ];
   const result = (xp: number, delta: number, full: boolean, instanceId: string | null, receipt: Receipt | null): StepTick => ({
@@ -2808,13 +2886,14 @@ async function stepTickOnce(
   };
 
   // Paid by a whole tick: the ticks are a checklist, the payment stands.
-  if (wholeTick) {
+  if (wholeTick || closedElsewhere) {
     const ops = tickOps();
     if (ops.length > 0) {
       const failed = await write(ops);
       if (failed) return failed;
     }
-    return ok(result(inst!.xpPaid ?? live?.xp ?? 0, 0, true, inst!.id, (live?.receipt as unknown as Receipt) ?? null));
+    const standing = inst && isDoneStatus(inst.status) ? inst : null;
+    return ok(result(standing?.xpPaid ?? live?.xp ?? 0, 0, true, standing?.id ?? null, (live?.receipt as unknown as Receipt) ?? null));
   }
 
   // Proof of work (P23): a proof task is paid by its whole tick with its minutes, never through its steps; until then
@@ -2829,7 +2908,7 @@ async function stepTickOnce(
     return ok(result(live?.xp ?? 0, 0, false, live ? inst!.id : null, (live?.receipt as unknown as Receipt) ?? null));
   }
 
-  const pay = stepPayOf({ compulsory: t.compulsory, done: after.size, total: ids.length });
+  const pay = stepPayOf({ compulsory: t.compulsory, done: after.size, total: ids.length, before: paidBefore });
   const sameShare = pay.kind === "pay" && liveSteps && liveSteps.done === pay.steps.done && liveSteps.total === pay.steps.total;
   // Nothing to re-price: the share is the one already paid, or nothing was paid and nothing will be.
   if (sameShare || (pay.kind === "none" && !live)) {
@@ -2839,7 +2918,7 @@ async function stepTickOnce(
       if (failed) return failed;
     }
     const xp = live?.xp ?? 0;
-    return ok(result(xp, 0, pay.kind === "pay" && pay.steps.done === pay.steps.total, live ? inst!.id : null, (live?.receipt as unknown as Receipt) ?? null));
+    return ok(result(xp, 0, pay.kind === "pay" && all, live ? inst!.id : null, (live?.receipt as unknown as Receipt) ?? null));
   }
 
   // The first payment on the day must be one the board offers (due today, a one-off still open).
@@ -2861,6 +2940,7 @@ async function stepTickOnce(
           ledger,
           streakDays: rule ? streakDaysFor(t, rule, history, day) : 0,
           steps: pay.steps,
+          ...(all ? { finishes: true } : {}),
           ...(momentum ? { momentum } : {}),
           // Proof of work (P23): an EXERCISE task's step share records that no minutes came (a proof task never gets here).
           ...(read.proof ? { proof: { launchDay: read.proof.launchDay } } : {}),
@@ -2868,7 +2948,7 @@ async function stepTickOnce(
           ...(read.streak ? { streak: planStreakOf({ streak: read.streak, today }, day) } : {}),
         })
       : null;
-  const full = pay.kind === "pay" && pay.steps.done === pay.steps.total;
+  const full = pay.kind === "pay" && all;
   const undoCount = inst ? events.filter((e) => e.source === "UNDO" && e.sourceId === inst.id).length : 0;
   const instanceId = inst?.id ?? newId();
   // A one-off this task's own steps finished is closed; one they no longer finish opens again.
@@ -3054,7 +3134,7 @@ export async function skipCore(userId: string, templateId: string, now: Date = n
     return fail(row.mvv ? "A compulsory task can't be skipped. Do its minimum version instead." : "A compulsory task can't be skipped.");
   }
   if (existing && existing.userId !== userId) return fail("That task no longer exists.");
-  if (existing && isDoneStatus(existing.status)) return fail("Already done today. Undo it first.");
+  if (existing && isDoneStatus(existing.status)) return fail("Already ticked today. Undo the tick first, or untick its steps.");
   if (existing?.status === "SKIPPED") return ok(null);
 
   await prisma.taskInstance.upsert({
@@ -3067,13 +3147,23 @@ export async function skipCore(userId: string, templateId: string, now: Date = n
 }
 
 /**
+ * A deadline's planDay when it is moved to `target`: the day it was put off to, or today when its own day is still too
+ * far off to be on today's list by itself (placementOf reads both). Moved to today and near its day, it needs none.
+ */
+function deadlinePlanOf(dueDay: DayKey, target: DayKey, today: DayKey): Date | null {
+  return target > today || dueDay > addDays(today, DEADLINE_LOOKAHEAD_DAYS) ? dateColumn(target) : null;
+}
+
+/**
  * Moves a one-off to another day. An undated or planned one is re-planned
  * (dueDay = the day, PLANNED). A deadline is only *put off*: planDay takes
  * it off the board until that day while dueDay stays its real deadline, so
  * it is still late after it and still pays the late factor — 'Tomorrow'
  * can neither pull a deadline in nor shed lateness. A compulsory deadline
  * is never put off past its own day (moveBlockOf). 'Tomorrow' on a
- * repeating task skips today instead.
+ * repeating task skips today instead. Moved to today ('Move to today' on a
+ * task planned later, or deferred), it is back on the board at once. The
+ * Undo of 'Tomorrow' is undoMoveCore.
  */
 export async function rescheduleCore(userId: string, templateId: string, to: "tomorrow" | DayKey, now: Date = new Date()): Promise<LifeResult<{ dueDay: DayKey } | null>> {
   const today = todayKey(now);
@@ -3103,20 +3193,74 @@ export async function rescheduleCore(userId: string, templateId: string, to: "to
   );
   if (block) return fail(block);
   const asTask = row.kind === "IDEA_DRAFT" ? "TASK" : undefined;
+  // Moved to today, it is on the board today: a defer's return time no longer hides it (its decision row stays).
+  const back = target === today ? { deferUntil: null } : {};
   if (row.dueKind === "DEADLINE" && row.dueDay) {
     await prisma.taskTemplate.update({
       where: { id: templateId },
-      data: { planDay: target > today ? dateColumn(target) : null, inbox: false, kind: asTask },
+      data: { planDay: deadlinePlanOf(keyOfDateColumn(row.dueDay), target, today), inbox: false, kind: asTask, ...back },
     });
     invalidate("life", "activity");
     return ok({ dueDay: keyOfDateColumn(row.dueDay) });
   }
   await prisma.taskTemplate.update({
     where: { id: templateId },
-    data: { dueDay: dateColumn(target), dueKind: "PLANNED", planDay: null, inbox: false, kind: asTask },
+    data: { dueDay: dateColumn(target), dueKind: "PLANNED", planDay: null, inbox: false, kind: asTask, ...back },
   });
   invalidate("life", "activity");
   return ok({ dueDay: target });
+}
+
+/** Where a one-off stood before 'Tomorrow' moved it (the row the board showed): what its Undo puts back. */
+export interface MoveStood {
+  dueDay: DayKey | null;
+  dueKind: DueKind | null;
+  planDay: DayKey | null;
+}
+
+/** 'Tomorrow' can't be undone: the task no longer stands where that tap left it. */
+export const MOVE_UNDO_CHANGED = "That task has changed since, so it stays where it is.";
+
+/**
+ * What the Undo of 'Tomorrow' writes, pure. rescheduleCore overwrites dueDay
+ * and dueKind of anything that is not a deadline, so the days it stood on
+ * come back from the board that made the move (`was`), and only onto a row
+ * that still stands exactly where the move left it: a deadline put off to
+ * tomorrow, or a one-off planned for tomorrow. A deadline's own day is never
+ * taken from `was`, and `was` can't make one: the undo is no way to set or
+ * shed a deadline. Every day it puts back is today or earlier, since the
+ * task was on today's board.
+ */
+export function planUndoMove(row: MoveStood, was: MoveStood, today: DayKey): { ok: true; data: MoveStood } | { ok: false; error: string } {
+  const refuse = { ok: false as const, error: MOVE_UNDO_CHANGED };
+  const tomorrow = addDays(today, 1);
+  const shown = (d: DayKey | null): DayKey | null => (d && KEY_RE.test(d) && d <= today ? d : null);
+  if (row.dueKind === "DEADLINE" && row.dueDay) {
+    if (row.planDay !== tomorrow || was.dueKind !== "DEADLINE" || was.dueDay !== row.dueDay) return refuse;
+    return { ok: true, data: { dueDay: row.dueDay, dueKind: "DEADLINE", planDay: shown(was.planDay) } };
+  }
+  if (row.dueDay !== tomorrow || row.planDay || was.dueKind === "DEADLINE") return refuse;
+  if (was.dueDay && !shown(was.dueDay)) return refuse;
+  return { ok: true, data: { dueDay: was.dueDay, dueKind: was.dueDay ? "PLANNED" : null, planDay: shown(was.planDay) } };
+}
+
+/** The Undo of 'Tomorrow' on a one-off (planUndoMove), compare-and-set on the days it read. */
+export async function undoMoveCore(userId: string, templateId: string, was: MoveStood, now: Date = new Date()): Promise<LifeResult<null>> {
+  const row = await prisma.taskTemplate.findFirst({
+    where: { id: templateId, userId, archivedAt: null, completedAt: null, recurrence: null, inbox: false },
+    select: { dueDay: true, dueKind: true, planDay: true },
+  });
+  if (!row) return fail(MOVE_UNDO_CHANGED);
+  const plan = planUndoMove({ dueDay: keyOrNull(row.dueDay), dueKind: (row.dueKind as DueKind | null) ?? null, planDay: keyOrNull(row.planDay) }, was, todayKey(now));
+  if (!plan.ok) return fail(plan.error);
+  const { dueDay, dueKind, planDay } = plan.data;
+  const res = await prisma.taskTemplate.updateMany({
+    where: { id: templateId, userId, archivedAt: null, completedAt: null, dueDay: row.dueDay, dueKind: row.dueKind, planDay: row.planDay },
+    data: { dueDay: dueDay ? dateColumn(dueDay) : null, dueKind, planDay: planDay ? dateColumn(planDay) : null },
+  });
+  if (res.count === 0) return fail(MOVE_UNDO_CHANGED);
+  invalidate("life", "activity");
+  return ok(null);
 }
 
 // ── The rule over time: the akrasia horizon (M2 F3) ───────────────────────
@@ -3947,7 +4091,7 @@ export async function clarifyInboxCore(
         data: row.recurrence
           ? { inbox: false, kind: asTask, ...pendingChange, ...capWrite }
           : deadline
-            ? { inbox: false, kind: asTask, planDay: day > today ? dateColumn(day) : null, ...pendingChange, ...capWrite }
+            ? { inbox: false, kind: asTask, planDay: deadlinePlanOf(keyOfDateColumn(row.dueDay!), day, today), ...pendingChange, ...capWrite }
             : { inbox: false, kind: asTask, dueDay: dateColumn(day), dueKind: "PLANNED", planDay: null, ...pendingChange, ...capWrite },
       });
       break;
@@ -4023,7 +4167,7 @@ export function goalProgressRefusalOf(goal: { krMetric: string | null }): string
  * '+1' on a goal measured by hand: a GOAL_PROGRESS row with its qty. Counts
  * for the day's streak (it is real work); pays nothing until M5. Progress
  * only goes up: a negative 'correction' would keep a streak alive on zero
- * net progress, so it waits for a proper undo. `opId`, one per tap, makes
+ * net progress, so a wrong tap is undone instead (undoGoalProgressCore). `opId`, one per tap, makes
  * a tap that reaches the server twice count once ('goal:<tpl>:<opId>').
  * A roadmap milestone's goal (krMetric ROADMAP) is refused before any
  * write: it is measured from its readings (goalProgressRefusalOf).
@@ -4058,6 +4202,43 @@ export async function goalProgressCore(
   });
   invalidate("life", "activity");
   return ok({ qty: row.qty ?? n });
+}
+
+export const GOAL_UNDO_LATE = `Too late to undo: a +1 can be taken back for ${UNDO_WINDOW_MS / 60_000} minutes, on the same day.`;
+export const GOAL_UNDO_CLOSED = "That goal is closed, so its count stands.";
+
+/**
+ * Whether a '+1' can still be taken back, pure: the goal still open (its
+ * close measured it for good) and the +1 inside the tick's own undo window
+ * (canUndo: ten minutes, the same life day). No row is a repeat (a double
+ * tap on Undo) or a +1 that never landed: nothing to write, and what Undo
+ * promised is already true.
+ */
+export function planUndoGoalProgress(p: { goalOpen: boolean; at: Date | null; now: Date }): { ok: true; remove: boolean } | { ok: false; error: string } {
+  if (!p.at) return { ok: true, remove: false };
+  if (!p.goalOpen) return { ok: false, error: GOAL_UNDO_CLOSED };
+  return canUndo(p.at, p.now) ? { ok: true, remove: true } : { ok: false, error: GOAL_UNDO_LATE };
+}
+
+/**
+ * The Undo of one '+1': the GOAL_PROGRESS row that tap wrote (its own
+ * dedupeKey) is deleted, so the count, the day's activity and the streak read
+ * as if it had never been tapped. Never a negative row: that would keep a
+ * streak alive on zero net progress (goalProgressCore).
+ */
+export async function undoGoalProgressCore(userId: string, templateId: string, opId: string, now: Date = new Date()): Promise<LifeResult<null>> {
+  if (!GOAL_OP_RE.test(opId)) return fail("Nothing to undo.");
+  const dedupeKey = `goal:${templateId}:${opId}`;
+  const [goal, row] = await Promise.all([
+    prisma.taskTemplate.findFirst({ where: { id: templateId, userId, kind: "GOAL", archivedAt: null, closedScore: null }, select: { id: true } }),
+    prisma.activityEvent.findFirst({ where: { userId, source: "GOAL_PROGRESS", templateId, dedupeKey }, select: { id: true, occurredAt: true } }),
+  ]);
+  const plan = planUndoGoalProgress({ goalOpen: goal !== null, at: row?.occurredAt ?? null, now });
+  if (!plan.ok) return fail(plan.error);
+  if (!plan.remove || !row) return ok(null);
+  await prisma.activityEvent.deleteMany({ where: { id: row.id, userId, source: "GOAL_PROGRESS", templateId, dedupeKey } });
+  invalidate("life", "activity");
+  return ok(null);
 }
 
 // ── Settings ──────────────────────────────────────────────────────────────
@@ -4521,12 +4702,15 @@ async function workStepTick(
   if (reason) return fail(reason);
   if (!stepsAllowed(t)) return fail("This task can't have steps.");
   const dayCol = dateColumn(day);
+  const rule = ruleOf(t);
+  // As on the personal Board: a repeating task's ticks are its day's, a one-off's stay until it is done.
+  const tickDays = rule ? dayCol : { lte: dayCol };
   let steps: { id: string }[];
   let ticks: { subtaskId: string }[];
   try {
     [steps, ticks] = await Promise.all([
       prisma.taskSubtask.findMany({ where: { userId, templateId: t.id, archivedAt: null }, orderBy: [{ ord: "asc" }, { createdAt: "asc" }], select: { id: true } }),
-      prisma.taskSubtaskTick.findMany({ where: { userId, templateId: t.id, day: dayCol }, select: { subtaskId: true } }),
+      prisma.taskSubtaskTick.findMany({ where: { userId, templateId: t.id, day: tickDays }, select: { subtaskId: true } }),
     ]);
   } catch (err) {
     if (isMissingSubtaskTable(err)) return fail(STEPS_NOT_READY);
@@ -4538,15 +4722,14 @@ async function workStepTick(
   const before = new Set(ticks.map((x) => x.subtaskId).filter((id) => ids.includes(id)));
   const after = nextTicks(ids, before, change);
   const added = [...after].filter((id) => !before.has(id));
-  const removed = ticks.map((x) => x.subtaskId).filter((id) => !after.has(id));
-  const rule = ruleOf(t);
+  const removed = [...before].filter((id) => !after.has(id));
   const inst = history.find((i) => i.day === day && i.slot === 0) ?? null;
   const doneBySteps = !!inst && isDoneStatus(inst.status) && inst.source === "auto:steps";
   const wholeTick = !!inst && isDoneStatus(inst.status) && !doneBySteps;
   const full = after.size === ids.length;
 
   const ops: Prisma.PrismaPromise<unknown>[] = [
-    ...(removed.length > 0 ? [prisma.taskSubtaskTick.deleteMany({ where: { userId, templateId: t.id, day: dayCol, subtaskId: { in: removed } } })] : []),
+    ...(removed.length > 0 ? [prisma.taskSubtaskTick.deleteMany({ where: { userId, templateId: t.id, day: tickDays, subtaskId: { in: removed } } })] : []),
     ...(added.length > 0 ? [prisma.taskSubtaskTick.createMany({ data: added.map((subtaskId) => ({ userId, templateId: t.id, subtaskId, day: dayCol })), skipDuplicates: true })] : []),
   ];
   let instanceId: string | null = wholeTick || doneBySteps ? inst!.id : null;

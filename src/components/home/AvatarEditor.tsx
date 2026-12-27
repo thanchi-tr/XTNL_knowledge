@@ -16,7 +16,8 @@
  * Its fields are study.css's (.st-input and its labels), which the /you layout loads: the sheet imports no CSS, so a
  * check can import it.
  */
-import { useId, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
+import { reach } from "@/lib/reach";
 import { addDays, type DayKey } from "@/lib/life-day";
 import {
   AVATAR_ATTRIBUTES,
@@ -40,6 +41,7 @@ import {
 import { announce } from "@/lib/celebrate";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
+import { isFormOf, useKeptDraft } from "./useKeptDraft";
 
 /** The sheet's writes (src/app/actions/avatar.ts), passed in by the page. */
 export interface AvatarActions {
@@ -92,10 +94,18 @@ export function AvatarFields({ view, today, actions, initial = "list" }: { view:
   const [mode, setMode] = useState<Mode>({ kind: initial });
   const back = () => setMode({ kind: "list" });
   const target = mode.kind === "edit" || mode.kind === "log" ? view.targets.find((t) => t.id === mode.id) : undefined;
+  // Each page replaces the last, buttons and all: focus goes to the new page's first field, or to the sheet's body.
+  const body = useRef<HTMLDivElement | null>(null);
+  const shown = useRef(mode);
+  useEffect(() => {
+    if (shown.current === mode) return;
+    shown.current = mode;
+    (body.current?.querySelector<HTMLElement>("[data-autofocus]") ?? body.current)?.focus({ preventScroll: true });
+  }, [mode]);
   return (
-    <div className="av-sheet">
+    <div ref={body} tabIndex={-1} className="av-sheet">
       {!view.writesOn && <p className="st-note av-off">{AVATAR_WRITES_OFF_NOTE}</p>}
-      {mode.kind === "list" && <TargetList view={view} actions={actions} onAdd={() => setMode({ kind: "add" })} onEdit={(id) => setMode({ kind: "edit", id })} onLog={(id) => setMode({ kind: "log", id })} />}
+      {mode.kind === "list" && <TargetList view={view} actions={actions} onGone={() => body.current?.focus({ preventScroll: true })} onAdd={() => setMode({ kind: "add" })} onEdit={(id) => setMode({ kind: "edit", id })} onLog={(id) => setMode({ kind: "log", id })} />}
       {mode.kind === "add" && <AddForm view={view} today={today} actions={actions} onDone={back} />}
       {mode.kind === "edit" && target && <EditForm target={target} today={today} actions={actions} onDone={back} />}
       {mode.kind === "log" && target && <LogForm target={target} actions={actions} onDone={back} />}
@@ -103,21 +113,27 @@ export function AvatarFields({ view, today, actions, initial = "list" }: { view:
   );
 }
 
+/** Under the armed Archive: what a second tap does. */
+export const ARCHIVE_TARGET_NOTE = "It leaves this list and can't be brought back here. Its readings are kept.";
+
 function TargetList({
   view,
   actions,
+  onGone,
   onAdd,
   onEdit,
   onLog,
 }: {
   view: AvatarView;
   actions: AvatarActions;
+  onGone: () => void;
   onAdd: () => void;
   onEdit: (id: string) => void;
   onLog: (id: string) => void;
 }) {
   const [armed, setArmed] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** The failure, under the target that was tapped. */
+  const [error, setError] = useState<{ id: string; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const full = view.targets.length >= AVATAR_TARGETS_MAX;
 
@@ -128,12 +144,13 @@ function TargetList({
     }
     setError(null);
     startTransition(async () => {
-      const res = await actions.archiveAvatarTarget(t.id, REFRESH);
+      const res = await reach(() => actions.archiveAvatarTarget(t.id, REFRESH));
       setArmed(null);
       if (!res.ok) {
-        setError(res.error);
+        setError({ id: t.id, text: res.error });
         return;
       }
+      onGone();
       announce(`${t.label} archived.`);
     });
   }
@@ -171,16 +188,17 @@ function TargetList({
                     </Button>
                   )}
                 </div>
+                {armed === t.id && <p className="st-note">{ARCHIVE_TARGET_NOTE}</p>}
+                {error?.id === t.id && (
+                  <p role="alert" className="st-error">
+                    {error.text}
+                  </p>
+                )}
               </div>
             ))}
           </section>
         );
       })}
-      {error && (
-        <p role="alert" className="st-error">
-          {error}
-        </p>
-      )}
       <div className="st-row">
         <Button variant="primary" onClick={onAdd} disabled={pending || full}>
           Add a target
@@ -193,20 +211,24 @@ function TargetList({
   );
 }
 
+/** The add form as typed: every field is text until it is saved. */
+const NEW_TARGET = { attribute: "VITALITY", metric: "", fieldId: "", label: "", unit: "", direction: "UP", baseline: "", target: "", day: "" };
+type NewTarget = typeof NEW_TARGET;
+const isTargetForm = isFormOf(NEW_TARGET);
+const isNewTarget = (v: unknown): v is NewTarget => isTargetForm(v) && (AVATAR_ATTRIBUTES as readonly string[]).includes(v.attribute);
+
 /** The add form: an attribute, what measures it, a name, where you are, where you want to be, and by when. */
 function AddForm({ view, today, actions, onDone }: { view: AvatarView; today: DayKey; actions: AvatarActions; onDone: () => void }) {
   const id = useId();
-  const [attribute, setAttribute] = useState<AvatarAttribute>("VITALITY");
+  const draft = useKeptDraft("avatar-target", NEW_TARGET, isNewTarget);
+  const { label, unit, baseline, target: targetText, day } = draft.value;
+  const put = (patch: Partial<NewTarget>) => draft.set({ ...draft.value, ...patch });
+  const attribute = draft.value.attribute as AvatarAttribute;
   const offered = metricsFor(attribute);
-  const [metricPick, setMetric] = useState<StoredMetric | "WEIGHT">(offered[0]);
-  const metric: StoredMetric | "WEIGHT" = metricPick === "WEIGHT" && attribute === "VITALITY" ? "WEIGHT" : metricPick !== "WEIGHT" && offered.includes(metricPick) ? metricPick : offered[0];
-  const [fieldId, setFieldId] = useState(view.fields[0]?.id ?? "");
-  const [label, setLabel] = useState("");
-  const [unit, setUnit] = useState("");
-  const [direction, setDirection] = useState<"UP" | "DOWN">("UP");
-  const [baseline, setBaseline] = useState("");
-  const [targetText, setTarget] = useState("");
-  const [day, setDay] = useState("");
+  // A kept pick the attribute no longer offers, or a Field gone since, falls back to the first one offered.
+  const metric: StoredMetric | "WEIGHT" = draft.value.metric === "WEIGHT" && attribute === "VITALITY" ? "WEIGHT" : (offered.find((m) => m === draft.value.metric) ?? offered[0]);
+  const fieldId = view.fields.some((f) => f.id === draft.value.fieldId) ? draft.value.fieldId : (view.fields[0]?.id ?? "");
+  const direction: "UP" | "DOWN" = draft.value.direction === "DOWN" ? "DOWN" : "UP";
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const spec = AVATAR_METRICS[metric];
@@ -228,24 +250,27 @@ function AddForm({ view, today, actions, onDone }: { view: AvatarView; today: Da
     }
     setError(null);
     startTransition(async () => {
-      const res = await actions.addAvatarTarget(
-        {
-          attribute,
-          metric,
-          label: label.trim() || null,
-          fieldId: metric === "FIELD_LEVEL" ? fieldId : null,
-          unit: metric === "MANUAL" ? unit : null,
-          direction: metric === "MANUAL" ? direction : null,
-          baseline: b,
-          target: t,
-          targetDay: day || null,
-        },
-        REFRESH
+      const res = await reach(() =>
+        actions.addAvatarTarget(
+          {
+            attribute,
+            metric,
+            label: label.trim() || null,
+            fieldId: metric === "FIELD_LEVEL" ? fieldId : null,
+            unit: metric === "MANUAL" ? unit : null,
+            direction: metric === "MANUAL" ? direction : null,
+            baseline: b,
+            target: t,
+            targetDay: day || null,
+          },
+          REFRESH
+        )
       );
       if (!res.ok) {
         setError(res.error);
         return;
       }
+      draft.clear();
       announce("Target added.");
       onDone();
     });
@@ -256,7 +281,7 @@ function AddForm({ view, today, actions, onDone }: { view: AvatarView; today: Da
       <label htmlFor={`${id}-a`} className="st-label">
         Attribute
       </label>
-      <select id={`${id}-a`} className="st-input" value={attribute} onChange={(e) => setAttribute(e.target.value as AvatarAttribute)} disabled={pending} data-autofocus>
+      <select id={`${id}-a`} className="st-input" value={attribute} onChange={(e) => put({ attribute: e.target.value })} disabled={pending} data-autofocus>
         {AVATAR_ATTRIBUTES.map((a) => (
           <option key={a} value={a}>
             {AVATAR_ATTRIBUTE_NAME[a]}
@@ -267,7 +292,7 @@ function AddForm({ view, today, actions, onDone }: { view: AvatarView; today: Da
       <label htmlFor={`${id}-m`} className="st-label">
         Measured by
       </label>
-      <select id={`${id}-m`} className="st-input" value={metric} onChange={(e) => setMetric(e.target.value as StoredMetric | "WEIGHT")} disabled={pending} aria-describedby={`${id}-mh`}>
+      <select id={`${id}-m`} className="st-input" value={metric} onChange={(e) => put({ metric: e.target.value })} disabled={pending} aria-describedby={`${id}-mh`}>
         {attribute === "VITALITY" && <option value="WEIGHT">{AVATAR_METRICS.WEIGHT.name}</option>}
         {offered.map((m) => (
           <option key={m} value={m}>
@@ -292,7 +317,7 @@ function AddForm({ view, today, actions, onDone }: { view: AvatarView; today: Da
                 Field
               </label>
               {view.fields.length > 0 ? (
-                <select id={`${id}-f`} className="st-input" value={fieldId} onChange={(e) => setFieldId(e.target.value)} disabled={pending}>
+                <select id={`${id}-f`} className="st-input" value={fieldId} onChange={(e) => put({ fieldId: e.target.value })} disabled={pending}>
                   {view.fields.map((f) => (
                     <option key={f.id} value={f.id}>
                       {f.name} (level {formatValue(f.level, "level", 1)})
@@ -307,18 +332,18 @@ function AddForm({ view, today, actions, onDone }: { view: AvatarView; today: Da
           <label htmlFor={`${id}-n`} className="st-label">
             Name
           </label>
-          <input id={`${id}-n`} className="st-input" type="text" maxLength={LABEL_MAX} autoComplete="off" value={label} placeholder={namePlaceholder} onChange={(e) => setLabel(e.target.value)} disabled={pending} />
+          <input id={`${id}-n`} className="st-input" type="text" maxLength={LABEL_MAX} autoComplete="off" value={label} placeholder={namePlaceholder} onChange={(e) => put({ label: e.target.value })} disabled={pending} />
           {metric === "MANUAL" && (
             <>
               <label htmlFor={`${id}-u`} className="st-label">
                 Unit (optional)
               </label>
-              <input id={`${id}-u`} className="st-input" type="text" maxLength={MANUAL_UNIT_MAX} autoComplete="off" value={unit} placeholder="reps, pages, km" onChange={(e) => setUnit(e.target.value)} disabled={pending} />
+              <input id={`${id}-u`} className="st-input" type="text" maxLength={MANUAL_UNIT_MAX} autoComplete="off" value={unit} placeholder="reps, pages, km" onChange={(e) => put({ unit: e.target.value })} disabled={pending} />
               <fieldset className="av-dir">
                 <legend className="st-label">Closer is</legend>
                 <div className="st-row">
                   {(["UP", "DOWN"] as const).map((d) => (
-                    <Button key={d} type="button" variant={direction === d ? "secondary" : "quiet"} aria-pressed={direction === d} onClick={() => setDirection(d)} disabled={pending}>
+                    <Button key={d} type="button" variant={direction === d ? "secondary" : "quiet"} aria-pressed={direction === d} onClick={() => put({ direction: d })} disabled={pending}>
                       {d === "UP" ? "Higher" : "Lower"}
                     </Button>
                   ))}
@@ -330,11 +355,11 @@ function AddForm({ view, today, actions, onDone }: { view: AvatarView; today: Da
             id={id}
             unit={spec.unit ?? unit}
             baseline={baseline}
-            onBaseline={setBaseline}
+            onBaseline={(v) => put({ baseline: v })}
             target={targetText}
-            onTarget={setTarget}
+            onTarget={(v) => put({ target: v })}
             day={day}
-            onDay={setDay}
+            onDay={(v) => put({ day: v })}
             today={today}
             baselineHint={spec.source === "COMPUTED" ? "Leave it empty to start from where you are now." : "Where you are now (optional: it sets the share of the way)."}
             pending={pending}
@@ -348,7 +373,15 @@ function AddForm({ view, today, actions, onDone }: { view: AvatarView; today: Da
             <Button type="submit" variant="primary" disabled={pending}>
               {pending ? "Saving…" : "Save"}
             </Button>
-            <Button type="button" variant="quiet" onClick={onDone} disabled={pending}>
+            <Button
+              type="button"
+              variant="quiet"
+              onClick={() => {
+                draft.clear();
+                onDone();
+              }}
+              disabled={pending}
+            >
               Cancel
             </Button>
           </div>
@@ -452,7 +485,7 @@ function EditForm({ target, today, actions, onDone }: { target: AvatarTargetView
     if ((day || null) !== target.targetDay) patch.targetDay = day || null;
     setError(null);
     startTransition(async () => {
-      const res = await actions.editAvatarTarget(target.id, patch, REFRESH);
+      const res = await reach(() => actions.editAvatarTarget(target.id, patch, REFRESH));
       if (!res.ok) {
         setError(res.error);
         return;
@@ -517,7 +550,7 @@ function LogForm({ target, actions, onDone }: { target: AvatarTargetView; action
     }
     setError(null);
     startTransition(async () => {
-      const res = await actions.logAvatarReading(target.id, v, REFRESH);
+      const res = await reach(() => actions.logAvatarReading(target.id, v, REFRESH));
       if (!res.ok) {
         setError(res.error);
         return;

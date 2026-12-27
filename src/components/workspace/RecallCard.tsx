@@ -161,11 +161,12 @@ function Answer({ back }: { back: CardBack }) {
 
 function Notes({ notes, today }: { notes: CardBack["notes"]; today: DayKey }) {
   const [all, setAll] = useState(false);
+  const listRef = useRef<HTMLUListElement | null>(null);
   const shown = all ? notes : notes.slice(0, NOTES_SHOWN);
   return (
     <div className="rv-notes">
       <h3>You also noted</h3>
-      <ul>
+      <ul ref={listRef} tabIndex={-1}>
         {shown.map((n) => (
           <li key={`${n.at}:${n.text.slice(0, 40)}`}>
             <p>{n.text}</p>
@@ -174,7 +175,14 @@ function Notes({ notes, today }: { notes: CardBack["notes"]; today: DayKey }) {
         ))}
       </ul>
       {!all && notes.length > NOTES_SHOWN && (
-        <button type="button" className="rv-link start" onClick={() => setAll(true)}>
+        <button
+          type="button"
+          className="rv-link start"
+          onClick={() => {
+            setAll(true);
+            listRef.current?.focus({ preventScroll: true });
+          }}
+        >
           Show all {notes.length}
         </button>
       )}

@@ -1,8 +1,8 @@
 "use server";
 
 import { after } from "next/server";
-import { promptOfQuestion, variantsAllowed } from "@/lib/idea-variants";
-import { loadVariants, saveVariantsCore } from "@/lib/idea-variants-server";
+import { cleanVariants, promptOfQuestion, variantsAllowed } from "@/lib/idea-variants";
+import { joinVariantsCore, readVariants, saveVariantsCore, type StoredCard } from "@/lib/idea-variants-server";
 import { caseSensitiveAfterEdit, cleanEditContent, isEditFormat } from "@/lib/idea-edit";
 import type { CollectionLabel, Idea, Prisma, QuestionType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -90,7 +90,7 @@ export interface SubmitIdeaInput {
   /**
    * Other wordings of the question, same answer (idea-variants.ts): a review shows the original or one of these at
    * random. Only for the formats whose question is a written prompt; cleaned on the server. Saved beside the new
-   * idea (never read by dedup, the embedding or difficulty).
+   * idea (never read by dedup, the embedding or difficulty), or with the card it merges into (keepWordings).
    */
   variants?: string[];
   /**
@@ -105,6 +105,12 @@ export interface SubmitIdeaInput {
    * writes its question and answer first, and that card is what is filed.
    */
   note?: { text: string; front: string; exactFront: boolean; createdAt: Date; subject?: boolean };
+}
+
+/** What became of the other wordings sent: how many are kept, or why they aren't (the card stands either way). */
+export interface WordingsResult {
+  saved: number;
+  error: string | null;
 }
 
 export type SubmitIdeaResult =
@@ -127,9 +133,10 @@ export type SubmitIdeaResult =
       fieldName: string;
       domainName: string;
       /** The wordings saved besides the original (0 when none were given), or why they weren't. */
-      variants?: { saved: number; error: string | null };
+      variants?: WordingsResult;
     }
-  | { status: "merged"; targetIdeaId: string; similarity: number; decision: DedupDecision }
+  /** `variants`: the other wordings typed for it, now kept with the card it matched. */
+  | { status: "merged"; targetIdeaId: string; similarity: number; decision: DedupDecision; variants?: WordingsResult }
   | {
       status: "saturated";
       matchedIdeaId: string;
@@ -233,6 +240,25 @@ async function keepMergedWording(targetId: string, card: { prompt: string; answe
 }
 
 /**
+ * The other wordings typed for a card that joined `targetId` (a merge, "Add to that card") are kept too: asked there
+ * when they ask for the same answer and there is room (joinVariantsCore), else as text under that card, once. How many;
+ * undefined when none were sent.
+ */
+async function keepWordings(targetId: string, typed: unknown, from: StoredCard, similarity: number): Promise<number | undefined> {
+  const count = variantsAllowed(from.questionType) ? cleanVariants(typed).length : 0;
+  if (count === 0) return undefined;
+  const left = await joinVariantsCore(targetId, typed, from);
+  if (left.length > 0) {
+    const payload = `Also asked: ${left.join(" / ")}`;
+    if (!(await prisma.ideaEnrichment.findFirst({ where: { ideaId: targetId, payload }, select: { id: true } }))) {
+      await prisma.ideaEnrichment.create({ data: { ideaId: targetId, payload, sourceText: left.join("\n"), similarity } });
+    }
+  }
+  invalidate("ideas");
+  return count;
+}
+
+/**
  * The draftId rule: an IDEA_DRAFT this submission finishes leaves the Inbox.
  * Only an open draft of this user's moves (a missing or foreign id matches
  * nothing). Runs after the Idea is written and never fails the submission:
@@ -256,7 +282,7 @@ async function archiveIdeaDraft(userId: string, draftId: string | undefined): Pr
 /** A quick log's card, written before it is embedded or compared: a few words alone say too little to do either. An error: the note waits. */
 async function writeSubjectCard(words: string) {
   const fields = await prisma.field.findMany({ select: { name: true } });
-  if (fields.length === 0) throw new Error("Create a Field before adding ideas — there is nowhere to file this yet.");
+  if (fields.length === 0) throw new Error("Create a Field before adding ideas. There is nowhere to file this yet.");
   const made = await modelOr(() => synthesizeSubjectCard(fields.map((f) => f.name), words), IDEA_SYNTH_TIMEOUT_MS, () => null, "submitIdea: subject card");
   const sides = made && subjectCardOf({ question: made.atomicPrompt, answer: made.answer, isFact: made.isFact }, words);
   if (!made) return SYNTH_FAILED;
@@ -406,7 +432,7 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
       // returned because the result union describes where an Idea *went*,
       // and there is no answer to give — the same treatment the other
       // impossible-precondition paths here already get.
-      throw new Error("Create a Field before adding ideas — there is nowhere to file this yet.");
+      throw new Error("Create a Field before adding ideas. There is nowhere to file this yet.");
     }
     fieldId = routedField.fieldId;
   }
@@ -434,12 +460,15 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
   if (decision.action === "MERGE_EXACT" && decision.target_node_id) {
     const kept = neighbours.find((n) => n.id === decision.target_node_id);
     await keepMergedWording(decision.target_node_id, card, kept ? cardTextFromStored(kept.questionType, kept.question, kept.answer) : null, contentText, similarity);
+    // Before the merge counts: a failure here is thrown with every word still in the form, and trying again adds nothing twice.
+    const wordings = await keepWordings(decision.target_node_id, input.variants, { questionType, question, answer }, similarity);
     await mergeIntoNode(decision.target_node_id, decision.node_data?.tags ?? []);
     return {
       status: "merged",
       targetIdeaId: decision.target_node_id,
       similarity: decision.confidence_score,
       decision,
+      ...(wordings ? { variants: { saved: wordings, error: null } } : {}),
     };
   }
 
@@ -592,7 +621,7 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
   await levelAfterWrite(domain.id);
 
   // Other wordings of the question (fail soft: the idea stands without them, and the form says why).
-  let variants: { saved: number; error: string | null } | undefined;
+  let variants: WordingsResult | undefined;
   if (variantsAllowed(questionType) && Array.isArray(input.variants) && input.variants.length > 0) {
     const saved = await saveVariantsCore(idea.id, input.variants, promptOfQuestion(questionType, question));
     variants = saved.ok ? { saved: saved.value.length, error: null } : { saved: 0, error: saved.error };
@@ -667,7 +696,7 @@ export async function previewIdea(input: PreviewIdeaInput): Promise<PreviewIdeaR
   let routedField: FieldChoice | null = null;
   if (!fieldId) {
     routedField = await pickField(embedded, contentText);
-    if (!routedField) throw new Error("Create a Field before adding ideas — there is nowhere to file this yet.");
+    if (!routedField) throw new Error("Create a Field before adding ideas. There is nowhere to file this yet.");
     fieldId = routedField.fieldId;
   }
   const field = await prisma.field.findUniqueOrThrow({ where: { id: fieldId }, select: { name: true } });
@@ -695,6 +724,8 @@ export interface EnrichIdeaInput {
   targetIdeaId: string;
   content: IdeaContent;
   similarity: number;
+  /** Other wordings of the question (SubmitIdeaInput.variants): kept with that card once it is enriched. */
+  variants?: string[];
   /**
    * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>, or
    * fileNote). On created, merged, linked or enriched the server
@@ -718,18 +749,28 @@ export interface EnrichIdeaInput {
  * Enriched archives the Inbox draft (the draftId rule); no new information
  * and a failed synthesis keep it, and the failure comes back as a value.
  */
-export async function enrichIdea(input: EnrichIdeaInput): Promise<EnrichResult | IdeaActionError> {
+export async function enrichIdea(input: EnrichIdeaInput): Promise<(EnrichResult & { variants?: WordingsResult }) | IdeaActionError> {
   const { question, answer, questionType } = encodeIdeaContent(input.content);
   const contentText = embeddingTextFromStored(questionType, question, answer);
   const res = await enrichNode(input.targetIdeaId, contentText, input.similarity);
   if (res.status === "enriched") await archiveIdeaDraft(getCurrentUserId(), input.draftId);
-  return res;
+  else return res;
+  // The detail is in already, and a second try would add it twice: a failure here is said, with the words, not thrown.
+  try {
+    const saved = await keepWordings(input.targetIdeaId, input.variants, { questionType, question, answer }, input.similarity);
+    return saved ? { ...res, variants: { saved, error: null } } : res;
+  } catch (err) {
+    console.error("enrichIdea: the other wordings weren't kept (the detail is saved):", err);
+    return { ...res, variants: { saved: 0, error: `Your other wordings weren't saved. Add them on that card: ${cleanVariants(input.variants).join(" / ")}` } };
+  }
 }
 
 export interface LinkIdeaInput {
   content: IdeaContent;
   collectionLabel: CollectionLabel;
   existingIdeaId: string;
+  /** Other wordings of the question, kept as submitIdea keeps them (SubmitIdeaInput.variants). */
+  variants?: string[];
   /**
    * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>, or
    * fileNote). On created, merged, linked or enriched the server
@@ -747,6 +788,16 @@ export interface LinkIdeaResult {
   points: number;
   fieldName: string;
   domainName: string;
+  /** Present when wordings were sent. The card stands either way; `error` says they didn't save. */
+  variants?: WordingsResult;
+}
+
+/** The card an earlier try at this same link already made, when its answer never reached the form. */
+function linkedAlready(tx: Prisma.TransactionClient, card: StoredCard, existingId: string) {
+  return tx.idea.findFirst({
+    where: { ...card, isArchived: false, linkedIdeaIds: { has: existingId } },
+    select: { id: true, domainId: true, yieldPoints: true, domain: { select: { name: true, field: { select: { name: true } } } } },
+  });
 }
 
 /**
@@ -761,6 +812,10 @@ export interface LinkIdeaResult {
  * unreachable embedding service writes nothing and comes back as a value;
  * failed synthesis files the Idea without node data and refills it later.
  * Linked archives the Inbox draft (the draftId rule).
+ *
+ * Sent again after a lost reply, it answers with the card the first try made
+ * (linkedAlready): looked for before any model call, and again under a lock
+ * where the card is written, since the first try may still be running.
  */
 export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | IdeaActionError> {
   const existing = await prisma.idea.findUniqueOrThrow({ where: { id: input.existingIdeaId } });
@@ -770,6 +825,21 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
   });
   const { question, answer, questionType, answerCaseSensitive } = encodeIdeaContent(input.content);
   const contentText = embeddingTextFromStored(questionType, question, answer);
+  const card: StoredCard = { questionType, question, answer };
+  const answerWith = async (made: NonNullable<Awaited<ReturnType<typeof linkedAlready>>>): Promise<LinkIdeaResult> => {
+    await archiveIdeaDraft(getCurrentUserId(), input.draftId);
+    const saved = await keepWordings(made.id, input.variants, card, 1);
+    return {
+      ideaId: made.id,
+      domainId: made.domainId,
+      points: made.yieldPoints,
+      fieldName: made.domain.field.name,
+      domainName: made.domain.name,
+      ...(saved ? { variants: { saved, error: null } } : {}),
+    };
+  };
+  const before = await linkedAlready(prisma, card, existing.id);
+  if (before) return answerWith(before);
 
   // A linked Idea is still a node in its own right — it gets the same
   // node data as one created through submitIdea, or it would be invisible
@@ -807,10 +877,16 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
     tags: node?.tags ?? [],
   };
   const noteId = validDraftId(input.draftId);
+  let first: Awaited<ReturnType<typeof linkedAlready>> = null;
   const idea = await prisma.$transaction(async (tx) => {
+    // One link to this card at a time, held until the transaction ends.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`link:${existing.id}`}::text))`;
+    first = await linkedAlready(tx, card, existing.id);
+    if (first) return null;
     if (noteId && (await claimNote(tx, userId, noteId))) data.id = noteId;
     return writeIdea(tx, data, embedding, yieldPoints);
   }, WRITE_LIMITS);
+  if (!idea) return answerWith(first!);
   if (noteId) invalidate("life", "activity");
 
   // A linked Idea is a node in its own right, so it earns the same
@@ -823,6 +899,13 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
   });
   if (!node) refillNodeDataLater(idea.id, domain.field.name, contentText, { questionType, question, answer });
   await levelAfterWrite(existing.domainId);
+
+  // Other wordings of the question, as submitIdeaCore saves them (fail soft: the card stands without them, and the form says why).
+  let variants: LinkIdeaResult["variants"];
+  if (variantsAllowed(questionType) && Array.isArray(input.variants) && input.variants.length > 0) {
+    const saved = await saveVariantsCore(idea.id, input.variants, promptOfQuestion(questionType, question));
+    variants = saved.ok ? { saved: saved.value.length, error: null } : { saved: 0, error: saved.error };
+  }
   await archiveIdeaDraft(userId, input.draftId);
 
   return {
@@ -831,6 +914,7 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
     points: yieldPoints,
     fieldName: domain.field.name,
     domainName: domain.name,
+    ...(variants ? { variants } : {}),
   };
 }
 
@@ -1025,10 +1109,10 @@ export async function ideaHistory(ideaId: string): Promise<HistoryRow[]> {
     .map((r) => ({ detail: r.detail, at: r.occurredAt.getTime(), backfill: (r.dedupeKey ?? "").startsWith("bf:") }));
 }
 
-/** An Idea's other wordings, in order, for the Library's sheet (the idea page loads them itself); none on failure. */
-export async function ideaVariants(ideaId: string): Promise<string[]> {
+/** An Idea's other wordings, in order, for the Library's sheet (the idea page loads them itself); null when they couldn't be read. */
+export async function ideaVariants(ideaId: string): Promise<string[] | null> {
   if (typeof ideaId !== "string" || ideaId.length === 0 || ideaId.length > 64) return [];
-  return (await loadVariants([ideaId])).get(ideaId) ?? [];
+  return readVariants(ideaId);
 }
 
 export interface DistractorsInput {
@@ -1065,13 +1149,15 @@ export async function suggestDistractors(input: DistractorsInput): Promise<Distr
       prompt: input.prompt,
     });
     if (distractors.length === 0) {
-      return { ok: false, error: "No usable options came back — try rewording the answer." };
+      return { ok: false, error: "No usable options came back. Try rewording the answer." };
     }
     return { ok: true, distractors };
   } catch (err) {
     // Surfaced rather than thrown: this is an optional assist on a form the
     // author can complete by hand, so a missing API key or a cold model
-    // should degrade to a message beside the button, not a broken page.
-    return { ok: false, error: err instanceof Error ? err.message : "Could not generate options." };
+    // should degrade to a message beside the button, not a broken page. The
+    // model's own words ("returned non-JSON…") are for the log.
+    console.error("suggestDistractors:", err instanceof Error ? err.message : err);
+    return { ok: false, error: "Couldn't write any just now. Try again, or write them yourself." };
   }
 }

@@ -21,7 +21,11 @@
  *   finish   FinishPanel (the minutes, how hard 0-10, "Counts as" pre-selected; it waits while a set is saving), then
  *            LiftSummary (the sets, the volume, each top set, the new bests and any big jump held for its Keep or Confirm)
  *   focus    a tap that takes away the focused control puts the focus where the work goes on (Fix: the field tapped;
- *            the kind menu: the row's chip; a new drop: its reps; Finish: its heading; Back: Finish)
+ *            the kind menu: the row's chip; a new drop: its reps; Finish: its heading; Back: Finish; ✓: the next row's
+ *            ✓, never a field, so no keyboard opens; a movement added: its Set button; the summary: its heading). A
+ *            save's answer moves it only when the focus was lost with the row, never away from where you went next
+ *   over     a lift the server closed meanwhile (left open past its day, or finished elsewhere) leaves the page with the
+ *            server's own words, and the page is read again (onStale)
  *   week     hard sets per muscle group this week, as bands (LiftWeek: never a target, never a debt)
  *
  * Saves: each ✓ carries its own clientId (a retry answers the set it wrote) and a movement's saves go one after
@@ -51,13 +55,11 @@ import {
   setLineOf,
   setTextOf,
   totalsLineOf,
-  weightFieldLabelOf,
   withKindOption,
   type ChainLink,
   type HeldJump,
   type JumpAnswer,
   type LiftMovement,
-  type RawSetInput,
   type SetKindOption,
 } from "@/lib/training";
 import type { FinishedLift, LiftEntryView, LiftSessionView, LiftSetView, LiftView, MovementHistory, TrainingResult, UserMovementView } from "@/lib/training-server";
@@ -66,20 +68,20 @@ import {
   EMPTY_OVERLAY,
   LIFT_COPY,
   bookWith,
-  cellTextOf,
   clockOf,
   dayShortOf,
   draftValuesOf,
   dropPlanOf,
-  emptyDraftOf,
   entryGhostLineOf,
-  fieldStepOf,
-  fixKeepsWeight,
-  ghostTextOf,
+  fieldOf,
+  fixChangeOf,
+  fixDraftOf,
+  fixValuesOf,
   initialDraftsOf,
   kindGhostOf,
   lastSetMsOf,
   liftResolverOf,
+  linksBeside,
   linksOf,
   mergeLift,
   newClientId,
@@ -87,36 +89,26 @@ import {
   overlayFor,
   parseFigure,
   plusDraftOf,
+  rawOfValues,
   rowFieldsOf,
+  rowWordOf,
   rowsOf,
-  savedTextOf,
   type DraftRow,
   type FieldKey,
+  type FixDraft,
   type JumpBook,
   type LiftActions,
   type LiftOverlay,
-  type LiftRow,
-  type RowValues,
 } from "./lift-model";
-import { SetRow, type SetRowField } from "./SetRow";
+import { SetRow } from "./SetRow";
+import { focusIfLost, focusLater } from "./focus";
 import { PlateMath, loadLineOf } from "./PlateMath";
 import { RestTimer } from "./RestTimer";
 import { LiftRecords } from "./LiftRecords";
 import { HardSetWeek } from "./LiftWeek";
+import { LiftFix } from "./LiftFix";
 import { FinishPanel, LiftSummary, type FinishDraft } from "./LiftFinish";
 import { EMPTY_MOVEMENT, MovementPicker, type MovementDraft } from "./MovementPicker";
-
-/** A saved set open on Fix: its fields as typed. */
-export interface FixDraft {
-  setId: string;
-  weight: string;
-  reps: string;
-  sec: string;
-  dist: string;
-  error: string | null;
-  /** Delete asked once (Sure?). */
-  armed: boolean;
-}
 
 /** The rest timer (one a lift): the movement it follows, its length and what is left. endsAt null: start counting now. */
 export interface TimerState {
@@ -144,6 +136,8 @@ export interface LiftLoggerInitial {
 }
 
 const UNREACHABLE = "Couldn't reach the server. Try again.";
+/** The refusals that mean the lift on the page is no longer open: nothing more can be saved to it. */
+const LIFT_OVER: ReadonlySet<string> = new Set([LIFT_COPY.LEFT_OPEN, LIFT_COPY.LEFT_EMPTY, LIFT_COPY.FINISHED, LIFT_COPY.GONE, LIFT_COPY.DISCARD_FINISHED]);
 const SEGMENT_KINDS: ReadonlySet<string> = new Set(["DROP", "MINI"]);
 const omit = <T,>(r: Readonly<Record<string, T>>, key: string): Record<string, T> => Object.fromEntries(Object.entries(r).filter(([k]) => k !== key));
 
@@ -154,43 +148,6 @@ async function call<T>(run: () => Promise<TrainingResult<T>>): Promise<TrainingR
   } catch {
     return { ok: false, error: UNREACHABLE };
   }
-}
-
-/** 'Set 2', 'Warm-up', 'Drop', 'Rest-pause': a row's name. */
-function rowWordOf(kind: string, chip: string): string {
-  return kind === "WARMUP" ? "Warm-up" : kind === "DROP" ? "Drop" : kind === "MINI" ? "Rest-pause" : `Set ${chip}`;
-}
-
-/** The two fields of a row, for SetRow; each named with its row ('Set 2: weight, kg', 'Warm-up: reps'). */
-function fieldOf(key: FieldKey, r: LiftRow, m: LiftMovement, unit: WeightUnit, fix: FixDraft | null, word: string): SetRowField {
-  const what = key === "weight" ? `weight, ${weightFieldLabelOf(m, unit) ?? unit}` : key === "reps" ? (m.unilateral ? "reps a side" : "reps") : key === "sec" ? "hold, seconds" : "distance, metres";
-  const label = `${word}: ${what}`;
-  const fixing = r.type === "set" && fix?.setId === r.set.id;
-  return {
-    key,
-    label,
-    value: r.type === "draft" ? r.draft[key] : fixing && fix ? fix[key] : "",
-    ghost: r.type === "draft" ? ghostTextOf(key, r.draft.ghost, unit) : "",
-    cell: r.type === "set" ? cellTextOf(key, r.set, m, unit) : "",
-    mode: key === "weight" || key === "dist" ? "decimal" : "numeric",
-    step: fieldStepOf(key, m, unit),
-    signed: key === "weight" && m.load === "BW",
-  };
-}
-
-/** What a row would save, read back: a draft's typed figures over its ghost, a fix's typed figures. */
-function rawOfValues(v: RowValues, m: LiftMovement, fields: ReturnType<typeof rowFieldsOf>): RawSetInput {
-  return {
-    weightKg: fields.a === "weight" || fields.measure === "CARRY" ? v.weightKg : m.load === "BW" ? 0 : null,
-    reps: fields.b === "reps" ? v.reps : null,
-    durationSec: fields.measure === "HOLD" || (fields.measure === "CARRY" && v.distanceM == null) ? v.durationSec : null,
-    distanceM: fields.b === "dist" ? v.distanceM : null,
-  };
-}
-
-/** A fix's typed figures as values (blank is none; a bodyweight weight left blank is body weight). */
-function fixValuesOf(f: FixDraft, m: LiftMovement, unit: WeightUnit): RowValues {
-  return draftValuesOf(emptyDraftOf(f.setId, { weight: f.weight, reps: f.reps, sec: f.sec, dist: f.dist }), m, unit);
 }
 
 interface EntryProps {
@@ -216,7 +173,8 @@ interface EntryProps {
     records: () => void;
     draftField: (key: string, field: FieldKey, value: string) => void;
     fixField: (field: FieldKey, value: string) => void;
-    log: (key: string) => void;
+    /** `after` runs once the server answered: the row is saved (its place gone), or free again. */
+    log: (key: string, after?: (saved: boolean) => void) => void;
     plus: () => void;
     drop: () => void;
     menu: (rowKey: string) => void;
@@ -225,9 +183,11 @@ interface EntryProps {
     setKind: (set: LiftSetView, option: SetKindOption, after?: () => void) => void;
     removeDraft: (key: string) => void;
     openFix: (set: LiftSetView) => void;
-    saveFix: (set: LiftSetView) => void;
+    saveFix: (set: LiftSetView, after?: () => void) => void;
     cancelFix: () => void;
-    deleteSet: (set: LiftSetView) => void;
+    deleteSet: (set: LiftSetView, after?: () => void) => void;
+    /** The focus left a Sure? step: it asks again from the start. */
+    disarm: () => void;
     keep: (set: LiftSetView) => void;
     jumpFix: (set: LiftSetView) => void;
     skipRest: () => void;
@@ -236,9 +196,6 @@ interface EntryProps {
     autoFocused: () => void;
   };
 }
-
-/** After the tap's render: focus what `target` finds (the house's requestAnimationFrame pattern). */
-const focusLater = (target: () => HTMLElement | null | undefined) => requestAnimationFrame(() => target()?.focus());
 
 function LiftEntryBlock({ entry, m, history, drafts, unit, busy, menu, fix, armed, book, timer, recordsOpen, initialActive, focusedRow, autoFocusRow, on }: EntryProps) {
   const id = useId();
@@ -262,9 +219,20 @@ function LiftEntryBlock({ entry, m, history, drafts, unit, busy, menu, fix, arme
   /** A row's chip, by its place: the focus goes back there once its menu or its fields are gone. */
   const chipAt = (i: number) => () => document.querySelector<HTMLElement>(`[data-row="${id}-${i}"] .wt-lift-chip`);
   const fieldAt = (i: number, key: FieldKey) => () => document.getElementById(`${id}-${i}-${key}`);
+  const plusAt = () => document.getElementById(`${id}-plus`);
+  /** ✓, with the focus kept in the lift: the next row's ✓ (never its field: a phone's keyboard would open), else Set. */
+  const logRow = (i: number, key: string) => {
+    const row = document.querySelector(`[data-row="${id}-${i}"]`);
+    if (!row?.contains(document.activeElement)) {
+      on.log(key);
+      return;
+    }
+    const next = () => document.querySelector<HTMLElement>(`[data-entry="${entry.id}"] .wt-lift-draft .wt-lift-done:not(:disabled)`) ?? plusAt();
+    on.log(key, (saved) => focusIfLost(saved ? next : () => document.querySelector<HTMLElement>(`[data-row="${id}-${i}"] .wt-lift-done`)));
+  };
 
   return (
-    <section className="wt-lift-entry" aria-labelledby={`${id}-h`}>
+    <section className="wt-lift-entry" data-entry={entry.id} aria-labelledby={`${id}-h`}>
       <div className="wt-lift-entry-h">
         <h4 id={`${id}-h`} className="wt-lift-name">
           {m.name}
@@ -348,7 +316,7 @@ function LiftEntryBlock({ entry, m, history, drafts, unit, busy, menu, fix, arme
               b={b}
               onChange={(field, value) => on.draftField(r.key, field, value)}
               doneLabel={`Log ${word.toLowerCase()}${shown ? `: ${shown}` : ""}`}
-              onDone={() => on.log(r.key)}
+              onDone={() => logRow(i, r.key)}
               onChip={() => on.menu(r.key)}
               menuOpen={menuOpen}
               busy={d.saving}
@@ -389,7 +357,7 @@ function LiftEntryBlock({ entry, m, history, drafts, unit, busy, menu, fix, arme
             b={b}
             onChange={(field, value) => on.fixField(field, value)}
             doneLabel={fixing ? `Save ${word.toLowerCase()}` : `${word} logged: ${setLineOf(s, m, unit)}. Fix it`}
-            onDone={() => (fixing ? on.saveFix(s) : on.openFix(s))}
+            onDone={() => (fixing ? on.saveFix(s, () => focusIfLost(chipAt(i))) : on.openFix(s))}
             onOpenFix={(key) => {
               // The figure tapped becomes its field: the focus (and the phone's keyboard) goes there.
               on.openFix(s);
@@ -433,7 +401,7 @@ function LiftEntryBlock({ entry, m, history, drafts, unit, busy, menu, fix, arme
                   </p>
                 )}
                 <div className="wt-lift-acts">
-                  <Button variant="quiet" onClick={() => on.deleteSet(s)} disabled={setBusy} aria-label={fix.armed ? `Sure? Delete ${word.toLowerCase()}` : `Delete set: ${word.toLowerCase()}`}>
+                  <Button variant="quiet" onClick={() => on.deleteSet(s, () => focusIfLost(plusAt))} onBlur={on.disarm} disabled={setBusy} aria-label={fix.armed ? `Sure? Delete ${word.toLowerCase()}` : `Delete set: ${word.toLowerCase()}`}>
                     {fix.armed ? "Sure? Delete" : "Delete set"}
                   </Button>
                   <Button
@@ -455,7 +423,7 @@ function LiftEntryBlock({ entry, m, history, drafts, unit, busy, menu, fix, arme
       })}
       {timer && timer.entryId === entry.id && <RestTimer remainingSec={timer.remainingSec} totalSec={timer.totalSec} onSkip={on.skipRest} />}
       <div className="wt-lift-foot">
-        <Button id={`${id}-plus`} variant="secondary" icon="plus" onClick={on.plus} disabled={entryBusy} aria-label="Add a set: a copy of the row before">
+        <Button id={`${id}-plus`} data-focus="plus" variant="secondary" icon="plus" onClick={on.plus} disabled={entryBusy} aria-label="Add a set: a copy of the row before">
           Set
         </Button>
         {canDrop && (
@@ -463,7 +431,7 @@ function LiftEntryBlock({ entry, m, history, drafts, unit, busy, menu, fix, arme
             Drop
           </Button>
         )}
-        <Button variant="quiet" onClick={on.removeEntry} disabled={entryBusy} aria-label={armed ? `Sure? Take out ${m.name} and its sets` : `Take out ${m.name}`}>
+        <Button variant="quiet" onClick={on.removeEntry} onBlur={on.disarm} disabled={entryBusy} aria-label={armed ? `Sure? Take out ${m.name} and its sets` : `Take out ${m.name}`}>
           {armed ? "Sure? Take out" : "Take out"}
         </Button>
       </div>
@@ -477,6 +445,7 @@ export function LiftLogger({
   link,
   actions,
   initial,
+  onStale,
 }: {
   view: LiftView;
   today: DayKey;
@@ -484,6 +453,8 @@ export function LiftLogger({
   link: { templateId: string; title: string } | null;
   actions: LiftActions;
   initial?: LiftLoggerInitial;
+  /** The lift on the page is over on the server: the page asks for itself again. */
+  onStale?: () => void;
 }) {
   const id = useId();
   const unit = view.unit;
@@ -503,6 +474,8 @@ export function LiftLogger({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [armed, setArmed] = useState<string | null>(null);
+  /** The Finish summary's "Fix sets" is open. */
+  const [fixing, setFixing] = useState(false);
   const [created, setCreated] = useState<UserMovementView[]>([]);
   /** The row whose field has the focus (its plate math shows under it). */
   const [focusedRow, setFocusedRow] = useState<string | null>(initial?.active?.row ?? null);
@@ -584,6 +557,22 @@ export function LiftLogger({
     lastDone.current = null;
   }
 
+  /** A control by its name in this logger, focused once the one that was tapped is gone. */
+  const named = (name: string) => () => document.querySelector<HTMLElement>(`[data-lift="${id}"] [data-focus="${name}"]`);
+
+  /** The server closed (or lost) this lift: the page leaves it, says why, and is read again. True when that was it. */
+  function leftOver(why: string, sessionId: string): boolean {
+    if (!LIFT_OVER.has(why)) return false;
+    setClosedIds((c) => [...c, sessionId]);
+    resetFor(null);
+    setError(null);
+    setMessage(why);
+    announce(why);
+    focusIfLost(named("start"), { preventScroll: true });
+    onStale?.();
+    return true;
+  }
+
   // ── start ───────────────────────────────────────────────────────────────
   function start(repeat: string | null) {
     setError(null);
@@ -603,8 +592,9 @@ export function LiftLogger({
       const line = v.already ? LIFT_COPY.ALREADY_OPEN : v.closed.some((c) => !c.discarded) ? LIFT_COPY.CLOSED : null;
       setMessage(line);
       announce(line ?? `Started ${v.session.label ?? "a lift"}.`);
-      // An empty lift opens the movement list at once.
+      // An empty lift opens the movement list at once. The button that started it is gone: its heading takes the focus.
       if (v.session.entries.length === 0) setPicker({});
+      focusIfLost(named(v.session.entries.length === 0 ? "picker" : "title"), { preventScroll: true });
     });
   }
 
@@ -619,13 +609,14 @@ export function LiftLogger({
       // next place instead, once; its save re-renders the page, which shows the other one too.
       const res = !first.ok && ord != null && first.error === LIFT_COPY.ENTRY_TAKEN ? await call(() => actions.addLiftEntry({ sessionId, movementKey })) : first;
       if (!res.ok) {
-        setError(res.error);
+        if (!leftOver(res.error, sessionId)) setError(res.error);
         return false;
       }
       const entry = res.value.entry;
       editOverlay(sessionId, (o) => ({ ...o, entries: [...o.entries.filter((x) => x.id !== entry.id), entry], removedEntries: o.removedEntries.filter((x) => x !== entry.id) }));
       setPicker(null);
       announce(`${resolve(movementKey)?.name ?? "Movement"} added.`);
+      focusIfLost(() => document.querySelector<HTMLElement>(`[data-entry="${entry.id}"] [data-focus="plus"]`));
       return true;
     });
   }
@@ -655,8 +646,12 @@ export function LiftLogger({
       }
       const made = res.value;
       setCreated((c) => [...c.filter((x) => x.id !== made.id), made]);
-      await addEntry(sessionId, made.key);
+      const added = await addEntry(sessionId, made.key);
       setBusy(null);
+      if (added) return;
+      // It is saved, only not in the lift: the list with it found, since saving the form again would say its name is taken.
+      setPicker((p) => (p ? { query: made.name } : p));
+      focusIfLost(named("picker"));
     });
   }
 
@@ -674,18 +669,19 @@ export function LiftLogger({
       const res = await call(() => actions.removeLiftEntry(e.id));
       setBusy(null);
       if (!res.ok) {
-        setError(res.error);
+        if (!leftOver(res.error, sessionId)) setError(res.error);
         return;
       }
       editOverlay(sessionId, (o) => ({ ...o, removedEntries: [...o.removedEntries, e.id] }));
       setDrafts((d) => omit(d, e.id));
       setTimer((t) => (t?.entryId === e.id ? null : t));
       announce(`${name} taken out.`);
+      focusIfLost(named("add"));
     });
   }
 
   // ── a row's ✓ ───────────────────────────────────────────────────────────
-  function log(e: LiftEntryView, key: string) {
+  function log(e: LiftEntryView, key: string, answered?: (saved: boolean) => void) {
     if (!lift) return;
     const m = resolve(e.movementKey);
     if (!m) return;
@@ -709,6 +705,8 @@ export function LiftLogger({
     }
     const c = clean.value;
     const clientId = d.clientId ?? newClientId();
+    // A retry of a ✓ whose answer was lost: if that set landed, the server corrects it to what the row says now.
+    const revise = d.clientId != null;
     editDrafts(e, (rows) => rows.map((x) => (x.key === key ? { ...x, clientId, saving: true, error: null } : x)));
     setMenu(null);
     // The rest timer: none when a drop row is next, 20 s when a rest-pause row is, else the movement's rest.
@@ -737,13 +735,16 @@ export function LiftLogger({
           amrap: c.amrap,
           durationSec: c.durationSec,
           distanceM: c.distanceM,
+          ...(revise ? { revise: true } : {}),
           ...(restBefore != null ? { restSec: restBefore } : {}),
         })
       );
       if (!res.ok) {
         const why = res.error;
+        if (leftOver(why, sessionId)) return;
         editDrafts(e, (rows) => rows.map((x) => (x.key === key ? { ...x, saving: false, error: why } : x)));
         setTimer((t) => (t?.entryId === e.id && t.endsAt === now + rest * 1000 ? null : t));
+        answered?.(false);
         return;
       }
       const set = res.value.set;
@@ -754,6 +755,7 @@ export function LiftLogger({
       const asks = !!jump && !!jumpLine && !bookWith(bookRef.current, set.id, e.movementKey, jump, jumpLine).answers[set.id];
       if (jump) setBook((b) => bookWith(b, set.id, e.movementKey, jump, jumpLine));
       announce(`Logged ${setLineOf(set, m, unit)}.${asks ? ` ${jumpLine}` : ""}`);
+      answered?.(true);
     });
   }
 
@@ -835,8 +837,7 @@ export function LiftLogger({
   }
 
   function setKind(e: LiftEntryView, set: LiftSetView, option: SetKindOption, after?: () => void) {
-    const others = e.sets.filter((s) => s.id !== set.id).map((s) => ({ ord: s.ord, kind: s.kind, chainOf: s.chainOf }));
-    const next = withKindOption({ ord: set.ord, kind: set.kind, chainOf: set.chainOf, toFailure: set.toFailure, amrap: set.amrap, rir: set.rir }, option, others);
+    const next = withKindOption({ ord: set.ord, kind: set.kind, chainOf: set.chainOf, toFailure: set.toFailure, amrap: set.amrap, rir: set.rir }, option, linksBeside(e.sets, set.id));
     setMenu(null);
     if (!next) {
       after?.();
@@ -847,29 +848,21 @@ export function LiftLogger({
 
   function openFix(set: LiftSetView) {
     setMenu(null);
-    setFix({ setId: set.id, weight: savedTextOf("weight", set, unit), reps: savedTextOf("reps", set, unit), sec: savedTextOf("sec", set, unit), dist: savedTextOf("dist", set, unit), error: null, armed: false });
+    setFix(fixDraftOf(set, unit));
   }
 
-  function saveFix(e: LiftEntryView, set: LiftSetView) {
+  function saveFix(e: LiftEntryView, set: LiftSetView, after?: () => void) {
     const m = resolve(e.movementKey);
     if (!m || !fix || fix.setId !== set.id) return;
-    const fields = rowFieldsOf(m, unit);
-    const others = e.sets.filter((s) => s.id !== set.id).map((s) => ({ ord: s.ord, kind: s.kind, chainOf: s.chainOf }));
-    const typed = rawOfValues(fixValuesOf(fix, m, unit), m, fields);
-    // The weight as it was shown stands as stored (lb shows 100 kg as 220.5, which reads back as 100.02 kg).
-    const keep = fixKeepsWeight(fix.weight, set, unit) && typed.weightKg !== undefined && set.weightKg != null;
-    const raw = { ord: set.ord, kind: set.kind, chainOf: set.chainOf, rir: set.rir, toFailure: set.toFailure, amrap: set.amrap, ...typed, ...(keep ? { weightKg: set.weightKg } : {}) };
-    const clean = cleanSetInput(raw, { movement: m, unit, others, bodyKg: e.bodyKg });
-    if (!clean.ok) {
-      const why = clean.error;
-      setFix((f) => (f ? { ...f, error: why } : f));
+    const change = fixChangeOf(fix, set, e.sets, m, unit, e.bodyKg);
+    if (!change.ok) {
+      setFix((f) => (f ? { ...f, error: change.error } : f));
       return;
     }
-    const c = clean.value;
-    edit(e, set, { weightKg: c.weightKg, reps: c.reps, durationSec: c.durationSec, distanceM: c.distanceM });
+    edit(e, set, change.value, after);
   }
 
-  function deleteSet(e: LiftEntryView, set: LiftSetView) {
+  function deleteSet(e: LiftEntryView, set: LiftSetView, after?: () => void) {
     if (!lift || !fix) return;
     if (!fix.armed) {
       setFix({ ...fix, armed: true });
@@ -890,6 +883,7 @@ export function LiftLogger({
       setBook((b) => ({ jumps: omit(b.jumps, set.id), answers: omit(b.answers, set.id) }));
       setTimer((t) => (t?.entryId === e.id && e.sets[e.sets.length - 1]?.id === set.id ? null : t));
       announce("Set deleted.");
+      after?.();
     });
   }
 
@@ -899,6 +893,8 @@ export function LiftLogger({
     startTransition(async () => {
       const res = await call(() => actions.confirmLiftSet({ setId: set.id, answer: "KEPT" }));
       if (!res.ok) {
+        // Not checked: the question comes back with its buttons, beside the error that says to try again.
+        setBook((b) => ({ ...b, answers: omit(b.answers, set.id) }));
         setError(res.error);
         return;
       }
@@ -926,7 +922,7 @@ export function LiftLogger({
     const label = finish.label.replace(/\s+/g, " ").trim();
     const typed = parseFigure(finish.minutes);
     if (typed != null && (Number.isNaN(typed) || typed < 0 || typed > 1440)) {
-      setError("Minutes from 0 to 1,440, please.");
+      setError("Minutes go from 0 to 1,440.");
       return;
     }
     const ids = new Set(lift.entries.flatMap((x) => x.sets.map((s) => s.id)));
@@ -947,16 +943,35 @@ export function LiftLogger({
       );
       setBusy(null);
       if (!res.ok) {
-        setError(res.error);
+        if (!leftOver(res.error, sessionId)) setError(res.error);
         return;
       }
       setClosedIds((c) => [...c, sessionId]);
       resetFor(null);
+      setFixing(false);
       setBook((b) => ({ jumps: b.jumps, answers }));
       setFinished(res.value);
       announce(res.value.line);
     });
   }
+
+  /** After "Fix sets" on the summary: Finish again (a replay writes nothing), for the lift as it is now. */
+  function readSummaryAgain() {
+    if (!finished) return;
+    const sessionId = finished.session.id;
+    setError(null);
+    startTransition(async () => {
+      const res = await call(() => actions.finishLift({ sessionId, answers: book.answers }));
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      showSummary(sessionId, res.value);
+    });
+  }
+
+  const showSummary = (sessionId: string, v: FinishedLift) =>
+    setFinished((f) => (f && f.session.id === sessionId ? { ...f, summary: v.summary, moments: v.moments, held: v.held, records: v.records, lines: v.lines } : f));
 
   /** The summary's Keep or Confirm: Finish again (a replay writes nothing) with the answer, for the summary it gives. */
   function answerHeld(h: HeldJump) {
@@ -964,7 +979,6 @@ export function LiftLogger({
     const sessionId = finished.session.id;
     const answer: JumpAnswer = h.level === "DOUBLE" ? "CONFIRMED" : "KEPT";
     const answers = { ...book.answers, [h.setId]: answer };
-    setBook((b) => ({ ...b, answers: { ...b.answers, [h.setId]: answer } }));
     setError(null);
     setBusy("held");
     startTransition(async () => {
@@ -974,8 +988,10 @@ export function LiftLogger({
         setError(res.error);
         return;
       }
+      // Kept only once Finish took it: after a lost answer the button is there to tap again.
+      setBook((b) => ({ ...b, answers: { ...b.answers, [h.setId]: answer } }));
       const v = res.value;
-      setFinished((f) => (f && f.session.id === sessionId ? { ...f, summary: v.summary, moments: v.moments, held: v.held, records: v.records, lines: v.lines } : f));
+      showSummary(sessionId, v);
       announce(v.moments.length > 0 ? `Counted: ${v.moments.length === 1 ? "a new best" : `${v.moments.length} new bests`}.` : "Kept.");
     });
   }
@@ -993,20 +1009,22 @@ export function LiftLogger({
       const res = await call(() => actions.discardLift(sessionId));
       setBusy(null);
       if (!res.ok) {
-        setError(res.error);
+        if (!leftOver(res.error, sessionId)) setError(res.error);
         return;
       }
       setClosedIds((c) => [...c, sessionId]);
       resetFor(null);
       setMessage(LIFT_COPY.DISCARDED);
       announce(LIFT_COPY.DISCARDED);
+      focusIfLost(named("start"), { preventScroll: true });
     });
   }
 
   // ── render ──────────────────────────────────────────────────────────────
   if (finished) {
+    const readLift = actions.readLift;
     return (
-      <div className="wt-lift">
+      <div className="wt-lift" data-lift={id}>
         <LiftSummary
           finished={finished}
           answers={book.answers}
@@ -1015,10 +1033,17 @@ export function LiftLogger({
           onAnswer={answerHeld}
           onDone={() => {
             setFinished(null);
+            setFixing(false);
             setError(null);
             setMessage(null);
+            focusLater(named("start"));
           }}
-        />
+          takeFocus={finished !== initial?.finished}
+          fixOpen={fixing}
+          onFix={readLift ? () => setFixing((x) => !x) : undefined}
+        >
+          {fixing && readLift && <LiftFix sessionId={finished.session.id} unit={unit} resolve={resolve} readLift={readLift} actions={actions} onChanged={readSummaryAgain} />}
+        </LiftSummary>
       </div>
     );
   }
@@ -1026,7 +1051,7 @@ export function LiftLogger({
   if (!lift) {
     const closedNote = view.closed.some((c) => !c.discarded);
     return (
-      <div className="wt-lift">
+      <div className="wt-lift" data-lift={id}>
         {closedNote && <p className="t-meta wt-lift-msg">{LIFT_COPY.CLOSED}</p>}
         {message && <p className="t-meta wt-lift-msg">{message}</p>}
         {view.recent.length > 0 && (
@@ -1046,7 +1071,7 @@ export function LiftLogger({
             ))}
           </ul>
         )}
-        <Button variant={view.recent.length > 0 ? "secondary" : "primary"} className="wt-log" onClick={() => start(null)} disabled={busy != null}>
+        <Button data-focus="start" variant={view.recent.length > 0 ? "secondary" : "primary"} className="wt-log" onClick={() => start(null)} disabled={busy != null}>
           {view.recent.length > 0 ? "Start an empty lift" : LIFT_COPY.START}
         </Button>
         <p className="t-meta wt-ex-note">{LIFT_COPY.START_NOTE}</p>
@@ -1070,9 +1095,9 @@ export function LiftLogger({
   const leftOut = lift.entries.some((e) => draftsFor(e).length > 0);
   const saving = lift.entries.some((e) => draftsFor(e).some((d) => d.saving));
   return (
-    <div className="wt-lift">
+    <div className="wt-lift" data-lift={id}>
       <div className="wt-lift-head">
-        <h3 className="wt-lift-title">{lift.label ?? "Lift"}</h3>
+        <h3 className="wt-lift-title" data-focus="title" tabIndex={-1}>{lift.label ?? "Lift"}</h3>
         <p className="t-meta wt-lift-msg t-num">
           {[startedAt ? `Started ${startedAt}` : null, sofar].filter(Boolean).join(" · ")}
         </p>
@@ -1104,7 +1129,7 @@ export function LiftLogger({
               records: () => setRecordsOf((x) => (x === e.id ? null : e.id)),
               draftField: (key, field, value) => editDrafts(e, (rows) => rows.map((x) => (x.key === key ? { ...x, [field]: value, error: null } : x))),
               fixField: (field, value) => setFix((f) => (f ? { ...f, [field]: value, error: null, armed: false } : f)),
-              log: (key) => log(e, key),
+              log: (key, after) => log(e, key, after),
               plus: () => plus(e),
               drop: () => drop(e),
               menu: (rowKey) => setMenu((x) => (x === rowKey ? null : rowKey)),
@@ -1115,9 +1140,13 @@ export function LiftLogger({
                 setMenu(null);
               },
               openFix,
-              saveFix: (set) => saveFix(e, set),
+              saveFix: (set, after) => saveFix(e, set, after),
               cancelFix: () => setFix(null),
-              deleteSet: (set) => deleteSet(e, set),
+              deleteSet: (set, after) => deleteSet(e, set, after),
+              disarm: () => {
+                setArmed(null);
+                setFix((f) => (f?.armed ? { ...f, armed: false } : f));
+              },
               keep,
               jumpFix: openFix,
               skipRest: () => setTimer(null),
@@ -1130,6 +1159,7 @@ export function LiftLogger({
       })}
       {picker ? (
         <MovementPicker
+          key={picker.query ?? ""}
           movements={movements}
           recentKeys={recentKeys}
           inLift={inLift}
@@ -1142,14 +1172,31 @@ export function LiftLogger({
           onClose={() => {
             setPicker(null);
             setError(null);
+            focusLater(named("add"));
           }}
         />
       ) : (
         <div className="wt-lift-acts">
-          <Button variant="secondary" icon="plus" onClick={() => setPicker({})} disabled={busy === "add"}>
+          <Button
+            data-focus="add"
+            variant="secondary"
+            icon="plus"
+            onClick={() => {
+              setPicker({});
+              focusLater(named("picker"));
+            }}
+            disabled={busy === "add"}
+          >
             {LIFT_COPY.ADD}
           </Button>
-          <Button variant="quiet" onClick={() => setPicker({ create: EMPTY_MOVEMENT })} disabled={busy === "add"}>
+          <Button
+            variant="quiet"
+            onClick={() => {
+              setPicker({ create: EMPTY_MOVEMENT });
+              focusLater(named("picker"));
+            }}
+            disabled={busy === "add"}
+          >
             New movement
           </Button>
         </div>
@@ -1174,6 +1221,7 @@ export function LiftLogger({
             requestAnimationFrame(() => document.getElementById(`${id}-finish`)?.focus());
           }}
           onDiscard={discard}
+          onDisarm={() => setArmed(null)}
         />
       ) : (
         <>
