@@ -21,7 +21,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const LOCAL = "postgresql://postgres:rehearsal@localhost:55432/postgres";
+// XTNL_LOCAL_DB names another database in the same container (a throwaway copy of the mirror).
+const LOCAL = `postgresql://postgres:rehearsal@localhost:55432/${process.env.XTNL_LOCAL_DB ?? "postgres"}`;
 const child = spawn("npx", ["next", "dev", "-p", "3100"], {
   cwd: root,
   env: {

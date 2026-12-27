@@ -9,7 +9,7 @@
  *     `Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), src\win\async.c`
  *     — and `npm run ui:check` exited 127 having reported nothing. Every
  *     script passes on its own, so the chain was the entire fault. Each is
- *     spawned separately here, in its own process.
+ *     spawned separately here, in its own process, several at a time.
  *
  *  2. `&&` stops at the first failure, so one broken check hid every check
  *     after it. In the crashing run that was sixteen of twenty-five, never
@@ -26,9 +26,10 @@
  * between them, which is the same as emitting none; here each script is one
  * line and only failures print their detail.
  *
- * Usage:  tsx scripts/run-checks.ts <life|ui|all> [--only <substring>] [--verbose]
+ * Usage:  tsx scripts/run-checks.ts <life|ui|all> [--only <substring>] [--skip <substring>] [--jobs <n>] [--verbose]
  */
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { cpus } from "node:os";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -74,7 +75,8 @@ if (!suite) {
   process.exit(2);
 }
 
-const checks = only ? suite.filter((c) => c.name.includes(only)) : suite;
+const skip = argv.includes("--skip") ? argv[argv.indexOf("--skip") + 1] : null;
+const checks = suite.filter((c) => (!only || c.name.includes(only)) && (!skip || !c.name.includes(skip)));
 if (checks.length === 0) {
   console.error(`No check in "${suiteName}" matches --only ${only}`);
   process.exit(2);
@@ -99,39 +101,48 @@ function tally(out: string): { passed: number; failed: number } | null {
   return null;
 }
 
+/**
+ * Checks that time themselves against a wall-clock budget. They run alone,
+ * after the rest: sharing the machine would measure the neighbours.
+ */
+const ALONE = new Set(["roadmap-hostile-check"]);
+
+const jobsArg = argv.includes("--jobs") ? Number(argv[argv.indexOf("--jobs") + 1]) : NaN;
+/** At most half the cores, and never more than 6: enough to be quick, not enough to starve the machine. */
+const JOBS = Number.isInteger(jobsArg) && jobsArg > 0 ? jobsArg : Math.max(1, Math.min(6, Math.floor(cpus().length / 2)));
+
 const width = Math.max(...checks.map((c) => c.name.length));
 let totalPassed = 0;
 let totalFailed = 0;
 const broken: { name: string; detail: string }[] = [];
 const started = Date.now();
 
-for (const c of checks) {
+/** One check in its own process (never a shell chain), with everything it printed. */
+function spawnCheck(c: Check): Promise<{ status: number | null; out: string; ms: number }> {
   const t0 = Date.now();
-  // One at a time, each in its own process: this is what the `&&` chain could
-  // not survive. `--import tsx` rather than the `tsx` shim, so there is no
-  // extra shell between this and the check.
-  const run = spawnSync(process.execPath, ["--import", "tsx", c.script, ...c.args], {
-    cwd: ROOT,
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-    env: process.env,
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, ["--import", "tsx", c.script, ...c.args], { cwd: ROOT, env: process.env });
+    const chunks: Buffer[] = [];
+    child.stdout.on("data", (d: Buffer) => chunks.push(d));
+    child.stderr.on("data", (d: Buffer) => chunks.push(d));
+    child.on("error", (err) => resolve({ status: 1, out: String(err), ms: Date.now() - t0 }));
+    child.on("close", (status) => resolve({ status, out: Buffer.concat(chunks).toString("utf8"), ms: Date.now() - t0 }));
   });
-  const out = `${run.stdout ?? ""}${run.stderr ?? ""}`;
-  const secs = ((Date.now() - t0) / 1000).toFixed(1);
+}
+
+async function runCheck(c: Check): Promise<void> {
+  const { status, out, ms } = await spawnCheck(c);
   const t = tally(out);
   // A check that printed no tally at all and exited non-zero did not run to
   // its own end: that is a crash, not a failed assertion, and reads differently.
-  const crashed = run.status !== 0 && t === null;
-  const ok = run.status === 0 && (t === null || t.failed === 0);
-
+  const crashed = status !== 0 && t === null;
+  const ok = status === 0 && (t === null || t.failed === 0);
   if (t) {
     totalPassed += t.passed;
     totalFailed += t.failed;
   }
-
-  const count = t ? (t.passed > 0 ? `${t.passed - t.failed}/${t.passed}` : `${t.failed} failed`) : "—";
-  console.log(`${(ok ? "ok" : crashed ? "CRASH" : "FAIL").padEnd(6)}${c.name.padEnd(width)}  ${count.padStart(12)}  ${secs.padStart(5)}s`);
-
+  const count = t ? (t.passed > 0 ? `${t.passed}/${t.passed + t.failed}` : `${t.failed} failed`) : "—";
+  console.log(`${(ok ? "ok" : crashed ? "CRASH" : "FAIL").padEnd(6)}${c.name.padEnd(width)}  ${count.padStart(12)}  ${(ms / 1000).toFixed(1).padStart(5)}s`);
   if (!ok) {
     const fails = out.split(/\r?\n/).filter((l) => /^\s*(FAIL\b|✗)/.test(l));
     broken.push({ name: c.name, detail: fails.length > 0 ? fails.join("\n") : out.split(/\r?\n/).slice(-20).join("\n") });
@@ -140,19 +151,32 @@ for (const c of checks) {
   if (verbose) console.log(out);
 }
 
-const elapsed = ((Date.now() - started) / 1000).toFixed(0);
+async function main(): Promise<void> {
+  const shared = checks.filter((c) => !ALONE.has(c.name));
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(JOBS, shared.length) }, async () => {
+      while (next < shared.length) await runCheck(shared[next++]);
+    })
+  );
+  for (const c of checks.filter((k) => ALONE.has(k.name))) await runCheck(c);
 
-if (broken.length > 0) {
-  console.log("");
-  for (const b of broken) {
-    console.log(`-- ${b.name} ${"-".repeat(Math.max(0, 58 - b.name.length))}`);
-    console.log(b.detail);
+  const elapsed = ((Date.now() - started) / 1000).toFixed(0);
+
+  if (broken.length > 0) {
     console.log("");
+    for (const b of broken) {
+      console.log(`-- ${b.name} ${"-".repeat(Math.max(0, 58 - b.name.length))}`);
+      console.log(b.detail);
+      console.log("");
+    }
   }
+
+  console.log(
+    `${checks.length - broken.length}/${checks.length} checks passed - ` +
+      `${totalPassed.toLocaleString("en-GB")} assertions - ${totalFailed} failed - ${elapsed}s`
+  );
+  process.exit(broken.length > 0 ? 1 : 0);
 }
 
-console.log(
-  `${checks.length - broken.length}/${checks.length} checks passed - ` +
-    `${totalPassed.toLocaleString("en-GB")} assertions - ${totalFailed} failed - ${elapsed}s`
-);
-process.exit(broken.length > 0 ? 1 : 0);
+void main();
