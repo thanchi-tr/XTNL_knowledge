@@ -1924,7 +1924,7 @@ const DUTY_EXAMPLES: { name: string; task: Pick<PriceInput, "band" | "machineMin
 /** LifeSettings.settledThroughDay, cached with the life tags settlement invalidates. Null on any failure: the line is then simply absent. */
 async function loadDutyCursor(userId: string): Promise<DayKey | null> {
   try {
-    return await cached(`dutyCursor:${userId}`, ["life", "activity"], async () => {
+    return await cached(`rules:dutyCursor:${userId}`, ["life", "activity"], async () => {
       const row = await prisma.lifeSettings.findUnique({ where: { userId }, select: { settledThroughDay: true } });
       return row?.settledThroughDay ? keyOfDateColumn(row.settledThroughDay) : null;
     });
