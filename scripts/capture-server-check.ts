@@ -72,6 +72,8 @@ import { addDays, dayStartOf, type DayKey } from "../src/lib/life-day";
 import { CAPTURE_BATCH_MAX, CAPTURE_UNDO_MS, PLACE_LANES, type ParsedCapture } from "../src/lib/life-types";
 import { normTitleOf } from "../src/lib/life-lexicon";
 import { MAX_CAPTURE_CHARS, parseCapture, sanitizeCaptureInput } from "../src/lib/capture-parse";
+import { UNAVAILABLE_LINE, isDbUnavailable, saveFailureOf } from "../src/lib/db-unavailable";
+import { NOTE_MAX_CHARS } from "../src/lib/note-card";
 import * as aimCapture from "../src/components/capture/aim-capture";
 import {
   AIM_CHIP,
@@ -133,6 +135,7 @@ import {
   RECENT_CAPTURE_MAX,
   REPLACEMENT_HOPS,
   RESENT_NOT_TICKED,
+  UNDO_CAPTURE_FILED,
   UNDO_CAPTURE_GONE,
   UNDO_CAPTURE_REPLACED,
   UNDO_CAPTURE_TOO_LATE,
@@ -146,6 +149,7 @@ import {
   runCaptureBatch,
   standingReplacement,
   tickFactsOf,
+  undoCaptureCore,
   type CreatedTask,
   type LifeResult,
   ROADMAP_UNARCHIVE_OTHER_LIVE,
@@ -155,6 +159,8 @@ import {
   storedCaptureKeyOf,
   sideSendKeysOf,
   sideStoreOf,
+  noteTitleOf,
+  storedRawText,
   type RoadmapUnarchiveFacts,
   type UnarchiveMilestoneRow,
   type UnarchiveOutcome,
@@ -493,6 +499,22 @@ async function batchChecks(): Promise<void> {
     calls.join(",") === "k-milk,k-empty,k-boom,k-tea",
     calls.join(",")
   );
+  // The database out of reach: said by code, thrown or answered, so the sheet queues the line instead of failing it.
+  console.error = () => undefined;
+  const lost = await runCaptureBatch(
+    [
+      { text: "a", captureKey: "k-lost1" },
+      { text: "b", captureKey: "k-lost2" },
+      { text: "c", captureKey: "k-no" },
+    ],
+    async (line) => {
+      if (line.text === "a") throw new Error("Can't reach database server");
+      return line.text === "b" ? saveFailureOf({ code: "P1001" }, "no") : { ok: false, error: "Type something." };
+    }
+  ).finally(() => {
+    console.error = logError;
+  });
+  check("batch: a line lost to the database carries code 'unavailable', a refused one none", lost.map((r) => (r.ok ? "ok" : (r.code ?? "refused"))).join() === "unavailable,unavailable,refused", JSON.stringify(lost));
   const notList = await runCaptureBatch("buy milk" as unknown, stub);
   check("batch: anything but a list saves nothing", Array.isArray(notList) && notList.length === 0);
 
@@ -792,7 +814,7 @@ async function doneNowTickChecks(): Promise<void> {
   );
   check(
     "P6 after the save: a tick of the named row is never sized from the line's words nor filed, and the roadmap's practice reading follows the tick",
-    /!s\.created\.boardId && !s\.created\.ticked\)/.test(actions) && /!created\.ticked && !!parsed\.answer/.test(actions) && /recordPracticeForTemplate\(userId, id\)/.test(actions) && /const toPractice = lifeWritesEnabled\(\) \?/.test(actions)
+    /!s\.created\.boardId && !s\.created\.ticked\)/.test(actions) && !/fileIdeaDraftCore|submitIdea/.test(actions) && /recordPracticeForTemplate\(userId, id\)/.test(actions) && /const toPractice = lifeWritesEnabled\(\) \?/.test(actions)
   );
   check(
     "P6 review moments: the capture actions' tick of a named row is the board's L3 pair (scope 'tick' on that row, cause 'tick', no second snapshot for a repeat), and the item carries its moments",
@@ -898,10 +920,43 @@ async function doneNowTickChecks(): Promise<void> {
   };
   const qa = shape("idea: Why does X happen :: because Y");
   check("idea: 'idea: Q :: A' stores A as the note and Q as the title, in the Inbox", qa.note === "because Y" && qa.parsed.title === "Why does X happen" && qa.inbox, `${qa.parsed.title} / ${qa.note}`);
-  const long = "b".repeat(MAX_CAPTURE_CHARS);
+  const long = "b".repeat(NOTE_MAX_CHARS);
   const longQa = shape(`i: Q :: ${long}`);
-  check("idea: an answer over 200 characters is kept whole (to the line's own cap)", longQa.note !== null && longQa.note.length > 200 && longQa.note.length <= MAX_CAPTURE_CHARS, `${longQa.note?.length}`);
+  check("idea: an answer is kept whole up to a note's 4,000 characters", longQa.note === long && shape(`i: Q :: ${long}bb`).note?.length === NOTE_MAX_CHARS, `${longQa.note?.length}`);
+  const note = `idea: ${"Bond prices fall when rates rise.\n".repeat(90)}`.slice(0, 3_000);
+  check("note: a 3,000-character note is stored whole, line breaks and all; a task's line keeps its 1,000", sanitizeCaptureInput(note, []).text === note && storedRawText(note, "IDEA_DRAFT") === note && storedRawText("a".repeat(3_000), "TASK").length === 1_000 && storedRawText("a".repeat(9_000), "IDEA_DRAFT").length === 4_200);
+  const friday = "why do people decide worse on friday?";
+  check(
+    "clarify to idea: the note's title keeps every word the task parser took ('on friday'); the prefix and a closing ' ?' go",
+    parseCapture(friday, { today: TODAY }).title === "Why do people decide worse" && noteTitleOf(friday, "Why do people decide worse") === friday && noteTitleOf("call the bank tmr ?", "Call the bank") === "call the bank tmr" && noteTitleOf("idea: Q :: A", "Q") === "Q :: A" && noteTitleOf(null, "Kept") === "Kept",
+    noteTitleOf(friday, "x")
+  );
+  const clarify = readFileSync(join(__dirname, "..", "src/lib/tasks.ts"), "utf8").replace(/\r\n/g, "\n");
+  check("clarify to idea: writes that title and its key, leaves a renamed line's title alone, and lands on its Library page", /normTitleOf\(line\.title\) === line\.normTitle \? noteTitleOf\(line\.rawText, line\.title\) : null/.test(clarify) && /\.\.\.\(title \? \{ title, normTitle: normTitleOf\(title\) \} : \{\}\)/.test(clarify) && /return ok\(\{ href: `\/library\/\$\{encodeURIComponent\(templateId\)\}`/.test(clarify));
   check("idea: no answer, no note; a task line never gets one", shape("idea: just a question").note === null && shape("call the bank :: later").note === null);
+}
+
+// ── The database out of reach: the line waits and saves itself ─────────────
+{
+  const err = (props: object) => Object.assign(new Error("x"), props);
+  const down: unknown[] = [
+    ...["P1001", "P1002", "P1008", "P1017", "P2024"].map((code) => err({ code })),
+    err({ name: "PrismaClientInitializationError" }),
+    new Error("Can't reach database server at db.example:5432"),
+    new Error("FATAL: Tenant or user not found"),
+    new Error("connect ECONNREFUSED 127.0.0.1:5432"),
+    new Error("getaddrinfo ENOTFOUND db.example"),
+    new Error("Connection terminated unexpectedly"),
+    new Error("Timed out fetching a new connection from the pool"),
+    Object.assign(new Error("Invalid invocation"), { cause: err({ code: "ETIMEDOUT" }) }),
+  ];
+  const other: unknown[] = [err({ code: "P2002" }), err({ code: "P2025" }), new Error("Nothing to add: the line has no title left once its tokens are read."), null, undefined, 42, {}];
+  check("unavailable: connection errors are the database's absence; a rule, a constraint or a bug is not", down.every(isDbUnavailable) && !other.some(isDbUnavailable), `${down.map(isDbUnavailable)} / ${other.map(isDbUnavailable)}`);
+  const lost = saveFailureOf(down[0], "Couldn't save it.");
+  const refused = saveFailureOf(other[2], "Couldn't save it.");
+  check("unavailable: a caught connection error answers code 'unavailable' and its line; anything else keeps the caller's line, no code", lost.code === "unavailable" && lost.error === UNAVAILABLE_LINE && refused.error === "Couldn't save it." && refused.code === undefined);
+  const capture = readFileSync(join(__dirname, "..", "src/app/actions/capture.ts"), "utf8");
+  check("unavailable: every save's catch answers through it (a line, a weigh-in, an edit)", (capture.match(/return saveFailureOf\(err, /g) ?? []).length === 3 && !/catch \(err\) \{[^}]*return \{ ok: false, error: SAVE_FAILED \}/.test(capture));
 }
 
 // ── Roadmap seams (roadmap.md F16 seams 3, 5 and 6; lane G) ───────────────
@@ -1639,8 +1694,9 @@ async function aimCaptureChecks(): Promise<void> {
     "sheet: submit reads the aim line before the parse and returns before anything is stored or sent (every Enter, the button and compositionend come through submit)",
     ia > 0 &&
       ia < submitBody.indexOf("parseCapture(line.text") &&
-      ia < submitBody.indexOf("addPending(pending)") &&
-      ia < submitBody.indexOf("sendLine(pending") &&
+      ia < submitBody.indexOf("commitLine(pending, stay, notMust)") &&
+      !/addPending|sendLine/.test(submitBody) &&
+      /const commitLine = [\s\S]*?addPending\(pending\)[\s\S]*?sendLine\(pending, "user"\)/.test(qc) &&
       /const aimLine = editing \? null : aimCaptureOf\(line\.text, line\.reverted\);\s*if \(aimLine\) \{\s*openAimForm\(aimLine, line\.text\);\s*return;\s*\}/.test(submitBody),
     `submit: ${submitBody.length} chars`
   );
@@ -1663,12 +1719,13 @@ async function aimCaptureChecks(): Promise<void> {
     /const primaryDisabled = aimAct \? false : !primary\.done && !canSave;/.test(qc) &&
       /disabled=\{primaryDisabled\}/.test(qc) &&
       /const primaryLabel = aimAct \? aimAct\.label :/.test(qc) &&
-      /const canInbox = canSave && !aimCap &&/.test(qc) &&
+      /const canInbox = canSave && !aimCap && workBoard !== null &&/.test(qc) &&
+      /return aimCaptureOf\(line\.text, line\.reverted\) === null && weighInOf\(/.test(qc) &&
       /if \(!paste && !weighIn && !aimCap\) \{/.test(qc)
   );
   check(
-    "sheet: an aim line is read only off an edit and off a paste preview (an edit replaces a task row)",
-    /const aimCap = useMemo\(\(\) => \(open && day && !editing && !paste \? aimCaptureOf\(text, reverted\) : null\)/.test(qc)
+    "sheet: an aim line is read only off a note, off an edit and off a paste preview (an edit replaces a task row)",
+    /const aimCap = useMemo\(\(\) => \(open && day && !noteOn && !editing && !paste \? aimCaptureOf\(text, reverted\) : null\)/.test(qc)
   );
   check(
     "sheet: 'Make it an aim' renders only under aimOffer = a long goal (not an aim line, not an edit, not a paste) with aim NONE and the prompt ASK",
@@ -1810,8 +1867,39 @@ async function aimCaptureChecks(): Promise<void> {
   );
 }
 
+/** undoCaptureCore on a note that was filed before the Undo: every Prisma entry it can reach stubbed (a missed one throws). */
+async function undoFiledChecks(): Promise<void> {
+  const db = prisma as unknown as Record<string, unknown>;
+  const ENTRIES = ["$transaction", "$executeRaw", "$queryRaw", "taskTemplate", "taskInstance", "idea", "ideaEnrichment"] as const;
+  const saved = ENTRIES.map((k) => [k, db[k]] as const);
+  const createdAt = new Date("2026-12-27T02:00:00.000Z");
+  const undo = (row: { kind: string; archivedAt: Date | null }, made: { card?: boolean; attachedTo?: string }) => {
+    for (const k of ENTRIES) db[k] = new Proxy(k.startsWith("$") ? () => {} : {}, { get: (_t, m) => () => Promise.reject(new Error(`database reached: ${k}.${String(m)}`)), apply: () => Promise.reject(new Error(`database reached: ${k}`)) });
+    // The first read is the captured row, the next is standingReplacement's search for an edit (none).
+    db.taskTemplate = { findFirst: async (a: { where: { id: unknown } }) => (a.where.id === "note1" ? { createdAt, ...row } : null) };
+    db.taskInstance = { findMany: async () => [] };
+    db.idea = { findUnique: async () => (made.card ? { id: "note1" } : null) };
+    db.ideaEnrichment = { findUnique: async () => (made.attachedTo ? { ideaId: made.attachedTo } : null) };
+    return undoCaptureCore("u-undo", "note1", new Date(createdAt.getTime() + 60_000));
+  };
+  const filedAt = new Date(createdAt.getTime() + 30_000);
+  try {
+    const card = await undo({ kind: "IDEA_DRAFT", archivedAt: filedAt }, { card: true });
+    check("undo of a note that became a card is refused as 'gone' and says where the card is, never 'Removed'", !card.ok && card.code === "gone" && card.error === UNDO_CAPTURE_FILED.card, JSON.stringify(card));
+    const attached = await undo({ kind: "IDEA_DRAFT", archivedAt: filedAt }, { attachedTo: "other" });
+    check("undo of a note added to a card you have says so", !attached.ok && attached.code === "gone" && attached.error === UNDO_CAPTURE_FILED.attached, JSON.stringify(attached));
+    const removed = await undo({ kind: "IDEA_DRAFT", archivedAt: filedAt }, {});
+    check("undo of a note already taken back is still a no-op ok", removed.ok, JSON.stringify(removed));
+    const task = await undo({ kind: "TASK", archivedAt: filedAt }, { card: true });
+    check("undo of a task never looks for a card", task.ok, JSON.stringify(task));
+  } finally {
+    for (const [k, v] of saved) db[k] = v;
+  }
+}
+
 batchChecks()
   .then(replacementChecks)
+  .then(undoFiledChecks)
   .then(unarchiveChecks)
   .then(aimCaptureChecks)
   .then(doneNowTickChecks)

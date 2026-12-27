@@ -649,10 +649,10 @@ token, no third-party account). Replace `<host>` with where the app runs:
 Press `?` anywhere in the app for this list; Settings › Keyboard shortcuts
 shows it too, with **Replay the tour**. Page-wide keys are single keys with
 no modifier, or `g` then a letter within 1.5 s, with one exception you chose:
-`Ctrl+C` opens New idea only when nothing is selected and you are not in a
+`Ctrl+C` opens Write a card only when nothing is selected and you are not in a
 field, so copying always works (Cmd+C on a Mac is always copy). The one chord
 that works while typing on every page is `Alt+N` (on a Mac, Option+N in a text field types ˜, so
-Tab or click out of the field first); on New idea, `Alt+1`–`Alt+7` pick the
+Tab or click out of the field first); on Write a card, `Alt+1`–`Alt+7` pick the
 format, while `Ctrl+1`–`Ctrl+9` stay the browsers' tab keys. Chrome and Edge bind none of them (the old
 `Ctrl+K`, `Ctrl+Enter` and `Ctrl+Shift+C` were the browsers' own), and
 `npm run shortcut:check` holds the list against both browsers' shortcuts.
@@ -663,12 +663,12 @@ The list lives in `src/lib/shortcuts.ts`; this table is generated from it.
 |---|---|---|---|
 | Capture | `c` | Capture an idea, a task or a weigh-in (by section) | Any page, not while typing |
 | Capture | `Alt+N` | Capture from anywhere, even while typing | Any page, even while typing |
-| Capture | `i` or `Ctrl+C` | New idea (full form). Ctrl+C works when nothing is selected, so copying still works | Any page, not while typing |
+| Capture | `i` or `Ctrl+C` | Write a card (full form). Ctrl+C works when nothing is selected, so copying still works | Any page, not while typing |
 | Capture | `Enter` | Add the line (on a phone: add and stay for the next one) | In the capture sheet |
 | Capture | `Shift+Enter` | Add the line and type the next one | In the capture sheet |
-| Capture | `Alt+Enter` | Create the idea | On New idea |
-| Capture | `Alt+B` | Blank the selected words (cloze) | On New idea |
-| Capture | `Alt+1`–`Alt+7` | Switch the idea's format (1 Short … 7 Formula) | On New idea |
+| Capture | `Alt+Enter` | Create the idea | On Write a card |
+| Capture | `Alt+B` | Blank the selected words (cloze) | On Write a card |
+| Capture | `Alt+1`–`Alt+7` | Switch the idea's format (1 Short … 7 Formula) | On Write a card |
 | Tasks | `y` | Record yesterday | Any page, not while typing |
 | Tasks | `j` or `↓` | Next task (↓ once a task has focus) | On a Tasks board, not while typing |
 | Tasks | `k` or `↑` | Previous task (↑ once a task has focus) | On a Tasks board, not while typing |
@@ -676,16 +676,16 @@ The list lives in `src/lib/shortcuts.ts`; this table is generated from it.
 | Tasks | `m` | Do the minimum of the task in focus | On a Tasks board, not while typing |
 | Tasks | `u` | Undo the tick of the task in focus; with none in focus, the last tick | On a Tasks board, not while typing |
 | Go to | `g` then `t` | Tasks | Any page, not while typing |
-| Go to | `g` then `s` | Ideas (review) | Any page, not while typing |
-| Go to | `g` then `l` | Library | Any page, not while typing |
+| Go to | `g` then `s` | Review | Any page, not while typing |
+| Go to | `g` then `l` | Brain | Any page, not while typing |
 | Go to | `g` then `w` | Body | Any page, not while typing |
 | Go to | `g` then `y` | Character | Any page, not while typing |
 | Go to | `g` then `k` | Weekly review | Any page, not while typing |
 | Go to | `,` | Settings | Any page, not while typing |
-| Go to | `/` | Search the library | Any page, not while typing |
-| Ideas | `r` | Start a review | Any page, not while typing |
-| Ideas | `1`–`9` | Pick an answer (multiple choice) | During a review |
-| Ideas | `Enter` or `→` | Next card | During a review |
+| Go to | `/` | Search Brain | Any page, not while typing |
+| Brain | `r` | Start a review | Any page, not while typing |
+| Brain | `1`–`9` | Pick an answer, or rate a shown one: 1 Not yet, 2 Got it | During a review |
+| Brain | `Enter` or `→` | Show the answer, or go to the next card | During a review |
 | Help | `Shift+?` | Show these shortcuts | Any page, not while typing |
 
 Standard keys keep their usual meaning: `Esc` closes a sheet or dialog; `Tab` moves between controls; `Enter` presses the focused button (on Review, with nothing focused and cards due, it starts a review); `Ctrl+Z` undoes typing (in the capture line it also brings a chip back) and, outside a text field with the Added toast showing, takes that capture back. On a Mac, Alt is the Option key. Option+N opens capture outside text fields; inside a field, Tab or click out of it first (Option+N there types ˜). None of these are Chrome or Edge shortcuts, and Ctrl+C still copies whenever something is selected.

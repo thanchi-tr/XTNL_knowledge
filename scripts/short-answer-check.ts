@@ -34,6 +34,10 @@
  *   - when it runs (answer-judge.ts): only for a plain SHORT miss; never for
  *     lists, key words, case sensitive ideas, empty or oversized answers,
  *     other formats, or with XTNL_ANSWER_JUDGE=0; no Gemini anywhere in it;
+ *   - opposites (opposites.ts): 'decreases' never passes for 'increases', by
+ *     similarity or by meaning, and agreement in another order still does;
+ *   - plain words as an answer (escapeShortAnswer): bars and brackets in a
+ *     note stay text, line breaks survive;
  *   - source guards: the review action grades through gradeReview with the
  *     idea's flag; the formula field and the diagram figure are in the
  *     card; the result says when meaning decided.
@@ -41,6 +45,7 @@
 import { readFileSync } from "node:fs";
 import {
   displayShortAnswer,
+  escapeShortAnswer,
   gradeShortAnswer,
   parseShortAnswer,
   shortAnswerProblem,
@@ -51,6 +56,7 @@ import { dictionaryGroups, stem, synonymsOf, words } from "../src/lib/synonyms";
 import { gradeReview, judgeEligible } from "../src/lib/answer-judge";
 import { formulasEquivalent, looksLikeFormula, segmentProduct } from "../src/lib/formula-equivalence";
 import { judgeByMeaning } from "../src/lib/meaning-match";
+import { contradicts, denies } from "../src/lib/opposites";
 
 let failed = 0;
 function check(name: string, ok: boolean) {
@@ -247,6 +253,161 @@ check("meaning: filler alone fails", !means("it is the one that is", fx));
 check("meaning: an answer with no content words is never judged as a pass", !means("anything", "the"));
 check("meaning: a single-concept synonym passes", means("rapid", "fast") && !means("slow", "fast"));
 check("meaning: a typo in a long word still counts", means("mitochondira", "Mitochondria"));
+
+// ── opposites (opposites.ts) ──
+const graded = (given: string, answer: string) => gradeReview({ questionType: "SHORT", answer, answerCaseSensitive: false, given }, {});
+const OPPOSITE: [string, string][] = [
+  ["decreases insulin", "increases insulin"],
+  ["Bond prices rise when rates fall", "Bond prices fall when rates rise"],
+  ["efferent", "afferent"],
+  ["They go down", "They go up"],
+  ["buy the breakout", "sell the breakout"],
+  ["hypotonic solution", "hypertonic solution"],
+  ["an exothermic reaction", "an endothermic reaction"],
+  ["after the market opens", "before the market opens"],
+  ["the minimum of the curve", "the maximum of the curve"],
+  ["go down", "go up"],
+  ["The heart slows down", "The heart speeds up"],
+  ["Catalysts decrease the reaction rate", "Catalysts speed up the reaction rate"],
+  ["Anabolism breaks down molecules", "Anabolism builds up molecules"],
+  ["Demand scales down", "Demand scales up"],
+  ["the asset is written down", "the asset is written up"],
+  ["Demand falls when the price falls", "Demand rises when the price falls"],
+  // Relations: the order turned round, however it is worded.
+  ["Invest before paying off debt", "Invest after paying off debt"],
+  ["After eating, wash your hands", "Wash your hands before eating"],
+  ["After eating wash your hands", "Wash your hands before eating"],
+  ["Wash hands after meals", "Wash hands before eating"],
+  ["wash your hands after", "wash your hands before"],
+  ["before the stock market opens", "after the market opens"],
+  ["Before paying off debt, invest", "Invest after paying off debt"],
+  ["buy before the drop", "buy after the drop"],
+  ["A before B before C", "A after B after C"],
+  ["A is below B", "A is above B"],
+  ["The average is over the price", "The average is under the price"],
+  ["A is to the left of B", "A is to the right of B"],
+  ["The left ventricle pumps blood to the body", "The body gets its blood from the right ventricle"],
+  ["When the price breaks out, sell", "Buy when the price breaks out"],
+  ["Traders sell to market makers", "Traders buy from market makers"],
+  // The same verb with the other particle.
+  ["The index closes down on the day", "The index closes up on the day"],
+  ["A bullish candle closes down from its open", "A bullish candle closes up from its open"],
+  ["The market opens down after good news", "The market opens up after good news"],
+  ["Buy when the price breaks down through resistance", "Buy when the price breaks up through resistance"],
+  ["That week the stock ended down 3%", "The stock ended up 3% that week"],
+  ["Prices ticked down", "Prices ticked up"],
+  ["Caffeine slows down the heart", "Caffeine speeds up the heart"],
+  ["Exercise cools down the muscles", "Exercise warms up the muscles"],
+  ["Stocks return less than bonds", "Stocks return more than bonds"],
+  ["Exercise lowers mood", "Exercise boosts mood"],
+  ["it decreases the insulin levels", "increases insulin"],
+  ["Demand declines as prices fall", "Demand climbs as prices fall"],
+  ["The first war came after the second war", "The first war came before the second war"],
+  ["The first Punic War came after the second", "The first Punic War came before the second"],
+  ["Caffeine slows down reaction time", "Caffeine reduces reaction time"],
+  // A 'not' both texts hold changes nothing.
+  ["decreases insulin, not glucagon", "increases insulin, not glucagon"],
+  ["It never falls", "It never rises"],
+];
+for (const [given, answer] of OPPOSITE) {
+  const g = graded(given, answer);
+  check(`opposites: '${given}' never passes for '${answer}'`, contradicts(given, answer) && contradicts(answer, given) && !g.correct && !pass(given, answer));
+}
+check("opposites: when only the meaning check would pass it, the reason says so", graded("insulin goes down when glucose rises", "insulin goes up when glucose falls").judged?.correct === false && !graded("lowers insulin secretion", "raises insulin secretion").correct);
+const AGREE: [string, string][] = [
+  ["when rates rise, prices fall", "prices fall when rates rise"],
+  ["metaphase comes after prophase", "prophase comes before metaphase"],
+  ["B is below A", "A is above B"],
+  ["it does not decrease", "it increases"],
+  ["demand rises when price falls", "a drop in price raises demand"],
+  ["insulin goes up", "increases insulin"],
+  ["Paris", "Paris"],
+  // The same relation told from its other end, with the verb in another form.
+  ["Invest after paying off debt", "Pay off debt before investing"],
+  ["Pay off the debt, then invest after", "Pay off debt before investing"],
+  ["After paying off debt, invest", "Pay off debt before investing"],
+  ["After paying off debt invest", "Pay off debt before investing"],
+  ["Before investing pay off debt", "After paying off debt invest"],
+  ["Pay off the debt. After that, invest", "Pay off debt before investing"],
+  ["Rates rise, after which prices fall", "Rates rise before prices fall"],
+  ["Eat after washing your hands", "Wash hands before eating"],
+  ["the drop comes after you buy", "buy before the drop"],
+  ["C comes after B and B comes after A", "A comes before B and B comes before C"],
+  ["The ventricles are below the atria", "The atria are above the ventricles"],
+  ["The average is under the price", "The price is over the average"],
+  ["B is to the right of A", "A is to the left of B"],
+  ["Market makers sell shares to traders", "Traders buy shares from market makers"],
+  // 'up' and 'down' that belong to the verb.
+  ["Bile breaks up fat into small droplets", "Bile breaks down fat into small droplets"],
+  ["Bile breaks the fat up into small droplets", "Bile breaks down fat into small droplets"],
+  ["Enzymes increase the breakdown of fat", "Enzymes break down fat"],
+  ["Adrenaline speeds the heart and lowers digestion", "Adrenaline speeds up the heart"],
+  ["digestion slows and the heart rate rises", "Adrenaline slows down digestion"],
+  ["Writing your goals gives you more focus", "Write down your goals"],
+  ["Catalysts speed up reactions by cutting the activation energy", "Catalysts lower the activation energy"],
+  ["Insulin lets cells take up glucose from the blood", "Insulin lowers blood glucose"],
+  ["Vasodilation opens up blood vessels and lets blood pressure ease", "Vasodilation lowers blood pressure"],
+  ["Sleep loss makes it harder to keep up willpower", "Sleep loss lowers willpower"],
+  ["speeds up digestion", "reduces digestion time"],
+  // One comparison from its two ends.
+  ["Bonds return less than stocks", "Stocks return more than bonds"],
+  ["Small caps are more volatile than large caps", "Large caps are less volatile than small caps"],
+  ["Realised volatility is lower than implied volatility", "Implied volatility is higher than realised volatility"],
+  ["Water is more dense than ice", "Ice is less dense than water"],
+  ["Blood pressure is higher in arteries than in veins", "Blood pressure is lower in veins than in arteries"],
+  ["Violet light has more energy than red light", "Red light has less energy than violet light"],
+  // To speed up a time is to lower it.
+  ["Caffeine speeds up reaction time", "Caffeine reduces reaction time"],
+  ["Good sleep speeds up recovery time", "Good sleep lowers recovery time"],
+  ["Alcohol slows down reaction time", "Alcohol increases reaction time"],
+  // The shared noun said once.
+  ["The second Punic War came after the first", "The first Punic War came before the second"],
+  ["The second world war came after the first", "The first world war came before the second"],
+  ["The Eastern Roman Empire fell after the Western one", "The Western Roman Empire fell before the Eastern one"],
+  ["The 200-day simple moving average is below the 50-day", "The 50-day simple moving average is above the 200-day"],
+  ["The right kidney sits below the left one", "The left kidney sits above the right one"],
+  ["Food goes through the intestine after the stomach", "Food goes through the stomach before the intestine"],
+  // Directions said of different things.
+  ["Bond prices decline when rates rise", "Bond prices fall when rates climb"],
+  ["Demand declines as prices rise", "Demand falls as prices climb"],
+  ["Exercise boosts mood and lowers stress", "Exercise raises mood"],
+  ["Creatine boosts strength and reduces fatigue", "Creatine increases strength"],
+  ["Insulin cuts blood glucose by increasing uptake into cells", "Insulin lowers blood glucose"],
+  ["More exercise cuts blood pressure", "Exercise lowers blood pressure"],
+  ["Slow up before the bend", "Slow down before the bend"],
+  // A 'not' on one side turns the opposite back into agreement.
+  ["prices don't fall", "prices rise"],
+  ["Never invest before paying off debt", "Invest after paying off debt"],
+  ["Do not eat before washing your hands", "Eat after washing your hands"],
+];
+const clashing = AGREE.filter(([x, y]) => contradicts(x, y) || contradicts(y, x)).map(([x, y]) => `'${x}' | '${y}'`);
+check(`opposites: agreement in other words or another order is no contradiction${clashing.length ? `: ${clashing.join("; ")}` : ""}`, clashing.length === 0);
+const PASSES: [string, string][] = [
+  ["Invest after paying off debt", "Pay off debt before investing"],
+  ["Pay off the debt, then invest after", "Pay off debt before investing"],
+  ["Eat after washing your hands", "Wash hands before eating"],
+  ["Bile breaks up fat into small droplets", "Bile breaks down fat into small droplets"],
+  ["Adrenaline speeds the heart and lowers digestion", "Adrenaline speeds up the heart"],
+];
+for (const [given, answer] of PASSES) check(`opposites: '${given}' passes for '${answer}'`, graded(given, answer).correct);
+check(
+  "opposites: a plain 'not' is told apart (denies), and only when nothing else differs",
+  denies("Metformin does not reduce glucose output", "Metformin reduces glucose output") && denies("prices don't rise", "prices rise") && !denies("it never falls", "it never rises") && !denies("prices do not rise", "prices fall") && !denies("not", "no")
+);
+for (const [given, answer] of [["Energy can be created or destroyed", "Energy cannot be created or destroyed"], ["Entropy can't decrease in an isolated system", "Entropy can decrease in an isolated system"], ["The market isn't efficient in the short run", "The market is efficient in the short run"], ["Mitochondria are found in red blood cells", "Mitochondria aren't found in red blood cells"], ["Antibiotics will work against viral infections", "Antibiotics won't work against viral infections"], ["You should move your stop loss further away", "You shouldn't move your stop loss further away"]])
+  check(`opposites: '${given}' never passes for '${answer}'`, !graded(given, answer).correct && !graded(answer, given).correct);
+check("opposites: 'cannot', 'can't' and 'can not' are one", ["Energy can't be created or destroyed", "Energy can not be created or destroyed"].every((g) => graded(g, "Energy cannot be created or destroyed").correct));
+check("opposites: a long answer with a 'not' put in never passes", !graded("Metformin does not reduce glucose output in the liver", "Metformin reduces glucose output in the liver").correct);
+check("opposites: 'when rates rise, prices fall' still passes", graded("when rates rise, prices fall", "prices fall when rates rise").correct);
+check("opposites: one list part with its opposite is not that part", !pass("increases insulin, lowers glucose", "[decreases insulin, lowers glucose]") && pass("lowers glucose, decreases insulin", "[decreases insulin, lowers glucose]"));
+
+// ── plain words as an answer (escapeShortAnswer) ──
+const PLAIN = ["P(A|B) = P(A and B) / P(B)", "[draft] ask Sam about it", "[a, b]", "\\[ x^2 \\] is display maths", "\\| stays", "| a | b |", "|x| is the absolute value", "first line\nsecond line\n\nnew paragraph", "C:\\dir and more", "plain words"];
+const lost = PLAIN.filter((t) => displayShortAnswer(escapeShortAnswer(t)) !== t || parseShortAnswer(escapeShortAnswer(t)).kind !== "text" || shortAnswerProblem(escapeShortAnswer(t)) !== null || !pass(t, escapeShortAnswer(t)));
+check("escape: bars, brackets, backslashes and line breaks come back exactly, as one plain answer with no problem", lost.length === 0);
+check("escape: text that would still read as a list gets a full stop", escapeShortAnswer("2 of [a, b]") === "2 of [a, b]." && displayShortAnswer("2 of [a, b].") === "2 of [a, b].");
+check("display: spaces collapse, line breaks stay, at most one blank line", displayShortAnswer("  a   b \r\n\r\n\r\n\r\n c\td ") === "a b\n\nc d");
+check("grading: a line break is a space to the grader", pass("first line second line", "first line\nsecond line"));
 
 // ── when it runs (answer-judge.ts) ──
 const base = { questionType: "SHORT" as const, answer: fx, answerCaseSensitive: false };

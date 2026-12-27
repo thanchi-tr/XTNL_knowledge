@@ -8,15 +8,11 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/user";
 import { ideaDraftContent, validDraftId } from "@/lib/idea-filing";
 import { AddIdeaForm, type AddFormField } from "@/components/AddIdeaForm";
-import { Chip } from "@/components/ui/Chip";
 import { addPreselectOf } from "@/components/roadmap/roadmap-links";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "New idea" };
-
-/** Enough of the split to be informative without turning the form into a chart. */
-const COMPOSITION_PREVIEW_COUNT = 4;
+export const metadata: Metadata = { title: "Write a card" };
 
 interface IdeaDraft {
   /** The IDEA_DRAFT row: creating the idea archives it (the draftId rule in ideas.ts). */
@@ -38,7 +34,7 @@ async function loadIdeaDraft(param: string | undefined): Promise<IdeaDraft | nul
   try {
     const row = await prisma.taskTemplate.findFirst({
       where: { id, userId: getCurrentUserId(), kind: "IDEA_DRAFT", archivedAt: null },
-      select: { id: true, title: true, note: true, rawText: true },
+      select: { id: true, title: true, normTitle: true, note: true, rawText: true },
     });
     if (!row) return null;
     return { id: row.id, ...ideaDraftContent(row) };
@@ -69,12 +65,11 @@ async function loadFocus() {
 }
 
 /**
- * Study › New idea (the Form template, max 640). Question first; Field and
- * Domain are guessed from it; Advanced holds the format and the collection;
- * a sticky Check first / Create. A quick-capture draft (?draft=<id>) fills
- * the default Short fields, and creating the idea clears it from the Inbox
- * (the form passes its id; the server archives it). Without a draft, the
- * form fills itself from the capture sheet's handoff or its own autosave.
+ * Study › New idea: Question, Answer, Create; the rest sits under "More"
+ * (AddIdeaForm). A quick-capture draft (?draft=<id>) fills the default Short
+ * fields, and creating the idea clears it from the Inbox (the form passes its
+ * id; the server archives it). Without a draft, the form fills itself from the
+ * capture sheet's handoff or its own autosave.
  *
  * This page stays off the `main` container (no cq-main): the word-hint strip
  * is a fixed layer rendered inside the form.
@@ -95,15 +90,7 @@ export default async function AddIdeaPage({
     loadFocus(),
   ]);
 
-  const fields: AddFormField[] = rows.map((f) => ({
-    id: f.id,
-    name: f.name,
-    domains: f.domains,
-    composition: f.attributes
-      .filter((a) => a.weight > 0)
-      .sort((a, b) => b.weight - a.weight)
-      .slice(0, COMPOSITION_PREVIEW_COUNT),
-  }));
+  const fields: AddFormField[] = rows.map((f) => ({ id: f.id, name: f.name, domains: f.domains }));
 
   // ?field=&domain= (roadmap F21: "Add a card here" and the ADD week quest): a manual
   // placement in the user's own Field and Domain. Unknown or foreign ids are ignored,
@@ -112,22 +99,7 @@ export default async function AddIdeaPage({
 
   return (
     <div className="page narrow add-page">
-      {draft && (
-        <div className="card pad" style={{ margin: "8px 0 4px", display: "flex", flexDirection: "column", gap: 6 }}>
-          <div className="st-row">
-            <Chip icon="inbox">
-              From quick capture
-            </Chip>
-          </div>
-          <p className="ink-0" style={{ margin: 0 }}>
-            {draft.question}
-            {draft.answer && <span className="ink-2"> · {draft.answer}</span>}
-          </p>
-          <p className="t-meta" style={{ margin: 0 }}>
-            Creating this idea clears it from your Inbox.
-          </p>
-        </div>
-      )}
+      {draft && <p className="t-meta cf-from">Creating this card files your note.</p>}
       <AddIdeaForm
         fields={fields}
         vocabulary={vocabulary}

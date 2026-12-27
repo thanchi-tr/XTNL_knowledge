@@ -865,7 +865,7 @@ function NowSection({
         {current.starting && (
           <div className="rm-ms-sec">
             <p className="t-body" style={{ margin: 0 }}>
-              Starting milestone {m.ord} didn&apos;t finish.
+              Starting milestone {m.ord}{" "}didn&apos;t finish.
             </p>
             {/* "Finish starting" is the hero's primary action; the way back stays here. */}
             <div className="rm-acts">

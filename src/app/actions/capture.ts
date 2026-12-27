@@ -39,7 +39,7 @@ import { withMoments } from "@/lib/today-board";
 import { lifeWritesEnabled } from "@/lib/life-economy";
 import { recordPracticeForTemplate } from "@/lib/roadmap-readings";
 import { applySizing } from "@/lib/life-sizing";
-import { fileIdeaDraftCore } from "@/lib/idea-filing";
+import { saveFailureOf } from "@/lib/db-unavailable";
 import { EMPTY_WORD_MODEL, loadWordModel } from "@/lib/vocabulary";
 import type { WordModelWire } from "@/lib/word-model";
 import { CAPTURE_AIM_READ_MAX, OPEN_ROADMAP_STATUSES, readCaptureAim, readCaptureAimPrompt, type CaptureAim as CaptureAimView } from "@/components/capture/aim-capture";
@@ -72,9 +72,11 @@ import { listOpenWorkBoards, loadWorkBoard } from "@/lib/work-boards-server";
  * this edit has nothing to replace). Absent on every other failure.
  * tasks.ts undoCaptureCore uses 'gone' too: a capture missing, or replaced
  * by an edit whose line still stands (Undo then refuses rather than say
- * 'Removed' while the edited line stays on the board).
+ * 'Removed' while the edited line stays on the board). 'unavailable': the
+ * database could not be reached, so the sheet keeps the line and sends it
+ * again on its own.
  */
-export type CaptureErrorCode = "too-late" | "gone";
+export type CaptureErrorCode = "too-late" | "gone" | "unavailable";
 
 export type CaptureResult<T> = { ok: true; value: T } | { ok: false; error: string; code?: CaptureErrorCode };
 
@@ -105,20 +107,19 @@ export interface CapturedItem {
   doneNowError: string | null;
   /** This line was already saved by an earlier send (a retry): nothing new was written. */
   duplicate: boolean;
-  /** Where the item continues, if anywhere: an idea draft opens the full idea form. */
+  /** Where the item continues, if anywhere: a note can be finished by hand in the full idea form. */
   href: string | null;
   /**
    * Where it went, in the board's own lane names ('Planned later · Fri 2 Oct'),
    * computed by createTemplateCore from the inserted row with today-board's
-   * placeOf (the same function buildBoard files by). An idea that files itself
-   * is { lane: 'inbox', label: 'Inbox · filing' }.
+   * placeOf (the same function buildBoard files by).
    */
   where: BoardPlace;
   /** Set by recaptureFromCapture: the capture this one replaced (archived, its tick netted to zero). */
   replacedId?: string;
   /** Set by recaptureFromCapture when the new line was saved but the old one could not be taken back. */
   oldKept?: boolean;
-  /** An 'idea: Q :: A' draft is being filed as an Idea in the background (fileIdeaDraftCore); no points are shown. */
+  /** Unused by the sheet's saves: notes are filed later, by the sweep (lib/idea-filing.ts). Kept for its readers. */
   filing?: boolean;
   /**
    * Work tabs (2026-10-12): the work board the line went to (the sheet captured it on /today/work/<id>); absent on
@@ -179,15 +180,6 @@ export interface CapturedWeight {
   /** Whether Undo is on offer: false for a value already logged (nothing was written) or a replaced reading the server could not see. */
   undoable: boolean;
 }
-
-/**
- * One-box ideas (capture.md P2): an 'idea: Q :: A' draft files itself as an
- * Idea in after(). capture.md asks for the user's one-line confirmation
- * before this ships, so it stays off until the lead turns it on. Off, the
- * draft (question as title, answer as note) waits in the Inbox, where
- * Finish opens the full form.
- */
-const IDEA_SELF_FILING = false;
 
 const SAVE_FAILED = "Couldn't save it. Your line is kept — try again.";
 
@@ -289,13 +281,8 @@ async function weighInFromCapture(
     return await weighInCore(weighInDeps(userId, loadUnit ?? unitLoader(userId)), input.text, input.reverted, today, unit);
   } catch (err) {
     console.error("Capture weigh-in failed:", err);
-    return { ok: false, error: SAVE_FAILED };
+    return saveFailureOf(err, SAVE_FAILED);
   }
-}
-
-/** Whether a saved line files itself as an Idea after the response: a new idea draft with an answer. */
-function filesItself(parsed: ParsedCapture, created: CreatedTask): boolean {
-  return IDEA_SELF_FILING && parsed.mode === "IDEA" && !created.duplicate && !created.ticked && !!parsed.answer?.trim();
 }
 
 /**
@@ -329,7 +316,7 @@ async function saveLine(
   return { ok: true, value: created };
 }
 
-function itemOf(parsed: ParsedCapture, created: CreatedTask, filing: boolean): CapturedItem {
+function itemOf(parsed: ParsedCapture, created: CreatedTask): CapturedItem {
   return {
     id: created.id,
     title: created.title,
@@ -341,8 +328,7 @@ function itemOf(parsed: ParsedCapture, created: CreatedTask, filing: boolean): C
     ...tickFactsOf(created),
     duplicate: created.duplicate,
     href: parsed.kind === "IDEA_DRAFT" ? `/add?draft=${encodeURIComponent(created.id)}` : null,
-    where: filing ? { lane: "inbox", label: "Inbox · filing" } : created.where,
-    ...(filing ? { filing: true } : {}),
+    where: created.where,
     ...(created.boardId ? { board: created.boardId } : {}),
     ...(created.mustNote ? { mustNote: created.mustNote } : {}),
     ...(created.sideNote ? { sideNote: created.sideNote } : {}),
@@ -354,23 +340,20 @@ function itemOf(parsed: ParsedCapture, created: CreatedTask, filing: boolean): C
 interface SavedLine {
   parsed: ParsedCapture;
   created: CreatedTask;
-  filing: boolean;
 }
 
 /**
  * The work a save leaves for after the response. Sizing only means
- * something for work that pays: an idea draft is filed, not done, and a
- * goal pays through its steps; a retried line was sized (or is being sized)
- * by its first send, and a second call would spend its retry. Rows are
- * sized one after another in one after(). Self-filing ideas run in their
- * own after(), so a slow model on one never holds up the other. `userId`
- * is read before after(), never inside it.
+ * something for work that pays: a note is filed later, by the sweep
+ * (lib/idea-filing.ts), never from here, and a goal pays through its steps;
+ * a retried line was sized (or is being sized) by its first send, and a
+ * second call would spend its retry. Rows are sized one after another in
+ * one after(). `userId` is read before after(), never inside it.
  */
 function afterSave(userId: string, saved: readonly SavedLine[]): void {
   // A work tab's line pays no XP (work-boards.ts): nothing to size, so no model call. A line that ticked the row it names
   // (P6) wrote no row: that row keeps its own size, never sized again from the line's words.
   const toSize = saved.filter((s) => s.parsed.kind !== "IDEA_DRAFT" && s.parsed.kind !== "GOAL" && !s.created.duplicate && !s.created.boardId && !s.created.ticked).map((s) => s.created.id);
-  const toFile = saved.filter((s) => s.filing).map((s) => s.created.id);
   // The named row's tick is the board's own tick (P6): the roadmap's practice reading follows it, as completeTask's does (F16 seam 6).
   const toPractice = lifeWritesEnabled() ? saved.filter((s) => s.created.ticked && !s.created.ticked.earlier).map((s) => s.created.id) : [];
   if (toPractice.length > 0) {
@@ -391,18 +374,6 @@ function afterSave(userId: string, saved: readonly SavedLine[]): void {
           await applySizing(id);
         } catch (err) {
           console.error("Capture sizing failed:", err);
-        }
-      }
-    });
-  }
-  if (toFile.length > 0) {
-    after(async () => {
-      for (const id of toFile) {
-        try {
-          await fileIdeaDraftCore(userId, id);
-        } catch (err) {
-          // fileIdeaDraftCore never throws by contract; the draft stays in the Inbox either way.
-          console.error("Idea draft not filed:", err);
         }
       }
     });
@@ -451,7 +422,7 @@ export async function createFromCapture(
     console.error("createFromCapture failed:", err);
     // The sheet keeps the line in local storage until this says ok, so the
     // failure costs a retry, never the words.
-    return { ok: false, error: SAVE_FAILED };
+    return saveFailureOf(err, SAVE_FAILED);
   }
 
   // createTemplateCore clears what it wrote; repeated here because the sheet
@@ -459,14 +430,13 @@ export async function createFromCapture(
   // after a capture is the exact failure it exists to prevent. Safe to over-call.
   invalidate("life", "activity");
 
-  const filing = filesItself(line.parsed, created);
-  afterSave(userId, [{ parsed: line.parsed, created, filing }]);
+  afterSave(userId, [{ parsed: line.parsed, created }]);
 
   // Only when asked: the sheet asks from /today, where the new row belongs on
   // the board. Anywhere else — a review session above all — the page is left alone.
   if (opts?.refresh === true) refresh();
 
-  return { ok: true, value: itemOf(line.parsed, created, filing) };
+  return { ok: true, value: itemOf(line.parsed, created) };
 }
 
 /**
@@ -517,17 +487,16 @@ export async function recaptureFromCapture(
     res = await recaptureCore(userId, oldId, line.parsed, { rawText: line.text, captureSource: "quick", captureKey: keyOf(opts?.captureKey), reverted: line.reverted });
   } catch (err) {
     console.error("recaptureFromCapture failed:", err);
-    return { ok: false, error: "Couldn't save the change. Your line is kept — try again." };
+    return saveFailureOf(err, "Couldn't save the change. Your line is kept — try again.");
   }
   if (!res.ok) return res.code ? { ok: false, error: res.error, code: res.code } : { ok: false, error: res.error };
 
   invalidate("life", "activity");
   const { replacedId, oldKept, ...created } = res.value;
-  const filing = filesItself(line.parsed, created);
-  afterSave(userId, [{ parsed: line.parsed, created, filing }]);
+  afterSave(userId, [{ parsed: line.parsed, created }]);
   if (opts?.refresh === true) refresh();
 
-  return { ok: true, value: { ...itemOf(line.parsed, created, filing), replacedId, ...(oldKept ? { oldKept: true } : {}) } };
+  return { ok: true, value: { ...itemOf(line.parsed, created), replacedId, ...(oldKept ? { oldKept: true } : {}) } };
 }
 
 /** One pasted line: its text, its reverted spans, and its own nonce (stored in pending before sending). */
@@ -542,7 +511,7 @@ export interface CaptureLineInput {
 }
 
 /** One pasted line's outcome, in the order the lines were sent. A failure carries its captureKey so the sheet can file it. */
-export type CaptureLineResult = { ok: true; item: CapturedItem } | { ok: false; captureKey: string; error: string };
+export type CaptureLineResult = { ok: true; item: CapturedItem } | { ok: false; captureKey: string; error: string; code?: "unavailable" };
 
 export interface CaptureManyResult {
   results: CaptureLineResult[];
@@ -591,9 +560,8 @@ export async function createManyFromCapture(
     const one = await saveLine(userId, prepared, { captureKey: line.captureKey, boardId: scope.boardId, asNew: line.asNew === true });
     if (!one.ok) return one;
     const created = one.value;
-    const filing = filesItself(prepared.parsed, created);
-    saved.push({ parsed: prepared.parsed, created, filing });
-    return { ok: true, value: itemOf(prepared.parsed, created, filing) };
+    saved.push({ parsed: prepared.parsed, created });
+    return { ok: true, value: itemOf(prepared.parsed, created) };
   });
 
   if (userId && saved.length > 0) {

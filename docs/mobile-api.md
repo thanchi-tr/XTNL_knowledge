@@ -578,7 +578,8 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 
 - Query: `?limit=20` (1–50; 20 when left out).
 - It returns the same queue and order the web Review starts with over All fields (the hub can also start one Field,
-  or a roadmap topic, alone): every card due now, in the runner's seeded order for the life day, the first `limit` of
+  or a roadmap topic, alone): every card due now, in sessions of 15 (up to 12 of the highest levels, then the longest
+  overdue, with up to 3 level-1 cards), each session shuffled for the life day; the first `limit` of
   them, each in the wording the web would show (its original question, or one of its other wordings at random).
 
 ```json
@@ -598,7 +599,8 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 - `prompt`, as the runner shows it: an MCQ its question ("Choose the correct answer" when it has none); a CLOZE the
   sentence with each blank as a numbered marker, `[1]`, `[2]` …, in order (the runner puts an input in each); a LIST,
   an ORDER or a NUMERIC its prompt; a SHORT or a FORMULA its question.
-- `options`: MCQ choices, in the order the runner shows them (as stored; it doesn't shuffle them).
+- `options`: MCQ choices, in the stored order. (The web shows them shuffled for the card and the day; an answer is
+  compared by its text, so either order is fine.)
 - `listCount`: how many items a LIST wants. `orderItems`: ORDER steps, scrambled (stored scrambled; the runner shows
   them in that order). `blanks`: the number of cloze blanks. `unit`: a NUMERIC's unit.
 - Math (LaTeX): the web renders math only in FORMULA prompts, from `$…$` and `$$…$$` spans; the server rewrites

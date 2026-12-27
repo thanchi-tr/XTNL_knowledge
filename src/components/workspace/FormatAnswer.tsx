@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { QuestionType } from "@prisma/client";
 import { decodeListQuestion, decodeOrderQuestion, decodeNumericQuestion, clozeBlank } from "@/lib/idea-payload";
 import { Button } from "@/components/ui/Button";
@@ -21,14 +21,16 @@ interface Props {
   disabled: boolean;
   /** True while the answer is being checked. */
   pending?: boolean;
+  /** Drawn beside Check ("Show answer"). */
+  aside?: ReactNode;
   onSubmit: (answer: string | string[]) => void;
 }
 
-export function FormatAnswer({ questionType, question, disabled, pending, onSubmit }: Props) {
-  if (questionType === "CLOZE") return <ClozeAnswer question={question} disabled={disabled} pending={pending} onSubmit={onSubmit} />;
-  if (questionType === "LIST") return <ListAnswer question={question} disabled={disabled} pending={pending} onSubmit={onSubmit} />;
-  if (questionType === "ORDER") return <OrderAnswer question={question} disabled={disabled} pending={pending} onSubmit={onSubmit} />;
-  return <NumericAnswer question={question} disabled={disabled} pending={pending} onSubmit={onSubmit} />;
+export function FormatAnswer({ questionType, question, disabled, pending, aside, onSubmit }: Props) {
+  if (questionType === "CLOZE") return <ClozeAnswer question={question} disabled={disabled} pending={pending} aside={aside} onSubmit={onSubmit} />;
+  if (questionType === "LIST") return <ListAnswer question={question} disabled={disabled} pending={pending} aside={aside} onSubmit={onSubmit} />;
+  if (questionType === "ORDER") return <OrderAnswer question={question} disabled={disabled} pending={pending} aside={aside} onSubmit={onSubmit} />;
+  return <NumericAnswer question={question} disabled={disabled} pending={pending} aside={aside} onSubmit={onSubmit} />;
 }
 
 /** The prompt each format shows on the question card (no answer in any of them). */
@@ -39,11 +41,14 @@ export function formatPrompt(questionType: Props["questionType"], question: stri
   return decodeNumericQuestion(question).prompt;
 }
 
-function SubmitButton({ disabled, pending }: { disabled: boolean; pending?: boolean }) {
+function SubmitButton({ disabled, pending, aside }: { disabled: boolean; pending?: boolean; aside?: ReactNode }) {
   return (
-    <Button type="submit" variant="primary" size="lg" block disabled={disabled} kbd="Enter">
-      {pending ? "Checking…" : "Check answer"}
-    </Button>
+    <div className="rv-check">
+      {aside}
+      <Button type="submit" variant="primary" size="lg" block disabled={disabled} kbd="Enter">
+        {pending ? "Checking…" : "Check"}
+      </Button>
+    </div>
   );
 }
 
@@ -75,7 +80,7 @@ function splitOnBlanks(text: string): { segments: Segment[]; count: number } {
 
 type Inner = Omit<Props, "questionType">;
 
-function ClozeAnswer({ question, disabled, pending, onSubmit }: Inner) {
+function ClozeAnswer({ question, disabled, pending, aside, onSubmit }: Inner) {
   const { segments, count } = splitOnBlanks(question);
   const [blanks, setBlanks] = useState<string[]>(() => Array(count).fill(""));
 
@@ -107,12 +112,12 @@ function ClozeAnswer({ question, disabled, pending, onSubmit }: Inner) {
           );
         })}
       </p>
-      <SubmitButton disabled={disabled || blanks.some((b) => !b.trim())} pending={pending} />
+      <SubmitButton disabled={disabled || blanks.some((b) => !b.trim())} pending={pending} aside={aside} />
     </form>
   );
 }
 
-function ListAnswer({ question, disabled, pending, onSubmit }: Inner) {
+function ListAnswer({ question, disabled, pending, aside, onSubmit }: Inner) {
   const { count } = decodeListQuestion(question);
   const [items, setItems] = useState<string[]>(() => Array(Math.max(1, count)).fill(""));
 
@@ -145,15 +150,17 @@ function ListAnswer({ question, disabled, pending, onSubmit }: Inner) {
           </li>
         ))}
       </ol>
-      <SubmitButton disabled={disabled || items.some((i) => !i.trim())} pending={pending} />
+      <SubmitButton disabled={disabled || items.some((i) => !i.trim())} pending={pending} aside={aside} />
     </form>
   );
 }
 
-function OrderAnswer({ question, disabled, pending, onSubmit }: Inner) {
+function OrderAnswer({ question, disabled, pending, aside, onSubmit }: Inner) {
   const { items } = decodeOrderQuestion(question);
-  const [sequence, setSequence] = useState<string[]>([]);
-  const remaining = items.filter((i) => !sequence.includes(i));
+  // Places in `items`, not their text: a sequence may hold the same step twice.
+  const [chosen, setChosen] = useState<number[]>([]);
+  const sequence = chosen.map((at) => items[at]);
+  const remaining = items.map((item, at) => ({ item, at })).filter(({ at }) => !chosen.includes(at));
 
   return (
     <form
@@ -166,22 +173,20 @@ function OrderAnswer({ question, disabled, pending, onSubmit }: Inner) {
       {/* Click-to-build rather than drag-and-drop: a sequence is short, and
           dragging is the least accessible interaction available. */}
       <div>
-        <p className="t-eyebrow">Your sequence</p>
+        <p className="t-meta">Your order</p>
         {sequence.length === 0 ? (
-          <p className="t-meta" style={{ marginTop: 6 }}>
-            Choose the first step below.
-          </p>
+          <p style={{ marginTop: 6 }}>Choose the first step.</p>
         ) : (
           <ol className="rv-seq" style={{ marginTop: 6 }}>
             {sequence.map((item, i) => (
-              <li key={item}>
+              <li key={chosen[i]}>
                 <span className="n" aria-hidden="true">
                   {i + 1}
                 </span>
                 <button
                   type="button"
                   disabled={disabled}
-                  onClick={() => setSequence((prev) => prev.slice(0, i))}
+                  onClick={() => setChosen((prev) => prev.slice(0, i))}
                   aria-label={`Step ${i + 1}: ${item}. Remove it and every later step`}
                   className="rv-pill placed"
                 >
@@ -195,10 +200,10 @@ function OrderAnswer({ question, disabled, pending, onSubmit }: Inner) {
 
       {remaining.length > 0 && (
         <div>
-          <p className="t-eyebrow">Remaining</p>
+          <p className="t-meta">Still to place</p>
           <div className="rv-pick" style={{ marginTop: 6 }}>
-            {remaining.map((item) => (
-              <button key={item} type="button" disabled={disabled} onClick={() => setSequence((prev) => [...prev, item])} className="rv-pill">
+            {remaining.map(({ item, at }) => (
+              <button key={at} type="button" disabled={disabled} onClick={() => setChosen((prev) => (prev.includes(at) ? prev : [...prev, at]))} className="rv-pill">
                 {item}
               </button>
             ))}
@@ -206,12 +211,12 @@ function OrderAnswer({ question, disabled, pending, onSubmit }: Inner) {
         </div>
       )}
 
-      <SubmitButton disabled={disabled || sequence.length !== items.length} pending={pending} />
+      <SubmitButton disabled={disabled || sequence.length !== items.length} pending={pending} aside={aside} />
     </form>
   );
 }
 
-function NumericAnswer({ question, disabled, pending, onSubmit }: Inner) {
+function NumericAnswer({ question, disabled, pending, aside, onSubmit }: Inner) {
   const { unit } = decodeNumericQuestion(question);
   const [value, setValue] = useState("");
 
@@ -240,7 +245,7 @@ function NumericAnswer({ question, disabled, pending, onSubmit }: Inner) {
         />
         {unit && <span className="t-mono ink-1">{unit}</span>}
       </div>
-      <SubmitButton disabled={disabled || !value.trim()} pending={pending} />
+      <SubmitButton disabled={disabled || !value.trim()} pending={pending} aside={aside} />
     </form>
   );
 }

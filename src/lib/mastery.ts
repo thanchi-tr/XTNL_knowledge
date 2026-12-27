@@ -10,6 +10,7 @@ import { activityOp, invalidateActivity, isDuplicateActivity } from "./activity"
 import { DECAY_GRACE_REASON, isMintReasonIn, mintDetail, round2, type LifeMintInput, type LifeMintReason, type LifeMpReason } from "./life-economy";
 import { lifeMpModelOn } from "./momentum";
 import type { ActivityInput } from "./life-types";
+import { runsAfter } from "./nightly-runs";
 
 /**
  * The mastery-point economy. `MasteryLedgerEntry` is append-only (see its
@@ -264,6 +265,12 @@ export const MASTERY_DECAY_RATE = 0.05;
 /** Below this, decay stops entirely — a small balance is never worth eroding to nothing. */
 export const MASTERY_DECAY_FLOOR = 1;
 
+/** Whole idle days since `since`, leaving out days the nightly job did not run (`runs` absent: the calendar's). Pure. */
+export function countedIdleDays(since: Date, now: Date, runs?: readonly Date[] | null): number {
+  const calendar = Math.floor((now.getTime() - since.getTime()) / 86_400_000);
+  return runs ? Math.min(calendar, runsAfter(runs, since, now) + 1) : calendar;
+}
+
 export type DecayResult =
   | { status: "decayed"; amount: number; balanceAfter: number; idleDays: number }
   | { status: "skipped"; why: "no_balance" | "within_grace" | "already_today" | "saving_toward_locked" };
@@ -282,8 +289,11 @@ export type DecayResult =
  * realistic income rate outruns 5%/day compounding.
  *
  * Idempotent per life day, so running the Cron twice cannot double-charge.
+ *
+ * `runs` (nightly-runs.ts) are the nights the job ran: days it did not run are
+ * not idle days.
  */
-export async function decayStaleMastery(userId: string, now: Date = new Date()): Promise<DecayResult> {
+export async function decayStaleMastery(userId: string, now: Date = new Date(), runs?: readonly Date[] | null): Promise<DecayResult> {
   // Fresh throughout: this debits real points, so it must not price the
   // decision off a cached balance or a cached skill list.
   const balance = await getMasteryBalanceFresh(userId);
@@ -304,7 +314,7 @@ export async function decayStaleMastery(userId: string, now: Date = new Date()):
     select: { createdAt: true },
   });
   const since = lastActivity?.createdAt ?? (await earliestLedgerDate(userId, now));
-  const idleDays = Math.floor((now.getTime() - since.getTime()) / 86_400_000);
+  const idleDays = countedIdleDays(since, now, runs);
   if (idleDays < MASTERY_IDLE_GRACE_DAYS) return { status: "skipped", why: "within_grace" };
 
   const progression = await loadProgressionFresh(userId, now);

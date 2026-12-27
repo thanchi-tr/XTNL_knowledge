@@ -16,7 +16,7 @@
     min-height: 100dvh;
     background: var(--page);
     color: var(--ink-0);
-    font: 400 15px/1.45 var(--font-ui);
+    font: 400 16px/24px var(--font-ui);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -42,21 +42,22 @@
   ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--line-ctl) 60%, transparent); border-radius: 3px; }
 
   /* ---------- type roles (replace the inline {fontSize, color} objects) ----------
-     Floor: 12 px everywhere. Sentence case everywhere except .t-eyebrow. */
-  .t-display-xl { font: 600 34px/38px var(--font-display); letter-spacing: .003em; }
-  .t-display-l  { font: 600 30px/34px var(--font-display); letter-spacing: .003em; }
-  .t-display-m  { font: 600 21px/26px var(--font-display); }
-  .t-question   { font: 500 20px/27px var(--font-display); }
-  .t-display-s  { font: 600 19px/23px var(--font-display); }
-  .t-numeral    { font: 600 28px/1 var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
-  .t-numeral-s  { font: 600 20px/1 var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
-  .t-numeral-l  { font: 600 34px/1 var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
-  .t-epithet    { font: italic 400 17px/1.3 var(--font-display-italic); color: var(--ink-1); }
-  .t-body-l     { font: 500 15px/20px var(--font-ui); }
-  .t-body       { font: 400 15px/1.45 var(--font-ui); }
-  .t-meta       { font: 400 13px/18px var(--font-ui); color: var(--ink-2); }
-  .t-eyebrow    { font: 600 12px/16px var(--font-ui); letter-spacing: .11em; text-transform: uppercase; color: var(--ink-2); }
-  .t-mono       { font: 500 12.5px/1.4 var(--font-mono); }
+     Floor: 12 px everywhere. Sentence case everywhere. Calm: large light text for the one
+     thing that matters, 16 px body, 14 px meta; 600 only on actions and the current tab. */
+  .t-display-xl { font: 300 40px/46px var(--font-display); letter-spacing: -.022em; text-wrap: pretty; }
+  .t-display-l  { font: 300 34px/42px var(--font-display); letter-spacing: -.02em; text-wrap: pretty; }
+  .t-display-m  { font: 350 24px/30px var(--font-display); letter-spacing: -.014em; }
+  .t-question   { font: 300 28px/36px var(--font-display); letter-spacing: -.016em; text-wrap: pretty; }
+  .t-display-s  { font: 400 20px/26px var(--font-display); letter-spacing: -.01em; }
+  .t-numeral    { font: 300 36px/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums lining-nums; }
+  .t-numeral-s  { font: 350 22px/1 var(--font-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums lining-nums; }
+  .t-numeral-l  { font: 300 48px/1 var(--font-display); letter-spacing: -.025em; font-variant-numeric: tabular-nums lining-nums; }
+  .t-epithet    { font: 400 16px/22px var(--font-ui); color: var(--ink-1); }
+  .t-body-l     { font: 500 16px/22px var(--font-ui); }
+  .t-body       { font: 400 16px/24px var(--font-ui); }
+  .t-meta       { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .t-eyebrow    { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .t-mono       { font: 500 13px/1.4 var(--font-mono); }
   .t-num, .num  { font-variant-numeric: tabular-nums lining-nums; }
   .ink-0 { color: var(--ink-0); }
   .ink-1 { color: var(--ink-1); }
@@ -71,6 +72,8 @@
   .c-mp { color: var(--mp); }
   .cur { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
   .cur svg.g { width: 13px; height: 13px; }
+  /* Graphics keep a faint line where the page has none: gridlines and empty squares. */
+  :where(svg, .hh-q, .hh-d, .hh-sq, .rm-goal-slot) { --line-1: var(--track); }
   /* .cur is for a glyph and a FIGURE (it never breaks). A glyph beside a
      sentence wraps instead (Today's focus line is .focus-what): a nowrap
      sentence spills past its card at 344/375 (ui-audit's spill check). */

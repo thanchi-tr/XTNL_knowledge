@@ -1772,8 +1772,8 @@ async function competencyChecks(): Promise<void> {
   // Templates with competencyId null behave exactly as before: nothing outside the competency files reads the column.
   const readers = files.filter((f2) => /competencyId/.test(code(f2)));
   check(
-    "only competency files name competencyId (tasks.ts, the board, the pricing, the judge and capture never read it), so a template with none behaves exactly as before",
-    readers.length > 0 && readers.every((f2) => isTarget(f2, ["competenc"])) && !/competencyId/.test(code("src/lib/tasks.ts")) && !/competencyId/.test(code("src/lib/today-board.ts")),
+    "only competency files, and the export that copies a task's columns out, name competencyId (tasks.ts, the board, the pricing, the judge and capture never read it), so a template with none behaves exactly as before",
+    readers.length > 0 && readers.every((f2) => isTarget(f2, ["competenc"]) || f2.endsWith("src/lib/brain-export.ts")) && !/competencyId/.test(code("src/lib/tasks.ts")) && !/competencyId/.test(code("src/lib/today-board.ts")),
     readers.join(", ")
   );
 

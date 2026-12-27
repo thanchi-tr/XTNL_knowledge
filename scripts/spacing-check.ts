@@ -399,8 +399,8 @@ function resultOf(kind: "pass" | "relearn" | "strike" | "retry" | "degraded"): S
     t.firstTry === 1 && t.relearned === 1 && t.notYet === 0 && recapLineOf(t) === "1 relearned." && backTomorrowOf(results).length === 0 && relearnedOf(results)[0]?.line === "relearned · level 3 held · back tomorrow"
   );
   // An encounter never re-queues; a pass never re-queues; a degrade returns at its new level.
-  check("session: an encounter (boss run) asks each card once: a miss is not queued again", queueAfterAnswer([a, b], [{ card: a, result: resultOf("strike"), answer: "x" }], a, resultOf("strike"), true).length === 2);
-  check("session: a right answer never re-queues; a degraded card returns at its new level", queueAfterAnswer([a], [{ card: a, result: resultOf("pass"), answer: "x" }], a, resultOf("pass"), false).length === 1 && queueAfterAnswer([a], [{ card: a, result: resultOf("degraded"), answer: "x" }], a, resultOf("degraded"), false)[1].level === 2);
+  check("session: an encounter (boss run) asks each card once: a miss is not queued again", queueAfterAnswer([a, b], [{ card: a, result: resultOf("strike") }], a, resultOf("strike"), true).length === 2);
+  check("session: a right answer never re-queues; a degraded card returns at its new level", queueAfterAnswer([a], [{ card: a, result: resultOf("pass") }], a, resultOf("pass"), false).length === 1 && queueAfterAnswer([a], [{ card: a, result: resultOf("degraded") }], a, resultOf("degraded"), false)[1].level === 2);
   check("session: 'I was right' takes the queued copy back out (and only that copy)", eq(queueAfterOverride([a, b, a], 0, "a").map((c) => c.id), ["a", "b"]) && eq(queueAfterOverride([a, b], 0, "a").map((c) => c.id), ["a", "b"]) && eq(queueAfterOverride([a, b, b], 0, "a").map((c) => c.id), ["a", "b", "b"]));
   check("session: the counter on a run with no returns is the plain 'Card k of N'", progressOf([a, b], 1).label === "Card 2 of 2" && progressOf([a, b], 1).toRetry === 0);
   // The wording.
@@ -448,21 +448,26 @@ function resultOf(kind: "pass" | "relearn" | "strike" | "retry" | "degraded"): S
 {
   const srs = code(read("src/lib/srs.ts"));
   const apply = srs.slice(srs.indexOf("export async function applyReviewResult"), srs.indexOf("export const OVERRIDE_WINDOW_MS"));
-  const retryBlock = apply.slice(apply.indexOf('if (kind === "retry") {'), apply.indexOf('missReceipt = { v: "review-miss/1"'));
+  const retryBlock = apply.slice(apply.indexOf('if (kind === "retry") {'), apply.indexOf('const missReceipt: MissReceipt = { v: "review-miss/1"'));
   check(
     "srs: a miss is classified by missKindOf; a retry writes nothing to the card (its row still lands, 'retry · L5', no receipt)",
-    /const kind = missKindOf\(idea, now, strikeLimit\);/.test(apply) &&
+    /const kind = missKindOf\(idea, now, strikeLimit, runs \?\? \[\]\);/.test(apply) &&
       retryBlock.length > 0 &&
       !/prisma\.idea\.update/.test(retryBlock) &&
       /lateOutcome = `retry · L\$\{idea\.level\}`;/.test(retryBlock) &&
       /return \{ outcome: "retry", level: idea\.level, nextCombo, nextDue: idea\.dueDate\.toISOString\(\) \};/.test(retryBlock)
   );
   check(
-    "srs: the lapse keeps the state before it in the row's receipt, then writes strikeDataOf (a degrade or a ward write degradeDataOf / wardDataOf)",
-    /missReceipt = \{ v: "review-miss\/1", before: missStateOf\(idea\) \};\s*if \(kind === "lapse"\) \{/.test(apply) && /const data = strikeDataOf\(idea, now\);\s*await prisma\.idea\.update\(\{ where: \{ id: ideaId \}, data \}\);/.test(apply)
+    "srs: the lapse keeps the state before it in the row's receipt, then writes strikeDataOf and the row together (a degrade or a ward write degradeDataOf / wardDataOf)",
+    /const missReceipt: MissReceipt = \{ v: "review-miss\/1", before: missStateOf\(idea\) \};\s*const missRow: MissRowOf = [^\n]*receipt: missReceipt as unknown as Receipt, \.\.\.keyed \}\);\s*if \(kind === "lapse"\) \{/.test(apply) &&
+      /const data = strikeDataOf\(idea, now\);\s*await prisma\.\$transaction\(\[prisma\.idea\.update\(\{ where: \{ id: ideaId \}, data \}\), missRow\("strike"\)\]\);/.test(apply)
   );
   check("srs: the right answer writes passPlanOf (the rise, the ease, the interval, a new cycle)", /const plan = passPlanOf\(idea, now, modifiers\.intervalMultiplier, modifiers\.graceExtraDays\);/.test(apply) && /data: plan\.data/.test(apply) && /ease: \{ before: clampEase\(idea\.ease\), after: ease \},/.test(apply));
-  check("srs: the undo reads the receipt; the nightly job reads the ease and clears the missed cycle", /undoStateOf\(outcome, idea\.failedAttempts, row\.qty, row\.receipt\)/.test(srs) && /levelsForgotten\(anchor, daysOverdueOf\(idea\.dueDate, now\), graceExtra, idea\.ease\)/.test(srs) && /cycleMissed: false \}/.test(srs.slice(srs.indexOf("export async function degradeOverdueIdeas"))));
+  check("srs: the undo reads the receipt; the nightly job reads the ease and the nights it ran, and keeps the missed cycle", /undoStateOf\(outcome, idea\.failedAttempts, row\.qty, row\.receipt\)/.test(srs) && /levelsForgotten\(anchor, reachableDays\(idea\.dueDate, now, runs\), graceExtra, idea\.ease\)/.test(srs) && !/cycleMissed/.test(srs.slice(srs.indexOf("export async function degradeOverdueIdeas"))));
+  check(
+    "srs: a right answer is planned at the level it proves held (restoredLevelOf); a miss at the stored one",
+    /const held = correct \? restoredLevelOf\(stored, forgotten\) : stored\.level;\s*const idea = held === stored\.level \? stored : \{ \.\.\.stored, level: held \};/.test(apply) && apply.indexOf("restoredLevelOf(") < apply.indexOf("passPlanOf(")
+  );
   const action = code(read("src/app/actions/review.ts"));
   check("action: the miss and the relearn reach the true fact (missOf, relearnOf) in submit and override", (action.match(/miss: missOf\(outcome\)/g) ?? []).length === 1 && (action.match(/\.\.\.relearnOf\(outcome, progression\.modifiers\.intervalMultiplier\)/g) ?? []).length === 2);
   const view = code(read("src/components/workspace/WorkspaceView.tsx"));

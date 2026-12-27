@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { promptOfQuestion, variantsAllowed } from "@/lib/idea-variants";
 import { loadVariants, saveVariantsCore } from "@/lib/idea-variants-server";
 import { caseSensitiveAfterEdit, cleanEditContent, isEditFormat } from "@/lib/idea-edit";
-import type { CollectionLabel } from "@prisma/client";
+import type { CollectionLabel, Idea, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { embedText, synthesizeNodeData, generateDistractors } from "@/lib/gemini";
 import { routeFromNearest, createNoveltyDomain, countSimilarInDomain } from "@/lib/domain-discovery";
@@ -17,10 +17,12 @@ import {
   enrichNode,
   type CandidatePreview,
   type DedupDecision,
+  type DedupNodeData,
   type EnrichResult,
 } from "@/lib/dedup";
 import { encodeIdeaContent, type IdeaContent } from "@/lib/idea-payload";
-import { cardTextFromStored } from "@/lib/novelty";
+import { cardTextFromStored, normalise, type Relation } from "@/lib/novelty";
+import { cardFrontOf, type NotePlan } from "@/lib/note-card";
 import { estimateDifficulty } from "@/lib/difficulty";
 import { embeddingTextFromStored } from "@/lib/embedding-text";
 import { toVectorLiteral } from "@/lib/vector";
@@ -31,16 +33,21 @@ import { assignIdeaAttribution } from "@/lib/attribute-assignment";
 import { getCurrentUserId } from "@/lib/user";
 import { recalculateLeveling } from "@/lib/leveling";
 import { invalidate } from "@/lib/cache";
-import { recordActivity } from "@/lib/activity";
+import { isDuplicateActivity, recordActivity } from "@/lib/activity";
+import { dayKeyOf } from "@/lib/life-day";
 import type { HistoryRow } from "@/components/library/library-model";
 import {
   IDEA_SYNTH_TIMEOUT_MS,
+  NOTE_GONE,
+  SYNTH_FAILED,
   embedOrError,
   filingArchivesDraft,
   modelOr,
   validDraftId,
   type IdeaActionError,
 } from "@/lib/idea-filing";
+
+type CardPlan = Extract<NotePlan, { kind: "card" }>;
 
 /** Same discriminated-result shape the taxonomy and skill actions use. */
 export type SkillFreeResult<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -71,7 +78,7 @@ export interface SubmitIdeaInput {
   domainId?: string;
   /**
    * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>, or
-   * fileIdeaDraftCore). On created, merged, linked or enriched the server
+   * fileNote). On created, merged, linked or enriched the server
    * archives it (updateMany where id, userId, kind IDEA_DRAFT, archivedAt
    * null), so the Inbox empties itself; a missing draft is ignored and a
    * saturated result keeps it. Validated, at most 64 characters.
@@ -83,6 +90,16 @@ export interface SubmitIdeaInput {
    * idea (never read by dedup, the embedding or difficulty).
    */
   variants?: string[];
+  /**
+   * A note being filed (idea-filing.ts; server callers only), with its id as
+   * `draftId`. `text` is the user's words and always the card's answer;
+   * `front` the cue it stands under until a model question replaces it, or
+   * the user's own question (`exactFront`), which nothing replaces. The card
+   * takes the note's id and date, and archives the note in the same
+   * transaction. A near-duplicate is attached to the card it matches
+   * ('merged'); any other close match is linked. Never 'saturated'.
+   */
+  note?: { text: string; front: string; exactFront: boolean; createdAt: Date };
 }
 
 export type SubmitIdeaResult =
@@ -124,18 +141,90 @@ export type SubmitIdeaResult =
 
 /**
  * One IDEA_CREATE row in the life ledger (activity.ts) for a new Idea: the
- * points its creation credited, and a day that counts toward the streak.
- * Keyed by the Idea, so it can only ever be recorded once.
+ * points its creation credited, and a day that counts toward the streak
+ * (unless the app filed a note captured on an earlier day: nothing was done
+ * today). Keyed by the Idea, so it can only ever be recorded once.
  */
-async function recordIdeaCreated(userId: string, ideaId: string, yieldPoints: number, createdAt: Date): Promise<void> {
+async function recordIdeaCreated(userId: string, ideaId: string, yieldPoints: number, at: Date, countsForStreak = true): Promise<void> {
   await recordActivity(userId, {
     source: "IDEA_CREATE",
     sink: "DOMAIN",
     xp: yieldPoints,
     sourceId: ideaId,
-    occurredAt: createdAt,
+    occurredAt: at,
+    countsForStreak,
     dedupeKey: `idea:${ideaId}`,
   });
+}
+
+/** Room for the pooler on a cold start; the default 5 s can run out there. */
+const WRITE_LIMITS = { maxWait: 10_000, timeout: 15_000 };
+
+/**
+ * The three writes a new Idea is, in the caller's transaction: the row, its
+ * embedding (Prisma Client has no typed API for vector columns, so a raw
+ * UPDATE), and its yield on the Domain. All of it lands, or none.
+ */
+async function writeIdea(tx: Prisma.TransactionClient, data: Prisma.IdeaUncheckedCreateInput, embedding: number[], yieldPoints: number): Promise<Idea> {
+  const idea = await tx.idea.create({ data });
+  const literal = toVectorLiteral(embedding);
+  await tx.$executeRaw`UPDATE "Idea" SET embedding = ${literal}::vector WHERE id = ${idea.id}`;
+  await tx.domain.update({ where: { id: idea.domainId }, data: { totalPoints: { increment: yieldPoints } } });
+  return idea;
+}
+
+/**
+ * The Domain's and Field's levels after a new Idea. The Idea is already
+ * committed, so a failure is logged, never thrown: thrown, the user would
+ * hear that nothing was saved. The nightly job recomputes every level.
+ */
+async function levelAfterWrite(domainId: string): Promise<void> {
+  try {
+    await recalculateLeveling(domainId);
+  } catch (err) {
+    console.error("ideas: the levels were not recomputed (the idea is saved):", err);
+  }
+}
+
+/** Takes an open note for the card being written. False when another tab filed it first, or it was dropped. */
+async function claimNote(tx: Prisma.TransactionClient, userId: string, noteId: string): Promise<boolean> {
+  const { count } = await tx.taskTemplate.updateMany({ where: { id: noteId, userId, kind: "IDEA_DRAFT", archivedAt: null }, data: { archivedAt: new Date() } });
+  return count > 0;
+}
+
+/** What a near-duplicate note is to its match when its words simply join that card. */
+const ATTACHES: ReadonlySet<Relation> = new Set<Relation>(["IDENTICAL", "REWORDED", "COVERED"]);
+
+/** The user's exact words under the card they repeat: one row keyed by the note, so it is attached once. */
+async function attachNote(userId: string, noteId: string, note: NonNullable<SubmitIdeaInput["note"]>, targetId: string, similarity: number): Promise<boolean> {
+  const payload = note.exactFront && !note.front.endsWith("…") ? `${note.front} — ${note.text}` : note.text;
+  try {
+    const done = await prisma.$transaction(async (tx) => {
+      if (!(await claimNote(tx, userId, noteId))) return false;
+      await tx.ideaEnrichment.create({ data: { id: noteId, ideaId: targetId, payload, sourceText: note.text, similarity } });
+      await tx.idea.update({ where: { id: targetId }, data: { endorsements: { increment: 1 } } });
+      return true;
+    }, WRITE_LIMITS);
+    if (done) invalidate("ideas", "life", "activity");
+    return done;
+  } catch (err) {
+    if (!isDuplicateActivity(err)) throw err;
+    // Attached before: only the note is left to clear.
+    await archiveIdeaDraft(userId, noteId);
+    return false;
+  }
+}
+
+/**
+ * A merge keeps the existing card's wording. When the new wording says
+ * anything differently, it is kept under that card, once: a merge never
+ * loses words the user typed.
+ */
+async function keepMergedWording(targetId: string, card: { prompt: string; answer: string }, stored: { prompt: string; answer: string } | null, sourceText: string, similarity: number): Promise<void> {
+  if (stored && normalise(card.prompt) === normalise(stored.prompt) && normalise(card.answer) === normalise(stored.answer)) return;
+  const payload = [card.prompt, card.answer].filter(Boolean).join(" — ");
+  if (await prisma.ideaEnrichment.findFirst({ where: { ideaId: targetId, payload }, select: { id: true } })) return;
+  await prisma.ideaEnrichment.create({ data: { ideaId: targetId, payload, sourceText, similarity } });
 }
 
 /**
@@ -160,21 +249,29 @@ async function archiveIdeaDraft(userId: string, draftId: string | undefined): Pr
 }
 
 /**
- * Write first, enrich later: when synthesis failed at submit time the Idea
- * was filed without its title, premise, prompt and tags (all nullable), and
- * this tries once more after the response. Fills only a row still without a
- * title, so nothing written since is overwritten; a second failure leaves
- * the Idea exactly as filed.
+ * Write first, enrich later: when synthesis failed at submit time (or was
+ * skipped, or an edit made it stale) the Idea has no title, premise, prompt
+ * or tags, and this asks once more after the response. Fills only a row
+ * still without a title and still reading as it did, so nothing written
+ * since is overwritten; a second failure leaves the Idea exactly as filed.
+ *
+ * `fromNote`: a note's card gets no premise (the back is already the user's
+ * words).
  */
-function refillNodeDataLater(ideaId: string, fieldName: string, contentText: string): void {
+function refillNodeDataLater(
+  ideaId: string,
+  fieldName: string,
+  contentText: string,
+  stored: { question: string; answer: string },
+  fromNote = false
+): void {
   after(async () => {
     const node = await modelOr(() => synthesizeNodeData(fieldName, contentText), IDEA_SYNTH_TIMEOUT_MS, () => null, "ideas: node synthesis retry");
     if (!node) return;
+    const unchanged = { id: ideaId, title: null, question: stored.question, answer: stored.answer };
+    const data = { title: node.title, corePremise: fromNote ? null : node.corePremise, atomicPrompt: node.atomicPrompt, tags: node.tags };
     try {
-      const { count } = await prisma.idea.updateMany({
-        where: { id: ideaId, title: null },
-        data: { title: node.title, corePremise: node.corePremise, atomicPrompt: node.atomicPrompt, tags: node.tags },
-      });
+      const { count } = await prisma.idea.updateMany({ where: unchanged, data });
       if (count > 0) invalidate("ideas");
     } catch (err) {
       console.error("ideas: node data refill failed (the idea is saved):", err);
@@ -232,6 +329,10 @@ async function goalTopicDomainsOf(userId: string, fieldId: string): Promise<Topi
  * as a value, and the form keeps every field. Synthesis and Domain naming
  * have stand-ins (dedup.ts, domain-discovery.ts), so the Idea is filed
  * anyway.
+ *
+ * A note (`input.note`) is filed by the same path with nobody watching, so
+ * it never stops to ask (see SubmitIdeaInput.note), and it waits for its
+ * synthesis: a failed one writes nothing and the note stays (SYNTH_FAILED).
  */
 export async function submitIdea(input: SubmitIdeaInput): Promise<SubmitIdeaResult> {
   const userId = getCurrentUserId();
@@ -250,8 +351,13 @@ export async function submitIdea(input: SubmitIdeaInput): Promise<SubmitIdeaResu
  */
 async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<SubmitIdeaResult> {
   const { question, answer, questionType, answerCaseSensitive } = encodeIdeaContent(input.content);
-  const contentText = embeddingTextFromStored(questionType, question, answer);
-  const card = cardTextFromStored(questionType, question, answer);
+  const note = input.note;
+  const noteId = validDraftId(input.draftId);
+  if (note && !noteId) return NOTE_GONE;
+  // A note is read as the user's words alone: a cue the app made up is not part of what it says.
+  const own = note && !note.exactFront ? "" : question;
+  const contentText = note ? [own, note.text].filter(Boolean).join("\n") : embeddingTextFromStored(questionType, question, answer);
+  const card = note ? { type: questionType, prompt: own, answer: note.text } : cardTextFromStored(questionType, question, answer);
 
   // Progression rather than modifiers alone: the daily focus draw is skewed
   // by which rare emblems are actually equipped, so it needs the loadout.
@@ -293,7 +399,17 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
     embedded
   );
 
+  const similarity = decision.verdict.match?.similarity ?? decision.confidence_score;
+
+  // A note that repeats a card: its exact words go under that card.
+  if (note && noteId && decision.target_node_id && ATTACHES.has(decision.relation)) {
+    if (!(await attachNote(userId, noteId, note, decision.target_node_id, similarity))) return NOTE_GONE;
+    return { status: "merged", targetIdeaId: decision.target_node_id, similarity: decision.confidence_score, decision };
+  }
+
   if (decision.action === "MERGE_EXACT" && decision.target_node_id) {
+    const kept = neighbours.find((n) => n.id === decision.target_node_id);
+    await keepMergedWording(decision.target_node_id, card, kept ? cardTextFromStored(kept.questionType, kept.question, kept.answer) : null, contentText, similarity);
     await mergeIntoNode(decision.target_node_id, decision.node_data?.tags ?? []);
     return {
       status: "merged",
@@ -307,12 +423,12 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
 
   // The card that stopped the submission is not always the nearest: a
   // conflicting answer third in line outranks a loose paraphrase first.
-  if (decision.action === "SATURATION" && decision.target_node_id && targetDomainId) {
+  if (!note && decision.action === "SATURATION" && decision.target_node_id && targetDomainId) {
     return {
       status: "saturated",
       matchedIdeaId: decision.target_node_id,
       domainId: targetDomainId,
-      similarity: decision.verdict.match?.similarity ?? decision.confidence_score,
+      similarity,
       decision,
     };
   }
@@ -321,8 +437,24 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
   let domain;
   let classification: "NOVELTY" | "EXPANSION" | "MANUAL";
   let nSimilar: number;
+  // A note close to a card without repeating it (more detail, a conflict, the opposite) becomes its own card, beside
+  // the match and linked to it.
+  const linkTo = note && decision.action === "SATURATION" && targetDomainId ? decision.target_node_id : null;
 
-  if (input.domainId) {
+  // Nobody is watching a note being filed, and its question is the model's to write: without it the note waits, whole,
+  // and nothing (no Domain either) is written. dedup.ts asks for a new card only, so a linked one is asked for here.
+  let node: Pick<DedupNodeData, "title" | "core_premise" | "atomic_prompt" | "tags"> | null = decision.node_data;
+  if (linkTo && !node) {
+    const made = await modelOr(() => synthesizeNodeData(field.name, contentText), IDEA_SYNTH_TIMEOUT_MS, () => null, "submitIdea: node synthesis");
+    node = made && { title: made.title, core_premise: made.corePremise, atomic_prompt: made.atomicPrompt, tags: made.tags };
+  }
+  if (note && !node) return SYNTH_FAILED;
+
+  if (linkTo && targetDomainId) {
+    domain = await prisma.domain.findUniqueOrThrow({ where: { id: targetDomainId } });
+    classification = "EXPANSION";
+    nSimilar = await countSimilarInDomain(domain.id, embedding);
+  } else if (input.domainId) {
     domain = await prisma.domain.findFirstOrThrow({
       where: { id: input.domainId, fieldId },
     });
@@ -352,7 +484,7 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
     domain = topic
       ? await prisma.domain.findUniqueOrThrow({ where: { id: topic.domainId } })
       : routing.classification === "NOVELTY"
-        ? await createNoveltyDomain(fieldId, field.name, contentText, decision.node_data?.tags ?? [])
+        ? await createNoveltyDomain(fieldId, field.name, contentText, node?.tags ?? [])
         : await prisma.domain.findUniqueOrThrow({ where: { id: routing.domainId } });
     classification = topic ? "EXPANSION" : routing.classification;
     nSimilar = topic ? await countSimilarInDomain(topic.domainId, embedding) : routing.nSimilar;
@@ -368,42 +500,54 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
     yieldXp(base, nSimilar, modifiers.lambda, modifiers.yieldFloorFraction) * focusMultiplier;
   const dueDate = new Date();
   const level = 1;
+  const plan: CardPlan | null = note ? { kind: "card", front: question, back: note.text, exactFront: note.exactFront } : null;
+  const front = plan ? cardFrontOf(node?.atomic_prompt, plan) : question;
 
-  const idea = await prisma.idea.create({
-    data: {
-      domainId: domain.id,
-      collectionLabel: input.collectionLabel,
-      level,
-      basePoints: base,
-      yieldPoints,
-      question,
-      questionType,
-      answer,
-      answerCaseSensitive: answerCaseSensitive === true,
-      dueDate,
-      graceEndsAt: graceEndsAt(dueDate, level, modifiers.graceExtraDays),
-      // Scored from the stored form, so the same function serves creation and
-      // backfill and neither can drift from the other.
-      difficulty: estimateDifficulty(questionType, question, answer).score,
-      // Null when synthesis failed or timed out (dedup.ts): filed anyway,
-      // and refilled after the response below.
-      title: decision.node_data?.title,
-      corePremise: decision.node_data?.core_premise,
-      atomicPrompt: decision.node_data?.atomic_prompt,
-      tags: decision.node_data?.tags ?? [],
-    },
-  });
+  const data: Prisma.IdeaUncheckedCreateInput = {
+    // A note's card is the note: same id (so it is filed once and its link keeps working), same date.
+    ...(note && noteId ? { id: noteId, createdAt: note.createdAt } : {}),
+    ...(linkTo ? { linkedIdeaIds: [linkTo] } : {}),
+    domainId: domain.id,
+    collectionLabel: input.collectionLabel,
+    level,
+    basePoints: base,
+    yieldPoints,
+    question: front,
+    questionType,
+    answer,
+    answerCaseSensitive: answerCaseSensitive === true,
+    dueDate,
+    graceEndsAt: graceEndsAt(dueDate, level, modifiers.graceExtraDays),
+    // Scored from the stored form, so the same function serves creation and
+    // backfill and neither can drift from the other.
+    difficulty: estimateDifficulty(questionType, front, answer).score,
+    // Null when synthesis failed or timed out (dedup.ts): filed anyway,
+    // and refilled after the response below. A note never gets a premise,
+    // and is never filed without the rest.
+    title: node?.title,
+    corePremise: note ? null : node?.core_premise,
+    atomicPrompt: node?.atomic_prompt,
+    tags: node?.tags ?? [],
+  };
 
-  // Prisma Client has no typed API for Unsupported("vector(1536)") columns —
-  // the embedding computed during routing gets written with a raw UPDATE.
-  const literal = toVectorLiteral(embedding);
-  await prisma.$executeRaw`UPDATE "Idea" SET embedding = ${literal}::vector WHERE id = ${idea.id}`;
-
-  await prisma.domain.update({
-    where: { id: domain.id },
-    data: { totalPoints: { increment: yieldPoints } },
-  });
-  await recalculateLeveling(domain.id);
+  let idea: Idea | null;
+  try {
+    idea = await prisma.$transaction(async (tx) => {
+      const claimed = noteId ? await claimNote(tx, userId, noteId) : false;
+      if (note && !claimed) return null;
+      // A note finished on /add is its card too: same id, so its link keeps working and Undo can tell.
+      if (claimed && noteId) data.id = noteId;
+      return writeIdea(tx, data, embedding, yieldPoints);
+    }, WRITE_LIMITS);
+  } catch (err) {
+    // The note's card already stands: nothing was written twice, and the note leaves the Inbox.
+    if (!note || !isDuplicateActivity(err)) throw err;
+    await archiveIdeaDraft(userId, input.draftId);
+    idea = null;
+  }
+  // Another tab filed the note, or it was dropped meanwhile; runIdeaFiling looks up which.
+  if (!idea) return NOTE_GONE;
+  if (noteId) invalidate("life", "activity");
 
   // Attribution is derived data: it must never be able to lose a submission
   // the user actually typed, and nothing in the response depends on it. So
@@ -414,10 +558,13 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
   // The life ledger's record of it: sink DOMAIN, because the yield was just
   // credited to the Domain above and must never be paid again as life XP.
   // A separate after() so a failed attribution cannot drop the streak row.
+  // A note is recorded when it is filed; one from an earlier day keeps no day.
   after(async () => {
-    await recordIdeaCreated(userId, idea.id, yieldPoints, idea.createdAt);
+    const at = note ? dueDate : idea.createdAt;
+    await recordIdeaCreated(userId, idea.id, yieldPoints, at, !note || dayKeyOf(note.createdAt) === dayKeyOf(at));
   });
-  if (!decision.node_data) refillNodeDataLater(idea.id, field.name, contentText);
+  if (!node) refillNodeDataLater(idea.id, field.name, contentText, { question, answer });
+  await levelAfterWrite(domain.id);
 
   // Other wordings of the question (fail soft: the idea stands without them, and the form says why).
   let variants: { saved: number; error: string | null } | undefined;
@@ -525,7 +672,7 @@ export interface EnrichIdeaInput {
   similarity: number;
   /**
    * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>, or
-   * fileIdeaDraftCore). On created, merged, linked or enriched the server
+   * fileNote). On created, merged, linked or enriched the server
    * archives it (updateMany where id, userId, kind IDEA_DRAFT, archivedAt
    * null), so the Inbox empties itself; a missing draft is ignored and a
    * saturated result keeps it. Validated, at most 64 characters.
@@ -560,7 +707,7 @@ export interface LinkIdeaInput {
   existingIdeaId: string;
   /**
    * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>, or
-   * fileIdeaDraftCore). On created, merged, linked or enriched the server
+   * fileNote). On created, merged, linked or enriched the server
    * archives it (updateMany where id, userId, kind IDEA_DRAFT, archivedAt
    * null), so the Inbox empties itself; a missing draft is ignored and a
    * saturated result keeps it. Validated, at most 64 characters.
@@ -615,35 +762,31 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
   const dueDate = new Date();
   const level = 1;
 
-  const idea = await prisma.idea.create({
-    data: {
-      domainId: existing.domainId,
-      collectionLabel: input.collectionLabel,
-      level,
-      basePoints: base,
-      yieldPoints,
-      question,
-      questionType,
-      answer,
-      answerCaseSensitive: answerCaseSensitive === true,
-      dueDate,
-      graceEndsAt: graceEndsAt(dueDate, level, modifiers.graceExtraDays),
-      linkedIdeaIds: [existing.id],
-      title: node?.title,
-      corePremise: node?.corePremise,
-      atomicPrompt: node?.atomicPrompt,
-      tags: node?.tags ?? [],
-    },
-  });
-
-  const literal = toVectorLiteral(embedding);
-  await prisma.$executeRaw`UPDATE "Idea" SET embedding = ${literal}::vector WHERE id = ${idea.id}`;
-
-  await prisma.domain.update({
-    where: { id: existing.domainId },
-    data: { totalPoints: { increment: yieldPoints } },
-  });
-  await recalculateLeveling(existing.domainId);
+  const data: Prisma.IdeaUncheckedCreateInput = {
+    domainId: existing.domainId,
+    collectionLabel: input.collectionLabel,
+    level,
+    basePoints: base,
+    yieldPoints,
+    question,
+    questionType,
+    answer,
+    answerCaseSensitive: answerCaseSensitive === true,
+    dueDate,
+    graceEndsAt: graceEndsAt(dueDate, level, modifiers.graceExtraDays),
+    difficulty: estimateDifficulty(questionType, question, answer).score,
+    linkedIdeaIds: [existing.id],
+    title: node?.title,
+    corePremise: node?.corePremise,
+    atomicPrompt: node?.atomicPrompt,
+    tags: node?.tags ?? [],
+  };
+  const noteId = validDraftId(input.draftId);
+  const idea = await prisma.$transaction(async (tx) => {
+    if (noteId && (await claimNote(tx, userId, noteId))) data.id = noteId;
+    return writeIdea(tx, data, embedding, yieldPoints);
+  }, WRITE_LIMITS);
+  if (noteId) invalidate("life", "activity");
 
   // A linked Idea is a node in its own right, so it earns the same
   // attribution and the same ledger row as one created through submitIdea.
@@ -653,7 +796,8 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
   after(async () => {
     await recordIdeaCreated(userId, idea.id, yieldPoints, idea.createdAt);
   });
-  if (!node) refillNodeDataLater(idea.id, domain.field.name, contentText);
+  if (!node) refillNodeDataLater(idea.id, domain.field.name, contentText, { question, answer });
+  await levelAfterWrite(existing.domainId);
   await archiveIdeaDraft(userId, input.draftId);
 
   return {
@@ -756,16 +900,17 @@ export interface EditIdeaResult {
  * row. Everything the idea has earned stays: level, due date, grace, strikes,
  * history, its Domain and the points it holds. Only what the card asks is
  * written. Difficulty is re-scored from the new wording (it is a property of
- * the question), and the embedding is refreshed after the response so later
- * duplicate checks read what the card now says. A failed re-embed never loses
- * the edit. Other wordings (idea-variants.ts) are replaced when sent and stay
- * when not; a format without variants keeps them, unshown.
+ * the question). When the words changed, the title, the "why" and the
+ * embedding described the old ones, so they are cleared with the edit and
+ * made again after the response; a failed call never loses the edit, and an
+ * embedding still missing is repaired by the nightly job. Other wordings
+ * (idea-variants.ts) are replaced when sent and stay when not; a format without variants keeps them, unshown.
  */
 export async function editIdea(input: EditIdeaInput): Promise<SkillFreeResult<EditIdeaResult>> {
   if (typeof input?.ideaId !== "string" || input.ideaId.length === 0 || input.ideaId.length > 64) return { ok: false, error: "That idea no longer exists." };
   const existing = await prisma.idea.findUnique({
     where: { id: input.ideaId },
-    select: { id: true, questionType: true, answerCaseSensitive: true },
+    select: { id: true, questionType: true, answerCaseSensitive: true, question: true, answer: true, corePremise: true, domain: { select: { field: { select: { name: true } } } } },
   });
   if (!existing) return { ok: false, error: "That idea no longer exists." };
   if (!isEditFormat(existing.questionType)) {
@@ -775,7 +920,8 @@ export async function editIdea(input: EditIdeaInput): Promise<SkillFreeResult<Ed
   if (!cleaned.ok) return cleaned;
 
   const { question, answer, questionType } = encodeIdeaContent(cleaned.content);
-  await prisma.idea.update({
+  const reworded = question !== existing.question || answer !== existing.answer;
+  const write = prisma.idea.update({
     where: { id: existing.id },
     // Only what the card asks: level, dueDate, graceEndsAt, failedAttempts and the points are never written here.
     data: {
@@ -784,8 +930,11 @@ export async function editIdea(input: EditIdeaInput): Promise<SkillFreeResult<Ed
       questionType,
       answerCaseSensitive: caseSensitiveAfterEdit(existing, cleaned.content),
       difficulty: estimateDifficulty(questionType, question, answer).score,
+      ...(reworded ? { title: null, corePremise: null, atomicPrompt: null } : {}),
     },
   });
+  if (reworded) await prisma.$transaction([write, prisma.$executeRaw`UPDATE "Idea" SET embedding = NULL WHERE id = ${existing.id}`]);
+  else await write;
   invalidate("ideas");
 
   // Other wordings, when sent: they replace the stored ones, cleaned against the edited question (fail soft: the
@@ -796,15 +945,24 @@ export async function editIdea(input: EditIdeaInput): Promise<SkillFreeResult<Ed
     variants = saved.ok ? { saved: saved.value } : { error: saved.error };
   }
 
-  after(async () => {
-    try {
-      const embedding = await embedText(embeddingTextFromStored(questionType, question, answer));
-      const literal = toVectorLiteral(embedding);
-      await prisma.$executeRaw`UPDATE "Idea" SET embedding = ${literal}::vector WHERE id = ${existing.id}`;
-    } catch (err) {
-      console.error("editIdea: re-embed failed (the edit is saved):", err);
-    }
-  });
+  if (reworded) {
+    const contentText = embeddingTextFromStored(questionType, question, answer);
+    after(async () => {
+      try {
+        const embedding = await embedText(contentText);
+        const literal = toVectorLiteral(embedding);
+        // Only while the card still reads this way: a second edit brings its own.
+        await prisma.$executeRaw`UPDATE "Idea" SET embedding = ${literal}::vector WHERE id = ${existing.id} AND question = ${question} AND answer = ${answer}`;
+      } catch (err) {
+        console.error("editIdea: re-embed failed (the edit is saved):", err);
+      }
+    });
+    after(async () => {
+      // A note's card shares its note's id; filed by itself it never gets a premise. One finished on /add has one, and keeps getting it.
+      const fromNote = existing.corePremise ? 0 : await prisma.taskTemplate.count({ where: { id: existing.id, kind: "IDEA_DRAFT" } }).catch(() => 0);
+      refillNodeDataLater(existing.id, existing.domain.field.name, contentText, { question, answer }, fromNote > 0);
+    });
+  }
 
   return { ok: true, value: { ideaId: existing.id, ...(variants ? { variants } : {}) } };
 }

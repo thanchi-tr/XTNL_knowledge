@@ -16,7 +16,7 @@
  *      count, the 72 h floor), its week audit (week-audit.ts, as /today/week's card states it; null while inert; and
  *      P12's "Decaying this week", its count and first three lines), its
  *      work list (the Agenda's sections); /review's
- *      queue (the runner's seeded order and wording, per type) and its retry (review-model's queueAfterAnswer);
+ *      queue (the runner's session order and wording, per type) and its retry (review-model's queueAfterAnswer);
  *      /log's sections (the sheet's mode starts) and Undo; /ideas through the form's contentOfAddState; /quests (P15:
  *      the main quest through lib/main-quest's model, no Start while ROADMAP_GOALS_LIVE is off, the sprint's
  *      provisional Sunday words, Today's three, read only); /status (P1: the five attributes through status-panel's
@@ -76,13 +76,13 @@ import { TIMING_FACTOR } from "../src/lib/life-grade";
 // Blueprint P7: the phone's minutes (the drawer's clamp) and the knee note.
 import { KNEE_CAP, KNEE_CAP_AT_RAW, REPORTED_MINUTES_MAX, clampMinutes, kneeG } from "../src/lib/life-grade";
 import { launchRefusal } from "../src/lib/duty-plan";
-import { seededOrder, queueAfterAnswer, SESSION_RETURNS_MAX, type CardResult, type RunCard } from "../src/components/workspace/review-model";
+import { sessionOrder, queueAfterAnswer, SESSION_RETURNS_MAX, type CardResult, type RunCard } from "../src/components/workspace/review-model";
 import { contentOfAddState } from "../src/lib/idea-edit";
 import { ADD_FORMATS, EMPTY_ADD_CONTENT, type AddContentState } from "../src/lib/idea-handoff";
 import { GRACE_FLOOR_DAYS, XP_BASE } from "../src/lib/xp";
 import { ideaOutlook } from "../src/lib/forgetting";
 import { questTargetOf } from "../src/lib/review-facts";
-import { isDue } from "../src/lib/due";
+import { daysUntilDue, isDue } from "../src/lib/due";
 import { displayQuestion } from "../src/lib/idea-display";
 import { encodeIdeaContent } from "../src/lib/idea-payload";
 import { cleanCaptureKey } from "../src/lib/capture-parse";
@@ -2192,7 +2192,7 @@ async function routes() {
 
   section("GET /review/queue");
   {
-    // The web's run, from its own code: the page's due cards (its mapping), then newRun's seededOrder.
+    // The web's run, from its own code: the page's due cards (its mapping), then newRun's sessionOrder.
     const webCards: RunCard[] = TREE.flatMap((field) =>
       field.domains.flatMap((domain) =>
         domain.ideas
@@ -2208,10 +2208,11 @@ async function routes() {
             fieldName: field.name,
             lastSeenDay: null,
             overdue: false,
+            overdueDays: Math.max(0, -daysUntilDue(i.dueDate, NOW)),
           }))
       )
     );
-    const webOrder = seededOrder(webCards, `${TODAY}:${RUN_ALL_FIELDS}`).map((c) => c.id);
+    const webOrder = sessionOrder(webCards, `${TODAY}:${RUN_ALL_FIELDS}`).map((c) => c.id);
     const shownIds = webOrder.filter((id) => ideaById(id).questionType !== "DIAGRAM");
     const variants = new Map([[TREE[0].domains[0].ideas[0].id, ["Below 7 on the pH scale is?"]]]);
     const { deps, calls } = fakes({ loadVariants: async () => variants });
@@ -2220,7 +2221,7 @@ async function routes() {
     collectKeys(d);
     const cards = d.cards as Record<string, unknown>[];
     eq("the documented keys", keysOf(d), ["cards", "dueTotal", "now"]);
-    eq("the web runner's order (seededOrder by the life day and All fields), DIAGRAM left out", cards.map((c) => c.ideaId), shownIds.slice(0, 20));
+    eq("the web runner's order (sessionOrder by the life day and All fields: sessions of 15, highest levels first), DIAGRAM left out", cards.map((c) => c.ideaId), shownIds.slice(0, 20));
     check("dueTotal counts every due card, the DIAGRAM included", d.dueTotal === webCards.length && webCards.length === shownIds.length + 1);
     check("the variants are read for the cards shown only", same(calls.loadVariants, [[shownIds.slice(0, 20)]]));
     eq("a card's documented keys", keysOf(cards[0]), ["blanks", "domain", "field", "ideaId", "level", "listCount", "options", "orderItems", "prompt", "promptHasMath", "type", "unit"]);
@@ -2384,7 +2385,7 @@ async function routes() {
     const draft = await kinds(capturedItem({ id: "dr1", kind: "IDEA_DRAFT", mode: "IDEA", href: "/add?draft=dr1", where: { lane: "inbox", label: "Inbox" } }));
     const goal = await kinds(capturedItem({ id: "g1", kind: "GOAL", mode: "GOAL", where: { lane: "goals", label: "Goals" } }));
     const weigh = await kinds(weightItemOf(WEIGHT, false));
-    check("an idea draft: kind idea-draft, undo draft, 'Idea in Inbox'", draft.kind === "idea-draft" && same(draft.undo, { kind: "draft", id: "dr1" }) && String(draft.line).startsWith("Idea in Inbox"));
+    check("an idea draft: kind idea-draft, undo draft, 'Kept'", draft.kind === "idea-draft" && same(draft.undo, { kind: "draft", id: "dr1" }) && String(draft.line).startsWith("Kept"), String(draft.line));
     check("a goal: kind goal, undo task", goal.kind === "goal" && same(goal.undo, { kind: "task", id: "g1" }));
     check("a weigh-in: kind weight, its toast, an opaque undo id that reads back as its CapturedWeight", weigh.kind === "weight" && weigh.id === `weight:${TODAY}` && String(weigh.line).startsWith("Weight logged. 72.4 kg → Body · was 73") && same(weightOfUndoToken((weigh.undo as { id: string }).id), WEIGHT) && (weigh.undo as { kind: string }).kind === "weight");
     // Review fix: the sheet offers no Undo for a weigh-in that isn't undoable (CaptureToast, JustAdded, QuickCapture), so /log answers none.
@@ -2403,6 +2404,8 @@ async function routes() {
     check("the 4th must: 'Added' with the warning", String(data(fourth).line).startsWith("Added. ") && String(data(fourth).line).endsWith(" · 4 of 5 daily quests"), String(data(fourth).line));
     const refused = await got(handleLog(post("/log", { text: "x y", section: "task" }), fakes({ createFromCapture: async () => ({ ok: false, error: "Couldn't save it. Your line is kept — try again." }) }).deps));
     check("the sheet's couldn't-save → 500 with its line", isFail(refused, "server") && refused.json.error === "Couldn't save it. Your line is kept — try again.");
+    const away = await got(handleLog(post("/log", { text: "x y", section: "task" }), fakes({ createFromCapture: async () => ({ ok: false, error: "Kept on this device. It sends itself.", code: "unavailable" as const }) }).deps));
+    check("the database couldn't be reached (code 'unavailable') → 500 server, whatever its line: the app sends it again", isFail(away, "server"));
     // Blueprint P6 (D33): a done-now line that names a row on today's board ticks it (the server's fix, for free); only the line's words change.
     const tickedRow = await kinds(capturedItem({ id: "gym", title: "Gym", kind: "TASK", doneNow: true, where: { lane: "done", label: "Done today" }, ticked: { from: "Habits", instanceId: "i1" } }));
     const tickedEarlier = await kinds(capturedItem({ id: "gym", title: "Gym", kind: "TASK", where: { lane: "done", label: "Done today" }, ticked: { from: "Done today", instanceId: "i1", earlier: true } }));
@@ -4030,10 +4033,11 @@ function wiring() {
   check("the Review hub: due is isDue(idea.dueDate, now) over the tree; the quest is questTargetOf(dayOpenQty, reviews, totalDue); the soonest not due", /\.filter\(\(idea\) => isDue\(idea\.dueDate, now\)\)/.test(page) && /const quest = \{ done: day\.reviews, target: questTargetOf\(day\.dayOpenQty, day\.reviews, totalDue\) \};/.test(page) && /const nextDate = notYetDue\[0\]\?\.idea\.dueDate \?\? null;/.test(page) && /after\(\(\) => recordDayOpen\(userId, totalDue, now\)\);/.test(page));
   check("the Review hub's card: a MULTI's prompt is its atomicPrompt, the preview displayQuestion; variants by pickCardWording", /prompt: idea\.questionType === "MULTI" \? idea\.atomicPrompt\?\.trim\(\) \|\| null : null,/.test(page) && /preview: displayQuestion\(idea\.questionType, idea\.question\),/.test(page) && /pickCardWording\(c, variants\.get\(c\.id\), displayQuestion\)/.test(page));
   const ws = code("src/components/workspace/WorkspaceView.tsx");
-  check("the runner's order: newRun seededOrder(cardsIn(fields, scope), `${today}:${scope}`), started with ALL_FIELDS", /queue: seededOrder\(cardsIn\(fields, scope\), `\$\{today\}:\$\{scope\}`\),/.test(ws) && /newRun\(fields, ALL_FIELDS, today, quest, totalDue\)/.test(ws) && /export const ALL_FIELDS = "ALL";/.test(read("src/components/workspace/SessionSummary.tsx")) && RUN_ALL_FIELDS === "ALL");
-  check("the runner's answer: submitReview({ ideaId, userAnswer, combo: streak }), then queueAfterAnswer", /submitReview\(\{ ideaId: card\.id, userAnswer, combo: streak \}\)/.test(ws) && /queueAfterAnswer\(cur\.queue, results, card, result, cur\.boss != null\)/.test(ws));
+  // Re-pinned 2026-12-27 (second brain): sessions of 15 on both sides; the web leaves out what was answered this visit.
+  check("the runner's order: newRun sessionOrder(cardsIn(fields, scope), `${today}:${scope}`), its first 15 unanswered, started with ALL_FIELDS", /const queue = sessionOrder\(cardsIn\(fields, scope\), `\$\{today\}:\$\{scope\}`\)\s*\.filter\(\(c\) => !seen\.has\(c\.id\)\)\s*\.slice\(0, SESSION_CARDS\);/.test(ws) && /newRun\(fields, ALL_FIELDS, today, quest\)/.test(ws) && /export const ALL_FIELDS = "ALL";/.test(read("src/components/workspace/SessionSummary.tsx")) && RUN_ALL_FIELDS === "ALL");
+  check("the runner's checked answer: reviewCard({ ideaId, answerKey, userAnswer, combo: streak }), then queueAfterAnswer", /reviewCard\(\{ ideaId: card\.id, answerKey: key, userAnswer, combo: streak \}\)/.test(ws) && /queueAfterAnswer\(cur\.queue, results, card, result, cur\.boss != null\)/.test(ws));
   const sc = code("src/components/workspace/SessionCard.tsx");
-  check("the card's question: a MULTI's prompt or 'Choose the correct answer'; a FORMULA's preview in MathText; options parsed, strings only, not shuffled", /return card\.prompt \?\? "Choose the correct answer";/.test(sc) && /return <MathText text=\{card\.preview\} \/>;/.test(sc) && /parsed\.filter\(\(o\): o is string => typeof o === "string"\)/.test(sc) && !/shuffle|seededOrder|Math\.random/.test(sc));
+  check("the card's question: a MULTI's prompt or 'Choose the correct answer'; a FORMULA's preview in MathText; options parsed, strings only, then drawn in optionsShown's order (the phone keeps the stored one)", /return card\.prompt \?\? "Choose the correct answer";/.test(sc) && /return <MathText text=\{card\.preview\} \/>;/.test(sc) && /parsed\.filter\(\(o\): o is string => typeof o === "string"\)/.test(sc) && /optionsShown\(multiOptionsOf\(card\), card\.id, today\)/.test(sc) && !/shuffle|seededOrder|Math\.random/.test(sc) && !/optionsShown/.test(code("src/lib/mobile-api.ts")));
   const fa = code("src/components/workspace/FormatAnswer.tsx");
   check("the cloze's blanks are its [n] markers (splitOnBlanks)", /text\.split\(\/\(\\\[\\d\+\\\]\)\/g\)/.test(fa));
   check("math spans are latex.ts's $…$ and $$…$$ (MATH_SPAN)", /const MATH_SPAN = \/\\\$\\\$\(\[\\s\\S\]\+\?\)\\\$\\\$\|\\\$\(\[\^\$\\n\]\+\?\)\\\$\/g;/.test(read("src/lib/latex.ts")));
@@ -4096,17 +4100,19 @@ function wiring() {
   check("srs: reviewDedupeKey(answerKey) is 'review:<answerKey>'", /export function reviewDedupeKey\(answerKey: string\): string \{\s*return `review:\$\{answerKey\}`;\s*\}/.test(srs));
   check("srs: applyReviewResult takes the answer's key last, optional (the web's calls pass none)", /preload\?: ReviewPreload,\s*answerKey\?: string\s*\): Promise<ReviewOutcome>/.test(apply));
   check(
-    "srs: a keyed answer's row carries the key — a pass's inside its points transaction, a miss's in after(); an unkeyed row none",
+    "srs: a keyed answer's row carries the key — a pass's and a miss's inside the card's own transaction, a retry's in after(); an unkeyed row none",
     /const keyed = answerKey \? \{ dedupeKey: reviewDedupeKey\(answerKey\) \} : \{\};/.test(apply) &&
       /const review: ActivityInput = \{ \.\.\.reviewEvent\(ideaId, now, pointsAwarded, [^\n]*\), \.\.\.keyed \};\s*ops\.push\(activityOp\(userId, review\)\);\s*await prisma\.\$transaction\(ops\);/.test(apply) &&
-      /await recordActivity\(userId, \{ \.\.\.reviewEvent\(ideaId, now, 0, lateOutcome\), [^\n]*, \.\.\.keyed \}\);/.test(apply)
+      /await recordActivity\(userId, \{ \.\.\.reviewEvent\(ideaId, now, 0, lateOutcome\), [^\n]*, \.\.\.keyed \}\);/.test(apply) &&
+      /const missRow: MissRowOf = [^\n]*, \.\.\.keyed \}\);/.test(apply)
   );
   const reviewAction = code("src/app/actions/review.ts");
   check(
-    "the review action hands input.answerKey to applyReviewResult; the web runner sends none; the override keys nothing",
-    /await applyReviewResult\(idea\.id, correct, now, combo, \{ idea, progression \}, input\.answerKey\);/.test(reviewAction) &&
-      /applyReviewResult\(idea\.id, true, now, combo, \{ idea, progression \}\);/.test(reviewAction) &&
-      /submitReview\(\{ ideaId: card\.id, userAnswer, combo: streak \}\)/.test(code("src/components/workspace/WorkspaceView.tsx"))
+    // Re-pinned 2026-12-27: the web keys every answer too (reviewCard), a rating replaces the verdict, and the forgotten levels ride along.
+    "the review action hands input.answerKey to applyReviewResult; the web runner sends one through reviewCard; the override keys nothing",
+    /await applyReviewResult\(idea\.id, passed, now, paidCombo, \{ idea, progression, forgotten, runs \}, input\.answerKey\);/.test(reviewAction) &&
+      /applyReviewResult\(idea\.id, true, now, combo, \{ idea, progression, forgotten \}\);/.test(reviewAction) &&
+      /reviewCard\(\{ ideaId: card\.id, answerKey: key, userAnswer, combo: streak \}\)/.test(code("src/components/workspace/WorkspaceView.tsx"))
   );
   const schema = read("prisma/schema.prisma");
   const activityModel = schema.slice(schema.indexOf("model ActivityEvent {"), schema.indexOf("\n}", schema.indexOf("model ActivityEvent {")));

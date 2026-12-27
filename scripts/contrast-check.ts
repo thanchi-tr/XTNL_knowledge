@@ -10,6 +10,7 @@
  *       signal and currency hue (kept = success, owed = danger) under normal vision, protan and deutan
  *     --ink-mute and --line-ctl ≥ 3 on the same surfaces (non-text)
  *     each on-solid label ≥ 4.5 on its fill (on-kept on kept, …)
+ *     Calm's tonal fills: ink-0/1/2 on --tonal and ink-0/1 on --tonal-hi ≥ 4.5 over page, card, raised and overlay
  *     --xp vs --pts ≥ 8 ΔE under protan and deutan
  *     the gold button label (#2a1d00) ≥ 4.5 on its darkest stop (#c9901f)
  *     the pairs the kit paints (color-lab CHIP_WASH / PAID_WASH, read back out of components.css):
@@ -143,6 +144,17 @@ function runTheme(label: string, theme: Record<string, string>, warnOnly: boolea
     check(`${label}: ${on} on ${fill} ≥ ${TEXT_MIN}`, r >= TEXT_MIN, r.toFixed(2), warnOnly);
   }
   // The pairs the kit paints: chip text on its own wash, ink on a paid pill, ink on the bars, the light mark.
+  // Calm's fills (tokens.css --tonal, --tonal-hi): ink mixed over whatever is under it. Sunken holds no control.
+  for (const [fill, inks] of [["--tonal", ["--ink-0", "--ink-1", "--ink-2"]], ["--tonal-hi", ["--ink-0", "--ink-1"]]] as const) {
+    const pct = Number(/^color-mix\(in srgb, var\(--ink-0\) (\d+)%, transparent\)$/.exec(theme[fill] ?? "")?.[1] ?? NaN);
+    for (const s of ["--page", "--card", "--raised", "--overlay"]) {
+      const under = wash(solid(theme, "--ink-0"), pct, solid(theme, s));
+      for (const t of inks) {
+        const r = contrast(solid(theme, t), under);
+        check(`${label}: ${t} on ${fill} over ${s} ≥ ${TEXT_MIN}`, r >= TEXT_MIN, r.toFixed(2), warnOnly);
+      }
+    }
+  }
   for (const s of SURFACES) {
     const bg = solid(theme, s);
     for (const [sig, pct] of Object.entries(CHIP_WASH)) {

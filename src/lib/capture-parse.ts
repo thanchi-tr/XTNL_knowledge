@@ -40,6 +40,7 @@
 import { compareTwoStrings } from "string-similarity";
 import { addDays, daysBetween, weekdayOf, weekStartKeyOf, type DayKey } from "./life-day";
 import type { AutoMetric, CaptureMode, CaptureToken, DueKind, Horizon, ParsedCapture, Track } from "./life-types";
+import { NOTE_MAX_CHARS } from "./note-card";
 import { PROOF_CHIP_LABEL, pagesChipLabelOf } from "./proof";
 import { SIDE_LABEL, SIDE_NOT_A_MUST, SIDE_ONE_OFF_ONLY, SIDE_WORK_LABEL, sideLabelOf, sideTagExpiryOf } from "./side-quests";
 
@@ -67,7 +68,7 @@ export interface ParseOptions {
   work?: boolean;
 }
 
-/** Longest line the server accepts. The input caps at the same length, so the two agree. */
+/** Longest task line the server accepts. A note is longer: captureCharsOf. */
 export const MAX_CAPTURE_CHARS = 500;
 /** More reverts than this is not a person tapping chips. */
 export const MAX_REVERTED_SPANS = 32;
@@ -681,6 +682,21 @@ function titleFrom(text: string, claims: Claim[], mode: CaptureMode): string {
 
 /** 'idea:' / 'i:' opening the line. One pattern, read by parseCapture and splitIdeaLine alike. */
 const IDEA_PREFIX = /^(\s*)(?:idea|i)\s*:/i;
+/** 'idea: ', typed in front of a note's own words. */
+export const NOTE_PREFIX = "idea: ";
+/** The longest note line: the note's own cap and its prefix. */
+export const MAX_NOTE_LINE_CHARS = NOTE_MAX_CHARS + NOTE_PREFIX.length;
+
+/** The line opens with 'idea:' or 'i:', so it is kept whole as a note. */
+export function isNoteLine(text: string): boolean {
+  return IDEA_PREFIX.test(text);
+}
+
+/** The longest this line may be: a note's cap behind the idea prefix, else a task's 500. */
+export function captureCharsOf(text: string): number {
+  return isNoteLine(text) ? MAX_NOTE_LINE_CHARS : MAX_CAPTURE_CHARS;
+}
+
 /** The answer chip shows this much of the answer. */
 const ANSWER_LABEL_CHARS = 24;
 
@@ -897,7 +913,7 @@ export function parseCapture(text: string, opts: ParseOptions): ParsedCapture {
     if (m && span && free(span)) {
       if (idea) {
         f.mode = "IDEA";
-        take(span, { field: "mode", label: "Idea → Inbox" });
+        take(span, { field: "mode", label: "Note" });
       } else if (goal) {
         f.mode = "GOAL";
         f.prefixHorizon = goal[2] ? HORIZON_TAGS[goal[2].toLowerCase()] : null;
@@ -1884,12 +1900,12 @@ export function splitIdeaLine(text: string): IdeaLineSplit {
 
 /**
  * What the server does to the client's payload before parsing it: a string
- * capped at the input's own length, and at most MAX_REVERTED_SPANS integer
+ * capped at the line's own length (captureCharsOf), and at most MAX_REVERTED_SPANS integer
  * spans inside it. Valid client input passes through unchanged, which is
  * what makes the server's parse equal the one the chips were drawn from.
  */
 export function sanitizeCaptureInput(text: unknown, reverted: unknown): { text: string; reverted: CaptureSpan[] } {
-  const clean = typeof text === "string" ? text.slice(0, MAX_CAPTURE_CHARS) : "";
+  const clean = typeof text === "string" ? text.slice(0, captureCharsOf(text)) : "";
   const spans: CaptureSpan[] = [];
   if (Array.isArray(reverted)) {
     for (const r of reverted.slice(0, MAX_REVERTED_SPANS)) {

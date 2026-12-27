@@ -1790,8 +1790,8 @@ console.log("— rev 4: the ledger tag —");
   check(
     "srs.ts appends the level at the end of every REVIEW detail: '<advanced[ · mastered]> · L<from>→<to>' on a pass, '<outcome> · L<level>' on a miss",
     srs.includes('`${mastered ? "advanced · mastered" : "advanced"} · L${idea.level}→${newLevel}`') &&
-      srs.includes("lateOutcome = `strike · L${idea.level}`;") &&
-      srs.includes("lateOutcome = `${outcome.outcome} · L${idea.level}`;") &&
+      srs.includes("activityOp(userId, { ...reviewEvent(ideaId, now, 0, `${outcome} · L${idea.level}`)") &&
+      srs.includes("lateOutcome = `retry · L${idea.level}`;") &&
       srs.includes("reviewEvent(ideaId, now, 0, lateOutcome)")
   );
   eq(
@@ -2101,7 +2101,7 @@ console.log("— rev 4 fix round 2 —");
   check(
     "srs.ts as the window reads it: a strike moves the due day and keeps graceEndsAt, a pass and a degrade set graceEndsAt from the new due day, the cron degrades past graceEndsAt",
     /export function strikeDataOf\([^)]*\) \{\s*return \{ \.\.\.lapseData\(idea, now\), failedAttempts: idea\.failedAttempts \+ 1, dueDate: addDays\(now, 1\) \};/.test(srsSrc) &&
-      /const data = strikeDataOf\(idea, now\);\s*await prisma\.idea\.update\(\{ where: \{ id: ideaId \}, data \}\);/.test(srsSrc) &&
+      /const data = strikeDataOf\(idea, now\);\s*await prisma\.\$transaction\(\[prisma\.idea\.update\(\{ where: \{ id: ideaId \}, data \}\), missRow\("strike"\)\]\);/.test(srsSrc) &&
       !/graceEndsAt/.test(srsSrc.slice(srsSrc.indexOf("export function lapseData("), srsSrc.indexOf("export function passPlanOf("))) &&
       /graceEndsAt: graceEndsAt\(dueDate, newLevel, graceExtraDays\)/.test(srsSrc.slice(srsSrc.indexOf("export function passPlanOf("), srsSrc.indexOf("export function strikeDataOf("))) &&
       /const plan = passPlanOf\(idea, now, modifiers\.intervalMultiplier, modifiers\.graceExtraDays\);/.test(srsSrc) &&

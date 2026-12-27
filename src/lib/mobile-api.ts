@@ -25,13 +25,13 @@ import { DECAY_TOP, type AuditDecaying } from "./audit-decay";
 import { fmtXp } from "../components/today/format";
 import { KNEE_CAP, KNEE_CAP_AT_RAW, KNEE_FULL_RATE, KNEE_SCALE, TIMING_FACTOR, TRACK_LABEL } from "./life-grade";
 import { questTargetOf } from "./review-facts";
-import { isDue } from "./due";
+import { daysUntilDue, isDue } from "./due";
 import { ideaStatusOf } from "./forgetting";
 import { displayQuestion } from "./idea-display";
 import { decodeListQuestion, decodeNumericQuestion, decodeOrderQuestion, encodeIdeaContent, type IdeaContent } from "./idea-payload";
 import { VARIANTS_MAX, VARIANT_MAX_CHARS, promptOfQuestion, variantsAllowed } from "./idea-variants";
 import { segmentMath } from "./latex";
-import { returnsAfterMiss, seededOrder, type CardResult } from "../components/workspace/review-model";
+import { returnsAfterMiss, sessionOrder, type Answered } from "../components/workspace/review-model";
 import { SCHEDULED_GONE, agendaOf, type ScheduledView } from "./scheduled-tasks";
 import { isRowId } from "./customers";
 import { WORK_BOARD_GONE } from "./work-boards";
@@ -254,7 +254,8 @@ export const SERVER_LINES: ReadonlySet<string> = new Set([
 
 export function refusalReply(error: string, code?: string | null): Reply {
   if (code === "gone" || GONE_LINES.has(error)) return failReply("gone", error);
-  if (SERVER_LINES.has(error)) return failReply("server", error);
+  // The database couldn't be reached (capture.ts CaptureErrorCode): the line was kept, not refused, so it is sent again.
+  if (code === "unavailable" || SERVER_LINES.has(error)) return failReply("server", error);
   return failReply("conflict", error);
 }
 
@@ -1879,9 +1880,11 @@ export interface QueueCard {
   prompt: string | null;
   domainName: string;
   fieldName: string;
+  /** Life days past its due day, for the session's order. */
+  overdueDays?: number;
 }
 
-/** Every due card in the hub's order (Field, then Domain by name, then due date), before the run shuffles them. */
+/** Every due card in the hub's order (Field, then Domain by name, then due date), before the run orders them. */
 export function dueCardsOf(fields: readonly ReviewTreeField[], now: Date): QueueCard[] {
   return fields.flatMap((field) =>
     field.domains.flatMap((domain) =>
@@ -1896,14 +1899,15 @@ export function dueCardsOf(fields: readonly ReviewTreeField[], now: Date): Queue
           prompt: idea.questionType === "MULTI" ? idea.atomicPrompt?.trim() || null : null,
           domainName: domain.name,
           fieldName: field.name,
+          overdueDays: Math.max(0, -daysUntilDue(idea.dueDate, now)),
         }))
     )
   );
 }
 
-/** The run's order on the web (WorkspaceView newRun): seededOrder over every due card, seeded by the life day and the scope. */
-export function runOrderOf<T>(cards: readonly T[], today: DayKey): T[] {
-  return seededOrder(cards, `${today}:${RUN_ALL_FIELDS}`);
+/** The run's order on the web (WorkspaceView newRun): sessionOrder over every due card, seeded by the life day and the scope. */
+export function runOrderOf<T extends { id: string; level: number; overdueDays?: number }>(cards: readonly T[], today: DayKey): T[] {
+  return sessionOrder(cards, `${today}:${RUN_ALL_FIELDS}`);
 }
 
 /**
@@ -2013,7 +2017,7 @@ export function answerOf(v: unknown): string | string[] {
  */
 export function retryOf(ideaId: string, correct: boolean, sessionMisses: number): boolean {
   if (correct) return false;
-  const misses = Array.from({ length: sessionMisses + 1 }, () => ({ card: { id: ideaId }, result: { correct: false } })) as unknown as CardResult[];
+  const misses = Array.from({ length: sessionMisses + 1 }, () => ({ card: { id: ideaId }, result: { correct: false } })) satisfies Answered[];
   return returnsAfterMiss(misses, ideaId, false);
 }
 
@@ -2331,7 +2335,7 @@ function placementOf(res: Extract<SubmitIdeaResult, { status: "created" }>): str
 }
 
 export const IDEA_MERGED_LINE = "You already have this one. It was folded into the existing idea, which gains an endorsement. Nothing new was created, so nothing is paid.";
-export const IDEA_DUPLICATE_LINE = "Something close is already here, so nothing was saved. Link it or enrich it from the New idea form on the web.";
+export const IDEA_DUPLICATE_LINE = "Something close is already here, so nothing was saved. Link it or enrich it from Write a card on the web.";
 
 /**
  * submitIdea's answer for the app: created (filed, paid `points` review points), merged (folded into the idea it

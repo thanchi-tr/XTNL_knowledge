@@ -18,6 +18,8 @@ import {
   CAPTURE_TYPOS,
   COMPULSORY_WARNING,
   MAX_CAPTURE_CHARS,
+  MAX_NOTE_LINE_CHARS,
+  captureCharsOf,
   MAX_REVERTED_SPANS,
   cleanCaptureKey,
   describeCaptureRule,
@@ -37,6 +39,12 @@ import {
 import { autocorrectAtCaret, isBoundaryKey, type AutocorrectProfile } from "../src/lib/autocorrect";
 import type { ParsedCapture } from "../src/lib/life-types";
 import { doneNowAsksTick } from "../src/lib/done-now";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PastePreview } from "../src/components/capture/PastePreview";
+import { pasteTooLongNote, pastedTooLong, splitPastedLines } from "../src/components/capture/capture-ui";
 
 const THU = "2026-10-01";
 const FRI = "2026-10-02";
@@ -507,7 +515,8 @@ console.log("\n── shiftReverted");
 console.log("\n── sanitizeCaptureInput");
 {
   report("non-string text becomes empty", sanitizeCaptureInput(42, []).text === "");
-  report(`text is capped at ${MAX_CAPTURE_CHARS}`, sanitizeCaptureInput("a".repeat(900), []).text.length === MAX_CAPTURE_CHARS);
+  report(`a task line is capped at ${MAX_CAPTURE_CHARS}`, MAX_CAPTURE_CHARS === 500 && sanitizeCaptureInput("a".repeat(900), []).text.length === MAX_CAPTURE_CHARS && captureCharsOf("a".repeat(900)) === MAX_CAPTURE_CHARS);
+  report("a note line is capped at 4,006 (its 4,000 and the prefix), either spelling", MAX_NOTE_LINE_CHARS === 4_006 && ["idea: ", "I: "].every((p) => sanitizeCaptureInput(p + "a".repeat(9_000), []).text.length === 4_006));
   const junk = [{ start: 0, end: 3 }, { start: 5, end: 2 }, { start: -1, end: 2 }, { start: 1.5, end: 3 }, { start: 0, end: 99 }, null, "x", { start: "0", end: 2 }];
   report("invalid spans are dropped", same(sanitizeCaptureInput("abcdef", junk).reverted, [{ start: 0, end: 3 }]));
   const many = Array.from({ length: 40 }, (_, i) => ({ start: i, end: i + 1 }));
@@ -1358,6 +1367,30 @@ console.log("\n── Every line capture.md's grammar can build (seeded, English
   report("P6: 'x gym 45m' reads as done-now 'Gym' with 45 minutes, and asks to tick a row named Gym", gym.doneNow && gym.title === "Gym" && gym.estMinutes === 45 && asks("x gym 45m"), chips(gym, "x gym 45m"));
   report("P6: 'did', 'done' and 'X' ask as 'x' does; a day, a Must, a tag or a goal shape a new row only and still ask", ["did laundry", "done the dishes", "X ran 5k 28m", "x pay rent fri !", "x run 30m #body", "x write report 45m #proof"].every(asks));
   report("P6: a schedule ('x gym daily'), an Inbox mark ('x call bank?'), '#side', a study or pages link, a goal or no done mark never asks", ["did stretch 10m daily", "x call bank?", "x fix the bike #side", "x reviews", "x read 30 pages", "goal: x run a marathon", "gym 45m", "xylophone practice", "x"].every((l) => !asks(l)));
+}
+
+// A pasted list never loses words: a line over its cap stays whole, says so, and the list waits for it.
+{
+  const long = "a ".repeat(400).trim();
+  const split = splitPastedLines(`${long}\nbuy milk`);
+  report("paste: a line over 500 characters is not cut", split.lines[0] === long && split.lines[1] === "buy milk", `${split.lines[0].length} of ${long.length}`);
+  report(
+    "paste: the list says how many lines are too long and what to do; a list that fits says nothing",
+    pasteTooLongNote(split.lines) === "1 line is too long to add. Leave it out, or keep it all as one note." &&
+      pasteTooLongNote([long, long], true) === "2 lines are too long to add. Leave them out, or cancel and shorten them." &&
+      pasteTooLongNote(["a".repeat(MAX_CAPTURE_CHARS), "buy milk"]) === null
+  );
+  report("paste: a line behind 'idea:' has a note's room", !pastedTooLong(`idea: ${long}`) && pastedTooLong(`idea: ${"a".repeat(MAX_NOTE_LINE_CHARS)}`));
+  const html = renderToStaticMarkup(createElement(PastePreview, { lines: split.lines, truncated: false, today: THU, onRemove: () => {} }));
+  report("paste: the preview shows both, with the line's length", html.includes("1 line is too long to add.") && html.includes(`${long.length} characters, ${MAX_CAPTURE_CHARS} at most`), html.slice(0, 300));
+  const quick = readFileSync(join(process.cwd(), "src/components/capture/QuickCapture.tsx"), "utf8").replace(/\r\n/g, "\n");
+  report(
+    "paste: Add N waits while a line is too long, from the button and from the keyboard",
+    quick.includes("disabled={paste.lines.length === 0 || paste.lines.some(pastedTooLong)}") &&
+      /const tooLong = pasteTooLongNote\(paste\.lines, workBoardRef\.current !== null\);\s*if \(tooLong\) \{\s*announce\(tooLong\);\s*return;\s*\}\s*const now = Date\.now\(\);/.test(quick)
+  );
+  const commit = /const commitLine = [\s\S]*?\n  \};/.exec(quick)?.[0] ?? "";
+  report("the Note chip is for one line: after any save the next line starts as an empty one does there", /setLine\("", \[\]\);\s*(?:\/\/[^\n]*\s*)?chooseWriting\(baseWriting\.current\);/.test(commit) && !/if \(editing\) chooseWriting/.test(commit));
 }
 
 console.log(`\n${fixtures} fixtures; ${passed} passed, ${failed} failed`);

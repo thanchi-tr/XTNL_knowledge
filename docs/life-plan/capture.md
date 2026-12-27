@@ -548,7 +548,13 @@ The 'prose' profile's outputs are identical to today's for 20 existing samples.
 
 **Spec.** This is M3's one-box design. The user dropped M3 as a milestone, so confirm this one feature with a one-line question before building it.
 
-**Status (2026-10-01).** Built behind a switch and left OFF (IDEA_SELF_FILING in src/app/actions/capture.ts and IDEA_SELF_FILING_UI in src/components/capture/capture-ui.ts; today-ui-check fails if they differ). With it off, 'idea: Q :: A' saves an Inbox draft whose note is the whole answer, so nothing is lost; Finish carries both into /add.
+**Status (2026-12-27): replaced by the note model** (docs/second-brain/spec-2026-12-27.md, lanes A and B). The lane notes under this section are the first design, kept for history.
+
+- KEPT FIRST. An idea line is a note (the same IDEA_DRAFT row). Saving it asks nothing and calls no model; actions/capture.ts files nothing itself. rawText keeps the user's words whole (up to 4,200 characters; a note is 4,000 and its prefix), line breaks included, and its page is /library/<id> from the first second.
+- NO PREFIX. On the Ideas pages the sheet starts as a note: the words are written as they are and travel behind 'idea: ' (capture-ui noteLineOf). Anywhere else on the personal Board a plain task or habit offers 'Keep as note', and a line that reads like one (readsAsNote: a link, ' :: ', over 200 characters, two sentences of 90 or more, a line break) is kept whole by Enter, with 'Add as task' beside it. A task line keeps its 500 characters.
+- SWEPT LATER. A note becomes a card at least 15 minutes after it was saved, so Undo and Edit always act on a plain note: lib/idea-filing.ts sweepNotes, from Review and Library opens and the nightly job. A near-duplicate is attached to the card it repeats, or linked to it; it is never dropped and never blocks. A bare question, a bare link or a very short note waits, searchable.
+- THE SWITCH is NOTE_FILING_LIVE (lib/note-card.ts). It waited for the user's yes, given on 2026-12-27, and is on. Off, notes stay searchable and 'Make a card' works by hand.
+- NEVER BLOCKED. A line lost to the network, or to a database that cannot be reached (lib/db-unavailable.ts, code 'unavailable'), is 'Kept on this device' and retries at 2 s, 10 s, 60 s, then every 300 s for good. A note goes on its own any day; a task from another day still waits for Retry.
 
 LANE A
 - In IDEA mode, the first '::' (any spaces around it) splits the line: the part after it is ParsedCapture.answer.

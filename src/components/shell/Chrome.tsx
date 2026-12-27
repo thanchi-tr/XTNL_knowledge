@@ -3,17 +3,17 @@
 /**
  * The three chromes, chosen by viewport media query (components.css; chrome.css adds the
  * four-section tab bar and the profile buttons):
- *   <TabBar/>   < 600       Ideas · Tasks · [+ 52 px ink tile] · Body · Places (five cells;
- *                           Places since 2026-11-01). 64 + safe area. The profile button is
- *                           the top bar's crest (TopBar.tsx).
- *   <Rail/>     600–1279    + Capture at the top, Ideas, Tasks, Body, Places, then the crest
+ *   <TabBar/>   < 600       Brain · Tasks · [+ 52 px ink disc] · Body · Places: a 68 px pill
+ *                           floating 12 px above the safe area (Calm, 2026-12-27). The profile
+ *                           button is the top bar's crest (TopBar.tsx).
+ *   <Rail/>     600–1279    + Capture at the top, Brain, Tasks, Body, Places, then the crest
  *                           (You, the profile button) at the bottom; items 72×62.
  *   <Sidebar/>  ≥ 1280      the character card (the profile button), Capture (kbd C; every
  *                           Capture answers c and Alt+N), the four sections with the open
  *                           one's sub-pages, an ink count per section and an owed pill for debt.
  *                           Tasks lists its work tabs after Board, then the '+' while a slot is free.
  * Counts are ink badges that render nothing at 0; only debt is owed-coloured. Every Capture
- * opens the sheet in the section's mode (nav.ts captureModeOf): an idea on Ideas, a weigh-in
+ * opens the sheet in the section's mode (nav.ts captureModeOf): an idea on Brain, a weigh-in
  * on Body, a task elsewhere. On a profile page no tab is current; the profile button is.
  */
 import Link from "next/link";

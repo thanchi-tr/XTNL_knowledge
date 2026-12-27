@@ -28,7 +28,10 @@
  *
  * A record, never a reward: nothing here pays, and nothing in the economy imports it.
  */
+import { foldText, wellFormed } from "./fold-text";
 import { LIFE_TZ, dayKeyOf, zonedToInstant, type DayKey } from "./life-day";
+
+export { foldText };
 
 export type PlacesResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -116,14 +119,6 @@ export const PHOTO_SLOT_BAD = `A visit holds up to ${PHOTOS_MAX} photos.`;
 
 // ── Text ────────────────────────────────────────────────────────────────
 
-/** A surrogate pair, or a surrogate on its own (no `u` flag: it matches the UTF-16 code units themselves). */
-const SURROGATES = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g;
-
-/** A lone surrogate as U+FFFD (the database refuses one), then NFC. */
-function wellFormed(raw: string): string {
-  return raw.replace(SURROGATES, (s) => (s.length === 2 ? s : "�")).normalize("NFC");
-}
-
 /**
  * The invisible format characters a paste can carry (from a maps app, a web page): the soft hyphen, the zero-width
  * space, the direction marks, embeddings and isolates, and the invisible operators. U+FEFF is already a space to `\s`.
@@ -175,31 +170,6 @@ export function firstLineOf(summary: string | null | undefined): string | null {
   if (!summary) return null;
   const line = summary.split("\n").find((l) => l.trim().length > 0);
   return line ? line.trim() : null;
-}
-
-/** The lower-case letters with no decomposition, as the letters they are typed as without their marks. */
-const UNMARKED: Readonly<Record<string, string>> = { "đ": "d", "ð": "d", "ø": "o", "ł": "l", "æ": "ae", "œ": "oe", "ß": "ss", "ı": "i", "þ": "th" };
-
-/**
- * Text folded for grouping and search: lower case first (so the dot 'İ' gains is a mark too), NFKD with every
- * combining mark dropped, the letters with no decomposition as plain ones (đ ð ø ł æ œ ß ı þ: 'Phở Đức' and 'Pho Duc'
- * are one), every format character dropped (a pasted direction mark or zero-width space never splits a key), the
- * curly quotes and dashes a phone keyboard types as plain ones, every run of space as one, trimmed. 'Café  Lumen',
- * 'cafe lumen' and 'CAFÉ LUMEN' fold to one. Never displayed.
- */
-export function foldText(raw: string): string {
-  return wellFormed(raw)
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .replace(/[đðøłæœßıþ]/g, (c) => UNMARKED[c] ?? c)
-    .replace(/\p{Cf}/gu, "")
-    .replace(/[‘’‚‛ʼ`´]/g, "'")
-    .replace(/[“”„‟]/g, '"')
-    .replace(/[‐-―−]/g, "-")
-    .replace(/\p{Cc}/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 /** A place's key: its folded name, at most KEY_MAX units (a dangling high surrogate dropped), never empty for a name. */

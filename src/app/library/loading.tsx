@@ -1,33 +1,29 @@
-import { Skeleton, SkeletonCard } from "@/components/ui/Tabs";
+import { Skeleton } from "@/components/ui/Tabs";
+import "@/components/library/study.css";
 
-/** Static blocks at the Library's geometry (search, chips, tiles, a section); no shimmer. */
+/** Static blocks at the Brain home's geometry (search, what is due, recent rows, topics); no shimmer. */
 export default function Loading() {
   return (
-    <div className="page" aria-busy="true">
-      <span className="sr-only">Loading the library</span>
-      <div style={{ display: "flex", justifyContent: "flex-end", padding: "10px 0 14px" }}>
-        <Skeleton w={124} h={44} r={12} />
+    <div className="page br-page" aria-busy="true">
+      <span className="sr-only">Loading</span>
+      <div className="lib-search">
+        <Skeleton h={52} r={26} />
       </div>
-      <div style={{ display: "flex", gap: 8 }}>
-        <Skeleton h={48} r={14} />
-        <Skeleton w={104} h={48} r={12} />
+      <div className="br-due">
+        <Skeleton w={168} h={40} r={12} />
+        <Skeleton w={96} h={52} r={26} />
       </div>
-      <div style={{ display: "flex", gap: 6, margin: "12px 0 14px" }}>
-        {[52, 64, 104, 104].map((w, i) => (
-          <Skeleton key={i} w={w} h={40} r={8} />
-        ))}
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
-        {[0, 1, 2, 3].map((i) => (
-          <SkeletonCard key={i} lines={1} height={96} />
-        ))}
-      </div>
-      <div style={{ marginTop: 18 }}>
-        <Skeleton w={120} h={12} />
-        <div style={{ marginTop: 10 }}>
-          <SkeletonCard lines={4} height={260} />
+      {[6, 5].map((rows) => (
+        <div key={rows} className="br-sec">
+          <Skeleton w={72} h={14} />
+          {Array.from({ length: rows }, (_, i) => (
+            <div key={i} style={{ display: "grid", gap: 8, padding: "12px 0" }}>
+              <Skeleton w={i % 2 ? "64%" : "88%"} h={18} />
+              <Skeleton w="32%" h={12} />
+            </div>
+          ))}
         </div>
-      </div>
+      ))}
     </div>
   );
 }

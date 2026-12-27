@@ -10,7 +10,7 @@
  *   readSeen / writeSeen              TOUR_SEEN_KEY in a Storage, every access in try/catch
  *
  * The stops follow the shell (nav.ts): the welcome names the three sections,
- * Capture shows the '+' that fits the section, then Ideas, Tasks and Body
+ * Capture shows the '+' that fits the section, then Brain, Tasks and Body
  * each spotlight their tab, the profile step the crest that opens the
  * profile menu, and the last step the keys (or the phone's icon shortcuts)
  * with the way back to the tour from Settings. Seven steps, still.
@@ -71,11 +71,11 @@ export interface StepContext {
 }
 
 /** The welcome: the four sections (Places since 2026-11-01, a record that grows nothing) and the one character. */
-export const WELCOME_COPY = "Ideas, Tasks and Body grow one character. Places keeps the spots you check in at. Here is the short version.";
+export const WELCOME_COPY = "Brain, Tasks and Body grow one character. Places keeps the spots you check in at. Here is the short version.";
 /** The '+' fits the section it is pressed in (nav.ts captureModeOf); the line's chips show what it read. */
 export const CAPTURE_COPY = "The + fits the section: an idea, a task or a weigh-in. Type ‘pay rent fri 30m !’ and chips show what it read. Plain rules, no AI guessing.";
-/** Ideas: reviews, and the sub-pages beside them. */
-export const IDEAS_COPY = "Reviews bring an idea back just before you would forget it. Library, Roadmap and your Fields sit beside them.";
+/** Brain: everything written down, found again, and brought back in review. */
+export const IDEAS_COPY = "Everything you write down lives here and can be searched. Review brings a card back just before you would forget it. Roadmap and your Fields sit beside it.";
 /** The Tasks step before Duty is live. */
 export const TODAY_COPY = "Must, Planned and Habits. Ticking a task pays life XP, and its receipt shows how every number was worked out.";
 /** The Tasks step once Duty is live (m2-refit F15): the same lanes, plus the stake and the way back, within the 160-character budget. */
@@ -129,7 +129,7 @@ export const PHONE_SHORTCUTS_COPY = "On a phone with the app installed, long-pre
 export function tourSteps({ keyboard, keyOf = (id) => shortcutOf(id).keys[0], dutyLive = false }: StepContext): TourStep[] {
   const k = (id: ShortcutId): Seg => sayKey(keyOf(id));
   const shortcuts: Seg[] = keyboard
-    ? [k("capture-anywhere"), " captures anywhere; ", k("capture"), " does too when you are not typing. ", k("go-study"), " opens Ideas, ", k("go-today"), " Tasks. ", k("help"), ` lists every key. ${REPLAY_COPY}`]
+    ? [k("capture-anywhere"), " captures anywhere; ", k("capture"), " does too when you are not typing. ", k("go-study"), " opens Review, ", k("go-today"), " Tasks. ", k("help"), ` lists every key. ${REPLAY_COPY}`]
     : [`${PHONE_SHORTCUTS_COPY} ${REPLAY_COPY}`];
   return [
     {
@@ -146,7 +146,7 @@ export function tourSteps({ keyboard, keyOf = (id) => shortcutOf(id).keys[0], du
     },
     {
       id: "ideas",
-      title: "Ideas",
+      title: "Brain",
       body: [IDEAS_COPY],
       targets: navTargets("ideas"),
     },

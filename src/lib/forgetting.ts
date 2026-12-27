@@ -27,7 +27,9 @@
  * Before any level is lost, a card past its grace already counts for less: its retention (retentionFactor) weights
  * its share of its Domain's depth (xp.ts masteryDepth) and of the points its Domain's level reads (xp.ts
  * retainedPoints), so a neglected Domain, then its Field, comes down gradually and the drop is recorded
- * (planFieldLevels, dropMarkOf). ideaOutlook says where a card stands: what its next level
+ * (planFieldLevels, dropMarkOf). What is charged (levels, points, stored Domain and Field levels) counts only nights
+ * the nightly job ran (nightly-runs.ts); ideaOutlook and ideaStatusOf read the calendar, so what they show can only be
+ * early, never charge anything. ideaOutlook says where a card stands: what its next level
  * needs (clean recalls, xp.ts riseStep) and when it starts fading and forgetting.
  */
 import { EASE_DEFAULT, MASTERY_BONUS, MASTERY_LEVEL, MAX_LEVEL, clampEase, cleanRecallsNeeded, domainLevel, easedBaseDays, fieldLevel, graceDays, retainedShare, reviewLevelBase } from "./xp";
@@ -160,8 +162,8 @@ function lastPassAt(now: Date): Date {
  * The level a card fell due at, from the level it holds now. The daily pass (srs.ts degradeOverdueIdeas) lowers the
  * level and leaves the due date, reading the curve from the level it fell due at; so the anchor is the lowest A ≥
  * `level` that, losing levelsForgotten(A) as the pass read it at 00:00 UTC today, comes down to no lower than `level`.
- * A card nothing was taken from is its own anchor. (A pass that missed a day, or a ward that held a level, reads one
- * level high: the retention is then a little kinder, never harsher.)
+ * A card nothing was taken from is its own anchor. (A pass that missed days, or a ward that held a level, reads
+ * too high a level: the retention is then a little kinder, never harsher.)
  */
 export function forgettingAnchor(level: number, dueDate: Date, now: Date, graceExtraDays = 0, ease = EASE_DEFAULT): number {
   const L = Math.max(1, Math.floor(level));

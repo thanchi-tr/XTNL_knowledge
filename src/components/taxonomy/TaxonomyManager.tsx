@@ -225,7 +225,7 @@ export function TaxonomyManager({ initialTree }: Props) {
                     </Button>
                   </div>
                   <p className="st-hint" style={{ marginTop: 0 }}>
-                    An empty domain fills when you pick it on New idea; discovery only routes to domains that already hold ideas.
+                    An empty domain fills when you pick it in Write a card; discovery only routes to domains that already hold ideas.
                   </p>
                 </form>
               )}

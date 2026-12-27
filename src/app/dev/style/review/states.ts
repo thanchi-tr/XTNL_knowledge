@@ -1,12 +1,15 @@
 /** The /dev/style/review fixture states (?state=…), shared by the page and its client view. */
-export const FIXTURE_STATES = ["hub", "hub-part", "empty", "question", "correct", "seal", "miss", "miss-cloze", "miss-math", "retry", "relearned", "boss", "recap", "boss-won"] as const;
+export const FIXTURE_STATES = ["hub", "hub-part", "empty", "front", "back", "undo", "question", "correct", "seal", "miss", "miss-cloze", "miss-math", "retry", "relearned", "boss", "recap", "boss-won"] as const;
 export type FixtureState = (typeof FIXTURE_STATES)[number];
 
 export const FIXTURE_LABEL: Record<FixtureState, string> = {
   hub: "Hub",
   "hub-part": "Hub · a part",
   empty: "Nothing due",
-  question: "Question",
+  front: "Recall · question",
+  back: "Recall · answer",
+  undo: "Recall · Undo",
+  question: "Multiple choice",
   correct: "Correct",
   seal: "Seal",
   miss: "Miss",

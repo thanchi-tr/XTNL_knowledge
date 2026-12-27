@@ -7,10 +7,15 @@
  * rule before it, and held on a wrong answer too (srs.ts missKindOf through missGraceEndOf), even on a row whose
  * stored grace end was written before the floor.
  *
+ * Outage guard and give-back (2026-12-27): only nights the job ran count as overdue (nightly-runs.ts), and a clean
+ * right answer takes back what the job took. A wrong answer counts lateness the same way, a miss outlives the job, and
+ * one answer key changes a card once, ever. All of it runs the real job and review path on an in-memory database.
+ *
  *   npx tsx scripts/forgetting-check.ts
  */
 // srs.ts (the miss path's floor) reaches a roadmap module: no model call may run from here.
 import "./_no-model";
+import { db, resetDb } from "./_memory-db";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -32,7 +37,19 @@ import {
   retrievability,
 } from "../src/lib/forgetting";
 import { GRACE_FLOOR_DAYS, MASTERY_BONUS, MASTERY_LEVEL, MAX_LEVEL, baseIntervalDays, graceDays, graceEndsAt, reviewPayout } from "../src/lib/xp";
-import { missGraceEndOf, missKindOf } from "../src/lib/srs";
+import { applyReviewResult, degradeOverdueIdeas, missGraceEndOf, missKindOf, restoredLevelOf } from "../src/lib/srs";
+import { planFieldLevels, type LevelingField } from "../src/lib/forgetting";
+import { countedField, recomputeAllLevels } from "../src/lib/leveling";
+import { countedDueDate, reachableDays, readNightlyRuns, recordNightlyRun } from "../src/lib/nightly-runs";
+import { countedIdleDays } from "../src/lib/mastery";
+import { enforceWeeklyQuotas, weekJudged } from "../src/lib/field-quota";
+import { doubtAllowed } from "../src/lib/field-streaks";
+import { getCurrentUserId } from "../src/lib/user";
+import { reviewCard, submitReview } from "../src/app/actions/review";
+import { dateColumn, dayKeyOf } from "../src/lib/life-day";
+import { loadProgressionFresh } from "../src/lib/skill-effects";
+import { readReviewIdea } from "../src/lib/srs";
+import { workAsyncStorage } from "next/dist/server/app-render/work-async-storage.external";
 
 let passed = 0;
 let failed = 0;
@@ -263,19 +280,289 @@ const near = (a: number, b: number, eps = 1e-9) => Math.abs(a - b) <= eps;
 {
   const srs = read("src/lib/srs.ts");
   const job = srs.slice(srs.indexOf("export async function degradeOverdueIdeas"));
-  check("job: reads the curve (levelsForgotten, at the card's ease) from the card's due date and the levels it already lost", /const want = levelsForgotten\(anchor, daysOverdueOf\(idea\.dueDate, now\), graceExtra, idea\.ease\);/.test(job) && /const anchor = idea\.level \+ done;/.test(job));
+  check("job: reads the curve (levelsForgotten, at the card's ease) from the nights the job ran since the card's due date and the levels it already lost", /const want = levelsForgotten\(anchor, reachableDays\(idea\.dueDate, now, runs\), graceExtra, idea\.ease\);/.test(job) && /const anchor = idea\.level \+ done;/.test(job));
   check("job: one FORGET row per level, sink DOMAIN, xp negative, keyed per card, due date and level", /source: "FORGET",\s*sink: "DOMAIN",[\s\S]*?xp: -points,[\s\S]*?dedupeKey: forgetDedupeKey\(idea\.id, idea\.dueDate, n\)/.test(job));
   check("job: the level, the rows and the Domain's points move in one transaction; a duplicate run takes nothing", /await prisma\.\$transaction\(ops\);[\s\S]*?if \(isDuplicateActivity\(err\)\) continue;/.test(job));
   // 2026-10-13 (idea leveling): a forgotten level also starts its clean recalls again (Idea.cleanStreak 0).
-  // 2026-10-14 (one lapse a day): and drops a miss held over from its cycle (Idea.cycleMissed false).
-  check("job: the due date is left as the anchor (only the level is written, the clean streak and the missed cycle reset)", /prisma\.idea\.update\(\{ where: \{ id: idea\.id \}, data: \{ level: newLevel, cleanStreak: 0, cycleMissed: false \} \}\)/.test(job));
+  // 2026-12-27: a miss in its cycle stays (Idea.cycleMissed), so neglecting a missed card never erases the miss.
+  check("job: the due date is left as the anchor (only the level is written, the clean streak reset, a missed cycle kept), and only on the level and due date it was read at", /prisma\.idea\.update\(\{ where: \{ id: idea\.id, level: idea\.level, dueDate: idea\.dueDate \}, data: \{ level: newLevel, cleanStreak: 0 \} \}\)/.test(job));
   check("job: levels then follow (recalculateLeveling once per Domain touched)", /for \(const domainId of touched\) await recalculateLeveling\(domainId\);/.test(job));
   check("points: a Domain never goes below 0", /GREATEST\(0, "totalPoints" - \$\{points\}\)/.test(srs));
   const degrade = srs.slice(srs.indexOf("async function degradeIdea"), srs.indexOf("function domainDebitOp"));
   check("failed review: a lost level costs what earning it paid; level 1 loses nothing (no nightly drain)", /const taken = newLevel < idea\.level \? levelLossPoints\(idea\.level\) : 0;/.test(degrade) && !/yieldPoints \* /.test(degrade));
+  check("job: the nights it ran are read with the rest (a failed read throws: nothing is charged)", /readNightlyRuns\(userId\),\s*\]\);/.test(job) && !/loadNightlyRuns/.test(job));
+  const route = read("src/app/api/cron/degrade/route.ts");
+  check(
+    "cron: the run is recorded, then the runs read, before anything is charged; both reach the decay and the quotas",
+    /if \(refusal\) return refusal;\s*const userId = getCurrentUserId\(\);\s*await recordNightlyRun\(userId, new Date\(\)\);\s*const runs = await readNightlyRuns\(userId\);\s*const results = await degradeOverdueIdeas\(\);/.test(route) &&
+      /decayStaleMastery\(userId, new Date\(\), runs\)/.test(route) &&
+      /enforceWeeklyQuotas\(userId, new Date\(\), runs\)/.test(route)
+  );
+  check("cron: filing notes and repairing embeddings can fail without failing the job", /quietly\("notes", \(\) => sweepNotes\(userId, \{ max: 10 \}\)\)/.test(route) && /quietly\("embeddings", \(\) => repairEmbeddings\(10\)\)/.test(route));
+  check("cron: the purge counts carry their own names", /\[boonsPurged, debuffsPurged\] = await Promise\.all\(\[purgeExpiredBoons\(\), purgeExpiredDebuffs\(\)\]\)/.test(route));
   check("cron: the nightly route still runs the job first", /const results = await degradeOverdueIdeas\(\);/.test(read("src/app/api/cron/degrade/route.ts")));
   check("ledger: FORGET counts against the Domain (DEFAULT_SINK)", /FORGET: "DOMAIN"/.test(read("src/lib/activity.ts")));
 }
 
-console.log(`\nforgetting-check: ${passed} passed, ${failed} failed`);
-if (failed > 0) process.exit(1);
+// ── Only nights the job ran count (nightly-runs.ts) ─────────────────────────
+const DAY = 86_400_000;
+const after = (from: Date, days: number) => new Date(from.getTime() + days * DAY);
+{
+  const due = new Date("2026-03-01T15:00:00Z");
+  const night = (n: number) => new Date(Date.UTC(2026, 2, 1 + n));
+  const nights = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => night(from + i));
+  check(
+    "runs: with the job running every night, the days that count are the calendar's, at any hour",
+    Array.from({ length: 400 }, (_, i) => i / 3).every((o) => {
+      const now = after(due, o);
+      const runs = nights(1, 500).filter((r) => r <= now);
+      return reachableDays(due, now, runs) === daysOverdueOf(due, now) && countedDueDate(due, now, runs) === due;
+    })
+  );
+  const back = night(57);
+  check("runs: 56 days with no run, then one: 2 days count, and no level from L2 to L20 is lost", reachableDays(due, back, [back]) === 2 && Array.from({ length: MAX_LEVEL }, (_, i) => i + 1).every((L) => levelsForgotten(L, 2) === 0 && levelsForgotten(L, 2, 0, 0.6) === 0));
+  const gaps = [...nights(1, 5), ...nights(30, 34), ...nights(60, 60)];
+  check("runs: two gaps: 11 runs over 59 days count 12 days", reachableDays(due, night(60), gaps) === 12 && countedDueDate(due, night(60), gaps).getTime() === night(48).getTime());
+  check("runs: a card not due counts nothing; unknown runs (null) read the calendar", reachableDays(after(back, 3), back, [back]) === 0 && reachableDays(due, back, null) === daysOverdueOf(due, back) && countedDueDate(due, back, null) === due);
+
+  check("idle points: days with no run are not idle; absent or unknown runs read the calendar", countedIdleDays(due, back, [back]) === 2 && countedIdleDays(due, back, nights(1, 57)) === 56 && countedIdleDays(due, back) === 56 && countedIdleDays(due, back, null) === 56);
+  check("quota: a week with fewer than 4 runs is not judged", !weekJudged(nights(1, 3), night(0), night(7)) && weekJudged(nights(1, 4), night(0), night(7)) && !weekJudged([], night(0), night(7)) && weekJudged(null, night(0), night(7)));
+  check("streak: DOUBT needs the job to have run through the gap (all but two of its days); unknown runs apply none", doubtAllowed("2026-03-01", "2026-03-11", nights(2, 9)) && !doubtAllowed("2026-03-01", "2026-03-11", nights(2, 8)) && !doubtAllowed("2026-03-01", "2026-04-25", [night(55)]) && !doubtAllowed("2026-03-01", "2026-03-11", null));
+}
+
+// ── The real job and the real review path, on an in-memory database ─────────
+const USER = getCurrentUserId();
+const idea = (id: string, level: number, dueDate: Date, over: Record<string, unknown> = {}) => ({
+  id, level, dueDate, domainId: "d", isArchived: false, ease: 1, cleanStreak: 0, cycleMissed: false, failedAttempts: 0, lapseDay: null, graceEndsAt: graceEndsAt(dueDate, level), ...over,
+});
+const world = (ideas: ReturnType<typeof idea>[], totalPoints = 5000) =>
+  resetDb({ ideas, domains: [{ id: "d", name: "D", fieldId: "f", attributes: [], level: 0, totalPoints, droppedFrom: null, droppedAt: null }], fields: [{ id: "f", name: "F", attributes: [], level: 0, droppedFrom: null, droppedAt: null }] });
+const forgets = () => db.events.filter((e) => e.source === "FORGET");
+const night = async (now: Date) => {
+  await recordNightlyRun(USER, now);
+  const results = await degradeOverdueIdeas(now);
+  await recomputeAllLevels({ now });
+  return results;
+};
+/** How many jobs the last request left to after(). */
+let leftForLater = 0;
+/** Runs it as a request does, then what it left to after(). */
+const request = async <T>(run: () => Promise<T>): Promise<T> => {
+  const later: (() => Promise<void>)[] = [];
+  const inRequest = <U>(f: () => Promise<U>) => workAsyncStorage.run({ afterContext: { after: (f2: () => Promise<void>) => later.push(f2) } } as unknown as Parameters<typeof workAsyncStorage.run>[0], f);
+  try {
+    return await inRequest(run);
+  } finally {
+    leftForLater = later.length;
+    for (const f of later) await inRequest(f);
+  }
+};
+const review = (id: string, correct: boolean, now: Date) => request(() => applyReviewResult(id, correct, now));
+
+async function live(): Promise<void> {
+  const first = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()));
+  const levels = Array.from({ length: 11 }, (_, i) => i + 2);
+
+  // The live state: CRON_SECRET unset since 22 October, so nothing recorded, every card two months late.
+  const due = after(first, -60);
+  world(levels.map((L) => idea(`L${L}`, L, due)));
+  const asOnTime = planFieldLevels({ id: "f", level: 0, droppedFrom: null, domains: [{ ...(db.domains[0] as unknown as LevelingField["domains"][number]), ideas: levels.map((level) => ({ level, dueDate: first })) }] }, first);
+  Object.assign(db.domains[0], { level: asOnTime.domainLevels.get("d") });
+  Object.assign(db.fields[0], { level: asOnTime.fieldLevel });
+  const oldFirstNight = levels.reduce((n, L) => n + levelsForgotten(L, 60), 0);
+  const results = await night(first);
+  check(
+    `outage: L2 to L12, 60 days overdue, no run ever recorded: the first run takes no level, no point and no Domain or Field level (by the calendar it took ${oldFirstNight} levels)`,
+    oldFirstNight > 0 && results.length === 0 && forgets().length === 0 && db.domains[0].totalPoints === 5000 && db.domains[0].level === asOnTime.domainLevels.get("d") && db.domains[0].droppedAt === null && db.fields[0].level === asOnTime.fieldLevel && db.fields[0].droppedAt === null,
+    JSON.stringify({ results, domain: db.domains[0], field: db.fields[0] })
+  );
+  check("outage: a second call the same day records no second run", (await night(new Date(first.getTime() + 60_000))).length === 0 && (await readNightlyRuns(USER)).length === 1);
+
+  // Then 30 nights in all. Each night the world must be what it would be had every card fallen due 2 days before the
+  // first run: the two months before it never appear.
+  const wrong: string[] = [];
+  for (let n = 1; n <= 30; n++) {
+    const now = after(first, n - 1);
+    if (n > 1) await night(now);
+    const start = after(first, -2);
+    for (const L of levels) {
+      const want = L - levelsForgotten(L, n + 1);
+      const have = db.ideas.find((i) => i.id === `L${L}`)!.level;
+      if (have !== want) wrong.push(`night ${n}: L${L} is ${have}, not ${want}`);
+    }
+    const twin = planFieldLevels({ id: "f", level: 0, droppedFrom: null, domains: [{ id: "d", level: 0, droppedFrom: null, totalPoints: db.domains[0].totalPoints as number, ideas: db.ideas.map((i) => ({ level: i.level as number, dueDate: start })) }] }, now);
+    if (db.domains[0].level !== twin.domainLevels.get("d") || db.fields[0].level !== twin.fieldLevel) wrong.push(`night ${n}: Domain ${db.domains[0].level}, not ${twin.domainLevels.get("d")}`);
+  }
+  const lost = levels.map((L) => L - (db.ideas.find((i) => i.id === `L${L}`)!.level as number));
+  const byCalendar = levels.map((L) => levelsForgotten(L, 89));
+  const paid = levels.reduce((sum, L, i) => sum + levelsLossPoints(L, L - lost[i]), 0);
+  check("outage: over 30 nights every card, Domain and Field reads as if it had fallen due 2 days before the first run", wrong.length === 0, wrong.slice(0, 4).join(" | "));
+  check("outage: …so 30 nights take exactly what 31 days take, never what 89 do", lost.every((n, i) => n === levelsForgotten(levels[i], 31) && n <= byCalendar[i]) && lost.reduce((a, b) => a + b, 0) < byCalendar.reduce((a, b) => a + b, 0) && forgets().length === lost.reduce((a, b) => a + b, 0) && near(5000 - (db.domains[0].totalPoints as number), paid, 1e-6), `${lost.join(",")} against ${byCalendar.join(",")}`);
+  console.log(`  (levels lost after 30 nights, L2 to L12: ${lost.join(" ")}; by the calendar ${byCalendar.join(" ")})`);
+
+  // A review that lands while the job runs.
+  world([idea("race", 5, after(first, -20)), idea("still", 5, after(first, -20))]);
+  for (let d = 20; d >= 1; d--) db.events.push({ userId: USER, source: "ADJUST", day: after(first, -d), occurredAt: after(first, -d), dedupeKey: `nightly:t${d}` });
+  await recordNightlyRun(USER, first);
+  db.beforeTransaction = () => {
+    db.beforeTransaction = null;
+    Object.assign(db.ideas.find((i) => i.id === "race")!, { level: 6, dueDate: after(first, 18) });
+  };
+  const raced = await degradeOverdueIdeas(first);
+  const race = db.ideas.find((i) => i.id === "race")!;
+  check("race: a card reviewed while the job runs keeps its review: no level, row or point taken; the next card is still judged", race.level === 6 && !forgets().some((e) => e.sourceId === "race") && raced.map((r) => r.ideaId).join() === "still" && near(5000 - (db.domains[0].totalPoints as number), levelsLossPoints(5, db.ideas[1].level as number)), JSON.stringify(raced));
+
+  // Give-back: nights running normally since the card fell due.
+  const fall = async (level: number, days: number) => {
+    world([idea("c", level, after(first, -days))]);
+    for (let d = days; d >= 0; d--) await night(after(first, -d));
+    return { level: db.ideas[0].level as number, points: db.domains[0].totalPoints as number, took: -forgets().reduce((n, e) => n + (e.xp as number), 0) };
+  };
+  const now = new Date(first.getTime() + 3_600_000);
+  const fell = await fall(5, 70);
+  const right = await review("c", true, now);
+  const row = db.events.find((e) => String(e.dedupeKey).startsWith("remember:"));
+  check(
+    "give-back: a card the job took from L5 to L1, answered right, is judged at L5 and rises to L6; its points come back once, exactly what the FORGET rows took",
+    fell.level === 1 && right.outcome === "advanced" && right.restored === 4 && right.previousLevel === 5 && right.newLevel === 6 && db.ideas[0].level === 6 && near(row?.xp as number, fell.took) && near(fell.took, levelsLossPoints(5, 1)) && near(db.domains[0].totalPoints as number, 5000 + right.pointsAwarded, 1e-6) && near(right.domain.totalPoints.after, 5000 + right.pointsAwarded, 1e-6) && right.payout.base === reviewPayout(5).base,
+    JSON.stringify({ fell, right, row })
+  );
+  check("give-back: its row is a correction, never a day's work", row?.source === "ADJUST" && row.sink === "DOMAIN" && row.countsForStreak === false && row.detail === "remembered · L1 → L5");
+
+  await fall(5, 70);
+  const miss = await review("c", false, now);
+  check("give-back: a miss gives nothing back", miss.outcome === "degraded" && db.ideas[0].level === 1 && !db.events.some((e) => String(e.dedupeKey).startsWith("remember:")) && near(db.domains[0].totalPoints as number, 5000 - levelsLossPoints(5, 1), 1e-6), JSON.stringify(miss));
+  const relearn = await review("c", true, after(now, 0.01));
+  check("give-back: nor does the right answer after it", relearn.outcome === "advanced" && relearn.restored === undefined && db.ideas[0].level === 1);
+
+  // A miss outlives the job: neglecting a missed card pays no better than relearning it the next day.
+  const missed: string[] = [];
+  for (const [level, days] of [[3, 14], [4, 14], [5, 40], [7, 40]]) {
+    world([idea("c", level, after(first, -days))]);
+    await recordNightlyRun(USER, after(first, -days));
+    await review("c", false, after(first, -days));
+    for (let d = days - 1; d >= 0; d--) await night(after(first, -d));
+    const left = db.ideas[0].level as number;
+    const points = db.domains[0].totalPoints as number;
+    const late = await review("c", true, now);
+    if (!(left < level && late.outcome === "advanced" && late.rise.kind === "relearned" && late.restored === undefined && late.newLevel === left && near(db.domains[0].totalPoints as number, points + late.pointsAwarded, 1e-6))) missed.push(`L${level}, ${days} days: left L${left}, then ${JSON.stringify(late)}`);
+  }
+  check("give-back: a card missed, then left until the job took levels, is relearned at the level left: nothing comes back and it does not rise", missed.length === 0, missed.join(" | "));
+
+  const mastered = await fall(MASTERY_LEVEL, 140);
+  const again = await review("c", true, now);
+  check("give-back: a card that fell from mastery returns to it with no second mastery lump", mastered.level === MASTERY_LEVEL - 1 && again.outcome === "advanced" && !again.mastered && again.restored === 1 && again.newLevel === MASTERY_LEVEL && db.mastery.length === 1 && near(db.domains[0].totalPoints as number, 5000 + again.pointsAwarded, 1e-6), JSON.stringify({ mastered, again, mp: db.mastery }));
+
+  const key = (id: string, d: Date, n: number) => forgetDedupeKey(id, d, n);
+  const card = { id: "k", level: 3, dueDate: due, cycleMissed: false };
+  const keys = [key("k", due, 1), key("k", due, 2), key("k", after(due, 9), 1), key("other", due, 1)];
+  check("give-back: counts this card's keys for this due date only; none in a missed cycle; never past the top level", restoredLevelOf(card, keys) === 5 && restoredLevelOf({ ...card, cycleMissed: true }, keys) === 3 && restoredLevelOf({ ...card, level: MAX_LEVEL }, keys) === MAX_LEVEL && restoredLevelOf(card, []) === 3);
+
+  // A wrong answer counts lateness as the job does.
+  const wrongAfter = async (nights: number[]) => {
+    world([idea("c", 6, after(first, -60))]);
+    for (const d of nights) await recordNightlyRun(USER, after(first, -d));
+    return review("c", false, now);
+  };
+  const away = await wrongAfter([0]);
+  check("outage: a card 60 days late only because the job was away, answered wrong, is one strike: no level and no point", away.outcome === "strike" && db.ideas[0].level === 6 && db.ideas[0].failedAttempts === 1 && db.domains[0].totalPoints === 5000, JSON.stringify(away));
+  const ran = await wrongAfter(Array.from({ length: 60 }, (_, i) => 59 - i));
+  check("…and with the job running every night the same answer costs the level, as before", ran.outcome === "degraded" && db.ideas[0].level === 5 && near(db.domains[0].totalPoints as number, 5000 - levelLossPoints(6), 1e-6), JSON.stringify(ran));
+  const differs: string[] = [];
+  for (const hour of [0, 3, 9, 15, 23.9]) for (const L of [1, 2, 4, 5, 8, 12, 20]) for (const cycleMissed of [false, true]) {
+    const d = new Date(Date.UTC(2026, 2, 1) + hour * 3_600_000);
+    const c = { lapseDay: null, failedAttempts: 0, dueDate: d, cycleMissed, graceEndsAt: graceEndsAt(d, L) };
+    for (let o = -1; o < 260; o += 0.37) {
+      const at = after(d, o);
+      const every = Array.from({ length: 400 }, (_, i) => new Date(Date.UTC(2026, 1, 1 + i))).filter((r) => r <= at);
+      if (missKindOf(c, at, 3, every) !== missKindOf(c, at, 3)) differs.push(`L${L} due ${hour}h, ${o.toFixed(2)} days`);
+    }
+  }
+  check("a wrong answer with the job running every night is judged exactly as by the calendar, at any level and hour", differs.length === 0, differs.slice(0, 4).join(" | "));
+  const longLate = { lapseDay: null, failedAttempts: 0, dueDate: due, cycleMissed: false, graceEndsAt: graceEndsAt(due, 6) };
+  check("a wrong answer: no recorded run is no lateness; null reads the calendar", missKindOf(longLate, now, 3, []) === "lapse" && missKindOf(longLate, now, 3, null) === "degrade");
+
+  // One key, one change to the card, ever: the real reviewCard and submitReview.
+  const real = new Date();
+  const text = { questionType: "SHORT", question: "Q", answer: "A", corePremise: null, answerCaseSensitive: false, createdAt: after(real, -90) };
+  const asked = async (over: Record<string, unknown> = {}) => {
+    world([idea("c", 6, after(real, -0.5), { ...text, ...over })]);
+    await recordNightlyRun(USER, real);
+  };
+  const notYet = (answerKey: string) => request(() => reviewCard({ ideaId: "c", answerKey, self: "not-yet" }));
+  const state = () => JSON.stringify({ card: db.ideas[0], points: db.domains[0].totalPoints, rows: db.events.filter((e) => e.source === "REVIEW").map((e) => [e.detail, e.dedupeKey, e.xp]) });
+  const rows = () => db.events.filter((e) => e.source === "REVIEW");
+  /** The card as it stands once a life day has passed since its miss. */
+  const nextDay = () => Object.assign(db.ideas[0], { lapseDay: dateColumn(dayKeyOf(after(real, -1))), dueDate: after(real, -0.01) });
+
+  for (const [name, over, outcome] of [["a strike", {}, "strike"], ["a lost level", { failedAttempts: 1 }, "degraded"]] as const) {
+    await asked(over);
+    const sent = await notYet("key-1");
+    const kept = rows()[0] as { receipt?: { v?: string }; dedupeKey?: string } | undefined;
+    const landed = sent.ok && sent.value.outcome.outcome === outcome && rows().length === 1 && kept?.dedupeKey === "review:self:key-1" && kept.receipt?.v === "review-miss/1";
+    const sameDay = state();
+    const again = await notYet("key-1");
+    const held = JSON.stringify(again) === '{"ok":false,"code":"recorded","passed":false}' && state() === sameDay;
+    nextDay();
+    const before = state();
+    const later = await notYet("key-1");
+    check(`one key: ${name}, sent again the same day and the next day, is 'recorded' as a miss, changes nothing and counts as no activity`, landed && held && JSON.stringify(later) === JSON.stringify(again) && state() === before && leftForLater === 0, JSON.stringify({ sent, again, later }));
+    const phone = await request(() => submitReview({ ideaId: "c", userAnswer: "wrong", answerKey: "self:key-1" })).then(() => null, (err: { code?: string }) => err.code);
+    check(`one key: …and submitReview, which the phone calls, refuses it as the ledger's duplicate (${name})`, phone === "P2002" && state() === before, String(phone));
+
+    await asked(over);
+    const both = await Promise.all([notYet("key-2"), notYet("key-2")]);
+    check(`one key: ${name} sent twice at once lands once`, both.filter((r) => r.ok).length === 1 && both.some((r) => !r.ok && r.code === "recorded" && r.passed === false) && rows().length === 1 && db.ideas[0].ease === 0.85 && db.ideas[0].level === (outcome === "degraded" ? 5 : 6), JSON.stringify({ both, card: db.ideas[0] }));
+  }
+
+  // The transaction itself, past every look-up: both sends read the card before either wrote.
+  const progression = await loadProgressionFresh(USER, real);
+  const ward = { code: "w", name: "Ward", effect: { kind: "DEGRADATION_WARD", weeklyCharges: 5 } } as unknown as (typeof progression.fullActiveSkills)[number];
+  for (const [outcome, over, skills] of [["strike", {}, []], ["degraded", { failedAttempts: 1 }, []], ["shielded", { failedAttempts: 1 }, [ward]]] as const) {
+    await asked(over);
+    const preload = { idea: await readReviewIdea("c"), progression: { ...progression, fullActiveSkills: [...skills] }, runs: [] };
+    const miss = () => request(() => applyReviewResult("c", false, real, 0, preload, "key-3"));
+    const one = await miss();
+    nextDay();
+    const before = state();
+    const two = await miss().then(() => "landed", (err: { code?: string }) => err.code);
+    check(`one key: a ${outcome} miss and its row are one write: a second send that read the card first is taken back whole`, one.outcome === outcome && two === "P2002" && state() === before && rows().length === 1, JSON.stringify({ one, two }));
+  }
+
+  await asked({ dueDate: after(real, -60), graceEndsAt: graceEndsAt(after(real, -60), 6) });
+  for (let d = 60; d >= 1; d--) await recordNightlyRun(USER, after(real, -d));
+  const lateMiss = await notYet("key-8");
+  check("review: the runs reach a wrong answer through the action: 60 days late with the job running costs the level", lateMiss.ok && lateMiss.value.outcome.outcome === "degraded" && db.ideas[0].level === 5, JSON.stringify(lateMiss));
+
+  await asked();
+  const got = () => request(() => reviewCard({ ideaId: "c", answerKey: "key-4", self: "got" }));
+  const pass = await got();
+  const passedState = state();
+  const passAgain = await got();
+  check("one key: a pass sent again is 'recorded' as a pass, not 'not-due', and pays once", pass.ok && JSON.stringify(passAgain) === '{"ok":false,"code":"recorded","passed":true}' && state() === passedState, JSON.stringify(passAgain));
+
+  await asked();
+  await notYet("key-5");
+  const retry = await notYet("key-6");
+  const twoRows = rows().map((e) => e.detail).join();
+  const retryAgain = await notYet("key-6");
+  check("one key: the day's retry under its own key is a retry, never mistaken for a repeat; its row lands once", retry.ok && retry.value.outcome.outcome === "retry" && twoRows === "strike · L6,retry · L6" && !retryAgain.ok && retryAgain.code === "recorded" && retryAgain.passed === false && rows().length === 2, JSON.stringify({ retry, retryAgain, twoRows }));
+
+  await asked();
+  db.events.push({ userId: USER, source: "REVIEW", dedupeKey: "review:self:key-7", detail: null });
+  check("one key: a row that names no outcome is 'recorded' with no verdict", JSON.stringify(await notYet("key-7")) === '{"ok":false,"code":"recorded"}');
+
+  // The levels' own read, and the weekly judge.
+  const late: LevelingField = { id: "f", level: 0, droppedFrom: null, domains: [{ id: "d", level: 0, totalPoints: 1e6, droppedFrom: null, ideas: Array.from({ length: 6 }, () => ({ level: 6, dueDate: due })) }] };
+  const levelOf = (f: LevelingField) => planFieldLevels(f, first).domainLevels.get("d")!;
+  check("levels: an outage holds a Domain's level; unknown runs leave the read as it was", levelOf(countedField(late, first, [first])) > levelOf(late) && countedField(late, first, null) === late);
+  const quota = await enforceWeeklyQuotas(USER, first, [first]);
+  check("quota: the week before the first run is skipped as not_running", quota.status === "skipped" && quota.why === "not_running");
+}
+
+live()
+  .catch((err: unknown) => check("the in-memory run finished", false, err instanceof Error ? (err.stack ?? err.message) : String(err)))
+  .finally(() => {
+    console.log(`\nforgetting-check: ${passed} passed, ${failed} failed`);
+    if (failed > 0) process.exit(1);
+  });

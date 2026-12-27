@@ -8,7 +8,7 @@
  * runtime is reached (import() only), /today and /review never reaching a
  * shader slot or the runtime, and no 3D library. No DB, no browser.
  *
- * The four sections (Ideas · Tasks · Body · Places, Places since 2026-11-01): the nav model, the profile menu
+ * The four sections (Brain · Tasks · Body · Places, Places since 2026-11-01): the nav model, the profile menu
  * (Character, Skills, Emblems, Loadout, Mall, Moments, Stats, Settings, out of
  * the tabs; /skills labelled Emblems since blueprint P2, D6; /you/skills, the
  * real skills, since P5; /you/mall, the rewards priced in credits, since P18),
@@ -78,6 +78,9 @@ import {
 } from "../src/lib/materials";
 import { hashSeed, motionLevel, play, seededRandom } from "../src/lib/motion";
 import { chime, closeRun, enqueue, hasChimed, nextIndex, openRun, queueState, registerPresenter, subscribeLog } from "../src/lib/celebrate";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { StarInput } from "../src/components/places/StarInput";
 import { buttonClass } from "../src/components/ui/Button";
 import { TEXT_FLOOR_PX, crestNumeralUnits } from "../src/components/ui/Crest";
 import { phraseMatches } from "../src/components/ui/TypedConfirm";
@@ -111,11 +114,12 @@ function checkPending(name: string, problems: string[], pending: Record<string, 
 }
 const eq = (name: string, got: unknown, want: unknown) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
 
-// ── nav: Ideas · Tasks · + · Body · Places, and the profile menu out of the tabs ────
+// ── nav: Brain · Tasks · + · Body · Places, and the profile menu out of the tabs ────
 // Re-pinned on purpose for Places (the user's request of 2026-11-01, "a completely different tab (outside of idea, body,
 // task)"): a fourth section after Body, /places, with the pin icon.
-eq("nav: exactly four sections, in order: Ideas, Tasks, Body, Places", SECTIONS.map((s) => [s.id, s.label, s.href]), [
-  ["ideas", "Ideas", "/review"],
+// Second brain (2026-12-27): the section that was Ideas is Brain, on /library; its id stays "ideas".
+eq("nav: exactly four sections, in order: Brain, Tasks, Body, Places", SECTIONS.map((s) => [s.id, s.label, s.href]), [
+  ["ideas", "Brain", "/library"],
   ["tasks", "Tasks", "/today"],
   ["body", "Body", "/train"],
   ["places", "Places", "/places"],
@@ -139,10 +143,10 @@ eq("nav: the Places titles from the path (no ShellTitle swap): Visits, Check in,
   { eyebrow: "Places", title: "Edit visit" },
 ]);
 eq("nav: the Places fixtures page is in the dev strip, titled from the path", [DEV_STYLE_PAGES.find((p) => p.href === "/dev/style/places")?.label ?? null, titleFor("/dev/style/places").title], ["Places fixtures", "Places fixtures"]);
-eq("nav: Ideas' sub-pages: Review, Library, New idea, Roadmap, Fields & Domains", sectionById("ideas").subs.map((s) => [s.label, s.href, s.also ?? []]), [
+eq("nav: Brain's sub-pages: Brain, Review, Write a card, Roadmap, Fields & Domains", sectionById("ideas").subs.map((s) => [s.label, s.href, s.also ?? []]), [
+  ["Brain", "/library", []],
   ["Review", "/review", ["/workspace"]],
-  ["Library", "/library", []],
-  ["New idea", "/add", []],
+  ["Write a card", "/add", []],
   ["Roadmap", "/you/roadmap", []],
   ["Fields & Domains", "/structure", ["/taxonomy"]],
 ]);
@@ -180,7 +184,7 @@ eq("nav: the profile menu: Character, Skills, Emblems, Loadout, Mall, Moments, S
 check("nav: sectionById('you') is the profile menu (YouTabs reads it on compact)", sectionById("you") === PROFILE);
 eq("nav: /today, /today/week, /today/habits, /today/rules are Tasks", ["/today", "/today/week", "/today/habits", "/today/rules"].map(sectionOf), ["tasks", "tasks", "tasks", "tasks"]);
 eq(
-  "nav: /review, /workspace, /library/x, /add, /structure, /taxonomy, /you/roadmap, /you/roadmap/new are Ideas",
+  "nav: /review, /workspace, /library/x, /add, /structure, /taxonomy, /you/roadmap, /you/roadmap/new are Brain's",
   ["/review", "/workspace", "/library/abc", "/add", "/structure", "/taxonomy", "/you/roadmap", "/you/roadmap/new"].map(sectionOf),
   ["ideas", "ideas", "ideas", "ideas", "ideas", "ideas", "ideas", "ideas"]
 );
@@ -224,9 +228,10 @@ eq("nav: under /today/work/<id>/orders the work tab stays the current tab, on Ta
 ]);
 eq("nav: /today/week title", titleFor("/today/week"), { eyebrow: "Tasks", title: "Weekly review" });
 eq("nav: /today/habits title (from the path: no ShellTitle swap)", titleFor("/today/habits"), { eyebrow: "Tasks", title: "Habits" });
-eq("nav: /add title", titleFor("/add"), { eyebrow: "Ideas", title: "New idea" });
-eq("nav: /library/[id] title", titleFor("/library/xyz"), { eyebrow: "Ideas", title: "Idea" });
-eq("nav: /structure title", titleFor("/structure"), { eyebrow: "Ideas", title: "Fields & Domains" });
+eq("nav: /library is titled once, 'Brain' (never 'Brain · Brain')", titleFor("/library"), { eyebrow: null, title: "Brain" });
+eq("nav: /add title", titleFor("/add"), { eyebrow: "Brain", title: "Write a card" });
+eq("nav: /library/[id] title", titleFor("/library/xyz"), { eyebrow: "Brain", title: "Idea" });
+eq("nav: /structure title", titleFor("/structure"), { eyebrow: "Brain", title: "Fields & Domains" });
 eq("nav: /train, /train/exercise and /train/mind titles", [titleFor("/train"), titleFor("/train/exercise"), titleFor("/train/mind")], [
   { eyebrow: "Body", title: "This week" },
   { eyebrow: "Body", title: "Exercise" },
@@ -303,7 +308,7 @@ check(
 // ── the '+' adapts: the section's capture mode ─────────────────────────────
 {
   eq(
-    "capture mode: Ideas starts an idea, Body a weigh-in, Tasks, Places, the profile and anything else a task",
+    "capture mode: Brain starts an idea, Body a weigh-in, Tasks, Places, the profile and anything else a task",
     ["/review", "/library/abc", "/add", "/you/roadmap", "/structure", "/today", "/today/week", "/train", "/train/exercise", "/places", "/places/new", "/you", "/settings", "/dev/style", "/nowhere"].map(captureModeOf),
     ["idea", "idea", "idea", "idea", "idea", "task", "task", "body", "body", "task", "task", "task", "task", "task", "task"]
   );
@@ -331,21 +336,21 @@ check(
   const navProblems: string[] = [];
   if (labels.join(", ") !== want.join(", ")) navProblems.push(`profile rows read "${labels.join(", ")}"`);
   const roadmapSub = sectionById("ideas").subs.find((s) => s.label === "Roadmap");
-  if (!roadmapSub) navProblems.push("Ideas has no Roadmap sub");
+  if (!roadmapSub) navProblems.push("Brain has no Roadmap sub");
   else if (roadmapSub.href !== "/you/roadmap") navProblems.push(`the Roadmap sub links to ${roadmapSub.href}`);
   const title = (p: string) => {
     const t = titleFor(p);
     return `${t.eyebrow ?? ""} · ${t.title}`;
   };
-  if (title("/you/roadmap") !== "Ideas · Roadmap") navProblems.push(`/you/roadmap is titled "${title("/you/roadmap")}"`);
-  if (title("/you/roadmap/new") !== "Ideas · Set an aim") navProblems.push(`/you/roadmap/new is titled "${title("/you/roadmap/new")}"`);
+  if (title("/you/roadmap") !== "Brain · Roadmap") navProblems.push(`/you/roadmap is titled "${title("/you/roadmap")}"`);
+  if (title("/you/roadmap/new") !== "Brain · Set an aim") navProblems.push(`/you/roadmap/new is titled "${title("/you/roadmap/new")}"`);
   if (activeSub("/you/roadmap/new") !== "/you/roadmap") navProblems.push(`/you/roadmap/new lights ${activeSub("/you/roadmap/new")}`);
   if (activeSub("/you/roadmap") !== "/you/roadmap") navProblems.push(`/you/roadmap lights ${activeSub("/you/roadmap")}`);
   const dev = DEV_STYLE_PAGES.find((p) => p.href === "/dev/style/roadmap");
   if (!dev) navProblems.push("no DEV_STYLE_PAGES entry for /dev/style/roadmap");
   else if (dev.label !== "Roadmap fixtures") navProblems.push(`the roadmap fixtures entry is labelled "${dev.label}"`);
   if (titleFor("/dev/style/roadmap").title !== "Roadmap fixtures") navProblems.push(`/dev/style/roadmap is titled "${titleFor("/dev/style/roadmap").title}"`);
-  checkPending("nav (roadmap): Roadmap is Ideas' sub at /you/roadmap; 'Set an aim'; the profile rows; the roadmap fixtures entry", navProblems, {});
+  checkPending("nav (roadmap): Roadmap is Brain's sub at /you/roadmap; 'Set an aim'; the profile rows; the roadmap fixtures entry", navProblems, {});
   // The settled page (/you, Character) keeps its title; Roadmap is a sub, not a section.
   eq("nav (roadmap): /you stays Character, and /you/roadmap sits in Ideas", [titleFor("/you").title, sectionOf("/you/roadmap"), sectionOf("/you/roadmap/new")], ["Character", "ideas", "ideas"]);
 
@@ -363,7 +368,7 @@ check(
   const you = strip("src/components/home/YouTabs.tsx");
   const youCss = cssRules(read("src/components/home/you.css"));
   const stripProblems: string[] = [];
-  if (!/\.scrollLeft\s*[+-]?=|\.scrollTo\(/.test(tabs) || !/\[current\]\);/.test(tabs)) stripProblems.push("SubTabs never scrolls the current tab into view");
+  if (!/\.scrollLeft\s*[+-]?=|\.scrollTo\(/.test(tabs) || !/\[current, items\.length\]\);/.test(tabs)) stripProblems.push("SubTabs never scrolls the current tab into view");
   if (/scrollIntoView\(/.test(tabs + you)) stripProblems.push("the strip scrolls with scrollIntoView (it can move the page)");
   const inlineCue = /maskImage: MASK\[fade\]/.test(tabs) && /WebkitMaskImage: MASK\[fade\]/.test(tabs) && /data-fade=\{fade \?\? undefined\}/.test(tabs);
   if (!inlineCue && !youCss.some((r) => /\.you-tabs/.test(r.selector) && /mask-image|linear-gradient/.test(r.body))) stripProblems.push("the tab strip has no scroll cue");
@@ -393,17 +398,17 @@ check(
     const css = cssRules(read("src/components/shell/chrome.css"));
     const body = (sel: string, at?: RegExp) => css.find((r) => r.selector.replace(/\s+/g, " ").trim() === sel && (at ? r.at.some((a) => at.test(a)) : !r.at.some((a) => /^@media/.test(a))))?.body ?? "";
     check("phone strip: 44 px tabs in both strips (nav.sub-tabs .tab-s)", /min-height:\s*44px/.test(body("nav.sub-tabs .tab-s")));
-    check("phone strip: the section strip keeps the page's 16 px gutter and leaves from 600 (the top bar carries the tabs there)", /padding:\s*2px 16px/.test(body("nav.sec-tabs")) && /display:\s*none/.test(body("nav.sec-tabs", /min-width:\s*600px/)));
+    check("phone strip: the section strip's words start on the page's 24 px margin (14 + the tab's 10) and it leaves from 600 (the top bar carries the tabs there)", /padding:\s*0 14px/.test(body("nav.sec-tabs")) && /display:\s*none/.test(body("nav.sec-tabs", /min-width:\s*600px/)));
     check("phone strip: the profile strip leaves from 600 too (you.css)", youCss.some((r) => r.at.some((a) => /min-width:\s*600px/.test(a)) && /\.you-tabs/.test(r.selector) && /display:\s*none/.test(r.body)));
   }
   // Re-pinned for the check-in (D23): Body's strip has three tabs (This week, Exercise, Mind). Re-pinned for Places
   // (2026-11-01): its strip has two (Visits, Check in), so it shows.
   eq(
-    "phone strip: each section's tabs, from nav.ts (Ideas 5, Tasks 4, Body 3, Places 2; all over one page, so all shown)",
+    "phone strip: each section's tabs, from nav.ts (Brain 5, Tasks 4, Body 3, Places 2; all over one page, so all shown)",
     SECTIONS.map((x) => [x.id, x.subs.length]),
     [["ideas", 5], ["tasks", 4], ["body", 3], ["places", 2]]
   );
-  check(`tabs at 344: the Ideas strip (${widthAt(sectionById("ideas").subs.map((x) => x.label))} px at least) scrolls, so its cue matters`, widthAt(sectionById("ideas").subs.map((x) => x.label)) > 312);
+  check(`tabs at 344: the Brain strip (${widthAt(sectionById("ideas").subs.map((x) => x.label))} px at least) scrolls, so its cue matters`, widthAt(sectionById("ideas").subs.map((x) => x.label)) > 312);
 }
 
 // ── the chrome's source: four tabs and the +, the profile buttons and menu ─
@@ -419,9 +424,9 @@ check(
   const tabBar = fn(chrome, "TabBar");
   const rail = fn(chrome, "Rail");
   const sidebar = fn(chrome, "Sidebar");
-  // Re-pinned for Places (2026-11-01): five cells, the + in the middle (Ideas · Tasks · + · Body · Places).
+  // Re-pinned for Places (2026-11-01): five cells, the + in the middle (Brain · Tasks · + · Body · Places).
   check(
-    "tab bar: Ideas · Tasks · + · Body · Places, and nothing else (no You tab)",
+    "tab bar: Brain · Tasks · + · Body · Places, and nothing else (no You tab)",
     /\{tab\(ideas\)\}\s*\{tab\(tasks\)\}\s*<button type="button" className="tab tab-plus"[\s\S]*?<\/button>\s*\{tab\(body\)\}\s*\{tab\(places\)\}\s*<\/nav>/.test(tabBar) && /const \[ideas, tasks, body, places\] = SECTIONS;/.test(tabBar) && !/href=\{you|href="\/you"|<Crest/.test(tabBar),
     tabBar.slice(0, 120)
   );
@@ -432,7 +437,7 @@ check(
     /<div className="sb-char">[\s\S]*?<button type="button" className="sb-me" aria-label=\{crestLabel\(c\)\} \{\.\.\.profile\}>[\s\S]*?<\/button>[\s\S]*?<Meter [\s\S]*?className="btn btn-primary btn-block sb-capture"[\s\S]*SECTIONS\.map/.test(sidebar) && !/<Link className="sb-char"/.test(sidebar)
   );
   check("sidebar: the owed pill sits on Tasks", /const owed = s\.id === "tasks" \? data\?\.owed\.count \?\? 0 : 0;/.test(sidebar));
-  check("badges: reviews due on Ideas, today's board on Tasks, Body's own count", /if \(id === "ideas"\) return data\.badges\.study;/.test(chrome) && /if \(id === "tasks"\) return data\.badges\.today;/.test(chrome) && /return data\.badges\.train;/.test(chrome));
+  check("badges: reviews due on Brain, today's board on Tasks, Body's own count", /if \(id === "ideas"\) return data\.badges\.study;/.test(chrome) && /if \(id === "tasks"\) return data\.badges\.today;/.test(chrome) && /return data\.badges\.train;/.test(chrome));
   check("top bar: the crest is a button that opens the profile menu (data-tour='you-crest'), not a link", /<button type="button" className="crest-btn" aria-label=\{crestLabel\(character\)\} data-tour="you-crest" \{\.\.\.profile\}>/.test(topbar) && !/<Link className="crest-btn"/.test(topbar));
   check("top bar: from 600 the tabs are the group's (a section's, or the profile's on a profile page; Tasks with its work tabs, nav.ts subsOf)", /const group = groupOf\(pathname\);/.test(topbar) && /items=\{subsOf\(group, tasks \? work\?\.tabs : null\)\}/.test(topbar) && /const tasks = group === "tasks";/.test(topbar));
   check("chrome: no link to /you is left in the chromes (the profile buttons open the menu)", !/href="\/you"|href=\{you\.href\}/.test(chrome + topbar));
@@ -470,8 +475,8 @@ check(
   const css = cssRules(read("src/components/shell/chrome.css"));
   const rule = (sel: string) => css.find((r) => r.selector.replace(/\s+/g, " ").trim() === sel)?.body ?? "";
   check("chrome.css: the tab bar lays out five cells (four tabs and the +), outranking components.css's .tabbar", /grid-template-columns:\s*repeat\(5, 1fr\)/.test(rule("nav.tabbar")));
-  check("chrome.css: the crest is a bare button; current on a profile page", /border:\s*0/.test(rule("button.crest-btn")) && /background:\s*var\(--raised\)/.test(rule('button.crest-btn[aria-current="true"]')));
-  check("chrome.css: the rail's profile button shows current", /background:\s*var\(--raised\)/.test(rule('.rail button.r-you[aria-current="true"]')));
+  check("chrome.css: the crest is a bare button; current on a profile page", /border:\s*0/.test(rule("button.crest-btn")) && /background:\s*var\(--tonal\)/.test(rule('button.crest-btn[aria-current="true"]')));
+  check("chrome.css: the rail's profile button shows current", /color:\s*var\(--ink-0\)/.test(rule('.rail button.r-you[aria-current="true"]')) && /font-weight:\s*600/.test(rule('.rail button.r-you[aria-current="true"]')));
   {
     // Re-pinned for Places (2026-11-01) on purpose: a fourth section pushed You (the profile menu) below a short
     // landscape phone's screen (the Fold's cover screen leaves about 350 px under Chrome's bars), so the rail scrolls
@@ -493,8 +498,8 @@ check(
   check("chrome.css: the sidebar card's button covers the card and keeps a visible focus ring", /position:\s*absolute/.test(rule(".sb-me::after")) && /inset:\s*0/.test(rule(".sb-me::after")) && /outline:\s*2px solid var\(--focus\)/.test(rule(".sb-me:focus-visible::after")) && /position:\s*relative/.test(rule(".sidebar .sb-char")));
   const row = rule(".pm-row");
   const px = (body: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s*:\\s*([\\d.]+)px`).exec(body)?.[1] ?? 0);
-  check("chrome.css: a menu row is a 48 px target with 15 px text", px(row, "min-height") >= 44 && /font:\s*600 15px/.test(row));
-  check("chrome.css: the current row is raised", /background:\s*var\(--raised\)/.test(rule('.pm-row[aria-current="page"]')));
+  check("chrome.css: a menu row is a 52 px target with 17 px text", px(row, "min-height") >= 44 && /font:\s*400 17px/.test(row));
+  check("chrome.css: the current row is ink and weight 600, no box (Calm)", /color:\s*var\(--ink-0\)/.test(rule('.pm-row[aria-current="page"]')) && /font-weight:\s*600/.test(rule('.pm-row[aria-current="page"]')) && !/background|box-shadow/.test(rule('.pm-row[aria-current="page"]')));
   const wideTabs = css.find((r) => r.selector.replace(/\s+/g, " ").trim() === '.topbar[data-group="you"] .tb-tabs' && r.at.some((a) => /min-width:\s*1280px/.test(a)));
   check(
     "chrome.css: from 1280 a profile page keeps its tabs in the top bar (the sidebar lists only the sections), marked by the header's data-group",
@@ -934,11 +939,56 @@ eq("receipt: base × factors to one decimal", receiptTotal(20, [1, 1.1, 1, 1]), 
   check("motion: both loops read --ambient-play", loops.every((l) => /animation-play-state:\s*var\(--ambient-play\)/.test(l)));
   const comp = mine.find(([f]) => f === "components.css")![1];
   const barRules = [...comp.matchAll(/(?:^|\})\s*\.(topbar|tabbar|rail|sidebar)\s*\{([^}]*)\}/g)].filter((r) => /position:\s*sticky/.test(r[2]));
-  check("bars: opaque (var(--bar)) and never backdrop-filtered", barRules.length === 4 && barRules.every((r) => /background:\s*var\(--bar\)/.test(r[2])), barRules.map((r) => r[1]).join(","));
+  check(
+    "bars: the top bar, rail and sidebar are opaque (var(--bar)); the floating pill's fill is opaque too (::after, var(--overlay)); none is backdrop-filtered",
+    barRules.length === 4 && barRules.filter((r) => r[1] !== "tabbar").every((r) => /background:\s*var\(--bar\)/.test(r[2])) &&
+      /\.tabbar::after \{[^}]*background:\s*var\(--overlay\)/.test(comp) && barRules.every((r) => !/backdrop-filter/.test(r[2])),
+    barRules.map((r) => r[1]).join(",")
+  );
+  // Calm (2026-12-27): the shared look, pinned where it is set.
+  const ruleOf = (sel: string) => cssRules(comp).filter((r) => r.selector.replace(/\s+/g, " ").trim() === sel && r.at.every((a) => a.startsWith("@layer"))).map((r) => r.body).join(";");
+  check(
+    "calm: a card draws no fill, no outline and no shadow, and a card inside a card, panel, sheet or toast does not reach past it",
+    [".card", ".panel"].every((s) => /background:\s*transparent/.test(ruleOf(s)) && /border:\s*1px solid transparent/.test(ruleOf(s)) && !/box-shadow/.test(ruleOf(s)) && /margin-inline:\s*calc\(-1 \* var\(--bleed\)\)/.test(ruleOf(s))) &&
+      /margin-inline:\s*0/.test(ruleOf(":is(.card, .panel, .sheet, .toast, .curtain) :is(.card, .panel)"))
+  );
+  check("calm: the primary button is ink, the secondary tonal with no outline, both pills", /background:\s*var\(--ink-0\)/.test(ruleOf(".btn-primary")) && /background:\s*var\(--tonal\)/.test(ruleOf(".btn-secondary")) && !/border-color/.test(ruleOf(".btn-secondary")) && /\.btn, \.btn-primary[^{]*\{[^}]*border-radius:\s*var\(--r-pill\)/.test(comp));
+  check("calm: a tab is text, its current one ink and weight 600, no box", /min-height:\s*44px/.test(ruleOf(".tab-s")) && /color:\s*var\(--ink-0\);\s*font-weight:\s*600/.test(ruleOf('.tab-s[aria-current="page"], .tab-s[aria-selected="true"]')) && !/background|box-shadow/.test(ruleOf('.tab-s[aria-current="page"], .tab-s[aria-selected="true"]')));
+  check(
+    "calm: the pill floats clear of the safe area and keeps its own room in the page, and --tabbar-h is what it covers (68 + 12)",
+    /bottom:\s*calc\(var\(--tabbar-gap\) \+ env\(safe-area-inset-bottom\)\)/.test(ruleOf(".tabbar")) && /margin:[^;]*env\(safe-area-inset-bottom\)/.test(ruleOf(".tabbar")) &&
+      /--tabbar-pill:68px; --tabbar-gap:12px;/.test(read("src/app/styles/tokens.css")) && /--tabbar-h:80px;/.test(read("src/app/styles/tokens.css"))
+  );
+  check("calm: one sans family: both display names point at --font-ui, and the layout loads no serif", /--font-display: var\(--font-ui\);\s*--font-display-italic: var\(--font-ui\);/.test(read("src/app/styles/tokens.css")) && !/Fraunces/.test(read("src/app/layout.tsx")));
+  // The focus ring needs 4 px outside a control; a strip that scrolls and a card that clips cut it, so there it is inside.
+  const tabsRow = read("src/components/shell/work-tabs.css");
+  check(
+    "calm: the focus ring of a tab, the strip's '+' and a collapsed row is drawn inside (offset -2px), where nothing clips it",
+    /outline-offset:\s*-2px/.test(ruleOf(".tab-s:focus-visible")) && /outline-offset:\s*-2px/.test(ruleOf(".collapsed:focus-visible")) && /\.tabs > \.work-add:focus-visible \{ outline-offset: -2px; \}/.test(tabsRow)
+  );
+  check("calm: a ring's count and its hidden check share one cell, so the count is centred", /grid-area:\s*1 \/ 1/.test(ruleOf(".pring .ctr > :is(.n, svg.i)")));
+  const youRule = (sel: string) => cssRules(read("src/components/home/you.css").replace(/\/\*[\s\S]*?\*\//g, "")).filter((r) => r.selector.trim() === sel).map((r) => r.body).join(";");
+  check(
+    "calm: the padded cards on Skills and Mall keep the card's side margins, so their text starts on the page's margin",
+    /margin-block:\s*0/.test(youRule(".sk-pad")) && !/(?:^|[;\s])margin(?:-inline)?:/.test(youRule(".sk-pad")) && /margin:\s*0 calc\(-1 \* var\(--bleed\)\) 10px/.test(youRule(".card.ml-pad"))
+  );
+  const noneOn = cssRules(read("src/components/places/places.css").replace(/\/\*[\s\S]*?\*\//g, "")).filter((r) => r.selector.trim() === ".pl-none:has(input:checked)").map((r) => r.body).join(";");
+  check("calm: a rating not chosen is quiet text, never a second primary button", /background:\s*transparent/.test(noneOn) && /color:\s*var\(--ink-2\)/.test(noneOn), noneOn);
+  const ratingOf = (value: number | null) => renderToStaticMarkup(createElement(StarInput, { name: "food", label: "Food", value, onChange: () => {} }));
+  check(
+    "calm: with a star set the pill reads Clear and a screen reader still hears Not rated; with none it reads Not rated",
+    /<span aria-hidden="true">Clear<\/span><span class="sr-only">Not rated<\/span>/.test(ratingOf(3)) && !/Clear/.test(ratingOf(null)) && />Not rated<\/label>/.test(ratingOf(null))
+  );
   check("bars: no backdrop-filter on any bar selector", ![...comp.matchAll(/([^{}]*)\{([^}]*)\}/g)].some((r) => /\.(topbar|tabbar|rail|sidebar)\b/.test(r[1]) && /backdrop-filter/.test(r[2])));
   const importants = mine.flatMap(([f, css]) => [...css.matchAll(/!important/g)].map(() => f));
   check("css: the only !important in styles/ is the Still rule in tokens.css", importants.length === 2 && importants.every((f) => f === "tokens.css"), importants.join(", "));
   const globals = read("src/app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const tokensSrc = read("src/app/styles/tokens.css");
+  const themeOff = ["chip", "ctl", "card", "sheet"].filter((r) => {
+    const t = new RegExp(`--r-${r}:(\\d+px)`).exec(tokensSrc)?.[1];
+    return !t || new RegExp(`--radius-${r}:\\s*(\\d+px)`).exec(globals)?.[1] !== t;
+  });
+  check("css: Tailwind's radii and display font are the tokens' own (the four radii, no serif)", themeOff.length === 0 && !/fraunces|serif;/i.test(globals.replace(/sans-serif/g, "")), themeOff.join(", "));
   check("css: no @config (tailwind.config.mts is gone)", !/@config/.test(globals) && !existsSync(join(ROOT, "tailwind.config.mts")));
   check("css: the layer order precedes @import \"tailwindcss\"", globals.indexOf(ORDER) >= 0 && globals.indexOf(ORDER) < globals.indexOf('@import "tailwindcss"'));
   const layout = read("src/app/layout.tsx");

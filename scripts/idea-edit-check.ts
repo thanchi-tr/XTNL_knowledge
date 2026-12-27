@@ -133,6 +133,24 @@ check("capitals: kept while the format stays, dropped when it changes", caseSens
   check("write: the server checks what was sent (cleanEditContent) before writing", edit.indexOf("cleanEditContent(input.content)") > 0 && edit.indexOf("cleanEditContent(input.content)") < edit.indexOf("prisma.idea.update("));
   check("write: question, answer and format are written, the format may change", /question,\s*answer,\s*questionType,/.test(data) && !/format can't change/.test(edit));
   check("write: level, due date, grace, strikes, points and Domain are never written", !/\b(level|dueDate|graceEndsAt|failedAttempts|basePoints|yieldPoints|domainId|isArchived)\b/.test(data));
+  check(
+    "write: changed words clear the title, the premise and the embedding with the edit; the same words clear nothing",
+    /const reworded = question !== existing\.question \|\| answer !== existing\.answer;/.test(edit) &&
+      /\.\.\.\(reworded \? \{ title: null, corePremise: null, atomicPrompt: null \} : \{\}\)/.test(data) &&
+      /if \(reworded\) await prisma\.\$transaction\(\[write, prisma\.\$executeRaw`UPDATE "Idea" SET embedding = NULL WHERE id = \$\{existing\.id\}`\]\);/.test(edit)
+  );
+  check(
+    "write: after the response the card is embedded and titled again, only while it still reads that way",
+    /if \(reworded\) \{[\s\S]*after\(async \(\) => \{[\s\S]*AND question = \$\{question\} AND answer = \$\{answer\}`[\s\S]*refillNodeDataLater\(existing\.id,/.test(edit) &&
+      /const unchanged = \{ id: ideaId, title: null, question: stored\.question, answer: stored\.answer \};/.test(actions)
+  );
+  check(
+    "write: a note's card is titled again without a premise, and its question is never replaced",
+    /const fromNote = existing\.corePremise \? 0 : await prisma\.taskTemplate\.count/.test(edit) &&
+      /refillNodeDataLater\(existing\.id, existing\.domain\.field\.name, contentText, \{ question, answer \}, fromNote > 0\);/.test(edit) &&
+      /corePremise: fromNote \? null : node\.corePremise,/.test(actions) &&
+      !/cardFrontOf/.test(actions.slice(actions.indexOf("function refillNodeDataLater"), actions.indexOf("async function goalTopicDomainsOf")))
+  );
   check("write: no points, no ledger row, no dedup", !/recordActivity|recordIdeaCreated|totalPoints|analyzeCandidate|recalculateLeveling/.test(edit));
   const form = read("src/components/AddIdeaForm.tsx");
   check("add form: builds its content with the same rules (contentOfAddState)", /return contentOfAddState\(content\);/.test(form));

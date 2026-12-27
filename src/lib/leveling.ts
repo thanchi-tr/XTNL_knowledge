@@ -3,6 +3,7 @@ import { prisma } from "./prisma";
 import { invalidate } from "./cache";
 import { planFieldLevels, type FieldLevelPlan, type LevelingField } from "./forgetting";
 import { loadModifiers } from "./skill-effects";
+import { countedDueDate, loadNightlyRuns } from "./nightly-runs";
 import { getCurrentUserId } from "./user";
 
 /**
@@ -18,6 +19,10 @@ import { getCurrentUserId } from "./user";
  * (recomputeAllLevels) both recompute; a stored level that falls records
  * where it fell from and when (droppedFrom, droppedAt: the Library and the
  * bell say "fell to L3"), and a rise back to that level clears it.
+ *
+ * Only nights the nightly job ran count as time (nightly-runs.ts): every read
+ * here moves each due date later by the days that do not count, so an outage
+ * lowers nothing.
  */
 
 /** The Ideas a level reads: not archived (they have stopped being recalled), with what their retention needs (the ease scales its curve). */
@@ -45,6 +50,15 @@ async function graceExtraOf(opts: LevelingOptions | undefined): Promise<number> 
   }
 }
 
+/** A Field whose Ideas' due dates leave out the days the nightly job did not run (unknown runs: as stored). */
+export function countedField(field: LevelingField, now: Date, runs: readonly Date[] | null): LevelingField {
+  if (runs === null) return field;
+  return {
+    ...field,
+    domains: field.domains.map((d) => ({ ...d, ideas: d.ideas.map((i) => ({ ...i, dueDate: countedDueDate(i.dueDate, now, runs) })) })),
+  };
+}
+
 /** The writes a plan needs: each changed Domain and the Field, with their drop records. */
 function writesOf(plan: FieldLevelPlan): Prisma.PrismaPromise<unknown>[] {
   const ops: Prisma.PrismaPromise<unknown>[] = plan.domainWrites.map((w) =>
@@ -64,15 +78,16 @@ export async function recalculateLeveling(
   const now = opts?.now ?? new Date();
   // The Domain's whole Field in one joined read: every sibling's level is recomputed from its own points and Ideas,
   // never read from its stored column (a stale stored level is how 30 empty Domains once read as Field level 30).
-  const [domain, graceExtra] = await Promise.all([
+  const [domain, graceExtra, runs] = await Promise.all([
     prisma.domain.findUniqueOrThrow({
       where: { id: domainId },
       relationLoadStrategy: "join",
       select: { field: { select: LEVELING_FIELD } },
     }),
     graceExtraOf(opts),
+    loadNightlyRuns(getCurrentUserId()),
   ]);
-  const plan = planFieldLevels(domain.field as LevelingField, now, graceExtra);
+  const plan = planFieldLevels(countedField(domain.field as LevelingField, now, runs), now, graceExtra);
   const ops = writesOf(plan);
   if (ops.length > 0) await prisma.$transaction(ops);
 
@@ -96,7 +111,7 @@ const RECOMPUTE_BATCH = 25;
  */
 export async function recomputeAllLevels(opts?: LevelingOptions): Promise<{ fields: number; domainsChanged: number; fieldsChanged: number; drops: number }> {
   const now = opts?.now ?? new Date();
-  const graceExtra = await graceExtraOf(opts);
+  const [graceExtra, runs] = await Promise.all([graceExtraOf(opts), loadNightlyRuns(getCurrentUserId())]);
   const ids = (await prisma.field.findMany({ select: { id: true }, orderBy: { id: "asc" } })).map((f) => f.id);
   let domainsChanged = 0;
   let fieldsChanged = 0;
@@ -105,7 +120,7 @@ export async function recomputeAllLevels(opts?: LevelingOptions): Promise<{ fiel
     const fields = await prisma.field.findMany({ where: { id: { in: ids.slice(i, i + RECOMPUTE_BATCH) } }, select: LEVELING_FIELD });
     const ops: Prisma.PrismaPromise<unknown>[] = [];
     for (const f of fields) {
-      const plan = planFieldLevels(f as LevelingField, now, graceExtra);
+      const plan = planFieldLevels(countedField(f as LevelingField, now, runs), now, graceExtra);
       domainsChanged += plan.domainWrites.length;
       fieldsChanged += plan.fieldWrite ? 1 : 0;
       drops += plan.domainWrites.filter((w) => w.drop?.droppedAt != null).length + (plan.fieldWrite?.drop?.droppedAt != null ? 1 : 0);

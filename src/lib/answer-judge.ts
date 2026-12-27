@@ -2,6 +2,7 @@ import type { QuestionType } from "@prisma/client";
 import { verifyAnswer, type ReviewAnswer } from "./verification";
 import { parseShortAnswer } from "./short-answer";
 import { judgeByMeaning, type MeaningVerdict } from "./meaning-match";
+import { contradicts } from "./opposites";
 
 /**
  * Review grading: the rules first, then — for a plain SHORT answer that
@@ -15,7 +16,9 @@ import { judgeByMeaning, type MeaningVerdict } from "./meaning-match";
  *   - the idea isn't case sensitive (an author who asked for exact capitals
  *     asked for exactness);
  *   - something was typed (letters or digits, up to 600 characters).
- * It can only turn a miss into a pass or explain the miss.
+ * It can only turn a miss into a pass or explain the miss, and it never
+ * passes an answer that says the opposite (opposites.ts): 'efferent' for
+ * 'afferent' is one letter, not one meaning.
  * XTNL_ANSWER_JUDGE=0 turns it off.
  */
 
@@ -48,5 +51,8 @@ export function gradeReview(input: ReviewGradeInput, env: Record<string, string 
   const strict = verifyAnswer(input.questionType, input.given, input.answer, { caseSensitive: input.answerCaseSensitive });
   if (strict || !judgeEligible(input, env)) return { correct: strict, judged: null };
   const verdict = judgeByMeaning(String(input.given), input.answer);
+  if (verdict.correct && contradicts(String(input.given), input.answer)) {
+    return { correct: false, judged: { correct: false, reason: "It says the opposite." } };
+  }
   return { correct: verdict.correct, judged: verdict };
 }

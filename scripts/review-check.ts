@@ -29,8 +29,15 @@
  *      breaker card follows the effects card, only with the page's prop, adds no
  *      penalty tone, and the fixtures show it at rest and in effect.
  *
+ *  10. Reveal and rate (second brain, 2026-12-27): the session's order and its
+ *      15 cards; the grade outbox (held, released, undone, sent in order,
+ *      retried, reloaded); what a rating pays; the answer side leaves the
+ *      server only through loadBacks or a result; the day under "Got it" is
+ *      the day the write sets, or no day at all.
+ *
  * Importing bosses.ts constructs a PrismaClient but never queries it.
  */
+import "./_no-model";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
@@ -92,9 +99,29 @@ import {
   sessionCardFacts,
   tallyOf,
   answerTextOf,
+  answeredOf,
+  gotLineOf,
+  notYetLineOf,
+  notYetReturns,
+  optionsShown,
   overrideLineOf,
+  questShown,
+  queueAfterOverride,
+  queueAfterRating,
+  readyOf,
+  sessionOrder,
+  sessionTallyOf,
+  SESSION_CARDS,
+  SESSION_RETURNS_MAX,
   type CardResult,
+  type Mark,
 } from "../src/components/workspace/review-model";
+import { EMPTY_OUTBOX, HOLD_MS, RETRY_MS, heldOf, nextToSend, outboxReduce, parseOutbox, waitingOf, type OutboxState } from "../src/components/workspace/grade-outbox";
+import { backLinesOf, backNotesOf, backWhyOf } from "../src/components/workspace/card-back";
+import { returnsOf, type ReturnIdea } from "../src/app/review/next-return";
+import { degradeDataOf, passPlanOf, strikeDataOf } from "../src/lib/srs";
+import { forgetDedupeKey } from "../src/lib/forgetting";
+import { dayKeyOf } from "../src/lib/life-day";
 import { TYPED_MISS, reviewFixtures } from "../src/app/dev/style/review/fixtures";
 import { displayAnswer } from "../src/lib/idea-display";
 import { verifyAnswer } from "../src/lib/verification";
@@ -448,7 +475,13 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   // 2026-10-13 (idea leveling): the miss row's qty keeps the clean streak it broke, for "I was right" (undoMissCore).
   // 2026-10-14: and its receipt keeps the state before the miss, for an exact "I was right".
   // 2026-10-21 (mobile API): an answer keyed by the app's clientId carries its key on the row (...keyed: srs.ts reviewDedupeKey).
-  check("srs: a miss writes its xp-0 REVIEW row in after(), off the answer's path", /after\(async \(\) => \{\s*if \(lateOutcome\) \{\s*await recordActivity\(userId, \{ \.\.\.reviewEvent\(ideaId, now, 0, lateOutcome\), qty: brokenStreak, receipt: missReceipt as unknown as Receipt \| null, \.\.\.keyed \}\);/.test(apply));
+  // 2026-12-27: the row is written with the card, so one key changes a card once (forgetting-check runs it); a retry's stays in after().
+  check(
+    "srs: a miss writes its xp-0 REVIEW row in the card's own transaction; a retry, which changes nothing, in after()",
+    /const missRow: MissRowOf = \(outcome\) => activityOp\(userId, \{ \.\.\.reviewEvent\(ideaId, now, 0, `\$\{outcome\} · L\$\{idea\.level\}`\), qty: brokenStreak, receipt: missReceipt as unknown as Receipt, \.\.\.keyed \}\);/.test(apply) &&
+      ["strike", "degraded", "shielded"].every((o) => new RegExp(`prisma\\.\\$transaction\\(\\[prisma\\.idea\\.update\\([^\\n]*, missRow\\("${o}"\\)`).test(srs)) &&
+      /after\(async \(\) => \{\s*if \(lateOutcome\) \{\s*await recordActivity\(userId, \{ \.\.\.reviewEvent\(ideaId, now, 0, lateOutcome\), qty: brokenStreak, \.\.\.keyed \}\);/.test(apply)
+  );
   check("srs: field activity and study tasks still follow every landed review", /recordFieldActivity\(userId, domainBefore\.fieldId, now\)/.test(apply) && /autoCompleteStudyTasks\(userId, now\)/.test(apply));
   check("srs: mastery is minted in the same transaction (fraction always, lump on mastery)", /ops\.push\(mintReviewFractionOp\(/.test(apply) && /ops\.push\(mintIdeaMasteryOp\(/.test(apply));
   // after() callbacks run once the answer is sent; their awaits are not on the answer's path.
@@ -459,7 +492,9 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const toApply = submit.slice(0, submit.indexOf("await applyReviewResult("));
   check("action: one read wave before grading and the write (a single Promise.all)", (toApply.match(/await /g) ?? []).length === 1 && /await Promise\.all\(\[/.test(toApply));
   // Grading is synchronous and in house (rules, then meaning-match.ts): no model call on the answer's path.
-  check("action: grading stays on the server; the answer returns only after it", /= gradeReview\(\{ questionType: idea\.questionType, answer: idea\.answer, answerCaseSensitive: idea\.answerCaseSensitive, given: input\.userAnswer \}\)/.test(submit) && submit.indexOf("gradeReview(") < submit.indexOf("expected:"));
+  // Re-worded 2026-12-27: gradeReview still runs for every answer; a self-rating only replaces its verdict, and the
+  // answer side leaves the server only through loadBacks (section 10) or a result.
+  check("action: grading stays on the server (a self-rating replaces its verdict, nothing else); a result's answer returns only after it", /= gradeReview\(\{ questionType: idea\.questionType, answer: idea\.answer, answerCaseSensitive: idea\.answerCaseSensitive, given: input\.userAnswer \}\)/.test(submit) && submit.indexOf("gradeReview(") < submit.indexOf("expected:"));
   check("action: L3's detectCelebrations runs after the write and cannot fail the answer", /detectCelebrations\(before, afterSnap/.test(submit) && /\.catch\(\(\) => \[\]\)/.test(submit));
 
   // "I was right" (overrideReview): the reviewer overrides the checker on a typed miss (SHORT, LIST, CLOZE, FORMULA,
@@ -666,6 +701,130 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     "fatigue (P30): /dev/style/review shows the card at rest (142 answers) and in effect (its FATIGUED row among the penalties)",
     /<FatigueNote fatigue=\{data\.fatigue\} \/>/.test(fixtures) && /<FatigueNote fatigue=\{data\.fatigued\.fatigue\} \/>/.test(fixtures) && fx.fatigue.answers === 142 && fx.fatigue.until === null && fx.fatigued.fatigue.until !== null && fx.fatigued.penalty.kind === "FATIGUED"
   );
+}
+
+// ── 10. Reveal and rate (2026-12-27) ────────────────────────────────────────
+{
+  // The session's order.
+  const card = (id: string, level: number, overdueDays = 0) => ({ id, level, overdueDays });
+  const old = Array.from({ length: 20 }, (_, i) => card(`o${String(i).padStart(2, "0")}`, 2 + (i % 7), i));
+  const fresh = Array.from({ length: 9 }, (_, i) => card(`n${i}`, 1, i));
+  const all = [...fresh, ...old];
+  const order = sessionOrder(all, "2026-12-27:ALL");
+  const batch = (k: number) => order.slice(k * SESSION_CARDS, (k + 1) * SESSION_CARDS);
+  const ones = (cards: { level: number }[]) => cards.filter((c) => c.level === 1).length;
+  check("session: 15 cards, the quest's size", SESSION_CARDS === 15 && SESSION_CARDS === REVIEW_QUEST_CARDS);
+  check("session order: the same day gives the same order, another day another", eq(order, sessionOrder([...all].reverse(), "2026-12-27:ALL")) && !eq(order, sessionOrder(all, "2026-12-28:ALL")));
+  check("session order: every card once", order.length === all.length && new Set(order.map((c) => c.id)).size === all.length);
+  check("session order: the first session is 12 older cards and 3 level-1 cards", ones(batch(0)) === 3 && batch(0).length === 15);
+  const top12 = [...old].sort((a, b) => b.level - a.level || b.overdueDays - a.overdueDays || (a.id < b.id ? -1 : 1)).slice(0, 12);
+  check("session order: its older cards are the highest levels, then the longest overdue", eq(batch(0).filter((c) => c.level > 1).map((c) => c.id).sort(), top12.map((c) => c.id).sort()));
+  check("session order: either side fills in when the other is short", ones(batch(1)) === 6 && batch(1).length === 14 && sessionOrder(fresh, "x").length === 9 && sessionOrder(old, "x").length === 20 && ones(sessionOrder([...old.slice(0, 2), ...fresh], "x").slice(0, 11)) === 9);
+  check("hub: '15 ready' and what waits behind it, never the backlog's size first", eq(readyOf(55), { ready: 15, later: 40 }) && eq(readyOf(4), { ready: 4, later: 0 }) && eq(readyOf(0), { ready: 0, later: 0 }));
+
+  // The grade outbox.
+  const grade = (key: string, ideaId = key, self: "got" | "not-yet" = "got") => ({ key, ideaId, self });
+  const rate = (s: OutboxState, key: string, now = 0, hold = true, ideaId = key) => outboxReduce(s, { type: "rate", grade: grade(key, ideaId), now, hold });
+  let s = rate(EMPTY_OUTBOX, "a", 1000);
+  check("outbox: a rating is held, and nothing is sent while it is", heldOf(s)?.key === "a" && nextToSend(s, 1000) === null && waitingOf(s) === 0 && HOLD_MS === 4000);
+  check("outbox: Undo drops the held rating, with nothing sent", outboxReduce(s, { type: "undo" }).items.length === 0);
+  s = rate(s, "b", 2000);
+  check("outbox: the next rating lets the last one go", heldOf(s)?.key === "b" && nextToSend(s, 2000)?.key === "a" && outboxReduce(s, { type: "undo" }).items.map((g) => g.key).join() === "a");
+  s = outboxReduce(s, { type: "release" });
+  check("outbox: the timer, a page hide or the run's end lets the held one go; the last card is never held", heldOf(s) === null && waitingOf(s) === 2 && heldOf(rate(EMPTY_OUTBOX, "z", 0, false)) === null);
+  const a1 = outboxReduce(s, { type: "unavailable", key: "a", now: 0 });
+  const a2 = outboxReduce(a1, { type: "unavailable", key: "a", now: 0 });
+  const a3 = outboxReduce(a2, { type: "unavailable", key: "a", now: 0 });
+  const a4 = outboxReduce(a3, { type: "unavailable", key: "a", now: 0 });
+  check("outbox: no reply waits 2 s, 10 s, then every 60 s, and keeps the rating", eq(RETRY_MS, [2000, 10_000, 60_000]) && eq([a1, a2, a3, a4].map((x) => x.waitUntil), [2000, 10_000, 60_000, 60_000]) && a4.items.length === 2);
+  check("outbox: sent in order, not before the wait is over, and at once when back online", nextToSend(a1, 1999) === null && nextToSend(a1, 2000)?.key === "a" && nextToSend(outboxReduce(a4, { type: "wake" }), 0) !== null);
+  check("outbox: one that keeps being refused steps behind the others, and never past the same idea's own", nextToSend(a3, 60_000)?.key === "b" && nextToSend({ ...a3, items: a3.items.map((g) => ({ ...g, ideaId: "same" })) }, 60_000)?.key === "a");
+  const done = outboxReduce(a2, { type: "settled", key: "a" });
+  check("outbox: a reply (saved, saved before, not due or gone) takes it out and ends the wait", eq(done.items.map((g) => g.key), ["b"]) && done.waitUntil === 0 && done.fails === 0);
+  const back = outboxReduce(EMPTY_OUTBOX, { type: "load", items: parseOutbox(JSON.stringify([...rate(EMPTY_OUTBOX, "k1").items, { bad: 1 }, null])) });
+  check("outbox: a reload sends what was left, the held one too; a broken store reads as empty", eq(back.items.map((g) => [g.key, g.held]), [["k1", false]]) && nextToSend(back, 0)?.key === "k1" && parseOutbox("{").length === 0 && parseOutbox(null).length === 0);
+  const hook = code(read("src/components/workspace/use-grade-outbox.ts"));
+  check(
+    "outbox: every other code leaves it silently, and only 'unavailable' (or no reply) is kept",
+    /!reply\.ok && reply\.code === "unavailable" \? \{ type: "unavailable"/.test(hook) && /: \{ type: "settled", key: g\.key \}/.test(hook) && /addEventListener\("pagehide", releaseGrades\)/.test(hook) && /addEventListener\("online", wake\)/.test(hook)
+  );
+
+  // The run's marks.
+  const fx = reviewFixtures();
+  const c = fx.recall.cards[0];
+  const m = (correct: boolean, i: number, cardId = c.id): Mark => ({ cardId, correct, key: `k${i}` });
+  const misses = Array.from({ length: SESSION_RETURNS_MAX + 1 }, (_, i) => m(false, i));
+  check("rating: Not yet brings the card back at the end, up to three times; Got it never", queueAfterRating([c], misses.slice(0, 1), c, false).length === 2 && queueAfterRating([c], misses, c, false).length === 1 && queueAfterRating([c], [m(true, 0)], c, true).length === 1);
+  check("rating: the button says which ('Again at the end', then 'Back tomorrow')", notYetReturns([], c.id) && notYetReturns(misses.slice(0, 2), c.id) && !notYetReturns(misses.slice(0, 3), c.id) && notYetLineOf(true) === "Again at the end" && notYetLineOf(false) === "Back tomorrow");
+  const twoCards = [c, fx.recall.cards[1]];
+  check("undo: taking a Not yet back takes its return out of the queue", eq(queueAfterOverride(queueAfterRating(twoCards, [m(false, 0)], c, false), 0, c.id), twoCards));
+  const t = sessionTallyOf([], [m(true, 0, "x"), m(false, 1, "y"), m(true, 2, "y"), { ...m(true, 3, "z"), unsure: true }]);
+  check("recap: the counts read the marks, so a rating still saving is counted; one saved before is not claimed", t.cards === 2 && t.firstTry === 1 && t.relearned === 1 && t.notYet === 0);
+  check("quest: never behind the cards answered here", questShown({ done: 3, target: 15 }, [], [m(true, 0), m(true, 1)]).done === 5 && answeredOf([m(true, 0)])[0].card.id === c.id);
+
+  // Multiple choice: the same options, in the day's own order.
+  const opts = ["a", "b", "c", "d", "e"];
+  const shown = optionsShown(opts, "idea1", "2026-12-27");
+  check("options: the same set, stable for the card and the day, moved by either", eq([...shown].sort(), opts) && eq(shown, optionsShown(opts, "idea1", "2026-12-27")) && ["2026-12-28", "2026-12-29", "2026-12-30"].some((d) => !eq(shown, optionsShown(opts, "idea1", d))));
+  const runner = code(read("src/components/workspace/ReviewRunner.tsx"));
+  const session = code(read("src/components/workspace/SessionCard.tsx"));
+  check("options: the buttons and the number keys read the one order", /optionsShown\(multiOptionsOf\(card\), card\.id, today\)/.test(runner) && /optionsShown\(multiOptionsOf\(card\), card\.id, today\)/.test(session));
+
+  // The answer side.
+  check("back: a plain answer keeps its line breaks; a cloze, an order and a list are lines; one line is not a list", backLinesOf("SHORT", "q", "one\ntwo").lines[0].includes("\n") && eq(backLinesOf("CLOZE", "[1] [2]", '["a","b"]'), { lines: ["a", "b"], list: "numbered", math: false }) && backLinesOf("LIST", "{}", '["a","b"]').list === "bullets" && backLinesOf("CLOZE", "[1]", '["a"]').list === "none" && backLinesOf("FORMULA", "q", "$x$").math);
+  check("back: a number carries its unit; a diagram's labels follow its markers", backLinesOf("NUMERIC", '{"prompt":"p","unit":"kg"}', '{"value":9,"tolerance":0}').lines[0] === "9 kg" && eq(backLinesOf("DIAGRAM", '{"image":"","hotspots":[{"id":"h2"},{"id":"h1"}]}', '{"h1":"one","h2":"two"}').lines, ["two", "one"]));
+  const at = (d: string) => new Date(`${d}T10:00:00+10:00`);
+  check("back: the why and the notes never repeat the answer; notes are newest first", backWhyOf("The  Answer.", ["the answer"]) === null && backWhyOf("Because.", ["x"]) === "Because." && eq(backNotesOf([{ payload: "old", createdAt: at("2026-09-01") }, { payload: "x.", createdAt: at("2026-09-02") }, { payload: "new", createdAt: at("2026-09-03") }], ["X"]).map((n) => n.text), ["new", "old"]));
+
+  // When it comes back: srs.ts's own plan, never a guess.
+  const now = at("2026-12-27");
+  const rules = { intervalMultiplier: 1, graceExtraDays: 0, extraStrikes: 0 };
+  const idea = (over: Partial<ReturnIdea> = {}): ReturnIdea => ({ id: "i1", level: 2, cleanStreak: 0, cycleMissed: false, ease: 1, failedAttempts: 0, dueDate: at("2026-12-27"), lapseDay: null, graceEndsAt: null, ...over });
+  let exact = true;
+  for (const level of [1, 2, 3, 8, 9, 10, 11, 12]) {
+    const i = idea({ level, cleanStreak: level >= 8 ? 1 : 0 });
+    if (returnsOf(i, [], now, rules).gotDay !== dayKeyOf(passPlanOf(i, now, 1, 0).dueDate)) exact = false;
+  }
+  check("return: outside the spread levels, the day under Got it is the day the write sets", exact);
+  const spread = [4, 5, 6].map((level) => returnsOf(idea({ level }), [], now, rules));
+  check("return: a rise to level 5, 6 or 7 is spread when written, so no day is promised, only about how long", spread.every((r) => r.gotDay === null && r.gotAbout !== null && r.gotAbout > 0));
+  const lapsed = idea({ level: 3 });
+  const relearnt = passPlanOf({ ...lapsed, ...strikeDataOf(lapsed, now) }, now, 1, 0);
+  check("return: after a Not yet, the relearn's own day", returnsOf(lapsed, [], now, rules).againDay === dayKeyOf(relearnt.dueDate));
+  const edge = idea({ level: 9, failedAttempts: 1 });
+  const low = dayKeyOf(passPlanOf({ ...edge, ...degradeDataOf(edge, now, 0) }, now, 1, 0).dueDate);
+  const again = returnsOf(edge, [], now, rules).againDay;
+  check("return: a Not yet that may cost a level or spend a ward gives a day only when both agree", again === null || again === low);
+  const fell = idea({ level: 1, dueDate: at("2026-10-20") });
+  const keys = [3, 2].map((l) => forgetDedupeKey(fell.id, fell.dueDate, l));
+  check("return: levels the nightly job took come back first, as the write gives them back", returnsOf(fell, keys, now, rules).gotDay === dayKeyOf(passPlanOf({ ...fell, level: 3 }, now, 1, 0).dueDate));
+  check("return: its words", gotLineOf("2026-12-28", null, "2026-12-27") === "Back tomorrow" && gotLineOf("2027-01-08", null, "2026-12-27") === "Back Fri 8 Jan" && gotLineOf(null, 18, "2026-12-27") === "In about 3 weeks" && gotLineOf(null, 12, "2026-12-27") === "In about 12 days" && gotLineOf(null, null, "2026-12-27") === null && gotLineOf("2028-02-01", null, "2026-12-27") === "Back 1 Feb 2028");
+
+  // What a rating pays, and what the server refuses.
+  const action = code(read("src/app/actions/review.ts"));
+  const submit = action.slice(action.indexOf("export async function submitReview"), action.indexOf("export interface OverrideReviewInput"));
+  const p = reviewPayout(5, 0, COMBO_CAP, 1.2);
+  check("self: Got it pays the level's base at your yield with combo x1.00", p.comboMultiplier === 1 && Math.abs(p.total - p.base * 1.2) < 1e-9 && /const paidCombo = input\.self \? 0 : combo;/.test(submit) && /applyReviewResult\(idea\.id, passed, now, paidCombo,/.test(submit));
+  check("self: neither rating moves the combo (it comes back as it was sent)", /const nextCombo = input\.self \? combo : outcome\.nextCombo;/.test(submit) && /next: nextCombo,/.test(submit));
+  check("self: the rating replaces the verdict and nothing else, and is refused for a multiple choice before any write", /const passed = input\.self \? input\.self === "got" : correct;/.test(submit) && submit.indexOf('throw new Error("Choose an option.")') > 0 && submit.indexOf('throw new Error("Choose an option.")') < submit.indexOf("applyReviewResult("));
+  check("due: a card that is neither due nor waiting for today's retry is refused before any write", /if \(!isDue\(idea\.dueDate, now\) && !retryToday\) throw new NotDueError\(idea\.id\);/.test(submit) && submit.indexOf("NotDueError(") < submit.indexOf("applyReviewResult("));
+  const rc = action.slice(action.indexOf("export async function reviewCard"));
+  check("reviewCard: always guards the due date, keys a rating 'self:<uuid>', and names what a repeat found", /guardDue: true/.test(rc) && /self \? `self:\$\{input\.answerKey\}` : input\.answerKey/.test(rc) && /code: "not-due"/.test(rc) && /code: "gone"/.test(rc) && (rc.match(/await savedReply\(\)/g) ?? []).length === 3 && /code: "unavailable"/.test(rc));
+  const lb = action.slice(action.indexOf("export async function loadBacks"), action.indexOf("export type ReviewCardReply"));
+  check("loadBacks: never a multiple choice, at most 60 ids, one read wave, throws nothing", /questionType: \{ not: "MULTI" \}/.test(lb) && /BACKS_MAX = 60/.test(action) && (lb.match(/await /g) ?? []).length === 1 && /return \{ ok: false \};/.test(lb));
+  check("answers: only loadBacks and the two results read an answer to send it", (action.match(/idea\.answer\b/g) ?? []).length === 4);
+
+  // Where a rating is offered.
+  const view = code(read("src/components/workspace/WorkspaceView.tsx"));
+  check("encounters stay checked: no reveal-and-rate wiring, and no answer side is read for one", /run\.boss\s*\? null\s*: \{\s*backs: backs\.byId/.test(view) && /mode === "run" && run && !run\.boss && !backs\.failed/.test(view) && /const rated = recall != null && card != null && card\.questionType !== "MULTI"/.test(runner));
+  check("runner: no combo, quest or points while a card is asked", !/rv-combo|rv-tally|Quest \{|comboView/.test(runner));
+  check("runner: a double tap can neither rate a fresh answer nor open a fresh card (220 ms)", /const ARM_MS = 220;/.test(runner) && (runner.match(/settled\(\)/g) ?? []).length === 3);
+  check("view: one tap in: ?view=run opens a run even while the hub is on screen", /if \(!wasIn && view === "run" && mode === "hub"\)/.test(view));
+  const recall = code(read("src/components/workspace/RecallCard.tsx"));
+  check("recall: the whole page shows the answer, a real button says so, and the answer region takes focus", /Tap anywhere for the answer/.test(recall) && /role="region" aria-label="Answer" tabIndex=\{-1\}/.test(recall) && /answerRef\.current\?\.focus\(\{ preventScroll: true \}\)/.test(recall));
+  const forms = code(read("src/components/workspace/FormatAnswer.tsx"));
+  check("order: a sequence is kept by place, so a repeated step can be finished", /const \[chosen, setChosen\] = useState<number\[\]>\(\[\]\);/.test(forms) && !/sequence\.includes/.test(forms));
+  check("fixtures: /dev/style/review reaches the question, the answer and a held Undo", /"front", "back", "undo"/.test(read("src/app/dev/style/review/states.ts")) && /"front", "back", "undo"/.test(read("scripts/ui-audit.mjs")) && fx.recall.backs[1].notes.length === 2);
 }
 
 function walkFiles(d: string, out: string[] = []): string[] {

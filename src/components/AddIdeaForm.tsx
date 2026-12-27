@@ -1,21 +1,19 @@
 "use client";
 
 /**
- * Study › New idea, the Form template (redesign L5).
+ * Study › New idea: the deliberate way to write a card (most thoughts come in
+ * through +).
  *
- *   Question first (the content fields for the chosen format), then Field and
- *   Domain, which default to a guess made from the content (field-routing.ts
- *   on Create; "Check first" shows the guess). Advanced holds the format and
- *   the collection, and the auto-correct switch.
- *   A sticky bar: Check first · Create.
- *   Checked first: Yours vs Already have with a similarity meter, the verdict
- *   in a sentence, and the estimated payout (≈, filing decides the exact one).
- *   Created: the exact review points it credited and today's focus, as a
- *   banner that stays until the next submission. T0 mark; a new domain is a
- *   T1 chime (celebrate.ts). Nothing random: every figure comes from the action.
+ *   The first screen is Question, Answer and Create. "More" holds the rest:
+ *   format, Field and Domain, how the answer is graded, other wordings,
+ *   collection, auto-correct and Check first. It opens by itself only when the
+ *   form starts with something set in there (?field=, a restored format).
+ *   Created: one line over the empty form with the exact points and a link to
+ *   the card. T0 mark; a new domain is a T1 chime (celebrate.ts). Nothing
+ *   random: every figure comes from the action.
  *
- * Capture keeps going: after a create the form stays, the content clears, and
- * the Field, Domain and format carry over to the next idea.
+ * Capture keeps going: after a create the content clears, focus returns to the
+ * Question, and the Field, Domain and format carry over to the next idea.
  *
  * Nothing typed is lost (capture.md 'Idea capture without the round trip'):
  *   The content autosaves to localStorage; on load the form fills from the
@@ -26,12 +24,12 @@
  * Keys (src/lib/shortcuts.ts 'idea-create', 'idea-blank'; neither is a Chrome
  *   or Edge shortcut, where the old Ctrl+Enter and Ctrl+Shift+C are taken):
  *   Alt+Enter creates from anywhere in the form; the question field takes
- *   focus on load; Enter in a list row adds the next row and Backspace in an
+ *   focus on load (the answer, when only that is missing); Enter in a list row adds the next row and Backspace in an
  *   empty one removes it; Alt+B (or the Blank it pill) wraps the cloze
  *   selection in {{ }}. On a Mac, Alt is Option (read by the physical key).
  *   Alt+1–7 ('idea-format', Option+1–7 on a Mac, read by the physical top-row
- *   key) pick the format cards in order, from anywhere on the page and
- *   mid-typing, through the card's own click path (chooseFormat); Ctrl+1–9
+ *   key) pick the format pills in order, from anywhere on the page and
+ *   mid-typing, through the pill's own click path (chooseFormat); Ctrl+1–9
  *   and Cmd+1–9 stay the browser's tab keys.
  * The sticky Create bar rides on the on-screen keyboard (--kb).
  */
@@ -40,7 +38,7 @@ import { VARIANTS_MAX, VARIANT_MAX_CHARS, variantsAllowed } from "@/lib/idea-var
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FORMAT_KEYS, MODAL_OPEN_SELECTOR, ariaKeyOf, ariaKeysOf, formatKeyIndex, isKey, keyParts, shortcutOf } from "@/lib/shortcuts";
-import type { Attribute, CollectionLabel } from "@prisma/client";
+import type { CollectionLabel } from "@prisma/client";
 import {
   submitIdea,
   linkIdea,
@@ -53,7 +51,6 @@ import {
 import type { FieldBasis } from "@/lib/field-routing";
 import { countClozeBlanks, parseCloze, type IdeaContent } from "@/lib/idea-payload";
 import { contentOfAddState } from "@/lib/idea-edit";
-import { ATTRIBUTE_META } from "@/lib/attributes";
 import { XP_BASE } from "@/lib/xp";
 import { announce, chime, mark, signedFigure } from "@/lib/celebrate";
 import { useAutocorrect } from "@/components/useAutocorrect";
@@ -61,13 +58,12 @@ import { useWordComplete, WordHintBar } from "@/components/WordComplete";
 import type { WordModelWire } from "@/lib/word-model";
 import { EquationField } from "@/components/math/EquationField";
 import { AnswerExpressionField } from "@/components/math/AnswerExpressionField";
-import { VerdictCompare, VerdictDetail, relationTone } from "@/components/NoveltyVerdictView";
+import { RelationLabel, VerdictCompare, VerdictDetail } from "@/components/NoveltyVerdictView";
 import { Amount } from "@/components/ui/Amount";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { Chip, ChipButton } from "@/components/ui/Chip";
 import { CurrencyGlyph, Icon } from "@/components/ui/Icon";
-import { SectionHeader, Segmented, Switch } from "@/components/ui/Tabs";
-import { ShortAnswerOptions } from "@/components/library/ShortAnswerOptions";
+import { Segmented, Switch } from "@/components/ui/Tabs";
+import { parseShortAnswer, shortAnswerProblem, shortAnswerRule } from "@/lib/short-answer";
 import { approx, formatNumber } from "@/components/ui/format";
 import {
   ADD_AUTOSAVE_DEBOUNCE_MS,
@@ -85,6 +81,7 @@ import {
   type AddFormat,
 } from "@/lib/idea-handoff";
 import "@/components/library/study.css";
+import "@/components/AddIdeaForm.css";
 
 /** Create and Blank it, as shortcuts.ts lists them ('Alt+Enter', 'Alt+B'). */
 const CREATE_KEY = shortcutOf("idea-create").keys[0];
@@ -92,9 +89,9 @@ const BLANK_KEY = shortcutOf("idea-blank").keys[0];
 
 /** What a stopped submission's buttons say, by what the verdict suggests. */
 const SUGGESTION_NOTE = {
-  discard: "Nothing here the existing card lacks: keeping it is usually right.",
-  enrich: "Enrich folds the new detail into the existing card.",
-  link: "Both deserve to exist: Link keeps yours as its own card, connected to the other.",
+  discard: "Yours adds nothing to it.",
+  enrich: "Yours adds a detail it lacks.",
+  link: "Both are worth keeping.",
   merge: "",
   create: "",
 } as const;
@@ -103,8 +100,6 @@ export interface AddFormField {
   id: string;
   name: string;
   domains: { id: string; name: string }[];
-  /** Top attribute weights this Field trains: what a submission here actually feeds. */
-  composition: { attribute: Attribute; weight: number }[];
 }
 
 interface Props {
@@ -155,8 +150,18 @@ const BASIS_NOTE: Record<FieldBasis, string> = {
   SEMANTIC: "Guessed from the ideas it sits closest to.",
   ATTRIBUTE: "Guessed from what it trains.",
   ONLY: "Your only field.",
-  WEAK: "Nothing fitted well; this is the least bad guess. A new field may suit it better.",
+  WEAK: "Nothing fits well. A new field may suit it better.",
 };
+
+/** What a call that never came back says: the text is still in the form, so say that rather than "Failed to fetch". */
+function failureText(err: unknown, fallback: string): string {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "You're offline. What you typed is still here.";
+  const message = err instanceof Error ? err.message : "";
+  if (/fetch|network/i.test(message)) return "No connection. What you typed is still here.";
+  // Production hides thrown messages behind this one.
+  if (!message || /Server Components render/i.test(message)) return fallback;
+  return message;
+}
 
 /** Which list a row input belongs to (data-add-list), for the row keys. */
 type RowList = "LIST" | "ORDER" | "MULTI";
@@ -185,16 +190,17 @@ function useKeyboardInset(): number {
 interface CreatedInfo {
   ideaId: string;
   domainId: string;
+  /** The card's question, as filed. */
+  prompt: string;
   points: number;
   focus: { fieldName: string; multiplier: number } | null;
-  fieldName: string;
   domainName: string;
   newDomain: boolean;
-  /** "Distinct", "Linked", … */
-  label: string;
   placement: string;
-  basis: FieldBasis | null;
 }
+
+/** The field the word hints belong to, so the strip shows beside the one being typed in. */
+type HintSpot = "question" | "answer" | "options" | "wordings";
 
 export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialAnswer = "", draftId, focus = null, initialFieldId = null, initialDomainId = null }: Props) {
   const ids = { q: useId(), a: useId(), field: useId(), domain: useId(), cloze: useId() };
@@ -233,11 +239,13 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
 
   const [result, setResult] = useState<SubmitIdeaResult | null>(null);
   const [pendingContent, setPendingContent] = useState<IdeaContent | null>(null);
-  const [addedCount, setAddedCount] = useState(0);
   const [created, setCreated] = useState<CreatedInfo | null>(null);
-  const [enrichOutcome, setEnrichOutcome] = useState<"enriched" | "no_new_information" | null>(null);
+  const [enrichOutcome, setEnrichOutcome] = useState<{ status: "enriched" | "no_new_information"; ideaId: string } | null>(null);
   const [preview, setPreview] = useState<PreviewIdeaResult | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  /** "More": open from the start only when the form starts with something set in there. */
+  const [moreOpen, setMoreOpen] = useState(Boolean(initialFieldId));
+  const [hintSpot, setHintSpot] = useState<HintSpot>("question");
 
   const formRef = useRef<HTMLFormElement | null>(null);
   const createRef = useRef<HTMLButtonElement | null>(null);
@@ -245,6 +253,8 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   const badgeRef = useRef<HTMLSpanElement | null>(null);
   const celebrated = useRef<string | null>(null);
   const clozeRef = useRef<HTMLTextAreaElement | null>(null);
+  const decideRef = useRef<HTMLHeadingElement | null>(null);
+  const checkRef = useRef<HTMLElement | null>(null);
   /** Set by Create's click and Alt+Enter: a submit without it is the keyboard's Enter in a field. */
   const explicitSubmit = useRef(false);
 
@@ -309,17 +319,21 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     setCorrectIndex(c.correctIndex);
     setVariants(c.variants);
     setGeneratedIndices(new Set());
+    if (c.type !== "SHORT" || c.shortCaseSensitive || c.variants.length > 0) setMoreOpen(true);
   }, []);
 
   /**
-   * Focus to the first content field, caret at its end: on load and after
-   * Discard. Two frames, so a restore that changed the format has rendered
-   * its own first field by then.
+   * Focus to the first content field, caret at its end: on load, after a
+   * card is filed and after Clear. A question that came without its answer
+   * gets the Answer instead. Two frames, so a restore that changed the format
+   * has rendered its own first field by then.
    */
   const focusFirstField = useCallback(() => {
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        const el = formRef.current?.querySelector<HTMLElement>("[data-first-field]");
+        const first = formRef.current?.querySelector<HTMLElement>(FIRST_FIELD);
+        const answer = formRef.current?.querySelector<HTMLTextAreaElement>("[data-answer-field]");
+        const el = answer && !answer.value.trim() && first instanceof HTMLTextAreaElement && first.value.trim() ? answer : first;
         if (!el) return;
         el.focus();
         if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) el.setSelectionRange(el.value.length, el.value.length);
@@ -328,12 +342,12 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   }, []);
 
   /**
-   * The one way the format changes: a format card's click and Alt+1–7
+   * The one way the format changes: a format pill's click and Alt+1–7
    * (shortcuts.ts 'idea-format') both call this. Every format keeps its own
    * content, so switching loses nothing; the check is stale, so it goes. A
    * focused field that unmounts with the old format hands focus to the new
    * format's first field (two frames: it has rendered by then), never to
-   * <body>; a focused card or a field that stays keeps its focus.
+   * <body>; a focused pill or a field that stays keeps its focus.
    */
   const chooseFormat = useCallback((type: CreatableQuestionType) => {
     const had = document.activeElement;
@@ -466,8 +480,6 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   }
 
   const selectedField = fields.find((f) => f.id === fieldId) ?? null;
-  const suggestedField = !selectedField && preview?.routedField ? (fields.find((f) => f.id === preview.routedField!.fieldId) ?? null) : null;
-  const feedsField = selectedField ?? suggestedField;
 
   // ── Word completion and auto-correct (one of each, shared by the prose fields) ──
   const { registerField: completeRef, suggestions: wordHints, accept: acceptWord, bind: completeBind, visible: hintsVisible, flush: flushWords } =
@@ -480,17 +492,18 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
    * takes focus becomes the one it reads and writes, so several fields can
    * share it without one shadowing another.
    */
-  function complete() {
+  function complete(spot: HintSpot) {
     return {
       ...completeBind,
       onFocus: (e: React.FocusEvent<HTMLTextAreaElement | HTMLInputElement>) => {
         completeRef(e.currentTarget);
+        setHintSpot(spot);
         completeBind.onFocus();
       },
     };
   }
   /** Auto-correct plus completion on one prose field. FORMULA never gets auto-correct (it would corrupt maths). */
-  function prose(setter: (v: string) => void) {
+  function prose(setter: (v: string) => void, spot: HintSpot = "question") {
     return {
       ...completeBind,
       onKeyUp: (e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
@@ -499,6 +512,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
       },
       onFocus: (e: React.FocusEvent<HTMLTextAreaElement | HTMLInputElement>) => {
         completeRef(e.currentTarget);
+        setHintSpot(spot);
         setLastEdited(() => setter);
         completeBind.onFocus();
       },
@@ -508,6 +522,9 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   function typing(setter: (v: string) => void) {
     return { onKeyUp: autocorrect.onKeyUp, onFocus: () => setLastEdited(() => setter) };
   }
+
+  /** The word-hint strip, beside the field it completes. */
+  const hintBar = (spot: HintSpot) => <WordHintBar suggestions={wordHints} onPick={acceptWord} visible={hintsVisible && hintSpot === spot} />;
 
   /** The fields as IdeaContent, null while incomplete (idea-edit.ts; the idea page's editor reads the same rules). */
   function buildContent(): IdeaContent | null {
@@ -526,7 +543,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
         if ("status" in res) setFormError(res.message);
         else setPreview(res);
       } catch (err) {
-        setFormError(err instanceof Error ? err.message : "The check didn't finish. Try again.");
+        setFormError(failureText(err, "The check didn't finish. Try again."));
       }
     });
   }
@@ -541,8 +558,10 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     if (!explicit && rowEnter(document.activeElement)) return;
     const content = buildContent();
     if (!content) return;
+    const sentKey = contentKey;
     setPendingContent(content);
     setCreated(null);
+    setEnrichOutcome(null);
     setFormError(null);
     startTransition(async () => {
       let res: SubmitIdeaResult;
@@ -556,7 +575,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           variants: variantsAllowed(questionType) ? variants : undefined,
         });
       } catch (err) {
-        setFormError(err instanceof Error ? err.message : "Couldn't file that. Try again.");
+        setFormError(failureText(err, "Couldn't file that. Try again."));
         return;
       }
       if (res.status === "error") {
@@ -566,35 +585,33 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
         return;
       }
       if (res.status === "created") {
-        setAddedCount((c) => c + 1);
+        // Typed into while it was being filed: those words were not sent, so they stay.
+        const typedSince = addContentKey(latestContent.current) !== sentKey;
         setResult(null);
         setPendingContent(null);
         setPreview(null);
-        clearContentFields();
+        if (!typedSince) clearContentFields();
         // The idea stands; its other wordings didn't save (the table not there yet, or a failed write): say so.
         if (res.variants?.error) setFormError(res.variants.error);
         setCreated({
           ideaId: res.ideaId,
           domainId: res.domainId,
+          prompt: res.decision.verdict.candidate.prompt,
           points: res.points,
           focus: res.focus,
-          fieldName: res.fieldName,
           domainName: res.domainName,
           newDomain: res.classification === "NOVELTY",
-          label: res.decision.label,
           placement:
             res.classification === "NOVELTY"
-              ? `Opened a new domain, ${res.domainName}, in ${res.fieldName}.`
-              : res.classification === "MANUAL"
-                ? `Filed in ${res.domainName}, as you chose.`
-                : `Filed beside its neighbours in ${res.domainName} (${res.fieldName}).`,
-          basis: res.routedField?.basis ?? null,
+              ? `New domain: ${res.domainName}`
+              : `${res.domainName}, ${res.fieldName}${res.routedField?.basis === "WEAK" ? " (a loose fit)" : ""}`,
         });
         afterFiled(true);
-        // Focus returns to the first content field, so the next idea types straight in.
-        requestAnimationFrame(() => {
-          formRef.current?.querySelector<HTMLElement>('[data-first-field], textarea, input[type="text"]')?.focus();
-        });
+        if (typedSince) {
+          unsaved.current = true;
+          flushAutosave();
+        }
+        focusFirstField();
       } else {
         // Merge and saturation need reading and a decision, so they take over the form.
         setResult(res);
@@ -697,6 +714,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
 
   function handleLink(existingIdeaId: string) {
     if (!pendingContent) return;
+    const prompt = result?.status === "saturated" ? result.decision.verdict.candidate.prompt : "";
     setFormError(null);
     startTransition(async () => {
       try {
@@ -709,23 +727,22 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
         setResult(null);
         setPendingContent(null);
         setPreview(null);
+        setEnrichOutcome(null);
         clearContentFields();
-        setAddedCount((c) => c + 1);
         setCreated({
           ideaId: res.ideaId,
           domainId: res.domainId,
+          prompt,
           points: res.points,
           focus: null,
-          fieldName: res.fieldName,
           domainName: res.domainName,
           newDomain: false,
-          label: "Linked",
-          placement: `Filed beside the card it resembles, in ${res.domainName} (${res.fieldName}), with a link between them.`,
-          basis: null,
+          placement: `Linked in ${res.domainName}`,
         });
         afterFiled(true);
+        focusFirstField();
       } catch (err) {
-        setFormError(err instanceof Error ? err.message : "Couldn't link that. Try again.");
+        setFormError(failureText(err, "Couldn't link that. Try again."));
       }
     });
   }
@@ -741,15 +758,17 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           return;
         }
         // "no_new_information": the synthesis found nothing the node lacks. Said, not hidden.
-        setEnrichOutcome(res.status);
+        setEnrichOutcome({ status: res.status, ideaId: targetIdeaId });
         if (res.status === "enriched") {
           setResult(null);
           setPendingContent(null);
+          setPreview(null);
           clearContentFields();
           afterFiled(true);
+          focusFirstField();
         }
       } catch (err) {
-        setFormError(err instanceof Error ? err.message : "Couldn't enrich that. Try again.");
+        setFormError(failureText(err, "Couldn't add that. Try again."));
       }
     });
   }
@@ -857,18 +876,41 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   function reset() {
     setResult(null);
     setPendingContent(null);
+    setPreview(null);
+    setFormError(null);
     setEnrichOutcome(null);
     clearContentFields();
+    focusFirstField();
   }
+
+  /** Back to the form with every word as typed. */
+  function rewrite() {
+    setResult(null);
+    setFormError(null);
+    setEnrichOutcome(null);
+    focusFirstField();
+  }
+
+  // A check's answer opens under its button: bring it clear of the Create bar.
+  useEffect(() => {
+    if (preview) checkRef.current?.scrollIntoView({ block: "nearest" });
+  }, [preview]);
+
+  // A verdict that takes over the form takes focus too, so it is read and not missed.
+  useEffect(() => {
+    if (result) decideRef.current?.focus();
+  }, [result]);
 
   // Every Idea needs a Field: with none, the form cannot be used, so say where to make one.
   if (fields.length === 0) {
     return (
-      <div className="card lib-empty">
-        <p className="ink-1">You need at least one field before adding an idea.</p>
-        <Button variant="primary" href="/structure">
-          Create a field
-        </Button>
+      <div className="cf cf-decide">
+        <h2 className="cf-h">First, a field to put it in</h2>
+        <div className="cf-acts">
+          <Button variant="primary" size="lg" href="/structure">
+            Create a field
+          </Button>
+        </div>
       </div>
     );
   }
@@ -876,53 +918,46 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   // Above the merge line the submission was folded into an existing node: information, not success.
   if (result?.status === "merged") {
     return (
-      <div className="add-form">
-        <section className="card pad-l add-decide" aria-labelledby="add-merged-h">
-          <div className="st-row">
-            <Chip>Merged</Chip>
-            <Chip tone={relationTone(result.decision.relation)}>{result.decision.label}</Chip>
-            <span className="t-meta">{formatPercentText(result.similarity)} in meaning</span>
-          </div>
-          <h2 id="add-merged-h" className="t-display-m">
+      <section className="cf cf-decide" aria-labelledby="add-merged-h">
+        <div>
+          <h2 id="add-merged-h" className="cf-h" ref={decideRef} tabIndex={-1}>
             You already have this one
           </h2>
-          <p className="t-meta">It was folded into the existing idea, which gains an endorsement. Nothing new was created, so nothing is paid.</p>
-          <VerdictCompare verdict={result.decision.verdict} />
-          <VerdictDetail verdict={result.decision.verdict} />
-          <div className="st-row">
-            <Button variant="primary" onClick={reset}>
-              Add another
-            </Button>
-          </div>
-        </section>
-      </div>
+          <p className="t-meta">Counted toward that card. Nothing new was made.</p>
+        </div>
+        <VerdictCompare verdict={result.decision.verdict} />
+        <VerdictDetail verdict={result.decision.verdict} />
+        <div className="cf-acts">
+          <Button variant="primary" size="lg" onClick={reset}>
+            Add another
+          </Button>
+          <Button variant="secondary" size="lg" href={`/library/${result.targetIdeaId}`}>
+            Open that card
+          </Button>
+        </div>
+      </section>
     );
   }
 
   if (result?.status === "saturated") {
     const v = result.decision.verdict;
     return (
-      <div className="add-form">
-        <section className="card pad-l add-decide" aria-labelledby="add-sat-h">
-          <div className="st-row">
-            <Chip tone={relationTone(result.decision.relation)}>{result.decision.label}</Chip>
-            <span className="t-meta">{formatPercentText(result.similarity)} in meaning</span>
-          </div>
-          <h2 id="add-sat-h" className="t-display-m">
+      <section className="cf cf-decide" aria-labelledby="add-sat-h">
+        <div>
+          <h2 id="add-sat-h" className="cf-h" ref={decideRef} tabIndex={-1}>
             Something close is already here
           </h2>
-          <VerdictCompare verdict={v} />
-          <VerdictDetail verdict={v} />
-          {SUGGESTION_NOTE[v.suggest] && <p className="ink-1">{SUGGESTION_NOTE[v.suggest]}</p>}
-          <dl>
-            <dt>Link</dt>
-            <dd>Keeps yours as its own idea and records the connection. Earns review points.</dd>
-            <dt>Enrich</dt>
-            <dd>Folds the new detail into the existing idea. No new idea, no points.</dd>
-          </dl>
-          {enrichOutcome === "no_new_information" && (
+          <p className="t-meta">
+            <RelationLabel relation={result.decision.relation} label={result.decision.label} />
+            {SUGGESTION_NOTE[v.suggest] && ` · ${SUGGESTION_NOTE[v.suggest]}`}
+          </p>
+        </div>
+        <VerdictCompare verdict={v} />
+        <VerdictDetail verdict={v} />
+        <div>
+          {enrichOutcome?.status === "no_new_information" && (
             <p className="ink-0" role="status">
-              Nothing added: the existing idea already covers this. Try Link, or rewrite to sharpen the difference.
+              That card already covers it. Nothing was added.
             </p>
           )}
           {formError && (
@@ -930,587 +965,598 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
               {formError}
             </p>
           )}
-          <div className="st-row">
-            {v.suggest === "discard" && (
-              <Button variant="primary" disabled={isPending} onClick={reset}>
-                Keep existing
-              </Button>
-            )}
-            <Button variant={v.suggest === "link" ? "primary" : "secondary"} disabled={isPending} onClick={() => handleLink(result.matchedIdeaId)}>
-              Link idea
-            </Button>
-            <Button
-              variant={v.suggest === "enrich" ? "primary" : "secondary"}
+          <div className="cf-choice">
+            <button type="button" className={buttonClass(v.suggest === "link" ? "primary" : "secondary", "lg", false)} disabled={isPending} onClick={() => handleLink(result.matchedIdeaId)}>
+              Keep both
+              <span>Linked, earns points</span>
+            </button>
+            <button
+              type="button"
+              className={buttonClass(v.suggest === "enrich" ? "primary" : "secondary", "lg", false)}
               disabled={isPending}
               onClick={() => handleEnrich(result.matchedIdeaId, result.similarity)}
             >
-              {isPending ? "Working…" : "Enrich existing"}
-            </Button>
-            <Button variant="quiet" onClick={() => setResult(null)}>
+              Add to that card
+              <span>No new card</span>
+            </button>
+          </div>
+          <div className="cf-acts">
+            {v.suggest === "discard" && (
+              <Button variant="primary" disabled={isPending} onClick={reset}>
+                Drop mine
+              </Button>
+            )}
+            <Button variant="quiet" disabled={isPending} onClick={rewrite}>
               Rewrite
             </Button>
+            <Button variant="quiet" href={`/library/${result.matchedIdeaId}`}>
+              Open that card
+            </Button>
           </div>
-        </section>
-      </div>
+          <p className="t-meta" role="status">
+            {isPending ? "Working…" : ""}
+          </p>
+        </div>
+      </section>
     );
   }
 
   const addRow = (setItems: (v: string[]) => void, items: string[]) => setItems([...items, ""]);
+  const answerProblem = questionType === "SHORT" ? shortAnswerProblem(shortAnswer) : null;
+  // Said only once the answer uses a list or a key word; plain text needs no explaining.
+  const answerRule = questionType === "SHORT" && !answerProblem && parseShortAnswer(shortAnswer).kind !== "text" ? shortAnswerRule(shortAnswer, shortCaseSensitive) : null;
+  /** What is set under More, said while it is closed. */
+  const setAside = [
+    questionType !== "SHORT" && TYPE_META[questionType].label,
+    selectedField && (selectedField.domains.find((d) => d.id === domainId)?.name ?? selectedField.name),
+    questionType === "SHORT" && shortCaseSensitive && "Case sensitive",
+    collectionLabel !== "BOOK" && COLLECTIONS.find((c) => c.value === collectionLabel)?.label,
+  ].filter(Boolean);
 
   return (
     <form
       ref={formRef}
       onSubmit={handleSubmit}
       onKeyDown={onFormKeyDown}
-      className="add-form"
-      aria-describedby="add-intro"
+      className="cf add-form"
       data-kb={inset > 0 ? "" : undefined}
       style={{ "--kb": `${inset}px` } as React.CSSProperties}
     >
-      <p className="t-meta add-intro" id="add-intro">
-        Question first. Field and Domain are guessed from it unless you pick them.
-        {focus && (
-          <>
-            {" "}
-            Today&apos;s focus is {focus.fieldName}: new ideas there pay ×{formatNumber(focus.multiplier, 2)}.
-          </>
-        )}
-      </p>
-
-      {restoredFrom && (
-        <div className="st-row" role="status">
-          <span className="t-meta">{restoredFrom === "handoff" ? "Carried over from quick capture" : "Restored your unsaved idea"}</span>
-          <span className="t-meta" aria-hidden="true">
-            ·
+      {/* ── Created (the exact figures from the action) ── */}
+      {created && (
+        <div ref={bannerRef} className="cf-done">
+          <span ref={badgeRef} className="cf-ok" aria-hidden="true">
+            <Icon name="check" />
           </span>
-          <Button variant="quiet" onClick={discardRestored}>
-            Discard
+          <div className="cf-done-t">
+            <p>{created.prompt || "Created"}</p>
+            <p className="t-meta">
+              <Amount kind="pts" value={created.points} />
+              {created.focus && ` (focus ×${formatNumber(created.focus.multiplier, 2)})`} · {created.placement} · due now
+            </p>
+          </div>
+          <Button variant="quiet" href={`/library/${created.ideaId}`} aria-label="Open the new card">
+            Open
           </Button>
         </div>
       )}
 
-      <div className="card pad-l add-card">
-        {/* ── Content first ── */}
-        {questionType === "SHORT" && (
-          <>
-            <div>
-              <label className="st-label" htmlFor={ids.q}>
-                Question
-              </label>
-              <WordHintBar suggestions={wordHints} onPick={acceptWord} visible={hintsVisible} />
-              <textarea
-                id={ids.q}
-                data-first-field
-                className="st-input"
-                rows={2}
-                value={shortQuestion}
-                onChange={(e) => setShortQuestion(e.target.value)}
-                {...prose(setShortQuestion)}
-              />
-            </div>
-            <div>
-              <label className="st-label" htmlFor={ids.a}>
-                Answer
-              </label>
-              <textarea
-                id={ids.a}
-                className="st-input"
-                rows={3}
-                value={shortAnswer}
-                onChange={(e) => setShortAnswer(e.target.value)}
-                {...complete()}
-              />
-              <ShortAnswerOptions answer={shortAnswer} caseSensitive={shortCaseSensitive} onCaseSensitive={setShortCaseSensitive} />
-            </div>
-          </>
-        )}
+      {enrichOutcome?.status === "enriched" && (
+        <div className="cf-done" role="status">
+          <span className="cf-ok" aria-hidden="true">
+            <Icon name="check" />
+          </span>
+          <div className="cf-done-t">
+            <p>Added to that card</p>
+          </div>
+          <Button variant="quiet" href={`/library/${enrichOutcome.ideaId}`} aria-label="Open that card">
+            Open
+          </Button>
+        </div>
+      )}
 
-        {questionType === "CLOZE" && (
+      {restoredFrom && (
+        <div className="cf-done">
+          <p className="cf-done-t t-meta" role="status">
+            {restoredFrom === "handoff" ? "From your quick note" : "Your unfinished idea is back"}
+          </p>
+          <Button variant="quiet" onClick={discardRestored}>
+            Clear
+          </Button>
+        </div>
+      )}
+
+      {/* ── Content first ── */}
+      {questionType === "SHORT" && (
+        <>
           <div>
-            <label className="st-label" htmlFor={ids.cloze}>
-              Sentence
-            </label>
-            <WordHintBar suggestions={wordHints} onPick={acceptWord} visible={hintsVisible} />
+            <div className="cf-head">
+              <label htmlFor={ids.q}>Question</label>
+              {hintBar("question")}
+            </div>
             <textarea
-              id={ids.cloze}
-              ref={clozeRef}
+              id={ids.q}
               data-first-field
+              className="st-input cf-q"
+              rows={2}
+              value={shortQuestion}
+              onChange={(e) => setShortQuestion(e.target.value)}
+              {...prose(setShortQuestion)}
+            />
+          </div>
+          <div>
+            <div className="cf-head">
+              <label htmlFor={ids.a}>Answer</label>
+              {hintBar("answer")}
+            </div>
+            <textarea
+              id={ids.a}
+              data-answer-field
               className="st-input"
               rows={3}
-              value={clozeText}
-              onChange={(e) => setClozeText(e.target.value)}
-              {...prose(setClozeText)}
-              onKeyDown={(e) => {
-                completeBind.onKeyDown(e);
-                if (e.defaultPrevented) return;
-                if (isKey(e.nativeEvent, BLANK_KEY)) {
-                  e.preventDefault();
-                  blankSelection();
-                }
-              }}
-              onSelect={readClozeSelection}
-              onBlur={(e) => {
-                completeBind.onBlur();
-                // The pill keeps its selection: it never takes focus (mousedown is held).
-                if (!(e.relatedTarget instanceof HTMLElement && e.relatedTarget.dataset.blankIt !== undefined)) setClozeSelected(false);
-              }}
-              aria-keyshortcuts={ariaKeysOf("idea-blank")}
-              placeholder="The capital of France is {{Paris}}."
+              value={shortAnswer}
+              onChange={(e) => setShortAnswer(e.target.value)}
+              {...complete("answer")}
             />
-            <div className="st-row" style={{ marginTop: 8, minHeight: 40 }}>
-              {clozeSelected ? (
-                <ChipButton data-blank-it="" onMouseDown={(e) => e.preventDefault()} onClick={blankSelection} title={`Blank the selected words (${BLANK_KEY})`}>
-                  Blank it
-                </ChipButton>
-              ) : (
-                <span className="st-hint" style={{ marginTop: 0 }}>
-                  Select words to blank them ({BLANK_KEY} on a keyboard).
-                </span>
-              )}
-              <span className="sr-only" aria-live="polite">
-                {blankNote}
-              </span>
-            </div>
-            {clozeText.trim() &&
-              (countClozeBlanks(clozeText) === 0 ? (
-                <p className="st-hint">No blanks yet: wrap the part to recall in {"{{double braces}}"}.</p>
-              ) : (
-                <div className="add-preview">
-                  <span className="t-eyebrow">Reviewer sees</span>
-                  {parseCloze(clozeText).blanked}
-                </div>
-              ))}
-          </div>
-        )}
-
-        {questionType === "NUMERIC" && (
-          <>
-            <div>
-              <label className="st-label" htmlFor={ids.q}>
-                Question
-              </label>
-              <WordHintBar suggestions={wordHints} onPick={acceptWord} visible={hintsVisible} />
-              <textarea
-                id={ids.q}
-                data-first-field
-                className="st-input"
-                rows={2}
-                value={numericPrompt}
-                onChange={(e) => setNumericPrompt(e.target.value)}
-                {...prose(setNumericPrompt)}
-                placeholder="Acceleration due to gravity at sea level?"
-              />
-            </div>
-            <div className="add-three">
-              <LabelledInput label="Value" mono inputMode="decimal" value={numericValue} onChange={setNumericValue} placeholder="9.81" />
-              <LabelledInput label="Tolerance ±" mono inputMode="decimal" value={numericTolerance} onChange={setNumericTolerance} placeholder="0.05" />
-              <LabelledInput label="Unit" value={numericUnit} onChange={setNumericUnit} placeholder="m/s²" />
-            </div>
-          </>
-        )}
-
-        {(questionType === "LIST" || questionType === "ORDER") && (
-          <>
-            <div>
-              <label className="st-label" htmlFor={ids.q}>
-                Question
-              </label>
-              <textarea
-                id={ids.q}
-                data-first-field
-                className="st-input"
-                rows={2}
-                value={questionType === "LIST" ? listPrompt : orderPrompt}
-                onChange={(e) => (questionType === "LIST" ? setListPrompt : setOrderPrompt)(e.target.value)}
-                {...typing(questionType === "LIST" ? setListPrompt : setOrderPrompt)}
-                placeholder={questionType === "LIST" ? "Name the four bases in DNA" : "Order the stages of mitosis"}
-              />
-            </div>
-            <fieldset className="add-items" style={{ border: 0, margin: 0, padding: 0 }}>
-              <legend className="st-label">{questionType === "LIST" ? "Items, in any order" : "Steps, in the correct order"}</legend>
-              {(questionType === "LIST" ? listItems : orderItems).map((item, i) => {
-                const setItems = questionType === "LIST" ? setListItems : setOrderItems;
-                const items = questionType === "LIST" ? listItems : orderItems;
-                return (
-                  <div key={i} className="add-item">
-                    <span className="n" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <input
-                      type="text"
-                      className="st-input"
-                      aria-label={`${questionType === "LIST" ? "Item" : "Step"} ${i + 1}`}
-                      value={item}
-                      onChange={(e) => setItems(items.map((v, j) => (j === i ? e.target.value : v)))}
-                      onKeyDown={onRowKeyDown}
-                      data-add-list={questionType}
-                      data-add-row={i}
-                      enterKeyHint="enter"
-                    />
-                    {items.length > 2 && (
-                      <Button variant="quiet" aria-label={`Remove ${questionType === "LIST" ? "item" : "step"} ${i + 1}`} onClick={() => setItems(items.filter((_, j) => j !== i))}>
-                        <Icon name="x" />
-                      </Button>
-                    )}
-                  </div>
-                );
-              })}
-              <div className="st-row">
-                <Button variant="quiet" icon="plus" onClick={() => addRow(questionType === "LIST" ? setListItems : setOrderItems, questionType === "LIST" ? listItems : orderItems)}>
-                  Add {questionType === "LIST" ? "item" : "step"}
-                </Button>
-              </div>
-              <p className="st-hint">Enter adds the next {questionType === "LIST" ? "item" : "step"}; Backspace in an empty one removes it.</p>
-              {questionType === "ORDER" && <p className="st-hint">Stored scrambled and re-shuffled for review: the reviewer never sees this order.</p>}
-            </fieldset>
-          </>
-        )}
-
-        {questionType === "FORMULA" && (
-          <>
-            <div>
-              <span className="st-label">Prompt</span>
-              <EquationField value={formulaQuestion} onChange={setFormulaQuestion} />
-            </div>
-            <div>
-              <span className="st-label">Answer expression (LaTeX or plain mathjs)</span>
-              <AnswerExpressionField value={formulaAnswer} onChange={setFormulaAnswer} />
-            </div>
-          </>
-        )}
-
-        {questionType === "MULTI" && (
-          <fieldset className="add-items" style={{ border: 0, margin: 0, padding: 0 }}>
-            <legend className="st-label">Options: mark the right one. Multiple choice has no separate prompt; the options are the card.</legend>
-            {options.map((opt, i) => (
-              <div key={i} className="add-item">
-                <label className="add-pick">
-                  <input type="radio" name="correct-option" checked={correctIndex === i} onChange={() => setCorrectIndex(i)} />
-                  <span className="sr-only">Option {i + 1} is the right one</span>
-                </label>
-                <input
-                  type="text"
-                    data-first-field={i === 0 ? true : undefined}
-                  className="st-input"
-                  aria-label={`Option ${i + 1}${correctIndex === i ? " (right)" : ""}`}
-                  value={opt}
-                  onChange={(e) => {
-                    setOptions((prev) => prev.map((o, idx) => (idx === i ? e.target.value : o)));
-                    setGeneratedIndices((prev) => {
-                      if (!prev.has(i)) return prev;
-                      const next = new Set(prev);
-                      next.delete(i);
-                      return next;
-                    });
-                  }}
-                  {...complete()}
-                  onKeyDown={(e) => {
-                    completeBind.onKeyDown(e);
-                    if (!e.defaultPrevented) onRowKeyDown(e);
-                  }}
-                  data-add-list="MULTI"
-                  data-add-row={i}
-                  enterKeyHint="enter"
-                  data-generated={generatedIndices.has(i) ? "1" : undefined}
-                />
-                {options.length > 2 && (
-                  <Button
-                    variant="quiet"
-                    aria-label={`Remove option ${i + 1}`}
-                    onClick={() => {
-                      setOptions((prev) => prev.filter((_, idx) => idx !== i));
-                      setCorrectIndex((c) => (c >= i && c > 0 ? c - 1 : c));
-                    }}
-                  >
-                    <Icon name="x" />
-                  </Button>
-                )}
-              </div>
-            ))}
-            <WordHintBar suggestions={wordHints} onPick={acceptWord} visible={hintsVisible} />
-            <div className="st-row">
-              <Button variant="quiet" icon="plus" onClick={() => setOptions((prev) => [...prev, ""])}>
-                Add option
-              </Button>
-              {/* The model is better than the author at wrong options that look right. Everything it
-                  returns lands in these editable rows (dashed until edited); nothing is written unread. */}
-              <Button
-                variant="secondary"
-                onClick={fillDistractors}
-                disabled={distractorsPending || !options[correctIndex]?.trim()}
-                title={options[correctIndex]?.trim() ? "Write three wrong options that look right" : "Fill in the right option first"}
-              >
-                {distractorsPending ? "Writing options…" : "Suggest 3 wrong options"}
-              </Button>
-            </div>
-            {distractorError && <p className="st-error">{distractorError}</p>}
-            {generatedIndices.size > 0 && !distractorError && (
-              <p className="st-hint">{generatedIndices.size} suggested (dashed): read and edit them before creating.</p>
+            {answerProblem && (
+              <p className="st-error" role="alert">
+                {answerProblem}
+              </p>
             )}
-          </fieldset>
-        )}
+            {answerRule && <p className="st-hint">{answerRule}</p>}
+          </div>
+        </>
+      )}
 
-        {/* Other ways to ask it: a review shows the original or one of these, picked at random (idea-variants.ts). */}
-        {variantsAllowed(questionType) && (
-          <fieldset className="add-items add-variants" style={{ border: 0, margin: 0, padding: 0 }}>
-            <legend className="st-label">Other ways to ask it</legend>
-            <p className="st-hint">Optional. Each review shows the question or one of these, at random, so you recall the idea rather than one sentence. Same answer for all.</p>
-            {variants.map((v, i) => {
-              const setAt = (next: string) => setVariants((list) => list.map((x, j) => (j === i ? next : x)));
+      {questionType === "CLOZE" && (
+        <div>
+          <div className="cf-head">
+            <label htmlFor={ids.cloze}>Sentence</label>
+            {hintBar("question")}
+          </div>
+          <textarea
+            id={ids.cloze}
+            ref={clozeRef}
+            data-first-field
+            className="st-input cf-q"
+            rows={3}
+            value={clozeText}
+            onChange={(e) => setClozeText(e.target.value)}
+            {...prose(setClozeText)}
+            onKeyDown={(e) => {
+              completeBind.onKeyDown(e);
+              if (e.defaultPrevented) return;
+              if (isKey(e.nativeEvent, BLANK_KEY)) {
+                e.preventDefault();
+                blankSelection();
+              }
+            }}
+            onSelect={readClozeSelection}
+            onBlur={(e) => {
+              completeBind.onBlur();
+              // The pill keeps its selection: it never takes focus (mousedown is held).
+              if (!(e.relatedTarget instanceof HTMLElement && e.relatedTarget.dataset.blankIt !== undefined)) setClozeSelected(false);
+            }}
+            aria-keyshortcuts={ariaKeysOf("idea-blank")}
+            placeholder="The capital of France is {{Paris}}."
+          />
+          <div className="cf-under">
+            {clozeSelected ? (
+              <Button variant="secondary" data-blank-it="" onMouseDown={(e) => e.preventDefault()} onClick={blankSelection} title={`Blank the selected words (${BLANK_KEY})`}>
+                Blank it
+              </Button>
+            ) : clozeText.trim() && countClozeBlanks(clozeText) > 0 ? (
+              <p className="t-meta">
+                Asks: <span className="ink-0">{parseCloze(clozeText).blanked}</span>
+              </p>
+            ) : (
+              <p className="t-meta">Select the words to blank.</p>
+            )}
+            <span className="sr-only" aria-live="polite">
+              {blankNote}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {questionType === "NUMERIC" && (
+        <>
+          <div>
+            <div className="cf-head">
+              <label htmlFor={ids.q}>Question</label>
+              {hintBar("question")}
+            </div>
+            <textarea
+              id={ids.q}
+              data-first-field
+              className="st-input cf-q"
+              rows={2}
+              value={numericPrompt}
+              onChange={(e) => setNumericPrompt(e.target.value)}
+              {...prose(setNumericPrompt)}
+              placeholder="Acceleration due to gravity at sea level?"
+            />
+          </div>
+          <div className="cf-three">
+            <LabelledInput label="Value" mono inputMode="decimal" value={numericValue} onChange={setNumericValue} placeholder="9.81" />
+            <LabelledInput label="Tolerance ±" mono inputMode="decimal" value={numericTolerance} onChange={setNumericTolerance} placeholder="0.05" />
+            <LabelledInput label="Unit" value={numericUnit} onChange={setNumericUnit} placeholder="m/s²" />
+          </div>
+        </>
+      )}
+
+      {(questionType === "LIST" || questionType === "ORDER") && (
+        <>
+          <div>
+            <div className="cf-head">
+              <label htmlFor={ids.q}>Question</label>
+            </div>
+            <textarea
+              id={ids.q}
+              data-first-field
+              className="st-input cf-q"
+              rows={2}
+              value={questionType === "LIST" ? listPrompt : orderPrompt}
+              onChange={(e) => (questionType === "LIST" ? setListPrompt : setOrderPrompt)(e.target.value)}
+              {...typing(questionType === "LIST" ? setListPrompt : setOrderPrompt)}
+              placeholder={questionType === "LIST" ? "Name the four bases in DNA" : "Order the stages of mitosis"}
+            />
+          </div>
+          <fieldset className="add-items cf-set">
+            <legend>{questionType === "LIST" ? "Items, in any order" : "Steps, in the right order"}</legend>
+            {(questionType === "LIST" ? listItems : orderItems).map((item, i) => {
+              const setItems = questionType === "LIST" ? setListItems : setOrderItems;
+              const items = questionType === "LIST" ? listItems : orderItems;
               return (
-                <div key={i} className="add-item">
-                  <span className="n" aria-hidden="true">
-                    {i + 2}
-                  </span>
+                <div key={i} className="cf-item">
                   <input
                     type="text"
                     className="st-input"
-                    aria-label={`Wording ${i + 2}`}
-                    value={v}
-                    maxLength={VARIANT_MAX_CHARS}
-                    placeholder="The same question, asked another way"
-                    onChange={(e) => setAt(e.target.value)}
-                    {...(questionType === "FORMULA" ? {} : prose(setAt))}
+                    aria-label={`${questionType === "LIST" ? "Item" : "Step"} ${i + 1}`}
+                    placeholder={String(i + 1)}
+                    value={item}
+                    onChange={(e) => setItems(items.map((v, j) => (j === i ? e.target.value : v)))}
+                    onKeyDown={onRowKeyDown}
+                    data-add-list={questionType}
+                    data-add-row={i}
+                    enterKeyHint="enter"
                   />
-                  <Button variant="quiet" aria-label={`Remove wording ${i + 2}`} onClick={() => setVariants((list) => list.filter((_, j) => j !== i))}>
-                    <Icon name="x" />
-                  </Button>
+                  {items.length > 2 && (
+                    <Button variant="quiet" className="cf-x" aria-label={`Remove ${questionType === "LIST" ? "item" : "step"} ${i + 1}`} onClick={() => setItems(items.filter((_, j) => j !== i))}>
+                      <Icon name="x" />
+                    </Button>
+                  )}
                 </div>
               );
             })}
-            {variants.length < VARIANTS_MAX && (
-              <div className="st-row">
-                <Button variant="quiet" icon="plus" onClick={() => setVariants((list) => [...list, ""])}>
-                  Add another wording
-                </Button>
-              </div>
-            )}
+            <Button variant="quiet" icon="plus" className="cf-add" onClick={() => addRow(questionType === "LIST" ? setListItems : setOrderItems, questionType === "LIST" ? listItems : orderItems)}>
+              Add {questionType === "LIST" ? "item" : "step"}
+            </Button>
           </fieldset>
-        )}
+        </>
+      )}
 
-        {autocorrect.recent.length > 0 && (
-          <div className="add-fixes" aria-live="polite">
-            <span className="t-meta">Corrected</span>
-            {autocorrect.recent.map((c, i) => (
-              <Chip key={`${c.from}-${i}`} title={c.kind === "typo" ? "Corrected a typo" : "Expanded shorthand"}>
-                {c.from} → {c.to}
-              </Chip>
-            ))}
-            <span className="t-meta">Ctrl+Z undoes it</span>
-          </div>
-        )}
-
-        {/* ── Where it goes ── */}
-        <div className="add-two">
+      {questionType === "FORMULA" && (
+        <>
           <div>
-            <label className="st-label" htmlFor={ids.field}>
-              Field
-            </label>
-            <select
-              id={ids.field}
-              className="st-input"
-              value={fieldId}
-              onChange={(e) => {
-                setFieldId(e.target.value);
-                // Domains belong to a Field: a carried-over choice would point at one it doesn't own.
-                setDomainId(AUTO_DOMAIN);
-                setPreview(null);
-              }}
-            >
-              <option value={AUTO_FIELD}>{preview?.routedField ? `${preview.routedField.fieldName} (suggested)` : "Guess from the question"}</option>
-              {fields.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
+            <div className="cf-head">
+              <span>Question</span>
+            </div>
+            <EquationField value={formulaQuestion} onChange={setFormulaQuestion} />
           </div>
           <div>
-            <label className="st-label" htmlFor={ids.domain}>
-              Domain
-            </label>
-            <select id={ids.domain} className="st-input" value={domainId} onChange={(e) => setDomainId(e.target.value)} disabled={!selectedField}>
-              <option value={AUTO_DOMAIN}>Found when it&apos;s filed</option>
-              {selectedField?.domains.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
+            <div className="cf-head">
+              <span>Answer, as an expression</span>
+            </div>
+            <AnswerExpressionField value={formulaAnswer} onChange={setFormulaAnswer} />
           </div>
-        </div>
-        <div>
-          <p className="st-hint" style={{ marginTop: -6 }}>
-            {!selectedField
-              ? preview?.routedField
-                ? BASIS_NOTE[preview.routedField.basis]
-                : "Check first shows the guess; Create files it."
-              : domainId === AUTO_DOMAIN
-                ? "The domain is found from its nearest ideas; a new one opens if nothing matches."
-                : "Filed here directly. Duplicate checking still runs."}
-            {!selectedField && preview?.routedField?.basis === "WEAK" && (
-              <>
-                {" "}
-                <Link className="link" href="/structure">
-                  Fields &amp; Domains
-                </Link>
-              </>
-            )}
-          </p>
-          {feedsField && feedsField.composition.length > 0 && (
-            <p className="add-feeds">
-              {feedsField.name} feeds{" "}
-              {feedsField.composition.map(({ attribute, weight }, i) => (
-                <span key={attribute}>
-                  {i > 0 && " · "}
-                  <b>{ATTRIBUTE_META[attribute].label}</b> {weight}%
-                </span>
-              ))}
-            </p>
-          )}
-        </div>
+        </>
+      )}
 
-        {/* ── Advanced: format, collection, auto-correct ── */}
-        <details className="add-adv">
-          <summary>
-            <Icon name="chev" />
-            Advanced
-            <span className="aside">
-              {TYPE_META[questionType].label} · {COLLECTIONS.find((c) => c.value === collectionLabel)?.label}
-            </span>
-          </summary>
-          <div className="add-adv-body">
-            <div role="group" aria-label="Format">
-              <span className="st-label">Format</span>
-              <div className="add-types">
-                {TYPES.map((type, i) => (
-                  <button
-                    key={type}
-                    type="button"
-                    className="add-type"
-                    aria-pressed={questionType === type}
-                    aria-keyshortcuts={FORMAT_KEYS[i] ? ariaKeyOf(FORMAT_KEYS[i]) : undefined}
-                    onClick={() => chooseFormat(type)}
-                  >
-                    <b>
-                      {TYPE_META[type].label}
-                      <span className="cur" title="Base review points before crowding">
-                        <CurrencyGlyph kind="pts" />
-                        {XP_BASE[type]}
-                      </span>
-                    </b>
-                    <span className="t-meta">{TYPE_META[type].hint}</span>
-                    {/* Its key (Alt 1 … Alt 7), on a mouse and keyboard only: study.css .add-type-key. */}
-                    {FORMAT_KEYS[i] && (
-                      <span className="add-type-key" aria-hidden="true">
-                        {keyParts(FORMAT_KEYS[i]).join(" ")}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-              <p className="st-hint">Harder formats pay more. Diagram ideas can&apos;t be written here yet (they need an image editor).</p>
-            </div>
-            <div>
-              <span className="st-label">Collection</span>
-              <Segmented value={collectionLabel} options={COLLECTIONS} onChange={setCollectionLabel} label="Collection" />
-            </div>
-            <div className="add-autocorrect">
-              <div className="n">
-                <b>Auto-correct</b>
-                <span className="t-meta">Typos, shorthand (w/, thm, approx) and → ≥ ±. Ctrl+Z undoes any of it.</span>
-              </div>
-              <Switch
-                checked={autocorrectOn}
-                onChange={(next) => {
-                  setAutocorrectOn(next);
-                  autocorrect.clearRecent();
+      {questionType === "MULTI" && (
+        <fieldset className="add-items cf-set">
+          <legend>Options. Mark the right one.</legend>
+          {options.map((opt, i) => (
+            <div key={i} className="cf-item">
+              <label className="cf-pick">
+                <input type="radio" name="correct-option" checked={correctIndex === i} onChange={() => setCorrectIndex(i)} />
+                <span className="sr-only">Option {i + 1} is the right one</span>
+              </label>
+              <input
+                type="text"
+                data-first-field={i === 0 ? true : undefined}
+                className="st-input"
+                aria-label={`Option ${i + 1}${correctIndex === i ? " (right)" : ""}`}
+                value={opt}
+                onChange={(e) => {
+                  setOptions((prev) => prev.map((o, idx) => (idx === i ? e.target.value : o)));
+                  setGeneratedIndices((prev) => {
+                    if (!prev.has(i)) return prev;
+                    const next = new Set(prev);
+                    next.delete(i);
+                    return next;
+                  });
                 }}
-                label="Auto-correct"
+                {...complete("options")}
+                onKeyDown={(e) => {
+                  completeBind.onKeyDown(e);
+                  if (!e.defaultPrevented) onRowKeyDown(e);
+                }}
+                data-add-list="MULTI"
+                data-add-row={i}
+                enterKeyHint="enter"
+                data-generated={generatedIndices.has(i) ? "1" : undefined}
               />
+              {options.length > 2 && (
+                <Button
+                  variant="quiet"
+                  className="cf-x"
+                  aria-label={`Remove option ${i + 1}`}
+                  onClick={() => {
+                    setOptions((prev) => prev.filter((_, idx) => idx !== i));
+                    setCorrectIndex((c) => (c >= i && c > 0 ? c - 1 : c));
+                    setGeneratedIndices((prev) => new Set([...prev].flatMap((j) => (j === i ? [] : j > i ? j - 1 : j))));
+                  }}
+                >
+                  <Icon name="x" />
+                </Button>
+              )}
             </div>
+          ))}
+          {hintBar("options")}
+          <div className="cf-acts">
+            <Button variant="quiet" icon="plus" className="cf-add" onClick={() => setOptions((prev) => [...prev, ""])}>
+              Add option
+            </Button>
+            {/* The model is better than the author at wrong options that look right. Everything it
+                returns lands in these editable rows (dashed until edited); nothing is written unread. */}
+            <Button
+              variant="secondary"
+              onClick={fillDistractors}
+              disabled={distractorsPending || !options[correctIndex]?.trim()}
+              title={options[correctIndex]?.trim() ? "Write three wrong options that look right" : "Fill in the right option first"}
+            >
+              {distractorsPending ? "Writing…" : "Suggest wrong ones"}
+            </Button>
           </div>
-        </details>
-      </div>
-
-      {/* ── Checked first (previewIdea writes nothing) ── */}
-      {preview && (
-        <section aria-labelledby="add-check-h">
-          <SectionHeader id="add-check-h" title="Checked first" aside={preview.verdict.label} />
-          <VerdictCompare verdict={preview.verdict} fieldName={preview.fieldName} />
-          <VerdictDetail verdict={preview.verdict} />
-          <p className="t-meta" style={{ marginTop: 10 }}>
-            In {preview.fieldName}
-            {preview.routedField ? " (guessed)" : ""}:{" "}
-            {preview.action === "CREATE_NEW_NODE"
-              ? "Create will file it"
-              : preview.action === "SATURATION"
-                ? "Create will stop and ask you"
-                : "Create will merge it into the existing card"}
-            {preview.action !== "MERGE_EXACT" && (
-              <>
-                {" · worth "}
-                <span className="cur">
-                  <CurrencyGlyph kind="pts" />
-                  {approx(preview.projectedPoints)} review pts
-                </span>
-                {preview.focusMultiplier ? ` (today's focus ×${formatNumber(preview.focusMultiplier, 2)})` : ""}
-              </>
-            )}
-            {preview.nSimilar > 0 && ` · ${preview.nSimilar} close neighbour${preview.nSimilar === 1 ? "" : "s"} lower the payout`}
-          </p>
-        </section>
+          {distractorError && <p className="st-error">{distractorError}</p>}
+          {generatedIndices.size > 0 && !distractorError && <p className="st-hint">Read the {generatedIndices.size} dashed ones before creating.</p>}
+        </fieldset>
       )}
 
-      {/* ── Created (the exact figures from the action) ── */}
-      {created && (
-        <div ref={bannerRef} className="card pad add-created">
-          <span ref={badgeRef} className="add-badge" aria-hidden="true">
-            <Icon name="check" />
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <b>Created</b> <span className="t-meta">· {created.label}</span>
-            <div className="t-meta">
-              <Amount kind="pts" value={created.points} label="review pts" />
-              {created.focus && ` · focus ×${formatNumber(created.focus.multiplier, 2)} on ${created.focus.fieldName}`} · first review is due now
+      {autocorrect.recent.length > 0 && (
+        <p className="t-meta" aria-live="polite">
+          Fixed {autocorrect.recent.map((c) => `${c.from} → ${c.to}`).join(", ")}. Ctrl+Z undoes it.
+        </p>
+      )}
+
+      {/* ── Everything that has a good default ── */}
+      <details className="cf-more" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+        <summary>
+          More
+          <Icon name="chev" />
+          {setAside.length > 0 && <span className="cf-aside">{setAside.join(" · ")}</span>}
+        </summary>
+        <div className="cf-more-body">
+          <div role="group" aria-label="Format">
+            <h3>Format</h3>
+            <div className="cf-types">
+              {TYPES.map((type, i) => (
+                <button
+                  key={type}
+                  type="button"
+                  className="add-type"
+                  aria-pressed={questionType === type}
+                  aria-keyshortcuts={FORMAT_KEYS[i] ? ariaKeyOf(FORMAT_KEYS[i]) : undefined}
+                  onClick={() => chooseFormat(type)}
+                >
+                  {TYPE_META[type].label}
+                  {/* Its key (Alt 1 … Alt 7), on a mouse and keyboard only: study.css .add-type-key. */}
+                  {FORMAT_KEYS[i] && (
+                    <span className="add-type-key" aria-hidden="true">
+                      {keyParts(FORMAT_KEYS[i]).join(" ")}
+                    </span>
+                  )}
+                </button>
+              ))}
             </div>
-            <div className="t-meta">
-              {created.placement}
-              {created.basis && created.basis !== "ONLY" && ` ${BASIS_NOTE[created.basis]}`}
+            <p className="t-meta">
+              {TYPE_META[questionType].hint} · {XP_BASE[questionType]} points
+            </p>
+          </div>
+
+          {/* ── Where it goes ── */}
+          <div>
+            <div className="cf-two">
+              <div>
+                <label className="cf-label" htmlFor={ids.field}>
+                  Field
+                </label>
+                <div className="cf-select">
+                  <select
+                    id={ids.field}
+                    className="st-input"
+                    value={fieldId}
+                    onChange={(e) => {
+                      setFieldId(e.target.value);
+                      // Domains belong to a Field: a carried-over choice would point at one it doesn't own.
+                      setDomainId(AUTO_DOMAIN);
+                      setPreview(null);
+                    }}
+                  >
+                    <option value={AUTO_FIELD}>{preview?.routedField ? `${preview.routedField.fieldName} (guess)` : "Guess it"}</option>
+                    {fields.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                  <Icon name="chev" />
+                </div>
+              </div>
+              <div>
+                <label className="cf-label" htmlFor={ids.domain}>
+                  Domain
+                </label>
+                <div className="cf-select">
+                  <select id={ids.domain} className="st-input" value={domainId} onChange={(e) => setDomainId(e.target.value)} disabled={!selectedField}>
+                    <option value={AUTO_DOMAIN}>Find it</option>
+                    {selectedField?.domains.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                  <Icon name="chev" />
+                </div>
+              </div>
             </div>
-            <div className="t-meta">
-              {addedCount} added this session ·{" "}
-              <Link className="link" href={`/library/${created.ideaId}`}>
-                Open it
-              </Link>
+            <p className="t-meta">
+              {!selectedField && preview?.routedField ? (
+                <>
+                  {BASIS_NOTE[preview.routedField.basis]}
+                  {preview.routedField.basis === "WEAK" && (
+                    <>
+                      {" "}
+                      <Link className="link" href="/structure">
+                        Fields &amp; Domains
+                      </Link>
+                    </>
+                  )}
+                </>
+              ) : focus ? (
+                `Today's focus, ${focus.fieldName}, pays ×${formatNumber(focus.multiplier, 2)}.`
+              ) : (
+                "Left alone, both are found when it's filed."
+              )}
+            </p>
+          </div>
+
+          {questionType === "SHORT" && (
+            <>
+              <div>
+                <h3>Lists and key words</h3>
+                <p className="t-meta">
+                  <b>[red, green]</b> passes in any order, <b>2 of [a, b, c]</b> on any two, <b>|rise|</b> on a synonym.
+                </p>
+              </div>
+              <div className="cf-switch">
+                <div>
+                  <h3>Case sensitive</h3>
+                  <p className="t-meta">For symbols like Co and CO.</p>
+                </div>
+                <Switch checked={shortCaseSensitive} onChange={setShortCaseSensitive} label="Case sensitive" />
+              </div>
+            </>
+          )}
+
+          {/* Other ways to ask it: a review shows the original or one of these, picked at random (idea-variants.ts). */}
+          {variantsAllowed(questionType) && (
+            <fieldset className="add-items add-variants">
+              <legend>Other ways to ask it</legend>
+              <p className="t-meta">Each review picks one. Same answer for all.</p>
+              {hintBar("wordings")}
+              {variants.map((v, i) => {
+                const setAt = (next: string) => setVariants((list) => list.map((x, j) => (j === i ? next : x)));
+                return (
+                  <div key={i} className="cf-item">
+                    <input
+                      type="text"
+                      className="st-input"
+                      aria-label={`Wording ${i + 2}`}
+                      value={v}
+                      maxLength={VARIANT_MAX_CHARS}
+                      onChange={(e) => setAt(e.target.value)}
+                      {...(questionType === "FORMULA" ? {} : prose(setAt, "wordings"))}
+                    />
+                    <Button variant="quiet" className="cf-x" aria-label={`Remove wording ${i + 2}`} onClick={() => setVariants((list) => list.filter((_, j) => j !== i))}>
+                      <Icon name="x" />
+                    </Button>
+                  </div>
+                );
+              })}
+              {variants.length < VARIANTS_MAX && (
+                <Button variant="quiet" icon="plus" className="cf-add" onClick={() => setVariants((list) => [...list, ""])}>
+                  Add a wording
+                </Button>
+              )}
+            </fieldset>
+          )}
+
+          <div>
+            <h3>Collection</h3>
+            <Segmented value={collectionLabel} options={COLLECTIONS} onChange={setCollectionLabel} label="Collection" />
+          </div>
+
+          <div className="cf-switch">
+            <div>
+              <h3>Auto-correct</h3>
+              <p className="t-meta">Fixes typos and shorthand.</p>
             </div>
+            <Switch
+              checked={autocorrectOn}
+              onChange={(next) => {
+                setAutocorrectOn(next);
+                autocorrect.clearRecent();
+              }}
+              label="Auto-correct"
+            />
+          </div>
+
+          {/* ── Check first (previewIdea writes nothing) ── */}
+          <div>
+            <div className="cf-switch">
+              <div>
+                <h3>Already have it?</h3>
+                <p className="t-meta">Looks without saving.</p>
+              </div>
+              <Button variant="secondary" onClick={handlePreview} disabled={isPreviewing || isPending || !ready}>
+                {isPreviewing ? "Checking…" : "Check first"}
+              </Button>
+            </div>
+            {preview && (
+              <section className="cf-check" ref={checkRef} aria-label="Checked first">
+                <VerdictCompare verdict={preview.verdict} fieldName={preview.fieldName} />
+                <VerdictDetail verdict={preview.verdict} />
+                <p className="t-meta">
+                  {preview.action === "CREATE_NEW_NODE"
+                    ? `Create will file it in ${preview.fieldName}${preview.routedField ? " (guessed)" : ""}`
+                    : preview.action === "SATURATION"
+                      ? "Create will stop and ask you"
+                      : "Create will count it toward that card"}
+                  {preview.action !== "MERGE_EXACT" && (
+                    <>
+                      {" · "}
+                      <span className="cur">
+                        <CurrencyGlyph kind="pts" />
+                        {approx(preview.projectedPoints)} review pts
+                      </span>
+                      {preview.focusMultiplier ? ` (focus ×${formatNumber(preview.focusMultiplier, 2)})` : ""}
+                    </>
+                  )}
+                  {preview.nSimilar > 0 && ` · ${preview.nSimilar} close card${preview.nSimilar === 1 ? " lowers" : "s lower"} it`}
+                </p>
+              </section>
+            )}
           </div>
         </div>
-      )}
+      </details>
 
-      {enrichOutcome === "enriched" && !result && (
-        <p className="card pad t-meta" role="status">
-          Enriched: the existing idea gained the new detail. No new idea was created, so nothing is paid.
-        </p>
-      )}
-
-      {formError && (
-        <p className="st-error" role="alert">
-          {formError}
-        </p>
-      )}
-
-      <div className="add-sticky">
-        <Button variant="secondary" size="lg" onClick={handlePreview} disabled={isPreviewing || isPending || !ready}>
-          {isPreviewing ? "Checking…" : "Check first"}
-        </Button>
+      <div className="add-sticky cf-bar">
+        {formError && (
+          <p className="st-error" role="alert">
+            {formError}
+          </p>
+        )}
         {/* A plain button with the kit's classes: its aria-keyshortcuts and keycap come from shortcuts.ts 'idea-create'. */}
         <button
           ref={createRef}
           type="submit"
-          className={buttonClass("primary", "lg", false, "add-grow")}
+          className={buttonClass("primary", "lg", false, "cf-create")}
           disabled={isPending || !ready}
           aria-keyshortcuts={ariaKeysOf("idea-create")}
+          // Focus stays in the field, so the phone's keyboard is still up for the next idea.
+          onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             // The submit fires inside this click; the reset covers a click that submits nothing.
             explicitSubmit.current = true;
@@ -1527,10 +1573,6 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
       </div>
     </form>
   );
-}
-
-function formatPercentText(x: number): string {
-  return `${formatNumber(x * 100, 1)}%`;
 }
 
 function LabelledInput({
@@ -1551,7 +1593,7 @@ function LabelledInput({
   const id = useId();
   return (
     <div>
-      <label className="st-label" htmlFor={id}>
+      <label className="cf-label" htmlFor={id}>
         {label}
       </label>
       <input

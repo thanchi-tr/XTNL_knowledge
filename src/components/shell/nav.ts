@@ -1,5 +1,5 @@
 /**
- * FROZEN CONTRACT — the information architecture: Ideas · Tasks · + · Body ·
+ * FROZEN CONTRACT — the information architecture: Brain · Tasks · + · Body ·
  * Places, and the game layer and Settings behind the profile button (the crest).
  * Pure (the checks import it).
  *
@@ -19,9 +19,14 @@
  *                            Orders · Tasks; a compatible addition; Deals since Phase 2, 2026-10-20): the work
  *                            frame's sub-navigation
  *
+ * Brain (2026-12-27, second brain): the section that was Ideas. Its id stays
+ * "ideas" (types, badges and capture modes use it); it lands on /library, and
+ * its sub-pages are Brain (/library), Review, Write a card (/add), Roadmap and
+ * Fields & Domains.
+ *
  * Every URL stays where it was: the sections only regroup them. Roadmap
- * (/you/roadmap and its intake, /you/roadmap/new) is an Ideas sub-page,
- * though the rest of /you is the profile; Ideas' prefixes are matched first,
+ * (/you/roadmap and its intake, /you/roadmap/new) is a Brain sub-page,
+ * though the rest of /you is the profile; Brain's prefixes are matched first,
  * so the longer /you/roadmap wins over the profile's /you. /dev is in
  * neither: its pages light no tab and no profile button.
  *
@@ -81,14 +86,14 @@ export type Section = NavGroup<SectionId>;
 export const SECTIONS: readonly Section[] = [
   {
     id: "ideas",
-    label: "Ideas",
-    href: "/review",
-    icon: "study",
+    label: "Brain",
+    href: "/library",
+    icon: "brain",
     prefixes: ["/review", "/workspace", "/library", "/add", "/you/roadmap", "/structure", "/taxonomy"],
     subs: [
+      { href: "/library", label: "Brain" },
       { href: "/review", label: "Review", also: ["/workspace"] },
-      { href: "/library", label: "Library" },
-      { href: "/add", label: "New idea" },
+      { href: "/add", label: "Write a card" },
       { href: "/you/roadmap", label: "Roadmap" },
       { href: "/structure", label: "Fields & Domains", also: ["/taxonomy"] },
     ],
@@ -97,7 +102,7 @@ export const SECTIONS: readonly Section[] = [
     id: "tasks",
     label: "Tasks",
     href: "/today",
-    icon: "today",
+    icon: "tasks",
     prefixes: ["/today"],
     subs: [
       { href: "/today", label: "Board" },
@@ -269,7 +274,7 @@ export function addWorkTabAfter(work?: readonly WorkTabLink[] | null): string {
   return work && work.length > 0 ? workBoardHref(work[work.length - 1].id) : "/today";
 }
 
-/** What the '+' (and 'c' / Alt+N) starts on this path: an idea on Ideas, a weigh-in on Body, a task everywhere else. */
+/** What the '+' (and 'c' / Alt+N) starts on this path: an idea on Brain, a weigh-in on Body, a task everywhere else. */
 export function captureModeOf(pathname: string | null | undefined): CaptureMode {
   const id = sectionOf(pathname);
   return id === "ideas" ? "idea" : id === "body" ? "body" : "task";
@@ -335,11 +340,13 @@ export function titleFor(pathname: string | null | undefined, dayKey?: string): 
     return { eyebrow: "Dev · Style", title: best?.label ?? "Style" };
   }
   if (path === "/today" && dayKey) return { eyebrow: "Today", title: longDate(dayKey) };
+  // The Brain landing is the section itself: one word, not "Brain · Brain".
+  if (path === "/library") return { eyebrow: null, title: "Brain" };
   // A Field's page (/library/field/<id>): its name is data (the page's <ShellTitle/>); until then, 'Field'.
-  if (under(path, "/library/field")) return { eyebrow: "Ideas", title: "Field" };
-  if (under(path, "/library") && path !== "/library") return { eyebrow: "Ideas", title: "Idea" };
+  if (under(path, "/library/field")) return { eyebrow: "Brain", title: "Field" };
+  if (under(path, "/library") && path !== "/library") return { eyebrow: "Brain", title: "Idea" };
   // The intake form sits under the Roadmap tab, which would title it "Roadmap".
-  if (under(path, "/you/roadmap/new")) return { eyebrow: "Ideas", title: "Set an aim" };
+  if (under(path, "/you/roadmap/new")) return { eyebrow: "Brain", title: "Set an aim" };
   if (under(path, "/today/rules")) return { eyebrow: "Tasks", title: "How a day is judged" };
   // The Life tree lights the Emblems tab (activeSub /skills) but is titled by its own name since D6: 'You · Life perks'.
   if (under(path, LIFE_PERKS_PATH)) return { eyebrow: "You", title: LIFE_PERKS_TITLE };

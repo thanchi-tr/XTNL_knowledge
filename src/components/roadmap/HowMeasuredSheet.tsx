@@ -100,7 +100,7 @@ export function HowMeasuredSheet({ open, onClose, gemini = false }: { open: bool
       <ol className="rm-sheet-list rm-sheet-ol">
         <li>
           <b>Depth.</b> Every required Domain holds its count of recall cards at the depth, by default {depthName(12)}. At level 12 each counted card passed its level-11
-          review, scheduled about {depthGapDays(12, 1)} days out (longer with your interval settings), at the first try; a card that got there on a next-day retry counts after
+          review, scheduled about {depthGapDays(12, 1)}{" "}days out (longer with your interval settings), at the first try; a card that got there on a next-day retry counts after
           its next pass. Multiple-choice cards don&apos;t count: recognising an answer isn&apos;t recalling it. Tested by your reviews.
         </li>
         <li>
@@ -155,7 +155,7 @@ export function HowMeasuredSheet({ open, onClose, gemini = false }: { open: bool
       <span className="t-eyebrow rm-sheet-eyebrow">Proficiency and the Aim rank</span>
       <p className="rm-sheet-p">
         Proficiency = {pct(PROFICIENCY_WEIGHTS.cards)} cards + {pct(PROFICIENCY_WEIGHTS.practice)} practice + {pct(PROFICIENCY_WEIGHTS.milestones)} milestones reached, over the parts
-        your plan has. Cards: your best cards toward the end target, each level weighted by the review time it stands for (a level-6 card is {LEVEL_WEIGHT(6)} of a level-8
+        your plan has. Cards: your best cards toward the end target, each level weighted by the review time it stands for (a level-6 card is {LEVEL_WEIGHT(6)}{" "}of a level-8
         card&apos;s {LEVEL_WEIGHT(8)}), so new or once-passed cards add nothing. Practice: sessions ticked toward the plan&apos;s own. It can fall; a plan change is shown as one.
       </p>
       <p className="rm-sheet-p">

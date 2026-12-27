@@ -24,7 +24,7 @@
   color-scheme: dark;
   /* surfaces */
   --canvas:#050609; --page:#0a0d13; --sunken:#07090e; --card:#11151d; --raised:#171c26; --overlay:#1d2330;
-  --bar:#0c0f15;                 /* top bar, tab bar, rail, sidebar: OPAQUE, never backdrop-blurred */
+  --bar:#0a0d13;                 /* top bar, rail, sidebar: the page's own colour, OPAQUE, never backdrop-blurred */
   --scrim:rgba(3,4,7,.66);       /* transient overlays may add backdrop-filter: blur(3px) */
   --curtain:#05060a; --face:#0d1017;   /* ceremony background; coin face of every crest, emblem and medallion (both themes) */
   /* ink: every text step ≥ 4.5 on page / card / raised / overlay / sunken */
@@ -33,9 +33,11 @@
   --ink-2:#9aa3b5;   /*  7.67 /  7.21 /  6.73 /  6.20 /  7.85  — the lowest step for text of any size */
   --ink-mute:#6f788c;/*  4.39 /  4.13 /  3.85 /  3.55 — NON-TEXT only: disabled glyphs, locked rims, unlit flame */
   /* lines */
-  --line-1:rgba(255,255,255,.065); --line-2:rgba(255,255,255,.11);
+  /* Calm (2026-12-27): --line-1 draws nothing. Space separates groups; a container or a row that still asks for a hairline
+     gets none. --track is the old hairline, for graphics only (chart gridlines, empty squares: base.css) */
+  --line-1:rgba(255,255,255,0); --track:rgba(255,255,255,.065); --line-2:rgba(255,255,255,.11);
   --line-ctl:#76819a;  /* every control border + tick ring: 4.98 page, 4.68 card, 4.37 raised, 4.03 overlay */
-  --hi:rgba(255,255,255,.04);
+  --hi:rgba(255,255,255,0);
   /* signal = state in time (fg on card; on-solid; on own 14% wash) */
   --kept:#5fd38d; --on-kept:#0b1a12;
   --owed:#e07a95; --on-owed:#26060e;
@@ -67,6 +69,9 @@
   --silver-a:#ffffff; --silver-m:#c9d1de; --silver-b:#7d889c;
   --gold-a:#fff0bd;   --gold-m:#f0c75e;   --gold-b:#c9901f;   /* gold button label #2a1d00: 13.5 top, 5.88 darkest stop */
   --astral-a:#d8f3ff; --astral-m:#c7b5ff; --astral-b:#ffd9ee;
+  /* fills you act on: a tonal button, a field, a chip. Ink over whatever is under it, so one value works on page, sheet and pop-up.
+     --tonal carries every ink step (ink-2 at its lowest 4.79 Night, 4.66 Vellum); --tonal-hi (hover, armed) only ink-0 and ink-1 */
+  --tonal:color-mix(in srgb, var(--ink-0) 9%, transparent); --tonal-hi:color-mix(in srgb, var(--ink-0) 15%, transparent);
   --focus:var(--ink-0);            /* 2px outline, 2px offset; never reshapes the element */
   --shadow-pop:0 16px 40px -12px rgba(0,0,0,.6);   /* only overlays cast shadows */
 }
@@ -76,7 +81,7 @@
   --canvas:#e2dccf; --page:#f3efe6; --sunken:#e9e3d6; --card:#fffdf8; --raised:#faf6ee; --overlay:#ffffff;
   --bar:#f3efe6; --scrim:rgba(30,26,18,.38); --face:#0d1017;
   --ink-0:#17191f; --ink-1:#3a404d; --ink-2:#595f6e /* 6.28 card, 5.00 sunken */; --ink-mute:#777d8a;
-  --line-1:rgba(40,32,16,.08); --line-2:rgba(40,32,16,.14); --line-ctl:#7f7868 /* 4.31 card, 3.43 sunken */; --hi:rgba(255,255,255,.7);
+  --line-1:rgba(40,32,16,0); --track:rgba(40,32,16,.08); --line-2:rgba(40,32,16,.14); --line-ctl:#7f7868 /* 4.31 card, 3.43 sunken */; --hi:rgba(255,255,255,0);
   /* signal text ≥ 4.5 on its own chip wash (12% / 12% / 11%) over every surface, sunken included: kept 5.07, owed 4.53, held 5.13 */
   --kept:#155f36; --on-kept:#fff; --owed:#9c2f6b /* 6.81 */; --on-owed:#fff; --held:#0c5a73; --on-held:#fff;
   --must:#6b1804 /* 11.75 card, 9.34 sunken */; --habit:#691594 /* 9.67 card, 7.69 sunken */;
@@ -92,14 +97,19 @@
 /* type, space, radius, motion, layers (theme-independent) */
 :root {
   --font-ui: var(--font-inter), "Segoe UI", system-ui, sans-serif;
-  --font-display: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-display-italic: var(--font-fraunces-italic), var(--font-fraunces), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  /* Calm: one sans family. The display names stay (every lane's sheet uses them) and point at the UI face. */
+  --font-display: var(--font-ui);
+  --font-display-italic: var(--font-ui);
   --font-mono: var(--font-jetbrains), ui-monospace, Consolas, monospace;
   /* spacing: 4-based, in px (html stays 16px) */
   --s-1:2px; --s-2:4px; --s-3:6px; --s-4:8px; --s-5:12px; --s-6:16px; --s-7:20px; --s-8:24px; --s-9:32px; --s-10:40px; --s-11:56px;
-  --r-chip:8px; --r-ctl:12px; --r-card:16px; --r-sheet:24px; --r-pill:999px;
+  /* the page's side margin, and how far a card reaches past it so its text (14 px in) starts on the margin */
+  --gutter:24px; --bleed:14px;
+  --r-chip:999px; --r-ctl:22px; --r-card:24px; --r-sheet:32px; --r-pill:999px;
   --hit:44px; --hit-min:40px;
-  --topbar-h:56px; --tabbar-h:64px; --rail-w:84px; --sidebar-w:232px;   /* replace --nav-h and the 22+60+58 sums */
+  --topbar-h:56px; --tabbar-pill:68px; --tabbar-gap:12px;
+  --tabbar-h:80px;   /* what the floating pill covers above the safe area: 68 + 12. Fixed layers and sticky feet sit on it */
+  --rail-w:84px; --sidebar-w:232px;   /* replace --nav-h and the 22+60+58 sums */
   --t-press:90ms; --t-quick:160ms; --t-base:240ms; --t-slow:420ms; --t-flight:560ms; --t-seal:1400ms; --t-ceremony:2000ms;
   --ease-out:cubic-bezier(.16,1,.3,1); --ease-inout:cubic-bezier(.65,0,.35,1); --ease-stamp:cubic-bezier(.34,1.56,.64,1);
   --ambient-play:running;

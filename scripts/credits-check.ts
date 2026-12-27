@@ -246,7 +246,7 @@ console.log("— the matcher, on fixtures —");
     ["a value import from srs.ts", `import { applyReviewResult } from "./srs";`],
     ["a paying core from tasks.ts", `import { completeInstanceCore, lifeLockOp } from "./tasks";`],
     ["a paying server action", `import { completeTask } from "@/app/actions/tasks";`],
-    ["a lib wrapper around a paying action (idea-filing.ts calls submitIdea)", `import { fileIdeaDraftCore } from "@/lib/idea-filing";`],
+    ["a lib wrapper around a paying action (idea-filing.ts calls submitIdea)", `import { fileNote } from "@/lib/idea-filing";`],
   ];
   const clean: [string, string][] = [
     ["a NONE record and the allowed imports", `import { activityOp, isDuplicateActivity, invalidateActivity } from "./activity";\nimport { lifeLockOp } from "./tasks";\nconst ops = [lifeLockOp(userId), activityOp(userId, { source: "MALL_BUY", sink: "NONE", xp: 0, dedupeKey: \`buy:\${clientId}\` })];`],
@@ -1468,7 +1468,7 @@ async function p19(): Promise<void> {
     "the Buy keeps its client id until the server answers (a retry is the same purchase), the Seal joins the queue, and the balance burns under ACT only for a new purchase",
     /clientId\.current \?\?= newClientId\(\);/.test(board) && /clientId\.current = null;\s*setDone\(boughtRowLine\(r\.title, res\.value\)\);\s*onBought\(res\.value\);/.test(board) && /if \(ev\.tier >= 2\) enqueue\(ev\);/.test(board) && /if \(!v\.duplicate\) void playGlyph\(balanceRef\.current, "burn", \{ licence: "ACT" \}\);/.test(board) && !/Math\.random/.test(board)
   );
-  const rulesFlat = read("src/app/today/rules/page.tsx").replace(/\s+/g, " ");
+  const rulesFlat = read("src/app/today/rules/page.tsx").replace(/\{" "\}/g, " ").replace(/\s+/g, " ");
   check(
     "the rules page: a purchase is permission now, exactly the price and never more than the balance (no overdraft), undone for MALL_UNDO_MINUTES, on honour; below zero only after an undo, never charged; no penalty takes credits",
     /A purchase is permission now: Buy, then Confirm, burns exactly the price, never more than your balance \(there is no overdraft and no credit line\), and it can be undone for \{MALL_UNDO_MINUTES\} minutes\./.test(rulesFlat) &&

@@ -2094,9 +2094,10 @@ function staticChecks(): void {
   const strip = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
   const degrade = strip(readFileSync(join(root, "src/app/api/cron/degrade/route.ts"), "utf8"));
   const step = degrade.indexOf("recordRoadmapAfterDegrade(userId, new Date())");
+  const quotaStep = degrade.indexOf("enforceWeeklyQuotas(userId, new Date(), runs)");
   check(
     "the degrade route records roadmap readings after it degrades and judges quotas, and reports them in its JSON",
-    step > 0 && degrade.indexOf("degradeOverdueIdeas()") < step && degrade.indexOf("enforceWeeklyQuotas(userId)") < step && /NextResponse\.json\(\{[^}]*\broadmap\b[^}]*\}\)/.test(degrade)
+    step > 0 && degrade.indexOf("degradeOverdueIdeas()") < quotaStep && quotaStep < step && /NextResponse\.json\(\{[^}]*\broadmap\b[^}]*\}\)/.test(degrade)
   );
   const avatarStep = degrade.indexOf("recordAvatarAfterDegrade(userId, new Date())");
   check(

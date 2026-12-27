@@ -3,10 +3,10 @@
 /**
  * The hub's encounters (redesign › Study › Review › Hub).
  *
- * A ready encounter states the whole deal before you commit: how many
- * cards, how many correct answers win ("win with 7 correct"), what a win
- * pays (exact MP, a Seal, and a boon you choose) and what a loss costs. The
- * card draw is random; the deal never is. Everything not ready collapses to
+ * A ready encounter states the whole deal before you commit, in two short
+ * lines: how many cards and how many right answers win ("9 cards, 7 right to
+ * win"), then what a win pays and what a loss costs. The card draw is
+ * random; the deal never is. Everything not ready collapses to
  * one line. A victory whose boon has not been chosen yet stays at the top
  * until it is (or its window closes).
  */
@@ -61,7 +61,8 @@ export function BossPanel({ bosses, onChallenge, onChooseBoon, pendingFieldId, e
           <div className="who">
             <b>Choose your boon</b>
             <span className="t-meta">
-              {b.fieldName}: a victory&apos;s boon waits until {b.pendingBoon ? formatExpiry(b.pendingBoon.claimUntil) : "soon"}. Every boon lasts 24 hours.
+              {b.fieldName}
+              {b.pendingBoon ? ` · choose before ${formatExpiry(b.pendingBoon.claimUntil)}` : ""}
             </span>
           </div>
           <Button variant="primary" onClick={() => onChooseBoon(b.fieldId)}>
@@ -76,8 +77,10 @@ export function BossPanel({ bosses, onChallenge, onChooseBoon, pendingFieldId, e
           <div className="who">
             <b>{b.archetype.name}</b>
             <span className="t-meta">
-              {b.fieldName} · {b.batchSize} cards · win with {b.needCorrect} correct. A win pays {b.masteryReward} MP, a Seal and a boon you
-              choose; a loss costs {SHAKEN.effectText(SHAKEN.defaultMagnitude)} for {SHAKEN.durationHours} hours.
+              {b.fieldName} · {b.batchSize} cards, {b.needCorrect} right to win
+            </span>
+            <span className="t-meta">
+              Win {b.masteryReward} MP, a Seal and a boon. Lose: {SHAKEN.effectText(SHAKEN.defaultMagnitude)} for {SHAKEN.durationHours} hours.
             </span>
           </div>
           <Button variant="secondary" onClick={() => onChallenge(b.fieldId)} disabled={pendingFieldId !== null}>

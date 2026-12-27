@@ -2025,13 +2025,13 @@ async function dayCardsGuardChecks() {
         "rules roadmap (fix round): the clean-entry sentence is isRetryEntry's rule: a strike, a miss a skill held the level through (shielded) or the drop from the level makes a retry entry; older rows only within RETRY_ENTRY_DAYS; a first-try pass is clean",
         strike && shielded && dropped && taggedFar && oldNear && !oldFar && !firstTry &&
           /a card whose pass into the level comes right after a miss \(a strike, a miss where a skill held the level, or the miss that dropped it from that level\) counts after its next review/.test(depth) &&
-          /On reviews logged before the app recorded the level, that miss counts only within \{RETRY_ENTRY_DAYS\} days of the pass/.test(depthSrc.replace(/\s+/g, " ").replace(/\{" "\}/g, "")),
+          /On reviews logged before the app recorded the level, that miss counts only within \{RETRY_ENTRY_DAYS\} days of the pass/.test(depthSrc.replace(/\s+/g, " ").replace(/ ?\{" "\} ?/g, " ")),
         JSON.stringify({ strike, shielded, dropped, taggedFar, oldNear, oldFar, firstTry })
       );
       // Fix round 2 (lane 0's retryReadDaysOf, contracts §16.1): how far back the read looks for that miss, printed from the
       // function at the depth's level (184 days at level 12, base spacing, no grace extension: 160 + 11 + 1 at the level,
       // 10 + 2 for the miss before the pass), with its one residual (a skill that shields a card past its grace) stated.
-      const flatSrc = depthSrc.replace(/\s+/g, " ").replace(/\{" "\}/g, "");
+      const flatSrc = depthSrc.replace(/\s+/g, " ").replace(/ ?\{" "\} ?/g, " ");
       check(
         "rules roadmap (fix round 2): the clean-entry read's window is retryReadDaysOf at the depth's level (184 days at level 12), and a card a skill kept past its grace is said to read as a first try",
         /const cleanWindow = retryReadDaysOf\(DEFAULT_DEPTH\);/.test(rules) &&
@@ -2097,7 +2097,7 @@ async function dayCardsGuardChecks() {
     // R5's AimLine since fix round 2, lens 1 and 3); capture's "Make it an aim" offers only on ASK (lane C's offersAim),
     // so every Not now quiets it. None is a no: Settings reads the switch on. The sentences follow what the code does.
     {
-      const sugSrc = (parts.find((p) => p.startsWith('Suggestions to set an aim"')) ?? "").replace(/\s+/g, " ").replace(/\{" "\}/g, "");
+      const sugSrc = (parts.find((p) => p.startsWith('Suggestions to set an aim"')) ?? "").replace(/\s+/g, " ").replace(/ ?\{" "\} ?/g, " ");
       const today: DayKey = "2026-12-22";
       const aimCardSrc = codeOf(read("src/components/roadmap/AimCard.tsx"));
       const aimLineSrc = codeOf(read("src/components/roadmap/AimLine.tsx"));
@@ -2639,7 +2639,7 @@ async function momentumChecks() {
   check(
     "rules roadmap (§G.3): once live, a single week quest pays nothing, a fully kept plan week pays 30 XP and 10 MP (from MOMENTUM), one plan quest a day is on Today, and none links to Review",
     /A single week quest pays nothing\./.test(flatLine) &&
-      /A fully kept plan week pays \{MOMENTUM\.PLAN_WEEK_XP\} XP and\{" "\} \{mpFigure\(MOMENTUM\.PLAN_WEEK_MP\)\} MP/.test(flatLine) &&
+      /A fully kept plan week pays \{MOMENTUM\.PLAN_WEEK_XP\} XP and\{" "\} \{mpFigure\(MOMENTUM\.PLAN_WEEK_MP\)\}\{" "\}MP/.test(flatLine) &&
       /One plan quest a day is on Today, in Today&apos;s three/.test(flatLine) &&
       /never link to Review/.test(flatLine) &&
       M.MOMENTUM.PLAN_WEEK_XP === 30 &&
@@ -2898,7 +2898,7 @@ async function groundRulesChecks() {
   // Blueprint P13 (D23): the 72 h floor on every card's grace, read from xp.ts GRACE_FLOOR_DAYS (graceDays's own floor).
   check(
     `rules ground (P13): the decay line names the 72 h floor from GRACE_FLOOR_DAYS (${X.GRACE_FLOOR_DAYS} days, ${X.GRACE_FLOOR_DAYS * 24} hours), graceDays's own floor`,
-    flat.includes('The grace is never under{" "} {GRACE_FLOOR_DAYS} days, so nothing fades or forgets within {GRACE_FLOOR_DAYS * 24} hours of falling due.') &&
+    flat.includes('The grace is never under{" "} {GRACE_FLOOR_DAYS} days, so nothing fades or forgets within {GRACE_FLOOR_DAYS * 24}{" "}hours of falling due.') &&
       X.GRACE_FLOOR_DAYS * 24 === 72 &&
       [1, 2, 3, 4].every((L) => X.graceDays(L) === X.GRACE_FLOOR_DAYS) &&
       X.graceDays(12) === 11

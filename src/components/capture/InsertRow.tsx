@@ -5,15 +5,16 @@ import type { DayKey } from "@/lib/life-day";
 import type { ParsedCapture } from "@/lib/life-types";
 import type { CaptureAim } from "@/app/actions/capture";
 import { Icon } from "@/components/ui/Icon";
+import { NOTE_PREFIX } from "@/lib/capture-parse";
 import { useMediaQuery } from "./capture-hooks";
 import { MENU_NAME, insertChipLabel, insertMenuOptions, insertRowChips, lineHasPrefix, type Insert, type InsertChip, type InsertMenu } from "./capture-ui";
 
 /**
- * The tap-to-add grammar row (capture.md P1), directly above the line.
+ * The tap-to-add grammar row (capture.md P1), directly under the line.
  *
  * On a phone keyboard every symbol costs a page switch; here a date, a
- * schedule, a Must, an estimate, a goal, the Inbox mark or the idea prefix
- * is one tap. One row of 40 px quiet chips that scrolls sideways and never
+ * schedule, a Must, an estimate, a goal, the Inbox mark or a note
+ * is one tap. One row of 44 px quiet chips that scrolls sideways and never
  * wraps, so it keeps one row of height on the Fold's cover screen: a ▾ chip
  * swaps the row in place for its options. The opener itself stays, first,
  * as the back chip with aria-expanded="true" (the same element, so a
@@ -78,7 +79,7 @@ interface InsertRowProps {
   onMenu: (menu: InsertMenu | null) => void;
   /** A chip's words: the sheet adds them and brings the top row back. */
   onInsert: (insert: Insert) => void;
-  /** The sheet is open on a work tab (work-boards.ts): no Idea chip (insertRowChips `work`). */
+  /** The sheet is open on a work tab (work-boards.ts): no Note chip (insertRowChips `work`). */
   work?: boolean;
 }
 
@@ -161,8 +162,8 @@ export function InsertRow({ parsed, text, today, goals, aim, menu, onMenu, onIns
     }
     if (c.menu) return opener(c.menu, c.label, false);
     const insert = c.insert;
-    // The Idea chip teaches the one-box form: 'idea: Q :: A'.
-    const name = c.name ?? (insert ? `${c.label}: ${insertChipLabel(insert)}${insert.text === "idea: " ? " (idea: question :: answer)" : ""}` : c.label);
+    // The Note chip adds no words: the sheet starts a note (QuickCapture insertIntoLine).
+    const name = c.name ?? (!insert ? c.label : insert.text === NOTE_PREFIX ? "Write a note" : `${c.label}: ${insertChipLabel(insert)}`);
     return (
       <button
         key={c.id}
@@ -199,7 +200,7 @@ export interface Suggestion {
   disabled?: boolean;
 }
 
-/** Suggestions in the insert row's slot: one row, at most six, each a 40 px chip that keeps the line's focus. */
+/** Suggestions in the insert row's slot: one row, at most six, each a 44 px chip that keeps the line's focus. */
 export function SuggestRow({ label, items, onPick }: { label: string; items: Suggestion[]; onPick: (value: string) => void }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
   useEdgeFade(rowRef, `${label}|${items.map((s) => s.id).join(",")}`);

@@ -8,6 +8,7 @@ import { pickCardWording } from "@/lib/idea-variants";
 import { loadVariants } from "@/lib/idea-variants-server";
 import { loadBossStates } from "@/lib/bosses";
 import { recordDayOpen } from "@/lib/tasks";
+import { sweepNotes } from "@/lib/idea-filing";
 import { getCurrentUserId } from "@/lib/user";
 import { todayKey } from "@/lib/life-day";
 import { loadProgression } from "@/lib/skill-effects";
@@ -44,7 +45,7 @@ function daysLabel(days: number): string {
 
 /**
  * Ideas › Review, the Ideas landing (the three sections: Ideas, Tasks, Body):
- * the hub (quest, Start, field chips, loadout, encounters, Recent) and, on
+ * the hub ("15 ready", Start, then Recent, encounters and what is in effect) and, on
  * the same route, the focus runner and the recap (WorkspaceView; ?view=run
  * in the URL). Its lead, above the workspace, is what moved here from Today
  * (IdeasLead): this week's roadmap quests or the aim line (or, with no aim,
@@ -103,6 +104,7 @@ export default async function ReviewPage() {
             fieldName: field.name,
             lastSeenDay: lastSeen.byIdea[idea.id] ?? null,
             overdue: daysUntilDue(idea.dueDate, now) < 0,
+            overdueDays: Math.max(0, -daysUntilDue(idea.dueDate, now)),
           }))
       ),
     }))
@@ -122,6 +124,9 @@ export default async function ReviewPage() {
   // the 17 that were due this morning"), so cards falling due later cannot
   // move it. After the response, once per life day; nothing here waits on it.
   after(() => recordDayOpen(userId, totalDue, now));
+
+  // Notes that have settled become cards while the page is open (idea-filing.ts; it never throws).
+  after(() => sweepNotes(userId, { max: 3 }));
 
   // Roadmap F14: this week's quest set, frozen once. The life cron freezes it just after Monday 04:00; a render that
   // finds none (a failed cron) freezes it after the response, as Today's and the roadmap page's do. freezeWeekQuests
@@ -226,7 +231,6 @@ export default async function ReviewPage() {
       upcoming={upcoming}
       scheduledCount={notYetDue.length}
       quest={quest}
-      comboCap={m.comboCap}
       today={today}
       dayKept={streak.last7Days[streak.last7Days.length - 1] === true}
       dayStreak={streak.current}

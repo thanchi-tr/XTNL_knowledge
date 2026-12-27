@@ -27,7 +27,7 @@
  *              (tour-contract startTour)
  *   Study and data
  *              Today's focus (a fact) · Fields of interest (a sheet) ·
- *              Health sync (M4) · Data (Recompute attribution and the resets,
+ *              Health sync (M4) · Download a copy (ExportRow) · Data (Recompute attribution and the resets,
  *              typed-phrase confirm) · How XP works
  *
  * Honest numbers only: nothing here shows a setting that does nothing yet as
@@ -55,6 +55,8 @@ import { Sheet } from "@/components/ui/Sheet";
 import { SectionHeader, Segmented, Skeleton, Switch } from "@/components/ui/Tabs";
 import { formatNumber } from "@/components/ui/format";
 import { AcceptLossRow } from "./DaysControls";
+import { EXPORT_LIVE } from "@/lib/brain-export";
+import { ExportRow } from "./ExportRow";
 import { WorkTabsSection, type WorkTabsData } from "./WorkTabsSection";
 import { NotificationsSection } from "./NotificationsSection";
 import { CAPACITY_PRESETS, clampCapacity, formatCapacity } from "./settings-model";
@@ -240,7 +242,7 @@ function ShortcutsSection() {
         <div className="set-row">
           <div className="n">
             <b>The tour</b>
-            <span>A short walk through Ideas, Tasks, Body, the + and these keys.</span>
+            <span>A short walk through Brain, Tasks, Body, the + and these keys.</span>
           </div>
           <Button variant="secondary" icon="replay" onClick={() => startTour()}>
             Replay the tour
@@ -519,7 +521,7 @@ function StudyDataSection({ data }: { data: SettingsData }) {
 
   return (
     <section aria-labelledby="set-study">
-      <SectionHeader id="set-study" title="Ideas and data" />
+      <SectionHeader id="set-study" title="Brain and data" />
       <div className="card set">
         <div className="set-row">
           <div className="n">
@@ -547,6 +549,7 @@ function StudyDataSection({ data }: { data: SettingsData }) {
           </Button>
         </div>
         <LaterRow name="Health sync" when="Later, on Body" note="Samsung Health via Health Connect: steps, workouts and heart rate." />
+        {EXPORT_LIVE && <ExportRow />}
         <div className="set-row" id="data">
           <div className="n">
             <b>Re-attribute and resets</b>

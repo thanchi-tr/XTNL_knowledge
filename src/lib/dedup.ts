@@ -168,6 +168,34 @@ async function findNearestElsewhere(fieldId: string, embedding: number[], limit 
   `;
 }
 
+/** An idea near another one, for 'Related' on the idea page. */
+export interface RelatedNode {
+  id: string;
+  title: string | null;
+  question: string;
+  questionType: QuestionType;
+  similarity: number;
+}
+
+/**
+ * The ideas closest to one already stored, across every Field, by its own
+ * stored embedding: no model call. Empty when the idea has no embedding yet.
+ */
+export async function findNearestAnywhere(ideaId: string, limit: number): Promise<RelatedNode[]> {
+  const take = Math.max(1, Math.min(50, Math.floor(limit) || 1));
+  return prisma.$queryRaw<RelatedNode[]>`
+    SELECT i.id, i.title, i.question, i."questionType",
+           1 - (i.embedding <=> (SELECT s.embedding FROM "Idea" s WHERE s.id = ${ideaId})) AS similarity
+    FROM "Idea" i
+    WHERE i.id <> ${ideaId}
+      AND i.embedding IS NOT NULL
+      AND i."isArchived" = false
+      AND EXISTS (SELECT 1 FROM "Idea" s WHERE s.id = ${ideaId} AND s.embedding IS NOT NULL)
+    ORDER BY i.embedding <=> (SELECT s.embedding FROM "Idea" s WHERE s.id = ${ideaId})
+    LIMIT ${take}
+  `;
+}
+
 /** Both neighbour searches at once: the Field's own, and the nearest anywhere else. */
 async function neighbourhood(fieldId: string, embedding: number[]) {
   const [neighbours, elsewhere] = await Promise.all([

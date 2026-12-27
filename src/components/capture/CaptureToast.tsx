@@ -5,7 +5,7 @@ import { Fragment, type ReactNode } from "react";
 import type { CapturedItem } from "@/app/actions/capture";
 import { CurrencyGlyph } from "@/components/ui/Icon";
 import type { ToastInput } from "@/components/ui/toast-store";
-import { summaryCopy, toastCopy, type ToastCopy } from "./capture-ui";
+import { NOT_STORED_NOTE, summaryCopy, toastCopy, type ToastCopy } from "./capture-ui";
 
 /**
  * What a save says, in the sheet's status line while it is open and in the
@@ -27,15 +27,31 @@ export type Toast =
   /** Undone. `head` is 'Restored' when a weigh-in's Undo gave the day's earlier reading back (default 'Removed'). */
   | { kind: "removed"; key: number; title: string; head?: string }
   | { kind: "error"; key: number; head: string; message: string }
-  /** A network failure: the line is queued and retries on its own. */
-  | { kind: "queued"; key: number; offline: boolean }
+  /** Not saved yet: the line is queued and retries on its own. `unavailable`: the database is out of reach. `stored` false: this browser keeps no copy. */
+  | { kind: "queued"; key: number; offline: boolean; unavailable?: boolean; stored?: boolean }
   /** Two or more lines from one opening: 'N added'. */
   | { kind: "summary"; key: number; titles: string[]; failed: number }
   /** Lines that saved on an automatic retry, and were new. */
   | { kind: "unsent-saved"; key: number; text: string };
 
+export const QUEUED_HEAD = "Kept on this device";
 export const QUEUED_OFFLINE = "Saves when you're back online.";
 export const QUEUED_ONLINE = "Couldn't reach the server. It retries on its own.";
+export const QUEUED_UNAVAILABLE = "It saves itself when the database is back.";
+
+export function queuedBody(t: Pick<Extract<Toast, { kind: "queued" }>, "offline" | "unavailable" | "stored">): string {
+  if (t.stored === false) return NOT_STORED_NOTE;
+  return t.offline ? QUEUED_OFFLINE : t.unavailable ? QUEUED_UNAVAILABLE : QUEUED_ONLINE;
+}
+
+/** A note's words can run to a paragraph; the toast names it, its page holds it. */
+const TOAST_TITLE_MAX = 70;
+function shortTitle(title: string): string {
+  if (title.length <= TOAST_TITLE_MAX) return title;
+  const cut = title.slice(0, TOAST_TITLE_MAX - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > 30 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
 
 export interface ToastHandlers {
   onUndo: (item: CapturedItem) => void;
@@ -50,8 +66,8 @@ export interface ToastHandlers {
 
 /**
  * 'Gym legs → Habits · next Mon · ≈ 8.3 · Edit · View', in the sheet and in
- * the dock. The '·' between parts is its own aria-hidden span, never part of
- * a link or a button (not underlined with it, not in its accessible name).
+ * the dock. The '·' between parts is its own aria-hidden span; Edit and the
+ * link keep a line of their own when the words fill the first.
  * `note`: why Edit and Undo are off for now ('Saving the edit…').
  */
 export function ToastBody({ copy, onEdit, onLink, note }: { copy: ToastCopy; onEdit?: () => void; onLink?: () => void; note?: string | null }) {
@@ -61,7 +77,7 @@ export function ToastBody({ copy, onEdit, onLink, note }: { copy: ToastCopy; onE
       key: "what",
       node: (
         <span>
-          {copy.title && <span className="capture-toast-title">{copy.title}</span>}
+          {copy.title && <span className="capture-toast-title">{shortTitle(copy.title)}</span>}
           {copy.title && copy.where ? " → " : ""}
           {copy.where}
         </span>
@@ -81,26 +97,6 @@ export function ToastBody({ copy, onEdit, onLink, note }: { copy: ToastCopy; onE
   }
   if (copy.tail) parts.push({ key: "tail", node: <span>{copy.tail}</span> });
   if (note) parts.push({ key: "note", node: <span>{note}</span> });
-  if (onEdit) {
-    parts.push({
-      key: "edit",
-      node: (
-        <button type="button" className="link capture-toast-act" onClick={onEdit}>
-          Edit
-        </button>
-      ),
-    });
-  }
-  if (copy.link) {
-    parts.push({
-      key: "link",
-      node: (
-        <Link href={copy.link.href} className="link capture-toast-act" onClick={onLink}>
-          {copy.link.label}
-        </Link>
-      ),
-    });
-  }
   return (
     <span className="capture-toast-line">
       {parts.map((p, i) => (
@@ -113,6 +109,20 @@ export function ToastBody({ copy, onEdit, onLink, note }: { copy: ToastCopy; onE
           {p.node}
         </Fragment>
       ))}
+      {(onEdit || copy.link) && (
+        <span className="capture-toast-acts">
+          {onEdit && (
+            <button type="button" className="capture-text capture-toast-act" onClick={onEdit}>
+              Edit
+            </button>
+          )}
+          {copy.link && (
+            <Link href={copy.link.href} className="capture-text capture-toast-act" onClick={onLink}>
+              {copy.link.label}
+            </Link>
+          )}
+        </span>
+      )}
     </span>
   );
 }
@@ -136,7 +146,7 @@ export function dockToastOf(toast: Toast, ctx: { offToday: boolean; lock?: strin
     case "error":
       return { title: toast.head, body: toast.message, action: { label: "Open", onAction: on.onOpen }, holdMs: TOAST_MS };
     case "queued":
-      return { title: "Queued", body: toast.offline ? QUEUED_OFFLINE : QUEUED_ONLINE, holdMs: TOAST_MS };
+      return { title: QUEUED_HEAD, body: queuedBody(toast), holdMs: TOAST_MS };
     case "too-late":
       return { title: "Not edited", body: toast.message, action: { label: "Save as new", onAction: () => on.onSaveAsNew(toast.nonce) }, holdMs: TOAST_MS };
     case "summary":
@@ -161,7 +171,7 @@ export function dockToastOf(toast: Toast, ctx: { offToday: boolean; lock?: strin
   }
 }
 
-/** The status line inside the open sheet: what the last save said. Edit and Undo live on the 'Added here' rows. */
+/** The status line inside the open sheet, when a save has more to say than its row. Edit and Undo live on the row. */
 export function StatusLine({
   toast,
   offToday,
@@ -187,7 +197,7 @@ export function StatusLine({
     case "queued":
       return (
         <span>
-          <b className="capture-status-head">Queued.</b> {toast.offline ? QUEUED_OFFLINE : QUEUED_ONLINE}
+          <b className="capture-status-head">{QUEUED_HEAD}.</b> {queuedBody(toast)}
         </span>
       );
     case "unsent-saved":
@@ -202,7 +212,7 @@ export function StatusLine({
       return (
         <span className="capture-status-row">
           <span>{toast.message}</span>
-          <button type="button" className="btn btn-secondary capture-row-btn" onClick={() => onSaveAsNew(toast.nonce)}>
+          <button type="button" className="btn capture-row-btn strong" onClick={() => onSaveAsNew(toast.nonce)}>
             Save as new
           </button>
         </span>
@@ -213,7 +223,7 @@ export function StatusLine({
           <span>
             <b className="capture-status-head">{toast.head}.</b> {toast.message}
           </span>
-          <button type="button" className="btn btn-quiet capture-row-btn" onClick={onClose}>
+          <button type="button" className="btn capture-row-btn" onClick={onClose}>
             OK
           </button>
         </span>
@@ -237,7 +247,7 @@ export function toastSentence(toast: Toast, offToday: boolean): string {
     case "removed":
       return `${toast.head ?? "Removed"} ${toast.title}`;
     case "queued":
-      return `Queued. ${toast.offline ? QUEUED_OFFLINE : QUEUED_ONLINE}`;
+      return `${QUEUED_HEAD}. ${queuedBody(toast)}`;
     case "unsent-saved":
       return toast.text;
     case "summary":

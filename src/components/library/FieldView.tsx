@@ -26,6 +26,7 @@ import { DomainName } from "@/components/glyph/NamedMark";
 import { IdeaDetail } from "./IdeaDetail";
 import { IdeaRow } from "./IdeaRow";
 import { FieldSummaryView } from "./FieldSheet";
+import { useHydrated } from "./useHydrated";
 import { useIdeaExtras } from "./useIdeaExtras";
 import { FIELD_STATUSES, dropText, fadingText, fieldStatusOf, rememberedText, showsDropLine, type DomainSection, type FieldSummary } from "./field-model";
 import { STATUS_NAME, URL_KEYS, ideaHeadline, matchesStatus, plural, statusCounts, type LibraryStatus } from "./library-model";
@@ -35,6 +36,7 @@ const DOMAIN_CAP = 40;
 
 export function FieldView({ summary, domains, now }: { summary: FieldSummary; domains: DomainSection[]; now: number }) {
   const params = useSearchParams();
+  const hydrated = useHydrated();
   const status = fieldStatusOf(params.get(URL_KEYS.status));
   const openId = params.get(URL_KEYS.idea);
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
@@ -104,7 +106,7 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
             <>
               <p className="ink-1">No Domains here yet. A new idea in {summary.name} starts one.</p>
               <Button variant="primary" href="/add" icon="plus">
-                New idea
+                Write a card
               </Button>
             </>
           ) : (
@@ -162,7 +164,7 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
       )}
 
       <Sheet
-        open={openIdea !== null}
+        open={hydrated && openIdea !== null}
         onClose={closeDetail}
         title={openIdea ? ideaHeadline(openIdea) : "Idea"}
         description={openIdea ? `${openIdea.domainName} · ${openIdea.fieldName}` : undefined}

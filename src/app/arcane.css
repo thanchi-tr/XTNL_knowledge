@@ -18,25 +18,6 @@
   --gold-10:    rgba(232, 179, 74, 0.10);
 }
 
-/* ── Sigil headings: a small diamond before a legacy panel title. */
-.panel-title {
-  position: relative;
-  padding-left: 13px;
-}
-
-.panel-title::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-radius: 1px;
-  transform: rotate(45deg);
-  background: var(--ink-2);
-}
-
 /* .arcane-circle is gone: its only user (SessionCard) no longer renders it. */
 }
 

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { ideaHistory } from "@/app/actions/ideas";
+import { loadNote } from "@/lib/brain-server";
 import { loadVariants } from "@/lib/idea-variants-server";
 import { ideaOutlook } from "@/lib/forgetting";
 import { loadModifiers } from "@/lib/skill-effects";
@@ -10,6 +11,7 @@ import { getCurrentUserId } from "@/lib/user";
 import { Button } from "@/components/ui/Button";
 import { PageActions } from "@/components/ui/Tabs";
 import { IdeaDetailPage } from "@/components/library/IdeaDetail";
+import { NotePage } from "@/components/library/NotePage";
 import { historyOf, ideaHeadline, type LibraryIdea } from "@/components/library/library-model";
 import "@/components/library/study.css";
 // Revision 5, lane 9 (contracts ruling 67): pv.named after a Domain Gemini named
@@ -51,6 +53,19 @@ const loadIdea = cache(async (id: string) => {
 });
 
 /**
+ * The id may still be a note's: a note's card keeps its id, so one link works before and after it is filed. A note
+ * whose words were added to a card names that card.
+ */
+const loadKept = cache(async (id: string) => {
+  if (!id || id.length > 64) return null;
+  const [note, added] = await Promise.all([loadNote(getCurrentUserId(), id), prisma.ideaEnrichment.findUnique({ where: { id }, select: { ideaId: true } })]);
+  if (note) return { note, now: Date.now() };
+  return added ? { ideaId: added.ideaId } : null;
+});
+
+const titleOf = (text: string) => (text.length > 60 ? `${text.slice(0, 59).trimEnd()}…` : text);
+
+/**
  * The idea's ledger history, the skills' grace extension (the outlook's), and the request time (read once, outside
  * render, so server and browser agree on "due" and "fading").
  */
@@ -62,24 +77,41 @@ async function loadHistory(id: string) {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const row = await loadIdea(id);
-  if (!row) return { title: "Idea" };
-  const headline = ideaHeadline(row);
-  return { title: headline.length > 60 ? `${headline.slice(0, 59).trimEnd()}…` : headline };
+  if (row) return { title: titleOf(ideaHeadline(row)) };
+  const kept = await loadKept(id);
+  return { title: kept?.note ? titleOf(kept.note.text.replace(/\s+/g, " ")) : "Idea" };
 }
 
 /**
- * Study › Library › an idea: question, answer (and its other wordings), level
- * ring, history strip, next due, Edit and a quiet Delete. Review results and the recap link here.
+ * Brain › an idea: question, answer (and its other wordings), what it connects
+ * to, its memory (level, outlook, history), Edit, Archive and a quiet Delete;
+ * or, while the id is still a note's, the note (NotePage). Review results and the recap link here.
  * The Library opens the same detail as a sheet; this is its deep link.
  *
- * The top bar keeps the shell's own "Study / Idea" (nav.titleFor, rendered on
+ * The top bar keeps the shell's own "Brain / Idea" (nav.titleFor, rendered on
  * the server), so nothing swaps after the first paint; the headline is said
- * once, in the card below, under its domain · field eyebrow.
+ * once, below, under its domain and field.
  */
 export default async function IdeaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const row = await loadIdea(id);
-  if (!row) notFound();
+  if (!row) {
+    const kept = await loadKept(id);
+    if (kept?.note) {
+      return (
+        <div className="page narrow cq-main">
+          <PageActions className="br-back">
+            <Button variant="quiet" href="/library" icon="back">
+              Brain
+            </Button>
+          </PageActions>
+          <NotePage note={kept.note} now={kept.now} />
+        </div>
+      );
+    }
+    if (kept?.ideaId) redirect(`/library/${kept.ideaId}`);
+    notFound();
+  }
   const [{ rows, now: nowDate, graceExtraDays }, variants] = await Promise.all([loadHistory(row.id), loadVariants([row.id])]);
   const now = nowDate.getTime();
 
@@ -115,22 +147,17 @@ export default async function IdeaPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="page narrow cq-main">
-      <PageActions>
+      <PageActions className="br-back">
         <Button variant="quiet" href="/library" icon="back">
-          Library
+          Brain
         </Button>
       </PageActions>
       <div className="idea-page">
-        <header className="card idea-head">
-          <div className="t-eyebrow">
+        <header className="idea-head">
+          <div className="t-meta">
             {idea.domainGeminiNamed ? <DomainName name={idea.domainName} geminiNamed /> : idea.domainName} · {idea.fieldName}
           </div>
-          <h2 className="t-display-m">{headline}</h2>
-          {idea.corePremise && idea.corePremise !== headline && (
-            <p className="t-meta" style={{ marginTop: 6 }}>
-              {idea.corePremise}
-            </p>
-          )}
+          <h2>{headline}</h2>
         </header>
         <IdeaDetailPage idea={idea} now={now} history={historyOf(rows)} variants={variants.get(idea.id) ?? []} />
       </div>

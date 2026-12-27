@@ -22,17 +22,16 @@
     max-width: 1360px;
     margin-left: auto;
     margin-right: auto;
-    padding-left: max(16px, env(safe-area-inset-left));
-    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
   }
-  @media (min-width: 600px) { .site-container { padding-left: 24px; padding-right: 24px; } }
-  @media (min-width: 1280px) { .site-container { padding-left: 32px; padding-right: 32px; } }
+  @media (min-width: 600px) { .site-container { padding-left: 32px; padding-right: 32px; } }
+  @media (min-width: 1280px) { .site-container { padding-left: 48px; padding-right: 48px; } }
 
   /* ---------- type (all lifted to the 12 px floor) ---------- */
-  .label-xs { font: 600 12px/16px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-  .section-eyebrow { font: 600 12px/16px var(--font-ui); letter-spacing: .11em; text-transform: uppercase; color: var(--ink-2); }
-  .panel-title { font: 600 14px/20px var(--font-ui); color: var(--ink-0); }
-  .panel-sub { font-size: 13px; line-height: 18px; color: var(--ink-2); }
+  .label-xs, .section-eyebrow { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .panel-title { font: 350 20px/26px var(--font-ui); letter-spacing: -.01em; color: var(--ink-0); }
+  .panel-sub { font-size: 14px; line-height: 20px; color: var(--ink-2); }
   .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
   /* ---------- cards ---------- */
@@ -45,15 +44,15 @@
     width: 100%;
     min-height: 44px;
     border-radius: var(--r-ctl);
-    border: 1px solid var(--line-ctl);
-    background-color: var(--sunken);
-    padding: 9px 12px;
-    font: 400 15px/1.4 var(--font-ui);
+    border: 1px solid transparent;
+    background-color: var(--tonal);
+    padding: 10px 18px;
+    font: 400 16px/1.4 var(--font-ui);
     color: var(--ink-0);
     transition: border-color var(--t-quick);
   }
   .input::placeholder { color: var(--ink-2); }
-  .input:focus { border-color: var(--ink-1); outline: none; }
+  .input:focus { outline: none; }
   .input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   select.input { cursor: pointer; }
   textarea.input { min-height: 88px; }
@@ -76,6 +75,61 @@
     font-size: 12px; font-weight: 600; white-space: nowrap;
     color: var(--ink-1); border: 1px solid var(--line-2);
   }
+}
+
+/* =====================================================================
+   CALM (2026-12-27): the lane sheets that still draw outlines, brought to the shared look without touching them.
+   In @layer art, so it outranks every @layer components sheet in any load order. Delete a name when its own sheet
+   stops drawing the box. Meaning stays: a dashed draft, a picked option and a status hue are never overridden.
+   ===================================================================== */
+@layer art {
+  /* Groups inside a group: no fill, no outline, text on the same margin as everything else. */
+  .rm-it:not(.rm-it-draft), .rm-pick-list, .rm-pe-topics, .rm-fact, .rm-wq-p, .rm-r4-mb, .rm-ss-cap,
+  .dec-nudge, .cost, .mg-tp, .dl-won, .st-newcoll, .st-log, .st-picks, .today-rules .rules-formula {
+    background: transparent; border-color: transparent; padding-inline: 0;
+  }
+  /* Things that float: the overlay fill and its shadow are enough. */
+  .wk-results, .wk-menu-list, .hh-pop, .wrm, .tour-card { border-color: transparent; }
+
+  /* Controls: tonal pills. */
+  :is(.crm-kb, .crm-chip, .crm-tag-x, .crm-tag-sug, .crm-coll-act, .mind-stress-btn, .st-chip, .st-act, .st-chan, .wk-dec-restore,
+    .dec-chip, .dec-undo, .mo-flame, .mo-chest, .mo-pip, .mo-skin, .lt-seg, .wrm-act, .pchip, .rm-r4-adds, .rm-dchip, .rm-goal-pill,
+    .rm-ml-next, .tsk-trig, .rm-step .icon-btn, .mg-hcb > .mg-hc):not([aria-pressed="true"], [aria-checked="true"], [aria-current], :has(input:checked)) {
+    background-color: var(--tonal); border-color: transparent;
+  }
+  :is(.crm-kb, .crm-chip, .crm-coll-act, .st-chip, .st-act, .dec-chip, .dec-undo, .wk-dec-restore, .wrm-act, .pchip, .rm-r4-adds, .rm-ml-next,
+    .mo-flame, .mo-chest, .mo-pip, .lt-seg, .tsk-trig):hover:not(:disabled, [aria-pressed="true"], [aria-current]) { background-color: var(--tonal-hi); }
+  .pchip[aria-current="page"], .lt-seg[aria-pressed="true"] { background-color: var(--ink-0); border-color: transparent; color: var(--page); }
+
+  /* Two columns side by side need air between them, now that no box edge separates them. */
+  .set-grid { gap: 32px 56px; }
+  .set-stack { gap: 32px; }
+
+  /* Fields: a soft fill, no outline (the focus ring is each sheet's own). */
+  .crm-input, .mind-input, .wk-search-in, .st-input, .att-input, .rm-pick, .dz-scope:not([aria-pressed="true"]), .dec-opt:not([aria-checked="true"]) {
+    background-color: var(--tonal); border-color: transparent;
+  }
+  .crm-seg, .dl-switch, .ord-filters { background: var(--tonal); border-color: transparent; border-radius: 26px; }
+  .crm-tabs { background: transparent; border-color: transparent; }
+  .crm-seg-o, .crm-tab { border-radius: 22px; }
+  .pchip { border-radius: var(--r-pill); padding-inline: 16px; }
+  .wk-follow:not(.compact) .wk-follow-go { width: auto; padding-inline: 16px; }
+
+  /* Work: the band stays its own (you can tell you are at work), as one soft fill with no line on top. */
+  @container main (min-width: 600px) { .wk-head { padding-inline: 18px; } }
+  @container main (min-width: 1000px) { .wk-head { padding-inline: 34px; } }
+  .wk-band { box-shadow: none; border-radius: 28px; }
+
+  /* Headings: sentence case, never spaced capitals. A section's is light and large, a label's the shared 14 px. */
+  .crm-sec-h h2, .crm-group-h, .wk-sec-h, .dl-col-h, .rank-h h3 { font: 350 20px/28px var(--font-ui); letter-spacing: -.01em; text-transform: none; }
+  .hh-ended > summary { font: 600 15px/22px var(--font-ui); letter-spacing: normal; text-transform: none; }
+  .wk-res-h, .rm-it-k, .rm-rp-k, .rm-floor th, .mo-tier, .wrm-eyebrow {
+    font: 400 14px/20px var(--font-ui); letter-spacing: normal; text-transform: none;
+  }
+
+  /* Small labels: tonal, like .chip. A draft keeps its dashes. */
+  .crm-status:not([data-status="PROSPECT"]), .rm-pv:not(.rm-pv-draft, .rm-pv-pick), .rm-fl, .rm-vd:not(.rm-vd-x), .rm-slow, .rm-new, .rm-r4-lv, .rm-r4-sref, .rm-r4-sb,
+  .rm-avd-av, .lt-cost, .mo-cr, .sk-row .sk-tier { background-color: var(--tonal); border-color: transparent; }
 }
 
 /* Emblem and encounter art (SkillLogo and friends; L4 and L2 restyle).

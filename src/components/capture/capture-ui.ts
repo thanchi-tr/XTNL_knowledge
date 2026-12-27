@@ -10,6 +10,9 @@
  *   - Edit (editFill) and the pending line that carries `replaces` (and
  *     its life day: pendingDayNote); the lock an edit on its way puts on
  *     its capture's Edit and Undo (replacingOf);
+ *   - notes: a line kept whole (toNoteLine, noteViewOf), when a line reads
+ *     like one (readsAsNote), and the one quiet line saying what a save does
+ *     (nextLineOf);
  *   - the tap-to-add grammar row (insertRowChips, insertMenuOptions,
  *     applyInsert) and the block-once Must gate (mustGate);
  *   - M2: the Must chip's stake (mustStakeLabel: '≈ −4.2 if missed' once
@@ -29,7 +32,11 @@
  */
 import {
   MAX_CAPTURE_CHARS,
+  captureCharsOf,
+  MAX_NOTE_LINE_CHARS,
+  NOTE_PREFIX,
   formatXp,
+  isNoteLine,
   isTypingTarget,
   parseCapture,
   sanitizeCaptureInput,
@@ -43,6 +50,7 @@ import { CAPTURE_BATCH_MAX, CAPTURE_UNDO_MS, type Band, type BoardPlace, type Pa
 import { debtFor } from "../../lib/life-grade";
 import { dutyPhaseOf, formatDebt, weekdayDateLabel } from "../../lib/rituals";
 import { normTitleOf } from "../../lib/life-lexicon";
+import { NOTE_FILING_LIVE, NOTE_MAX_CHARS, noteStateLine } from "../../lib/note-card";
 import { captureShapeOf } from "../../lib/capture-shape";
 import { nextDue, parseRule } from "../../lib/recurrence";
 import { dayName, placeOf, shortDate, startDayFor, weekdayName, type BoardTemplate } from "../../lib/today-board";
@@ -96,6 +104,116 @@ export function isUndoCaptureKey(e: KeyLike, target: TargetLike | null | undefin
  */
 export function toInboxLine(text: string): string {
   return `${text.trimEnd()} ?`;
+}
+
+// ── Notes: a line kept whole ──────────────────────────────────────────────
+
+/** The one action on a note. */
+export const NOTE_SAVE_LABEL = "Save";
+export const KEEP_NOTE_LABEL = "Keep as note";
+export const ADD_TASK_LABEL = "Add as task";
+/** A note being written, turned back into a task line (nothing is saved yet). */
+export const MAKE_TASK_LABEL = "Make it a task";
+export const NOTE_PLACEHOLDER = "What do you want to remember?";
+export const READS_AS_NOTE_LINE = "Reads like a note. It is kept whole; nothing is cut out.";
+export const TASK_TOO_LONG = `A task takes ${MAX_CAPTURE_CHARS} characters. Keep it as a note, or shorten it.`;
+/** The same on a work tab, which holds no notes. */
+export const WORK_TASK_TOO_LONG = `A task takes ${MAX_CAPTURE_CHARS} characters. Shorten it.`;
+export const NOT_STORED_NOTE = "This browser isn't keeping a copy. Leave the app open until it saves.";
+
+/** The line that keeps `text` as a note: unchanged when it already opens with the idea prefix, else behind one. */
+export function toNoteLine(text: string): string {
+  return isNoteLine(text) ? text : `${NOTE_PREFIX}${text.trim()}`;
+}
+
+/** A note as the sheet writes it, sent as the line the server reads: its reverted spans follow the words behind the prefix. */
+export function noteLineOf(line: SentLine): SentLine {
+  const text = toNoteLine(line.text);
+  if (text === line.text) return line;
+  const shift = NOTE_PREFIX.length - (line.text.length - line.text.trimStart().length);
+  return {
+    text,
+    reverted: line.reverted.map((s) => ({ start: s.start + shift, end: s.end + shift })).filter((s) => s.start >= NOTE_PREFIX.length && s.end <= text.length),
+  };
+}
+
+/** A stored line as the sheet shows it: a note loses its prefix (the sheet writes it as a note), anything else is itself. */
+export function noteViewOf(line: SentLine): SentLine & { note: boolean } {
+  const prefix = isNoteLine(line.text) ? /^\s*(?:idea|i)\s*:\s*/i.exec(line.text)![0].length : 0;
+  if (!prefix) return { ...line, note: false };
+  return {
+    text: line.text.slice(prefix),
+    reverted: line.reverted.filter((s) => s.start >= prefix).map((s) => ({ start: s.start - prefix, end: s.end - prefix })),
+    note: true,
+  };
+}
+
+/** Lines that say what they are: a goal, an aim, a weigh-in, a done mark or a note. */
+const SAYS_ITS_KIND = /^\s*(?:goal(?:\s+(?:short|mid|long))?\s*:|aim\s*:|weight\s+\d|(?:x|did|done)\s)/i;
+const LINK_START = /^\s*(?:https?:\/\/|www\.)\S/i;
+const NOT_A_STOP = /(?:^|\s)(?:e\.g|i\.e|etc|vs|dr|mr|mrs|ms|prof|st|no|approx)\.$/i;
+/** Longer than this is not a task's title. */
+const NOTE_LONG_CHARS = 200;
+/** Two sentences are a note only from this length ('Call mum. Buy milk.' stays a task). */
+const NOTE_SENTENCES_CHARS = 90;
+
+function sentencesIn(text: string): number {
+  let n = 0;
+  let from = 0;
+  for (const m of text.matchAll(/[.!?…]+["'”’)\]]*(?=\s|$)/g)) {
+    const upTo = text.slice(from, m.index + m[0].length);
+    if (NOT_A_STOP.test(upTo)) continue;
+    if (/\p{L}/u.test(upTo)) n++;
+    from = m.index + m[0].length;
+  }
+  return n + (/\p{L}/u.test(text.slice(from)) ? 1 : 0);
+}
+
+/**
+ * Whether a task line reads like a note, so Enter keeps it whole instead of
+ * parsing it: a link, a 'question :: answer', a line break, a long line, or
+ * two sentences of some length. A line that says what it is ('goal:', 'x …')
+ * never does. The sheet always offers the other choice beside it.
+ */
+export function readsAsNote(text: string): boolean {
+  if (!text.trim() || SAYS_ITS_KIND.test(text) || isNoteLine(text)) return false;
+  const t = text.trim();
+  if (LINK_START.test(t) || t.includes(" :: ") || t.length > NOTE_LONG_CHARS || /[\r\n]/.test(t)) return true;
+  return t.length >= NOTE_SENTENCES_CHARS && sentencesIn(t) >= 2;
+}
+
+/** What a paste past the cap says: how much was left out, never silently. */
+export function overCapNote(left: number): string {
+  return `Only the first ${NOTE_MAX_CHARS.toLocaleString("en-US")} characters fit. ${left.toLocaleString("en-US")} were left out.`;
+}
+
+/**
+ * The one quiet line under the words: what a save will do. A note says what
+ * becomes of it (note-card noteStateLine); a task where it goes, by the
+ * board's own rule (wherePreviewOf).
+ */
+export function nextLineOf(p: {
+  /** The words as written, without the idea prefix. */
+  text: string;
+  parsed: ParsedCapture;
+  today: DayKey;
+  note?: boolean;
+  weighIn?: boolean;
+  aim?: boolean;
+  /** The title of the row a done-now line ticks, and whether it was ticked already. */
+  ticks?: Pick<CaptureActiveTitle, "title" | "tick"> | null;
+  work?: boolean;
+  live?: boolean;
+}): string {
+  const live = p.live ?? NOTE_FILING_LIVE;
+  if (p.note) return p.text.trim() ? noteStateLine(p.text, live) : live ? "Files itself and becomes a card" : "Kept, and searchable";
+  if (!p.text.trim()) return p.work ? "A task or a habit" : "A task, a habit or a thought";
+  if (p.aim) return "Opens the aim form";
+  if (p.weighIn) return "Goes to Body";
+  if (p.ticks) return p.ticks.tick === "done" ? `${p.ticks.title} is ticked already` : `Ticks ${p.ticks.title}`;
+  if (!p.parsed.title) return "Add a few words for the title";
+  const place = wherePreviewOf(p.parsed, p.today);
+  return place.lane === "done" ? place.label : `Goes to ${place.label}`;
 }
 
 // ── Enter: save and stay, or save and close (burst capture) ──────────────
@@ -164,7 +282,8 @@ export function primaryAction(p: {
   if (p.editing) return { label: "Save change", done: false };
   const parsed = p.parsed;
   if (!parsed || p.empty) return { label: "Add", done: false };
-  if (parsed.inbox || parsed.kind === "IDEA_DRAFT") return { label: "Add to Inbox", done: false };
+  if (parsed.kind === "IDEA_DRAFT") return { label: NOTE_SAVE_LABEL, done: false };
+  if (parsed.inbox) return { label: "Add to Inbox", done: false };
   if (parsed.kind === "GOAL") return { label: "Add goal", done: false };
   if (parsed.doneNow && p.ticks) return { label: p.ticks === "done" ? TICKED_PRIMARY : TICK_PRIMARY, done: false };
   if (parsed.doneNow) return { label: "Add as done", done: false };
@@ -178,6 +297,8 @@ export const TICKED_PRIMARY = "Already ticked";
 
 /** The phone's footer line, in place of the key hints a touch screen has no use for. */
 export const TOUCH_HINT = "Enter adds the next line · Add closes";
+/** The same while a note is written. */
+export const TOUCH_NOTE_HINT = "Enter saves and starts the next · Save closes";
 /** The desktop's. */
 export const KEY_HINT = "Enter saves · Shift+Enter saves and stays · Esc closes";
 /** The grammar, as one line of hint from 600 px while the line is empty (the insert row teaches it below 600). */
@@ -204,9 +325,9 @@ export const POCKET_WAIT_MS = 600;
 export const ADDED_MAX = 30;
 /** An undone row reads 'Removed · <title>' this long, then goes. */
 export const REMOVED_SHOW_MS = 4_000;
-/** Rows shown before '+N more': under 600 px and from 600. */
-export const ADDED_SHOWN_COMPACT = 3;
-export const ADDED_SHOWN_WIDE = 5;
+/** Rows shown before 'N more': the last one saved on a phone, three from 600 px. */
+export const ADDED_SHOWN_COMPACT = 1;
+export const ADDED_SHOWN_WIDE = 3;
 
 /** A line exactly as it was sent: its text and the spans the player turned back into text. */
 export interface SentLine {
@@ -286,7 +407,7 @@ export function canEditEntry(e: AddedEntry, now: number): boolean {
   return e.removedAt === undefined && now - e.at < CAPTURE_UNDO_MS;
 }
 
-/** The rows on show: 3 under 600 px, 5 from 600, the rest behind '+N more'. */
+/** The rows on show: the last one under 600 px, three from 600, the rest behind 'N more'. */
 export function visibleAdded<T>(entries: readonly T[], wide: boolean, showAll: boolean): { shown: T[]; more: number } {
   const limit = wide ? ADDED_SHOWN_WIDE : ADDED_SHOWN_COMPACT;
   if (showAll || entries.length <= limit) return { shown: [...entries], more: 0 };
@@ -296,6 +417,11 @@ export function visibleAdded<T>(entries: readonly T[], wide: boolean, showAll: b
 /** The live region's sentence for one add. */
 export function addedAnnouncement(title: string, where: string, addedThisOpening: number): string {
   return `Added ${title} → ${where}. ${addedThisOpening} added.`;
+}
+
+/** The live region's sentence for a note. */
+export function keptAnnouncement(title: string, addedThisOpening: number): string {
+  return `Kept ${title}. ${addedThisOpening} added.`;
 }
 
 /** The live region's sentence for a done-now line that ticked the row it names (P6): what it ticked, from where. */
@@ -451,10 +577,11 @@ export function parsePendingList(raw: unknown): PendingLine[] {
  * it was captured. Null when it may; otherwise the note its unsent row
  * shows ('Captured on Wed 30 Sep · check its day, then Retry'). Such a line
  * is never sent automatically: Edit refills it (the chips redraw for
- * today) and a manual Retry sends it as it stands.
+ * today) and a manual Retry sends it as it stands. A note has no day to
+ * misread, so it goes on its own any day.
  */
-export function pendingDayNote(p: Pick<PendingLine, "day">, today: DayKey): string | null {
-  if (p.day === today) return null;
+export function pendingDayNote(p: Pick<PendingLine, "day"> & { text?: string }, today: DayKey): string | null {
+  if (p.day === today || (p.text !== undefined && isNoteLine(p.text))) return null;
   const when = p.day ? `${weekdayName(p.day)} ${shortDate(p.day)}` : "an earlier day";
   return `Captured on ${when} · check its day, then Retry`;
 }
@@ -563,7 +690,7 @@ export function insertRowChips(parsed: ParsedCapture, text: string, opts: { narr
   const goal: InsertChip = { id: "goal", label: "Goal", menu: "goal" };
   const tail: InsertChip[] = [];
   if (!parsed.inbox && !text.trimEnd().endsWith("?")) tail.push({ id: "inbox", label: "Inbox", insert: { text: "?", field: "inbox" } });
-  if (!hasToken(parsed, "mode") && !opts.work) tail.push({ id: "idea", label: "Idea", insert: { text: "idea: ", field: "mode" } });
+  if (!hasToken(parsed, "mode") && !opts.work) tail.push({ id: "idea", label: "Note", insert: { text: "idea: ", field: "mode" } });
   if (opts.narrow && !hasToken(parsed, "parent")) chips.push(...tail, goal);
   else chips.push(goal, ...tail);
   return chips;
@@ -1052,7 +1179,7 @@ export interface ToastCopy {
   figure: { text: string; exact: boolean } | null;
   /** After ' · ': a reason or a note. */
   tail: string | null;
-  /** 'View' (to the row on Today) or 'Finish' (an idea draft's full form). */
+  /** 'View' (to the row on Today) or 'Open' (a note's Library page). */
   link: { label: string; href: string } | null;
   /** The body as one line of text, for the live region and the checks. */
   body: string;
@@ -1065,6 +1192,8 @@ export const TICKED_EARLIER_TAIL = "Nothing is paid twice.";
 export const TICKED_EARLIER_WHERE = "Ticked earlier today";
 /** What its Undo says, in the toast and on its 'Added here' row (the row itself stays: only the tick went). */
 export const TICK_TAKEN_BACK = "Tick taken back";
+/** Where a note goes, in the toast and on its row. */
+export const NOTES_PLACE = "Notes";
 export const OLD_KEPT_BODY = "The old one couldn't be removed. Archive it on Today.";
 export const FILING_WHERE = "filing now. If it looks like one you have, it waits in your Inbox.";
 
@@ -1090,9 +1219,10 @@ export function toastCopy(
 ): ToastCopy {
   // A weigh-in is a record, not a task: its own copy, no figure, View goes to Train (weight-capture.ts).
   if (item.weight) return weightToastCopy({ where: item.where, duplicate: item.duplicate, weight: item.weight });
-  const where = item.where?.label ?? null;
+  const isNote = item.kind === "IDEA_DRAFT";
+  const where = isNote ? NOTES_PLACE : (item.where?.label ?? null);
   // A work tab's line (work-boards.ts) is viewed on its own board (the tab's Tasks page, /today/work/<id>/tasks).
-  const view = ctx.offToday ? { label: "View", href: `${item.board ? workTasksHref(item.board) : "/today"}#t-${item.id}` } : null;
+  const view = isNote ? { label: "Open", href: `/library/${encodeURIComponent(item.id)}` } : ctx.offToday ? { label: "View", href: `${item.board ? workTasksHref(item.board) : "/today"}#t-${item.id}` } : null;
   const priced = Number.isFinite(item.projectedXp) && item.projectedXp > 0;
   let head: string;
   let title = item.title;
@@ -1130,14 +1260,12 @@ export function toastCopy(
     head = "Already saved";
     // A resend of another day's done-now line is not ticked today: the server says why ('Saved on Wed 30 Sep; tick it on Today.').
     if (item.doneNowError) tail = item.doneNowError;
-  } else if (item.kind === "IDEA_DRAFT" && item.filing) {
+  } else if (isNote && item.filing) {
     head = "Idea saved";
     to = FILING_WHERE;
     link = null;
-  } else if (item.kind === "IDEA_DRAFT") {
-    head = "Idea in Inbox";
-    to = "Inbox";
-    link = item.href ? { label: "Finish", href: item.href } : null;
+  } else if (isNote) {
+    head = "Kept";
   } else if (item.kind === "GOAL") {
     head = "Goal added";
     to = "Goals";
@@ -1171,7 +1299,7 @@ export function addedRowCopy(
   const priced = Number.isFinite(item.projectedXp) && item.projectedXp > 0 && item.kind !== "GOAL" && item.kind !== "IDEA_DRAFT";
   const figure = priced ? (item.doneNow ? `+${formatXp(item.projectedXp)}` : `≈ ${formatXp(item.projectedXp)}`) : null;
   if (item.ticked) return item.ticked.earlier ? { title: item.title, where: TICKED_EARLIER_WHERE, figure: null } : { title: item.title, where: `Ticked · ${item.ticked.from}`, figure };
-  return { title: item.title, where: item.where?.label ?? "", figure };
+  return { title: item.title, where: item.kind === "IDEA_DRAFT" ? NOTES_PLACE : (item.where?.label ?? ""), figure };
 }
 
 /** The auto-retry summary: only when a retried line was actually new (a retry that found its row says nothing). */
@@ -1205,8 +1333,9 @@ function stripBullets(line: string): string {
 
 /**
  * A pasted block, one task per line: split on CR/LF, trimmed, list marks
- * stripped, blank lines dropped, NFC, each line cut to the line cap, and
- * at most CAPTURE_BATCH_MAX lines (`truncated` says more were dropped).
+ * stripped, blank lines dropped, NFC, and at most CAPTURE_BATCH_MAX lines
+ * (`truncated` says more were dropped). A line past its cap stays whole: the
+ * preview says so and the list waits (pasteTooLongNote), so nothing is cut.
  */
 export function splitPastedLines(raw: string): { lines: string[]; truncated: boolean } {
   const all = (typeof raw === "string" ? raw : "")
@@ -1214,7 +1343,23 @@ export function splitPastedLines(raw: string): { lines: string[]; truncated: boo
     .split(/\r\n|\r|\n/)
     .map(stripBullets)
     .filter((l) => l.length > 0);
-  return { lines: all.slice(0, CAPTURE_BATCH_MAX).map((l) => l.slice(0, MAX_CAPTURE_CHARS)), truncated: all.length > CAPTURE_BATCH_MAX };
+  return { lines: all.slice(0, CAPTURE_BATCH_MAX), truncated: all.length > CAPTURE_BATCH_MAX };
+}
+
+/** A pasted line longer than the server takes. */
+export const pastedTooLong = (line: string): boolean => line.length > captureCharsOf(line);
+
+/** Why a pasted list can't be added yet, and the ways on; null when every line fits. A work tab holds no notes. */
+export function pasteTooLongNote(lines: readonly string[], work = false): string | null {
+  const n = lines.filter(pastedTooLong).length;
+  if (n === 0) return null;
+  const it = n === 1 ? "it" : "them";
+  return `${n} ${n === 1 ? "line is" : "lines are"} too long to add. Leave ${it} out, or ${work ? `cancel and shorten ${it}` : "keep it all as one note"}.`;
+}
+
+/** The same, on the line itself. */
+export function pastedLengthLabel(line: string): string {
+  return `${line.length.toLocaleString("en-US")} characters, ${captureCharsOf(line).toLocaleString("en-US")} at most`;
 }
 
 const PREVIEW_TEMPLATE: Omit<BoardTemplate, "title" | "kind" | "recurrence" | "startDay" | "dueDay" | "dueKind" | "compulsory" | "inbox"> = {
@@ -1445,7 +1590,7 @@ export const FRAGMENT_BUSY_NOTE = "You have an unsent line, so the link's text w
 /**
  * The text a '#capture=' link carries, or null for anything else. Decoded
  * ('+' is a space, as search keywords send it; %2B is a plus), NFC, control
- * characters as spaces, trimmed, at most MAX_CAPTURE_CHARS. It only ever
+ * characters as spaces, trimmed, at most a note's length. It only ever
  * fills the line: a link can never save anything.
  */
 export function readCaptureFragment(hash: string): string | null {
@@ -1457,7 +1602,7 @@ export function readCaptureFragment(hash: string): string | null {
     return null;
   }
   text = text.normalize("NFC").replace(/[\u0000-\u001f\u007f]/g, " ").trim();
-  return text ? text.slice(0, MAX_CAPTURE_CHARS) : null;
+  return text ? text.slice(0, MAX_NOTE_LINE_CHARS) : null;
 }
 
 // ── The quiet duplicate note ──────────────────────────────────────────────
@@ -1511,21 +1656,4 @@ export function tickWantsRefresh(
   ctx: { fresh: boolean; editing?: boolean; work?: boolean; asNew?: boolean }
 ): boolean {
   return !!parsed && !ctx.fresh && !ctx.editing && !ctx.work && !ctx.asNew && doneNowAsksTick(parsed);
-}
-
-// ── The idea chip ─────────────────────────────────────────────────────────
-
-/**
- * Mirrors capture.ts IDEA_SELF_FILING (a "use server" module cannot export
- * a constant): an 'idea: Q :: A' line files itself only when the server
- * does. Flip both together; today-ui-check holds them equal.
- */
-export const IDEA_SELF_FILING_UI = false;
-
-/** The idea line's chip: honest about whether it files itself. */
-export function ideaChipLabel(hasAnswer: boolean, selfFiling = IDEA_SELF_FILING_UI): string {
-  if (hasAnswer && selfFiling) return "Files itself as an Idea";
-  // Off, the answer still travels: the server keeps it as the draft's note.
-  if (hasAnswer) return "Inbox draft with its answer · finish it in the full form";
-  return "Inbox draft · finish it in the full form";
 }

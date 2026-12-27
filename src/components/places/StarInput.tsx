@@ -4,7 +4,8 @@
  * One rating as an accessible radio group: Not rated and 1 to 5 stars, six native radios under one name, so the
  * group is one Tab stop and the arrow keys move along it (Not rated first, then 1..5). The group is named by its
  * visible heading (aria-labelledby); each star's name is '3 stars'. Every target is 44 px: the five stars (220 px in
- * a row, so they fit 344) and Not rated, which clears a rating (a place with no food or no parking). The chosen word
+ * a row, so they fit 344) and Not rated, which reads Clear once a star is set (a place with no food or no parking);
+ * a screen reader always hears Not rated. The chosen word
  * ('Very good') sits beside the heading for the eye; the radios carry the state for a screen reader.
  */
 import { useId } from "react";
@@ -28,7 +29,14 @@ export function StarInput({ name, label, value, onChange, disabled = false }: { 
       </p>
       <label className="pl-none">
         <input type="radio" className="sr-only" name={radioName} value="0" checked={value === null} disabled={disabled} onChange={() => onChange(null)} />
-        {NOT_RATED}
+        {value === null ? (
+          NOT_RATED
+        ) : (
+          <>
+            <span aria-hidden="true">Clear</span>
+            <span className="sr-only">{NOT_RATED}</span>
+          </>
+        )}
       </label>
       <div className="pl-rate-stars">
         {STEPS.map((n) => (

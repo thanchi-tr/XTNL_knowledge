@@ -16,8 +16,11 @@ import { ReviewRunner, type RunPhase } from "@/components/workspace/ReviewRunner
 import { SessionComplete } from "@/components/workspace/SessionComplete";
 import { ALL_FIELDS, SessionSummary } from "@/components/workspace/SessionSummary";
 import { RoadmapFocus } from "@/components/workspace/RoadmapFocus";
+import { HubMore } from "@/components/workspace/HubMore";
 import type { StudyFocus } from "@/lib/roadmap-study";
-import { queueAfterAnswer, questNow, tallyOf, type CardResult, type RunCard } from "@/components/workspace/review-model";
+import { queueAfterAnswer, queueAfterOverride, queueAfterRating, questNow, type CardResult, type Mark, type RunCard } from "@/components/workspace/review-model";
+import type { SelfGrade } from "@/components/workspace/grade-outbox";
+import { TYPED_KEY, setFlag, useFlag } from "@/components/workspace/review-prefs";
 import type { ReviewFixtureData } from "./fixtures";
 import { FIXTURE_LABEL, FIXTURE_STATES, type FixtureState } from "./states";
 import "@/components/workspace/review.css";
@@ -108,6 +111,62 @@ function start(state: FixtureState): { index: number; answered: number; phase: "
   }
 }
 
+const marksOf = (results: readonly CardResult[]): Mark[] => results.map((r, i) => ({ cardId: r.card.id, correct: r.result.correct, key: `fx:${i}` }));
+
+/** Reveal and rate, live against canned answers: front (card 1), back (card 2, long, two notes), undo (card 1 just rated). */
+function RecallFixtures({ state, data }: { state: "front" | "back" | "undo"; data: ReviewFixtureData }) {
+  const typed = useFlag(TYPED_KEY);
+  const at = state === "front" ? 0 : 1;
+  const [run, setRun] = useState<{ queue: RunCard[]; index: number; marks: Mark[]; phase: RunPhase; undo: SelfGrade | null }>({
+    queue: data.recall.cards,
+    index: at,
+    marks: at ? [{ cardId: data.recall.cards[0].id, correct: true, key: "fx:0" }] : [],
+    phase: { kind: state === "back" ? "back" : "ask" },
+    undo: state === "undo" ? "got" : null,
+  });
+  const backs = new Map(data.recall.backs.map((b) => [b.ideaId, b]));
+  return (
+    <ReviewRunner
+      queue={run.queue}
+      index={run.index}
+      marks={run.marks}
+      results={[]}
+      phase={run.phase}
+      today={TODAY}
+      boss={null}
+      autoAdvance={false}
+      dayStreakIfKept={null}
+      recall={{
+        backs,
+        failed: false,
+        onReload: () => undefined,
+        typed,
+        onTyped: (on) => setFlag(TYPED_KEY, on),
+        onShow: () => setRun((r) => ({ ...r, phase: { kind: "back" } })),
+        onRate: (self) =>
+          setRun((r) => {
+            const card = r.queue[r.index];
+            const marks = [...r.marks, { cardId: card.id, correct: self === "got", key: `fx:${r.index}` }];
+            const queue = queueAfterRating(r.queue, marks, card, self === "got");
+            return r.index + 1 >= queue.length ? { ...r, marks, queue, undo: null, phase: { kind: "saving" } } : { queue, marks, index: r.index + 1, undo: self, phase: { kind: "ask" } };
+          }),
+        undo: run.undo,
+        onUndo: () =>
+          setRun((r) => {
+            const i = r.marks.length - 1;
+            const m = r.marks[i];
+            return { queue: m.correct ? r.queue : queueAfterOverride(r.queue, i, m.cardId), marks: r.marks.slice(0, i), index: i, undo: null, phase: { kind: "back" } };
+          }),
+        waiting: 0,
+      }}
+      onAnswer={() => undefined}
+      onNext={() => undefined}
+      onRetry={() => setRun((r) => ({ ...r, phase: { kind: "ask" } }))}
+      onRequestExit={() => window.location.assign("/dev/style/review?state=hub")}
+    />
+  );
+}
+
 export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureState; data: ReviewFixtureData; loadoutStrip: ReactNode }) {
   const s = start(state);
   const all = data.results;
@@ -122,40 +181,49 @@ export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureSt
   const [selected, setSelected] = useState(ALL_FIELDS);
   const choose = async (k: BoonKind) => (k ? null : "No such boon.");
 
+  if (state === "front" || state === "back" || state === "undo") {
+    // No fixture strip above it: a recall screen is the whole page.
+    return <RecallFixtures state={state} data={data} />;
+  }
+
   if (state === "hub" || state === "hub-part" || state === "empty") {
     const empty = state === "empty";
     return (
       <>
         <Nav state={state} />
-        <div className="page cq-main">
+        <div className="page cq-main rv-home">
+          <div className="rv-start">
+            <SessionSummary
+              quest={empty ? { done: 17, target: 15 } : data.questStart}
+              dueCount={empty ? 0 : selected === ALL_FIELDS ? 17 : selected === "Statistics" ? 8 : 5}
+              totalDue={empty ? 0 : 17}
+              fields={[
+                { id: "fx-stat", name: "Statistics", due: 8 },
+                { id: "fx-econ", name: "Economics", due: 5 },
+                { id: "fx-linalg", name: "Linear Algebra", due: 4 },
+              ]}
+              selected={selected}
+              onSelect={setSelected}
+              onStart={() => undefined}
+              scheduledCount={412}
+              upcoming={{ label: "tomorrow", count: 9 }}
+            />
+          </div>
           <div className="rv-hub">
             <div className="rv-col">
               {!empty && <RoadmapFocus focus={state === "hub-part" ? FOCUS_PART : FOCUS} onReview={() => undefined} />}
-              <SessionSummary
-                quest={empty ? { done: 17, target: 15 } : data.questStart}
-                dueCount={empty ? 0 : selected === ALL_FIELDS ? 17 : selected === "Statistics" ? 8 : 5}
-                totalDue={empty ? 0 : 17}
-                fields={[
-                  { id: "fx-stat", name: "Statistics", due: 8 },
-                  { id: "fx-econ", name: "Economics", due: 5 },
-                  { id: "fx-linalg", name: "Linear Algebra", due: 4 },
-                ]}
-                selected={selected}
-                onSelect={setSelected}
-                onStart={() => undefined}
-                scheduledCount={412}
-                upcoming={{ label: "tomorrow", count: 9 }}
-              />
-              {loadoutStrip}
-              <EffectsCard effects={data.effects} />
-              {/* Blueprint P30: the fatigue breaker as the hub shows it once FATIGUE_LAUNCH_DAY is in force; then in effect. */}
-              <FatigueNote fatigue={data.fatigue} />
-              <EffectsCard effects={{ lines: [], boons: [], penalties: [data.fatigued.penalty] }} />
-              <FatigueNote fatigue={data.fatigued.fatigue} />
+              <RecentIdeas ideas={data.recent} />
             </div>
             <div className="rv-col">
               <BossPanel bosses={data.bosses} onChallenge={() => undefined} onChooseBoon={() => undefined} pendingFieldId={null} error={null} />
-              <RecentIdeas ideas={data.recent} />
+              <HubMore>
+                {loadoutStrip}
+                <EffectsCard effects={data.effects} />
+                {/* Blueprint P30: the fatigue breaker as the hub shows it once FATIGUE_LAUNCH_DAY is in force; then in effect. */}
+                <FatigueNote fatigue={data.fatigue} />
+                <EffectsCard effects={{ lines: [], boons: [], penalties: [data.fatigued.penalty] }} />
+                <FatigueNote fatigue={data.fatigued.fatigue} />
+              </HubMore>
             </div>
           </div>
         </div>
@@ -170,6 +238,8 @@ export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureSt
         <Nav state={state} />
         <SessionComplete
           results={shown}
+          marks={marksOf(shown)}
+          waiting={0}
           merged={state === "boss-won" ? [] : [data.seal]}
           questBefore={questNow(data.questStart, [])}
           questAfter={questNow(data.questStart, shown)}
@@ -181,6 +251,8 @@ export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureSt
           fieldsCleared={[]}
           today={TODAY}
           boss={state === "boss-won" ? <BossResult resolution={data.bossVictory} fieldId={data.boss.fieldId} onChoose={choose} /> : undefined}
+          nextCount={state === "boss-won" ? 0 : 2}
+          onNext={() => window.location.assign("/dev/style/review?state=front")}
           onBackToReview={() => window.location.assign("/dev/style/review?state=hub")}
         />
       </>
@@ -198,14 +270,12 @@ export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureSt
       <ReviewRunner
         queue={queue}
         index={index}
+        marks={marksOf(results)}
         results={results}
         phase={phase}
         today={TODAY}
-        combo={phase.kind === "answered" ? phase.result.combo.before : combo}
-        comboCap={10}
-        tally={tallyOf(results).pts}
-        quest={questNow(data.questStart, results)}
         boss={boss}
+        recall={null}
         autoAdvance={false}
         dayStreakIfKept={24}
         onAnswer={(_, display) => {

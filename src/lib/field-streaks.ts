@@ -1,7 +1,8 @@
 import { prisma } from "./prisma";
 import { cached, invalidate } from "./cache";
 import { applyDebuff } from "./debuffs";
-import { dateColumn, dayKeyOf, keyOfDateColumn } from "./life-day";
+import { dateColumn, dayKeyOf, daysBetween, keyOfDateColumn, type DayKey } from "./life-day";
+import { loadNightlyRuns } from "./nightly-runs";
 import { fieldStreakStep, streakBonusPercent } from "./streak-curve";
 
 /**
@@ -46,6 +47,16 @@ export async function loadFieldStreakBonuses(userId: string): Promise<Record<str
  */
 export const DOUBT_STREAK_THRESHOLD = 14;
 
+/**
+ * Whether a broken streak may inflict DOUBT (pure): only when the app was working through the gap, so the nightly job
+ * ran on at least all but two of its days. Unknown runs (null) inflict nothing. The streak resets either way.
+ */
+export function doubtAllowed(lastActive: DayKey, today: DayKey, runs: readonly Date[] | null): boolean {
+  if (runs === null) return false;
+  const days = new Set(runs.map((r) => dayKeyOf(r)).filter((d) => d > lastActive && d <= today));
+  return days.size >= daysBetween(lastActive, today) - 2;
+}
+
 export interface FieldActivityResult {
   currentDays: number;
   /** True only on the call that discovers a streak died — used to surface the moment, not just the new count. */
@@ -65,7 +76,8 @@ export interface FieldActivityResult {
  * Same-day call is a no-op (a streak counts life days, not review count). A
  * gap of exactly one day extends it; any larger gap — or no prior row —
  * resets to a fresh 1-day streak, and a gap that killed a streak of at
- * least DOUBT_STREAK_THRESHOLD days also inflicts the DOUBT debuff. For one
+ * least DOUBT_STREAK_THRESHOLD days also inflicts the DOUBT debuff, unless
+ * the app itself was away through the gap (doubtAllowed). For one
  * release a two-day gap across the clock cut-over still continues; see
  * `fieldStreakStep`.
  *
@@ -94,7 +106,8 @@ export async function recordFieldActivity(
     return { currentDays: 1, streakBroken: false, previousStreak: 0, debuffApplied: false };
   }
 
-  const step = fieldStreakStep(keyOfDateColumn(existing.lastActiveDay), todayKey);
+  const lastActive = keyOfDateColumn(existing.lastActiveDay);
+  const step = fieldStreakStep(lastActive, todayKey);
   if (step === "same") {
     // Already recorded today.
     return { currentDays: existing.currentDays, streakBroken: false, previousStreak: existing.currentDays, debuffApplied: false };
@@ -103,7 +116,7 @@ export async function recordFieldActivity(
   const continued = step === "continued";
   const currentDays = continued ? existing.currentDays + 1 : 1;
   const streakBroken = !continued;
-  const debuffApplied = streakBroken && existing.currentDays >= DOUBT_STREAK_THRESHOLD;
+  const debuffApplied = streakBroken && existing.currentDays >= DOUBT_STREAK_THRESHOLD && doubtAllowed(lastActive, todayKey, await loadNightlyRuns(userId));
 
   await prisma.fieldStreak.update({
     where: { userId_fieldId: { userId, fieldId } },

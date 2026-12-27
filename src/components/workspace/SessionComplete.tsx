@@ -1,17 +1,16 @@
 "use client";
 
 /**
- * The recap: the session receipt (redesign › Study › Review › Recap).
+ * The recap: what was recalled, then "Next 15" and Back to Today; everything
+ * else is quiet below, and the per-answer receipt opens on a tap.
  *
- * Headline, review points, recalled, best combo; the quest ring closing to
- * CLEARED (the T1 "quest cleared" fires here, not on the next Today visit);
- * What moved (the run's merged Seals, levels, MP minted, the day kept). The
+ * The quest ring closes to CLEARED here (the T1 "quest cleared" fires here,
+ * not on the next Today visit); What moved (the run's merged Seals, levels, MP minted, the day kept). The
  * merged Seals are marked seen when the recap mounts (ackShown), so none of
  * them replays as a docked Seal on the next load or on the other device;
  * True facts from this session's results; Relearned (each card missed, then
  * right when it came back: level held, back soon) and Back tomorrow (each card
- * still not right at the end), linking to its idea; the per-answer receipt;
- * the next batch; Back to Today. The headline counts cards recalled the first
+ * still not right at the end), linking to its idea. The headline counts cards recalled the first
  * time, and says how many were relearned — never how many "failed".
  *
  * Its sections reveal with a 70 ms stagger — the only stagger in the app,
@@ -27,7 +26,7 @@ import { chime } from "@/lib/celebrate";
 import { LIFE_TZ, type DayKey } from "@/lib/life-day";
 import { medallionMaterial } from "@/lib/materials";
 import { play } from "@/lib/motion";
-import { minutesFor, sessionFactsOf } from "@/lib/review-facts";
+import { sessionFactsOf } from "@/lib/review-facts";
 import { FocusMode } from "@/components/shell/FocusMode";
 import { Amount } from "@/components/ui/Amount";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -41,16 +40,23 @@ import {
   backTomorrowOf,
   levelRowsOf,
   receiptOf,
+  levelsRestoredOf,
   recapLineOf,
   relearnedOf,
   sessionCardFacts,
-  tallyOf,
+  sessionTallyOf,
   type CardResult,
+  type Mark,
   type QuestView,
 } from "./review-model";
+import { waitingLine } from "./grade-outbox";
 
 interface Props {
   results: readonly CardResult[];
+  /** One per answer given; a rating still being saved has no result yet. */
+  marks: readonly Mark[];
+  /** Ratings still being saved. */
+  waiting: number;
   /** T2s merged into the run (celebrate.ts closeRun). */
   merged: readonly CelebrationEvent[];
   questBefore: QuestView;
@@ -67,6 +73,9 @@ interface Props {
   today: DayKey;
   /** The boss's verdict, when this was an encounter. */
   boss?: ReactNode;
+  /** Cards the next session would ask, from what this page holds (0: none, or an encounter). */
+  nextCount: number;
+  onNext: () => void;
   onBackToReview: () => void;
 }
 
@@ -76,6 +85,8 @@ function clock(ms: number): string {
 
 export function SessionComplete({
   results,
+  marks,
+  waiting,
   merged,
   questBefore,
   questAfter,
@@ -87,18 +98,21 @@ export function SessionComplete({
   fieldsCleared,
   today,
   boss,
+  nextCount,
+  onNext,
   onBackToReview,
 }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const questRef = useRef<HTMLElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
-  const tally = tallyOf(results);
+  const tally = sessionTallyOf(results, marks);
   const receipt = receiptOf(results);
   const facts = sessionFactsOf(sessionCardFacts(results));
   const back = backTomorrowOf(results);
   const relearned = relearnedOf(results);
   const recapLine = recapLineOf(tally);
   const levels = levelRowsOf(results, merged);
+  const restored = levelsRestoredOf(results);
   const clearedNow = questAfter.cleared && !questBefore.cleared;
   const minutes = Math.max(1, Math.round((endedAt - startedAt) / 60_000));
 
@@ -132,12 +146,7 @@ export function SessionComplete({
   }, []);
 
   const headline = clearedNow ? "Quest cleared" : `${tally.firstTry} of ${tally.cards} recalled`;
-  const questLine =
-    questAfter.target > 0 ? `${Math.min(questAfter.done, questAfter.target)} of ${questAfter.target} today.` : "";
-  const dueLine =
-    remainingDue > 0
-      ? ` ${remainingDue} more ${remainingDue === 1 ? "is" : "are"} due${clearedNow ? " and can wait until tomorrow" : " today"}.`
-      : " Nothing else is due today.";
+  const dueLine = remainingDue > 0 ? ` ${remainingDue} more can wait.` : upcoming ? ` Next: ${upcoming.count} ${upcoming.label}.` : " Nothing else is due today.";
   const yieldColumn = receipt.yieldAll == null && receipt.rows.some((r) => r.yield != null);
   const bonuses = receipt.rows.filter((r) => r.masteryBonus > 0);
 
@@ -145,54 +154,39 @@ export function SessionComplete({
     <div className="rv-recap" ref={rootRef} data-review-session="">
       <FocusMode />
       <div className="rv-recap-top">
-        <IconButton icon="back" label="Back to Review" onClick={onBackToReview} />
-        <span className="t-eyebrow" style={{ flex: 1 }}>
-          Review · recap
+        <IconButton icon="x" label="Back to Review" onClick={onBackToReview} />
+        <span>
+          {minutes} min · {clock(endedAt)}
         </span>
       </div>
 
       {boss && <div data-reveal="">{boss}</div>}
 
-      <section className="card rv-rc-hero" data-reveal="" aria-labelledby="rv-rc-h">
-        <div className="t-eyebrow">
-          Session · {minutes} min · {clock(endedAt)}
-        </div>
-        <h1 id="rv-rc-h" className="t-display-l">
-          {headline}
-        </h1>
-        <p className="t-meta" style={{ marginTop: 4 }}>
-          {questLine}
-          {dueLine}
-        </p>
-        {recapLine && (
-          <p className="t-meta ink-1" style={{ marginTop: 4 }} data-recap-relearned="">
-            {recapLine}
+      <section className="rv-rc-hero" data-reveal="" aria-labelledby="rv-rc-h">
+        <h1 id="rv-rc-h">{headline}</h1>
+        {clearedNow && (
+          <p>
+            {tally.firstTry} of {tally.cards} recalled.
           </p>
         )}
-        <div className="rv-stats3">
-          <div>
-            <div className="v">
-              <CurrencyGlyph kind="pts" />
-              <span>{formatNumber(tally.pts)}</span>
-            </div>
-            <div className="k">review pts this session</div>
-          </div>
-          <div>
-            <div className="v">
-              {tally.firstTry}
-              <small className="t-meta"> / {tally.cards}</small>
-            </div>
-            <div className="k">recalled</div>
-          </div>
-          <div>
-            <div className="v">{tally.bestCombo}</div>
-            <div className="k">best combo</div>
-          </div>
-        </div>
+        {recapLine && <p data-recap-relearned="">{recapLine}</p>}
+        <p>{dueLine.trim()}</p>
+        {waiting > 0 && <p role="status">{waitingLine(waiting)}</p>}
       </section>
 
+      <div className="rv-rc-acts" data-reveal="">
+        {nextCount > 0 && (
+          <Button variant="primary" size="lg" block onClick={onNext}>
+            Next {nextCount}
+          </Button>
+        )}
+        <Button href="/today" variant={nextCount > 0 ? "secondary" : "primary"} size="lg" block>
+          Back to Today
+        </Button>
+      </div>
+
       {questAfter.target > 0 && (
-        <section ref={questRef} className={cx("card rv-quest", questAfter.cleared && "cleared")} data-reveal="">
+        <section ref={questRef} className={cx("rv-quest", questAfter.cleared && "cleared")} data-reveal="">
           <div ref={ringRef}>
             <PromiseRing
               value={Math.min(questAfter.done, questAfter.target)}
@@ -205,23 +199,16 @@ export function SessionComplete({
             />
           </div>
           <div className="t">
-            <b className="t-display-s" style={{ display: "block" }}>
-              Quest · {questAfter.target} cards
-            </b>
-            <div className="t-meta">
-              {questAfter.cleared
-                ? "Paid in review points, as promised. It pays 0 life XP because the reviews already paid."
-                : `${questAfter.target - questAfter.done} to go today. Reviews pay review points, 0 life XP.`}
-            </div>
+            <b>Today&apos;s quest</b>
+            <span>{questAfter.cleared ? "Cleared" : `${questAfter.target - questAfter.done} to go`}</span>
           </div>
-          {questAfter.cleared && <span className={cx("stamp", clearedNow && "landing")}>Cleared</span>}
         </section>
       )}
 
-      {(merged.length > 0 || levels.length > 0 || tally.mp > 0 || dayKept || fieldsCleared.length > 0) && (
+      {(merged.length > 0 || levels.length > 0 || tally.mp > 0 || restored > 0 || dayKept || fieldsCleared.length > 0) && (
         <>
           <SectionHeader title="What moved" />
-          <section className="card rv-moved" data-reveal="">
+          <section className="rv-moved" data-reveal="">
             {merged.map((ev) => {
               // The Seal's own face: ◆ for a habit rung, PR for a record, else the numeral it reached.
               const face = medalFace(ev);
@@ -253,6 +240,17 @@ export function SessionComplete({
                 </div>
               </div>
             ))}
+            {restored > 0 && (
+              <div className="rv-mv">
+                <span className="ic">
+                  <Icon name="undo" size={22} />
+                </span>
+                <div className="tx">
+                  <b>Levels given back · {restored}</b>
+                  <span className="sub">You still knew what the nightly job had taken.</span>
+                </div>
+              </div>
+            )}
             {tally.mp > 0 && (
               <div className="rv-mv">
                 <span className="ic">
@@ -261,7 +259,7 @@ export function SessionComplete({
                 <div className="tx">
                   <b>Mastery points minted</b>
                   <span className="sub">
-                    From {tally.correct} correct answer{tally.correct === 1 ? "" : "s"}: a tenth of a point per idea level, more with the combo
+                    From {tally.correct} right answer{tally.correct === 1 ? "" : "s"}
                   </span>
                 </div>
                 <span className="amt">
@@ -298,7 +296,7 @@ export function SessionComplete({
       {facts.length > 0 && (
         <>
           <SectionHeader title="True facts" />
-          <section className="card pad-l" data-reveal="">
+          <section data-reveal="">
             <ul className="rv-facts">
               {facts.map((f, i) => (
                 <li key={i}>
@@ -317,7 +315,7 @@ export function SessionComplete({
       {relearned.length > 0 && (
         <>
           <SectionHeader title="Relearned" />
-          <section className="card" data-reveal="">
+          <section data-reveal="">
             {relearned.map((b) => (
               <Link key={b.id} className="rv-idea" href={`/library/${b.id}`}>
                 <div style={{ minWidth: 0 }}>
@@ -334,7 +332,7 @@ export function SessionComplete({
       {back.length > 0 && (
         <>
           <SectionHeader title="Back tomorrow" />
-          <section className="card" data-reveal="">
+          <section data-reveal="">
             {back.map((b) => (
               <Link key={b.id} className="rv-idea" href={`/library/${b.id}`}>
                 <div style={{ minWidth: 0 }}>
@@ -348,11 +346,12 @@ export function SessionComplete({
         </>
       )}
 
-      <section className="card pad-l" data-reveal="" aria-labelledby="rv-rc-receipt">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-          <b id="rv-rc-receipt">Session receipt</b>
-          <span className="t-meta">every number, per card</span>
-        </div>
+      <details className="rv-more" data-reveal="">
+        <summary>
+          <CurrencyGlyph kind="pts" />
+          {formatNumber(receipt.total)} review points
+          <Icon name="chev" size={16} />
+        </summary>
         <table className="rv-rtab" style={{ marginTop: 8 }}>
           <thead>
             <tr>
@@ -393,25 +392,7 @@ export function SessionComplete({
           Nothing here is random: the same answers always pay the same. Life XP: 0, because reviews pay review points.
           {receipt.rounding ? " Rows are rounded to 0.1; the total is their exact sum." : ""}
         </p>
-      </section>
-
-      <p className="t-meta" style={{ textAlign: "center" }}>
-        {remainingDue > 0
-          ? `${remainingDue} more due today, about ${minutesFor(remainingDue)} minute${minutesFor(remainingDue) === 1 ? "" : "s"}.`
-          : upcoming
-            ? `Next batch: ${upcoming.count} card${upcoming.count === 1 ? "" : "s"} ${upcoming.label.toLowerCase()}, about ${minutesFor(upcoming.count)} minute${minutesFor(upcoming.count) === 1 ? "" : "s"}.`
-            : "Nothing else is scheduled yet."}
-      </p>
-      <div className="rv-col" style={{ gap: 8 }}>
-        <Button href="/today" variant="primary" size="lg" block>
-          Back to Today
-        </Button>
-        {remainingDue > 0 && (
-          <Button variant="secondary" size="lg" block onClick={onBackToReview}>
-            Review more
-          </Button>
-        )}
-      </div>
+      </details>
     </div>
   );
 }

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XTNL, direction A: Calm</title>
+<style>
+:root{color-scheme:dark;
+  --page:#0a0d13;--sunken:#07090e;--card:#11151d;--raised:#171c26;--overlay:#1d2330;--scrim:rgba(3,4,7,.66);
+  --ink-0:#f1f3f8;--ink-1:#c3cad8;--ink-2:#9aa3b5;--ink-mute:#6f788c;
+  --line-1:rgba(255,255,255,.065);--line-2:rgba(255,255,255,.11);--line-ctl:#76819a;
+  --kept:#5fd38d;--owed:#e07a95;--held:#72d2ec;--pts:#8ea6ff;
+  --shadow-pop:0 16px 40px -12px rgba(0,0,0,.6);
+  --ease-out:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0}
+body{margin:30px;width:1644px;background:#05070b;color:var(--ink-0);font:400 17px/24px "Segoe UI Variable Text","Segoe UI Variable","Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font:inherit} ul,ol{list-style:none;padding:0} a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit;border:0;background:none} button{cursor:pointer}
+.i{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:2px solid var(--ink-0);outline-offset:2px}
+.big{font-family:"Segoe UI Variable Display","Segoe UI Variable","Inter","Segoe UI",system-ui,sans-serif;font-weight:300;letter-spacing:-.012em;text-wrap:pretty}
+.meta{font-size:14px;line-height:20px;color:var(--ink-2)}
+.row{display:flex;gap:28px}
+figure{width:390px} figcaption{font-size:13px;line-height:18px;color:var(--ink-2);margin:0 0 12px 4px}
+.f{position:relative;width:390px;height:844px;border-radius:36px;overflow:hidden;background:var(--page)}
+.f::after{content:"";position:absolute;inset:0;z-index:5;border-radius:36px;box-shadow:inset 0 0 0 1px var(--line-1);pointer-events:none}
+button,.nav a{transition:transform 90ms var(--ease-out),background-color 160ms,color 160ms}
+button:active{transform:scale(.97)}
+
+.btn{height:52px;padding:0 28px;border-radius:26px;font-weight:600}
+.primary{background:var(--ink-0);color:var(--page)} .primary:hover{background:#fff}
+.txt{min-height:44px;font-size:16px;color:var(--ink-1)} .txt:hover{color:var(--ink-0)} .strong{color:var(--ink-0);font-weight:600}
+.icon{width:44px;height:44px;display:grid;place-items:center;color:var(--ink-1);border-radius:22px}
+
+/* home */
+.home{padding:40px 24px 0}
+.search{display:flex;align-items:center;gap:12px;height:52px;padding:0 18px;border-radius:26px;background:var(--raised);color:var(--ink-2)}
+.search input{flex:1;min-width:0;height:100%;outline:0;color:var(--ink-0)} .search input::placeholder{color:var(--ink-2);opacity:1}
+.search:focus-within{outline:2px solid var(--ink-0);outline-offset:2px}
+.due{display:flex;align-items:center;justify-content:space-between;margin-top:44px}
+.due h2{font:300 30px/52px "Segoe UI Variable Display","Segoe UI Variable","Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.018em;display:flex;align-items:baseline;gap:10px}
+.due b{font-weight:300;font-size:56px;letter-spacing:-.03em}
+h3{font-size:14px;line-height:20px;color:var(--ink-2)}
+.recent{margin-top:40px} .recent ul{margin-top:4px}
+.recent a{display:block;padding:9px 0} .th{display:block;text-wrap:pretty} .recent .meta{display:block;margin-top:1px}
+.conn{margin:28px -8px 0;padding:16px 16px 4px;border-radius:24px;background:var(--card)}
+.conn ol{margin-top:8px;display:grid;gap:8px}
+.conn ol li{position:relative;padding-left:22px;font-size:16px;line-height:22px;color:var(--ink-0)}
+.conn ol li::before{content:"";position:absolute;left:1px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--ink-2)}
+.conn ol li:first-child::after{content:"";position:absolute;left:4px;top:19px;bottom:-11px;border-left:2px dotted var(--ink-mute)}
+.acts{display:flex;gap:24px;padding-left:22px} .acts .txt{padding:0}
+.nav{position:absolute;left:20px;right:20px;bottom:20px;height:68px;padding:0 8px;border-radius:34px;background:var(--overlay);box-shadow:var(--shadow-pop);display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.nav a{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:16px;color:var(--ink-2)}
+.nav a:hover{color:var(--ink-1)} .nav a[aria-current]{color:var(--ink-0);font-weight:600}
+.plus{width:52px;height:52px;border-radius:50%;background:var(--ink-0);color:var(--page);display:grid;place-items:center;justify-self:center}
+
+/* record */
+.scrim{position:absolute;inset:0;background:var(--scrim);backdrop-filter:blur(3px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:12px 24px 20px;border-radius:32px 32px 0 0;background:var(--overlay)}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line-ctl);margin:0 auto}
+.write{font-weight:350;min-height:204px;margin-top:28px;font-size:28px;line-height:38px;outline:0}
+.caret{display:inline-block;width:2px;height:31px;margin-left:3px;vertical-align:-7px;background:var(--ink-0);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.save{display:flex;align-items:center;gap:12px;margin-top:16px} .save .icon{width:52px;height:52px;margin-left:-14px} .save .btn{flex:1;height:56px;border-radius:28px;font-size:18px}
+.last{display:flex;align-items:center;gap:12px;margin-top:20px} .last .i{color:var(--kept)}
+.last p{flex:1;min-width:0;font-size:16px;line-height:22px;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.last .txt{padding:0 0 0 8px}
+
+/* review */
+.rtop{position:absolute;z-index:2;left:12px;right:24px;top:28px;display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:4px;border-radius:2px;background:var(--overlay);overflow:hidden} .bar i{display:block;width:33.33%;height:100%;border-radius:2px;background:var(--ink-0)}
+.count{font-size:14px;line-height:20px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tap{position:absolute;inset:0;width:100%;padding:0 28px;text-align:left;display:flex;flex-direction:column;justify-content:center} .tap:active{transform:none}
+.tap:focus-visible{outline-offset:-6px;border-radius:36px}
+.q{font-size:42px;line-height:50px;margin-top:12px;padding-bottom:72px;display:block}
+.hint{position:absolute;left:28px;right:28px;bottom:84px;text-align:center;font-size:16px;line-height:24px;color:var(--ink-1)}
+.type{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:28px;height:44px;padding:0 16px;font-size:14px;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--ink-mute);text-underline-offset:4px}
+.ans{position:absolute;inset:112px 28px 0}
+.ans .ask{color:var(--ink-2);text-wrap:pretty}
+.a{font-weight:350;font-size:34px;line-height:43px;margin-top:28px;animation:rise 240ms var(--ease-out)}
+@keyframes rise{from{transform:translateY(8px)}}
+.src{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:24px;font-size:15px;color:var(--ink-1)} .src:hover{color:var(--ink-0)}
+.grade{position:absolute;left:20px;right:20px;bottom:28px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grade button{height:104px;border-radius:32px;font-size:20px;line-height:26px;font-weight:600}
+.grade span{display:block;margin-top:4px;font-size:14px;line-height:20px;font-weight:400}
+.no{background:var(--overlay)} .no span{color:var(--ink-1)} .yes span{color:color-mix(in srgb,var(--page) 78%,var(--ink-0))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18ZM12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></symbol>
+<symbol id="tasks" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/></symbol>
+<symbol id="body" viewBox="0 0 24 24"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5.5-7.5 11.5-7.5 11.5S4.500 15.500 4.500 10a7.500 7.500 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.700"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="m5 12.500 4.700 4.700L19 7.500"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</defs></svg>
+<main class="row">
+<figure><figcaption>Record</figcaption><div class="f">
+    <div inert aria-hidden="true"><div class="home">
+      <label class="search"><svg class="i" width="20" height="20" stroke-width="1.7" aria-hidden="true"><use href="#search"/></svg><input type="search" placeholder="Ask or search everything" aria-label="Ask or search everything"></label>
+      <section class="due">
+        <h2><b>3</b> due today</h2>
+        <button class="btn primary">Start</button>
+      </section>
+      <section class="recent">
+        <h3>Recent</h3>
+        <ul><li><a href="#"><span class="th">Creatine timing barely matters</span><span class="meta">Health, 8:14 this morning</span></a></li><li><a href="#"><span class="th">Send the decision before the meeting, then use the meeting for objections</span><span class="meta">Work, yesterday</span></a></li><li><a href="#"><span class="th">A fund’s fee compounds just like its return does</span><span class="meta">Finance, Friday</span></a></li></ul>
+      </section>
+      <section class="conn" aria-label="Suggested connection">
+        <h3>Connected?</h3>
+        <ol><li>Bond prices fall when rates rise</li><li>Long leases are worth less at a higher discount rate</li></ol>
+        <div class="acts"><button class="txt strong">Link them</button><button class="txt">Not related</button></div>
+      </section>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#" aria-current="page"><svg class="i" width="22" height="22" stroke-width="1.7" aria-hidden="true"><use href="#brain"/></svg><span>Brain</span></a>
+      <a href="#"><svg class="i" width="22" height="22" stroke-width="1.7" aria-hidden="true"><use href="#tasks"/></svg><span>Tasks</span></a>
+      <button class="plus" aria-label="Record a thought"><svg class="i" width="24" height="24" stroke-width="2" aria-hidden="true"><use href="#plus"/></svg></button>
+      <a href="#"><svg class="i" width="22" height="22" stroke-width="1.7" aria-hidden="true"><use href="#body"/></svg><span>Body</span></a>
+      <a href="#"><svg class="i" width="22" height="22" stroke-width="1.7" aria-hidden="true"><use href="#pin"/></svg><span>Places</span></a>
+    </nav></div>
+    <div class="scrim"></div>
+    <section class="sheet" role="dialog" aria-label="Record a thought">
+      <div class="grab"></div>
+      <div class="write big" role="textbox" aria-multiline="true" aria-label="Your thought" contenteditable="true" spellcheck="false">Bond prices fall when rates rise, because the old coupon is worth less than a new one<span class="caret"></span></div>
+      <p class="meta">Files itself and becomes a card</p>
+      <div class="save"><button class="icon" aria-label="Speak instead"><svg class="i" width="24" height="24" stroke-width="1.7" aria-hidden="true"><use href="#mic"/></svg></button><button class="btn primary">Save</button></div>
+      <div class="last"><svg class="i" width="20" height="20" stroke-width="2.2" aria-hidden="true"><use href="#ok"/></svg><p>Creatine timing barely matters</p><button class="txt strong">Undo</button></div>
+    </section></div></figure>
+<figure><figcaption>Review, question</figcaption><div class="f">
+    <header class="rtop"><button class="icon" aria-label="Close review"><svg class="i" width="22" height="22" stroke-width="1.7" aria-hidden="true"><use href="#x"/></svg></button>
+      <div class="bar" role="progressbar" aria-label="Review progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1"><i></i></div><span class="count">1 of 3</span></header>
+    <button class="tap"><span class="meta">Health</span><span class="q big">Why does a short walk after a meal lower blood sugar?</span><span class="hint">Tap anywhere for the answer</span></button>
+    <button class="type">Type it instead</button></div></figure>
+<figure><figcaption>Review, answer</figcaption><div class="f">
+    <header class="rtop"><button class="icon" aria-label="Close review"><svg class="i" width="22" height="22" stroke-width="1.7" aria-hidden="true"><use href="#x"/></svg></button>
+      <div class="bar" role="progressbar" aria-label="Review progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1"><i></i></div><span class="count">1 of 3</span></header>
+    <div class="ans"><p class="ask">Why does a short walk after a meal lower blood sugar?</p>
+      <p class="a big">Working muscles pull sugar out of the blood, and they barely need insulin to do it.</p>
+      <a class="src" href="#">From your note, 14 December <svg class="i" width="16" height="16" stroke-width="1.8" aria-hidden="true"><use href="#go"/></svg></a></div>
+    <div class="grade"><button class="no">Not yet<span>Back tomorrow</span></button><button class="yes primary">Knew it<span>Back Fri 8 Jan</span></button></div></div></figure>
+<figure><figcaption>Brain</figcaption><div class="f"><div class="home">
+      <label class="search"><svg class="i" width="20" height="20" stroke-width="1.7" aria-hidden="true"><use href="#search"/></svg><input type="search" placeholder="Ask or search everything" aria-label="Ask or search everything"></label>
+      <section class="due">
+        <h2><b>3</b> due today</h2>
+        <button class="btn primary">Start</button>
+      </section>
+      <section class="recent">
+        <h3>Recent</h3>
+        <ul><li><a href="#"><span class="th">Bond prices fall when rates rise, because the old coupon is worth less than a new one</span><span class="meta">Finance, just now</span></a></li><li><a href="#"><span class="th">Creatine timing barely matters</span><span class="meta">Health, 8:14 this morning</span></a></li><li><a href="#"><span class="th">Send the decision before the meeting, then use the meeting for objections</span><span class="meta">Work, yesterday</span></a></li></ul>
+      </section>
+      <section class="conn" aria-label="Suggested connection">
+        <h3>Connected?</h3>
+        <ol><li>Bond prices fall when rates rise</li><li>Long leases are worth less at a higher discount rate</li></ol>
+        <div class="acts"><button class="txt strong">Link them</button><button class="txt">Not related</button></div>
+      </section>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#" aria-current="page"><svg class="i" width="22" height="22" stroke-width="1.7" aria-hidden="true"><use href="#brain"/></svg><span>Brain</span></a>
+      <a href="#"><svg class="i" width="22" height="22" stroke-width="1.7" aria-hidden="true"><use href="#tasks"/></svg><span>Tasks</span></a>
+      <button class="plus" aria-label="Record a thought"><svg class="i" width="24" height="24" stroke-width="2" aria-hidden="true"><use href="#plus"/></svg></button>
+      <a href="#"><svg class="i" width="22" height="22" stroke-width="1.7" aria-hidden="true"><use href="#body"/></svg><span>Body</span></a>
+      <a href="#"><svg class="i" width="22" height="22" stroke-width="1.7" aria-hidden="true"><use href="#pin"/></svg><span>Places</span></a>
+    </nav></div></figure>
+</main></body></html>

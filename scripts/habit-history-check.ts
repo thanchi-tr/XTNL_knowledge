@@ -386,6 +386,7 @@ function fit() {
   const rule = (src: string, sel: string) => new RegExp(`(?:^|[}\\n])\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`, "m").exec(src)?.[1] ?? "";
   const px = (body: string, prop: string) => /(\d+(?:\.\d+)?)px/.exec(new RegExp(`(?:^|;|\\{)\\s*${prop}:\\s*([^;]+)`).exec(body)?.[1] ?? "")?.[1];
   const pagePad = Number(/padding:\s*\d+px (\d+)px/.exec(rule(comp, ".page"))?.[1] ?? NaN);
+  const bleed = Number(/--bleed:(\d+)px/.exec(read("src/app/styles/tokens.css"))?.[1] ?? NaN);
   const cardBorder = Number(/border:\s*(\d+)px/.exec(rule(comp, ".card"))?.[1] ?? NaN);
   const cardPad = Number(px(rule(hh, ".hh-card"), "padding"));
   const scrollPad = Number(/padding:\s*\d+px (\d+)px/.exec(rule(hh, ".hh-scroll"))?.[1] ?? NaN);
@@ -394,8 +395,8 @@ function fit() {
   const clamp = /--hh-sq:\s*clamp\((\d+)px,[^;]*,\s*(\d+)px\)/.exec(year);
   const sqMin = Number(clamp?.[1] ?? NaN);
   const sqMax = Number(clamp?.[2] ?? NaN);
-  eq("css read: the page's 16 px gutter, the card's 1 px border and 12 px padding, the scroller's 2 px, 1 px gaps, squares clamp(5px … 12px)", [pagePad, cardBorder, cardPad, scrollPad, gap, sqMin, sqMax], [16, 1, 12, 2, 1, 5, 12]);
-  const inner = 344 - 2 * pagePad - 2 * cardBorder - 2 * cardPad - 2 * scrollPad;
+  eq("css read: the page's 24 px margin, the 14 px a card reaches past it, the card's 1 px border and 12 px padding, the scroller's 2 px, 1 px gaps, squares clamp(5px … 12px)", [pagePad, bleed, cardBorder, cardPad, scrollPad, gap, sqMin, sqMax], [24, 14, 1, 12, 2, 1, 5, 12]);
+  const inner = 344 - 2 * (pagePad - bleed) - 2 * cardBorder - 2 * cardPad - 2 * scrollPad;
   for (const y of [2026, 2012]) {
     const { cols } = yearGridOf(y);
     const sq = Math.min(sqMax, Math.max(sqMin, (inner - (cols - 1) * gap) / cols));

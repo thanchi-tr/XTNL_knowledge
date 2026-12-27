@@ -21,8 +21,9 @@
               Planned, Habits, Owed), Goals, Done today, Inbox, Close
      ≥ 640    the lanes | Due elsewhere, Plan, Goals, Done today, Inbox, Close
      ≥ 1100   Due elsewhere, Plan | lanes | Goals, Done today, Inbox, Close
-   The lanes carry the most weight (raised, shaded, the largest headings);
-   the goals the least (flat, quieter). The Asks are badges with a radial
+   The lanes carry the most weight (first, the largest headings);
+   the goals the least (quieter). Calm (2026-12-27): no boxes, no
+   hairlines; space separates the groups, and a fill marks only what acts. The Asks are badges with a radial
    pulse on the block they concern (AskBadge), never cards of their own.
 
    Motion: transform, opacity and stroke-dashoffset only (and the one fold
@@ -32,7 +33,7 @@
 @layer components {
 
 /* ── The board: one DOM, three orders ─────────────────────────────────── */
-.today-board .board { display: flex; flex-direction: column; gap: 16px; }
+.today-board .board { display: flex; flex-direction: column; gap: 24px; }
 .today-board .board > .c1,
 .today-board .board > .c2,
 .today-board .board > .c3 { display: contents; }
@@ -45,10 +46,10 @@
 .today-board .o1, .today-board .o2, .today-board .o3, .today-board .o9, .today-board .o12 { min-width: 0; }
 
 @container main (min-width: 640px) {
-  .today-board .board { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .today-board .board { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px 56px; align-items: start; }
   .today-board .board > .c1,
   .today-board .board > .c2,
-  .today-board .board > .c3 { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .today-board .board > .c3 { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
   /* The lanes take the wide column from the top; the streak, the ledger and Next up head the side column. */
   .today-board .board > .c2 { grid-column: 1; grid-row: 1 / span 2; }
   .today-board .board > .c1 { grid-column: 2; grid-row: 1; }
@@ -68,14 +69,11 @@
 /* ── The streak (its own block) and the Day ledger ─────────────────────── */
 .today-day { padding: 14px 14px 12px; position: relative; overflow: hidden; }
 .today-streak { padding: 14px 16px; position: relative; overflow: hidden; }
-/* Shading: a soft light from the seal's corner, warmer once the day is kept. */
-.today-streak { background-image: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--light) 9%, transparent), transparent 60%), linear-gradient(180deg, var(--raised), var(--card)); }
-.today-streak.kept { background-image: radial-gradient(120% 140% at 0% 0%, var(--light-glow), transparent 62%), linear-gradient(180deg, var(--raised), var(--card)); }
 :is(.today-day, .today-streak) .d-top { display: flex; align-items: center; gap: 12px; }
 /* Record yesterday, under the streak: a quiet link, always there (a forgotten tick). */
 .today-streak-y {
   display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin: 6px 0 -8px 64px; padding: 0 2px;
-  border: 0; background: none; color: var(--ink-1); font: 600 13px/18px var(--font-ui); cursor: pointer;
+  border: 0; background: none; color: var(--ink-1); font: 600 14px/20px var(--font-ui); cursor: pointer;
 }
 .today-streak-y:hover { color: var(--ink-0); }
 .today-streak-y:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
@@ -83,15 +81,15 @@
 .y-more { display: grid; gap: 8px; margin-top: 16px; }
 .y-more > .t-eyebrow { margin: 0; }
 .y-more-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.y-more-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 4px 4px 4px 12px; border-radius: 12px; background: var(--sunken); border: 1px solid var(--line-1); }
+.y-more-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 4px 0; }
 .y-more-title { min-width: 0; font: 500 14px/18px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
 .y-more-btn { flex: none; }
 :is(.today-day, .today-streak) .d-streak { min-width: 0; }
 :is(.today-day, .today-streak) .streak-line { display: flex; align-items: baseline; gap: 6px; }
-:is(.today-day, .today-streak) .streak-num { font: 600 30px/1 var(--font-display); display: inline-block; min-width: 1.1em; font-variant-numeric: tabular-nums lining-nums; }
-.today-streak .streak-num { font-size: 36px; }
-:is(.today-day, .today-streak) .streak-word { font: 600 15px/1.2 var(--font-display); color: var(--ink-1); }
-:is(.today-day, .today-streak) .streak-cap { font-size: 13px; line-height: 18px; color: var(--ink-2); margin-top: 4px; }
+:is(.today-day, .today-streak) .streak-num { font: 300 36px/1 var(--font-display); letter-spacing: -.02em; display: inline-block; min-width: 1.1em; font-variant-numeric: tabular-nums lining-nums; }
+.today-streak .streak-num { font-size: 48px; }
+:is(.today-day, .today-streak) .streak-word { font: 400 16px/1.2 var(--font-ui); color: var(--ink-1); }
+:is(.today-day, .today-streak) .streak-cap { font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 4px; }
 :is(.today-day, .today-streak) .streak-cap b { color: var(--ink-0); font-weight: 600; }
 /* With the streak apart, the ledger opens on the Full-day strip. */
 .today-day.apart .d-full { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -114,7 +112,7 @@ html[data-motion="calm"] :is(.seal .ring-lit, .seal .halo, .seal .flame) { trans
 .rest-tokens { margin-top: 6px; }
 
 /* The Full-day strip: three promise rings and the stamp. */
-.today-day .d-full { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-1); position: relative; }
+.today-day .d-full { margin-top: 12px; padding-top: 12px; position: relative; }
 .today-day .d-full-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 .today-day .d-full-h .t-eyebrow { color: var(--ink-1); }
 .today-day .d-full-h .aside { margin-left: auto; font-size: 12px; color: var(--ink-2); text-align: right; }
@@ -134,13 +132,13 @@ html[data-motion="calm"] :is(.seal .ring-lit, .seal .halo, .seal .flame) { trans
 }
 
 /* Two ledgers, side by side, never summed; then planned of capacity. */
-.today-day .cells { display: grid; grid-template-columns: 1fr 1fr 1.15fr; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-1); }
+.today-day .cells { display: grid; grid-template-columns: 1fr 1fr 1.15fr; margin-top: 12px; padding-top: 12px; }
 .today-day .cell { min-width: 0; }
-.today-day .cell + .cell { border-left: 1px solid var(--line-1); padding-left: 12px; }
-.today-day .cell .v { font: 600 20px/1 var(--font-display); display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums lining-nums; }
+.today-day .cell + .cell { padding-left: 12px; }
+.today-day .cell .v { font: 350 24px/1 var(--font-display); letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums lining-nums; }
 .today-day .cell .v .gl { display: inline-flex; }
 .today-day .cell .v svg.g { width: 15px; height: 15px; }
-.today-day .cell .v small { font: 500 13px var(--font-ui); color: var(--ink-2); }
+.today-day .cell .v small { font: 500 14px var(--font-ui); color: var(--ink-2); }
 .today-day .cell .k { display: block; font-size: 12px; line-height: 16px; color: var(--ink-2); margin-top: 5px; }
 .today-day .cap-cell { display: block; width: 100%; min-height: 44px; margin: -6px 0; padding: 6px 0; text-align: left; background: none; border: 0; color: inherit; border-radius: 8px; }
 .today-day .cap-cell:hover .k { color: var(--ink-0); }
@@ -152,10 +150,9 @@ a.today-streak-y { text-decoration: none; }
 .today-away { display: grid; overflow: hidden; }
 .today-away .away-row {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px 6px 14px;
-  color: var(--ink-1); font: 500 13px/18px var(--font-ui); text-decoration: none;
+  color: var(--ink-1); font: 500 14px/20px var(--font-ui); text-decoration: none;
 }
-.today-away .away-row + .away-row { border-top: 1px solid var(--line-1); }
-.today-away .away-row:hover { background: var(--raised); }
+.today-away .away-row:hover { background: var(--tonal); }
 .today-away .away-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--r-card); }
 .today-away .away-items { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; flex: 1; min-width: 0; }
 .today-away .away-it { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -168,18 +165,18 @@ a.today-streak-y { text-decoration: none; }
 .today-plan { padding: 12px 14px 4px; position: relative; }
 .today-plan .plan-cells { display: grid; grid-template-columns: 1.2fr 1fr; }
 .today-plan .plan-cell { min-width: 0; }
-.today-plan .plan-cell + .plan-cell { border-left: 1px solid var(--line-1); padding-left: 12px; }
-.today-plan .plan-cell .v { font: 600 20px/1 var(--font-display); display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums lining-nums; }
+.today-plan .plan-cell + .plan-cell { padding-left: 12px; }
+.today-plan .plan-cell .v { font: 350 24px/1 var(--font-display); letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums lining-nums; }
 .today-plan .plan-cell .v .gl { display: inline-flex; }
 .today-plan .plan-cell .v svg.g { width: 15px; height: 15px; }
-.today-plan .plan-cell .v small { font: 500 13px var(--font-ui); color: var(--ink-2); }
+.today-plan .plan-cell .v small { font: 500 14px var(--font-ui); color: var(--ink-2); }
 .today-plan .plan-cell .k { display: block; font-size: 12px; line-height: 16px; color: var(--ink-2); margin-top: 5px; }
 .today-plan .plan-cap { display: block; width: 100%; min-height: 44px; margin: -6px 0; padding: 6px 0; text-align: left; background: none; border: 0; color: inherit; border-radius: 8px; }
 .today-plan .plan-cap:hover .k { color: var(--ink-0); }
 .today-plan .plan-cap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .today-plan .plan-y {
   display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 10px; padding: 0 2px;
-  border: 0; border-top: 1px solid var(--line-1); background: none; color: var(--ink-1); font: 600 13px/18px var(--font-ui); text-align: left; cursor: pointer;
+  border: 0; background: none; color: var(--ink-1); font: 600 14px/20px var(--font-ui); text-align: left; cursor: pointer;
 }
 .today-plan .plan-y > span { flex: 1; min-width: 0; }
 .today-plan .plan-y:hover { color: var(--ink-0); }
@@ -193,7 +190,7 @@ a.today-streak-y { text-decoration: none; }
 .today-hero .t-meta.cur, .today-hero .due { white-space: normal; align-items: flex-start; }
 .today-hero .due { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-0); font-weight: 600; }
 .today-hero .hero-segs { margin: 14px 0 12px; }
-.today-hero .focus-line { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-1); margin: 12px 0 14px; flex-wrap: wrap; min-width: 0; }
+.today-hero .focus-line { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink-1); margin: 12px 0 14px; flex-wrap: wrap; min-width: 0; }
 /* The focus line wraps inside the card (never nowrap past it at 344/375). */
 .today-hero .focus-what { display: inline-flex; align-items: flex-start; gap: 6px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .today-hero .focus-what > svg { flex: none; margin-top: 2px; }
@@ -208,7 +205,7 @@ a.today-streak-y { text-decoration: none; }
 .ask-host { position: relative; }
 /* An open pop-over sits above the next block's badge. */
 .ask-host:has(.ask-pop) { z-index: 6; }
-.ask-badge-wrap { position: absolute; top: -12px; right: -8px; z-index: 3; }
+.ask-badge-wrap { position: absolute; top: -12px; right: 4px; z-index: 3; }
 .ask-badge {
   display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 999px;
   background: none; color: var(--ink-0); cursor: pointer;
@@ -235,29 +232,22 @@ html[data-motion="calm"] .ask-badge-dot::before, html[data-motion="calm"] .ask-b
 @media (prefers-reduced-motion: reduce) { .ask-badge-dot::before, .ask-badge-dot::after { animation: none; } }
 .ask-pop {
   position: absolute; top: 40px; right: 0; width: min(340px, calc(100vw - 32px)); display: grid; gap: 8px; padding: 8px;
-  border-radius: 16px; border: 1px solid var(--line-2); background: var(--overlay); box-shadow: var(--shadow-pop);
+  border-radius: 26px; background: var(--overlay); box-shadow: var(--shadow-pop);
 }
-.ask-pop .ask-pop-card { background: var(--raised); }
 
 .today-ask { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; }
 .today-ask .txt { flex: 1; min-width: 0; }
 .today-ask .txt b { font-weight: 600; display: block; }
-.today-ask .txt span { font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.today-ask .txt span { font-size: 14px; line-height: 20px; color: var(--ink-2); }
 /* A time-bound Ask: the clock glyph, ink, before its detail (due is never a hue). */
 .today-ask .txt .ask-when { display: flex; gap: 5px; align-items: flex-start; }
 .today-ask .ask-when > svg { flex: none; margin-top: 2px; color: var(--ink-1); }
 
 /* ── Lanes ─────────────────────────────────────────────────────────────── */
 .today-lane { position: relative; min-width: 0; }
-.today-lane .lane-h { display: flex; align-items: center; gap: 9px; padding: 0 4px 8px; min-height: 28px; }
-.today-lane .lane-h h2 { font: 700 13px/16px var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-0); margin: 0; }
-/* The lanes weigh the most on the board: raised and shaded, a light edge on top. */
-.today-lane .lane-body {
-  background-image: linear-gradient(180deg, var(--raised), var(--card) 72px);
-  border-color: var(--line-2);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink-0) 6%, transparent), 0 10px 24px -18px rgb(0 0 0 / .7);
-}
-.today-lane .lane-count { margin-left: auto; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.today-lane .lane-h { display: flex; align-items: center; gap: 10px; padding: 0 0 6px; min-height: 28px; }
+.today-lane .lane-h h2 { font: 350 22px/28px var(--font-ui); letter-spacing: -.012em; color: var(--ink-0); margin: 0; }
+.today-lane .lane-count { margin-left: auto; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
 .today-lane .lane-stamp { margin-left: auto; }
 .today-lane .lane-stamp + .lane-count { margin-left: 10px; }
 /* The Habits lane's "Year" (Tasks › Habits, each habit's year): a quiet link after the count, a 44 px target whose
@@ -268,6 +258,8 @@ html[data-motion="calm"] .ask-badge-dot::before, html[data-motion="calm"] .ask-b
 }
 .today-lane .lane-link:hover { color: var(--ink-0); }
 .today-lane .lane-link:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* Only a lane whose kind has a hue draws its diamond, and any lane once it is kept. */
+.today-lane:not(.lane-must, .lane-habit, .kept) .lane-mark { display: none; }
 /* The lane's colour code (tokens.css "Lane"): the Must lane's diamond and name wear --must, the Habits lane's --habit. */
 .today-lane.lane-must .lane-mark { border-color: var(--must); }
 .today-lane.lane-must .lane-h h2 { color: var(--must); }
@@ -281,8 +273,7 @@ html[data-motion="calm"] .ask-badge-dot::before, html[data-motion="calm"] .ask-b
 @keyframes today-line { 0% { opacity: 1; transform: translateX(-100%); } 100% { opacity: 1; transform: translateX(100%); } }
 html[data-motion="calm"] .today-lane.fresh .lane-body::before { animation: none; }
 
-.lane-note { padding: 12px 14px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
-.lane-note + .t-row { border-top: 1px solid var(--line-1); }
+.lane-note { padding: 12px 14px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
 .lane-note-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--ink-0); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .hint-wide { display: none; }
 @media (min-width: 600px) {
@@ -291,25 +282,24 @@ html[data-motion="calm"] .today-lane.fresh .lane-body::before { animation: none;
 }
 
 /* ── Rows: a 64 px grid of [tick][title + one meta line][price pill] ──── */
-.t-row + .t-row { border-top: 1px solid var(--line-1); }
-.t-row .row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; column-gap: 6px; padding: 8px 6px 8px 4px; min-height: 64px; }
+.t-row .row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; column-gap: 6px; padding: 8px 12px 8px 4px; min-height: 64px; }
 .t-row .r-main { min-width: 0; }
 .t-row .r-open { display: block; width: 100%; min-height: 44px; padding: 4px 0; text-align: left; background: none; border: 0; color: inherit; border-radius: 8px; }
-.t-row .r-title { display: block; font: 500 15px/20px var(--font-ui); overflow-wrap: anywhere; }
+.t-row .r-title { display: block; font: 400 16px/22px var(--font-ui); overflow-wrap: anywhere; }
 .t-row .row.done .r-title { color: var(--ink-2); }
 .t-row .r-title[data-pending="1"] { color: var(--ink-1); }
-.t-row .r-saving { font-size: 13px; color: var(--ink-2); }
-.t-row .r-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.t-row .r-saving { font-size: 14px; color: var(--ink-2); }
+.t-row .r-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
 .t-row .r-bit { display: inline-flex; gap: 5px; align-items: center; min-width: 0; }
 .t-row .r-bit.due { color: var(--ink-0); font-weight: 600; }
 .t-row .r-bit.kept-at { color: var(--kept); }
 .t-row .r-acts { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: -2px 0 -4px; }
-.t-row .r-act { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--ink-0); font: 600 13px var(--font-ui); text-decoration: underline; text-underline-offset: 3px; }
+.t-row .r-act { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--ink-0); font: 600 14px var(--font-ui); text-decoration: underline; text-underline-offset: 3px; }
 .t-row .r-act:disabled { opacity: .45; }
 /* Proof of work (blueprint P23): a proof row's timer, a 44 px target on the row (TimerChip): Start, Stop, and a stopped one's Resume and Discard. */
 .t-row .r-timer { min-height: 44px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .t-row .r-timer[data-state="running"] { color: var(--ink-0); text-decoration-color: var(--line-ctl); }
-.t-row .r-timer-done { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; color: var(--ink-1); font: 600 13px var(--font-ui); }
+.t-row .r-timer-done { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; color: var(--ink-1); font: 600 14px var(--font-ui); }
 /* The kit Tick's circle is .tick-ring (never the bare .ring: that is Tailwind's ring utility). */
 .t-row .tick[data-skipped="1"] .tick-ring { border-style: dashed; }
 .t-row[data-state="locked"] .tick .tick-ring { border-style: dotted; }
@@ -317,7 +307,7 @@ html[data-motion="calm"] .today-lane.fresh .lane-body::before { animation: none;
    card's edge and the open tick ring, --must or --habit. Done stays kept, disabled stays mute;
    nothing moves and the grid keeps its columns (the rail sits in the row's own left padding). */
 .t-row[data-accent] { position: relative; }
-.t-row[data-accent]::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; pointer-events: none; }
+.t-row[data-accent]::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 2px; pointer-events: none; }
 .t-row[data-accent="must"]::before { background: var(--must); }
 .t-row[data-accent="habit"]::before { background: var(--habit); }
 .t-row[data-accent="must"] .tick[data-state="open"]:not(:disabled) .tick-ring { border-color: var(--must); }
@@ -391,14 +381,14 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
 @container main (max-width: 420px) { .t-steps { margin-left: 44px; margin-right: 6px; } }
 .t-steps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .t-step { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 8px; border-radius: 10px; cursor: pointer; }
-.t-step:hover { background: var(--raised); }
+.t-step:hover { background: var(--tonal); }
 .t-step-box { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink-0); cursor: pointer; }
 .t-step-box:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .t-step-title { min-width: 0; font: 400 14px/18px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
 .t-step[data-done="1"] .t-step-title { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--ink-mute); }
 .t-steps-note { margin: 4px 8px 0; font-size: 12px; line-height: 16px; color: var(--ink-2); }
 /* The drawer's step editor (Edit → Steps). */
-.t-steps-ed { display: grid; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line-1); }
+.t-steps-ed { display: grid; gap: 8px; margin-top: 4px; padding-top: 10px; }
 .t-steps-ed > .t-eyebrow, .t-steps-ed > .today-drawer-note { margin: 0; }
 .t-steps-ed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .t-steps-ed-list li { display: flex; align-items: center; gap: 8px; }
@@ -407,24 +397,24 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
 .t-steps-ed-btn { flex: none; }
 .t-steps-ed-x { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; }
 .t-steps-ed-row { flex-wrap: nowrap; }
-.today-drawer { margin: 0 8px 12px 50px; padding: 12px; border-radius: 12px; background: var(--sunken); border: 1px solid var(--line-2); }
-@container main (max-width: 420px) { .today-drawer { margin-left: 6px; margin-right: 6px; } }
+.today-drawer { margin: 0 8px 12px 50px; padding: 4px 0 8px; }
+@container main (max-width: 420px) { .today-drawer { margin-left: 14px; margin-right: 14px; } }
 .today-drawer-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 /* The drawer's chip groups (minutes; a reading task's pages, P24): 44 px targets, the row's own size. */
 .today-drawer-row[data-chips] .today-pill { min-height: 44px; }
 .today-drawer-row + .today-drawer-row { margin-top: 8px; }
 .today-pill {
-  min-height: 40px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-ctl); background: transparent;
-  color: var(--ink-1); font: 600 13px var(--font-ui); font-variant-numeric: tabular-nums;
+  min-height: 44px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0 16px; border-radius: var(--r-pill); border: 1px solid transparent; background: var(--tonal);
+  color: var(--ink-0); font: 600 14px var(--font-ui); font-variant-numeric: tabular-nums;
   transition: background-color var(--t-quick), color var(--t-quick);
 }
-.today-pill:hover:not(:disabled) { background: var(--raised); color: var(--ink-0); }
+.today-pill:hover:not(:disabled) { background: var(--tonal-hi); color: var(--ink-0); }
 .today-pill:disabled { opacity: .45; cursor: not-allowed; }
 .today-pill[aria-pressed="true"] { background: var(--ink-0); color: var(--page); border-color: var(--ink-0); }
 .today-pill[data-tone="primary"] { background: var(--ink-0); color: var(--page); border-color: var(--ink-0); }
-.today-pill[data-tone="danger"] { border-color: var(--owed); color: var(--owed); }
-.today-drawer-note { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.today-pill[data-tone="danger"] { background: color-mix(in srgb, var(--owed) 12%, transparent); color: var(--owed); }
+.today-drawer-note { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
 /* "Track record ›": a personal habit's year on Tasks › Habits (its card ringed), a 44 px link. */
 .today-drawer .td-record {
   min-height: 44px; display: inline-flex; align-items: center; padding: 0 2px; border-radius: 8px;
@@ -434,11 +424,11 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
 /* The task's skill (blueprint P5, CompetencyLink): a label and a 44 px select on one line, the select taking the rest. */
 .today-drawer .td-skill { align-items: center; }
 .today-drawer .td-skill .today-drawer-note { margin-top: 0; flex: none; }
-.today-input { flex: 1 1 200px; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-ctl); background: var(--sunken); color: var(--ink-0); font: 400 15px/1.3 var(--font-ui); }
+.today-input { flex: 1 1 200px; min-width: 0; min-height: 48px; padding: 0 18px; border-radius: var(--r-ctl); border: 1px solid transparent; background: var(--tonal); color: var(--ink-0); font: 400 16px/1.3 var(--font-ui); }
 .today-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* 16 px on phones so the browser never zooms in (base.css's rule loses to this layer). */
 @media (max-width: 599px) { .today-input { font-size: 16px; } }
-.today-size { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-1); font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.today-size { margin-top: 12px; padding-top: 12px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
 .today-size-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 .today-size dl { margin: 8px 0; }
 .today-size dt { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
@@ -446,54 +436,52 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
 .today-size-note { font-size: 12px; line-height: 16px; color: var(--ink-2); }
 .today-bands { display: grid; gap: 4px; margin: 8px 0; }
 .today-band { display: flex; gap: 10px; align-items: baseline; min-height: 40px; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; }
-.today-band:hover:not(:disabled) { background: var(--raised); }
-.today-band[data-current="1"] { border-color: var(--line-2); background: var(--raised); }
+.today-band:hover:not(:disabled) { background: var(--tonal-hi); }
+.today-band[data-current="1"] { background: var(--tonal); }
 .today-band[data-allowed="0"] { opacity: .45; }
 .today-band .band-name { font-weight: 600; color: var(--ink-1); min-width: 84px; }
 .today-band[data-current="1"] .band-name { color: var(--ink-0); }
-.today-band .band-blurb { font-size: 13px; color: var(--ink-2); }
+.today-band .band-blurb { font-size: 14px; color: var(--ink-2); }
 
 /* ── The Main quest (blueprint P15; main-quest-card.ts): the roadmap goal above its key results (the goals), one link
    out (or, for a practice's or a step's row, one seek button: the same look). Read only: no tick, no Start, never
    red; every line wraps at 344 px; the action is 44 px. ── */
 .today-quest > .card { overflow: hidden; }
 .today-quest .mq { display: grid; gap: 4px; padding: 12px 14px 10px; min-width: 0; }
-.today-quest .mq-title { margin: 0; font: 600 15px/20px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
-.today-quest .mq-ms { margin: 0; font: 500 13px/18px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
-.today-quest .mq-line { margin: 0; font: 400 13px/18px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
-.today-quest .mq-sprint { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0 0; font: 500 13px/18px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
+.today-quest .mq-title { margin: 0; font: 600 16px/22px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+.today-quest .mq-ms { margin: 0; font: 500 14px/20px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
+.today-quest .mq-line { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
+.today-quest .mq-sprint { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0 0; font: 500 14px/20px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
 .today-quest .mq-sprint svg { flex: none; margin-top: 1px; color: var(--ink-2); }
 .today-quest .mq-act {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 6px 8px 6px 14px;
-  border-top: 1px solid var(--line-1); color: var(--ink-0); font: 600 13px/18px var(--font-ui); text-decoration: none;
+  color: var(--ink-0); font: 600 14px/20px var(--font-ui); text-decoration: none;
 }
-.today-quest .mq-act:hover { background: var(--raised); }
+.today-quest .mq-act:hover { background: var(--tonal); }
 .today-quest .mq-act:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--r-card); }
 .today-quest .mq-act svg { flex: none; color: var(--ink-2); }
 .today-quest button.mq-act { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line-1); border-radius: 0; background: none; text-align: left; }
 /* A Gemini milestone title's chip (MilestoneTitle's TitleClassChip; roadmap.css .rm-pv's look, which Today and the
    review do not load): its words, a quiet rim, never a hue. */
-.mq-pv { display: inline-flex; align-items: center; min-height: 24px; max-width: 100%; padding: 2px 8px; border-radius: var(--r-chip); border: 1px solid var(--line-2); font: 600 12px/16px var(--font-ui); color: var(--ink-1); vertical-align: 1px; overflow-wrap: anywhere; }
+.mq-pv { display: inline-flex; align-items: center; min-height: 24px; max-width: 100%; padding: 2px 10px; border-radius: var(--r-chip); border: 1px solid transparent; background: var(--tonal); font: 600 12px/16px var(--font-ui); color: var(--ink-1); vertical-align: 1px; overflow-wrap: anywhere; }
 .mq-pv.rm-pv-draft { border-color: var(--line-ctl); color: var(--ink-0); }
 .mq-pv.rm-pv-kept { border-color: var(--ink-mute); color: var(--ink-2); }
 
 /* ── Side: Goals, Inbox and Anytime, Close the day ────────────────────── */
 /* The goals weigh less than the lanes: flat, a quieter title. */
-.today-goals > .card { background: color-mix(in srgb, var(--card) 55%, transparent); border-color: var(--line-1); }
 .today-goals .goal { padding: 12px 14px; }
 .today-goals .gh b { font-size: 14px; color: var(--ink-1); }
-.today-goals .goal + .goal { border-top: 1px solid var(--line-1); }
 .today-goals .gh { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .today-goals .gh b { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-.today-goals .gh span { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.today-goals .gh span { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
 .today-goals .meter { margin: 10px 0 8px; }
-.today-goals .gf { font-size: 13px; line-height: 18px; color: var(--ink-2); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.today-goals .gf { font-size: 14px; line-height: 20px; color: var(--ink-2); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
 .today-goals .gf .goal-plus { margin-left: auto; min-width: 44px; justify-content: center; }
 .today-goals .goal > .t-meta { margin-top: 4px; }
 /* M5: the track sigil beside the horizon; Carried, Reschedule and Close (Close from launch only). */
 .today-goals .gh .goal-meta { display: inline-flex; align-items: center; gap: 4px; }
 .today-goals .goal-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-.today-goals .goal-acts .goal-carried { font-size: 13px; line-height: 18px; color: var(--ink-1); flex: 1 1 140px; min-width: 0; }
+.today-goals .goal-acts .goal-carried { font-size: 14px; line-height: 20px; color: var(--ink-1); flex: 1 1 140px; min-width: 0; }
 .today-goals .goal-acts .btn-chip { min-width: 44px; justify-content: center; }
 /* The Close and Reschedule sheets are portalled to <body>: their rules are not under .today-goals. */
 .goal-close { display: grid; gap: 8px; }
@@ -505,10 +493,9 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
 .today-side-rows { overflow: hidden; }
 .today-side-rows .collapsed svg.chev { transition: transform var(--t-quick) var(--ease-out); }
 .today-side-rows .collapsed svg.chev.open { transform: rotate(90deg); }
-.today-side-rows .anytime-rows { border-top: 1px solid var(--line-1); }
-.today-upcoming { padding: 12px 14px; border-top: 1px solid var(--line-1); }
+.today-upcoming { padding: 12px 14px; }
 .today-upcoming ul { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
-.today-upcoming li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; }
+.today-upcoming li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; }
 .today-upcoming-title { min-width: 0; color: var(--ink-1); overflow-wrap: anywhere; }
 .today-upcoming-day { flex: none; color: var(--ink-2); }
 
@@ -518,16 +505,15 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
    rest. A row there rests kept and struck through. Board clear is the one card at the top once the board's
    last open row is done; it eases in only on the tap that cleared it (data-fresh), never on arrival. */
 .today-done { overflow: hidden; }
-.today-done .done-h { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0; padding: 0 14px; font: 400 15px/20px var(--font-ui); }
+.today-done .done-h { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0; padding: 0 14px; font: 400 16px/22px var(--font-ui); }
 .today-done .done-h .done-glyph { flex: none; color: var(--kept); }
 .today-done .done-h b { font-weight: 600; }
-.today-done .done-figs { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
-.today-done .done-rows { border-top: 1px solid var(--line-1); }
+.today-done .done-figs { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
 .today-done .done-more {
   display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 14px;
-  border: 0; border-top: 1px solid var(--line-1); background: none; color: var(--ink-1); font: 600 13px var(--font-ui); cursor: pointer;
+  border: 0; background: none; color: var(--ink-1); font: 600 14px var(--font-ui); cursor: pointer;
 }
-.today-done .done-more:hover { background: var(--raised); color: var(--ink-0); }
+.today-done .done-more:hover { background: var(--tonal); color: var(--ink-0); }
 .today-done .done-more:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .today-done .done-more svg.chev { transition: transform var(--t-quick) var(--ease-out); transform: rotate(90deg); }
 .today-done .done-more svg.chev.open { transform: rotate(-90deg); }
@@ -540,11 +526,11 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
 @keyframes today-clear-in { 0% { opacity: 0; transform: translateY(-6px) scale(.98); } 100% { opacity: 1; transform: none; } }
 html[data-motion="calm"] .today-clear[data-fresh="1"] { animation: today-fade 200ms var(--ease-out) 1 both; }
 @media (prefers-reduced-motion: reduce) { .today-clear[data-fresh="1"] { animation: today-fade 200ms var(--ease-out) 1 both; } }
-.today-clear .clear-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--kept); color: var(--on-kept); }
+.today-clear .clear-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--kept); color: var(--on-kept); }
 .today-clear .clear-txt { flex: 1; min-width: 0; padding-top: 1px; }
-.today-clear h2 { margin: 0; font: 600 17px/22px var(--font-display); color: var(--ink-0); }
+.today-clear h2 { margin: 0; font: 350 22px/28px var(--font-ui); letter-spacing: -.012em; color: var(--ink-0); }
 .today-clear ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
-.today-clear li { font-size: 13px; line-height: 18px; color: var(--ink-1); overflow-wrap: anywhere; }
+.today-clear li { font-size: 14px; line-height: 20px; color: var(--ink-1); overflow-wrap: anywhere; }
 .today-clear li:first-child { color: var(--ink-0); font-weight: 600; }
 
 /* ── A capture, found (capture.md 'Say where it went') ─────────────────── */
@@ -562,13 +548,12 @@ html[data-motion="calm"] .today-clear[data-fresh="1"] { animation: today-fade 20
 @keyframes today-just-added { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 
 .today-close .close-day { display: flex; gap: 12px; align-items: center; padding: 14px; width: 100%; text-align: left; background: none; border: 0; color: inherit; border-radius: var(--r-card); }
-.today-close .close-day:hover { background: var(--raised); }
-.today-close .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--sunken); color: var(--ink-1); flex: none; }
+.today-close .close-day:hover { background: var(--tonal); }
+.today-close .ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--tonal); color: var(--ink-1); flex: none; }
 .today-close .close-txt { flex: 1; min-width: 0; }
-.today-close .close-txt b { display: block; font: 600 16px/20px var(--font-display); }
-.today-close .close-txt span { font-size: 13px; line-height: 18px; color: var(--ink-2); }
-/* After 18:00 the end-cap stands out: ink tile, control border. */
-.today-close[data-prominent="1"] { border-color: var(--line-ctl); }
+.today-close .close-txt b { display: block; font: 600 16px/22px var(--font-ui); }
+.today-close .close-txt span { font-size: 14px; line-height: 20px; color: var(--ink-2); }
+/* After 18:00 the end-cap stands out: its disc turns ink. */
 .today-close[data-prominent="1"] .ic { background: var(--ink-0); color: var(--page); }
 
 .today-board .foot-note { font-size: 12px; line-height: 16px; color: var(--ink-2); text-align: center; padding: 4px 0 8px; display: grid; gap: 4px; }
@@ -579,58 +564,54 @@ html[data-motion="calm"] .today-clear[data-fresh="1"] { animation: today-fade 20
 /* ── Sheets the board opens (portalled; styled by their own classes) ──── */
 .today-inbox { list-style: none; margin: 0; padding: 0; }
 .today-inbox-item { padding: 12px 0; }
-.today-inbox-item + .today-inbox-item { border-top: 1px solid var(--line-1); }
 .today-inbox-item .n b { font-weight: 500; display: block; overflow-wrap: anywhere; }
 .today-inbox-item .n .t-meta { display: block; }
-/* An idea draft's answer ('idea: Q :: A'), two lines at most; the full form shows all of it. */
-.today-inbox-answer { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--ink-1); overflow-wrap: anywhere; }
 .today-finish { text-decoration: none; }
 .today-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.today-undo-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding: 2px 4px 2px 12px; border-radius: 12px; font-size: 14px; color: var(--ink-1); background: var(--sunken); border: 1px solid var(--line-2); }
+.today-undo-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding: 2px 4px 2px 18px; border-radius: var(--r-pill); font-size: 15px; line-height: 20px; color: var(--ink-1); background: var(--tonal); }
 .today-undo-line .txt { min-width: 0; overflow-wrap: anywhere; }
 .today-capacity { display: flex; flex-direction: column; gap: 10px; }
 .today-capacity .cap-fig { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
 .today-capacity .cap-warn { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; color: var(--ink-1); }
-.sheet-rows { background: var(--card); }
 
 /* Rows with choices: Close the day, Record yesterday, Plan time off, the week runner. */
 .y-list { display: flex; flex-direction: column; }
-.y-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line-1); flex-wrap: wrap; }
+.y-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; flex-wrap: wrap; }
 .y-list > .y-row:first-child { border-top: 0; }
 .y-row > svg { flex: none; }
 .y-row .n { flex: 1 1 160px; min-width: 0; }
 .y-row .n b { font-weight: 500; display: block; overflow-wrap: anywhere; }
-.y-row .n span { font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.y-row .n span { font-size: 14px; line-height: 20px; color: var(--ink-2); }
 .y-row .opt { display: flex; gap: 6px; flex-wrap: wrap; }
-.y-opt { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-ctl); background: transparent; color: var(--ink-0); font: 600 14px var(--font-ui); }
-.y-opt:hover:not(:disabled) { background: var(--raised); }
+.y-opt { min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); border: 1px solid transparent; background: var(--tonal); color: var(--ink-0); font: 600 14px var(--font-ui); }
+.y-opt:hover:not(:disabled) { background: var(--tonal-hi); }
 .y-opt:disabled { opacity: .45; }
 .y-opt[aria-pressed="true"] { background: var(--ink-0); color: var(--page); border-color: var(--ink-0); }
 .y-opt.did[aria-pressed="true"] { background: var(--kept); border-color: var(--kept); color: var(--on-kept); }
-.y-opt.didnt[aria-pressed="true"] { background: var(--raised); border-color: var(--ink-2); color: var(--ink-0); }
+.y-opt.didnt[aria-pressed="true"] { background: var(--tonal-hi); border-color: var(--ink-2); color: var(--ink-0); }
 .y-roll { margin-top: 6px; }
 .y-label { display: block; margin: 16px 0 8px; }
 .y-note { width: 100%; min-height: 52px; font-size: 16px; }
 .moods { display: flex; gap: 6px; }
-.moods button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-ctl); background: transparent; color: var(--ink-0); font: 600 15px var(--font-ui); }
+.moods button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--tonal); color: var(--ink-0); font: 600 15px var(--font-ui); }
 .moods button[aria-pressed="true"] { background: var(--ink-0); color: var(--page); }
-.today-opt-card { display: flex; gap: 12px; align-items: center; padding: 10px 6px 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--held) 8%, transparent); border: 1px solid color-mix(in srgb, var(--held) 30%, transparent); margin: 12px 0; }
+.today-opt-card { display: flex; gap: 12px; align-items: center; padding: 10px 8px 10px 16px; border-radius: 26px; background: color-mix(in srgb, var(--held) 11%, transparent); margin: 12px 0; }
 .today-opt-card > svg.held { color: var(--held); flex: none; }
 .today-opt-card .n { flex: 1; font-size: 14px; line-height: 20px; min-width: 0; }
-.today-opt-card .n span { display: block; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.today-opt-card .n span { display: block; font-size: 14px; line-height: 20px; color: var(--ink-2); }
 
 /* ── M2-ready (fixtures on /dev/style/today until M2 wires them) ──────── */
 /* Make-up card: a 3 px rail (owed; kept once repaid; held for the minimum). */
 .makeup { padding: 12px 12px 12px 16px; position: relative; }
-.makeup::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--owed); }
+.makeup::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 2px; background: var(--owed); }
 .makeup[data-state="repaid"]::before { background: var(--kept); }
 .makeup[data-state="minimum"]::before { background: var(--held); }
 /* Written off: nothing repaid, nothing owed any more — a quiet rail, never kept. */
 .makeup[data-state="written-off"]::before { background: var(--line-ctl); }
 .makeup .mh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.makeup .mh .when { font-size: 13px; color: var(--ink-2); }
+.makeup .mh .when { font-size: 14px; color: var(--ink-2); }
 .makeup .mu-text { font-size: 15px; line-height: 20px; margin-top: 8px; }
-.makeup .mu-sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 18px; }
+.makeup .mu-sub { font-size: 14px; color: var(--ink-2); margin-top: 2px; line-height: 18px; }
 .makeup .acts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 /* Proof of work on a make-up (blueprint P20): the drawer's own chip rows, under the window line. */
 .makeup .mu-proof { margin-top: 10px; }
@@ -638,20 +619,19 @@ html[data-motion="calm"] .today-clear[data-fresh="1"] { animation: today-fade 20
    long one wraps inside the card at 344 px instead of spilling past it
    (.btn is nowrap; the lane body clips). */
 .makeup .acts .btn { max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: left; padding-block: 8px; }
-.t-row + .makeup, .makeup + .t-row, .makeup + .makeup { border-top: 1px solid var(--line-1); }
-.owed-sum { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 52px; width: 100%; text-align: left; background: var(--card); color: inherit; }
+/* A button does not stretch to its card's side margins, so its width counts them. */
+.owed-sum { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 52px; width: calc(100% + 2 * var(--bleed)); text-align: left; background: none; border-radius: var(--r-card); color: inherit; }
 .owed-sum b { font-weight: 600; flex: 1; }
-.owed-sum:hover { background: var(--raised); }
+.owed-sum:hover { background: var(--tonal); }
 .owed-sum .sig { color: var(--owed); }
 .owed-stack { display: flex; flex-direction: column; }
-.owed-stack > .makeup + .makeup { border-top: 1px solid var(--line-1); }
 .notice-owed { color: var(--owed); }
 .notice-held, .held-glyph { color: var(--held); }
 .sheet-foot { flex: 1; display: grid; gap: 8px; text-align: center; }
 
 /* Notices: WelcomeBack, YesterdaySettled, RepairAsk. */
 .today-notice { padding: 14px; }
-.today-notice h2 { font: 600 19px/24px var(--font-display); margin-top: 4px; }
+.today-notice h2 { font: 350 24px/30px var(--font-ui); letter-spacing: -.014em; margin-top: 4px; }
 .today-notice ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .today-notice li { display: flex; gap: 10px; font-size: 14px; line-height: 1.4; color: var(--ink-1); }
 .today-notice li > svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
@@ -665,7 +645,7 @@ html[data-motion="calm"] .today-clear[data-fresh="1"] { animation: today-fade 20
 .today-lane .lane-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px 8px; margin-top: -2px; }
 /* Blueprint P29: the streak multiplier's chip links to its rules card, a 44 px target; alone when the lane is hidden. */
 .lane-chip-link { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; border-radius: 8px; }
-.lane-chip-link:hover .chip { background: var(--raised); }
+.lane-chip-link:hover .chip { background: var(--tonal-hi); }
 .lane-chip-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .streak-solo { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px; }
 /* Daily quests (D14, D15; DailyStrip.tsx): one cell per quest asking today, kept fills --kept, the minimum a lighter
@@ -675,7 +655,7 @@ html[data-motion="calm"] .today-clear[data-fresh="1"] { animation: today-fade 20
 .today-lane .dq-cell[data-bit="1"] { background: var(--kept); }
 .today-lane .dq-cell[data-min] { background: color-mix(in srgb, var(--kept) 55%, var(--card)); }
 /* The miss prompt under its template's card: the Ask's layout inside the lane card. */
-.miss-prompt { border-top: 1px solid var(--line-1); align-items: flex-start; }
+.miss-prompt { align-items: flex-start; }
 .miss-prompt .mp-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .miss-prompt .mp-form { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 /* The rest banner (.o1): held glyph plus words, a quiet Cancel for a day not started. */
@@ -687,29 +667,27 @@ html[data-motion="calm"] .today-clear[data-fresh="1"] { animation: today-fade 20
 .held-note { min-width: 0; }
 .held-note .chip { white-space: normal; max-width: 100%; padding-block: 3px; }
 /* Asks beyond the first two. */
-.asks-more { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--ink-0); font: 600 13px var(--font-ui); text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
+.asks-more { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--ink-0); font: 600 14px var(--font-ui); text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
 /* Record yesterday's honesty line. */
-.y-honesty { font-size: 13px; line-height: 18px; color: var(--ink-1); margin: 0 0 12px; }
+.y-honesty { font-size: 14px; line-height: 20px; color: var(--ink-1); margin: 0 0 12px; }
 /* Close the day's end-cap: a quiet 'Time off' beside it. */
-.today-close .close-more { border-top: 1px solid var(--line-1); }
 .today-close .close-off { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 14px; background: none; border: 0; color: var(--ink-1); font: 600 14px var(--font-ui); text-align: left; border-radius: 0 0 var(--r-card) var(--r-card); }
-.today-close .close-off:hover { background: var(--raised); color: var(--ink-0); }
+.today-close .close-off:hover { background: var(--tonal); color: var(--ink-0); }
 .today-close .close-off svg { color: var(--held); flex: none; }
 /* Plan time off: the vacation form and the declared days. */
-.vac-form { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-1); }
+.vac-form { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; }
 .vac-field { display: grid; gap: 4px; }
 .vac-form .today-input { flex: none; width: 100%; }
 .vac-note { margin: 0; }
 .rest-declared { margin-top: 8px; }
 
 /* The weekly review runner (focus mode) and its week card. */
-.wr { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
+.wr { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 0 var(--gutter) calc(16px + env(safe-area-inset-bottom)); }
 .wr-top { display: flex; align-items: center; gap: 10px; min-height: 56px; }
 .wr-top .segs { flex: 1; }
 .wr-step { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
-.wr-step h1 { font: 600 26px/30px var(--font-display); margin: 0; }
+.wr-step h1 { font: 300 34px/42px var(--font-ui); letter-spacing: -.02em; margin: 0; text-wrap: pretty; }
 .wr-tr { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 12px 14px; }
-.wr-tr + .wr-tr { border-top: 1px solid var(--line-1); }
 .wr-tr > svg { width: 20px; height: 20px; }
 .wr-tr b { font-weight: 600; }
 .wr-spacer { flex: 1; min-height: 16px; }
@@ -717,7 +695,7 @@ html[data-motion="calm"] .today-clear[data-fresh="1"] { animation: today-fade 20
 .wr-nav .wr-grow { flex: 1; }
 .weekcard { padding: 18px; text-align: center; position: relative; overflow: hidden; }
 .weekcard .medal { margin: 0 auto 10px; }
-.weekcard h2 { font: 600 30px/34px var(--font-display); margin: 6px 0 0; }
+.weekcard h2 { font: 300 38px/46px var(--font-ui); letter-spacing: -.02em; margin: 6px 0 0; }
 .weekcard .kw { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .weekcard .what { text-align: left; }
 

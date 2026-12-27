@@ -1,4 +1,5 @@
 import { compareTwoStrings } from "string-similarity";
+import { contradicts, denies } from "./opposites";
 import { keyPresent, synonymsOf } from "./synonyms";
 
 /**
@@ -8,7 +9,8 @@ import { keyPresent, synonymsOf } from "./synonyms";
  * Plain answer — compared after normalising: Unicode form, curly quotes,
  * spacing and surrounding punctuation never matter; capitals don't either
  * unless the idea was saved as case sensitive. Within that, a typo passes
- * on similarity (Dice coefficient over 0.85).
+ * on similarity (Dice coefficient over 0.85), unless the two say opposite
+ * things ('decreases' for 'increases', opposites.ts).
  *
  *   naked forex                    one answer
  *   [naked forex, mindfulness trading]
@@ -60,6 +62,16 @@ interface Bars {
   empty: boolean;
 }
 
+/** As shown: runs of spaces collapse, line breaks stay (one blank line at most). */
+function tidyText(s: string): string {
+  return s
+    .replace(/\r\n?/g, "\n")
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/ ?\n ?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 /** Reads the `|key word|` marks in a text. */
 function scanBars(src: string): Bars {
   let text = "";
@@ -92,11 +104,11 @@ function scanBars(src: string): Bars {
   }
   const unclosed = key !== null;
   if (key !== null) text += "|" + key;
-  return { text: text.replace(/\s+/g, " ").trim(), keys, unclosed, empty };
+  return { text: tidyText(text), keys, unclosed, empty };
 }
 
 /** A list part as shown: its bars dropped. */
-const itemText = (item: string) => scanBars(item).text;
+const itemText = (item: string) => scanBars(item).text.replace(/\s+/g, " ");
 
 /** A text that is not a list: key words when it has any bars, else one answer. */
 function textSpec(src: string): ShortAnswerSpec {
@@ -127,6 +139,9 @@ function splitItems(body: string): string[] {
   return out.map((s) => s.trim()).filter(Boolean);
 }
 
+/** A leading backslash (or more: LaTeX's own '\[' keeps its one) before '[': the brackets are text. */
+const LITERAL_BRACKET = /^\\+\[/;
+
 /**
  * What a stored SHORT answer asks for. Brackets make a list only with two or
  * more parts; "[x]" or "[]" is the literal text, as is anything after a
@@ -135,7 +150,7 @@ function splitItems(body: string): string[] {
  */
 export function parseShortAnswer(stored: string): ShortAnswerSpec {
   const raw = stored.trim();
-  if (raw.startsWith(BACKSLASH + "[")) return textSpec(raw.slice(1));
+  if (LITERAL_BRACKET.test(raw)) return textSpec(raw.slice(1));
   const m = LIST_PATTERN.exec(raw);
   const items = m ? splitItems(m[2]) : [];
   if (!m || items.length < 2) return textSpec(raw);
@@ -144,13 +159,25 @@ export function parseShortAnswer(stored: string): ShortAnswerSpec {
   return { kind: "list", items, need };
 }
 
+/**
+ * Plain words as a stored answer that means exactly them: no bar reads as a
+ * key word and no bracket as a list. displayShortAnswer gives the words back
+ * (with a full stop after a text such as '2 of [a, b]', which has no other
+ * way to be plain).
+ */
+export function escapeShortAnswer(text: string): string {
+  const bars = text.trim().replace(/\|/g, "\\|");
+  const out = /^\\*\[/.test(bars) ? BACKSLASH + bars : bars;
+  return parseShortAnswer(out).kind === "list" ? `${out}.` : out;
+}
+
 /** Why an answer can't be saved as written, or null. For the add and edit forms. */
 export function shortAnswerProblem(stored: string): string | null {
   const raw = stored.trim();
   const bars = scanBars(raw);
   if (bars.unclosed) return "A | has no partner: wrap a key word on both sides, like |word|. Type \\| for a plain bar.";
   if (bars.empty) return "An empty |…| has no key word in it.";
-  if (raw.startsWith(BACKSLASH + "[")) return null;
+  if (LITERAL_BRACKET.test(raw)) return null;
   const m = LIST_PATTERN.exec(raw);
   if (!m) return null;
   const items = splitItems(m[2]);
@@ -232,11 +259,12 @@ export function normalizeAnswer(s: string, caseSensitive: boolean): string {
  * Two normalised strings, the same answer? Equal passes; otherwise a typo
  * passes on similarity. Case sensitive: similarity is still measured on the
  * case-folded text (a typo is a typo), but a difference in capitals alone,
- * or a typo plus wrong capitals, fails.
+ * or a typo plus wrong capitals, fails. Two texts that say opposite things
+ * are never a typo apart.
  */
 function same(given: string, expected: string, caseSensitive: boolean): boolean {
   if (given === expected) return true;
-  if (!given || !expected) return false;
+  if (!given || !expected || contradicts(given, expected) || denies(given, expected)) return false;
   if (!caseSensitive) return compareTwoStrings(given, expected) > SHORT_PASS_THRESHOLD;
   const g = given.toLocaleLowerCase();
   const e = expected.toLocaleLowerCase();

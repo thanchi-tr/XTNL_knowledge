@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { CelebrationHost } from "@/components/celebrate/CelebrationHost";
 import { AppShell } from "@/components/shell/AppShell";
 import { ShellDataSlot } from "@/components/shell/ShellDataSlot";
@@ -22,24 +22,15 @@ import "./arcane.css";
 import "./insignia.css";
 import "./capture.css";
 
-// Type: Inter for the UI (preloaded), Fraunces for named or earned things
-// (roman preloaded, italic on demand), JetBrains Mono for formulas and
-// receipts only (on demand). No SOFT axis.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const fraunces = Fraunces({ subsets: ["latin"], axes: ["opsz"], variable: "--font-fraunces", display: "swap" });
-const frauncesItalic = Fraunces({
-  subsets: ["latin"],
-  style: "italic",
-  axes: ["opsz"],
-  variable: "--font-fraunces-italic",
-  display: "swap",
-  preload: false,
-});
+// Type (Calm): one family, Inter, as the variable font: every weight from 300
+// to 650, and the optical-size axis, so large light text gets its display cut.
+// JetBrains Mono for formulas and receipts only (on demand).
+const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-inter", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false });
 
 export const viewport: Viewport = {
-  // The opaque bar colour (--bar), so the browser's own chrome continues the top bar.
-  themeColor: "#0c0f15",
+  // The page colour (--bar is the same), so the browser's own chrome continues the top bar.
+  themeColor: "#0a0d13",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -64,7 +55,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${fraunces.variable} ${frauncesItalic.variable} ${mono.variable}`}
+      className={`${inter.variable} ${mono.variable}`}
       data-theme="night"
       data-motion="full"
       // The pre-paint script rewrites data-theme and data-motion before React hydrates.

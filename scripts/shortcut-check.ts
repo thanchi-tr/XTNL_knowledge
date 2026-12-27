@@ -221,7 +221,14 @@ console.log("\n── (b) Unique ids and keys");
   const prefixClash = [...SEQUENCE_PREFIXES].filter((p) => singles.has(canon(p)));
   check("a sequence prefix ('g') is no shortcut of its own", prefixClash.length === 0 && SEQUENCE_PREFIXES.size === 1 && SEQUENCE_PREFIXES.has("g"), prefixClash.join(", "));
   check("every shortcut has a label, a group and keys", SHORTCUTS.every((s) => s.label.trim() && s.keys.length > 0 && (SHORTCUT_GROUPS as readonly string[]).includes(s.group)));
-  check("groups: Capture, Tasks, Go to, Ideas, Help, each with at least one shortcut", SHORTCUT_GROUPS.join(",") === "Capture,Tasks,Go to,Ideas,Help" && SHORTCUT_GROUPS.every((g) => SHORTCUTS.some((s) => s.group === g)));
+  check("groups: Capture, Tasks, Go to, Brain, Help, each with at least one shortcut", SHORTCUT_GROUPS.join(",") === "Capture,Tasks,Go to,Brain,Help" && SHORTCUT_GROUPS.every((g) => SHORTCUTS.some((s) => s.group === g)));
+  const brain = sectionById("ideas");
+  const add = brain.subs.find((s) => s.href === "/add")!;
+  check(
+    "names: the review keys' group is the section's name and /add's keys and place say its tab's name (Brain, Write a card)",
+    SHORTCUTS.filter((s) => s.id === "start-review" || s.scope === "review").every((s) => s.group === brain.label) && shortcutOf("new-idea").label.startsWith(`${add.label} (full form)`) && SCOPE_NOTE["idea-form"] === `On ${add.label}`,
+    `${brain.label} · ${add.label}`
+  );
   check("every 'Go to' shortcut has an href", SHORTCUTS.filter((s) => s.group === "Go to").every((s) => !!s.href?.startsWith("/")));
   check("SEQUENCE_MS is 1.5 s, as the header says", SEQUENCE_MS === 1500);
 }
@@ -287,11 +294,18 @@ console.log("\n── (c) Every shortcut handled; no old binding left");
 
   const runner = code(read("src/components/workspace/ReviewRunner.tsx"));
   check("ReviewRunner: 1-9 answer, Enter and → move on (shortcuts.ts 'review-next')", /Number\(e\.key\)/.test(runner) && /shortcutOf\("review-next"\)\.keys\.includes\(key\)/.test(runner) && shortcutOf("review-next").keys.join(" ") === "Enter →");
+  check(
+    "ReviewRunner: 1 and 2 rate a showing answer (1 Not yet, 2 Got it), Enter and → show it; the help and README say so, with no new shortcut id",
+    /if \(open && \(n === 1 \|\| n === 2\)\) \{\s*e\.preventDefault\(\);\s*rate\(n === 1 \? "not-yet" : "got"\);/.test(runner) &&
+      /if \(rated && !showing\) \{\s*e\.preventDefault\(\);\s*show\(\);/.test(runner) &&
+      shortcutOf("review-answer").label === "Pick an answer, or rate a shown one: 1 Not yet, 2 Got it" &&
+      shortcutOf("review-next").label === "Show the answer, or go to the next card"
+  );
   check("ReviewRunner: Space is no longer 'next' (it is the browsers' page-down)", !/e\.key === " "/.test(runner) && !/"Space"/.test(runner));
 
   const board = code(read("src/components/today/TodayBoard.tsx"));
   check("TodayBoard: no Today-only 'r' listener (r is global now)", !/toLowerCase\(\) !== "r"/.test(board) && !/router\.push\("\/review"\)/.test(board));
-  check("NextUp: the 'R' hint stays (r starts a review from anywhere)", /kbd="R"/.test(read("src/components/today/NextUp.tsx")) && shortcutOf("start-review").keys[0] === "r" && shortcutOf("start-review").href === "/review");
+  check("NextUp: the 'R' hint stays (r starts a review from anywhere)", /kbd="R"/.test(read("src/components/today/NextUp.tsx")) && shortcutOf("start-review").keys[0] === "r" && shortcutOf("start-review").href === "/review?view=run");
 
   const lib = code(read("src/components/library/LibrarySearch.tsx"));
   check("LibrarySearch: '/' focuses the search box (by event, or ?focus=search on arrival)", /addEventListener\(LIBRARY_SEARCH_EVENT, focus\)/.test(lib) && /params\.get\(LIBRARY_SEARCH_PARAM\) === "search"/.test(lib) && /ref=\{searchRef\}/.test(lib) && /searchParams\.delete\(LIBRARY_SEARCH_PARAM\)/.test(lib));
@@ -652,11 +666,12 @@ console.log("\n── (h) The three sections");
       "c | Alt+N | i Ctrl+C | y | g t | g s | g l | g w | g y | g k | , | / | r | Shift+?"
   );
   check("g t is Tasks: the label and the href are the nav's", go("go-today").label === sectionById("tasks").label && go("go-today").href === sectionById("tasks").href);
-  check("g s is Ideas (review): the label leads with the nav's and goes to Review", go("go-study").label === `${sectionById("ideas").label} (review)` && go("go-study").href === sectionById("ideas").href);
+  // Re-pinned 2026-12-27 (second brain): the section is Brain and lands on /library, so g s is its Review page.
+  check("g s is Review, as Brain names it", go("go-study").href === "/review" && go("go-study").label === sectionById("ideas").subs.find((x) => x.href === "/review")?.label);
   check("g w is Body: the label and the href are the nav's", go("go-train").label === sectionById("body").label && go("go-train").href === sectionById("body").href);
   check("g y is the Character, the profile menu's first row", go("go-you").label === PROFILE.subs[0].label && go("go-you").href === PROFILE.subs[0].href);
   check("g k is the Weekly review, as Tasks names it", go("go-week").label === sectionById("tasks").subs.find((x) => x.href === go("go-week").href)?.label);
-  check("g l is the Library, as Ideas names it", go("go-library").label === sectionById("ideas").subs.find((x) => x.href === go("go-library").href)?.label);
+  check("g l is Brain (/library), as the nav names it", go("go-library").label === sectionById("ideas").subs.find((x) => x.href === go("go-library").href)?.label);
   check("',' is Settings, the profile menu's last row", go("settings").label === PROFILE.subs[PROFILE.subs.length - 1].label && go("settings").href === PROFILE.subs[PROFILE.subs.length - 1].href);
   check("c says it captures by section (an idea, a task or a weigh-in)", /\bidea\b/.test(go("capture").label) && /\btask\b/.test(go("capture").label) && /weigh-in/.test(go("capture").label) && /section/.test(go("capture").label));
   const stale = SHORTCUTS.filter((s) => /\b(Study|Train)\b|^You$|^Today$|^This week$/.test(s.label)).map((s) => `${s.id}: ${s.label}`);

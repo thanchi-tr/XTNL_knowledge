@@ -15,16 +15,24 @@
  *     leaves alone. The autosave codec: empty, cap, malformed.
  *   - The list-row Enter / Backspace reducer, and the MULTI index remap.
  *   - Blank it (wrapSelection): mid-word, a whole line, never double-wrapped.
- *   - One-box filing: the runner reads the written draft back before any
- *     model call; the outcome → archive table; every failure keeps the draft.
+ *   - Notes (note-card.ts): the note's full text, one plan per rule, the
+ *     model's front refused when it gives the answer away, the state line.
+ *   - Filing (idea-filing.ts): the runner reads the note back before any
+ *     model call; a waiting note makes none; a second try finds the first
+ *     one's card; every failure keeps the note; the sweep's cap and its stop.
+ *   - The real filing path (fileNote, sweepNotes, ideas.ts submitIdea) on an
+ *     in-memory database, with a stand-in for the model's network: a model
+ *     that is down leaves the note open and writes nothing; a card that is
+ *     written is never reported as not made.
  *   - A few source guards for what lives only in the action and the markup.
  *
- * idea-filing.ts is loaded, never its server half: fileIdeaDraftCore is only
- * called with ids it refuses before it imports the database client.
+ * No database and no model is reached: _memory-db.ts takes the client's place,
+ * and fetch is replaced before the key is anything but blank.
  *
  *   npx tsx scripts/idea-capture-check.ts
  */
 import "./_no-model";
+import { db, resetDb } from "./_memory-db";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -59,17 +67,33 @@ import {
   IDEA_SYNTH_TIMEOUT_MS,
   embedOrError,
   fallbackDomainName,
-  fileIdeaDraftCore,
+  NOTE_GONE,
+  SYNTH_FAILED,
+  fileNote,
   filingArchivesDraft,
-  filingOutcomeOf,
   ideaDraftContent,
   modelOr,
+  repairEmbeddings,
   runIdeaFiling,
+  runNoteSweep,
+  sweepNotes,
   validDraftId,
   type FilingDeps,
   type IdeaDraftRow,
+  type NoteFiling,
+  type OpenNote,
 } from "../src/lib/idea-filing";
+import { NOTE_FILING_LIVE, NOTE_FRONT_MAX, NOTE_MAX_CHARS, NOTE_SETTLE_MS, cardFrontOf, noteStateLine, noteTextOf, planNote, type NotePlan } from "../src/lib/note-card";
+import { normTitleOf } from "../src/lib/life-lexicon";
+import { displayShortAnswer } from "../src/lib/short-answer";
 import { countClozeBlanks, type IdeaContent } from "../src/lib/idea-payload";
+import { parseCapture } from "../src/lib/capture-parse";
+import { noteTitleOf } from "../src/lib/tasks";
+import { makeCardFromNote } from "../src/app/actions/notes";
+import { linkIdea, submitIdea } from "../src/app/actions/ideas";
+import { prisma } from "../src/lib/prisma";
+import { getCurrentUserId } from "../src/lib/user";
+import { workAsyncStorage } from "next/dist/server/app-render/work-async-storage.external";
 
 const ROOT = join(__dirname, "..");
 const read = (f: string) => readFileSync(join(ROOT, f), "utf8").replace(/\r\n/g, "\n");
@@ -109,14 +133,184 @@ const THROWING: StorageLike = {
   },
 };
 
-/** Runs `fn` with console.warn silenced (the model helpers log every fallback). */
+/** Runs `fn` with console.warn and console.error silenced (every fallback and every soft failure is logged). */
 async function quiet<T>(fn: () => Promise<T>): Promise<T> {
-  const warn = console.warn;
+  const { warn, error } = console;
   console.warn = () => {};
+  console.error = () => {};
   try {
     return await fn();
   } finally {
-    console.warn = warn;
+    Object.assign(console, { warn, error });
+  }
+}
+
+// ── The real filing path, in memory ─────────────────────────────────────────
+
+type Row = Record<string, unknown>;
+type Args = { where?: Row; data?: Row; orderBy?: Row[] };
+
+/**
+ * ideas.ts, idea-filing.ts and leveling.ts as they are, on _memory-db.ts plus the few models filing touches. The
+ * model answers through a replaced fetch: `down` names the calls that fail.
+ */
+async function filingWorld(): Promise<void> {
+  const USER = getCurrentUserId();
+  const OLD = new Date(Date.now() - 2 * 60 * 60_000);
+  let notes: Row[] = [];
+  let down: ("embed" | "synth" | "name")[] = [];
+  let calls: string[] = [];
+  let levelsDown = false;
+  let near: Row[] = [];
+  let later: (() => unknown)[] = [];
+
+  const hit = (row: Row, where: Row = {}) =>
+    Object.entries(where).every(([k, want]) => {
+      const have = row[k];
+      if (want && typeof want === "object" && "lt" in want) return (have as Date).getTime() < (want.lt as Date).getTime();
+      return want === undefined || have === want;
+    });
+  const memory = prisma as unknown as Record<string, unknown>;
+  /** A model of _memory-db.ts with these operations put over it. */
+  const over = (name: string, ops: object) => {
+    const base = memory[name] as object;
+    return new Proxy(ops, { get: (own, op) => Reflect.get(op in own ? own : base, op) });
+  };
+  const readDomain = (memory.domain as { findUniqueOrThrow: (a: Args) => unknown }).findUniqueOrThrow;
+  Object.assign(memory, {
+    taskTemplate: over("taskTemplate", {
+      findFirst: async ({ where }: Args) => notes.find((r) => hit(r, where)) ?? null,
+      findMany: async ({ where, orderBy }: Args) => {
+        const [key] = Object.keys(orderBy?.[0] ?? { createdAt: "asc" });
+        return notes.filter((r) => hit(r, where)).sort((a, b) => (a[key] as Date).getTime() - (b[key] as Date).getTime());
+      },
+      updateMany: async ({ where, data }: Args) => {
+        const rows = notes.filter((r) => hit(r, where));
+        rows.forEach((r) => Object.assign(r, data));
+        return { count: rows.length };
+      },
+    }),
+    idea: over("idea", {
+      findUnique: async ({ where }: Args) => db.ideas.find((r) => hit(r, where)) ?? null,
+      create: async ({ data }: Args) => (db.ideas.push({ id: `idea${db.ideas.length}`, createdAt: new Date(), isArchived: false, failedAttempts: 0, ...data }), db.ideas.at(-1)),
+    }),
+    domain: over("domain", {
+      create: async ({ data }: Args) => (db.domains.push({ id: `d${db.domains.length}`, totalPoints: 0, attributes: [], ...data }), db.domains.at(-1)),
+      // Leveling is the reader that asks for the Field as well.
+      findUniqueOrThrow: (a: Args & { select?: Row }) => {
+        if (levelsDown && a.select) throw new Error("Timed out fetching a new connection from the pool");
+        return readDomain(a);
+      },
+    }),
+    field: over("field", { findUniqueOrThrow: async () => db.fields[0], findFirst: async () => db.fields[0] ?? null }),
+    // Neighbours, nearest first; the count of close ones reads as none.
+    $queryRaw: async (sql: TemplateStringsArray) => (/COUNT/i.test(sql.join("")) ? [{ n: 0 }] : near),
+    $executeRaw: async () => 1,
+    $transaction: async (work: unknown) => {
+      if (typeof work !== "function") return Promise.all(work as Promise<unknown>[]);
+      const before = { ideas: [...db.ideas], points: db.domains.map((d) => d.totalPoints), notes: notes.map((n) => ({ ...n })) };
+      try {
+        return await work(prisma);
+      } catch (err) {
+        db.ideas = before.ideas;
+        db.domains.forEach((d, i) => (d.totalPoints = before.points[i]));
+        notes = before.notes;
+        throw err;
+      }
+    },
+  });
+
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url: string | URL | Request, init?: RequestInit) => {
+    const call = /embed/i.test(String(url instanceof Request ? url.url : url)) ? "embed" : /responseSchema/i.test(String(init?.body)) ? "synth" : "name";
+    calls.push(call);
+    if (down.includes(call)) return Response.json({ error: { code: 400, message: "stand-in: down", status: "UNAVAILABLE" } }, { status: 400 });
+    if (call === "embed") return Response.json({ embeddings: [{ values: Array.from({ length: 1536 }, (_, i) => (i === 0 ? 1 : 0)) }] });
+    const text = call === "synth" ? JSON.stringify({ title: "Compounding", corePremise: "It adds up.", atomicPrompt: "Why does starting early matter?", tags: ["compound-interest"] }) : "Compound Interest";
+    return Response.json({ candidates: [{ content: { role: "model", parts: [{ text }] } }] });
+  };
+  process.env.GEMINI_API_KEY = "stand-in";
+
+  let texts = 0;
+  /** `n` settled notes, oldest first, each with words of its own (the embedding is cached by text). */
+  const world = (n: number, state: Partial<{ down: typeof down; levelsDown: boolean; near: Row[] }> = {}) => {
+    resetDb({ fields: [{ id: "f1", name: "Finance", level: 0, createdAt: OLD, attributes: [] }] });
+    down = state.down ?? [];
+    levelsDown = state.levelsDown ?? false;
+    near = state.near ?? [];
+    calls = [];
+    later = [];
+    notes = Array.from({ length: n }, (_, i) => {
+      const line = `interest compounds every month so start early number${texts++}`;
+      const at = new Date(OLD.getTime() + i * 1000);
+      return { id: `note${i}`, userId: USER, kind: "IDEA_DRAFT", archivedAt: null, createdAt: at, updatedAt: at, title: line, normTitle: normTitleOf(line), note: null, rawText: `idea: ${line}` };
+    });
+  };
+  const inRequest = <T,>(fn: () => Promise<T>) =>
+    quiet(() => workAsyncStorage.run({ afterContext: { after: (cb: () => unknown) => later.push(cb) } } as unknown as Parameters<typeof workAsyncStorage.run>[0], fn));
+  const open = () => notes.filter((n) => n.archivedAt === null).map((n) => n.id).join();
+
+  try {
+    world(2);
+    const well = await inRequest(() => sweepNotes(USER, { max: 3 }));
+    check(
+      "real filing: with the model up, each note becomes a card under its own id, asked with the model's question",
+      eq(well, { filed: 2, attached: 0, stopped: false }) && db.ideas.map((i) => `${i.id}:${i.question}:${i.title}`).join() === "note0:Why does starting early matter?:Compounding,note1:Why does starting early matter?:Compounding" && open() === "",
+      JSON.stringify({ well, ideas: db.ideas.map((i) => [i.id, i.question]), open: open() })
+    );
+
+    for (const call of ["embed", "synth"] as const) {
+      world(3, { down: [call] });
+      const res = await inRequest(() => sweepNotes(USER, { max: 3 }));
+      check(
+        `real filing: the model down (${call}) → the sweep stops at the first note, which stays open; no card, no Domain`,
+        eq(res, { filed: 0, attached: 0, stopped: true }) && db.ideas.length === 0 && db.domains.length === 0 && open() === "note0,note1,note2" && calls.filter((c) => c === call).length === 1 && !calls.includes("name"),
+        JSON.stringify({ res, ideas: db.ideas.length, domains: db.domains.length, open: open(), calls })
+      );
+    }
+    notes.forEach((n) => n.id !== "note0" && Object.assign(n, { updatedAt: OLD }));
+    down = [];
+    await inRequest(() => sweepNotes(USER, { max: 1 }));
+    check("real filing: the note it stopped at goes last, so one the model can never read doesn't hold up the rest", db.ideas.map((i) => i.id).join() === "note1", db.ideas.map((i) => i.id).join());
+
+    world(1, { down: ["synth"] });
+    const tap = await inRequest(() => makeCardFromNote("note0"));
+    check("real filing: [Make a card] with the model down says it was not made and the note is here", eq(tap, { ok: false, error: "The card wasn't made. Your note is still here. Try again in a minute." }) && open() === "note0" && db.ideas.length === 0, JSON.stringify(tap));
+    world(1, { down: ["embed"] });
+    const tap2 = await inRequest(() => makeCardFromNote("note0"));
+    check("real filing: … the same line when the embedding fails", eq(tap2, tap) && open() === "note0", JSON.stringify(tap2));
+
+    // Close to a card with more to say: a card of its own, linked, and it waits for the model like any other.
+    const beside = [{ id: "old", domainId: "d-old", title: "Interest", corePremise: null, tags: [], similarity: 0.95, question: "What compounds?", answer: "interest compounds every month", questionType: "SHORT", domainName: "Money", fieldName: "Finance" }];
+    for (const [state, broken] of [["up", []], ["down", ["synth"]]] as [string, typeof down][]) {
+      world(1, { near: beside, down: broken });
+      db.domains.push({ id: "d-old", name: "Money", fieldId: "f1", level: 0, totalPoints: 0, attributes: [] });
+      const res = await inRequest(() => fileNote(USER, "note0"));
+      const card = db.ideas[0];
+      check(
+        `real filing: a note linked to a close card, the model ${state}`,
+        state === "up" ? res.status === "card" && eq(card?.linkedIdeaIds, ["old"]) && card?.title === "Compounding" && card?.question === "Why does starting early matter?" : eq(res, SYNTH_FAILED) && !card && open() === "note0",
+        JSON.stringify({ res, card: card && [card.linkedIdeaIds, card.title, card.question] })
+      );
+    }
+
+    world(1, { levelsDown: true });
+    const tap3 = await inRequest(() => makeCardFromNote("note0"));
+    check("real filing: the levels failing after the card is written → the card, never 'not made'", eq(tap3, { ok: true, value: { kind: "card", ideaId: "note0" } }) && db.ideas.length === 1 && open() === "", JSON.stringify(tap3));
+    levelsDown = false;
+    await quiet(async () => {
+      for (const run of later) await run();
+    });
+    check("real filing: … and its ledger row and attribution still run", later.length >= 2 && db.events.some((e) => e.source === "IDEA_CREATE" && e.sourceId === "note0"), `${later.length} later, ${db.events.length} rows`);
+
+    world(0, { down: ["synth"], levelsDown: true });
+    const typed = await inRequest(() => submitIdea({ content: { type: "SHORT", question: "Why start early?", answer: "Interest compounds" }, collectionLabel: "BOOK" }));
+    check("real filing: a card typed on /add is still filed with its question's writer down, and with the levels failing", typed.status === "created" && db.ideas.length === 1 && db.ideas[0].question === "Why start early?" && db.ideas[0].title == null, JSON.stringify(typed.status));
+    const linked = await inRequest(() => linkIdea({ content: { type: "SHORT", question: "And why not wait?", answer: "Less time to grow" }, collectionLabel: "BOOK", existingIdeaId: db.ideas[0].id as string }));
+    check("real filing: a linked card is answered as made when the levels fail after it", "ideaId" in linked && db.ideas.length === 2, JSON.stringify(linked));
+  } finally {
+    globalThis.fetch = realFetch;
+    process.env.GEMINI_API_KEY = "";
   }
 }
 
@@ -223,7 +417,7 @@ async function main() {
       JSON.stringify(["q", "a"]),
       JSON.stringify({ question: "q", answer: "a", sheetText: "s", at: 10 * 60_000 }),
       JSON.stringify({ question: "", answer: " ", sheetText: "s", at: 0 }),
-      JSON.stringify({ question: "q".repeat(2_001), answer: "a", sheetText: "s", at: 0 }),
+      JSON.stringify({ question: "q".repeat(4_201), answer: "a", sheetText: "s", at: 0 }),
       "null",
     ];
     const accepted = bad.filter((raw) => {
@@ -237,8 +431,8 @@ async function main() {
     check("handoff: no storage at all → false / null", writeIdeaHandoff(input, { storage: null }) === false && takeIdeaHandoff({ storage: null }) === null);
     check("handoff: nothing to carry is not written", writeIdeaHandoff({ question: " ", answer: "", sheetText: "idea: " }, { storage: ss }) === false);
     check("handoff: no window here, so the default store is simply absent", writeIdeaHandoff(input) === false && takeIdeaHandoff() === null);
-    writeIdeaHandoff({ ...input, question: "q".repeat(5_000) }, { storage: ss, now: 0 });
-    check("handoff: an oversize question is cut on write, not lost", takeIdeaHandoff({ storage: ss, now: 0 })?.question.length === 2_000);
+    writeIdeaHandoff({ ...input, question: "q".repeat(6_000) }, { storage: ss, now: 0 });
+    check("handoff: an oversize question is cut on write, not lost", takeIdeaHandoff({ storage: ss, now: 0 })?.question.length === 4_200);
   }
 
   // ── Clearing the sheet's line ──────────────────────────────────────────
@@ -380,12 +574,11 @@ async function main() {
     check("blank it: a selection holding '}' is refused (the blank would not parse)", wrapSelection("f(x) = {x}", 7, 10) === null);
   }
 
-  // ── One-box filing ─────────────────────────────────────────────────────
+  // ── The Inbox draft on /add ────────────────────────────────────────────
   check("draft id: cuid-shaped ids pass", validDraftId("cm1abcd2e0000xyz") === "cm1abcd2e0000xyz");
   check("draft id: over 64, spaces, punctuation, empty or not a string → null", [ "a".repeat(65), "a b", "x;drop", "", 42, null, undefined].every((v) => validDraftId(v) === null));
   check("archive table: created and merged archive the draft; saturated and error keep it", eq(ARCHIVES_DRAFT, { created: true, merged: true, saturated: false, error: false }));
   check("archive table: filingArchivesDraft reads it", filingArchivesDraft("created") && filingArchivesDraft("merged") && !filingArchivesDraft("saturated") && !filingArchivesDraft("error"));
-  check("outcomes: error is a failed filing; the rest map through", filingOutcomeOf("error") === "failed" && filingOutcomeOf("created") === "created" && filingOutcomeOf("merged") === "merged" && filingOutcomeOf("saturated") === "saturated");
 
   const row = (r: Partial<IdeaDraftRow>): IdeaDraftRow => ({ title: "Why do bonds fall?", note: null, rawText: null, ...r });
   check("draft content: title is the question, note the answer", eq(ideaDraftContent(row({ note: "Rates rise" })), { question: "Why do bonds fall?", answer: "Rates rise" }));
@@ -396,66 +589,198 @@ async function main() {
   const longAnswer = "x".repeat(450);
   check("draft content: an answer over 200 characters is kept whole", ideaDraftContent(row({ note: longAnswer })).answer.length === 450);
 
+  {
+    const long = `Compounding ${"pays on what it already paid ".repeat(18)}in the end.`;
+    const text = `Why does compounding matter? :: ${long}`;
+    const opened = ideaDraftContent({ title: text.slice(0, 200), normTitle: normTitleOf(text.slice(0, 200)), note: null, rawText: `idea: ${text}` });
+    check("draft content: nothing past the title's 200 characters is lost", opened.answer === long.trim() && long.length > 450);
+    const plus = ideaDraftContent({ title: "C++ std", note: "vector grows by doubling", rawText: "idea: C++ std::vector grows by doubling" });
+    check("draft content: an unspaced '::' is part of a word, not a split", eq(plus, { question: "C++ std::vector grows by doubling", answer: "" }));
+  }
+
+  // ── A note's text and its card (note-card.ts) ──────────────────────────
+  const noteOf = (raw: string, over: Partial<IdeaDraftRow> = {}): IdeaDraftRow => {
+    const title = raw.replace(/^\s*(?:idea|i)\s*:/i, "").replace(/\s+/g, " ").trim().slice(0, 200);
+    return { title, normTitle: normTitleOf(title), note: null, rawText: raw, ...over };
+  };
+  {
+    const long = `${"Interest compounds on the interest already paid, ".repeat(10)}so time matters.\n\nStart early.\n- even a little`;
+    check("note text: over 450 characters and its line breaks are kept whole, the prefix removed", noteTextOf(noteOf(`idea: ${long}`)) === long && long.length > 450);
+    check("note text: 'i:' and a CRLF paste read the same", noteTextOf(noteOf("I : one\r\ntwo")) === "one\ntwo");
+    check("note text: a renamed note reads as its new title, with its note", noteTextOf(noteOf("idea: bonds fall when rates rise", { title: "Gilts drop when yields climb" })) === "Gilts drop when yields climb" && noteTextOf(noteOf("idea: old words :: a", { title: "New words", normTitle: "old words", note: "a" })) === "New words :: a");
+    check("note text: a corrected figure is a rename too", noteTextOf(noteOf("idea: The war ended in 1944", { title: "The war ended in 1945" })) === "The war ended in 1945");
+    check("note text: a line sent to Ideas with '?' keeps every word", noteTextOf(noteOf("why do people decide worse on friday?")) === "why do people decide worse on friday?");
+    // As tasks.ts writes the row: the capture parser's title, then clarifyInbox's own when the line goes to Ideas.
+    const sorted = (line: string) => {
+      const title = noteTitleOf(line, parseCapture(line, { today: "2026-12-27" }).title);
+      return noteTextOf({ title, normTitle: normTitleOf(title), note: null, rawText: line });
+    };
+    const funds = sorted("index funds beat most active managers ?");
+    check("note text: an Inbox line sent to Ideas loses its ' ?' sorting mark, so a statement becomes a card", funds === "index funds beat most active managers" && planNote(funds).kind === "card" && noteStateLine(funds, true) === "Becomes a card by itself", funds);
+    check(
+      "note text: … and a line that asks keeps it as its question mark, so it still waits for an answer",
+      ["whats the best time to trade gold ?", "hows a limit order different from a stop order ?", "when to cut a losing trade early ?", "if rates rise do bonds always fall ?", "any reason to hold cash during inflation ?", "difference between a stop and a limit order ?", "do bonds fall when rates rise ?", "is gold a hedge against inflation ?", "does coffee raise blood pressure ?", "should beginners trade options at all ?", "are index funds safer than stocks ?", "so why do bonds fall ?", "in what year did the gold standard end ?", "isn't gold a hedge ?", "why do people decide worse on friday ?", "is it worth paying off debt first ?", "when do bonds fall ?"].every((l) => sorted(l) === l.replace(" ?", "?") && eq(planNote(sorted(l)), { kind: "wait", why: "question" })) && planNote(sorted("when rates rise, prices fall ?")).kind === "card"
+    );
+    check("note text: a note typed as 'idea: … ?' keeps its own mark", noteTextOf(noteOf("idea: bonds fall when rates rise ?")) === "bonds fall when rates rise ?");
+    check("note text: no raw line → the title and the note", noteTextOf({ title: "Q", note: "A", rawText: null }) === "Q :: A" && noteTextOf({ title: "Q", note: null, rawText: "" }) === "Q");
+  }
+  {
+    const card = (front: string, back: string, exactFront: boolean): NotePlan => ({ kind: "card", front, back, exactFront });
+    const wait = (why: string) => ({ kind: "wait", why });
+    const same = (text: string, front: string) => [text, card(front, text, false)] as const;
+    const PLANS: (readonly [string, unknown])[] = [
+      ["Why do bonds fall? :: Rates rise", card("Why do bonds fall?", "Rates rise", true)],
+      ["Why do bonds fall?:: Rates rise", card("Why do bonds fall?", "Rates rise", true)],
+      ["Q :: A :: B", card("Q", "A :: B", true)],
+      ["https://example.com/a?b=c", wait("link")],
+      ["www.example.com", wait("link")],
+      ["why do people decide worse on friday?", wait("question")],
+      ["Why do bonds fall? And what lifts them?", wait("question")],
+      ["Why do bonds fall? Because rates rise.\nNew ones pay more.", card("Why do bonds fall?", "Because rates rise.\nNew ones pay more.", true)],
+      ["call mum", wait("short")],
+      ["", wait("short")],
+      same("Bond prices fall because new bonds pay more.", "Why: Bond prices fall?"),
+      same("The mitochondria is the powerhouse of the cell", "What is the mitochondria?"),
+      same("Enzymes are proteins that speed up reactions", "What are Enzymes?"),
+      same("Mise en place means everything in its place", "What does Mise en place mean?"),
+      same("It is the only way to win", "Finish the thought: “It is the…”"),
+      same("When rates rise, prices are lower", "Finish the thought: “When rates rise…”"),
+      same("interest compounds every month", "Finish the thought: “interest compounds…”"),
+      same("C++ std::vector grows by doubling", "Finish the thought: “C++ std::vector…”"),
+      same("Light bends in glass. It is slower there.", "Finish the thought: “Light bends in glass…”"),
+      same("he asked \"why?\" and then left the room", "Finish the thought: “he asked \"why?\" and…”"),
+    ];
+    for (const [text, want] of PLANS) check(`plan: ${JSON.stringify(text.slice(0, 60))}`, eq(planNote(text), want), eq(planNote(text), want) ? "" : JSON.stringify(planNote(text)));
+    const wordy = `${"a very long question about bonds and rates ".repeat(8)}?`;
+    const cut = planNote(`${wordy} :: Rates rise`) as Extract<NotePlan, { kind: "card" }>;
+    check("plan: a question over 200 characters is cut at a word on the front and kept whole on the back", cut.front.length <= NOTE_FRONT_MAX && cut.front.endsWith("…") && !/\s…$/.test(cut.front) && cut.back === `${wordy} :: Rates rise`);
+    const big = "word ".repeat(800).trim();
+    const bigPlan = planNote(big);
+    check("plan: a 4,000 character note is its own back, uncut", big.length <= NOTE_MAX_CHARS && bigPlan.kind === "card" && bigPlan.back === big && bigPlan.front.length <= NOTE_FRONT_MAX);
+  }
+  {
+    const plan = planNote("Mitochondria make most of the ATP a cell uses") as Extract<NotePlan, { kind: "card" }>;
+    check("front: the model's question replaces a cue", cardFrontOf(" What makes most of a cell's energy? ", plan) === "What makes most of a cell's energy?");
+    check("front: a question that repeats the answer is refused", cardFrontOf("Do mitochondria make most of the ATP a cell uses?", plan) === plan.front);
+    check("front: no question, not a question, or too long → the cue", [null, undefined, "", "Mitochondria", `${"x ".repeat(110)}?`].every((p) => cardFrontOf(p, plan) === plan.front));
+    const own = planNote("Why do bonds fall? :: Rates rise") as Extract<NotePlan, { kind: "card" }>;
+    check("front: the user's own question is never replaced", cardFrontOf("What moves bond prices?", own) === "Why do bonds fall?");
+  }
+  check(
+    "state line: what happens to a note next, both ways of the switch",
+    noteStateLine("interest compounds every month", true) === "Becomes a card by itself" &&
+      noteStateLine("interest compounds every month", false) === "Kept. Make a card when you like" &&
+      noteStateLine("why do bonds fall?", true) === "Open question · needs your answer" &&
+      noteStateLine("https://a.b/c", true) === "A link · kept, not reviewed" &&
+      noteStateLine("call mum", true) === "Kept, not reviewed"
+  );
+  check("switch: notes file themselves (the user's yes, 2026-12-27), 15 minutes after they are written", NOTE_FILING_LIVE === true && NOTE_SETTLE_MS === 15 * 60_000);
+
+  // ── Filing one note (runIdeaFiling) ────────────────────────────────────
   /**
-   * The capture flow in miniature: the line is written as a draft first (the
-   * fake table), the response goes back, then filing runs. The trace shows
-   * the model is reached only after the row is read back from the table.
+   * The flow in miniature: the note is a row first (the fake table), then
+   * filing runs. The trace shows the model is reached only after the row is
+   * read back, and never for a note that waits.
    */
-  async function file(table: Map<string, IdeaDraftRow>, id: string, submit: (c: IdeaContent) => Promise<{ status: string; message?: string }> | never) {
+  const AT = new Date("2026-12-20T01:00:00Z");
+  type Submitted = { content: IdeaContent; note: Parameters<FilingDeps["submit"]>[2] };
+  async function file(table: Map<string, OpenNote>, id: string, submit: () => Promise<unknown>, already: NoteFiling | null = null) {
     const trace: string[] = [];
-    const seen: IdeaContent[] = [];
+    const seen: Submitted[] = [];
     const deps: FilingDeps = {
       loadDraft: async (d) => {
         trace.push("load");
         return table.get(d) ?? null;
       },
-      submit: async (content) => {
-        trace.push(table.has(id) ? "model (draft written)" : "model (NO DRAFT)");
-        seen.push(content);
-        return (await submit(content)) as Awaited<ReturnType<FilingDeps["submit"]>>;
+      filedAs: async () => already,
+      submit: async (content, _id, note) => {
+        trace.push("model");
+        seen.push({ content, note });
+        return (await submit()) as Awaited<ReturnType<FilingDeps["submit"]>>;
       },
       log: () => {},
     };
-    const outcome = await runIdeaFiling(deps, id);
-    return { outcome, trace, seen };
+    return { outcome: await runIdeaFiling(deps, id), trace, seen };
   }
+  const table = new Map<string, OpenNote>();
+  const put = (id: string, raw: string) => table.set(id, { ...noteOf(raw), createdAt: AT });
+  put("own", "idea: Why do bonds fall? :: Rates rise");
+  put("said", "idea: P(A|B) is the chance of A\nonce B is known");
+  put("ask", "idea: Why do bonds fall?");
+  put("link", "idea: https://example.com/x");
+  put("tiny", "idea: call mum");
+  const made = async () => ({ status: "created", ideaId: "own" });
   {
-    const table = new Map<string, IdeaDraftRow>();
-    table.set("d1", row({ note: "Rates rise", rawText: "idea: Why do bonds fall? :: Rates rise" }));
-    const created = await file(table, "d1", async () => ({ status: "created" }));
-    check("filing: the draft is read back before the one model call", eq(created.trace, ["load", "model (draft written)"]), created.trace.join(" → "));
-    check("filing: SHORT content from the row, never from the line", eq(created.seen, [{ type: "SHORT", question: "Why do bonds fall?", answer: "Rates rise" }]));
-    check("filing: created → 'created'", created.outcome === "created");
-    const missing = await file(table, "gone", async () => ({ status: "created" }));
-    check("filing: no written draft → no model call at all, 'failed'", missing.outcome === "failed" && eq(missing.trace, ["load"]));
-    table.set("d2", row({ rawText: "idea: Why do bonds fall?" }));
-    const noAnswer = await file(table, "d2", async () => ({ status: "created" }));
-    check("filing: a draft with no answer is never sent to a model; it waits in the Inbox", noAnswer.outcome === "failed" && eq(noAnswer.trace, ["load"]));
-    for (const status of ["merged", "saturated"] as const) {
-      const r = await file(table, "d1", async () => ({ status }));
-      check(`filing: ${status} → '${status}' (${ARCHIVES_DRAFT[status] ? "archives" : "keeps"} the draft)`, r.outcome === status);
+    const r = await file(table, "own", made);
+    check("filing: the note is read back before the one model call", eq(r.trace, ["load", "model"]), r.trace.join(" → "));
+    check("filing: created → a card", eq(r.outcome, { status: "card", ideaId: "own" }));
+    check("filing: the user's own question and answer, its date carried", eq(r.seen, [{ content: { type: "SHORT", question: "Why do bonds fall?", answer: "Rates rise" }, note: { text: "Rates rise", front: "Why do bonds fall?", exactFront: true, createdAt: AT } }]));
+    const s = await file(table, "said", made);
+    const c = s.seen[0].content as Extract<IdeaContent, { type: "SHORT" }>;
+    check("filing: a statement's back is the user's exact words, bars and line breaks included", displayShortAnswer(c.answer) === "P(A|B) is the chance of A\nonce B is known" && s.seen[0].note.text === "P(A|B) is the chance of A\nonce B is known" && !s.seen[0].note.exactFront);
+    for (const [id, why] of [["ask", "question"], ["link", "link"], ["tiny", "short"]] as const) {
+      const w = await file(table, id, made);
+      check(`filing: a bare ${why === "short" ? "few words" : why} waits and is never sent to a model`, eq(w.outcome, { status: "waiting", why }) && eq(w.trace, ["load"]));
     }
-    const err = await file(table, "d1", async () => ({ status: "error", message: EMBED_FAILED.message }));
-    check("filing: the embedding error → 'failed' (the draft stays)", err.outcome === "failed");
-    const threw = await file(table, "d1", async () => {
+    const merged = await file(table, "own", async () => ({ status: "merged", targetIdeaId: "other" }));
+    check("filing: merged → attached to the card it matched", eq(merged.outcome, { status: "attached", ideaId: "other" }));
+    const err = await file(table, "own", async () => EMBED_FAILED);
+    check("filing: the embedding error comes back as itself (the note stays)", eq(err.outcome, EMBED_FAILED));
+    const threw = await file(table, "own", async () => {
       throw new Error("Create a Field before adding ideas");
     });
-    check("filing: a thrown submission → 'failed', never a throw", threw.outcome === "failed");
-    const loadThrows = await runIdeaFiling(
-      {
-        loadDraft: async () => {
-          throw new Error("db down");
-        },
-        submit: async () => ({ status: "created" }) as never,
-        log: () => {},
+    check("filing: a thrown submission → an error, never a throw", eq(threw.outcome, { status: "error", message: "Create a Field before adding ideas" }));
+    const late = await file(
+      table,
+      "own",
+      async () => {
+        throw new Error("connection reset");
       },
-      "d1"
+      { status: "card", ideaId: "own" }
     );
-    check("filing: a failed draft read → 'failed', no model call", loadThrows === "failed");
+    check("filing: a failure after the card was written is that card, never 'not made'", eq(late.outcome, { status: "card", ideaId: "own" }));
+    const gone = await file(table, "nope", made);
+    check("filing: no open note → no model call", eq(gone.outcome, NOTE_GONE) && eq(gone.trace, ["load"]));
+    const twice = await file(table, "nope", made, { status: "card", ideaId: "nope" });
+    check("filing: a second tap finds the first one's card, with no model call", eq(twice.outcome, { status: "card", ideaId: "nope" }) && eq(twice.trace, ["load"]));
+    const raced = await file(table, "own", async () => NOTE_GONE, { status: "attached", ideaId: "other" });
+    check("filing: another tab finished first → its result, not an error", eq(raced.outcome, { status: "attached", ideaId: "other" }));
+    const down = await runIdeaFiling(
+      { loadDraft: async () => Promise.reject(new Error("db down")), filedAs: async () => null, submit: async () => ({ status: "created" }) as never, log: () => {} },
+      "own"
+    );
+    check("filing: a failed read → an error, no model call", eq(down, { status: "error", message: "db down" }));
   }
+
+  // ── The sweep (runNoteSweep) ───────────────────────────────────────────
+  {
+    const sweep = async (results: Record<string, NoteFiling | Error>, max: number) => {
+      const tried: string[] = [];
+      const out = await runNoteSweep(
+        Object.keys(results),
+        async (id) => {
+          tried.push(id);
+          const r = results[id];
+          if (r instanceof Error) throw r;
+          return r;
+        },
+        max,
+        () => {}
+      );
+      return { ...out, tried: tried.join("") };
+    };
+    const card = (ideaId: string): NoteFiling => ({ status: "card", ideaId });
+    const att: NoteFiling = { status: "attached", ideaId: "x" };
+    check("sweep: files at most max, in order, counting cards and attachments", eq(await sweep({ a: card("a"), b: att, c: card("c"), d: card("d") }, 3), { filed: 2, attached: 1, stopped: false, tried: "abc" }));
+    check("sweep: the first failed model call stops it", eq(await sweep({ a: card("a"), b: EMBED_FAILED, c: card("c") }, 10), { filed: 1, attached: 0, stopped: true, tried: "ab" }));
+    check("sweep: … the question's writer failing stops it the same", eq(await sweep({ a: SYNTH_FAILED, b: card("b") }, 10), { filed: 0, attached: 0, stopped: true, tried: "a" }));
+    check("sweep: one note's own failure, returned or thrown, is passed over", eq(await sweep({ a: new Error("x"), b: { status: "error", message: "y" }, c: card("c") }, 10), { filed: 1, attached: 0, stopped: false, tried: "abc" }));
+    check("sweep: a waiting note uses none of the allowance", eq(await sweep({ a: { status: "waiting", why: "link" }, b: card("b") }, 1), { filed: 1, attached: 0, stopped: false, tried: "ab" }));
+  }
+  await filingWorld();
   await quiet(async () => {
-    check("filing: fileIdeaDraftCore refuses a malformed draft id before touching the server", (await fileIdeaDraftCore("user", "not a valid id!")) === "failed");
-    check("filing: fileIdeaDraftCore refuses a missing user", (await fileIdeaDraftCore("", "cm1abc")) === "failed");
+    check("filing: fileNote refuses a malformed note id, or no user, before touching the server", eq(await fileNote("user", "not a valid id!"), NOTE_GONE) && eq(await fileNote("", "cm1abc"), NOTE_GONE));
+    check("sweep: nothing to do, or no user → zeros", eq(await sweepNotes("user", { max: 0 }), { filed: 0, attached: 0, stopped: false }) && eq(await sweepNotes("", { max: 3 }), { filed: 0, attached: 0, stopped: false }) && (await repairEmbeddings(0)) === 0);
   });
 
   // ── Source guards (what lives only in the action and the markup) ───────
@@ -465,7 +790,7 @@ async function main() {
     check("ideas.ts: submitIdeaCore takes a userId and is not exported from the \"use server\" module", /^async function submitIdeaCore\(userId: string/m.test(actions) && !/export async function submitIdeaCore/.test(actions));
     check(
       "ideas.ts: the embedding is in hand (or the error returned) before anything is written",
-      core.indexOf("embedOrError(") > 0 && core.indexOf("embedOrError(") < core.indexOf("mergeIntoNode(") && core.indexOf("embedOrError(") < core.indexOf("prisma.idea.create(") && /if \(!Array\.isArray\(embedded\)\) return embedded;/.test(core)
+      core.indexOf("embedOrError(") > 0 && core.indexOf("embedOrError(") < core.indexOf("mergeIntoNode(") && core.indexOf("embedOrError(") < core.indexOf("attachNote(") && core.indexOf("embedOrError(") < core.indexOf("prisma.$transaction(") && /if \(!Array\.isArray\(embedded\)\) return embedded;/.test(core)
     );
     check("ideas.ts: submitIdea applies the draft rule by outcome", /if \(filingArchivesDraft\(res\.status\)\) await archiveIdeaDraft\(userId, input\.draftId\);/.test(actions));
     check(
@@ -473,7 +798,21 @@ async function main() {
       /where: \{ id, userId, kind: "IDEA_DRAFT", archivedAt: null \}/.test(actions) && /data: \{ archivedAt: new Date\(\) \}/.test(actions) && /invalidate\("life", "activity"\)/.test(actions)
     );
     check("ideas.ts: linked and enriched archive the draft too", /await archiveIdeaDraft\(userId, input\.draftId\);\n\n  return \{\n    ideaId: idea\.id,/.test(actions) && /if \(res\.status === "enriched"\) await archiveIdeaDraft/.test(actions));
+    check(
+      "ideas.ts: an idea, its embedding and its Domain's points are written together or not at all",
+      /const idea = await tx\.idea\.create\(\{ data \}\);[\s\S]{0,300}await tx\.\$executeRaw`UPDATE "Idea" SET embedding[\s\S]{0,200}await tx\.domain\.update\(/.test(actions) && (actions.match(/writeIdea\(tx, data, embedding, yieldPoints\)/g) ?? []).length === 2 && !/prisma\.idea\.create\(/.test(actions)
+    );
+    check(
+      "ideas.ts: a note is claimed in the transaction that writes its card or attaches it, so it is filed once",
+      /const claimed = noteId \? await claimNote\(tx, userId, noteId\) : false;\n\s+if \(note && !claimed\) return null;\n[^\n]*\n\s+if \(claimed && noteId\) data\.id = noteId;\n\s+return writeIdea\(/.test(core) && /if \(noteId && \(await claimNote\(tx, userId, noteId\)\)\) data\.id = noteId;/.test(actions) && /if \(!\(await claimNote\(tx, userId, noteId\)\)\) return false;\n\s+await tx\.ideaEnrichment\.create\(\{ data: \{ id: noteId,/.test(actions)
+    );
+    check("ideas.ts: a note's card takes its id and date, and has no premise", /\{ id: noteId, createdAt: note\.createdAt \}/.test(core) && /corePremise: note \? null :/.test(core));
+    check("ideas.ts: a repeat is attached, any other close match is linked, a note is never 'saturated'", /new Set<Relation>\(\["IDENTICAL", "REWORDED", "COVERED"\]\)/.test(actions) && /const linkTo = note && decision\.action === "SATURATION"/.test(core) && /if \(!note && decision\.action === "SATURATION"/.test(core));
+    check("ideas.ts: a note filed on a later day keeps no day", /!note \|\| dayKeyOf\(note\.createdAt\) === dayKeyOf\(at\)/.test(core));
+    check("ideas.ts: a merge keeps any different wording, before it returns", core.indexOf("await keepMergedWording(") > 0 && core.indexOf("await keepMergedWording(") < core.indexOf("await mergeIntoNode("));
+    check("ideas.ts: a linked idea is scored for difficulty too", (actions.match(/difficulty: estimateDifficulty\(questionType, (?:question|front), answer\)\.score/g) ?? []).length === 3);
     const filing = read("src/lib/idea-filing.ts");
+    check("idea-filing.ts: the sweep does nothing while the switch is off, and takes only settled notes", /if \(!NOTE_FILING_LIVE \|\| sweeping \|\|/.test(filing) && /createdAt: settled, updatedAt: settled/.test(filing));
     check("idea-filing.ts: never \"use server\", and no static import of the database client", !/^["']use server["']/m.test(filing) && !/^import[^;]*from "\.\/prisma"/m.test(filing));
     const form = read("src/components/AddIdeaForm.tsx");
     check("AddIdeaForm: an error status is shown as the form error, the fields untouched", /if \(res\.status === "error"\) \{\n\s+\/\/[^\n]*\n\s+setPendingContent\(null\);\n\s+setFormError\(res\.message\);\n\s+return;/.test(form));
@@ -492,7 +831,12 @@ async function main() {
     const css = read("src/components/library/study.css");
     check("study.css: the sticky bar rides on the keyboard (bottom: var(--kb))", /\.add-form\[data-kb\] \.add-sticky \{ bottom: var\(--kb, 0px\);/.test(css));
     const page = read("src/app/add/page.tsx");
-    check("/add: the draft card says Create clears it, and the form gets the validated id", /Creating this idea clears it from your Inbox\./.test(page) && /draftId=\{draft\?\.id\}/.test(page) && /validDraftId\(param\)/.test(page));
+    check("/add: the draft card says Create files the note, and the form gets the validated id", /Creating this card files your note\./.test(page) && /draftId=\{draft\?\.id\}/.test(page) && /validDraftId\(param\)/.test(page));
+    check("/add: the draft is read with its normTitle, or a renamed note would open with its old words", /select: \{ id: true, title: true, normTitle: true, note: true, rawText: true \}/.test(page));
+    {
+      const old = noteOf("ask about bonds ?", { title: "Why do bond prices fall" });
+      check("draft content: a renamed note opens with its new words", ideaDraftContent(old).question === "Why do bond prices fall" && ideaDraftContent({ ...old, normTitle: undefined }).question !== "Why do bond prices fall");
+    }
   }
 
   console.log(`\n${passed} passed, ${failed} failed`);

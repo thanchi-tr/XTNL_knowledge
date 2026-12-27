@@ -8,28 +8,29 @@
    stands in for the 40 px insert row (data-fit="row") at exactly its
    height, so the line never moves as the two trade places. A fuzzy
    candidate (a slip corrected) dims nothing: none of it is what was typed.
-   Ink only; no sky tint.
+   Ink only, tonal and borderless: the fill is ink mixed over whatever the
+   strip sits on, so it reads on the page and on the capture sheet alike.
    ===================================================================== */
 @layer components {
   .wc-bar { margin-bottom: 6px; }
   .wc-bar[data-floating="1"] {
     position: fixed; left: 0; right: 0; z-index: 40; margin: 0; padding: 6px 10px;
-    background: var(--overlay); border-top: 1px solid var(--line-2); box-shadow: var(--shadow-pop);
+    background: var(--overlay); box-shadow: var(--shadow-pop);
   }
   .wc-list { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 0 0 2px; list-style: none; }
   .wc-list::-webkit-scrollbar { display: none; }
   .wc-hint {
-    display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; min-height: 44px; padding: 0 12px;
-    border-radius: var(--r-chip); border: 1px solid var(--line-ctl); background: var(--sunken);
-    font: 400 14px var(--font-ui); color: var(--ink-1); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; min-height: 44px; padding: 0 16px;
+    border-radius: var(--r-pill); border: 0; background: var(--tonal);
+    font: 400 15px var(--font-ui); color: var(--ink-1); cursor: pointer;
   }
-  .wc-hint:hover { border-color: var(--ink-2); }
+  .wc-hint:hover { background: var(--tonal-hi); }
   .wc-bar[data-fit="row"] .wc-list { padding-bottom: 0; }
   .wc-bar[data-fit="row"] .wc-hint { min-height: 40px; }
-  .wc-hint[data-primary="1"] { border-color: var(--ink-0); background: var(--raised); }
+  .wc-hint[data-primary="1"] { background: color-mix(in srgb, var(--ink-0) 16%, transparent); }
   /* The typed half is dimmed, so the chip reads as a completion: what Tab adds, not what it replaces. */
   .wc-typed { color: var(--ink-2); }
   .wc-rest { color: var(--ink-0); font-weight: 600; }
-  .wc-key { margin-left: 6px; padding: 3px 5px; border-radius: 5px; border: 1px solid currentColor; font: 600 12px/1 var(--font-mono); color: var(--ink-2); }
+  .wc-key { margin-left: 8px; font: 400 12px/1 var(--font-ui); color: var(--ink-2); }
   @media (hover: none), (max-width: 420px) { .wc-key { display: none; } }
 }

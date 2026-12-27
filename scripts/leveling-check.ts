@@ -187,7 +187,7 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
       /return \{ \.\.\.lapseData\(idea, now\), failedAttempts: 0, cleanStreak: 0, dueDate: addDays\(now, 1\) \};/.test(writes) &&
       /const data = degradeDataOf\(idea, now, graceExtraDays\);/.test(degrade) &&
       /const data = wardDataOf\(idea, now\);/.test(ward) &&
-      /data: \{ level: newLevel, cleanStreak: 0, cycleMissed: false \}/.test(job) &&
+      /data: \{ level: newLevel, cleanStreak: 0 \}/.test(job) &&
       riseStep(9, 1, true).cleanStreak === 0
   );
 }
@@ -219,7 +219,7 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
   check(
     "wiring: the miss row keeps the streak it broke (qty) and the state before it (receipt), and the undo restores from them in the same transaction",
     /const brokenStreak = idea\.cycleMissed \? null : idea\.cleanStreak;/.test(srs) &&
-      /qty: brokenStreak, receipt: missReceipt as unknown as Receipt \| null, \.\.\.keyed \}/.test(srs) &&
+      /qty: brokenStreak, receipt: missReceipt as unknown as Receipt, \.\.\.keyed \}/.test(srs) &&
       /select: \{ id: true, xp: true, detail: true, occurredAt: true, qty: true, receipt: true \}/.test(undo) &&
       /const back = undoStateOf\(outcome, idea\.failedAttempts, row\.qty, row\.receipt\);\s*if \(back\) ops\.push\(prisma\.idea\.update\(\{ where: \{ id: ideaId \}, data: back \}\)\);\s*try \{\s*await prisma\.\$transaction\(ops\);/.test(undo)
   );
@@ -458,6 +458,12 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
   check(
     "wiring: Domain and Field writes carry their drop record",
     /prisma\.domain\.update\(\{ where: \{ id: w\.id \}, data: \{ level: w\.level, \.\.\.\(w\.drop \?\? \{\}\) \} \}\)/.test(leveling) && /prisma\.field\.update\(\{ where: \{ id: w\.id \}, data: \{ level: w\.level, \.\.\.\(w\.drop \?\? \{\}\) \} \}\)/.test(leveling)
+  );
+  check(
+    "wiring: both level reads leave out the days the nightly job did not run (countedField over loadNightlyRuns)",
+    (leveling.match(/planFieldLevels\(countedField\((?:domain\.field|f) as LevelingField, now, runs\), now, graceExtra\)/g) ?? []).length === 2 &&
+      (leveling.match(/loadNightlyRuns\(getCurrentUserId\(\)\)/g) ?? []).length === 2 &&
+      (leveling.match(/planFieldLevels\(/g) ?? []).length === 2
   );
   check("wiring: the review path recomputes with the modifiers it already holds", /recalculateLeveling\(idea\.domainId, \{ now, graceExtraDays: modifiers\.graceExtraDays \}\)/.test(read("src/lib/srs.ts")));
 }

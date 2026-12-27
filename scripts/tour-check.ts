@@ -15,7 +15,7 @@
  * data-tour="you-aim" is checked like every other target, a FAIL if missing.
  *
  * The three sections (shell nav.ts): the stops are welcome (the three
- * sections named), Capture (the + that fits the section), Ideas, Tasks and
+ * sections named), Capture (the + that fits the section), Brain, Tasks and
  * Body (each spotlighting its tab, titled with its label), You (the profile
  * menu behind the crest, and the aim) and Shortcuts, whose last words are
  * the way back from Settings (the old closing step folded into it, so the
@@ -92,7 +92,7 @@ const TOUR_CSS = read("src/components/tour/tour.css");
   // The three sections (shell nav.ts): the welcome names them, each section step is titled with its tab's label, the + fits the section.
   eq("copy: the welcome is WELCOME_COPY and names the three sections", [copyText(KEYBOARD[0].body) === WELCOME_COPY, SECTIONS.every((s) => WELCOME_COPY.includes(s.label))], [true, true]);
   eq(
-    "copy: the Ideas, Tasks and Body steps are titled with their tab's label",
+    "copy: the Brain, Tasks and Body steps are titled with their tab's label",
     (["ideas", "tasks", "body"] as const).map((id) => KEYBOARD.find((s) => s.id === id)!.title),
     (["ideas", "tasks", "body"] as const).map((id) => sectionById(id).label)
   );
@@ -100,7 +100,7 @@ const TOUR_CSS = read("src/components/tour/tour.css");
     "copy: the capture step says the + fits the section (an idea, a task or a weigh-in)",
     copyText(KEYBOARD.find((s) => s.id === "capture")!.body) === CAPTURE_COPY && /\+ fits the section/.test(CAPTURE_COPY) && /\bidea\b/.test(CAPTURE_COPY) && /\btask\b/.test(CAPTURE_COPY) && /weigh-in/.test(CAPTURE_COPY)
   );
-  check("copy: the Ideas step is IDEAS_COPY and names Roadmap, now an Ideas page", copyText(KEYBOARD.find((s) => s.id === "ideas")!.body) === IDEAS_COPY && /Roadmap/.test(IDEAS_COPY) && sectionById("ideas").subs.some((x) => x.label === "Roadmap"));
+  check("copy: the Brain step is IDEAS_COPY and names Roadmap, a Brain page", copyText(KEYBOARD.find((s) => s.id === "ideas")!.body) === IDEAS_COPY && /Roadmap/.test(IDEAS_COPY) && sectionById("ideas").subs.some((x) => x.label === "Roadmap"));
   check(
     "copy: the Body step is BODY_COPY: the weigh-in line and Exercise, a record",
     copyText(KEYBOARD.find((s) => s.id === "body")!.body) === BODY_COPY && /weight 72\.4/.test(BODY_COPY) && /Exercise/.test(BODY_COPY) && sectionById("body").subs.some((x) => x.label === "Exercise")
@@ -162,7 +162,7 @@ const TOUR_CSS = read("src/components/tour/tour.css");
   const iconNames = (manifest().shortcuts ?? []).flatMap((s) => [s.name, s.short_name ?? ""]).filter((n) => n && n !== "Today");
   check("phone: no manifest shortcut name is quoted in the step", iconNames.every((n) => !phone.includes(n)), iconNames.filter((n) => phone.includes(n)).join(", "));
   const urls = (manifest().shortcuts ?? []).map((s) => s.url);
-  check("phone: the manifest still offers what the step says (a quick task, a review, a new idea)", urls.includes("/today?capture=task") && urls.includes("/review") && urls.includes("/add"), urls.join(", "));
+  check("phone: the manifest still offers what the step says (a quick task, a review, a new idea)", urls.includes("/today?capture=task") && urls.some((u) => u.split("?")[0] === "/review") && urls.includes("/add"), urls.join(", "));
   check("phone: the step names no keyboard key", !/Alt\+|then/.test(phone), phone);
   check("client: tour-steps and Tour.tsx import no metadata route (@/app/manifest)", !/@\/app\/manifest|from "\.\.?\/.*manifest"/.test(STEPS_TS) && !/@\/app\/manifest/.test(TOUR_TSX));
 }

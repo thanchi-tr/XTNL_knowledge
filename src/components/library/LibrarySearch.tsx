@@ -1,22 +1,18 @@
 "use client";
 
 /**
- * Study › Library, the Browse template (redesign L5).
+ * The Brain (/library): one search over everything, and what is behind it.
  *
- *   search (48 px) + Filters (a sheet: every facet family)
- *   quick chips: All · Due n · Fading n · Mastered n · Struggling n
- *   field tiles: the tier ornament as a material stripe, level, tier, how much is fading, a mark
- *     for a drop in the last 7 days; a tap opens the Field's pop-up (FieldSheet: level, memory,
- *     attributes, record), whose "Filter the list" narrows to that field and "Open the Field"
- *     goes to /library/field/[fieldId]
- *   sections by field, grouped by Domain (collapsible, with the Domain's level): idea rows
- *     (IdeaRow, 64 px), most urgent first: title, due line, the status chip and the level
+ *   home      nothing searched or filtered: what is due, Recent, a suggested connection, Topics (BrainHome.tsx), then
+ *             the ways into the whole list: All · Due · Fading · Mastered · Struggling, and Filters (a sheet)
+ *   search    with a query: matching notes, "Best matches" (one flat ranked list, bestMatches), then "Elsewhere"
+ *   list      with a status or a filter (or ?view=all): sections by Field, grouped by Domain (foldable, with the
+ *             Domain's level), most urgent first
+ *   notes     ?view=notes: every thought still kept as a note
  *
- * Every filter lives in the URL (library-model: parseFilters / filtersToParams),
- * written with history.replaceState so Back is not flooded; opening an idea
- * pushes ?idea=<id>, so Back closes it. The idea opens in the kit Sheet: a
- * bottom sheet on compact, a right drawer from 600. Its own page is
- * /library/[id] (a modifier-click on a row still opens it).
+ * Every filter lives in the URL (library-model: parseFilters / filtersToParams), written with history.replaceState so
+ * Back is not flooded; leaving the home pushes once, so Back returns to it. Opening an idea pushes ?idea=<id>, so Back
+ * closes it: the kit Sheet, a bottom sheet on compact, a right drawer from 600. Its own page is /library/[id].
  *
  * Faceted search: OR inside a family, AND across families.
  */
@@ -28,17 +24,22 @@ import { LIBRARY_SEARCH_EVENT, LIBRARY_SEARCH_PARAM, ariaKeysOf } from "@/lib/sh
 import type { CollectionLabel, QuestionType } from "@prisma/client";
 import { ideaHistory, ideaVariants } from "@/app/actions/ideas";
 import { DIFFICULTY_META, type DifficultyBand } from "@/lib/difficulty";
-import { fieldTier } from "@/lib/field-tier";
 import { QUESTION_TYPES } from "@/lib/idea-payload";
-import { Button } from "@/components/ui/Button";
-import { Chip, ChipButton } from "@/components/ui/Chip";
+import { matchesWords, wordsOf } from "@/lib/brain-search";
+import { foldText } from "@/lib/fold-text";
+import { Button, IconButton } from "@/components/ui/Button";
+import { ChipButton } from "@/components/ui/Chip";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { PageActions, SectionHeader } from "@/components/ui/Tabs";
+import { SectionHeader } from "@/components/ui/Tabs";
+import { Connected, DueToday, FirstTopic, Recent, Topics } from "./BrainHome";
+import { Elsewhere } from "./Elsewhere";
 import { IdeaDetail } from "./IdeaDetail";
 import { IdeaRow } from "./IdeaRow";
 import { FieldSheet } from "./FieldSheet";
-import { byDomainLevel, isRecentDrop, tileHealthText, type FieldSummary } from "./field-model";
+import { NoteList } from "./NoteList";
+import { useHydrated } from "./useHydrated";
+import { byDomainLevel, type FieldSummary } from "./field-model";
 // Revision 5, lane 9 (contracts ruling 67): pv.named after a Domain Gemini named
 import { DomainName } from "@/components/glyph/NamedMark";
 import {
@@ -51,20 +52,22 @@ import {
   STATUS_NAME,
   TYPE_NAME,
   URL_KEYS,
+  bestMatches,
   byUrgency,
+  dueTodayOf,
   facetCount,
   filtersToParams,
   historyOf,
   ideaHeadline,
   isUnfiltered,
-  levelText,
   matchesFilters,
   parseFilters,
   plural,
+  rowSnippet,
   searchText,
   statusCounts,
-  tierMaterial,
   toggle,
+  type BrainNote,
   type IdeaHistory,
   type LibraryField,
   type LibraryFilters,
@@ -76,32 +79,64 @@ export type { LibraryIdea } from "./library-model";
 
 interface Props {
   ideas: LibraryIdea[];
+  /** The thoughts still kept as notes, newest first (brain-server.ts loadNotes). */
+  notes: BrainNote[];
   fields: LibraryField[];
-  /** Every Field's summary (field-insight.ts loadFieldInsights): the tiles and the Field pop-up. */
+  /** Every Field's summary (field-insight.ts loadFieldInsights): the Field pop-up. */
   summaries: FieldSummary[];
   allTags: string[];
   /** Request time (ms), so server and browser agree on "due". */
   now: number;
 }
 
-/** Rows shown per field before "Show all" (across its Domain groups, in order). */
+/** Rows shown per field before "Show all" (across its Domain groups, in order), and in Best matches. */
 const SECTION_CAP = 40;
+/** The URL key of the two lists that no filter asks for: every idea, every note. */
+const VIEW_KEY = "view";
 /** The quick chips: every status but Archived (that one lives in the filter sheet). */
 const QUICK: LibraryStatus[] = STATUSES.filter((s) => s !== "archived");
 
-export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props) {
+/** What the search box knows of the URL: the query last read from it, and those it sent that have not come back yet. */
+export interface QuerySync {
+  seen: string;
+  sent: readonly string[];
+}
+
+/** What `q` reads as once it has been through the URL (trimmed, capped). */
+export function urlQueryOf(q: string): string {
+  return parseFilters(filtersToParams({ ...EMPTY_FILTERS, q })).q;
+}
+
+/** The box is about to send its own words. */
+export function querySent(sync: QuerySync, q: string): QuerySync {
+  return { ...sync, sent: [...sync.sent, urlQueryOf(q)] };
+}
+
+/**
+ * The URL now says `urlQ`. One of the box's own queries coming back changes nothing: the box may have moved on (another
+ * letter, a trailing space). Anything else (Back, Forward, a link, a chip that cleared everything) is `fill`ed in.
+ */
+export function queryArrived(sync: QuerySync, urlQ: string): { sync: QuerySync; fill: boolean } {
+  const at = sync.sent.indexOf(urlQ);
+  return { sync: { seen: urlQ, sent: at < 0 ? [] : sync.sent.slice(at + 1) }, fill: at < 0 };
+}
+
+export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }: Props) {
   const params = useSearchParams();
+  const hydrated = useHydrated();
   const filters = useMemo(() => parseFilters(new URLSearchParams(params.toString())), [params]);
   const openId = params.get(URL_KEYS.idea);
+  const viewParam = params.get(VIEW_KEY);
+  const view = viewParam === "all" || viewParam === "notes" ? viewParam : null;
 
   // The search box types into local state and writes the URL shortly after,
   // so a keystroke never waits on the router.
   const [q, setQ] = useState(filters.q);
-  const [lastUrlQ, setLastUrlQ] = useState(filters.q);
-  if (filters.q !== lastUrlQ) {
-    // Back/forward (or a chip that cleared everything) changed q under us.
-    setLastUrlQ(filters.q);
-    setQ(filters.q);
+  const [sync, setSync] = useState<QuerySync>({ seen: filters.q, sent: [] });
+  if (filters.q !== sync.seen) {
+    const next = queryArrived(sync, filters.q);
+    setSync(next.sync);
+    if (next.fill) setQ(filters.q);
   }
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
@@ -131,33 +166,51 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }, [focusSearch]);
 
+  /** The URL of these filters. A view stands only while nothing narrows the list: a filter is a list of its own. */
+  const urlOf = useCallback((next: LibraryFilters, idea: string | null, toView: typeof view) => {
+    const p = filtersToParams(next, { idea });
+    if (toView && isUnfiltered(next)) p.set(VIEW_KEY, toView);
+    const qs = p.toString();
+    return qs ? `?${qs}` : window.location.pathname;
+  }, []);
+  const atHome = view === null && isUnfiltered(filters);
   const write = useCallback(
-    (next: LibraryFilters, idea: string | null = openId) => {
-      const qs = filtersToParams(next, { idea }).toString();
-      window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    (next: LibraryFilters, idea: string | null = openId, toView: typeof view = view) => {
+      const url = urlOf(next, idea, toView);
+      if (next.q === q) setSync((s) => querySent(s, q));
+      if (atHome && (toView !== null || !isUnfiltered(next))) window.history.pushState(null, "", url);
+      else window.history.replaceState(null, "", url);
     },
-    [openId]
+    [openId, view, urlOf, atHome, q]
   );
 
   useEffect(() => {
-    if (q === filters.q) return;
-    const t = window.setTimeout(() => {
-      setLastUrlQ(q);
-      write({ ...filters, q });
-    }, 220);
+    if (urlQueryOf(q) === filters.q) return;
+    const t = window.setTimeout(() => write({ ...filters, q }), 220);
     return () => window.clearTimeout(t);
   }, [q, filters, write]);
 
-  const set = (patch: Partial<LibraryFilters>) => write({ ...filters, q, ...patch });
-
-  // Search reads every idea's text; build each haystack once.
-  const haystacks = useMemo(() => new Map(ideas.map((i) => [i.id, searchText(i)])), [ideas]);
   const live = useMemo(() => ideas.filter((i) => !removed.has(i.id)), [ideas, removed]);
   const counts = useMemo(() => statusCounts(live, now), [live, now]);
   const effective = useMemo(() => ({ ...filters, q }), [filters, q]);
+  const words = useMemo(() => wordsOf(effective.q), [effective.q]);
+  const searching = words.length > 0;
+  // Notes have no Field, level or format: a filter on any of those leaves them (and tasks and places) out.
+  const everything = filters.status === "all" && facetCount(filters) === 0;
+  const screen = searching ? "search" : view === "notes" && everything ? "notes" : view === "all" || !everything ? "list" : "home";
+  /** Taking the last filter off a list leaves the whole list, not the home. */
+  const set = (patch: Partial<LibraryFilters>) => write({ ...filters, q, ...patch }, openId, screen === "list" ? "all" : view);
+  const clearFilters = () => write({ ...EMPTY_FILTERS, q }, openId, screen === "list" ? "all" : view);
+  // A search reads every idea's text and every note's: each folded once, at the first keystroke.
+  const haystacks = useMemo(() => new Map(searching ? ideas.map((i) => [i.id, searchText(i)] as const) : []), [ideas, searching]);
+  const noteTexts = useMemo(() => new Map(searching ? notes.map((n) => [n.id, foldText(n.text)] as const) : []), [notes, searching]);
   const results = useMemo(
-    () => live.filter((i) => matchesFilters(i, effective, now, haystacks.get(i.id))),
-    [live, effective, now, haystacks]
+    () => (searching ? bestMatches(live, effective, now, haystacks) : live.filter((i) => matchesFilters(i, effective, now))),
+    [live, effective, now, haystacks, searching]
+  );
+  const noteHits = useMemo(
+    () => (searching && everything ? notes.filter((n) => matchesWords(noteTexts.get(n.id) ?? "", words)) : []),
+    [searching, everything, notes, noteTexts, words]
   );
 
   // Fields ordered by level (the ladder the stripe describes), then name.
@@ -165,14 +218,16 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
     () => [...fields].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name)),
     [fields]
   );
-  const ideaCountByField = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const i of live) if (!i.isArchived) m.set(i.fieldId, (m.get(i.fieldId) ?? 0) + 1);
-    return m;
-  }, [live]);
+  const due = useMemo(() => dueTodayOf(live, now), [live, now]);
+  const topicCounts = useMemo(() => {
+    const byField = new Map<string, LibraryIdea[]>();
+    for (const i of live) if (!i.isArchived) byField.set(i.fieldId, [...(byField.get(i.fieldId) ?? []), i]);
+    return new Map([...byField].map(([id, list]) => [id, { ideas: list.length, due: dueTodayOf(list, now).due }]));
+  }, [live, now]);
   const summaryById = useMemo(() => new Map(summaries.map((s) => [s.id, s])), [summaries]);
   // Sections by field, each grouped by Domain (highest level first), rows most urgent first.
   const sections = useMemo(() => {
+    if (searching) return [];
     const byField = new Map<string, LibraryIdea[]>();
     for (const i of results) {
       const list = byField.get(i.fieldId) ?? [];
@@ -204,7 +259,7 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
           .sort(byDomainLevel);
         return { field: f, total: rows.length, groups };
       });
-  }, [results, orderedFields]);
+  }, [results, orderedFields, searching]);
 
   const openSummary = sheetField ? (summaryById.get(sheetField) ?? null) : null;
 
@@ -253,8 +308,9 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
   }, [openId]);
 
   function openDetail(id: string) {
-    const qs = filtersToParams(effective, { idea: id }).toString();
-    window.history.pushState(null, "", `?${qs}`);
+    // Words not in the URL yet go first, so Back from the idea returns to this search.
+    if (urlQueryOf(q) !== filters.q) write(effective);
+    window.history.pushState(null, "", urlOf(effective, id, view));
     pushedIdea.current = true;
   }
 
@@ -268,20 +324,35 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
     }
   }
 
-  const unfiltered = isUnfiltered(effective);
   const tokens = activeTokens(filters, fields, (patch) => set(patch));
+  const goHome = () => write({ ...EMPTY_FILTERS }, null, null);
+  /** A quick chip: All is a list of its own, not the home. */
+  const show = (s: LibraryStatus) => write({ ...filters, q, status: s }, openId, s === "all" ? "all" : null);
+
+  const chips = (
+    <div className="lib-chips" role="group" aria-label="Show">
+      {QUICK.filter((s) => s !== "all" || screen !== "search" || !everything).map((s) => (
+        <ChipButton key={s} pressed={screen === "list" || screen === "search" ? filters.status === s : undefined} onClick={() => show(s)}>
+          {STATUS_NAME[s]}
+          {(s !== "all" ? counts[s] > 0 : screen === "home") && <span className="num">{counts[s].toLocaleString("en-GB")}</span>}
+        </ChipButton>
+      ))}
+      {filters.status === "archived" && (
+        <ChipButton pressed onClick={() => show("all")}>
+          Archived <span className="num">{counts.archived.toLocaleString("en-GB")}</span>
+        </ChipButton>
+      )}
+      <ChipButton onClick={() => setFiltersOpen(true)} aria-haspopup="dialog">
+        Filters{facetCount(filters) > 0 ? ` · ${facetCount(filters)}` : ""}
+      </ChipButton>
+    </div>
+  );
 
   return (
     <>
-      <PageActions>
-        <Button variant="secondary" href="/add" icon="plus">
-          New idea
-        </Button>
-      </PageActions>
-
       <div className="lib-search" role="search">
         <label className="lib-q">
-          <span className="sr-only">Search ideas</span>
+          <span className="sr-only">Search everything</span>
           <Icon name="search" />
           <input
             ref={searchRef}
@@ -289,115 +360,112 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
             aria-keyshortcuts={ariaKeysOf("search")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={`Search ${plural(counts.all, "idea")}`}
+            placeholder="Search everything"
             autoComplete="off"
             enterKeyHint="search"
           />
         </label>
-        <Button
-          variant="secondary"
-          icon="grid"
-          className="lib-filters-btn"
-          onClick={() => setFiltersOpen(true)}
-          aria-haspopup="dialog"
-        >
-          Filters{facetCount(filters) > 0 ? ` · ${facetCount(filters)}` : ""}
-        </Button>
       </div>
 
-      <div className="lib-chips" role="group" aria-label="Show">
-        {QUICK.map((s) => (
-          <ChipButton key={s} pressed={filters.status === s} onClick={() => set({ status: s })}>
-            {STATUS_NAME[s]}
-            {s !== "all" && counts[s] > 0 && <span className="num">{counts[s].toLocaleString("en-GB")}</span>}
-          </ChipButton>
-        ))}
-        {filters.status === "archived" && (
-          <ChipButton pressed onClick={() => set({ status: "all" })}>
-            Archived <span className="num">{counts.archived.toLocaleString("en-GB")}</span>
-          </ChipButton>
-        )}
-      </div>
+      {screen === "home" && (
+        <>
+          {live.length > 0 && <DueToday due={due.due} nextAt={due.nextAt} now={now} />}
+          {orderedFields.length === 0 && <FirstTopic />}
+          <Recent notes={notes} ideas={live} now={now} onAllNotes={() => write({ ...EMPTY_FILTERS }, null, "notes")} />
+          {live.length > 1 && <Connected />}
+          <Topics
+            fields={orderedFields}
+            counts={topicCounts}
+            onOpen={(id) => {
+              setSheetField(id);
+              setFieldOpen(true);
+            }}
+          />
+          {live.length > 0 && (
+            <section className="br-sec" aria-labelledby="br-browse">
+              <h2 className="br-h" id="br-browse">
+                All ideas
+              </h2>
+              {chips}
+            </section>
+          )}
+        </>
+      )}
 
-      {tokens.length > 0 && (
-        <div className="lib-tokens" aria-label="Active filters">
-          {tokens.map((t) => (
-            <ChipButton key={t.key} onClick={t.clear} aria-label={`Remove filter ${t.label}`}>
-              {t.label}
-              <Icon name="x" />
-            </ChipButton>
-          ))}
-          <Button variant="quiet" onClick={() => write({ ...EMPTY_FILTERS })}>
-            Clear all
-          </Button>
+      {(screen === "list" || screen === "notes") && (
+        <div className="br-bar">
+          <IconButton icon="back" label="Back to Brain" onClick={goHome} />
+          <h2>{screen === "notes" ? "Notes" : filters.status === "all" ? "All ideas" : STATUS_NAME[filters.status]}</h2>
+          <span className="t-meta" aria-live="polite">
+            {screen === "notes" ? plural(notes.length, "note") : plural(results.length, "idea")}
+          </span>
         </div>
       )}
 
-      {fields.length > 0 && (
-        <ul className="lib-ftiles" aria-label="Fields">
-          {orderedFields.map((f) => {
-            const tier = fieldTier(f.level);
-            const on = filters.fields.includes(f.id);
-            const n = ideaCountByField.get(f.id) ?? 0;
-            const s = summaryById.get(f.id);
-            const drop = s?.drop && isRecentDrop(s.drop, now) ? s.drop : null;
-            return (
-              <li key={f.id}>
-                <button
-                  type="button"
-                  className="card lib-ftile"
-                  data-on={on ? "1" : undefined}
-                  aria-haspopup="dialog"
-                  onClick={() => {
-                    setSheetField(f.id);
-                    setFieldOpen(true);
-                  }}
-                  title={`${tier.label}: ${tier.blurb}`}
-                >
-                  <span className="lib-orn" data-m={tierMaterial(f.level) ?? "none"} aria-hidden="true" />
-                  <b>{f.name}</b>
-                  <span className="t-meta lib-ftile-lv">
-                    <span>{tier.tier === "DORMANT" ? "No points yet" : `${tier.label} · ${levelText(f.level)}`}</span>
-                    {drop && (
-                      <Chip tone="owed" title={`Fell from ${levelText(drop.from)} in the last 7 days`}>
-                        <span aria-hidden="true">↓</span> from {levelText(drop.from)}
-                      </Chip>
-                    )}
-                  </span>
-                  <span className="t-meta">{s ? tileHealthText(s.health) : plural(n, "idea")}</span>
-                  {on && <span className="t-meta lib-ftile-on">Filtering the list</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+      {/* A plain search shows what it found first: its chips come after the results. */}
+      {(screen === "list" || (screen === "search" && !everything)) && (
+        <>
+          {chips}
+          {tokens.length > 0 && (
+            <div className="lib-tokens" aria-label="Active filters">
+              {tokens.map((t) => (
+                <ChipButton key={t.key} onClick={t.clear} aria-label={`Remove filter ${t.label}`}>
+                  {t.label}
+                  <Icon name="x" />
+                </ChipButton>
+              ))}
+              <Button variant="quiet" onClick={clearFilters}>
+                Clear all
+              </Button>
+            </div>
+          )}
+        </>
       )}
 
-      {!unfiltered && (
-        <p className="t-meta lib-count" aria-live="polite" style={{ marginTop: 14 }}>
-          {plural(results.length, "idea")} match
-        </p>
-      )}
+      {screen === "notes" && <NoteList notes={notes} now={now} cap={SECTION_CAP} heading={false} />}
 
-      {sections.length === 0 ? (
-        <div className="card lib-empty" style={{ marginTop: 18 }}>
-          {ideas.length === 0 ? (
+      {screen === "search" && (
+        <>
+          <NoteList notes={noteHits} now={now} words={words} />
+          <BestMatches key={effective.q} rows={results} words={words} now={now} onOpen={openDetail} />
+          <p className="sr-only" aria-live="polite">
+            {plural(results.length + noteHits.length, "match", "matches")}
+          </p>
+          {results.length + noteHits.length === 0 && (
+            <div className="lib-empty">
+              <p>{everything ? "No ideas or notes match." : "No ideas match these filters."}</p>
+              {!everything && (
+                <Button variant="secondary" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              )}
+            </div>
+          )}
+          {everything && (
             <>
-              <p className="ink-1">Nothing here yet. Your first idea starts the library.</p>
-              <Button variant="primary" href="/add" icon="plus">
-                New idea
-              </Button>
-            </>
-          ) : (
-            <>
-              <p className="ink-1">No ideas match these filters.</p>
-              <Button variant="secondary" onClick={() => write({ ...EMPTY_FILTERS })}>
-                Clear filters
-              </Button>
+              <Elsewhere q={filters.q} />
+              <section className="br-sec" aria-labelledby="br-narrow">
+                <h2 className="br-h" id="br-narrow">
+                  Only ideas that are
+                </h2>
+                {chips}
+              </section>
             </>
           )}
+        </>
+      )}
+
+      {screen === "list" && sections.length === 0 && (
+        <div className="lib-empty">
+          <p>{live.length === 0 ? "Nothing here yet. Capture any thought with +." : "No ideas match these filters."}</p>
+          {live.length > 0 && (
+            <Button variant="secondary" onClick={() => write({ ...EMPTY_FILTERS }, null, "all")}>
+              Show all
+            </Button>
+          )}
         </div>
-      ) : (
+      )}
+      {screen === "list" &&
         sections.map(({ field, total, groups }) => {
           // SECTION_CAP rows across the field's open Domain groups, in order; "Show all" lifts it.
           let budget = expanded.has(field.id) ? Number.POSITIVE_INFINITY : SECTION_CAP;
@@ -412,7 +480,7 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
           return (
             <section key={field.id} className="lib-sec" aria-labelledby={`lib-h-${field.id}`}>
               <SectionHeader id={`lib-h-${field.id}`} title={field.name} aside={plural(total, "idea")} />
-              <div className="card cv-auto">
+              <div className="cv-auto">
                 {shownGroups.map((g) => (
                   <div key={g.id} className="lib-dom">
                     <button
@@ -454,8 +522,7 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
               </div>
             </section>
           );
-        })
-      )}
+        })}
 
       <FilterSheet
         open={filtersOpen}
@@ -466,7 +533,11 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
         resultCount={results.length}
         archivedCount={counts.archived}
         onChange={(patch) => set(patch)}
-        onClear={() => write({ ...EMPTY_FILTERS })}
+        onClear={clearFilters}
+        onShow={() => {
+          setFiltersOpen(false);
+          if (screen === "home") show("all");
+        }}
       />
 
       <FieldSheet
@@ -482,7 +553,7 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
       />
 
       <Sheet
-        open={openIdea !== null}
+        open={hydrated && openIdea !== null}
         onClose={closeDetail}
         title={openIdea ? ideaHeadline(openIdea) : "Idea"}
         description={openIdea ? `${openIdea.domainName} · ${openIdea.fieldName}` : undefined}
@@ -508,8 +579,34 @@ export function LibrarySearch({ ideas, fields, summaries, allTags, now }: Props)
           </>
         )}
       </Sheet>
-      {openId && !openIdea && !removed.has(openId) && <MissingIdea onDone={closeDetail} />}
+      {hydrated && openId && !openIdea && !removed.has(openId) && <MissingIdea onDone={closeDetail} />}
     </>
+  );
+}
+
+/** A search's one flat list, best first, each row saying where it was found when its headline doesn't. */
+function BestMatches({ rows, words, now, onOpen }: { rows: LibraryIdea[]; words: readonly string[]; now: number; onOpen: (id: string) => void }) {
+  const [all, setAll] = useState(false);
+  if (rows.length === 0) return null;
+  const shown = all ? rows : rows.slice(0, SECTION_CAP);
+  return (
+    <section className="br-sec" aria-labelledby="br-best">
+      <h2 className="br-h" id="br-best">
+        Best matches
+      </h2>
+      <ul className="lib-list">
+        {shown.map((i) => (
+          <li key={i.id}>
+            <IdeaRow idea={i} now={now} onOpen={onOpen} snippet={rowSnippet(i, words)} showField />
+          </li>
+        ))}
+      </ul>
+      {shown.length < rows.length && (
+        <Button variant="quiet" className="lib-more" onClick={() => setAll(true)}>
+          Show all {rows.length.toLocaleString("en-GB")}
+        </Button>
+      )}
+    </section>
   );
 }
 
@@ -518,7 +615,7 @@ function MissingIdea({ onDone }: { onDone: () => void }) {
   return (
     <Sheet open onClose={onDone} title="That idea isn't here" description="It was deleted, or the link is out of date.">
       <Button variant="secondary" onClick={onDone}>
-        Back to the library
+        Back to Brain
       </Button>
     </Sheet>
   );
@@ -560,6 +657,7 @@ function FilterSheet({
   archivedCount,
   onChange,
   onClear,
+  onShow,
 }: {
   open: boolean;
   onClose: () => void;
@@ -570,6 +668,8 @@ function FilterSheet({
   archivedCount: number;
   onChange: (patch: Partial<LibraryFilters>) => void;
   onClear: () => void;
+  /** The footer's "Show n ideas": from the home it opens the list. */
+  onShow: () => void;
 }) {
   // Domains narrow to the chosen fields, but a domain already chosen is never
   // dropped silently: it stays offered (and as a token) until removed.
@@ -592,7 +692,7 @@ function FilterSheet({
           <Button variant="quiet" onClick={onClear}>
             Clear all
           </Button>
-          <Button variant="primary" style={{ flex: 1 }} onClick={onClose}>
+          <Button variant="primary" style={{ flex: 1 }} onClick={onShow}>
             Show {plural(resultCount, "idea")}
           </Button>
         </>

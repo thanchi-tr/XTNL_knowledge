@@ -52,7 +52,8 @@ import {
 } from "./life-grade";
 import { critKey, momentumLaunchDay, momentumLive } from "./momentum";
 import { momentumRoll } from "./momentum-roll";
-import { cleanCaptureKey, matchParentGoal, parseCapture, type CaptureSpan } from "./capture-parse";
+import { cleanCaptureKey, isNoteLine, matchParentGoal, parseCapture, type CaptureSpan } from "./capture-parse";
+import { saveFailureOf } from "./db-unavailable";
 import type { GoalProgressRow } from "./goals";
 import { captureShapeOf } from "./capture-shape";
 import { doneNowAsksTick, doneNowMatchOf, doneNowRefusalOf, doneNowTickOf, type DoneNowTick, type TickedRow } from "./done-now";
@@ -1093,6 +1094,28 @@ export interface CreatedTask {
 
 const TITLE_MAX = 200;
 const RAW_MAX = 1000;
+/** A note's own words, whole: its cap, the prefix and room to spare. */
+const NOTE_RAW_MAX = 4200;
+
+/** The captured line as it is stored: a note is kept whole. */
+export function storedRawText(rawText: string, kind: TaskKind): string {
+  return rawText.slice(0, kind === "IDEA_DRAFT" ? NOTE_RAW_MAX : RAW_MAX);
+}
+
+/**
+ * An inbox line sent to Ideas becomes a note titled with every word that was
+ * typed: the task parser may have taken some ('… on friday?'). The idea
+ * prefix and the closing ' ?' mark go; without a raw line the title stays.
+ */
+export function noteTitleOf(rawText: string | null, title: string): string {
+  const raw = (rawText ?? "").trim();
+  const words = (isNoteLine(raw) ? raw.slice(raw.indexOf(":") + 1) : raw)
+    .replace(/\s+\?\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, TITLE_MAX);
+  return words || title;
+}
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -1522,7 +1545,7 @@ async function insertCapture(
     userId,
     title,
     normTitle: normTitleOf(title),
-    rawText: opts.rawText.slice(0, RAW_MAX),
+    rawText: storedRawText(opts.rawText, kind),
     note,
     kind,
     inbox,
@@ -3507,6 +3530,11 @@ function replacementIn(userId: string) {
 export const UNDO_CAPTURE_GONE = "That capture no longer exists.";
 export const UNDO_CAPTURE_TOO_LATE = "Too late to undo the capture. Archive it from Today instead.";
 export const UNDO_CAPTURE_REPLACED = "Your edit replaced that line. Undo the new one instead.";
+/** The note was filed since: the card is what stands now (idea-filing.ts filedNote). */
+export const UNDO_CAPTURE_FILED = {
+  card: "It is a card now. Archive it in Brain.",
+  attached: "It was added to a card you already have.",
+} as const;
 
 /** Undo's answer. `code: 'gone'` (actions/capture.ts CaptureErrorCode) when the capture is missing or an edit replaced it. */
 export type UndoCaptureResult = { ok: true; value: null } | { ok: false; error: string; code?: "gone" };
@@ -3521,12 +3549,14 @@ export type UndoCapturePlan = { ok: true; steps: ("untick" | "archive")[] } | { 
  *   a no-op ok, since what Undo promised is already true. Unless an edit
  *   replaced it and the replacement still stands (`replacedBy`): then
  *   'Removed' would be false, as the edited line is still on the board, so
- *   it is refused as 'gone' with a sentence that says what happened.
+ *   it is refused as 'gone' with a sentence that says what happened. The
+ *   same for a note that became a card, or part of one (`filed`).
  * - Past CAPTURE_UNDO_MS it is too late (exactly ten minutes is still in).
  * - Otherwise the row's ticks are netted to zero, then it is archived.
  */
-export function planUndoCapture(p: { createdAt: Date | null; archivedAt: Date | null; now: Date; replacedBy?: string | null }): UndoCapturePlan {
+export function planUndoCapture(p: { createdAt: Date | null; archivedAt: Date | null; now: Date; replacedBy?: string | null; filed?: keyof typeof UNDO_CAPTURE_FILED | null }): UndoCapturePlan {
   if (!p.createdAt) return { ok: false, error: UNDO_CAPTURE_GONE, code: "gone" };
+  if (p.archivedAt && p.filed) return { ok: false, error: UNDO_CAPTURE_FILED[p.filed], code: "gone" };
   if (p.archivedAt) return p.replacedBy ? { ok: false, error: UNDO_CAPTURE_REPLACED, code: "gone" } : { ok: true, steps: [] };
   if (p.now.getTime() - p.createdAt.getTime() > CAPTURE_UNDO_MS) return { ok: false, error: UNDO_CAPTURE_TOO_LATE };
   return { ok: true, steps: ["untick", "archive"] };
@@ -3537,8 +3567,8 @@ export function planUndoCapture(p: { createdAt: Date | null; archivedAt: Date | 
  * the sheet's Undo and Edit are offered for), takes a capture back, as
  * planUndoCapture decides. A done-now capture's tick is undone first, so the
  * XP nets to zero, then the template is archived. An already-archived
- * capture is ok, so a repeat is a no-op, unless an edit replaced it: that is
- * reported, not passed off as removed. `opts.archivedAt` is recaptureCore's:
+ * capture is ok, so a repeat is a no-op, unless an edit replaced it or the
+ * note became a card: that is reported, not passed off as removed. `opts.archivedAt` is recaptureCore's:
  * the new row's createdAt, the link standingReplacement follows.
  */
 export async function undoCaptureCore(
@@ -3548,11 +3578,12 @@ export async function undoCaptureCore(
   opts: { archivedAt?: Date } = {}
 ): Promise<UndoCaptureResult> {
   const [row, instances] = await Promise.all([
-    prisma.taskTemplate.findFirst({ where: { id: templateId, userId }, select: { createdAt: true, archivedAt: true } }),
+    prisma.taskTemplate.findFirst({ where: { id: templateId, userId }, select: { createdAt: true, archivedAt: true, kind: true } }),
     prisma.taskInstance.findMany({ where: { templateId, userId }, select: { id: true, status: true } }),
   ]);
   const replacedBy = row?.archivedAt ? await standingReplacement({ id: templateId, archivedAt: row.archivedAt }, replacementIn(userId)) : null;
-  const plan = planUndoCapture({ createdAt: row?.createdAt ?? null, archivedAt: row?.archivedAt ?? null, now, replacedBy });
+  const filed = row?.archivedAt && row.kind === "IDEA_DRAFT" ? await (await import("./idea-filing")).filedNote(templateId) : null;
+  const plan = planUndoCapture({ createdAt: row?.createdAt ?? null, archivedAt: row?.archivedAt ?? null, now, replacedBy, filed: filed?.status });
   if (!plan.ok) return plan;
   if (plan.steps.length === 0) return ok(null);
   for (const i of instances) {
@@ -3791,7 +3822,8 @@ export interface CaptureBatchLine {
   asNew?: boolean;
 }
 
-export type CaptureBatchOutcome<I> = { ok: true; item: I } | { ok: false; captureKey: string; error: string };
+/** A failure's `code`: 'unavailable' (the database could not be reached; the sheet keeps the line and sends it again). */
+export type CaptureBatchOutcome<I> = { ok: true; item: I } | { ok: false; captureKey: string; error: string; code?: "unavailable" };
 
 export const BATCH_TOO_MANY = `Only ${CAPTURE_BATCH_MAX} lines can be added at once. This one is kept: add it again.`;
 export const BATCH_NO_KEY = "This line was sent without its save key, so a retry could add it twice. It is kept: add it again.";
@@ -3809,7 +3841,7 @@ export const BATCH_THREW = "Couldn't save it. Your line is kept — try again.";
  */
 export async function runCaptureBatch<I>(
   lines: unknown,
-  save: (line: CaptureBatchLine) => Promise<LifeResult<I>>
+  save: (line: CaptureBatchLine) => Promise<{ ok: true; value: I } | { ok: false; error: string; code?: string }>
 ): Promise<CaptureBatchOutcome<I>[]> {
   const list: unknown[] = Array.isArray(lines) ? lines : [];
   const seen = new Set<string>();
@@ -3826,10 +3858,10 @@ export async function runCaptureBatch<I>(
       seen.add(key);
       try {
         const res = await save({ text: raw.text, reverted: raw.reverted, captureKey: key, ...(raw.board != null ? { board: raw.board } : {}), ...(raw.asNew === true ? { asNew: true } : {}) });
-        out.push(res.ok ? { ok: true, item: res.value } : { ok: false, captureKey: key, error: res.error });
+        out.push(res.ok ? { ok: true, item: res.value } : { ok: false, captureKey: key, error: res.error, ...(res.code === "unavailable" ? { code: res.code } : {}) });
       } catch (err) {
         console.error("Pasted line not saved:", err);
-        refuse(BATCH_THREW);
+        out.push({ ...saveFailureOf(err, BATCH_THREW), captureKey: key });
       }
     }
   }
@@ -3838,8 +3870,8 @@ export async function runCaptureBatch<I>(
 
 
 /**
- * One-tap clarify for an inbox item. 'idea' keeps it in the inbox as an idea
- * draft and hands back the Add page that finishes it. A deadline the item
+ * One-tap clarify for an inbox item. 'idea' keeps it in the inbox as a note
+ * and hands back its Library page. A deadline the item
  * was captured with ('pay rent by fri?') is kept through every choice:
  * 'Today' or 'Tomorrow' only plans when to do it (planDay), and 'Anytime'
  * never drops it — clarifying is not a way to shed a deadline.
@@ -3931,10 +3963,14 @@ export async function clarifyInboxCore(
       await prisma.taskTemplate.update({ where: { id: templateId }, data: { inbox: false, kind: asTask, parentId: goal.id, ...pendingChange, ...capWrite } });
       break;
     }
-    case "idea":
-      await prisma.taskTemplate.update({ where: { id: templateId }, data: { kind: "IDEA_DRAFT", inbox: true } });
+    case "idea": {
+      // The note keeps every word that was typed, the ones the task parser took included. A renamed line keeps its new title.
+      const line = await prisma.taskTemplate.findFirst({ where: { id: templateId, userId }, select: { rawText: true, title: true, normTitle: true } });
+      const title = line && normTitleOf(line.title) === line.normTitle ? noteTitleOf(line.rawText, line.title) : null;
+      await prisma.taskTemplate.update({ where: { id: templateId }, data: { kind: "IDEA_DRAFT", inbox: true, ...(title ? { title, normTitle: normTitleOf(title) } : {}) } });
       invalidate("life", "activity");
-      return ok({ href: `/add?draft=${encodeURIComponent(templateId)}`, effect: "immediate", effectiveDay: null });
+      return ok({ href: `/library/${encodeURIComponent(templateId)}`, effect: "immediate", effectiveDay: null });
+    }
     default:
       return fail("Unknown choice.");
   }
@@ -3942,7 +3978,7 @@ export async function clarifyInboxCore(
   return ok({ href: null, effect: "immediate", effectiveDay: null, ...(mustNote ? { mustNote } : {}) });
 }
 
-/** What a clarify did: where to go next (an idea draft's Add page), and whether a drop was deferred (M2: a must's archive waits 7 days). */
+/** What a clarify did: where to go next (a note's Library page), and whether a drop was deferred (M2: a must's archive waits 7 days). */
 export interface ClarifyOutcome {
   href: string | null;
   effect: "immediate" | "deferred";

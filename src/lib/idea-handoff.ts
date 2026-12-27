@@ -76,11 +76,11 @@ export interface HandoffEnv {
 }
 
 /**
- * The sheet's line is capped at 500 characters (MAX_CAPTURE_CHARS), so a
- * handoff field longer than this was not written by the sheet: it is cut on
- * write and read as malformed.
+ * A note is capped at 4,000 characters (note-card NOTE_MAX_CHARS) plus its
+ * prefix, so a handoff field longer than this was not written by the sheet:
+ * it is cut on write and read as malformed.
  */
-const HANDOFF_FIELD_MAX = 2_000;
+const HANDOFF_FIELD_MAX = 4_200;
 /** A handoff stamped further in the future than this (clock skew aside) is malformed. */
 const HANDOFF_SKEW_MS = 60_000;
 

@@ -1,28 +1,25 @@
 @layer theme, base, components, art, effects, utilities;
-/* ═══ QUICK CAPTURE (redesign "Sigil & Slate"; capture improvement, lane B) ═══
-   The one-line capture sheet (components/capture/QuickCapture.tsx),
-   portalled to <body> under [data-capture-ui]. Built on the kit: the scrim
-   is the kit's `.scrim.show`, the chips are the kit's quiet `.chip` and
-   40 px `.chip.btn-chip`, the buttons are `.btn`, the toast is the app's
-   one ToastDock. Only placement and the sheet's own furniture live here.
+/* ═══ CAPTURE (redesign "Calm", docs/second-brain/calm.html, Record) ═══════
+   The capture sheet (components/capture/QuickCapture.tsx), portalled to
+   <body> under [data-capture-ui]. One large text on the sheet itself, one
+   full-width button, one quiet line saying what happens next, and the last
+   thing saved with its Undo. No outlines and no boxes: a fill marks only
+   what can be pressed. The scrim is the kit's `.scrim.show`, the toast is
+   the app's one ToastDock.
 
-   Two layouts (data-layout):
-   - "pinned": under 600 px, and any coarse-pointer sheet. A column pinned
-     to the top of the keyboard (--kb): a one-row header, then a scroll
-     region (the 'Added here' list, the status, unsent lines, the parse
-     chips in one sideways row, the warning, Feeds) that takes all the
-     growth and sits on the line, then a fixed region (the insert or
-     suggestion row, the line with its primary button beside it, one foot
-     row). The line wraps and grows to three rows; nothing below it changes
-     height, so it never moves while chips appear (the Fold's cover screen,
-     keyboard up: the grabber and the hint step aside for the keys).
-   - "panel": a fine pointer from 600 — the centred 560 panel in the
-     mockup's order (line, chips, buttons).
+   One column for every screen: the text, a region that scrolls (parse
+   chips, a paste, unsent lines), then a fixed region (grammar row, the next
+   line, the button, the other choice, the last save). When room runs out
+   the text gives way first and scrolls, then the region; the button never
+   leaves the thumb. Two layouts (data-layout):
+   - "pinned": under 600 px, and any coarse-pointer sheet. It sits on the
+     keyboard (--kb).
+   - "panel": a fine pointer from 600: the centred 600 px panel.
 
    Layers: above any other sheet (a capture can open over the inbox), below
    the fx layer and the ceremony. Motion: one short rise on open (transform
    and opacity only); Calm keeps the fade, Still shows it in place.
-   Touch targets: every control here is at least 40 px (buttons 44).
+   Touch targets: 44 px.
    ═══════════════════════════════════════════════════════════════════════ */
 @layer components {
 
@@ -34,6 +31,8 @@
 .scrim.capture-backdrop { z-index: calc(var(--z-sheet) + 2); }
 
 .capture-sheet {
+  /* The side margin; the sideways rows run to the sheet's edge through it. */
+  --side: 24px;
   position: fixed;
   z-index: calc(var(--z-sheet) + 3);
   left: 0;
@@ -41,75 +40,69 @@
   bottom: var(--kb, 0px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
   max-height: calc(100vh - var(--kb, 0px) - 16px);
   max-height: calc(100dvh - var(--kb, 0px) - 16px);
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
-  padding: 8px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: 12px max(var(--side), env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(var(--side), env(safe-area-inset-left));
   background: var(--overlay);
   color: var(--ink-0);
-  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-  border-top: 1px solid var(--line-2);
+  border-radius: 32px 32px 0 0;
   box-shadow: var(--shadow-pop);
+  font: 400 16px/24px var(--font-ui);
   animation: capture-rise var(--t-base) var(--ease-out) 1;
 }
 /* The keyboard is up: the home-indicator inset is under the keys, not here. */
-.capture-sheet[data-kb="1"] { padding-bottom: 12px; }
+.capture-sheet[data-kb="1"] { padding-bottom: 8px; }
 .capture-sheet > .grabber { flex: none; margin-bottom: 0; }
-.capture-sheet > .sheet-h { flex: none; }
-
-/* Pinned: only the region above the line scrolls; the line and its buttons stay put. */
-.capture-sheet[data-layout="pinned"] { gap: 0; overflow: hidden; }
-.capture-sheet[data-layout="pinned"] > .grabber { margin-bottom: 4px; }
-/* The header is one 40 px row, its title an eyebrow: the room goes to the line. */
-.capture-sheet[data-layout="pinned"] > .sheet-h { align-items: center; min-height: 40px; }
-.capture-sheet[data-layout="pinned"] > .sheet-h h2 {
-  font: 600 12px/16px var(--font-ui);
-  letter-spacing: .11em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
 .capture-sheet[data-layout="pinned"][data-kb="1"] { padding-top: 4px; }
 .capture-sheet[data-layout="pinned"][data-kb="1"] > .grabber { display: none; }
+
+/* The close button, and 'Editing “Gym legs” · Cancel' while an edit is open. */
+.capture-head { flex: none; display: flex; align-items: center; gap: 12px; min-height: 44px; margin-right: -12px; }
+.capture-close { margin-left: auto; }
+.capture-editing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+.capture-editing-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .capture-scroll {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
+  margin: 0 calc(-1 * var(--side));
+  padding: 0 var(--side);
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-top: 10px;
+  gap: 16px;
 }
-/* What the scroll region holds sits on the line, never at the top of an empty region. */
-.capture-scroll > :first-child { margin-top: auto; }
-.capture-fixed {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 10px;
-}
-
-@media (max-width: 599px) {
-  /* The cover screen has no room for the subtitle; the dialog keeps it as its description. */
-  .capture-sheet .sheet-h .sub { display: none; }
-}
+.capture-scroll > :first-child { margin-top: 12px; }
+.capture-fixed { flex: none; display: flex; flex-direction: column; padding-top: 8px; }
 
 @media (min-width: 600px) {
   .capture-sheet {
-    top: 14vh;
+    --side: 32px;
+    top: 12vh;
     bottom: auto;
     margin: 0 auto;
-    width: min(560px, calc(100vw - 32px));
-    max-height: 72vh;
-    padding: 20px;
-    border-radius: var(--r-sheet);
-    border: 1px solid var(--line-2);
+    width: min(600px, calc(100vw - 32px));
+    max-height: 76vh;
+    padding: 16px var(--side) 20px;
+    border-radius: 32px;
   }
   .capture-sheet .grabber { display: none; }
-  /* The unfolded Fold with its keyboard up: still the 560 panel, sitting on the keys. */
+  .capture-sheet[data-layout="panel"] .capture-head { margin-right: -18px; }
+  /* The unfolded Fold with its keyboard up: still the panel, sitting on the keys. */
   .capture-sheet[data-kb="1"] {
     top: auto;
     bottom: calc(var(--kb, 0px) + 12px);
@@ -118,59 +111,44 @@
   }
 }
 
-.capture-count { flex: none; align-self: center; }
-
-/* ── The line: 52 px, 16 px text (no zoom on phones) ───────────────────
-   A one-row textarea that wraps a long line and grows with it (the sheet
-   sets its height), up to three rows on a phone and five on the panel. */
-.capture-form { margin: 0; }
+/* ── The words ─────────────────────────────────────────────────────────
+   Straight on the sheet: large and light while they are few, 17 px once
+   they are many (never under 16: a phone would zoom). The sheet sets the
+   height; the form shrinks before anything else and the text scrolls. */
+.capture-form { flex: 0 1000 auto; min-height: 76px; margin: 0; display: flex; flex-direction: column; }
 .capture-input {
   display: block;
+  flex: 0 1 auto;
   width: 100%;
-  min-height: 52px;
-  max-height: 96px;
+  min-height: 76px;
   margin: 0;
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid var(--line-ctl);
-  background: var(--sunken);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--ink-0);
-  font: 400 16px/22px var(--font-ui);
+  font: 350 28px/38px var(--font-ui);
+  letter-spacing: -.012em;
   resize: none;
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
-.capture-sheet[data-layout="panel"] .capture-input { max-height: 140px; }
-/* Pinned: the primary button beside the line, its height, under the thumb. */
-.capture-line { display: flex; align-items: flex-end; gap: 8px; }
-.capture-line > .capture-form { flex: 1 1 auto; min-width: 0; }
-.capture-line > .capture-save {
-  flex: none;
-  min-width: 72px;
-  max-width: 136px;
-  min-height: 52px;
-  padding: 0 16px;
-  border-radius: 14px;
-  white-space: nowrap;
+.capture-input[data-size="m"] { font-size: 22px; line-height: 31px; letter-spacing: -.006em; }
+.capture-input[data-size="s"] { font-weight: 400; font-size: 17px; line-height: 26px; letter-spacing: 0; }
+.capture-input::placeholder { color: var(--ink-2); opacity: 1; }
+/* The caret is the focus mark: this is the one field, and it opens focused. */
+.capture-input:focus-visible { outline: none; }
+@media (max-width: 379px) {
+  .capture-input[data-size="l"] { font-size: 26px; line-height: 35px; }
 }
-.capture-input::placeholder { color: var(--ink-2); }
-.capture-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-
-/* 'Editing “Gym legs” · Cancel', above the line while an edit is open. */
-.capture-editing {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 40px;
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--ink-1);
+@media (min-height: 700px) {
+  .capture-sheet:not([data-kb="1"]):not([data-paste="1"]) .capture-input { min-height: 190px; }
 }
-.capture-editing-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A pasted list takes the place of the words; the field stays for the keys (Enter adds the lines). */
+.capture-sheet[data-paste="1"] .capture-form { min-height: 26px; margin-top: -26px; }
+.capture-sheet[data-paste="1"] .capture-input { min-height: 26px; max-height: 78px; }
 
-/* ── The insert row (and the suggestions that share its slot) ─────────────
-   One row of 40 px quiet chips that scrolls sideways and never wraps, so it
+/* ── The grammar row (and the suggestions that share its slot) ────────────
+   One row of 44 px plain words that scrolls sideways and never wraps, so it
    is always one row tall; a ▾ chip swaps the row for its options. The
    scrollbar is hidden, so an edge with chips past it fades (InsertRow sets
    data-fade while the row overflows). */
@@ -178,10 +156,10 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  margin: 0;
-  padding: 0;
+  gap: 0;
+  min-height: 44px;
+  margin: 0 calc(-1 * var(--side));
+  padding: 0 calc(var(--side) - 10px);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -200,26 +178,32 @@
   -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
   mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
-/* 40 px wide at the least (the icon-only back chip), its content centred. */
-.capture-ins { flex: none; min-width: 40px; max-width: 240px; justify-content: center; text-transform: none; }
-.capture-ins:disabled { cursor: default; color: var(--ink-2); }
-.capture-ins-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.capture-ins svg.i.capture-ins-chev { width: 12px; height: 12px; transform: rotate(90deg); color: var(--ink-2); }
-.capture-ins-eyebrow {
-  flex: none;
-  font: 600 12px/16px var(--font-ui);
-  letter-spacing: .11em;
-  text-transform: uppercase;
-  color: var(--ink-2);
+/* 44 px wide at the least (the icon-only back chip), its content centred. */
+.capture-ins { flex: none; min-width: 44px; max-width: 240px; justify-content: center; }
+.chip.btn-chip.capture-ins {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  font: 400 15px/20px var(--font-ui);
+  color: var(--ink-1);
 }
+.chip.btn-chip.capture-ins:hover:not(:disabled) { color: var(--ink-0); background: var(--tonal); }
+/* Inside the row: it scrolls, so an outer ring would be cut. */
+.chip.btn-chip.capture-ins:focus-visible { outline-offset: -2px; }
+.chip.btn-chip.capture-ins:disabled { cursor: default; color: var(--ink-2); }
+.capture-ins-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capture-ins svg.i.capture-ins-chev { width: 12px; height: 12px; transform: rotate(90deg); color: var(--ink-2); }
+.capture-ins-eyebrow { flex: none; padding: 0 6px 0 10px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
 /* The Fold's cover screen: the ▾ glyphs go (aria-expanded still says it is a menu), so more chips fit. */
 @media (max-width: 399px) {
   .capture-ins svg.i.capture-ins-chev { display: none; }
 }
 
-/* An idea line keeps the player's word hints in this slot, in flow and with
-   their height reserved: the strip never floats over the keys here. */
-.capture-hints { min-height: 46px; }
+/* A note keeps the player's word hints in this slot, in flow and with their
+   height reserved: the strip never floats over the keys here. */
+.capture-hints { min-height: 44px; }
 .capture-sheet .wc-bar,
 .capture-sheet .wc-bar:not([data-floating]) { margin: 0; }
 .capture-sheet .wc-bar[data-floating="1"] {
@@ -230,28 +214,44 @@
   box-shadow: none;
 }
 
-/* ── Parse chips: one dialect, all quiet ──────────────────────────────── */
+/* ── Parse chips: quiet pills, each one tap from plain text again ───────── */
 .capture-chips { display: flex; flex-direction: column; gap: 8px; }
+.capture-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  list-style: none;
+  margin: 0 -4px;
+  padding: 0;
+}
 /* Pinned: one sideways row (the chips never stack up over a short sheet). */
 .capture-sheet[data-layout="pinned"] .capture-chip-row {
   flex-wrap: nowrap;
+  margin: 0 calc(-1 * var(--side));
+  padding: 0 calc(var(--side) - 4px);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 .capture-sheet[data-layout="pinned"] .capture-chip-row::-webkit-scrollbar { display: none; }
 .capture-sheet[data-layout="pinned"] .capture-chip-row > li { flex: none; max-width: 80%; }
-.capture-chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* A 36 px pill inside a 44 px target. The chips echo the user's own words, so they keep their case. */
+.chip.capture-chip {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 4px solid transparent;
+  border-radius: 22px;
+  background: var(--tonal) padding-box;
+  font: 400 14px/20px var(--font-ui);
+  color: var(--ink-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-/* The chips echo the player's own words and durations, so they keep their case. */
-.capture-chip { text-transform: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.capture-chip[data-warn="1"] { border-style: dashed; }
+.chip.btn-chip.capture-chip:hover { background: var(--tonal-hi) padding-box; color: var(--ink-0); }
+.chip.btn-chip.capture-chip[aria-pressed="true"] { background: var(--ink-0) padding-box; color: var(--page); }
+/* Not taken as typed: said by a dashed underline, never by colour alone. */
+.capture-chip[data-warn="1"] { text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .capture-chip svg.i { width: 14px; height: 14px; }
 .capture-chip .capture-chip-x { width: 12px; height: 12px; color: var(--ink-2); margin-left: 2px; }
 button.capture-chip:hover .capture-chip-x,
@@ -264,20 +264,27 @@ button.capture-chip:focus-visible .capture-chip-x { color: var(--ink-0); }
 .capture-ticks .capture-ticks-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 'Must' is told apart by shape: the ink diamond of the Must lane. */
 .capture-must { width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid currentColor; border-radius: 1.5px; flex: none; }
-.capture-grade { color: var(--ink-1); cursor: default; min-height: 40px; }
-button.capture-grade { cursor: pointer; }
+/* The size and price: words, not a button's fill (a tap still opens what it feeds). */
+.chip.capture-chip.capture-grade,
+.chip.btn-chip.capture-chip.capture-grade { background: none; padding: 0; color: var(--ink-2); cursor: default; }
+.capture-chip-row > li + li > .capture-grade { margin-left: 6px; }
+button.chip.btn-chip.capture-chip.capture-grade { cursor: pointer; }
+button.chip.btn-chip.capture-chip.capture-grade:hover { color: var(--ink-0); }
 
 /* A Must with no day: the line, then the four ways to give it one. */
-.capture-warning { display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 18px; color: var(--ink-0); }
+.capture-warning { display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 22px; color: var(--ink-0); }
 .capture-warning p { margin: 0; }
 .capture-fixes {
   display: flex;
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--side));
+  padding: 0 var(--side);
   overflow-x: auto;
   scrollbar-width: none;
 }
 .capture-fixes::-webkit-scrollbar { display: none; }
+.capture-fixes .chip.btn-chip.capture-ins { background: var(--tonal); color: var(--ink-0); padding: 0 14px; }
 
 .capture-feeds {
   display: flex;
@@ -285,89 +292,108 @@ button.capture-grade { cursor: pointer; }
   align-items: baseline;
   gap: 4px 12px;
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--ink-1);
 }
-.capture-grade-basis { font-size: 12px; color: var(--ink-2); }
+.capture-grade-basis { color: var(--ink-2); }
 
-.capture-note { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink-2); }
-.capture-error { margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-0); }
+.capture-note { margin: 0; padding-bottom: 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.capture-error { margin: 0; padding-bottom: 8px; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--ink-0); }
 
-/* ── Actions ──────────────────────────────────────────────────────────── */
-.capture-acts { display: flex; gap: 8px; }
-.capture-acts .capture-save { flex: 1; }
-/* The rows' quiet buttons (Edit, Undo, Retry, Dismiss): 40 px. */
-.btn.capture-row-btn { min-height: 40px; padding: 0 10px; }
+/* ── What happens next, and the one action ────────────────────────────── */
+.capture-next { min-height: 20px; margin: 4px 0 16px; font-size: 14px; line-height: 20px; color: var(--ink-2); text-wrap: pretty; }
+.btn.capture-save { width: 100%; min-height: 56px; border-radius: 28px; font-size: 18px; }
+.capture-sheet[data-kb="1"] .btn.capture-save { min-height: 52px; }
+.capture-sheet[data-kb="1"] .capture-next { margin-bottom: 8px; }
+/* Every other choice is plain text with a 44 px target. */
+.btn.capture-row-btn { min-height: 44px; padding: 0 4px; font: 400 16px/22px var(--font-ui); color: var(--ink-1); }
+.btn.capture-row-btn:hover:not(:disabled) { color: var(--ink-0); }
+.btn.capture-row-btn.strong,
+.capture-text.strong { font-weight: 600; color: var(--ink-0); }
+.capture-text { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; font: 400 15px/20px var(--font-ui); color: var(--ink-1); cursor: pointer; }
+.capture-foot-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
+  min-height: 44px;
+  margin: 6px -4px 0;
+}
+.capture-foot-row:not(:has(> :not(.sr-only))) { min-height: 0; margin-top: 0; }
+.capture-keys { flex: 1 1 auto; min-width: 0; padding: 0 4px; font-size: 14px; line-height: 20px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capture-idea-link { margin-left: auto; }
+.capture-legend { margin: 0 0 8px; font-size: 13px; line-height: 20px; color: var(--ink-2); text-wrap: pretty; }
 
-/* ── 'Added here' and the paste preview ───────────────────────────────── */
-.capture-added { display: flex; flex-direction: column; gap: 4px; }
-.capture-added-h { margin: 0; }
+/* ── The last thing saved, with its Undo ──────────────────────────────── */
+.capture-added { display: flex; flex-direction: column; margin-top: 4px; }
+.capture-added-list {
+  max-height: 34vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .capture-added-list,
 .capture-paste-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .capture-added-row,
 .capture-paste-row {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  padding: 2px 2px 2px 12px;
-  border-radius: 12px;
-  background: var(--sunken);
-  border: 1px solid var(--line-1);
+  gap: 12px;
+  min-height: 52px;
 }
-.capture-added-row[data-removed="1"] { background: transparent; }
-.capture-added-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.capture-added-title { font: 600 14px/18px var(--font-ui); color: var(--ink-0); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.capture-added-meta { font-size: 12px; line-height: 16px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capture-added-ok { flex: none; width: 20px; height: 20px; color: var(--kept); }
+.capture-added-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.capture-added-title { font: 400 16px/22px var(--font-ui); color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capture-paste-row .capture-added-title { color: var(--ink-0); }
+.capture-added-meta { font-size: 14px; line-height: 20px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .capture-added-gone { color: var(--ink-1); }
-.capture-added-acts { flex: none; display: flex; }
-.capture-added-more { align-self: flex-start; }
-.capture-paste { display: flex; flex-direction: column; gap: 8px; }
+.capture-added-acts { flex: none; display: flex; gap: 12px; }
+.capture-added-more { align-self: flex-start; margin-left: -4px; }
+
+/* ── A pasted list ────────────────────────────────────────────────────── */
+.capture-paste { display: flex; flex-direction: column; gap: 4px; }
+.capture-paste-row { gap: 8px; margin-right: -12px; }
 /* P6 review: a pasted done-now line's 'As a new task' toggle (pressed: the kit's inverted chip), a 44 px target. */
 .chip.btn-chip.capture-paste-new { flex: none; min-height: 44px; }
-.capture-paste-h { margin: 0; font: 600 15px/20px var(--font-ui); color: var(--ink-0); }
+.capture-paste-h { margin: 0; font: 300 30px/38px var(--font-ui); letter-spacing: -.018em; color: var(--ink-0); }
 
 /* Lines not confirmed yet: waiting to retry on their own, or failed with the server's reason. */
+.capture-unsent { display: flex; flex-direction: column; align-items: flex-start; }
 .capture-failed {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.capture-failed li {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--sunken);
-  border: 1px solid var(--line-ctl);
+.capture-failed li { display: flex; flex-direction: column; }
+.capture-failed-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--ink-0);
+  overflow-wrap: anywhere;
 }
-.capture-failed-text { font-size: 14px; color: var(--ink-0); overflow-wrap: anywhere; }
-.capture-failed-error { font-size: 13px; color: var(--ink-2); }
-.capture-failed-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.capture-failed-error { font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.capture-failed-actions { display: flex; flex-wrap: wrap; gap: 0 16px; margin-left: -4px; }
 
-/* The save toast, while the sheet is open: a status line inside it. */
-.capture-status {
-  padding: 4px 4px 4px 12px;
-  border-radius: 12px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-1);
-  background: var(--sunken);
-  border: 1px solid var(--line-2);
-}
-.capture-status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* What a save said when it has more to say than its row does. */
+.capture-status { padding: 8px 0; font-size: 15px; line-height: 22px; color: var(--ink-1); }
+.capture-status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .capture-status-head { color: var(--ink-0); font-weight: 600; }
 
 /* 'Gym legs → Habits · next Mon · ≈ 21 · Edit', in the sheet and in the dock.
@@ -375,36 +401,19 @@ button.capture-grade { cursor: pointer; }
 .capture-toast-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
 .capture-toast-sep { color: var(--ink-2); font-weight: 400; }
 .capture-toast-title { color: var(--ink-0); font-weight: 600; }
-.capture-toast-act { font-weight: 600; }
+/* Edit and Open are one group, so a long title never leaves one of them alone. */
+.capture-toast-acts { display: inline-flex; gap: 16px; margin-left: -4px; }
+.capture-toast-act { display: inline-flex; align-items: center; font-weight: 600; color: var(--ink-0); text-decoration: none; }
+.capture-toast-act:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-/* ── Footer: one line of hint, and the full idea form ─────────────────── */
-.capture-foot { display: flex; flex-direction: column; gap: 4px; }
-.capture-legend {
-  margin: 0;
-  font: 500 12px/1.6 var(--font-mono);
-  color: var(--ink-2);
-  white-space: nowrap;
+/* A note in the inbox (today/InboxSheet.tsx): three lines at most; its Library page shows all of it. */
+.today-inbox-item .n b.today-inbox-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: pre-line;
 }
-.capture-foot-row {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 40px;
-  font-size: 13px;
-  color: var(--ink-2);
-}
-.capture-keys { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.capture-foot-row > .capture-row-btn { flex: none; }
-/* The keyboard is up: the hint steps aside (the dialog still describes it), and an empty foot row goes. */
-.capture-sheet[data-layout="pinned"][data-kb="1"] .capture-keys { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.capture-sheet[data-layout="pinned"][data-kb="1"] .capture-foot-row { justify-content: flex-end; }
-.capture-sheet[data-layout="pinned"][data-kb="1"] .capture-foot-row:not(:has(> :not(.capture-keys))) { min-height: 0; }
-.capture-idea-link { flex: none; }
 
 /* ── The + button's dot: lines waiting to save (QuickCapture sets the
    attribute; each capture button is described by #capture-unsent). Static. */
@@ -419,7 +428,7 @@ html[data-capture-unsent] :is(.tab-plus, .r-plus, .sb-capture)::after {
   box-shadow: 0 0 0 2px var(--bar);
   pointer-events: none;
 }
-html[data-capture-unsent] .tab-plus::after { top: 4px; right: calc(50% - 32px); }
+html[data-capture-unsent] .tab-plus::after { top: 4px; right: calc(50% - 24px); }
 html[data-capture-unsent] .r-plus::after { top: 2px; right: 8px; }
 html[data-capture-unsent] .sb-capture::after { top: -3px; right: -3px; }
 

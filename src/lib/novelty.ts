@@ -7,6 +7,7 @@ import {
   decodeStringArray,
   decodeNumericAnswer,
 } from "./idea-payload";
+import { NEGATORS, contradicts } from "./opposites";
 import { SIMILARITY_MERGE_MIN } from "./xp";
 
 /**
@@ -96,7 +97,9 @@ export function cardTextFromStored(type: QuestionType, question: string, answer:
 
 /**
  * Function words, dropped before comparing. Deliberately excludes every
- * negator: "not" is the one small word whose presence reverses a claim.
+ * negator (opposites.ts): "not" is the one small word whose presence
+ * reverses a claim. "up"/"down" and the like are dropped here and read by
+ * contradicts instead.
  */
 const STOP = new Set(
   (
@@ -107,12 +110,6 @@ const STOP = new Set(
     "below up down out off again further once here called known named following give name list state explain describe " +
     "define definition true correct answer question refer refers mean means meaning term example e g ie eg etc because since"
   ).split(" ")
-);
-
-const NEGATORS = new Set(
-  "not no never none nobody nothing neither nor cannot cant dont doesnt didnt isnt arent wasnt werent wont wouldnt shouldnt couldnt without lacks lack absent".split(
-    " "
-  )
 );
 
 /** Lower case, accents off, contractions closed ("don't" → "dont"), thousands separators out, punctuation to spaces. */
@@ -317,6 +314,8 @@ function answerRelation(c: CardText, m: CardText, rc: Reading, rm: Reading): Ans
     if (c.sequence && m.sequence && c.sequence.map(normalise).join("|") !== m.sequence.map(normalise).join("|")) return "differ";
     return "same";
   }
+  // 'They go down' and 'They go up' read alike once the function words are out.
+  if (contradicts(c.answer, m.answer)) return "differ";
   if (rc.numbers.length && rm.numbers.length && !sameNumbers(rc.numbers, rm.numbers)) return "differ";
   if (c.sequence && m.sequence && jaccard(rc.terms, rm.terms) === 1) {
     return c.sequence.map(normalise).join("|") === m.sequence.map(normalise).join("|") ? "same" : "differ";

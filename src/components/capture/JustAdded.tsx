@@ -1,14 +1,14 @@
 "use client";
 
 import type { Ref } from "react";
-import { CurrencyGlyph } from "@/components/ui/Icon";
+import { CurrencyGlyph, Icon } from "@/components/ui/Icon";
 import { TICK_TAKEN_BACK, addedRowCopy, visibleAdded, type AddedEntry } from "./capture-ui";
 
 /**
  * 'Added here' (capture.md P1 burst capture): what this sheet saved in the
  * last ten minutes, newest first — title, where it went, the ≈ price — with
- * a quiet Edit and Undo on each row. Three rows show under 600 px and five
- * from 600; the rest wait behind '+N more'. An undone row reads 'Removed ·
+ * Edit and Undo on each row. The last one shows under 600 px and three
+ * from 600; the rest wait behind 'N more'. An undone row reads 'Removed ·
  * <title>' for a few seconds, then goes. The list lives in memory for the
  * page's life (QuickCapture's addedReducer), so it is still here when the
  * sheet opens again; rows leave at ten minutes, when Edit and Undo would no
@@ -41,9 +41,9 @@ export function JustAdded({ entries, wide, showAll, onShowAll, onEdit, onUndo, b
   const { shown, more } = visibleAdded(entries, wide, showAll);
   return (
     <section ref={listRef} className="capture-added" aria-labelledby="capture-added-h">
-      <p className="t-eyebrow capture-added-h" id="capture-added-h">
+      <h3 className="sr-only" id="capture-added-h">
         Added here
-      </p>
+      </h3>
       <ul className="capture-added-list" id="capture-added-list">
         {shown.map((e) => {
           if (e.removedAt !== undefined) {
@@ -62,6 +62,7 @@ export function JustAdded({ entries, wide, showAll, onShowAll, onEdit, onUndo, b
           const pending = busy.has(e.item.id) || lock !== null;
           return (
             <li key={e.key} className="capture-added-row" data-locked={lock ? "1" : undefined}>
+              <Icon name="check" className="capture-added-ok" />
               <span className="capture-added-main">
                 <span className="capture-added-title">{row.title}</span>
                 {lock ? (
@@ -84,12 +85,12 @@ export function JustAdded({ entries, wide, showAll, onShowAll, onEdit, onUndo, b
               </span>
               <span className="capture-added-acts">
                 {!e.item.weight && !e.item.ticked && (
-                  <button type="button" className="btn btn-quiet capture-row-btn" onClick={() => onEdit(e)} disabled={pending} aria-label={`Edit ${row.title}`}>
+                  <button type="button" className="btn capture-row-btn" onClick={() => onEdit(e)} disabled={pending} aria-label={`Edit ${row.title}`}>
                     Edit
                   </button>
                 )}
                 {(!e.item.weight || e.item.weight.undoable) && !e.item.ticked?.earlier && (
-                  <button type="button" className="btn btn-quiet capture-row-btn" onClick={() => onUndo(e)} disabled={pending} aria-label={e.item.ticked ? `Undo the tick of ${row.title}` : `Undo ${row.title}`}>
+                  <button type="button" className="btn capture-row-btn strong" onClick={() => onUndo(e)} disabled={pending} aria-label={e.item.ticked ? `Undo the tick of ${row.title}` : `Undo ${row.title}`}>
                     Undo
                   </button>
                 )}
@@ -99,8 +100,8 @@ export function JustAdded({ entries, wide, showAll, onShowAll, onEdit, onUndo, b
         })}
       </ul>
       {more > 0 && (
-        <button type="button" className="btn btn-quiet capture-row-btn capture-added-more" aria-expanded="false" aria-controls="capture-added-list" onClick={onShowAll}>
-          +{more} more
+        <button type="button" className="btn capture-row-btn capture-added-more" aria-expanded="false" aria-controls="capture-added-list" onClick={onShowAll}>
+          {more} more
         </button>
       )}
     </section>

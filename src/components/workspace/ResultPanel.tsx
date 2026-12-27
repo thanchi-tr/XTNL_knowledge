@@ -4,10 +4,11 @@
  * The result panel (redesign › Study › Review › Result panel).
  *
  * Correct: the true fact (review-facts.ts, never a random affirmation), the
- * exact payout "+6.4 review pts · +0.6 MP", its formula in mono
- * ("2.36 base × 1.15 combo × 1.20 yield = 3.26"), the domain meter growing
- * from its old value to its new one in the currency that fed it, any Seal
- * inline (L3's <SealCard inline announce/>: no button of its own; it marks
+ * stored answer and its why, what the nightly job had taken and this gave
+ * back, then what it paid as one line that opens: its formula in mono
+ * ("2.36 base × 1.15 combo × 1.20 yield = 3.26"), the combo, and the domain
+ * meter growing from its old value to its new one. Any Seal is inline
+ * (L3's <SealCard inline announce/>: no button of its own; it marks
  * the moment seen when it mounts, so it never replays as a docked Seal on
  * the next load or the other device, and — because a Seal merged into the
  * run skips the queue's presenter — it plays its own sound, haptic and
@@ -24,7 +25,7 @@
  *
  * Portalled to <body>: a fixed layer never renders inside <main>.
  */
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { SealCard } from "@/components/celebrate/SealCard";
 import { Amount } from "@/components/ui/Amount";
@@ -38,7 +39,8 @@ import { formatAmount, formatNumber } from "@/components/ui/format";
 import type { SubmitReviewResult } from "@/app/actions/review";
 import { medallionMaterial } from "@/lib/materials";
 import { play } from "@/lib/motion";
-import { formulaOf, overrideLineOf, sealsOf, type RunCard } from "./review-model";
+import { backWhyOf } from "./card-back";
+import { comboView, formulaOf, overrideLineOf, sealsOf, type RunCard } from "./review-model";
 
 export const AUTO_ADVANCE_MS = 1800;
 /** The formats a miss can be counted as right on by hand (srs.ts OVERRIDE_TYPES: the typed answers, whose checker matches words or form). */
@@ -56,8 +58,6 @@ interface Props {
   /** On a miss: when the card comes back (review-model missLineOf). */
   missLine?: string | null;
   onNext: () => void;
-  /** Where the "+N" token takes off from (the runner flies it to the session tally). */
-  payRef?: RefObject<HTMLSpanElement | null>;
   /**
    * "I was right": the reviewer overrides the checker on a typed answer it marked wrong (OVERRIDABLE; overrideReview).
    * Absent: not offered. `overriding` while it is on its way; `overrideError` when it was refused.
@@ -69,7 +69,7 @@ interface Props {
 
 const noSubscribe = () => () => undefined;
 
-export function ResultPanel({ open, card: cardNow, result: resultNow, answer: answerNow, autoAdvance, isLast, missLine: missLineNow = null, onNext, payRef, onOverride, overriding = false, overrideError = null }: Props) {
+export function ResultPanel({ open, card: cardNow, result: resultNow, answer: answerNow, autoAdvance, isLast, missLine: missLineNow = null, onNext, onOverride, overriding = false, overrideError = null }: Props) {
   // The portal exists only in the browser; false on the server and during hydration, so the two agree.
   const isClient = useSyncExternalStore(noSubscribe, () => true, () => false);
   // While the panel slides away, it keeps showing the result it slid in with.
@@ -110,6 +110,9 @@ export function ResultPanel({ open, card: cardNow, result: resultNow, answer: an
 
   if (!isClient) return null;
 
+  const why = result ? backWhyOf(result.explanation, [result.expected]) : null;
+  const given = advanced?.restored ?? 0;
+  const combo = result ? comboView(result.combo.next, result.combo.cap, "answered") : null;
   const nextLabel = isLast ? "See the recap" : result?.correct ? "Next card" : "Continue";
 
   return createPortal(
@@ -136,29 +139,43 @@ export function ResultPanel({ open, card: cardNow, result: resultNow, answer: an
                   {result.trueFact.detail && <p>{result.trueFact.detail}</p>}
                 </div>
               </div>
+              <div className="rv-right">
+                <span>The answer</span>
+                <b>{result.expected}</b>
+                {why && <p>{why}</p>}
+              </div>
+              {given > 0 && (
+                <p className="rv-judged">
+                  {given} level{given === 1 ? "" : "s"} given back: you still knew it.
+                </p>
+              )}
               {result.judged && (
                 <p className="t-meta ink-1 rv-judged">
                   Accepted on meaning{result.judged.reason ? `: ${result.judged.reason}` : "."}
                 </p>
               )}
               {advanced && (
-                // Why the level rose or held (srs.ts ReviewRise): "Level up: L9", "1 of 2 clean recalls for L9", "Level held: …".
-                <p className={cx("t-meta rv-judged", advanced.rise.kind === "up" ? "ink-0" : "ink-1")} data-rise={advanced.rise.kind}>
-                  {advanced.rise.line}
-                </p>
-              )}
-              {advanced && (
                 <>
-                  <div className="rv-pay">
-                    <span className="big" ref={payRef}>
+                  <details className="rv-pay">
+                    <summary>
                       <CurrencyGlyph kind="pts" />
                       <b>{formatAmount(advanced.pointsAwarded)}</b>
-                      <span className="t-meta">review pts</span>
-                    </span>
+                      <span>review pts</span>
+                      <Icon name="chev" size={16} />
+                    </summary>
+                    {/* Why the level rose or held (srs.ts ReviewRise): "Level up: L9", "1 of 2 clean recalls for L9", "Level held: …". */}
+                    <p className={cx("t-meta rv-judged", advanced.rise.kind === "up" ? "ink-0" : "ink-1")} data-rise={advanced.rise.kind}>
+                      {advanced.rise.line}
+                    </p>
+                    <div className="rv-formula t-mono">{formulaOf(advanced.payout)}</div>
+                    {combo && (
+                      <p className="t-meta rv-judged">
+                        Combo {combo.count} · {combo.text} {combo.when}
+                      </p>
+                    )}
                     {advanced.masteryMinted > 0 && <Amount kind="mp" value={advanced.masteryMinted} label="MP" className="ink-1" />}
-                  </div>
-                  <div className="rv-formula t-mono">{formulaOf(advanced.payout)}</div>
-                  <DomainMeter outcome={advanced} />
+                    <DomainMeter outcome={advanced} />
+                  </details>
                   {seals.map((ev) => (
                     <div key={ev.id} className="rv-seal">
                       <SealCard ev={ev} inline announce />
@@ -194,11 +211,7 @@ export function ResultPanel({ open, card: cardNow, result: resultNow, answer: an
                     Checked on meaning: {result.judged.reason}
                   </p>
                 )}
-                {result.explanation && result.explanation !== result.expected && (
-                  <p className="t-meta ink-1" style={{ marginTop: 6 }}>
-                    {result.explanation}
-                  </p>
-                )}
+                {why && <p style={{ marginTop: 6 }}>{why}</p>}
               </div>
               {/* The server's side: what the day's lapse changed, or that a retry changed nothing (review-facts.ts). */}
               {result.trueFact.detail && (

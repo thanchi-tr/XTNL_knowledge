@@ -18,7 +18,6 @@ import {
   MUST_WARNING,
   MUST_WARNING_BEFORE,
   duplicateNote,
-  ideaChipLabel,
   inboxMustNote,
   insertChipLabel,
   mustStakeLabel,
@@ -306,7 +305,7 @@ export function CaptureChips({
 
   return (
     <div className="capture-chips">
-      {(parsed.tokens.length > 0 || grade || parsed.kind === "GOAL" || parsed.kind === "IDEA_DRAFT") && (
+      {(parsed.tokens.length > 0 || grade || parsed.kind === "GOAL") && (
         <ul className="capture-chip-row" aria-label="How the line was read">
           {parsed.tokens.map((t) => {
             const words = text.slice(t.start, t.end);
@@ -408,11 +407,6 @@ export function CaptureChips({
           {parsed.kind === "GOAL" && (
             <li>
               <span className="chip capture-chip capture-grade">Pays through its steps</span>
-            </li>
-          )}
-          {parsed.kind === "IDEA_DRAFT" && (
-            <li>
-              <span className="chip capture-chip capture-grade">{ideaChipLabel(!!parsed.answer?.trim())}</span>
             </li>
           )}
         </ul>

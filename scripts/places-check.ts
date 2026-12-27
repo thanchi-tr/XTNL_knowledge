@@ -1353,7 +1353,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     const r = resolveSpec(f, s.spec);
     return r !== null && PLACES_SET.has(r);
   })).map(rel);
-  check("only Places' own files import a Places module (the shell links /places by its path; no other page, route or job reads a visit)", importers.length === 0, importers.join(", "));
+  check("only Places' own files import a Places module, but for Brain's search, which lists the visits that match (the shell links /places by its path; no other page, route or job reads a visit)", importers.join() === "src/app/actions/brain.ts", importers.join(", "));
   // The other way: Places imports nothing from the economy, directly or through anything it reaches.
   const ECON_IMPORT = new RegExp(`from\\s+["'](?:\\./|@/lib/)(?:${ECONOMY.join("|")})["']`);
   const direct = PLACES_CODE.filter((f) => ECON_IMPORT.test(read(f)));
@@ -1395,7 +1395,8 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   const hit = [...reach.files].filter((f) => f === geminiFile || direct.includes(f)).map(rel);
   const pkg = [...reach.pkgs].filter((p) => p.startsWith("@google/"));
   check("no Gemini module is reachable from Places (not gemini.ts, not any of its importers, not @google/*, not even a type)", hit.length === 0 && pkg.length === 0 && !PLACES_CODE.some((f) => /gemini/i.test(code(read(f)))), [...hit, ...pkg].join(", "));
-  eq("places.ts imports only ./life-day (pure, client-safe)", specsOf(read("src/lib/places.ts")).map((s) => s.spec), ["./life-day"]);
+  eq("places.ts imports only ./fold-text and ./life-day (pure, client-safe)", specsOf(read("src/lib/places.ts")).map((s) => s.spec), ["./fold-text", "./life-day"]);
+  eq("fold-text.ts imports nothing", specsOf(read("src/lib/fold-text.ts")).map((s) => s.spec), []);
   eq("places-server.ts imports Prisma, the client, the cache, life-day, the user and places only", specsOf(read("src/lib/places-server.ts")).map((s) => s.spec), ["@prisma/client", "./prisma", "./cache", "./life-day", "./user", "./places"]);
   eq("the actions import refresh, the user, places and places-server only", specsOf(read("src/app/actions/places.ts")).map((s) => s.spec), ["next/cache", "@/lib/user", "@/lib/places", "@/lib/places-server"]);
   const comps = filesUnder(join(ROOT, "src/components/places")).map(rel);

@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import type { Idea, Prisma } from "@prisma/client";
+import { Prisma, type Idea } from "@prisma/client";
 import { prisma } from "./prisma";
 import { invalidate } from "./cache";
 import {
@@ -32,9 +32,10 @@ import {
   IDEA_MASTERY_POINTS,
 } from "./mastery";
 import { activityOp, invalidateActivity, isDuplicateActivity, recordActivity } from "./activity";
-import { daysOverdueOf, forgetDedupeKey, forgetKeyPrefix, levelLossPoints, levelsForgotten } from "./forgetting";
+import { forgetDedupeKey, forgetKeyPrefix, levelLossPoints, levelsForgotten, levelsLossPoints } from "./forgetting";
 import { dateColumn, dayKeyOf, daysBetween, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
 import type { ActivityInput, Receipt } from "./life-types";
+import { countedDueDate, loadNightlyRuns, readNightlyRuns, reachableDays } from "./nightly-runs";
 import { getCurrentUserId } from "./user";
 import { applyReviewFatigue } from "./review-fatigue-server";
 
@@ -116,16 +117,19 @@ export function missStateData(s: MissState): { ease: number; cycleMissed: boolea
  * What a miss is (pure): "retry" when the card already lapsed this life day (a re-attempt: nothing changes), else
  * "lapse" — the day's one miss: the ease tightens (xp.ts easeAfterLapse), the cycle is marked missed, the day is
  * recorded, and failedAttempts (lapsed cycles in a row) goes up by one; "degrade" when that reaches the limit or the
- * card is past its grace (missGraceEndOf: the 72 h floor of D23 holds here too).
+ * card is past its grace (missGraceEndOf: the 72 h floor of D23 holds here too). `runs` (nightly-runs.ts) counts the
+ * lateness as the nightly job does: a day it did not run moves the grace end a day later. Null reads the calendar.
  */
 export function missKindOf(
   idea: Pick<Idea, "lapseDay" | "failedAttempts" | "graceEndsAt" | "dueDate" | "cycleMissed">,
   now: Date,
-  strikeLimit: number
+  strikeLimit: number,
+  runs: readonly Date[] | null = null
 ): "retry" | "lapse" | "degrade" {
   if (idea.lapseDay && keyOfDateColumn(idea.lapseDay) === todayKey(now)) return "retry";
   const graceEnd = missGraceEndOf(idea);
-  const pastGrace = graceEnd !== null && now > graceEnd;
+  const awayMs = countedDueDate(idea.dueDate, now, runs).getTime() - idea.dueDate.getTime();
+  const pastGrace = graceEnd !== null && now.getTime() > graceEnd.getTime() + awayMs;
   return idea.failedAttempts + 1 >= strikeLimit || pastGrace ? "degrade" : "lapse";
 }
 
@@ -306,6 +310,8 @@ export type ReviewOutcome =
       outcome: "advanced";
       previousLevel: number;
       newLevel: number;
+      /** Levels the nightly job had taken in this overdue spell that this answer gave back (absent when none; previousLevel includes them). */
+      restored?: number;
       domainLeveledUp: boolean;
       newDomainLevel: number;
       /** Actual points credited: payout.total (level base × combo × yield, plus any mastery bonus). */
@@ -369,11 +375,14 @@ function reviewEvent(ideaId: string, now: Date, xp: number, detail: string): Act
 
 /**
  * The REVIEW row's dedupeKey for an answer its caller keyed (the Android app's clientId, mobile-api-server.ts
- * handleReviewAnswer), so that answer lands once on any server instance. The web runner keys none: its rows carry no key.
+ * handleReviewAnswer; the web runner's, actions/review.ts reviewCard), so that answer lands once on any server instance.
  */
 export function reviewDedupeKey(answerKey: string): string {
   return `review:${answerKey}`;
 }
+
+/** The miss's ledger row, to write in the same transaction as the card it changes. */
+type MissRowOf = (outcome: "strike" | "degraded" | "shielded") => Prisma.PrismaPromise<unknown>;
 
 /**
  * Degradation (spec section 5): level -1 (floored at 1), yieldPoints *= 0.9
@@ -387,7 +396,7 @@ export function reviewDedupeKey(answerKey: string): string {
  * `graceExtraDays` is the GRACE_EXTENSION skill hook, applied to the grace
  * period the *newly degraded* level gets.
  */
-async function degradeIdea(idea: Idea, now: Date, graceExtraDays: number): Promise<{ newLevel: number; dueDate: Date }> {
+async function degradeIdea(idea: Idea, now: Date, graceExtraDays: number, missRow: MissRowOf): Promise<{ newLevel: number; dueDate: Date }> {
   // The day's lapse as a degrade (degradeDataOf): the ease tightens, the cycle stays missed (a right retry relearns
   // it at the new level), the day is recorded; a lost level starts its clean recalls again (cleanStreak 0).
   const data = degradeDataOf(idea, now, graceExtraDays);
@@ -395,7 +404,7 @@ async function degradeIdea(idea: Idea, now: Date, graceExtraDays: number): Promi
   // A lost level takes back what earning it paid (forgetting.ts levelLossPoints); level 1 has nothing to lose.
   const taken = newLevel < idea.level ? levelLossPoints(idea.level) : 0;
 
-  await prisma.$transaction([prisma.idea.update({ where: { id: idea.id }, data }), ...(taken > 0 ? [domainDebitOp(idea.domainId, taken)] : [])]);
+  await prisma.$transaction([prisma.idea.update({ where: { id: idea.id }, data }), missRow("degraded"), ...(taken > 0 ? [domainDebitOp(idea.domainId, taken)] : [])]);
   await recalculateLeveling(idea.domainId);
 
   return { newLevel, dueDate: data.dueDate };
@@ -419,7 +428,8 @@ async function attemptDegradation(
   now: Date,
   userId: string,
   progression: ProgressionState,
-  nextCombo: number
+  nextCombo: number,
+  missRow: MissRowOf
 ): Promise<ReviewOutcome> {
   // P28 (D24): the ward reads the emblems the full traits open, so an idle attribute's condition never costs a level.
   const anchor = await tryConsumeWardCharge(userId, progression.fullActiveSkills, now);
@@ -429,7 +439,7 @@ async function attemptDegradation(
     // The ward keeps the level; the lapse still tightens the spacing and breaks the clean recalls in a row.
     const data = wardDataOf(idea, now);
     const dueDate = data.dueDate;
-    await prisma.idea.update({ where: { id: idea.id }, data });
+    await prisma.$transaction([prisma.idea.update({ where: { id: idea.id }, data }), missRow("shielded")]);
     // Reschedules the Idea without touching points, so it never reaches
     // `recalculateLeveling` — the one write path that invalidates for us.
     // The due queue still changed, so it has to be dropped here.
@@ -437,7 +447,7 @@ async function attemptDegradation(
     return { outcome: "shielded", level: idea.level, skillName: anchor.name, nextCombo, nextDue: dueDate.toISOString(), ease };
   }
 
-  const { newLevel, dueDate } = await degradeIdea(idea, now, progression.modifiers.graceExtraDays);
+  const { newLevel, dueDate } = await degradeIdea(idea, now, progression.modifiers.graceExtraDays, missRow);
   return { outcome: "degraded", previousLevel: idea.level, newLevel, nextCombo, nextDue: dueDate.toISOString(), ease };
 }
 
@@ -445,6 +455,31 @@ async function attemptDegradation(
 export interface ReviewPreload {
   idea: ReviewIdea;
   progression: ProgressionState;
+  /** readForgotten's keys; absent, a right answer gives no level back. */
+  forgotten?: string[];
+  /** loadNightlyRuns. Absent or null (unread), a miss is never judged late: a day the app was away must not cost a level. */
+  runs?: Date[] | null;
+}
+
+/** The keys of every level the nightly job took from a card. Empty when it can't be read: the review still lands. */
+export async function readForgotten(userId: string, ideaId: string): Promise<string[]> {
+  try {
+    const rows = await prisma.activityEvent.findMany({ where: { userId, source: "FORGET", sourceId: ideaId }, select: { dedupeKey: true } });
+    return rows.flatMap((r) => (r.dedupeKey ? [r.dedupeKey] : []));
+  } catch (err) {
+    console.error("review: the forgotten levels could not be read:", err instanceof Error ? err.message.slice(0, 200) : err);
+    return [];
+  }
+}
+
+/**
+ * The level a right answer is judged at (pure): forgetting is a forecast, and a clean recall proves it wrong, so every
+ * level the nightly job took since the card fell due counts as held. A miss in the cycle gives nothing back.
+ */
+export function restoredLevelOf(idea: Pick<Idea, "id" | "level" | "dueDate" | "cycleMissed">, forgotten: readonly string[]): number {
+  if (idea.cycleMissed) return idea.level;
+  const prefix = forgetKeyPrefix(idea.id, idea.dueDate);
+  return Math.min(MAX_LEVEL, idea.level + forgotten.filter((k) => k.startsWith(prefix)).length);
 }
 
 /**
@@ -467,8 +502,9 @@ export interface ReviewPreload {
  * marked missed, lapseDay is today, the clean streak breaks, failedAttempts
  * (lapsed cycles in a row) goes up by one and the card is due tomorrow, so a
  * session left before a right retry is safe; then either a plain Strike or —
- * if failedAttempts hit the limit or the grace period has already lapsed — a
- * Degradation (a ward can hold it). A miss on a card that already lapsed today
+ * if failedAttempts hit the limit or the grace period has already lapsed
+ * (counting only nights the nightly job ran) — a Degradation (a ward can hold
+ * it). A miss on a card that already lapsed today
  * is a RETRY (the session asks it again at its end): nothing changes, and its
  * xp-0 row reads 'retry · L5'. Every miss row keeps the state before it in its
  * receipt (MissReceipt), so "I was right" puts the card back exactly.
@@ -485,15 +521,20 @@ export interface ReviewPreload {
  * every real review, correct or not; showing up is what's measured. And every
  * review lands once in the life ledger as a REVIEW row, which is what the
  * daily streak and the Today board read. An answer its caller keyed
- * (`answerKey`, the Android app's clientId) lands there at most once: its row
- * carries reviewDedupeKey(answerKey), unique per user, so a repeated pass
- * fails its insert (P2002) and takes its whole points transaction back with
- * it, and a repeated miss (by then the day's retry, which changes nothing)
- * adds no second row.
+ * (`answerKey`: the Android app's clientId, the web runner's key) changes the
+ * card at most once, ever: its row carries reviewDedupeKey(answerKey), unique
+ * per user, in the same transaction as the card's own write, so a repeated
+ * pass or miss fails its insert (P2002) and takes the whole write back with
+ * it. A retry changes nothing, so its row follows in after(), once per key.
+ *
+ * Forgetting is a forecast a clean right answer overrules: the levels the
+ * nightly job took in this overdue spell come back first (restoredLevelOf),
+ * with the points they cost, and the answer is judged at that level.
  *
  * One read wave before the write: the Idea with its Domain and Field (one
- * joined query) and the progression, together — or neither, when the action
- * already read both in its own wave and passes them as `preload`.
+ * joined query), the progression, the forgotten levels and the nightly runs
+ * (cached), together — or none, when the action already read them in its own wave and passes them as
+ * `preload`.
  */
 export async function applyReviewResult(
   ideaId: string,
@@ -502,19 +543,24 @@ export async function applyReviewResult(
   /** Consecutive correct answers *before* this one; clamped inside `reviewPayout`. */
   combo = 0,
   preload?: ReviewPreload,
-  /** The answer's own key (the app's clientId), or none (the web runner's answers). */
+  /** The answer's own key (the app's clientId, the web runner's key), or none (the override's pass). */
   answerKey?: string
 ): Promise<ReviewOutcome> {
   const userId = getCurrentUserId();
-  const [idea, progression] = preload
-    ? [preload.idea, preload.progression]
+  const [stored, progression, forgotten, runs] = preload
+    ? [preload.idea, preload.progression, preload.forgotten ?? [], preload.runs]
     : await Promise.all([
         readReviewIdea(ideaId),
         // Fresh: this is a write path, and it prices real rewards off these
         // modifiers. A cached ward charge or yield multiplier could be seconds
         // stale, which is fine for display and not fine here.
         loadProgressionFresh(userId, now),
+        readForgotten(userId, ideaId),
+        loadNightlyRuns(userId),
       ]);
+  // Everything below reads the card at the level this answer proves it held (a miss: the stored one).
+  const held = correct ? restoredLevelOf(stored, forgotten) : stored.level;
+  const idea = held === stored.level ? stored : { ...stored, level: held };
   const domainBefore = idea.domain;
   const modifiers = progression.modifiers;
 
@@ -525,25 +571,22 @@ export async function applyReviewResult(
     await recordFieldActivity(userId, domainBefore.fieldId, now);
   });
 
-  // The ledger row. A passed review writes it inside the points transaction
-  // below, so its DOMAIN xp is always exactly the Domain's increment and it
-  // can never be lost. A strike, a degradation or a ward pays nothing, so
-  // its row (xp 0) waits for `after`, off the answer's critical path; the
-  // outcome is noted here once it is known. A review that threw before
-  // landing notes nothing, and is not activity.
-  // The miss row's detail: its outcome, then (roadmap rev 4) the level it was taken at, " · L11", appended so every prefix reader still matches.
-  let lateOutcome: `${ReviewOutcome["outcome"]} · L${number}` | null = null;
+  // The ledger row. Every answer that changes the card writes it inside that
+  // change's transaction: a pass's DOMAIN xp is then always exactly the
+  // Domain's increment, and no key can change the card twice. Only a retry,
+  // which changes nothing, leaves its row (xp 0) to `after`, off the answer's
+  // critical path. A review that threw before landing is not activity.
+  // A miss row's detail: its outcome, then (roadmap rev 4) the level it was taken at, " · L11", appended so every prefix reader still matches.
+  let lateOutcome: `retry · L${number}` | null = null;
   let landed = false;
   // The miss row's qty: the clean recalls in a row this miss broke (Idea.cleanStreak), or null when a miss earlier in
-  // this due cycle had already broken them; its receipt: the whole state before the miss (MissReceipt, null on a
-  // retry, which changes nothing). undoMissCore restores from them ("I was right").
+  // this due cycle had already broken them. undoMissCore restores from it and the row's receipt ("I was right").
   const brokenStreak = idea.cycleMissed ? null : idea.cleanStreak;
-  let missReceipt: MissReceipt | null = null;
   // A keyed answer's row, pass or miss, carries its key (nothing at all for an unkeyed one).
   const keyed = answerKey ? { dedupeKey: reviewDedupeKey(answerKey) } : {};
   after(async () => {
     if (lateOutcome) {
-      await recordActivity(userId, { ...reviewEvent(ideaId, now, 0, lateOutcome), qty: brokenStreak, receipt: missReceipt as unknown as Receipt | null, ...keyed });
+      await recordActivity(userId, { ...reviewEvent(ideaId, now, 0, lateOutcome), qty: brokenStreak, ...keyed });
     }
     // Review fatigue (blueprint P30): once this answer's row is in, the day's answers reaching FATIGUE_ANSWERS apply
     // FATIGUED, once a day (review-fatigue-server). A pass and a miss count alike; it returns at once, with no read,
@@ -605,6 +648,23 @@ export async function applyReviewResult(
     if (mastered) {
       ops.push(mintIdeaMasteryOp(userId, ideaId, modifiers.masteryMultiplier));
     }
+    // What the forgotten levels took comes back once: the key is this card's due date, which this pass moves.
+    const refund = levelsLossPoints(held, stored.level);
+    if (held > stored.level) {
+      ops.push(prisma.domain.update({ where: { id: idea.domainId }, data: { totalPoints: { increment: refund } } }));
+      ops.push(
+        activityOp(userId, {
+          source: "ADJUST",
+          sink: "DOMAIN",
+          occurredAt: now,
+          sourceId: ideaId,
+          xp: refund,
+          countsForStreak: false,
+          detail: `remembered · L${stored.level} → L${held}`,
+          dedupeKey: `remember:${ideaId}:${stored.dueDate.toISOString()}`,
+        })
+      );
+    }
     // Roadmap rev 4: the level is appended at the end (" · L11→12"), so every prefix reader still matches.
     // A repeat of a keyed pass fails this row's insert, so nothing in the transaction lands twice.
     const review: ActivityInput = { ...reviewEvent(ideaId, now, pointsAwarded, `${mastered ? "advanced · mastered" : "advanced"} · L${idea.level}→${newLevel}`), ...keyed };
@@ -616,15 +676,16 @@ export async function applyReviewResult(
     landed = true;
     const { domainLevel: newDomainLevel, fieldLevel: newFieldLevel, domainRetention } = await recalculateLeveling(idea.domainId, { now, graceExtraDays: modifiers.graceExtraDays });
 
-    // The Domain's new total is the one read before plus this credit: the
+    // The Domain's new total is the one read before plus this credit (and any refund): the
     // increment is atomic in the transaction above, so re-reading the row
     // only to print it cost a round trip on every answer.
-    const pointsAfter = domainBefore.totalPoints + pointsAwarded;
+    const pointsAfter = domainBefore.totalPoints + pointsAwarded + refund;
 
     return {
       outcome: "advanced",
       previousLevel: idea.level,
       newLevel,
+      ...(held > stored.level ? { restored: held - stored.level } : {}),
       domainLeveledUp: newDomainLevel > domainBefore.level,
       newDomainLevel,
       pointsAwarded,
@@ -661,7 +722,7 @@ export async function applyReviewResult(
 
   const failedAttempts = idea.failedAttempts + 1;
   const strikeLimit = STRIKE_LIMIT + modifiers.extraStrikes;
-  const kind = missKindOf(idea, now, strikeLimit);
+  const kind = missKindOf(idea, now, strikeLimit, runs ?? []);
   // COMBO_ANCHOR: a wrong answer no longer necessarily zeroes the run.
   const nextCombo = Math.floor(combo * modifiers.comboRetained);
 
@@ -673,21 +734,22 @@ export async function applyReviewResult(
     return { outcome: "retry", level: idea.level, nextCombo, nextDue: idea.dueDate.toISOString() };
   }
 
-  missReceipt = { v: "review-miss/1", before: missStateOf(idea) };
+  const missReceipt: MissReceipt = { v: "review-miss/1", before: missStateOf(idea) };
+  const missRow: MissRowOf = (outcome) => activityOp(userId, { ...reviewEvent(ideaId, now, 0, `${outcome} · L${idea.level}`), qty: brokenStreak, receipt: missReceipt as unknown as Receipt, ...keyed });
   if (kind === "lapse") {
     // Due tomorrow at once (strikeDataOf), so a session left before a right retry is safe; a right retry overwrites it.
     const data = strikeDataOf(idea, now);
-    await prisma.idea.update({ where: { id: ideaId }, data });
+    await prisma.$transaction([prisma.idea.update({ where: { id: ideaId }, data }), missRow("strike")]);
+    invalidateActivity();
     // Same as the shielded path: the Idea moved out of the due window
     // without any points changing, so nothing else will invalidate for us.
     invalidate("ideas");
-    lateOutcome = `strike · L${idea.level}`;
     landed = true;
     return { outcome: "strike", failedAttempts: data.failedAttempts, strikeLimit, nextCombo, nextDue: data.dueDate.toISOString(), ease: { before: clampEase(idea.ease), after: data.ease } };
   }
 
-  const outcome = await attemptDegradation({ ...idea, failedAttempts }, now, userId, progression, nextCombo);
-  lateOutcome = `${outcome.outcome} · L${idea.level}`;
+  const outcome = await attemptDegradation({ ...idea, failedAttempts }, now, userId, progression, nextCombo, missRow);
+  invalidateActivity();
   landed = true;
   return outcome;
 }
@@ -725,7 +787,7 @@ export async function undoMissCore(userId: string, ideaId: string, now: Date = n
   if (!idea) return { ok: false, error: "That idea no longer exists." };
   if (!OVERRIDE_TYPES.includes(idea.questionType)) return { ok: false, error: "Only a typed answer (short, list, fill the blanks, formula or number) can be counted as right by hand." };
   const missOf = (r: typeof row) => (r && r.xp === 0 ? /^(strike|degraded|shielded|retry) · L(\d+)/.exec(r.detail ?? "") : null);
-  // The miss's row is written just after its answer is sent: give it a moment once.
+  // A retry's row is written just after its answer is sent: give it a moment once.
   if (!missOf(row)) {
     await new Promise((res) => setTimeout(res, 700));
     [idea, row] = await read();
@@ -794,12 +856,14 @@ export function cleanStateBefore(outcome: string, failedAttemptsNow: number, bro
 /**
  * Daily Cron target: forgetting (forgetting.ts). Every card past its grace with a level to lose is read against the
  * forgetting curve (Ebbinghaus, at the card's own ease): from the level it fell due at and the days it has been
- * overdue since, how many levels it has forgotten by now. Each level not yet taken is taken now: the card's level
- * (its clean streak and its missed cycle reset: a forgotten level starts afresh), the points earning it paid off its
+ * overdue since, how many levels it has forgotten by now. Only nights this job ran count as overdue (nightly-runs.ts
+ * reachableDays); if they can't be read it throws and takes nothing. Each level not yet taken is taken now: the card's level
+ * (its clean streak reset: a forgotten level starts afresh; a miss in the cycle stays, so it gives nothing back later), the points earning it paid off its
  * Domain (never below 0), and one FORGET row per level on the ledger (sink DOMAIN, xp negative, keyed per card, due
  * date and level, so a second run the same day, or the next, takes nothing twice). The due date is left as it is:
  * it is the anchor the curve is read from, and a review moves it. Routed through the same DEGRADATION_WARD gate as a
- * manual degradation. Levels, then the Field's and the character's, follow (recalculateLeveling, once per Domain).
+ * manual degradation, highest levels first. A card reviewed or edited while this runs is skipped (the update is held
+ * to the level and due date it was read at). Levels, then the Field's and the character's, follow (recalculateLeveling, once per Domain).
  *
  * Progression is loaded once for the whole batch: an unattended run is one moment. It never calls
  * recordFieldActivity: forgetting for neglect is the opposite of what a streak measures.
@@ -807,16 +871,18 @@ export function cleanStateBefore(outcome: string, failedAttemptsNow: number, bro
 export async function degradeOverdueIdeas(now: Date = new Date()): Promise<{ ideaId: string; outcome: ReviewOutcome }[]> {
   const overdue = await prisma.idea.findMany({
     where: { isArchived: false, level: { gt: 1 }, graceEndsAt: { lt: now } },
+    orderBy: [{ level: "desc" }, { id: "asc" }],
   });
   if (overdue.length === 0) return [];
 
   const userId = getCurrentUserId();
-  const [progression, applied] = await Promise.all([
+  const [progression, applied, runs] = await Promise.all([
     loadProgressionFresh(userId, now),
     prisma.activityEvent.findMany({
       where: { userId, source: "FORGET", sourceId: { in: overdue.map((i) => i.id) } },
       select: { dedupeKey: true },
     }),
+    readNightlyRuns(userId),
   ]);
   const keys = applied.map((a) => a.dedupeKey ?? "");
   const graceExtra = progression.modifiers.graceExtraDays;
@@ -828,7 +894,7 @@ export async function degradeOverdueIdeas(now: Date = new Date()): Promise<{ ide
     const prefix = forgetKeyPrefix(idea.id, idea.dueDate);
     const done = keys.filter((k) => k.startsWith(prefix)).length;
     const anchor = idea.level + done;
-    const want = levelsForgotten(anchor, daysOverdueOf(idea.dueDate, now), graceExtra, idea.ease);
+    const want = levelsForgotten(anchor, reachableDays(idea.dueDate, now, runs), graceExtra, idea.ease);
     if (want <= done) continue;
 
     // P28 (D24): as a manual degrade, the ward reads the full traits' emblems (and `graceExtra` is their fold).
@@ -839,8 +905,9 @@ export async function degradeOverdueIdeas(now: Date = new Date()): Promise<{ ide
     }
 
     const newLevel = anchor - want;
-    // A forgotten level starts afresh: its clean recalls again, and no miss held over from the cycle it fell due in.
-    const ops: Prisma.PrismaPromise<unknown>[] = [prisma.idea.update({ where: { id: idea.id }, data: { level: newLevel, cleanStreak: 0, cycleMissed: false } })];
+    // A forgotten level starts its clean recalls afresh. A miss in the cycle it fell due in stays (Idea.cycleMissed): the
+    // next right answer relearns it, and gives nothing back (restoredLevelOf).
+    const ops: Prisma.PrismaPromise<unknown>[] = [prisma.idea.update({ where: { id: idea.id, level: idea.level, dueDate: idea.dueDate }, data: { level: newLevel, cleanStreak: 0 } })];
     let taken = 0;
     for (let n = done + 1; n <= want; n++) {
       const from = anchor - n + 1;
@@ -865,6 +932,8 @@ export async function degradeOverdueIdeas(now: Date = new Date()): Promise<{ ide
     } catch (err) {
       // Another run took these levels first: what it wrote stands.
       if (isDuplicateActivity(err)) continue;
+      // The card moved since it was read (a review landed): its new state stands, and nothing here was written.
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") continue;
       throw err;
     }
     touched.add(idea.domainId);

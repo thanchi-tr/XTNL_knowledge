@@ -61,6 +61,7 @@
 import "./_no-model";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { addDays, dayEndOf, dayKeyOf, dayStartOf, weekdayOf, zonedToInstant, type DayKey } from "../src/lib/life-day";
@@ -129,7 +130,6 @@ import {
   EDIT_TOO_LATE,
   EDIT_UNSAVED_NOTE,
   FILING_WHERE,
-  IDEA_SELF_FILING_UI,
   LEGEND,
   MENU_NAME,
   MUST_WARNING,
@@ -162,7 +162,18 @@ import {
   historyOnClose,
   historyOnOpen,
   historyOnPop,
-  ideaChipLabel,
+  KEEP_NOTE_LABEL,
+  NOTE_SAVE_LABEL,
+  NOT_STORED_NOTE,
+  READS_AS_NOTE_LINE,
+  TASK_TOO_LONG,
+  keptAnnouncement,
+  nextLineOf,
+  noteLineOf,
+  noteViewOf,
+  overCapNote,
+  readsAsNote,
+  toNoteLine,
   insertChipLabel,
   insertMenuOptions,
   insertRowChips,
@@ -210,7 +221,6 @@ import {
   type Insert,
 } from "../src/components/capture/capture-ui";
 import {
-  MAX_AUTO_ATTEMPTS,
   PENDING_STALE_MS,
   RETRY_DELAYS_MS,
   isNetworkFailure,
@@ -222,7 +232,7 @@ import {
   queueSettle,
   queueWake,
 } from "../src/components/capture/capture-queue";
-import { ToastBody, dockToastOf, type ToastHandlers } from "../src/components/capture/CaptureToast";
+import { QUEUED_HEAD, ToastBody, dockToastOf, queuedBody, toastSentence, type ToastHandlers } from "../src/components/capture/CaptureToast";
 import { InsertRow } from "../src/components/capture/InsertRow";
 import { JustAdded } from "../src/components/capture/JustAdded";
 import { CaptureChips, TICK_GRADE_LABEL, TICK_PAID_LABEL } from "../src/components/capture/CaptureChips";
@@ -1016,6 +1026,33 @@ function cssValue(css: string, selector: string, prop: string, media?: string): 
   const oldToast = /var\(--nav-h/.test(today + capture) || /\+ 22px \+ 60px/.test(today + capture);
   check("toasts: no hand-summed offsets (the ToastDock owns the place)", !oldToast);
 
+  // Calm (2026-12-27): .card reaches --bleed past its column on each side, so a card with a set width counts both.
+  const owedSum = /\.owed-sum\s*\{([^}]*)\}/.exec(today)?.[1] ?? "";
+  check("calm: the Owed row (a button that is a card) is as wide as its neighbours: 100% plus the card's bleed on both sides", /width:\s*calc\(100% \+ 2 \* var\(--bleed\)\)/.test(owedSum), owedSum);
+  check("inbox: the old two-line answer rule is gone (a note is one clamp, .today-inbox-note)", !/today-inbox-answer/.test(today));
+  check("week: the steps list keeps the card's side margins (no inline margin: 0)", /<ol className="card" style=\{\{ listStyle: "none", marginBlock: 0, padding: 0 \}\}>/.test(read("src/app/today/week/page.tsx")));
+  // The compiler drops the space that opens a JSX text holding an entity (&apos;, &quot;) when it follows an
+  // expression ("60minutes"), so on the rules page that space is always written {" "}.
+  const rulesPage = read("src/app/today/rules/page.tsx");
+  const rulesAst = ts.createSourceFile("page.tsx", rulesPage, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const glued: string[] = [];
+  let withEntity = 0;
+  const visit = (n: ts.Node): void => {
+    if (ts.isJsxElement(n) || ts.isJsxFragment(n))
+      n.children.forEach((k, i) => {
+        if (!ts.isJsxText(k) || !/&#?\w+;/.test(k.getFullText())) return;
+        withEntity += 1;
+        if (i > 0 && /^[ \t]+\S/.test(k.getFullText())) glued.push(`${rulesAst.getLineAndCharacterOfPosition(k.pos).line + 1}: ${k.getFullText().trim().slice(0, 30)}`);
+      });
+    ts.forEachChild(n, visit);
+  };
+  visit(rulesAst);
+  check(`rules: no figure runs into the word after it (${withEntity} texts with an entity, none opens with a bare space)`, withEntity > 50 && glued.length === 0, glued.join(" | "));
+  check(
+    "rules: forgetting says which days count and what a right answer gives back",
+    /Only days the nightly job ran count, and a right answer with no miss before it gives back every level the job took\./.test(rulesPage.replace(/\s+/g, " "))
+  );
+
   // Motion: only transform and opacity (and stroke-dashoffset) in the keyframes; no layer is fixed inside the board.
   const bad: string[] = [];
   for (const [f, css] of [["today.css", today], ["capture.css", capture]] as const) {
@@ -1457,6 +1494,7 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   check("primary: no Done on a desktop (Shift+Enter bursts close with Esc)", !p({ coarse: false, sentThisOpening: 3 }).done);
   check("primary: while editing it reads Save change, even on an empty line", p({ editing: true, sentThisOpening: 2 }).label === "Save change" && !p({ editing: true, sentThisOpening: 2 }).done);
   const parsedOf = (t: string) => parseCapture(t, { today: TODAY });
+  check("primary: a note reads Save (typed prefix or not); an inbox line keeps 'Add to Inbox'", NOTE_SAVE_LABEL === "Save" && p({ empty: false, parsed: parsedOf("idea: why do bonds fall") }).label === "Save" && p({ empty: false, parsed: parseCapture("why do bonds fall", { today: TODAY, mode: "IDEA" }) }).label === "Save" && p({ empty: false, parsed: parsedOf("did it rain?") }).label === "Add to Inbox");
   check("primary: names what Add does (Inbox, goal, done)", p({ empty: false, parsed: parsedOf("did it rain?") }).label === "Add to Inbox" && p({ empty: false, parsed: parsedOf("goal: run a marathon") }).label === "Add goal" && p({ empty: false, parsed: parsedOf("x run 30m") }).label === "Add as done" && p({ empty: false, parsed: parsedOf("buy milk") }).label === "Add");
   check("footer: the touch hint", TOUCH_HINT === "Enter adds the next line · Add closes");
   check("legend: it mentions the one-box idea form", LEGEND.includes("idea: Q :: A"));
@@ -1488,13 +1526,14 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   for (let i = 0; i < ADDED_MAX + 5; i++) many = addedReducer(many, { type: "add", entry: addedEntry(`m${i}`, t0 + i) });
   check(`added: capped at ${ADDED_MAX}, the oldest dropped`, many.length === ADDED_MAX && many[0].item.id === `m${ADDED_MAX + 4}` && !many.some((e) => e.item.id === "m0"));
   const five = Array.from({ length: 7 }, (_, i) => i);
-  check("added: 3 rows under 600 px, then '+N more'", visibleAdded(five, false, false).shown.length === 3 && visibleAdded(five, false, false).more === 4);
-  check("added: 5 rows from 600 px", visibleAdded(five, true, false).shown.length === 5 && visibleAdded(five, true, false).more === 2);
-  check("added: '+N more' shows them all", visibleAdded(five, false, true).shown.length === 7 && visibleAdded(five, false, true).more === 0);
+  check("added: the last one under 600 px, then 'N more'", visibleAdded(five, false, false).shown.join() === "0" && visibleAdded(five, false, false).more === 6);
+  check("added: 3 rows from 600 px", visibleAdded(five, true, false).shown.length === 3 && visibleAdded(five, true, false).more === 4);
+  check("added: 'N more' shows them all", visibleAdded(five, false, true).shown.length === 7 && visibleAdded(five, false, true).more === 0);
   check("added: the live sentence", addedAnnouncement("Pay rent", "Planned later · Fri 2 Oct", 2) === "Added Pay rent → Planned later · Fri 2 Oct. 2 added.");
   const row = addedRowCopy(capItem({ id: "r", title: "Gym", where: { lane: "upcoming", label: "Habits · next Mon" }, projectedXp: 21 }));
   check("added: a row is title · where · ≈ price", row.title === "Gym" && row.where === "Habits · next Mon" && row.figure === "≈ 21", JSON.stringify(row));
   check("added: a ticked row shows what the tick paid, exactly", addedRowCopy(capItem({ id: "d", title: "Run", doneNow: true, projectedXp: 8.3 })).figure === "+8.3");
+  check("added: a note's row says Notes, and the live region 'Kept …'", addedRowCopy(capItem({ id: "i", title: "Q", kind: "IDEA_DRAFT", where: { lane: "inbox", label: "Inbox" } })).where === "Notes" && keptAnnouncement("Creatine timing barely matters", 2) === "Kept Creatine timing barely matters. 2 added.");
   check("added: a goal or an idea draft shows no price", addedRowCopy(capItem({ id: "g", title: "Get fit", kind: "GOAL", projectedXp: 0 })).figure === null && addedRowCopy(capItem({ id: "i", title: "Q", kind: "IDEA_DRAFT", projectedXp: 5 })).figure === null);
 
   check("dock: nothing added, nothing new", dockToastChoice(0) === "none");
@@ -1595,7 +1634,7 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   check("undo: an Undo of a row an edit replaced ('gone') says so honestly, never 'Removed'", gone.head === "Not undone" && gone.message === "“Run” is no longer the row on the board: an edit replaced it." && !/Removed/.test(gone.head + gone.message));
   const resentOld = toastCopy({ id: "t1", title: "Run", projectedXp: 0, kind: "TASK", doneNow: false, doneNowError: "Saved on Wed 30 Sep; tick it on Today.", duplicate: true, href: null, where: { lane: "anytime", label: "Anytime" } } as Parameters<typeof toastCopy>[0]);
   check("toast: a resend of another day's done-now line says why it was not ticked today", resentOld.head === "Already saved" && resentOld.tail === "Saved on Wed 30 Sep; tick it on Today." && resentOld.body.includes("tick it on Today"), resentOld.body);
-  check("unsent: a refused line from another life day shows its day note before Retry, not the old error", /u\.state === "queued" \? "Waiting to save · it retries on its own" : \(\(day && pendingDayNote\(u, day\)\) \?\? u\.error\)/.test(read("src/components/capture/QuickCapture.tsx")));
+  check("unsent: a refused line from another life day shows its day note before Retry, not the old error", /u\.state === "queued" \? "Kept on this device · it saves itself" : \(\(day && pendingDayNote\(u, day\)\) \?\? u\.error\)/.test(read("src/components/capture/QuickCapture.tsx")));
   check(
     "dock: an edit of a line the same opening added changes that line — 'N added' counts rows, not sends",
     /if \(editing && o\.ids\.includes\(editing\.oldId\)\) o\.merged \+= 1;/.test(read("src/components/capture/QuickCapture.tsx")) &&
@@ -1634,6 +1673,8 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
     pendingDayNote(lateThu, "2026-10-02") === "Captured on Thu 1 Oct · check its day, then Retry",
     String(pendingDayNote(lateThu, "2026-10-02"))
   );
+  const oldNote = stampLine({ text: toNoteLine("bonds fall when rates rise"), reverted: [] }, 5, at(TODAY, 12), "ab");
+  check("pending day: a note of another day has no day to misread, so it goes on its own; a task keeps the rule", pendingDayNote(oldNote, "2026-10-05") === null && pendingDayNote({ text: "idea: x" }, TODAY) === null && pendingDayNote({ text: "stretch daily", day: TODAY }, "2026-10-05") !== null);
   const old = parsePendingList([{ text: "stretch daily", nonce: "abcd", at: 1 }]);
   check("pending day: an old entry with no day counts as another day's", old.length === 1 && old[0].day === undefined && pendingDayNote(old[0], TODAY) === "Captured on an earlier day · check its day, then Retry");
   check("pending day: a malformed day is dropped (and so counts as another day's)", parsePendingList([{ text: "x", nonce: "abcd", at: 1, day: "tomorrow" }])[0].day === undefined);
@@ -1895,7 +1936,9 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   const dup = toastCopy(capItem({ id: "d", title: "Pay rent", duplicate: true, where: where("planned", "Planned") }));
   check("toast: a retry that found its row is 'Already saved' (no price)", dup.head === "Already saved" && dup.body === "Pay rent → Planned" && !dup.figure);
   const idea = toastCopy(capItem({ id: "i", title: "What is X", kind: "IDEA_DRAFT", mode: "IDEA", href: "/add?draft=i", where: where("inbox", "Inbox") }));
-  check("toast: an idea draft is 'Idea in Inbox' · '<question> → Inbox' with Finish", idea.head === "Idea in Inbox" && idea.body === "What is X → Inbox" && idea.link?.label === "Finish" && idea.link.href === "/add?draft=i" && !idea.figure);
+  check("toast: a note is 'Kept' · '<its words> → Notes' with Open to its Library page", idea.head === "Kept" && idea.body === "What is X → Notes" && idea.link?.label === "Open" && idea.link.href === "/library/i" && !idea.figure);
+  const again = toastCopy(capItem({ id: "i", title: "What is X", kind: "IDEA_DRAFT", mode: "IDEA", duplicate: true, where: where("inbox", "Inbox") }), { offToday: true });
+  check("toast: a note's resend and its edit say Notes and open the same page", again.head === "Already saved" && again.body === "What is X → Notes" && again.link?.href === "/library/i");
   const filing = toastCopy(capItem({ id: "f", title: "What is X", kind: "IDEA_DRAFT", mode: "IDEA", filing: true, href: "/add?draft=f", where: where("inbox", "Inbox · filing") }));
   check("toast: a self-filing idea is 'Idea saved' · 'filing now …', no points", filing.head === "Idea saved" && filing.body === `What is X → ${FILING_WHERE}` && !filing.figure && !filing.link);
   const goal = toastCopy(capItem({ id: "g", title: "Run a marathon", kind: "GOAL", mode: "GOAL", projectedXp: 0, where: where("goals", "Goals") }));
@@ -1914,10 +1957,52 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   check("toast: an edited done-now line that was not ticked says why", reFailed.body === "Gym → Habits · next Mon · It isn't due today.", reFailed.body);
   check("toast: off /today the body adds View → /today#t-<id>", toastCopy(capItem({ id: "abc", title: "X" }), { offToday: true }).link?.href === "/today#t-abc" && toastCopy(capItem({ id: "abc", title: "X" })).link === null);
   check("toast: no ≈ for an unpriced line (never a guessed number)", toastCopy(capItem({ id: "z", title: "X", projectedXp: 0 })).figure === null && toastCopy(capItem({ id: "z", title: "X", projectedXp: Number.NaN })).figure === null);
-  check("idea chip: honest about filing (off until the lead turns it on)", ideaChipLabel(true, true) === "Files itself as an Idea" && ideaChipLabel(false) === "Inbox draft · finish it in the full form" && ideaChipLabel(true, false).startsWith("Inbox draft"));
   const capSrc = read("src/app/actions/capture.ts");
-  const server = /const IDEA_SELF_FILING = (true|false);/.exec(capSrc)?.[1];
-  check("idea chip: the sheet's IDEA_SELF_FILING_UI equals the server's IDEA_SELF_FILING", server !== undefined && String(IDEA_SELF_FILING_UI) === server, `server ${server}, sheet ${IDEA_SELF_FILING_UI}`);
+  check("notes: capture.ts files nothing itself (the sweep does, later, so Undo and Edit always act on a plain note)", !/fileIdeaDraftCore|submitIdea|fileNote|sweepNotes|idea-filing"/.test(capSrc) && !/IDEA_SELF_FILING/.test(capSrc + read("src/components/capture/capture-ui.ts")));
+}
+
+// ── Notes: kept whole, with no prefix to type ─────────────────────────────
+
+{
+  check("note line: the words go behind the parser's own prefix; a line that has one is unchanged", toNoteLine("  interest compounds every month ") === "idea: interest compounds every month" && toNoteLine("idea: Q :: A") === "idea: Q :: A" && toNoteLine("I: x") === "I: x");
+  const month = parseCapture(toNoteLine("interest compounds every month"), { today: TODAY });
+  check("note line: nothing is parsed out of it ('every month' stays in the title)", month.title === "Interest compounds every month" && month.kind === "IDEA_DRAFT" && month.recurrence === null, month.title);
+  const typed = { text: "what is X :: because Y", reverted: [{ start: 10, end: 12 }] };
+  const wire = noteLineOf(typed);
+  const back = noteViewOf(wire);
+  check("note line: a chip tapped back to text follows its words behind the prefix, and home again", wire.text === "idea: what is X :: because Y" && wire.text.slice(wire.reverted[0].start, wire.reverted[0].end) === "::" && back.note && back.text === typed.text && JSON.stringify(back.reverted) === JSON.stringify(typed.reverted));
+  check("note line: the sheet's own read (no prefix, mode IDEA) and the server's agree", ["what is X :: because Y", "bond prices fall\nwhen rates rise", "tmr"].every((t) => { const a = parseCapture(t, { today: TODAY, mode: "IDEA" }); const b = parseCapture(toNoteLine(t), { today: TODAY }); return a.title === b.title && a.answer === b.answer && a.kind === b.kind; }));
+  check("note view: a task line is shown as it is", !noteViewOf({ text: "gym mon", reverted: [] }).note && noteViewOf({ text: "gym mon", reverted: [] }).text === "gym mon");
+
+  const long = "word ".repeat(41).trim();
+  const two = "Bond prices fall when rates rise. The old coupon is worth less than the one a new bond pays today.";
+  const yes = ["https://example.com/a", "www.example.com", "What is X :: because Y", long, two, "first line\nsecond line"];
+  const no = ["", "x gym 45m", "did the dishes. Then the floor, the windows, the stairs and everything else that was left over today.", "goal: run a marathon", "goal mid: " + long, "aim: " + long, "idea: Q :: A", "weight 72.4", "call bank tmr", "Call mum. Buy milk.", "std::vector notes", "Ask Dr. Smith about the results of the scan and book the next appointment for the last week of March"];
+  const wrongYes = yes.filter((t) => !readsAsNote(t));
+  const wrongNo = no.filter((t) => readsAsNote(t));
+  check("reads as a note: a link, ' :: ', over 200 characters, two sentences of 90, a line break", wrongYes.length === 0, wrongYes.join(" | "));
+  check("reads as a note: never a line that says what it is, a short pair of sentences or a plain task", wrongNo.length === 0, wrongNo.join(" | "));
+
+  const next = (text: string, over: Partial<Parameters<typeof nextLineOf>[0]> = {}) => nextLineOf({ text, parsed: parseCapture(text, { today: TODAY, ...(over.note ? { mode: "IDEA" as const } : {}) }), today: TODAY, ...over });
+  check("next line: an empty note says what becomes of it, filing on and off", next("", { note: true, live: true }) === "Files itself and becomes a card" && next("", { note: true, live: false }) === "Kept, and searchable");
+  check("next line: a note's own state (card, open question, link)", next("bond prices fall when rates rise", { note: true, live: true }) === "Becomes a card by itself" && next("why do bonds fall?", { note: true }).startsWith("Open question") && next("https://example.com", { note: true }).startsWith("A link"));
+  check("next line: a task says where it goes, in the board's words", next("buy milk") === "Goes to Anytime" && next("goal: run a marathon") === "Goes to Goals" && next("x run 30m") === "Done today" && next("did it rain?") === "Goes to Inbox", [next("buy milk"), next("goal: run a marathon"), next("x run 30m"), next("did it rain?")].join(" | "));
+  check("next line: a tick names its row", next("x gym", { ticks: { title: "Gym", tick: "open" } }) === "Ticks Gym" && next("x gym", { ticks: { title: "Gym", tick: "done" } }) === "Gym is ticked already");
+  check("a paste past the cap says how much was left out", overCapNote(1234) === "Only the first 4,000 characters fit. 1,234 were left out.");
+  check("a task keeps its 500, and says so", TASK_TOO_LONG === "A task takes 500 characters. Keep it as a note, or shorten it.");
+
+  const offline = { kind: "queued" as const, key: 1, offline: true };
+  check("kept on this device: offline, server or database down, never 'Didn't save'; a browser that keeps no copy says so", QUEUED_HEAD === "Kept on this device" && queuedBody(offline) === "Saves when you're back online." && queuedBody({ offline: false, unavailable: true }) === "It saves itself when the database is back." && queuedBody({ offline: false, stored: false }) === NOT_STORED_NOTE && toastSentence(offline, false).startsWith("Kept on this device. "));
+
+  const quick = read("src/components/capture/QuickCapture.tsx");
+  check("note wiring: the Ideas pages start as a note, and an emptied line goes back to it", /baseWriting\.current = workBoardRef\.current === null && \(request\?\.mode \?\? captureModeOf\(pathRef\.current\)\) === "idea" \? "note" : "auto";/.test(quick) && /chooseWriting\(view\.note \? "note" : view\.text\.trim\(\) \? kept : baseWriting\.current\);/.test(quick));
+  check("note wiring: Enter keeps a line that reads like a note; 'Add as task' parses it, 'Keep as note' keeps any plain line whole", KEEP_NOTE_LABEL === "Keep as note" && READS_AS_NOTE_LINE.startsWith("Reads like a note.") && /writingRef\.current === "auto" && !opts\.task && !opts\.inbox && readsAsNote\(line\.text\) && mayBeNote\(/.test(quick) && quick.includes('submit("button", false, { task: true })') && quick.includes('submit("button", false, { note: true })'));
+  check("note wiring: a note skips the Must gate and carries no work tab", /const saveNote = [\s\S]*?commitLine\(stampLine\(whole, \+\+seq\.current, Date\.now\(\), randomSalt\(\), editing\?\.oldId \?\? null\), stay, false\);/.test(quick));
+  check("unavailable: a database out of reach settles as the network does (queued), never in the failed list", /else if \(res === null \|\| res\.code === "unavailable"\) \{[\s\S]*?settleUnsent\(list, line, "network", now, automatic\)/.test(quick) && /r && r\.code === "unavailable"/.test(quick));
+  check("paste: into a note it is an ordinary paste, line breaks kept; a list on a task line offers one note", /if \(!editing && !intoNote\) \{\s*const split = splitPastedLines\(raw\);/.test(quick) && /onClick=\{keepPasteAsNote\}/.test(quick) && quick.includes("Keep as one note"));
+  check("unsent: two or more failed lines get one 'Retry all'", /retryable\.length >= 2 && \(/.test(quick) && /const retryAll = \(\) => retryable\.forEach\(retry\);/.test(quick));
+  const inbox = read("src/components/today/InboxSheet.tsx");
+  check("inbox: a note offers Open (its Brain page) and Drop, and says it is in Brain", inbox.includes("Note · also in Brain") && /const noteHref = \(templateId: string\): string => `\/library\//.test(inbox) && !inbox.includes("/add?draft"));
 }
 
 // ── Block-once: a Must with no day ────────────────────────────────────────
@@ -1943,7 +2028,7 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
 // ── Unsent lines retry themselves (capture-queue.ts) ──────────────────────
 
 {
-  check("retry: 2 s, 10 s, 60 s, 300 s, then stop", [0, 1, 2, 3, 4].map(nextRetryDelay).join(",") === "2000,10000,60000,300000," && MAX_AUTO_ATTEMPTS === 4 && RETRY_DELAYS_MS.length === 4);
+  check("retry: 2 s, 10 s, 60 s, 300 s, then every 300 s for good", [0, 1, 2, 3, 4, 5, 500].map(nextRetryDelay).join(",") === "2000,10000,60000,300000,300000,300000,300000" && RETRY_DELAYS_MS.length === 4);
   check("retry: nonsense attempt counts stop", nextRetryDelay(-1) === null && nextRetryDelay(1.5) === null);
   check("retry: a thrown action or a failed fetch is the network", isNetworkFailure(new TypeError("Failed to fetch")) && isNetworkFailure(new Error("An unexpected response was received from the server.")) && isNetworkFailure(undefined));
   check("retry: a server answer ({ok:false}) is not (it would be refused again)", !isNetworkFailure({ ok: false, error: "Add a few words." }));
@@ -1961,17 +2046,17 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   check("queue: one timer, for the earliest idle line", queueWake(q, new Set()) === now + 2_000 && queueWake(q, new Set(["n1"])) === now + 5_000 && queueWake([], new Set()) === null);
 
   const first = queueSettle([], "a", "network", now, false);
-  check("queue: a first send lost to the network waits 2 s (no attempt used)", !first.giveUp && first.queue[0].attempts === 0 && first.queue[0].nextAt === now + 2_000);
+  check("queue: a first send lost to the network waits 2 s (no attempt used)", first[0].attempts === 0 && first[0].nextAt === now + 2_000);
   let s = first;
   const steps: number[] = [];
-  for (let i = 0; i < 4 && !s.giveUp; i++) {
-    s = queueSettle(s.queue, "a", "network", now, true);
-    if (!s.giveUp) steps.push(s.queue[0].nextAt - now);
+  for (let i = 0; i < 50; i++) {
+    s = queueSettle(s, "a", "network", now, true);
+    steps.push(s[0].nextAt - now);
   }
-  check("queue: automatic attempts back off 10 s, 60 s, 300 s, then give up (the failed list)", steps.join(",") === "10000,60000,300000" && s.giveUp && s.queue.length === 0, `${steps.join(",")} giveUp=${s.giveUp}`);
-  const manual = queueSettle(queueSettle([], "b", "network", now, true).queue, "b", "network", now, false);
-  check("queue: a manual Retry that fails uses no attempt", manual.queue[0].attempts === 1);
-  check("queue: saved or refused leaves the queue", queueSettle(q, "n1", "saved", now, true).queue.map((i) => i.nonce).join() === "n2" && queueSettle(q, "n2", "refused", now, false).queue.map((i) => i.nonce).join() === "n1" && queueRemove(q, "n1").length === 1);
+  check("queue: automatic attempts back off 10 s, 60 s, 300 s, then every 300 s, and the line never leaves", steps.slice(0, 5).join(",") === "10000,60000,300000,300000,300000" && steps.length === 50 && steps[49] === 300_000 && s.length === 1, steps.slice(0, 6).join(","));
+  const manual = queueSettle(queueSettle([], "b", "network", now, true), "b", "network", now, false);
+  check("queue: a manual Retry that fails uses no attempt", manual[0].attempts === 1);
+  check("queue: saved or refused leaves the queue", queueSettle(q, "n1", "saved", now, true).map((i) => i.nonce).join() === "n2" && queueSettle(q, "n2", "refused", now, false).map((i) => i.nonce).join() === "n1" && queueRemove(q, "n1").length === 1);
 
   check("retry summary: nothing when no retried line was new", unsentSavedCopy(0) === null);
   check("retry summary: 'N unsent lines saved'", unsentSavedCopy(1) === "1 unsent line saved" && unsentSavedCopy(3) === "3 unsent lines saved");
@@ -2125,7 +2210,7 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   check("fragment: '+' is a space, %2B a plus", readCaptureFragment("#capture=call+mum+fri") === "call mum fri" && readCaptureFragment("#capture=c%2B%2B%20book") === "c++ book");
   check("fragment: Vietnamese text, NFC", readCaptureFragment(`#capture=${encodeURIComponent("họp team 3h chiều thứ 2")}`) === "họp team 3h chiều thứ 2" && readCaptureFragment(`#capture=${encodeURIComponent("gọi mẹ mai".normalize("NFD"))}`) === "gọi mẹ mai");
   const long = readCaptureFragment(`#capture=${"a".repeat(600)}`);
-  check("fragment: more than 500 characters is cut to 500", long?.length === 500);
+  check("fragment: longer than a note is cut to a note's line (4,006)", readCaptureFragment(`#capture=${"b".repeat(5_000)}`)?.length === 4_006 && long !== null && long.length > 500);
   check("fragment: anything else is ignored ('#t-abc', '#capture-open', a query)", readCaptureFragment("#t-abc") === null && readCaptureFragment(CAPTURE_OPEN_HASH) === null && readCaptureFragment("?capture=task") === null);
   check("fragment: an empty value is null", readCaptureFragment("#capture=") === null && readCaptureFragment("#capture=%20%20") === null);
   check("fragment: malformed encoding is null, never a throw", readCaptureFragment("#capture=%E0%A4%A") === null);
@@ -2366,7 +2451,7 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
       /function onLineBreak\(e: Event\) \{[\s\S]*?insertLineBreak[\s\S]*?e\.preventDefault\(\);\s*\(e\.target as HTMLTextAreaElement\)\.form\?\.requestSubmit\(\);/.test(quick) &&
       quick.includes('addEventListener("beforeinput", onLineBreak)')
   );
-  check("enter wiring: a line break that slips into the line becomes a space (the line stays one line)", /const raw = \/\[\\r\\n\]\/\.test\(input\) \? input\.replace\(\/\\r\?\\n\/g, " "\) : input;/.test(quick));
+  check("enter wiring: a line break that slips into a task becomes a space (the line stays one line); a note keeps its own", /const keepsBreaks = writingRef\.current === "note" \|\| isNoteLine\(input\) \|\| wasNote;\s*const raw = !keepsBreaks && \/\[\\r\\n\]\/\.test\(input\) \? input\.replace\(\/\\r\?\\n\/g, " "\) : input;/.test(quick));
   check("enter wiring: enterKeyHint is 'send' on a phone and 'done' on a desktop, never 'next'", quick.includes('enterKeyHint={coarse ? "send" : "done"}') && !/enterKeyHint=["{][^}\n]*next/.test(quick));
   check("enter wiring: an action key mid-composition saves once on compositionend", /onCompositionEnd=\{[\s\S]*?submitAfterComposition\.current[\s\S]*?submit\(/.test(quick));
   check("enter wiring: coarse is read on open (pointer: coarse)", quick.includes('matchMedia("(pointer: coarse)")'));
@@ -2374,7 +2459,7 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   check("save: the line is stored as pending before it is sent", /addPending\(pending\);[\s\S]*?sendLine\(pending, "user"\)/.test(quick));
   check("save: a pasted list is stamped and stored before the one call", /const lines = paste\.lines\.map\([\s\S]*?stampLine[\s\S]*?addPending\(\.\.\.lines\)[\s\S]*?sendBatch\(lines\)/.test(quick));
   check("retry: online, the tab becoming visible and the sheet opening send the queue", quick.includes('addEventListener("online"') && quick.includes('addEventListener("visibilitychange"') && quick.includes("flushRef.current(true)"));
-  check("retry: offline says Queued, never 'Didn't save'", read("src/components/capture/CaptureToast.tsx").includes(`title: "Queued"`) && read("src/components/capture/CaptureToast.tsx").includes("Saves when you're back online."));
+  check("retry: offline says 'Kept on this device', never 'Didn't save'", read("src/components/capture/CaptureToast.tsx").includes("title: QUEUED_HEAD") && read("src/components/capture/CaptureToast.tsx").includes("Saves when you're back online."));
   check("unsent: the root carries data-capture-unsent and the sr text is portalled with the sheet", quick.includes("root.dataset.captureUnsent = String(") && quick.includes("delete root.dataset.captureUnsent") && /<span id="capture-unsent" className="sr-only">/.test(quick));
   check("unsent: the three capture buttons are described by #capture-unsent (the only shell edit)", (chrome.match(/aria-describedby="capture-unsent"/g) ?? []).length === 3);
   const dot = /html\[data-capture-unsent\] :is\(\.tab-plus, \.r-plus, \.sb-capture\)::after\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
@@ -2398,17 +2483,18 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   // The cover-screen layout: growth above the line, nothing below it changes height.
   const rule = (sel: string) => new RegExp(`(^|[}\\s])${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`, "m").exec(css)?.[2] ?? "";
   check("layout: the sheet sits on the keyboard (bottom: var(--kb))", /bottom:\s*var\(--kb, 0px\)/.test(rule(".capture-sheet")));
-  check("layout: the region above the line takes the growth and scrolls", /flex:\s*1 1 auto/.test(rule(".capture-scroll")) && /min-height:\s*0/.test(rule(".capture-scroll")) && /overflow-y:\s*auto/.test(rule(".capture-scroll")));
-  check("layout: the line's region is fixed (flex none)", /flex:\s*none/.test(rule(".capture-fixed")));
+  check("layout: when room runs out the words give way first (they scroll), then the region under them", /flex:\s*0 1000 auto/.test(rule(".capture-form")) && /flex:\s*0 1 auto/.test(rule(".capture-scroll")) && /min-height:\s*0/.test(rule(".capture-scroll")) && /overflow-y:\s*auto/.test(rule(".capture-scroll")));
+  check("layout: the button's region is fixed (flex none), the button full width and 56 px", /flex:\s*none/.test(rule(".capture-fixed")) && /width:\s*100%/.test(rule(".btn.capture-save")) && (cssValue(css, ".btn.capture-save", "min-height") ?? 0) >= 52);
+  check("calm: the sheet draws no outline and no box: no border colour, no sunken well", !/border(?:-top|-color)?:\s*[^;]*var\(--line/.test(css) && !/var\(--sunken\)/.test(css));
   check("layout: the unfolded Fold's panel sits on the keys while --kb > 0", /\.capture-sheet\[data-kb="1"\]\s*\{[^}]*top:\s*auto;[^}]*bottom:\s*calc\(var\(--kb, 0px\) \+ 12px\)/.test(css));
   check("layout: the insert row is one row that scrolls sideways", /flex-wrap:\s*nowrap/.test(rule(".capture-insert")) && /overflow-x:\s*auto/.test(rule(".capture-insert")));
   check("layout: an idea line's word hints keep their height (in flow)", (cssValue(css, ".capture-hints", "min-height") ?? 0) >= 40);
   const at = (name: string, sel: string, min: number) => check(`touch target: ${name} ≥ ${min}px`, (cssValue(css, sel, "min-height") ?? 0) >= min, String(cssValue(css, sel, "min-height")));
-  at("the rows' Edit, Undo, Retry, Dismiss", ".btn.capture-row-btn", 40);
+  at("the rows' Edit, Undo, Retry, Dismiss and the second choice", ".btn.capture-row-btn", 44);
   at("an 'Added here' row", ".capture-added-row,\n.capture-paste-row", 44);
-  at("the editing pill (Cancel)", ".capture-editing", 40);
-  at("the insert row", ".capture-insert", 40);
-  at("the footer row (the Idea link)", ".capture-foot-row", 40);
+  at("the editing line (Cancel)", ".capture-editing", 44);
+  at("the insert row", ".capture-insert", 44);
+  at("the footer row (Full form)", ".capture-foot-row", 44);
   // P6 review: the done-now chips are 44 px (the one way to keep a line as a new task, D33).
   at("the done-now line's 'Ticks:' chip", ".chip.btn-chip.capture-ticks", 44);
   at("a pasted done-now line's 'As a new task'", ".chip.btn-chip.capture-paste-new", 44);
@@ -2421,16 +2507,16 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   const insertRow = read("src/components/capture/InsertRow.tsx");
   check("insert row: every chip is the kit's 40 px chip button and keeps the line's focus", (insertRow.match(/className="chip btn-chip capture-ins"/g) ?? []).length >= 3 && (insertRow.match(/onMouseDown=\{keepFocus\}/g) ?? []).length >= 3);
   check("insert row: role=group 'Add to the line', the opener carries aria-expanded", insertRow.includes('role="group" aria-label="Add to the line"') && insertRow.includes("aria-expanded={expanded}"));
-  check("inputs: the line is 16 px (no zoom on phones)", /font:\s*400 16px/.test(rule(".capture-input")));
+  check("inputs: the words are 28 px and light while few, 17 px when many: never under 16 (no zoom on phones)", /font:\s*3\d0 28px/.test(rule(".capture-input")) && cssValue(css, '.capture-input[data-size="m"]', "font-size") === 22 && cssValue(css, '.capture-input[data-size="s"]', "font-size") === 17 && quick.includes('data-size={paste ? "s" : sizeOf(text)}'));
   const chips = read("src/components/capture/CaptureChips.tsx");
   check("honest ≈: no price until today's vocabulary has loaded ('priced on save')", chips.includes('"priced on save"') && /rawBefore === null\) return \{ sizing, minutes, xp: null \}/.test(chips));
 
-  // U3: the pinned footer is one row (the hint and the Idea link side by side), never the panel's column.
-  check("layout: the pinned footer is the row alone (not also .capture-foot, whose column it would inherit)", quick.includes('<div className="capture-foot-row" id="capture-help">') && !/className="capture-foot capture-foot-row"/.test(quick));
+  // The second choice and the full form sit side by side; the keys' hint is always there for a screen reader.
+  check("layout: one footer row for every screen, the keys' hint always described", (quick.match(/className="capture-foot-row"/g) ?? []).length === 1 && /\{secondaryBtn\}\s*<span className=\{pinned \|\| secondaryBtn \? "sr-only" : "capture-keys"\} id="capture-help">/.test(quick));
   check("layout: .capture-foot-row is a row in its own right", /flex-direction:\s*row/.test(rule(".capture-foot-row")) && !/flex-direction:\s*column/.test(rule(".capture-foot-row")));
 
   // U4: the back chip (icon only) is 40 px wide, like every chip in the row.
-  check("touch target: an insert chip (the icon-only back chip) is ≥ 40px wide", (cssValue(css, ".capture-ins", "min-width") ?? 0) >= 40 && /justify-content:\s*center/.test(rule(".capture-ins")), String(cssValue(css, ".capture-ins", "min-width")));
+  check("touch target: an insert chip (the icon-only back chip) is ≥ 44px wide", (cssValue(css, ".capture-ins", "min-width") ?? 0) >= 44 && /justify-content:\s*center/.test(rule(".capture-ins")), String(cssValue(css, ".capture-ins", "min-width")));
 
   // U7: the hidden scrollbar's place is taken by an edge fade; the cover screen drops the ▾ glyphs.
   check(
@@ -2497,14 +2583,14 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
     /const \[seek, setSeek\] = useState<\{ id: string; at: number(; sought\?: boolean)? \} \| null>/.test(read("src/components/today/TodayBoard.tsx"))
   );
 
-  // U13: the toast's '·' is its own aria-hidden span, outside every link and button.
+  // U13: the toast's '·' is its own aria-hidden span, outside every link and button (Edit and View are a group with none).
   const body = renderToStaticMarkup(
     createElement(ToastBody, { copy: toastCopy(capItem({ id: "abc", title: "Pay rent" }), { offToday: true }), onEdit: () => {} })
   );
   const actions = [...body.matchAll(/<(a|button)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => m[2]);
   check(
     "a11y: the toast's '·' separators are aria-hidden spans, never inside Edit or View (nor in their names)",
-    actions.length === 2 && actions.every((t) => !t.includes("·")) && (body.match(/<span class="capture-toast-sep" aria-hidden="true">·<\/span>/g) ?? []).length === 3,
+    actions.length === 2 && actions.every((t) => !t.includes("·")) && (body.match(/<span class="capture-toast-sep" aria-hidden="true">·<\/span>/g) ?? []).length === 1 && /<span class="capture-toast-acts"><button[^>]*>Edit<\/button><a [^>]*>View<\/a><\/span>/.test(body),
     body
   );
   check("a11y: no generated '·' on the toast line's children (a ::before would join the link)", !/capture-toast-line[^{]*::before/.test(css));
@@ -3200,13 +3286,13 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   // says "sprint 1 left" ("1 left in this week's sprint"), the Main quest card's words, never "quest".
   const itemWords = (i: { lead?: string; n: number | null; word: string }) => [i.lead, i.n ?? "", i.word].filter((x) => x !== undefined && x !== "").join(" ");
   check(
-    "due elsewhere: '12 reviews · sprint 1 left · boss → Ideas' (/review) and 'weigh-in → Body' (/train), each with its spoken long form",
+    "due elsewhere: '12 reviews · sprint 1 left · boss → Brain' (/review) and 'weigh-in → Body' (/train), each with its spoken long form",
     all.length === 2 &&
       all[0].href === IDEAS_HREF &&
       IDEAS_HREF === "/review" &&
-      all[0].label === "Ideas" &&
+      all[0].label === "Brain" &&
       all[0].items.map(itemWords).join(" · ") === "12 reviews · sprint 1 left · boss" &&
-      all[0].said === "Ideas: 12 reviews due, 1 left in this week's sprint, 1 boss ready" &&
+      all[0].said === "Brain: 12 reviews due, 1 left in this week's sprint, 1 boss ready" &&
       all[1].href === BODY_HREF &&
       BODY_HREF === "/train" &&
       all[1].label === "Body" &&
@@ -3238,11 +3324,11 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   // The strip, rendered: one link per row, the glyphs and words aria-hidden, the long form its accessible name.
   const stripHtml = renderToStaticMarkup(createElement(DueElsewhere, { rows: all }));
   check(
-    "due elsewhere: rendered, it links to Ideas (/review) and Body (/train); the visible glyph-led line is aria-hidden and the row's long form is its name; never red",
+    "due elsewhere: rendered, it links to Brain (/review) and Body (/train); the visible glyph-led line is aria-hidden and the row's long form is its name; never red",
     (stripHtml.match(/<a [^>]*class="away-row"/g) ?? []).length === 2 &&
       stripHtml.includes('href="/review"') &&
       stripHtml.includes('href="/train"') &&
-      stripHtml.includes('<span class="sr-only">Ideas: 12 reviews due, 1 left in this week&#x27;s sprint, 1 boss ready</span>') &&
+      stripHtml.includes('<span class="sr-only">Brain: 12 reviews due, 1 left in this week&#x27;s sprint, 1 boss ready</span>') &&
       stripHtml.includes('<span class="away-it" data-kind="quests"><svg') &&
       /data-kind="quests">[\s\S]*?<\/svg><span>sprint<\/span><b class="num">1<\/b><span>left<\/span><\/span>/.test(stripHtml) &&
       (stripHtml.match(/class="away-items" aria-hidden="true"/g) ?? []).length === 2 &&
@@ -4117,6 +4203,7 @@ asyncChecks.push(
     border: num(/border: (\d+)px solid/, ruleOf(compCss, ".card")),
     pagePad: num(/padding: \d+px (\d+)px \d+px/, ruleOf(compCss, ".page")),
     pageMax: num(/max-width: (\d+)px/, ruleOf(compCss, ".page")),
+    bleed: num(/--bleed:(\d+)px/, tokensCss),
     railW: num(/--rail-w:\s*(\d+)px/, tokensCss),
     sideW: num(/--sidebar-w:\s*(\d+)px/, tokensCss),
     railAt: num(/@media \(min-width: (\d+)px\) \{\s*\.app \{ display: grid; grid-template-columns: var\(--rail-w\)/, compCss),
@@ -4161,7 +4248,7 @@ asyncChecks.push(
     const content = Math.min(main, L.pageMax) - 2 * padX;
     const g = gridSteps.filter((s) => main >= s.at).pop();
     const col = g ? ((content - g.gap * (g.fr.length - 1)) * g.fr[g.col - 1]) / g.fr.reduce((s, f) => s + f, 0) : content;
-    const text = col - 2 * L.border - L.padLeft - L.padRight - L.gap - L.x - L.glyph - L.linkGap;
+    const text = col + 2 * L.bleed - 2 * L.border - L.padLeft - L.padRight - L.gap - L.x - L.glyph - L.linkGap;
     return { main, col, text, clamp: clampAt(main) };
   };
   const modelRead = Object.values(L).every((v) => Number.isFinite(v)) && pageSteps.length >= 1 && gridSteps.length >= 1 && gridSteps.every((s) => s.fr.length >= 2 && Number.isFinite(s.gap) && s.col >= 1 && s.col <= s.fr.length);
@@ -4177,8 +4264,8 @@ asyncChecks.push(
   );
   const at344 = columnAt(344);
   check(
-    "text fit: at 344 the text column is 216 px (344 − 2 × 16 page = 312 card − 2 border − 14 − 6 padding − 4 gap − 40 × − 20 glyph − 10 gap)",
-    Math.abs(at344.text - 216) < 1e-9 && at344.col === 312,
+    "text fit: at 344 the text column is 228 px (344 − 2 × 24 page = 296, + 2 × 14 the card's bleed = 324 card − 2 border − 14 − 6 padding − 4 gap − 40 × − 20 glyph − 10 gap)",
+    Math.abs(at344.text - 228) < 1e-9 && at344.col === 296,
     `${at344.text} px`
   );
 

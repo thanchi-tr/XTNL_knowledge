@@ -236,7 +236,7 @@ function bellAndCapture() {
   const ex = parseCapture(WORK_CAPTURE_EXAMPLE, { today: "2026-10-12" });
   check("capture: the work example parses clean (a task, a Must by Friday, no warning)", ex.kind === "TASK" && ex.mode === "TASK" && ex.compulsory && ex.compulsoryWarning === null && ex.dueDay === "2026-10-16" && captureShapeOf(ex, "2026-10-12").kind === "TASK");
   const quick = code(read("src/components/capture/QuickCapture.tsx"));
-  check("capture sheet: the placeholder follows the board (captureExampleOf)", /placeholder=\{pocket && empty \? POCKET_PLACEHOLDER : captureExampleOf\(workBoard !== null\)\}/.test(quick) && !/"gym legs 60m every mon,thu !"/.test(quick));
+  check("capture sheet: the placeholder follows the board (captureExampleOf)", /placeholder=\{paste \? "" : pocket && empty \? POCKET_PLACEHOLDER : noteOn \? NOTE_PLACEHOLDER : captureExampleOf\(workBoard !== null\)\}/.test(quick) && !/"gym legs 60m every mon,thu !"/.test(quick));
   check("capture sheet: no 'Idea (full form)' link on a work tab", /pathname !== "\/add" && workBoard === null \? \(\s*<Link href="\/add"/.test(quick));
   check("capture sheet: the grammar row is told it is on a work tab", /work=\{workBoard !== null\}/.test(quick) && /insertRowChips\(parsed, text, \{ narrow, work \}\)/.test(code(read("src/components/capture/InsertRow.tsx"))));
   const tb = code(read("src/components/today/TodayBoard.tsx"));

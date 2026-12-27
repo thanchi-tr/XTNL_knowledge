@@ -11,8 +11,7 @@
   .sc-head { margin: 0 0 4px; }
   .sc-list { list-style: none; margin: 0; padding: 0; }
   .sc-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 44px; padding: 6px 0; }
-  .sc-list > .sc-row + .sc-row { border-top: 1px solid var(--line-1); }
-  .sc-label { flex: 1 1 160px; min-width: 0; color: var(--ink-0); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+  .sc-label { flex: 1 1 160px; min-width: 0; color: var(--ink-0); font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
   .sc-scope { display: block; font-size: 12px; line-height: 16px; color: var(--ink-2); }
   .sc-keys { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; flex: none; max-width: 100%; }
   .sc-combo { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
@@ -21,9 +20,9 @@
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 26px; height: 26px; padding: 0 7px; box-sizing: border-box;
     font: 600 12px/1 var(--font-mono); color: var(--ink-0);
-    background: var(--sunken); border: 1px solid var(--line-ctl); border-bottom-width: 2px; border-radius: 6px;
+    background: var(--tonal); border-radius: 8px;
   }
-  .sc-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+  .sc-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; }
   .sc-foot p { margin: 0; font-size: 13px; line-height: 22px; color: var(--ink-1); }
   .sc-foot .sc-kbd { height: 22px; min-width: 22px; }
 
@@ -32,7 +31,7 @@
   .sc-hint {
     position: fixed; left: 16px; right: 16px; bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom));
     z-index: var(--z-toast); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
-    padding: 10px 12px; background: var(--overlay); border: 1px solid var(--line-2); border-radius: 14px;
+    padding: 10px 12px; background: var(--overlay); border-radius: 22px;
     box-shadow: var(--shadow-pop); color: var(--ink-1); font-size: 13px; line-height: 18px; pointer-events: none;
   }
   .sc-hint-lead { display: inline-flex; align-items: center; gap: 2px; color: var(--ink-0); }

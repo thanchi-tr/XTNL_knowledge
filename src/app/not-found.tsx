@@ -20,7 +20,7 @@ export default function NotFound() {
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
           <Button variant="primary" href="/library">
-            Search the library
+            Search Brain
           </Button>
           <Button variant="secondary" href="/today">
             Back to Today

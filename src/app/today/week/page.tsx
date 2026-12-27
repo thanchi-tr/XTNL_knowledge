@@ -270,7 +270,7 @@ function StepsList({ live, sprint }: { live: boolean; sprint: boolean }) {
   return (
     <section aria-labelledby="week-steps">
       <SectionHeader id="week-steps" title={`${STEP_COUNT[steps.length]} steps, each skippable`} />
-      <ol className="card" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      <ol className="card" style={{ listStyle: "none", marginBlock: 0, padding: 0 }}>
         {steps.map((s) => (
           <li key={s.n} className="collapsed" style={{ alignItems: "flex-start", padding: "12px 14px" }}>
             <b className="ink-0" style={{ flex: "0 0 96px" }}>

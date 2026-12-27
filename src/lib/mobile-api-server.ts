@@ -1020,7 +1020,7 @@ export function limitOf(url: URL): number {
 
 /**
  * The cards due now, as the web Review starts its run: the hub's due cards (isDue, the Field tree's order), the
- * runner's seeded order for the life day and "All fields" (WorkspaceView newRun), then the first `limit` of them, each
+ * runner's session order for the life day and "All fields" (WorkspaceView newRun), then the first `limit` of them, each
  * shown in its original wording or one of its variants (idea-variants pickCardWording, as the hub picks). A DIAGRAM
  * card (seeded only; the form can't make one) keeps its place in the order and counts in dueTotal, but is left out of
  * `cards`: the app can't draw it. P30: `fatigued`, the fatigue in effect (fatiguedKeyOf), read beside the tree and present
@@ -1046,7 +1046,7 @@ export async function handleReviewQueue(request: Request, deps: MobileDeps): Pro
  *
  * The clientId is the answer's key (submitReview answerKey: its REVIEW row's dedupeKey), so a resend lands once on any
  * instance, even after a reply that was lost or a failure after the write. A repeated pass fails its row's insert
- * (P2002), which takes its points back with it; a repeated miss comes back as the day's retry, which changes nothing.
+ * (P2002), which takes its points back with it; and so does a repeated miss; submitReview refuses a key already on the ledger the same way.
  * Either way, once the key's row is read as there, the repeat answers 409 `recorded`. P16: the credits wallet, read
  * before the answer and after it (`credits`; an answer that completes the review quest earns its 10; null while off).
  */

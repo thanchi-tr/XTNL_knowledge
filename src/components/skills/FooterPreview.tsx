@@ -80,7 +80,7 @@ export function FooterPreview({ bench, slotCount }: Props) {
             <p className="panel-sub mt-0.5">
               All twelve d14/d15 variants, straight into the next free slot — and the background evolves
               as the rarer ones land. Occupancy is the footer&apos;s own counter, on the left of the bar;
-              when it reads {slotCount}/{slotCount} these do nothing until you detach or reset. Everything
+              when it reads {slotCount}/{slotCount}{" "}these do nothing until you detach or reset. Everything
               else is in the footer&apos;s picker.
             </p>
           </div>

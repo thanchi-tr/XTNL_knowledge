@@ -9,6 +9,7 @@
 import type { QuestionType } from "@prisma/client";
 import type { SubmitReviewResult } from "../../app/actions/review";
 import type { CelebrationEvent } from "../../lib/celebration-types";
+import { daysBetween, type DayKey } from "../../lib/life-day";
 import { seededRandom } from "../../lib/motion";
 import { comboIsCapped, comboMultiplier, COMBO_CAP } from "../../lib/xp";
 import type { SessionCardFact } from "../../lib/review-facts";
@@ -33,6 +34,8 @@ export interface RunCard {
   /** Life day it was last reviewed (from the ledger), or null. */
   lastSeenDay: string | null;
   overdue: boolean;
+  /** Life days past its due day (0 on the day), for the session's order. */
+  overdueDays?: number;
 }
 
 /** How the recap names a card: a multiple choice by its question, anything else by its preview. */
@@ -97,7 +100,94 @@ export function seededOrder<T>(items: readonly T[], seed: string): T[] {
   return out;
 }
 
+/** A session is the quest's size (review-facts REVIEW_QUEST_CARDS). */
+export const SESSION_CARDS = 15;
+/** Of a session's cards, at most this many are level-1 cards while older ones wait. */
+const SESSION_NEW = 3;
+
+/**
+ * The order a review runs in, web and phone: batches of `size`, each up to size-3 of the highest levels (then the
+ * longest overdue) and up to 3 level-1 cards, either filled from the other when short; each batch shuffled by the seed.
+ */
+export function sessionOrder<T extends { id: string; level: number; overdueDays?: number }>(cards: readonly T[], seed: string, size: number = SESSION_CARDS): T[] {
+  const n = Math.max(1, Math.floor(size));
+  const late = (c: T) => c.overdueDays ?? 0;
+  const byId = (a: T, b: T) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const old = cards.filter((c) => c.level > 1).sort((a, b) => b.level - a.level || late(b) - late(a) || byId(a, b));
+  const fresh = cards.filter((c) => c.level <= 1).sort((a, b) => late(b) - late(a) || byId(a, b));
+  const out: T[] = [];
+  for (let k = 0; old.length + fresh.length > 0; k++) {
+    const wantFresh = Math.min(SESSION_NEW, n);
+    const batch = old.splice(0, n - Math.min(wantFresh, fresh.length));
+    batch.push(...fresh.splice(0, n - batch.length));
+    out.push(...seededOrder(batch, `${seed}:${k}`));
+  }
+  return out;
+}
+
+/** The label above the hub's Start: this session's cards, and how many more wait behind it. */
+export function readyOf(due: number): { ready: number; later: number } {
+  const ready = Math.min(SESSION_CARDS, Math.max(0, due));
+  return { ready, later: Math.max(0, due - ready) };
+}
+
+/** A multiple choice's options as the web shows them: shuffled by the card and the life day, so a place is never learnt. */
+export function optionsShown(options: readonly string[], cardId: string, day: DayKey): string[] {
+  return seededOrder(options, `${cardId}:${day}`);
+}
+
 // ── A session ─────────────────────────────────────────────────────────────
+
+/** One answer as the runner counts it, at once: a rating (before its reply) or a checked answer. One per position asked. */
+export interface Mark {
+  cardId: string;
+  correct: boolean;
+  /** The answer's key on the ledger (its rating or its checked answer). */
+  key: string;
+  /** It had been saved before, so which way it went is not known here: it counts as answered, not as recalled. */
+  unsure?: boolean;
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "14 December": a note's day, with its year once that isn't this one. */
+export function plainDay(day: DayKey, today: DayKey): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const month = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
+  return `${d} ${month}${y === Number(today.slice(0, 4)) ? "" : ` ${y}`}`;
+}
+
+/** The line under "Got it": the day the card's own schedule gives, else about how long, else nothing. */
+export function gotLineOf(day: DayKey | null, about: number | null, today: DayKey): string | null {
+  if (day) {
+    const n = daysBetween(today, day);
+    if (n <= 0) return "Back today";
+    if (n === 1) return "Back tomorrow";
+    const [y, m, d] = day.split("-").map(Number);
+    if (n > 330) return `Back ${d} ${MONTHS[m - 1]} ${y}`;
+    return `Back ${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]}`;
+  }
+  if (about == null) return null;
+  if (about <= 1) return "Back tomorrow";
+  return about < 14 ? `In about ${about} days` : `In about ${Math.round(about / 7)} weeks`;
+}
+
+/** The line under "Not yet": the end of this session, or tomorrow once its tries there are used. */
+export function notYetLineOf(returns: boolean): string {
+  return returns ? "Again at the end" : "Back tomorrow";
+}
+
+/** What the queue and the progress read of an answer: a CardResult, or a mark. */
+export interface Answered {
+  card: { id: string };
+  result: { correct: boolean };
+}
+
+/** Marks in the shape the queue rules read. */
+export function answeredOf(marks: readonly Mark[]): Answered[] {
+  return marks.map((m) => ({ card: { id: m.cardId }, result: { correct: m.correct } }));
+}
 
 export interface CardResult {
   card: RunCard;
@@ -168,12 +258,12 @@ export function tallyOf(results: readonly CardResult[]): Tally {
 export const SESSION_RETURNS_MAX = 3;
 
 /** This session's misses on one card so far. */
-export function missesOf(results: readonly CardResult[], cardId: string): number {
+export function missesOf(results: readonly Answered[], cardId: string): number {
   return results.reduce((n, r) => n + (r.card.id === cardId && !r.result.correct ? 1 : 0), 0);
 }
 
 /** Whether a card just missed (its miss already in `results`) comes back at the end of this session. */
-export function returnsAfterMiss(results: readonly CardResult[], cardId: string, boss: boolean): boolean {
+export function returnsAfterMiss(results: readonly Answered[], cardId: string, boss: boolean): boolean {
   return !boss && missesOf(results, cardId) <= SESSION_RETURNS_MAX;
 }
 
@@ -181,10 +271,34 @@ export function returnsAfterMiss(results: readonly CardResult[], cardId: string,
  * The queue after an answer (results already include it): a miss that returns appends the card to the end, at the
  * level the server left it (a degrade lowers it); anything else leaves the queue as it was.
  */
-export function queueAfterAnswer(queue: readonly RunCard[], results: readonly CardResult[], card: RunCard, result: SubmitReviewResult, boss: boolean): RunCard[] {
+export function queueAfterAnswer(queue: readonly RunCard[], results: readonly Answered[], card: RunCard, result: SubmitReviewResult, boss: boolean): RunCard[] {
   if (result.correct || !returnsAfterMiss(results, card.id, boss)) return [...queue];
   const level = result.outcome.outcome === "degraded" ? result.outcome.newLevel : card.level;
   return [...queue, { ...card, level }];
+}
+
+/** The queue after a rating (`marks` already holds it): "Not yet" brings the card back at the end, as a checked miss does. */
+export function queueAfterRating(queue: readonly RunCard[], marks: readonly Mark[], card: RunCard, correct: boolean): RunCard[] {
+  return correct || !returnsAfterMiss(answeredOf(marks), card.id, false) ? [...queue] : [...queue, card];
+}
+
+/**
+ * An answer the server had already saved, by a reply that never came back: `passed` is how it was saved, undefined when
+ * that isn't known. A saved miss comes back at the end like any other (never in an encounter).
+ */
+export function afterRecorded(queue: readonly RunCard[], marks: readonly Mark[], card: RunCard, key: string, passed: boolean | undefined, boss: boolean): { queue: RunCard[]; marks: Mark[] } {
+  const next: Mark[] = [...marks, { cardId: card.id, correct: passed ?? true, key, ...(passed === undefined ? { unsure: true } : {}) }];
+  return { queue: boss ? [...queue] : queueAfterRating(queue, next, card, passed ?? true), marks: next };
+}
+
+/** An encounter's verdict reads the marks, so an answer whose reply was lost still counts; one not known counts as asked, not as right. */
+export function encounterTallyOf(marks: readonly Mark[]): { answered: number; correct: number } {
+  return { answered: marks.length, correct: marks.filter((m) => m.correct && !m.unsure).length };
+}
+
+/** Whether "Not yet" on the card on screen would bring it back in this session (the button says which). */
+export function notYetReturns(marks: readonly Mark[], cardId: string): boolean {
+  return missesOf(answeredOf(marks), cardId) < SESSION_RETURNS_MAX;
 }
 
 /**
@@ -260,7 +374,7 @@ export function missLineOf(p: { returns: boolean; boss: boolean }): string {
 export type SegmentMark = "on" | "miss" | "cur" | "off";
 
 /** The progress strip: answered cards on (hatched when missed), the current one outlined. */
-export function segmentsOf(results: readonly CardResult[], length: number, index: number): SegmentMark[] {
+export function segmentsOf(results: readonly Pick<Answered, "result">[], length: number, index: number): SegmentMark[] {
   return Array.from({ length }, (_, i) => {
     if (i < results.length) return results[i].result.correct ? "on" : "miss";
     return i === index ? "cur" : "off";
@@ -296,7 +410,40 @@ export function questNow(start: { done: number; target: number }, results: reado
   return { done, target, cleared: target > 0 && done >= target };
 }
 
+/** The quest while ratings are still on their way: never behind the cards answered here. */
+export function questShown(start: { done: number; target: number }, results: readonly CardResult[], marks: readonly Mark[]): QuestView {
+  const q = questNow(start, results);
+  const done = Math.max(q.done, start.done + marks.length);
+  return { ...q, done, cleared: q.target > 0 && done >= q.target };
+}
+
 // ── The recap ─────────────────────────────────────────────────────────────
+
+/** The session's tally with its recall counts read from the marks, so an answer still saving is counted too. */
+export function sessionTallyOf(results: readonly CardResult[], marks: readonly Mark[]): Tally {
+  const known = marks.filter((m) => !m.unsure);
+  const first = new Map<string, boolean>();
+  const last = new Map<string, boolean>();
+  for (const m of known) {
+    if (!first.has(m.cardId)) first.set(m.cardId, m.correct);
+    last.set(m.cardId, m.correct);
+  }
+  const ids = [...first.keys()];
+  return {
+    ...tallyOf(results),
+    answered: known.length,
+    correct: known.filter((m) => m.correct).length,
+    cards: ids.length,
+    firstTry: ids.filter((id) => first.get(id)).length,
+    relearned: ids.filter((id) => !first.get(id) && last.get(id)).length,
+    notYet: ids.filter((id) => !last.get(id)).length,
+  };
+}
+
+/** Levels the nightly job had taken that right answers gave back this session (srs.ts restored). */
+export function levelsRestoredOf(results: readonly CardResult[]): number {
+  return results.reduce((n, r) => n + (r.result.outcome.outcome === "advanced" ? (r.result.outcome.restored ?? 0) : 0), 0);
+}
 
 export interface ReceiptRow {
   id: string;

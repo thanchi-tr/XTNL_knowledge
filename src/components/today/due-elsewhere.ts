@@ -7,7 +7,7 @@
  * (docs/life-plan/ui-motion.md: glyph + figure + a short unit word, the long
  * form a spoken twin, at most ~12 app words at 344 px):
  *
- *   Ideas   [study] 12 reviews · [flag] sprint 1 left · [sword] boss   → /review
+ *   Brain   [study] 12 reviews · [flag] sprint 1 left · [sword] boss   → /review
  *   Body    [train] weigh-in                                             → /train
  *
  * The roadmap's open rows are the main quest's sprint (blueprint P15, D11: one vocabulary), so the strip says
@@ -57,16 +57,16 @@ export interface ElsewhereRow {
   section: "ideas" | "body";
   href: string;
   /** The section's name, the row's one destination word. */
-  label: "Ideas" | "Body";
+  label: "Brain" | "Body";
   items: ElsewhereItem[];
-  /** The link's accessible name: "Ideas: 12 reviews due, 1 left in this week's sprint, 1 boss ready". */
+  /** The link's accessible name: "Brain: 12 reviews due, 1 left in this week's sprint, 1 boss ready". */
   said: string;
 }
 
 const count = (n: number | null | undefined): number => (typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
 
-/** The strip's rows, Ideas first; [] when nothing is due elsewhere (the strip is hidden). */
+/** The strip's rows, Brain first; [] when nothing is due elsewhere (the strip is hidden). */
 export function dueElsewhereOf(input: ElsewhereInput): ElsewhereRow[] {
   const rows: ElsewhereRow[] = [];
   const ideas: ElsewhereItem[] = [];
@@ -77,7 +77,7 @@ export function dueElsewhereOf(input: ElsewhereInput): ElsewhereRow[] {
   const bosses = count(input.bossesReady);
   if (bosses > 0)
     ideas.push({ kind: "bosses", n: bosses > 1 ? bosses : null, word: plural(bosses, "boss", "bosses"), said: `${bosses} ${plural(bosses, "boss", "bosses")} ready` });
-  if (ideas.length > 0) rows.push({ section: "ideas", href: IDEAS_HREF, label: "Ideas", items: ideas, said: `Ideas: ${ideas.map((i) => i.said).join(", ")}` });
+  if (ideas.length > 0) rows.push({ section: "ideas", href: IDEAS_HREF, label: "Brain", items: ideas, said: `Brain: ${ideas.map((i) => i.said).join(", ")}` });
   if (input.weighInDue) {
     const item: ElsewhereItem = { kind: "weigh-in", n: null, word: "weigh-in", said: "no weigh-in yet today" };
     rows.push({ section: "body", href: BODY_HREF, label: "Body", items: [item], said: `Body: ${item.said}` });

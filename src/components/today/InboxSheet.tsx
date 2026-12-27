@@ -29,17 +29,16 @@ const CHOICES: { choice: Exclude<InboxChoice, "goal">; label: string }[] = [
 
 const DROP_TITLE = "Drop it. Undo stays on screen for 10 seconds.";
 
-/** The full idea form for a draft: the same link a capture's toast gives (CapturedItem.href). */
-const draftHref = (templateId: string): string => `/add?draft=${encodeURIComponent(templateId)}`;
+/** A note's own page, before and after it becomes a card: the link the capture toast gives. */
+const noteHref = (templateId: string): string => `/library/${encodeURIComponent(templateId)}`;
 
 /**
  * The inbox, clarified one tap at a time.
  *
  * Capture is allowed to be careless — a trailing '?' or an 'idea:' line lands
  * here without a decision — so the decision has to be cheap when it comes:
- * each item gets its answers as 40 px chips, and nothing needs typing. An
- * idea draft has two: Finish (the full idea form, which files it and clears
- * it from here) and Drop. The kit's Sheet: a bottom sheet on a phone (thumb
+ * each item gets its answers as chips, and nothing needs typing. A note has
+ * two: Open (its Library page) and Drop. The kit's Sheet: a bottom sheet on a phone (thumb
  * reach), a right drawer from 600; the app's one Escape stack, a focus
  * trap, focus back to the opener. Drop is undoable for ten seconds, in the
  * sheet.
@@ -66,13 +65,12 @@ export function InboxSheet({ open, items, goals, busy, onClarify, onClose, undo,
             t.kind === "IDEA_DRAFT" ? (
               <li key={t.id} className="today-inbox-item">
                 <div className="n">
-                  <b>{t.title}</b>
-                  {t.note && <span className="today-inbox-answer">{t.note}</span>}
-                  <span className="t-meta">Idea draft · Finish files it</span>
+                  <b className="today-inbox-note">{t.note ? `${t.title}\n${t.note}` : t.title}</b>
+                  <span className="t-meta">Note · also in Brain</span>
                 </div>
                 <div className="today-opts" role="group" aria-label={`Sort ${t.title}`}>
-                  <Link href={draftHref(t.id)} className="chip btn-chip today-finish" aria-label={`Finish ${t.title} in the idea form`}>
-                    Finish
+                  <Link href={noteHref(t.id)} className="chip btn-chip today-finish" aria-label={`Open ${t.title} in Brain`}>
+                    Open
                   </Link>
                   <ChipButton disabled={busy} onClick={() => onClarify(t.id, "drop")} title={DROP_TITLE}>
                     Drop

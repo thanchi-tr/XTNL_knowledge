@@ -7,12 +7,13 @@
  */
 import type { DayKey } from "./life-day";
 import type { DueKind, ParsedCapture, TaskKind } from "./life-types";
+import { NOTE_MAX_CHARS } from "./note-card";
 import { allowsCompulsory, parseRule } from "./recurrence";
 import { startDayFor } from "./today-board";
 import { sideTagExpiryOf } from "./side-quests";
 
-/** An idea draft's answer ('idea: Q :: A') is kept whole up to the capture line's own cap. */
-export const CAPTURE_NOTE_MAX = 500;
+/** An idea draft's answer ('idea: Q :: A') is kept whole up to a note's own cap. Ideas only: no other row takes a note here. */
+export const CAPTURE_NOTE_MAX = NOTE_MAX_CHARS;
 
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 

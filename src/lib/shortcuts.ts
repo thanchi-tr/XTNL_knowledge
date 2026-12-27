@@ -88,7 +88,7 @@ export interface Shortcut {
 }
 
 /** The help sheet's groups, in the order it lists them. */
-export const SHORTCUT_GROUPS = ["Capture", "Tasks", "Go to", "Ideas", "Help"] as const;
+export const SHORTCUT_GROUPS = ["Capture", "Tasks", "Go to", "Brain", "Help"] as const;
 export type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number];
 
 /** Two keys of a 'g' sequence must come within this long of each other. */
@@ -97,7 +97,7 @@ export const SEQUENCE_MS = 1500;
 export const SHORTCUTS: readonly Shortcut[] = [
   { id: "capture", keys: ["c"], label: "Capture an idea, a task or a weigh-in (by section)", scope: "global", group: "Capture" },
   { id: "capture-anywhere", keys: ["Alt+N"], label: "Capture from anywhere, even while typing", scope: "anywhere", group: "Capture" },
-  { id: "new-idea", keys: ["i", "Ctrl+C"], label: "New idea (full form). Ctrl+C works when nothing is selected, so copying still works", scope: "global", href: "/add", group: "Capture" },
+  { id: "new-idea", keys: ["i", "Ctrl+C"], label: "Write a card (full form). Ctrl+C works when nothing is selected, so copying still works", scope: "global", href: "/add", group: "Capture" },
   { id: "capture-add", keys: ["Enter"], label: "Add the line (on a phone: add and stay for the next one)", scope: "capture", group: "Capture" },
   { id: "capture-add-next", keys: ["Shift+Enter"], label: "Add the line and type the next one", scope: "capture", group: "Capture" },
   { id: "idea-create", keys: ["Alt+Enter"], label: "Create the idea", scope: "idea-form", group: "Capture" },
@@ -112,17 +112,17 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: "board-undo", keys: ["u"], label: "Undo the tick of the task in focus; with none in focus, the last tick", scope: "board", group: "Tasks" },
 
   { id: "go-today", keys: ["g t"], label: "Tasks", scope: "global", href: "/today", group: "Go to" },
-  { id: "go-study", keys: ["g s"], label: "Ideas (review)", scope: "global", href: "/review", group: "Go to" },
-  { id: "go-library", keys: ["g l"], label: "Library", scope: "global", href: "/library", group: "Go to" },
+  { id: "go-study", keys: ["g s"], label: "Review", scope: "global", href: "/review", group: "Go to" },
+  { id: "go-library", keys: ["g l"], label: "Brain", scope: "global", href: "/library", group: "Go to" },
   { id: "go-train", keys: ["g w"], label: "Body", scope: "global", href: "/train", group: "Go to" },
   { id: "go-you", keys: ["g y"], label: "Character", scope: "global", href: "/you", group: "Go to" },
   { id: "go-week", keys: ["g k"], label: "Weekly review", scope: "global", href: "/today/week", group: "Go to" },
   { id: "settings", keys: [","], label: "Settings", scope: "global", href: "/settings", group: "Go to" },
-  { id: "search", keys: ["/"], label: "Search the library", scope: "global", href: "/library", group: "Go to" },
+  { id: "search", keys: ["/"], label: "Search Brain", scope: "global", href: "/library", group: "Go to" },
 
-  { id: "start-review", keys: ["r"], label: "Start a review", scope: "global", href: "/review", group: "Ideas" },
-  { id: "review-answer", keys: ["1-9"], label: "Pick an answer (multiple choice)", scope: "review", group: "Ideas" },
-  { id: "review-next", keys: ["Enter", "→"], label: "Next card", scope: "review", group: "Ideas" },
+  { id: "start-review", keys: ["r"], label: "Start a review", scope: "global", href: "/review?view=run", group: "Brain" },
+  { id: "review-answer", keys: ["1-9"], label: "Pick an answer, or rate a shown one: 1 Not yet, 2 Got it", scope: "review", group: "Brain" },
+  { id: "review-next", keys: ["Enter", "→"], label: "Show the answer, or go to the next card", scope: "review", group: "Brain" },
 
   { id: "help", keys: ["Shift+?"], label: "Show these shortcuts", scope: "global", group: "Help" },
 ];
@@ -582,7 +582,7 @@ export const CAPTURE_ARIA_KEYS = `${ariaKeysOf("capture")} ${ariaKeysOf("capture
 /** Where a shortcut that is not page-wide works, as the help sheet, Settings and the README say it ('anywhere' says so in its label). */
 export const SCOPE_NOTE: Partial<Record<ShortcutScope, string>> = {
   capture: "In the capture sheet",
-  "idea-form": "On New idea",
+  "idea-form": "On Write a card",
   review: "During a review",
   board: "On a Tasks board, not while typing",
 };

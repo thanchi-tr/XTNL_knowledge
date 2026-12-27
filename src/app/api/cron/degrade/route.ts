@@ -5,11 +5,23 @@ import { decayStaleMastery } from "@/lib/mastery";
 import { purgeExpiredDebuffs } from "@/lib/debuffs";
 import { purgeExpiredBoons } from "@/lib/boons";
 import { enforceWeeklyQuotas } from "@/lib/field-quota";
+import { repairEmbeddings, sweepNotes } from "@/lib/idea-filing";
+import { readNightlyRuns, recordNightlyRun } from "@/lib/nightly-runs";
 import { degradeCronRefusal, recordAvatarAfterDegrade, recordRoadmapAfterDegrade } from "@/lib/settlement";
 import { getCurrentUserId } from "@/lib/user";
 
 // Never statically cache/prerender a Cron endpoint.
 export const dynamic = "force-dynamic";
+
+/** Runs a step that may fail without failing the job: its error is logged, its result null. */
+async function quietly<T>(what: string, job: () => Promise<T>): Promise<T | null> {
+  try {
+    return await job();
+  } catch (err) {
+    console.error(`[degrade cron] ${what} failed:`, err instanceof Error ? err.message.slice(0, 200) : err);
+    return null;
+  }
+}
 
 /**
  * Daily 00:00 UTC maintenance job (spec section 3.4). Scheduled via
@@ -24,7 +36,11 @@ export const dynamic = "force-dynamic";
  * XTNL_LIFE_JUDGE=1 locally). With a CRON_SECRET set, the header is required
  * there too.
  *
- * Six jobs, in order of consequence:
+ * First it records that it ran (nightly-runs.ts). Every charge below counts
+ * only nights with such a row, so a day the job did not run costs nothing; if
+ * the row can't be written or the rows can't be read, nothing is charged.
+ *
+ * The jobs, in order:
  *   1. Degrade Ideas whose grace period lapsed unattended.
  *   1b. Recompute every Domain and Field level (leveling.ts recomputeAllLevels): a
  *      Domain's depth counts each Idea by its retention, which falls every day
@@ -32,6 +48,10 @@ export const dynamic = "force-dynamic";
  *      down before any Idea loses a level, and the drop is recorded
  *      (droppedFrom, droppedAt) for the Library and the bell. Batched; a second
  *      run the same day writes nothing.
+ *   1c. File waiting notes as cards (idea-filing.ts sweepNotes, 10 at most) and
+ *      give up to 10 Ideas their missing embedding. These call a model; a
+ *      failure is logged and fails nothing. Before the quotas, so a note
+ *      written last week counts for last week.
  *   2. Erode idle mastery points (`decayStaleMastery` — no-ops entirely
  *      while the balance is being saved toward something still locked).
  *   3. Judge last week's Field contribution quotas, once per week — the
@@ -58,16 +78,20 @@ export async function GET(request: Request) {
   if (refusal) return refusal;
 
   const userId = getCurrentUserId();
+  await recordNightlyRun(userId, new Date());
+  const runs = await readNightlyRuns(userId);
   const results = await degradeOverdueIdeas();
   // After the degrade, so the levels read the levels it took; before the roadmap readings, which read the levels.
   const levels = await recomputeAllLevels({ now: new Date() });
-  const decay = await decayStaleMastery(userId);
-  const quota = await enforceWeeklyQuotas(userId);
+  const notes = await quietly("notes", () => sweepNotes(userId, { max: 10 }));
+  const embedded = await quietly("embeddings", () => repairEmbeddings(10));
+  const decay = await decayStaleMastery(userId, new Date(), runs);
+  const quota = await enforceWeeklyQuotas(userId, new Date(), runs);
   // After the degrade and the quota judge: the readings see today's lowered levels.
   const roadmap = await recordRoadmapAfterDegrade(userId, new Date());
   // After the levels are recomputed: a Field's level target reads today's level.
   const avatar = await recordAvatarAfterDegrade(userId, new Date());
-  const [debuffsPurged, boonsPurged] = await Promise.all([purgeExpiredBoons(), purgeExpiredDebuffs()]);
+  const [boonsPurged, debuffsPurged] = await Promise.all([purgeExpiredBoons(), purgeExpiredDebuffs()]);
 
-  return NextResponse.json({ degraded: results.length, results, levels, decay, quota, roadmap, avatar, debuffsPurged, boonsPurged });
+  return NextResponse.json({ degraded: results.length, results, levels, notes, embedded, decay, quota, roadmap, avatar, debuffsPurged, boonsPurged });
 }

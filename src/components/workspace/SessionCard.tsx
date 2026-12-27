@@ -1,30 +1,29 @@
 "use client";
 
 /**
- * The runner's card: context line, question card (display 20/27, type chip,
- * last seen) and the answer area anchored low in the thumb zone — 56 px
- * options with their 1–4 keycaps for a multiple choice, a form for the
- * typed formats (FormatAnswer for CLOZE, LIST, ORDER and NUMERIC).
+ * A checked card: the question large and alone (CardAsk, which RecallCard
+ * draws too), and the answer area low in the thumb zone — 56 px options with
+ * their 1–4 keys for a multiple choice, a form for the typed formats
+ * (FormatAnswer for CLOZE, LIST, ORDER and NUMERIC).
  *
  * Controlled: it never grades and never sees the answer. After grading the
  * runner passes back the answer the server returned (`expected`), and a
  * multiple choice marks the right option, the one picked, and dims the rest
  * to 45 %. Number keys are handled by the runner, which owns the keyboard.
  */
-import { useMemo, useState } from "react";
-import type { QuestionType } from "@prisma/client";
+import { useMemo, useState, type ReactNode } from "react";
 import type { ReviewAnswer } from "@/lib/verification";
-import { daysBetween, type DayKey } from "@/lib/life-day";
+import type { DayKey } from "@/lib/life-day";
+import { decodeListQuestion, decodeNumericQuestion, decodeOrderQuestion } from "@/lib/idea-payload";
 import { MathText } from "@/components/math/MathText";
 import { ReviewFormulaField } from "@/components/math/ReviewFormulaField";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { Icon, Sigil } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { cx } from "@/components/ui/cx";
 // Revision 5, lane 9 (contracts ruling 67): pv.named after a Domain Gemini named
 import { DomainName } from "@/components/glyph/NamedMark";
 import { FormatAnswer, formatPrompt } from "./FormatAnswer";
-import { answerText, answerTextOf, sameOption, type RunCard } from "./review-model";
+import { answerText, answerTextOf, optionsShown, sameOption, type RunCard } from "./review-model";
 
 export type CardPhase = "ask" | "pending" | "answered";
 
@@ -37,18 +36,9 @@ interface Props {
   /** After grading: what the player picked (a MULTI option). */
   picked?: string | null;
   onAnswer: (answer: ReviewAnswer, display: string) => void;
+  /** A typed card can still show its answer, to be rated instead of checked. Absent in an encounter. */
+  onShowAnswer?: () => void;
 }
-
-export const TYPE_LABEL: Record<QuestionType, string> = {
-  SHORT: "Short answer",
-  MULTI: "Multiple choice",
-  FORMULA: "Formula",
-  DIAGRAM: "Diagram",
-  CLOZE: "Fill the blanks",
-  LIST: "List",
-  ORDER: "Order",
-  NUMERIC: "Number",
-};
 
 interface DiagramQuestion {
   image: string;
@@ -66,12 +56,21 @@ export function multiOptionsOf(card: Pick<RunCard, "questionType" | "question">)
   }
 }
 
-function lastSeenText(lastSeenDay: string | null, today: DayKey): string | null {
-  if (!lastSeenDay) return null;
-  const d = daysBetween(lastSeenDay, today);
-  if (d <= 0) return "last seen today";
-  if (d === 1) return "last seen yesterday";
-  return `last seen ${d} days ago`;
+/** How much a card asks for, when its question alone doesn't say ("4 steps", "in kg"). */
+function askSize(card: RunCard): string | null {
+  const count = (n: number, one: string) => (n > 0 ? `${n} ${one}${n === 1 ? "" : "s"}` : null);
+  if (card.questionType === "LIST") return count(decodeListQuestion(card.question).count, "item");
+  if (card.questionType === "ORDER") return count(decodeOrderQuestion(card.question).items.length, "step");
+  if (card.questionType === "NUMERIC") {
+    const { unit } = decodeNumericQuestion(card.question);
+    return unit ? `in ${unit}` : null;
+  }
+  return null;
+}
+
+/** The type size a text of this length reads best at (review.css [data-len]): large for a line, smaller for a page. */
+export function lengthOf(text: string): "s" | "m" | "l" | "xl" {
+  return text.length <= 72 ? "s" : text.length <= 150 ? "m" : text.length <= 320 ? "l" : "xl";
 }
 
 function questionText(card: RunCard) {
@@ -92,39 +91,77 @@ function questionText(card: RunCard) {
   }
 }
 
-export function SessionCard({ card, today, phase, expected, picked, onAnswer }: Props) {
-  const seen = lastSeenText(card.lastSeenDay, today);
-  const options = useMemo(() => multiOptionsOf(card), [card]);
+/** A cloze to be recalled, not filled in: its [1], [2] markers drawn as gaps. */
+function ClozeText({ text }: { text: string }) {
+  const parts = text.split(/(\[\d+\])/g);
+  const many = parts.filter((p) => /^\[\d+\]$/.test(p)).length > 1;
   return (
     <>
-      <div className="rv-ctx">
-        <span>
-          <Sigil track="know" /> <b>{card.domainGeminiNamed ? <DomainName name={card.domainName} geminiNamed /> : card.domainName}</b> · {card.fieldName}
-        </span>
-        <span>Idea level {card.level}</span>
-      </div>
-      <section className="card rv-q" aria-labelledby={`rv-q-${card.id}`} tabIndex={-1}>
-        <div className="qh">
-          <Chip>{TYPE_LABEL[card.questionType]}</Chip>
-          {(seen || card.overdue) && <span className="t-meta">{[card.overdue ? "overdue" : null, seen].filter(Boolean).join(" · ")}</span>}
-        </div>
-        <h2 id={`rv-q-${card.id}`} className="t-question">
-          {questionText(card)}
-        </h2>
-      </section>
-      <div className="rv-spacer" />
+      {parts.map((p, i) => {
+        const n = /^\[(\d+)\]$/.exec(p)?.[1];
+        return n ? (
+          <span key={i} className="rv-gap">
+            <span className="sr-only">blank {n}</span>
+            <span aria-hidden="true">{many ? n : ""}</span>
+          </span>
+        ) : (
+          <span key={i}>{p}</span>
+        );
+      })}
+    </>
+  );
+}
+
+/**
+ * The question, alone on the page: its Domain in one quiet line, then the words. `recall`: the card is answered in the
+ * head, so a cloze shows its sentence with gaps and a diagram its figure (the typed forms draw their own). `asked`:
+ * the answer is showing, so the question steps back to body size.
+ */
+export function CardAsk({ card, recall = false, asked = false, onClick }: { card: RunCard; recall?: boolean; asked?: boolean; onClick?: () => void }) {
+  const size = askSize(card);
+  const cloze = recall && card.questionType === "CLOZE";
+  const diagram = useMemo(() => (recall && card.questionType === "DIAGRAM" ? diagramOf(card.question) : null), [recall, card]);
+  const quiet = !recall && card.questionType === "CLOZE";
+  const text = cloze ? <ClozeText text={card.question} /> : questionText(card);
+  return (
+    <section className={cx("rv-q", asked && "asked")} aria-labelledby={`rv-q-${card.id}`} tabIndex={-1} onClick={onClick}>
+      {!asked && (
+        <p className="rv-ctx">
+          <span>{card.domainGeminiNamed ? <DomainName name={card.domainName} geminiNamed /> : card.domainName}</span>
+          {size && <span>{size}</span>}
+        </p>
+      )}
+      <h2 id={`rv-q-${card.id}`} data-len={lengthOf(typeof text === "string" ? text : card.preview)} data-quiet={quiet ? "" : undefined}>
+        {text}
+      </h2>
+      {diagram && <DiagramFigure diagram={diagram} />}
+    </section>
+  );
+}
+
+export function SessionCard({ card, today, phase, expected, picked, onAnswer, onShowAnswer }: Props) {
+  const options = useMemo(() => optionsShown(multiOptionsOf(card), card.id, today), [card, today]);
+  const showAnswer = onShowAnswer && (
+    <Button variant="quiet" className="rv-show" onClick={onShowAnswer} disabled={phase !== "ask"}>
+      Show answer
+    </Button>
+  );
+  return (
+    <>
+      <CardAsk card={card} />
       {card.questionType === "MULTI" ? (
         <MultiOptions options={options} phase={phase} expected={expected ?? null} picked={picked ?? null} onAnswer={onAnswer} />
       ) : card.questionType === "SHORT" || card.questionType === "FORMULA" ? (
-        <TextAnswer formula={card.questionType === "FORMULA"} phase={phase} onAnswer={onAnswer} />
+        <TextAnswer formula={card.questionType === "FORMULA"} phase={phase} onAnswer={onAnswer} aside={showAnswer} />
       ) : card.questionType === "DIAGRAM" ? (
-        <DiagramAnswer question={card.question} phase={phase} onAnswer={onAnswer} />
+        <DiagramAnswer question={card.question} phase={phase} onAnswer={onAnswer} aside={showAnswer} />
       ) : (
         <FormatAnswer
           questionType={card.questionType}
           question={card.question}
           disabled={phase !== "ask"}
           pending={phase === "pending"}
+          aside={showAnswer}
           onSubmit={(a) => onAnswer(a, answerTextOf(card.questionType, a))}
         />
       )}
@@ -175,7 +212,7 @@ function MultiOptions({
   );
 }
 
-function TextAnswer({ formula, phase, onAnswer }: { formula: boolean; phase: CardPhase; onAnswer: Props["onAnswer"] }) {
+function TextAnswer({ formula, phase, onAnswer, aside }: { formula: boolean; phase: CardPhase; onAnswer: Props["onAnswer"]; aside?: ReactNode }) {
   const [value, setValue] = useState("");
   return (
     <form
@@ -201,9 +238,12 @@ function TextAnswer({ formula, phase, onAnswer }: { formula: boolean; phase: Car
           autoComplete="off"
         />
       )}
-      <Button type="submit" variant="primary" size="lg" block kbd="Enter" disabled={phase !== "ask" || !value.trim()}>
-        {phase === "pending" ? "Checking…" : "Check answer"}
-      </Button>
+      <div className="rv-check">
+        {aside}
+        <Button type="submit" variant="primary" size="lg" block kbd="Enter" disabled={phase !== "ask" || !value.trim()}>
+          {phase === "pending" ? "Checking…" : "Check"}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -234,15 +274,18 @@ function DiagramFigure({ diagram }: { diagram: DiagramQuestion }) {
   );
 }
 
-function DiagramAnswer({ question, phase, onAnswer }: { question: string; phase: CardPhase; onAnswer: Props["onAnswer"] }) {
+function diagramOf(question: string): DiagramQuestion | null {
+  try {
+    const d = JSON.parse(question) as DiagramQuestion;
+    return Array.isArray(d.hotspots) ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+function DiagramAnswer({ question, phase, onAnswer, aside }: { question: string; phase: CardPhase; onAnswer: Props["onAnswer"]; aside?: ReactNode }) {
   const [labels, setLabels] = useState<Record<string, string>>({});
-  const diagram = useMemo<DiagramQuestion | null>(() => {
-    try {
-      return JSON.parse(question) as DiagramQuestion;
-    } catch {
-      return null;
-    }
-  }, [question]);
+  const diagram = useMemo(() => diagramOf(question), [question]);
   if (!diagram) return <p className="t-meta">This diagram card could not be read.</p>;
   return (
     <form
@@ -270,9 +313,12 @@ function DiagramAnswer({ question, phase, onAnswer }: { question: string; phase:
           />
         </div>
       ))}
-      <Button type="submit" variant="primary" size="lg" block kbd="Enter" disabled={phase !== "ask"}>
-        {phase === "pending" ? "Checking…" : "Check answer"}
-      </Button>
+      <div className="rv-check">
+        {aside}
+        <Button type="submit" variant="primary" size="lg" block kbd="Enter" disabled={phase !== "ask"}>
+          {phase === "pending" ? "Checking…" : "Check"}
+        </Button>
+      </div>
     </form>
   );
 }

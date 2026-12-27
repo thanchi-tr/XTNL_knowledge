@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ fieldId: 
  * Study › Library › a Field: its summary (level, memory, attributes, record:
  * the Library's Field pop-up, as a header), then one section per Domain with
  * its ideas, most urgent first, behind All · Due · Fading · Mastered (?show=).
- * The top bar reads "Ideas · Field" from the path (nav.titleFor) and the
+ * The top bar reads "Brain · Field" from the path (nav.titleFor) and the
  * Field's name once it is known (ShellTitle). An unknown Field is a 404.
  */
 export default async function FieldPage({ params }: { params: Promise<{ fieldId: string }> }) {
@@ -43,10 +43,10 @@ export default async function FieldPage({ params }: { params: Promise<{ fieldId:
 
   return (
     <div className="page cq-main">
-      <ShellTitle eyebrow="Ideas" title={page.summary.name} />
-      <PageActions>
+      <ShellTitle eyebrow="Brain" title={page.summary.name} />
+      <PageActions className="br-back">
         <Button variant="quiet" href="/library" icon="back">
-          Library
+          Brain
         </Button>
       </PageActions>
       <FieldView summary={page.summary} domains={page.domains} now={now} />

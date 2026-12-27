@@ -7,7 +7,7 @@ import { IconButton } from "@/components/ui/Button";
 import type { WeightUnit } from "@/lib/weight";
 import { doneNowChipOf } from "@/lib/done-now";
 import type { CaptureActiveTitle } from "@/app/actions/capture";
-import { PASTE_AS_NEW, PASTE_CAP_NOTE, PASTE_MUST_NOTE, pasteAsNewLabel, tickMatchOf, wherePreviewOf } from "./capture-ui";
+import { PASTE_AS_NEW, PASTE_CAP_NOTE, PASTE_MUST_NOTE, pasteAsNewLabel, pastedLengthLabel, pastedTooLong, pasteTooLongNote, tickMatchOf, wherePreviewOf } from "./capture-ui";
 import { weighInOf, weighInPreview } from "./weight-capture";
 
 /**
@@ -17,8 +17,8 @@ import { weighInOf, weighInPreview } from "./weight-capture";
  * one. Each row is the title the parser will store, where it will probably
  * go (the board's own rule on the line's shape; the toast names the
  * server's), a dashed 'Must · needs a day' when its '!' has nothing to be
- * judged on, and a 40 px × to leave it out. Add N and Cancel sit where Add
- * always does. A weigh-in line ('weight 72.4') previews as the reading it
+ * judged on, and a × to leave it out. Add N sits where Add always does, with
+ * 'Keep as one note' and Cancel under it. A weigh-in line ('weight 72.4') previews as the reading it
  * logs ('Weight 72.4 kg · Train'), as the server will save it.
  *
  * A done-now line that names a row on today's Board (blueprint P6, D33; the
@@ -48,6 +48,8 @@ export function PastePreview({ lines, truncated, today, onRemove, weightUnit = "
   const rows = useMemo(
     () =>
       lines.map((line, i) => {
+        // Too long to be added: its first words and its length, never parsed.
+        if (pastedTooLong(line)) return { line: `${line.slice(0, 80)}…`, title: line.slice(0, 200), where: pastedLengthLabel(line), mustNote: false, ticks: null };
         const w = weighInOf(line, [], today, weightUnit);
         if (w) {
           const preview = weighInPreview(w, weightUnit, today);
@@ -60,12 +62,14 @@ export function PastePreview({ lines, truncated, today, onRemove, weightUnit = "
       }),
     [lines, today, weightUnit, active, work, asNew]
   );
+  const tooLong = pasteTooLongNote(lines, work);
   return (
     <section className="capture-paste" aria-labelledby="capture-paste-h">
       <h3 className="capture-paste-h" id="capture-paste-h">
-        Add {lines.length} {lines.length === 1 ? "line" : "lines"}
+        {lines.length} {lines.length === 1 ? "task" : "tasks"}
       </h3>
       {truncated && <p className="capture-note">{PASTE_CAP_NOTE}</p>}
+      {tooLong && <p className="capture-note">{tooLong}</p>}
       <ul className="capture-paste-list">
         {rows.map((r, i) => (
           <li key={`${i}:${r.line}`} className="capture-paste-row">

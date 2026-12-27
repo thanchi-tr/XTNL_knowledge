@@ -2,8 +2,8 @@
  * The capture sheet's local storage: the unsent line (the draft), the lines
  * on their way to the server (pending), and the vocabulary cache. Storage
  * is a convenience that can be missing (private windows, blocked site
- * data, a throwing accessor), so every touch is guarded and a failure is
- * silent: the in-memory state still holds the line.
+ * data, a throwing accessor), so every touch is guarded: the in-memory state
+ * still holds the line. addPending says whether its copy was kept.
  *
  * Keys (docs/life-plan/capture-contracts.md §7): 'xtnl:capture:draft'
  * (idea-handoff.ts SHEET_DRAFT_KEY, which /add clears once an idea from
@@ -16,8 +16,8 @@ import { parsePendingList, parseVocabCache, VOCAB_CACHE_KEY, WEIGHT_UNIT_EVENT, 
 
 export const DRAFT_KEY = SHEET_DRAFT_KEY;
 export const PENDING_KEY = "xtnl:capture:pending";
-/** A pasted list is up to 20 lines; room for two of them and a few single lines. */
-const PENDING_MAX = 48;
+/** Room for weeks without a connection; every line past it would be lost. */
+const PENDING_MAX = 300;
 
 function readJson(key: string): unknown {
   try {
@@ -28,12 +28,14 @@ function readJson(key: string): unknown {
   }
 }
 
-function writeJson(key: string, value: unknown): void {
+/** Whether the store now holds the value. */
+function writeJson(key: string, value: unknown): boolean {
   try {
     if (value === null || (Array.isArray(value) && value.length === 0)) window.localStorage.removeItem(key);
     else window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    /* the in-memory state still holds the line */
+    return false;
   }
 }
 
@@ -53,10 +55,15 @@ export function readPending(): PendingLine[] {
   return parsePendingList(readJson(PENDING_KEY));
 }
 
-/** Stored before the line is sent, so a closed tab or a dead network costs a retry, never the words. */
-export function addPending(...lines: PendingLine[]): void {
+/**
+ * Stored before the line is sent, so a closed tab or a dead network costs a
+ * retry, never the words. False when this browser keeps no copy (the sheet
+ * says so) or the list is full.
+ */
+export function addPending(...lines: PendingLine[]): boolean {
   const nonces = new Set(lines.map((l) => l.nonce));
-  writeJson(PENDING_KEY, [...readPending().filter((p) => !nonces.has(p.nonce)), ...lines].slice(-PENDING_MAX));
+  const next = [...readPending().filter((p) => !nonces.has(p.nonce)), ...lines];
+  return writeJson(PENDING_KEY, next.slice(-PENDING_MAX)) && next.length <= PENDING_MAX;
 }
 
 export function dropPending(nonce: string): void {

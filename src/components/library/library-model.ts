@@ -16,6 +16,11 @@
  *   levelLine(level)              "L9 · mastery at 12" · "L12 · mastered" · "L14 · past mastery" (row and detail alike)
  *   rowStatusOf(idea)             the row's chip: Fresh · Due · Fading · Forgetting · Mastered (forgetting.ts ideaOutlook)
  *   byUrgency(a, b)               forgetting → fading → due → fresh, then the oldest due first
+ *   bestMatches(ideas, f, now)    a query's one flat list: rankOf, then urgency, archived matches last
+ *   rowSnippet(idea, words)       the line that says where a match was, when the headline doesn't
+ *   recentOf(notes, ideas)        the newest thoughts and cards, merged (the Brain home)
+ *   dueTodayOf(ideas, now)        how many are due this life day, and when the next one is
+ *   whenWords(at, now)            "just now" · "8:14 this morning" · "yesterday" · "Friday" · "3 Oct"
  *   outlookLines(idea, now)       the detail's "Next: L9 after 2 clean recalls · 1 of 2 done", due, fading, loss and daily decay lines, and its spacing
  */
 import type { CollectionLabel, QuestionType } from "@prisma/client";
@@ -27,7 +32,10 @@ import { DESIGN_DECAY, intervalOf, type IdeaOutlook } from "@/lib/forgetting";
 import { bandFor, type DifficultyBand } from "@/lib/difficulty";
 import { fieldTier, type FieldTier } from "@/lib/field-tier";
 import { displayAnswer, displayQuestion } from "@/lib/idea-display";
-import { LIFE_TZ } from "@/lib/life-day";
+import { LIFE_TZ, dayKeyOf, daysBetween } from "@/lib/life-day";
+import { dueCutoff } from "@/lib/due";
+import { foldText } from "@/lib/fold-text";
+import { matchesWords, rankOf, snippetOf, wordsOf } from "@/lib/brain-search";
 import { QUESTION_TYPES, decodeStringArray } from "@/lib/idea-payload";
 import { EDIT_FORMATS } from "@/lib/idea-edit";
 import { parseReviewDetail } from "@/lib/roadmap-types";
@@ -56,6 +64,8 @@ export interface LibraryIdea {
   corePremise: string | null;
   tags: string[];
   linkedCount: number;
+  /** What else the search reads: its added notes and other wordings (brain-server.ts loadSearchExtras). */
+  extra?: string;
   /** 0–100, decided automatically. 0 means never scored, not trivial. */
   difficulty: number;
   /** Epoch ms of the next review. */
@@ -70,6 +80,15 @@ export interface LibraryIdea {
    * chip, the Fading filter, the urgency order and the detail's outlook lines.
    */
   outlook: IdeaOutlook;
+}
+
+/** A thought kept as a note (an open IDEA_DRAFT row), as the Library lists it. */
+export interface BrainNote {
+  id: string;
+  /** The user's own words, line breaks kept (note-card.ts noteTextOf). */
+  text: string;
+  /** Epoch ms. */
+  createdAt: number;
 }
 
 export interface LibraryField {
@@ -111,19 +130,20 @@ export function ideaHeadline(idea: Pick<LibraryIdea, "title" | "questionType" | 
   return idea.title?.trim() || displayQuestion(idea.questionType, idea.question);
 }
 
-/** Everything the search box reads, lower-cased once per idea. */
+/** Everything the search box reads, folded once per idea (places.ts foldText: case, accents, spacing). */
 export function searchText(idea: LibraryIdea): string {
-  return [
-    displayQuestion(idea.questionType, idea.question),
-    displayAnswer(idea.questionType, idea.answer),
-    idea.title ?? "",
-    idea.corePremise ?? "",
-    idea.tags.join(" "),
-    idea.domainName,
-    idea.fieldName,
-  ]
-    .join(" ")
-    .toLowerCase();
+  return foldText(
+    [
+      displayQuestion(idea.questionType, idea.question),
+      displayAnswer(idea.questionType, idea.answer),
+      idea.title ?? "",
+      idea.corePremise ?? "",
+      idea.tags.join(" "),
+      idea.domainName,
+      idea.fieldName,
+      idea.extra ?? "",
+    ].join(" ")
+  );
 }
 
 // ─── Filters (all of them live in the URL) ──────────────────────────────────
@@ -284,6 +304,13 @@ export function toggle<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
+let cutoff = { now: Number.NaN, at: 0 };
+/** Due is due.ts's one rule, as the review queue reads it: any time this life day. Worked out once per `now`. */
+function dueBy(now: number): number {
+  if (cutoff.now !== now) cutoff = { now, at: dueCutoff(new Date(now)).getTime() };
+  return cutoff.at;
+}
+
 /** One idea against the status chip. Archived ideas appear only under "Archived". */
 export function matchesStatus(idea: LibraryIdea, status: LibraryStatus, now: number): boolean {
   if (status === "archived") return idea.isArchived;
@@ -292,7 +319,7 @@ export function matchesStatus(idea: LibraryIdea, status: LibraryStatus, now: num
     case "all":
       return true;
     case "due":
-      return idea.dueAt <= now;
+      return idea.dueAt <= dueBy(now);
     case "fading":
       return isFading(idea);
     case "mastered":
@@ -322,9 +349,109 @@ export function matchesFilters(idea: LibraryIdea, f: LibraryFilters, now: number
   if (f.cols.length > 0 && !f.cols.includes(idea.collectionLabel)) return false;
   if (f.bands.length > 0 && (idea.difficulty <= 0 || !f.bands.includes(bandFor(idea.difficulty)))) return false;
   if (idea.level < f.minLevel || idea.level > f.maxLevel) return false;
-  const q = f.q.trim().toLowerCase();
-  if (q && !(haystack ?? searchText(idea)).includes(q)) return false;
+  const words = wordsOf(f.q);
+  if (words.length > 0 && !matchesWords(haystack ?? searchText(idea), words)) return false;
   return true;
+}
+
+/**
+ * A query's one flat list: the ideas that match every facet, best match first (brain-search rankOf over the title and
+ * question, then the answer, then the rest), ties by urgency. Under All, archived matches follow at the end.
+ */
+export function bestMatches(ideas: readonly LibraryIdea[], f: LibraryFilters, now: number, haystacks?: ReadonlyMap<string, string>): LibraryIdea[] {
+  const words = wordsOf(f.q);
+  const ranked = (status: LibraryStatus) =>
+    ideas
+      .filter((i) => matchesFilters(i, { ...f, status }, now, haystacks?.get(i.id)))
+      .map((idea) => ({
+        idea,
+        rank: rankOf(
+          {
+            head: foldText(`${idea.title ?? ""} ${displayQuestion(idea.questionType, idea.question)}`),
+            answer: foldText(displayAnswer(idea.questionType, idea.answer)),
+            rest: haystacks?.get(idea.id) ?? searchText(idea),
+          },
+          words
+        ),
+      }))
+      .sort((a, b) => a.rank - b.rank || byUrgency(a.idea, b.idea))
+      .map((r) => r.idea);
+  return f.status === "all" ? [...ranked("all"), ...ranked("archived")] : ranked(f.status);
+}
+
+/** Where a match was, when a word of it is not in the headline: about 90 characters around it. Null when the headline says it all. */
+export function rowSnippet(idea: LibraryIdea, words: readonly string[]): { text: string; hit: boolean }[] | null {
+  const head = foldText(ideaHeadline(idea));
+  const missing = words.filter((w) => !head.includes(w));
+  if (missing.length === 0) return null;
+  const sources = [
+    displayAnswer(idea.questionType, idea.answer),
+    displayQuestion(idea.questionType, idea.question),
+    idea.extra ?? "",
+    idea.corePremise ?? "",
+    idea.tags.map((t) => `#${t}`).join(" "),
+    `${idea.domainName}, ${idea.fieldName}`,
+  ];
+  for (const text of sources) {
+    const parts = snippetOf(text, missing);
+    if (parts) return parts;
+  }
+  return null;
+}
+
+/** Past this many characters a text reads at body size, not as one large line. */
+export const LONG_TEXT = 160;
+
+// ─── The Brain home ─────────────────────────────────────────────────────────
+
+export type RecentItem = { kind: "note"; at: number; note: BrainNote } | { kind: "card"; at: number; idea: LibraryIdea };
+
+export const RECENT_MAX = 6;
+
+/** The newest thoughts and cards, merged by when they were kept; archived cards left out. */
+export function recentOf(notes: readonly BrainNote[], ideas: readonly LibraryIdea[], max = RECENT_MAX): RecentItem[] {
+  const cards = ideas.filter((i) => !i.isArchived).map((idea): RecentItem => ({ kind: "card", at: idea.createdAt, idea }));
+  const thoughts = notes.map((note): RecentItem => ({ kind: "note", at: note.createdAt, note }));
+  return [...thoughts, ...cards].sort((a, b) => b.at - a.at).slice(0, max);
+}
+
+/** How many cards are due this life day (the review queue's own rule), and when the next one after it is. */
+export function dueTodayOf(ideas: readonly LibraryIdea[], now: number): { due: number; nextAt: number | null } {
+  const by = dueBy(now);
+  let due = 0;
+  let nextAt: number | null = null;
+  for (const i of ideas) {
+    if (i.isArchived) continue;
+    if (i.dueAt <= by) due++;
+    else if (nextAt === null || i.dueAt < nextAt) nextAt = i.dueAt;
+  }
+  return { due, nextAt };
+}
+
+const weekday = (at: number, tz: string) => new Date(at).toLocaleDateString("en-GB", { weekday: "long", timeZone: tz });
+
+/** The day a card falls due next: "tomorrow", "Friday", "14 Mar". */
+export function nextDayWords(at: number, now: number, tz: string = LIFE_TZ): string {
+  const days = daysBetween(dayKeyOf(new Date(now), tz), dayKeyOf(new Date(at), tz));
+  if (days <= 0) return "today";
+  if (days === 1) return "tomorrow";
+  return days < 7 ? weekday(at, tz) : shortDate(at, now, tz);
+}
+
+/** When a thought was kept, as you would say it. In the life time zone, so the server and the browser agree. */
+export function whenWords(at: number, now: number, tz: string = LIFE_TZ): string {
+  const ms = now - at;
+  if (ms < 60_000) return "just now";
+  if (ms < HOUR) return `${Math.floor(ms / 60_000)} min ago`;
+  const date = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone: tz });
+  const days = Math.round((Date.parse(date(now)) - Date.parse(date(at))) / DAY);
+  if (days <= 0) {
+    const [h, m] = new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: tz }).split(":");
+    const hour = Number(h);
+    return `${hour % 12 || 12}:${m} this ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}`;
+  }
+  if (days === 1) return "yesterday";
+  return days < 7 ? weekday(at, tz) : shortDate(at, now, tz);
 }
 
 export interface StatusCounts {
@@ -345,7 +472,7 @@ export function statusCounts(ideas: readonly LibraryIdea[], now: number): Status
       continue;
     }
     c.all++;
-    if (i.dueAt <= now) c.due++;
+    if (i.dueAt <= dueBy(now)) c.due++;
     if (isFading(i)) c.fading++;
     if (isMastered(i)) c.mastered++;
     if (i.failedAttempts > 0) c.struggling++;

@@ -35,8 +35,8 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Today", short_name: "Today", url: "/today" },
       { name: "Quick task", short_name: "Task", url: "/today?capture=task" },
-      { name: "Review due", short_name: "Review", url: "/review" },
-      { name: "New idea", short_name: "Idea", url: "/add" },
+      { name: "Review due", short_name: "Review", url: "/review?view=run" },
+      { name: "Write a card", short_name: "Card", url: "/add" },
     ],
   };
 }

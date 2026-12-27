@@ -116,7 +116,7 @@ export function BoonChoice({
               return (
                 <button key={k} type="button" className="rv-boon" aria-pressed={busy === k} disabled={busy !== null} onClick={() => void choose(k)}>
                   <b>{m.label}</b>
-                  <span className="fx">{m.effectText(m.magnitude)}</span>
+                  <span className="rv-boon-fx">{m.effectText(m.magnitude)}</span>
                   <span className="t-meta">{m.blurb}</span>
                 </button>
               );

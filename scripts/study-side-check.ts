@@ -6,13 +6,19 @@
  * /taxonomy redirect, Settings › Data, the ledger write, the celebrations,
  * the 12 px floor, no legacy colour aliases, no randomness), the resets'
  * phrase gate, and the lane's class names against Tailwind's utilities (the
- * project's own globals.css, compiled in memory). No DB, no browser.
+ * project's own globals.css, compiled in memory); and the review page's
+ * answers that must not be lost (a lost reply, Back, a waiting "Not yet") and
+ * its calm layout. No DB, no browser.
  *
  * Run: npx tsx scripts/study-side-check.ts
  */
 import "./_no-model";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import Module from "node:module";
 import { join, relative } from "node:path";
+import { EMPTY_OUTBOX, landedOf, outboxReduce } from "../src/components/workspace/grade-outbox";
+import { afterRecorded, encounterTallyOf, type Mark, type RunCard } from "../src/components/workspace/review-model";
+import { addSeen, dropSeen, seenOn } from "../src/components/workspace/seen-today";
 import {
   EDITABLE_TYPES,
   EMPTY_FILTERS,
@@ -53,6 +59,7 @@ import { MASTERY_LEVEL, MAX_LEVEL } from "../src/lib/xp";
 import { ideaOutlook } from "../src/lib/forgetting";
 import { parseReviewDetail } from "../src/lib/roadmap-types";
 import { reviewMarkOf } from "../src/lib/review-facts";
+import { matchesWords, rankOf, wordsOf } from "../src/lib/brain-search";
 import { PROFILE, activeSub, isProfilePath, sectionOf, titleFor } from "../src/components/shell/nav";
 
 const ROOT = join(__dirname, "..");
@@ -177,6 +184,23 @@ eq("match: level range", run({ minLevel: 4 }), ["c"]);
 eq("match: search reads the title, case-insensitively", run({ q: "SKEW" }), ["a"]);
 eq("match: search reads domain names", run({ q: "macro" }), ["b"]);
 check("match: searchText is lower-cased", searchText(A) === searchText(A).toLowerCase());
+{
+  // The search that forgives: every word, any order, accents and spacing aside.
+  const dna = idea({ id: "dna", question: "What does DNA helicase do?", answer: "The enzyme unwinds the helix" });
+  const rate = idea({ id: "rate", question: "Lãi suất tăng thì giá trái phiếu ra sao?", answer: "Giảm", extra: "Ghi chú: phiếu dài hạn giảm nhiều hơn" });
+  const finds = (row: LibraryIdea, q: string) => matchesFilters(row, { ...EMPTY_FILTERS, q }, NOW);
+  eq(
+    "match: words in any order, a word of the answer, a double space, edge punctuation, no accents, decomposed accents",
+    [finds(dna, "dna helicase"), finds(dna, "helicase dna"), finds(dna, "dna enzyme"), finds(dna, "dna   helicase"), finds(dna, "helicase?"), finds(rate, "lai suat"), finds(rate, "lãi suất".normalize("NFD"))],
+    [true, true, true, true, true, true, true]
+  );
+  eq("match: an added note is searched too", finds(rate, "dai han"), true);
+  eq("match: a misspelling and a missing word are not matches", [finds(dna, "helicse"), finds(dna, "dna ligase")], [false, false]);
+  eq("words: folded, once each; a query of punctuation alone still searches", [wordsOf("DNA dna, Helicase"), wordsOf("?")], [["dna", "helicase"], ["?"]]);
+  const parts = { head: "dna helicase", answer: "the enzyme", rest: "biology" };
+  eq("rank: word starts, inside the head, the answer, the rest", [["hel", "dna"], ["case"], ["dna", "enzyme"], ["biology"]].map((w) => rankOf(parts, w)), [0, 1, 2, 3]);
+  check("match: matchesWords wants every word", matchesWords("a b", ["b", "a"]) && !matchesWords("a b", ["a", "c"]));
+}
 eq("counts: quick-chip counts over the whole library", statusCounts(ALL, NOW), { all: 4, due: 1, fading: 0, mastered: 1, struggling: 1, archived: 1 });
 
 // ── Reading a row ───────────────────────────────────────────────────────────
@@ -283,11 +307,11 @@ eq("reset scope: inherited keys and non-strings are not scopes", ["toString", "_
 
 // ── Nav: the shell's model agrees with the lane's routes ────────────────────
 eq("nav: /structure and /taxonomy light Fields & Domains", [activeSub("/structure"), activeSub("/taxonomy")], ["/structure", "/structure"]);
-eq("nav: /library/<id> lights Library; its title is Ideas · Idea", [activeSub("/library/abc"), titleFor("/library/abc")], ["/library", { eyebrow: "Ideas", title: "Idea" }]);
+eq("nav: /library/<id> lights Brain; its title is Brain · Idea", [activeSub("/library/abc"), titleFor("/library/abc")], ["/library", { eyebrow: "Brain", title: "Idea" }]);
 eq(
-  "nav: /library/field/<id> lights Library; its title is Ideas · Field until the page names it",
+  "nav: /library/field/<id> lights Brain; its title is Brain · Field until the page names it",
   [activeSub("/library/field/f1"), titleFor("/library/field/f1"), sectionOf("/library/field/f1")],
-  ["/library", { eyebrow: "Ideas", title: "Field" }, "ideas"]
+  ["/library", { eyebrow: "Brain", title: "Field" }, "ideas"]
 );
 eq("nav: the lane's pages (/library, /add, /structure) are Ideas", ["/library", "/add", "/structure"].map(sectionOf), ["ideas", "ideas", "ideas"]);
 check("nav: /settings is a profile page (the profile menu's last row)", isProfilePath("/settings") && PROFILE.subs[PROFILE.subs.length - 1].href === "/settings");
@@ -325,20 +349,25 @@ for (const r of ROUTES) {
   check("/settings loading: inside the layout (no second .page wrapper)", !pageClass.test(loading));
 }
 {
-  // The top bar keeps the shell's server-rendered "Study / Idea": a ShellTitle
+  // The top bar keeps the shell's server-rendered "Brain / Idea": a ShellTitle
   // override would swap it after the first paint and repeat the headline.
   const page = code(read("src/app/library/[id]/page.tsx"));
   check("/library/[id]: no ShellTitle override (no title swap; the headline is said once)", !/ShellTitle/.test(page) && (page.match(/\{headline\}/g) ?? []).length === 1);
   // A Field's page: its name is data, so the top bar's 'Ideas · Field' (titleFor) becomes the name once known; unknown → 404.
   const field = code(read("src/app/library/field/[fieldId]/page.tsx"));
   check(
-    "/library/field/[fieldId]: names the Field in the top bar (ShellTitle eyebrow Ideas), 404s an unknown one, one shared read per request",
-    /<ShellTitle eyebrow="Ideas" title=\{page\.summary\.name\} \/>/.test(field) && /if \(!page\) notFound\(\);/.test(field) && /const loadPage = cache\(/.test(field) && /title: page \? page\.summary\.name : "Field"/.test(field)
+    "/library/field/[fieldId]: names the Field in the top bar (ShellTitle eyebrow Brain), 404s an unknown one, one shared read per request",
+    /<ShellTitle eyebrow="Brain" title=\{page\.summary\.name\} \/>/.test(field) && /if \(!page\) notFound\(\);/.test(field) && /const loadPage = cache\(/.test(field) && /title: page \? page\.summary\.name : "Field"/.test(field)
   );
 }
 {
   const view = code(read("src/components/settings/SettingsView.tsx"));
   check("Settings › Data holds Recompute and the resets", /<ReattributeButton\s*\/>/.test(view) && /<DangerZone\b/.test(view));
+  const copy = code(read("src/components/settings/ExportRow.tsx"));
+  check(
+    "Settings: 'Download a copy' sits above Data…; nothing is saved unless every page arrived, and it says what was left out",
+    view.includes("{EXPORT_LIVE && <ExportRow />}") && /EXPORT_LIVE: boolean = process\.env\.NODE_ENV !== "production";/.test(read("src/lib/brain-export.ts")) && /if \(!EXPORT_LIVE \|\| /.test(read("src/app/actions/brain.ts")) && view.indexOf("<ExportRow />") > 0 && view.indexOf("<ExportRow />") < view.indexOf('id="data"') && /if \(!page\.ok\) throw/.test(copy) && copy.indexOf("throw new Error(section)") < copy.indexOf("save(f);") && /Left out: photos, customers and work tabs, health records, points history, daily ticks, push keys\./.test(copy) && /Nothing was saved\. Try again\./.test(copy)
+  );
   check("Settings › Feedback writes through useMotionPref().setPref", /useMotionPref\(\)/.test(view) && /setPref\("motion"/.test(view) && /setPref\("autoAdvance"/.test(view));
   check("Settings › Days saves capacity through the tasks action", /setDailyCapacity\(/.test(view));
   const danger = code(read("src/components/taxonomy/DangerZone.tsx"));
@@ -530,11 +559,121 @@ async function classCollisionChecks() {
   }
 }
 
+// ── Review: no answer is lost, asked twice or overtaken (2026-12-27) ───────
+async function reviewChecks() {
+  const WS = "src/components/workspace";
+  const view = code(read(`${WS}/WorkspaceView.tsx`));
+  const card = (id: string): RunCard => ({ id, level: 3, questionType: "SHORT", question: "q", preview: "q", prompt: null, domainName: "D", fieldName: "F", lastSeenDay: null, overdue: false });
+
+  // An encounter of 9 whose card 4 was saved by a reply that never came back.
+  const queue = Array.from({ length: 9 }, (_, i) => card(`c${i}`));
+  const encounter = (passed: boolean | undefined) => {
+    let marks: Mark[] = [];
+    let q = queue;
+    queue.forEach((c, i) => {
+      if (i === 3) ({ queue: q, marks } = afterRecorded(q, marks, c, "k3", passed, true));
+      else marks = [...marks, { cardId: c.id, correct: i % 2 === 0, key: `k${i}` }];
+    });
+    return { ...encounterTallyOf(marks), asked: q.length };
+  };
+  eq("encounter: an answer whose reply was lost still counts, as it was saved", [encounter(true), encounter(false)], [{ answered: 9, correct: 6, asked: 9 }, { answered: 9, correct: 5, asked: 9 }]);
+  eq("encounter: one whose verdict isn't known counts as asked, never as right", encounter(undefined), { answered: 9, correct: 5, asked: 9 });
+  check(
+    "encounter: the verdict and the runner's line both read the marks, and the saved verdict is passed on",
+    /const t = encounterTallyOf\(r\.marks\);/.test(view) && /bossView\(encounterTallyOf\(marks\)\.correct,/.test(code(read(`${WS}/ReviewRunner.tsx`))) && /passOver\(r\.id, card, key, reply\.code, reply\.code === "recorded" \? reply\.passed : undefined\)/.test(view)
+  );
+  const miss = afterRecorded(queue.slice(0, 2), [], queue[0], "k", false, false);
+  const pass = afterRecorded(queue.slice(0, 2), [], queue[0], "k", true, false);
+  eq("session: a miss saved by a lost reply comes back at the end; a pass doesn't", [miss.queue.map((c) => c.id), miss.marks[0].correct, pass.queue.length, pass.marks[0].unsure], [["c0", "c1", "c0"], false, 2, undefined]);
+
+  // Back into Review: the answered cards outlive the page.
+  addSeen("2026-12-27", ["a", "b"]);
+  addSeen("2026-12-27", ["c"]);
+  dropSeen("2026-12-27", "b");
+  eq("back: what was answered today is kept outside the page, Undo takes one out, and another day starts empty", [[...seenOn("2026-12-27")], [...seenOn("2026-12-28")]], [["a", "c"], []]);
+  check(
+    "back: a run opened with the page, a topic's run and the hub all leave those cards out; every answer path adds to them",
+    /const seenIds = useSeen\(today\);/.test(view) &&
+      /if \(view !== "run"\) return null;\s*const next = domainParam \? topicRun\(domainParam\) : newRun\(fields, ALL_FIELDS, today, quest, seenIds\);\s*return next\.queue\.length > 0 \? next : null;/.test(view) &&
+      /c\.domainId === id && !seenIds\.has\(c\.id\)/.test(view) &&
+      (view.match(/addSeen\(today, \[card\.id\]\);/g) ?? []).length === 3
+  );
+
+  // A checked answer behind a "Not yet" that found no server: the real outbox, with a stand-in server.
+  let s = outboxReduce(EMPTY_OUTBOX, { type: "rate", grade: { key: "k", ideaId: "x", self: "not-yet" }, now: 0, hold: false });
+  const onItsWay = landedOf(s, "x");
+  s = outboxReduce(s, { type: "unavailable", key: "k", now: 0 });
+  eq("outbox: an idea's rating is on its way (null), refused for now (false), or saved (true)", [onItsWay, landedOf(s, "x"), landedOf(s, "other"), landedOf(outboxReduce(s, { type: "settled", key: "k" }), "x")], [null, false, true, true]);
+
+  const sent: string[] = [];
+  let up = false;
+  const mod = Module as unknown as { _load: (request: string, ...rest: unknown[]) => unknown };
+  const load = mod._load;
+  mod._load = (request, ...rest) =>
+    /app[\\/]actions[\\/]review(\.ts)?$/.test(request)
+      ? {
+          reviewCard: async (g: { answerKey: string }) => {
+            sent.push(`${g.answerKey}:${up ? "saved" : "down"}`);
+            return up ? { ok: false, code: "not-due" } : { ok: false, code: "unavailable" };
+          },
+        }
+      : load.call(mod, request, ...rest);
+  const box = new Map<string, string>();
+  const g = globalThis as { window?: unknown };
+  const had = g.window;
+  g.window = { setTimeout, clearTimeout, localStorage: { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => box.set(k, v), removeItem: (k: string) => box.delete(k) } };
+  try {
+    const outbox = await import("../src/components/workspace/use-grade-outbox");
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
+    outbox.rateCard({ key: "miss", ideaId: "x", self: "not-yet" }, { hold: false });
+    await tick();
+    const other = await outbox.gradesLanded("y");
+    const down = await outbox.gradesLanded("x");
+    up = true;
+    const landed = await outbox.gradesLanded("x");
+    outbox.rateCard({ key: "held", ideaId: "x", self: "not-yet" }, { hold: true });
+    await tick();
+    const wasHeld = !sent.some((k) => k.startsWith("held"));
+    const heldLanded = await outbox.gradesLanded("x");
+    eq("overtaking: a waiting 'Not yet' is sent first, at once, and the answer waits for it (or says there is no server)", { other, down, landed, wasHeld, heldLanded, sent }, { other: true, down: false, landed: true, wasHeld: true, heldLanded: true, sent: ["miss:down", "miss:down", "miss:saved", "held:saved"] });
+  } finally {
+    mod._load = load;
+    g.window = had;
+  }
+  const answer = view.slice(view.indexOf("function answer("), view.indexOf("function passOver("));
+  check("overtaking: the checked answer waits for this card's ratings before it is sent", /if \(!\(await gradesLanded\(card\.id\)\)\) throw new Error\("unavailable"\);/.test(answer) && answer.indexOf("gradesLanded(") < answer.indexOf("await reviewCard("));
+
+  // The calm layout.
+  const css = read(`${WS}/review.css`).replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (sel: string) => new RegExp(`(?:^|[\\n{}])\\s*${sel.replace(/[.]/g, "\\.")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+  const px = (re: RegExp, src: string) => Number(re.exec(src)?.[1] ?? NaN);
+  const globalNames = [...read("src/app/styles/effects.css").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/^\s*\.([\w-]+) \{[^}]*position: fixed/gm)].map((m) => m[1]);
+  const laneTsxText = readdirSync(join(ROOT, WS)).filter((f) => f.endsWith(".tsx")).map((f) => read(`${WS}/${f}`)).join("\n");
+  const taken = globalNames.filter((n) => new RegExp(`className="(?:[^"]* )?${n}(?: [^"]*)?"`).test(laneTsxText));
+  check("boons: no review element wears a reward layer's fixed class (.fx), so each boon keeps its effect line", globalNames.includes("fx") && taken.length === 0 && /\.rv-boon-fx \{/.test(css), taken.join(", "));
+  const foot = rule(".rv-foot");
+  check("answer: the foot's fade is a fixed height above its text, however tall the foot is", /var\(--page\) calc\(100% - var\(--fade\)\)/.test(foot) && /padding: calc\(var\(--fade\) \+ \dpx\)/.test(foot) && px(/--fade: (\d+)px/, foot) === 20, foot);
+  const side = css.slice(css.indexOf("@media (max-height: 440px)"));
+  check("answer: a phone on its side gets short rating buttons (56 px), declared after the tall ones", css.indexOf("@media (max-height: 440px)") > css.indexOf(".rv-grade button {") && px(/\.rv-grade button \{ min-height: (\d+)px/, side) === 56);
+  const chips = rule(".rv-chips");
+  check("chips: 4 px round them for the focus ring; to the screen's edge on a phone, faded from 600", /padding: 4px var\(--gutter\)/.test(chips) && /margin: -4px calc\(-1 \* var\(--gutter\)\)/.test(chips) && /@container main \(min-width: 600px\) \{ \.rv-chips \{[^}]*padding: 4px 24px 4px 4px;[^}]*mask-image: linear-gradient\(to right, #000 calc\(100% - 24px\), transparent\)/.test(css));
+  const cols = /@container main \(min-width: 760px\) \{ \.rv-hub \{ grid-template-columns: minmax\(0, ([\d.]+)fr\) minmax\(0, ([\d.]+)fr\)/.exec(css)?.slice(1).map(Number) ?? [];
+  const head = /@container main \(min-width: 760px\) \{ \.rv-ready \{ max-width: calc\(\(100% - (\d+)px\) \* ([\d.]+) \/ ([\d.]+)\)/.exec(css)?.slice(1).map(Number) ?? [];
+  check("hub: beside the encounters, the header ends where the first column does", head.length === 3 && head[0] === px(/gap: (\d+)px/, rule(".rv-hub")) && head[1] === cols[0] && Math.abs(head[2] - cols[0] - cols[1]) < 1e-9, JSON.stringify([cols, head]));
+  const loading = code(read("src/app/review/loading.tsx"));
+  check("loading: the hub's own shape ('15 ready' and Start, then the two columns), with no quest card", /className="rv-ready-row"/.test(loading) && (loading.match(/className="rv-col"/g) ?? []).length === 2 && !/rv-hero|rv-chips/.test(loading) && !/rv-hero/.test(css));
+  check("copy: an empty queue offers 'Write a card'", />\s*Write a card\s*</.test(read(`${WS}/SessionSummary.tsx`)) && !/New idea/.test(laneTsxText));
+  const boss = code(read(`${WS}/BossPanel.tsx`));
+  check("encounters: the deal is two short lines (the cards and what wins; what a win pays and a loss costs)", /\{b\.batchSize\} cards, \{b\.needCorrect\} right to win/.test(boss) && /Win \{b\.masteryReward\} MP, a Seal and a boon\. Lose: \{SHAKEN\.effectText/.test(boss) && /display: block/.test(rule(".rv-enc .who .t-meta")));
+}
+
 function finish() {
   console.log(`\nstudy-side-check: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }
 
-classCollisionChecks()
+reviewChecks()
+  .catch((e: unknown) => check("review: its checks ran", false, String(e)))
+  .then(classCollisionChecks)
   .catch((e: unknown) => check("tailwind: the class-collision check ran", false, String(e)))
   .finally(finish);

@@ -32,8 +32,12 @@ import { inferComposition, effectiveFieldComposition } from "./attribute-inferen
  * confidence, so the caller can offer to create one rather than pretend.
  */
 
-/** Cosine on the nearest existing Idea above which its Field is simply correct. */
-const SEMANTIC_MIN = 0.55;
+/**
+ * Cosine on the nearest existing Idea above which its Field is simply correct.
+ * 0.65, as SIMILARITY_NOVELTY_MAX: unrelated science measured 0.6027 (xp.ts),
+ * so anything lower lets a stranger's Field win.
+ */
+const SEMANTIC_MIN = 0.65;
 
 /**
  * Correlation above which an attribute match is worth acting on.
@@ -125,6 +129,8 @@ async function nearestAcrossFields(embedding: number[]): Promise<NearestAcrossFi
 async function fieldProfiles(): Promise<{ id: string; name: string; composition: Composition }[]> {
   const fields = await prisma.field.findMany({
     relationLoadStrategy: "join",
+    // Oldest first, so the last-resort choice is the same one every time.
+    orderBy: { createdAt: "asc" },
     select: {
       id: true,
       name: true,
@@ -195,8 +201,10 @@ export async function pickField(embedding: number[], contentText: string): Promi
   // unguarded this was the *most* confident branch in the whole function:
   // "What did chapter four say about the second thing?" routed at 1.000. No
   // evidence must mean no confidence, so the caller asks instead of guessing.
+  // The nearest idea's Field, however far off, is a better place than the oldest.
   if (evidence === 0) {
-    return { fieldId: profiles[0].id, fieldName: profiles[0].name, basis: "WEAK", confidence: 0 };
+    const near = profiles.find((p) => p.id === nearest?.fieldId) ?? profiles[0];
+    return { fieldId: near.id, fieldName: near.name, basis: "WEAK", confidence: 0 };
   }
 
   let best = profiles[0];

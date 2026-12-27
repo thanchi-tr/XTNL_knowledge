@@ -17,9 +17,10 @@ import {
   type CapturedItem,
 } from "@/app/actions/capture";
 import { undoCapture, undoCompletion } from "@/app/actions/tasks";
-import { MAX_CAPTURE_CHARS, isCaptureHotkey, parseCapture, shiftReverted, splitIdeaLine, type CaptureSpan } from "@/lib/capture-parse";
+import { MAX_CAPTURE_CHARS, MAX_NOTE_LINE_CHARS, NOTE_PREFIX, isCaptureHotkey, isNoteLine, parseCapture, shiftReverted, splitIdeaLine, type CaptureSpan } from "@/lib/capture-parse";
+import { NOTE_MAX_CHARS } from "@/lib/note-card";
 import { todayKey, type DayKey } from "@/lib/life-day";
-import type { CaptureToken } from "@/lib/life-types";
+import type { CaptureToken, ParsedCapture } from "@/lib/life-types";
 import { normTitleOf } from "@/lib/life-lexicon";
 import { mark } from "@/lib/celebrate";
 import { presentAll } from "@/components/celebrate/stage";
@@ -43,22 +44,32 @@ import { CAPTURE_EVENT, CAPTURED_EVENT, CAPTURE_MODE_START, isBareModeStart, typ
 import { InsertRow, SuggestRow, type Suggestion } from "./InsertRow";
 import { JustAdded } from "./JustAdded";
 import { PastePreview } from "./PastePreview";
-import { useKeyboardInset, useMediaQuery, useStickToBottom } from "./capture-hooks";
-import { PENDING_STALE_MS, mayRetryNow, nextRetryDelay, queueDue, queueSettle, queueWake } from "./capture-queue";
+import { useKeyboardInset, useMediaQuery } from "./capture-hooks";
+import { PENDING_STALE_MS, mayRetryNow, queueDue, queueSettle, queueWake } from "./capture-queue";
 import { addPending, dropPending, readDraft, readPending, readVocabCache, writeDraft, writeVocabCache } from "./capture-store";
 import {
+  ADD_TASK_LABEL,
   CAPTURE_OPEN_HASH,
   EDIT_BUSY_NOTE,
   EDIT_GONE,
   EDIT_TOO_LATE,
   FRAGMENT_BUSY_NOTE,
+  KEEP_NOTE_LABEL,
   KEY_HINT,
   LEGEND,
+  MAKE_TASK_LABEL,
+  NOTE_PLACEHOLDER,
+  NOTE_SAVE_LABEL,
+  NOT_STORED_NOTE,
+  READS_AS_NOTE_LINE,
+  TASK_TOO_LONG,
   WORK_LEGEND,
+  WORK_TASK_TOO_LONG,
   POCKET_PLACEHOLDER,
   captureExampleOf,
   POCKET_WAIT_MS,
   TOUCH_HINT,
+  TOUCH_NOTE_HINT,
   addedAnnouncement,
   addedReducer,
   tickedAnnouncement,
@@ -79,16 +90,24 @@ import {
   historyOnPop,
   insertedNote,
   isUndoCaptureKey,
+  keptAnnouncement,
   menuNote,
   mustFixInserts,
   mustGate,
+  nextLineOf,
   nextPruneAt,
+  noteLineOf,
+  noteViewOf,
+  overCapNote,
   pendingDayNote,
   primaryAction,
   readCaptureFragment,
+  readsAsNote,
   recentChips,
   replaceCaretWord,
   replacingOf,
+  pasteTooLongNote,
+  pastedTooLong,
   splitPastedLines,
   stampLine,
   submitAllowed,
@@ -150,7 +169,16 @@ import {
 } from "./weight-capture";
 
 /**
- * The one-line capture sheet, mounted once in the root layout.
+ * The capture sheet, mounted once in the root layout: one large text, one
+ * full-width button, one quiet line saying what a save does, and the last
+ * thing saved with its Undo.
+ *
+ * It writes a task line or a note (`writing`). On the Ideas pages it starts
+ * as a note: no prefix, nothing parsed, nothing asked; the line travels with
+ * the parser's own 'idea: ' in front (capture-ui noteLineOf) and is kept
+ * whole. Anywhere else a line that reads like a note (readsAsNote) is kept
+ * as one by Enter, with 'Add as task' beside it, and any plain task offers
+ * 'Keep as note'. One tap, never a question.
  *
  * The whole point is friction: on a desktop a task is one key, the line,
  * and Enter; on the phone it is the tab bar's +, the home-screen shortcut
@@ -171,12 +199,14 @@ import {
  *
  * Saving never waits on the server. A line is written to local storage
  * first and forgotten only when the server confirms it; a lost or offline
- * send is queued and retries on its own (capture-queue.ts), with the
+ * send, or a database that could not be reached, is queued and retries on
+ * its own for as long as it takes (capture-queue.ts), with the
  * line's nonce as the capture key, so a retry finds the row an earlier send
  * wrote instead of writing a second. A line only retries on its own on the
  * life day it was captured (the server reads 'tmr' and a done-now tick
- * against the day it arrives); another day's waits for a manual Retry. A
- * pasted list becomes one task per line after a preview. While an edit of a
+ * against the day it arrives); another day's waits for a manual Retry (a note
+ * has no day to misread and goes any day). A pasted list becomes one task per
+ * line after a preview, or one note. While an edit of a
  * line is on its way, that line's Edit and Undo wait for it.
  *
  * The board's 'just added' flash plays behind the open sheet's scrim, so
@@ -184,9 +214,8 @@ import {
  * board (CAPTURED_EVENT) when it closes.
  *
  * On the Fold's cover screen the sheet is a column pinned to the top of
- * the keyboard: everything that grows (the list, the status, the chips)
- * sits in a scroll region above the line, so the line and its buttons never
- * move while typing. Back closes the sheet on a phone (one hash-only
+ * the keyboard: the text gives way first (it scrolls), then the region under
+ * it (chips, unsent lines, a paste), so the button never leaves the thumb. Back closes the sheet on a phone (one hash-only
  * history entry). The sheet and its scrim are portalled to <body> (never
  * inside <main>, whose @container would trap a fixed layer), under one
  * [data-capture-ui] marker so the review card can tell a tap meant for the
@@ -225,7 +254,6 @@ import {
 const DOCK_KEY = "capture";
 /** Auto-retried lines saved within this long are counted in one 'N unsent lines saved'. */
 const UNSENT_SUMMARY_MS = 10_000;
-const GAVE_UP = "Couldn't reach the server after several tries. Your line is kept — retry when you're back online.";
 const TITLE_MISSING = "Add a few words for the title — only dates and tags are left.";
 
 const noopSubscribe = () => () => {};
@@ -244,6 +272,9 @@ function onLineBreak(e: Event) {
 
 type Origin = "user" | "manual" | "auto" | "batch";
 
+/** What the sheet is writing: a line ('auto': one that reads like a note is kept as one), a note, or a task the user asked for. */
+type Writing = "auto" | "note" | "task";
+
 interface Line {
   text: string;
   reverted: CaptureSpan[];
@@ -257,6 +288,20 @@ interface Unsent extends PendingLine {
   error?: string;
   /** An edit refused as too late or gone: its row offers 'Save as new' instead of Retry. */
   code?: CaptureErrorCode;
+}
+
+/** Whether a line may be kept as a note instead: a plain task or habit on the personal Board, not an edit, an aim or a weigh-in. */
+function mayBeNote(line: Line, read: ParsedCapture, ctx: { editing: boolean; work: boolean; day: DayKey; unit: WeightUnit }): boolean {
+  if (ctx.editing || ctx.work || !line.text.trim()) return false;
+  if ((read.kind !== "TASK" && read.kind !== "HABIT") || read.doneNow) return false;
+  return aimCaptureOf(line.text, line.reverted) === null && weighInOf(line.text, line.reverted, ctx.day, ctx.unit) === null;
+}
+
+/** How large the words are drawn: large while there are few, reading size once there are many. */
+function sizeOf(text: string): "l" | "m" | "s" {
+  const lines = text.split("\n").length;
+  if (text.length > 220 || lines > 5) return "s";
+  return text.length > 90 || lines > 2 ? "m" : "l";
 }
 
 interface SheetVocab extends VocabCache {
@@ -346,14 +391,13 @@ function settleUnsent(
   failure?: { error: string; code?: CaptureErrorCode }
 ): Unsent[] {
   const queued = list.filter((u) => u.state === "queued");
-  const { queue, giveUp } = queueSettle(queued, line.nonce, outcome, now, automatic);
+  const queue = queueSettle(queued, line.nonce, outcome, now, automatic);
   const rest = list.filter((u) => u.nonce !== line.nonce);
   const base = pendingOf(line);
   const q = queue.find((i) => i.nonce === line.nonce);
   if (q) return [...rest, { ...base, state: "queued", attempts: q.attempts, nextAt: q.nextAt }];
   if (outcome === "saved") return rest;
-  const error = giveUp ? GAVE_UP : (failure?.error ?? GAVE_UP);
-  return [...rest, { ...base, state: "failed", attempts: 0, nextAt: 0, error, ...(failure?.code ? { code: failure.code } : {}) }];
+  return [...rest, { ...base, state: "failed", attempts: 0, nextAt: 0, error: failure?.error, ...(failure?.code ? { code: failure.code } : {}) }];
 }
 
 /**
@@ -374,17 +418,19 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
   const onToday = pathname === "/today" || (workBoard !== null && workSectionOf(pathname) === "tasks");
   /** The Train page shows the weight card: a weigh-in saved there refreshes it. */
   const onTrain = pathname === "/train";
+  /** The Brain page lists the newest notes: one kept (or undone) there refreshes it. */
+  const onLibrary = pathname === "/library";
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState<DayKey>("");
   const [text, setText] = useState("");
+  const [writing, setWriting] = useState<Writing>("auto");
   const [reverted, setReverted] = useState<CaptureSpan[]>([]);
   /** Chips tapped away, newest last, with the line as it was — Ctrl+Z brings one back while the line is unchanged. */
   const [revertHistory, setRevertHistory] = useState<{ span: CaptureSpan; text: string }[]>([]);
   const [caret, setCaret] = useState(0);
   const [vocab, setVocab] = useState<SheetVocab | null>(null);
-  const [captured, setCaptured] = useState(0);
   const [error, setError] = useState<string | null>(null);
   /** A quiet note: 'Finish or clear the line first.', a link's text not used. */
   const [note, setNote] = useState<string | null>(null);
@@ -414,7 +460,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
   const [menu, setMenu] = useState<InsertMenu | null>(null);
   const [feedsOpen, setFeedsOpen] = useState(false);
   /** A pasted list's preview; `asNew` (P6 review): the done-now lines turned back into new tasks, by index. */
-  const [paste, setPaste] = useState<{ lines: string[]; truncated: boolean; asNew?: boolean[] } | null>(null);
+  const [paste, setPaste] = useState<{ raw: string; lines: string[]; truncated: boolean; asNew?: boolean[] } | null>(null);
   /** 'Make it an aim' rewrote a long goal's line: the line before, and the line it made. The aim chip puts the goal back while the line is still that one. */
   const [aimRewrite, setAimRewrite] = useState<{ from: Line; to: string } | null>(null);
   const [coarse, setCoarse] = useState(false);
@@ -428,19 +474,25 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const restored = useRef(false);
   const seq = useRef(0);
   /** The line as it is right now, written by every edit (the save path reads it, never a stale render). */
   const lineRef = useRef<Line>({ text: "", reverted: [] });
+  const writingRef = useRef<Writing>("auto");
+  /** What an empty line goes back to: a note on the Ideas pages, a line elsewhere. */
+  const baseWriting = useRef<"auto" | "note">("auto");
+  /** False once this browser refused to store a line: a queued toast says so. */
+  const storedRef = useRef(true);
+  const pathRef = useRef(pathname);
   const openRef = useRef(false);
   const coarseRef = useRef(false);
   const onTodayRef = useRef(onToday);
   /** The work tab the sheet is open on (null: the personal Board): every line stamped now carries it. */
   const workBoardRef = useRef<string | null>(workBoard);
   const onTrainRef = useRef(onTrain);
+  const onLibraryRef = useRef(onLibrary);
   const insetRef = useRef(0);
   /** The toast this sheet has in the dock, and the state key it shows. */
   const dockRef = useRef<{ id: number; key: number } | null>(null);
@@ -487,14 +539,19 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
 
   // On a work tab '#side' is never taken (P31: the server reads the line the same way), so its chips say so.
   const onWork = workBoard !== null;
-  const parsed = useMemo(() => (open && day ? parseCapture(text, { today: day, reverted, work: onWork }) : null), [open, day, text, reverted, onWork]);
+  const noteOn = writing === "note";
+  const parsed = useMemo(() => {
+    if (!open || !day) return null;
+    if (noteOn) return parseCapture(text, { today: day, reverted, mode: "IDEA" });
+    return parseCapture(text, { today: day, reverted, work: onWork });
+  }, [open, day, text, reverted, onWork, noteOn]);
   const ideaMode = parsed?.mode === "IDEA";
   /**
    * An 'aim: …' line (aim-capture aimCaptureOf), read before the parse: it
    * opens the aim form instead of saving. Never while an edit of a saved line
    * is open (an edit replaces a task row) or over a paste preview.
    */
-  const aimCap = useMemo(() => (open && day && !editing && !paste ? aimCaptureOf(text, reverted) : null), [open, day, editing, paste, text, reverted]);
+  const aimCap = useMemo(() => (open && day && !noteOn && !editing && !paste ? aimCaptureOf(text, reverted) : null), [open, day, noteOn, editing, paste, text, reverted]);
   const longGoal = !aimCap && !editing && !paste && isLongGoalLine(parsed);
   // The Goal ▾ menu's 'New aim' shows only with no roadmap open (known), so an open Goal menu asks too.
   const aimWanted = !!aimCap || longGoal || (menu === "goal" && !editing);
@@ -506,16 +563,16 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
   const asNewHere = asNewNorm !== null && !!parsed && asNewNorm === normTitleOf(parsed.title);
   // A pasted list's done-now lines preview their ticks from the same list, so it is read again for them too.
   const pasteAsksTick = useMemo(
-    () => !!paste && !!day && !tickFresh && !onWork && paste.lines.some((l) => tickWantsRefresh(parseCapture(l, { today: day, work: onWork }), { fresh: false })),
+    () => !!paste && !!day && !tickFresh && !onWork && paste.lines.some((l) => !pastedTooLong(l) && tickWantsRefresh(parseCapture(l, { today: day, work: onWork }), { fresh: false })),
     [paste, day, tickFresh, onWork]
   );
   const tickRefresh = open && !aimCap && (paste ? pasteAsksTick : tickWantsRefresh(parsed, { fresh: tickFresh, editing: !!editing, work: onWork, asNew: asNewHere }));
   /** A bare weigh-in number is read in the user's unit (from the vocabulary; 'kg' until it loads). The server reads it the same way. */
   const weightUnit: WeightUnit = vocab?.weightUnit ?? "kg";
-  const weighIn = useMemo(() => (open && day ? weighInOf(text, reverted, day, weightUnit) : null), [open, day, text, reverted, weightUnit]);
+  const weighIn = useMemo(() => (open && day && !noteOn ? weighInOf(text, reverted, day, weightUnit) : null), [open, day, noteOn, text, reverted, weightUnit]);
   const weightOut = useMemo(
-    () => (open && day && !weighIn ? weighInOutOfRange(text, reverted, day, weightUnit) : null),
-    [open, day, text, reverted, weightUnit, weighIn]
+    () => (open && day && !noteOn && !weighIn ? weighInOutOfRange(text, reverted, day, weightUnit) : null),
+    [open, day, noteOn, text, reverted, weightUnit, weighIn]
   );
   // An edit queued, failed or in flight locks its capture's Edit and Undo (C1: never two rows).
   const replacing = useMemo(() => {
@@ -526,8 +583,10 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
 
   useLayoutEffect(() => {
     onTodayRef.current = onToday;
+    pathRef.current = pathname;
     workBoardRef.current = workBoard;
     onTrainRef.current = onTrain;
+    onLibraryRef.current = onLibrary;
     insetRef.current = inset;
     unsentRef.current = unsent;
     addedRef.current = added;
@@ -544,6 +603,12 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
 
   // ── The line ────────────────────────────────────────────────────────────
 
+  /** Set at once, like the line itself: a save reads it before the next render. */
+  const chooseWriting = useCallback((next: Writing) => {
+    writingRef.current = next;
+    setWriting(next);
+  }, []);
+
   const setLine = useCallback((next: string, spans: CaptureSpan[]) => {
     const wasEmpty = !lineRef.current.text.trim();
     lineRef.current = { text: next, reverted: spans };
@@ -551,8 +616,16 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     else if (!wasEmpty || emptySince.current === null) emptySince.current = Date.now();
     // P6 review: the chip's 'a new task' was this line's choice, so it ends with the line (emptied, saved or replaced).
     if (!next.trim()) setAsNewNorm(null);
+    // So was 'Make it a task'.
+    if (!next.trim() && writingRef.current === "task") chooseWriting(baseWriting.current);
     setText(next);
     setReverted(spans);
+  }, [chooseWriting]);
+
+  /** The line as it is stored and sent: a note goes behind its prefix. */
+  const wireLine = useCallback((): Line => {
+    const line = lineRef.current;
+    return writingRef.current === "note" && line.text.trim() ? noteLineOf(line) : line;
   }, []);
 
   const announce = useCallback((message: string) => {
@@ -564,17 +637,21 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
    * Every edit goes through here, so a reverted chip follows its words as the
    * line changes around them. The line is kept in NFC (the parser's Vietnamese
    * patterns are written in it), but never mid-composition: rewriting the
-   * value under an IME breaks the word being composed. The line wraps on
-   * screen but stays one line: a line break that slips in (a paste, a
-   * keyboard that ignores the Enter rule) becomes a space.
+   * value under an IME breaks the word being composed. A task stays one line:
+   * a line break that slips in (a keyboard that ignores the Enter rule)
+   * becomes a space. A note keeps its line breaks.
    */
   const onLineChange = (input: string) => {
     const prev = lineRef.current;
-    const raw = /[\r\n]/.test(input) ? input.replace(/\r?\n/g, " ") : input;
+    const auto = writingRef.current === "auto" && workBoardRef.current === null && !editing;
+    const wasNote = auto && readsAsNote(prev.text);
+    const keepsBreaks = writingRef.current === "note" || isNoteLine(input) || wasNote;
+    const raw = !keepsBreaks && /[\r\n]/.test(input) ? input.replace(/\r?\n/g, " ") : input;
     const next = composingRef.current ? raw : raw.normalize("NFC");
     setLine(next, shiftReverted(prev.text, next, prev.reverted));
     setError(null);
     setNote(null);
+    if (auto && !wasNote && readsAsNote(next)) announce(READS_AS_NOTE_LINE);
   };
 
   const autocorrect = useAutocorrect(onLineChange, true, "task");
@@ -607,12 +684,14 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     [registerField]
   );
 
-  /** The line grows with its text, up to its CSS max-height (three rows on a phone), then scrolls. */
+  /** The text grows with its words until the sheet is full (capture.css), then scrolls. */
   useLayoutEffect(() => {
     const el = inputRef.current;
     if (!el) return;
+    const top = el.scrollTop;
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight + (el.offsetHeight - el.clientHeight)}px`;
+    el.scrollTop = top;
   }, [text, open, compact, paste]);
 
   /** Focus back on the line; `caretAt` places the caret now, or once the new value is in the DOM. */
@@ -640,8 +719,8 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
   // or the first render's empty line would overwrite it.
   useEffect(() => {
     if (!restored.current) return;
-    writeDraft({ text, reverted });
-  }, [text, reverted]);
+    writeDraft(writing === "note" && text.trim() ? noteLineOf({ text, reverted }) : { text, reverted });
+  }, [text, reverted, writing]);
 
   // ── Toasts ──────────────────────────────────────────────────────────────
 
@@ -783,6 +862,12 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
 
   // ── Saving ──────────────────────────────────────────────────────────────
 
+  /** 'Kept on this device': the line waits here and sends itself. `unavailable`: the server answered, its database did not. */
+  const showQueued = (unavailable: boolean) => {
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    showToast({ kind: "queued", key: ++seq.current, offline, unavailable, stored: storedRef.current });
+  };
+
   /** What a send's answer does: the list, the queue, the toast, the board. */
   const settle = (line: PendingLine, origin: Origin, res: CaptureResult<CapturedItem> | null) => {
     const now = Date.now();
@@ -802,7 +887,6 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       const entry: AddedEntry = { key: line.nonce, item, line: { text: line.text, reverted: line.reverted }, at: line.at };
       if (update && item.replacedId && !item.oldKept) dispatchAdded({ type: "replace", oldId: item.replacedId, entry });
       else if (!(automatic && item.duplicate)) dispatchAdded({ type: "add", entry });
-      if (!item.duplicate && !update) setCaptured((n) => n + 1);
       if (mine) {
         // An edit of a line this opening added changes that line: 'N added' counts rows, not sends.
         const at = update && item.replacedId ? o.ids.indexOf(item.replacedId) : -1;
@@ -830,7 +914,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       } else {
         // The live region says 'Added <title> → <where>. N added.' for a line of this opening (a weigh-in says its own
         // toast); a tick of the row the line named (P6) says what it ticked.
-        const say = mine && !update && !item.duplicate && !item.weight ? (item.ticked ? tickedAnnouncement(item) : addedAnnouncement(item.title, item.where.label, o.titles.length)) : undefined;
+        const say = mine && !update && !item.duplicate && !item.weight ? (item.ticked ? tickedAnnouncement(item) : item.kind === "IDEA_DRAFT" ? keptAnnouncement(item.title, o.titles.length) : addedAnnouncement(item.title, item.where.label, o.titles.length)) : undefined;
         showToast({ kind: "added", key: ++seq.current, item, notMust, update }, say);
       }
       // A weigh-in is a record, not a reward and not a board row: no mark, no flash.
@@ -845,18 +929,10 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       // P6 review: the Seals and Ascensions a tick of the named row crossed play as the board's tick's do (its T1s are
       // in place there; the server stored the rest unseen, so one not played here plays from the pending queue).
       if (item.ticked && item.celebrations) presentAll(item.celebrations);
-    } else if (res === null) {
-      // The network, not the server: queued, and it retries on its own.
-      const current = unsentRef.current.find((u) => u.nonce === line.nonce);
-      const attempts = (current?.state === "queued" ? current.attempts : 0) + (automatic ? 1 : 0);
-      const giveUp = nextRetryDelay(attempts) === null;
+    } else if (res === null || res.code === "unavailable") {
+      // The network, or a database out of reach, not a refusal: queued, and it retries on its own until it is saved.
       setUnsent((list) => settleUnsent(list, line, "network", now, automatic));
-      if (giveUp) {
-        if (mine) o.failed += 1;
-        showToast({ kind: "error", key: ++seq.current, head: "Not saved yet", message: GAVE_UP });
-      } else if (!automatic) {
-        showToast({ kind: "queued", key: ++seq.current, offline: typeof navigator !== "undefined" && navigator.onLine === false });
-      }
+      if (!automatic && origin !== "batch") showQueued(res !== null);
     } else {
       // The server said no: the line waits in the failed list with its reason.
       const tooLate = !!line.replaces && (res.code === "too-late" || res.code === "gone");
@@ -875,7 +951,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       // Offline: queued for the 'online' event. Never 'Didn't save' for the network.
       setUnsent((list) => settleUnsent(list, line, "network", Date.now(), false));
-      if (origin !== "auto") showToast({ kind: "queued", key: ++seq.current, offline: true });
+      if (origin !== "auto") showQueued(false);
       return;
     }
     inFlight.current.add(line.nonce);
@@ -884,7 +960,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     if (oldId) setSendingEdits((m) => new Map(m).set(line.nonce, oldId));
     if (origin === "user") showToast({ kind: "working", key: ++seq.current, message: line.replaces ? "Saving the change…" : "Saving…" });
     // Today refreshes for every line; Train only for a weigh-in (its weight card).
-    const refreshPage = onTodayRef.current || (onTrainRef.current && mayBeWeighIn(line.text, line.reverted, todayKey()));
+    const refreshPage = onTodayRef.current || (onTrainRef.current && mayBeWeighIn(line.text, line.reverted, todayKey())) || onLibraryRef.current;
     // The unit this sheet reads a bare weigh-in number in: the server refuses a line it showed as a weigh-in that the user's unit puts out of range.
     const weightUnit: WeightUnit = vocabRef.current?.weightUnit ?? "kg";
     startTransition(async () => {
@@ -916,14 +992,14 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       const now = Date.now();
       setUnsent((list) => lines.reduce((acc, l) => settleUnsent(acc, l, "network", now, false), list));
-      showToast({ kind: "queued", key: ++seq.current, offline: true });
+      showQueued(false);
       return;
     }
     for (const l of lines) inFlight.current.add(l.nonce);
     showToast({ kind: "working", key: ++seq.current, message: `Saving ${lines.length} lines…` });
     // As sendLine: Today refreshes for every list; Train when a line is a weigh-in (its weight card).
     const today = todayKey();
-    const refreshPage = onTodayRef.current || (onTrainRef.current && lines.some((l) => mayBeWeighIn(l.text, l.reverted, today)));
+    const refreshPage = onTodayRef.current || (onTrainRef.current && lines.some((l) => mayBeWeighIn(l.text, l.reverted, today))) || onLibraryRef.current;
     const weightUnit: WeightUnit = vocabRef.current?.weightUnit ?? "kg";
     startTransition(async () => {
       let res: CaptureManyResult | null;
@@ -938,7 +1014,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       for (const l of lines) inFlight.current.delete(l.nonce);
       if (!res) {
         for (const l of lines) settle(l, "batch", null);
-        showToast({ kind: "queued", key: ++seq.current, offline: typeof navigator !== "undefined" && navigator.onLine === false });
+        showQueued(false);
         return;
       }
       const titles: string[] = [];
@@ -949,12 +1025,15 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
         if (r && r.ok) {
           titles.push(r.item.title);
           settle(l, "batch", { ok: true, value: r.item });
+        } else if (r && r.code === "unavailable") {
+          settle(l, "batch", { ok: false, error: r.error, code: r.code });
         } else {
           failed += 1;
           settle(l, "batch", { ok: false, error: r ? r.error : "No answer for this line. It's kept — retry it." });
         }
       });
       if (titles.length > 0) showToast({ kind: "summary", key: ++seq.current, titles, failed });
+      else if (failed === 0) showQueued(true);
       else showToast({ kind: "error", key: ++seq.current, head: "Didn't save", message: `None of the ${lines.length} lines saved. They're kept in Capture.` });
     });
   };
@@ -1033,6 +1112,18 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     [showToast, flashHeld]
   );
 
+  /** Puts a sent line back in the sheet (Edit), a note as a note and anything else as the task it was; returns the caret's place. */
+  const fillLine = useCallback(
+    (line: Line): number => {
+      const view = noteViewOf(line);
+      setLine(view.text, view.reverted);
+      setRevertHistory([]);
+      chooseWriting(view.note ? "note" : "task");
+      return view.text.length;
+    },
+    [setLine, chooseWriting]
+  );
+
   const openSheet = useCallback(
     (request?: CaptureRequest & { source?: "link" | "shortcut"; edit?: AddedEntry }) => {
       const active = document.activeElement;
@@ -1051,6 +1142,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
         const o = openingRef.current;
         openingRef.current = { id: o.id + 1, openedAt: Date.now(), sent: 0, titles: [], ids: [], merged: 0, failed: 0, saved: false, refreshed: false };
         setSentThisOpening(0);
+        baseWriting.current = workBoardRef.current === null && (request?.mode ?? captureModeOf(pathRef.current)) === "idea" ? "note" : "auto";
         // Whether the ≈ may be shown is decided again: a vocabulary priced an hour ago reads 'priced on save' until the refresh.
         setVocab((v) => vocabOnOpen(v, today, Date.now()));
         // Its suggestions prompt, read over VOCAB_FRESH_MS ago, is unknown again ('Make it an aim' waits for the next load).
@@ -1068,7 +1160,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
         }
       }
 
-      let next: Line = lineRef.current;
+      let next: Line = wireLine();
       if (!restored.current) {
         // First open on this page load: bring back an unsent draft, and the cached vocabulary.
         restored.current = true;
@@ -1087,21 +1179,23 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       const start = request?.text ?? (request?.mode ? CAPTURE_MODE_START[request.mode] : null);
       // A line that is only the last mode's start ('idea: ' left by the '+' on Ideas) is no draft: the mode asked for now replaces it.
       if (request?.mode && request.text === undefined && isBareModeStart(next.text)) next = { text: start ?? "", reverted: [] };
-      else if (start && !next.text.trim()) next = { text: start.normalize("NFC").slice(0, MAX_CAPTURE_CHARS), reverted: [] };
+      else if (start && !next.text.trim()) next = { text: start.normalize("NFC").slice(0, MAX_NOTE_LINE_CHARS), reverted: [] };
       else if (start && request?.source === "link") setNote(FRAGMENT_BUSY_NOTE);
-      if (next !== lineRef.current) {
-        setLine(next.text, next.reverted);
+      // A note is shown without its prefix (never on a work tab, which holds none).
+      const view = workBoardRef.current === null ? noteViewOf(next) : { ...next, note: false };
+      const kept: Writing = writingRef.current === "task" ? "task" : "auto";
+      if (view.text !== lineRef.current.text) {
+        setLine(view.text, view.reverted);
         setRevertHistory([]);
       }
-      pendingCaret.current = next.text.length;
+      chooseWriting(view.note ? "note" : view.text.trim() ? kept : baseWriting.current);
+      pendingCaret.current = view.text.length;
 
       if (request?.edit) {
         const fill = editFill(next.text, request.edit, Date.now(), replacingRef.current);
         if (fill.ok) {
-          setLine(fill.text, fill.reverted);
-          setRevertHistory([]);
+          pendingCaret.current = fillLine(fill);
           setEditing({ oldId: request.edit.item.id, title: request.edit.item.title, norm: normTitleOf(request.edit.item.title) });
-          pendingCaret.current = fill.caret;
         } else {
           setNote(editRefusalNote(fill.reason, replacingRef.current.get(request.edit.item.id)));
         }
@@ -1123,7 +1217,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       // The vocabulary: after the first save of this opening, or VOCAB_REFRESH_DELAY_MS from now.
       if (!wasOpen) window.setTimeout(() => considerRef.current(), VOCAB_REFRESH_DELAY_MS);
     },
-    [setLine]
+    [setLine, chooseWriting, wireLine, fillLine]
   );
 
   // ── Retrying unsent lines ───────────────────────────────────────────────
@@ -1330,27 +1424,32 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     const onCleared = (e: Event) => {
       const detail = (e as CustomEvent<SheetDraftCleared | undefined>).detail;
       if (!detail || typeof detail.text !== "string") return;
-      if (lineRef.current.text !== detail.text) return;
+      if (lineRef.current.text !== detail.text && wireLine().text !== detail.text) return;
       setLine("", []);
       setRevertHistory([]);
       setEditing(null);
     };
     window.addEventListener(SHEET_DRAFT_CLEARED_EVENT, onCleared);
     return () => window.removeEventListener(SHEET_DRAFT_CLEARED_EVENT, onCleared);
-  }, [setLine]);
+  }, [setLine, wireLine]);
 
   // ── Submitting ──────────────────────────────────────────────────────────
 
   /** A previewed paste: every line stamped and stored before one call sends them all. */
   const addPasted = () => {
     if (!paste || paste.lines.length === 0) return;
+    const tooLong = pasteTooLongNote(paste.lines, workBoardRef.current !== null);
+    if (tooLong) {
+      announce(tooLong);
+      return;
+    }
     const now = Date.now();
     // P6 review: a done-now line its preview turned back into a new task goes `asNew`, on every retry too.
     const lines = paste.lines.map((t, i): PendingLine => {
       const stamped = stampLine({ text: t, reverted: [] }, ++seq.current, now, randomSalt(), null, workBoardRef.current);
       return paste.asNew?.[i] ? { ...stamped, asNew: true } : stamped;
     });
-    addPending(...lines);
+    storedRef.current = addPending(...lines);
     const o = openingRef.current;
     o.sent += lines.length;
     for (const l of lines) openingOf.current.set(l.nonce, o.id);
@@ -1380,8 +1479,48 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     router.push(act.href);
   };
 
-  /** Saves the line: closes, or stays for the next one. `inbox` sends it to the Inbox. */
-  const submit = (source: EnterSource, stay: boolean, opts: { inbox?: boolean } = {}) => {
+  /** One line goes: stored first, then the sheet clears (or closes) and it is sent. */
+  const commitLine = (pending: PendingLine, stay: boolean, notMust: boolean) => {
+    storedRef.current = addPending(pending);
+    writeDraft(null);
+    if (notMust) notMustRef.current.add(pending.nonce);
+    const o = openingRef.current;
+    o.sent += 1;
+    if (editing && o.ids.includes(editing.oldId)) o.merged += 1;
+    openingOf.current.set(pending.nonce, o.id);
+    setSentThisOpening(o.sent);
+    setLine("", []);
+    // The Note chip was this line's choice: the next one starts as an empty line does here.
+    chooseWriting(baseWriting.current);
+    setRevertHistory([]);
+    setError(null);
+    setNote(storedRef.current ? null : NOT_STORED_NOTE);
+    setBlocked(null);
+    setAsNewNorm(null);
+    setMenu(null);
+    setPaste(null);
+    setEditing(null);
+    autocorrect.clearRecent();
+    if (stay) focusInput();
+    else closeSheet("save");
+    sendLine(pending, "user");
+    // The line's last word is finished; its word choices go once the save is through (WordComplete's gate).
+    flushWords();
+  };
+
+  /** Keeps the words whole, as a note: nothing is parsed out of them, and no gate stops it. A note never lands on a work tab. */
+  const saveNote = (line: Line, stay: boolean) => {
+    const whole = noteLineOf(line);
+    const over = whole.text.length - MAX_NOTE_LINE_CHARS;
+    if (over > 0) {
+      setError(`A note takes ${NOTE_MAX_CHARS.toLocaleString("en-US")} characters. Cut ${over}.`);
+      return;
+    }
+    commitLine(stampLine(whole, ++seq.current, Date.now(), randomSalt(), editing?.oldId ?? null), stay, false);
+  };
+
+  /** Saves the line: closes, or stays for the next one. `inbox` sends it to the Inbox, `note` keeps it whole, `task` parses it though it reads like a note. */
+  const submit = (source: EnterSource, stay: boolean, opts: { inbox?: boolean; note?: boolean; task?: boolean } = {}) => {
     const now = Date.now();
     if (!submitAllowed(lastSubmitAt.current, now)) return;
     if (paste) {
@@ -1392,6 +1531,14 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     const line = lineRef.current;
     if (!line.text.trim() || !day) return;
     lastSubmitAt.current = now;
+    if (writingRef.current === "note") {
+      saveNote(line, stay);
+      return;
+    }
+    if (opts.note) {
+      saveNote({ text: line.text, reverted: [] }, stay);
+      return;
+    }
     // An aim line opens the aim form: read before the parse, and nothing is saved as a task.
     const aimLine = editing ? null : aimCaptureOf(line.text, line.reverted);
     if (aimLine) {
@@ -1400,6 +1547,10 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     }
     const read = parseCapture(line.text, { today: day, reverted: line.reverted, work: workBoardRef.current !== null });
     const unit: WeightUnit = vocabRef.current?.weightUnit ?? "kg";
+    if (writingRef.current === "auto" && !opts.task && !opts.inbox && readsAsNote(line.text) && mayBeNote(line, read, { editing: !!editing, work: workBoardRef.current !== null, day, unit })) {
+      saveNote({ text: line.text, reverted: [] }, stay);
+      return;
+    }
     const weighed = weighInOf(line.text, line.reverted, day, unit);
     // A weigh-in is not a task row, so it cannot replace one (the server refuses it too).
     if (weighed && editing) {
@@ -1408,6 +1559,11 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     }
     if (!weighed && !read.title) {
       setError(TITLE_MISSING);
+      return;
+    }
+    const lineText = opts.inbox && !read.inbox ? toInboxLine(line.text) : line.text;
+    if (read.mode !== "IDEA" && lineText.length > MAX_CAPTURE_CHARS) {
+      setError(workBoardRef.current !== null ? WORK_TASK_TOO_LONG : TASK_TOO_LONG);
       return;
     }
     // P6: a line whose 'Ticks: …' chip was tapped goes as a new task, on every retry too. A line that ticks the row it
@@ -1429,31 +1585,45 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       }
       notMust = gate.action === "save-not-must" && !!read.compulsoryWarning;
     }
-    const lineText = opts.inbox && !read.inbox ? toInboxLine(line.text) : line.text;
     const stamped = stampLine({ text: lineText, reverted: line.reverted }, ++seq.current, now, randomSalt(), editing?.oldId ?? null, workBoardRef.current);
     const pending: PendingLine = asNew ? { ...stamped, asNew: true } : stamped;
-    addPending(pending);
-    writeDraft(null);
-    if (notMust) notMustRef.current.add(pending.nonce);
-    const o = openingRef.current;
-    o.sent += 1;
-    if (editing && o.ids.includes(editing.oldId)) o.merged += 1;
-    openingOf.current.set(pending.nonce, o.id);
-    setSentThisOpening(o.sent);
-    setLine("", []);
-    setRevertHistory([]);
+    commitLine(pending, stay, notMust);
+  };
+
+  /** A pasted list kept as one note, line breaks and all, behind anything already written. Past the cap it goes in the sheet to be cut by hand. */
+  const keepPasteAsNote = () => {
+    if (!paste) return;
+    const pasted = paste.raw.replace(/\r\n?/g, "\n").normalize("NFC").trim();
+    const before = lineRef.current.text.trim();
+    const whole = before ? `${before}\n${pasted}` : pasted;
+    if (whole.length > NOTE_MAX_CHARS) {
+      setPaste(null);
+      setLine(whole.slice(0, NOTE_MAX_CHARS), []);
+      chooseWriting("note");
+      setNote(overCapNote(whole.length - NOTE_MAX_CHARS));
+      focusInput();
+      return;
+    }
+    saveNote({ text: whole, reverted: [] }, false);
+  };
+
+  /** Turns the sheet to a note with the words as they are (the Note chip), or back to a task line. Nothing is saved. */
+  const startNote = () => {
+    setMenu(null);
+    setBlocked(null);
+    setError(null);
+    setLine(lineRef.current.text, []);
+    chooseWriting("note");
+    announce("It is kept as a note.");
+    focusInput();
+  };
+  const makeItATask = () => {
     setError(null);
     setNote(null);
-    setBlocked(null);
-    setAsNewNorm(null);
-    setMenu(null);
-    setEditing(null);
-    autocorrect.clearRecent();
-    if (stay) focusInput();
-    else closeSheet("save");
-    sendLine(pending, "user");
-    // The line's last word is finished; its word choices go once the save is through (WordComplete's gate).
-    flushWords();
+    setLine(lineRef.current.text.replace(/\s*\n\s*/g, " "), []);
+    chooseWriting("task");
+    announce("It is read as a task.");
+    focusInput();
   };
 
   /** The primary button reads Done (an empty line after a burst, on a phone): the action key closes too. Never over a paste preview (its key adds the lines). */
@@ -1548,20 +1718,20 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       announce(msg);
       return;
     }
-    setLine(fill.text, fill.reverted);
-    setRevertHistory([]);
+    const caretAt = fillLine(fill);
     setEditing({ oldId: entry.item.id, title: entry.item.title, norm: normTitleOf(entry.item.title) });
     setBlocked(null);
     setMenu(null);
     setPaste(null);
     setError(null);
     setNote(null);
-    focusInput(fill.caret);
+    focusInput(caretAt);
   };
 
   const cancelEdit = () => {
     setEditing(null);
     setLine("", []);
+    chooseWriting(baseWriting.current);
     setRevertHistory([]);
     setBlocked(null);
     focusInput(0);
@@ -1609,7 +1779,6 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
         return n;
       });
       if (res.ok) {
-        setCaptured((n) => Math.max(0, n - 1));
         dispatchAdded({ type: "removed", id: item.id, now: Date.now() });
         const copy = weightUndoneCopy(weight, item.title, res.restoredKg);
         showToast({ kind: "removed", key: ++seq.current, title: copy.title, head: copy.head });
@@ -1648,7 +1817,6 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       });
       if (res.ok) {
         if (heldCaptured.current?.id === item.id) heldCaptured.current = null;
-        setCaptured((n) => Math.max(0, n - 1));
         dispatchAdded({ type: "removed", id: item.id, now: Date.now() });
         showToast({ kind: "removed", key: ++seq.current, title: item.title, head: TICK_TAKEN_BACK });
       } else {
@@ -1696,9 +1864,9 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       // Taken back (or no longer on the board): the close must not flash it.
       if ((res.ok || res.gone) && heldCaptured.current?.id === item.id) heldCaptured.current = null;
       if (res.ok) {
-        setCaptured((n) => Math.max(0, n - 1));
         dispatchAdded({ type: "removed", id: item.id, now: Date.now() });
         showToast({ kind: "removed", key: ++seq.current, title: item.title });
+        if (onLibraryRef.current) router.refresh();
       } else if (res.gone) {
         dispatchAdded({ type: "drop", id: item.id });
         const copy = undoGoneCopy(item.title, res.error);
@@ -1719,6 +1887,9 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     sendLine(line, "manual");
     refocusLine();
   };
+  /** Every line that waits for a tap goes again at once, each re-stamped for today as Retry does. */
+  const retryable = unsent.filter((u) => u.state === "failed" && !u.code);
+  const retryAll = () => retryable.forEach(retry);
   const dropUnsent = (u: Unsent) => {
     dropPending(u.nonce);
     setUnsent((list) => list.filter((x) => x.nonce !== u.nonce));
@@ -1739,10 +1910,9 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     }
     dropUnsent(u);
     const old = u.replaces ? addedRef.current.find((e) => e.item.id === u.replaces && canEditEntry(e, Date.now())) : undefined;
-    setLine(u.text, u.reverted);
-    setRevertHistory([]);
+    const caretAt = fillLine(u);
     setEditing(old ? { oldId: old.item.id, title: old.item.title, norm: normTitleOf(old.item.title) } : null);
-    focusInput(u.text.length);
+    focusInput(caretAt);
   };
   /** An edit that came too late: the same words, saved as a new line with a fresh nonce. */
   const saveAsNew = (nonce: string) => {
@@ -1923,6 +2093,11 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
    */
   const insertIntoLine = (insert: Insert) => {
     if (!day) return;
+    // The Note chip: the sheet writes a note, with no prefix to read past.
+    if (insert.text === NOTE_PREFIX && workBoardRef.current === null) {
+      startNote();
+      return;
+    }
     setMenu(null);
     const line = lineRef.current;
     const read = parseCapture(line.text, { today: day, reverted: line.reverted });
@@ -1997,18 +2172,32 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
   };
 
   const onPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    if (editing) return;
     const raw = e.clipboardData?.getData("text/plain") ?? "";
-    const split = splitPastedLines(raw);
-    // 0 or 1 lines: an ordinary paste at the caret.
-    if (split.lines.length < 2) return;
+    const line = lineRef.current.text;
+    const prefixed = isNoteLine(line);
+    const intoNote = writingRef.current === "note" || prefixed || (writingRef.current === "auto" && workBoardRef.current === null && readsAsNote(line));
+    if (!editing && !intoNote) {
+      const split = splitPastedLines(raw);
+      if (split.lines.length >= 2) {
+        e.preventDefault();
+        setPaste({ ...split, raw });
+        setMenu(null);
+        return;
+      }
+    }
+    // An ordinary paste at the caret, line breaks and all; what is past the cap is said, never cut in silence.
+    const { selectionStart: from, selectionEnd: to } = e.currentTarget;
+    const clean = raw.replace(/\r\n?/g, "\n").normalize("NFC");
+    const room = Math.max(0, (prefixed ? MAX_NOTE_LINE_CHARS : NOTE_MAX_CHARS) - (line.length - (to - from)));
+    if (clean.length <= room) return;
     e.preventDefault();
-    setPaste(split);
-    setMenu(null);
+    onLineChange(line.slice(0, from) + clean.slice(0, room) + line.slice(to));
+    pendingCaret.current = from + room;
+    setNote(overCapNote(clean.length - room));
   };
 
   const onIdeaLink = () => {
-    const t = lineRef.current.text;
+    const t = wireLine().text;
     if (t.trim()) {
       // Carried to /add in sessionStorage (never the URL); the sheet keeps its
       // own line until /add has created the idea (SHEET_DRAFT_CLEARED_EVENT).
@@ -2017,10 +2206,6 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     }
     closeSheet("navigate");
   };
-
-  // ── Scroll region ───────────────────────────────────────────────────────
-
-  const onScrollRegion = useStickToBottom(scrollRef, [reverted, paste, unsent.length, error, note, blocked, toast, open], text);
 
   // ── Render ──────────────────────────────────────────────────────────────
 
@@ -2034,29 +2219,38 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     const canSave = !empty && (!!parsed.title || !!weighIn);
     // An aim line saves nothing: its one action opens the aim form (never empty, never disabled).
     const aimAct = aimCap ? aimActionOf(vocab?.aim) : null;
-    const canInbox = canSave && !aimCap && !weighIn && !editing && !parsed.inbox && parsed.kind === "TASK" && !parsed.doneNow;
+    // A plain line can be kept whole instead; one that reads like a note is, unless it is asked to be a task.
+    const canNote = !paste && mayBeNote({ text, reverted }, parsed, { editing: !!editing, work: onWork, day, unit: weightUnit });
+    const reads = canNote && writing === "auto" && readsAsNote(text);
+    // On the personal Board 'Keep as note' has this place; the Inbox is the row's chip and a typed '?'.
+    const canInbox = canSave && !aimCap && workBoard !== null && !weighIn && !editing && !parsed.inbox && parsed.kind === "TASK" && !parsed.doneNow;
     // P6 (D33): the row a done-now line will tick (the server's own rule over the same list), unless its chip was tapped.
     const tickMatch =
       vocab && !paste && !aimCap && !weighIn && !ideaMode
         ? tickMatchOf(parsed, vocab.active, { editing: !!editing, work: workBoard !== null, asNew: asNewHere, fresh: tickFresh })
         : null;
     const primary = primaryAction({ editing: !!editing, coarse, empty, sentThisOpening, parsed, ticks: tickMatch ? (tickMatch.tick ?? true) : null });
-    const primaryLabel = aimAct ? aimAct.label : weighIn && !primary.done && !editing ? WEIGHT_PRIMARY : primary.label;
+    const primaryLabel = aimAct ? aimAct.label : reads ? KEEP_NOTE_LABEL : weighIn && !primary.done && !editing ? WEIGHT_PRIMARY : noteOn && empty && !primary.done && !editing ? NOTE_SAVE_LABEL : primary.label;
     const primaryDisabled = aimAct ? false : !primary.done && !canSave;
     const priced = vocab && vocab.day === day && vocab.priced ? vocab.rawBefore : null;
     const duplicate = vocab && parsed.title && !ideaMode && !weighIn ? duplicateOf(parsed.title, vocab.active, editing?.norm ?? null) : null;
     const mustBlocked = blocked !== null && blocked === text;
     const offToday = !onToday;
-    const hint = aimAct ? (coarse ? aimAct.touchHint : aimAct.keyHint) : coarse ? TOUCH_HINT : KEY_HINT;
+    const hint = aimAct ? (coarse ? aimAct.touchHint : aimAct.keyHint) : coarse ? (noteOn || reads ? TOUCH_NOTE_HINT : TOUCH_HINT) : KEY_HINT;
+    const nextLine = reads
+      ? READS_AS_NOTE_LINE
+      : nextLineOf({ text: ideaMode && !noteOn ? noteViewOf({ text, reverted }).text : text, parsed, today: day, note: ideaMode, weighIn: !!weighIn, aim: !!aimCap, ticks: tickMatch, work: onWork });
     const aimCounter = aimCap ? aimCounterOf(aimCap.aim) : null;
     // 'Make it an aim': a long goal, with no roadmap open and suggestions on and not snoozed (both known, not guessed).
     const aimOffer = longGoal && offersAim(parsed, vocab?.aim, vocab?.aimPrompt);
 
-    // The slot above the line: word hints for an idea, suggestions after '^' or '#', Recent on an empty line, word hints while a task word has some, else the insert row.
+    // The slot under the words: word hints for a note, suggestions after '^' or '#', Recent on an empty line, word hints while a task word has some, else the insert row.
     let slot: React.ReactNode = null;
     // A weigh-in has no grammar to add: no insert row, no suggestions. Nor has an aim line (it goes to the aim form as it is).
     if (!paste && !weighIn && !aimCap) {
-      if (ideaMode) {
+      if (reads) {
+        slot = hintsVisible ? <WordHintBar suggestions={wordHints} onPick={acceptWord} visible={hintsVisible} fit="row" /> : null;
+      } else if (ideaMode) {
         slot = (
           <div className="capture-hints">
             <WordHintBar suggestions={wordHints} onPick={acceptWord} visible={hintsVisible} />
@@ -2087,7 +2281,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
           const items: Suggestion[] = recentChips(vocab?.recent ?? []).map((r, i) => ({ id: `recent-${i}`, label: r, name: `Fill the line with “${r}”`, value: r }));
           slot = <SuggestRow label="Recent" items={items} onPick={pickRecent} />;
         } else if (hintsVisible) {
-          // A task word with completions: the strip stands in for the insert row at its 40 px, so the line never moves.
+          // A task word with completions: the strip stands in for the insert row at its height, so nothing moves.
           slot = <WordHintBar suggestions={wordHints} onPick={acceptWord} visible={hintsVisible} fit="row" />;
         }
         if (!slot) {
@@ -2100,8 +2294,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     const editingPill = editing && (
       <p className="capture-editing">
         <span className="capture-editing-what">Editing “{editing.title}”</span>
-        <span aria-hidden="true"> · </span>
-        <button type="button" className="link capture-toast-act" onClick={cancelEdit}>
+        <button type="button" className="capture-text strong" onClick={cancelEdit}>
           Cancel
         </button>
       </p>
@@ -2113,7 +2306,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
           ref={setInput}
           rows={1}
           value={text}
-          maxLength={MAX_CAPTURE_CHARS}
+          maxLength={noteOn ? NOTE_MAX_CHARS : MAX_NOTE_LINE_CHARS}
           onChange={(e) => onLineChange(e.target.value)}
           onKeyDown={onInputKeyDown}
           onKeyUp={(e) => {
@@ -2138,12 +2331,13 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
               submit("submit", true);
             }
           }}
-          placeholder={pocket && empty ? POCKET_PLACEHOLDER : captureExampleOf(workBoard !== null)}
+          placeholder={paste ? "" : pocket && empty ? POCKET_PLACEHOLDER : noteOn ? NOTE_PLACEHOLDER : captureExampleOf(workBoard !== null)}
           className="capture-input"
-          aria-label={editing ? `Edit the line “${editing.title}”` : "Capture a line"}
-          aria-describedby="capture-help"
+          data-size={paste ? "s" : sizeOf(text)}
+          aria-label={editing ? `Edit the line “${editing.title}”` : noteOn ? "Your thought" : "Capture a line"}
+          aria-describedby="capture-next capture-help"
           autoComplete="off"
-          autoCapitalize="none"
+          autoCapitalize={noteOn ? "sentences" : "none"}
           spellCheck={false}
           enterKeyHint={coarse ? "send" : "done"}
         />
@@ -2194,14 +2388,14 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
           </li>
         </ul>
       </div>
-    ) : (
+    ) : reads || (noteOn && parsed.tokens.length === 0) ? null : (
       <CaptureChips
         text={text}
         parsed={parsed}
         goals={vocab ? vocab.goals : null}
         rawBefore={priced}
         onRevert={revert}
-        compact={compact}
+        compact
         feedsOpen={feedsOpen}
         onToggleFeeds={() => setFeedsOpen((f) => !f)}
         duplicate={duplicate}
@@ -2250,42 +2444,58 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       </>
     );
 
-    // The primary action and the one beside it. The pinned sheet puts the primary beside the line (one thumb, no
-    // reach past the keys) and the other in the foot row; the panel keeps both in a row under the chips.
-    const size = pinned ? "" : " lg";
+    // One full-width action, and the other choice as plain text under it.
     const primaryBtn = paste ? (
-      <button type="button" className={`btn btn-primary capture-save${size}`} onClick={() => submit("button", false)} disabled={paste.lines.length === 0}>
+      <button type="button" className="btn btn-primary capture-save" onClick={() => submit("button", false)} disabled={paste.lines.length === 0 || paste.lines.some(pastedTooLong)}>
         Add {paste.lines.length}
       </button>
     ) : (
-      <button type="button" className={`btn btn-primary capture-save${size}`} onClick={onPrimary} disabled={primaryDisabled}>
+      <button type="button" className="btn btn-primary capture-save" onClick={onPrimary} disabled={primaryDisabled}>
         {primaryLabel}
       </button>
     );
     const secondaryBtn = paste ? (
-      <button
-        type="button"
-        className={pinned ? "btn btn-quiet capture-row-btn" : "btn btn-secondary lg"}
-        onClick={() => {
-          setPaste(null);
-          focusInput();
-        }}
-      >
-        Cancel
+      <>
+        {workBoard === null && (
+          <button type="button" className="btn capture-row-btn strong" onClick={keepPasteAsNote}>
+            Keep as one note
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn capture-row-btn"
+          onClick={() => {
+            setPaste(null);
+            focusInput();
+          }}
+        >
+          Cancel
+        </button>
+      </>
+    ) : reads ? (
+      <button type="button" className="btn capture-row-btn strong" onClick={() => submit("button", false, { task: true })}>
+        {ADD_TASK_LABEL}
+      </button>
+    ) : canNote ? (
+      <button type="button" className="btn capture-row-btn strong" onClick={() => submit("button", false, { note: true })}>
+        {KEEP_NOTE_LABEL}
       </button>
     ) : canInbox ? (
-      <button type="button" className={pinned ? "btn btn-quiet capture-row-btn" : "btn btn-secondary lg"} onClick={() => submit("button", false, { inbox: true })}>
+      <button type="button" className="btn capture-row-btn strong" onClick={() => submit("button", false, { inbox: true })}>
         To Inbox
       </button>
+    ) : noteOn && !editing && workBoard === null ? (
+      <button type="button" className="btn capture-row-btn" onClick={makeItATask}>
+        {MAKE_TASK_LABEL}
+      </button>
     ) : null;
-    const acts = (
-      <div className="capture-acts">
-        {primaryBtn}
-        {secondaryBtn}
-      </div>
-    );
 
-    const status = toast && (
+    // The rows say a plain save, an Undo and a waiting line themselves; the status line speaks when there is more to say.
+    const plainSave =
+      toast?.kind === "removed" ||
+      (toast?.kind === "queued" && toast.stored !== false) ||
+      (toast?.kind === "added" && !toast.notMust && !toast.item.duplicate && !toast.item.doneNowError && !toast.item.oldKept && !toast.item.ticked && !toast.item.mustNote && !toast.item.sideNote);
+    const status = toast && !plainSave && (
       <div className="capture-status" onMouseEnter={() => setToastHeld(true)} onMouseLeave={() => setToastHeld(false)} onFocus={() => setToastHeld(true)} onBlur={() => setToastHeld(false)}>
         <StatusLine
           toast={toast}
@@ -2315,43 +2525,50 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     );
 
     const unsentList = unsent.length > 0 && (
-      <ul className="capture-failed" aria-label="Lines not saved yet">
-        {unsent.map((u) => (
-          <li key={u.nonce}>
-            <span className="capture-failed-text">{u.text}</span>
-            <span className="capture-failed-error">
-              {/* A refused line from another life day says so before Retry re-stamps it for today. */}
-              {u.state === "queued" ? "Waiting to save · it retries on its own" : ((day && pendingDayNote(u, day)) ?? u.error)}
-            </span>
-            <span className="capture-failed-actions">
-              {u.code ? (
-                <button type="button" className="btn btn-secondary capture-row-btn" onClick={() => saveAsNew(u.nonce)}>
-                  Save as new
+      <div className="capture-unsent">
+        {retryable.length >= 2 && (
+          <button type="button" className="btn capture-row-btn strong" onClick={retryAll}>
+            Retry all
+          </button>
+        )}
+        <ul className="capture-failed" aria-label="Lines not saved yet">
+          {unsent.map((u) => (
+            <li key={u.nonce}>
+              <span className="capture-failed-text">{noteViewOf(u).text}</span>
+              <span className="capture-failed-error">
+                {/* A refused line from another life day says so before Retry re-stamps it for today. */}
+                {u.state === "queued" ? "Kept on this device · it saves itself" : ((day && pendingDayNote(u, day)) ?? u.error)}
+              </span>
+              <span className="capture-failed-actions">
+                {u.code ? (
+                  <button type="button" className="btn capture-row-btn strong" onClick={() => saveAsNew(u.nonce)}>
+                    Save as new
+                  </button>
+                ) : (
+                  <button type="button" className="btn capture-row-btn strong" onClick={() => retry(u)}>
+                    {u.state === "queued" ? "Retry now" : "Retry"}
+                  </button>
+                )}
+                {empty && (
+                  <button type="button" className="btn capture-row-btn" onClick={() => editUnsent(u)}>
+                    Edit
+                  </button>
+                )}
+                <button type="button" className="btn capture-row-btn" onClick={() => dismiss(u)}>
+                  Dismiss
                 </button>
-              ) : (
-                <button type="button" className="btn btn-secondary capture-row-btn" onClick={() => retry(u)}>
-                  {u.state === "queued" ? "Retry now" : "Retry"}
-                </button>
-              )}
-              {empty && (
-                <button type="button" className="btn btn-quiet capture-row-btn" onClick={() => editUnsent(u)}>
-                  Edit
-                </button>
-              )}
-              <button type="button" className="btn btn-quiet capture-row-btn" onClick={() => dismiss(u)}>
-                Dismiss
-              </button>
-            </span>
-          </li>
-        ))}
-      </ul>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     );
 
     // A work tab holds tasks and habits (work-boards.ts): no way into the Idea form from its sheet.
     const ideaLink =
       pathname !== "/add" && workBoard === null ? (
-        <Link href="/add" className="link capture-idea-link" onClick={onIdeaLink}>
-          Idea (full form)
+        <Link href="/add" className="btn capture-row-btn capture-idea-link" onClick={onIdeaLink}>
+          Full form
         </Link>
       ) : null;
 
@@ -2370,65 +2587,48 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
           data-capture-sheet=""
           data-layout={pinned ? "pinned" : "panel"}
           data-kb={inset > 0 ? "1" : undefined}
+          data-paste={paste ? "1" : undefined}
           style={{ "--kb": `${inset}px` } as React.CSSProperties}
           onKeyDown={onSheetKeyDown}
           onMouseDown={onSheetMouseDown}
         >
           <div className="grabber" aria-hidden="true" />
-          <div className="sheet-h">
-            <div className="t">
-              <h2 id="capture-title">Capture</h2>
-              <p className="sub" id="capture-sub">
-                One line. Everything else is guessed and shown as chips you can tap to undo.
-              </p>
-            </div>
-            {captured > 0 && <span className="t-meta num capture-count">{captured} captured</span>}
-            <IconButton icon="x" label="Close capture" aria-keyshortcuts="Escape" onClick={() => closeSheet("button")} />
+          <div className="capture-head">
+            <h2 id="capture-title" className="sr-only">
+              Capture
+            </h2>
+            <p id="capture-sub" className="sr-only">
+              One line, any thought. Everything else is guessed and shown as chips you can tap to undo.
+            </p>
+            {editingPill}
+            <IconButton icon="x" label="Close capture" className="capture-close" aria-keyshortcuts="Escape" onClick={() => closeSheet("button")} />
           </div>
 
-          {pinned ? (
-            <>
-              <div className="capture-scroll" ref={scrollRef} onScroll={onScrollRegion}>
-                {!paste && list}
-                {!paste && status}
-                {!paste && unsentList}
-                {chips}
-                {notes}
-              </div>
-              <div className="capture-fixed">
-                {editingPill}
-                {slot}
-                <div className="capture-line">
-                  {form}
-                  {primaryBtn}
-                </div>
-                <div className="capture-foot-row" id="capture-help">
-                  <span className="capture-keys">{hint}</span>
-                  {secondaryBtn}
-                  {ideaLink}
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              {editingPill}
-              {slot}
-              {form}
-              {chips}
-              {notes}
-              {acts}
-              {status}
-              {list}
-              {unsentList}
-              <div className="capture-foot" id="capture-help">
-                {empty && !paste && <p className="capture-legend">{workBoard !== null ? WORK_LEGEND : LEGEND}</p>}
-                <div className="capture-foot-row">
-                  <span className="capture-keys">{hint}</span>
-                  {ideaLink}
-                </div>
-              </div>
-            </>
-          )}
+          {form}
+          <div className="capture-scroll">
+            {chips}
+            {!paste && unsentList}
+          </div>
+          <div className="capture-fixed">
+            {slot}
+            {notes}
+            {!paste && !note && !error && (
+              <p className="capture-next" id="capture-next" role={reads ? "note" : undefined}>
+                {nextLine}
+              </p>
+            )}
+            {primaryBtn}
+            <div className="capture-foot-row">
+              {secondaryBtn}
+              <span className={pinned || secondaryBtn ? "sr-only" : "capture-keys"} id="capture-help">
+                {hint}
+              </span>
+              {(ideaMode || reads) && ideaLink}
+            </div>
+            {!pinned && empty && !paste && !noteOn && <p className="capture-legend">{onWork ? WORK_LEGEND : LEGEND}</p>}
+            {!paste && status}
+            {!paste && list}
+          </div>
 
           <div className="sr-only" role="status" aria-live="polite">
             {live && <span key={live.key}>{live.text}</span>}

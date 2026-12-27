@@ -3,6 +3,7 @@ import { cached } from "./cache";
 import { applyDebuff } from "./debuffs";
 import { loadMaintenanceIds } from "./field-focus";
 import { addDays, dayKeyOf, dayStartOf, weekStartKeyOf, weekStartOf } from "./life-day";
+import { runsBetween } from "./nightly-runs";
 import { fieldBreadth } from "./xp";
 
 /**
@@ -117,7 +118,7 @@ const PENALTY_PER_FIELD = 0.08;
 const PENALTY_CAP = 0.3;
 
 export type QuotaEnforcement =
-  | { status: "skipped"; why: "already_run" | "no_fields" }
+  | { status: "skipped"; why: "already_run" | "no_fields" | "not_running" }
   | { status: "clear"; fields: number }
   | { status: "penalised"; shortFields: string[]; magnitude: number };
 
@@ -140,9 +141,18 @@ export type QuotaEnforcement =
  */
 export const STAGNATION_MIN_HOURS = 168;
 
+/** A week the nightly job ran fewer times than this is not judged: the app was away for most of it. */
+export const QUOTA_MIN_RUNS = 4;
+
+/** Whether the week from `from` to `to` can be judged (`runs` absent or unknown: yes). Pure. */
+export function weekJudged(runs: readonly Date[] | null | undefined, from: Date, to: Date): boolean {
+  return !runs || runsBetween(runs, from, to) >= QUOTA_MIN_RUNS;
+}
+
 export async function enforceWeeklyQuotas(
   userId: string,
-  now: Date = new Date()
+  now: Date = new Date(),
+  runs?: readonly Date[] | null
 ): Promise<QuotaEnforcement> {
   const weekStart = currentWeekAnchor(now);
 
@@ -156,6 +166,7 @@ export async function enforceWeeklyQuotas(
   // Stepped back by calendar days, not by 7 × 24 h, so a DST change inside
   // the week cannot shift its start by an hour.
   const lastWeekStart = dayStartOf(addDays(weekStartKeyOf(dayKeyOf(now)), -7));
+  if (!weekJudged(runs, lastWeekStart, weekStart)) return { status: "skipped", why: "not_running" };
   const [all, maintained] = await Promise.all([
     loadQuotasUncached(lastWeekStart),
     loadMaintenanceIds(userId),

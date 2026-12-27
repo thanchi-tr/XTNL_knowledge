@@ -11,20 +11,19 @@
  * instead of writing a second.
  */
 
-/** Delays before the 1st … 4th automatic attempt; after the 4th fails, the line joins the failed list. */
+/** Delays before the 1st … 4th automatic attempt; every later one waits the last delay again. A line is never given up on. */
 export const RETRY_DELAYS_MS: readonly number[] = [2_000, 10_000, 60_000, 300_000];
-export const MAX_AUTO_ATTEMPTS = RETRY_DELAYS_MS.length;
 /** A pending line from an earlier page load with no answer after this long is retried (never just filed as failed). */
 export const PENDING_STALE_MS = 15_000;
 
 /**
  * How long to wait before the next automatic attempt, given how many
- * automatic attempts have already failed: 2 s, 10 s, 60 s, 300 s, then
- * null (stop).
+ * automatic attempts have already failed: 2 s, 10 s, 60 s, 300 s, then 300 s
+ * for good. Null only for a count that is not one.
  */
 export function nextRetryDelay(attempts: number): number | null {
-  if (!Number.isInteger(attempts) || attempts < 0 || attempts >= RETRY_DELAYS_MS.length) return null;
-  return RETRY_DELAYS_MS[attempts];
+  if (!Number.isInteger(attempts) || attempts < 0) return null;
+  return RETRY_DELAYS_MS[Math.min(attempts, RETRY_DELAYS_MS.length - 1)];
 }
 
 /**
@@ -78,10 +77,9 @@ export function mayRetryNow(nonce: string, inFlight: ReadonlySet<string>): boole
 
 /**
  * What a send's outcome does to the queue. Saved or refused: the line
- * leaves the queue. A network failure: it waits for the next delay —
- * counting the attempt only when it was automatic (the first send and a
- * manual Retry do not use one up) — or, past the last delay, leaves with
- * `giveUp` so the sheet files it as failed.
+ * leaves the queue. A network failure (or a database that could not be
+ * reached): it waits for the next delay, counting the attempt only when it
+ * was automatic (the first send and a manual Retry do not use one up).
  */
 export function queueSettle(
   q: Queue,
@@ -89,14 +87,13 @@ export function queueSettle(
   outcome: "saved" | "refused" | "network",
   now: number,
   automatic: boolean
-): { queue: QueueItem[]; giveUp: boolean } {
-  if (outcome !== "network") return { queue: queueRemove(q, nonce), giveUp: false };
+): QueueItem[] {
+  if (outcome !== "network") return queueRemove(q, nonce);
   const current = q.find((i) => i.nonce === nonce);
   const attempts = (current?.attempts ?? 0) + (automatic ? 1 : 0);
-  const delay = nextRetryDelay(attempts);
-  if (delay === null) return { queue: queueRemove(q, nonce), giveUp: true };
+  const delay = nextRetryDelay(attempts) ?? RETRY_DELAYS_MS[RETRY_DELAYS_MS.length - 1];
   const item: QueueItem = { nonce, attempts, nextAt: now + delay };
-  return { queue: current ? q.map((i) => (i.nonce === nonce ? item : i)) : [...q, item], giveUp: false };
+  return current ? q.map((i) => (i.nonce === nonce ? item : i)) : [...q, item];
 }
 
 /** When the earliest idle line falls due (for one timer), or null. */

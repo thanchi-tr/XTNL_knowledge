@@ -21,7 +21,7 @@ interface Props {
   mustPrice?: number;
   onKeepMust?: () => void;
   busy?: boolean;
-  /** Where the quest's Start goes (the review runner). */
+  /** Where the quest's Start goes: straight into the first question (the hub, when nothing is due). */
   reviewHref?: string;
 }
 
@@ -32,7 +32,7 @@ interface Props {
  * life XP, and says so; R starts it from anywhere on the board. Its time
  * estimate is the /review hub's own (questMinutesOf → minutesFor).
  */
-export function NextUp({ next, focus, bosses, quota, mustPrice, onKeepMust, busy, reviewHref = "/review" }: Props) {
+export function NextUp({ next, focus, bosses, quota, mustPrice, onKeepMust, busy, reviewHref = "/review?view=run" }: Props) {
   const side: ReactNode = (focus || bosses.length > 0 || quota) && (
     <div className="focus-line">
       {focus && (

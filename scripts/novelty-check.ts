@@ -44,6 +44,13 @@ expect("typo in the answer", short("What is the capital of Australia?", "Canbera
 expect("changed figure (was auto-merged)", short("How tall is Mount Everest?", "8849 m"), short("How tall is Mount Everest?", "8848 m"), 0.995, "CONFLICT");
 expect("different answer to the same question", short("What is the capital of Australia?", "Sydney"), short("Australia's capital city?", "Canberra"), 0.95, "CONFLICT");
 expect("negated claim", short("Is light a wave?", "Light is a wave"), short("Is light a wave?", "Light is not a wave"), 0.96, "OPPOSITE");
+expect("up against down (was auto-merged)", short("What happens to bond prices when rates rise?", "They go down"), short("What happens to bond prices when rates rise?", "They go up"), 0.985, "CONFLICT");
+expect("up against down, a wobbling embedding", short("What happens to bond prices when rates rise?", "They go down"), short("What happens to bond prices when rates rise?", "They go up"), 0.93, "CONFLICT");
+expect("increases against decreases", short("What does metformin do to glucose output?", "It decreases glucose output"), short("What does metformin do to glucose output?", "It increases glucose output"), 0.98, "CONFLICT");
+expect("the same order told from its other end", short("What comes first, investing or debt?", "Invest after paying off debt"), short("What comes first, investing or debt?", "Pay off debt before investing"), 0.985, "IDENTICAL");
+expect("broken up is broken down", short("What does bile do?", "It breaks up fat into small droplets"), short("What does bile do?", "It breaks down fat into small droplets"), 0.985, "IDENTICAL");
+expect("the order turned round", short("When do you invest?", "Before paying off debt"), short("When do you invest?", "After paying off debt"), 0.985, "CONFLICT");
+expect("the same claim, clauses swapped", short("How do bonds and rates move?", "When rates rise, prices fall"), short("How do bonds and rates move?", "Prices fall when rates rise"), 0.985, "IDENTICAL");
 expect("multiple choice, other option marked right", card({ type: "MULTI", options: ["Mercury", "Venus", "Mars"], correct: "Venus" }), card({ type: "MULTI", options: ["Venus", "Mars", "Mercury"], correct: "Mercury" }), 0.99, "CONFLICT");
 expect("same steps, other order", card({ type: "ORDER", prompt: "Stages of mitosis", items: ["prophase", "metaphase", "anaphase", "telophase"] }), card({ type: "ORDER", prompt: "Stages of mitosis", items: ["prophase", "anaphase", "metaphase", "telophase"] }), 0.99, "CONFLICT");
 
@@ -53,6 +60,12 @@ expect("adds a caveat (0.95 in calibration)", short("What is the boiling point o
 expect("says less than the existing card", short("What is the boiling point of water?", "100 °C at sea level"), short("What is the boiling point of water?", "100 °C at sea level; lower at altitude because air pressure drops"), 0.95, "COVERED");
 expect("same fact as a cloze", card({ type: "CLOZE", text: "The {{mitochondria}} is the powerhouse of the cell" }), short("What is the powerhouse of the cell?", "The mitochondria"), 0.93, "REFORMATTED");
 expect("paraphrase with few shared words", short("Why do leaves change colour in autumn?", "Chlorophyll breaks down, revealing carotenoids"), short("What turns foliage red and yellow in fall?", "Degrading chlorophyll exposes carotenoid pigments"), 0.9, "CLOSE");
+
+// Notes: the candidate is the user's words alone, with no question (actions/ideas.ts).
+const note = (text: string) => ({ type: "SHORT" as const, prompt: "", answer: text });
+expect("note: the same words again join the card", note("Interest compounds every month in this account"), short("Finish the thought: “Interest compounds every…”", "Interest compounds every month in this account"), 1, "IDENTICAL");
+expect("note: a fact a card already asks", note("Paris is the capital of France"), short("What is the capital of France?", "Paris"), 0.93, "REWORDED");
+expect("note: the opposite never joins it", note("Interest rates go down in a boom"), short("Finish the thought: “Interest rates go…”", "Interest rates go up in a boom"), 0.985, "CLOSE");
 
 // New cards that the old bands blocked or would have.
 expect("same pattern, other subject (was blocked)", short("What is the atomic number of carbon?", "6"), short("What is the atomic number of oxygen?", "8"), 0.91, "SIBLING");

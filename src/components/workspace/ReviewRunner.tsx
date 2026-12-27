@@ -1,26 +1,21 @@
 "use client";
 
 /**
- * The focus runner (redesign › Study › Review › Runner): no shell, max 560,
- * exit top-left, progress on top, answers in the thumb zone, the result
- * panel from the bottom.
+ * The focus runner: no shell, one question at a time, almost nothing else.
  *
- *   top      exit · a segment strip (hatched misses) · "Card n of N · r to retry" (or "Retry j of R" while a missed
- *            card is asked again at the end) · "Quest n of 15" · the pts tally
- *   combo    "Combo 3" · the chain · "×1.15 on this card" (the multiplier this card is PAID, xp.ts
- *            comboMultiplier with the modified cap), then "×1.20 next card" after an answer; "capped"
- *            at the ceiling. A boss run shows "need 7 of 9 · 3 so far" instead: its bar drops only
- *            on a correct answer.
- *   card     SessionCard; the result panel is ResultPanel (portalled).
+ *   top      leave · one slim bar · "4 of 15" ("Retry 1 of 2" while a missed card is asked again). An encounter adds
+ *            its own line under it: "need 7 of 9 · 3 so far", a bar that drops only on a correct answer.
+ *   card     RecallCard (the default: see the answer, then rate it) or SessionCard (a multiple choice, a typed answer,
+ *            every card of an encounter), whose result is ResultPanel (portalled).
+ *   low      Undo for the last rating while it is held; how many ratings still wait to save.
+ *
+ * No combo, quest or points while a card is asked: what an answer paid is in its result and in the recap.
  *
  * Controlled: the parent (WorkspaceView, or the /dev/style fixtures) owns the
  * run and calls the server. This component owns the keyboard, the Escape
- * layer and the motion, all through the gateway (src/lib/motion.ts) and the
- * celebration queue (src/lib/celebrate.ts):
- *   correct   T0 mark: "+6.4" flies from the payout to the tally, which counts up and bumps;
- *             the new chain diamond stamps in (420 ms, stamp ease).
- *   miss      the chain drains right to left, 55 ms a link. No shake, no red flash. It waits. "Not yet": the
- *             answer is shown and the card comes back at the end of the session (review-model missLineOf).
+ * layer, the focus and the sounds (src/lib/celebrate.ts):
+ *   correct   T0 mark (a pluck and its sentence).
+ *   miss      "Not yet": the answer is shown and the card comes back at the end of the session (review-model missLineOf).
  *   first deed of the day   T1 chime "Today kept" (the Day ledger's own beat lives on Today).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -29,24 +24,28 @@ import type { DayKey } from "@/lib/life-day";
 import { isTypingTarget } from "@/lib/capture-parse";
 import { normalizeKey, shortcutOf } from "@/lib/shortcuts";
 import { announce, chime, mark } from "@/lib/celebrate";
-import { bump, countTo, DUR, EASE, motionLevel, play } from "@/lib/motion";
 import { pushEscapeLayer } from "@/components/capture/layers";
 import { FocusMode } from "@/components/shell/FocusMode";
 import { Button, IconButton } from "@/components/ui/Button";
-import { CurrencyGlyph } from "@/components/ui/Icon";
-import { Meter, SegmentStrip } from "@/components/ui/Meter";
-import { useMotionPref } from "@/components/ui/MotionPrefs";
-import { formatAmount, formatNumber } from "@/components/ui/format";
-import type { SubmitReviewResult } from "@/app/actions/review";
+import { Meter } from "@/components/ui/Meter";
+import { formatAmount } from "@/components/ui/format";
+import type { CardBack, SubmitReviewResult } from "@/app/actions/review";
+import { waitingLine, type SelfGrade } from "./grade-outbox";
+import { RATE_SEEN_KEY, setFlag, useFlag } from "./review-prefs";
+import { RecallCard } from "./RecallCard";
 import { ResultPanel } from "./ResultPanel";
 import { SessionCard, multiOptionsOf, type CardPhase } from "./SessionCard";
-import { bossView, comboView, keptStreakOf, missLineOf, progressOf, segmentsOf, type CardResult, type QuestView, type RunCard } from "./review-model";
+import { answeredOf, bossView, encounterTallyOf, keptStreakOf, missLineOf, missesOf, notYetReturns, optionsShown, progressOf, type CardResult, type Mark, type RunCard } from "./review-model";
 
 export type RunPhase =
   | { kind: "ask" }
+  /** The answer is showing (or on its way), to be rated. */
+  | { kind: "back" }
   | { kind: "pending"; answer: string; picked: string | null }
   | { kind: "answered"; result: SubmitReviewResult; answer: string; picked: string | null }
-  | { kind: "error"; message: string };
+  | { kind: "error"; message: string }
+  /** Every card is answered; the last ratings are being saved before the recap. */
+  | { kind: "saving" };
 
 export interface BossRun {
   fieldId: string;
@@ -55,19 +54,36 @@ export interface BossRun {
   total: number;
 }
 
+/** Everything reveal-and-rate needs. Null in an encounter, which is always checked. */
+export interface RecallWiring {
+  backs: ReadonlyMap<string, CardBack>;
+  /** The answer sides couldn't be read. */
+  failed: boolean;
+  onReload: () => void;
+  /** This device types its answers instead. */
+  typed: boolean;
+  onTyped: (on: boolean) => void;
+  onShow: () => void;
+  onRate: (self: SelfGrade) => void;
+  /** The last rating, while Undo can still drop it. */
+  undo: SelfGrade | null;
+  onUndo: () => void;
+  /** Ratings that found no server and wait to be sent again (0: none). */
+  waiting: number;
+}
+
 interface Props {
   queue: readonly RunCard[];
   index: number;
+  /** One per position asked, at once; `results` holds the server's replies. */
+  marks: readonly Mark[];
   results: readonly CardResult[];
   phase: RunPhase;
   today: DayKey;
-  /** The run so far (consecutive correct answers before the current card). */
-  combo: number;
-  comboCap: number;
-  /** Review points this session, exact. */
-  tally: number;
-  quest: QuestView;
+  /** A line about the card before this one ("That answer was already saved."). */
+  note?: string | null;
   boss: BossRun | null;
+  recall: RecallWiring | null;
   /** Prefs and motion allow a correct answer to move on by itself. */
   autoAdvance: boolean;
   /** Streak count the day reaches if this session keeps it (the hub's figure + 1), for "Day 24 kept". */
@@ -91,21 +107,19 @@ function belongsElsewhere(target: EventTarget | null): boolean {
   return isTypingTarget(target) || target.closest("[data-capture-ui], .dock") !== null;
 }
 
+/** After an answer or a reveal, the same tap or key can't also act on what it uncovered. */
 const ARM_MS = 220;
-const SEGMENT_MAX = 24;
-const DRAIN_STEP_MS = 55;
 
 export function ReviewRunner({
   queue,
   index,
+  marks,
   results,
   phase,
   today,
-  combo,
-  comboCap,
-  tally,
-  quest,
+  note = null,
   boss,
+  recall,
   autoAdvance,
   dayStreakIfKept,
   onAnswer,
@@ -116,27 +130,37 @@ export function ReviewRunner({
   override = null,
 }: Props) {
   const card = queue[Math.min(index, queue.length - 1)] ?? null;
-  const tallyRef = useRef<HTMLDivElement | null>(null);
-  const tallyValRef = useRef<HTMLSpanElement | null>(null);
-  const payRef = useRef<HTMLSpanElement | null>(null);
-  const chainRef = useRef<HTMLSpanElement | null>(null);
-  const [landed, setLanded] = useState(tally);
-  const landedRef = useRef(tally);
-  const { motion } = useMotionPref();
+  const topRef = useRef<HTMLDivElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const rateSeen = useFlag(RATE_SEEN_KEY, true);
 
   const result = phase.kind === "answered" ? phase.result : null;
   // A miss: the parent has already queued the card again at the end when it returns (review-model queueAfterAnswer).
   const returns = result != null && !result.correct && card != null && queue.slice(index + 1).some((c) => c.id === card.id);
   const missLine = result && !result.correct ? missLineOf({ returns, boss: boss != null }) : null;
-  const cap = result?.combo.cap ?? comboCap;
-  const view = result ? comboView(result.combo.next, cap, "answered") : comboView(combo, cap, "ask");
   // Enter moves on only once armed (220 ms after the result), so the key that answered cannot also skip it.
   const [armedFor, setArmedFor] = useState<SubmitReviewResult | null>(null);
   const armed = result != null && armedFor === result;
-  // A miss drains the chain right to left, one link per 55 ms (Full only; Calm and Still show the end state).
-  const [drain, setDrain] = useState<{ of: SubmitReviewResult | null; step: number }>({ of: null, step: 0 });
-  const drainFrom = result && !result.correct && motion === "full" ? comboView(result.combo.before, cap, "ask").lit : null;
-  const lit = drainFrom != null ? Math.max(view.lit, drainFrom - (drain.of === result ? drain.step : 0)) : view.lit;
+
+  // Reveal and rate: the default for every format but a multiple choice, and one tap away from a typed form.
+  const rated = recall != null && card != null && card.questionType !== "MULTI" && (phase.kind === "back" || (!recall.typed && phase.kind === "ask"));
+  const back = rated && card ? (recall.backs.get(card.id) ?? null) : null;
+  const showing = phase.kind === "back";
+  const open = rated && showing && back !== null;
+  const drawnAt = useRef(0);
+  useEffect(() => {
+    drawnAt.current = performance.now();
+  }, [open, index]);
+  /** False for a moment after the card or its answer appears: the second half of a double tap acts on nothing. */
+  const settled = () => performance.now() - drawnAt.current >= ARM_MS;
+  function show() {
+    if (rated && !showing && settled()) recall?.onShow();
+  }
+  function rate(self: SelfGrade) {
+    if (!open || !recall || !settled()) return;
+    setFlag(RATE_SEEN_KEY, true);
+    recall.onRate(self);
+  }
 
   // Escape asks before leaving (the Sheet's own layer sits above this one while it is open).
   const exitRef = useRef(onRequestExit);
@@ -145,80 +169,58 @@ export function ReviewRunner({
   }, [onRequestExit]);
   useEffect(() => pushEscapeLayer(() => exitRef.current()), []);
 
-  // The answer lands: arm the Next key after 220 ms, and play the T0 / T1 beats once per result.
+  // A checked answer lands: arm the Next key after 220 ms, and say it once per result.
   useEffect(() => {
     if (!result || !card) return;
     const armT = window.setTimeout(() => setArmedFor(result), ARM_MS);
-    const timers: number[] = [armT];
-    const adv = result.outcome.outcome === "advanced" ? result.outcome : null;
-    if (adv) {
-      const before = landedRef.current;
-      const after = tally;
-      landedRef.current = after;
+    if (result.outcome.outcome === "advanced") {
       void mark({
         kind: "correct",
         id: `correct:${card.id}:${results.length}`,
-        text: `${result.trueFact.headline}. ${formatAmount(adv.pointsAwarded)} review points, ${card.domainName}.`,
-        amount: { kind: "pts", value: adv.pointsAwarded },
-        from: payRef.current,
-        to: tallyRef.current,
-      }).then(() => {
-        countTo(tallyValRef.current, before, after, { dur: DUR.slow });
-        bump(tallyRef.current);
-        timers.push(window.setTimeout(() => setLanded(after), motionLevel() === "still" ? 0 : DUR.slow + 20));
-      });
-      // The new link stamps in.
-      const links = chainRef.current?.querySelectorAll("i.on");
-      const last = links && links.length > 0 ? links[links.length - 1] : null;
-      void play(last, [{ transform: "rotate(45deg) scale(1.8)", opacity: 0 }, { transform: "rotate(45deg) scale(1)", opacity: 1 }], {
-        duration: 420,
-        delay: 200,
-        easing: EASE.stamp,
+        text: `${result.trueFact.headline}. ${formatAmount(result.outcome.pointsAwarded)} review points, ${card.domainName}.`,
       });
     } else {
       announce(`Not yet. The answer is ${result.expected}. ${returns ? "It comes back at the end of this session" : "It comes back tomorrow"}. ${result.trueFact.detail}.`);
-      // The combo drains right to left, one link every 55 ms (at once in Calm and Still).
-      const from = comboView(result.combo.before, cap, "ask").lit;
-      const to = comboView(result.combo.next, cap, "answered").lit;
-      for (let k = 1; k <= from - to; k++) timers.push(window.setTimeout(() => setDrain({ of: result, step: k }), k * DRAIN_STEP_MS));
     }
-    // The day's first deed, once: a later answer racing its predecessor's after() row cannot chime twice.
-    // The streak figure is the detector's own when its day-kept T1 came back (it is not chimed a second time).
-    if (result.streakSecured && !results.slice(0, -1).some((r) => r.result.streakSecured)) {
-      const n = keptStreakOf(result, dayStreakIfKept);
-      chime({
-        kind: "day-kept",
-        id: `day-kept:${today}`,
-        text: n ? `Day ${n} kept` : "Today kept",
-        say: `${n ? `Day ${n} kept` : "Today kept"}. Your first deed today was this review.`,
-        burstEl: tallyRef.current,
-      });
-    }
-    return () => {
-      for (const t of timers) window.clearTimeout(t);
-    };
+    return () => window.clearTimeout(armT);
     // Once per result: everything else is read from the result itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
 
-  // A new multiple-choice card takes focus on its question (no ring: tabIndex -1), so the
-  // keyboard and a screen reader land on it; typed formats autofocus their own input.
-  const questionRef = useRef<HTMLDivElement | null>(null);
+  // The day's first deed, once, whichever way it was answered (chime plays an id once per tab).
+  // The streak figure is the detector's own when its day-kept T1 came back (it is not chimed a second time).
   useEffect(() => {
-    if (card?.questionType === "MULTI" && index > 0) questionRef.current?.querySelector<HTMLElement>(".rv-q")?.focus({ preventScroll: true });
-  }, [index, card?.questionType]);
+    const first = results.find((r) => r.result.streakSecured);
+    if (!first) return;
+    const n = keptStreakOf(first.result, dayStreakIfKept);
+    chime({
+      kind: "day-kept",
+      id: `day-kept:${today}`,
+      text: n ? `Day ${n} kept` : "Today kept",
+      say: `${n ? `Day ${n} kept` : "Today kept"}. Your first deed today was this review.`,
+      burstEl: topRef.current,
+    });
+  }, [results, dayStreakIfKept, today]);
 
-  // Keys (src/lib/shortcuts.ts 'review-answer', 'review-next'): 1–9 answer a
-  // multiple choice; Enter or → moves on once armed. Never Space: it is the
-  // browsers' page-down.
-  const options = useMemo(() => (card ? multiOptionsOf(card) : []), [card]);
+  // A new card takes focus on its question (no ring: tabIndex -1), so the keyboard and a screen reader land on it;
+  // typed formats focus their own input.
+  const typing = card != null && card.questionType !== "MULTI" && !rated;
+  useEffect(() => {
+    if (phase.kind === "ask" && !typing) cardRef.current?.querySelector<HTMLElement>(".rv-q")?.focus({ preventScroll: true });
+    // Per card, not per phase.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  // Keys (src/lib/shortcuts.ts 'review-answer', 'review-next'): 1–9 answer a multiple choice, and 1 / 2 rate a
+  // showing answer; Enter or → shows the answer, or moves on once armed. Never Space: it is the browsers' page-down.
+  const options = useMemo(() => (card ? optionsShown(multiOptionsOf(card), card.id, today) : []), [card, today]);
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       if (belongsElsewhere(e.target)) return;
       if (document.querySelector(".sheet.show, [data-capture-sheet]")) return;
+      const n = Number(e.key);
       if (phase.kind === "ask" && card?.questionType === "MULTI") {
-        const n = Number(e.key);
         if (Number.isInteger(n) && n >= 1 && n <= Math.min(9, options.length)) {
           e.preventDefault();
           const opt = options[n - 1];
@@ -226,26 +228,36 @@ export function ReviewRunner({
         }
         return;
       }
+      if (open && (n === 1 || n === 2)) {
+        e.preventDefault();
+        rate(n === 1 ? "not-yet" : "got");
+        return;
+      }
       const key = normalizeKey(e);
-      if (phase.kind === "answered" && armed && key !== null && shortcutOf("review-next").keys.includes(key)) {
-        // A focused button already turns Enter into its own click.
-        if (key === "Enter" && e.target instanceof HTMLButtonElement) return;
+      const isNext = key !== null && shortcutOf("review-next").keys.includes(key);
+      // A focused button or link already turns Enter into its own click.
+      if (!isNext || (key === "Enter" && (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement))) return;
+      if (rated && !showing) {
+        e.preventDefault();
+        show();
+      } else if (phase.kind === "answered" && armed) {
         e.preventDefault();
         onNext();
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, armed, card, options, onAnswer, onNext]);
+  });
 
   if (!card) return null;
 
   const cardPhase: CardPhase = phase.kind === "answered" ? "answered" : phase.kind === "pending" ? "pending" : "ask";
   const picked = phase.kind === "answered" || phase.kind === "pending" ? phase.picked : null;
-  const hits = results.filter((r) => r.result.correct).length;
-  const bv = boss ? bossView(hits, boss.need, boss.total) : null;
+  const bv = boss ? bossView(encounterTallyOf(marks).correct, boss.need, boss.total) : null;
   // "Card 7 of 12 · 2 to retry", or "Retry 1 of 2" while a missed card is asked again.
   const progress = progressOf(queue, index);
+  const count = progress.retrying ? progress.label : progress.label.replace(/^Card | · .*$/g, "");
+  const answered = answeredOf(marks);
 
   return (
     <>
@@ -253,76 +265,89 @@ export function ReviewRunner({
         <FocusMode />
         {/* The top bar (and its h1) steps aside in focus mode; the runner names itself. */}
         <h1 className="sr-only">{boss ? `Encounter: ${boss.name}` : "Review session"}</h1>
-        <div className="rv-top">
+        <div className="rv-top" ref={topRef}>
           <IconButton icon="x" label={boss ? "Retreat from the encounter" : "Leave the session"} onClick={onRequestExit} />
-          <div className="rv-prog">
-            {queue.length <= SEGMENT_MAX ? (
-              <SegmentStrip segs={segmentsOf(results, queue.length, index)} tall label={progress.label} />
-            ) : (
-              <Meter thin value={results.length / queue.length} label={progress.label} />
-            )}
-            <div className="lbl">
-              <span data-retrying={progress.retrying ? "" : undefined}>{progress.label}</span>
-              {quest.target > 0 && (
-                <span>
-                  Quest {Math.min(quest.done, quest.target)} of {quest.target}
-                </span>
-              )}
-            </div>
+          <div className="rv-bar" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={index + 1} aria-valuetext={progress.label}>
+            <i style={{ transform: `scaleX(${(index + 1) / queue.length})` }} />
           </div>
-          <div className="rv-tally" ref={tallyRef} data-ledger-target="pts">
-            <CurrencyGlyph kind="pts" />
-            <span className="sr-only">Review points this session: </span>
-            <span ref={tallyValRef} className="num">
-              {formatNumber(landed)}
-            </span>
-          </div>
+          <span className="rv-count" aria-hidden="true" data-retrying={progress.retrying ? "" : undefined}>
+            {count}
+          </span>
         </div>
 
-        {boss && bv ? (
-          <div className="card rv-bossbar">
+        {boss && bv && (
+          <div className="rv-bossbar">
             <div className="row">
               <b>{boss.name}</b>
               <span className="ink-2 num">{bv.text}</span>
             </div>
-            <Meter value={bv.remaining} label={`${boss.name}: ${bv.text}`} className="rv-boss-meter" />
-            <p className="t-meta" style={{ marginTop: 6 }}>
-              Its bar drops only on a correct answer.
-            </p>
-          </div>
-        ) : (
-          <div className="rv-combo">
-            <span className="k">
-              Combo<b>{view.count}</b>
-            </span>
-            {view.chain > 0 ? (
-              <span className="rv-chain" ref={chainRef} aria-hidden="true">
-                {Array.from({ length: view.chain }, (_, i) => (
-                  <i key={i} className={i < lit ? "on" : undefined} />
-                ))}
-              </span>
-            ) : (
-              <span className="t-meta" style={{ flex: 1 }}>
-                The combo pays nothing extra right now.
-              </span>
-            )}
-            <span className="mult">
-              <b>{view.text}</b>
-              <span>{view.when}</span>
-            </span>
+            <Meter thin value={bv.remaining} label={`${boss.name}: ${bv.text}`} className="rv-boss-meter" />
           </div>
         )}
 
-        <div ref={questionRef} style={{ display: "contents" }}>
-          <SessionCard
-            key={`${card.id}:${index}`}
-            card={card}
-            today={today}
-            phase={cardPhase}
-            expected={result?.expected ?? null}
-            picked={picked}
-            onAnswer={(a, display) => onAnswer(a, display, card.questionType === "MULTI" && typeof a === "string" ? a : null)}
-          />
+        {recall && recall.waiting > 0 && (
+          <p className="rv-alert" role="status">
+            {waitingLine(recall.waiting)}
+          </p>
+        )}
+        {note && phase.kind === "ask" && (
+          <p className="rv-note" role="status">
+            {note}
+          </p>
+        )}
+
+        <div ref={cardRef} className="rv-stage">
+          {phase.kind === "saving" ? (
+            <p className="rv-saving" role="status">
+              Saving your last answers…
+            </p>
+          ) : rated && recall ? (
+            <RecallCard
+              key={`${card.id}:${index}`}
+              card={card}
+              today={today}
+              back={back}
+              backFailed={recall.failed}
+              showing={showing}
+              again={missesOf(answered, card.id) > 0}
+              returns={notYetReturns(marks, card.id)}
+              firstTime={!rateSeen}
+              onShow={show}
+              onRate={rate}
+              onReload={recall.onReload}
+              onType={() => {
+                if (!settled()) return;
+                recall.onTyped(true);
+                if (showing) onRetry();
+              }}
+            />
+          ) : (
+            <>
+              <SessionCard
+                key={`${card.id}:${index}`}
+                card={card}
+                today={today}
+                phase={cardPhase}
+                expected={result?.expected ?? null}
+                picked={picked}
+                onAnswer={(a, display) => onAnswer(a, display, card.questionType === "MULTI" && typeof a === "string" ? a : null)}
+                onShowAnswer={recall && card.questionType !== "MULTI" ? recall.onShow : undefined}
+              />
+              {recall && typing && phase.kind === "ask" && (
+                <button type="button" className="rv-link" onClick={() => recall.onTyped(false)}>
+                  Show and rate instead
+                </button>
+              )}
+            </>
+          )}
+          {recall?.undo && phase.kind !== "saving" && (
+            <div className="rv-undo" data-at={rated ? "low" : "top"} role="status">
+              <span>{recall.undo === "got" ? "Got it" : "Not yet"}</span>
+              <button type="button" onClick={recall.onUndo}>
+                Undo
+              </button>
+            </div>
+          )}
         </div>
 
         {phase.kind === "error" && (
@@ -344,7 +369,6 @@ export function ReviewRunner({
         isLast={index + 1 >= queue.length}
         missLine={missLine}
         onNext={onNext}
-        payRef={payRef}
         onOverride={onOverride}
         overriding={override?.busy ?? false}
         overrideError={override?.error ?? null}

@@ -388,7 +388,8 @@ function GroundRules({ momentumOn }: { momentumOn: boolean }) {
           {band ? `L${band.from}–L${band.to}` : "no level"}. A card&apos;s recall falls as e^(−decay × (interval + days
           past due)), so it is {pct(DESIGN_RETENTION)} on the day it falls due; past its grace it loses a level for every{" "}
           {f1(FORGET_BAND * 100)}{" "}percentage points of recall below that. The grace is never under{" "}
-          {GRACE_FLOOR_DAYS} days, so nothing fades or forgets within {GRACE_FLOOR_DAYS * 24} hours of falling due. The
+          {GRACE_FLOOR_DAYS} days, so nothing fades or forgets within {GRACE_FLOOR_DAYS * 24}{" "}hours of falling due. Only
+          days the nightly job ran count, and a right answer with no miss before it gives back every level the job took. The
           interval is the card&apos;s own (its level&apos;s, times its ease); the levels above are read at ease{" "}
           {EASE_DEFAULT}.
         </li>
@@ -565,7 +566,7 @@ function CreditsRules({ launchDay, model }: { launchDay: DayKey; model: CreditMo
         <li>
           The Mall (You › Mall) lists the rewards you price, and only those: none is listed for you, and play, rest days
           and sleep are never priced. A purchase is permission now: Buy, then Confirm, burns exactly the price, never more
-          than your balance (there is no overdraft and no credit line), and it can be undone for {MALL_UNDO_MINUTES} minutes.
+          than your balance (there is no overdraft and no credit line), and it can be undone for {MALL_UNDO_MINUTES}{" "}minutes.
           Like the rest of the Mall, it runs on honour: the app can&apos;t lock anything you do, so a purchase is a promise
           you keep.
         </li>
@@ -697,7 +698,7 @@ function TracksRules() {
         depth = {TRACK_DEPTH_WEEK_COEF} · √(kept weeks) + goal depth
       </Formula>
       <p>
-        {TRACK_LABEL.BODY}, {TRACK_LABEL.DUTY}, {TRACK_LABEL.CRAFT} and {TRACK_LABEL.CARE} each start with no XP and no level;
+        {TRACK_LABEL.BODY}, {TRACK_LABEL.DUTY}, {TRACK_LABEL.CRAFT} and {TRACK_LABEL.CARE}{" "}each start with no XP and no level;
         a track&apos;s XP is the life XP its tasks paid. Level {SAMPLE_LEVEL} needs {xpForLevel(SAMPLE_LEVEL, curve).toLocaleString("en-GB")} XP
         {power ? (
           <>
@@ -733,7 +734,7 @@ function TracksRules() {
       </p>
       <p>
         A run of kept weeks lifts the track&apos;s share of its traits: +{pct(keptWeekBonusPercent(1))}% after one, and
-        +{pct(keptWeekBonusPercent(fullAt))}% (the most) from {fullAt} in a row. Streak amplifiers never touch it. A
+        +{pct(keptWeekBonusPercent(fullAt))}% (the most) from {fullAt}{" "}in a row. Streak amplifiers never touch it. A
         track&apos;s tasks shift which traits it feeds, but its share of any one trait is at most its starting share
         or {TRACK_SHARE_CAP}%, whichever is more.
       </p>
@@ -962,11 +963,11 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
         <ul className="rules-bullets">
           <li>
             A momentum day is a life day with any task of your own ticked (the minimum and #play count), a walk of{" "}
-            {MOMENTUM.EX_STREAK_MIN} minutes or more, or a checkpoint taken; an undo takes its tick back. Reviews alone never
+            {MOMENTUM.EX_STREAK_MIN}{" "}minutes or more, or a checkpoint taken; an undo takes its tick back. Reviews alone never
             count: this run is life&apos;s, and the day streak on Character is unchanged. A work tab is never part of it.
           </li>
           <li>
-            A freeze is earned every {MOMENTUM.FREEZE_EVERY} momentum days (a held day doesn&apos;t count toward them), and you
+            A freeze is earned every {MOMENTUM.FREEZE_EVERY}{" "}momentum days (a held day doesn&apos;t count toward them), and you
             start with {MOMENTUM_START_FREEZES}. At most {MOMENTUM.FREEZE_MAX} are held ({withPerk("D_SPARE").freezeMax} with
             Spare flame); an earn beyond that is lost. Freezes are never bought.
           </li>
@@ -996,7 +997,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             {QUEST.REVIEWS_MAX}) or one idea.
           </li>
           <li>
-            Body: an exercise task due today, else Move {QUEST.MOVE_MINUTES} min ({QUEST.MOVE_EASY_MINUTES} once the
+            Body: an exercise task due today, else Move {QUEST.MOVE_MINUTES} min ({QUEST.MOVE_EASY_MINUTES}{" "}once the
             week&apos;s {BODY_EFFORT_MINUTES} effort minutes are met).
           </li>
           <li>
@@ -1049,7 +1050,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
                 <td className="b">Rare · cosmetic</td>
                 <td className="num">{pctFig(odds.cosmetic)}</td>
                 <td className="ink-1">
-                  one of {flames} flame skins and {trims} chest trims you don&apos;t own; with all owned, +{C.DUPLICATE_MP} MP
+                  one of {flames} flame skins and {trims}{" "}chest trims you don&apos;t own; with all owned, +{C.DUPLICATE_MP} MP
                 </td>
               </tr>
             </tbody>
@@ -1062,7 +1063,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
           </li>
           <li>
             At most {MOMENTUM.CHEST_POOL_CAP} MP a life week come from chests; beyond that each MP pays{" "}
-            {MOMENTUM.CHEST_MP_OVERFLOW_XP} XP, so a chest is never empty. A chest&apos;s XP goes to the task quest&apos;s track
+            {MOMENTUM.CHEST_MP_OVERFLOW_XP}{" "}XP, so a chest is never empty. A chest&apos;s XP goes to the task quest&apos;s track
             and counts for no skill branch: luck buys no skill.
           </li>
           <li>
@@ -1215,7 +1216,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             </li>
           ))}
           <li>
-            Points are never lost. A respec is free once every {MOMENTUM.RESPEC_EVERY_DAYS} days and gives every point back at
+            Points are never lost. A respec is free once every {MOMENTUM.RESPEC_EVERY_DAYS}{" "}days and gives every point back at
             once. Each perk&apos;s effect is in exact numbers on the Life tab, and the caps above hold whatever you learn.
           </li>
         </ul>
@@ -1234,7 +1235,7 @@ function WeekQuestPayLine({ live }: { live: boolean }) {
   return (
     <li>
       A single week quest pays nothing. A fully kept plan week pays {MOMENTUM.PLAN_WEEK_XP} XP and{" "}
-      {mpFigure(MOMENTUM.PLAN_WEEK_MP)} MP (What the roadmap pays, above). One plan quest a day is on Today, in Today&apos;s
+      {mpFigure(MOMENTUM.PLAN_WEEK_MP)}{" "}MP (What the roadmap pays, above). One plan quest a day is on Today, in Today&apos;s
       three; week quests add nothing to Today&apos;s counts or the bell, never read red, and never link to Review.
     </li>
   );
@@ -1377,7 +1378,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
         <p>
           An aim is set in your own words, with the hours a week you give it, and is never rewritten. An aim that grows a
           Field is planned to a depth (below); one that grows a life track is practice only. Its date is the app&apos;s
-          realistic date unless you choose one, from {SPAN_MIN_DAYS} to {SPAN_MAX_DAYS.toLocaleString("en-GB")} days ahead. A depth the app
+          realistic date unless you choose one, from {SPAN_MIN_DAYS} to {SPAN_MAX_DAYS.toLocaleString("en-GB")}{" "}days ahead. A depth the app
           can&apos;t reach within {SPAN_MAX_DAYS.toLocaleString("en-GB")} days at your pace is refused, with what to narrow: fewer Domains,
           more cards a week, or a lower depth.
         </p>
@@ -1437,7 +1438,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
         <ul className="rules-bullets">
           <li>
             Two stages under {MILESTONE_MIN_DAYS} days apart merge into the higher one, and a stage with fewer than{" "}
-            {MIN_INCREMENT_CARDS_FLOOR} cards left to raise joins the next; the depth&apos;s own stage is never merged away. A
+            {MIN_INCREMENT_CARDS_FLOOR}{" "}cards left to raise joins the next; the depth&apos;s own stage is never merged away. A
             stage over {MILESTONE_MAX_DAYS} days long gains a gate at the odd level in between ({stageLabelOf("BETWEEN", DEFAULT_DEPTH - 1)}
             {" "}is the usual one), which keeps your rank.
           </li>
@@ -1448,7 +1449,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
             within about {Math.round(FIRST_RANK_MAX_DAYS / 7)} weeks.
           </li>
           <li>
-            At most {MAX_MILESTONES} milestones. A stage you already hold when you begin shows &quot;Held when you began&quot;
+            At most {MAX_MILESTONES}{" "}milestones. A stage you already hold when you begin shows &quot;Held when you began&quot;
             and is skipped. A plan with nothing left to do is refused: the depth already held in its Domains, or under{" "}
             {SPAN_MIN_DAYS} days from done.
           </li>
@@ -1500,7 +1501,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
           it got there on a first-try pass. A miss is retried the next day without losing the level; a card whose pass into
           the level comes right after a miss (a strike, a miss where a skill held the level, or the miss that dropped it from that level)
           counts after its next review. On reviews logged before the app recorded the level, that miss counts only within{" "}
-          {RETRY_ENTRY_DAYS} days of the pass. To find that miss, the app reads a card&apos;s reviews back {cleanWindow} days at
+          {RETRY_ENTRY_DAYS}{" "}days of the pass. To find that miss, the app reads a card&apos;s reviews back {cleanWindow} days at
           level {DEFAULT_DEPTH}: the longest a card can stay there, with the miss before it (more with a loadout that stretches
           spacing or grace). A card a skill kept at its level past its grace can stay longer, and its entry then reads as a
           first try.
@@ -1524,7 +1525,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
           </li>
         </ul>
         <p>
-          The floor of {COVER_FLOOR_CARDS} cards and the {pct(COVER_SHARE)} share are the app&apos;s policy, not facts about a
+          The floor of {COVER_FLOOR_CARDS} cards and the {pct(COVER_SHARE)}{" "}share are the app&apos;s policy, not facts about a
           subject: change a count if you know better. The app tests whether you hold the cards you wrote; whether they cover
           everything your aim needs is yours to judge, and your outline and your standard are the outside checks.
         </p>
@@ -1539,7 +1540,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
             queue, and missed days bunch together as they do in your history.
           </li>
           <li>
-            It uses your pass rate over {PASS_SHARE_WINDOW_DAYS} days (it reads high: a lapse by neglect isn&apos;t logged); for
+            It uses your pass rate over {PASS_SHARE_WINDOW_DAYS}{" "}days (it reads high: a lapse by neglect isn&apos;t logged); for
             reviews at level {LONG_GAP_LEVEL} and above, gaps of {longGap} days and more, at most {pct(P_LONG_CAP)}, the
             app&apos;s policy, since none of your reviews has tested gaps that long yet; the share of your due queue you clear,
             over {CLEARANCE_WINDOW_DAYS} days; and how missed days bunch, over your last {CLEARANCE_SERIES_DAYS} days (a day
@@ -1548,7 +1549,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
           <li>
             Until each is measured the app assumes it, and says so: a pass rate of {pct(P_PRIOR)} until{" "}
             {PASS_SHARE_MIN_REVIEWS} reviews, clearing {pct(C_PRIOR)} of the queue until {CLEARANCE_WINDOW_DAYS} days, a
-            missed day followed by another {pct(RHO_PRIOR)} of the time until {RHO_MIN_DAYS} days, and a pace you typed until yours is measured. A date that rests
+            missed day followed by another {pct(RHO_PRIOR)} of the time until {RHO_MIN_DAYS}{" "}days, and a pace you typed until yours is measured. A date that rests
             on an assumption reads &quot;estimate&quot;, names it, and is offered a re-date once it is measured; it is never
             the best case. The best case, every review passing, is shown on its own line.
           </li>
@@ -1558,7 +1559,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
           </li>
           <li>
             &quot;When realistic&quot;, the default, dates the plan itself. A date you choose reads Fits (on or after the realistic date),
-            Tight (it needs your full usual pace), Over (up to {OVER_PACE_FACTOR} × your usual pace: it needs your &quot;keep my
+            Tight (it needs your full usual pace), Over (up to {OVER_PACE_FACTOR}{" "}× your usual pace: it needs your &quot;keep my
             date&quot; switch and shows for good) or Impossible (before the earliest the depth can be reached even at{" "}
             {OVER_PACE_FACTOR} × your pace: refused). The offers are the realistic date, keeping yours, or a lower depth, and
             none is taken by itself; the plan also says which stage it reaches by your date. A date the app set is never
@@ -1589,7 +1590,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
           <li>
             App-tracked time, worst calendar week: up to {pct(TIME_FITS_MAX)} of the time available Fits, up to{" "}
             {pct(TIME_TIGHT_MAX)} is Tight, more is Over. A review counts {REVIEW_SECONDS} s and a new card {CARD_WRITE_MIN}{" "}
-            min (assumed: neither is timed); practices get {pct(PRACTICE_BUDGET_SHARE)} of the time left. It counts only what
+            min (assumed: neither is timed); practices get {pct(PRACTICE_BUDGET_SHARE)}{" "}of the time left. It counts only what
             the app tracks: reviews, new cards and the plan&apos;s practices. Time to study the material elsewhere isn&apos;t
             estimated.
           </li>
@@ -1645,7 +1646,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
             The Mid limits apply as to any goal: at most {mid.maxPaying} paying in {mid.windowDays} days, shared with your
             own goals, and only once it is {mid.minLifetimeDays} days old.
           </li>
-          <li>Start needs at least {START_MIN_DAYS_TO_DUE} days to the milestone&apos;s due day.</li>
+          <li>Start needs at least {START_MIN_DAYS_TO_DUE}{" "}days to the milestone&apos;s due day.</li>
           <li>
             Once started, its due day is its goal&apos;s: a Reschedule on Today moves it, and progress, pay and reach are
             all judged on that one day.
@@ -1695,7 +1696,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
         <ul className="rules-bullets">
           <li>
             Bring and Add split by Domain: each Domain is its own part with its own count, and a Domain already at its count
-            has none. Only the cards that count are counted ({listWords(NOT_COUNTED)} isn&apos;t), and on the depth&apos;s last
+            has none. Only the cards that count are counted ({listWords(NOT_COUNTED)}{" "}isn&apos;t), and on the depth&apos;s last
             stage a card that reached the level on a retry counts after its next review. Today shows the first{" "}
             {WEEK_QUEST_PARTS_TODAY} parts of a row; the roadmap page shows all of them.
           </li>
@@ -1706,8 +1707,8 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
           </li>
           <li>
             Add asks what the Domain&apos;s count still needs (with its spare), at most max({WEEK_QUEST_ADD_MIN_CAP}, ⌈
-            {WEEK_QUEST_CATCHUP_FACTOR} × the new cards a week the plan needed there at Start⌉), so missed weeks never pile up
-            (the catch-up cap), and at most what the week&apos;s time holds at {CARD_WRITE_MIN} min a card after practices,
+            {WEEK_QUEST_CATCHUP_FACTOR}{" "}× the new cards a week the plan needed there at Start⌉), so missed weeks never pile up
+            (the catch-up cap), and at most what the week&apos;s time holds at {CARD_WRITE_MIN}{" "}min a card after practices,
             reviews and your other Fields&apos; weekly quotas, shared between the Domains (the capacity cap). A card added in
             the aim&apos;s own Field counts toward that Field&apos;s weekly quota too.
           </li>
@@ -1717,7 +1718,7 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
             {pct(WEEK_QUEST_CHECKPOINT_FROM)} of the window has passed, and its score never moves progress.
           </li>
           <li>
-            A week holds at most {WEEK_QUESTS_PER_WEEK_MAX} week quests (a row&apos;s parts are not week quests), and Today shows{" "}
+            A week holds at most {WEEK_QUESTS_PER_WEEK_MAX}{" "}week quests (a row&apos;s parts are not week quests), and Today shows{" "}
             {WEEK_QUEST_ROWS_TODAY} before the rest. The set is fixed just after Monday {edge} and never changes mid-week; its
             results are written from the {judgeDay} {edge} after its Sunday ({WEEK_QUEST_FINAL_LAG_DAYS} days on), once late
             ticks and make-ups are in.
@@ -1801,8 +1802,8 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
         </p>
         <p>
           {aimRankName(RANK_TOP)} comes with the aim reached on a plan at level {DEFAULT_DEPTH}: its last stage reached and
-          held, every Domain it needs at level {DEFAULT_DEPTH} on the same day&apos;s readings, the plan&apos;s practice kept
-          at {pct(KEEP_SHARE)} overall and the practice that uses what you know kept from {STAGE_NAMES.FLUENT} on, and your
+          held, every Domain it needs at level {DEFAULT_DEPTH}{" "}on the same day&apos;s readings, the plan&apos;s practice kept
+          at {pct(KEEP_SHARE)} overall and the practice that uses what you know kept from {STAGE_NAMES.FLUENT}{" "}on, and your
           standard logged at or above its bar. A stage closed short on the way doesn&apos;t block it. A lower depth tops out
           at its own stage&apos;s Aim rank, so the top rank on this plan is {aimRankName(STAGE_RANK.FLUENT)} at level {fluent}{" "}
           and {aimRankName(STAGE_RANK.RETAINED)} at level {retained}. With no standard, a Domain below the app&apos;s count,
@@ -1861,21 +1862,21 @@ function RoadmapRules({ edge, judgeDay, momentumOn = false }: { edge: string; ju
           <li>
             With no aim set, You asks for one in place. Today mentions it in one quiet line on a fresh start: the life
             week&apos;s Monday, the first of the month, or your first day back after more than {AIM_AWAY_DAYS} days away. After{" "}
-            {AIM_BACKOFF_FRESH_DAYS} of those with no answer, only on the first of the month. Within {AIM_DONE_SHOW_DAYS} days
+            {AIM_BACKOFF_FRESH_DAYS} of those with no answer, only on the first of the month. Within {AIM_DONE_SHOW_DAYS}{" "}days
             of an aim&apos;s end it reads &quot;Your last aim is done&quot;. Capture offers to make a long goal you type your
             aim.
           </li>
           <li>
-            Not now on You folds its card to one line for {AIM_LATER_DAYS} days, and Today&apos;s line and capture&apos;s offer
+            Not now on You folds its card to one line for {AIM_LATER_DAYS}{" "}days, and Today&apos;s line and capture&apos;s offer
             stay quiet meanwhile. Not now on Today&apos;s line, or that one line&apos;s ×, hides all of them for{" "}
-            {AIM_LATER_DAYS} days from then. None of them is a no: the switch in Settings stays on. Don&apos;t suggest this, or
+            {AIM_LATER_DAYS}{" "}days from then. None of them is a no: the switch in Settings stays on. Don&apos;t suggest this, or
             the switch in Settings, is the lasting no: it is stored with your settings, so it holds on every device, and
             Settings can turn it back on. Either way your last aim&apos;s Aim rank stays on You, with nothing that asks.
           </li>
           <li>
             Your own waiting steps have their own line: a draft waiting for your check shows on at most {AIM_DRAFT_SHOWS_MAX}{" "}
             days, and a milestone ready to start daily for {AIM_START_DAILY_DAYS} days, then on fresh starts. Not now hides
-            either for {AIM_STEP_SNOOZE_DAYS} days; the switch doesn&apos;t govern them.
+            either for {AIM_STEP_SNOOZE_DAYS}{" "}days; the switch doesn&apos;t govern them.
           </li>
           <li>None of these is counted, read red, reaches the bell, plays a sound or pays anything.</li>
         </ul>
@@ -2001,7 +2002,7 @@ function DutyRules({ edge, streakLive = false }: { edge: string; streakLive?: bo
       <Card title="Freezes, rest and repair" sub="Held days owe nothing and hold every streak">
         <p>
           A freeze is a rest token: one bank, the momentum freezes (<a href="#rest-tokens">{REST_TOKENS_WORD}</a>), at most{" "}
-          {REST_TOKENS_PER_DAY} a day. A settled day spends one by itself when the run would break without it, or when a must
+          {REST_TOKENS_PER_DAY}{" "}a day. A settled day spends one by itself when the run would break without it, or when a must
           that would owe is still open and the token isn&apos;t already holding your run on a later day; it excuses every
           must that day. None is spent on a rest, sick or vacation day. On Today, an unsettled yesterday with nothing on it
           can spend one by hand.
@@ -2028,7 +2029,7 @@ function DutyRules({ edge, streakLive = false }: { edge: string; streakLive?: bo
       <Card title="Changing a must" sub={`Easier takes ${AKRASIA_DAYS} days; stronger is immediate`}>
         <p>
           Making a must easier (no longer a must, Even on rest days off, or archiving or dropping it) takes effect{" "}
-          {AKRASIA_DAYS} days later; until then every day is judged as before. Within {TYPO_GRACE_MIN} minutes of capturing
+          {AKRASIA_DAYS} days later; until then every day is judged as before. Within {TYPO_GRACE_MIN}{" "}minutes of capturing
           it, any change is immediate; after that a must can&apos;t go back to being an idea until it is no longer a must, and
           a deadline must is never put off past its day. Making it stronger, or cancelling a pending change, is immediate
           from today and never reaches back.
@@ -2121,6 +2122,11 @@ export default async function RulesPage() {
               Life XP and review points are two ledgers and are never added together. Reviews pay review points and no life
               XP; a study task (&apos;review 20&apos;) is paid by the reviews, never twice.
             </li>
+            <li>
+              A card you rate yourself pays as a checked one does: Got it pays its level&apos;s full base at your yield and
+              moves its level and date the same. Only answers the app checks build the combo and earn its bonus; a rating
+              neither grows it nor breaks it. Not yet costs exactly what a checked miss costs, and leaves the combo alone.
+            </li>
             {dutyLive ? (
               <>
                 <li>
@@ -2204,7 +2210,7 @@ export default async function RulesPage() {
             </table>
           </div>
           <p>
-            A self-rating moves the band {signed(BAND_OVERRIDE_MIN)} to {signed(BAND_OVERRIDE_MAX)} steps — never above the
+            A self-rating moves the band {signed(BAND_OVERRIDE_MIN)} to {signed(BAND_OVERRIDE_MAX)}{" "}steps — never above the
             machine&apos;s band + {BAND_OVERRIDE_MAX}, never below Intro. It changes future completions only, is printed
             &apos;self-rated&apos; on every receipt, and after the first completion can change once per{" "}
             {BAND_OVERRIDE_COOLDOWN_DAYS} days.
@@ -2363,12 +2369,12 @@ export default async function RulesPage() {
             ))}
             <li>
               Traits blend {pct(SIZING_AI_COMPOSITION_SHARE)} model, {pct(1 - SIZING_AI_COMPOSITION_SHARE)} lexical.
-              Confidence is {f1(SIZING_CONFIDENCE_BASE)} + {f1(SIZING_CONFIDENCE_LEXICAL_SHARE)} × the lexical confidence; the
+              Confidence is {f1(SIZING_CONFIDENCE_BASE)} + {f1(SIZING_CONFIDENCE_LEXICAL_SHARE)}{" "}× the lexical confidence; the
               model&apos;s reason is kept, up to {SIZING_BASIS_CHARS} characters.
             </li>
             <li>A task with the same words as one already sized copies that grade instead of asking again.</li>
             <li>
-              At most {SIZING_DAILY_CAP} model sizings a day. A failed one keeps the lexical grade and reads &apos;AI
+              At most {SIZING_DAILY_CAP}{" "}model sizings a day. A failed one keeps the lexical grade and reads &apos;AI
               unavailable&apos;; Resize can ask again while it has made fewer than {SIZING_MAX_ATTEMPTS} attempts.
             </li>
             <li>The grade freezes at the first completion or after {SIZING_WINDOW_HOURS} hours, and is never raised by failing.</li>

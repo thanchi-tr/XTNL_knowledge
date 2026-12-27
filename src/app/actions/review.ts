@@ -4,11 +4,14 @@ import { after } from "next/server";
 import type { ReviewAnswer } from "@/lib/verification";
 import { gradeReview } from "@/lib/answer-judge";
 import type { MeaningVerdict } from "@/lib/meaning-match";
-import { applyReviewResult, readReviewIdea, undoMissCore, type ReviewOutcome } from "@/lib/srs";
-import { loadProgressionFresh } from "@/lib/skill-effects";
+import { applyReviewResult, readForgotten, readReviewIdea, reviewDedupeKey, undoMissCore, type ReviewOutcome } from "@/lib/srs";
+import { loadProgression, loadProgressionFresh } from "@/lib/skill-effects";
+import { loadNightlyRuns } from "@/lib/nightly-runs";
+import { prisma } from "@/lib/prisma";
+import { isDbUnavailable } from "@/lib/db-unavailable";
 import { displayAnswer } from "@/lib/idea-display";
-import { daysUntilDue } from "@/lib/due";
-import { dayKeyOf, todayKey, type DayKey } from "@/lib/life-day";
+import { daysUntilDue, isDue } from "@/lib/due";
+import { dayKeyOf, keyOfDateColumn, todayKey, type DayKey } from "@/lib/life-day";
 import { MASTERY_LEVEL, cleanRecallsTo, comboIsCapped, comboMultiplier, ideaIntervalDays } from "@/lib/xp";
 import { historyOf, questTargetOf, trueFactOf, type MissOutcome, type TrueFact } from "@/lib/review-facts";
 import { captureSnapshot, detectCelebrations } from "@/lib/celebrations";
@@ -16,6 +19,8 @@ import type { CelebrationEvent } from "@/lib/celebration-types";
 import { getCurrentUserId } from "@/lib/user";
 import { recordCardsForReview } from "@/lib/roadmap-readings";
 import { readIdeaHistory, readReviewDay } from "@/app/review/review-data";
+import { returnsOf } from "@/app/review/next-return";
+import { backLinesOf, backNotesOf, backWhyOf, type BackOfCard } from "@/components/workspace/card-back";
 
 export interface SubmitReviewInput {
   ideaId: string;
@@ -32,10 +37,25 @@ export interface SubmitReviewInput {
    */
   combo?: number;
   /**
-   * This one answer's key: the Android app's clientId (mobile-api-server.ts handleReviewAnswer), so a retried send
-   * lands once on any server instance (srs.ts reviewDedupeKey). The web runner sends none.
+   * This one answer's key: the Android app's clientId (mobile-api-server.ts handleReviewAnswer), or the web runner's
+   * (reviewCard), so a retried send lands once on any server instance (srs.ts reviewDedupeKey).
    */
   answerKey?: string;
+  /**
+   * The reader rated the recall after seeing the answer. It replaces the grader's verdict and nothing else: the same
+   * pay, level and due date, but never a combo bonus. Refused for a multiple choice, which the app checks itself.
+   */
+  self?: "got" | "not-yet";
+  /** Refuse a card that is neither due nor waiting for today's retry (the web runner), before anything is written. */
+  guardDue?: true;
+}
+
+/** The card isn't due (it was answered already, or moved): nothing was written. */
+class NotDueError extends Error {}
+
+/** This answer's key is already on the ledger: nothing was written. It carries the ledger's own duplicate code, so every caller reads a repeat the same way. */
+class RecordedError extends Error {
+  code = "P2002";
 }
 
 /** The combo as the runner prints it: the multiplier paid on this card, and the next one. */
@@ -111,7 +131,10 @@ function relearnOf(outcome: ReviewOutcome, intervalMultiplier: number): { relear
  *
  * One read wave before the write: the Idea with its Domain and Field (one
  * joined query), fresh progression, this Idea's ledger history, today's
- * ledger counts and L3's before-snapshot, all together. Grading needs the
+ * ledger counts, L3's before-snapshot, the nightly runs and this answer's own
+ * key, all together. A key already on the ledger stops here, whatever the day:
+ * the card changed once for it (srs.ts applyReviewResult holds two sends at
+ * once to the same rule). Grading needs the
  * Idea and nothing else, so it waits for nothing extra.
  */
 export async function submitReview(input: SubmitReviewInput): Promise<SubmitReviewResult> {
@@ -120,7 +143,7 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
   const today = todayKey(now);
   const combo = input.combo ?? 0;
 
-  const [idea, progression, historyRows, day, before] = await Promise.all([
+  const [idea, progression, historyRows, day, before, forgotten, runs, recorded] = await Promise.all([
     readReviewIdea(input.ideaId),
     loadProgressionFresh(userId, now),
     readIdeaHistory(userId, input.ideaId),
@@ -128,11 +151,24 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
     // L3's snapshot is decoration on this path: if it fails, the review still lands.
     // Scoped (levels, mastered, streak: 4 queries), the same scope before and after.
     captureSnapshot(userId, { scope: "review" }).catch(() => null),
+    readForgotten(userId, input.ideaId),
+    loadNightlyRuns(userId),
+    input.answerKey ? recordedAnswer(input.answerKey) : null,
   ]);
+  if (recorded) throw new RecordedError(idea.id);
+
+  if (input.self && idea.questionType === "MULTI") throw new Error("Choose an option.");
+  if (input.guardDue) {
+    const retryToday = idea.cycleMissed && idea.lapseDay != null && keyOfDateColumn(idea.lapseDay) === today;
+    if (!isDue(idea.dueDate, now) && !retryToday) throw new NotDueError(idea.id);
+  }
 
   // The rules, then for a plain SHORT miss the in-house meaning check (answer-judge.ts).
   const { correct, judged } = gradeReview({ questionType: idea.questionType, answer: idea.answer, answerCaseSensitive: idea.answerCaseSensitive, given: input.userAnswer });
-  const outcome = await applyReviewResult(idea.id, correct, now, combo, { idea, progression }, input.answerKey);
+  const passed = input.self ? input.self === "got" : correct;
+  // A self-rated answer is paid at combo x1.00 and leaves the run's combo as it was sent.
+  const paidCombo = input.self ? 0 : combo;
+  const outcome = await applyReviewResult(idea.id, passed, now, paidCombo, { idea, progression, forgotten, runs }, input.answerKey);
 
   // After the write (and its leveling), so the diff sees it. Never fails the answer: the points are already in.
   const celebrations: CelebrationEvent[] = before
@@ -156,12 +192,13 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
       })
     );
   }
+  const nextCombo = input.self ? combo : outcome.nextCombo;
   const trueFact = trueFactOf({
-    correct,
+    correct: passed,
     today,
     history: historyOf(historyRows, dayKeyOf(idea.createdAt)),
     addedDay: dayKeyOf(idea.createdAt),
-    levelBefore: idea.level,
+    levelBefore: advanced?.previousLevel ?? idea.level,
     levelAfter,
     failedAttemptsBefore: idea.failedAttempts,
     mastered: advanced?.mastered ?? false,
@@ -174,22 +211,22 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
   });
 
   return {
-    correct,
+    correct: passed,
     outcome,
     expected: displayAnswer(idea.questionType, idea.answer),
     explanation: idea.corePremise?.trim() || null,
-    judged,
+    judged: input.self ? null : judged,
     combo: {
       before: combo,
       multiplier: advanced ? advanced.payout.comboMultiplier : 1,
       cap,
-      capped: advanced ? comboIsCapped(combo, cap) : false,
-      next: outcome.nextCombo,
-      nextMultiplier: comboMultiplier(outcome.nextCombo, cap),
+      capped: advanced ? comboIsCapped(paidCombo, cap) : false,
+      next: nextCombo,
+      nextMultiplier: comboMultiplier(nextCombo, cap),
     },
     trueFact,
-    // This answer's row is either in (a pass, inside the transaction) or on
-    // its way (a miss, in after()); either way it is one more review today.
+    // This answer's row is either in (with the card's own write) or on its
+    // way (a retry, in after()); either way it is one more review today.
     quest: { done: day.reviews + 1, target: day.dayOpenQty == null ? null : questTargetOf(day.dayOpenQty, 0, 0) },
     streakSecured: day.streakUnits <= 0,
     nextDueDay: dayKeyOf(new Date(outcome.nextDue)),
@@ -220,13 +257,14 @@ export async function overrideReview(input: OverrideReviewInput): Promise<{ ok: 
     const undone = await undoMissCore(userId, input.ideaId, now);
     if (!undone.ok) return undone;
 
-    const [idea, progression, historyRows, day] = await Promise.all([
+    const [idea, progression, historyRows, day, forgotten] = await Promise.all([
       readReviewIdea(input.ideaId),
       loadProgressionFresh(userId, now),
       readIdeaHistory(userId, input.ideaId),
       readReviewDay(userId, today),
+      readForgotten(userId, input.ideaId),
     ]);
-    const outcome = await applyReviewResult(idea.id, true, now, combo, { idea, progression });
+    const outcome = await applyReviewResult(idea.id, true, now, combo, { idea, progression, forgotten });
     const advanced = outcome.outcome === "advanced" ? outcome : null;
     const levelAfter = advanced ? advanced.newLevel : idea.level;
     if (levelAfter !== idea.level) {
@@ -258,7 +296,7 @@ export async function overrideReview(input: OverrideReviewInput): Promise<{ ok: 
           today,
           history: historyOf(historyRows, dayKeyOf(idea.createdAt)),
           addedDay: dayKeyOf(idea.createdAt),
-          levelBefore: idea.level,
+          levelBefore: advanced?.previousLevel ?? idea.level,
           levelAfter,
           failedAttemptsBefore: idea.failedAttempts,
           mastered: advanced?.mastered ?? false,
@@ -278,4 +316,106 @@ export async function overrideReview(input: OverrideReviewInput): Promise<{ ok: 
     console.error("overrideReview failed:", err);
     return { ok: false, error: "Couldn't count it as right. Try again." };
   }
+}
+
+/** One card's answer side, for "Tap anywhere for the answer" (card-back.ts). */
+export type CardBack = BackOfCard;
+
+const BACKS_MAX = 60;
+const ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/**
+ * The answer side of the cards a review is about to ask, in one read wave: the one way an answer leaves the server
+ * before a result does. A multiple choice is never in it (the app checks that one). Throws nothing.
+ */
+export async function loadBacks(ids: string[]): Promise<{ ok: true; backs: CardBack[] } | { ok: false }> {
+  const wanted = Array.isArray(ids) ? [...new Set(ids)].filter((id) => typeof id === "string" && ID.test(id)).slice(0, BACKS_MAX) : [];
+  if (wanted.length === 0) return { ok: true, backs: [] };
+  try {
+    const userId = getCurrentUserId();
+    const now = new Date();
+    const [ideas, forgets, notes, progression, runs] = await Promise.all([
+      prisma.idea.findMany({
+        where: { id: { in: wanted }, questionType: { not: "MULTI" } },
+        select: {
+          id: true, questionType: true, question: true, answer: true, corePremise: true, createdAt: true,
+          level: true, cleanStreak: true, cycleMissed: true, ease: true, failedAttempts: true, dueDate: true, lapseDay: true, graceEndsAt: true,
+          enrichments: { select: { payload: true, createdAt: true } },
+        },
+      }),
+      prisma.activityEvent.findMany({ where: { userId, source: "FORGET", sourceId: { in: wanted } }, select: { sourceId: true, dedupeKey: true } }),
+      // A card that began as a note keeps the note's id.
+      prisma.taskTemplate.findMany({ where: { id: { in: wanted }, userId }, select: { id: true } }),
+      loadProgression(userId),
+      loadNightlyRuns(userId),
+    ]);
+    const isNote = new Set(notes.map((n) => n.id));
+    return {
+      ok: true,
+      backs: ideas.map((idea) => {
+        const side = backLinesOf(idea.questionType, idea.question, idea.answer);
+        const forgotten = forgets.filter((f) => f.sourceId === idea.id).map((f) => f.dedupeKey ?? "");
+        return {
+          ideaId: idea.id,
+          ...side,
+          why: backWhyOf(idea.corePremise, side.lines),
+          notes: backNotesOf(idea.enrichments, side.lines),
+          ...returnsOf(idea, forgotten, now, progression.modifiers, runs),
+          from: { day: dayKeyOf(idea.createdAt), note: isNote.has(idea.id) },
+        };
+      }),
+    };
+  } catch (err) {
+    console.error("loadBacks failed:", err);
+    return { ok: false };
+  }
+}
+
+export type ReviewCardReply =
+  | { ok: true; value: SubmitReviewResult }
+  /** `passed` comes with "recorded": what the row saved for this key was, a pass or a miss (absent when it can't be told). */
+  | { ok: false; code: "recorded" | "not-due" | "gone" | "unavailable"; passed?: boolean };
+
+const KEY = /^[A-Za-z0-9:_-]{4,64}$/;
+
+/**
+ * One answer from the web runner, checked or self-rated, that may be sent again until a reply comes back: its key
+ * changes the card once, ever, and a card that isn't due is left alone. A self-rating's key starts "self:", so its ledger
+ * row reads "review:self:<uuid>" and the share of rated answers can be read later. Never throws.
+ */
+export async function reviewCard(input: { ideaId: string; answerKey: string; combo?: number; userAnswer?: ReviewAnswer; self?: "got" | "not-yet" }): Promise<ReviewCardReply> {
+  const self = input.self === "got" || input.self === "not-yet" ? input.self : undefined;
+  const answerKey = self ? `self:${input.answerKey}` : input.answerKey;
+  if (typeof input.answerKey !== "string" || !KEY.test(answerKey)) return { ok: false, code: "gone" };
+  const savedReply = async (): Promise<ReviewCardReply | null> => {
+    const row = await recordedAnswer(answerKey);
+    return row && { ok: false, code: "recorded", ...row };
+  };
+  try {
+    const value = await submitReview({ ideaId: input.ideaId, userAnswer: input.userAnswer ?? "", combo: input.combo, answerKey, guardDue: true, ...(self ? { self } : {}) });
+    // A miss sent twice at once can come back as the day's retry, or a pass as not due: the first one's row is in by then.
+    if (value.outcome.outcome === "retry") return (await savedReply()) ?? { ok: true, value };
+    return { ok: true, value };
+  } catch (err) {
+    if (err instanceof NotDueError) return (await savedReply()) ?? { ok: false, code: "not-due" };
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code === "P2025") return { ok: false, code: "gone" };
+    const repeat = code === "P2002" ? await savedReply() : null;
+    if (repeat) return repeat;
+    if (!isDbUnavailable(err)) console.error("reviewCard failed:", err);
+    return { ok: false, code: "unavailable" };
+  }
+}
+
+/** The row this answer's key already saved, as a pass or a miss; null when there is none, or it can't be read (the answer is then kept and sent again). */
+async function recordedAnswer(answerKey: string): Promise<{ passed?: boolean } | null> {
+  const userId = getCurrentUserId();
+  return prisma.activityEvent
+    .findUnique({ where: { userId_dedupeKey: { userId, dedupeKey: reviewDedupeKey(answerKey) } }, select: { detail: true } })
+    .then((row) => {
+      if (!row) return null;
+      const outcome = /^(advanced|strike|degraded|shielded|retry)\b/.exec(row.detail ?? "")?.[1];
+      return outcome ? { passed: outcome === "advanced" } : {};
+    })
+    .catch(() => null);
 }

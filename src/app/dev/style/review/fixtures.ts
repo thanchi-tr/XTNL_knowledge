@@ -20,6 +20,7 @@ import { historyOf, trueFactOf, type HistoryRow } from "@/lib/review-facts";
 import { COMBO_CAP, EASE_DEFAULT, MASTERY_BONUS, MASTERY_LEVEL, comboMultiplier, domainLevelProgress, easeAfterClean, easeAfterLapse, ideaIntervalDays, relearnIntervalDays, reviewPayout, riseLine, riseStep } from "@/lib/xp";
 import { formatAmount, formatNumber } from "@/components/ui/format";
 import { answerTextOf, type CardResult, type RunCard } from "@/components/workspace/review-model";
+import { backLinesOf, backNotesOf, backWhyOf, type BackOfCard } from "@/components/workspace/card-back";
 import { displayAnswer } from "@/lib/idea-display";
 import type { RecentIdea, ReviewEffects } from "@/components/workspace/ReviewHub";
 import type { StripSlot } from "@/components/skills/LoadoutStrip";
@@ -81,6 +82,73 @@ export const FX_ANSWERS: Record<string, string> = {
   "fx-5": "P(B | A) · P(A) / P(B)",
   "fx-6": "Median",
 };
+
+/** Reveal and rate: four cards as loadBacks would send them (a short one, a long one with two added notes, a cloze, an order). */
+interface RecallFixture {
+  card: RunCard;
+  stored: string;
+  why: string | null;
+  notes: { payload: string; createdAt: Date }[];
+  gotDay: DayKey | null;
+  gotAbout: number | null;
+}
+
+const recallCard = (id: string, questionType: RunCard["questionType"], question: string, preview: string, domainName: string): RunCard => ({
+  id, level: 3, questionType, question, preview, prompt: null, domainName, fieldName: "Health", lastSeenDay: "2026-09-26", overdue: false,
+});
+
+const RECALL: RecallFixture[] = [
+  {
+    card: recallCard("fx-r1", "SHORT", "Why does a short walk after a meal lower blood sugar?", "Why does a short walk after a meal lower blood sugar?", "Metabolism"),
+    stored: "Working muscles pull sugar out of the blood, and they barely need insulin to do it.",
+    why: null,
+    notes: [],
+    gotDay: "2026-10-09",
+    gotAbout: null,
+  },
+  {
+    card: recallCard("fx-r2", "SHORT", "What makes a habit survive a bad week?", "What makes a habit survive a bad week?", "Behaviour"),
+    stored:
+      "A version so small it still counts on the worst day.\nThe streak you protect is showing up, not the amount. Ten minutes on a bad day keeps the cue, the place and the time alive, so the full version has somewhere to return to.",
+    why: "What decays first is the cue, not the skill: miss the cue twice and the habit has to be started again.",
+    notes: [
+      { payload: "Worked in September: shoes by the door, and the rule was only to step outside.", createdAt: new Date("2026-09-21T19:10:00+10:00") },
+      { payload: "Same idea as a minimum effective dose in training.", createdAt: new Date("2026-08-30T08:00:00+10:00") },
+    ],
+    gotDay: null,
+    gotAbout: 18,
+  },
+  {
+    card: recallCard("fx-r3", "CLOZE", "Insulin moves glucose out of the [1] and into the [2].", "Insulin moves glucose out of the [1] and into the [2].", "Metabolism"),
+    stored: JSON.stringify(["blood", "cells"]),
+    why: null,
+    notes: [],
+    gotDay: "2026-10-02",
+    gotAbout: null,
+  },
+  {
+    card: recallCard("fx-r4", "ORDER", JSON.stringify({ prompt: "What happens to a muscle after training, in order?", items: ["Growth", "Damage", "Repair"] }), "What happens to a muscle after training, in order? (3 steps)", "Training"),
+    stored: JSON.stringify(["Damage", "Repair", "Growth"]),
+    why: null,
+    notes: [],
+    gotDay: "2026-10-05",
+    gotAbout: null,
+  },
+];
+
+function backFixture(r: RecallFixture): BackOfCard {
+  const side = backLinesOf(r.card.questionType, r.card.question, r.stored);
+  return {
+    ideaId: r.card.id,
+    ...side,
+    why: backWhyOf(r.why, side.lines),
+    notes: backNotesOf(r.notes, side.lines),
+    gotDay: r.gotDay,
+    gotAbout: r.gotAbout,
+    againDay: "2026-10-03",
+    from: { day: "2026-08-14", note: r.card.questionType === "SHORT" },
+  };
+}
 
 interface Dom {
   id: string;
@@ -212,6 +280,8 @@ function miss(card: RunCard, combo: number, hist: HistoryRow[], shown: { expecte
 
 export interface ReviewFixtureData {
   cards: RunCard[];
+  /** The reveal-and-rate run (?state=front, back, undo) and its answer sides. */
+  recall: { cards: RunCard[]; backs: BackOfCard[] };
   /** The run's queue: the six cards, then card 6 again (missed, it comes back at the end: review-model queueAfterAnswer). */
   queue: RunCard[];
   /** Six first answers (card 6 missed), then card 6's right retry (relearned). */
@@ -391,6 +461,7 @@ export function reviewFixtures(missType: "CLOZE" | "FORMULA" | null = null): Rev
 
   return {
     cards: [c1, c2, c3, c4, c5, c6],
+    recall: { cards: RECALL.map((r) => r.card), backs: RECALL.map(backFixture) },
     queue,
     results,
     seal,

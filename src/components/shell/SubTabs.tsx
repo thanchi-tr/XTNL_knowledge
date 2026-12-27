@@ -4,7 +4,7 @@
  * The compact sub-page strip (< 600 px), one implementation for both:
  *
  *   <SectionTabs/>   (this file) under the top bar, the current section's sub-pages:
- *                    Ideas (Review · Library · New idea · Roadmap · Fields & Domains),
+ *                    Brain (Brain · Review · Write a card · Roadmap · Fields & Domains),
  *                    Tasks (Board · <work tabs> · [+] · Weekly review · Habits · Rules), Body (This week · Exercise).
  *                    The work tabs (2026-10-12) come from the shell's data (ShellData.work, nav.ts
  *                    subsOf); the '+' (AddWorkTab, "Add a work tab") follows the last of them while
@@ -65,7 +65,7 @@ export interface SubTabsProps {
   items: readonly SubPage[];
   /** The current sub-page's href (nav.ts activeSub). */
   current: string | null;
-  /** The strip's accessible name ("Ideas pages", "You"). */
+  /** The strip's accessible name ("Brain pages", "You"). */
   label: string;
   className?: string;
   /** Something after a tab's label (YouTabs: the Emblems tab's ready dot). */
@@ -104,7 +104,8 @@ export function SubTabs({ items, current, label, className, extra, chrome, after
     if (t.left < s.left + CUE_PX) strip.scrollLeft += t.left - s.left - CUE_PX;
     else if (t.right > s.right - CUE_PX) strip.scrollLeft += t.right - s.right + CUE_PX;
     setFade(fadeOf(strip));
-  }, [current]);
+    // The work tabs arrive with the shell's data: the strip grows, so the current tab is brought back in.
+  }, [current, items.length]);
 
   const style: CSSProperties | undefined = fade ? { WebkitMaskImage: MASK[fade], maskImage: MASK[fade] } : undefined;
 

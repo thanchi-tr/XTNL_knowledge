@@ -10,7 +10,10 @@
  *   ordering     byUrgency: forgetting → fading → due → fresh, then the oldest due; rowStatusOf's chip
  *   level text   one line for the row and the detail ("L9 · mastery at 12", "L14 · past mastery")
  *   outlook      the detail's lines read off forgetting.ts ideaOutlook, its daily decay (the λ mapping, blueprint P13)
- *   wiring      the route, its title, the loader's sources, the tile → pop-up → page path (source guards)
+ *   search      a query's one flat ranked list and its snippets; without one, the groups by Domain
+ *   brain       the home (due, Recent, Connected?, Topics), the notes, an idea's thread, the archive, one link for a
+ *               note and its card, the export's fields and files, /api/health and the error screen's words
+ *   wiring      the route, its title, the loader's sources, the topic → pop-up → page path (source guards)
  *
  * Run: npx tsx scripts/library-check.ts
  */
@@ -21,20 +24,27 @@ import { join } from "node:path";
 import {
   EMPTY_FILTERS,
   STATUSES,
+  bestMatches,
   byUrgency,
   decayLine,
   dueLine,
+  dueTodayOf,
   filtersToParams,
   levelLine,
   matchesFilters,
+  nextDayWords,
   nextLevelSentence,
   nextNeedShort,
   outlookLines,
   spacingLine,
   parseFilters,
+  recentOf,
+  rowSnippet,
   rowStatusOf,
   shortDate,
   statusCounts,
+  whenWords,
+  type BrainNote,
   type LibraryFilters,
   type LibraryIdea,
 } from "../src/components/library/library-model";
@@ -66,6 +76,9 @@ import { DESIGN_DECAY, daysToForget, ideaOutlook, intervalOf, stabilityOf, type 
 import { addDays, todayKey } from "../src/lib/life-day";
 import { GRACE_FLOOR_DAYS, MASTERY_LEVEL, MAX_LEVEL, graceDays } from "../src/lib/xp";
 import { activeSub, titleFor } from "../src/components/shell/nav";
+import { snippetOf, wordsOf } from "../src/lib/brain-search";
+import { EXPORT_EXCLUDED, EXPORT_FIELDS, EXPORT_SECTIONS, exportFileNames, exportJson, exportMarkdown, toPlain, type ExportData } from "../src/lib/brain-export";
+import { NOTE_FILING_LIVE } from "../src/lib/note-card";
 
 const ROOT = join(__dirname, "..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
@@ -398,7 +411,7 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
 
 // ── Wiring (source guards) ──────────────────────────────────────────────────
 {
-  eq("route: /library/field/<id> is titled Ideas · Field (the page names it) and lights Library", [titleFor("/library/field/x"), activeSub("/library/field/x"), titleFor("/library/abc")], [{ eyebrow: "Ideas", title: "Field" }, "/library", { eyebrow: "Ideas", title: "Idea" }]);
+  eq("route: /library/field/<id> is titled Brain · Field (the page names it) and lights Brain", [titleFor("/library/field/x"), activeSub("/library/field/x"), titleFor("/library/abc")], [{ eyebrow: "Brain", title: "Field" }, "/library", { eyebrow: "Brain", title: "Idea" }]);
   const dir = "src/app/library/field/[fieldId]";
   check("route: page, loading skeleton, metadata, no <main>", existsSync(join(ROOT, dir, "page.tsx")) && existsSync(join(ROOT, dir, "loading.tsx")) && /export async function generateMetadata/.test(read(`${dir}/page.tsx`)) && !/<main\b/.test(code(read(`${dir}/page.tsx`))));
   const page = code(read(`${dir}/page.tsx`));
@@ -412,9 +425,9 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   );
   check("loader: an unknown or overlong id is null (the page 404s)", /if \(!fieldId \|\| fieldId\.length > 64\) return null;/.test(insight) && /if \(!f\) return null;/.test(insight));
   const lib = code(read("src/components/library/LibrarySearch.tsx"));
-  check("library: a Field tile opens its pop-up (a dialog), no longer toggles the filter itself", /aria-haspopup="dialog"/.test(lib) && /setFieldOpen\(true\)/.test(lib) && !/aria-pressed=\{on\}/.test(lib));
+  const home = code(read("src/components/library/BrainHome.tsx"));
+  check("library: a topic opens its Field's pop-up (a dialog), never toggles the filter itself", /className="br-topic" aria-haspopup="dialog" onClick=\{\(\) => onOpen\(f\.id\)\}/.test(home) && /setSheetField\(id\);\s*setFieldOpen\(true\);/.test(lib));
   check("library: the pop-up's 'Filter the list' keeps the old tap (toggles ?field=)", /onFilter=\{\(\) => \{\s*if \(sheetField\) set\(\{ fields: toggle\(filters\.fields, sheetField\) \}\);/.test(lib));
-  check("library: the tile shows the health hint and a 7-day drop mark", /tileHealthText\(s\.health\)/.test(lib) && /isRecentDrop\(s\.drop, now\)/.test(lib));
   check("library: the quick chips are every status but Archived (Fading among them)", /const QUICK: LibraryStatus\[\] = STATUSES\.filter\(\(s\) => s !== "archived"\);/.test(lib));
   check("library: rows group by Domain (highest level first, foldable), most urgent first", /\.sort\(byDomainLevel\)/.test(lib) && /ideas: list\.sort\(byUrgency\)/.test(lib) && /className="lib-dom-h"\s+aria-expanded=\{g\.open\}/.test(lib));
   const sheet = code(read("src/components/library/FieldSheet.tsx"));
@@ -424,8 +437,98 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   check("field page: an idea opens the same IdeaDetail sheet (Back closes it)", /<IdeaDetail\b/.test(view) && /window\.history\.pushState\(null, "", urlOf\(status, id\)\)/.test(view) && /window\.history\.back\(\)/.test(view));
   const css = read("src/components/library/study.css").replace(/\r\n/g, "\n");
   check("targets: a Domain group's header is ≥ 44 px", /\.lib-dom-h \{[^}]*min-height: 44px/.test(css));
-  check("targets: a Field tile is ≥ 44 px", /\.lib-ftile \{[^}]*min-height: 44px/.test(css));
-  check("colour: the pop-up and page paint tokens only (no hex in the fld- rules)", !/\.fld-[\w-]+[^{]*\{[^}]*#[0-9a-f]{3,8}\b/i.test(css));
+  check("targets: a topic is ≥ 44 px, an idea row 64, the search field 52", /\.br-topic \{[^}]*min-height: 48px/.test(css) && /\.lib-idea \{[^}]*min-height: 64px/.test(css) && /\.lib-q input \{[^}]*height: 52px/.test(css));
+  check("layout: the chips wrap, so nothing scrolls sideways at 344 px", /\.lib-chips \{[^}]*flex-wrap: wrap/.test(css) && !/\.lib-chips \{[^}]*overflow-x/.test(css));
+  check("maths: the formula preview is not an outlined box", /\.m-preview \{[^}]*\}/.test(css) && !/\.m-preview \{[^}]*(border|background|padding)/.test(css));
+  // The build drops the space between an expression and a text that holds an entity ('Diagramideas can't be edited').
+  const glued = ["library/LibrarySearch", "library/BrainHome", "library/FieldView", "library/IdeaDetail", "taxonomy/TaxonomyManager", "capture/QuickCapture", "capture/PastePreview", "capture/CaptureToast", "capture/CaptureChips", "capture/InsertRow", "capture/JustAdded"].flatMap((f) =>
+    (code(read(`src/components/${f}.tsx`)).match(/\}[ \t]+[^{}<>\n]*&(?:[a-z]+|#\d+);/g) ?? []).map((m) => `${f}: ${m}`)
+  );
+  check("words: no text with an entity follows an expression, where the build would eat the space", glued.length === 0, glued.join(" | "));
+  check("words: the way to write a card has one name here", ![view, home, lib, code(read("src/components/taxonomy/TaxonomyManager.tsx"))].some((s) => s.includes("New idea")) && /<Button variant="primary" href="\/add" icon="plus">\s*Write a card/.test(view));
+  check("colour: the pop-up, the pages and the Brain paint tokens only (no hex)", !/\.(fld|br|lib|idea)-[\w-]+[^{]*\{[^}]*#[0-9a-f]{3,8}\b/i.test(css));
+  check("calm: no outline and no divider on the Brain, the lists, the idea or the note", !/\.(br|lib|idea|fld)-[\w-]+[^{}]*\{[^}]*border(-top|-bottom)?: 1px/.test(css));
+}
+
+// ── The Brain: search, home, notes, thread, archive, export, health ─────────
+{
+  const rows = [
+    idea({ id: "title", title: "DNA helicase unwinds the helix" }),
+    idea({ id: "inside", title: "cDNA and prohelicase" }),
+    idea({ id: "answer", question: "What opens DNA?", answer: "Helicase" }),
+    idea({ id: "rest", question: "What opens it?", answer: "An enzyme", extra: "dna helicase needs ATP" }),
+    idea({ id: "old", title: "DNA helicase, retired", isArchived: true }),
+    idea({ id: "none", title: "The median" }),
+  ];
+  const best = (f: Partial<LibraryFilters>) => bestMatches(rows, { ...EMPTY_FILTERS, ...f }, NOW).map((i) => i.id);
+  eq("search: ranked title, inside a word, the answer, the rest, then archived matches", best({ q: "helicase dna" }), ["title", "inside", "answer", "rest", "old"]);
+  eq("search: a filter still applies, and brings no archived match with it", [best({ q: "helicase dna", types: ["CLOZE"] }), best({ q: "dna", status: "due" })], [[], []]);
+  eq("search: a tie goes to the more urgent", bestMatches([idea({ id: "calm" }), idea({ id: "late", status: "fading", dueAt: NOW - 20 * DAY })], { ...EMPTY_FILTERS, q: "median" }, NOW).map((i) => i.id), ["late", "calm"]);
+  eq("snippet: none when the headline holds every word", rowSnippet(rows[0], wordsOf("dna helix")), null);
+  eq("snippet: the added note a match came from, its word marked", rowSnippet(rows[3], wordsOf("atp")), [{ text: "dna helicase needs ", hit: false }, { text: "ATP", hit: true }]);
+  const long = snippetOf(`${"word ".repeat(60)}needle ${"word ".repeat(60)}`, ["needle"])!;
+  const length = long.reduce((n, p) => n + p.text.length, 0);
+  check("snippet: about 90 characters around the first hit, cut at spaces", length > 60 && length <= 94 && long[0].text.startsWith("…word") && long[1].hit, JSON.stringify(long));
+
+  const cards = [idea({ id: "c1", createdAt: NOW - 3 * DAY }), idea({ id: "c2", createdAt: NOW - DAY }), idea({ id: "c3", createdAt: NOW, isArchived: true })];
+  eq("recent: thoughts and cards merged, newest first, no archived card, six at most", recentOf([{ id: "n1", text: "x", createdAt: NOW - 2 * DAY }], cards).map((r) => (r.kind === "note" ? r.note.id : r.idea.id)), ["c2", "n1", "c1"]);
+  eq("recent: six at most", recentOf([], Array.from({ length: 9 }, (_, i) => idea({ id: `k${i}`, createdAt: NOW - i }))).length, 6);
+  eq("due: later this life day counts, tomorrow doesn't, archived never", dueTodayOf([idea({ dueAt: NOW + 6 * 3_600_000 }), idea({ dueAt: NOW + 2 * DAY }), idea({ dueAt: NOW - DAY, isArchived: true })], NOW), { due: 1, nextAt: NOW + 2 * DAY });
+  eq(
+    "when: as you would say it (13:00 on a Wednesday in Sydney)",
+    [NOW - 1000, NOW - 5 * 60_000, NOW - 4 * 3_600_000, NOW - DAY, NOW - 5 * DAY, NOW - 13 * DAY].map((at) => whenWords(at, NOW)),
+    ["just now", "5 min ago", "9:00 this morning", "yesterday", "Friday", shortDate(NOW - 13 * DAY, NOW)]
+  );
+  eq("next: tomorrow, a weekday, then a date", [NOW + DAY, NOW + 3 * DAY, NOW + 20 * DAY].map((at) => nextDayWords(at, NOW)), ["tomorrow", "Saturday", shortDate(NOW + 20 * DAY, NOW)]);
+
+  const act = code(read("src/app/actions/brain.ts"));
+  const part = (from: string, to: string) => act.slice(act.indexOf(from), act.indexOf(to));
+  const link = part("export async function linkIdeas", "export interface Connection");
+  check("link: adds once (neither side may hold it already), and Unlink clears both sides", /!from\.linkedIdeaIds\.includes\(toId\) && !to\.linkedIdeaIds\.includes\(fromId\)/.test(link) && /NOT: \{ linkedIdeaIds: \{ has: toId \} \}/.test(link) && (link.match(/array_remove\(/g) ?? []).length === 2 && /fromId === toId/.test(link));
+  const archive = part("export async function setIdeaArchived", "export interface ElsewhereHit");
+  check("archive: a card brought back overdue is due now with a fresh grace, then levels are read again", /!archived && idea\.dueDate\.getTime\(\) < now\.getTime\(\) \? \{ dueDate: now, graceEndsAt: graceEndsAt\(now, idea\.level/.test(archive) && /recalculateLeveling\(idea\.domainId\)/.test(archive) && /invalidate\("ideas", "fields"\)/.test(archive));
+  const elsewhere = part("const personalTasks", "async function ideaRows");
+  check("elsewhere: personal rows only, nothing archived, no note, and never a customer or a work tab", /boardId: null, archivedAt: null, kind: \{ not: "IDEA_DRAFT" \}/.test(elsewhere) && !/customer|workBoard|scheduledTask/i.test(elsewhere));
+  check("brain: no model is reached from its actions", !/gemini|embedText|submitIdea|sweepNotes/i.test(act));
+  const connect = part("export async function loadConnections", "export async function setIdeaArchived");
+  check("connected: the 5 newest cards, close enough, not linked either way", /const CONNECT_FROM = 5;/.test(act) && /b\.similarity >= SIMILARITY_NOVELTY_MAX/.test(connect) && /a\.linkedIdeaIds\.includes\(b\.id\)/.test(connect));
+
+  const idPage = code(read("src/app/library/[id]/page.tsx"));
+  const steps = ["const row = await loadIdea(id);\n  if (!row) {", "if (kept?.note) {", "redirect(`/library/${kept.ideaId}`)", "notFound();"].map((t) => idPage.replace(/\r\n/g, "\n").indexOf(t));
+  check("one link: /library/<id> is the idea, else the note, else the card its words were added to, else a 404", steps.every((at, i) => at > 0 && (i === 0 || at > steps[i - 1])), steps.join());
+  const libPage = code(read("src/app/library/page.tsx"));
+  check("library: one wave of reads, and up to three notes filed after the response", /Promise\.all\(\[loadFieldInsights\(userId, now\), loadNotes\(userId\), loadSearchExtras\(\)\]\)/.test(libPage) && /after\(\(\) => sweepNotes\(getCurrentUserId\(\), \{ max: 3 \}\)\)/.test(libPage));
+
+  // The copy.
+  const columns = Object.values(EXPORT_FIELDS).flat().join(" ");
+  check("export: no column of customers, work boards, push subscriptions, embeddings, health or env", !/customer|board|deal|endpoint|p256dh|auth|embedding|heart|weight|env|secret|token/i.test(columns), columns);
+  const exporter = act.slice(act.indexOf("async function ideaRows"));
+  eq("export: reads only these tables", [...new Set([...exporter.matchAll(/prisma\.(\w+)\./g)].map((m) => m[1]))].sort(), ["idea", "locationCheckin", "roadmap", "taskSubtask", "taskTemplate"]);
+  check("export: tasks of a work tab stay out", /where: \{ \.\.\.after, userId, boardId: null, kind \}/.test(exporter));
+  eq("export: dates are ISO, decimals and bigints numbers, undefined null", toPlain({ a: new Date(NOW), b: { toNumber: () => 1.5 }, c: BigInt(3), d: [undefined], e: "x" }), { a: new Date(NOW).toISOString(), b: 1.5, c: 3, d: [null], e: "x" });
+  const data: ExportData = {
+    ideas: [
+      { id: "i1", questionType: "SHORT", question: "What falls when rates rise?", answer: "Bond prices", corePremise: "The old coupon is worth less.", field: "Finance", domain: { name: "Bonds" }, enrichments: [{ payload: "Long bonds fall more.", createdAt: "2026-10-01T00:00:00.000Z" }], linkedIdeaIds: ["i2"] },
+      { id: "i2", questionType: "SHORT", question: "Median?", answer: "Middle value", field: "Statistics", domain: { name: "Basics" }, enrichments: [] },
+    ],
+    notes: [{ id: "n1", title: "t", rawText: "idea: line one\nline two", note: null, createdAt: "2026-10-02T00:00:00.000Z" }],
+    tasks: [{ id: "t1", title: "Pay rent", kind: "TASK", dueDay: "2026-10-05T00:00:00.000Z", completedAt: null, subtasks: [{ title: "Find the bill" }] }],
+    goals: [{ id: "g1", title: "Read 12 books", kind: "GOAL", completedAt: "2026-10-03T00:00:00.000Z" }],
+    roadmap: [],
+    places: [{ id: "p1", placeName: "Cafe", day: "2026-10-04T00:00:00.000Z", food: 4, summary: "Good soup" }],
+  };
+  const json = JSON.parse(exportJson(data, new Date(NOW))) as { schemaVersion: number; exportedAt: string; counts: Record<string, number>; excluded: string[]; data: ExportData };
+  eq("export: the data file's head", [json.schemaVersion, json.exportedAt, json.counts, json.excluded], [1, new Date(NOW).toISOString(), { ideas: 2, notes: 1, tasks: 1, goals: 1, roadmap: 0, places: 1 }, [...EXPORT_EXCLUDED]]);
+  eq("export: ids and links are kept as they are", [json.data.ideas[0].id, json.data.ideas[0].linkedIdeaIds, EXPORT_SECTIONS.every((x) => Array.isArray(json.data[x]))], ["i1", ["i2"], true]);
+  const md = exportMarkdown(data, new Date(NOW));
+  const at = ["## Finance", "### Bonds", "What falls when rates rise?", "Bond prices", "Why: The old coupon", "Long bonds fall more.", "## Statistics", "# Notes (1)", "line one\n  line two", "# Goals (1)", "[x] Read 12 books", "# Tasks (1)", "[ ] Pay rent (due 2026-10-05)", "Find the bill", "# Places (1)", "Cafe", "food 4/5"].map((t) => md.indexOf(t));
+  check("export: the readable file runs ideas by Field and Domain, notes, goals, tasks, places", at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), `${at.join()}\n${md}`);
+  eq("export: the files are named by the day", exportFileNames("2026-12-27"), { markdown: "xtnl-2026-12-27.md", json: "xtnl-2026-12-27.json" });
+
+  const health = code(read("src/app/api/health/route.ts"));
+  check("health: answers only { ok }, 200 or 503, never cached, within 3 s, and gives no detail", /Response\.json\(\{ ok \}, \{ status: ok \? 200 : 503, headers: \{ "Cache-Control": "no-store" \} \}\)/.test(health) && (health.match(/Response\.json/g) ?? []).length === 1 && /LIMIT_MS = 3_000/.test(health) && /force-dynamic/.test(health) && !/console|message|err\b/.test(health));
+  const err = code(read("src/app/error.tsx"));
+  check("error: names a database outage only when the health route says so, and offers Capture", /The database can't be reached/.test(err) && /You can still record: tap Capture\./.test(err) && /body\.ok === false/.test(err) && /onClick=\{\(\) => openCapture\(\)\}/.test(err) && /This screen didn't load/.test(err) && !/writes on load/.test(err));
 }
 
 // ── Rendered (react-dom/server, the router's contexts stubbed; CSS imports stubbed: Node can't load CSS) ──
@@ -442,7 +545,7 @@ async function rendered() {
   const { IdeaRow } = await import("../src/components/library/IdeaRow");
   const { IdeaDetail } = await import("../src/components/library/IdeaDetail");
   const { FieldView } = await import("../src/components/library/FieldView");
-  const { LibrarySearch } = await import("../src/components/library/LibrarySearch");
+  const { LibrarySearch, queryArrived, querySent, urlQueryOf } = await import("../src/components/library/LibrarySearch");
   const router = { push() {}, replace() {}, refresh() {}, back() {}, forward() {}, prefetch() {} };
   const R = (el: ReturnType<typeof createElement>, qs = "") =>
     renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router as never }, createElement(SearchParamsContext.Provider, { value: new URLSearchParams(qs) as never }, el)));
@@ -497,12 +600,12 @@ async function rendered() {
 
   const row = R(createElement(IdeaRow, { idea: nine, now: NOW, onOpen: () => {}, showNeed: true }));
   check(
-    "render: a row carries its chip, its level (spoken as the detail's line) and its need",
-    text(row).includes("Fresh") && row.includes('<span class="sr-only">L9 · mastery at 12</span>') && text(row).includes("1 of 2 clean recalls"),
+    "render: a row carries its due line, its level (spoken as the detail's line) and its need",
+    text(row).includes("next in 12 days") && row.includes('<span class="sr-only">L9 · mastery at 12</span>') && text(row).includes("1 of 2 clean recalls"),
     row
   );
   const fadingRow = R(createElement(IdeaRow, { idea: old5, now: NOW, onOpen: () => {} }));
-  check("render: a fading row's chip is owed-toned 'Fading', and the Library's row has no need line", /<span class="chip owed">Fading<\/span>/.test(fadingRow) && !text(fadingRow).includes("clean recall"), fadingRow);
+  check("render: a fading row says 'Fading', owed-toned, and the Library's row has no need line", /<span class="lib-st" data-tone="owed">Fading<\/span>/.test(fadingRow) && !text(fadingRow).includes("clean recall"), fadingRow);
 
   const detail = text(R(createElement(IdeaDetail, { idea: nine, now: NOW, history: null, variants: null })));
   for (const want of ["L9 · mastery at 12", "Next: L10 after 2 clean recalls · 1 of 2 done", "Due in 12 days", "Starts fading", "Loses L9 around"])
@@ -520,27 +623,140 @@ async function rendered() {
   const fadingPage = text(R(createElement(FieldView, { summary, domains, now: NOW }), "show=fading"));
   check("render: ?show=fading keeps only the fading ideas (and their Domains)", fadingPage.includes("Idea old5") && !fadingPage.includes("Idea nine") && !fadingPage.includes("Descriptive"), fadingPage);
 
-  const lib = R(
-    createElement(LibrarySearch, {
-      ideas: [nine, old5, m14],
-      fields: [{ id: "f-stat", name: "Statistics", level: 8, domains: [{ id: "d-prob", name: "Probability", level: 5 }, { id: "d-desc", name: "Descriptive", level: 3 }] }],
-      summaries: [summary],
-      allTags: [],
-      now: NOW,
-    })
+  const notes: BrainNote[] = [
+    { id: "n-q", text: "why do people decide worse on friday?", createdAt: NOW - 60_000 },
+    { id: "n-s", text: "interest compounds every month\nand fees do too", createdAt: NOW - 2 * DAY },
+    { id: "n-l", text: "https://example.com/a", createdAt: NOW - 3 * DAY },
+    { id: "n-w", text: "Bonds fall when rates rise", createdAt: NOW - 4 * DAY },
+  ];
+  const props = {
+    ideas: [nine, old5, m14],
+    notes,
+    fields: [{ id: "f-stat", name: "Statistics", level: 8, domains: [{ id: "d-prob", name: "Probability", level: 5 }, { id: "d-desc", name: "Descriptive", level: 3 }] }],
+    summaries: [summary],
+    allTags: [],
+    now: NOW,
+  };
+  const home = R(createElement(LibrarySearch, props));
+  const homeText = text(home);
+  const inOrder = (hay: string, parts: string[]) => parts.every((p, i) => hay.indexOf(p) >= 0 && (i === 0 || hay.indexOf(p) > hay.indexOf(parts[i - 1])));
+  check("home: search, what is due with Start, Recent, Topics, then the ways into the list", inOrder(homeText, ["Search everything", "due today", "Start", "Recent", "Topics Statistics", "All ideas", "Filters"]), homeText);
+  check("home: Start opens the run; the count is this life day's", /href="\/review\?view=run"/.test(home) && homeText.includes("1 due today"), homeText);
+  check("home: nothing lists every idea, and no suggestion shows before one is found", !home.includes("lib-dom-h") && !homeText.includes("Connected?"), homeText);
+  check("home: a topic says how many are due and how many it holds", homeText.includes("Statistics 1 due 3 ideas"), homeText);
+  check("home: the chips carry their counts (Fading 1)", /Fading<span class="num">1<\/span>/.test(home), homeText);
+  check(
+    "home: a question waits for its answer, a late statement for one tap; a link and a fresh note ask for nothing",
+    /href="\/add\?draft=n-q"/.test(home) && (homeText.match(/Add an answer/g) ?? []).length === 1 && (homeText.match(/Make a card/g) ?? []).length === 2 && home.includes('href="/library/n-q"'),
+    homeText
   );
+  const quiet = text(R(createElement(LibrarySearch, { ...props, ideas: [nine], notes: [] })));
+  check("home: with nothing due, one quiet line and no Start", quiet.includes(`Nothing due. Next: ${nextDayWords(nine.dueAt, NOW)}`) && !quiet.includes("Start"), quiet);
+  const blank = text(R(createElement(LibrarySearch, { ...props, ideas: [], notes: [], fields: [], summaries: [] })));
+  check("home: empty, it says how to begin", blank.includes("Nothing here yet. Capture any thought with +.") && !blank.includes("due"), blank);
+  check("home: with no topic it says what notes wait for and leads to adding one; with a topic it does not", blank.includes("once you have a topic") && blank.includes("Add a topic") && !homeText.includes("Add a topic"), blank);
+
+  const lib = R(createElement(LibrarySearch, props), "view=all");
   const libText = text(lib);
-  check("render: the Library's quick chips include Fading with its count", /Fading<span class="num">1<\/span>/.test(lib), libText);
   check(
-    "render: a Field tile opens a dialog and says its tier, level, how much is fading and its recent drop",
-    /class="card lib-ftile"[^>]*aria-haspopup="dialog"/.test(lib) && libText.includes("Substantial · L8") && libText.includes("3 ideas · 1 fading") && libText.includes("↓ from L9"),
+    "list: rows group under foldable Domain headers with the Domain's level, and Back leads home",
+    (lib.match(/class="lib-dom-h" aria-expanded="true"/g) ?? []).length === 2 && libText.includes("Probability L5 · 2 ideas") && libText.includes("Descriptive L3 · 1 idea") && lib.includes('aria-label="Back to Brain"'),
     libText
   );
+  check("list: a status (the bell's /library?show=fading) opens the list, not the home", !text(R(createElement(LibrarySearch, props), "show=fading")).includes("Recent"));
+  const noteView = text(R(createElement(LibrarySearch, props), "view=notes"));
+  check("notes: ?view=notes lists every note with what happens to it next", ["4 notes", "Open question · needs your answer", "A link · kept, not reviewed", NOTE_FILING_LIVE ? "Becomes a card by itself" : "Kept. Make a card when you like"].every((w) => noteView.includes(w)), noteView);
+
+  // The box and the URL, as LibrarySearch runs them: `send` writes the box's words, `land` is the URL reading back, one render or more later.
+  const box = (start = "") => {
+    let sync = { seen: start, sent: [] as readonly string[] };
+    let q = start;
+    return {
+      type: (s: string) => (q = s),
+      /** The words that would go to the URL now, or null when it already says them. */
+      send: () => {
+        const u = urlQueryOf(q);
+        if (u === sync.seen) return null;
+        sync = querySent(sync, q);
+        return u;
+      },
+      land: (urlQ: string) => {
+        if (urlQ === sync.seen) return q;
+        const next = queryArrived(sync, urlQ);
+        sync = next.sync;
+        if (next.fill) q = urlQ;
+        return q;
+      },
+    };
+  };
+  {
+    const b = box();
+    b.type("dna ");
+    const sent = b.send();
+    check("search box: a trailing space stays while the URL says the trimmed query, and is not sent again", sent === "dna" && b.land("dna") === "dna " && b.send() === null);
+    b.type("dna helicase");
+    check("search box: so the next word is a word of its own", b.send() === "dna helicase" && b.land("dna helicase") === "dna helicase");
+    check("search box: Back and Forward still fill it", b.land("dna") === "dna" && b.land("dna helicase") === "dna helicase" && b.land("") === "");
+  }
+  {
+    const b = box();
+    b.type("ma");
+    b.send();
+    b.type("mat");
+    check("search box: a letter typed while the URL updates is kept", b.land("ma") === "mat");
+    b.send();
+    b.type("math");
+    b.send();
+    check("search box: two updates in flight, landing one by one or only the last", b.land("mat") === "math" && b.land("math") === "math" && b.land("ma") === "ma");
+    b.type("max");
+    b.send();
+    b.type("maxi");
+    b.send();
+    check("search box: a skipped update leaves nothing behind (Back to it fills the box)", b.land("maxi") === "maxi" && b.land("max") === "max");
+  }
+  const searchSrc = code(read("src/components/library/LibrarySearch.tsx"));
   check(
-    "render: rows group under foldable Domain headers with the Domain's level",
-    (lib.match(/class="lib-dom-h" aria-expanded="true"/g) ?? []).length === 2 && libText.includes("Probability L5 · 2 ideas") && libText.includes("Descriptive L3 · 1 idea"),
-    libText
+    "search box: the page runs those rules: no write when the URL says it already, every write of its own words is known, only a foreign query fills the box",
+    /if \(urlQueryOf\(q\) === filters\.q\) return;\s*const t = window\.setTimeout\(\(\) => write\(\{ \.\.\.filters, q \}\), 220\);/.test(searchSrc) &&
+      /if \(next\.q === q\) setSync\(\(s\) => querySent\(s, q\)\);/.test(searchSrc) &&
+      /const next = queryArrived\(sync, filters\.q\);\s*setSync\(next\.sync\);\s*if \(next\.fill\) setQ\(filters\.q\);/.test(searchSrc) &&
+      (searchSrc.match(/setQ\(/g) ?? []).length === 2
   );
+  check("search box: opening an idea sends unsent words first, so Back returns to the search", /function openDetail\(id: string\) \{\s*if \(urlQueryOf\(q\) !== filters\.q\) write\(effective\);\s*window\.history\.pushState/.test(searchSrc));
+
+  const found = R(createElement(LibrarySearch, props), "q=median%20idea");
+  const foundText = text(found);
+  check("search: a query shows one flat list, Best matches, and no Domain groups", foundText.includes("Best matches") && !found.includes("lib-dom-h") && (found.match(/class="lib-idea"/g) ?? []).length === 3, foundText);
+  check("search: a word outside the headline is shown where it was found, marked", found.includes("<mark>median</mark>"), found.slice(0, 1500));
+  const both = text(R(createElement(LibrarySearch, props), "q=RATES%20bonds"));
+  check("search: matching notes come first, and tasks and places are asked for", both.includes("Notes · 1") && both.includes("Bonds fall when rates rise") && both.includes("Searching tasks and places…"), both);
+  const facet = text(R(createElement(LibrarySearch, props), "q=bonds&type=CLOZE"));
+  check("search: a filter leaves notes, tasks and places out, and can be cleared", !facet.includes("Notes ·") && !facet.includes("Searching tasks") && facet.includes("Clear filters"), facet);
+
+  // An idea's thread: each part hides when it is empty; a linked row offers Unlink, a related one Link.
+  const { IdeaThreadView } = await import("../src/components/library/IdeaThread");
+  const thread = (over: object) =>
+    R(createElement(IdeaThreadView, { data: { notes: [], linked: [], related: [], ...over }, now: NOW, isLinked: (_: string, stored: boolean) => stored, onToggle: () => {} }));
+  eq("thread: nothing connected draws nothing", thread({}), "");
+  const some = text(thread({ related: [{ id: "r", title: "Variance", similarity: 0.7 }] }));
+  check("thread: only the parts that hold something show", some.includes("Related") && some.includes("Link") && !some.includes("Linked") && !some.includes("You also noted"), some);
+  const full = thread({ notes: [{ id: "x", text: "line one\nline two", at: new Date(NOW - DAY).toISOString() }], linked: [{ id: "l", title: "Mode" }] });
+  check("thread: a note keeps its words and date; a link leads to its idea and can be taken off", text(full).includes("You also noted") && full.includes("line one\nline two") && full.includes('href="/library/l"') && full.includes("Unlink"), full);
+
+  const { ConnectionView } = await import("../src/components/library/BrainHome");
+  const pair = { a: { id: "a", title: "Bond prices fall when rates rise" }, b: { id: "b", title: "Long leases are worth less at a higher rate" } };
+  const ask = text(R(createElement(ConnectionView, { pair, state: "ask", error: null, onLink() {}, onUndo() {}, onNo() {} })));
+  check("connected: two ideas, Link them, Not related", inOrder(ask, ["Connected?", pair.a.title, pair.b.title, "Link them", "Not related"]), ask);
+
+  const archived = text(R(createElement(IdeaDetail, { idea: { ...nine, isArchived: true }, now: NOW, history: null, variants: null })));
+  check("archive: an archived idea offers Bring back; a live one Archive", archived.includes("Bring back") && detail.includes("Archive") && !detail.includes("Bring back"), archived);
+
+  const { NotePage } = await import("../src/components/library/NotePage");
+  const long = "First line.\n" + "A long thought. ".repeat(180);
+  const page2 = R(createElement(NotePage, { note: { id: "n1", text: long, createdAt: NOW - DAY }, now: NOW }));
+  check("note page: the whole text, its date, Make a card, Edit as a card, and Let go", page2.includes(long.trim().slice(0, 2000)) && ["Kept ", "Make a card", "Edit as a card", "Let go"].every((w) => text(page2).includes(w)) && page2.includes("data-long"), text(page2).slice(0, 300));
+  const q = text(R(createElement(NotePage, { note: notes[0], now: NOW })));
+  check("note page: a question offers one way to answer it", q.includes("Add an answer") && !q.includes("Edit as a card") && !q.includes("Make a card"), q);
 }
 
 rendered()

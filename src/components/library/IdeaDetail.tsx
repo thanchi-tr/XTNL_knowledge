@@ -1,19 +1,20 @@
 "use client";
 
 /**
- * One idea, as the Library's sheet and the /library/[id] page show it:
- * question (its other wordings behind "+n wordings") and answer, the level ring (mastery is a fixed target: 12)
- * with the level line the Library's rows speak ("L9 · mastery at 12"), the outlook (forgetting.ts ideaOutlook:
- * what the next level needs, when it is due, when it starts fading, when it would lose a level, its daily decay), its
- * status chip, the history strip from the life ledger, Edit (any written format, the format too) and a quiet two-step
- * Delete.
+ * One idea, as the Library's sheet and the /library/[id] page show it: its question (unless the title above already
+ * says it; its other wordings behind "+n wordings") and answer, what it connects to (IdeaThread), then Edit (any written
+ * format, the format too), Archive or Bring back, and a quiet two-step Delete.
  *
- * History arrives as `history` (null while it loads; the sheet fetches it on
- * open). Nothing here is estimated: every figure is read from the row or the
- * ledger, and the strip says when older misses were never recorded.
+ * Its memory is one line that opens: the level (mastery is a fixed target: 12) in the words the Library's rows speak
+ * ("L9 · mastery at 12"), the outlook (forgetting.ts ideaOutlook: what the next level needs, when it is due, when it
+ * starts fading, when it would lose a level, its daily decay), its status and format, and the history strip from the life
+ * ledger. History arrives as `history` (null while it loads; the sheet fetches it on open). Nothing here is estimated:
+ * every figure is read from the row or the ledger, and the strip says when older misses were never recorded.
  */
 import { useId, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { setIdeaArchived } from "@/app/actions/brain";
 import { deleteIdea, editIdea } from "@/app/actions/ideas";
 import type { EditIdeaResult } from "@/app/actions/ideas";
 import { bandFor, DIFFICULTY_META } from "@/lib/difficulty";
@@ -22,6 +23,7 @@ import { countClozeBlanks, parseCloze } from "@/lib/idea-payload";
 import { EDIT_FORMATS, EDIT_ROWS_MAX, contentOfAddState, editStateOf, switchEditFormat } from "@/lib/idea-edit";
 import type { AddContentState } from "@/lib/idea-handoff";
 import { VARIANTS_MAX, VARIANT_MAX_CHARS, moreWordingsLabel, promptOfContent, variantsAllowed, variantsEdit } from "@/lib/idea-variants";
+import { IdeaThread } from "./IdeaThread";
 import { ShortAnswerOptions } from "./ShortAnswerOptions";
 import { MASTERY_LEVEL } from "@/lib/xp";
 import { MathText } from "@/components/math/MathText";
@@ -34,10 +36,13 @@ import { Skeleton } from "@/components/ui/Tabs";
 import {
   COLLECTION_NAME,
   EDITABLE_TYPES,
+  LONG_TEXT,
   ROW_STATUS_META,
   TYPE_NAME,
+  URL_KEYS,
   dueSentence,
   historySummary,
+  ideaHeadline,
   isMastered,
   levelLine,
   outlookLines,
@@ -59,12 +64,16 @@ interface IdeaDetailProps {
   onDeleted?: (id: string) => void;
 }
 
-export function IdeaDetail({ idea, now, history, variants, onDeleted }: IdeaDetailProps) {
+export function IdeaDetail({ idea: row, now, history, variants, onDeleted }: IdeaDetailProps) {
   const router = useRouter();
+  /** Archived or brought back here, before the refresh says so. */
+  const [archivedAs, setArchivedAs] = useState<boolean | null>(null);
+  const idea = archivedAs === null || archivedAs === row.isArchived ? row : { ...row, isArchived: archivedAs };
   const [editing, setEditing] = useState(false);
   const [armed, setArmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  /** What the last action did. */
+  const [said, setSaid] = useState<string | null>(null);
   /** The wordings an edit just stored (they show before the refresh brings them back). */
   const [savedVariants, setSavedVariants] = useState<readonly string[] | null>(null);
   const [pending, start] = useTransition();
@@ -79,6 +88,10 @@ export function IdeaDetail({ idea, now, history, variants, onDeleted }: IdeaDeta
   const status = rowStatusOf(idea);
   const statusMeta = status ? ROW_STATUS_META[status] : null;
   const outlook = outlookLines(idea, now);
+  // The sheet's title and the page's heading are the headline: a question that is the headline is not said twice,
+  // unless it holds math the headline can only spell out.
+  const headline = ideaHeadline(idea);
+  const why = idea.corePremise?.trim();
 
   function remove() {
     setError(null);
@@ -94,6 +107,21 @@ export function IdeaDetail({ idea, now, history, variants, onDeleted }: IdeaDeta
     });
   }
 
+  function archive(on: boolean) {
+    setError(null);
+    setSaid(null);
+    start(async () => {
+      const res = await setIdeaArchived(idea.id, on).catch(() => ({ ok: false as const, error: "Couldn't reach the server. Try again." }));
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setArchivedAs(on);
+      setSaid(on ? "Kept and searchable, no longer reviewed." : "Back in review.");
+      router.refresh();
+    });
+  }
+
   if (editing) {
     return (
       <IdeaEditForm
@@ -103,7 +131,7 @@ export function IdeaDetail({ idea, now, history, variants, onDeleted }: IdeaDeta
         onCancel={() => setEditing(false)}
         onSaved={(v) => {
           setEditing(false);
-          setSaved(true);
+          setSaid("Saved. Level, due date and history are unchanged.");
           if (v && "saved" in v) setSavedVariants(v.saved);
           // The edit stands; its wordings didn't save (the table not there yet, or a failed write): say so.
           setError(v && "error" in v ? v.error : null);
@@ -114,10 +142,9 @@ export function IdeaDetail({ idea, now, history, variants, onDeleted }: IdeaDeta
   }
 
   return (
-    <div>
-      <section className="card idea-qa" aria-label="Question and answer">
-        <div className="t-eyebrow">Question</div>
-        <p className="t-body-l">{formula ? <MathText text={question} /> : question}</p>
+    <div className="idea-body">
+      <section className="idea-qa" aria-label="Question and answer">
+        {(headline !== question || (formula && /[$\\]/.test(question))) && <p className="idea-ask">{formula ? <MathText text={question} /> : question}</p>}
         {shownWordings.length > 0 && (
           <details className="idea-alts">
             <summary>
@@ -131,79 +158,93 @@ export function IdeaDetail({ idea, now, history, variants, onDeleted }: IdeaDeta
             </ol>
           </details>
         )}
-        <div className="t-eyebrow idea-a-h">Answer</div>
-        <p className={formula ? "t-mono" : undefined}>{answer}</p>
+        <p className={formula ? "idea-say t-mono" : "idea-say"} data-long={answer.length > LONG_TEXT ? "1" : undefined}>
+          <span className="sr-only">Answer: </span>
+          {answer}
+        </p>
+        {why && why !== headline && why !== answer && <p className="idea-why">{why}</p>}
+        {idea.tags.length > 0 && (
+          <p className="idea-hash">
+            {idea.tags.map((t) => (
+              <Link key={t} href={`/library?${URL_KEYS.tags}=${encodeURIComponent(t)}`} prefetch={false}>
+                #{t}
+              </Link>
+            ))}
+          </p>
+        )}
       </section>
 
-      <div className="idea-lvl">
-        <PromiseRing value={Math.min(idea.level, MASTERY_LEVEL)} target={MASTERY_LEVEL} size={56} label="Mastery level" closed={mastered}>
-          <b className="num">{idea.level}</b>
-        </PromiseRing>
-        <div style={{ minWidth: 0 }}>
-          <b>{levelLine(idea.level)}</b>
-          <div className="t-meta">
-            {idea.isArchived ? "Archived · not scheduled · " : ""}
+      <IdeaThread ideaId={idea.id} now={now} />
+
+      <details className="idea-mem">
+        <summary>
+          <Icon name="chev" />
+          <span>
+            <b>{levelLine(idea.level)}</b>
+            <span className="t-meta">{idea.isArchived ? "Archived, not scheduled" : dueSentence(idea.dueAt, now)}</span>
+          </span>
+        </summary>
+        <div className="idea-lvl">
+          <PromiseRing value={Math.min(idea.level, MASTERY_LEVEL)} target={MASTERY_LEVEL} size={56} label="Mastery level" closed={mastered}>
+            <b className="num">{idea.level}</b>
+          </PromiseRing>
+          <p className="t-meta">
             {history && history.total > 0 && `${historySummary(history)} · `}added {shortDate(idea.createdAt, now)}
-          </div>
+          </p>
         </div>
-      </div>
 
-      {outlook.length > 0 && (
-        <ul className="idea-outlook" aria-label="Outlook">
-          {outlook.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      )}
-
-      <div className="idea-tags">
-        {statusMeta && (
-          <Chip tone={statusMeta.tone} icon={statusMeta.icon}>
-            {statusMeta.label}
-          </Chip>
+        {outlook.length > 0 && (
+          <ul className="idea-outlook" aria-label="Outlook">
+            {outlook.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
         )}
-        <Chip>{TYPE_NAME[idea.questionType]}</Chip>
-        <Chip>{COLLECTION_NAME[idea.collectionLabel]}</Chip>
-        {band && <Chip title={`Difficulty ${idea.difficulty} of 100: ${band.blurb}`}>{band.label}</Chip>}
-        {idea.failedAttempts > 0 && <Chip>{plural(idea.failedAttempts, "strike")} since the last recall</Chip>}
-        {idea.linkedCount > 0 && <Chip>{plural(idea.linkedCount, "link")}</Chip>}
-        {idea.isArchived && <Chip>Archived</Chip>}
-        {idea.tags.map((t) => (
-          <Chip key={t}>#{t}</Chip>
-        ))}
-      </div>
 
-      <section className="idea-hist" aria-label="Review history">
-        <div className="t-eyebrow">History</div>
-        {history === null ? (
-          <Skeleton h={6} r={2} className="idea-hist-skel" />
-        ) : history.total === 0 ? (
-          <p className="st-note">No reviews recorded yet.</p>
-        ) : (
-          <>
-            <SegmentStrip
-              segs={history.segs}
-              label={`Last ${history.segs.length} reviews: ${history.segs.filter((s) => s === "on").length} recalled, ${history.segs.filter((s) => s === "miss").length} missed`}
-            />
-            <p className="st-note">
-              {history.segs.length < history.total ? `The last ${history.segs.length} of ${history.total}. ` : ""}
-              {historySummary(history)} in all.
-              {history.backfilled &&
-                (history.firstLiveAt
-                  ? ` Before ${shortDate(history.firstLiveAt, now)} only passed reviews were recorded.`
-                  : " Only passed reviews were recorded for this idea so far.")}
-            </p>
-          </>
-        )}
-      </section>
+        <div className="idea-tags">
+          {statusMeta && (
+            <Chip tone={statusMeta.tone} icon={statusMeta.icon}>
+              {statusMeta.label}
+            </Chip>
+          )}
+          <Chip>{TYPE_NAME[idea.questionType]}</Chip>
+          <Chip>{COLLECTION_NAME[idea.collectionLabel]}</Chip>
+          {band && <Chip title={`Difficulty ${idea.difficulty} of 100: ${band.blurb}`}>{band.label}</Chip>}
+          {idea.failedAttempts > 0 && <Chip>{plural(idea.failedAttempts, "strike")} since the last recall</Chip>}
+          {idea.isArchived && <Chip>Archived</Chip>}
+        </div>
 
-      {saved && (
-        <p className="st-note" role="status" style={{ marginTop: 12 }}>
-          Saved. Level, due date and history are unchanged.
+        <section className="idea-hist" aria-label="Review history">
+          {history === null ? (
+            <Skeleton h={6} r={2} className="idea-hist-skel" />
+          ) : history.total === 0 ? (
+            <p className="st-note">No reviews recorded yet.</p>
+          ) : (
+            <>
+              <SegmentStrip
+                segs={history.segs}
+                label={`Last ${history.segs.length} reviews: ${history.segs.filter((s) => s === "on").length} recalled, ${history.segs.filter((s) => s === "miss").length} missed`}
+              />
+              <p className="st-note">
+                {history.segs.length < history.total ? `The last ${history.segs.length} of ${history.total}. ` : ""}
+                {historySummary(history)} in all.
+                {history.backfilled &&
+                  (history.firstLiveAt
+                    ? ` Before ${shortDate(history.firstLiveAt, now)} only passed reviews were recorded.`
+                    : " Only passed reviews were recorded for this idea so far.")}
+              </p>
+            </>
+          )}
+        </section>
+      </details>
+
+      {said && (
+        <p className="st-note" role="status">
+          {said}
         </p>
       )}
       {error && (
-        <p className="st-error" role="alert" style={{ marginTop: 12 }}>
+        <p className="st-error" role="alert">
           {error}
         </p>
       )}
@@ -223,14 +264,25 @@ export function IdeaDetail({ idea, now, history, variants, onDeleted }: IdeaDeta
           </>
         ) : (
           <>
-            {editable ? (
-              <Button variant="secondary" onClick={() => setEditing(true)}>
+            {editable && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setSaid(null);
+                  setEditing(true);
+                }}
+              >
                 Edit
               </Button>
+            )}
+            {idea.isArchived ? (
+              <Button variant="secondary" onClick={() => archive(false)} disabled={pending}>
+                Bring back
+              </Button>
             ) : (
-              <span className="st-note" style={{ flexBasis: "100%" }}>
-                {TYPE_NAME[idea.questionType]} ideas can&apos;t be edited here yet; delete and add it again to change it.
-              </span>
+              <Button variant="quiet" onClick={() => archive(true)} disabled={pending}>
+                Archive
+              </Button>
             )}
             <Button
               variant="quiet"
@@ -241,6 +293,11 @@ export function IdeaDetail({ idea, now, history, variants, onDeleted }: IdeaDeta
             >
               Delete…
             </Button>
+            {!editable && (
+              <span className="st-note" style={{ flexBasis: "100%" }}>
+                {`${TYPE_NAME[idea.questionType]} ideas can't be edited here yet; delete and add it again to change it.`}
+              </span>
+            )}
           </>
         )}
       </div>
