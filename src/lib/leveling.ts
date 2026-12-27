@@ -131,3 +131,26 @@ export async function recomputeAllLevels(opts?: LevelingOptions): Promise<{ fiel
   if (domainsChanged + fieldsChanged > 0) invalidate("fields", "ideas");
   return { fields: ids.length, domainsChanged, fieldsChanged, drops };
 }
+
+/**
+ * The levels after ideas left a Topic (moved, merged, archived or deleted),
+ * once for each Field touched. The change is already saved, so a failure is
+ * logged, never thrown (the nightly job recomputes every level). A level
+ * that falls because ideas left was not forgotten: its "Fell from" record is
+ * put back as it was.
+ */
+export async function levelsAfterMove(domainIds: string[]): Promise<void> {
+  const now = new Date();
+  const drop = { droppedFrom: true, droppedAt: true } as const;
+  try {
+    const before = await prisma.domain.findMany({ where: { id: { in: domainIds } }, select: { id: true, fieldId: true, ...drop, field: { select: drop } } });
+    const fields = new Map(before.map((d) => [d.fieldId, d]));
+    for (const d of fields.values()) await recalculateLeveling(d.id, { now });
+    await prisma.$transaction([
+      ...before.map((d) => prisma.domain.updateMany({ where: { id: d.id, droppedAt: now }, data: { droppedFrom: d.droppedFrom, droppedAt: d.droppedAt } })),
+      ...[...fields].map(([id, d]) => prisma.field.updateMany({ where: { id, droppedAt: now }, data: d.field })),
+    ]);
+  } catch (err) {
+    console.error("leveling: the levels were not recomputed (the change is saved):", err);
+  }
+}

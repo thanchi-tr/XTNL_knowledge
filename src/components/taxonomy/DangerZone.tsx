@@ -138,7 +138,7 @@ export function DangerZone({ counts, onReset }: Props) {
       <p className="dz-counts">
         {[
           countOf(counts, "ideas", "idea", "ideas"),
-          countOf(counts, "domains", "domain", "domains"),
+          countOf(counts, "domains", "topic", "topics"),
           countOf(counts, "fields", "field", "fields"),
           countOf(counts, "unlockedSkills", "emblem", "emblems"),
           countOf(counts, "masteryEntries", "mastery entry", "mastery entries"),

@@ -61,7 +61,8 @@ function pump(): void {
     return;
   }
   sending = true;
-  void reviewCard({ ideaId: g.ideaId, answerKey: g.key, self: g.self })
+  // `at`: sent late or not, it is judged at the moment it was given. A store without one leaves that to the server.
+  void reviewCard({ ideaId: g.ideaId, answerKey: g.key, self: g.self, ...(g.at > 0 ? { at: g.at } : {}) })
     .catch(() => ({ ok: false as const, code: "unavailable" as const }))
     .then((reply) => {
       sending = false;
@@ -110,11 +111,11 @@ export function gradesLanded(ideaId: string): Promise<boolean> {
 }
 
 /** Sends what an earlier page left on this device; the ideas it holds. */
-function resume(): string[] {
+function resume(): Grade[] {
   const left = readStored().filter((g) => !mine.has(g.key));
   if (left.length > 0) dispatch({ type: "load", items: left });
   else pump();
-  return state.items.map((g) => g.ideaId);
+  return [...state.items];
 }
 
 function subscribe(fn: () => void): () => void {
@@ -131,8 +132,8 @@ export interface GradeOutbox {
   stalled: boolean;
 }
 
-/** The outbox as this page sees it. `onLeft` gets the ideas whose ratings an earlier page left, once. */
-export function useGradeOutbox(opts: { onSaved: Saved; onLeft: (ideaIds: string[]) => void }): GradeOutbox {
+/** The outbox as this page sees it. `onLeft` gets the ratings an earlier page left, oldest first, once. */
+export function useGradeOutbox(opts: { onSaved: Saved; onLeft: (grades: Grade[]) => void }): GradeOutbox {
   const s = useSyncExternalStore(subscribe, () => state, () => EMPTY_OUTBOX);
   const optsRef = useRef(opts);
   useEffect(() => {
@@ -142,8 +143,8 @@ export function useGradeOutbox(opts: { onSaved: Saved; onLeft: (ideaIds: string[
     const saved: Saved = (g, v) => optsRef.current.onSaved(g, v);
     onSaved = saved;
     const t = window.setTimeout(() => {
-      const ids = resume();
-      if (ids.length > 0) optsRef.current.onLeft(ids);
+      const left = resume();
+      if (left.length > 0) optsRef.current.onLeft(left);
     }, 0);
     const onVisible = () => (document.visibilityState === "hidden" ? releaseGrades() : wake());
     window.addEventListener("pagehide", releaseGrades);

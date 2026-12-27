@@ -70,6 +70,23 @@ function recallAt(level: number, daysOverdue: number, ease: number): number {
   return retrievability(intervalOf(level, ease) + Math.max(0, daysOverdue), stabilityOf(level, ease));
 }
 
+/** Recall held to this while a miss is still open: the last answer was wrong, whatever the curve says. */
+export const MISSED_RECALL = 0.5;
+
+/** The chance of recall now, 0..1: the curve itself, 90% on the due day, higher before it, lower after. */
+export function recallNow(level: number, dueDate: Date, now: Date, ease = EASE_DEFAULT, missed = false): number {
+  const sinceReview = intervalOf(level, ease) + (now.getTime() - dueDate.getTime()) / DAY_MS;
+  const r = retrievability(sinceReview, stabilityOf(level, ease));
+  return missed ? Math.min(MISSED_RECALL, r) : r;
+}
+
+/**
+ * The least ease levels are lost at. A miss cuts `ease` to a few days so the card comes back soon; read by that, three
+ * weeks away would then cost it five levels, and a card never opened none.
+ */
+const FORGET_EASE_MIN = 0.6;
+const forgetEase = (ease: number) => Math.max(FORGET_EASE_MIN, clampEase(ease));
+
 /**
  * How many levels a card at `level` and `ease`, `daysOverdue` days past its due day, has forgotten: one per
  * FORGET_BAND of recall below DESIGN_RETENTION, none inside its grace (graceDays(level) + `graceExtra`), at most
@@ -78,7 +95,7 @@ function recallAt(level: number, daysOverdue: number, ease: number): number {
 export function levelsForgotten(level: number, daysOverdue: number, graceExtra = 0, ease = EASE_DEFAULT): number {
   const L = Math.max(1, Math.floor(level));
   if (L <= 1 || !(daysOverdue > graceDays(L) + Math.max(0, graceExtra))) return 0;
-  const R = recallAt(L, daysOverdue, ease);
+  const R = recallAt(L, daysOverdue, forgetEase(ease));
   const lost = Math.floor((DESIGN_RETENTION - R) / FORGET_BAND + 1e-9);
   return Math.max(0, Math.min(L - 1, lost));
 }
@@ -90,7 +107,8 @@ export function daysToForget(level: number, n = 1, graceExtra = 0, ease = EASE_D
   const R = DESIGN_RETENTION - n * FORGET_BAND;
   if (R <= 0) return null;
   // e^(−t/S) = R  →  t = S·ln(1/R); overdue = t − I.
-  const overdue = stabilityOf(L, ease) * Math.log(1 / R) - intervalOf(L, ease);
+  const e = forgetEase(ease);
+  const overdue = stabilityOf(L, e) * Math.log(1 / R) - intervalOf(L, e);
   return Math.max(overdue, graceDays(L) + Math.max(0, graceExtra));
 }
 
@@ -149,7 +167,8 @@ export function retentionFactor(level: number, dueDate: Date, now: Date, graceEx
   const g = graceDays(L) + Math.max(0, graceExtraDays);
   const o = daysOverdueOf(dueDate, now);
   if (!(o > g)) return 1;
-  const lost = recallAt(L, g, ease) - recallAt(L, o, ease);
+  const e = forgetEase(ease);
+  const lost = recallAt(L, g, e) - recallAt(L, o, e);
   return Math.min(1, Math.max(0, 1 - lost / (FADE_BANDS * FORGET_BAND)));
 }
 
@@ -197,8 +216,10 @@ export interface IdeaOutlook {
   fadingFrom: string;
   /** ISO: when the next level is forgotten if it is not reviewed first; null when it has none left to lose. */
   nextLossAt: string | null;
-  /** retentionFactor at its forgetting anchor, now: what it counts for in its Domain's depth. */
+  /** retentionFactor at its forgetting anchor, now: what it counts for in its Domain's depth. Not a chance of recall. */
   retention: number;
+  /** recallNow at its forgetting anchor: the chance it would be recalled now. */
+  recall: number;
 }
 
 /**
@@ -253,6 +274,7 @@ export function ideaOutlook(
     fadingFrom: graceEnd.toISOString(),
     nextLossAt: toNext == null ? null : new Date(idea.dueDate.getTime() + toNext * DAY_MS).toISOString(),
     retention: retentionFactor(anchor, idea.dueDate, now, extra, ease),
+    recall: recallNow(anchor, idea.dueDate, now, ease, heldByMiss),
   };
 }
 

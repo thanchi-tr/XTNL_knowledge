@@ -29,9 +29,9 @@ async function loadLibrary() {
 
 /**
  * The Brain: search everything, what is due today, the newest thoughts, a
- * suggested connection and the topics, with every filter and list behind
+ * suggested connection and the Fields, with every filter and list behind
  * them (LibrarySearch). Search and filters live in the URL (the client reads
- * them with useSearchParams), a topic opens that Field's pop-up ("Filter the
+ * them with useSearchParams), a Field opens its pop-up ("Filter the
  * list", or "Open the Field" at /library/field/[fieldId]), and an idea opens as a sheet on compact and a
  * right drawer from 600, with its own page at /library/[id] for deep links from Review.
  * Opening it also files up to three settled notes, after the response.

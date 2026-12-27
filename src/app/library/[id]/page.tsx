@@ -33,6 +33,7 @@ const loadIdea = cache(async (id: string) => {
       questionType: true,
       collectionLabel: true,
       level: true,
+      yieldPoints: true,
       isArchived: true,
       title: true,
       corePremise: true,
@@ -90,7 +91,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
  *
  * The top bar keeps the shell's own "Brain / Idea" (nav.titleFor, rendered on
  * the server), so nothing swaps after the first paint; the headline is said
- * once, below, under its domain and field.
+ * once, below, under its Topic and Field.
  */
 export default async function IdeaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -123,6 +124,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ id: strin
     questionType: row.questionType,
     collectionLabel: row.collectionLabel,
     level: row.level,
+    yieldPoints: row.yieldPoints,
     isArchived: row.isArchived,
     fieldId: row.domain.field.id,
     fieldName: row.domain.field.name,

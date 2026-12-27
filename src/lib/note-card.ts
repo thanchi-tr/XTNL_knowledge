@@ -3,11 +3,13 @@ import { normTitleOf } from "./life-lexicon";
 /**
  * A note (an open IDEA_DRAFT row) and the review card it becomes.
  *
- * The back of a note's card is always the user's own words. Only the front
+ * The back of a note's card is the user's own words. Only the front
  * is made here: the user's own question when the note holds one, else a
  * plain cue built from the first words, which the model's question may
- * replace (cardFrontOf) unless it gives the answer away. A bare question, a
- * bare link and a very short note wait: they stay searchable and are never
+ * replace (cardFrontOf) unless it gives the answer away. The one exception is
+ * the quick log: a note of 2 to 4 words is a subject, not an answer, so the
+ * filing call writes both sides of its card (subjectCardOf). A bare question,
+ * a bare link and a single word wait: they stay searchable and are never
  * answered for the user or drilled.
  *
  * Pure and client-safe: the Library draws a note's state line from the same
@@ -30,7 +32,8 @@ export interface NoteRow {
 }
 export type NoteWait = "question" | "link" | "short";
 export type NotePlan =
-  | { kind: "card"; front: string; back: string; exactFront: boolean }
+  /** `subject`: a few words that only name something. `front` and `back` stand in until the filing call writes the card. */
+  | { kind: "card"; front: string; back: string; exactFront: boolean; subject?: true }
   | { kind: "wait"; why: NoteWait };
 type CardPlan = Extract<NotePlan, { kind: "card" }>;
 
@@ -169,6 +172,17 @@ function cueFor(text: string): string {
   return `Finish the thought: “${head.replace(/[.,;:!?…]+$/, "")}…”`;
 }
 
+/** The most words a quick log holds; more is a thought, and its own answer. */
+export const SUBJECT_MAX_WORDS = 4;
+/** "Gold is heavy" says something about its subject; "compound interest" only names one. */
+const STATES = /\S\s+(?:is|are|was|were|means|because|has|have|can|cannot|isn['’]?t|aren['’]?t|can['’]?t|=)\s+\S/i;
+
+/** A question typed without its mark ("what is inflation"). Narrow on purpose: "May Fourth Movement" and "Will to power" are subjects. */
+const SHORT_ASKS = /^(?:(?:why|how|what|who|where|when|which|whose)(?:['’]?s)?(?=\s)|(?:is|are|was|were|do|does|did)\s+\S+\s+\S)/i;
+
+/** The question a subject's card asks when the model's own can't be used. */
+const subjectCue = (words: string) => cutFront(`What is the key fact about ${oneLine(words).replace(/[.!…]+$/, "")}?`);
+
 /** What a note becomes: a card (front, and the user's words as its back), or a note that waits, and why. */
 export function planNote(text: string): NotePlan {
   const whole = (typeof text === "string" ? text : "").trim();
@@ -179,7 +193,14 @@ export function planNote(text: string): NotePlan {
   if (whole && onlyAsks(whole)) return { kind: "wait", why: "question" };
   const { first, rest } = firstSentence(whole);
   if (rest && asks(first)) return ownCard(first, rest, whole);
-  if (wordsIn(whole).length < 4) return { kind: "wait", why: "short" };
+  const words = wordsIn(whole).length;
+  if (words < 2) return { kind: "wait", why: "short" };
+  if (words <= SUBJECT_MAX_WORDS && SHORT_ASKS.test(whole)) return { kind: "wait", why: "question" };
+  if (words <= SUBJECT_MAX_WORDS && !STATES.test(whole)) {
+    // An address among a few words is a bookmark, not a subject.
+    if (tokens.some((t) => LINK.test(t))) return { kind: "wait", why: "link" };
+    return { kind: "card", front: subjectCue(whole), back: whole, exactFront: false, subject: true };
+  }
   return { kind: "card", front: cutFront(cueFor(whole)), back: whole, exactFront: false };
 }
 
@@ -212,10 +233,27 @@ export function cardFrontOf(modelPrompt: string | null | undefined, plan: CardPl
   return back.size > 0 && held / back.size >= GIVES_AWAY ? plan.front : prompt;
 }
 
+/** The longest answer a subject's card gets: it is recalled in one go. */
+const SUBJECT_BACK_MAX = 400;
+
+/**
+ * Both sides of a quick log's card, from what the filing call wrote. Words
+ * that turn out to state a fact ("rates up, bonds down") stay the answer, as
+ * any note's do. Null without an answer: nothing is filed and the note stays.
+ */
+export function subjectCardOf(made: { question: string; answer: string; isFact: boolean }, words: string): { front: string; back: string } | null {
+  const whole = words.trim();
+  const written = oneLine(made.answer);
+  const back = made.isFact ? whole : written.length > SUBJECT_BACK_MAX ? "" : written;
+  if (!back) return null;
+  const cue = made.isFact ? cutFront(cueFor(whole)) : subjectCue(whole);
+  return { front: cardFrontOf(made.question, { kind: "card", front: cue, back, exactFront: false }), back };
+}
+
 /** One line under a note: what happens to it next. */
 export function noteStateLine(text: string, live: boolean = NOTE_FILING_LIVE): string {
   const plan = planNote(text);
-  if (plan.kind === "card") return live ? "Becomes a card by itself" : "Kept. Make a card when you like";
+  if (plan.kind === "card") return !live ? "Kept. Make a card when you like" : plan.subject ? "Becomes a question and answer by itself" : "Becomes a card by itself";
   if (plan.why === "question") return "Open question · needs your answer";
   return plan.why === "link" ? "A link · kept, not reviewed" : "Kept, not reviewed";
 }

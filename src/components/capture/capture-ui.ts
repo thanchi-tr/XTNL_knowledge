@@ -115,6 +115,8 @@ export const ADD_TASK_LABEL = "Add as task";
 /** A note being written, turned back into a task line (nothing is saved yet). */
 export const MAKE_TASK_LABEL = "Make it a task";
 export const NOTE_PLACEHOLDER = "What do you want to remember?";
+/** Under an empty note: how little is enough (note-card.ts `subject`). */
+export const NOTE_EMPTY_HINT = "A few words are enough. It becomes a card by itself";
 export const READS_AS_NOTE_LINE = "Reads like a note. It is kept whole; nothing is cut out.";
 export const TASK_TOO_LONG = `A task takes ${MAX_CAPTURE_CHARS} characters. Keep it as a note, or shorten it.`;
 /** The same on a work tab, which holds no notes. */
@@ -206,7 +208,7 @@ export function nextLineOf(p: {
   live?: boolean;
 }): string {
   const live = p.live ?? NOTE_FILING_LIVE;
-  if (p.note) return p.text.trim() ? noteStateLine(p.text, live) : live ? "Files itself and becomes a card" : "Kept, and searchable";
+  if (p.note) return p.text.trim() ? noteStateLine(p.text, live) : live ? NOTE_EMPTY_HINT : "Kept, and searchable";
   if (!p.text.trim()) return p.work ? "A task or a habit" : "A task, a habit or a thought";
   if (p.aim) return "Opens the aim form";
   if (p.weighIn) return "Goes to Body";

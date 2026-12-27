@@ -49,6 +49,7 @@ import { invalidate } from "./cache";
 import { activityOp, invalidateActivity, isDuplicateActivity } from "./activity";
 import { lifeMintData, mintLifeMasteryOps, type LifeMint } from "./mastery";
 import { LIFE_TZ, addDays, dateColumn, dayEndOf, daysBetween, keyOfDateColumn, todayKey, weekStartKeyOf, type DayKey } from "./life-day";
+import { reviewsOn } from "./recall-score";
 import { MINT_DETAIL_SEP, ROADMAP_MP_WINDOWS, effortWeightOfB, lifeWritesEnabled, parseMintDetail, round2, type MomentumMpReason } from "./life-economy";
 import { estEff, isTrack, roundTo } from "./life-grade";
 import { exerciseMinutesCount } from "./proof";
@@ -1978,7 +1979,7 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
       where: { userId, day: { in: cols }, source: { in: ["TASK", "UNDO", "WORKOUT", "IDEA_CREATE"] } },
       select: { id: true, day: true, source: true, sink: true, templateId: true, sourceId: true, occurredAt: true, receipt: true, dedupeKey: true },
     }),
-    prisma.activityEvent.groupBy({ by: ["day"], where: { userId, day: { in: cols }, source: "REVIEW" }, _count: { _all: true } }),
+    prisma.activityEvent.groupBy({ by: ["day", "sourceId"], where: { userId, day: { in: cols }, source: "REVIEW" }, _count: { _all: true } }),
     prisma.taskInstance.findMany({ where: { userId, day: { in: cols }, template: PERSONAL_BOARD }, select: { id: true, templateId: true, day: true, status: true, source: true } }),
     prisma.roadmapReading
       .findMany({ where: { userId, source: "SELF", measureKey: { startsWith: CHECKPOINT_LOG_PREFIX }, day: { in: cols } }, select: { measureKey: true, day: true } })
@@ -2037,7 +2038,10 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
       walkLinked: new Set(insts.filter((i) => i.source === "auto:workout" && ANY_DONE.has(i.status)).map((i) => i.templateId)),
       moveMinutes,
       fullTasks,
-      reviews: reviews.find((r) => keyOfDateColumn(r.day) === day)?._count._all ?? 0,
+      reviews: reviewsOn(
+        day,
+        reviews.filter((r) => keyOfDateColumn(r.day) === day).map((r) => ({ sourceId: r.sourceId, answers: r._count._all }))
+      ),
       ideas: ideaRows.length,
       ideaDomains: ideaRows.flatMap((e) => {
         const d = domainOf.get(e.sourceId ?? "");

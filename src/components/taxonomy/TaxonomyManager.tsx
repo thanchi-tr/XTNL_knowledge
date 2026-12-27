@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Study › Fields & Domains: create a Field, add a Domain by hand, and edit a
+ * Brain › Fields & Topics: create a Field, add a Topic (a Domain) by hand, and edit a
  * Field's composition (the attribute split it trains). Re-attribute and the
  * resets live in Settings › Data.
  */
@@ -97,9 +97,9 @@ export function TaxonomyManager({ initialTree }: Props) {
   return (
     <div className="st-page">
       <p className="t-meta">
-        Domains are normally discovered for you: an idea that matches nothing gets a new one, named for it. Create them by
+        Topics are normally discovered for you: an idea that matches nothing gets a new one, named for it. Create them by
         hand when you already know how a subject should split. {plural(initialTree.length, "field")} ·{" "}
-        {plural(domainCount, "domain")}.
+        {plural(domainCount, "topic")}.
       </p>
 
       <form onSubmit={handleCreateField} className="st-new">
@@ -142,7 +142,7 @@ export function TaxonomyManager({ initialTree }: Props) {
                 <div className="who">
                   <h2 id={headingId}>{field.name}</h2>
                   <div className="t-meta">
-                    {levelText(field.level)} · {plural(field.domains.length, "domain")} · {plural(ideaTotal, "idea")}
+                    {levelText(field.level)} · {plural(field.domains.length, "topic")} · {plural(ideaTotal, "idea")}
                   </div>
                 </div>
                 <div className="acts">
@@ -163,7 +163,7 @@ export function TaxonomyManager({ initialTree }: Props) {
                       setError(null);
                     }}
                   >
-                    {adding ? "Cancel" : "Domain"}
+                    {adding ? "Cancel" : "Topic"}
                   </Button>
                 </div>
               </div>
@@ -208,7 +208,7 @@ export function TaxonomyManager({ initialTree }: Props) {
                 <form onSubmit={(e) => handleCreateDomain(e, field.id)} className="st-panel">
                   <div className="st-new">
                     <label className="sr-only" htmlFor={`st-d-${field.id}`}>
-                      New domain under {field.name}
+                      New topic under {field.name}
                     </label>
                     <input
                       id={`st-d-${field.id}`}
@@ -216,7 +216,7 @@ export function TaxonomyManager({ initialTree }: Props) {
                       className="st-input"
                       value={newDomainName}
                       onChange={(e) => setNewDomainName(e.target.value)}
-                      placeholder={`New domain under ${field.name}`}
+                      placeholder={`New topic under ${field.name}`}
                       autoFocus
                       autoComplete="off"
                     />
@@ -225,19 +225,19 @@ export function TaxonomyManager({ initialTree }: Props) {
                     </Button>
                   </div>
                   <p className="st-hint" style={{ marginTop: 0 }}>
-                    An empty domain fills when you pick it in Write a card; discovery only routes to domains that already hold ideas.
+                    An empty topic fills when you pick it in Write a card; discovery only routes to topics that already hold ideas.
                   </p>
                 </form>
               )}
 
               {field.domains.length === 0 ? (
-                <p className="st-empty t-meta">No domains yet: one opens when you add an idea that matches nothing here.</p>
+                <p className="st-empty t-meta">No topics yet: one opens when you add an idea that matches nothing here.</p>
               ) : (
                 <table className="st-table">
-                  <caption className="sr-only">Domains in {field.name}</caption>
+                  <caption className="sr-only">Topics in {field.name}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Domain</th>
+                      <th scope="col">Topic</th>
                       <th scope="col" className="n">
                         Ideas
                       </th>

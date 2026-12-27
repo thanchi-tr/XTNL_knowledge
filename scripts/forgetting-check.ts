@@ -105,6 +105,7 @@ const near = (a: number, b: number, eps = 1e-9) => Math.abs(a - b) <= eps;
 
 // ── Levels forgotten ────────────────────────────────────────────────────────
 {
+  check("forget: a miss (its ease cut to days) doesn't make levels go faster than ease 0.6: L8 after 21 days loses one at most", levelsForgotten(8, 21, 0, 0.05) === levelsForgotten(8, 21, 0, 0.6) && levelsForgotten(8, 21, 0, 0.05) <= 1 && daysToForget(12, 1, 0, 0.05) === daysToForget(12, 1, 0, 0.6));
   check("forget: level 1 has nothing to forget, however long", levelsForgotten(1, 10_000) === 0);
   check("forget: nothing inside the grace period", Array.from({ length: MAX_LEVEL - 1 }, (_, i) => i + 2).every((L) => levelsForgotten(L, graceDays(L)) === 0 && levelsForgotten(L, graceDays(L) + 2, 3) === levelsForgotten(L, graceDays(L) + 2, 3)));
   check("forget: a grace extension holds a card longer", levelsForgotten(4, 6.5) >= 1 && levelsForgotten(4, 6.5, 4) === 0);
@@ -423,8 +424,8 @@ async function live(): Promise<void> {
   const right = await review("c", true, now);
   const row = db.events.find((e) => String(e.dedupeKey).startsWith("remember:"));
   check(
-    "give-back: a card the job took from L5 to L1, answered right, is judged at L5 and rises to L6; its points come back once, exactly what the FORGET rows took",
-    fell.level === 1 && right.outcome === "advanced" && right.restored === 4 && right.previousLevel === 5 && right.newLevel === 6 && db.ideas[0].level === 6 && near(row?.xp as number, fell.took) && near(fell.took, levelsLossPoints(5, 1)) && near(db.domains[0].totalPoints as number, 5000 + right.pointsAwarded, 1e-6) && near(right.domain.totalPoints.after, 5000 + right.pointsAwarded, 1e-6) && right.payout.base === reviewPayout(5).base,
+    "give-back: a card the job took from L5 to L1, answered right, is back at L5 and rises no further (it came late); its points come back once, exactly what the FORGET rows took",
+    fell.level === 1 && right.outcome === "advanced" && right.restored === 4 && right.previousLevel === 5 && right.newLevel === 5 && right.rise.kind === "late" && right.pointsRefunded > 0 && db.ideas[0].level === 5 && near(row?.xp as number, fell.took) && near(fell.took, levelsLossPoints(5, 1)) && near(db.domains[0].totalPoints as number, 5000 + right.pointsAwarded, 1e-6) && near(right.domain.totalPoints.after, 5000 + right.pointsAwarded, 1e-6) && right.payout.base === reviewPayout(5).base,
     JSON.stringify({ fell, right, row })
   );
   check("give-back: its row is a correction, never a day's work", row?.source === "ADJUST" && row.sink === "DOMAIN" && row.countsForStreak === false && row.detail === "remembered · L1 → L5");
@@ -512,7 +513,7 @@ async function live(): Promise<void> {
 
     await asked(over);
     const both = await Promise.all([notYet("key-2"), notYet("key-2")]);
-    check(`one key: ${name} sent twice at once lands once`, both.filter((r) => r.ok).length === 1 && both.some((r) => !r.ok && r.code === "recorded" && r.passed === false) && rows().length === 1 && db.ideas[0].ease === 0.85 && db.ideas[0].level === (outcome === "degraded" ? 5 : 6), JSON.stringify({ both, card: db.ideas[0] }));
+    check(`one key: ${name} sent twice at once lands once`, both.filter((r) => r.ok).length === 1 && both.some((r) => !r.ok && r.code === "recorded" && r.passed === false) && rows().length === 1 && near((db.ideas[0].ease as number) * (outcome === "degraded" ? 12 : 18), 2.84, 0.01) && db.ideas[0].level === (outcome === "degraded" ? 5 : 6), JSON.stringify({ both, card: db.ideas[0] }));
   }
 
   // The transaction itself, past every look-up: both sends read the card before either wrote.

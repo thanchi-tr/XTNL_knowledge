@@ -4,11 +4,11 @@
  * A Field at a glance (field-model.ts FieldSummary): the Library's Field
  * pop-up (a tap on a Field tile) and the head of the Field page.
  *
- *   Level      L7, the meter to L8 (fieldLevelRaw's fraction), its tier and the next one,
+ *   Level      L7, the meter to L8 (its Topics' levels and their own way on), its tier and the next one,
  *              the 7-day change, and the last drop ("Fell from L8 on 12 Oct")
- *   Memory     the share remembered (mean forgetting.ts retention) and how many are fading
+ *   Memory     the mean chance of recall now (forgetting.ts recall) and how many are fading
  *   Trains     its top attributes (effectiveFieldComposition), name, bar, percent
- *   Record     ideas, mastered, the best Domain, the Boss, the streak, this week's quota;
+ *   Record     ideas, mastered, the best Topic, the Boss, the streak, this week's quota;
  *              a Field in maintenance says what that switches off
  *
  * The pop-up's footer keeps the tile's old tap ("Filter the list") beside
@@ -23,7 +23,7 @@ import {
   fadingText,
   nextTierText,
   quotaText,
-  rememberedText,
+  recallText,
   showsDropLine,
   streakText,
   weekDeltaText,
@@ -64,10 +64,10 @@ export function FieldSummaryView({ summary: s, now, headingLevel = "h3" }: { sum
           Memory
         </H>
         <div className="fld-row">
-          <b>{rememberedText(s.health)}</b>
+          <b>{recallText(s.health)}</b>
           {s.health.ideas > 0 && <span className="t-meta">{fadingText(s.health)}</span>}
         </div>
-        {s.health.remembered !== null && <Meter value={s.health.remembered} thin label={`${rememberedText(s.health)}: the mean chance of recall across ${plural(s.health.ideas, "idea")}`} />}
+        {s.health.recall !== null && <Meter value={s.health.recall} thin label={`${recallText(s.health)}: the mean chance of recall today across ${plural(s.health.ideas, "idea")}`} />}
       </section>
 
       {s.attributes.length > 0 && (
@@ -101,7 +101,7 @@ export function FieldSummaryView({ summary: s, now, headingLevel = "h3" }: { sum
             <dd className="num">{s.health.mastered.toLocaleString("en-GB")}</dd>
           </div>
           <div>
-            <dt>Best Domain</dt>
+            <dt>Best topic</dt>
             <dd>{s.bestDomain ? `${s.bestDomain.name} · L${s.bestDomain.level}` : "None yet"}</dd>
           </div>
           <div>

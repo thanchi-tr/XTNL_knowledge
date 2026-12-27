@@ -5,8 +5,7 @@
  * ("Nice.", "Sharp."). It now states something that is true about this
  * recall, read from the Idea's own history in the life ledger: how long it
  * had been, whether that is the longest gap yet, whether it clears an
- * earlier miss, whether it rescued an overdue card, how close it is to
- * mastery. Nothing here is random: the same history and the same answer
+ * earlier miss, whether it was remembered late, how close it is to mastery. Nothing here is random: the same history and the same answer
  * always produce the same sentence.
  *
  * Pure. The server action reads the rows (src/app/review/review-data.ts)
@@ -14,7 +13,7 @@
  * for the recap. scripts/review-check.ts covers every branch.
  */
 import { daysBetween, type DayKey } from "./life-day";
-import { MASTERY_LEVEL, cleanRecallsTo } from "./xp";
+import { MASTERY_LEVEL, cleanRecallsTo, type RiseKind } from "./xp";
 import { levelLossPoints } from "./forgetting";
 
 /** "2.4" or "31": points to one decimal, whole when whole. */
@@ -33,7 +32,7 @@ export const REVIEW_QUEST_CARDS = 15;
  * The quest's target for today. The uncapped figure is exactly the Today
  * board's (today-board.ts questOf): fixed at the day's first open
  * (DAY_OPEN), or reviews + due before that row exists. Capped at
- * REVIEW_QUEST_CARDS.
+ * REVIEW_QUEST_CARDS. "Reviews" are distinct cards (recall-score.ts).
  */
 export function questTargetOf(dayOpenQty: number | null, reviewsToday: number, dueNow: number): number {
   const uncapped = Math.max(0, Math.round(dayOpenQty ?? reviewsToday + dueNow));
@@ -119,8 +118,9 @@ export function gapsOf(history: readonly HistoryEntry[]): number[] {
 export type TrueFactKind =
   | "mastered"
   | "relearned"
+  | "recover"
   | "clean-after-miss"
-  | "rescued"
+  | "late"
   | "gap"
   | "first"
   | "level"
@@ -178,6 +178,8 @@ export interface FactInput {
   intervalDays: number | null;
   /** A right answer after a miss in the card's due cycle (srs.ts ReviewRise kind 'relearned'): level held, back soon. */
   relearned?: boolean;
+  /** How a right answer moved the level (srs.ts ReviewRise.kind): 'recover' and 'late' held it, and say why. */
+  rise?: RiseKind;
   /** For a relearn: the interval its level would usually schedule at its ease, to say how much sooner it comes back. */
   usualIntervalDays?: number | null;
   miss?: MissOutcome;
@@ -214,10 +216,25 @@ export function relearnedHeadline(intervalDays: number | null): string {
   return n === 1 ? "Relearned — back tomorrow" : `Relearned — back in ${daysText(n)}`;
 }
 
-/** "spacing 1.00× → 0.85×": how the day's lapse tightened the card's spacing (xp.ts ease). */
-export function spacingChangeText(ease: EaseChange | undefined): string | null {
-  if (!ease || !Number.isFinite(ease.before) || !Number.isFinite(ease.after) || Math.abs(ease.before - ease.after) < 0.005) return null;
-  return `spacing ${ease.before.toFixed(2)}× → ${ease.after.toFixed(2)}×`;
+const timesText = (n: number): string => (n <= 1 ? "once" : n === 2 ? "twice in a row" : `${n} times in a row`);
+
+/** "Missed once. Miss it again next time and it drops to level 5": what a strike means for the card, in full. */
+export function strikeText(strike: number, limit: number, level: number): string {
+  const missed = `Missed ${timesText(strike)}`;
+  if (level <= 1) return `${missed}. It stays at level 1`;
+  const left = Math.max(1, limit - strike);
+  const drop = `it drops to level ${level - 1}`;
+  return left === 1 ? `${missed}. Miss it again next time and ${drop}` : `${missed}. Miss it ${left} more times in a row and ${drop}`;
+}
+
+/** "Dropped from level 6 to 5": a miss that cost a level. */
+export function dropText(from: number, to: number): string {
+  return to < from ? `Dropped from level ${from} to ${to}` : `Level ${to} held`;
+}
+
+/** "Remembered, 3 days late": a right answer past its day (without the figure when it isn't known). */
+export function lateText(days: number): string {
+  return days >= 1 ? `Remembered, ${daysText(days)} late` : "Remembered late";
 }
 
 const join = (parts: (string | null | false | undefined)[]) => parts.filter(Boolean).join(" · ");
@@ -251,24 +268,11 @@ export function trueFactOf(input: FactInput): TrueFact {
       return { ...base, kind: "retry", headline: "Not yet", detail: "Counted once a day: this try changes nothing" };
     }
     if (m.kind === "degraded") {
-      return {
-        ...base,
-        kind: "degraded",
-        headline: "Not yet",
-        detail: capitalise(
-          join([
-            `level ${m.levelBefore} → ${m.levelAfter}`,
-            m.levelAfter < m.levelBefore ? `the Domain gives back the ${fmtPoints(levelLossPoints(m.levelBefore))} points that level earned` : null,
-            spacingChangeText(m.ease),
-            m.levelAfter < m.levelBefore ? null : "nothing else is taken",
-          ])
-        ),
-      };
+      const lost = m.levelAfter < m.levelBefore ? `. Its Topic gives back the ${fmtPoints(levelLossPoints(m.levelBefore))} points that level earned` : "";
+      return { ...base, kind: "degraded", headline: "Not yet", detail: `${dropText(m.levelBefore, m.levelAfter)}${lost}` };
     }
-    if (m.kind === "shielded") {
-      return { ...base, kind: "shielded", headline: "Not yet", detail: join([`${m.skillName} held level ${m.level}`, spacingChangeText(m.ease), "nothing else is taken"]) };
-    }
-    return { ...base, kind: "strike", headline: "Not yet", detail: capitalise(join([`strike ${m.strike} of ${m.limit}`, spacingChangeText(m.ease), "nothing else is taken"])) };
+    if (m.kind === "shielded") return { ...base, kind: "shielded", headline: "Not yet", detail: `${m.skillName} held level ${m.level}` };
+    return { ...base, kind: "strike", headline: "Not yet", detail: strikeText(m.strike, m.limit, input.levelBefore) };
   }
 
   const gapText = gapDays != null && last ? (gapDays === 0 ? "recalled again today" : `recalled after ${daysText(gapDays)}`) : null;
@@ -290,6 +294,14 @@ export function trueFactOf(input: FactInput): TrueFact {
   if (input.mastered) {
     return { ...base, kind: "mastered", headline: `Mastered · level ${MASTERY_LEVEL} of ${MASTERY_LEVEL}`, detail: capitalise(join([gapText, next])) };
   }
+  // Clean, but its spacing was cut by an earlier miss: the interval grows back first, then the level.
+  if (input.rise === "recover") {
+    return { ...base, kind: "recover", headline: "Right again. Its spacing is growing back", detail: capitalise(join([`Level ${input.levelBefore} held`, next])) };
+  }
+  // The levels the nightly job took are back; it rises no further this time.
+  if (input.rise === "late") {
+    return { ...base, kind: "late", headline: `${lateText(overdueDays)}. Level held`, detail: capitalise(join([`Level ${input.levelBefore}`, gapText, next])) };
+  }
   if (last && last.mark === "miss") {
     return {
       ...base,
@@ -300,7 +312,7 @@ export function trueFactOf(input: FactInput): TrueFact {
     };
   }
   if (overdueDays >= 1) {
-    return { ...base, kind: "rescued", headline: `Rescued, ${daysText(overdueDays)} overdue`, detail: capitalise(join([gapText, nearMastery, next])) };
+    return { ...base, kind: "late", headline: lateText(overdueDays), detail: capitalise(join([gapText, nearMastery, next])) };
   }
   if (last && gapDays != null) {
     if (gapDays === 0) return { ...base, kind: "gap", headline: "Recalled again today", detail: capitalise(join([nearMastery, next])) };
@@ -377,8 +389,8 @@ export function sessionFactsOf(cards: readonly SessionCardFact[]): FactLine[] {
     });
   }
 
-  const rescued = passed.filter((c) => c.fact.overdueDays >= 1).length;
-  if (rescued > 0) out.push({ before: "Rescued ", strong: `${rescued} overdue`, after: rescued === 1 ? " card; it is back on schedule." : " cards; they are back on schedule." });
+  const late = passed.filter((c) => c.fact.overdueDays >= 1).length;
+  if (late > 0) out.push({ before: "Remembered ", strong: `${late} late card${late === 1 ? "" : "s"}`, after: late === 1 ? "; it is back on schedule." : "; they are back on schedule." });
 
   const cleared = passed.filter((c) => c.fact.clearedMissDay != null).length;
   if (cleared > 0) out.push({ before: "Cleared ", strong: `${cleared} earlier miss${cleared === 1 ? "" : "es"}`, after: " with a right answer." });

@@ -90,7 +90,7 @@ check("formats: the written-prompt formats take variants; cloze, multiple choice
   const edit = ideas.slice(ideas.indexOf("export async function editIdea"), ideas.indexOf("export async function ideaHistory"));
   check("edit: the idea editor changes them too, saved against the edited question (idea-edit-check has the rest)", /saveVariantsCore\(existing\.id, input\.variants, promptOfQuestion\(questionType, question\)\)/.test(edit) && !/embedText\([^)]*variants|estimateDifficulty\([^)]*variants/.test(edit));
   const page = read("src/app/review/page.tsx");
-  check("review: each due card's wording is picked after the cards are built (the answer never enters the map)", /const fields: WorkspaceField\[\] = dueFields\.map\(\(f\) => \(\{ \.\.\.f, cards: f\.cards\.map\(\(c\) => pickCardWording\(c, variants\.get\(c\.id\), displayQuestion\)\) \}\)\);/.test(page));
+  check("review: each due card's wording is picked after the cards are built (the answer never enters the map)", /const card = pickCardWording\(c, variants\.get\(c\.id\), displayQuestion\);/.test(page) && /const fields: WorkspaceField\[\] = dueFields\.map\(\(f\) => \(\{ \.\.\.f, cards: f\.cards\.map\(asked\) \}\)\);/.test(page) && /const retries = missed\.map\(asked\);/.test(page));
   check("bosses: an encounter's cards are worded the same way", /pickCardWording\(c, variants\.get\(c\.id\), displayQuestion\)/.test(read("src/app/actions/bosses.ts")));
   check("grading: unchanged, it reads the answer only", !/variant/i.test(read("src/app/actions/review.ts")));
   const sql = read("prisma/migrations/20261215000000_idea_question_variants/migration.sql").replace(/--.*$/gm, "");

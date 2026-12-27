@@ -16,11 +16,12 @@
  * 2. Notes become cards. A note is an open IDEA_DRAFT row; saving one never
  *    calls a model. Later, once it is NOTE_SETTLE_MS old (so the capture
  *    toast's Undo and Edit always act on a plain note), sweepNotes files it:
- *    planNote (note-card.ts) picks the front, the user's words are the back,
+ *    planNote (note-card.ts) picks the front, the user's words are the back
+ *    (a note of 2 to 4 words is a subject: the same call writes both sides),
  *    and ideas.ts writes the card under the note's own id, archiving the note
  *    in the same transaction. So filing twice, or from two tabs, makes one
  *    card. A near-duplicate is attached to the card it matches. A bare
- *    question, link or very short note waits. A failed model call writes
+ *    question, link or single word waits. A failed model call writes
  *    nothing: the note stays, and the sweep stops and tries it last next time. [Make a card] files one note at
  *    once, switch or no switch: the tap is the consent.
  *
@@ -67,6 +68,14 @@ export const SYNTH_FAILED: IdeaActionError = {
   status: "error",
   message: "Couldn't reach the service that writes the question. Your note is still here. Try again in a minute.",
 };
+
+/** The model answered, but with no usable fact for these few words. */
+export const NO_CARD: IdeaActionError = {
+  status: "error",
+  message: "No single fact fits these words. Add a few more, or write the answer yourself.",
+};
+/** After this many such replies a note is left to its owner, so its words are never paid for again and again. */
+export const NO_CARD_TRIES = 2;
 
 /** Enrich's synthesis failed: nothing was folded in. */
 export const ENRICH_FAILED: IdeaActionError = {
@@ -241,6 +250,7 @@ export async function runIdeaFiling(deps: FilingDeps, noteId: string): Promise<N
       front: plan.front,
       exactFront: plan.exactFront,
       createdAt: row.createdAt,
+      ...(plan.subject ? { subject: true } : {}),
     });
     if (res.status === "created") return { status: "card", ideaId: res.ideaId };
     if (res.status === "merged") return { status: "attached", ideaId: res.targetIdeaId };
@@ -347,7 +357,7 @@ async function notesToFile(userId: string, max: number, now: Date): Promise<stri
   while (ids.length < max) {
     const page: (NoteRow & { id: string })[] = await prisma.taskTemplate.findMany({
       // updatedAt too: a note renamed a minute ago is still being written.
-      where: { userId, kind: "IDEA_DRAFT", archivedAt: null, createdAt: settled, updatedAt: settled },
+      where: { userId, kind: "IDEA_DRAFT", archivedAt: null, createdAt: settled, updatedAt: settled, gradeAttempts: { lt: NO_CARD_TRIES } },
       orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
       take: SWEEP_PAGE,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -364,10 +374,12 @@ async function notesToFile(userId: string, max: number, now: Date): Promise<stri
  * Sends a note a model call failed on to the back of the queue (its
  * updatedAt is its place). A sweep stops at the first such failure, so a
  * note the model can never read would otherwise hold up every note after it.
+ * `counted`: the model answered with nothing usable (a note is never graded,
+ * so its gradeAttempts holds that count).
  */
-async function tryLast(userId: string, noteId: string): Promise<void> {
+async function tryLast(userId: string, noteId: string, counted = false): Promise<void> {
   const { prisma } = await import("./prisma");
-  await prisma.taskTemplate.updateMany({ where: { id: noteId, userId, kind: "IDEA_DRAFT", archivedAt: null }, data: { updatedAt: new Date() } });
+  await prisma.taskTemplate.updateMany({ where: { id: noteId, userId, kind: "IDEA_DRAFT", archivedAt: null }, data: { updatedAt: new Date(), ...(counted ? { gradeAttempts: { increment: 1 } } : {}) } });
 }
 
 /**
@@ -388,7 +400,8 @@ export async function sweepNotes(userId: string, opts: { max: number }): Promise
     const deps = await filingDeps(userId, log);
     const file = async (id: string) => {
       const res = await runIdeaFiling(deps, id);
-      if (isModelFailure(res)) await tryLast(userId, id).catch((err) => log(`note ${id} keeps its place: ${messageOf(err)}`));
+      const none = res.status === "error" && res.message === NO_CARD.message;
+      if (none || isModelFailure(res)) await tryLast(userId, id, none).catch((err) => log(`note ${id} keeps its place: ${messageOf(err)}`));
       return res;
     };
     return await runNoteSweep(ids, file, opts.max, log);

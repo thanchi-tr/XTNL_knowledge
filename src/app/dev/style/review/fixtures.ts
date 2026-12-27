@@ -17,7 +17,8 @@ import { addDays, type DayKey } from "@/lib/life-day";
 import { medallionMaterial } from "@/lib/materials";
 import { IDEA_MASTERY_POINTS, comboMasteryBonus, reviewMasteryFraction } from "@/lib/mastery";
 import { historyOf, trueFactOf, type HistoryRow } from "@/lib/review-facts";
-import { COMBO_CAP, EASE_DEFAULT, MASTERY_BONUS, MASTERY_LEVEL, comboMultiplier, domainLevelProgress, easeAfterClean, easeAfterLapse, ideaIntervalDays, relearnIntervalDays, reviewPayout, riseLine, riseStep } from "@/lib/xp";
+import type { RecallScore } from "@/lib/recall-score";
+import { COMBO_CAP, EASE_DEFAULT, MASTERY_BONUS, MASTERY_LEVEL, comboMultiplier, domainLevelProgress, riseEase, easeAfterLapse, ideaIntervalDays, heldIntervalDays, reviewPayout, riseLine, riseStep } from "@/lib/xp";
 import { formatAmount, formatNumber } from "@/components/ui/format";
 import { answerTextOf, type CardResult, type RunCard } from "@/components/workspace/review-model";
 import { backLinesOf, backNotesOf, backWhyOf, type BackOfCard } from "@/components/workspace/card-back";
@@ -33,9 +34,9 @@ const NOW = new Date("2026-10-01T08:41:00+10:00");
 const YIELD = 1.2;
 
 export const FX_CARDS: RunCard[] = [
-  { id: "fx-1", level: 1, questionType: "SHORT", question: "Expected value of a fair die", preview: "Expected value of a fair die", prompt: null, domainName: "Probability", fieldName: "Statistics", lastSeenDay: "2026-09-30", overdue: false },
+  { id: "fx-1", level: 1, questionType: "SHORT", question: "Expected value of a fair die", preview: "Expected value of a fair die", prompt: null, label: "Fair die average", domainName: "Probability", fieldName: "Statistics", lastSeenDay: "2026-09-30", overdue: false },
   { id: "fx-2", level: 4, questionType: "SHORT", question: "Bayes' rule, the basic form", preview: "Bayes' rule, the basic form", prompt: null, domainName: "Probability", fieldName: "Statistics", lastSeenDay: "2026-09-24", overdue: false },
-  { id: "fx-3", level: 2, questionType: "NUMERIC", question: JSON.stringify({ prompt: "Median of 3, 8, 10, 15", unit: null }), preview: "Median of 3, 8, 10, 15", prompt: null, domainName: "Descriptive statistics", fieldName: "Statistics", lastSeenDay: "2026-09-29", overdue: false },
+  { id: "fx-3", level: 2, questionType: "NUMERIC", question: JSON.stringify({ prompt: "Median of 3, 8, 10, 15", unit: null }), preview: "Median of 3, 8, 10, 15", prompt: null, label: "Median of four", domainName: "Descriptive statistics", fieldName: "Statistics", lastSeenDay: "2026-09-29", overdue: false },
   {
     id: "fx-4",
     level: 6,
@@ -169,7 +170,7 @@ function history(rows: [DayKey, string, string | null][]): HistoryRow[] {
 
 /**
  * A passed review, priced and described by the real functions. `relearn`: a right retry after the day's lapse (the
- * card at its lapsed ease, level held, back at the relearn interval).
+ * card at its lapsed ease, level held, back in a few days).
  */
 function pass(card: RunCard, combo: number, hist: HistoryRow[], opts: { domainLevelAfter?: number; interval: number; relearn?: { ease: number } } = { interval: 1 }): SubmitReviewResult {
   const d = DOMAINS[card.domainName];
@@ -192,6 +193,7 @@ function pass(card: RunCard, combo: number, hist: HistoryRow[], opts: { domainLe
       domainLeveledUp: domainAfter > levelBefore,
       newDomainLevel: domainAfter,
       pointsAwarded: payout.total,
+      pointsRefunded: 0,
       payout,
       mastered,
       // The style fixture's passes are clean rises (a clean recall already in hand from L8 up), or a relearn: xp.ts riseStep.
@@ -204,8 +206,8 @@ function pass(card: RunCard, combo: number, hist: HistoryRow[], opts: { domainLe
           cleanStreak: step.cleanStreak,
           cleanNeeded: step.cleanNeeded,
           nextLevel: newLevel + 1,
-          line: riseLine(step),
-          ease: { before, after: relearn ? before : easeAfterClean(before) },
+          line: riseLine(step, relearn ? before : riseEase(step, before)),
+          ease: { before, after: relearn ? before : riseEase(step, before) },
         };
       })(),
       masteryMinted: reviewMasteryFraction(card.level) * comboMasteryBonus(combo) + (mastered ? IDEA_MASTERY_POINTS : 0),
@@ -237,7 +239,7 @@ function pass(card: RunCard, combo: number, hist: HistoryRow[], opts: { domainLe
       overdueDays: 0,
       intervalDays: opts.interval,
       relearned: relearn != null,
-      usualIntervalDays: relearn ? ideaIntervalDays(card.level, relearn.ease, { jitter: false }) : null,
+      usualIntervalDays: relearn ? ideaIntervalDays(card.level, EASE_DEFAULT, { jitter: false }) : null,
     }),
     quest: { done: 0, target: 15 },
     streakSecured: false,
@@ -248,7 +250,7 @@ function pass(card: RunCard, combo: number, hist: HistoryRow[], opts: { domainLe
 
 /** The day's lapse (a first miss): strike 1 of 2, the spacing tightened (xp.ts easeAfterLapse). */
 function miss(card: RunCard, combo: number, hist: HistoryRow[], shown: { expected: string; explanation: string } | null = null): SubmitReviewResult {
-  const ease = { before: EASE_DEFAULT, after: easeAfterLapse(EASE_DEFAULT) };
+  const ease = { before: EASE_DEFAULT, after: easeAfterLapse(card.level, EASE_DEFAULT) };
   return {
     correct: false,
     outcome: { outcome: "strike", failedAttempts: 1, strikeLimit: 2, nextCombo: 0, nextDue: new Date(NOW.getTime() + 86_400_000).toISOString(), ease },
@@ -282,13 +284,15 @@ export interface ReviewFixtureData {
   cards: RunCard[];
   /** The reveal-and-rate run (?state=front, back, undo) and its answer sides. */
   recall: { cards: RunCard[]; backs: BackOfCard[] };
-  /** The run's queue: the six cards, then card 6 again (missed, it comes back at the end: review-model queueAfterAnswer). */
+  /** The run's queue: the six cards, then card 6 again (missed, it comes back at the end: review-model lineAfter). */
   queue: RunCard[];
   /** Six first answers (card 6 missed), then card 6's right retry (relearned). */
   results: CardResult[];
   /** The Seal L3's detectors would return for card 5 (Probability → level 7). */
   seal: CelebrationEvent;
   questStart: { done: number; target: number };
+  /** The day's score before the run: 8 of 9 today, 88% over 30 days. */
+  recallStart: RecallScore;
   bosses: BossState[];
   boss: { fieldId: string; name: string; need: number; total: number };
   bossVictory: Exclude<BossResolution, { outcome: "rejected" }>;
@@ -352,10 +356,10 @@ export function reviewFixtures(missType: "CLOZE" | "FORMULA" | null = null): Rev
     { domainLevelAfter: 7, interval: 50 }
   );
   const r6 = miss(c6, 5, history([["2026-09-25", "REVIEW", "advanced"]]), typed && missType && { expected: displayAnswer(missType, typed.stored), explanation: typed.explanation });
-  // Card 6 comes back at the end and is right: relearned at its lapsed ease, level held, back at the relearn interval.
-  const lapsedEase = easeAfterLapse(EASE_DEFAULT);
+  // Card 6 comes back at the end and is right: relearned at its lapsed ease, level held, back in a few days.
+  const lapsedEase = easeAfterLapse(c6.level, EASE_DEFAULT);
   const r7 = pass(c6, 0, history([["2026-09-25", "REVIEW", "advanced"], [FX_TODAY, "REVIEW", "strike · L3"]]), {
-    interval: relearnIntervalDays(c6.level, 1, lapsedEase),
+    interval: heldIntervalDays(c6.level, 1, lapsedEase),
     relearn: { ease: lapsedEase },
   });
 
@@ -383,9 +387,9 @@ export function reviewFixtures(missType: "CLOZE" | "FORMULA" | null = null): Rev
   r5.celebrations = [seal];
 
   let done = 9;
-  const queue: RunCard[] = [c1, c2, c3, c4, c5, c6, c6];
+  const queue: RunCard[] = [c1, c2, c3, c4, c5, c6, { ...c6, retry: true }];
   const results: CardResult[] = [r1, r2, r3, r4, r5, r6, r7].map((result, i) => {
-    done += 1;
+    if (!queue[i].retry) done += 1;
     result.quest = { done, target: 15 };
     return { card: queue[i], result, answer: i === 5 ? (typed && missType ? answerTextOf(missType, typed.given) : "Mean") : FX_ANSWERS[queue[i].id] };
   });
@@ -466,6 +470,7 @@ export function reviewFixtures(missType: "CLOZE" | "FORMULA" | null = null): Rev
     results,
     seal,
     questStart: { done: 9, target: 15 },
+    recallStart: { today: { right: 8, cards: 9 }, month: { right: 264, cards: 300 } },
     bosses,
     boss: { fieldId, name: bossFor(fieldId, tier).name, need: bossNeedCorrect(tier, total), total },
     bossVictory,
@@ -494,8 +499,8 @@ export function reviewFixtures(missType: "CLOZE" | "FORMULA" | null = null): Rev
       },
     },
     recent: [
-      { id: "fx-4", title: "Coin tosses, exactly k heads", domainName: "Combinatorics", nextLabel: "next in 26 days", level: 7, mastered: false },
-      { id: "fx-9", title: "Law of large numbers, weak form", domainName: "Probability", nextLabel: "next in 160 days", level: 12, mastered: true },
+      { id: "fx-4", title: "Coin toss counts", ask: "What is the chance of exactly k heads in n tosses?", domainName: "Combinatorics", nextLabel: "next in 26 days", level: 7, mastered: false },
+      { id: "fx-9", title: "Law of large numbers", ask: "What does the average of many draws settle on?", domainName: "Probability", nextLabel: "next in 160 days", level: 12, mastered: true },
     ],
   };
 }

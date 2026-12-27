@@ -145,7 +145,9 @@ export interface ReviewPayout {
   comboCap: number;
   /** Loadout, boons and debuffs, folded (ActiveModifiers.reviewYieldMultiplier). */
   yieldMultiplier: number;
-  /** base × combo × yield: what the review itself paid. */
+  /** The share of the price this answer earned: 1, or RELEARN_PAY_SHARE while a missed card is relearned and rebuilt. */
+  share: number;
+  /** base × combo × yield × share: what the review itself paid. */
   review: number;
   /** The mastery lump on the transition to MASTERY_LEVEL (0 otherwise). */
   masteryBonus: number;
@@ -158,17 +160,19 @@ export function reviewPayout(
   combo = 0,
   comboCap = COMBO_CAP,
   yieldMultiplier = 1,
-  masteryBonus = 0
+  masteryBonus = 0,
+  share = 1
 ): ReviewPayout {
   const base = reviewLevelBase(ideaLevel);
   const mult = comboMultiplier(combo, comboCap);
-  const review = base * mult * yieldMultiplier;
+  const review = base * mult * yieldMultiplier * share;
   return {
     base,
     combo,
     comboMultiplier: mult,
     comboCap,
     yieldMultiplier,
+    share,
     review,
     masteryBonus,
     total: review + masteryBonus,
@@ -284,57 +288,48 @@ export function baseIntervalDays(level: number): number {
   return BASE_INTERVAL_DAYS[Math.min(MAX_LEVEL, Math.max(1, level))];
 }
 
-// ── Ease: each idea's own spacing (2026-10-14, migration 20261226000000_idea_ease) ──
+// ── Ease: how strong this idea's memory is, against its level (2026-10-14; the forgetting curve since 2026-12-28) ──
 //
-// The ladder above is the BASELINE: the interval an average idea is scheduled at, level by level. Each idea carries
-// its own EASE (Idea.ease, 1 = the baseline) that scales it:
+// The curve is Ebbinghaus: R(t) = 0.9^(t ÷ S), the chance of recall t days after the last review. S is the days the
+// idea is remembered at DESIGN_RETENTION (90%), and it is stored as the idea's EASE against its level's interval:
 //
-//   I = baseline(level) × ease            (× INTERVAL_DILATION, and × [0.75, 1.25] at levels 5–8 as before)
+//   S = baseline(level) × ease            (the interval is S, × INTERVAL_DILATION, and × [0.75, 1.25] at levels 5–8)
 //
-// and the memory model is the Ebbinghaus forgetting curve R(t) = e^(−t/S) with the stability S chosen so recall is
-// DESIGN_RETENTION (90%) on the day the idea falls due: S = I ÷ ln(1/0.9) (forgetting.ts). Ease is learnt from the
-// idea's own recalls:
+// So the ladder is the schedule of an idea always recalled on its day (ease 1), and every answer moves S by what it
+// proved (docs/second-brain/review-rework-2026-12-28.md):
 //
-//   clean recall      ease × EASE_CLEAN_GAIN (1.02), up to EASE_MAX (1.8)
-//   … and late        × min(EASE_LATE_CREDIT_MAX (1.2), √(e ÷ I)) more when it was recalled e days after the last
-//                     review against a scheduled I (e > I): surviving past the schedule is evidence of a longer memory
-//   the day's lapse   ease × EASE_LAPSE_FACTOR (0.85), down to EASE_MIN (0.6): the first miss of a life day only
-//   a relearn         nothing more (the lapse already counted)
-//
-// So an idea you keep recalling spaces itself out (up to 1.8× the ladder) and one you keep missing comes back sooner
-// (down to 0.6×); a new idea starts on the ladder. The library prints it ("Spacing 1.3× — you recall this one well").
+//   clean, on the day   S goes to the next level's; ease × EASE_CLEAN_GAIN, up to EASE_ON_TIME_MAX
+//   clean and late      the less likely the recall was, the more S grows: S × (1 + (ratio − 1) × recallGain(R))
+//   the day's lapse     S falls to a few days, at any level (lapseStabilityDays), once in a due cycle
+//   a relearn           nothing more: it comes back after that short S
+//   rebuilding          while ease < EASE_REBUILT a clean recall multiplies S by REBUILD_GROWTH and holds the level
 
 /** A new idea's ease: the baseline ladder. */
 export const EASE_DEFAULT = 1;
-/** The tightest an idea's spacing gets: 0.6 × the ladder. */
-export const EASE_MIN = 0.6;
-/** The widest an idea's spacing gets: 1.8 × the ladder. */
-export const EASE_MAX = 1.8;
-/**
- * A clean recall widens the spacing by this factor. Calibrated to the retention target, not picked: an idea recalled
- * at exactly the design retention (9 clean recalls to every lapse) should keep its ease, so the gain balances the
- * lapse: 0.9·ln g + 0.1·ln 0.85 = 0, g = 0.85^(−1/9) = 1.018, rounded to 1.02 (1.02⁹ × 0.85 = 1.016). The ease then
- * settles where the idea is recalled about 89% of the time on its due day. A gain of 1.05 would settle it at about
- * 77% (every idea drifting to EASE_MAX and missed more), and take a perfectly kept idea to mastery in 2.9 years
- * instead of 2.2 (636 days on the baseline ladder): scripts/balance-horizon.ts prints the walks.
- */
+/** The least an ease can be: one day against the top level's interval. */
+export const EASE_MIN = 1 / 2850;
+/** The widest an idea's spacing gets: 4 × the ladder, reached only by recalling it very late. */
+export const EASE_MAX = 4;
+/** The widest it gets from recalls on their day. Above it, each rise on its day takes EASE_WIDE_DECAY back. */
+export const EASE_ON_TIME_MAX = 1.8;
+export const EASE_WIDE_DECAY = 0.9;
+/** A clean recall widens the spacing by this factor, up to EASE_ON_TIME_MAX. */
 export const EASE_CLEAN_GAIN = 1.02;
-/** The most a late clean recall adds on top of the gain (√(e/I), capped). */
-export const EASE_LATE_CREDIT_MAX = 1.2;
-/** The day's lapse (its first miss) tightens the spacing by this factor. */
-export const EASE_LAPSE_FACTOR = 0.85;
-/** A relearned idea (right on a retry after a miss) comes back after this share of its eased interval, at least a day. */
+/** Under this ease the idea is still being rebuilt after a miss: a clean recall holds the level. */
+export const EASE_REBUILT = 0.7;
+/** While rebuilding, a clean recall on its day multiplies the interval by this, never past the level's own. */
+export const REBUILD_GROWTH = 3;
+/** After a miss the idea comes back after at most this share of its interval, at least a day. */
 export const RELEARN_INTERVAL_SHARE = 0.3;
+/** What an answer earns of its price while a missed idea is relearned and rebuilt, so that a miss never pays more than recalling it that day. */
+export const RELEARN_PAY_SHARE = 0.3;
+/** The step a card at MAX_LEVEL grows by, having no next level to take it from. */
+const TOP_RATIO = 1.45;
 
 /** An ease held to [EASE_MIN, EASE_MAX]; anything not finite reads as the baseline. */
 export function clampEase(ease: number | null | undefined): number {
   const e = typeof ease === "number" && Number.isFinite(ease) ? ease : EASE_DEFAULT;
   return Math.min(EASE_MAX, Math.max(EASE_MIN, e));
-}
-
-/** The late credit for a clean recall `ratio` = elapsed ÷ scheduled: √ratio capped at EASE_LATE_CREDIT_MAX, 1 when on time or early. */
-export function lateCredit(ratio: number): number {
-  return Number.isFinite(ratio) && ratio > 1 ? Math.min(EASE_LATE_CREDIT_MAX, Math.sqrt(ratio)) : 1;
 }
 
 /** elapsed ÷ scheduled for a recall `overdueDays` life days past a `scheduledDays` interval (1 when on time). */
@@ -343,14 +338,25 @@ export function lateRatioOf(scheduledDays: number, overdueDays: number): number 
   return (scheduledDays + Math.max(0, Number.isFinite(overdueDays) ? overdueDays : 0)) / scheduledDays;
 }
 
-/** The ease after a clean recall: × EASE_CLEAN_GAIN × lateCredit(lateRatio), held to [EASE_MIN, EASE_MAX]. */
-export function easeAfterClean(ease: number, lateRatio = 1): number {
-  return clampEase(clampEase(ease) * EASE_CLEAN_GAIN * lateCredit(lateRatio));
+/**
+ * How much more a recall taught than one on its day (1): the lower the chance of recall had fallen, the more. R is
+ * 0.9^lateRatio; the gain is (e^(1.02(1−R)) − 1) ÷ (e^0.102 − 1). Twice the interval gives 2, four times 3.9, and it
+ * never passes 16.5. An early recall reads as on its day.
+ */
+export function recallGain(lateRatio: number): number {
+  const ratio = Number.isFinite(lateRatio) ? Math.max(1, lateRatio) : 1;
+  return ratio === 1 ? 1 : (Math.exp(1.02 * (1 - Math.pow(0.9, ratio))) - 1) / (Math.exp(0.102) - 1);
 }
 
-/** The ease after the day's lapse (its first miss): × EASE_LAPSE_FACTOR, held to [EASE_MIN, EASE_MAX]. */
-export function easeAfterLapse(ease: number): number {
-  return clampEase(clampEase(ease) * EASE_LAPSE_FACTOR);
+/** The days a card is remembered after a miss, from the days it was before: S 7 → 2, 26 → 3, 160 → 7, 2850 → 20. */
+export function lapseStabilityDays(stabilityDays: number): number {
+  const s = Math.max(1, stabilityDays);
+  return Math.max(1, Math.min(RELEARN_INTERVAL_SHARE * s, 2 * (Math.pow(s + 1, 0.3) - 1)));
+}
+
+/** The ease the day's lapse leaves, at the level it leaves (a degrade's is one lower). */
+export function easeAfterLapse(level: number, ease: number, levelAfter = level): number {
+  return clampEase(lapseStabilityDays(easedBaseDays(level, ease)) / baseIntervalDays(levelAfter));
 }
 
 /** The eased interval before rounding: baseline(level) × ease. The forgetting curve reads it (forgetting.ts). */
@@ -368,14 +374,14 @@ export function ideaIntervalDays(level: number, ease = EASE_DEFAULT, opts: { mul
   const base = BASE_INTERVAL_DAYS[clamped] * clampEase(ease);
   const multiplier = opts.multiplier ?? 1;
   if (clamped >= 5 && clamped <= 8 && opts.jitter !== false) {
-    return Math.round(base * (0.75 + Math.random() * 0.5) * multiplier); // Stochastic tier
+    return Math.max(1, Math.round(base * (0.75 + Math.random() * 0.5) * multiplier)); // Stochastic tier
   }
-  return Math.round(base * multiplier); // Linear and Staggered tiers: deterministic
+  return Math.max(1, Math.round(base * multiplier)); // Linear and Staggered tiers: deterministic
 }
 
-/** A relearned idea's interval: max(1, round(RELEARN_INTERVAL_SHARE × baseline(level) × ease × multiplier)) — tomorrow at low levels, sooner than usual at high ones. */
-export function relearnIntervalDays(level: number, multiplier = 1, ease = EASE_DEFAULT): number {
-  return Math.max(1, Math.round(RELEARN_INTERVAL_SHARE * baseIntervalDays(level) * clampEase(ease) * multiplier));
+/** A held level's interval, with no draw: what a relearned, rebuilding or confirming idea comes back after. */
+export function heldIntervalDays(level: number, multiplier = 1, ease = EASE_DEFAULT): number {
+  return ideaIntervalDays(level, ease, { multiplier, jitter: false });
 }
 
 // ── Rising: a level is earned by clean recalls ─────────────────────────────
@@ -385,34 +391,30 @@ export function relearnIntervalDays(level: number, multiplier = 1, ease = EASE_D
 // level. A right answer after a miss in the cycle RELEARNS the idea: it is paid as a review, keeps the level and comes
 // back soon (relearnIntervalDays). Idea.failedAttempts counts lapsed cycles in a row (a clean recall clears it).
 //
+// A missed idea is then REBUILT: until its spacing is back near its level's (ease ≥ EASE_REBUILT) a clean recall grows
+// the interval and holds the level.
+//
 // From CLEAN_PAIR_FROM up (and the whole post-mastery ladder) a level needs
 // CLEAN_RECALLS_TO_RISE clean recalls in a row (Idea.cleanStreak counts them):
-// the first holds the level and comes back after CONFIRM_INTERVAL_SHARE of the
-// level's eased interval, the second raises it. Below it one clean recall is enough.
+// the first holds the level and comes back after the level's whole interval again, the second raises it. Below it one
+// clean recall is enough. A clean recall so late that levels had been taken gives them back and rises no further (LATE).
 
 /** From this level a rise needs two clean recalls in a row. */
 export const CLEAN_PAIR_FROM = 8;
 /** Clean recalls in a row a level from CLEAN_PAIR_FROM up needs. */
 export const CLEAN_RECALLS_TO_RISE = 2;
-/** The confirming review comes back after this share of the held level's interval. */
-export const CONFIRM_INTERVAL_SHARE = 0.5;
-
 /** Clean recalls in a row that raise a card at `level`: 1 below CLEAN_PAIR_FROM, 2 from it up. */
 export function cleanRecallsNeeded(level: number): 1 | 2 {
   return Math.floor(level) >= CLEAN_PAIR_FROM ? 2 : 1;
 }
 
-/** The confirming review's interval: CONFIRM_INTERVAL_SHARE of the level's eased interval (× INTERVAL_DILATION), at least a day. */
-export function confirmIntervalDays(level: number, multiplier = 1, ease = EASE_DEFAULT): number {
-  return Math.max(1, Math.round(CONFIRM_INTERVAL_SHARE * baseIntervalDays(level) * clampEase(ease) * multiplier));
-}
-
 /**
  * What a right answer does to a card's level: "up" (+1, the streak back to 0), "confirm" (the first of two clean
- * recalls: level held, streak 1, back at the confirm interval), "relearned" (right after a miss in this due cycle:
- * level held, streak 0, back at the relearn interval) or "top" (MAX_LEVEL: nothing above, back at its interval).
+ * recalls: level held, streak 1), "relearned" (right after a miss in this due cycle: level held, streak 0), "recover"
+ * (clean, its spacing still being rebuilt after a miss: level held), "late" (clean, after the nightly job had taken
+ * levels: they are given back and it rises no further this time) or "top" (MAX_LEVEL: nothing above).
  */
-export type RiseKind = "up" | "confirm" | "relearned" | "top";
+export type RiseKind = "up" | "confirm" | "relearned" | "recover" | "late" | "top";
 
 export interface RiseStep {
   kind: RiseKind;
@@ -429,78 +431,84 @@ export interface RiseStep {
 /**
  * A right answer's rise, from the card as it was answered (pure: applyReviewResult writes what this returns).
  * `cycleMissed` is Idea.cycleMissed: a miss in this due cycle makes the answer a relearn (clean = !cycleMissed).
+ * `late`: the nightly job had taken levels from it, which this answer gives back.
  */
-export function riseStep(level: number, cleanStreak: number, cycleMissed: boolean): RiseStep {
+export function riseStep(level: number, cleanStreak: number, cycleMissed: boolean, opts: { ease?: number | null; late?: boolean } = {}): RiseStep {
   const L = Math.min(MAX_LEVEL, Math.max(1, Math.floor(level)));
   const clean = !cycleMissed;
   const cleanNeeded = cleanRecallsNeeded(L);
   const base = { clean, levelBefore: L, cleanNeeded };
   if (!clean) return { ...base, kind: "relearned", levelAfter: L, cleanStreak: 0 };
-  if (L >= MAX_LEVEL) return { ...base, kind: "top", levelAfter: L, cleanStreak: 0 };
+  if (clampEase(opts.ease) < EASE_REBUILT) return { ...base, kind: "recover", levelAfter: L, cleanStreak: 0 };
   const streak = Math.max(0, Math.floor(cleanStreak)) + 1;
+  // A late recall still counts toward the pair, one short of the rise.
+  if (opts.late) return { ...base, kind: "late", levelAfter: L, cleanStreak: Math.min(streak, cleanNeeded - 1) };
+  if (L >= MAX_LEVEL) return { ...base, kind: "top", levelAfter: L, cleanStreak: 0 };
   if (streak >= cleanNeeded) return { ...base, kind: "up", levelAfter: L + 1, cleanStreak: 0 };
   return { ...base, kind: "confirm", levelAfter: L, cleanStreak: streak };
 }
 
-/** The ease a right answer leaves: a clean recall gains (easeAfterClean, with the late credit), a relearn changes nothing. */
+/** The ease a right answer leaves (the rules above EASE_DEFAULT), `lateRatio` being elapsed ÷ scheduled. */
 export function riseEase(step: RiseStep, ease: number, lateRatio = 1): number {
-  return step.clean ? easeAfterClean(ease, lateRatio) : clampEase(ease);
+  const e = clampEase(ease);
+  if (step.kind === "relearned") return e;
+  const gain = recallGain(lateRatio);
+  if (step.kind === "recover") return Math.min(1, e * (1 + (REBUILD_GROWTH - 1) * gain));
+  const L = step.levelBefore;
+  const ratio = L < MAX_LEVEL ? baseIntervalDays(L + 1) / baseIntervalDays(L) : TOP_RATIO;
+  // Against the interval it is now scheduled from: a rise has already grown by the ratio.
+  const grown = step.kind === "up" ? (e * (1 + (ratio - 1) * gain)) / ratio : e * (1 + (ratio - 1) * (gain - 1));
+  if (e < EASE_ON_TIME_MAX) return clampEase(gain === 1 ? Math.min(EASE_ON_TIME_MAX, grown * EASE_CLEAN_GAIN) : grown * EASE_CLEAN_GAIN);
+  return clampEase(gain === 1 && step.kind === "up" ? Math.max(EASE_ON_TIME_MAX, grown * EASE_WIDE_DECAY) : grown);
 }
 
-/**
- * The interval a rise schedules, at `ease` (the ease after it: riseEase): the new level's eased interval on "up" and
- * "top" (jittered at levels 5–8), the confirm interval on "confirm", the relearn interval on "relearned".
- */
+/** The interval a rise schedules, at `ease` (the ease after it: riseEase): drawn at levels 5–8 when the level rose. */
 export function riseIntervalDays(step: RiseStep, multiplier = 1, ease = EASE_DEFAULT): number {
-  if (step.kind === "confirm") return confirmIntervalDays(step.levelBefore, multiplier, ease);
-  if (step.kind === "relearned") return relearnIntervalDays(step.levelBefore, multiplier, ease);
-  return ideaIntervalDays(step.levelAfter, ease, { multiplier });
+  return step.kind === "up" ? ideaIntervalDays(step.levelAfter, ease, { multiplier }) : heldIntervalDays(step.levelAfter, multiplier, ease);
 }
 
-/** riseIntervalDays without the 5–8 jitter: the eased base interval (the pacing models and display). */
+/** riseIntervalDays without the 5–8 draw (the pacing models and display). */
 export function riseBaseIntervalDays(step: RiseStep, multiplier = 1, ease = EASE_DEFAULT): number {
-  if (step.kind === "confirm") return confirmIntervalDays(step.levelBefore, multiplier, ease);
-  if (step.kind === "relearned") return relearnIntervalDays(step.levelBefore, multiplier, ease);
-  return ideaIntervalDays(step.levelAfter, ease, { multiplier, jitter: false });
+  return heldIntervalDays(step.levelAfter, multiplier, ease);
 }
 
-/**
- * The interval a card was last scheduled at, as the late credit reads it: the confirm interval while a clean recall
- * is in hand from CLEAN_PAIR_FROM up, otherwise its level's eased interval (no jitter). A relearned card's shorter
- * interval reads as its level's, so its late credit is never more than it earned.
- */
-export function scheduledIntervalDays(level: number, cleanStreak: number, ease = EASE_DEFAULT, multiplier = 1): number {
-  if (cleanStreak > 0 && cleanRecallsNeeded(level) === 2) return confirmIntervalDays(level, multiplier, ease);
-  return Math.max(1, ideaIntervalDays(level, ease, { multiplier, jitter: false }));
+/** What a right answer earns of its price: all of it, or RELEARN_PAY_SHARE while a missed card is relearned and rebuilt. */
+export function payShareOf(kind: RiseKind): number {
+  return kind === "relearned" || kind === "recover" ? RELEARN_PAY_SHARE : 1;
 }
 
 /**
  * A clean recall on its due day, as the pacing models read it (balance-horizon, momentum-sim, leveling-check): the
- * step, the ease after it and the eased base interval it schedules (no jitter, no late credit).
+ * step, the ease after it and the interval it schedules (no draw, nothing late).
  */
 export function cleanRecallOnTime(level: number, cleanStreak: number, ease = EASE_DEFAULT, multiplier = 1): { step: RiseStep; ease: number; intervalDays: number } {
-  const step = riseStep(level, cleanStreak, false);
+  const step = riseStep(level, cleanStreak, false, { ease });
   const next = riseEase(step, ease);
   return { step, ease: next, intervalDays: riseBaseIntervalDays(step, multiplier, next) };
 }
 
-/** The result panel's line for a rise: why the level moved or held. */
-export function riseLine(step: RiseStep): string {
+/** The result panel's line for a rise: why the level moved or held. `ease`: the card's own after the answer. */
+export function riseLine(step: RiseStep, ease = EASE_DEFAULT): string {
   switch (step.kind) {
     case "up":
       return `Level up: L${step.levelAfter}`;
     case "confirm":
       return `${step.cleanStreak} of ${step.cleanNeeded} clean recalls for L${step.levelBefore + 1}`;
     case "relearned":
+      if (ease < EASE_REBUILT) return "Level held: relearned. Clean recalls grow its spacing back, then raise it";
       return step.cleanNeeded === 1
         ? "Level held: relearned this round — a clean recall next time raises it"
         : `Level held: relearned this round — ${step.cleanNeeded} clean recalls in a row raise it`;
+    case "recover":
+      return "Level held: its spacing is growing back after a miss";
+    case "late":
+      return "Level held: remembered, but late";
     case "top":
       return `Level held: L${step.levelBefore} is the top`;
   }
 }
 
-/** "1.3×": an ease as the library prints it (one decimal). */
+/** "1.3×": an ease as the library prints it (one decimal). Under EASE_REBUILT say it is being rebuilt instead. */
 export function easeText(ease: number): string {
   return `${(Math.round(clampEase(ease) * 10) / 10).toFixed(1)}×`;
 }
@@ -611,8 +619,24 @@ export interface DepthEntry {
  */
 export const DEPTH_GRACE = 1;
 
+/** A Domain is held by this many of its best Ideas (heldByFive). */
+export const HELD_BY_IDEAS = 5;
+
 /**
- * A Domain's level: earned points, capped by demonstrated depth.
+ * "Held by five" (2026-12-28): the highest level a Domain may read from its 5th-best live Idea, at least 1. Once five
+ * are mastered there is no cap, and with fewer than five the Domain stays at 1. So two Ideas never make a level 2,
+ * and a pile of new cards never outruns what is remembered. Only the best five count, so adding one never lowers it.
+ */
+export function heldByFive(ideaLevels: readonly (number | DepthEntry)[]): number {
+  const best = ideaLevels.map((e) => (typeof e === "number" ? e : e.level)).sort((a, b) => b - a);
+  const fifth = best[HELD_BY_IDEAS - 1] ?? 0;
+  return fifth >= MASTERY_LEVEL ? Number.POSITIVE_INFINITY : Math.max(1, Math.floor(fifth));
+}
+
+/**
+ * A Domain's level: earned points, capped by demonstrated depth and by its
+ * five best Ideas (heldByFive). With no live Idea it is 0, whatever points
+ * deleted or archived ones left behind.
  *
  * Both halves are necessary and neither is sufficient. Points without
  * recall is a reading list; recall without volume is a handful of cards
@@ -630,9 +654,10 @@ export const DEPTH_GRACE = 1;
  * time, and every caller that passes levels, is exactly what it was.
  */
 export function domainLevel(totalPoints: number, ideaLevels: readonly (number | DepthEntry)[]): number {
+  if (ideaLevels.length === 0) return 0;
   const byPoints = domainPointsLevel(retainedPoints(totalPoints, ideaLevels));
   const byDepth = DEPTH_GRACE + Math.floor(masteryDepth(ideaLevels));
-  return Math.min(byPoints, byDepth);
+  return Math.min(byPoints, byDepth, heldByFive(ideaLevels));
 }
 
 /**

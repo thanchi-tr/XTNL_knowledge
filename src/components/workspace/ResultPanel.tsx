@@ -18,8 +18,8 @@
  *
  * Miss: "Not yet", when it comes back ("The answer is below — it comes back
  * at the end of this session", review-model missLineOf), You chose / The
- * answer / why, what the day's lapse changed (the strike count, a lost level,
- * the spacing) or that a retry changed nothing, the combo line — and it
+ * answer / why, what the day's lapse changed (what the next miss would cost,
+ * or a lost level) or that a retry changed nothing, the combo line — and it
  * waits. Never "wrong" or "fail". A right retry reads "Relearned — back
  * tomorrow" (review-facts trueFactOf).
  *
@@ -37,6 +37,7 @@ import { useMotionPref } from "@/components/ui/MotionPrefs";
 import { cx } from "@/components/ui/cx";
 import { formatAmount, formatNumber } from "@/components/ui/format";
 import type { SubmitReviewResult } from "@/app/actions/review";
+import { HELD_BY_IDEAS } from "@/lib/xp";
 import { medallionMaterial } from "@/lib/materials";
 import { play } from "@/lib/motion";
 import { backWhyOf } from "./card-back";
@@ -146,7 +147,7 @@ export function ResultPanel({ open, card: cardNow, result: resultNow, answer: an
               </div>
               {given > 0 && (
                 <p className="rv-judged">
-                  {given} level{given === 1 ? "" : "s"} given back: you still knew it.
+                  {given} level{given === 1 ? "" : "s"} and {formatNumber(advanced?.pointsRefunded ?? 0)} points given back: you still knew it.
                 </p>
               )}
               {result.judged && (
@@ -221,8 +222,8 @@ export function ResultPanel({ open, card: cardNow, result: resultNow, answer: an
               )}
               <p className="t-meta" style={{ marginTop: 6 }}>
                 {result.combo.next === 0
-                  ? "The combo resets to 0. Points already paid stay paid."
-                  : `The combo drops to ${result.combo.next}. Points already paid stay paid.`}
+                  ? "The combo resets to 0."
+                  : `The combo drops to ${result.combo.next}.`}
               </p>
               {/* The checker matches words, or form and value; a right answer it read wrong is the reviewer's call to make. */}
               {onOverride && OVERRIDABLE.has(card.questionType) && (
@@ -290,7 +291,7 @@ function DomainMeter({ outcome }: { outcome: Advanced }) {
         <p className="t-meta" style={{ marginTop: 6 }}>
           {(outcome.domain.retention ?? 1) < 0.995
             ? `Points reach level ${after.level}; fading ideas hold it at ${outcome.domain.level.after} until they are reviewed.`
-            : `Points reach level ${after.level}; depth holds it at ${outcome.domain.level.after} until more of its ideas mature.`}
+            : `Points reach level ${after.level}; it stays at ${outcome.domain.level.after} until at least ${HELD_BY_IDEAS} of its ideas are deep enough.`}
         </p>
       )}
     </div>
@@ -302,7 +303,7 @@ function LevelFacts({ outcome, covered }: { outcome: Advanced; covered: string[]
   const rows: { key: string; title: string; sub: string; level: number }[] = [];
   const d = outcome.domain;
   if (d.level.after > d.level.before && !covered.some((k) => k.startsWith(`domain:${d.id}:`))) {
-    rows.push({ key: "d", title: `${d.name} reached level ${d.level.after}`, sub: `Domain · was level ${d.level.before}`, level: d.level.after });
+    rows.push({ key: "d", title: `${d.name} reached level ${d.level.after}`, sub: `Topic · was level ${d.level.before}`, level: d.level.after });
   }
   const f = outcome.field;
   if (f.level.after > f.level.before && !covered.some((k) => k.startsWith(`field:${f.id}:`))) {

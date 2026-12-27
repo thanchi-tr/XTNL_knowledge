@@ -2,8 +2,9 @@
  * The review surface's ledger reads (server only; imported by the /review
  * page and the review actions, never by a client component).
  *
- *   readReviewDay(userId, day)   today's REVIEW count, the DAY_OPEN target and the streak units: ONE groupBy
+ *   readReviewDay(userId, day)   the cards and answers of the day, the DAY_OPEN target and the streak units: ONE groupBy
  *   loadReviewDay(userId, day)   the same, cached under 'activity' (the hub)
+ *   loadRecallScore(userId, day) first-try recall today and over 30 days (recall-score.ts), cached under 'activity'
  *   readIdeaHistory(userId, id)  one Idea's REVIEW and IDEA_CREATE rows, oldest first (the true facts)
  *   loadLastSeen(userId)         the life day each Idea was last reviewed, cached under 'activity'
  *   loadStudyFocusRows(userId)   the roadmap focus's rows (ruling N14); studyFocusFromRows assembles it
@@ -14,43 +15,75 @@
  */
 import { prisma } from "@/lib/prisma";
 import { cached } from "@/lib/cache";
-import { dateColumn, dayKeyOf, keyOfDateColumn, type DayKey } from "@/lib/life-day";
+import { addDays, dateColumn, dayKeyOf, keyOfDateColumn, type DayKey } from "@/lib/life-day";
+import { OVERRIDE_KEY, RECALL_DAYS, recallScoreOf, reviewsOn, type RecallScore } from "@/lib/recall-score";
 import type { HistoryRow } from "@/lib/review-facts";
 import { studyFocusOf, type StudyFocus } from "@/lib/roadmap-study";
 import { TOPIC_FLOOR_CARDS, cardsAtOpenCountOf, type LayerMilestone } from "@/lib/roadmap-types";
 
 export interface ReviewDay {
-  /** REVIEW rows today: the quest's progress (today-board.ts reads the same count). */
+  /** The quest's progress: distinct cards reviewed (recall-score.ts reviewsOn; today-board.ts reads the same count). */
   reviews: number;
+  /** Every answer given, retries too: what review fatigue counts. */
+  answers: number;
+  /** The cards already in `reviews`: another answer on one of them adds nothing (questDoneWith). */
+  cardIds: ReadonlySet<string>;
   /** The DAY_OPEN row's qty: the quest's fixed target, or null before the day's first open. */
   dayOpenQty: number | null;
   /** Net streak units today (+1 per counting row, −1 per UNDO): > 0 means the day is already kept. */
   streakUnits: number;
 }
 
+/** The quest's progress once `ideaId` is answered too. */
+export function questDoneWith(day: Pick<ReviewDay, "reviews" | "cardIds">, ideaId: string): number {
+  return day.reviews + (day.cardIds.has(ideaId) ? 0 : 1);
+}
+
 export async function readReviewDay(userId: string, day: DayKey): Promise<ReviewDay> {
   const rows = await prisma.activityEvent.groupBy({
-    by: ["source", "countsForStreak"],
+    by: ["source", "countsForStreak", "sourceId"],
     where: { userId, day: dateColumn(day) },
     _count: { _all: true },
     _max: { qty: true },
   });
-  let reviews = 0;
+  const cards: { sourceId: string | null; answers: number }[] = [];
   let dayOpenQty: number | null = null;
   let streakUnits = 0;
   for (const r of rows) {
     const n = r._count._all;
-    if (r.source === "REVIEW") reviews += n;
+    if (r.source === "REVIEW") cards.push({ sourceId: r.sourceId, answers: n });
     if (r.source === "DAY_OPEN") dayOpenQty = r._max.qty ?? dayOpenQty;
     // The same CASE as streak.ts: a counting row adds one, an UNDO takes one back.
     if (r.countsForStreak) streakUnits += n;
     else if (r.source === "UNDO") streakUnits -= n;
   }
-  return { reviews, dayOpenQty, streakUnits };
+  return {
+    reviews: reviewsOn(day, cards),
+    answers: cards.reduce((n, c) => n + c.answers, 0),
+    cardIds: new Set(cards.flatMap((c) => (c.sourceId ? [c.sourceId] : []))),
+    dayOpenQty,
+    streakUnits,
+  };
 }
 
 export function loadReviewDay(userId: string, day: DayKey): Promise<ReviewDay> {
   return cached(`reviewDay:${userId}:${day}`, ["activity"], () => readReviewDay(userId, day));
+}
+
+/** The day's score and its 30 days, from one read: the REVIEW rows, and the misses later counted as right. */
+export function loadRecallScore(userId: string, today: DayKey): Promise<RecallScore> {
+  return cached(`recallScore:${userId}:${today}`, ["activity"], async () => {
+    const rows = await prisma.activityEvent.findMany({
+      where: {
+        userId,
+        day: { gte: dateColumn(addDays(today, 1 - RECALL_DAYS)), lte: dateColumn(today) },
+        OR: [{ source: "REVIEW" }, { source: "ADJUST", dedupeKey: { startsWith: OVERRIDE_KEY } }],
+      },
+      orderBy: { occurredAt: "asc" },
+      select: { id: true, source: true, sourceId: true, day: true, occurredAt: true, detail: true, dedupeKey: true },
+    });
+    return recallScoreOf(rows.map((r) => ({ ...r, day: keyOfDateColumn(r.day) })), today);
+  });
 }
 
 /** How far back an Idea's history is read: enough for every real gap, bounded for a card reviewed daily for years. */

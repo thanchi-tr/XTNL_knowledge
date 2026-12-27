@@ -15,7 +15,8 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
   - `bad` (400): the request itself is wrong (a missing or mistyped field, an unknown field, a bad id). `gone` (404):
     the row no longer exists. `conflict` (409): a rule of the core refused it (too late to undo, not due, archived,
     a clientId reused for another body); the line is the core's own. `recorded` (409, `/review/answer` only): a
-    repeat of an answer the server already recorded for that clientId; nothing was written or paid again, so the app
+    repeat of an answer the server already recorded for that clientId, or an answer to a card that is no longer due (it was
+    answered on another screen since the app loaded it); nothing was written or paid again, so the app
     counts it as answered and moves on (see `POST /review/answer`). `server` (500): it failed on the server (the
     line never carries an error message or a stack).
 - **Inputs:**
@@ -221,7 +222,8 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
     must; one carried from an earlier day is a quest here, never over the cap); a day already over it keeps its musts
     ("1 over the cap").
 - `review`: the Review hub's figures: `due` every card due now (including any DIAGRAM card, which the app can't
-  show), `doneToday` today's reviews, `target` today's review quest target (fixed by the day's first open, at most
+  show), `doneToday` the cards reviewed today (each once, however many answers it took; answers before 28 Dec 2026),
+  `target` today's review quest target (fixed by the day's first open, at most
   20), `nextDueAt` when the soonest card not yet due falls due.
   - `fatigued` (blueprint 3.3b, P30; decision D26): review fatigue, present only while it is in force
     (`FATIGUE_LAUNCH_DAY`, null until the user's go); absent otherwise, so the object reads exactly as before. Once a life
@@ -634,7 +636,8 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 - `judged`: set when a short answer's wording missed and the meaning check decided (its verdict and its one line).
 - `xp`: the review points this answer paid (0 on a miss); review points, never life XP. `multiplier`: the combo
   multiplier it was paid at. `levelFrom` / `levelTo`: the card's level before and after (null only if it couldn't be
-  read after a strike). `trueFact`: the result panel's line. `quest.target` is null before the day's first open has
+  read after a strike). `trueFact`: the result panel's line. `quest.done` counts cards, as `/check`'s `doneToday` does: a
+  retry of a card already answered today does not raise it. `quest.target` is null before the day's first open has
   fixed it: keep the one from `/check`.
 - `credits` (blueprint P16): as `/tasks/complete`'s, read before the answer and fresh after it (`delta` 10 when the
   answer completes the day's review quest among Today's three; `balance` and `today` the wallet after it); null while

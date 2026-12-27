@@ -578,8 +578,8 @@ function detectLevels(b: LevelsPart, a: LevelsPart, trackUps: readonly Celebrati
       draft(
         "domain-level",
         `domain:${d.id}:${d.level}`,
-        { eyebrow: "Domain level", title: `${d.name} reached level ${d.level}`, numeral: { from: p.level, to: d.level }, material: medallionMaterial(d.level), lines },
-        [{ label: `${d.name} domain`, value: `L${p.level} → L${d.level}` }],
+        { eyebrow: "Topic level", title: `${d.name} reached level ${d.level}`, numeral: { from: p.level, to: d.level }, material: medallionMaterial(d.level), lines },
+        [{ label: `${d.name} topic`, value: `L${p.level} → L${d.level}` }],
         range(p.level, d.level).map((l) => `domain:${d.id}:${l}`)
       )
     );

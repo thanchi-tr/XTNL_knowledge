@@ -603,7 +603,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           newDomain: res.classification === "NOVELTY",
           placement:
             res.classification === "NOVELTY"
-              ? `New domain: ${res.domainName}`
+              ? `New topic: ${res.domainName}`
               : `${res.domainName}, ${res.fieldName}${res.routedField?.basis === "WEAK" ? " (a loose fit)" : ""}`,
         });
         afterFiled(true);
@@ -704,8 +704,8 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
       chime({
         kind: "domain-created",
         id: `domain:${created.domainId}`,
-        text: `New domain · ${created.domainName}`,
-        say: `${text} It opened a new domain, ${created.domainName}.`,
+        text: `New topic · ${created.domainName}`,
+        say: `${text} It opened a new topic, ${created.domainName}.`,
         sweepEl: bannerRef.current,
         burstEl: badgeRef.current,
       });
@@ -1396,7 +1396,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
               </div>
               <div>
                 <label className="cf-label" htmlFor={ids.domain}>
-                  Domain
+                  Topic
                 </label>
                 <div className="cf-select">
                   <select id={ids.domain} className="st-input" value={domainId} onChange={(e) => setDomainId(e.target.value)} disabled={!selectedField}>
@@ -1419,7 +1419,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
                     <>
                       {" "}
                       <Link className="link" href="/structure">
-                        Fields &amp; Domains
+                        Fields &amp; Topics
                       </Link>
                     </>
                   )}

@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * One idea row, as the Library's lists and the Field page draw it: the headline (two lines at most), where a search
- * found it when the headline doesn't say, then its due line, strikes and (on the Field page) what the next level
+ * One idea row, as the Library's lists and the Field page draw it: its label, its question on one quiet line (or where a
+ * search found it when the label doesn't say), then its due line, strikes and (on the Field page) what the next level
  * needs. Its status is a word there only when it says something the due line doesn't (Fading, Forgetting, Mastered,
  * Archived); its level sits at the end, spoken as the detail's own level line ("L9 · mastery at 12").
  *
@@ -11,7 +11,7 @@
 import Link from "next/link";
 import { MathText } from "@/components/math/MathText";
 import { Snippet } from "./Snippet";
-import { ROW_STATUS_META, dueLabel, ideaHeadline, levelLine, nextNeedShort, plural, rowStatusOf, type LibraryIdea } from "./library-model";
+import { ROW_STATUS_META, askLine, dueLabel, ideaHeadline, levelLine, nextNeedShort, plural, rowStatusOf, type LibraryIdea } from "./library-model";
 
 interface IdeaRowProps {
   idea: LibraryIdea;
@@ -20,12 +20,12 @@ interface IdeaRowProps {
   showNeed?: boolean;
   /** Where a search found it (library-model rowSnippet). */
   snippet?: { text: string; hit: boolean }[] | null;
-  /** Its topic, in a list that isn't grouped by one. */
+  /** Its Field, in a list that isn't grouped by one. */
   showField?: boolean;
 }
 
 export function IdeaRow({ idea, now, onOpen, showNeed = false, snippet = null, showField = false }: IdeaRowProps) {
-  const headline = ideaHeadline(idea);
+  const ask = snippet ? null : askLine(idea);
   const status = rowStatusOf(idea);
   const word = status && status !== "fresh" && status !== "due" ? ROW_STATUS_META[status] : null;
   return (
@@ -40,7 +40,8 @@ export function IdeaRow({ idea, now, onOpen, showNeed = false, snippet = null, s
       }}
     >
       <span className="lib-idea-t">
-        <b>{idea.questionType === "FORMULA" && !idea.title ? <MathText text={headline} /> : headline}</b>
+        <b>{ideaHeadline(idea)}</b>
+        {ask && <span className="br-ask">{idea.questionType === "FORMULA" ? <MathText text={ask} /> : ask}</span>}
         {snippet && <Snippet parts={snippet} />}
         <span className="t-meta">
           {showField && <span>{idea.fieldName}</span>}

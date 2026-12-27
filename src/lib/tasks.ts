@@ -84,6 +84,7 @@ import {
   type RuleWrite,
 } from "./duty-plan";
 import { DUTY_READ_AHEAD_DAYS, DUTY_READ_BACK_DAYS, withOwedProof, type DutyBoard, type MustCover, type SettledFact } from "./duty-view";
+import { REVIEWS_SQL } from "./recall-score";
 import { readRestTokenSummary } from "./rest-tokens-server";
 import { isMissingRestDayTable } from "./rest-rules";
 import { loadRoadmapGoalSeries } from "./roadmap-readings";
@@ -447,6 +448,8 @@ export interface DayTotalRow {
   source: string;
   sink: string;
   n: number;
+  /** On a REVIEW group: the day's reviews as the quest counts them (recall-score.ts). Absent: n. */
+  reviews?: number;
   /** Rows of this group carrying a rawXp: the knee rows beyond TASK and UNDO. */
   nraw: number;
   xp: number;
@@ -480,6 +483,7 @@ export function readDayTotals(userId: string, days: DayKey[]): Promise<DayTotalR
   return prisma.$queryRaw<DayTotalRow[]>`
     SELECT "day", "source", "sink",
            COUNT(*)::int AS n,
+           (${Prisma.raw(REVIEWS_SQL)} FILTER (WHERE "source" = 'REVIEW'))::int AS reviews,
            COUNT("rawXp")::int AS nraw,
            COALESCE(SUM("xp"), 0)::float8 AS xp,
            COALESCE(SUM("rawXp"), 0)::float8 AS raw,
@@ -565,7 +569,7 @@ export function ledgerOf(day: DayKey, totals: readonly DayTotalRow[], events: re
     rawBefore: sum((r) => r.raw),
     lifeXp: sum((r) => r.xp, (r) => r.sink === "TRACK"),
     completions,
-    reviews: sum((r) => r.n, (r) => r.source === "REVIEW"),
+    reviews: sum((r) => r.reviews ?? r.n, (r) => r.source === "REVIEW"),
     reviewXp: sum((r) => r.xp, (r) => r.source === "REVIEW"),
     ideas: sum((r) => r.n, (r) => r.source === "IDEA_CREATE"),
     dayOpenQty: dayOpen?.qty ?? null,

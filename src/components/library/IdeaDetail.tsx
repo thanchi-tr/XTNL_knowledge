@@ -3,7 +3,8 @@
 /**
  * One idea, as the Library's sheet and the /library/[id] page show it: its question (unless the title above already
  * says it; its other wordings behind "+n wordings") and answer, what it connects to (IdeaThread), then Edit (any written
- * format, the format too), Archive or Bring back, and a quiet two-step Delete.
+ * format, the format and the collection too), Move (to another Topic), Archive or Bring back, and a quiet two-step
+ * Delete.
  *
  * Its memory is one line that opens: the level (mastery is a fixed target: 12) in the words the Library's rows speak
  * ("L9 · mastery at 12"), the outlook (forgetting.ts ideaOutlook: what the next level needs, when it is due, when it
@@ -11,7 +12,7 @@
  * ledger. History arrives as `history` (null while it loads; the sheet fetches it on open). Nothing here is estimated:
  * every figure is read from the row or the ledger, and the strip says when older misses were never recorded.
  */
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { setIdeaArchived } from "@/app/actions/brain";
@@ -20,11 +21,15 @@ import type { EditIdeaResult } from "@/app/actions/ideas";
 import { bandFor, DIFFICULTY_META } from "@/lib/difficulty";
 import { displayAnswer, displayQuestion } from "@/lib/idea-display";
 import { countClozeBlanks, parseCloze } from "@/lib/idea-payload";
+import { LABEL_MAX_CHARS, isLabel, labelLeaks, labelProblem } from "@/lib/idea-label";
+import { encodeIdeaContent } from "@/lib/idea-payload";
 import { EDIT_FORMATS, EDIT_ROWS_MAX, contentOfAddState, editStateOf, switchEditFormat } from "@/lib/idea-edit";
 import type { AddContentState } from "@/lib/idea-handoff";
 import { VARIANTS_MAX, VARIANT_MAX_CHARS, moreWordingsLabel, promptOfContent, variantsAllowed, variantsEdit } from "@/lib/idea-variants";
 import { IdeaThread } from "./IdeaThread";
 import { ShortAnswerOptions } from "./ShortAnswerOptions";
+import { MoveIdea } from "./TopicTools";
+import type { MovedIdea } from "@/app/actions/taxonomy";
 import { MASTERY_LEVEL } from "@/lib/xp";
 import { MathText } from "@/components/math/MathText";
 import { Button } from "@/components/ui/Button";
@@ -34,6 +39,7 @@ import { SegmentStrip } from "@/components/ui/Meter";
 import { PromiseRing } from "@/components/ui/PromiseRing";
 import { Skeleton } from "@/components/ui/Tabs";
 import {
+  COLLECTION_LABELS,
   COLLECTION_NAME,
   EDITABLE_TYPES,
   LONG_TEXT,
@@ -62,14 +68,18 @@ interface IdeaDetailProps {
   variants: readonly string[] | null;
   /** Called after a delete succeeded (the sheet closes; the page leaves). */
   onDeleted?: (id: string) => void;
+  /** Called after a move was saved, before the refresh. */
+  onMoved?: (to: MovedIdea) => void;
 }
 
-export function IdeaDetail({ idea: row, now, history, variants, onDeleted }: IdeaDetailProps) {
+export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMoved }: IdeaDetailProps) {
   const router = useRouter();
   /** Archived or brought back here, before the refresh says so. */
   const [archivedAs, setArchivedAs] = useState<boolean | null>(null);
   const idea = archivedAs === null || archivedAs === row.isArchived ? row : { ...row, isArchived: archivedAs };
   const [editing, setEditing] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const moveButton = useRef<HTMLButtonElement | null>(null);
   const [armed, setArmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** What the last action did. */
@@ -249,65 +259,93 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted }: Ide
         </p>
       )}
 
-      <div className="idea-acts">
-        {armed ? (
-          <>
-            <span className="st-note" style={{ flexBasis: "100%" }}>
-              Delete this idea for good? Its own points leave {idea.domainName}; review points already paid stay paid.
-            </span>
-            <Button variant="danger" onClick={remove} disabled={pending}>
-              {pending ? "Deleting…" : "Delete idea"}
-            </Button>
-            <Button variant="quiet" onClick={() => setArmed(false)} disabled={pending}>
-              Keep it
-            </Button>
-          </>
-        ) : (
-          <>
-            {editable && (
+      {moving ? (
+        <MoveIdea
+          idea={idea}
+          onCancel={() => {
+            setMoving(false);
+            // The form is gone: back to the button that opened it.
+            requestAnimationFrame(() => moveButton.current?.focus());
+          }}
+          onMoved={(to) => {
+            setMoving(false);
+            setSaid(`Moved to ${to.domainName}, in ${to.fieldName}.`);
+            onMoved?.(to);
+            router.refresh();
+          }}
+        />
+      ) : (
+        <div className="idea-acts">
+          {armed ? (
+            <>
+              <span className="st-note" style={{ flexBasis: "100%" }}>
+                Delete this idea for good? Its own points leave {idea.domainName}; review points already paid stay paid.
+              </span>
+              <Button variant="danger" onClick={remove} disabled={pending}>
+                {pending ? "Deleting…" : "Delete idea"}
+              </Button>
+              <Button variant="quiet" onClick={() => setArmed(false)} disabled={pending}>
+                Keep it
+              </Button>
+            </>
+          ) : (
+            <>
+              {editable && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setSaid(null);
+                    setEditing(true);
+                  }}
+                >
+                  Edit
+                </Button>
+              )}
               <Button
-                variant="secondary"
+                ref={moveButton}
+                variant="quiet"
                 onClick={() => {
                   setSaid(null);
-                  setEditing(true);
+                  setError(null);
+                  setMoving(true);
                 }}
               >
-                Edit
+                Move
               </Button>
-            )}
-            {idea.isArchived ? (
-              <Button variant="secondary" onClick={() => archive(false)} disabled={pending}>
-                Bring back
+              {idea.isArchived ? (
+                <Button variant="secondary" onClick={() => archive(false)} disabled={pending}>
+                  Bring back
+                </Button>
+              ) : (
+                <Button variant="quiet" onClick={() => archive(true)} disabled={pending}>
+                  Archive
+                </Button>
+              )}
+              <Button
+                variant="quiet"
+                onClick={() => {
+                  setArmed(true);
+                  setError(null);
+                }}
+              >
+                Delete…
               </Button>
-            ) : (
-              <Button variant="quiet" onClick={() => archive(true)} disabled={pending}>
-                Archive
-              </Button>
-            )}
-            <Button
-              variant="quiet"
-              onClick={() => {
-                setArmed(true);
-                setError(null);
-              }}
-            >
-              Delete…
-            </Button>
-            {!editable && (
-              <span className="st-note" style={{ flexBasis: "100%" }}>
-                {`${TYPE_NAME[idea.questionType]} ideas can't be edited here yet; delete and add it again to change it.`}
-              </span>
-            )}
-          </>
-        )}
-      </div>
+              {!editable && (
+                <span className="st-note" style={{ flexBasis: "100%" }}>
+                  {`${TYPE_NAME[idea.questionType]} ideas can't be edited here yet; delete and add it again to change it.`}
+                </span>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 /**
- * Edit in place, any format the add form writes (EDITABLE_TYPES), the format itself included, and the question's
- * other wordings. A correction: no points, no dedup; level, due date, strikes and history stay (idea-edit.ts has the
+ * Edit in place, any format the add form writes (EDITABLE_TYPES), the format itself included, the question's
+ * other wordings and the idea's label. A correction: no points, no dedup; level, due date, strikes and history stay (idea-edit.ts has the
  * rules, editIdea the write). The wordings are sent only when they differ from what is stored (variantsEdit).
  */
 function IdeaEditForm({
@@ -325,6 +363,7 @@ function IdeaEditForm({
 }) {
   const qId = useId();
   const aId = useId();
+  const labelId = useId();
   const [state, setState] = useState<AddContentState>(() => editStateOf(idea, variants ?? []));
   // The wordings as stored, which an edit compares against. In the sheet they may arrive after Edit opened.
   const [stored, setStored] = useState(variants);
@@ -332,6 +371,11 @@ function IdeaEditForm({
     setStored(variants);
     setState((s) => (s.variants.length === 0 ? { ...s, variants: [...variants] } : s));
   }
+  const [collection, setCollection] = useState(idea.collectionLabel);
+  const [label, setLabel] = useState(() => ideaHeadline(idea));
+  /** Sent when it was typed here, or is a real label already: the one the form shows is the one kept. */
+  const labelSent = label !== ideaHeadline(idea) || isLabel(idea.title);
+  const labelWrong = label !== ideaHeadline(idea) ? labelProblem(label) : null;
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const set = (patch: Partial<AddContentState>) => setState((s) => ({ ...s, ...patch }));
@@ -341,10 +385,14 @@ function IdeaEditForm({
 
   function save() {
     if (!content) return;
+    if (labelWrong) {
+      setError(labelWrong);
+      return;
+    }
     const wordings = takesVariants ? variantsEdit(state.variants, stored ?? [], promptOfContent(content)) : null;
     setError(null);
     start(async () => {
-      const res = await editIdea({ ideaId: idea.id, content, ...(wordings ? { variants: wordings } : {}) });
+      const res = await editIdea({ ideaId: idea.id, content, collectionLabel: collection, ...(labelSent ? { label } : {}), ...(wordings ? { variants: wordings } : {}) });
       if (!res.ok) {
         setError(res.error);
         return;
@@ -477,6 +525,27 @@ function IdeaEditForm({
           onRows={(rows) => set({ variants: rows })}
         />
       )}
+
+      <div>
+        <label className="st-label" htmlFor={labelId}>
+          Label
+        </label>
+        <input id={labelId} type="text" className="st-input" value={label} maxLength={LABEL_MAX_CHARS * 2} onChange={(e) => setLabel(e.target.value)} aria-describedby={`${labelId}-h`} />
+        <p id={`${labelId}-h`} className="st-hint">
+          {labelWrong ?? (content && labelLeaks(label, encodeIdeaContent(content)) ? "This gives the answer away, so a review shows it after the answer." : "2 to 4 words that name the subject.")}
+        </p>
+      </div>
+
+      <div role="group" aria-label="Collection">
+        <span className="st-label">Collection</span>
+        <div className="idea-edit-types">
+          {COLLECTION_LABELS.map((c) => (
+            <ChipButton key={c} pressed={collection === c} onClick={() => setCollection(c)}>
+              {COLLECTION_NAME[c]}
+            </ChipButton>
+          ))}
+        </div>
+      </div>
 
       <p className="st-note idea-edit-keep">
         {moved && (

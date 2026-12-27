@@ -4,7 +4,7 @@
  * The compact sub-page strip (< 600 px), one implementation for both:
  *
  *   <SectionTabs/>   (this file) under the top bar, the current section's sub-pages:
- *                    Brain (Brain · Review · Write a card · Roadmap · Fields & Domains),
+ *                    Brain (Brain · Review · Write a card · Roadmap · Fields & Topics),
  *                    Tasks (Board · <work tabs> · [+] · Weekly review · Habits · Rules), Body (This week · Exercise).
  *                    The work tabs (2026-10-12) come from the shell's data (ShellData.work, nav.ts
  *                    subsOf); the '+' (AddWorkTab, "Add a work tab") follows the last of them while

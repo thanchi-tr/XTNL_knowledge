@@ -68,6 +68,7 @@ import {
   embedOrError,
   fallbackDomainName,
   NOTE_GONE,
+  NO_CARD,
   SYNTH_FAILED,
   fileNote,
   filingArchivesDraft,
@@ -83,7 +84,7 @@ import {
   type NoteFiling,
   type OpenNote,
 } from "../src/lib/idea-filing";
-import { NOTE_FILING_LIVE, NOTE_FRONT_MAX, NOTE_MAX_CHARS, NOTE_SETTLE_MS, cardFrontOf, noteStateLine, noteTextOf, planNote, type NotePlan } from "../src/lib/note-card";
+import { NOTE_FILING_LIVE, NOTE_FRONT_MAX, NOTE_MAX_CHARS, NOTE_SETTLE_MS, cardFrontOf, noteStateLine, noteTextOf, planNote, subjectCardOf, type NotePlan } from "../src/lib/note-card";
 import { normTitleOf } from "../src/lib/life-lexicon";
 import { displayShortAnswer } from "../src/lib/short-answer";
 import { countClozeBlanks, type IdeaContent } from "../src/lib/idea-payload";
@@ -163,11 +164,15 @@ async function filingWorld(): Promise<void> {
   let levelsDown = false;
   let near: Row[] = [];
   let later: (() => unknown)[] = [];
+  /** What the one call says of a few words (synthesizeSubjectCard). */
+  const SUBJECT = { isFact: false, atomicPrompt: "Why does compound interest reward an early start?", answer: "Each period pays on what was already earned", title: "Early start reward", corePremise: "Growth builds on growth.", tags: ["saving"] };
+  let subject: Partial<typeof SUBJECT> = {};
+  let asked = "";
 
   const hit = (row: Row, where: Row = {}) =>
     Object.entries(where).every(([k, want]) => {
       const have = row[k];
-      if (want && typeof want === "object" && "lt" in want) return (have as Date).getTime() < (want.lt as Date).getTime();
+      if (want && typeof want === "object" && "lt" in want) return Number(have) < Number(want.lt);
       return want === undefined || have === want;
     });
   const memory = prisma as unknown as Record<string, unknown>;
@@ -186,7 +191,8 @@ async function filingWorld(): Promise<void> {
       },
       updateMany: async ({ where, data }: Args) => {
         const rows = notes.filter((r) => hit(r, where));
-        rows.forEach((r) => Object.assign(r, data));
+        const by = (v: unknown, had: unknown) => (v && typeof v === "object" && "increment" in v ? Number(had) + Number(v.increment) : v);
+        rows.forEach((r) => Object.assign(r, Object.fromEntries(Object.entries(data as Row).map(([f, v]) => [f, by(v, r[f])]))));
         return { count: rows.length };
       },
     }),
@@ -226,24 +232,26 @@ async function filingWorld(): Promise<void> {
     calls.push(call);
     if (down.includes(call)) return Response.json({ error: { code: 400, message: "stand-in: down", status: "UNAVAILABLE" } }, { status: 400 });
     if (call === "embed") return Response.json({ embeddings: [{ values: Array.from({ length: 1536 }, (_, i) => (i === 0 ? 1 : 0)) }] });
-    const text = call === "synth" ? JSON.stringify({ title: "Compounding", corePremise: "It adds up.", atomicPrompt: "Why does starting early matter?", tags: ["compound-interest"] }) : "Compound Interest";
+    if (call === "synth") asked = String(init?.body);
+    const text = call === "synth" && asked.includes("isFact") ? JSON.stringify({ ...SUBJECT, ...subject }) : call === "synth" ? JSON.stringify({ title: "Early saving", corePremise: "It adds up.", atomicPrompt: "Why does starting early matter?", tags: ["compound-interest"] }) : "Compound Interest";
     return Response.json({ candidates: [{ content: { role: "model", parts: [{ text }] } }] });
   };
   process.env.GEMINI_API_KEY = "stand-in";
 
   let texts = 0;
   /** `n` settled notes, oldest first, each with words of its own (the embedding is cached by text). */
-  const world = (n: number, state: Partial<{ down: typeof down; levelsDown: boolean; near: Row[] }> = {}) => {
+  const world = (n: number, state: Partial<{ down: typeof down; levelsDown: boolean; near: Row[]; words: string; subject: typeof subject }> = {}) => {
     resetDb({ fields: [{ id: "f1", name: "Finance", level: 0, createdAt: OLD, attributes: [] }] });
     down = state.down ?? [];
     levelsDown = state.levelsDown ?? false;
     near = state.near ?? [];
+    subject = state.subject ?? {};
     calls = [];
     later = [];
     notes = Array.from({ length: n }, (_, i) => {
-      const line = `interest compounds every month so start early number${texts++}`;
+      const line = state.words ?? `interest compounds every month so start early number${texts++}`;
       const at = new Date(OLD.getTime() + i * 1000);
-      return { id: `note${i}`, userId: USER, kind: "IDEA_DRAFT", archivedAt: null, createdAt: at, updatedAt: at, title: line, normTitle: normTitleOf(line), note: null, rawText: `idea: ${line}` };
+      return { id: `note${i}`, userId: USER, kind: "IDEA_DRAFT", archivedAt: null, createdAt: at, updatedAt: at, title: line, normTitle: normTitleOf(line), note: null, gradeAttempts: 0, rawText: `idea: ${line}` };
     });
   };
   const inRequest = <T,>(fn: () => Promise<T>) =>
@@ -255,7 +263,7 @@ async function filingWorld(): Promise<void> {
     const well = await inRequest(() => sweepNotes(USER, { max: 3 }));
     check(
       "real filing: with the model up, each note becomes a card under its own id, asked with the model's question",
-      eq(well, { filed: 2, attached: 0, stopped: false }) && db.ideas.map((i) => `${i.id}:${i.question}:${i.title}`).join() === "note0:Why does starting early matter?:Compounding,note1:Why does starting early matter?:Compounding" && open() === "",
+      eq(well, { filed: 2, attached: 0, stopped: false }) && db.ideas.map((i) => `${i.id}:${i.question}:${i.title}`).join() === "note0:Why does starting early matter?:Early saving,note1:Why does starting early matter?:Early saving" && open() === "",
       JSON.stringify({ well, ideas: db.ideas.map((i) => [i.id, i.question]), open: open() })
     );
 
@@ -289,10 +297,40 @@ async function filingWorld(): Promise<void> {
       const card = db.ideas[0];
       check(
         `real filing: a note linked to a close card, the model ${state}`,
-        state === "up" ? res.status === "card" && eq(card?.linkedIdeaIds, ["old"]) && card?.title === "Compounding" && card?.question === "Why does starting early matter?" : eq(res, SYNTH_FAILED) && !card && open() === "note0",
+        state === "up" ? res.status === "card" && eq(card?.linkedIdeaIds, ["old"]) && card?.title === "Early saving" && card?.question === "Why does starting early matter?" : eq(res, SYNTH_FAILED) && !card && open() === "note0",
         JSON.stringify({ res, card: card && [card.linkedIdeaIds, card.title, card.question] })
       );
     }
+
+    // The quick log: a few words, and the one call writes both sides.
+    const log = async (words: string, state: Partial<{ down: typeof down; near: Row[]; subject: typeof subject }> = {}) => {
+      world(1, { ...state, words });
+      db.ideas = (state.near ?? []).map((n) => ({ id: n.id, endorsements: 0 }));
+      const res = await inRequest(() => fileNote(USER, "note0"));
+      return { res, card: db.ideas[0], calls: calls.filter((c) => c !== "name").join() };
+    };
+    const few = await log("compound interest");
+    check(
+      "quick log: two words become one question and answer under the note's id, called by those words, for one synthesis and one embedding",
+      eq(few.res, { status: "card", ideaId: "note0" }) && few.card?.question === SUBJECT.atomicPrompt && few.card?.answer === SUBJECT.answer && few.card?.title === "Compound interest" && few.card?.corePremise === SUBJECT.corePremise && few.calls === "synth,embed" && open() === "",
+      JSON.stringify(few)
+    );
+    check("quick log: … the call is told what a few words are, to choose one fact, and the user's fields as context", /a note this short is a subject to make a card about/.test(asked) && /single most useful fact/.test(asked) && /<my_fields>\\nFinance\\n<\/my_fields>/.test(asked), asked.slice(0, 300));
+    const leaky = await log("compound interest", { subject: { atomicPrompt: "What makes savings grow on their own growth?", answer: "Compound interest", title: "Growth on growth" } });
+    check("quick log: words that are the answer don't label it; the model's label does", leaky.card?.title === "Growth on growth" && leaky.card?.answer === "Compound interest", JSON.stringify(leaky.card?.title));
+    const fact = await log("interest compounds every month", { subject: { isFact: true, atomicPrompt: "How often is interest added?", answer: "Monthly, by the bank" } });
+    check("quick log: words that state a fact stay the answer", fact.card?.answer === "interest compounds every month" && fact.card?.question === "How often is interest added?", JSON.stringify(fact.card?.answer));
+    const mute = await log("compound interest", { subject: { answer: "" } });
+    check("quick log: no answer written → nothing filed, no embedding paid, the note stays", eq(mute.res, NO_CARD) && !mute.card && mute.calls === "synth" && open() === "note0", JSON.stringify(mute.res));
+    notes[0].updatedAt = OLD;
+    await inRequest(() => sweepNotes(USER, { max: 3 }));
+    const once = notes[0].gradeAttempts;
+    for (let i = 0; i < 3; i++) (notes[0].updatedAt = OLD), await inRequest(() => sweepNotes(USER, { max: 3 }));
+    check("quick log: … after two such answers the sweep leaves the note alone, so it is never paid for again", once === 1 && notes[0].gradeAttempts === 2 && calls.filter((c) => c === "synth").length === 3, JSON.stringify([once, notes[0].gradeAttempts, calls]));
+    const off = await log("compound interest", { down: ["synth"] });
+    check("quick log: the model down → the same", eq(off.res, SYNTH_FAILED) && !off.card && open() === "note0", JSON.stringify(off.res));
+    const again = await log("compound interest", { near: [{ id: "old", domainId: "d-old", title: null, corePremise: null, tags: [], similarity: 0.999, question: SUBJECT.atomicPrompt, answer: SUBJECT.answer, questionType: "SHORT", domainName: "Money", fieldName: "Finance" }] });
+    check("quick log: a card already held is not made twice", eq(again.res, { status: "attached", ideaId: "old" }) && db.ideas.length === 1 && open() === "", JSON.stringify(again.res));
 
     world(1, { levelsDown: true });
     const tap3 = await inRequest(() => makeCardFromNote("note0"));
@@ -629,6 +667,7 @@ async function main() {
     const wait = (why: string) => ({ kind: "wait", why });
     const same = (text: string, front: string) => [text, card(front, text, false)] as const;
     const PLANS: (readonly [string, unknown])[] = [
+      ...["what is inflation", "why bonds fall", "is gold rare", "who invented radio"].map((q) => [q, { kind: "wait", why: "question" }] as const),
       ["Why do bonds fall? :: Rates rise", card("Why do bonds fall?", "Rates rise", true)],
       ["Why do bonds fall?:: Rates rise", card("Why do bonds fall?", "Rates rise", true)],
       ["Q :: A :: B", card("Q", "A :: B", true)],
@@ -637,15 +676,19 @@ async function main() {
       ["why do people decide worse on friday?", wait("question")],
       ["Why do bonds fall? And what lifts them?", wait("question")],
       ["Why do bonds fall? Because rates rise.\nNew ones pay more.", card("Why do bonds fall?", "Because rates rise.\nNew ones pay more.", true)],
-      ["call mum", wait("short")],
+      ["osmosis", wait("short")],
       ["", wait("short")],
+      ["https://example.com/x great read", wait("link")],
+      ...["compound interest", "Bayes rule", "effect of compound interest", "interest compounds every month", "ways and means"].map((w) => [w, { ...card(`What is the key fact about ${w}?`, w, false), subject: true }] as const),
+      ["Compound interest.", { ...card("What is the key fact about Compound interest?", "Compound interest.", false), subject: true }],
+      same("Gold is heavy", "What is Gold?"),
       same("Bond prices fall because new bonds pay more.", "Why: Bond prices fall?"),
       same("The mitochondria is the powerhouse of the cell", "What is the mitochondria?"),
       same("Enzymes are proteins that speed up reactions", "What are Enzymes?"),
       same("Mise en place means everything in its place", "What does Mise en place mean?"),
       same("It is the only way to win", "Finish the thought: “It is the…”"),
       same("When rates rise, prices are lower", "Finish the thought: “When rates rise…”"),
-      same("interest compounds every month", "Finish the thought: “interest compounds…”"),
+      same("interest compounds every single month", "Finish the thought: “interest compounds…”"),
       same("C++ std::vector grows by doubling", "Finish the thought: “C++ std::vector…”"),
       same("Light bends in glass. It is slower there.", "Finish the thought: “Light bends in glass…”"),
       same("he asked \"why?\" and then left the room", "Finish the thought: “he asked \"why?\" and…”"),
@@ -666,13 +709,21 @@ async function main() {
     const own = planNote("Why do bonds fall? :: Rates rise") as Extract<NotePlan, { kind: "card" }>;
     check("front: the user's own question is never replaced", cardFrontOf("What moves bond prices?", own) === "Why do bonds fall?");
   }
+  {
+    const sides = (over: Partial<{ question: string; answer: string; isFact: boolean }>, words = "compound interest") => subjectCardOf({ question: "Why start saving early?", answer: "It pays on itself", isFact: false, ...over }, words);
+    check("subject: both sides as the model wrote them", eq(sides({}), { front: "Why start saving early?", back: "It pays on itself" }));
+    check("subject: a question that gives its answer away, or is none, falls back to a plain one", [{ question: "Is it that it pays on itself?" }, { question: "Compound interest" }].every((o) => sides(o)?.front === "What is the key fact about compound interest?"));
+    check("subject: no answer, or a page of one, is no card", sides({ answer: " " }) === null && sides({ answer: "long ".repeat(100) }) === null);
+    check("subject: a fact keeps the user's words", eq(sides({ isFact: true, question: "" }, "rates up, bonds down"), { front: "Finish the thought: “rates up…”", back: "rates up, bonds down" }));
+  }
   check(
     "state line: what happens to a note next, both ways of the switch",
-    noteStateLine("interest compounds every month", true) === "Becomes a card by itself" &&
+    noteStateLine("interest compounds every single month", true) === "Becomes a card by itself" &&
+      noteStateLine("compound interest", true) === "Becomes a question and answer by itself" &&
       noteStateLine("interest compounds every month", false) === "Kept. Make a card when you like" &&
       noteStateLine("why do bonds fall?", true) === "Open question · needs your answer" &&
       noteStateLine("https://a.b/c", true) === "A link · kept, not reviewed" &&
-      noteStateLine("call mum", true) === "Kept, not reviewed"
+      noteStateLine("osmosis", true) === "Kept, not reviewed"
   );
   check("switch: notes file themselves (the user's yes, 2026-12-27), 15 minutes after they are written", NOTE_FILING_LIVE === true && NOTE_SETTLE_MS === 15 * 60_000);
 
@@ -708,7 +759,8 @@ async function main() {
   put("said", "idea: P(A|B) is the chance of A\nonce B is known");
   put("ask", "idea: Why do bonds fall?");
   put("link", "idea: https://example.com/x");
-  put("tiny", "idea: call mum");
+  put("tiny", "idea: osmosis");
+  put("few", "idea: compound interest");
   const made = async () => ({ status: "created", ideaId: "own" });
   {
     const r = await file(table, "own", made);
@@ -720,8 +772,10 @@ async function main() {
     check("filing: a statement's back is the user's exact words, bars and line breaks included", displayShortAnswer(c.answer) === "P(A|B) is the chance of A\nonce B is known" && s.seen[0].note.text === "P(A|B) is the chance of A\nonce B is known" && !s.seen[0].note.exactFront);
     for (const [id, why] of [["ask", "question"], ["link", "link"], ["tiny", "short"]] as const) {
       const w = await file(table, id, made);
-      check(`filing: a bare ${why === "short" ? "few words" : why} waits and is never sent to a model`, eq(w.outcome, { status: "waiting", why }) && eq(w.trace, ["load"]));
+      check(`filing: a bare ${why === "short" ? "word" : why} waits and is never sent to a model`, eq(w.outcome, { status: "waiting", why }) && eq(w.trace, ["load"]));
     }
+    const quick = await file(table, "few", made);
+    check("filing: a few words are filed as a subject, the words carried", quick.outcome.status === "card" && quick.seen[0].note.subject === true && quick.seen[0].note.text === "compound interest" && s.seen[0].note.subject === undefined);
     const merged = await file(table, "own", async () => ({ status: "merged", targetIdeaId: "other" }));
     check("filing: merged → attached to the card it matched", eq(merged.outcome, { status: "attached", ideaId: "other" }));
     const err = await file(table, "own", async () => EMBED_FAILED);
@@ -806,7 +860,7 @@ async function main() {
       "ideas.ts: a note is claimed in the transaction that writes its card or attaches it, so it is filed once",
       /const claimed = noteId \? await claimNote\(tx, userId, noteId\) : false;\n\s+if \(note && !claimed\) return null;\n[^\n]*\n\s+if \(claimed && noteId\) data\.id = noteId;\n\s+return writeIdea\(/.test(core) && /if \(noteId && \(await claimNote\(tx, userId, noteId\)\)\) data\.id = noteId;/.test(actions) && /if \(!\(await claimNote\(tx, userId, noteId\)\)\) return false;\n\s+await tx\.ideaEnrichment\.create\(\{ data: \{ id: noteId,/.test(actions)
     );
-    check("ideas.ts: a note's card takes its id and date, and has no premise", /\{ id: noteId, createdAt: note\.createdAt \}/.test(core) && /corePremise: note \? null :/.test(core));
+    check("ideas.ts: a note's card takes its id and date, and has no premise", /\{ id: noteId, createdAt: note\.createdAt \}/.test(core) && /corePremise: note && !subject \? null :/.test(core));
     check("ideas.ts: a repeat is attached, any other close match is linked, a note is never 'saturated'", /new Set<Relation>\(\["IDENTICAL", "REWORDED", "COVERED"\]\)/.test(actions) && /const linkTo = note && decision\.action === "SATURATION"/.test(core) && /if \(!note && decision\.action === "SATURATION"/.test(core));
     check("ideas.ts: a note filed on a later day keeps no day", /!note \|\| dayKeyOf\(note\.createdAt\) === dayKeyOf\(at\)/.test(core));
     check("ideas.ts: a merge keeps any different wording, before it returns", core.indexOf("await keepMergedWording(") > 0 && core.indexOf("await keepMergedWording(") < core.indexOf("await mergeIntoNode("));

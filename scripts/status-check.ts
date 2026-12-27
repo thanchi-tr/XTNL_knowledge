@@ -837,6 +837,8 @@ async function avatarChecks(): Promise<void> {
       reads: 7,
       filters: [/"measureKey" IN \(\$\{Prisma\.join\(Array\.from\(keys\)\)\}\)/, /measureKey: w\.key/, /measureKey: \{ startsWith: checkpointLogPrefix\(standard\.item\.lineageId\) \}/, /const key = proficiencyKey\(roadmapId\)|proficiencyKey\(roadmapId\)/, /r\."measureKey" IN \(\s*SELECT me\."measureKey" FROM "RoadmapMeasure"/],
     },
+    // A merge of two Topics: only the keys that spell the old Topic's id (an avatar's key spells a lineage).
+    "src/app/actions/taxonomy.ts": { reads: 1, filters: [/measureKey: \{ contains: from \}/] },
     // A quest's reads by its measure's key, and a checkpoint's log days by its prefix.
     "src/lib/roadmap-quests-server.ts": { reads: 4, filters: [/where: \{ userId, measureKey, day: \{ lt: dateColumn\(day\) \} \}/, /userId_measureKey_day: \{ userId, measureKey, day: dateColumn\(day\) \}/, /where: \{ userId, measureKey, day: \{ gte: dateColumn\(from\), lte: dateColumn\(to\) \} \}/, /measureKey: \{ startsWith: prefix \}/] },
   };

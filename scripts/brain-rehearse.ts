@@ -148,6 +148,82 @@ async function main() {
   const noAuth = (await GET(new Request("http://localhost/api/cron/degrade") as never)) as Response;
   check("the nightly job still refuses a caller without the secret", noAuth.status === 401, noAuth.status);
 
+  // ── The forgetting curve: a miss, its retry, the rebuild, a late answer ──
+  const { readReviewDay, loadRecallScore } = await import("../src/app/review/review-data");
+  const { recordNightlyRun } = await import("../src/lib/nightly-runs");
+  const { todayKey } = await import("../src/lib/life-day");
+  const { lapsedJustNow } = await import("../src/lib/srs");
+  const answer = async (id: string, self: "got" | "not-yet", extra: { at?: number } = {}) => inRequest(() => reviewCard({ ideaId: id, answerKey: `k-${tag}-${Math.random().toString(36).slice(2)}`, self, ...extra }));
+  const daysLeft = async (id: string) => Math.round(((await card(id))!.dueDate.getTime() - Date.now()) / day);
+  const kindOf = (r: Awaited<ReturnType<typeof answer>>) => (r.ok ? (r.value.outcome.outcome === "advanced" ? r.value.outcome.rise.kind : r.value.outcome.outcome) : r.code);
+  await set(n2, { level: 12, graceEndsAt: new Date(Date.now() + 20 * day) });
+  const dayBefore = await readReviewDay(userId, todayKey());
+  const m1 = await answer(n2, "not-yet");
+  const c0 = (await card(n2))!;
+  check("L12 missed: due tomorrow, and it can be retried now", kindOf(m1) === "strike" && (await daysLeft(n2)) === 1 && c0.cycleMissed && lapsedJustNow(c0, new Date()));
+  const m2 = await answer(n2, "got");
+  check("its right retry: level held, back in 7 days, paid 0.3 of its price", kindOf(m2) === "relearned" && (await daysLeft(n2)) === 7 && m2.ok && m2.value.outcome.outcome === "advanced" && Math.abs(m2.value.outcome.pointsAwarded - m2.value.outcome.payout.base * m2.value.outcome.payout.yieldMultiplier * 0.3) < 1e-6, m2);
+  const dayAfter = await readReviewDay(userId, todayKey());
+  check("two answers on one card are one card of the quest", dayAfter.cardIds.has(n2) && dayAfter.reviews - dayBefore.reviews <= 1 && dayAfter.answers - dayBefore.answers === 2 && m2.ok && m2.value.quest.done === dayAfter.reviews, { dayBefore, dayAfter });
+  check("answered again it is not due", kindOf(await answer(n2, "got")) === "not-due");
+  await prisma.idea.update({ where: { id: n2 }, data: { dueDate: new Date() } });
+  check("the next recall rebuilds: level held, about three weeks", kindOf(await answer(n2, "got")) === "recover" && Math.abs((await daysLeft(n2)) - 22) <= 1 && (await card(n2))!.level === 12, await card(n2));
+  await set(n2, { level: 6, dueDate: new Date(Date.now() - 50 * day), graceEndsAt: new Date(Date.now() - 45 * day) });
+  for (let d = 50; d >= 0; d--) await recordNightlyRun(userId, new Date(Date.now() - d * day));
+  await run();
+  const taken = (await card(n2))!.level;
+  const lateGot = await answer(n2, "got");
+  check("50 days late with the job running: levels go, a right answer brings them back, holds L6 and leaves it longer than its 18 days", taken < 6 && kindOf(lateGot) === "late" && (await card(n2))!.level === 6 && (await daysLeft(n2)) > 30 && lateGot.ok && lateGot.value.outcome.outcome === "advanced" && lateGot.value.outcome.pointsRefunded > 0, { taken, lateGot });
+  await set(n2, { level: 4, dueDate: new Date(Date.now() - 3 * day) });
+  const offline = await answer(n2, "got", { at: Date.now() - 2 * day });
+  check("an answer sent two days later counts from when it was given", kindOf(offline) === "up" && (await card(n2))!.level === 5 && (await daysLeft(n2)) <= 18, await card(n2));
+  const score = await loadRecallScore(userId, todayKey());
+  check("today's recall counts first answers only", score.today.cards >= score.today.right && score.today.cards > 0, score);
+
+  // ── Moving, renaming and merging ──
+  const T = await import("../src/app/actions/taxonomy");
+  const total = async () => (await prisma.domain.aggregate({ _sum: { totalPoints: true } }))._sum.totalPoints ?? 0;
+  const home = (await card(n1))!.domainId;
+  const away = await prisma.domain.findFirstOrThrow({ where: { id: { not: home } } });
+  const t0 = await total();
+  const mv = await inRequest(() => T.moveIdea(n1, away.id));
+  check("moving an idea keeps its level and the points of both Topics together", mv.ok && (await card(n1))!.domainId === away.id && Math.abs((await total()) - t0) < 1e-6, mv);
+  const dup = await inRequest(() => T.moveIdea(n1, "nope"));
+  check("moving to a Topic that is gone changes nothing", !dup.ok && (await card(n1))!.domainId === away.id);
+  // Two Topics of one Field that old goals both name.
+  const pairs = await prisma.$queryRaw<{ a: string; b: string }[]>`
+    SELECT x."id" AS a, y."id" AS b FROM "Domain" x JOIN "Domain" y ON x."fieldId" = y."fieldId" AND x."id" < y."id"
+    WHERE EXISTS (SELECT 1 FROM "RoadmapTopic" t WHERE t."domainId" = x."id") AND EXISTS (SELECT 1 FROM "RoadmapTopic" t WHERE t."domainId" = y."id")
+      AND EXISTS (SELECT 1 FROM "RoadmapReading" r WHERE position(x."id" IN r."measureKey") > 0) LIMIT 1`;
+  const [from, into] = [pairs[0]?.a ?? home, pairs[0]?.b ?? away.id];
+  const names = async (id: string) => {
+    const tables = await prisma.$queryRaw<{ t: string }[]>`SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> 'ActivityEvent'`;
+    const out: Record<string, number> = {};
+    for (const { t } of tables) {
+      const [{ n }] = await prisma.$queryRawUnsafe<{ n: number }[]>(`SELECT COUNT(*)::int AS n FROM "${t}" x WHERE position($1 IN x::text) > 0`, id);
+      if (n > 0) out[t] = n;
+    }
+    return out;
+  };
+  const named = await names(from);
+  const ideasBefore = await prisma.idea.count();
+  const p0 = await total();
+  const mg = await inRequest(() => T.mergeDomains(from, into));
+  const left = await names(from);
+  // Both Topics read on one day: the kept one's reading stands and the old row stays, by design (repointRoadmaps).
+  const [{ n: twins }] = await prisma.$queryRaw<{ n: number }[]>`
+    SELECT COUNT(*)::int AS n FROM "RoadmapReading" r WHERE position(${from} IN r."measureKey") > 0
+      AND EXISTS (SELECT 1 FROM "RoadmapReading" k WHERE k."userId" = r."userId" AND k."day" = r."day" AND k."measureKey" = replace(r."measureKey", ${from}, ${into}))`;
+  if (left.RoadmapReading === twins) delete left.RoadmapReading;
+  check("merging two Topics: no idea lost, points together, the old one gone, nothing names it any more", mg.ok && (await prisma.idea.count()) === ideasBefore && Math.abs((await total()) - p0) < 1e-6 && (await prisma.domain.count({ where: { id: from } })) === 0 && Object.keys(left).length === 0, { mg, named, left });
+  console.log("the merged Topic was named by:", JSON.stringify(named));
+  const kept = await prisma.domain.findUniqueOrThrow({ where: { id: into }, select: { name: true, fieldId: true, field: { select: { name: true } } } });
+  const rn = await inRequest(() => T.renameDomain(into, `Renamed ${tag}`));
+  const rf = await inRequest(() => T.renameField(kept.fieldId, `Field ${tag}`));
+  check("a Topic and a Field are renamed", rn.ok && rf.ok && (await prisma.domain.findUnique({ where: { id: into } }))?.name === `Renamed ${tag}`, { rn, rf });
+  await inRequest(() => T.renameDomain(into, kept.name));
+  await inRequest(() => T.renameField(kept.fieldId, kept.field.name));
+
   const else_ = await inRequest(() => searchElsewhere("a"));
   check("the search of tasks, habits and places runs", else_ != null, else_);
   console.log("nightly answer:", JSON.stringify(b1).slice(0, 700));

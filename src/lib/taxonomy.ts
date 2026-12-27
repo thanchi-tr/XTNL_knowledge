@@ -36,7 +36,8 @@ export async function listTaxonomy(): Promise<TaxonomyTree[]> {
           name: true,
           level: true,
           totalPoints: true,
-          _count: { select: { ideas: true } },
+          // Archived ideas are not counted, as the Library doesn't.
+          _count: { select: { ideas: { where: { isArchived: false } } } },
         },
       },
     },

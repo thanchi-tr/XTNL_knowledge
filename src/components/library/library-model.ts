@@ -32,6 +32,7 @@ import { DESIGN_DECAY, intervalOf, type IdeaOutlook } from "@/lib/forgetting";
 import { bandFor, type DifficultyBand } from "@/lib/difficulty";
 import { fieldTier, type FieldTier } from "@/lib/field-tier";
 import { displayAnswer, displayQuestion } from "@/lib/idea-display";
+import { labelOf } from "@/lib/idea-label";
 import { LIFE_TZ, dayKeyOf, daysBetween } from "@/lib/life-day";
 import { dueCutoff } from "@/lib/due";
 import { foldText } from "@/lib/fold-text";
@@ -39,7 +40,7 @@ import { matchesWords, rankOf, snippetOf, wordsOf } from "@/lib/brain-search";
 import { QUESTION_TYPES, decodeStringArray } from "@/lib/idea-payload";
 import { EDIT_FORMATS } from "@/lib/idea-edit";
 import { parseReviewDetail } from "@/lib/roadmap-types";
-import { MASTERY_LEVEL, MAX_LEVEL, easeText } from "@/lib/xp";
+import { EASE_REBUILT, MASTERY_LEVEL, MAX_LEVEL, easeText } from "@/lib/xp";
 
 // ─── Rows ───────────────────────────────────────────────────────────────────
 
@@ -52,6 +53,8 @@ export interface LibraryIdea {
   questionType: QuestionType;
   collectionLabel: CollectionLabel;
   level: number;
+  /** What it paid when it was written (Idea.yieldPoints). */
+  yieldPoints: number;
   isArchived: boolean;
   fieldId: string;
   fieldName: string;
@@ -89,6 +92,8 @@ export interface BrainNote {
   text: string;
   /** Epoch ms. */
   createdAt: number;
+  /** The model found no fact for its words: it no longer files itself. */
+  stuck?: boolean;
 }
 
 export interface LibraryField {
@@ -125,9 +130,15 @@ export function isMastered(idea: Pick<LibraryIdea, "level">): boolean {
   return idea.level >= MASTERY_LEVEL;
 }
 
-/** What a row is called: its node title, else its question as the review card shows it. */
-export function ideaHeadline(idea: Pick<LibraryIdea, "title" | "questionType" | "question">): string {
-  return idea.title?.trim() || displayQuestion(idea.questionType, idea.question);
+/** What a row is called: its label, 2 to 4 words (idea-label.ts). */
+export function ideaHeadline(idea: Pick<LibraryIdea, "title" | "questionType" | "question"> & { corePremise?: string | null }): string {
+  return labelOf(idea);
+}
+
+/** The quiet line under a label: the question as the review card shows it, or null when the label is all of it. */
+export function askLine(idea: Pick<LibraryIdea, "title" | "questionType" | "question"> & { corePremise?: string | null }): string | null {
+  const question = displayQuestion(idea.questionType, idea.question).trim();
+  return question && question !== labelOf(idea) ? question : null;
 }
 
 /** Everything the search box reads, folded once per idea (places.ts foldText: case, accents, spacing). */
@@ -387,6 +398,8 @@ export function rowSnippet(idea: LibraryIdea, words: readonly string[]): { text:
   const sources = [
     displayAnswer(idea.questionType, idea.answer),
     displayQuestion(idea.questionType, idea.question),
+    // An old long title is cut in the headline.
+    idea.title ?? "",
     idea.extra ?? "",
     idea.corePremise ?? "",
     idea.tags.map((t) => `#${t}`).join(" "),
@@ -528,15 +541,17 @@ export function levelLine(level: number): string {
  * What the next level needs, short (a Field page row): "1 of 2 clean recalls",
  * "clean recall raises it", "held by a miss", or "top level" at MAX_LEVEL.
  */
-export function nextNeedShort(o: Pick<IdeaOutlook, "nextLevel" | "cleanNeeded" | "cleanDone" | "heldByMiss">): string {
+export function nextNeedShort(o: Pick<IdeaOutlook, "nextLevel" | "cleanNeeded" | "cleanDone" | "heldByMiss" | "ease">): string {
   if (o.nextLevel === null) return "top level";
   if (o.heldByMiss) return "held by a miss";
+  if (o.ease < EASE_REBUILT) return "rebuilding after a miss";
   return o.cleanNeeded === 2 ? `${Math.min(o.cleanDone, 2)} of 2 clean recalls` : "clean recall raises it";
 }
 
 /** "Next: L9 after 2 clean recalls · 1 of 2 done", "Next: L5 · a clean recall raises it", or the top of the ladder. */
-export function nextLevelSentence(o: Pick<IdeaOutlook, "nextLevel" | "cleanNeeded" | "cleanDone" | "heldByMiss">): string {
+export function nextLevelSentence(o: Pick<IdeaOutlook, "nextLevel" | "cleanNeeded" | "cleanDone" | "heldByMiss" | "ease">): string {
   if (o.nextLevel === null) return `Top of the ladder: L${MAX_LEVEL}`;
+  if (o.ease < EASE_REBUILT) return `Next: L${o.nextLevel}, once clean recalls have rebuilt its spacing`;
   const held = o.heldByMiss ? " · a miss this cycle holds it" : "";
   if (o.cleanNeeded === 2) return `Next: L${o.nextLevel} after 2 clean recalls · ${Math.min(o.cleanDone, 2)} of 2 done${held}`;
   return `Next: L${o.nextLevel} · a clean recall raises it${held}`;
@@ -558,6 +573,7 @@ export function dueLine(dueAt: number, now: number): string {
  * "Spacing 1.0× — the standard ladder". Read at one decimal, so the words always match the figure shown.
  */
 export function spacingLine(ease: number): string {
+  if (ease < EASE_REBUILT) return "Short spacing after a miss — each clean recall brings it back";
   const shown = easeText(ease);
   const r = Number.parseFloat(shown);
   if (r > 1) return `Spacing ${shown} — you recall this one well`;

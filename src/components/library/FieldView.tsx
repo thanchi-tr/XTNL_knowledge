@@ -4,9 +4,9 @@
  * Study › Library › a Field (/library/field/[fieldId]): the Field's summary
  * (FieldSummaryView, the pop-up's own), the quick chips All · Due · Fading ·
  * Mastered (URL `show=`, library-model's status family, so a Library link
- * means the same here), then one section per Domain, highest level first:
- * its level and the way to the next, its memory, its last drop, and its ideas
- * most urgent first (forgetting → fading → due → fresh), each with its status
+ * means the same here), then one section per Topic (a Domain), highest level
+ * first: its level and the way to the next, its memory, its last drop, a review
+ * of just its due ideas, Edit topic (TopicTools), and its ideas most urgent first (forgetting → fading → due → fresh), each with its status
  * chip, its level and what the next level needs.
  *
  * An idea opens in the same sheet as the Library's (IdeaDetail; ?idea=<id> is
@@ -25,13 +25,14 @@ import { SectionHeader } from "@/components/ui/Tabs";
 import { DomainName } from "@/components/glyph/NamedMark";
 import { IdeaDetail } from "./IdeaDetail";
 import { IdeaRow } from "./IdeaRow";
+import { RenameField, TopicTools } from "./TopicTools";
 import { FieldSummaryView } from "./FieldSheet";
 import { useHydrated } from "./useHydrated";
 import { useIdeaExtras } from "./useIdeaExtras";
-import { FIELD_STATUSES, dropText, fadingText, fieldStatusOf, rememberedText, showsDropLine, type DomainSection, type FieldSummary } from "./field-model";
-import { STATUS_NAME, URL_KEYS, ideaHeadline, matchesStatus, plural, statusCounts, type LibraryStatus } from "./library-model";
+import { FIELD_STATUSES, dropText, fadingText, fieldStatusOf, raisesText, recallText, showsDropLine, type DomainSection, type FieldSummary } from "./field-model";
+import { STATUS_NAME, URL_KEYS, dueTodayOf, ideaHeadline, matchesStatus, plural, statusCounts, type LibraryStatus } from "./library-model";
 
-/** Rows shown per Domain before "Show all". */
+/** Rows shown per Topic before "Show all". */
 const DOMAIN_CAP = 40;
 
 export function FieldView({ summary, domains, now }: { summary: FieldSummary; domains: DomainSection[]; now: number }) {
@@ -41,6 +42,15 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
   const openId = params.get(URL_KEYS.idea);
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  /** The Topic whose Edit is open. */
+  const [editing, setEditing] = useState<string | null>(null);
+  /** What the last rename, merge or move did, and the idea it leads to. */
+  const [said, setSaid] = useState<{ text: string; ideaId?: string } | null>(null);
+  const saidRef = useRef<HTMLParagraphElement | null>(null);
+  // The control that did it is gone: focus goes to the words that say so.
+  useEffect(() => {
+    if (said) saidRef.current?.focus();
+  }, [said]);
   const pushedIdea = useRef(false);
 
   const all = useMemo(() => domains.flatMap((d) => d.ideas).filter((i) => !removed.has(i.id)), [domains, removed]);
@@ -49,7 +59,7 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
     () =>
       domains
         .map((d) => ({ domain: d, rows: d.ideas.filter((i) => !removed.has(i.id) && matchesStatus(i, status, now)) }))
-        // Under All every Domain stands (an empty one says so); a narrower chip shows only Domains with a match.
+        // Under All every Topic stands (an empty one says so); a narrower chip shows only those with a match.
         .filter((s) => status === "all" || s.rows.length > 0),
     [domains, removed, status, now]
   );
@@ -87,8 +97,22 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
 
   return (
     <div className="fld-page">
+      {said && (
+        <p className="st-note" role="status" ref={saidRef} tabIndex={-1}>
+          {said.text}
+          {said.ideaId && (
+            <>
+              {" "}
+              <Link className="link" href={`/library/${said.ideaId}`}>
+                Open it
+              </Link>
+            </>
+          )}
+        </p>
+      )}
       <header className="card fld-head" aria-label={`${summary.name} at a glance`}>
         <FieldSummaryView summary={summary} now={now} headingLevel="h2" />
+        <RenameField key={summary.name} id={summary.id} name={summary.name} onSaid={(text) => setSaid({ text })} />
       </header>
 
       <div className="lib-chips" role="group" aria-label="Show">
@@ -104,7 +128,7 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
         <div className="card lib-empty">
           {domains.length === 0 ? (
             <>
-              <p className="ink-1">No Domains here yet. A new idea in {summary.name} starts one.</p>
+              <p className="ink-1">No topics here yet. A new idea in {summary.name} starts one.</p>
               <Button variant="primary" href="/add" icon="plus">
                 Write a card
               </Button>
@@ -123,6 +147,7 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
           const showAll = expanded.has(d.id);
           const shown = showAll ? rows : rows.slice(0, DOMAIN_CAP);
           const pct = Math.round(d.progress * 100);
+          const due = dueTodayOf(d.ideas.filter((i) => !removed.has(i.id)), now).due;
           return (
             <section key={d.id} className="lib-sec fld-dom" aria-labelledby={`fld-d-${d.id}`}>
               <SectionHeader
@@ -132,17 +157,40 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
               />
               <div className="card cv-auto">
                 <div className="fld-dom-meta">
-                  <Meter value={d.progress} thin label={`${d.name}, level ${d.level}, ${pct}% of the way to ${d.level + 1}`} />
-                  <p className="t-meta fld-line">
-                    {pct}% to L{d.level + 1} · {d.heldBy === "depth" ? "mastering its ideas raises it" : d.heldBy === "fading" ? "reviewing its fading ideas raises it" : "points raise it"}
-                  </p>
-                  <p className="t-meta fld-line">
-                    {rememberedText(d.health)}
-                    {d.health.ideas > 0 ? ` · ${fadingText(d.health)}` : ""}
-                  </p>
+                  {d.health.ideas > 0 && (
+                    <>
+                      <Meter value={d.progress} thin label={`${d.name}, level ${d.level}, ${pct}% of the way to ${d.level + 1}`} />
+                      <p className="t-meta fld-line">
+                        {pct}% to L{d.level + 1} · {raisesText(d)}
+                      </p>
+                      <p className="t-meta fld-line">
+                        {recallText(d.health)} · {fadingText(d.health)}
+                      </p>
+                    </>
+                  )}
                   {d.drop && showsDropLine(d.drop, d.level, now) && <p className="fld-drop">{dropText(d.drop, now)}</p>}
+                  <div className="st-row">
+                    {due > 0 && (
+                      <Button variant="secondary" href={`/review?view=run&domain=${encodeURIComponent(d.id)}`} aria-label={`Review ${due} due in ${d.name}`}>
+                        Review {due.toLocaleString("en-GB")} due
+                      </Button>
+                    )}
+                    <Button
+                      variant="quiet"
+                      className={due > 0 ? undefined : "lib-more"}
+                      aria-expanded={editing === d.id}
+                      aria-label={editing === d.id ? `Close editing ${d.name}` : `Edit topic ${d.name}`}
+                      onClick={() => setEditing(editing === d.id ? null : d.id)}
+                    >
+                      {editing === d.id ? "Close" : "Edit topic"}
+                    </Button>
+                  </div>
+                  {editing === d.id && <TopicTools topic={d} others={domains.filter((x) => x.id !== d.id)} onDone={(text) => {
+                    setEditing(null);
+                    setSaid({ text });
+                  }} />}
                 </div>
-                {rows.length === 0 && <p className="st-note fld-none">No ideas in this Domain yet.</p>}
+                {rows.length === 0 && <p className="st-note fld-none">No ideas in this topic yet.</p>}
                 {shown.length > 0 && (
                   <ul className="lib-list fld-rows">
                     {shown.map((i) => (
@@ -177,6 +225,11 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
               now={now}
               history={history}
               variants={variants}
+              onMoved={(to) => {
+                if (to.fieldId === summary.id) return;
+                setSaid({ text: `Moved to ${to.domainName}, in ${to.fieldName}.`, ideaId: to.ideaId });
+                closeDetail();
+              }}
               onDeleted={(id) => {
                 setRemoved((s) => new Set(s).add(id));
                 closeDetail();

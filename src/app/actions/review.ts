@@ -4,21 +4,22 @@ import { after } from "next/server";
 import type { ReviewAnswer } from "@/lib/verification";
 import { gradeReview } from "@/lib/answer-judge";
 import type { MeaningVerdict } from "@/lib/meaning-match";
-import { applyReviewResult, readForgotten, readReviewIdea, reviewDedupeKey, undoMissCore, type ReviewOutcome } from "@/lib/srs";
+import { applyReviewResult, lapsedJustNow, readForgotten, readReviewIdea, reviewDedupeKey, undoMissCore, type ReviewOutcome } from "@/lib/srs";
 import { loadProgression, loadProgressionFresh } from "@/lib/skill-effects";
 import { loadNightlyRuns } from "@/lib/nightly-runs";
 import { prisma } from "@/lib/prisma";
 import { isDbUnavailable } from "@/lib/db-unavailable";
 import { displayAnswer } from "@/lib/idea-display";
 import { daysUntilDue, isDue } from "@/lib/due";
-import { dayKeyOf, keyOfDateColumn, todayKey, type DayKey } from "@/lib/life-day";
-import { MASTERY_LEVEL, cleanRecallsTo, comboIsCapped, comboMultiplier, ideaIntervalDays } from "@/lib/xp";
+import { dayKeyOf, todayKey, type DayKey } from "@/lib/life-day";
+import { EASE_DEFAULT, MASTERY_LEVEL, cleanRecallsTo, comboIsCapped, comboMultiplier, ideaIntervalDays } from "@/lib/xp";
 import { historyOf, questTargetOf, trueFactOf, type MissOutcome, type TrueFact } from "@/lib/review-facts";
 import { captureSnapshot, detectCelebrations } from "@/lib/celebrations";
 import type { CelebrationEvent } from "@/lib/celebration-types";
+import { labelOf } from "@/lib/idea-label";
 import { getCurrentUserId } from "@/lib/user";
 import { recordCardsForReview } from "@/lib/roadmap-readings";
-import { readIdeaHistory, readReviewDay } from "@/app/review/review-data";
+import { questDoneWith, readIdeaHistory, readReviewDay } from "@/app/review/review-data";
 import { returnsOf } from "@/app/review/next-return";
 import { backLinesOf, backNotesOf, backWhyOf, type BackOfCard } from "@/components/workspace/card-back";
 
@@ -46,12 +47,25 @@ export interface SubmitReviewInput {
    * pay, level and due date, but never a combo bonus. Refused for a multiple choice, which the app checks itself.
    */
   self?: "got" | "not-yet";
-  /** Refuse a card that is neither due nor waiting for today's retry (the web runner), before anything is written. */
+  /** Refuse a card that is neither due nor waiting for today's retry, before anything is written. */
   guardDue?: true;
+  /** When the answer was given (epoch ms), for one sent late: it is judged at that moment, up to ANSWER_AGE_MAX_MS ago. */
+  at?: number;
+}
+
+/** The oldest an answer sent late may say it is. */
+const ANSWER_AGE_MAX_MS = 7 * 86_400_000;
+
+/** The moment an answer is judged at: when it was given, held to the last week and never ahead of the server's clock. */
+function answeredAt(at: number | undefined, clock: Date): Date {
+  if (typeof at !== "number" || !Number.isFinite(at)) return clock;
+  return new Date(Math.min(clock.getTime(), Math.max(clock.getTime() - ANSWER_AGE_MAX_MS, at)));
 }
 
 /** The card isn't due (it was answered already, or moved): nothing was written. */
-class NotDueError extends Error {}
+class NotDueError extends Error {
+  code = "NOT_DUE";
+}
 
 /** This answer's key is already on the ledger: nothing was written. It carries the ledger's own duplicate code, so every caller reads a repeat the same way. */
 class RecordedError extends Error {
@@ -119,7 +133,7 @@ function missOf(outcome: ReviewOutcome): MissOutcome | undefined {
 /** A relearn's facts: relearned, and the interval its level would usually schedule at its ease (to say "sooner"). */
 function relearnOf(outcome: ReviewOutcome, intervalMultiplier: number): { relearned: boolean; usualIntervalDays: number | null } {
   if (outcome.outcome !== "advanced" || outcome.rise.kind !== "relearned") return { relearned: false, usualIntervalDays: null };
-  return { relearned: true, usualIntervalDays: ideaIntervalDays(outcome.newLevel, outcome.rise.ease.after, { multiplier: intervalMultiplier, jitter: false }) };
+  return { relearned: true, usualIntervalDays: ideaIntervalDays(outcome.newLevel, EASE_DEFAULT, { multiplier: intervalMultiplier, jitter: false }) };
 }
 
 /**
@@ -139,7 +153,8 @@ function relearnOf(outcome: ReviewOutcome, intervalMultiplier: number): { relear
  */
 export async function submitReview(input: SubmitReviewInput): Promise<SubmitReviewResult> {
   const userId = getCurrentUserId();
-  const now = new Date();
+  const clock = new Date();
+  const now = answeredAt(input.at, clock);
   const today = todayKey(now);
   const combo = input.combo ?? 0;
 
@@ -159,8 +174,7 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
 
   if (input.self && idea.questionType === "MULTI") throw new Error("Choose an option.");
   if (input.guardDue) {
-    const retryToday = idea.cycleMissed && idea.lapseDay != null && keyOfDateColumn(idea.lapseDay) === today;
-    if (!isDue(idea.dueDate, now) && !retryToday) throw new NotDueError(idea.id);
+    if (!isDue(idea.dueDate, now) && !(idea.cycleMissed && lapsedJustNow(idea, now))) throw new NotDueError(idea.id);
   }
 
   // The rules, then for a plain SHORT miss the in-house meaning check (answer-judge.ts).
@@ -205,6 +219,7 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
     overdueDays: Math.max(0, -daysUntilDue(idea.dueDate, now)),
     intervalDays: advanced ? advanced.intervalDays : 1,
     ...relearnOf(outcome, progression.modifiers.intervalMultiplier),
+    rise: advanced?.rise.kind,
     // Clean recalls still to mastery: a pass keeps its streak (outcome.rise), a miss breaks it.
     cleanToMastery: cleanRecallsTo(levelAfter, advanced ? advanced.rise.cleanStreak : 0, MASTERY_LEVEL),
     miss: missOf(outcome),
@@ -227,7 +242,7 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
     trueFact,
     // This answer's row is either in (with the card's own write) or on its
     // way (a retry, in after()); either way it is one more review today.
-    quest: { done: day.reviews + 1, target: day.dayOpenQty == null ? null : questTargetOf(day.dayOpenQty, 0, 0) },
+    quest: { done: questDoneWith(day, idea.id), target: day.dayOpenQty == null ? null : questTargetOf(day.dayOpenQty, 0, 0) },
     streakSecured: day.streakUnits <= 0,
     nextDueDay: dayKeyOf(new Date(outcome.nextDue)),
     celebrations,
@@ -303,6 +318,7 @@ export async function overrideReview(input: OverrideReviewInput): Promise<{ ok: 
           overdueDays: 0,
           intervalDays: advanced ? advanced.intervalDays : 1,
           ...relearnOf(outcome, progression.modifiers.intervalMultiplier),
+          rise: advanced?.rise.kind,
           cleanToMastery: cleanRecallsTo(levelAfter, advanced ? advanced.rise.cleanStreak : 0, MASTERY_LEVEL),
         }),
         // The miss already counted as today's review; the override is the same answer, not another.
@@ -338,7 +354,7 @@ export async function loadBacks(ids: string[]): Promise<{ ok: true; backs: CardB
       prisma.idea.findMany({
         where: { id: { in: wanted }, questionType: { not: "MULTI" } },
         select: {
-          id: true, questionType: true, question: true, answer: true, corePremise: true, createdAt: true,
+          id: true, title: true, atomicPrompt: true, questionType: true, question: true, answer: true, corePremise: true, createdAt: true,
           level: true, cleanStreak: true, cycleMissed: true, ease: true, failedAttempts: true, dueDate: true, lapseDay: true, graceEndsAt: true,
           enrichments: { select: { payload: true, createdAt: true } },
         },
@@ -357,6 +373,7 @@ export async function loadBacks(ids: string[]): Promise<{ ok: true; backs: CardB
         const forgotten = forgets.filter((f) => f.sourceId === idea.id).map((f) => f.dedupeKey ?? "");
         return {
           ideaId: idea.id,
+          label: labelOf({ ...idea, prompt: idea.atomicPrompt }),
           ...side,
           why: backWhyOf(idea.corePremise, side.lines),
           notes: backNotesOf(idea.enrichments, side.lines),
@@ -383,7 +400,7 @@ const KEY = /^[A-Za-z0-9:_-]{4,64}$/;
  * changes the card once, ever, and a card that isn't due is left alone. A self-rating's key starts "self:", so its ledger
  * row reads "review:self:<uuid>" and the share of rated answers can be read later. Never throws.
  */
-export async function reviewCard(input: { ideaId: string; answerKey: string; combo?: number; userAnswer?: ReviewAnswer; self?: "got" | "not-yet" }): Promise<ReviewCardReply> {
+export async function reviewCard(input: { ideaId: string; answerKey: string; combo?: number; at?: number; userAnswer?: ReviewAnswer; self?: "got" | "not-yet" }): Promise<ReviewCardReply> {
   const self = input.self === "got" || input.self === "not-yet" ? input.self : undefined;
   const answerKey = self ? `self:${input.answerKey}` : input.answerKey;
   if (typeof input.answerKey !== "string" || !KEY.test(answerKey)) return { ok: false, code: "gone" };
@@ -392,7 +409,7 @@ export async function reviewCard(input: { ideaId: string; answerKey: string; com
     return row && { ok: false, code: "recorded", ...row };
   };
   try {
-    const value = await submitReview({ ideaId: input.ideaId, userAnswer: input.userAnswer ?? "", combo: input.combo, answerKey, guardDue: true, ...(self ? { self } : {}) });
+    const value = await submitReview({ ideaId: input.ideaId, userAnswer: input.userAnswer ?? "", combo: input.combo, answerKey, guardDue: true, ...(input.at === undefined ? {} : { at: input.at }), ...(self ? { self } : {}) });
     // A miss sent twice at once can come back as the day's retry, or a pass as not due: the first one's row is in by then.
     if (value.outcome.outcome === "retry") return (await savedReply()) ?? { ok: true, value };
     return { ok: true, value };

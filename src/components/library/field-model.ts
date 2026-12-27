@@ -4,40 +4,57 @@
  * src/lib/field-insight.ts reads the rows and hands them here, and
  * scripts/library-check.ts pins the aggregates on fixtures.
  *
- *   healthOf(ideas)                  share remembered (mean forgetting.ts retention) and the fading counts
+ *   healthOf(ideas)                  the mean chance of recall now (forgetting.ts recall) and the fading counts
  *   summarizeField(field, extras)    level and its way to the next, tier, 7-day change, the last drop,
  *                                    health, attributes, achievements, Boss, streak, quota, maintenance
- *   domainProgressOf(…)              a Domain's way to its next level, and what holds it (points or depth)
+ *   domainProgressOf(…)              a Domain's way to its next level, and what holds it (points, depth, or five ideas)
+ *   collectionsOf(ideas)             Book, Actionable and Proposal: the level, count and recall of each, worked out when read
  *   *Text(…)                         the sentences both surfaces print
+ *
+ * On screen a Domain is called a Topic.
  *
  * Every figure is read from a row (honest numbers): nothing here estimates,
  * and an absent row reads as absent ("No 7-day record yet"), never as zero.
  */
-import type { Attribute } from "@prisma/client";
+import type { Attribute, CollectionLabel } from "@prisma/client";
 import { ATTRIBUTES, ATTRIBUTE_META } from "@/lib/attributes";
 import { fieldTier, nextTierAt } from "@/lib/field-tier";
 import type { IdeaOutlook } from "@/lib/forgetting";
 import type { DayKey } from "@/lib/life-day";
 import { fieldStreakStep } from "@/lib/streak-curve";
-import { MASTERY_LEVEL, domainLevelProgress, domainPointsLevel, fieldLevel, fieldLevelRaw, masteryDepth, retainedPoints, retainedShare } from "@/lib/xp";
-import { byUrgency, levelText, plural, shortDate, type LibraryIdea, type LibraryStatus } from "./library-model";
+import { ideaPoints } from "@/lib/topic-moves";
+import {
+  DEPTH_GRACE,
+  HELD_BY_IDEAS,
+  MASTERY_LEVEL,
+  domainLevel,
+  domainLevelProgress,
+  domainPointsLevel,
+  fieldLevel,
+  fieldLevelRaw,
+  heldByFive,
+  masteryDepth,
+  retainedPoints,
+  retainedShare,
+} from "@/lib/xp";
+import { COLLECTION_LABELS, byUrgency, levelText, plural, shortDate, type LibraryIdea, type LibraryStatus } from "./library-model";
 
 const DAY = 86_400_000;
 
 // ─── Health ─────────────────────────────────────────────────────────────────
 
-/** What health reads from an idea: its level, whether it is archived, and its outlook's status and retention. */
+/** What health reads from an idea: its level, whether it is archived, and its outlook's status, recall and retention. */
 export interface HealthIdea {
   level: number;
   isArchived: boolean;
-  outlook: Pick<IdeaOutlook, "status" | "retention">;
+  outlook: Pick<IdeaOutlook, "status" | "retention" | "recall">;
 }
 
 export interface Health {
   /** Non-archived ideas. */
   ideas: number;
-  /** Mean retention (forgetting.ts retentionFactor, via the outlook) over those ideas, 0..1; null with none. */
-  remembered: number | null;
+  /** The mean chance of recall now (forgetting.ts IdeaOutlook.recall, never the levels' retention) over those ideas, 0..1; null with none. */
+  recall: number | null;
   /** By the outlook's status (disjoint): due inside its grace, fading, forgetting. */
   due: number;
   fading: number;
@@ -47,26 +64,24 @@ export interface Health {
 }
 
 export function healthOf(ideas: readonly HealthIdea[]): Health {
-  const h: Health = { ideas: 0, remembered: null, due: 0, fading: 0, forgetting: 0, mastered: 0 };
+  const h: Health = { ideas: 0, recall: null, due: 0, fading: 0, forgetting: 0, mastered: 0 };
   let sum = 0;
   for (const i of ideas) {
     if (i.isArchived) continue;
     h.ideas++;
-    sum += Math.max(0, Math.min(1, Number.isFinite(i.outlook.retention) ? i.outlook.retention : 1));
+    sum += clamp01(i.outlook.recall);
     if (i.outlook.status === "due") h.due++;
     else if (i.outlook.status === "fading") h.fading++;
     else if (i.outlook.status === "forgetting") h.forgetting++;
     if (i.level >= MASTERY_LEVEL) h.mastered++;
   }
-  if (h.ideas > 0) h.remembered = sum / h.ideas;
+  if (h.ideas > 0) h.recall = sum / h.ideas;
   return h;
 }
 
-/** "94% remembered" (floored, so 100% means nothing has started fading); "No ideas yet". */
-export function rememberedText(h: Pick<Health, "remembered">): string {
-  if (h.remembered === null) return "No ideas yet";
-  const pct = h.remembered >= 1 ? 100 : Math.floor(h.remembered * 100);
-  return `${pct}% remembered`;
+/** "91% likely recalled" (floored, so it never claims more than the curve does); "No ideas yet". */
+export function recallText(h: Pick<Health, "recall">): string {
+  return h.recall === null ? "No ideas yet" : `${Math.floor(h.recall * 100)}% likely recalled`;
 }
 
 /** "3 fading · 1 forgetting" · "1 forgetting" · "None fading". */
@@ -117,27 +132,51 @@ export function weekDeltaText(delta: number | null): string {
   return `${r > 0 ? "+" : "−"}${n} this week`;
 }
 
+/** What holds a Domain at its level: its points, its depth, its fading ideas, or too few ideas at the next level. */
+export type HeldBy = "points" | "depth" | "fading" | "five";
+
 /**
- * A Domain's way to its next level. Its level is min(points level, depth level)
- * (xp.ts domainLevel): while points are ahead, depth holds it, and the way on is
- * the fraction of the next mastered-idea equivalent (masteryDepth, each idea
- * weighted by its retention, as leveling reads it); otherwise it is the points
- * to the next level (domainLevelProgress).
+ * A Domain's way to its next level. Its level is the least of three (xp.ts
+ * domainLevel), so the way on is the furthest behind of those that hold it:
+ *
+ *   points   the points to the next level (domainLevelProgress); "fading" when only fading ideas keep them down
+ *   depth    the fraction of the next mastered-idea equivalent (masteryDepth, by retention, as leveling reads it)
+ *   five     how many of five ideas stand at the next level (heldByFive)
  */
 export function domainProgressOf(
   level: number,
   totalPoints: number,
   depth: readonly { level: number; retention: number }[]
-): { progress: number; heldBy: "points" | "depth" | "fading" } {
+): { progress: number; heldBy: HeldBy } {
   // The level reads the points as far as the ideas are still remembered (xp.ts retainedPoints), so the
   // way up is read the same way: a neglected Domain is raised by reviewing what is fading, not by more points.
   const pts = retainedPoints(totalPoints, depth);
-  if (domainPointsLevel(pts) > level) {
-    const md = masteryDepth(depth);
-    return { progress: clamp01(md - Math.floor(md)), heldBy: "depth" };
-  }
   const fading = retainedShare(depth) < 0.995 && domainPointsLevel(totalPoints) > domainPointsLevel(pts);
-  return { progress: clamp01(domainLevelProgress(pts).progress), heldBy: fading ? "fading" : "points" };
+  const byPoints = { progress: clamp01(domainLevelProgress(pts).progress), heldBy: fading ? ("fading" as const) : ("points" as const) };
+  if (depth.length === 0) return byPoints;
+  const held: { progress: number; heldBy: HeldBy }[] = domainPointsLevel(pts) > level ? [] : [byPoints];
+  const md = masteryDepth(depth);
+  if (DEPTH_GRACE + Math.floor(md) <= level) held.push({ progress: clamp01(md - Math.floor(md)), heldBy: "depth" });
+  if (heldByFive(depth) <= level) held.push({ progress: depth.filter((i) => i.level >= nextOfFive(level)).length / HELD_BY_IDEAS, heldBy: "five" });
+  // None holds it: the stored level is behind its own sums, and the next recompute raises it.
+  return held.sort((a, b) => a.progress - b.progress)[0] ?? { ...byPoints, progress: 0.99 };
+}
+
+/** The level five ideas must reach before a Domain at `level` can rise. */
+const nextOfFive = (level: number) => Math.min(level + 1, MASTERY_LEVEL);
+
+/** What it needs next, which may not be all it needs: "next: five ideas at L4" · "next: more points" · "next: master its ideas" · "next: review its fading ideas". */
+export function raisesText(d: { heldBy: HeldBy; level: number }): string {
+  switch (d.heldBy) {
+    case "five":
+      return `next: five ideas at L${nextOfFive(d.level)}`;
+    case "depth":
+      return "next: master its ideas";
+    case "fading":
+      return "next: review its fading ideas";
+    case "points":
+      return "next: more points";
+  }
 }
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
@@ -260,7 +299,7 @@ export interface FieldInput {
   droppedFrom: number | null;
   /** Epoch ms. */
   droppedAt: number | null;
-  domains: { id: string; name: string; level: number; ideas: readonly HealthIdea[] }[];
+  domains: { id: string; name: string; level: number; totalPoints: number; ideas: readonly HealthIdea[] }[];
 }
 
 export interface FieldExtras {
@@ -282,7 +321,7 @@ export interface FieldSummary {
   tier: { label: string; blurb: string };
   /** The next tier and the level it starts at; null at the top. */
   nextTier: { label: string; at: number } | null;
-  /** The next whole Field level, and how far toward it (fieldLevelRaw's fraction, 0..1). */
+  /** The next whole Field level, and how far toward it: each Domain's level with its own way on, summed as fieldLevelRaw does (0..0.99). */
   nextLevel: number;
   progress: number;
   /** Level now − level 7 days ago; null with no snapshot then. */
@@ -299,13 +338,20 @@ export interface FieldSummary {
   maintained: boolean;
 }
 
+function wayOn(d: FieldInput["domains"][number]): number {
+  const live = d.ideas.filter((i) => !i.isArchived);
+  return live.length === 0 ? 0 : domainProgressOf(d.level, d.totalPoints, live.map((i) => ({ level: i.level, retention: i.outlook.retention }))).progress;
+}
+
 export function summarizeField(f: FieldInput, x: FieldExtras): FieldSummary {
   const levels = f.domains.map((d) => d.level);
   // The stored level is fieldLevel of the stored Domain levels (leveling.ts); should a row lag behind, the bar
-  // starts from the stored level rather than claim a way to a level below it.
+  // starts from the stored level rather than claim a way to a level below it. Each Domain counts with its own way on,
+  // so the bar moves between whole Domain levels; the level itself never reads that.
   const whole = fieldLevel(levels);
-  const raw = fieldLevelRaw(levels);
+  const raw = fieldLevelRaw(f.domains.map((d) => d.level + wayOn(d)));
   const base = Math.max(0, Math.floor(f.level));
+  const health = healthOf(f.domains.flatMap((d) => d.ideas));
   const tier = fieldTier(f.level);
   const next = nextTierAt(f.level);
   const best = [...f.domains].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name))[0] ?? null;
@@ -316,10 +362,11 @@ export function summarizeField(f: FieldInput, x: FieldExtras): FieldSummary {
     tier: { label: tier.label, blurb: tier.blurb },
     nextTier: next === null ? null : { label: fieldTier(next).label, at: next },
     nextLevel: base + 1,
-    progress: whole === base ? clamp01(raw - whole) : 0,
+    progress: whole === base ? Math.min(0.99, clamp01(raw - whole)) : 0,
     weekDelta: x.levelWeekAgo === null ? null : f.level - x.levelWeekAgo,
-    drop: dropOf(f.droppedFrom, f.droppedAt),
-    health: healthOf(f.domains.flatMap((d) => d.ideas)),
+    // Emptied by a delete, an archive or a move, nothing in it was forgotten.
+    drop: health.ideas > 0 ? dropOf(f.droppedFrom, f.droppedAt) : null,
+    health,
     attributes: topAttributes(x.composition),
     domainCount: f.domains.length,
     bestDomain: best ? { id: best.id, name: best.name, level: best.level } : null,
@@ -335,11 +382,11 @@ export function nextTierText(s: Pick<FieldSummary, "nextTier">): string {
   return s.nextTier ? `${s.nextTier.label} at L${s.nextTier.at}` : "The top tier";
 }
 
-/** The tile's third line: "48 ideas · 3 fading" (fading and forgetting together), or "48 ideas · 94% remembered". */
+/** The tile's third line: "48 ideas · 3 fading" (fading and forgetting together), or "48 ideas · 94% likely recalled". */
 export function tileHealthText(h: Health): string {
   const fading = h.fading + h.forgetting;
   if (h.ideas === 0) return "No ideas yet";
-  return `${plural(h.ideas, "idea")} · ${fading > 0 ? `${fading.toLocaleString("en-GB")} fading` : rememberedText(h)}`;
+  return `${plural(h.ideas, "idea")} · ${fading > 0 ? `${fading.toLocaleString("en-GB")} fading` : recallText(h)}`;
 }
 
 // ─── The Field page's Domains ───────────────────────────────────────────────
@@ -350,7 +397,7 @@ export interface DomainSection {
   geminiNamed: boolean;
   level: number;
   progress: number;
-  heldBy: "points" | "depth" | "fading";
+  heldBy: HeldBy;
   drop: LevelDrop | null;
   health: Health;
   /** Most urgent first (library-model byUrgency), archived ideas left out. */
@@ -370,10 +417,35 @@ export function domainSectionOf(
     level: d.level,
     progress,
     heldBy,
-    drop: dropOf(d.droppedFrom, d.droppedAt),
+    drop: live.length > 0 ? dropOf(d.droppedFrom, d.droppedAt) : null,
     health: healthOf(live),
     ideas: [...live].sort(byUrgency),
   };
+}
+
+// ─── Collections ────────────────────────────────────────────────────────────
+
+export interface CollectionSummary {
+  label: CollectionLabel;
+  level: number;
+  ideas: number;
+  /** The mean chance of recall now. */
+  recall: number | null;
+}
+
+/**
+ * What each collection holds, worked out from its live ideas when read (no column): each idea's own points
+ * (topic-moves.ts ideaPoints, an estimate), then the Domain's own rule, so L4 means the same in both.
+ */
+export function collectionsOf(ideas: readonly LibraryIdea[]): Map<CollectionLabel, CollectionSummary> {
+  return new Map(
+    COLLECTION_LABELS.map((label) => {
+      const live = ideas.filter((i) => i.collectionLabel === label && !i.isArchived);
+      const points = live.reduce((sum, i) => sum + ideaPoints(i), 0);
+      const level = domainLevel(points, live.map((i) => ({ level: i.level, retention: i.outlook.retention })));
+      return [label, { label, level, ideas: live.length, recall: healthOf(live).recall }];
+    })
+  );
 }
 
 /** Domains highest level first, then by name (the Field's ladder). */

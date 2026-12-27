@@ -18,7 +18,7 @@ import Module from "node:module";
 import { join, relative } from "node:path";
 import { EMPTY_OUTBOX, landedOf, outboxReduce } from "../src/components/workspace/grade-outbox";
 import { afterRecorded, encounterTallyOf, type Mark, type RunCard } from "../src/components/workspace/review-model";
-import { addSeen, dropSeen, seenOn } from "../src/components/workspace/seen-today";
+import { addSeen, dropSeen, leaveToRetry, retryOn, seenOn } from "../src/components/workspace/seen-today";
 import {
   EDITABLE_TYPES,
   EMPTY_FILTERS,
@@ -91,6 +91,7 @@ function idea(over: Partial<LibraryIdea>): LibraryIdea {
     questionType: "SHORT",
     collectionLabel: "BOOK",
     level: 3,
+    yieldPoints: 10,
     isArchived: false,
     fieldId: "f-stat",
     fieldName: "Statistics",
@@ -306,7 +307,7 @@ eq("reset scope: real scopes resolve to their row", RESET_SCOPE_ORDER.map((s) =>
 eq("reset scope: inherited keys and non-strings are not scopes", ["toString", "__proto__", "constructor", "", 1, null].map((s) => resetSpecOf(s)), [null, null, null, null, null, null]);
 
 // ── Nav: the shell's model agrees with the lane's routes ────────────────────
-eq("nav: /structure and /taxonomy light Fields & Domains", [activeSub("/structure"), activeSub("/taxonomy")], ["/structure", "/structure"]);
+eq("nav: /structure and /taxonomy light Fields & Topics", [activeSub("/structure"), activeSub("/taxonomy")], ["/structure", "/structure"]);
 eq("nav: /library/<id> lights Brain; its title is Brain · Idea", [activeSub("/library/abc"), titleFor("/library/abc")], ["/library", { eyebrow: "Brain", title: "Idea" }]);
 eq(
   "nav: /library/field/<id> lights Brain; its title is Brain · Field until the page names it",
@@ -567,11 +568,12 @@ async function reviewChecks() {
 
   // An encounter of 9 whose card 4 was saved by a reply that never came back.
   const queue = Array.from({ length: 9 }, (_, i) => card(`c${i}`));
+  const only = (q: readonly RunCard[]) => ({ queue: q, spares: [], waiting: [] });
   const encounter = (passed: boolean | undefined) => {
     let marks: Mark[] = [];
-    let q = queue;
+    let q: readonly RunCard[] = queue;
     queue.forEach((c, i) => {
-      if (i === 3) ({ queue: q, marks } = afterRecorded(q, marks, c, "k3", passed, true));
+      if (i === 3) ({ queue: q, marks } = afterRecorded(only(q), marks, c, "k3", passed, true));
       else marks = [...marks, { cardId: c.id, correct: i % 2 === 0, key: `k${i}` }];
     });
     return { ...encounterTallyOf(marks), asked: q.length };
@@ -582,20 +584,25 @@ async function reviewChecks() {
     "encounter: the verdict and the runner's line both read the marks, and the saved verdict is passed on",
     /const t = encounterTallyOf\(r\.marks\);/.test(view) && /bossView\(encounterTallyOf\(marks\)\.correct,/.test(code(read(`${WS}/ReviewRunner.tsx`))) && /passOver\(r\.id, card, key, reply\.code, reply\.code === "recorded" \? reply\.passed : undefined\)/.test(view)
   );
-  const miss = afterRecorded(queue.slice(0, 2), [], queue[0], "k", false, false);
-  const pass = afterRecorded(queue.slice(0, 2), [], queue[0], "k", true, false);
-  eq("session: a miss saved by a lost reply comes back at the end; a pass doesn't", [miss.queue.map((c) => c.id), miss.marks[0].correct, pass.queue.length, pass.marks[0].unsure], [["c0", "c1", "c0"], false, 2, undefined]);
+  const miss = afterRecorded(only(queue.slice(0, 5)), [], queue[0], "k", false, false);
+  const pass = afterRecorded(only(queue.slice(0, 5)), [], queue[0], "k", true, false);
+  eq("session: a miss saved by a lost reply comes back at the end; a pass doesn't", [miss.queue.map((c) => c.id), miss.marks[0].correct, pass.queue.length, pass.marks[0].unsure], [["c0", "c1", "c2", "c3", "c4", "c0"], false, 5, undefined]);
 
   // Back into Review: the answered cards outlive the page.
   addSeen("2026-12-27", ["a", "b"]);
   addSeen("2026-12-27", ["c"]);
   dropSeen("2026-12-27", "b");
   eq("back: what was answered today is kept outside the page, Undo takes one out, and another day starts empty", [[...seenOn("2026-12-27")], [...seenOn("2026-12-28")]], [["a", "c"], []]);
+  leaveToRetry("2026-12-27", ["a"]);
+  const left = [[...seenOn("2026-12-27")], [...retryOn("2026-12-27")]];
+  addSeen("2026-12-27", ["a"]);
+  eq("back: a missed card a session left is kept apart, to be asked as a retry; its next answer ends that", [left, [...seenOn("2026-12-27")], [...retryOn("2026-12-27")]], [[["c"], ["a"]], ["c", "a"], []]);
   check(
     "back: a run opened with the page, a topic's run and the hub all leave those cards out; every answer path adds to them",
     /const seenIds = useSeen\(today\);/.test(view) &&
-      /if \(view !== "run"\) return null;\s*const next = domainParam \? topicRun\(domainParam\) : newRun\(fields, ALL_FIELDS, today, quest, seenIds\);\s*return next\.queue\.length > 0 \? next : null;/.test(view) &&
-      /c\.domainId === id && !seenIds\.has\(c\.id\)/.test(view) &&
+      /if \(view !== "run"\) return null;\s*const next = domainParam \? topicRun\(stock, domainParam\) : newRun\(stock, ALL_FIELDS\);\s*return next\.queue\.length > 0 \? next : null;/.test(view) &&
+      /const isDueStill = \(s: Stock\) => \(c: RunCard\) => !s\.seen\.has\(c\.id\) && !s\.toRetry\.has\(c\.id\);/.test(view) &&
+      /mine\(c\) && isDueStill\(s\)\(c\)/.test(view) &&
       (view.match(/addSeen\(today, \[card\.id\]\);/g) ?? []).length === 3
   );
 

@@ -69,7 +69,7 @@ export interface FullDayInput {
   /** Musts due that day (mustsDueOn): kept = done (the minimum included) or excused. */
   musts: { kept: number; total: number };
   /**
-   * The day's reviews and its DAY_OPEN target: the qty the DAY_OPEN row
+   * The day's reviews (distinct cards, recall-score.ts) and its DAY_OPEN target: the qty the DAY_OPEN row
    * recorded, or null when the day has no DAY_OPEN row (then it needs
    * QUEST_CAP reviews). `dueNow` is accepted and ignored: the "queue clear"
    * clause went with decision 7 (older callers still pass it).

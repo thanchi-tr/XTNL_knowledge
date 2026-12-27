@@ -15,7 +15,7 @@ import { MathText } from "@/components/math/MathText";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import type { SelfGrade } from "./grade-outbox";
-import { gotLineOf, notYetLineOf, plainDay, type RunCard } from "./review-model";
+import { gotLineOf, notYetLineOf, plainDay, type Comeback, type RunCard } from "./review-model";
 import { CardAsk, lengthOf } from "./SessionCard";
 
 const NOTES_SHOWN = 3;
@@ -28,10 +28,10 @@ export interface RecallProps {
   /** The answer side couldn't be read. */
   backFailed: boolean;
   showing: boolean;
-  /** This card was already answered "Not yet" in this session (its next day is the relearn's). */
+  /** This card was already answered "Not yet" today (its next day is the relearn's). */
   again: boolean;
-  /** "Not yet" would ask it again before the session ends. */
-  returns: boolean;
+  /** Where "Not yet" would send it. */
+  comeback: Comeback;
   /** The first reveal on this device: say once how a rating pays. */
   firstTime: boolean;
   onShow: () => void;
@@ -40,7 +40,7 @@ export interface RecallProps {
   onType: () => void;
 }
 
-export function RecallCard({ card, today, back, backFailed, showing, again, returns, firstTime, onShow, onRate, onReload, onType }: RecallProps) {
+export function RecallCard({ card, today, back, backFailed, showing, again, comeback, firstTime, onShow, onRate, onReload, onType }: RecallProps) {
   const answerRef = useRef<HTMLDivElement | null>(null);
   const open = showing && back !== null;
 
@@ -104,7 +104,7 @@ export function RecallCard({ card, today, back, backFailed, showing, again, retu
   const got = gotLineOf(again ? back.againDay : back.gotDay, again ? null : back.gotAbout, today);
   return (
     <div className="rv-recall showing">
-      <CardAsk card={card} recall asked />
+      <CardAsk card={card} recall asked label={card.label ?? back.label} />
       <div ref={answerRef} className="rv-a" role="region" aria-label="Answer" tabIndex={-1}>
         <Answer back={back} />
         {back.why && <p className="rv-a-why">{back.why}</p>}
@@ -121,7 +121,7 @@ export function RecallCard({ card, today, back, backFailed, showing, again, retu
         <div className="rv-grade">
           <button type="button" className="no" aria-keyshortcuts="1" onClick={() => onRate("not-yet")}>
             Not yet
-            <span>{notYetLineOf(returns)}</span>
+            <span>{notYetLineOf(comeback)}</span>
           </button>
           <button type="button" className="yes" aria-keyshortcuts="2" onClick={() => onRate("got")}>
             Got it

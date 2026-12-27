@@ -203,7 +203,7 @@ export function AttributeRadar({
           </ul>
         ) : (
           <p className="t-meta" style={{ textAlign: "center" }}>
-            {life.launched ? "Traits grow from every Domain you work and from life tracks." : "Traits grow from every Domain you work. Review an idea and the first one appears."}
+            {life.launched ? "Traits grow from every Topic you work and from life tracks." : "Traits grow from every Topic you work. Review an idea and the first one appears."}
           </p>
         )}
       </section>

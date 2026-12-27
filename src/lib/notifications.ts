@@ -275,7 +275,7 @@ export function levelNoticesOf(drops: readonly LevelDrop[], fading: FadingCount)
       id: "drop-domain:more",
       group: "Due",
       tone: "warn",
-      title: `${more.length} more Domain${more.length === 1 ? "" : "s"} fell this week`,
+      title: `${more.length} more Topic${more.length === 1 ? "" : "s"} fell this week`,
       detail: more.map((d) => `${d.name} ${levelText(d.level)}`).join(", ") + ".",
       href: "/library?show=fading",
       action: "See",
@@ -291,8 +291,8 @@ export function levelNoticesOf(drops: readonly LevelDrop[], fading: FadingCount)
       title: `${ideaWord(n)} fading`,
       detail:
         fading.forgetting > 0
-          ? `${fading.forgetting} already losing levels. Past grace, an idea counts for less in its Domain every day until it is reviewed.`
-          : "Past grace, an idea counts for less in its Domain every day until it is reviewed.",
+          ? `${fading.forgetting} already losing levels. Past grace, an idea counts for less in its Topic every day until it is reviewed.`
+          : "Past grace, an idea counts for less in its Topic every day until it is reviewed.",
       href: "/library?show=fading",
       action: "See",
     });

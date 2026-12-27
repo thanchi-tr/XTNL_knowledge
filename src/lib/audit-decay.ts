@@ -245,7 +245,7 @@ export function ideaLinesOf(c: { fading: number; forgetting: number }): DecayLin
       detail:
         c.forgetting > 0
           ? `${c.forgetting} already losing levels. Past grace, an idea counts for less every day until it is reviewed.`
-          : "Past grace, an idea counts for less in its Domain every day until it is reviewed.",
+          : "Past grace, an idea counts for less in its Topic every day until it is reviewed.",
       href: "/review",
       action: "Review",
     },

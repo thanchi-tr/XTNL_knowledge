@@ -922,7 +922,7 @@ async function ladder(): Promise<void> {
 
 function navAndReview(): void {
   console.log("§12 nav (seam 10) and review.ts (seam 7)");
-  check("Brain subs: Brain, Review, Goals, Write a card, Roadmap, Fields & Domains (Roadmap at /you/roadmap)", j(sectionById("ideas").subs.map((s) => [s.label, s.href])) === j([["Brain", "/library"], ["Review", "/review"], ["Goals", "/library/goals"], ["Write a card", "/add"], ["Roadmap", "/you/roadmap"], ["Fields & Domains", "/structure"]]));
+  check("Brain subs: Brain, Review, Goals, Write a card, Roadmap, Fields & Topics (Roadmap at /you/roadmap)", j(sectionById("ideas").subs.map((s) => [s.label, s.href])) === j([["Brain", "/library"], ["Review", "/review"], ["Goals", "/library/goals"], ["Write a card", "/add"], ["Roadmap", "/you/roadmap"], ["Fields & Topics", "/structure"]]));
   // Re-pinned for blueprint P2 (D6): the /skills row reads Emblems. Re-pinned for P5: You › Skills is the second row.
   // Re-pinned for P18 (D30): You › Mall follows Loadout.
   check("the profile menu: Character, Skills, Emblems, Loadout, Mall, Moments, Stats, Settings (no Roadmap)", j(PROFILE.subs.map((s) => s.label)) === j(["Character", "Skills", "Emblems", "Loadout", "Mall", "Moments", "Stats", "Settings"]));

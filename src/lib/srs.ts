@@ -9,11 +9,14 @@ import {
   lateRatioOf,
   reviewPayout,
   domainLevelProgress,
+  payShareOf,
   riseEase,
   riseIntervalDays,
   riseLine,
   riseStep,
-  scheduledIntervalDays,
+  heldIntervalDays,
+  easedBaseDays,
+  baseIntervalDays,
   GRACE_FLOOR_DAYS,
   MAX_LEVEL,
   MASTERY_BONUS,
@@ -113,6 +116,17 @@ export function missStateData(s: MissState): { ease: number; cycleMissed: boolea
   };
 }
 
+/** A miss this soon after the day's lapse is its retry, even when 04:00 has started a new life day in between. */
+const SAME_SITTING_MS = 6 * 3_600_000;
+
+/** Whether the card already lapsed this life day, or in this same sitting: another answer now is a retry. */
+export function lapsedJustNow(idea: Pick<Idea, "lapseDay" | "dueDate" | "cycleMissed">, now: Date): boolean {
+  if (idea.lapseDay && keyOfDateColumn(idea.lapseDay) === todayKey(now)) return true;
+  // Every lapse sets the card due a day after it.
+  const lapsedAt = addDays(idea.dueDate, -1).getTime();
+  return idea.cycleMissed && idea.lapseDay != null && now.getTime() >= lapsedAt && now.getTime() - lapsedAt < SAME_SITTING_MS;
+}
+
 /**
  * What a miss is (pure): "retry" when the card already lapsed this life day (a re-attempt: nothing changes), else
  * "lapse" — the day's one miss: the ease tightens (xp.ts easeAfterLapse), the cycle is marked missed, the day is
@@ -126,7 +140,7 @@ export function missKindOf(
   strikeLimit: number,
   runs: readonly Date[] | null = null
 ): "retry" | "lapse" | "degrade" {
-  if (idea.lapseDay && keyOfDateColumn(idea.lapseDay) === todayKey(now)) return "retry";
+  if (lapsedJustNow(idea, now)) return "retry";
   const graceEnd = missGraceEndOf(idea);
   const awayMs = countedDueDate(idea.dueDate, now, runs).getTime() - idea.dueDate.getTime();
   const pastGrace = graceEnd !== null && now.getTime() > graceEnd.getTime() + awayMs;
@@ -148,9 +162,14 @@ export function missGraceEndOf(idea: Pick<Idea, "graceEndsAt" | "dueDate" | "cyc
   return floor.getTime() > idea.graceEndsAt.getTime() ? floor : idea.graceEndsAt;
 }
 
-/** The columns the day's lapse writes, whatever else happens to the card (a strike, a degrade, a ward). */
-export function lapseData(idea: Pick<Idea, "ease">, now: Date): { ease: number; cycleMissed: true; lapseDay: Date; cleanStreak: 0 } {
-  return { ease: easeAfterLapse(idea.ease), cycleMissed: true, lapseDay: dateColumn(todayKey(now)), cleanStreak: 0 };
+/**
+ * The columns the day's lapse writes, whatever else happens to the card (a strike, a degrade, a ward). The memory falls
+ * to a few days (xp.ts easeAfterLapse) once in a due cycle: missed again before it was ever relearned, it only keeps
+ * those days at the level the miss leaves.
+ */
+export function lapseData(idea: Pick<Idea, "ease" | "level" | "cycleMissed">, now: Date, levelAfter = idea.level): { ease: number; cycleMissed: true; lapseDay: Date; cleanStreak: 0 } {
+  const ease = idea.cycleMissed ? clampEase(easedBaseDays(idea.level, idea.ease) / baseIntervalDays(levelAfter)) : easeAfterLapse(idea.level, idea.ease, levelAfter);
+  return { ease, cycleMissed: true, lapseDay: dateColumn(todayKey(now)), cleanStreak: 0 };
 }
 
 // ── The writes, pure (applyReviewResult, degradeIdea and attemptDegradation write exactly these) ──
@@ -158,16 +177,16 @@ export function lapseData(idea: Pick<Idea, "ease">, now: Date): { ease: number; 
 type PlanIdea = Pick<Idea, "level" | "cleanStreak" | "cycleMissed" | "ease" | "failedAttempts" | "dueDate">;
 
 /**
- * A right answer's write (pure): the rise (xp.ts riseStep: clean = !cycleMissed), the ease after it (a clean recall
- * widens it, by more when it came late: life days past the due day against the interval it was scheduled at, xp.ts
- * scheduledIntervalDays and lateRatioOf; a relearn leaves it), the interval at that ease (xp.ts riseIntervalDays,
- * jittered at levels 5–8) and the Idea columns. A clean recall clears the lapsed cycles; a relearn keeps them (two
- * lapsed cycles in a row cost a level). Either starts a new due cycle.
+ * A right answer's write (pure): the rise (xp.ts riseStep: clean = !cycleMissed), the ease after it (xp.ts riseEase: the
+ * later the recall came against the interval it was scheduled at, in calendar days, the more it grows; a relearn leaves
+ * it), the interval at that ease (riseIntervalDays, drawn at levels 5–8 on a rise) and the Idea columns. A clean recall
+ * clears the lapsed cycles; a relearn keeps them (two lapsed cycles in a row cost a level). Either starts a new due
+ * cycle. `late`: the nightly job had taken levels from it (restoredLevelOf gave them back), so it rises no further.
  */
-export function passPlanOf(idea: PlanIdea, now: Date, intervalMultiplier: number, graceExtraDays: number) {
-  const step = riseStep(idea.level, idea.cleanStreak, idea.cycleMissed);
+export function passPlanOf(idea: PlanIdea, now: Date, intervalMultiplier: number, graceExtraDays: number, late = false) {
+  const step = riseStep(idea.level, idea.cleanStreak, idea.cycleMissed, { ease: idea.ease, late });
   const overdueDays = Math.max(0, daysBetween(dayKeyOf(idea.dueDate), todayKey(now)));
-  const lateRatio = lateRatioOf(scheduledIntervalDays(idea.level, idea.cleanStreak, idea.ease, intervalMultiplier), overdueDays);
+  const lateRatio = lateRatioOf(heldIntervalDays(idea.level, intervalMultiplier, idea.ease), overdueDays);
   const ease = riseEase(step, idea.ease, lateRatio);
   const intervalDays = riseIntervalDays(step, intervalMultiplier, ease);
   const dueDate = addDays(now, intervalDays);
@@ -191,7 +210,7 @@ export function passPlanOf(idea: PlanIdea, now: Date, intervalMultiplier: number
 }
 
 /** The day's lapse short of a degrade (a strike): the lapse, one more lapsed cycle, due tomorrow (so a session left before a right retry is safe). */
-export function strikeDataOf(idea: Pick<Idea, "ease" | "failedAttempts">, now: Date) {
+export function strikeDataOf(idea: Pick<Idea, "ease" | "level" | "cycleMissed" | "failedAttempts">, now: Date) {
   return { ...lapseData(idea, now), failedAttempts: idea.failedAttempts + 1, dueDate: addDays(now, 1) };
 }
 
@@ -199,14 +218,14 @@ export function strikeDataOf(idea: Pick<Idea, "ease" | "failedAttempts">, now: D
  * The day's lapse as a degrade: the lapse (the cycle stays missed, so a right retry relearns it at the new level), a
  * level down (never below 1), the lapsed cycles cleared, due tomorrow with the new level's grace.
  */
-export function degradeDataOf(idea: Pick<Idea, "ease" | "level">, now: Date, graceExtraDays: number) {
+export function degradeDataOf(idea: Pick<Idea, "ease" | "level" | "cycleMissed">, now: Date, graceExtraDays: number) {
   const level = Math.max(1, idea.level - 1);
   const dueDate = addDays(now, 1);
-  return { ...lapseData(idea, now), level, failedAttempts: 0, cleanStreak: 0, dueDate, graceEndsAt: graceEndsAt(dueDate, level, graceExtraDays) };
+  return { ...lapseData(idea, now, level), level, failedAttempts: 0, cleanStreak: 0, dueDate, graceEndsAt: graceEndsAt(dueDate, level, graceExtraDays) };
 }
 
 /** The day's lapse a ward held: the level kept; the spacing still tightens and the clean recalls in a row break. */
-export function wardDataOf(idea: Pick<Idea, "ease">, now: Date) {
+export function wardDataOf(idea: Pick<Idea, "ease" | "level" | "cycleMissed">, now: Date) {
   return { ...lapseData(idea, now), failedAttempts: 0, cleanStreak: 0, dueDate: addDays(now, 1) };
 }
 
@@ -316,6 +335,8 @@ export type ReviewOutcome =
       newDomainLevel: number;
       /** Actual points credited: payout.total (level base × combo × yield, plus any mastery bonus). */
       pointsAwarded: number;
+      /** What the levels given back had taken off the Domain (0 when none were). */
+      pointsRefunded: number;
       /** The price in parts, exactly as paid. Nothing in it is random. */
       payout: ReviewPayout;
       /** True only on the review that first reaches MASTERY_LEVEL. */
@@ -344,7 +365,16 @@ export type ReviewOutcome =
       /** The spacing the lapse tightened (absent on the nightly job's rows and old fixtures). */
       ease?: EaseMove;
     }
-  | { outcome: "degraded"; previousLevel: number; newLevel: number; nextCombo: number; nextDue: string; ease?: EaseMove }
+  | {
+      outcome: "degraded";
+      previousLevel: number;
+      newLevel: number;
+      /** What the lost level took off its Domain. */
+      pointsTaken: number;
+      nextCombo: number;
+      nextDue: string;
+      ease?: EaseMove;
+    }
   | {
       outcome: "shielded";
       level: number;
@@ -396,7 +426,7 @@ type MissRowOf = (outcome: "strike" | "degraded" | "shielded") => Prisma.PrismaP
  * `graceExtraDays` is the GRACE_EXTENSION skill hook, applied to the grace
  * period the *newly degraded* level gets.
  */
-async function degradeIdea(idea: Idea, now: Date, graceExtraDays: number, missRow: MissRowOf): Promise<{ newLevel: number; dueDate: Date }> {
+async function degradeIdea(idea: Idea, now: Date, graceExtraDays: number, missRow: MissRowOf): Promise<{ newLevel: number; dueDate: Date; ease: number; taken: number }> {
   // The day's lapse as a degrade (degradeDataOf): the ease tightens, the cycle stays missed (a right retry relearns
   // it at the new level), the day is recorded; a lost level starts its clean recalls again (cleanStreak 0).
   const data = degradeDataOf(idea, now, graceExtraDays);
@@ -407,7 +437,7 @@ async function degradeIdea(idea: Idea, now: Date, graceExtraDays: number, missRo
   await prisma.$transaction([prisma.idea.update({ where: { id: idea.id }, data }), missRow("degraded"), ...(taken > 0 ? [domainDebitOp(idea.domainId, taken)] : [])]);
   await recalculateLeveling(idea.domainId);
 
-  return { newLevel, dueDate: data.dueDate };
+  return { newLevel, dueDate: data.dueDate, ease: data.ease, taken };
 }
 
 /** Takes `points` off a Domain's totalPoints, never below 0. */
@@ -433,7 +463,7 @@ async function attemptDegradation(
 ): Promise<ReviewOutcome> {
   // P28 (D24): the ward reads the emblems the full traits open, so an idle attribute's condition never costs a level.
   const anchor = await tryConsumeWardCharge(userId, progression.fullActiveSkills, now);
-  const ease = { before: clampEase(idea.ease), after: easeAfterLapse(idea.ease) };
+  const before = clampEase(idea.ease);
 
   if (anchor) {
     // The ward keeps the level; the lapse still tightens the spacing and breaks the clean recalls in a row.
@@ -444,11 +474,11 @@ async function attemptDegradation(
     // `recalculateLeveling` — the one write path that invalidates for us.
     // The due queue still changed, so it has to be dropped here.
     invalidate("ideas");
-    return { outcome: "shielded", level: idea.level, skillName: anchor.name, nextCombo, nextDue: dueDate.toISOString(), ease };
+    return { outcome: "shielded", level: idea.level, skillName: anchor.name, nextCombo, nextDue: dueDate.toISOString(), ease: { before, after: data.ease } };
   }
 
-  const { newLevel, dueDate } = await degradeIdea(idea, now, progression.modifiers.graceExtraDays, missRow);
-  return { outcome: "degraded", previousLevel: idea.level, newLevel, nextCombo, nextDue: dueDate.toISOString(), ease };
+  const { newLevel, dueDate, ease, taken } = await degradeIdea(idea, now, progression.modifiers.graceExtraDays, missRow);
+  return { outcome: "degraded", previousLevel: idea.level, newLevel, pointsTaken: taken, nextCombo, nextDue: dueDate.toISOString(), ease: { before, after: ease } };
 }
 
 /** What a caller that already read the Idea (the review action, grading it) hands over, so nothing is read twice. */
@@ -485,20 +515,16 @@ export function restoredLevelOf(idea: Pick<Idea, "id" | "level" | "dueDate" | "c
 /**
  * Applies the result of an attempted review (spec section 5, Reward &
  * Punishment). Correct -> credit the review's price (xp.ts reviewPayout:
- * level base × combo × yield, plus a one-time mastery bonus at level 12 —
- * see xp.ts for why this is no longer the spec's flat +2) and apply the rise
- * rule (xp.ts riseStep): a clean recall (no miss in the card's due cycle,
- * Idea.cycleMissed false) raises the level, from CLEAN_PAIR_FROM up only the
- * second clean recall in a row does (the first holds it and comes back at the
- * confirm interval), widens its ease (xp.ts riseEase, with the late credit)
- * and clears failedAttempts; a right answer after a miss in the cycle RELEARNS
- * it: paid, level held, back at the relearn interval (xp.ts
- * relearnIntervalDays: tomorrow at low levels, sooner than usual at high
- * ones), ease and failedAttempts as they were. Either starts a new cycle
- * (cycleMissed false).
+ * level base × combo × yield × share, plus a one-time mastery bonus at level
+ * 12) and apply the rise rule (xp.ts riseStep, with every kind it names). A
+ * clean recall (no miss in the card's due cycle) moves its spacing by the
+ * forgetting curve (xp.ts riseEase) and clears failedAttempts. A right answer
+ * after a miss in the cycle RELEARNS it: level held, back after the few days
+ * the miss left it. While it is relearned and rebuilt it pays
+ * RELEARN_PAY_SHARE. Either starts a new cycle (cycleMissed false).
  *
  * Incorrect (2026-10-14: one lapse a day) -> the first miss of a life day is
- * the day's LAPSE: the ease tightens (xp.ts easeAfterLapse), the cycle is
+ * the day's LAPSE: its memory falls to a few days (xp.ts easeAfterLapse), the cycle is
  * marked missed, lapseDay is today, the clean streak breaks, failedAttempts
  * (lapsed cycles in a row) goes up by one and the card is due tomorrow, so a
  * session left before a right retry is safe; then either a plain Strike or —
@@ -529,7 +555,8 @@ export function restoredLevelOf(idea: Pick<Idea, "id" | "level" | "dueDate" | "c
  *
  * Forgetting is a forecast a clean right answer overrules: the levels the
  * nightly job took in this overdue spell come back first (restoredLevelOf),
- * with the points they cost, and the answer is judged at that level.
+ * with the points they cost, and the answer is judged at that level. It came
+ * late, so it holds that level this time (rise kind "late").
  *
  * One read wave before the write: the Idea with its Domain and Field (one
  * joined query), the progression, the forgotten levels and the nightly runs
@@ -605,10 +632,8 @@ export async function applyReviewResult(
   });
 
   if (correct) {
-    // Clean (no miss in its due cycle) raises it; from CLEAN_PAIR_FROM up the second clean recall in a row does, and
-    // the ease widens (more when late). A right answer after a miss in the cycle relearns it: level held, ease kept,
-    // back at the relearn interval. passPlanOf is the whole write, pure (scripts/spacing-check.ts runs it).
-    const plan = passPlanOf(idea, now, modifiers.intervalMultiplier, modifiers.graceExtraDays);
+    // passPlanOf is the whole write, pure (scripts/spacing-check.ts runs it).
+    const plan = passPlanOf(idea, now, modifiers.intervalMultiplier, modifiers.graceExtraDays, held > stored.level);
     const { step, ease, intervalDays, dueDate } = plan;
     const newLevel = step.levelAfter;
 
@@ -618,17 +643,21 @@ export async function applyReviewResult(
     // Reward scales with the level being *cleared*, not the one being
     // entered — you are paid for the recall you just performed. The mastery
     // lump is a once-per-Idea milestone and is never multiplied by the combo.
+    const share = payShareOf(step.kind);
     const payout = reviewPayout(
       idea.level,
       combo,
       modifiers.comboCap,
       modifiers.reviewYieldMultiplier,
-      mastered ? MASTERY_BONUS * modifiers.masteryMultiplier : 0
+      mastered ? MASTERY_BONUS * modifiers.masteryMultiplier : 0,
+      share
     );
     const pointsAwarded = payout.total;
-    const fractionMultiplier = modifiers.masteryMultiplier * comboMasteryBonus(combo);
+    const fractionMultiplier = modifiers.masteryMultiplier * comboMasteryBonus(combo) * share;
+    // The mastery point is paid once per Idea, ever: a card that fell from mastery and came back has had it.
+    const mintPoint = mastered && (await prisma.masteryLedgerEntry.count({ where: { userId, ideaId, reason: "IDEA_MASTERED" } })) === 0;
     const masteryMinted =
-      reviewMasteryFraction(idea.level) * fractionMultiplier + (mastered ? IDEA_MASTERY_POINTS * modifiers.masteryMultiplier : 0);
+      reviewMasteryFraction(idea.level) * fractionMultiplier + (mintPoint ? IDEA_MASTERY_POINTS * modifiers.masteryMultiplier : 0);
 
     const ops: Prisma.PrismaPromise<unknown>[] = [
       prisma.idea.update({ where: { id: ideaId }, data: plan.data }),
@@ -645,7 +674,7 @@ export async function applyReviewResult(
     // cannot out-earn the economy this is meant to trickle into.
     ops.push(mintReviewFractionOp(userId, ideaId, idea.level, fractionMultiplier));
     // The whole point on top, once per Idea ever, at the mastery transition.
-    if (mastered) {
+    if (mintPoint) {
       ops.push(mintIdeaMasteryOp(userId, ideaId, modifiers.masteryMultiplier));
     }
     // What the forgotten levels took comes back once: the key is this card's due date, which this pass moves.
@@ -689,6 +718,7 @@ export async function applyReviewResult(
       domainLeveledUp: newDomainLevel > domainBefore.level,
       newDomainLevel,
       pointsAwarded,
+      pointsRefunded: refund,
       payout,
       mastered,
       rise: {
@@ -697,7 +727,7 @@ export async function applyReviewResult(
         cleanStreak: step.cleanStreak,
         cleanNeeded: step.cleanNeeded,
         nextLevel: newLevel < MAX_LEVEL ? newLevel + 1 : null,
-        line: riseLine(step),
+        line: riseLine(step, ease),
         ease: { before: clampEase(idea.ease), after: ease },
       },
       masteryMinted,
@@ -729,6 +759,8 @@ export async function applyReviewResult(
   if (kind === "retry") {
     // The day's lapse is already counted: a re-attempt changes nothing (no strike, no ease, no due date). Its row
     // still lands (every answer is a review on the ledger), with no receipt: there is nothing to put back.
+    // The touch alone is written: an encounter counts the Ideas it touched (bosses.ts resolveBossAttempt).
+    await prisma.idea.update({ where: { id: ideaId }, data: { updatedAt: new Date() } });
     lateOutcome = `retry · L${idea.level}`;
     landed = true;
     return { outcome: "retry", level: idea.level, nextCombo, nextDue: idea.dueDate.toISOString() };
@@ -749,6 +781,8 @@ export async function applyReviewResult(
   }
 
   const outcome = await attemptDegradation({ ...idea, failedAttempts }, now, userId, progression, nextCombo, missRow);
+  // A Domain is never taken below 0, so it may have lost less than the level cost.
+  if (outcome.outcome === "degraded") outcome.pointsTaken = Math.min(outcome.pointsTaken, domainBefore.totalPoints);
   invalidateActivity();
   landed = true;
   return outcome;
@@ -814,8 +848,10 @@ export async function undoMissCore(userId: string, ideaId: string, now: Date = n
   try {
     await prisma.$transaction(ops);
   } catch (err) {
-    if (isDuplicateActivity(err)) return { ok: false, error: "Already counted as right." };
-    throw err;
+    if (!isDuplicateActivity(err)) throw err;
+    // Taken back once already. If the pass that should have followed never landed, let it land now.
+    const passed = await prisma.activityEvent.count({ where: { userId, source: "REVIEW", sourceId: ideaId, detail: { startsWith: "advanced" }, occurredAt: { gte: row.occurredAt } } });
+    return passed > 0 ? { ok: false, error: "Already counted as right." } : { ok: true, levelBefore };
   }
   if (restore) await recalculateLeveling(idea.domainId);
   return { ok: true, levelBefore };
@@ -937,7 +973,7 @@ export async function degradeOverdueIdeas(now: Date = new Date()): Promise<{ ide
       throw err;
     }
     touched.add(idea.domainId);
-    results.push({ ideaId: idea.id, outcome: { outcome: "degraded", previousLevel: idea.level, newLevel, nextCombo: 0, nextDue: idea.dueDate.toISOString() } });
+    results.push({ ideaId: idea.id, outcome: { outcome: "degraded", previousLevel: idea.level, newLevel, pointsTaken: taken, nextCombo: 0, nextDue: idea.dueDate.toISOString() } });
   }
   for (const domainId of touched) await recalculateLeveling(domainId);
   if (touched.size > 0) invalidateActivity();

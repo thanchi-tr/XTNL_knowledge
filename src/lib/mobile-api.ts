@@ -747,7 +747,7 @@ export interface ReviewTreeField {
 
 /**
  * The review hub's figures (src/app/review/page.tsx): due is every idea isDue now (its totalDue), doneToday today's
- * REVIEW rows (the quest's done), target questTargetOf(dayOpenQty, reviews, due) (the quest's target), nextDueAt the
+ * reviews (the quest's done: distinct cards, recall-score.ts), target questTargetOf(dayOpenQty, reviews, due) (the quest's target), nextDueAt the
  * soonest idea not due yet (what an empty queue says to come back for).
  */
 export function reviewHubOf(fields: readonly ReviewTreeField[], now: Date, day: Pick<ReviewDay, "reviews" | "dayOpenQty">): { due: number; doneToday: number; target: number; nextDueAt: string | null } {
@@ -2329,7 +2329,7 @@ export function ideaRequestOf(body: Record<string, unknown>): IdeaRequest {
 
 /** A filed idea's placement in the form's own words (AddIdeaForm's created banner). */
 function placementOf(res: Extract<SubmitIdeaResult, { status: "created" }>): string {
-  if (res.classification === "NOVELTY") return `Opened a new domain, ${res.domainName}, in ${res.fieldName}.`;
+  if (res.classification === "NOVELTY") return `Opened a new topic, ${res.domainName}, in ${res.fieldName}.`;
   if (res.classification === "MANUAL") return `Filed in ${res.domainName}, as you chose.`;
   return `Filed beside its neighbours in ${res.domainName} (${res.fieldName}).`;
 }

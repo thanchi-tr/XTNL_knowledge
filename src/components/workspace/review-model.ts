@@ -12,7 +12,8 @@ import type { CelebrationEvent } from "../../lib/celebration-types";
 import { daysBetween, type DayKey } from "../../lib/life-day";
 import { seededRandom } from "../../lib/motion";
 import { comboIsCapped, comboMultiplier, COMBO_CAP } from "../../lib/xp";
-import type { SessionCardFact } from "../../lib/review-facts";
+import { dropText, strikeText, type SessionCardFact } from "../../lib/review-facts";
+import type { FirstTry } from "../../lib/recall-score";
 
 /** One card in the run: the Idea's question side only. The answer never reaches the browser before grading. */
 export interface RunCard {
@@ -21,8 +22,10 @@ export interface RunCard {
   questionType: QuestionType;
   /** The stored question payload (JSON for MULTI, LIST, ORDER …). */
   question: string;
-  /** displayQuestion(): a readable preview, also the card's title in the recap. */
+  /** displayQuestion(): a readable preview. */
   preview: string;
+  /** Its label, 2 to 4 words (idea-label.ts cueOf). Null when it would give the answer away, absent where none was read. */
+  label?: string | null;
   /** A MULTI card's retrieval question (Idea.atomicPrompt), when it has one. */
   prompt: string | null;
   domainName: string;
@@ -36,12 +39,20 @@ export interface RunCard {
   overdue: boolean;
   /** Life days past its due day (0 on the day), for the session's order. */
   overdueDays?: number;
+  /** Missed earlier today and asked again: a return in this session, or a card an earlier session left. */
+  retry?: boolean;
 }
 
-/** How the recap names a card: a multiple choice by its question, anything else by its preview. */
-export function cardTitle(card: Pick<RunCard, "questionType" | "prompt" | "preview">): string {
-  return card.questionType === "MULTI" && card.prompt ? card.prompt : card.preview;
+/** What a card asks: a multiple choice its prompt, anything else its preview. */
+const askedBy = (card: Pick<RunCard, "questionType" | "prompt" | "preview">) => (card.questionType === "MULTI" && card.prompt ? card.prompt : card.preview);
+
+/** How the recap names a card: by its label, else by its question. */
+export function cardTitle(card: Pick<RunCard, "questionType" | "prompt" | "preview" | "label">): string {
+  return card.label || askedBy(card);
 }
+
+/** A recap row's name, with the question for its quiet line when the name is a label. */
+const namedRow = (card: RunCard): { title: string; ask?: string } => (card.label ? { title: card.label, ask: askedBy(card) } : { title: askedBy(card) });
 
 // ── The combo ─────────────────────────────────────────────────────────────
 
@@ -144,6 +155,8 @@ export interface Mark {
   correct: boolean;
   /** The answer's key on the ledger (its rating or its checked answer). */
   key: string;
+  /** The card was asked as a retry, so today's counts already hold it. */
+  retry?: boolean;
   /** It had been saved before, so which way it went is not known here: it counts as answered, not as recalled. */
   unsure?: boolean;
 }
@@ -173,9 +186,9 @@ export function gotLineOf(day: DayKey | null, about: number | null, today: DayKe
   return about < 14 ? `In about ${about} days` : `In about ${Math.round(about / 7)} weeks`;
 }
 
-/** The line under "Not yet": the end of this session, or tomorrow once its tries there are used. */
-export function notYetLineOf(returns: boolean): string {
-  return returns ? "Again at the end" : "Back tomorrow";
+/** The line under "Not yet". */
+export function notYetLineOf(back: Comeback): string {
+  return back === "again" ? "Again at the end" : back === "later" ? "Retry at the end" : "Back tomorrow";
 }
 
 /** What the queue and the progress read of an answer: a CardResult, or a mark. */
@@ -201,15 +214,15 @@ export interface Tally {
   answered: number;
   /** Right answers (a relearn counts). */
   correct: number;
-  /** Distinct cards answered. */
+  /** Distinct cards answered for the first time today (a retry's card was counted when it was missed). */
   cards: number;
-  /** Cards right the first time they were asked this session. */
+  /** Of them, right the first time. */
   firstTry: number;
   /** Cards missed, then right on a retry this session (relearned: level held, back soon). */
   relearned: number;
-  /** Cards still not right at the end of the session (back tomorrow). */
+  /** Cards still not right at the end of the session. */
   notYet: number;
-  /** Review points credited this session (the exact sum). Never summed with life XP. */
+  /** What this session moved the review points by: paid, given back, less taken (the exact sum). Never summed with life XP. */
   pts: number;
   /** Mastery points minted this session. */
   mp: number;
@@ -217,78 +230,130 @@ export interface Tally {
   bestCombo: number;
 }
 
-export function tallyOf(results: readonly CardResult[]): Tally {
-  let pts = 0;
-  let mp = 0;
-  let correct = 0;
-  let bestCombo = 0;
-  // Per card: its first answer, and its last (a retry's answer is the one that stands).
-  const first = new Map<string, boolean>();
-  const last = new Map<string, boolean>();
-  for (const r of results) {
-    const o = r.result.outcome;
-    if (o.outcome === "advanced") {
-      pts += o.pointsAwarded;
-      mp += o.masteryMinted;
-    }
-    if (r.result.correct) correct += 1;
-    bestCombo = Math.max(bestCombo, r.result.combo.next);
-    if (!first.has(r.card.id)) first.set(r.card.id, r.result.correct);
-    last.set(r.card.id, r.result.correct);
-  }
-  let firstTry = 0;
-  let relearned = 0;
-  let notYet = 0;
-  for (const [id, ok] of first) {
-    if (ok) firstTry += 1;
-    else if (last.get(id)) relearned += 1;
-    else notYet += 1;
-  }
-  return { answered: results.length, correct, cards: first.size, firstTry, relearned, notYet, pts, mp, bestCombo };
+/** What an answer moved the points by: what it paid, what came back with its levels, less what a lost level took. */
+export function netPointsOf(o: SubmitReviewResult["outcome"]): number {
+  if (o.outcome === "advanced") return o.pointsAwarded + o.pointsRefunded;
+  return o.outcome === "degraded" ? -o.pointsTaken : 0;
 }
 
-// ── Asking again (2026-10-14: a miss returns at the end of the session) ───────
+/** Each card's first and last answer, counted: a retry is never a first try. */
+function countsOf(answers: readonly { id: string; correct: boolean; retry?: boolean }[]): Pick<Tally, "answered" | "correct" | "cards" | "firstTry" | "relearned" | "notYet"> {
+  const first = new Map<string, "right" | "missed" | "retry">();
+  const last = new Map<string, boolean>();
+  for (const a of answers) {
+    if (!first.has(a.id)) first.set(a.id, a.retry ? "retry" : a.correct ? "right" : "missed");
+    last.set(a.id, a.correct);
+  }
+  const ids = [...first.keys()];
+  return {
+    answered: answers.length,
+    correct: answers.filter((a) => a.correct).length,
+    cards: ids.filter((id) => first.get(id) !== "retry").length,
+    firstTry: ids.filter((id) => first.get(id) === "right").length,
+    relearned: ids.filter((id) => first.get(id) !== "right" && last.get(id)).length,
+    notYet: ids.filter((id) => !last.get(id)).length,
+  };
+}
+
+export function tallyOf(results: readonly CardResult[]): Tally {
+  return {
+    ...countsOf(results.map((r) => ({ id: r.card.id, correct: r.result.correct, retry: r.card.retry }))),
+    pts: results.reduce((n, r) => n + netPointsOf(r.result.outcome), 0),
+    mp: results.reduce((n, r) => n + (r.result.outcome.outcome === "advanced" ? r.result.outcome.masteryMinted : 0), 0),
+    bestCombo: results.reduce((n, r) => Math.max(n, r.result.combo.next), 0),
+  };
+}
+
+// ── Asking again (docs/second-brain/review-rework-2026-12-28.md section 4) ─────
 
 /**
- * How many times a missed card comes back at the end of a session: after each of its first SESSION_RETURNS_MAX
- * misses it is asked again; the miss after the last return is "back tomorrow". So a card is asked at most four times.
+ * How many times a missed card comes back in a session: after each of its first SESSION_RETURNS_MAX misses it is asked
+ * again; the miss after the last return is "back tomorrow". So a card is asked at most four times.
  * Only the first miss of a life day counts (srs.ts: a lapse); a retry changes nothing, a right retry relearns it.
  * Encounters (boss runs) ask each card once and never re-queue: their verdict counts each card one answer.
  */
 export const SESSION_RETURNS_MAX = 3;
+
+/** Other cards between a miss and its retry, so the answer just read isn't what is recalled. */
+export const RETRY_GAP = 4;
+
+/** What a session still has to ask. */
+export interface RunLine {
+  /** Every position, asked and to come. */
+  queue: readonly RunCard[];
+  /** Due cards of the same scope behind the session: they space a retry when the queue runs short. */
+  spares: readonly RunCard[];
+  /** Missed cards that found no gap: never asked by themselves. The end screen offers them. */
+  waiting: readonly RunCard[];
+}
+
+/** A session's line: its cards, then the retries an earlier session left. Alone, they are what was asked for. */
+export function lineOf(due: readonly RunCard[], retries: readonly RunCard[], size: number = SESSION_CARDS): RunLine {
+  const main = due.slice(0, size);
+  const fits = main.length === 0 || main.length >= RETRY_GAP;
+  return { queue: fits ? [...main, ...retries] : main, spares: due.slice(size), waiting: fits ? [] : retries };
+}
 
 /** This session's misses on one card so far. */
 export function missesOf(results: readonly Answered[], cardId: string): number {
   return results.reduce((n, r) => n + (r.card.id === cardId && !r.result.correct ? 1 : 0), 0);
 }
 
-/** Whether a card just missed (its miss already in `results`) comes back at the end of this session. */
+/** Whether a card just missed (its miss already in `results`) has another try left. */
 export function returnsAfterMiss(results: readonly Answered[], cardId: string, boss: boolean): boolean {
   return !boss && missesOf(results, cardId) <= SESSION_RETURNS_MAX;
 }
 
-/**
- * The queue after an answer (results already include it): a miss that returns appends the card to the end, at the
- * level the server left it (a degrade lowers it); anything else leaves the queue as it was.
- */
-export function queueAfterAnswer(queue: readonly RunCard[], results: readonly Answered[], card: RunCard, result: SubmitReviewResult, boss: boolean): RunCard[] {
-  if (result.correct || !returnsAfterMiss(results, card.id, boss)) return [...queue];
-  const level = result.outcome.outcome === "degraded" ? result.outcome.newLevel : card.level;
-  return [...queue, { ...card, level }];
+/** Where a missed card goes: again in this session, later by choice (no gap left for it), or tomorrow. */
+export type Comeback = "again" | "later" | "tomorrow";
+
+/** Where the card on screen goes if it is missed now (`marks` don't hold that miss yet). */
+export function comebackOf(line: RunLine, marks: readonly Mark[], cardId: string, boss = false): Comeback {
+  if (boss || missesOf(answeredOf(marks), cardId) >= SESSION_RETURNS_MAX) return "tomorrow";
+  const spares = line.queue[marks.length]?.retry ? 0 : line.spares.length;
+  return line.queue.length - marks.length - 1 + spares >= RETRY_GAP ? "again" : "later";
 }
 
-/** The queue after a rating (`marks` already holds it): "Not yet" brings the card back at the end, as a checked miss does. */
-export function queueAfterRating(queue: readonly RunCard[], marks: readonly Mark[], card: RunCard, correct: boolean): RunCard[] {
-  return correct || !returnsAfterMiss(answeredOf(marks), card.id, false) ? [...queue] : [...queue, card];
+/** Where the card at `index`, just missed, went. */
+export function wentTo(line: RunLine, index: number, cardId: string): Comeback {
+  if (line.queue.slice(index + 1).some((c) => c.id === cardId)) return "again";
+  return line.waiting.some((c) => c.id === cardId) ? "later" : "tomorrow";
+}
+
+/**
+ * The line after an answer (`marks` already hold it, one per position asked). A miss with a try left goes to the end,
+ * behind at least RETRY_GAP other cards, spares filling what is missing (for a first miss only, so a hard card can't keep
+ * lengthening the session); without enough of them it waits. `level` is
+ * where the server left it (a lost level lowers it). To take an answer back, the caller keeps the line from before it.
+ */
+export function lineAfter(line: RunLine, marks: readonly Mark[], card: RunCard, p: { correct: boolean; level?: number; boss?: boolean }): RunLine {
+  const { queue, spares, waiting } = line;
+  if (p.correct || !returnsAfterMiss(answeredOf(marks), card.id, p.boss ?? false)) return { queue, spares, waiting };
+  const back: RunCard = { ...card, level: p.level ?? card.level, retry: true };
+  const need = Math.max(0, RETRY_GAP - (queue.length - marks.length));
+  if (need > (card.retry ? 0 : spares.length)) return { queue, spares, waiting: [...waiting, back] };
+  return { queue: [...queue, ...spares.slice(0, need), back], spares: spares.slice(need), waiting };
+}
+
+/** The mark an answer leaves. */
+export function markOf(card: RunCard, correct: boolean, key: string): Mark {
+  return { cardId: card.id, correct, key, ...(card.retry ? { retry: true } : {}) };
 }
 
 /**
  * An answer the server had already saved, by a reply that never came back: `passed` is how it was saved, undefined when
- * that isn't known. A saved miss comes back at the end like any other (never in an encounter).
+ * that isn't known. A saved miss comes back like any other (never in an encounter).
  */
-export function afterRecorded(queue: readonly RunCard[], marks: readonly Mark[], card: RunCard, key: string, passed: boolean | undefined, boss: boolean): { queue: RunCard[]; marks: Mark[] } {
-  const next: Mark[] = [...marks, { cardId: card.id, correct: passed ?? true, key, ...(passed === undefined ? { unsure: true } : {}) }];
-  return { queue: boss ? [...queue] : queueAfterRating(queue, next, card, passed ?? true), marks: next };
+export function afterRecorded(line: RunLine, marks: readonly Mark[], card: RunCard, key: string, passed: boolean | undefined, boss: boolean): RunLine & { marks: Mark[] } {
+  const next: Mark[] = [...marks, { ...markOf(card, passed ?? true, key), ...(passed === undefined ? { unsure: true } : {}) }];
+  return { ...lineAfter(line, next, card, { correct: passed ?? true, boss }), marks: next };
+}
+
+/** The missed cards a run leaves behind, to be retried today: those waiting, and the returns it hasn't asked. */
+export function leftToRetry(run: RunLine & { marks: readonly Mark[] }, boss = false): RunCard[] {
+  if (!boss) return [...run.queue.slice(run.marks.length).filter((c) => c.retry), ...run.waiting];
+  const missed = new Set(run.marks.filter((m) => !m.correct).map((m) => m.cardId));
+  return run.queue.filter((c) => missed.has(c.id)).map((c) => ({ ...c, retry: true }));
 }
 
 /** An encounter's verdict reads the marks, so an answer whose reply was lost still counts; one not known counts as asked, not as right. */
@@ -296,39 +361,8 @@ export function encounterTallyOf(marks: readonly Mark[]): { answered: number; co
   return { answered: marks.length, correct: marks.filter((m) => m.correct && !m.unsure).length };
 }
 
-/** Whether "Not yet" on the card on screen would bring it back in this session (the button says which). */
-export function notYetReturns(marks: readonly Mark[], cardId: string): boolean {
-  return missesOf(answeredOf(marks), cardId) < SESSION_RETURNS_MAX;
-}
-
-/**
- * The queue after "I was right" turns the miss at `index` into a pass: the copy that miss appended (the last card,
- * after `index`, the same id) is taken back out.
- */
-export function queueAfterOverride(queue: readonly RunCard[], index: number, cardId: string): RunCard[] {
-  const lastAt = queue.length - 1;
-  return lastAt > index && queue[lastAt]?.id === cardId ? queue.slice(0, lastAt) : [...queue];
-}
-
-/** Returns not yet asked: return positions at or after `from` (the number of answers given, i.e. the next ask). */
-export function returnsWaitingOf(queue: readonly Pick<RunCard, "id">[], from: number): number {
-  const seen = new Set<string>();
-  let n = 0;
-  queue.forEach((c, k) => {
-    if (seen.has(c.id) && k >= from) n += 1;
-    seen.add(c.id);
-  });
-  return n;
-}
-
-/** Whether the card at `index` is a return (the same card was asked earlier in the run). */
-export function isReturnAt(queue: readonly Pick<RunCard, "id">[], index: number): boolean {
-  const id = queue[index]?.id;
-  return id != null && queue.slice(0, index).some((c) => c.id === id);
-}
-
 export interface RunProgress {
-  /** "Card 7 of 12 · 2 to retry" on the first pass; "Retry 1 of 2" while asking again. */
+  /** "Card 7 of 12 · 2 to retry", or "Retry 1 of 2" while asking again. */
   label: string;
   /** Distinct cards in the run. */
   cards: number;
@@ -339,34 +373,23 @@ export interface RunProgress {
 }
 
 /**
- * The runner's counter, honest about returns. A return is always appended after every first ask, so the first pass
- * runs through every card before any retry: "Card k of N" counts distinct cards, "· r to retry" the returns waiting
- * at the end; on a return it reads "Retry j of R" (R counts every return queued so far).
+ * The runner's counter, honest about returns: "Card k of N" counts distinct cards, "· r to retry" the returns still
+ * ahead; on a return it reads "Retry j of R" (R counts every return queued so far).
  */
-export function progressOf(queue: readonly Pick<RunCard, "id">[], index: number): RunProgress {
+export function progressOf(queue: readonly Pick<RunCard, "id" | "retry">[], index: number): RunProgress {
   const i = Math.max(0, Math.min(index, queue.length - 1));
-  const seen = new Set<string>();
-  const returns: number[] = [];
-  queue.forEach((c, k) => {
-    if (seen.has(c.id)) returns.push(k);
-    seen.add(c.id);
-  });
-  const cards = seen.size;
+  const returns = queue.flatMap((c, k) => (c.retry ? [k] : []));
+  const asked = (cards: readonly Pick<RunCard, "id" | "retry">[]) => new Set(cards.flatMap((c) => (c.retry ? [] : [c.id]))).size;
+  const cards = asked(queue);
   const toRetry = returns.filter((k) => k > i).length;
-  if (returns.includes(i)) {
-    const j = returns.filter((k) => k <= i).length;
-    return { label: `Retry ${j} of ${returns.length}`, cards, toRetry, retrying: true };
-  }
-  const k = new Set(queue.slice(0, i + 1).map((c) => c.id)).size;
-  return { label: `Card ${k} of ${cards}${toRetry > 0 ? ` · ${toRetry} to retry` : ""}`, cards, toRetry, retrying: false };
+  if (returns.includes(i)) return { label: `Retry ${returns.indexOf(i) + 1} of ${returns.length}`, cards, toRetry, retrying: true };
+  return { label: `Card ${asked(queue.slice(0, i + 1))} of ${cards}${toRetry > 0 ? ` · ${toRetry} to retry` : ""}`, cards, toRetry, retrying: false };
 }
 
-/**
- * The result panel's line on a miss (never "wrong" or "fail"): it returns at the end of the session, or — after its
- * last return, or in an encounter, which asks each card once — tomorrow.
- */
-export function missLineOf(p: { returns: boolean; boss: boolean }): string {
-  if (p.returns) return "The answer is below — it comes back at the end of this session.";
+/** The result panel's line on a miss (never "wrong" or "fail"): when the card comes back. */
+export function missLineOf(p: { back: Comeback; boss: boolean }): string {
+  if (p.back === "again") return "The answer is below — it comes back at the end of this session.";
+  if (p.back === "later") return "The answer is below — you can retry it at the end, or it comes back tomorrow.";
   if (p.boss) return "The answer is below. An encounter asks each card once, so it comes back tomorrow.";
   return "The answer is below — back tomorrow.";
 }
@@ -398,14 +421,18 @@ export interface QuestView {
   cleared: boolean;
 }
 
+/** The cards a session added to today's counts: distinct, and never a retry's. */
+export function newCardsOf(marks: readonly Pick<Mark, "cardId" | "retry">[]): number {
+  return new Set(marks.flatMap((m) => (m.retry ? [] : [m.cardId]))).size;
+}
+
 /**
- * The quest after `answered` cards this session. The server's figure (the
- * last result) wins when it has one; before that, the hub's figure plus the
- * cards answered here.
+ * The quest after this session's answers, in distinct cards (recall-score.ts). The server's figure (the last result)
+ * wins when it has one; before that, the hub's figure plus the cards answered here.
  */
 export function questNow(start: { done: number; target: number }, results: readonly CardResult[]): QuestView {
   const last = results[results.length - 1]?.result.quest;
-  const done = last ? last.done : start.done + results.length;
+  const done = last ? last.done : start.done;
   const target = last?.target ?? start.target;
   return { done, target, cleared: target > 0 && done >= target };
 }
@@ -413,7 +440,7 @@ export function questNow(start: { done: number; target: number }, results: reado
 /** The quest while ratings are still on their way: never behind the cards answered here. */
 export function questShown(start: { done: number; target: number }, results: readonly CardResult[], marks: readonly Mark[]): QuestView {
   const q = questNow(start, results);
-  const done = Math.max(q.done, start.done + marks.length);
+  const done = Math.max(q.done, start.done + newCardsOf(marks));
   return { ...q, done, cleared: q.target > 0 && done >= q.target };
 }
 
@@ -421,23 +448,18 @@ export function questShown(start: { done: number; target: number }, results: rea
 
 /** The session's tally with its recall counts read from the marks, so an answer still saving is counted too. */
 export function sessionTallyOf(results: readonly CardResult[], marks: readonly Mark[]): Tally {
-  const known = marks.filter((m) => !m.unsure);
-  const first = new Map<string, boolean>();
-  const last = new Map<string, boolean>();
-  for (const m of known) {
-    if (!first.has(m.cardId)) first.set(m.cardId, m.correct);
-    last.set(m.cardId, m.correct);
-  }
-  const ids = [...first.keys()];
-  return {
-    ...tallyOf(results),
-    answered: known.length,
-    correct: known.filter((m) => m.correct).length,
-    cards: ids.length,
-    firstTry: ids.filter((id) => first.get(id)).length,
-    relearned: ids.filter((id) => !first.get(id) && last.get(id)).length,
-    notYet: ids.filter((id) => !last.get(id)).length,
-  };
+  return { ...tallyOf(results), ...countsOf(marks.filter((m) => !m.unsure).map((m) => ({ id: m.cardId, correct: m.correct, retry: m.retry }))) };
+}
+
+/** This session's part of the day's score: its first tries. */
+export function sessionFirstTry(marks: readonly Mark[]): FirstTry {
+  const t = sessionTallyOf([], marks);
+  return { right: t.firstTry, cards: t.cards };
+}
+
+/** "12 of 15 recalled", or "2 of 2 relearned" for a session of retries. */
+export function headlineOf(t: Pick<Tally, "cards" | "firstTry" | "relearned" | "notYet">): string {
+  return t.cards === 0 && t.relearned + t.notYet > 0 ? `${t.relearned} of ${t.relearned + t.notYet} relearned` : `${t.firstTry} of ${t.cards} recalled`;
 }
 
 /** Levels the nightly job had taken that right answers gave back this session (srs.ts restored). */
@@ -452,13 +474,19 @@ export interface ReceiptRow {
   base: number | null;
   combo: number | null;
   yield: number | null;
+  /** The share of the price it earned: under 1 while a missed card is relearned or its spacing grows back. */
+  share: number;
   masteryBonus: number;
-  paid: number;
+  /** Points that came back with the levels it gave back, or went with the level it lost. */
+  refunded: number;
+  taken: number;
+  /** What it moved the points by. */
+  net: number;
 }
 
 export interface SessionReceipt {
   rows: ReceiptRow[];
-  /** The exact sum of what was credited. */
+  /** The exact net of the rows. */
   total: number;
   /** One yield multiplier for every paid card (printed once, in the footer), or null when it varied. */
   yieldAll: number | null;
@@ -479,13 +507,16 @@ export function receiptOf(results: readonly CardResult[]): SessionReceipt {
       base: adv ? adv.payout.base : null,
       combo: adv ? adv.payout.comboMultiplier : null,
       yield: adv ? adv.payout.yieldMultiplier : null,
+      share: adv ? adv.payout.share : 1,
       masteryBonus: adv ? adv.payout.masteryBonus : 0,
-      paid: adv ? adv.pointsAwarded : 0,
+      refunded: adv ? adv.pointsRefunded : 0,
+      taken: o.outcome === "degraded" ? o.pointsTaken : 0,
+      net: netPointsOf(o),
     };
   });
-  const total = rows.reduce((s, r) => s + r.paid, 0);
+  const total = rows.reduce((s, r) => s + r.net, 0);
   const yields = [...new Set(rows.filter((r) => r.yield != null).map((r) => Number((r.yield as number).toFixed(4))))];
-  const rounding = round1(rows.reduce((s, r) => s + round1(r.paid), 0)) !== round1(total);
+  const rounding = round1(rows.reduce((s, r) => s + round1(r.net), 0)) !== round1(total);
   return { rows, total, yieldAll: yields.length === 1 ? yields[0] : null, rounding };
 }
 
@@ -511,22 +542,22 @@ function byCard(results: readonly CardResult[]): Map<string, CardResult[]> {
   return out;
 }
 
-/** Cards still not right at the end of the session: they come back tomorrow (with what the day's lapse did). */
-export function backTomorrowOf(results: readonly CardResult[]): { id: string; title: string; line: string }[] {
-  const out: { id: string; title: string; line: string }[] = [];
+/** Cards still not right at the end of the session: they come back tomorrow (with what the day's first miss did). */
+export function backTomorrowOf(results: readonly CardResult[]): { id: string; title: string; ask?: string; line: string }[] {
+  const out: { id: string; title: string; ask?: string; line: string }[] = [];
   for (const [id, rs] of byCard(results)) {
     if (rs[rs.length - 1].result.correct || !rs.some((r) => !r.result.correct)) continue;
     // The day's lapse is the answer that changed something; a retry changed nothing.
     const o = (rs.find((r) => !r.result.correct && r.result.outcome.outcome !== "retry") ?? rs[0]).result.outcome;
     const line =
       o.outcome === "strike"
-        ? `strike ${o.failedAttempts} of ${o.strikeLimit} · back tomorrow`
+        ? `${strikeText(o.failedAttempts, o.strikeLimit, rs[0].card.level)}.`
         : o.outcome === "degraded"
-          ? `level ${o.previousLevel} → ${o.newLevel} · back tomorrow`
+          ? `${dropText(o.previousLevel, o.newLevel)}.`
           : o.outcome === "shielded"
-            ? `${o.skillName} held level ${o.level} · back tomorrow`
-            : "back tomorrow";
-    out.push({ id, title: cardTitle(rs[0].card), line });
+            ? `${o.skillName} held level ${o.level}.`
+            : "Back tomorrow.";
+    out.push({ id, ...namedRow(rs[0].card), line });
   }
   return out;
 }
@@ -541,16 +572,55 @@ export function recapLineOf(t: Pick<Tally, "relearned" | "notYet">): string | nu
 }
 
 /** Cards missed, then right on a retry this session: relearned (level held), with when each comes back. */
-export function relearnedOf(results: readonly CardResult[]): { id: string; title: string; line: string }[] {
-  const out: { id: string; title: string; line: string }[] = [];
+export function relearnedOf(results: readonly CardResult[]): { id: string; title: string; ask?: string; line: string }[] {
+  const out: { id: string; title: string; ask?: string; line: string }[] = [];
   for (const [id, rs] of byCard(results)) {
     const end = rs[rs.length - 1];
-    if (rs[0].result.correct || !end.result.correct) continue;
+    if ((rs[0].result.correct && !rs[0].card.retry) || !end.result.correct) continue;
     const o = end.result.outcome;
     const days = o.outcome === "advanced" ? o.intervalDays : 1;
-    out.push({ id, title: cardTitle(rs[0].card), line: `relearned · level ${o.outcome === "advanced" ? o.newLevel : end.card.level} held · back ${days === 1 ? "tomorrow" : `in ${days} days`}` });
+    out.push({ id, ...namedRow(rs[0].card), line: `Level ${o.outcome === "advanced" ? o.newLevel : end.card.level} held · back ${days === 1 ? "tomorrow" : `in ${days} days`}` });
   }
   return out;
+}
+
+/** One idea's move this session. */
+export interface IdeaMove {
+  id: string;
+  title: string;
+  /** The question, when `title` is a label. */
+  ask?: string;
+  move: "up" | "held" | "down";
+  /** "Level 6 to 7 · back Fri 8 Jan" */
+  line: string;
+}
+
+/** Every idea answered (and saved), with its level before and after and the day it returns; those that moved first. */
+export function ideaMovesOf(results: readonly CardResult[], today: DayKey): IdeaMove[] {
+  const out: IdeaMove[] = [];
+  for (const [id, rs] of byCard(results)) {
+    const was = rs[0].result.outcome;
+    const end = rs[rs.length - 1];
+    const is = end.result.outcome;
+    const from = was.outcome === "advanced" || was.outcome === "degraded" ? was.previousLevel : rs[0].card.level;
+    const to = is.outcome === "advanced" || is.outcome === "degraded" ? is.newLevel : is.outcome === "strike" ? end.card.level : is.level;
+    const level = to === from ? `Level ${to} held` : `Level ${from} to ${to}`;
+    const back = gotLineOf(end.result.nextDueDay, null, today);
+    out.push({ id, ...namedRow(rs[0].card), move: to > from ? "up" : to < from ? "down" : "held", line: back ? `${level} · ${back[0].toLowerCase()}${back.slice(1)}` : level });
+  }
+  const rank = { up: 0, down: 1, held: 2 };
+  return out.sort((a, b) => rank[a.move] - rank[b.move]);
+}
+
+/** "12 ideas went up, 2 held, 1 went down", or null with nothing saved. */
+export function movesLineOf(moves: readonly Pick<IdeaMove, "move">[]): string | null {
+  const n = (m: IdeaMove["move"]) => moves.filter((x) => x.move === m).length;
+  const parts = [
+    { n: n("up"), text: "went up" },
+    { n: n("held"), text: "held" },
+    { n: n("down"), text: "went down" },
+  ].filter((p) => p.n > 0);
+  return parts.length > 0 ? parts.map((p, i) => `${p.n}${i === 0 ? ` idea${p.n === 1 ? "" : "s"}` : ""} ${p.text}`).join(", ") : null;
 }
 
 /** A domain level the server reported, as a recap row, unless one of L3's Seals already covers it. */
@@ -579,7 +649,7 @@ export function levelRowsOf(results: readonly CardResult[], merged: readonly Cel
   const rows: LevelRow[] = [];
   for (const [id, m] of domains) {
     if (covered(`domain:${id}:`)) continue;
-    rows.push({ key: `domain:${id}`, label: `${m.name} reached level ${m.to}`, detail: `Domain · level ${m.from} → ${m.to}`, level: m.to });
+    rows.push({ key: `domain:${id}`, label: `${m.name} reached level ${m.to}`, detail: `Topic · level ${m.from} → ${m.to}`, level: m.to });
   }
   for (const [id, m] of fields) {
     if (covered(`field:${id}:`)) continue;
@@ -626,9 +696,10 @@ export function dayKeptOf(results: readonly CardResult[], fallback: number | nul
 const f2 = (v: number) => v.toFixed(2);
 
 /** "2.36 base × 1.15 combo × 1.20 yield + 25.00 mastery = 29.07": every factor that was paid, nothing else. */
-export function formulaOf(p: { base: number; comboMultiplier: number; yieldMultiplier: number; masteryBonus: number; total: number }): string {
+export function formulaOf(p: { base: number; comboMultiplier: number; yieldMultiplier: number; share?: number; masteryBonus: number; total: number }): string {
   const parts = [`${f2(p.base)} base`, `× ${f2(p.comboMultiplier)} combo`];
   if (Math.abs(p.yieldMultiplier - 1) > 1e-9) parts.push(`× ${f2(p.yieldMultiplier)} yield`);
+  if (p.share != null && p.share < 1) parts.push(`× ${f2(p.share)} after a miss`);
   if (p.masteryBonus > 0) parts.push(`+ ${f2(p.masteryBonus)} mastery`);
   return `${parts.join(" ")} = ${f2(p.total)}`;
 }

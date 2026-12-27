@@ -145,7 +145,7 @@ export function fatiguedOf(debuffs: readonly ActiveDebuffRow[], now: Date): { un
 
 /** What the Review hub's Fatigue breaker card shows (only while in force): today's answers, and the fatigue in effect. */
 export interface FatigueSummary {
-  /** The day's answers (its REVIEW rows: review-data readReviewDay `reviews`, the trigger's own count). */
+  /** The day's answers (its REVIEW rows: review-data readReviewDay `answers`, the trigger's own count). */
   answers: number;
   /** When the fatigue in effect lifts; null with none. */
   until: Date | null;

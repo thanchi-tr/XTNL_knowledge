@@ -16,8 +16,9 @@ import { prisma } from "@/lib/prisma";
 import { cached, invalidate } from "@/lib/cache";
 import { getCurrentUserId } from "@/lib/user";
 import { displayQuestion } from "@/lib/idea-display";
+import { labelOf } from "@/lib/idea-label";
 import { findNearestAnywhere } from "@/lib/dedup";
-import { recalculateLeveling } from "@/lib/leveling";
+import { levelsAfterMove } from "@/lib/leveling";
 import { loadModifiers } from "@/lib/skill-effects";
 import { SIMILARITY_NOVELTY_MAX, graceEndsAt } from "@/lib/xp";
 import { foldText } from "@/lib/fold-text";
@@ -36,7 +37,7 @@ interface NamedIdea {
   question: string;
   questionType: QuestionType;
 }
-const nameOf = (i: NamedIdea) => i.title?.trim() || displayQuestion(i.questionType, i.question);
+const nameOf = (i: NamedIdea) => labelOf(i);
 
 // ─── The thread ─────────────────────────────────────────────────────────────
 
@@ -116,8 +117,9 @@ export async function linkIdeas(fromId: string, toId: string, on: boolean): Prom
 // ─── Connected? ─────────────────────────────────────────────────────────────
 
 export interface Connection {
-  a: { id: string; title: string };
-  b: { id: string; title: string };
+  /** `title` is the label, `ask` the question: two labels alone don't say whether the cards belong together. */
+  a: { id: string; title: string; ask?: string };
+  b: { id: string; title: string; ask?: string };
 }
 
 /** The newest cards looked at, and the pairs handed over (so one turned down leaves another). */
@@ -152,7 +154,7 @@ export async function loadConnections(): Promise<{ ok: true; pairs: Connection[]
           })
           .sort((x, y) => y.b.similarity - x.b.similarity)
           .slice(0, CONNECT_MAX)
-          .map(({ a, b }): Connection => ({ a: { id: a.id, title: nameOf(a) }, b: { id: b.id, title: nameOf(b) } }));
+          .map(({ a, b }): Connection => ({ a: { id: a.id, title: nameOf(a), ask: displayQuestion(a.questionType, a.question) }, b: { id: b.id, title: nameOf(b), ask: displayQuestion(b.questionType, b.question) } }));
       },
       60_000
     );
@@ -180,7 +182,7 @@ export async function setIdeaArchived(ideaId: string, archived: boolean): Promis
     const fresh = !archived && idea.dueDate.getTime() < now.getTime() ? { dueDate: now, graceEndsAt: graceEndsAt(now, idea.level, modifiers.graceExtraDays) } : {};
     await prisma.idea.update({ where: { id: idea.id }, data: { isArchived: archived, ...fresh } });
     invalidate("ideas", "fields");
-    await recalculateLeveling(idea.domainId).catch((err: unknown) => console.error("Brain: levels were not recomputed after an archive (the nightly job will).", err));
+    await levelsAfterMove([idea.domainId]);
     return { ok: true };
   } catch (err) {
     console.error("Brain: an idea was not archived or brought back.", err);

@@ -11,7 +11,7 @@
  *   level text   one line for the row and the detail ("L9 · mastery at 12", "L14 · past mastery")
  *   outlook      the detail's lines read off forgetting.ts ideaOutlook, its daily decay (the λ mapping, blueprint P13)
  *   search      a query's one flat ranked list and its snippets; without one, the groups by Domain
- *   brain       the home (due, Recent, Connected?, Topics), the notes, an idea's thread, the archive, one link for a
+ *   brain       the home (due, Recent, Connected?, Fields), the notes, an idea's thread, the archive, one link for a
  *               note and its card, the export's fields and files, /api/health and the error screen's words
  *   wiring      the route, its title, the loader's sources, the topic → pop-up → page path (source guards)
  *
@@ -52,6 +52,7 @@ import {
   FIELD_STATUSES,
   bossLineOf,
   bossText,
+  collectionsOf,
   domainProgressOf,
   domainSectionOf,
   dropText,
@@ -60,7 +61,8 @@ import {
   healthOf,
   isRecentDrop,
   quotaText,
-  rememberedText,
+  raisesText,
+  recallText,
   showsDropLine,
   streakLineOf,
   streakText,
@@ -72,9 +74,10 @@ import {
   type FieldInput,
   type HealthIdea,
 } from "../src/components/library/field-model";
-import { DESIGN_DECAY, daysToForget, ideaOutlook, intervalOf, stabilityOf, type IdeaOutlook } from "../src/lib/forgetting";
+import { DESIGN_DECAY, daysToForget, ideaOutlook, intervalOf, levelsLossPoints, stabilityOf, type IdeaOutlook } from "../src/lib/forgetting";
 import { addDays, todayKey } from "../src/lib/life-day";
-import { GRACE_FLOOR_DAYS, MASTERY_LEVEL, MAX_LEVEL, graceDays } from "../src/lib/xp";
+import { ideaPoints, movedPoints, repoint } from "../src/lib/topic-moves";
+import { GRACE_FLOOR_DAYS, MASTERY_LEVEL, MAX_LEVEL, domainLevel, graceDays } from "../src/lib/xp";
 import { activeSub, titleFor } from "../src/components/shell/nav";
 import { snippetOf, wordsOf } from "../src/lib/brain-search";
 import { EXPORT_EXCLUDED, EXPORT_FIELDS, EXPORT_SECTIONS, exportFileNames, exportJson, exportMarkdown, toPlain, type ExportData } from "../src/lib/brain-export";
@@ -115,12 +118,13 @@ function outlookOf(over: Partial<IdeaOutlook>): IdeaOutlook {
     fadingFrom: new Date(NOW + 7 * DAY).toISOString(),
     nextLossAt: new Date(NOW + 20 * DAY).toISOString(),
     retention: 1,
+    recall: 1,
     ...over,
   };
 }
 
-function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; retention?: number }): LibraryIdea {
-  const { status, retention, ...rest } = over;
+function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; retention?: number; recall?: number }): LibraryIdea {
+  const { status, retention, recall, ...rest } = over;
   return {
     id: "i",
     question: "What is the median?",
@@ -129,6 +133,7 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
     questionType: "SHORT",
     collectionLabel: "BOOK",
     level: 3,
+    yieldPoints: 10,
     isArchived: false,
     fieldId: "f-stat",
     fieldName: "Statistics",
@@ -142,14 +147,15 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
     dueAt: NOW + 5 * DAY,
     failedAttempts: 0,
     createdAt: NOW - 90 * DAY,
-    outlook: outlookOf({ status: status ?? "fresh", retention: retention ?? 1 }),
+    outlook: outlookOf({ status: status ?? "fresh", retention: retention ?? 1, recall: recall ?? retention ?? 1 }),
     ...rest,
   };
 }
 
 // ── Aggregates (field-model summarizeField: what loadFieldInsights / loadFieldPage hand the pop-up and page) ──
 {
-  const h = (level: number, status: IdeaOutlook["status"], retention: number, isArchived = false): HealthIdea => ({ level, isArchived, outlook: { status, retention } });
+  // The recall is set apart from the retention the levels read, so a figure on screen shows which one it took.
+  const h = (level: number, status: IdeaOutlook["status"], retention: number, isArchived = false): HealthIdea => ({ level, isArchived, outlook: { status, retention, recall: 0.5 + retention / 2 } });
   const field: FieldInput = {
     id: "f-stat",
     name: "Statistics",
@@ -157,9 +163,9 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
     droppedFrom: 9,
     droppedAt: NOW - 2 * DAY,
     domains: [
-      { id: "d-prob", name: "Probability", level: 5, ideas: [h(12, "fresh", 1), h(9, "fading", 0.75), h(3, "forgetting", 0.25), h(14, "due", 1), h(6, "fresh", 1, true)] },
-      { id: "d-desc", name: "Descriptive", level: 3, ideas: [h(2, "fresh", 1), h(5, "fading", 0.5)] },
-      { id: "d-bayes", name: "Bayes", level: 5, ideas: [] },
+      { id: "d-prob", name: "Probability", level: 5, totalPoints: 1400, ideas: [h(12, "fresh", 1), h(9, "fading", 0.75), h(3, "forgetting", 0.25), h(14, "due", 1), h(6, "fresh", 1, true)] },
+      { id: "d-desc", name: "Descriptive", level: 3, totalPoints: 500, ideas: [h(2, "fresh", 1), h(5, "fading", 0.5)] },
+      { id: "d-bayes", name: "Bayes", level: 5, totalPoints: 1300, ideas: [] },
     ],
   };
   const extras: FieldExtras = {
@@ -173,12 +179,25 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   };
   const s = summarizeField(field, extras);
   eq("aggregate: ideas and mastered count the non-archived only (mastered = level ≥ 12)", [s.health.ideas, s.health.mastered], [6, 2]);
-  eq("aggregate: the health mean is the mean retention over non-archived ideas (4.5 / 6)", s.health.remembered, 0.75);
+  eq("aggregate: the health mean is the mean chance of recall over non-archived ideas (5.25 / 6), not the levels' retention (4.5 / 6)", s.health.recall, 0.875);
   eq("aggregate: due, fading and forgetting are the outlook's statuses, disjoint", [s.health.due, s.health.fading, s.health.forgetting], [1, 2, 1]);
-  eq("aggregate: the sentences", [rememberedText(s.health), fadingText(s.health), tileHealthText(s.health)], ["75% remembered", "2 fading · 1 forgetting", "6 ideas · 3 fading"]);
+  eq("aggregate: the sentences", [recallText(s.health), fadingText(s.health), tileHealthText(s.health)], ["87% likely recalled", "2 fading · 1 forgetting", "6 ideas · 3 fading"]);
   eq("aggregate: the best Domain is the highest level, then the first by name (Bayes before Probability at L5)", s.bestDomain, { id: "d-bayes", name: "Bayes", level: 5 });
   eq("aggregate: the quota is n of target, not met", [s.quota, quotaText(s.quota, s.maintained)], [{ added: 2, quota: 3, met: false }, "2 of 3 new ideas"]);
-  eq("aggregate: the level's way on is fieldLevelRaw's fraction ([5,5,3] → 8.25: 25% to L9)", [s.nextLevel, s.progress], [9, 0.25]);
+  {
+    const way = (i: 0 | 1) => {
+      const d = field.domains[i];
+      return d.level + domainProgressOf(d.level, d.totalPoints, d.ideas.filter((x) => !x.isArchived).map((x) => ({ level: x.level, retention: x.outlook.retention }))).progress;
+    };
+    // Bayes is empty, so it adds its level and no more.
+    const near = (x: number) => Math.round(x * 1e6) / 1e6;
+    eq("aggregate: the level's way on is its Topics' levels, each with its own way on (more than the 25% of [5,5,3])", [s.nextLevel, near(s.progress), s.progress > 0.25], [9, near(way(0) + 5 / 2 + way(1) / 4 - 8), true]);
+  }
+  {
+    const step = (six: number) => summarizeField({ ...field, level: 5, domains: [{ id: "d", name: "D", level: 5, totalPoints: 5000, ideas: Array.from({ length: 30 }, (_, i) => h(i < six ? 6 : 5, "fresh", 1)) }] }, extras).progress;
+    eq("aggregate: the bar moves between whole Topic levels (one more idea at L6, one more fifth)", [0, 1, 4].map((n) => Math.round(step(n) * 100) / 100), [0, 0.2, 0.8]);
+    check("aggregate: a bar never reads full before the level is reached", step(5) < 1);
+  }
   const lag = summarizeField({ ...field, level: 9 }, extras);
   eq("aggregate: a stored level ahead of its Domains never points the bar below it (to L10, from 0)", [lag.nextLevel, lag.progress], [10, 0]);
   eq("aggregate: tier and the next one (Substantial at 8; Formidable at 16)", [s.tier.label, s.nextTier], ["Substantial", { label: "Formidable", at: 16 }]);
@@ -218,10 +237,10 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   const empty = summarizeField({ ...field, level: 0, droppedFrom: null, droppedAt: null, domains: [] }, { ...extras, levelWeekAgo: null, streak: null, boss: null, composition: null });
   eq(
     "aggregate: an empty Field reads empty, never as zero health",
-    [empty.health.remembered, rememberedText(empty.health), empty.bestDomain, empty.drop, empty.nextLevel, empty.progress, empty.tier.label],
+    [empty.health.recall, recallText(empty.health), empty.bestDomain, empty.drop, empty.nextLevel, empty.progress, empty.tier.label],
     [null, "No ideas yet", null, null, 1, 0, "Dormant"]
   );
-  eq("aggregate: healthOf ignores archived ideas entirely", healthOf([h(12, "forgetting", 0, true)]), { ideas: 0, remembered: null, due: 0, fading: 0, forgetting: 0, mastered: 0 });
+  eq("aggregate: healthOf ignores archived ideas entirely", healthOf([h(12, "forgetting", 0, true)]), { ideas: 0, recall: null, due: 0, fading: 0, forgetting: 0, mastered: 0 });
 }
 
 // ── Domain sections (the Field page) ───────────────────────────────────────
@@ -236,11 +255,19 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   ];
   const sec = domainSectionOf({ id: "d-prob", name: "Probability", geminiNamed: false, level: 2, totalPoints: 784, droppedFrom: 3, droppedAt: NOW - DAY }, rows);
   eq("domain: rows most urgent first, archived left out", sec.ideas.map((i) => i.id), ["c", "f", "b", "d", "a"]);
-  eq("domain: its health", [sec.health.ideas, sec.health.remembered, sec.health.fading, sec.health.forgetting], [5, 0.6, 2, 1]);
+  eq("domain: its health", [sec.health.ideas, sec.health.recall, sec.health.fading, sec.health.forgetting], [5, 0.6, 2, 1]);
   eq("domain: its last drop", sec.drop, { from: 3, at: NOW - DAY });
   // 784 points is points level 4; stored level 2 is held by depth (retention-weighted: 1² × 1 + (6/12)² × 1 = 1.25).
   eq("domain: held by depth, the way on is the next mastered-idea equivalent", domainProgressOf(2, 784, [{ level: 12, retention: 1 }, { level: 6, retention: 1 }]), { progress: 0.25, heldBy: "depth" });
-  eq("domain: depth is retention-weighted (a fading mastered idea counts half)", domainProgressOf(1, 784, [{ level: 12, retention: 0.5 }]).progress, 0.5);
+  eq("domain: depth is retention-weighted (five mastered ideas at half are two and a half)", domainProgressOf(3, 9000, Array.from({ length: 5 }, () => ({ level: 12, retention: 0.5 }))), { progress: 0.5, heldBy: "depth" });
+  {
+    const at = (n: number, level: number) => Array.from({ length: n }, () => ({ level, retention: 1 }));
+    const five = domainProgressOf(3, 9000, [...at(48, 3), ...at(2, 4)]);
+    eq("domain: too few ideas at the next level hold it, and it says how to raise it", [five, raisesText({ ...five, level: 3 })], [{ progress: 0.4, heldBy: "five" }, "next: five ideas at L4"]);
+    eq("domain: from L12 up, five mastered ideas are asked for, never more", raisesText({ heldBy: "five", level: 14 }), "next: five ideas at L12");
+    eq("domain: the other reasons in words", (["points", "depth", "fading"] as const).map((heldBy) => raisesText({ heldBy, level: 3 })), ["next: more points", "next: master its ideas", "next: review its fading ideas"]);
+  }
+  eq("domain: emptied by a delete, an archive or a move, it says no fall: nothing was forgotten", domainSectionOf({ id: "d", name: "D", geminiNamed: false, level: 0, totalPoints: 0, droppedFrom: 3, droppedAt: NOW - DAY }, [idea({ isArchived: true })]).drop, null);
   check("domain: at its points level, points hold it", domainProgressOf(4, 900, []).heldBy === "points" && Math.abs(domainProgressOf(4, 900, []).progress - (900 - 784) / (35 * 35 - 784)) < 1e-9);
   {
     // A points-bound Domain whose ideas fade (retention 0.7): its points read as 548.8, L4 → L3, and the way back
@@ -248,6 +275,46 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
     const fadingIdeas = Array.from({ length: 12 }, () => ({ level: 12, retention: 0.7 }));
     check("domain: a neglected points-bound Domain is held by its fading ideas (reviewing them raises it)", domainProgressOf(3, 784, fadingIdeas).heldBy === "fading");
   }
+}
+
+// ── Moving, merging and collections (lib/topic-moves.ts, field-model collectionsOf) ─
+{
+  eq("move: an idea's own points are its yield and what its levels would take back", ideaPoints({ level: 4, yieldPoints: 12 }), 12 + levelsLossPoints(4, 1));
+  eq("move: never more than its old Topic holds, never less than nothing", [movedPoints({ level: 4, yieldPoints: 12 }, 5), movedPoints({ level: 0, yieldPoints: 12 }, 900), movedPoints({ level: 4, yieldPoints: 12 }, -3)], [5, 12, 0]);
+  const plan = { ids: ["d1", "d2", "d3"], at: { d1: 4, d2: 6, d3: 1 }, parent: "x:d1", key: "CARDS_AT_LEVEL|d:d1,d3|L4", n: 3, none: null };
+  eq("merge: a roadmap's stored values name the kept Topic once: in lists, as keys (its own entry stays), in measure keys", repoint(plan, "d1", "d2"), {
+    ids: ["d2", "d3"],
+    at: { d2: 6, d3: 1 },
+    parent: "x:d2",
+    key: "CARDS_AT_LEVEL|d:d2,d3|L4",
+    n: 3,
+    none: null,
+  });
+
+  const rows = [
+    ...Array.from({ length: 6 }, (_, i) => idea({ id: `b${i}`, level: 4, yieldPoints: 40, retention: 1, recall: 0.9 })),
+    idea({ id: "gone", level: 14, isArchived: true }),
+    idea({ id: "p", collectionLabel: "PROPOSAL", level: 1, yieldPoints: 8, recall: 0.5 }),
+  ];
+  const by = collectionsOf(rows);
+  const book = by.get("BOOK")!;
+  eq(
+    "collections: a level worked out from its live ideas by the Topic's own rule; one with no ideas is L0",
+    [book.level, book.ideas, Math.round(book.recall! * 100), by.get("ACTIONABLE")],
+    [domainLevel(6 * ideaPoints({ level: 4, yieldPoints: 40 }), Array.from({ length: 6 }, () => ({ level: 4, retention: 1 }))), 6, 90, { label: "ACTIONABLE", level: 0, ideas: 0, recall: null }]
+  );
+  check("collections: a book with six ideas has a level above 0", book.level >= 1, String(book.level));
+
+  const tax = code(read("src/app/actions/taxonomy.ts"));
+  const fn = (name: string) => tax.slice(tax.indexOf(`export async function ${name}(`), (tax.indexOf("\nexport ", tax.indexOf(`export async function ${name}(`) + 1) + 1 || tax.length + 1) - 1);
+  const merge = fn("mergeDomains");
+  check("merge: the emptied Topic is deleted only when no idea is left in it, archived ones counted, else all of it is undone", /domain\.deleteMany\(\{ where: \{ id: from, ideas: \{ none: \{\} \} \} \}\)/.test(merge) && /if \(gone\.count !== 1\) throw/.test(merge));
+  check("merge: every idea moves (no isArchived filter), in one transaction, inside one Field", /idea\.updateMany\(\{ where: \{ domainId: from \}, data: \{ domainId: into \} \}\)/.test(merge) && merge.includes("prisma.$transaction(") && merge.includes("a.fieldId !== b.fieldId"));
+  check("move: one transaction, and both Topics' levels are worked out again", fn("moveIdea").includes("prisma.$transaction(") && /levelsAfterMove\(\[/.test(fn("moveIdea")));
+  check("count: the structure page counts the ideas that are not archived", /ideas: \{ where: \{ isArchived: false \} \}/.test(code(read("src/lib/taxonomy.ts"))));
+  const ideasSrc = code(read("src/app/actions/ideas.ts"));
+  const del = ideasSrc.slice(ideasSrc.indexOf("export async function deleteIdea("), ideasSrc.indexOf("export async function editIdea("));
+  check("delete: a failed level recount is logged, not thrown: the idea is gone already", /await levelsAfterMove\(\[idea\.domainId\]\);/.test(del) && /after\?\.level \?\? domain\.level/.test(del) && /catch \(err\) \{\s*console\.error\(/.test(code(read("src/lib/leveling.ts"))));
 }
 
 // ── Status ordering and the chip ────────────────────────────────────────────
@@ -368,16 +435,21 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   }
   // 2026-10-14: the idea's own ease, last (forgetting.ts IdeaOutlook.ease; xp.ts clampEase), worded by its figure.
   eq(
-    "outlook: the spacing line reads the idea's ease (1.3× recalled well, 0.7× tricky, 1.0× the ladder; clamped to 0.6–1.8)",
-    [spacingLine(1.3), spacingLine(0.7), spacingLine(1), spacingLine(1.04), spacingLine(3), spacingLine(0.2)],
+    "outlook: the spacing line reads the idea's ease (1.3× recalled well, 0.7× tricky, 1.0× the ladder; up to 4×), and under 0.7 that it is being rebuilt",
+    [spacingLine(1.3), spacingLine(0.7), spacingLine(1), spacingLine(1.04), spacingLine(9), spacingLine(0.2)],
     [
       "Spacing 1.3× — you recall this one well",
       "Spacing 0.7× — this one is tricky",
       "Spacing 1.0× — the standard ladder",
       "Spacing 1.0× — the standard ladder",
-      "Spacing 1.8× — you recall this one well",
-      "Spacing 0.6× — this one is tricky",
+      "Spacing 4.0× — you recall this one well",
+      "Short spacing after a miss — each clean recall brings it back",
     ]
+  );
+  eq(
+    "outlook: while its spacing is rebuilt after a miss, no clean recall is said to raise the level",
+    [nextLevelSentence(outlookOf({ ease: 0.2 })), nextNeedShort(outlookOf({ ease: 0.2 })), nextNeedShort(outlookOf({ ease: 0.7 }))],
+    ["Next: L4, once clean recalls have rebuilt its spacing", "rebuilding after a miss", "clean recall raises it"]
   );
   {
     const eased = idea({ level: 9, dueAt: due9, outlook: ideaOutlook({ level: 9, dueDate: new Date(due9), graceEndsAt: null, cleanStreak: 1, failedAttempts: 0, ease: 1.32, cycleMissed: false }, new Date(NOW)) });
@@ -464,7 +536,7 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   eq("search: ranked title, inside a word, the answer, the rest, then archived matches", best({ q: "helicase dna" }), ["title", "inside", "answer", "rest", "old"]);
   eq("search: a filter still applies, and brings no archived match with it", [best({ q: "helicase dna", types: ["CLOZE"] }), best({ q: "dna", status: "due" })], [[], []]);
   eq("search: a tie goes to the more urgent", bestMatches([idea({ id: "calm" }), idea({ id: "late", status: "fading", dueAt: NOW - 20 * DAY })], { ...EMPTY_FILTERS, q: "median" }, NOW).map((i) => i.id), ["late", "calm"]);
-  eq("snippet: none when the headline holds every word", rowSnippet(rows[0], wordsOf("dna helix")), null);
+  eq("snippet: none when the headline holds every word; a word cut off an old long title shows", [rowSnippet(rows[0], wordsOf("dna helicase")), rowSnippet(rows[0], wordsOf("dna helix"))?.some((p) => p.hit && p.text === "helix")], [null, true]);
   eq("snippet: the added note a match came from, its word marked", rowSnippet(rows[3], wordsOf("atp")), [{ text: "dna helicase needs ", hit: false }, { text: "ATP", hit: true }]);
   const long = snippetOf(`${"word ".repeat(60)}needle ${"word ".repeat(60)}`, ["needle"])!;
   const length = long.reduce((n, p) => n + p.text.length, 0);
@@ -486,7 +558,7 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   const link = part("export async function linkIdeas", "export interface Connection");
   check("link: adds once (neither side may hold it already), and Unlink clears both sides", /!from\.linkedIdeaIds\.includes\(toId\) && !to\.linkedIdeaIds\.includes\(fromId\)/.test(link) && /NOT: \{ linkedIdeaIds: \{ has: toId \} \}/.test(link) && (link.match(/array_remove\(/g) ?? []).length === 2 && /fromId === toId/.test(link));
   const archive = part("export async function setIdeaArchived", "export interface ElsewhereHit");
-  check("archive: a card brought back overdue is due now with a fresh grace, then levels are read again", /!archived && idea\.dueDate\.getTime\(\) < now\.getTime\(\) \? \{ dueDate: now, graceEndsAt: graceEndsAt\(now, idea\.level/.test(archive) && /recalculateLeveling\(idea\.domainId\)/.test(archive) && /invalidate\("ideas", "fields"\)/.test(archive));
+  check("archive: a card brought back overdue is due now with a fresh grace, then levels are read again", /!archived && idea\.dueDate\.getTime\(\) < now\.getTime\(\) \? \{ dueDate: now, graceEndsAt: graceEndsAt\(now, idea\.level/.test(archive) && /levelsAfterMove\(\[idea\.domainId\]\)/.test(archive) && /invalidate\("ideas", "fields"\)/.test(archive));
   const elsewhere = part("const personalTasks", "async function ideaRows");
   check("elsewhere: personal rows only, nothing archived, no note, and never a customer or a work tab", /boardId: null, archivedAt: null, kind: \{ not: "IDEA_DRAFT" \}/.test(elsewhere) && !/customer|workBoard|scheduledTask/i.test(elsewhere));
   check("brain: no model is reached from its actions", !/gemini|embedText|submitIdea|sweepNotes/i.test(act));
@@ -551,6 +623,8 @@ async function rendered() {
     renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router as never }, createElement(SearchParamsContext.Provider, { value: new URLSearchParams(qs) as never }, el)));
   const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
+  const inOrder = (hay: string, parts: string[]) => parts.every((p, i) => hay.indexOf(p) >= 0 && (i === 0 || hay.indexOf(p) > hay.indexOf(parts[i - 1])));
+
   const at = (id: string, level: number, dueAt: number, domainId = "d-prob", domainName = "Probability", cleanStreak = 0) =>
     idea({ id, level, dueAt, domainId, domainName, title: `Idea ${id}`, outlook: ideaOutlook({ level, dueDate: new Date(dueAt), graceEndsAt: null, cleanStreak, failedAttempts: 0 }, new Date(NOW)) });
   const nine = at("nine", 9, NOW + 12 * DAY + 3_600_000, "d-prob", "Probability", 1);
@@ -564,9 +638,9 @@ async function rendered() {
       droppedFrom: 9,
       droppedAt: NOW - 2 * DAY,
       domains: [
-        { id: "d-prob", name: "Probability", level: 5, ideas: [nine, old5] },
-        { id: "d-desc", name: "Descriptive", level: 3, ideas: [m14] },
-        { id: "d-bayes", name: "Bayes", level: 5, ideas: [] },
+        { id: "d-prob", name: "Probability", level: 5, totalPoints: 1300, ideas: [nine, old5] },
+        { id: "d-desc", name: "Descriptive", level: 3, totalPoints: 500, ideas: [m14] },
+        { id: "d-bayes", name: "Bayes", level: 5, totalPoints: 1300, ideas: [] },
       ],
     },
     {
@@ -584,14 +658,15 @@ async function rendered() {
   for (const want of [
     "L8",
     "Substantial · Formidable at L16",
-    "25% to L9 · +1 this week",
+    `${Math.round(summary.progress * 100)}% to L9 · +1 this week`,
+    recallText(summary.health),
     `Fell from L9 on ${shortDate(NOW - 2 * DAY, NOW)}`,
     "1 fading",
     "Logic",
     "40%",
     "Ideas 3",
     "Mastered 1",
-    "Best Domain Bayes · L5",
+    "Best topic Bayes · L5",
     "Boss Tier 2 · 3 victories Ready to fight",
     "Streak 4 days · best 12",
     "This week 2 of 3 new ideas",
@@ -620,6 +695,16 @@ async function rendered() {
   check("render: the Field page heads with the summary, then its chips with counts", page.includes('aria-label="Statistics at a glance"') && /aria-pressed="true">All<\/button>/.test(page) && /Fading<span class="num">1<\/span>/.test(page), page.slice(0, 400));
   check("render: the Field page lists Domains highest first, rows most urgent first", pageText.indexOf("Probability") < pageText.indexOf("Descriptive") && pageText.indexOf("Idea old5") < pageText.indexOf("Idea nine"), pageText);
   check("render: a Domain says its level, its way on, its memory and its drop", pageText.includes("L3 · 1 idea") && /\d+% to L4/.test(pageText) && pageText.includes(`Fell from L4 on ${shortDate(NOW - DAY, NOW)}`), pageText);
+  check("render: a Topic with ideas due starts a review of just those; one with none due has no such button", (page.match(/href="\/review\?view=run&amp;domain=/g) ?? []).length === 1 && page.includes('href="/review?view=run&amp;domain=d-prob"') && pageText.includes("Review 1 due"), pageText);
+  check("render: renaming and merging wait behind one quiet control each", (page.match(/>Edit topic<\/button>/g) ?? []).length === 2 && page.includes(">Rename field</button>") && !pageText.includes("Merge into") && !page.includes("<input"), pageText);
+  check("render: Move is beside Edit, and its list waits for the tap", /Edit Move Archive/.test(detail) && !detail.includes("Move to"), detail);
+  {
+    const { TopicTools } = await import("../src/components/library/TopicTools");
+    const tools = text(R(createElement(TopicTools, { topic: { id: "d-prob", name: "Probability" }, others: [{ id: "d-desc", name: "Descriptive" }], onDone() {} })));
+    check("render: Edit topic opens its name and Merge into; the merge itself is asked only once a Topic is chosen", inOrder(tools, ["Topic name", "Save", "Merge into", "Descriptive"]) && !tools.includes("can't be undone"), tools);
+    const src = code(read("src/components/library/TopicTools.tsx"));
+    check("words: a merge says what moves, what goes, and that it can't be undone", /moves into \$\{target\.name\}, archived ones too, and \$\{topic\.name\} is removed\. This can't be undone\./.test(src) && src.includes("Keep both"));
+  }
   const fadingPage = text(R(createElement(FieldView, { summary, domains, now: NOW }), "show=fading"));
   check("render: ?show=fading keeps only the fading ideas (and their Domains)", fadingPage.includes("Idea old5") && !fadingPage.includes("Idea nine") && !fadingPage.includes("Descriptive"), fadingPage);
 
@@ -639,11 +724,10 @@ async function rendered() {
   };
   const home = R(createElement(LibrarySearch, props));
   const homeText = text(home);
-  const inOrder = (hay: string, parts: string[]) => parts.every((p, i) => hay.indexOf(p) >= 0 && (i === 0 || hay.indexOf(p) > hay.indexOf(parts[i - 1])));
-  check("home: search, what is due with Start, Recent, Topics, then the ways into the list", inOrder(homeText, ["Search everything", "due today", "Start", "Recent", "Topics Statistics", "All ideas", "Filters"]), homeText);
+  check("home: search, what is due with Start, Recent, Fields, then the ways into the list", inOrder(homeText, ["Search everything", "due today", "Start", "Recent", "Fields Statistics", "All ideas", "Filters"]), homeText);
   check("home: Start opens the run; the count is this life day's", /href="\/review\?view=run"/.test(home) && homeText.includes("1 due today"), homeText);
   check("home: nothing lists every idea, and no suggestion shows before one is found", !home.includes("lib-dom-h") && !homeText.includes("Connected?"), homeText);
-  check("home: a topic says how many are due and how many it holds", homeText.includes("Statistics 1 due 3 ideas"), homeText);
+  check("home: a Field says how many are due, how many it holds, and its level", homeText.includes("Statistics 1 due 3 ideas L8"), homeText);
   check("home: the chips carry their counts (Fading 1)", /Fading<span class="num">1<\/span>/.test(home), homeText);
   check(
     "home: a question waits for its answer, a late statement for one tap; a link and a fresh note ask for nothing",
@@ -654,7 +738,7 @@ async function rendered() {
   check("home: with nothing due, one quiet line and no Start", quiet.includes(`Nothing due. Next: ${nextDayWords(nine.dueAt, NOW)}`) && !quiet.includes("Start"), quiet);
   const blank = text(R(createElement(LibrarySearch, { ...props, ideas: [], notes: [], fields: [], summaries: [] })));
   check("home: empty, it says how to begin", blank.includes("Nothing here yet. Capture any thought with +.") && !blank.includes("due"), blank);
-  check("home: with no topic it says what notes wait for and leads to adding one; with a topic it does not", blank.includes("once you have a topic") && blank.includes("Add a topic") && !homeText.includes("Add a topic"), blank);
+  check("home: with no field it says what notes wait for and leads to adding one; with a field it does not", blank.includes("once you have a field") && blank.includes("Add a field") && !homeText.includes("Add a field"), blank);
 
   const lib = R(createElement(LibrarySearch, props), "view=all");
   const libText = text(lib);
@@ -663,6 +747,17 @@ async function rendered() {
     (lib.match(/class="lib-dom-h" aria-expanded="true"/g) ?? []).length === 2 && libText.includes("Probability L5 · 2 ideas") && libText.includes("Descriptive L3 · 1 idea") && lib.includes('aria-label="Back to Brain"'),
     libText
   );
+  check("list: a Field's header says its level", libText.includes("Statistics L8 · 3 ideas"), libText);
+  check("list: grouping by collection is one tap, on the list only", /aria-pressed="false">By collection<\/button>/.test(lib) && !homeText.includes("By collection"), libText);
+  const cols = [nine, old5, { ...m14, collectionLabel: "PROPOSAL" as const }];
+  const byCol = R(createElement(LibrarySearch, { ...props, ideas: cols }), "view=all&by=collection");
+  const book = collectionsOf(cols).get("BOOK")!;
+  check(
+    "list: by collection, each with its level, how many ideas, how likely recalled, and its rows; an empty one is left out",
+    inOrder(text(byCol), [`Book L${book.level} · 2 ideas`, recallText(book), "Idea old5", "Idea nine", "Proposal L", "Idea m14"]) && !text(byCol).includes("Actionable") && !byCol.includes("lib-dom-h") && /aria-pressed="true">By collection<\/button>/.test(byCol),
+    text(byCol)
+  );
+  check("list: by collection, a filter narrows the rows and says so", text(R(createElement(LibrarySearch, { ...props, ideas: cols }), "show=fading&by=collection")).includes(`Book L${book.level} · 1 of 2 ideas`));
   check("list: a status (the bell's /library?show=fading) opens the list, not the home", !text(R(createElement(LibrarySearch, props), "show=fading")).includes("Recent"));
   const noteView = text(R(createElement(LibrarySearch, props), "view=notes"));
   check("notes: ?view=notes lists every note with what happens to it next", ["4 notes", "Open question · needs your answer", "A link · kept, not reviewed", NOTE_FILING_LIVE ? "Becomes a card by itself" : "Kept. Make a card when you like"].every((w) => noteView.includes(w)), noteView);

@@ -69,7 +69,7 @@ import {
   type LifeMpModel,
 } from "@/lib/life-economy";
 import { keptWeekBonusPercent } from "@/lib/life-tracks";
-import { BREADTH_EXPONENT, DEPTH_FIRST_SHARE, EASE_DEFAULT, GRACE_FLOOR_DAYS, MAX_LEVEL, fieldLevel } from "@/lib/xp";
+import { BREADTH_EXPONENT, DEPTH_FIRST_SHARE, EASE_DEFAULT, GRACE_FLOOR_DAYS, MAX_LEVEL, RELEARN_PAY_SHARE, fieldLevel, HELD_BY_IDEAS } from "@/lib/xp";
 import { DESIGN_DECAY, DESIGN_RETENTION, FORGET_BAND, stabilityOf } from "@/lib/forgetting";
 import { CHARACTER_EXPONENT, characterLevel } from "@/lib/character";
 import { longDayLabel, mpFigure } from "@/components/home/sheet-math";
@@ -389,8 +389,8 @@ function GroundRules({ momentumOn }: { momentumOn: boolean }) {
           past due)), so it is {pct(DESIGN_RETENTION)} on the day it falls due; past its grace it loses a level for every{" "}
           {f1(FORGET_BAND * 100)}{" "}percentage points of recall below that. The grace is never under{" "}
           {GRACE_FLOOR_DAYS} days, so nothing fades or forgets within {GRACE_FLOOR_DAYS * 24}{" "}hours of falling due. Only
-          days the nightly job ran count, and a right answer with no miss before it gives back every level the job took. The
-          interval is the card&apos;s own (its level&apos;s, times its ease); the levels above are read at ease{" "}
+          days the nightly job ran count, and a right answer with no miss before it gives back every level the job took, but
+          the card then holds its level instead of rising. The interval is the card&apos;s own (its level&apos;s, times its ease); the levels above are read at ease{" "}
           {EASE_DEFAULT}.
         </li>
         <li>
@@ -855,15 +855,20 @@ function LevelsRules() {
   return (
     <Card title="Field and character levels" sub="Depth first: your best counts fully, the next half, the next a quarter" wide>
       <Formula>
-        Field level = ⌊best Domain + {share} × next + {share * share} × next + …⌋
+        Field level = ⌊best Topic + {share} × next + {share * share} × next + …⌋
       </Formula>
       <Formula>
         character level = ⌊best + {share} × next + {share * share} × next + …⌋ over every Field and track, each as level^{CHARACTER_EXPONENT}
       </Formula>
       <p>
-        A Field&apos;s level comes from its Domains, best first: your best Domain counts fully, the next half, the next a
-        quarter, and so on. A Field always stays below twice its best Domain, so its level says how deep you have gone, and
-        each extra Domain adds less than the one before: {many.length} Domains at level {many[0]} make a Field of level{" "}
+        A Topic&apos;s level is the lowest of three: what its points reach, how deep its best idea has gone, and the level of
+        its {HELD_BY_IDEAS}th-best idea. With fewer than {HELD_BY_IDEAS} ideas it stays at level 1, and with none it is level 0.
+        Once {HELD_BY_IDEAS} ideas are mastered, only points and depth decide.
+      </p>
+      <p>
+        A Field&apos;s level comes from its Topics, best first: your best Topic counts fully, the next half, the next a
+        quarter, and so on. A Field always stays below twice its best Topic, so its level says how deep you have gone, and
+        each extra Topic adds less than the one before: {many.length} Topics at level {many[0]} make a Field of level{" "}
         {fieldLevel([...many])}.
       </p>
       <p>
@@ -871,14 +876,14 @@ function LevelsRules() {
         power {CHARACTER_EXPONENT}: the highest counts fully, the next half, the next a quarter. One deep Field or track
         carries you further than many shallow ones. Your title and crest follow the character level.
       </p>
-      <Samples head={["Domains", "Field"]} rows={FIELD_LEVEL_SAMPLES.map((d) => [levelsLabel(d), String(fieldLevel([...d]))])} />
+      <Samples head={["Topics", "Field"]} rows={FIELD_LEVEL_SAMPLES.map((d) => [levelsLabel(d), String(fieldLevel([...d]))])} />
       <Samples
         head={["levels", "character"]}
         rows={CHARACTER_LEVEL_SAMPLES.map((s) => [characterSampleLabel(s), String(characterLevel(s.fields, s.tracks).level)])}
       />
       <p>
-        Traits still count breadth: each Field gives them ⌊Σ Domain level^{BREADTH_EXPONENT}⌋ over all its Domains, so
-        working many Domains opens emblems at the same pace as before.
+        Traits still count breadth: each Field gives them ⌊Σ Topic level^{BREADTH_EXPONENT}⌋ over all its Topics, so
+        working many Topics opens emblems at the same pace as before.
       </p>
     </Card>
   );
@@ -2127,11 +2132,15 @@ export default async function RulesPage() {
               moves its level and date the same. Only answers the app checks build the combo and earn its bonus; a rating
               neither grows it nor breaks it. Not yet costs exactly what a checked miss costs, and leaves the combo alone.
             </li>
+            <li>
+              A missed card comes back much sooner: the next day at low levels, within about a month at the highest. Until its spacing has grown back it holds its
+              level, and each right answer pays {pct(RELEARN_PAY_SHARE)} of its price.
+            </li>
             {dutyLive ? (
               <>
                 <li>
                   A Full day is every must due that day done or excused (the minimum counts), the review quest met (as many
-                  reviews as the day opened with due, up to {QUEST_CAP}; with no day-open record, {QUEST_CAP} reviews), and one
+                  cards answered as the day opened with due, up to {QUEST_CAP}; with no day-open record, {QUEST_CAP} cards), and one
                   life deed. Settlement records it; up to +{FULL_DAY_MP} MP is paid when the week is judged, after the kept
                   tracks.
                 </li>
@@ -2143,7 +2152,7 @@ export default async function RulesPage() {
             ) : (
               <>
                 <li>
-                  A Full day is every must done or excused (the minimum counts), the review quest met (as many reviews as the
+                  A Full day is every must done or excused (the minimum counts), the review quest met (as many cards answered as the
                   day opened with due, up to {QUEST_CAP}; nothing due counts as met), and one life deed. Today counts it now;
                   up to +{FULL_DAY_MP} MP for it arrives with daily settlement.
                 </li>

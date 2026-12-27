@@ -93,7 +93,7 @@ export default async function StatsPage() {
             {s.fields}
             <small>Fields</small>
           </div>
-          <div className="k">{n(s.domains)} domains</div>
+          <div className="k">{n(s.domains)} topics</div>
         </div>
         <div className="card tile">
           <div className="v num">{n(s.ideas)}</div>
@@ -141,7 +141,7 @@ export default async function StatsPage() {
                       </span>
                       <span className="fig">
                         L{lvl(f.level)}
-                        {f.delta != null && f.delta > 0.05 ? ` · +${f.delta.toFixed(1)}` : ""} · {f.domains} {f.domains === 1 ? "domain" : "domains"}
+                        {f.delta != null && f.delta > 0.05 ? ` · +${f.delta.toFixed(1)}` : ""} · {f.domains} {f.domains === 1 ? "topic" : "topics"}
                       </span>
                       <Meter thin value={f.level / maxField} label={`${f.name}, level ${lvl(f.level)}`} valueText={`level ${lvl(f.level)}`} />
                     </li>
@@ -152,10 +152,10 @@ export default async function StatsPage() {
           </div>
 
           <div>
-            <SectionHeader title="Nearest thresholds" aside="domains closest to a level" />
+            <SectionHeader title="Nearest thresholds" aside="topics closest to a level" />
             <section className="card pad">
               {s.nearest.length === 0 ? (
-                <p className="t-meta">No domain is partway to its next level yet.</p>
+                <p className="t-meta">No topic is partway to its next level yet.</p>
               ) : (
                 <ul className="hbars">
                   {s.nearest.map((d) => (

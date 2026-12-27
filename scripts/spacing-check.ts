@@ -26,8 +26,8 @@ import {
   CLEAN_PAIR_FROM,
   EASE_CLEAN_GAIN,
   EASE_DEFAULT,
-  EASE_LAPSE_FACTOR,
-  EASE_LATE_CREDIT_MAX,
+  EASE_ON_TIME_MAX,
+  EASE_REBUILT,
   EASE_MAX,
   EASE_MIN,
   MASTERY_LEVEL,
@@ -36,21 +36,20 @@ import {
   baseIntervalDays,
   clampEase,
   cleanRecallOnTime,
-  confirmIntervalDays,
-  easeAfterClean,
   easeAfterLapse,
   easeText,
   ideaIntervalDays,
-  lateCredit,
+  lapseStabilityDays,
   lateRatioOf,
   nextIntervalDays,
-  relearnIntervalDays,
+  heldIntervalDays,
+  payShareOf,
+  recallGain,
   riseBaseIntervalDays,
   riseEase,
   riseIntervalDays,
   riseLine,
   riseStep,
-  scheduledIntervalDays,
   type RiseKind,
 } from "../src/lib/xp";
 import { DESIGN_RETENTION, daysToForget, intervalOf, levelsForgotten, retrievability, stabilityOf } from "../src/lib/forgetting";
@@ -72,16 +71,22 @@ import { relearnedHeadline, trueFactOf, type FactInput, type MissOutcome } from 
 import {
   SESSION_RETURNS_MAX,
   backTomorrowOf,
-  isReturnAt,
+  comebackOf,
+  returnsAfterMiss,
+  headlineOf,
+  leftToRetry,
+  lineAfter,
+  lineOf,
+  markOf,
+  RETRY_GAP,
   missLineOf,
   progressOf,
-  queueAfterAnswer,
-  queueAfterOverride,
   recapLineOf,
   relearnedOf,
-  returnsWaitingOf,
   tallyOf,
   type CardResult,
+  type Mark,
+  type RunLine,
   type RunCard,
 } from "../src/components/workspace/review-model";
 import { outlookLines, spacingLine } from "../src/components/library/library-model";
@@ -141,7 +146,7 @@ function withRandom<T>(v: number, fn: () => T): T {
     "interval: round(baseline(level) × ease) at every level and ease (no jitter)",
     LEVELS.every((L) => EASES.every((e) => ideaIntervalDays(L, e, { jitter: false }) === Math.round(baseIntervalDays(L) * e)))
   );
-  check("interval: the ease is held to [0.6, 1.8] (anything not finite reads 1)", ideaIntervalDays(12, 5, { jitter: false }) === Math.round(160 * EASE_MAX) && ideaIntervalDays(12, 0.1, { jitter: false }) === Math.round(160 * EASE_MIN) && clampEase(Number.NaN) === 1 && clampEase(null) === 1 && EASE_MIN === 0.6 && EASE_MAX === 1.8);
+  check("interval: the ease is held to [one day at the top level, 4] (anything not finite reads 1)", ideaIntervalDays(12, 5, { jitter: false }) === Math.round(160 * EASE_MAX) && ideaIntervalDays(12, 0, { jitter: false }) === 1 && clampEase(Number.NaN) === 1 && clampEase(null) === 1 && near(EASE_MIN * baseIntervalDays(MAX_LEVEL), 1) && EASE_MAX === 4);
   // Bit for bit the old ladder at ease 1: the same floats in the same order.
   const oldNext = (level: number, m: number, r: number) => {
     const c = Math.min(MAX_LEVEL, Math.max(1, level));
@@ -156,57 +161,57 @@ function withRandom<T>(v: number, fn: () => T): T {
     [5, 6, 7, 8].every((L) => withRandom(0, () => ideaIntervalDays(L, 1.3)) === Math.round(baseIntervalDays(L) * 1.3 * 0.75) && withRandom(0.999999, () => ideaIntervalDays(L, 1.3)) <= Math.round(baseIntervalDays(L) * 1.3 * 1.25)) &&
       [1, 4, 9, 12, 20].every((L) => withRandom(0, () => ideaIntervalDays(L, 1.3)) === Math.round(baseIntervalDays(L) * 1.3))
   );
-  check("interval: the confirm interval (L8+ first clean) reads the ease: max(1, round(0.5 × baseline × ease × m))", [8, 10, 14].every((L) => EASES.every((e) => confirmIntervalDays(L, 1.5, e) === Math.max(1, Math.round(0.5 * baseIntervalDays(L) * e * 1.5)))));
   check(
-    "relearn: max(1, round(0.3 × baseline × ease × m)): tomorrow at low levels, sooner than usual at high ones",
-    RELEARN_INTERVAL_SHARE === 0.3 &&
-      [1, 2, 3].every((L) => relearnIntervalDays(L) === 1) &&
-      relearnIntervalDays(5) === 4 &&
-      relearnIntervalDays(12) === 48 &&
-      relearnIntervalDays(12, 1, 0.85) === 41 &&
-      LEVELS.every((L) => EASES.every((e) => relearnIntervalDays(L, 1, e) === Math.max(1, Math.round(0.3 * baseIntervalDays(L) * e)) && (L < 4 || relearnIntervalDays(L, 1, e) < ideaIntervalDays(L, e, { jitter: false }))))
-  );
-  check(
-    "relearn: a relearned rise schedules the relearn interval; up and top the new level's eased interval; confirm the eased confirm",
-    LEVELS.every((L) => riseBaseIntervalDays(riseStep(L, 0, true), 1, 0.85) === relearnIntervalDays(L, 1, 0.85)) &&
-      riseBaseIntervalDays(riseStep(9, 0, false), 1, 1.3) === confirmIntervalDays(9, 1, 1.3) &&
+    "interval: a held level (confirm, relearned, recover, late, top) comes back after its own eased interval, never drawn, at least a day",
+    LEVELS.every((L) => EASES.every((e) => heldIntervalDays(L, 1.5, e) === Math.max(1, Math.round(baseIntervalDays(L) * e * 1.5)))) && heldIntervalDays(3, 1, 0.01) === 1 &&
+      riseBaseIntervalDays(riseStep(9, 0, false), 1, 1.3) === heldIntervalDays(9, 1, 1.3) &&
       riseBaseIntervalDays(riseStep(9, 1, false), 1, 1.3) === Math.round(baseIntervalDays(10) * 1.3) &&
       riseBaseIntervalDays(riseStep(MAX_LEVEL, 0, false), 1, 1.3) === Math.round(baseIntervalDays(MAX_LEVEL) * 1.3) &&
-      withRandom(0.5, () => riseIntervalDays(riseStep(5, 0, false), 1, 1.3)) === Math.round(baseIntervalDays(6) * 1.3)
+      withRandom(0.5, () => riseIntervalDays(riseStep(5, 0, false), 1, 1.3)) === Math.round(baseIntervalDays(6) * 1.3) &&
+      withRandom(0, () => riseIntervalDays(riseStep(6, 0, true), 1, 0.2)) === heldIntervalDays(6, 1, 0.2)
   );
 }
 
 // ── 3. Ease updates ─────────────────────────────────────────────────────────
 {
-  check("ease: a clean recall widens it × 1.02, up to 1.8", EASE_CLEAN_GAIN === 1.02 && near(easeAfterClean(1), 1.02) && near(easeAfterClean(1.3), 1.326) && easeAfterClean(1.79) === EASE_MAX && easeAfterClean(EASE_MAX) === EASE_MAX);
+  const up = (L: number) => riseStep(L, 1, false);
+  const S = (L: number, e: number) => baseIntervalDays(L) * e;
+  check("ease: a clean recall on its day widens it × 1.02, up to 1.8", EASE_CLEAN_GAIN === 1.02 && near(riseEase(up(5), 1), 1.02) && near(riseEase(up(5), 1.3), 1.326) && riseEase(up(5), 1.79) === EASE_ON_TIME_MAX && EASE_ON_TIME_MAX === 1.8 && riseEase(up(5), 1.8) === 1.8);
   check(
-    "ease: a late clean recall earns × min(1.2, √(e/I)) more (e/I = 1.21 → × 1.1; e/I = 4 → × 1.2, capped); on time or early earns none",
-    EASE_LATE_CREDIT_MAX === 1.2 &&
-      near(lateCredit(1.21), 1.1) &&
-      lateCredit(4) === 1.2 &&
-      lateCredit(1) === 1 &&
-      lateCredit(0.5) === 1 &&
-      lateCredit(Number.NaN) === 1 &&
-      near(easeAfterClean(1, 1.21), 1.02 * 1.1) &&
-      near(easeAfterClean(1, 4), 1.02 * 1.2) &&
-      near(lateRatioOf(10, 5), 1.5) &&
-      lateRatioOf(10, -3) === 1 &&
-      lateRatioOf(0, 5) === 1
+    "gain: 1 on the day (or early), about 2 at twice the interval, about 3.9 at four times, never past 16.5",
+    recallGain(1) === 1 && recallGain(0.4) === 1 && recallGain(Number.NaN) === 1 && near(recallGain(2), 2, 0.02) && near(recallGain(4), 3.87, 0.06) && recallGain(1e6) < 16.6 && lateRatioOf(10, 5) === 1.5 && lateRatioOf(10, -3) === 1 && lateRatioOf(0, 5) === 1
   );
-  check("ease: the day's lapse tightens it × 0.85, down to 0.6", EASE_LAPSE_FACTOR === 0.85 && near(easeAfterLapse(1), 0.85) && near(easeAfterLapse(0.85), 0.7225) && easeAfterLapse(0.65) === EASE_MIN && easeAfterLapse(EASE_MIN) === EASE_MIN);
   check(
-    "ease: a relearn changes nothing more; a clean recall's step gains (riseEase)",
-    riseEase(riseStep(5, 0, true), 0.85) === 0.85 && riseEase(riseStep(5, 0, true), 0.85, 9) === 0.85 && near(riseEase(riseStep(5, 0, false), 0.85), 0.867) && near(riseEase(riseStep(5, 0, false), 1, 1.21), 1.122)
+    "late: the longer an idea was remembered, the longer it is left; a rise never schedules less than on its day, nor any clean recall less than its last interval",
+    LEVELS.filter((L) => L < MAX_LEVEL).every((L) => [0.8, 1, 1.5, 2.5, 4].every((e) => {
+      const next = [1, 1.5, 2, 4, 8].map((r) => S(L + 1, riseEase(up(L), e, r)));
+      return next.every((d, i) => d >= S(L, e) - 1e-9 && (i === 0 || d >= next[i - 1] - 1e-9));
+    })) && [8, 12, 20].every((L) => [1, 1.5, 4].every((r) => S(L, riseEase(riseStep(L, 0, false), 1, r)) >= S(L, 1)))
   );
-  // Calibrated to the retention target: at 90% recall (9 clean to 1 lapse) the ease holds; it settles near 89%.
-  const cycle = Math.pow(EASE_CLEAN_GAIN, 9) * EASE_LAPSE_FACTOR;
-  const pStar = Math.log(1 / EASE_LAPSE_FACTOR) / (Math.log(EASE_CLEAN_GAIN) + Math.log(1 / EASE_LAPSE_FACTOR));
-  check("ease: calibrated to the 90% target: 9 clean recalls and a lapse leave it within 2% (1.02⁹ × 0.85), and it settles at about 89% recall", Math.abs(cycle - 1) < 0.02 && pStar > 0.88 && pStar < 0.9, `${cycle.toFixed(4)}, p* ${pStar.toFixed(4)}`);
+  check("late: L4 (7 days) recalled 56 days on comes back in about 45, not 12", Math.abs(heldIntervalDays(5, 1, riseEase(up(4), 1, 8)) - 45) <= 1);
+  check("ease: spacing won by a late recall eases back a tenth a rise until 1.8", near(riseEase(up(5), 3), 2.7) && riseEase(up(5), 1.9) === 1.8 && near(riseEase(riseStep(9, 0, false), 3), 3));
   check(
-    "ease: the late credit reads the interval it was scheduled at (the confirm interval with a clean recall in hand from L8)",
-    scheduledIntervalDays(9, 1, 1.3) === confirmIntervalDays(9, 1, 1.3) && scheduledIntervalDays(9, 0, 1.3) === Math.round(50 * 1.3) && scheduledIntervalDays(5, 1, 1) === 12 && CLEAN_PAIR_FROM === 8
+    "lapse: memory falls to a few days at any level: L1–L4 1, 1, 1, 2; L7 3; L12 7; L16 12; L20 20; never longer than it was",
+    [[1, 1], [2, 1], [3, 1], [4, 2], [7, 3], [12, 7], [16, 12], [20, 20]].every(([L, d]) => heldIntervalDays(L, 1, easeAfterLapse(L, 1)) === d) && LEVELS.every((L) => EASES.every((e) => lapseStabilityDays(S(L, e)) <= Math.max(1, S(L, e)))) && near(easeAfterLapse(12, 1, 11) * baseIntervalDays(11), easeAfterLapse(12, 1) * baseIntervalDays(12))
   );
-  check("ease: the library prints it to one decimal ('1.3×'), clamped", easeText(1.32) === "1.3×" && easeText(0.85) === "0.9×" && easeText(1) === "1.0×" && easeText(4) === "1.8×");
+  check("ease: a relearn changes nothing more (riseEase)", riseEase(riseStep(5, 0, true), 0.85) === 0.85 && riseEase(riseStep(5, 0, true), 0.85, 9) === 0.85);
+  const rebuild = (L: number) => {
+    let e = easeAfterLapse(L, 1);
+    const days = [heldIntervalDays(L, 1, e)];
+    for (let s = riseStep(L, 1, false, { ease: e }); s.kind === "recover" && days.length < 12; s = riseStep(L, 1, false, { ease: e })) {
+      if (s.levelAfter !== L || s.cleanStreak !== 0) return [];
+      e = riseEase(s, e);
+      days.push(heldIntervalDays(L, 1, e));
+    }
+    return e >= EASE_REBUILT && e <= 1 ? days : [];
+  };
+  check(
+    "rebuild: after a miss each clean recall triples the interval, holds the level and never passes its own: L4 2, 5; L7 3, 10, 26; L12 7, 22, 65, 160",
+    eq(rebuild(4), [2, 5]) && eq(rebuild(7), [3, 10, 26]) && eq(rebuild(12), [7, 22, 65, 160]) && LEVELS.every((L) => rebuild(L).length > 0 && rebuild(L).length <= 6),
+    JSON.stringify([4, 7, 12, 20].map(rebuild))
+  );
+  check("pay: a relearn and a rebuild earn 0.3 of the price, everything else all of it", payShareOf("relearned") === 0.3 && payShareOf("recover") === 0.3 && (["up", "confirm", "late", "top"] as const).every((k) => payShareOf(k) === 1));
+  check("ease: the library prints it to one decimal ('1.3×'), clamped", easeText(1.32) === "1.3×" && easeText(0.85) === "0.9×" && easeText(1) === "1.0×" && easeText(9) === "4.0×");
 }
 
 // ── 4. One lapse a day ──────────────────────────────────────────────────────
@@ -216,6 +221,7 @@ const at = (base: Date, days: number, minutes = 0) => new Date(base.getTime() + 
   const today = todayKey(T0);
   // Due yesterday, its grace three days on (an L5's, written with its due date: the 72 h floor of D23 changes nothing here).
   const fresh = { lapseDay: null, failedAttempts: 0, dueDate: at(T0, -1), cycleMissed: false, graceEndsAt: at(T0, 3) };
+  check("lapse: a retry minutes after a miss stays one when 04:00 falls between them; six hours later it is a new miss", missKindOf({ ...fresh, cycleMissed: true, lapseDay: dateColumn(todayKey(at(T0, -1))), failedAttempts: 1, dueDate: at(T0, 1, -10) }, T0, 2) === "retry" && missKindOf({ ...fresh, cycleMissed: true, lapseDay: dateColumn(todayKey(at(T0, -1))), failedAttempts: 1, dueDate: at(T0, 1, -361) }, T0, 2) === "degrade");
   check("lapse: the first miss of a life day is the lapse", missKindOf(fresh, T0, 2) === "lapse");
   check("lapse: a miss on a card that already lapsed today is a retry (nothing changes)", missKindOf({ ...fresh, lapseDay: dateColumn(today), failedAttempts: 1 }, at(T0, 0, 20), 2) === "retry");
   check("lapse: a lapse yesterday does not make today's miss a retry", missKindOf({ ...fresh, lapseDay: dateColumn(todayKey(at(T0, -1))) }, T0, 2) === "lapse");
@@ -250,8 +256,8 @@ const daysFrom = (now: Date, d: Date) => Math.round((d.getTime() - now.getTime()
   // A session: L5 missed, asked again twice (missed), then right on its third try.
   const s1 = answer(card(5), false, T0);
   check(
-    "life: the day's lapse: strike 1, the cycle missed, ease × 0.85, the day recorded, the streak broken, due tomorrow",
-    s1.kind === "strike" && s1.card.failedAttempts === 1 && s1.card.cycleMissed && near(s1.card.ease, 0.85) && keyOfDateColumn(s1.card.lapseDay!) === todayKey(T0) && s1.card.cleanStreak === 0 && daysFrom(T0, s1.card.dueDate) === 1 && s1.card.level === 5,
+    "life: the day's lapse: strike 1, the cycle missed, a few days' memory, the day recorded, the streak broken, due tomorrow",
+    s1.kind === "strike" && s1.card.failedAttempts === 1 && s1.card.cycleMissed && s1.card.ease === easeAfterLapse(5, 1) && keyOfDateColumn(s1.card.lapseDay!) === todayKey(T0) && s1.card.cleanStreak === 0 && daysFrom(T0, s1.card.dueDate) === 1 && s1.card.level === 5,
     JSON.stringify(s1)
   );
   const s2 = answer(s1.card, false, at(T0, 0, 8));
@@ -260,21 +266,23 @@ const daysFrom = (now: Date, d: Date) => Math.round((d.getTime() - now.getTime()
   const now4 = at(T0, 0, 15);
   const s4 = answer(s3.card, true, now4);
   check(
-    "life: right on the retry relearns it: level held, ease kept, a new cycle, the lapsed cycle kept, back at the relearn interval (3 days at L5, 0.85×)",
-    s4.kind === "relearned" && s4.card.level === 5 && near(s4.card.ease, 0.85) && !s4.card.cycleMissed && s4.card.failedAttempts === 1 && s4.card.cleanStreak === 0 && daysFrom(now4, s4.card.dueDate) === relearnIntervalDays(5, 1, 0.85) && relearnIntervalDays(5, 1, 0.85) === 3,
+    "life: right on the retry relearns it: level held, ease kept, a new cycle, the lapsed cycle kept, back in 2 days at L5",
+    s4.kind === "relearned" && s4.card.level === 5 && s4.card.ease === s1.card.ease && !s4.card.cycleMissed && s4.card.failedAttempts === 1 && s4.card.cleanStreak === 0 && daysFrom(now4, s4.card.dueDate) === 2,
     JSON.stringify(s4)
   );
-  // Its next due day: a clean recall rises and clears the lapsed cycle.
+  // Its next due days: clean recalls rebuild the spacing at the level it holds, then it rises again.
   const s5 = answer(s4.card, true, s4.card.dueDate);
-  check("life: the next due day's right answer is clean (clean = !cycleMissed): a level up, strikes cleared, ease × 1.02", s5.kind === "up" && s5.card.level === 6 && s5.card.failedAttempts === 0 && near(s5.card.ease, 0.85 * 1.02) && !s5.card.cycleMissed);
+  const s6 = answer(s5.card, true, s5.card.dueDate);
+  const s7 = answer(s6.card, true, s6.card.dueDate);
+  check("life: then clean recalls rebuild it (strikes cleared, L5 held, 7 then 12 days) and the next one rises", s5.kind === "recover" && s5.card.level === 5 && s5.card.failedAttempts === 0 && daysFrom(s4.card.dueDate, s5.card.dueDate) === 7 && s6.kind === "recover" && daysFrom(s5.card.dueDate, s6.card.dueDate) === 12 && s7.kind === "up" && s7.card.level === 6, JSON.stringify([s5, s6, s7]));
 
   // Two lapsed cycles in a row cost a level; the relearn in between does not clear them.
   const a1 = answer(card(5), false, T0);
   const a2 = answer(a1.card, true, at(T0, 0, 10));
   const a3 = answer(a2.card, false, a2.card.dueDate);
   check(
-    "life: two lapsed cycles in a row (a relearn between) degrade: level − 1, strikes cleared, the cycle still missed, ease × 0.85 again",
-    a2.kind === "relearned" && a3.kind === "degraded" && a3.card.level === 4 && a3.card.failedAttempts === 0 && a3.card.cycleMissed && near(a3.card.ease, 0.7225) && daysFrom(a2.card.dueDate, a3.card.dueDate) === 1,
+    "life: two lapsed cycles in a row (a relearn between) degrade: level − 1, strikes cleared, the cycle still missed, never under a day",
+    a2.kind === "relearned" && a3.kind === "degraded" && a3.card.level === 4 && a3.card.failedAttempts === 0 && a3.card.cycleMissed && near(a3.card.ease * baseIntervalDays(4), 1) && daysFrom(a2.card.dueDate, a3.card.dueDate) === 1,
     JSON.stringify(a3)
   );
   const a4 = answer(a3.card, true, at(a2.card.dueDate, 0, 10));
@@ -284,11 +292,12 @@ const daysFrom = (now: Date, d: Date) => Math.round((d.getTime() - now.getTime()
   const b2 = answer(b1.card, true, at(T0, 0, 10));
   const b3 = answer(b2.card, true, b2.card.dueDate);
   const b4 = answer(b3.card, false, b3.card.dueDate);
-  check("life: a clean recall between two lapses clears the count: the second lapse is strike 1, not a degrade", b3.kind === "up" && b4.kind === "strike" && b4.card.failedAttempts === 1 && b4.card.level === 6);
+  check("life: a clean recall between two lapses clears the count: the second lapse is strike 1, not a degrade", b3.kind === "recover" && b4.kind === "strike" && b4.card.failedAttempts === 1 && b4.card.level === 5);
   // A session left before a right retry: due tomorrow, and tomorrow's right answer relearns (the cycle is still missed).
   const c1 = answer(card(7), false, T0);
   const c2 = answer(c1.card, true, c1.card.dueDate);
   const c2wrong = answer(c1.card, false, c1.card.dueDate);
+  check("life: missed again before it was ever relearned, its memory is not marked down twice", near(c2wrong.card.ease * baseIntervalDays(6), c1.card.ease * baseIntervalDays(7)));
   check("life: a session left before the retry is safe: due tomorrow; then right relearns, wrong is the second lapse", daysFrom(T0, c1.card.dueDate) === 1 && c2.kind === "relearned" && c2.card.level === 7 && c2wrong.kind === "degraded" && c2wrong.card.level === 6);
   // STRIKE_TOLERANCE, the grace, a ward.
   const d1 = answer(answer(answer(card(5), false, T0, { strikeLimit: 3 }).card, true, at(T0, 0, 5)).card, false, at(T0, 3), { strikeLimit: 3 });
@@ -297,8 +306,8 @@ const daysFrom = (now: Date, d: Date) => Math.round((d.getTime() - now.getTime()
   const pastGrace = answer(card(6, { dueDate: at(T0, -6), graceEndsAt: at(T0, -1) }), false, T0);
   check("life: a lapse past the grace degrades at once", pastGrace.kind === "degraded" && pastGrace.card.level === 5);
   const warded = answer(answer(answer(card(9), false, T0).card, true, at(T0, 0, 5)).card, false, at(T0, 5), { ward: true });
-  check("life: a ward holds the level; the lapse still tightens the spacing and misses the cycle", warded.kind === "shielded" && warded.card.level === 9 && warded.card.failedAttempts === 0 && warded.card.cycleMissed && near(warded.card.ease, 0.7225));
-  // The ease over a card's life: never outside [0.6, 1.8].
+  check("life: a ward holds the level; the lapse still tightens the spacing and misses the cycle", warded.kind === "shielded" && warded.card.level === 9 && warded.card.failedAttempts === 0 && warded.card.cycleMissed && warded.card.ease < easeAfterLapse(9, 1));
+  // The ease over a card's life: never outside its bounds.
   let e = card(3);
   let ok = true;
   for (let i = 0; i < 60; i++) {
@@ -307,11 +316,17 @@ const daysFrom = (now: Date, d: Date) => Math.round((d.getTime() - now.getTime()
     if (e.cycleMissed) e = answer(e, true, at(now, 0, 10)).card;
     if (!(e.ease >= EASE_MIN && e.ease <= EASE_MAX)) ok = false;
   }
-  check("life: over 60 due days (a lapse every fifth) the ease stays in [0.6, 1.8]", ok, String(e.ease));
-  // Late: recalled 20 days after a 12-day interval was due → e/I = 32/12 → √2.67 = 1.63, capped at 1.2.
+  check("life: over 60 due days (a lapse every fifth) the ease stays in its bounds", ok, String(e.ease));
+  // Late: an L5 recalled 20 days past its 12: 32 ÷ 12 of its interval.
   const lateUp = answer(card(5, { dueDate: at(T0, -20) }), true, T0);
   const onTime = answer(card(5), true, T0);
-  check("life: a late clean recall earns the late credit (capped × 1.2); on time earns the gain alone", near(lateUp.card.ease, 1.02 * 1.2) && near(onTime.card.ease, 1.02));
+  check("life: a late clean recall is left longer than one on its day; on time earns the gain alone", lateUp.kind === "up" && near(lateUp.card.ease, riseEase(riseStep(5, 0, false), 1, 32 / 12)) && lateUp.card.ease > 1.4 && near(onTime.card.ease, 1.02));
+  // Late enough that the nightly job took levels: given back (restoredLevelOf), and it rises no further this time.
+  const held = (c: Card) => withRandom(0.5, () => passPlanOf(c, T0, 1, 0, true));
+  const h5 = held(card(5, { dueDate: at(T0, -20) }));
+  const h9 = held(card(9, { dueDate: at(T0, -80) }));
+  const h9b = held(card(9, { cleanStreak: 1, dueDate: at(T0, -80) }));
+  check("life: when levels had been taken it holds its level and still earns the longer interval; from L8 it counts as the first of the two", h5.step.kind === "late" && h5.data.level === 5 && h5.intervalDays > 12 && h9.step.kind === "late" && h9.data.cleanStreak === 1 && h9b.data.cleanStreak === 1 && h9b.data.level === 9);
 }
 
 // ── 6. "I was right" puts the card back exactly ─────────────────────────────
@@ -359,61 +374,93 @@ function resultOf(kind: "pass" | "relearn" | "strike" | "retry" | "degraded"): S
   if (kind === "relearn") return relearn;
   if (kind === "strike") return miss;
   if (kind === "retry") return { ...miss, outcome: { outcome: "retry", level: 3, nextCombo: 0, nextDue: miss.outcome.nextDue } };
-  return { ...miss, outcome: { outcome: "degraded", previousLevel: 3, newLevel: 2, nextCombo: 0, nextDue: miss.outcome.nextDue } };
+  return { ...miss, outcome: { outcome: "degraded", previousLevel: 3, newLevel: 2, pointsTaken: 2, nextCombo: 0, nextDue: miss.outcome.nextDue } };
 }
 {
-  // One card missed four times: it returns after the first three misses, not the fourth.
-  const a = runCard("a");
-  const b = runCard("b");
-  let queue: RunCard[] = [a, b];
+  // One card missed four times, among six: it returns behind the others after the first three misses, not the fourth.
+  const [a, b, d, e, g, h] = ["a", "b", "d", "e", "g", "h"].map((id) => runCard(id));
+  const spares = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"].map((id) => runCard(id));
+  const ids = (cards: readonly RunCard[]) => cards.map((c) => c.id).join("");
+  let line: RunLine = lineOf([a, b, d, e, g, h, ...spares], [], 6);
+  let marks: Mark[] = [];
   const results: CardResult[] = [];
-  const play = (c: RunCard, kind: Parameters<typeof resultOf>[0], boss = false) => {
+  /** Plays the next card on the line; every answer of the others is a pass. */
+  const play = (kind: Parameters<typeof resultOf>[0], boss = false) => {
+    const c = line.queue[marks.length];
     const result = resultOf(kind);
     results.push({ card: c, result, answer: "x" });
-    queue = queueAfterAnswer(queue, results, c, result, boss);
+    marks = [...marks, markOf(c, result.correct, `k${marks.length}`)];
+    line = lineAfter(line, marks, c, { correct: result.correct, level: result.outcome.outcome === "degraded" ? result.outcome.newLevel : c.level, boss });
   };
-  play(a, "strike");
-  check("session: a miss appends the card at the end", eq(queue.map((c) => c.id), ["a", "b", "a"]) && isReturnAt(queue, 2) && !isReturnAt(queue, 1));
-  check("session: the counter: 'Card 1 of 2 · 1 to retry' while asking the first pass", progressOf(queue, 0).label === "Card 1 of 2 · 1 to retry" && progressOf(queue, 1).label === "Card 2 of 2 · 1 to retry");
-  play(b, "pass");
-  check("session: on a return it reads 'Retry 1 of 1'", progressOf(queue, 2).label === "Retry 1 of 1" && progressOf(queue, 2).retrying);
-  play(a, "retry");
-  play(a, "retry");
-  play(a, "retry");
-  check(`session: a card returns at most ${SESSION_RETURNS_MAX} times: the miss after its last return is 'back tomorrow'`, SESSION_RETURNS_MAX === 3 && eq(queue.map((c) => c.id), ["a", "b", "a", "a", "a"]) && queue.length === 5, JSON.stringify(queue.map((c) => c.id)));
-  check("session: 'Retry 3 of 3' on the last return; nothing waits after it", progressOf(queue, 4).label === "Retry 3 of 3" && returnsWaitingOf(queue, 5) === 0 && returnsWaitingOf(queue, 2) === 3);
+  play("strike");
+  check("session: a miss puts the card at the end, behind the five still to come, with no card pulled in", ids(line.queue) === "abdegha" && line.queue[6].retry === true && line.spares.length === 8 && line.waiting.length === 0);
+  check("session: the counter: 'Card 1 of 6 · 1 to retry' while asking the first pass", progressOf(line.queue, 0).label === "Card 1 of 6 · 1 to retry" && progressOf(line.queue, 5).label === "Card 6 of 6 · 1 to retry");
+  for (let i = 0; i < 5; i++) play("pass");
+  check("session: on a return it reads 'Retry 1 of 1'", progressOf(line.queue, 6).label === "Retry 1 of 1" && progressOf(line.queue, 6).retrying);
+  play("retry");
+  check("session: a retry missed with nothing left ahead waits for the recap: no more cards come in for it", RETRY_GAP === 4 && ids(line.queue) === "abdegha" && line.spares.length === 8 && ids(line.waiting) === "a" && ids(leftToRetry({ ...line, marks })) === "a");
   check(
-    "session: the recap: 1 of 2 recalled first time, 1 back tomorrow (with its lapse's line), none relearned",
-    eq([tallyOf(results).firstTry, tallyOf(results).cards, tallyOf(results).relearned, tallyOf(results).notYet], [1, 2, 0, 1]) && backTomorrowOf(results)[0]?.line === "strike 1 of 2 · back tomorrow" && recapLineOf(tallyOf(results)) === "1 back tomorrow."
+    "session: the recap: all but the missed card recalled first time, 1 back tomorrow (with what the next miss would cost), none relearned",
+    eq([tallyOf(results).firstTry, tallyOf(results).cards, tallyOf(results).relearned, tallyOf(results).notYet], [5, 6, 0, 1]) &&
+      backTomorrowOf(results)[0]?.line === "Missed once. Miss it again next time and it drops to level 2." &&
+      recapLineOf(tallyOf(results)) === "1 back tomorrow.",
+    JSON.stringify([tallyOf(results), backTomorrowOf(results)])
   );
+  // No four others anywhere: it isn't asked at once. It waits for the recap's "Retry 1 now".
+  const start = (due: RunCard[], retries: RunCard[] = [], size?: number) => {
+    line = lineOf(due, retries, size);
+    marks = [];
+    results.length = 0;
+  };
+  // A first miss near the end: four due cards not asked yet come in before its retry.
+  start([a, b, ...spares.slice(0, 5)], [], 2);
+  play("strike");
+  check(`session: a first miss with too little left ahead pulls in ${RETRY_GAP - 1} due cards`, ids(line.queue) === "abs1s2s3a" && ids(line.spares) === "s4s5");
+  const misses3 = Array.from({ length: SESSION_RETURNS_MAX + 1 }, (_, k) => k).map((k) => returnsAfterMiss(Array.from({ length: k + 1 }, () => ({ card: a, result: { correct: false } })) as never, "a", false));
+  check(`session: a card returns at most ${SESSION_RETURNS_MAX} times`, SESSION_RETURNS_MAX === 3 && eq(misses3, [true, true, true, false]));
+  start([a, b, ...spares.slice(0, 2)], [], 2);
+  check("session: 'Not yet' says so before it is tapped", comebackOf(line, [], "a") === "later" && comebackOf(lineOf([a, b, d, e, g], []), [], "a") === "again" && comebackOf(lineOf([a, b, d, e, g], []), [], "a", true) === "tomorrow");
+  play("strike");
+  check("session: with too few cards left for the gap none is pulled in, and the missed card waits", ids(line.queue) === "ab" && ids(line.spares) === "s1s2" && ids(line.waiting) === "a" && ids(leftToRetry({ ...line, marks })) === "a");
   // A right retry relearns: no more returns; the recap counts it relearned, not missed.
-  queue = [a, b];
-  results.length = 0;
-  play(a, "strike");
-  play(b, "pass");
-  play(a, "relearn");
-  check("session: a right retry ends the card's returns", queue.length === 3);
+  start([a, b, d, e, g]);
+  play("strike");
+  for (let i = 0; i < 4; i++) play("pass");
+  play("relearn");
+  check("session: a right retry ends the card's returns", line.queue.length === 6 && leftToRetry({ ...line, marks }).length === 0);
   const t = tallyOf(results);
   check(
     "session: the recap counts '1 relearned', never failures; Relearned lists it with when it comes back",
-    t.firstTry === 1 && t.relearned === 1 && t.notYet === 0 && recapLineOf(t) === "1 relearned." && backTomorrowOf(results).length === 0 && relearnedOf(results)[0]?.line === "relearned · level 3 held · back tomorrow"
+    t.firstTry === 4 && t.relearned === 1 && t.notYet === 0 && recapLineOf(t) === "1 relearned." && backTomorrowOf(results).length === 0 && relearnedOf(results)[0]?.line === "Level 3 held · back tomorrow",
+    JSON.stringify(relearnedOf(results))
   );
+  // Cards missed earlier today, loaded with the page.
+  const missed = [{ ...runCard("m"), retry: true }, { ...runCard("n"), retry: true }];
+  check("session: earlier misses come after the due cards; after fewer than four of those they wait; alone they are asked", ids(lineOf([a, b, d, e], missed).queue) === "abdemn" && ids(lineOf([a, b], missed).waiting) === "mn" && ids(lineOf([], missed).queue) === "mn" && progressOf(missed, 1).label === "Retry 2 of 2");
   // An encounter never re-queues; a pass never re-queues; a degrade returns at its new level.
-  check("session: an encounter (boss run) asks each card once: a miss is not queued again", queueAfterAnswer([a, b], [{ card: a, result: resultOf("strike") }], a, resultOf("strike"), true).length === 2);
-  check("session: a right answer never re-queues; a degraded card returns at its new level", queueAfterAnswer([a], [{ card: a, result: resultOf("pass") }], a, resultOf("pass"), false).length === 1 && queueAfterAnswer([a], [{ card: a, result: resultOf("degraded") }], a, resultOf("degraded"), false)[1].level === 2);
-  check("session: 'I was right' takes the queued copy back out (and only that copy)", eq(queueAfterOverride([a, b, a], 0, "a").map((c) => c.id), ["a", "b"]) && eq(queueAfterOverride([a, b], 0, "a").map((c) => c.id), ["a", "b"]) && eq(queueAfterOverride([a, b, b], 0, "a").map((c) => c.id), ["a", "b", "b"]));
+  start([a, b, d, e, g]);
+  play("strike", true);
+  check("session: an encounter (boss run) asks each card once: a miss is not queued again, and is left to retry after it", line.queue.length === 5 && line.waiting.length === 0 && ids(leftToRetry({ ...line, marks }, true)) === "a");
+  start([a, b, d, e, g]);
+  play("pass");
+  const passed = line.queue.length;
+  start([a, b, d, e, g]);
+  const before = line;
+  play("degraded");
+  check("session: a right answer never re-queues; a degraded card returns at its new level", passed === 5 && line.queue[5].id === "a" && line.queue[5].level === 2);
+  check("session: an answer leaves the line before it untouched, so Undo and 'I was right' can put it back", ids(before.queue) === "abdeg" && before.waiting.length === 0);
   check("session: the counter on a run with no returns is the plain 'Card k of N'", progressOf([a, b], 1).label === "Card 2 of 2" && progressOf([a, b], 1).toRetry === 0);
   // The wording.
   check(
     "wording: a miss says the answer is below and when it comes back (the end of this session; tomorrow; an encounter's once)",
-    missLineOf({ returns: true, boss: false }) === "The answer is below — it comes back at the end of this session." &&
-      missLineOf({ returns: false, boss: false }) === "The answer is below — back tomorrow." &&
-      missLineOf({ returns: false, boss: true }) === "The answer is below. An encounter asks each card once, so it comes back tomorrow."
+    missLineOf({ back: "again", boss: false }) === "The answer is below — it comes back at the end of this session." &&
+      missLineOf({ back: "tomorrow", boss: false }) === "The answer is below — back tomorrow." &&
+      missLineOf({ back: "tomorrow", boss: true }) === "The answer is below. An encounter asks each card once, so it comes back tomorrow."
   );
   const base: FactInput = { correct: false, today: "2026-10-14", history: [], addedDay: "2026-09-01", levelBefore: 5, levelAfter: 5, failedAttemptsBefore: 0, mastered: false, overdueDays: 0, intervalDays: 1 };
   const misses: MissOutcome[] = [{ kind: "strike", strike: 1, limit: 2, ease: { before: 1, after: 0.85 } }, { kind: "degraded", levelBefore: 6, levelAfter: 5 }, { kind: "shielded", skillName: "Ward", level: 5 }, { kind: "retry" }];
   const facts = misses.map((m) => trueFactOf({ ...base, miss: m }));
-  check("wording: every miss is 'Not yet'; a retry says it changes nothing", facts.every((f) => f.headline === "Not yet") && facts[3].detail === "Counted once a day: this try changes nothing" && facts[0].detail === "Strike 1 of 2 · spacing 1.00× → 0.85× · nothing else is taken");
+  check("wording: every miss is 'Not yet'; a retry says it changes nothing", facts.every((f) => f.headline === "Not yet") && facts[3].detail === "Counted once a day: this try changes nothing" && facts[0].detail === "Missed once. Miss it again next time and it drops to level 4");
   const relearned = trueFactOf({ ...base, correct: true, relearned: true, intervalDays: 1, usualIntervalDays: 10 });
   check(
     "wording: a right retry is 'Relearned — back tomorrow' (or the computed day), its level held, sooner than usual",
@@ -424,7 +471,7 @@ function resultOf(kind: "pass" | "relearn" | "strike" | "retry" | "degraded"): S
     ...facts.flatMap((f) => [f.headline, f.detail]),
     relearned.headline,
     relearned.detail,
-    ...[true, false].flatMap((r) => [true, false].map((b) => missLineOf({ returns: r, boss: b }))),
+    ...(["again", "later", "tomorrow"] as const).flatMap((back) => [true, false].map((boss) => missLineOf({ back, boss }))),
     ...(["up", "confirm", "relearned", "top"] as const).map((k) => riseLine(k === "relearned" ? riseStep(9, 0, true) : k === "top" ? riseStep(MAX_LEVEL, 0, false) : k === "confirm" ? riseStep(9, 0, false) : riseStep(3, 0, false))),
     recapLineOf({ relearned: 2, notYet: 1 }) ?? "",
     ...backTomorrowOf(results).map((b) => b.line),
@@ -450,10 +497,10 @@ function resultOf(kind: "pass" | "relearn" | "strike" | "retry" | "degraded"): S
   const apply = srs.slice(srs.indexOf("export async function applyReviewResult"), srs.indexOf("export const OVERRIDE_WINDOW_MS"));
   const retryBlock = apply.slice(apply.indexOf('if (kind === "retry") {'), apply.indexOf('const missReceipt: MissReceipt = { v: "review-miss/1"'));
   check(
-    "srs: a miss is classified by missKindOf; a retry writes nothing to the card (its row still lands, 'retry · L5', no receipt)",
+    "srs: a miss is classified by missKindOf; a retry only touches the card, for the encounter's count (its row still lands, 'retry · L5', no receipt)",
     /const kind = missKindOf\(idea, now, strikeLimit, runs \?\? \[\]\);/.test(apply) &&
       retryBlock.length > 0 &&
-      !/prisma\.idea\.update/.test(retryBlock) &&
+      (retryBlock.match(/prisma\.idea\.update/g) ?? []).length === 1 && /data: \{ updatedAt: new Date\(\) \}/.test(retryBlock) &&
       /lateOutcome = `retry · L\$\{idea\.level\}`;/.test(retryBlock) &&
       /return \{ outcome: "retry", level: idea\.level, nextCombo, nextDue: idea\.dueDate\.toISOString\(\) \};/.test(retryBlock)
   );
@@ -462,7 +509,7 @@ function resultOf(kind: "pass" | "relearn" | "strike" | "retry" | "degraded"): S
     /const missReceipt: MissReceipt = \{ v: "review-miss\/1", before: missStateOf\(idea\) \};\s*const missRow: MissRowOf = [^\n]*receipt: missReceipt as unknown as Receipt, \.\.\.keyed \}\);\s*if \(kind === "lapse"\) \{/.test(apply) &&
       /const data = strikeDataOf\(idea, now\);\s*await prisma\.\$transaction\(\[prisma\.idea\.update\(\{ where: \{ id: ideaId \}, data \}\), missRow\("strike"\)\]\);/.test(apply)
   );
-  check("srs: the right answer writes passPlanOf (the rise, the ease, the interval, a new cycle)", /const plan = passPlanOf\(idea, now, modifiers\.intervalMultiplier, modifiers\.graceExtraDays\);/.test(apply) && /data: plan\.data/.test(apply) && /ease: \{ before: clampEase\(idea\.ease\), after: ease \},/.test(apply));
+  check("srs: the right answer writes passPlanOf (the rise, the ease, the interval, a new cycle)", /const plan = passPlanOf\(idea, now, modifiers\.intervalMultiplier, modifiers\.graceExtraDays, held > stored\.level\);/.test(apply) && /data: plan\.data/.test(apply) && /ease: \{ before: clampEase\(idea\.ease\), after: ease \},/.test(apply));
   check("srs: the undo reads the receipt; the nightly job reads the ease and the nights it ran, and keeps the missed cycle", /undoStateOf\(outcome, idea\.failedAttempts, row\.qty, row\.receipt\)/.test(srs) && /levelsForgotten\(anchor, reachableDays\(idea\.dueDate, now, runs\), graceExtra, idea\.ease\)/.test(srs) && !/cycleMissed/.test(srs.slice(srs.indexOf("export async function degradeOverdueIdeas"))));
   check(
     "srs: a right answer is planned at the level it proves held (restoredLevelOf); a miss at the stored one",
@@ -471,13 +518,13 @@ function resultOf(kind: "pass" | "relearn" | "strike" | "retry" | "degraded"): S
   const action = code(read("src/app/actions/review.ts"));
   check("action: the miss and the relearn reach the true fact (missOf, relearnOf) in submit and override", (action.match(/miss: missOf\(outcome\)/g) ?? []).length === 1 && (action.match(/\.\.\.relearnOf\(outcome, progression\.modifiers\.intervalMultiplier\)/g) ?? []).length === 2);
   const view = code(read("src/components/workspace/WorkspaceView.tsx"));
-  check("view: an answer queues a miss again (never in an encounter); 'I was right' takes the copy back", /const queue = queueAfterAnswer\(cur\.queue, results, card, result, cur\.boss != null\);/.test(view) && /queue: queueAfterOverride\(cur\.queue, cur\.index, card\.id\)/.test(view));
+  check("view: an answer queues a miss again (never in an encounter); 'I was right' puts the line from before it back", /const line = lineAfter\(cur, marks, card, \{ correct: result\.correct, level, boss: cur\.boss != null \}\);\s*return \{ \.\.\.cur, \.\.\.line, before: \{ key, line: lineIn\(cur\) \}/.test(view) && (view.match(/cur\.before\?\.line|cur\.before\.line/g) ?? []).length === 2);
   const runner = code(read("src/components/workspace/ReviewRunner.tsx"));
-  check("runner: the counter is progressOf; a miss's line is missLineOf (returns read from the queue)", /const progress = progressOf\(queue, index\);/.test(runner) && /missLineOf\(\{ returns, boss: boss != null \}\)/.test(runner) && /missLine=\{missLine\}/.test(runner) && !/Card \{cardNo\} of/.test(runner));
+  check("runner: the counter is progressOf; a miss's line is missLineOf (where it went read from the line)", /const progress = progressOf\(queue, index\);/.test(runner) && /missLineOf\(\{ back: went, boss: boss != null \}\)/.test(runner) && /missLine=\{missLine\}/.test(runner) && !/Card \{cardNo\} of/.test(runner));
   const panel = code(read("src/components/workspace/ResultPanel.tsx"));
   check("panel: a miss shows when it comes back, then what the lapse changed", /data-miss-line=""/.test(panel) && /data-miss-fact=""/.test(panel));
   const recap = code(read("src/components/workspace/SessionComplete.tsx"));
-  check("recap: the headline counts first-try recalls; the relearned line and section", /`\$\{tally\.firstTry\} of \$\{tally\.cards\} recalled`/.test(recap) && /recapLineOf\(tally\)/.test(recap) && /relearnedOf\(results\)/.test(recap) && /<SectionHeader title="Relearned" \/>/.test(recap));
+  check("recap: the headline counts first-try recalls; the relearned line and section", /headlineOf\(tally\)/.test(recap) && headlineOf({ cards: 15, firstTry: 13, relearned: 1, notYet: 1 }) === "13 of 15 recalled" && /recapLineOf\(tally\)/.test(recap) && /relearnedOf\(results\)/.test(recap) && /<SectionHeader title="Relearned" \/>/.test(recap));
   check(
     "loaders: the Library, the idea page, the bell and the levels read the ease (and the missed cycle where the outlook says 'held')",
     /ease: idea\.ease, cycleMissed: idea\.cycleMissed/.test(read("src/lib/field-insight.ts")) &&
@@ -487,7 +534,7 @@ function resultOf(kind: "pass" | "relearn" | "strike" | "retry" | "degraded"): S
   );
   const lib = code(read("src/components/library/library-model.ts"));
   check("library: the outlook ends with the spacing line", /out\.push\(spacingLine\(o\.ease\)\);/.test(lib) && spacingLine(1.3) === "Spacing 1.3× — you recall this one well" && spacingLine(0.7) === "Spacing 0.7× — this one is tricky");
-  const nine = { isArchived: false, level: 9, dueAt: T0.getTime() + 5 * DAY, outlook: { level: 9, mastered: false, nextLevel: 10, cleanNeeded: 2 as const, cleanDone: 0, heldByMiss: false, ease: 1.32, dueInDays: 5, status: "fresh" as const, fadingFrom: at(T0, 13).toISOString(), nextLossAt: at(T0, 60).toISOString(), retention: 1 } };
+  const nine = { isArchived: false, level: 9, dueAt: T0.getTime() + 5 * DAY, outlook: { level: 9, mastered: false, nextLevel: 10, cleanNeeded: 2 as const, cleanDone: 0, heldByMiss: false, ease: 1.32, dueInDays: 5, status: "fresh" as const, fadingFrom: at(T0, 13).toISOString(), nextLossAt: at(T0, 60).toISOString(), retention: 1, recall: 0.95 } };
   check("library: an eased idea's outlook prints 'Spacing 1.3×'", outlookLines(nine, T0.getTime()).includes("Spacing 1.3× — you recall this one well"));
   check("fixtures: /dev/style/review reaches the retry and the relearn (?state=retry, ?state=relearned)", /"retry", "relearned"/.test(read("src/app/dev/style/review/states.ts")) && /"retry", "relearned"/.test(read("scripts/ui-audit.mjs")) && fx.queue.length === fx.cards.length + 1 && fx.results[6].result.outcome.outcome === "advanced" && fx.results[6].result.trueFact.kind === "relearned");
 }

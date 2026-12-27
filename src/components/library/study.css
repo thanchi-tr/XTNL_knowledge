@@ -1,7 +1,7 @@
 @layer theme, base, components, art, effects, utilities;
 /* =====================================================================
    THE BRAIN (once the study side, L5): the home, the Library's lists, the
-   idea and note pages, Write a card and Fields & Domains. Namespaced
+   idea and note pages, Write a card and Fields & Topics. Namespaced
    (br- / lib- / idea- / add- / st-) because a
    global sheet is never removed on navigation. Built on the kit
    (components.css); motion here is transform and opacity only.
@@ -59,6 +59,10 @@
   .br-t { font: 400 17px/24px var(--font-ui); color: var(--ink-0); text-wrap: pretty; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .br-row > .br-t { display: -webkit-box; }
   .br-t3 { -webkit-line-clamp: 3; white-space: pre-line; }
+  /* Under a label: the question (or the note) on one quiet line. */
+  .br-ask { font: 400 15px/22px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+  .br-row > .br-ask { display: -webkit-box; }
+  .br-ask.br-t3 { -webkit-line-clamp: 3; }
   .br-row .t-meta { margin-top: 1px; }
   /* A note's one action, under it, lined up with its words. */
   .br-item > .btn, .br-note > .btn { margin: -8px 0 4px -12px; }
@@ -86,6 +90,8 @@
   .br-conn li::before { content: ""; position: absolute; left: 1px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); }
   .br-conn li:first-child::after { content: ""; position: absolute; left: 4px; top: 19px; bottom: -11px; border-left: 2px dotted var(--ink-mute); }
   .br-conn li a { color: var(--ink-0); text-decoration: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .br-conn li a:has(.br-ask) { display: block; }
+  .br-conn li .br-ask { -webkit-line-clamp: 2; }
   .br-conn li a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .br-acts { display: flex; flex-wrap: wrap; gap: 4px; padding-left: 10px; margin-top: 2px; }
   .br-acts .br-yes { color: var(--ink-0); }
@@ -160,6 +166,13 @@
   .fld-head { padding: 0 var(--bleed); margin-bottom: 24px; }
   .fld-dom-meta { padding: 4px 0 12px; display: flex; flex-direction: column; gap: 6px; }
   .fld-none { margin: 0; padding: 12px 0; }
+  /* Rename, merge and move: opened by one quiet control, in place. */
+  .fld-tools { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .fld-tools > .btn { align-self: flex-start; }
+  .fld-head > .fld-tools { margin-top: 20px; }
+  .fld-name { display: flex; gap: 8px; }
+  .fld-name .st-input { flex: 1; min-width: 0; }
+  .fld-tools .st-error { margin-top: 8px; }
 
   .lib-empty { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
   .lib-empty p { margin: 0; font: 400 17px/24px var(--font-ui); color: var(--ink-1); }
@@ -282,7 +295,7 @@
     .add-sticky .kbd { display: none; }
   }
 
-  /* ---------- Fields & Domains ---------- */
+  /* ---------- Fields & Topics ---------- */
   .st-page { display: flex; flex-direction: column; gap: 32px; padding-top: 8px; }
   .st-new { display: flex; gap: 8px; }
   .st-new .st-input { flex: 1; min-width: 0; }

@@ -1069,11 +1069,13 @@ export async function handleReviewAnswer(request: Request, deps: MobileDeps): Pr
       let levelNow: number | null;
       try {
         [result, levelNow] = await Promise.all([
-          deps.submitReview({ ideaId, userAnswer, combo, ...(answerKey ? { answerKey } : {}) }),
+          deps.submitReview({ ideaId, userAnswer, combo, guardDue: true, ...(answerKey ? { answerKey } : {}) }),
           deps.ideaLevel(ideaId).catch(soft("the card's level", null)),
         ]);
       } catch (err) {
         if (isUniqueViolation(err) && (await keyOnLedger())) return failReply("recorded", REVIEW_RECORDED_LINE);
+        // Not due: it was answered on another screen since the app loaded it. The app moves on, as after a resend.
+        if ((err as { code?: unknown } | null)?.code === "NOT_DUE") return failReply("recorded", REVIEW_RECORDED_LINE);
         throw err;
       }
       if (result.outcome.outcome === "retry" && (await keyOnLedger())) return failReply("recorded", REVIEW_RECORDED_LINE);

@@ -187,7 +187,7 @@ for (const k of MOMENTUM_T1_KINDS) check(`coverage: momentum's T1 ${k} has a det
 {
   const byName = new Map(moments.map((m) => [m.name, m]));
   const field = byName.get("field-level")!.drafts[0];
-  check("merge: a field level folds its domain (claim + What-moved row)", field.claims.includes("domain:d-prob:7") && field.what[0]?.label === "Probability domain");
+  check("merge: a field level folds its domain (claim + What-moved row)", field.claims.includes("domain:d-prob:7") && field.what[0]?.label === "Probability topic");
   const char = byName.get("character-level")!.drafts[0];
   check("merge: an in-band character level folds field and domain", char.kind === "character-level" && char.claims.includes("field:f-phil:5") && char.claims.includes("domain:d-eth:4"));
   check("merge: in-band title says 'still' and the next title", char.facts.title === "Level 16 · still Practitioner" && (char.facts.lines ?? [])[0] === "Scholar at level 21: 5 levels to go.");

@@ -143,13 +143,13 @@ eq("nav: the Places titles from the path (no ShellTitle swap): Visits, Check in,
   { eyebrow: "Places", title: "Edit visit" },
 ]);
 eq("nav: the Places fixtures page is in the dev strip, titled from the path", [DEV_STYLE_PAGES.find((p) => p.href === "/dev/style/places")?.label ?? null, titleFor("/dev/style/places").title], ["Places fixtures", "Places fixtures"]);
-eq("nav: Brain's sub-pages: Brain, Review, Goals, Write a card, Roadmap, Fields & Domains", sectionById("ideas").subs.map((s) => [s.label, s.href, s.also ?? []]), [
+eq("nav: Brain's sub-pages: Brain, Review, Goals, Write a card, Roadmap, Fields & Topics", sectionById("ideas").subs.map((s) => [s.label, s.href, s.also ?? []]), [
   ["Brain", "/library", []],
   ["Review", "/review", ["/workspace"]],
   ["Goals", "/library/goals", []],
   ["Write a card", "/add", []],
   ["Roadmap", "/you/roadmap", []],
-  ["Fields & Domains", "/structure", ["/taxonomy"]],
+  ["Fields & Topics", "/structure", ["/taxonomy"]],
 ]);
 // Habits (2026-10-15, habit-history.ts): each habit's year, between Weekly review and Rules.
 eq("nav: Tasks' sub-pages: Board, Weekly review, Habits, Rules", sectionById("tasks").subs.map((s) => [s.label, s.href]), [
@@ -232,7 +232,7 @@ eq("nav: /today/habits title (from the path: no ShellTitle swap)", titleFor("/to
 eq("nav: /library is titled once, 'Brain' (never 'Brain · Brain')", titleFor("/library"), { eyebrow: null, title: "Brain" });
 eq("nav: /add title", titleFor("/add"), { eyebrow: "Brain", title: "Write a card" });
 eq("nav: /library/[id] title", titleFor("/library/xyz"), { eyebrow: "Brain", title: "Idea" });
-eq("nav: /structure title", titleFor("/structure"), { eyebrow: "Brain", title: "Fields & Domains" });
+eq("nav: /structure title", titleFor("/structure"), { eyebrow: "Brain", title: "Fields & Topics" });
 eq("nav: /train, /train/exercise and /train/mind titles", [titleFor("/train"), titleFor("/train/exercise"), titleFor("/train/mind")], [
   { eyebrow: "Body", title: "This week" },
   { eyebrow: "Body", title: "Exercise" },

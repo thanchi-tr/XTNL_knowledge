@@ -23,7 +23,7 @@
  * "ideas" (types, badges and capture modes use it); it lands on /library, and
  * its sub-pages are Brain (/library), Review, Goals (/library/goals, 2026-12-28:
  * a learning goal broken into milestones and cards), Write a card (/add),
- * Roadmap and Fields & Domains.
+ * Roadmap and Fields & Topics.
  *
  * Every URL stays where it was: the sections only regroup them. Roadmap
  * (/you/roadmap and its intake, /you/roadmap/new) is a Brain sub-page,
@@ -97,7 +97,7 @@ export const SECTIONS: readonly Section[] = [
       { href: "/library/goals", label: "Goals" },
       { href: "/add", label: "Write a card" },
       { href: "/you/roadmap", label: "Roadmap" },
-      { href: "/structure", label: "Fields & Domains", also: ["/taxonomy"] },
+      { href: "/structure", label: "Fields & Topics", also: ["/taxonomy"] },
     ],
   },
   {

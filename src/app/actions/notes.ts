@@ -8,7 +8,7 @@ import { getCurrentUserId } from "@/lib/user";
 const NEEDS: Record<NoteWait, string> = {
   question: "Add your answer first.",
   link: "A link alone has nothing to recall. Add a line about it.",
-  short: "Add a few more words first.",
+  short: "Add a word or two first.",
 };
 
 /**

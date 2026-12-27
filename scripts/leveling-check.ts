@@ -21,7 +21,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   CLEAN_PAIR_FROM,
-  CONFIRM_INTERVAL_SHARE,
   DEPTH_GRACE,
   MASTERY_BONUS,
   MASTERY_LEVEL,
@@ -30,7 +29,6 @@ import {
   baseIntervalDays,
   cleanRecallsNeeded,
   cleanRecallsTo,
-  confirmIntervalDays,
   domainLevel,
   domainPointsLevel,
   graceDays,
@@ -42,7 +40,7 @@ import {
   riseIntervalDays,
   riseLine,
   riseStep,
-  relearnIntervalDays,
+  heldIntervalDays,
   cleanRecallOnTime,
   EASE_DEFAULT,
   type RiseStep,
@@ -62,6 +60,7 @@ import {
   retentionFactor,
   type LevelingField,
 } from "../src/lib/forgetting";
+import { HELD_BY_IDEAS, heldByFive } from "../src/lib/xp";
 import { cleanStateBefore } from "../src/lib/srs";
 import { levelNoticesOf, type LevelDrop } from "../src/lib/notifications";
 
@@ -82,7 +81,7 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
 
 // ── 1. Rise rules ───────────────────────────────────────────────────────────
 {
-  check("rise: two clean recalls from L8 up, one below; the confirm comes back at half the interval", CLEAN_PAIR_FROM === 8 && CONFIRM_INTERVAL_SHARE === 0.5 && cleanRecallsNeeded(7) === 1 && cleanRecallsNeeded(8) === 2 && cleanRecallsNeeded(15) === 2);
+  check("rise: two clean recalls from L8 up, one below", CLEAN_PAIR_FROM === 8 && cleanRecallsNeeded(7) === 1 && cleanRecallsNeeded(8) === 2 && cleanRecallsNeeded(15) === 2);
 
   const below = Array.from({ length: CLEAN_PAIR_FROM - 1 }, (_, i) => i + 1);
   check(
@@ -93,19 +92,19 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
     })
   );
   check(
-    "rise L<8: right after a miss in the cycle (cycleMissed) relearns it: level held, streak 0, back at the relearn interval",
+    "rise L<8: right after a miss in the cycle (cycleMissed) relearns it: level held, streak 0",
     below.every((L) => {
       const s = riseStep(L, 0, true);
-      return s.kind === "relearned" && !s.clean && s.levelAfter === L && s.cleanStreak === 0 && riseBaseIntervalDays(s) === relearnIntervalDays(L) && relearnIntervalDays(L) <= baseIntervalDays(L);
+      return s.kind === "relearned" && !s.clean && s.levelAfter === L && s.cleanStreak === 0 && riseBaseIntervalDays(s, 1, 0.2) === heldIntervalDays(L, 1, 0.2);
     })
   );
 
   const above = Array.from({ length: MAX_LEVEL - CLEAN_PAIR_FROM }, (_, i) => i + CLEAN_PAIR_FROM);
   check(
-    "rise L≥8: the first clean recall holds the level (streak 1) and comes back at 0.5 × the level's interval",
+    "rise L≥8: the first clean recall holds the level (streak 1) and comes back after the level's whole interval again",
     above.every((L) => {
       const s = riseStep(L, 0, false);
-      return s.kind === "confirm" && s.levelAfter === L && s.cleanStreak === 1 && riseBaseIntervalDays(s) === Math.round(0.5 * baseIntervalDays(L)) && confirmIntervalDays(L) === Math.round(0.5 * baseIntervalDays(L));
+      return s.kind === "confirm" && s.levelAfter === L && s.cleanStreak === 1 && riseBaseIntervalDays(s) === baseIntervalDays(L);
     })
   );
   check(
@@ -119,14 +118,14 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
     "rise L≥8: a recall after a miss is not clean: relearned, and it resets a streak in hand",
     above.every((L) => {
       const s = riseStep(L, 1, true);
-      return s.kind === "relearned" && s.levelAfter === L && s.cleanStreak === 0 && riseBaseIntervalDays(s) === relearnIntervalDays(L);
+      return s.kind === "relearned" && s.levelAfter === L && s.cleanStreak === 0;
     })
   );
   const top = riseStep(MAX_LEVEL, 1, false);
   check("rise: the top level holds (nothing above it), back at its interval", top.kind === "top" && top.levelAfter === MAX_LEVEL && top.cleanStreak === 0 && riseBaseIntervalDays(top) === baseIntervalDays(MAX_LEVEL));
   check(
-    "rise: the confirm interval follows INTERVAL_DILATION; the jittered 5–8 ladder stays inside ±25%",
-    confirmIntervalDays(10, 1.5) === Math.round(0.5 * 75 * 1.5) &&
+    "rise: a held interval follows INTERVAL_DILATION; the jittered 5–8 ladder stays inside ±25%",
+    heldIntervalDays(10, 1.5) === Math.round(75 * 1.5) &&
       Array.from({ length: 200 }, () => riseIntervalDays(riseStep(6, 0, false))).every((d) => d >= Math.round(baseIntervalDays(7) * 0.75) && d <= Math.round(baseIntervalDays(7) * 1.25))
   );
 
@@ -151,6 +150,7 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
     riseLine(riseStep(8, 1, false)) === "Level up: L9" &&
       riseLine(riseStep(8, 0, false)) === "1 of 2 clean recalls for L9" &&
       riseLine(riseStep(5, 0, true)) === "Level held: relearned this round — a clean recall next time raises it" &&
+      riseLine(riseStep(5, 0, true), 0.2) === "Level held: relearned. Clean recalls grow its spacing back, then raise it" &&
       riseLine(riseStep(9, 1, true)) === "Level held: relearned this round — 2 clean recalls in a row raise it" &&
       riseLine(riseStep(4, 0, false)) === "Level up: L5",
     riseLine(riseStep(8, 0, false))
@@ -162,18 +162,18 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
   const plan = srs.slice(srs.indexOf("export function passPlanOf"), srs.indexOf("export function strikeDataOf"));
   check(
     "wiring: a right answer writes passPlanOf: riseStep(level, cleanStreak, cycleMissed), its streak and ease, riseIntervalDays at the new ease, a new cycle",
-    /const step = riseStep\(idea\.level, idea\.cleanStreak, idea\.cycleMissed\);/.test(plan) &&
+    /const step = riseStep\(idea\.level, idea\.cleanStreak, idea\.cycleMissed, \{ ease: idea\.ease, late \}\);/.test(plan) &&
       /const ease = riseEase\(step, idea\.ease, lateRatio\);/.test(plan) &&
       /const intervalDays = riseIntervalDays\(step, intervalMultiplier, ease\);/.test(plan) &&
       /cleanStreak: step\.cleanStreak,/.test(plan) &&
       /cycleMissed: false,/.test(plan) &&
-      /const plan = passPlanOf\(idea, now, modifiers\.intervalMultiplier, modifiers\.graceExtraDays\);/.test(apply) &&
+      /const plan = passPlanOf\(idea, now, modifiers\.intervalMultiplier, modifiers\.graceExtraDays, held > stored\.level\);/.test(apply) &&
       /const newLevel = step\.levelAfter;/.test(apply) &&
       /prisma\.idea\.update\(\{ where: \{ id: ideaId \}, data: plan\.data \}\)/.test(apply)
   );
   check(
     "wiring: every right answer is paid at the level it was given (a held level still earns its review); mastery pays on reaching 12",
-    /const payout = reviewPayout\(\s*idea\.level,/.test(apply) && /const mastered = newLevel === MASTERY_LEVEL && idea\.level < MASTERY_LEVEL;/.test(apply) && /rise: \{[\s\S]*?line: riseLine\(step\),/.test(apply)
+    /const payout = reviewPayout\(\s*idea\.level,/.test(apply) && /const mastered = newLevel === MASTERY_LEVEL && idea\.level < MASTERY_LEVEL;/.test(apply) && /rise: \{[\s\S]*?line: riseLine\(step, ease\),/.test(apply)
   );
   const degrade = srs.slice(srs.indexOf("async function degradeIdea"), srs.indexOf("function domainDebitOp"));
   const ward = srs.slice(srs.indexOf("async function attemptDegradation"), srs.indexOf("export interface ReviewPreload"));
@@ -181,9 +181,9 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
   const writes = srs.slice(srs.indexOf("export function strikeDataOf"), srs.indexOf("export type ReviewIdea"));
   check(
     "wiring: a miss resets the run: a strike, a degrade, a ward (the day's lapse: lapseData) and the nightly forgetting write cleanStreak 0; the lapse marks the cycle missed, so the next right answer relearns",
-    /return \{ ease: easeAfterLapse\(idea\.ease\), cycleMissed: true, lapseDay: dateColumn\(todayKey\(now\)\), cleanStreak: 0 \};/.test(srs) &&
+    /easeAfterLapse\(idea\.level, idea\.ease, levelAfter\);\s*return \{ ease, cycleMissed: true, lapseDay: dateColumn\(todayKey\(now\)\), cleanStreak: 0 \};/.test(srs) &&
       /return \{ \.\.\.lapseData\(idea, now\), failedAttempts: idea\.failedAttempts \+ 1, dueDate: addDays\(now, 1\) \};/.test(writes) &&
-      /return \{ \.\.\.lapseData\(idea, now\), level, failedAttempts: 0, cleanStreak: 0, dueDate, graceEndsAt: graceEndsAt\(dueDate, level, graceExtraDays\) \};/.test(writes) &&
+      /return \{ \.\.\.lapseData\(idea, now, level\), level, failedAttempts: 0, cleanStreak: 0, dueDate, graceEndsAt: graceEndsAt\(dueDate, level, graceExtraDays\) \};/.test(writes) &&
       /return \{ \.\.\.lapseData\(idea, now\), failedAttempts: 0, cleanStreak: 0, dueDate: addDays\(now, 1\) \};/.test(writes) &&
       /const data = degradeDataOf\(idea, now, graceExtraDays\);/.test(degrade) &&
       /const data = wardDataOf\(idea, now\);/.test(ward) &&
@@ -388,12 +388,31 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
   }
   check(
     // 2026-10-14: on the Ebbinghaus curve (faster over months than the power curve) depth alone takes about four
-    // months (it took six on the power curve); retention weighting still halves that.
-    "model: a mature, points-bound Domain left alone from day 365 falls a level within about two months (depth alone takes about four, twice as long)",
-    pointsBound && weighted != null && weighted >= 45 && weighted <= 90 && depthOnly != null && depthOnly > 100 && depthOnly >= 1.8 * weighted,
+    // months (it took six on the power curve); about three since 2026-12-28, when a confirm waits the whole interval and a year leaves fewer deep ideas.
+    "model: a mature, points-bound Domain left alone from day 365 falls a level within about two months (depth alone takes nearly twice as long)",
+    pointsBound && weighted != null && weighted >= 45 && weighted <= 90 && depthOnly != null && depthOnly > 75 && depthOnly >= 1.8 * weighted,
     `level ${level0}, points-bound ${pointsBound}: falls after ${weighted} days (depth only: ${depthOnly})`
   );
   console.log(`  (a points-bound Domain at level ${level0}, left alone from day 365: falls after ${weighted} days; with depth alone it took ${depthOnly})`);
+}
+
+// ── 5c. Held by five: how many ideas a level stands on (review-rework-2026-12-28 section 2) ──
+{
+  // A card at 20 points, raised on time to each level.
+  const table = (n: number) => [1, 3, 5, 8, 12].map((L) => domainLevel(n * (20 + levelsLossPoints(L, 1)), Array(n).fill(L)));
+  const want: [number, number[]][] = [
+    [0, [0, 0, 0, 0, 0]],
+    [2, [0, 0, 1, 1, 1]],
+    [5, [1, 1, 1, 2, 2]],
+    [10, [1, 1, 2, 2, 4]],
+    [50, [1, 3, 5, 6, 9]],
+    [200, [1, 3, 5, 8, 18]],
+  ];
+  for (const [n, levels] of want) check(`held by five: ${n} ideas all at L1, L3, L5, L8, L12 read ${levels.join(", ")}`, table(n).join() === levels.join(), table(n).join());
+  check("held by five: two mastered ideas stay at level 1, whatever their points", domainLevel(1e6, [12, 12]) === 1 && domainLevel(1e6, [20, 20, 20, 20]) === 1);
+  check("held by five: no live idea is level 0, whatever points are left behind", domainLevel(1e6, []) === 0);
+  check("held by five: the cap is the 5th-best level, at least 1, and gone once five are mastered", HELD_BY_IDEAS === 5 && heldByFive([]) === 1 && heldByFive([9, 7, 7, 6, 4, 1]) === 4 && heldByFive([12, 13, 14, 12, 12, 1]) === Number.POSITIVE_INFINITY);
+  check("held by five: new ideas never lower the cap", heldByFive([9, 8, 7, 6, 5]) === heldByFive([9, 8, 7, 6, 5, ...Array(60).fill(1)]));
 }
 
 // ── 6. Drops, and the daily recompute ───────────────────────────────────────
@@ -495,7 +514,7 @@ const at = (base: Date, days: number) => new Date(base.getTime() + days * DAY);
   check("bell: '12 ideas fading' opens the Library's fading filter; losing levels makes it bad", fading?.title === "12 ideas fading" && fading.href === "/library?show=fading" && fading.tone === "bad" && fading.detail.startsWith("3 already losing levels"));
   check("bell: nothing fading, no fading line; only fading (none losing levels) is a warning", levelNoticesOf([], { fading: 0, forgetting: 0 }).length === 0 && levelNoticesOf([], { fading: 2, forgetting: 0 })[0].tone === "warn");
   const many = levelNoticesOf([1, 2, 3, 4, 5].map((i) => drop(`d${i}`, "domain", `D${i}`, 2, 3, i, 0)), { fading: 0, forgetting: 0 });
-  check("bell: the three latest Domain drops by name, the rest in one line", many.length === 4 && many[0].id === "drop-domain:d1" && many[3].id === "drop-domain:more" && many[3].title === "2 more Domains fell this week");
+  check("bell: the three latest Domain drops by name, the rest in one line", many.length === 4 && many[0].id === "drop-domain:d1" && many[3].id === "drop-domain:more" && many[3].title === "2 more Topics fell this week");
   const notif = read("src/lib/notifications.ts");
   check(
     "wiring: the feed reads drops within DROP_NOTICE_DAYS (7) and the fading count through ideaOutlook",

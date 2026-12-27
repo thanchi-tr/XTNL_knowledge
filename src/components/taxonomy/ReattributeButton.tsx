@@ -42,7 +42,7 @@ export function ReattributeButton() {
     <section className="dz-sec" aria-labelledby="ra-h">
       <h3 id="ra-h">Recompute attribution</h3>
       <p className="t-meta">
-        Re-reads every Field and Domain name with the current lexicon. Names, points, levels and ideas are untouched.
+        Re-reads every Field and Topic name with the current lexicon. Names, points, levels and ideas are untouched.
       </p>
       <div>
         <Button variant="secondary" disabled={isPending} onClick={run}>
@@ -59,7 +59,7 @@ export function ReattributeButton() {
       {result && (
         <div role="status" className="dz-sec" style={{ gap: 8 }}>
           <p className="t-meta">
-            {changedFields.length} field{changedFields.length === 1 ? "" : "s"} changed · {result.domainsUpdated} domain
+            {changedFields.length} field{changedFields.length === 1 ? "" : "s"} changed · {result.domainsUpdated} topic
             {result.domainsUpdated === 1 ? "" : "s"} updated · {result.domainsUnchanged} already current
           </p>
           {changedFields.length > 0 && (

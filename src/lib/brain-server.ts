@@ -8,6 +8,7 @@
 import { prisma } from "./prisma";
 import { cached } from "./cache";
 import { isMissingVariantTable } from "./idea-variants-server";
+import { NO_CARD_TRIES } from "./idea-filing";
 import { noteTextOf } from "./note-card";
 import type { BrainNote } from "@/components/library/library-model";
 
@@ -43,7 +44,7 @@ export async function loadSearchExtras(): Promise<Map<string, string>> {
 }
 
 /** The columns a note's words are read from (note-card.ts noteTextOf). */
-export const NOTE_SELECT = { id: true, title: true, normTitle: true, note: true, rawText: true, createdAt: true } as const;
+export const NOTE_SELECT = { id: true, title: true, normTitle: true, note: true, rawText: true, createdAt: true, gradeAttempts: true } as const;
 
 export async function loadNotes(userId: string): Promise<BrainNote[]> {
   try {
@@ -54,7 +55,7 @@ export async function loadNotes(userId: string): Promise<BrainNote[]> {
         take: NOTES_MAX,
         select: NOTE_SELECT,
       });
-      return rows.map((r) => ({ id: r.id, text: noteTextOf(r), createdAt: r.createdAt.getTime() }));
+      return rows.map((r) => ({ id: r.id, text: noteTextOf(r), createdAt: r.createdAt.getTime(), ...(r.gradeAttempts >= NO_CARD_TRIES ? { stuck: true } : {}) }));
     });
   } catch (err) {
     console.error("Brain: the notes failed to load.", err);
@@ -65,5 +66,5 @@ export async function loadNotes(userId: string): Promise<BrainNote[]> {
 /** One open note for its page, or null. Throws when the database can't be reached, so the page never says "gone" by mistake. */
 export async function loadNote(userId: string, id: string): Promise<BrainNote | null> {
   const row = await prisma.taskTemplate.findFirst({ where: { id, userId, kind: "IDEA_DRAFT", archivedAt: null }, select: NOTE_SELECT });
-  return row ? { id: row.id, text: noteTextOf(row), createdAt: row.createdAt.getTime() } : null;
+  return row ? { id: row.id, text: noteTextOf(row), createdAt: row.createdAt.getTime(), ...(row.gradeAttempts >= NO_CARD_TRIES ? { stuck: true } : {}) } : null;
 }

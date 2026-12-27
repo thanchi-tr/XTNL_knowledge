@@ -113,11 +113,12 @@ function ClozeText({ text }: { text: string }) {
 }
 
 /**
- * The question, alone on the page: its Domain in one quiet line, then the words. `recall`: the card is answered in the
+ * The question, alone on the page: its label and its Domain in one quiet line, then the words. `recall`: the card is answered in the
  * head, so a cloze shows its sentence with gaps and a diagram its figure (the typed forms draw their own). `asked`:
- * the answer is showing, so the question steps back to body size.
+ * the answer is showing, so the question steps back to body size under its label. `label`: the label once the answer
+ * is showing, for a card whose own was held back because it gives the answer away.
  */
-export function CardAsk({ card, recall = false, asked = false, onClick }: { card: RunCard; recall?: boolean; asked?: boolean; onClick?: () => void }) {
+export function CardAsk({ card, recall = false, asked = false, label = card.label, onClick }: { card: RunCard; recall?: boolean; asked?: boolean; label?: string | null; onClick?: () => void }) {
   const size = askSize(card);
   const cloze = recall && card.questionType === "CLOZE";
   const diagram = useMemo(() => (recall && card.questionType === "DIAGRAM" ? diagramOf(card.question) : null), [recall, card]);
@@ -125,8 +126,14 @@ export function CardAsk({ card, recall = false, asked = false, onClick }: { card
   const text = cloze ? <ClozeText text={card.question} /> : questionText(card);
   return (
     <section className={cx("rv-q", asked && "asked")} aria-labelledby={`rv-q-${card.id}`} tabIndex={-1} onClick={onClick}>
+      {asked && label && (
+        <p className="rv-ctx">
+          <span className="lb">{label}</span>
+        </p>
+      )}
       {!asked && (
         <p className="rv-ctx">
+          {label && <span className="lb">{label}</span>}
           <span>{card.domainGeminiNamed ? <DomainName name={card.domainName} geminiNamed /> : card.domainName}</span>
           {size && <span>{size}</span>}
         </p>

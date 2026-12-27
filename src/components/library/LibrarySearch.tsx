@@ -3,11 +3,11 @@
 /**
  * The Brain (/library): one search over everything, and what is behind it.
  *
- *   home      nothing searched or filtered: what is due, Recent, a suggested connection, Topics (BrainHome.tsx), then
+ *   home      nothing searched or filtered: what is due, Recent, a suggested connection, Fields (BrainHome.tsx), then
  *             the ways into the whole list: All · Due · Fading · Mastered · Struggling, and Filters (a sheet)
  *   search    with a query: matching notes, "Best matches" (one flat ranked list, bestMatches), then "Elsewhere"
- *   list      with a status or a filter (or ?view=all): sections by Field, grouped by Domain (foldable, with the
- *             Domain's level), most urgent first
+ *   list      with a status or a filter (or ?view=all): sections by Field, grouped by Topic (a Domain; foldable, with
+ *             its level), most urgent first; or by collection (?by=collection), each with its level and recall
  *   notes     ?view=notes: every thought still kept as a note
  *
  * Every filter lives in the URL (library-model: parseFilters / filtersToParams), written with history.replaceState so
@@ -32,14 +32,14 @@ import { ChipButton } from "@/components/ui/Chip";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { SectionHeader } from "@/components/ui/Tabs";
-import { Connected, DueToday, FirstTopic, Recent, Topics } from "./BrainHome";
+import { Collections, Connected, DueToday, Fields, FirstField, Recent } from "./BrainHome";
 import { Elsewhere } from "./Elsewhere";
 import { IdeaDetail } from "./IdeaDetail";
 import { IdeaRow } from "./IdeaRow";
 import { FieldSheet } from "./FieldSheet";
 import { NoteList } from "./NoteList";
 import { useHydrated } from "./useHydrated";
-import { byDomainLevel, type FieldSummary } from "./field-model";
+import { byDomainLevel, collectionsOf, recallText, type FieldSummary } from "./field-model";
 // Revision 5, lane 9 (contracts ruling 67): pv.named after a Domain Gemini named
 import { DomainName } from "@/components/glyph/NamedMark";
 import {
@@ -60,6 +60,7 @@ import {
   historyOf,
   ideaHeadline,
   isUnfiltered,
+  levelText,
   matchesFilters,
   parseFilters,
   plural,
@@ -93,6 +94,8 @@ interface Props {
 const SECTION_CAP = 40;
 /** The URL key of the two lists that no filter asks for: every idea, every note. */
 const VIEW_KEY = "view";
+/** ?by=collection: the list grouped by collection, not by Field. */
+const GROUP_KEY = "by";
 /** The quick chips: every status but Archived (that one lives in the filter sheet). */
 const QUICK: LibraryStatus[] = STATUSES.filter((s) => s !== "archived");
 
@@ -128,6 +131,7 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
   const openId = params.get(URL_KEYS.idea);
   const viewParam = params.get(VIEW_KEY);
   const view = viewParam === "all" || viewParam === "notes" ? viewParam : null;
+  const byCollection = params.get(GROUP_KEY) === "collection";
 
   // The search box types into local state and writes the URL shortly after,
   // so a keystroke never waits on the router.
@@ -167,12 +171,16 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
   }, [focusSearch]);
 
   /** The URL of these filters. A view stands only while nothing narrows the list: a filter is a list of its own. */
-  const urlOf = useCallback((next: LibraryFilters, idea: string | null, toView: typeof view) => {
-    const p = filtersToParams(next, { idea });
-    if (toView && isUnfiltered(next)) p.set(VIEW_KEY, toView);
-    const qs = p.toString();
-    return qs ? `?${qs}` : window.location.pathname;
-  }, []);
+  const urlOf = useCallback(
+    (next: LibraryFilters, idea: string | null, toView: typeof view, grouped = byCollection) => {
+      const p = filtersToParams(next, { idea });
+      if (toView && isUnfiltered(next)) p.set(VIEW_KEY, toView);
+      if (grouped && (toView === "all" || !isUnfiltered(next))) p.set(GROUP_KEY, "collection");
+      const qs = p.toString();
+      return qs ? `?${qs}` : window.location.pathname;
+    },
+    [byCollection]
+  );
   const atHome = view === null && isUnfiltered(filters);
   const write = useCallback(
     (next: LibraryFilters, idea: string | null = openId, toView: typeof view = view) => {
@@ -219,15 +227,21 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
     [fields]
   );
   const due = useMemo(() => dueTodayOf(live, now), [live, now]);
-  const topicCounts = useMemo(() => {
+  const fieldCounts = useMemo(() => {
     const byField = new Map<string, LibraryIdea[]>();
     for (const i of live) if (!i.isArchived) byField.set(i.fieldId, [...(byField.get(i.fieldId) ?? []), i]);
     return new Map([...byField].map(([id, list]) => [id, { ideas: list.length, due: dueTodayOf(list, now).due }]));
   }, [live, now]);
   const summaryById = useMemo(() => new Map(summaries.map((s) => [s.id, s])), [summaries]);
+  const wholes = useMemo(() => collectionsOf(live), [live]);
+  // By collection: each one's rows, most urgent first, under what the whole collection holds.
+  const collections = useMemo(() => {
+    if (searching || !byCollection) return [];
+    return COLLECTION_LABELS.map((label) => ({ label, of: wholes.get(label)!, rows: results.filter((i) => i.collectionLabel === label).sort(byUrgency) })).filter((c) => c.rows.length > 0);
+  }, [results, wholes, searching, byCollection]);
   // Sections by field, each grouped by Domain (highest level first), rows most urgent first.
   const sections = useMemo(() => {
-    if (searching) return [];
+    if (searching || byCollection) return [];
     const byField = new Map<string, LibraryIdea[]>();
     for (const i of results) {
       const list = byField.get(i.fieldId) ?? [];
@@ -259,7 +273,7 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
           .sort(byDomainLevel);
         return { field: f, total: rows.length, groups };
       });
-  }, [results, orderedFields, searching]);
+  }, [results, orderedFields, searching, byCollection]);
 
   const openSummary = sheetField ? (summaryById.get(sheetField) ?? null) : null;
 
@@ -345,6 +359,11 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
       <ChipButton onClick={() => setFiltersOpen(true)} aria-haspopup="dialog">
         Filters{facetCount(filters) > 0 ? ` · ${facetCount(filters)}` : ""}
       </ChipButton>
+      {screen === "list" && (
+        <ChipButton pressed={byCollection} onClick={() => window.history.replaceState(null, "", urlOf(effective, openId, "all", !byCollection))}>
+          By collection
+        </ChipButton>
+      )}
     </div>
   );
 
@@ -370,16 +389,20 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
       {screen === "home" && (
         <>
           {live.length > 0 && <DueToday due={due.due} nextAt={due.nextAt} now={now} />}
-          {orderedFields.length === 0 && <FirstTopic />}
+          {orderedFields.length === 0 && <FirstField />}
           <Recent notes={notes} ideas={live} now={now} onAllNotes={() => write({ ...EMPTY_FILTERS }, null, "notes")} />
           {live.length > 1 && <Connected />}
-          <Topics
+          <Fields
             fields={orderedFields}
-            counts={topicCounts}
+            counts={fieldCounts}
             onOpen={(id) => {
               setSheetField(id);
               setFieldOpen(true);
             }}
+          />
+          <Collections
+            rows={[...wholes.values()]}
+            onOpen={(label) => window.history.pushState(null, "", urlOf({ ...EMPTY_FILTERS, cols: [label] }, null, null, true))}
           />
           {live.length > 0 && (
             <section className="br-sec" aria-labelledby="br-browse">
@@ -455,7 +478,7 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
         </>
       )}
 
-      {screen === "list" && sections.length === 0 && (
+      {screen === "list" && results.length === 0 && (
         <div className="lib-empty">
           <p>{live.length === 0 ? "Nothing here yet. Capture any thought with +." : "No ideas match these filters."}</p>
           {live.length > 0 && (
@@ -465,6 +488,32 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
           )}
         </div>
       )}
+      {screen === "list" &&
+        collections.map(({ label, of, rows }) => {
+          const shown = expanded.has(label) ? rows : rows.slice(0, SECTION_CAP);
+          // The level and the recall are the whole collection's, whatever narrows the rows.
+          const count = rows.length === of.ideas || filters.status === "archived" ? plural(rows.length, "idea") : `${rows.length.toLocaleString("en-GB")} of ${plural(of.ideas, "idea")}`;
+          return (
+            <section key={label} className="lib-sec" aria-labelledby={`lib-c-${label}`}>
+              <SectionHeader id={`lib-c-${label}`} title={COLLECTION_NAME[label]} aside={`${levelText(of.level)} · ${count}`} />
+              <div className="cv-auto">
+                {of.recall !== null && <p className="t-meta fld-line">{recallText(of)}</p>}
+                <ul className="lib-list">
+                  {shown.map((i) => (
+                    <li key={i.id}>
+                      <IdeaRow idea={i} now={now} onOpen={openDetail} showField />
+                    </li>
+                  ))}
+                </ul>
+                {shown.length < rows.length && (
+                  <Button variant="quiet" className="lib-more" onClick={() => setExpanded((s) => new Set(s).add(label))}>
+                    Show all {rows.length.toLocaleString("en-GB")}
+                  </Button>
+                )}
+              </div>
+            </section>
+          );
+        })}
       {screen === "list" &&
         sections.map(({ field, total, groups }) => {
           // SECTION_CAP rows across the field's open Domain groups, in order; "Show all" lifts it.
@@ -479,7 +528,7 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
           });
           return (
             <section key={field.id} className="lib-sec" aria-labelledby={`lib-h-${field.id}`}>
-              <SectionHeader id={`lib-h-${field.id}`} title={field.name} aside={plural(total, "idea")} />
+              <SectionHeader id={`lib-h-${field.id}`} title={field.name} aside={`${levelText(field.level)} · ${plural(total, "idea")}`} />
               <div className="cv-auto">
                 {shownGroups.map((g) => (
                   <div key={g.id} className="lib-dom">
@@ -634,7 +683,7 @@ function activeTokens(f: LibraryFilters, fields: LibraryField[], set: (patch: Pa
   const domainName = new Map(fields.flatMap((x) => x.domains.map((d) => [d.id, d.name] as const)));
   const out: Token[] = [];
   for (const id of f.fields) out.push({ key: `f:${id}`, label: fieldName.get(id) ?? "Unknown field", clear: () => set({ fields: toggle(f.fields, id) }) });
-  for (const id of f.domains) out.push({ key: `d:${id}`, label: domainName.get(id) ?? "Unknown domain", clear: () => set({ domains: toggle(f.domains, id) }) });
+  for (const id of f.domains) out.push({ key: `d:${id}`, label: domainName.get(id) ?? "Unknown topic", clear: () => set({ domains: toggle(f.domains, id) }) });
   for (const t of f.tags) out.push({ key: `t:${t}`, label: `#${t}`, clear: () => set({ tags: toggle(f.tags, t) }) });
   for (const t of f.types) out.push({ key: `y:${t}`, label: TYPE_NAME[t], clear: () => set({ types: toggle(f.types, t) }) });
   for (const c of f.cols) out.push({ key: `c:${c}`, label: COLLECTION_NAME[c], clear: () => set({ cols: toggle(f.cols, c) }) });
@@ -724,7 +773,7 @@ function FilterSheet({
       )}
 
       {domains.length > 0 && (
-        <Facet title={f.fields.length > 0 ? "Domains in the chosen fields" : "Domains"}>
+        <Facet title={f.fields.length > 0 ? "Topics in the chosen fields" : "Topics"}>
           {domains.map((d) => (
             <ChipButton key={d.id} pressed={f.domains.includes(d.id)} onClick={() => onChange({ domains: toggle(f.domains, d.id) })}>
               {d.geminiNamed ? <DomainName name={d.name} geminiNamed /> : d.name}

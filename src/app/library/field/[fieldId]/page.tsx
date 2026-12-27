@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ fieldId: 
 
 /**
  * Study › Library › a Field: its summary (level, memory, attributes, record:
- * the Library's Field pop-up, as a header), then one section per Domain with
+ * the Library's Field pop-up, as a header), then one section per Topic with
  * its ideas, most urgent first, behind All · Due · Fading · Mastered (?show=).
  * The top bar reads "Brain · Field" from the path (nav.titleFor) and the
  * Field's name once it is known (ShellTitle). An unknown Field is a 404.

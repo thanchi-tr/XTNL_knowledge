@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { loadFieldTree } from "@/lib/queries";
 import { isDue, daysUntilDue } from "@/lib/due";
 import { displayQuestion } from "@/lib/idea-display";
+import { cueOf, labelOf } from "@/lib/idea-label";
 import { pickCardWording } from "@/lib/idea-variants";
 import { loadVariants } from "@/lib/idea-variants-server";
 import { loadBossStates } from "@/lib/bosses";
@@ -16,6 +17,7 @@ import { getDailyStreak } from "@/lib/streak";
 import { describeModifiers } from "@/lib/modifier-display";
 import { BOON_META } from "@/lib/boon-meta";
 import { DEBUFF_META } from "@/lib/debuff-meta";
+import { lapsedJustNow } from "@/lib/srs";
 import { MASTERY_LEVEL } from "@/lib/xp";
 import { questTargetOf } from "@/lib/review-facts";
 import { fatigueOn, fatiguedOf, type FatigueSummary } from "@/lib/review-fatigue";
@@ -28,7 +30,7 @@ import { AIM_STEP_COOKIE, aimPromptOf, todayAimLineOf } from "@/lib/roadmap-invi
 import { LoadoutStrip } from "@/components/skills/LoadoutStrip";
 import { WorkspaceView, type WorkspaceField } from "@/components/workspace/WorkspaceView";
 import type { RecentIdea, ReviewEffects } from "@/components/workspace/ReviewHub";
-import { loadLastSeen, loadReviewDay, loadStudyFocusRows, studyFocusFromRows } from "./review-data";
+import { loadLastSeen, loadRecallScore, loadReviewDay, loadStudyFocusRows, studyFocusFromRows } from "./review-data";
 import { IdeasLead } from "./IdeasLead";
 
 // Due-ness changes by the second (dueDate <= now) — never let this be
@@ -55,7 +57,7 @@ function daysLabel(days: number): string {
  * the same rows: the Field tree, the Boss roster, today's ledger counts (the
  * quest and whether the day is kept), progression (the combo's ceiling, the
  * loadout strip and what is in effect on a review), the daily streak, each
- * Idea's last review, and the lead's: this life week's quests (roadmap F17:
+ * Idea's last review, first-try recall over 30 days, and the lead's: this life week's quests (roadmap F17:
  * one cached indexed row once the week is frozen), the aim's step (R4's
  * loadAimStep, at most 4 indexed reads, cached for the life day) and the
  * request's cookies (the aim line's "Not now" snoozes). A failure in the
@@ -67,7 +69,7 @@ export default async function ReviewPage() {
   const userId = getCurrentUserId();
   const today = todayKey(now);
 
-  const [allFields, bosses, day, progression, streak, lastSeen, focusRows, quests, aimStep, jar] = await Promise.all([
+  const [allFields, bosses, day, progression, streak, lastSeen, focusRows, quests, recall, aimStep, jar] = await Promise.all([
     loadFieldTree(),
     loadBossStates(userId),
     loadReviewDay(userId, today),
@@ -76,20 +78,23 @@ export default async function ReviewPage() {
     loadLastSeen(userId),
     loadStudyFocusRows(userId),
     loadWeekQuests(userId, now).catch(() => null),
+    loadRecallScore(userId, today).catch(() => null),
     loadAimStep(userId, now).catch(() => null),
     cookies(),
   ]);
 
   // Day-granular, not instant — see `src/lib/due.ts`. A card due today is
   // reviewable today, not from whatever time of day it happened to be
-  // scheduled at.
-  const dueFields: WorkspaceField[] = allFields
-    .map((field) => ({
+  // scheduled at. A card missed earlier today is due tomorrow, but can be
+  // retried until then: it comes beside the due cards, never among them, so
+  // neither totalDue nor the quest's target counts it.
+  const askable = (retry: boolean) =>
+    allFields.map((field) => ({
       id: field.id,
       name: field.name,
       cards: field.domains.flatMap((domain) =>
         domain.ideas
-          .filter((idea) => isDue(idea.dueDate, now))
+          .filter((idea) => (retry ? !isDue(idea.dueDate, now) && idea.cycleMissed && lapsedJustNow(idea, now) : isDue(idea.dueDate, now)))
           .map((idea) => ({
             id: idea.id,
             level: idea.level,
@@ -105,15 +110,25 @@ export default async function ReviewPage() {
             lastSeenDay: lastSeen.byIdea[idea.id] ?? null,
             overdue: daysUntilDue(idea.dueDate, now) < 0,
             overdueDays: Math.max(0, -daysUntilDue(idea.dueDate, now)),
+            ...(retry ? { retry } : {}),
           }))
       ),
-    }))
-    .filter((f) => f.cards.length > 0);
+    }));
+  const dueFields: WorkspaceField[] = askable(false).filter((f) => f.cards.length > 0);
+  const missed = askable(true).flatMap((f) => f.cards);
 
   // Question variants: each card shows its original wording or one of its other wordings, picked at random each time
   // the queue loads (idea-variants.ts pickCardWording). Grading reads only the answer, so nothing else changes.
-  const variants = await loadVariants(dueFields.flatMap((f) => f.cards.map((c) => c.id)));
-  const fields: WorkspaceField[] = dueFields.map((f) => ({ ...f, cards: f.cards.map((c) => pickCardWording(c, variants.get(c.id), displayQuestion)) }));
+  const variants = await loadVariants([...dueFields.flatMap((f) => f.cards), ...missed].map((c) => c.id));
+  // The card's label goes along as a cue, read against the wording it is asked in; one that holds the answer stays here.
+  const stored = new Map(allFields.flatMap((f) => f.domains.flatMap((d) => d.ideas.map((i) => [i.id, i] as const))));
+  const asked = (c: WorkspaceField["cards"][number]) => {
+    const card = pickCardWording(c, variants.get(c.id), displayQuestion);
+    const idea = stored.get(c.id);
+    return { ...card, label: idea ? cueOf({ ...idea, prompt: idea.atomicPrompt }, card.question) : null };
+  };
+  const fields: WorkspaceField[] = dueFields.map((f) => ({ ...f, cards: f.cards.map(asked) }));
+  const retries = missed.map(asked);
 
   const totalDue = fields.reduce((s, f) => s + f.cards.length, 0);
 
@@ -203,7 +218,7 @@ export default async function ReviewPage() {
 
   // Review fatigue (blueprint P30): the hub publishes the rule, with today's answers (the trigger's own count) and the
   // FATIGUED row in effect from the progression already read, only once FATIGUE_LAUNCH_DAY is in force; before, nothing.
-  const fatigue: FatigueSummary | null = fatigueOn(today) ? { answers: day.reviews, until: fatiguedOf(progression.debuffs, now)?.until ?? null } : null;
+  const fatigue: FatigueSummary | null = fatigueOn(today) ? { answers: day.answers, until: fatiguedOf(progression.debuffs, now)?.until ?? null } : null;
 
   const byId = new Map(allIdeas.map((x) => [x.idea.id, x]));
   const recent: RecentIdea[] = lastSeen.recent
@@ -214,7 +229,8 @@ export default async function ReviewPage() {
       const days = daysUntilDue(idea.dueDate, now);
       return {
         id: idea.id,
-        title: idea.title?.trim() || displayQuestion(idea.questionType, idea.question),
+        title: labelOf({ ...idea, prompt: idea.atomicPrompt }),
+        ask: idea.questionType === "MULTI" && idea.atomicPrompt ? idea.atomicPrompt : displayQuestion(idea.questionType, idea.question),
         domainName,
         domainGeminiNamed,
         nextLabel: days === 1 ? "next tomorrow" : `next in ${days} days`,
@@ -226,11 +242,13 @@ export default async function ReviewPage() {
   return (
     <WorkspaceView
       fields={fields}
+      retries={retries}
       totalDue={totalDue}
       bosses={bosses}
       upcoming={upcoming}
       scheduledCount={notYetDue.length}
       quest={quest}
+      recall={recall}
       today={today}
       dayKept={streak.last7Days[streak.last7Days.length - 1] === true}
       dayStreak={streak.current}

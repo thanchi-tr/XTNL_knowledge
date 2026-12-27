@@ -1050,7 +1050,7 @@ function cssValue(css: string, selector: string, prop: string, media?: string): 
   check(`rules: no figure runs into the word after it (${withEntity} texts with an entity, none opens with a bare space)`, withEntity > 50 && glued.length === 0, glued.join(" | "));
   check(
     "rules: forgetting says which days count and what a right answer gives back",
-    /Only days the nightly job ran count, and a right answer with no miss before it gives back every level the job took\./.test(rulesPage.replace(/\s+/g, " "))
+    /Only days the nightly job ran count, and a right answer with no miss before it gives back every level the job took, but the card then holds its level instead of rising\./.test(rulesPage.replace(/\s+/g, " "))
   );
 
   // Motion: only transform and opacity (and stroke-dashoffset) in the keyframes; no layer is fixed inside the board.
@@ -1984,7 +1984,7 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   check("reads as a note: never a line that says what it is, a short pair of sentences or a plain task", wrongNo.length === 0, wrongNo.join(" | "));
 
   const next = (text: string, over: Partial<Parameters<typeof nextLineOf>[0]> = {}) => nextLineOf({ text, parsed: parseCapture(text, { today: TODAY, ...(over.note ? { mode: "IDEA" as const } : {}) }), today: TODAY, ...over });
-  check("next line: an empty note says what becomes of it, filing on and off", next("", { note: true, live: true }) === "Files itself and becomes a card" && next("", { note: true, live: false }) === "Kept, and searchable");
+  check("next line: an empty note says what becomes of it, filing on and off", next("", { note: true, live: true }) === "A few words are enough. It becomes a card by itself" && next("", { note: true, live: false }) === "Kept, and searchable");
   check("next line: a note's own state (card, open question, link)", next("bond prices fall when rates rise", { note: true, live: true }) === "Becomes a card by itself" && next("why do bonds fall?", { note: true }).startsWith("Open question") && next("https://example.com", { note: true }).startsWith("A link"));
   check("next line: a task says where it goes, in the board's words", next("buy milk") === "Goes to Anytime" && next("goal: run a marathon") === "Goes to Goals" && next("x run 30m") === "Done today" && next("did it rain?") === "Goes to Inbox", [next("buy milk"), next("goal: run a marathon"), next("x run 30m"), next("did it rain?")].join(" | "));
   check("next line: a tick names its row", next("x gym", { ticks: { title: "Gym", tick: "open" } }) === "Ticks Gym" && next("x gym", { ticks: { title: "Gym", tick: "done" } }) === "Gym is ticked already");
@@ -3737,7 +3737,7 @@ asyncChecks.push(
   check(
     "aim line: loadAimStep (a failure reads as no line) and cookies() sit in the Ideas page's one Promise.all; Today reads neither",
     (page.match(/Promise\.all\(/g) ?? []).length === 1 &&
-      /const \[allFields, bosses, day, progression, streak, lastSeen, focusRows, quests, aimStep, jar\] = await Promise\.all\(\[/.test(page) &&
+      /const \[allFields, bosses, day, progression, streak, lastSeen, focusRows, quests, recall, aimStep, jar\] = await Promise\.all\(\[/.test(page) &&
       /loadAimStep\(userId, now\)\.catch\(\(\) => null\),/.test(wave) &&
       /\bcookies\(\),?\s*$/.test(wave.trim()) &&
       !/await cookies\(\)/.test(page) &&

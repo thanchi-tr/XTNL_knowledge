@@ -2104,7 +2104,7 @@ console.log("— rev 4 fix round 2 —");
       /const data = strikeDataOf\(idea, now\);\s*await prisma\.\$transaction\(\[prisma\.idea\.update\(\{ where: \{ id: ideaId \}, data \}\), missRow\("strike"\)\]\);/.test(srsSrc) &&
       !/graceEndsAt/.test(srsSrc.slice(srsSrc.indexOf("export function lapseData("), srsSrc.indexOf("export function passPlanOf("))) &&
       /graceEndsAt: graceEndsAt\(dueDate, newLevel, graceExtraDays\)/.test(srsSrc.slice(srsSrc.indexOf("export function passPlanOf("), srsSrc.indexOf("export function strikeDataOf("))) &&
-      /const plan = passPlanOf\(idea, now, modifiers\.intervalMultiplier, modifiers\.graceExtraDays\);/.test(srsSrc) &&
+      /const plan = passPlanOf\(idea, now, modifiers\.intervalMultiplier, modifiers\.graceExtraDays, held > stored\.level\);/.test(srsSrc) &&
       /graceEndsAt: graceEndsAt\(dueDate, level, graceExtraDays\)/.test(srsSrc.slice(srsSrc.indexOf("export function degradeDataOf("), srsSrc.indexOf("export function wardDataOf("))) &&
       /graceEndsAt: \{ lt: now \}/.test(srsSrc)
   );

@@ -15,6 +15,8 @@ export interface BackNote {
 
 export interface BackOfCard {
   ideaId: string;
+  /** The idea's label (idea-label.ts labelOf): shown with the answer, where one that gives it away can do no harm. */
+  label?: string;
   lines: string[];
   list: "none" | "numbered" | "bullets";
   /** The answer may hold $…$ spans (a FORMULA card). */

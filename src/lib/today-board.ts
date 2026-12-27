@@ -317,6 +317,7 @@ export interface DayLedger {
   lifeXp: number;
   /** TASK rows not undone. */
   completions: LedgerCompletion[];
+  /** Distinct cards reviewed (recall-score.ts): a card asked again is still one. */
   reviews: number;
   /** SUM(xp) of the day's REVIEW rows (sink DOMAIN): what reviews paid, never life XP. */
   reviewXp: number;
@@ -996,6 +997,7 @@ export function undoEventInput(ev: UndoneEvent, now: Date): ActivityInput {
 // ── Study tasks and the review quest ──────────────────────────────────────
 
 export interface StudyCounts {
+  /** Distinct cards reviewed today. */
   reviews: number;
   ideas: number;
   /** Cards due now; null when unknown (then the queue-cleared rule cannot fire). */

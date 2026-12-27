@@ -16,7 +16,7 @@
  *      count, the 72 h floor), its week audit (week-audit.ts, as /today/week's card states it; null while inert; and
  *      P12's "Decaying this week", its count and first three lines), its
  *      work list (the Agenda's sections); /review's
- *      queue (the runner's session order and wording, per type) and its retry (review-model's queueAfterAnswer);
+ *      queue (the runner's session order and wording, per type) and its retry (review-model's returnsAfterMiss);
  *      /log's sections (the sheet's mode starts) and Undo; /ideas through the form's contentOfAddState; /quests (P15:
  *      the main quest through lib/main-quest's model, no Start while ROADMAP_GOALS_LIVE is off, the sprint's
  *      provisional Sunday words, Today's three, read only); /status (P1: the five attributes through status-panel's
@@ -76,7 +76,7 @@ import { TIMING_FACTOR } from "../src/lib/life-grade";
 // Blueprint P7: the phone's minutes (the drawer's clamp) and the knee note.
 import { KNEE_CAP, KNEE_CAP_AT_RAW, REPORTED_MINUTES_MAX, clampMinutes, kneeG } from "../src/lib/life-grade";
 import { launchRefusal } from "../src/lib/duty-plan";
-import { sessionOrder, queueAfterAnswer, SESSION_RETURNS_MAX, type CardResult, type RunCard } from "../src/components/workspace/review-model";
+import { lineOf, sessionOrder, returnsAfterMiss, SESSION_CARDS, SESSION_RETURNS_MAX, type CardResult, type RunCard } from "../src/components/workspace/review-model";
 import { contentOfAddState } from "../src/lib/idea-edit";
 import { ADD_FORMATS, EMPTY_ADD_CONTENT, type AddContentState } from "../src/lib/idea-handoff";
 import { GRACE_FLOOR_DAYS, XP_BASE } from "../src/lib/xp";
@@ -2262,25 +2262,25 @@ async function routes() {
       const la = data(await got(handleReviewAnswer(post("/review/answer", { ideaId: "idea1", answer: "Acidic" }), live.deps)));
       eq("credits (P16): an answer that completes the review quest earns its credits: read before the answer, then fresh after it", [la.credits, order], [{ delta: 10, balance: 50, today: 10 }, ["wallet", "write", "fresh wallet"]]);
     }
-    check("it calls submitReview({ideaId, userAnswer, combo}) — the runner's own call — and reads the level beside it", same(calls.submitReview, [[{ ideaId: "idea1", userAnswer: "Acidic", combo: 3 }]]) && same(calls.ideaLevel, [["idea1"]]));
+    check("it calls submitReview({ideaId, userAnswer, combo, guardDue}) — the runner's own rules — and reads the level beside it", same(calls.submitReview, [[{ ideaId: "idea1", userAnswer: "Acidic", combo: 3, guardDue: true }]]) && same(calls.ideaLevel, [["idea1"]]));
     check("a pass: review points, the next combo and its multiplier, the levels, the true fact's line, the quest", d.xp === 4.2 && d.comboNext === 4 && d.multiplier === 1.2 && d.levelFrom === 3 && d.levelTo === 4 && d.trueFact === "Recalled after 3 days" && same(d.quest, { done: 5, target: 20 }) && d.retry === false && d.nextDueDay === "2026-10-29");
     await got(handleReviewAnswer(post("/review/answer", { ideaId: "idea4", answer: ["acid", "base"] }), deps));
-    check("a list answer passes as an array; combo defaults to 0", same(calls.submitReview[1], [{ ideaId: "idea4", userAnswer: ["acid", "base"], combo: 0 }]));
+    check("a list answer passes as an array; combo defaults to 0", same(calls.submitReview[1], [{ ideaId: "idea4", userAnswer: ["acid", "base"], combo: 0, guardDue: true }]));
     const miss = (outcome: Record<string, unknown>, extra: Record<string, unknown> = {}) => fakes({ submitReview: async () => reviewResult({ correct: false, outcome, judged: { correct: false, reason: "Different meaning." }, quest: { done: 6, target: null }, ...extra }) }).deps;
     const strike = data(await got(handleReviewAnswer(post("/review/answer", { ideaId: "idea1", answer: "x" }), miss({ outcome: "strike", failedAttempts: 1, strikeLimit: 2, nextCombo: 0, nextDue: "2026-10-22T00:00:00.000Z" }))));
     check("a strike: no points, the level read beside it, judged {correct, reason}, a null quest target, retry", strike.xp === 0 && strike.levelFrom === 3 && strike.levelTo === 3 && same(strike.judged, { correct: false, reason: "Different meaning." }) && same(strike.quest, { done: 6, target: null }) && strike.retry === true);
     const degraded = data(await got(handleReviewAnswer(post("/review/answer", { ideaId: "idea1", answer: "x", sessionMisses: 1 }), miss({ outcome: "degraded", previousLevel: 3, newLevel: 2, nextCombo: 0, nextDue: "…" }))));
     check("a degrade: its levels", degraded.levelFrom === 3 && degraded.levelTo === 2);
-    // The retry rule against the web runner's queueAfterAnswer.
+    // The retry rule against the web runner's returnsAfterMiss.
     const card: RunCard = { id: "c1", level: 2, questionType: "SHORT", question: "q", preview: "q", prompt: null, domainName: "D", fieldName: "F", lastSeenDay: null, overdue: false };
     const missResult = { correct: false, outcome: { outcome: "strike" } } as unknown as SubmitReviewResult;
     const passResult = { correct: true, outcome: { outcome: "advanced" } } as unknown as SubmitReviewResult;
     const web = (prior: number, result: SubmitReviewResult) => {
       const results: CardResult[] = [...Array.from({ length: prior }, () => ({ card, result: missResult, answer: "x" })), { card, result, answer: "x" }];
-      return queueAfterAnswer([card], results, card, result, false).length > 1;
+      return !result.correct && returnsAfterMiss(results, card.id, false);
     };
     const table = [0, 1, 2, 3, 4, 7].map((m) => [retryOf("c1", false, m), web(m, missResult)]);
-    check(`retry follows queueAfterAnswer: a miss returns after each of the first ${SESSION_RETURNS_MAX} misses of a session, then not`, table.every(([a, b]) => a === b) && same(table.map(([a]) => a), [true, true, true, false, false, false]));
+    check(`retry follows returnsAfterMiss: a miss returns after each of the first ${SESSION_RETURNS_MAX} misses of a session, then not`, table.every(([a, b]) => a === b) && same(table.map(([a]) => a), [true, true, true, false, false, false]));
     check("a pass never returns", retryOf("c1", true, 0) === false && web(0, passResult) === false);
     const late = data(await got(handleReviewAnswer(post("/review/answer", { ideaId: "idea1", answer: "x", sessionMisses: 3 }), miss({ outcome: "retry", level: 3, nextCombo: 0, nextDue: "…" }))));
     check("the fourth miss of a session: no retry", late.retry === false && late.levelFrom === 3);
@@ -2305,7 +2305,7 @@ async function routes() {
     const k1 = randomUUID();
     const keyed = fakes();
     const kr = await answer({ answer: "Acidic", combo: 3, clientId: k1 }, keyed);
-    check("a clientId goes to submitReview as the answer's key (none without one: the runner's own call, above)", kr.status === 200 && same(keyed.calls.submitReview, [[{ ideaId: "idea1", userAnswer: "Acidic", combo: 3, answerKey: k1 }]]));
+    check("a clientId goes to submitReview as the answer's key (none without one: the runner's own call, above)", kr.status === 200 && same(keyed.calls.submitReview, [[{ ideaId: "idea1", userAnswer: "Acidic", combo: 3, guardDue: true, answerKey: k1 }]]));
     check("a plain answer reads nothing more (the key is read only on a repeat's sign)", !keyed.calls.reviewRecorded);
 
     const k2 = randomUUID();
@@ -2514,7 +2514,7 @@ async function routes() {
     const noTitle = fakes({ submitIdea: async () => ({ status: "created", ideaId: "n2", domainId: "d1", classification: "NOVELTY", decision: { ...(decision() as object), node_data: null } as never, points: 10, focus: null, fieldName: "Physics", domainName: "Waves" }) });
     const nt = data(await got(handleIdeaCreate(post("/ideas", { type: "LIST", question: "Noble gases", listItems: ["He", "Ne"] }), noTitle.deps)));
     const stored = encodeIdeaContent({ type: "LIST", prompt: "Noble gases", items: ["He", "Ne"] });
-    check("created with no synthesised title: the question's own preview; a new domain says so", nt.title === displayQuestion(stored.questionType, stored.question) && nt.line === "Opened a new domain, Waves, in Physics.");
+    check("created with no synthesised title: the question's own preview; a new domain says so", nt.title === displayQuestion(stored.questionType, stored.question) && nt.line === "Opened a new topic, Waves, in Physics.");
     const err = await got(handleIdeaCreate(post("/ideas", { type: "SHORT", question: "Q", answer: "A" }), fakes({ submitIdea: async () => ({ status: "error", message: "The embedding service didn't answer. Nothing was saved." }) }).deps));
     check("a model hiccup: 500 with submitIdea's own line (nothing written)", isFail(err, "server") && err.json.error === "The embedding service didn't answer. Nothing was saved.");
     const noField = await got(handleIdeaCreate(post("/ideas", { type: "SHORT", question: "Q", answer: "A" }), fakes({ submitIdea: async () => Promise.reject(new Error("Create a Field before adding ideas — there is nowhere to file this yet.")) }).deps));
@@ -4030,12 +4030,12 @@ function wiring() {
 
   section("the web formulas the app mirrors");
   const page = code("src/app/review/page.tsx");
-  check("the Review hub: due is isDue(idea.dueDate, now) over the tree; the quest is questTargetOf(dayOpenQty, reviews, totalDue); the soonest not due", /\.filter\(\(idea\) => isDue\(idea\.dueDate, now\)\)/.test(page) && /const quest = \{ done: day\.reviews, target: questTargetOf\(day\.dayOpenQty, day\.reviews, totalDue\) \};/.test(page) && /const nextDate = notYetDue\[0\]\?\.idea\.dueDate \?\? null;/.test(page) && /after\(\(\) => recordDayOpen\(userId, totalDue, now\)\);/.test(page));
+  check("the Review hub: due is isDue(idea.dueDate, now) over the tree; the quest is questTargetOf(dayOpenQty, reviews, totalDue); the soonest not due", /: isDue\(idea\.dueDate, now\)\)\)/.test(page) && /const dueFields: WorkspaceField\[\] = askable\(false\)/.test(page) && /const quest = \{ done: day\.reviews, target: questTargetOf\(day\.dayOpenQty, day\.reviews, totalDue\) \};/.test(page) && /const nextDate = notYetDue\[0\]\?\.idea\.dueDate \?\? null;/.test(page) && /after\(\(\) => recordDayOpen\(userId, totalDue, now\)\);/.test(page));
   check("the Review hub's card: a MULTI's prompt is its atomicPrompt, the preview displayQuestion; variants by pickCardWording", /prompt: idea\.questionType === "MULTI" \? idea\.atomicPrompt\?\.trim\(\) \|\| null : null,/.test(page) && /preview: displayQuestion\(idea\.questionType, idea\.question\),/.test(page) && /pickCardWording\(c, variants\.get\(c\.id\), displayQuestion\)/.test(page));
   const ws = code("src/components/workspace/WorkspaceView.tsx");
   // Re-pinned 2026-12-27 (second brain): sessions of 15 on both sides; the web leaves out what was answered this visit.
-  check("the runner's order: newRun sessionOrder(cardsIn(fields, scope), `${today}:${scope}`), its first 15 unanswered, started with ALL_FIELDS", /const queue = sessionOrder\(cardsIn\(fields, scope\), `\$\{today\}:\$\{scope\}`\)\s*\.filter\(\(c\) => !seen\.has\(c\.id\)\)\s*\.slice\(0, SESSION_CARDS\);/.test(ws) && /newRun\(fields, ALL_FIELDS, today, quest\)/.test(ws) && /export const ALL_FIELDS = "ALL";/.test(read("src/components/workspace/SessionSummary.tsx")) && RUN_ALL_FIELDS === "ALL");
-  check("the runner's checked answer: reviewCard({ ideaId, answerKey, userAnswer, combo: streak }), then queueAfterAnswer", /reviewCard\(\{ ideaId: card\.id, answerKey: key, userAnswer, combo: streak \}\)/.test(ws) && /queueAfterAnswer\(cur\.queue, results, card, result, cur\.boss != null\)/.test(ws));
+  check("the runner's order: newRun sessionOrder(cardsIn(fields, scope), `${today}:${scope}`), its first 15 unanswered, started with ALL_FIELDS", /const due = sessionOrder\(cardsIn\(s\.fields, scope\), `\$\{s\.today\}:\$\{scope\}`\)\.filter\(isDueStill\(s\)\);/.test(ws) && /newRun\(stock, ALL_FIELDS\)/.test(ws) && SESSION_CARDS === 15 && lineOf(Array.from({ length: 20 }, (_, i) => ({ id: `c${i}` }) as RunCard), []).queue.length === 15 && /export const ALL_FIELDS = "ALL";/.test(read("src/components/workspace/SessionSummary.tsx")) && RUN_ALL_FIELDS === "ALL");
+  check("the runner's checked answer: reviewCard({ ideaId, answerKey, userAnswer, combo: streak }), then lineAfter", /reviewCard\(\{ ideaId: card\.id, answerKey: key, userAnswer, combo: streak \}\)/.test(ws) && /lineAfter\(cur, marks, card, \{ correct: result\.correct, level, boss: cur\.boss != null \}\)/.test(ws));
   const sc = code("src/components/workspace/SessionCard.tsx");
   check("the card's question: a MULTI's prompt or 'Choose the correct answer'; a FORMULA's preview in MathText; options parsed, strings only, then drawn in optionsShown's order (the phone keeps the stored one)", /return card\.prompt \?\? "Choose the correct answer";/.test(sc) && /return <MathText text=\{card\.preview\} \/>;/.test(sc) && /parsed\.filter\(\(o\): o is string => typeof o === "string"\)/.test(sc) && /optionsShown\(multiOptionsOf\(card\), card\.id, today\)/.test(sc) && !/shuffle|seededOrder|Math\.random/.test(sc) && !/optionsShown/.test(code("src/lib/mobile-api.ts")));
   const fa = code("src/components/workspace/FormatAnswer.tsx");

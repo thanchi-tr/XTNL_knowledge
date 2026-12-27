@@ -17,8 +17,9 @@ import { SessionComplete } from "@/components/workspace/SessionComplete";
 import { ALL_FIELDS, SessionSummary } from "@/components/workspace/SessionSummary";
 import { RoadmapFocus } from "@/components/workspace/RoadmapFocus";
 import { HubMore } from "@/components/workspace/HubMore";
+import { recallAfter } from "@/lib/recall-score";
 import type { StudyFocus } from "@/lib/roadmap-study";
-import { queueAfterAnswer, queueAfterOverride, queueAfterRating, questNow, type CardResult, type Mark, type RunCard } from "@/components/workspace/review-model";
+import { lineAfter, markOf, questNow, sessionFirstTry, type CardResult, type Mark, type RunLine } from "@/components/workspace/review-model";
 import type { SelfGrade } from "@/components/workspace/grade-outbox";
 import { TYPED_KEY, setFlag, useFlag } from "@/components/workspace/review-prefs";
 import type { ReviewFixtureData } from "./fixtures";
@@ -111,14 +112,15 @@ function start(state: FixtureState): { index: number; answered: number; phase: "
   }
 }
 
-const marksOf = (results: readonly CardResult[]): Mark[] => results.map((r, i) => ({ cardId: r.card.id, correct: r.result.correct, key: `fx:${i}` }));
+const marksOf = (results: readonly CardResult[]): Mark[] => results.map((r, i) => markOf(r.card, r.result.correct, `fx:${i}`));
 
 /** Reveal and rate, live against canned answers: front (card 1), back (card 2, long, two notes), undo (card 1 just rated). */
 function RecallFixtures({ state, data }: { state: "front" | "back" | "undo"; data: ReviewFixtureData }) {
   const typed = useFlag(TYPED_KEY);
   const at = state === "front" ? 0 : 1;
-  const [run, setRun] = useState<{ queue: RunCard[]; index: number; marks: Mark[]; phase: RunPhase; undo: SelfGrade | null }>({
-    queue: data.recall.cards,
+  const [run, setRun] = useState<{ line: RunLine; before: RunLine | null; index: number; marks: Mark[]; phase: RunPhase; undo: SelfGrade | null }>({
+    line: { queue: data.recall.cards, spares: [], waiting: [] },
+    before: null,
     index: at,
     marks: at ? [{ cardId: data.recall.cards[0].id, correct: true, key: "fx:0" }] : [],
     phase: { kind: state === "back" ? "back" : "ask" },
@@ -127,7 +129,7 @@ function RecallFixtures({ state, data }: { state: "front" | "back" | "undo"; dat
   const backs = new Map(data.recall.backs.map((b) => [b.ideaId, b]));
   return (
     <ReviewRunner
-      queue={run.queue}
+      {...run.line}
       index={run.index}
       marks={run.marks}
       results={[]}
@@ -145,17 +147,17 @@ function RecallFixtures({ state, data }: { state: "front" | "back" | "undo"; dat
         onShow: () => setRun((r) => ({ ...r, phase: { kind: "back" } })),
         onRate: (self) =>
           setRun((r) => {
-            const card = r.queue[r.index];
-            const marks = [...r.marks, { cardId: card.id, correct: self === "got", key: `fx:${r.index}` }];
-            const queue = queueAfterRating(r.queue, marks, card, self === "got");
-            return r.index + 1 >= queue.length ? { ...r, marks, queue, undo: null, phase: { kind: "saving" } } : { queue, marks, index: r.index + 1, undo: self, phase: { kind: "ask" } };
+            const card = r.line.queue[r.index];
+            const marks = [...r.marks, markOf(card, self === "got", `fx:${r.index}`)];
+            const line = lineAfter(r.line, marks, card, { correct: self === "got" });
+            const next = { line, before: r.line, marks };
+            return r.index + 1 >= line.queue.length ? { ...r, ...next, undo: null, phase: { kind: "saving" } } : { ...next, index: r.index + 1, undo: self, phase: { kind: "ask" } };
           }),
         undo: run.undo,
         onUndo: () =>
           setRun((r) => {
             const i = r.marks.length - 1;
-            const m = r.marks[i];
-            return { queue: m.correct ? r.queue : queueAfterOverride(r.queue, i, m.cardId), marks: r.marks.slice(0, i), index: i, undo: null, phase: { kind: "back" } };
+            return { line: r.before ?? r.line, before: null, marks: r.marks.slice(0, i), index: i, undo: null, phase: { kind: "back" } };
           }),
         waiting: 0,
       }}
@@ -197,6 +199,8 @@ export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureSt
               quest={empty ? { done: 17, target: 15 } : data.questStart}
               dueCount={empty ? 0 : selected === ALL_FIELDS ? 17 : selected === "Statistics" ? 8 : 5}
               totalDue={empty ? 0 : 17}
+              retryCount={empty ? 0 : 2}
+              recall={data.recallStart}
               fields={[
                 { id: "fx-stat", name: "Statistics", due: 8 },
                 { id: "fx-econ", name: "Economics", due: 5 },
@@ -241,6 +245,7 @@ export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureSt
           marks={marksOf(shown)}
           waiting={0}
           merged={state === "boss-won" ? [] : [data.seal]}
+          recall={recallAfter(data.recallStart, sessionFirstTry(marksOf(shown)))}
           questBefore={questNow(data.questStart, [])}
           questAfter={questNow(data.questStart, shown)}
           startedAt={Date.parse("2026-10-01T08:34:00+10:00")}
@@ -253,6 +258,8 @@ export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureSt
           boss={state === "boss-won" ? <BossResult resolution={data.bossVictory} fieldId={data.boss.fieldId} onChoose={choose} /> : undefined}
           nextCount={state === "boss-won" ? 0 : 2}
           onNext={() => window.location.assign("/dev/style/review?state=front")}
+          retryCount={state === "boss-won" ? 0 : 1}
+          onRetry={() => window.location.assign("/dev/style/review?state=front")}
           onBackToReview={() => window.location.assign("/dev/style/review?state=hub")}
         />
       </>
@@ -260,17 +267,24 @@ export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureSt
   }
 
   const boss = state === "boss" ? data.boss : null;
-  // The queue as the live run builds it (review-model queueAfterAnswer): a miss is asked again at the end, never in an
-  // encounter. So 'question' reads "Card 4 of 6", 'miss' queues card 6 again, 'retry' asks it ("Retry 1 of 1").
-  const queue = results.reduce<RunCard[]>((q, r, i) => queueAfterAnswer(q, results.slice(0, i + 1), r.card, r.result, boss != null), [...data.cards]);
+  // 'miss', 'retry' and 'relearned' show card 6 queued again; past the script the live rule runs (review-model
+  // lineAfter), where six cards leave a late miss no gap, so it waits for the recap.
+  const marks = marksOf(results);
+  const line = results
+    .slice(s.answered)
+    .reduce<RunLine>(
+      (l, r, i) => lineAfter(l, marks.slice(0, s.answered + i + 1), r.card, { correct: r.result.correct, boss: boss != null }),
+      { queue: s.answered >= 6 ? data.queue : data.cards, spares: [], waiting: [] }
+    );
+  const { queue } = line;
   const combo = results.reduce((c, r) => (r.result.correct ? c + 1 : 0), 0);
   return (
     <>
       <Nav state={state} />
       <ReviewRunner
-        queue={queue}
+        {...line}
         index={index}
-        marks={marksOf(results)}
+        marks={marks}
         results={results}
         phase={phase}
         today={TODAY}

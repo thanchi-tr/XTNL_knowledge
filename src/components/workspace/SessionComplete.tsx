@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * The recap: what was recalled, then "Next 15" and Back to Today; everything
- * else is quiet below, and the per-answer receipt opens on a tap.
+ * The recap: what was recalled, the day's score, then "Next 15", "Retry 2 now"
+ * and Back to Today; everything else is quiet below. How each idea's level
+ * moved and the per-answer receipt open on a tap.
  *
  * The quest ring closes to CLEARED here (the T1 "quest cleared" fires here,
  * not on the next Today visit); What moved (the run's merged Seals, levels, MP minted, the day kept). The
@@ -27,6 +28,7 @@ import { LIFE_TZ, type DayKey } from "@/lib/life-day";
 import { medallionMaterial } from "@/lib/materials";
 import { play } from "@/lib/motion";
 import { sessionFactsOf } from "@/lib/review-facts";
+import { recallTodayLine, type RecallScore } from "@/lib/recall-score";
 import { FocusMode } from "@/components/shell/FocusMode";
 import { Amount } from "@/components/ui/Amount";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -35,10 +37,13 @@ import { CurrencyGlyph, Icon } from "@/components/ui/Icon";
 import { PromiseRing } from "@/components/ui/PromiseRing";
 import { SectionHeader } from "@/components/ui/Tabs";
 import { cx } from "@/components/ui/cx";
-import { formatAmount, formatMultiplier, formatNumber } from "@/components/ui/format";
+import { formatAmount, formatMultiplier } from "@/components/ui/format";
 import {
   backTomorrowOf,
+  headlineOf,
+  ideaMovesOf,
   levelRowsOf,
+  movesLineOf,
   receiptOf,
   levelsRestoredOf,
   recapLineOf,
@@ -50,6 +55,7 @@ import {
   type QuestView,
 } from "./review-model";
 import { waitingLine } from "./grade-outbox";
+import { RecallLine } from "./RecallLine";
 
 interface Props {
   results: readonly CardResult[];
@@ -59,6 +65,8 @@ interface Props {
   waiting: number;
   /** T2s merged into the run (celebrate.ts closeRun). */
   merged: readonly CelebrationEvent[];
+  /** The day's score with this session in it; null when it couldn't be read. */
+  recall: RecallScore | null;
   questBefore: QuestView;
   questAfter: QuestView;
   startedAt: number;
@@ -76,8 +84,14 @@ interface Props {
   /** Cards the next session would ask, from what this page holds (0: none, or an encounter). */
   nextCount: number;
   onNext: () => void;
+  /** Missed cards that can be retried now, by choice (0 in an encounter). */
+  retryCount: number;
+  onRetry: () => void;
   onBackToReview: () => void;
 }
+
+/** Points with a true minus and no plus. */
+const points = (n: number) => formatAmount(n, { sign: "none" });
 
 function clock(ms: number): string {
   return new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: LIFE_TZ });
@@ -88,6 +102,7 @@ export function SessionComplete({
   marks,
   waiting,
   merged,
+  recall,
   questBefore,
   questAfter,
   startedAt,
@@ -100,6 +115,8 @@ export function SessionComplete({
   boss,
   nextCount,
   onNext,
+  retryCount,
+  onRetry,
   onBackToReview,
 }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -113,6 +130,8 @@ export function SessionComplete({
   const recapLine = recapLineOf(tally);
   const levels = levelRowsOf(results, merged);
   const restored = levelsRestoredOf(results);
+  const moves = ideaMovesOf(results, today);
+  const movesLine = movesLineOf(moves);
   const clearedNow = questAfter.cleared && !questBefore.cleared;
   const minutes = Math.max(1, Math.round((endedAt - startedAt) / 60_000));
 
@@ -145,10 +164,13 @@ export function SessionComplete({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const headline = clearedNow ? "Quest cleared" : `${tally.firstTry} of ${tally.cards} recalled`;
+  // The day's only session says its count once, as the day's.
+  const wholeDay = recall && tally.cards > 0 && recall.today.cards === tally.cards && recall.today.right === tally.firstTry ? recallTodayLine(recall) : null;
+  const headline = clearedNow ? "Quest cleared" : (wholeDay ?? headlineOf(tally));
   const dueLine = remainingDue > 0 ? ` ${remainingDue} more can wait.` : upcoming ? ` Next: ${upcoming.count} ${upcoming.label}.` : " Nothing else is due today.";
   const yieldColumn = receipt.yieldAll == null && receipt.rows.some((r) => r.yield != null);
   const bonuses = receipt.rows.filter((r) => r.masteryBonus > 0);
+  const share = receipt.rows.find((r) => r.share < 1)?.share;
 
   return (
     <div className="rv-recap" ref={rootRef} data-review-session="">
@@ -164,12 +186,9 @@ export function SessionComplete({
 
       <section className="rv-rc-hero" data-reveal="" aria-labelledby="rv-rc-h">
         <h1 id="rv-rc-h">{headline}</h1>
-        {clearedNow && (
-          <p>
-            {tally.firstTry} of {tally.cards} recalled.
-          </p>
-        )}
-        {recapLine && <p data-recap-relearned="">{recapLine}</p>}
+        {clearedNow && !wholeDay && <p>{headlineOf(tally)}.</p>}
+        {recapLine && tally.cards > 0 && <p data-recap-relearned="">{recapLine}</p>}
+        <RecallLine recall={recall} monthOnly={wholeDay !== null && !clearedNow} />
         <p>{dueLine.trim()}</p>
         {waiting > 0 && <p role="status">{waitingLine(waiting)}</p>}
       </section>
@@ -179,6 +198,14 @@ export function SessionComplete({
           <Button variant="primary" size="lg" block onClick={onNext}>
             Next {nextCount}
           </Button>
+        )}
+        {retryCount > 0 && (
+          <>
+            <Button variant="secondary" size="lg" block onClick={onRetry}>
+              Retry {retryCount} now
+            </Button>
+            <p>{retryCount === 1 ? "If not, it comes back tomorrow." : "If not, they come back tomorrow."}</p>
+          </>
         )}
         <Button href="/today" variant={nextCount > 0 ? "secondary" : "primary"} size="lg" block>
           Back to Today
@@ -293,6 +320,25 @@ export function SessionComplete({
         </>
       )}
 
+      {movesLine && (
+        <details className="rv-more" data-reveal="">
+          <summary>
+            {movesLine}
+            <Icon name="chev" size={16} />
+          </summary>
+          {moves.map((m) => (
+            <Link key={m.id} className="rv-idea" href={`/library/${m.id}`} data-move={m.move}>
+              <div style={{ minWidth: 0 }}>
+                <b title={m.title}>{m.title}</b>
+                {m.ask && <span className="rv-ask">{m.ask}</span>}
+                <span className="t-meta">{m.line}</span>
+              </div>
+              <Icon name="chev" className="ink-2" size={16} />
+            </Link>
+          ))}
+        </details>
+      )}
+
       {facts.length > 0 && (
         <>
           <SectionHeader title="True facts" />
@@ -320,6 +366,7 @@ export function SessionComplete({
               <Link key={b.id} className="rv-idea" href={`/library/${b.id}`}>
                 <div style={{ minWidth: 0 }}>
                   <b title={b.title}>{b.title}</b>
+                  {b.ask && <span className="rv-ask">{b.ask}</span>}
                   <span className="t-meta">{b.line}</span>
                 </div>
                 <Icon name="chev" className="ink-2" size={16} />
@@ -337,6 +384,7 @@ export function SessionComplete({
               <Link key={b.id} className="rv-idea" href={`/library/${b.id}`}>
                 <div style={{ minWidth: 0 }}>
                   <b title={b.title}>{b.title}</b>
+                  {b.ask && <span className="rv-ask">{b.ask}</span>}
                   <span className="t-meta">{b.line}</span>
                 </div>
                 <Icon name="chev" className="ink-2" size={16} />
@@ -349,7 +397,7 @@ export function SessionComplete({
       <details className="rv-more" data-reveal="">
         <summary>
           <CurrencyGlyph kind="pts" />
-          {formatNumber(receipt.total)} review points
+          {points(receipt.total)} review points
           <Icon name="chev" size={16} />
         </summary>
         <table className="rv-rtab" style={{ marginTop: 8 }}>
@@ -369,7 +417,7 @@ export function SessionComplete({
                 <td>{r.base != null ? r.base.toFixed(2) : "—"}</td>
                 <td>{r.combo != null ? formatMultiplier(r.combo) : "miss"}</td>
                 {yieldColumn && <td>{r.yield != null ? formatMultiplier(r.yield) : "—"}</td>}
-                <td>{formatNumber(r.paid)}</td>
+                <td>{points(r.net)}</td>
               </tr>
             ))}
           </tbody>
@@ -379,7 +427,7 @@ export function SessionComplete({
                 Total
                 {receipt.yieldAll != null && Math.abs(receipt.yieldAll - 1) > 1e-9 ? ` · yield ${formatMultiplier(receipt.yieldAll)} on all` : ""}
               </td>
-              <td>{formatNumber(receipt.total)}</td>
+              <td>{points(receipt.total)}</td>
             </tr>
           </tfoot>
         </table>
@@ -388,6 +436,14 @@ export function SessionComplete({
             {r.title}: paid includes the {formatAmount(r.masteryBonus)} mastery bonus.
           </p>
         ))}
+        {receipt.rows
+          .filter((r) => r.refunded > 0 || r.taken > 0)
+          .map((r) => (
+            <p key={r.id} className="rc-note">
+              {r.title}: {r.taken > 0 ? `${formatAmount(-r.taken)} with the level it lost.` : `includes ${formatAmount(r.refunded)} given back with its levels.`}
+            </p>
+          ))}
+        {share != null && <p className="rc-note">After a miss an idea pays {formatMultiplier(share)} until its spacing has grown back.</p>}
         <p className="rc-note">
           Nothing here is random: the same answers always pay the same. Life XP: 0, because reviews pay review points.
           {receipt.rounding ? " Rows are rounded to 0.1; the total is their exact sum." : ""}

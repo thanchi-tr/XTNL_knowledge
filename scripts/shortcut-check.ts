@@ -262,7 +262,7 @@ console.log("\n── (c) Every shortcut handled; no old binding left");
   const enter = STANDARD_KEYS.find((k) => k.keys === "Enter");
   check(
     "STANDARD_KEYS: Enter says it starts a review on Review when nothing is focused (WorkspaceView's hub listener)",
-    !!enter && /on Review, with nothing focused and cards due, it starts a review/.test(enter.label) && /if \(mode !== "hub" \|\| totalDue === 0\) return;/.test(workspace) && /if \(e\.key !== "Enter"/.test(workspace) && /a !== document\.body && a\.id !== "main"/.test(workspace),
+    !!enter && /on Review, with nothing focused and cards due, it starts a review/.test(enter.label) && /if \(mode !== "hub" \|\| \(totalDue === 0 && retries\.length === 0\)\) return;/.test(workspace) && /if \(e\.key !== "Enter"/.test(workspace) && /a !== document\.body && a\.id !== "main"/.test(workspace),
     enter?.label ?? "no Enter"
   );
   const undo = STANDARD_KEYS.find((k) => k.keys === "Ctrl+Z");

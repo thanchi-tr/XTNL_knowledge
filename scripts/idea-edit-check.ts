@@ -142,14 +142,21 @@ check("capitals: kept while the format stays, dropped when it changes", caseSens
   check(
     "write: after the response the card is embedded and titled again, only while it still reads that way",
     /if \(reworded\) \{[\s\S]*after\(async \(\) => \{[\s\S]*AND question = \$\{question\} AND answer = \$\{answer\}`[\s\S]*refillNodeDataLater\(existing\.id,/.test(edit) &&
-      /const unchanged = \{ id: ideaId, title: null, question: stored\.question, answer: stored\.answer \};/.test(actions)
+      /const unchanged = \{ id: ideaId, title: opts\.label \?\? null, atomicPrompt: null, question: stored\.question, answer: stored\.answer \};/.test(actions)
   );
   check(
     "write: a note's card is titled again without a premise, and its question is never replaced",
     /const fromNote = existing\.corePremise \? 0 : await prisma\.taskTemplate\.count/.test(edit) &&
-      /refillNodeDataLater\(existing\.id, existing\.domain\.field\.name, contentText, \{ question, answer \}, fromNote > 0\);/.test(edit) &&
-      /corePremise: fromNote \? null : node\.corePremise,/.test(actions) &&
+      /refillNodeDataLater\(existing\.id, existing\.domain\.field\.name, contentText, \{ questionType, question, answer \}, \{ fromNote: fromNote > 0, label \}\);/.test(edit) &&
+      /corePremise: opts\.fromNote \? null : node\.corePremise,/.test(actions) &&
       !/cardFrontOf/.test(actions.slice(actions.indexOf("function refillNodeDataLater"), actions.indexOf("async function goalTopicDomainsOf")))
+  );
+  check(
+    "write: a typed label is 2 to 4 words or nothing is written, and one that is sent outlives new words",
+    /const wrongLabel = typeof input\.label === "string" \? labelProblem\(input\.label\) : null;/.test(edit) &&
+      edit.indexOf("wrongLabel") < edit.indexOf("prisma.idea.update(") &&
+      edit.indexOf("title: null") > 0 && edit.indexOf("title: null") < edit.indexOf("...(label ? { title: label } : {})") &&
+      /const title = opts\.label \?\? labelFor\(/.test(actions)
   );
   check("write: no points, no ledger row, no dedup", !/recordActivity|recordIdeaCreated|totalPoints|analyzeCandidate|recalculateLeveling/.test(edit));
   const form = read("src/components/AddIdeaForm.tsx");
@@ -170,7 +177,7 @@ check("capitals: kept while the format stays, dropped when it changes", caseSens
   );
   check(
     "editor: sends the wordings only when they changed (variantsEdit against the stored list and the edited prompt)",
-    /variantsEdit\(state\.variants, stored \?\? \[\], promptOfContent\(content\)\)/.test(detail) && /editIdea\(\{ ideaId: idea\.id, content, \.\.\.\(wordings \? \{ variants: wordings \} : \{\}\) \}\)/.test(detail)
+    /variantsEdit\(state\.variants, stored \?\? \[\], promptOfContent\(content\)\)/.test(detail) && /editIdea\(\{ ideaId: idea\.id, content, collectionLabel: collection, \.\.\.\(labelSent \? \{ label \} : \{\}\), \.\.\.\(wordings \? \{ variants: wordings \} : \{\}\) \}\)/.test(detail)
   );
   check(
     "write: sent wordings replace the stored ones after the idea is written, cleaned against the edited question, fail soft",

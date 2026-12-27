@@ -33,7 +33,7 @@ export function MomentArt({ ev, size = 44 }: { ev: CelebrationEvent; size?: numb
 }
 
 const KIND_LABEL: Partial<Record<CelebrationKind, string>> = {
-  "domain-level": "Domain level",
+  "domain-level": "Topic level",
   "field-level": "Field level",
   "track-level": "Track level",
   "character-level": "Character level",

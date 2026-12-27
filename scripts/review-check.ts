@@ -63,12 +63,14 @@ import {
   reviewMarkOf,
   sessionFactsOf,
   shortDay,
+  strikeText,
   trueFactOf,
   type FactInput,
   type HistoryEntry,
   type SessionCardFact,
 } from "../src/lib/review-facts";
 import { questOf } from "../src/lib/today-board";
+import { QUEST_CARDS_FROM, REVIEWS_SQL, firstTryOf, recallAfter, recallMonthLine, recallScoreOf, recallTodayLine, reviewsOn, type RecallRow } from "../src/lib/recall-score";
 import {
   BOSS_BOON_CLAIM_HOURS,
   boonClaimUntil,
@@ -85,6 +87,15 @@ import { honestyProblem, makeEvent, type CelebrationEvent } from "../src/lib/cel
 import {
   CHAIN_MAX,
   bossView,
+  headlineOf,
+  ideaMovesOf,
+  leftToRetry,
+  lineAfter,
+  lineOf,
+  movesLineOf,
+  newCardsOf,
+  sessionFirstTry,
+  comebackOf,
   cardTitle,
   celebrationRoute,
   comboView,
@@ -102,12 +113,9 @@ import {
   answeredOf,
   gotLineOf,
   notYetLineOf,
-  notYetReturns,
   optionsShown,
   overrideLineOf,
   questShown,
-  queueAfterOverride,
-  queueAfterRating,
   readyOf,
   sessionOrder,
   sessionTallyOf,
@@ -261,8 +269,13 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const cleared = trueFactOf({ ...base, levelBefore: 9, levelAfter: 10, history: h([["2026-08-01", "pass"], ["2026-09-19", "miss"]]) });
   check("facts: a pass after a miss is 'First recall after a miss' and names the miss's day", cleared.kind === "clean-after-miss" && cleared.detail.startsWith("The miss on 19 Sep is cleared") && cleared.clearedMissDay === "2026-09-19", cleared.detail);
 
-  const rescued = trueFactOf({ ...base, overdueDays: 3, history: h([["2026-08-01", "pass"]]) });
-  check("facts: an overdue card recalled is 'Rescued, 3 days overdue'", rescued.kind === "rescued" && rescued.headline === "Rescued, 3 days overdue" && rescued.detail.startsWith("Recalled after 61 days"), rescued.detail);
+  const late = trueFactOf({ ...base, overdueDays: 3, history: h([["2026-08-01", "pass"]]) });
+  check("facts: a late card recalled is 'Remembered, 3 days late'", late.kind === "late" && late.headline === "Remembered, 3 days late" && late.detail.startsWith("Recalled after 61 days"), late.detail);
+  const lateHeld = trueFactOf({ ...base, levelAfter: 6, rise: "late", overdueDays: 40, intervalDays: 14, history: h([["2026-08-01", "pass"]]) });
+  check("facts: a late card whose level only came back says the level held", lateHeld.kind === "late" && lateHeld.headline === "Remembered, 40 days late. Level held" && lateHeld.detail === "Level 6 · recalled after 61 days · next review in 14 days", JSON.stringify(lateHeld));
+  check("facts: with the days unknown it doesn't make one up", trueFactOf({ ...base, levelAfter: 6, rise: "late" }).headline === "Remembered late. Level held");
+  const recover = trueFactOf({ ...base, levelAfter: 6, rise: "recover", intervalDays: 9, history: h([["2026-08-01", "pass"], ["2026-09-19", "miss"]]) });
+  check("facts: a clean recall while the spacing grows back says so", recover.kind === "recover" && recover.headline === "Right again. Its spacing is growing back" && recover.detail === "Level 6 held · next review in 9 days", JSON.stringify(recover));
 
   const mastered = trueFactOf({ ...base, levelBefore: 11, levelAfter: 12, mastered: true, intervalDays: 160, history: h([["2026-06-01", "pass"]]) });
   check("facts: mastery wins over everything else", mastered.kind === "mastered" && mastered.headline === `Mastered · level ${MASTERY_LEVEL} of ${MASTERY_LEVEL}`, mastered.headline);
@@ -282,11 +295,11 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   // 2026-10-14 (one lapse a day): a miss is "Not yet"; when it comes back is the runner's line (review-model
   // missLineOf, scripts/spacing-check.ts), so the fact says only what the day's lapse changed.
   const strike = trueFactOf({ ...base, correct: false, intervalDays: 1, miss: { kind: "strike", strike: 1, limit: 3 } });
-  check("facts: a strike waits and says what is (not) taken", strike.headline === "Not yet" && strike.detail === "Strike 1 of 3 · nothing else is taken", strike.detail);
-  const eased = trueFactOf({ ...base, correct: false, intervalDays: 1, miss: { kind: "strike", strike: 1, limit: 2, ease: { before: 1, after: 0.85 } } });
-  check("facts: the day's lapse says how it tightened the spacing", eased.detail === "Strike 1 of 2 · spacing 1.00× → 0.85× · nothing else is taken", eased.detail);
+  check("facts: a strike waits and says what the next misses would cost", strike.headline === "Not yet" && strike.detail === "Missed once. Miss it 2 more times in a row and it drops to level 5", strike.detail);
+  const last = trueFactOf({ ...base, correct: false, intervalDays: 1, miss: { kind: "strike", strike: 1, limit: 2 } });
+  check("facts: one miss from a drop says so in plain words; level 1 has nothing to lose", last.detail === "Missed once. Miss it again next time and it drops to level 5" && strikeText(1, 2, 1) === "Missed once. It stays at level 1", last.detail);
   const degraded = trueFactOf({ ...base, correct: false, miss: { kind: "degraded", levelBefore: 6, levelAfter: 5 } });
-  check("facts: a degradation says exactly what it costs", degraded.kind === "degraded" && degraded.headline === "Not yet" && degraded.detail.includes("Level 6 → 5") && degraded.detail.includes("gives back the 3.4 points that level earned"), degraded.detail);
+  check("facts: a degradation says exactly what it costs", degraded.kind === "degraded" && degraded.headline === "Not yet" && degraded.detail.startsWith("Dropped from level 6 to 5.") && degraded.detail.includes("gives back the 3.4 points that level earned"), degraded.detail);
   const shielded = trueFactOf({ ...base, correct: false, miss: { kind: "shielded", skillName: "Ward of Patience", level: 6 } });
   check("facts: a ward save is a held beat, naming the ward", shielded.kind === "shielded" && shielded.detail.includes("Ward of Patience held level 6"));
   check("facts: deterministic (same history, same sentence)", eq(trueFactOf({ ...base, history: h([["2026-08-28", "pass"]]) }), trueFactOf({ ...base, history: h([["2026-08-28", "pass"]]) })));
@@ -363,6 +376,33 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   check("quest: 'about N minutes' at twenty seconds a card", minutesFor(17) === 6 && minutesFor(1) === 1 && minutesFor(0) === 1);
 }
 
+// ── 4b. The day's score and the quest's distinct cards (review-rework-2026-12-28.md section 3) ──
+{
+  const row = (id: string, day: string, sourceId: string, detail: string | null): RecallRow => ({ id, day, source: "REVIEW", sourceId, occurredAt: new Date(Number(id) || 0), detail, dedupeKey: null });
+  const over = (id: string, day: string, of: string): RecallRow => ({ id, day, source: "ADJUST", sourceId: "x", occurredAt: new Date(9), detail: null, dedupeKey: `review-override:${of}` });
+  const rows = [
+    row("1", "2026-12-28", "a", "advanced · L4"),
+    row("2", "2026-12-28", "b", "strike · L6"),
+    row("3", "2026-12-28", "b", "advanced · L6"),
+    row("4", "2026-12-28", "c", "strike · L2"),
+    row("5", "2026-12-28", "c", "advanced · L3"),
+    over("6", "2026-12-28", "4"),
+    row("7", "2026-12-27", "a", "strike · L4"),
+  ];
+  const byDay = firstTryOf(rows);
+  check("score: a card's first answer of the day decides; a right retry doesn't, an 'I was right' does", eq(byDay.get("2026-12-28"), { right: 2, cards: 3 }) && eq(byDay.get("2026-12-27"), { right: 0, cards: 1 }), JSON.stringify([...byDay]));
+  const s = recallScoreOf(rows, "2026-12-28");
+  check("score: 'Recall today 2 of 3'; the 30 days stay unsaid under 30 first answers", recallTodayLine(s) === "Recall today 2 of 3" && recallMonthLine(s) === null);
+  const many = recallScoreOf(Array.from({ length: 50 }, (_, i) => row(`m${i}`, "2026-12-20", `c${i}`, i < 44 ? "advanced · L4" : "strike · L4")), "2026-12-28");
+  check("score: 'Last 30 days 88%, aim 90%'; no line for a day with no answer", recallMonthLine(many) === "Last 30 days 88%, aim 90%" && recallTodayLine(many) === null);
+  check("score: a session's answers move both figures with no read", eq(recallAfter(s, { right: 1, cards: 2 }).today, { right: 3, cards: 5 }));
+  const per = [{ sourceId: "a", answers: 1 }, { sourceId: "b", answers: 3 }];
+  check("quest: distinct cards from the day the rule began, answers before it (a settled day is never judged again)", reviewsOn(QUEST_CARDS_FROM, per) === 2 && reviewsOn("2026-12-27", per) === 4 && REVIEWS_SQL.includes(QUEST_CARDS_FROM));
+  const readers = ["src/lib/tasks.ts", "src/lib/settlement.ts"].map((f) => /Prisma\.raw\(REVIEWS_SQL\)/.test(code(read(f))));
+  const counts = ["src/lib/momentum-server.ts", "src/app/review/review-data.ts"].map((f) => /reviewsOn\(/.test(code(read(f))));
+  check("quest: every reader counts by the one rule", [...readers, ...counts].every(Boolean));
+}
+
 // ── 5. Bosses ────────────────────────────────────────────────────────────
 {
   let agree = true;
@@ -424,14 +464,23 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const credited = results.reduce((s, r) => s + (r.result.outcome.outcome === "advanced" ? r.result.outcome.pointsAwarded : 0), 0);
   const rc = receiptOf(results);
   check("receipt: the session total is exactly what was credited", rc.total === credited && tallyOf(results).pts === credited);
-  check("receipt: a miss pays 0.0 and says so", rc.rows.filter((r) => !r.correct).every((r) => r.paid === 0 && r.combo === null));
+  check("receipt: a miss pays 0.0 and says so", rc.rows.filter((r) => !r.correct).every((r) => r.net === 0 && r.combo === null));
   check("receipt: one yield on every paid card is printed once", rc.yieldAll === 1.2);
+  // A lost level takes points and restored levels give them back: the total is the net, below zero when it is.
+  const missed = results.find((r) => !r.result.correct)!;
+  const passed = results.find((r) => r.result.outcome.outcome === "advanced")!;
+  const drop: CardResult = { ...missed, result: { ...missed.result, outcome: { outcome: "degraded", previousLevel: 6, newLevel: 5, pointsTaken: 3.4, nextCombo: 0, nextDue: missed.result.outcome.nextDue } } };
+  const back: CardResult = { ...passed, result: { ...passed.result, outcome: { ...passed.result.outcome, pointsRefunded: 5 } as CardResult["result"]["outcome"] } };
+  check("receipt: the net counts what a lost level took and what restored levels gave back", receiptOf([drop]).total === -3.4 && tallyOf([drop]).pts === -3.4 && Math.abs(receiptOf([back]).total - receiptOf([passed]).total - 5) < 1e-9 && receiptOf([back, drop]).total === tallyOf([back, drop]).pts);
+  const moves = ideaMovesOf(results, "2026-10-01");
+  check("recap: 'n ideas went up, n held' from first level to last, one row an idea", moves.length === new Set(results.map((r) => r.card.id)).size && movesLineOf([...ideaMovesOf([drop], "2026-10-01"), ...ideaMovesOf([passed], "2026-10-01")]) === "1 idea went up, 1 went down" && ideaMovesOf([drop], "2026-10-01")[0].line.startsWith("Level 6 to 5 · back ") && movesLineOf([]) === null, movesLineOf(moves) ?? "");
+  check("recap: the line counts its three groups", movesLineOf([...Array<{ move: "up" }>(12).fill({ move: "up" }), { move: "held" }, { move: "held" }, { move: "down" }]) === "12 ideas went up, 2 held, 1 went down");
   let formulas = true;
   for (const r of results) {
     const o = r.result.outcome;
     if (o.outcome !== "advanced") continue;
     const f = formulaOf(o.payout);
-    const product = o.payout.base * o.payout.comboMultiplier * o.payout.yieldMultiplier + o.payout.masteryBonus;
+    const product = o.payout.base * o.payout.comboMultiplier * o.payout.yieldMultiplier * o.payout.share + o.payout.masteryBonus;
     if (!f.endsWith(`= ${o.payout.total.toFixed(2)}`) || Math.abs(product - o.pointsAwarded) > 1e-9) formulas = false;
   }
   check("result: every printed formula ends in the exact amount paid", formulas);
@@ -440,9 +489,10 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const t = tallyOf(results);
   check("tally: best combo and correct count (a retry is an answer; a relearned card is not a first-try recall)", t.correct === 6 && t.bestCombo === 5 && t.answered === 7 && t.cards === 6 && t.firstTry === 5 && t.relearned === 1 && t.notYet === 0, JSON.stringify(t));
   check("segments: answered on/miss, current outlined", eq(segmentsOf(results.slice(0, 2), 5, 2), ["on", "on", "cur", "off", "off"]) && segmentsOf(results, 7, 7)[5] === "miss" && segmentsOf(results, 7, 7)[6] === "on");
-  check("quest in the runner: the server's figure wins once there is one", questNow({ done: 9, target: 15 }, []).done === 9 && questNow({ done: 9, target: 15 }, results).done === 16 && questNow({ done: 9, target: 15 }, results).cleared);
+  check("quest in the runner: the server's figure wins once there is one (the retried card counted once)", questNow({ done: 9, target: 15 }, []).done === 9 && questNow({ done: 9, target: 15 }, results).done === 15 && questNow({ done: 9, target: 15 }, results).cleared);
   check("recap: a Seal L3 returned covers its level row; without one the plain fact shows", levelRowsOf(results, [fx.seal]).every((r) => !r.key.startsWith("domain:fx-prob")) && levelRowsOf(results, []).some((r) => r.key === "domain:fx-prob"));
-  check("recap: a multiple choice is named by its question", cardTitle(fx.cards[3]).startsWith("A fair coin") && cardTitle(fx.cards[0]) === fx.cards[0].preview);
+  check("recap: a card is named by its label; without one a multiple choice by its question, the rest by their preview", cardTitle(fx.cards[0]) === "Fair die average" && cardTitle(fx.cards[3]).startsWith("A fair coin") && cardTitle(fx.cards[1]) === fx.cards[1].preview);
+  check("recap: a row named by its label carries the question on its quiet line", ideaMovesOf(results, "2026-10-01").every((m) => m.ask === (fx.cards.find((c) => c.id === m.id)?.label ? fx.cards.find((c) => c.id === m.id)?.preview : undefined)));
   check("recap: session facts read the run's own results", sessionCardFacts(results).length === results.length);
   check("fixtures: the fixture Seal passes the honesty rule", honestyProblem(fx.seal) === null, String(honestyProblem(fx.seal)));
 
@@ -486,7 +536,7 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   check("srs: mastery is minted in the same transaction (fraction always, lump on mastery)", /ops\.push\(mintReviewFractionOp\(/.test(apply) && /ops\.push\(mintIdeaMasteryOp\(/.test(apply));
   // after() callbacks run once the answer is sent; their awaits are not on the answer's path.
   const beforeWrite = apply.slice(0, apply.indexOf("await prisma.$transaction(ops)")).replace(/after\(async \(\) => \{[\s\S]*?\n {2}\}\);/g, "");
-  check("srs: one read wave before the write (the Idea+Domain+Field join and progression, together)", (beforeWrite.match(/await /g) ?? []).length === 1 && /Promise\.all\(\[\s*readReviewIdea\(ideaId\)/.test(beforeWrite) && /relationLoadStrategy: "join"/.test(srs) && !/domain\.findUniqueOrThrow/.test(srs));
+  check("srs: one read wave before the write, bar one count on the answer that masters a card (the Idea+Domain+Field join and progression, together)", (beforeWrite.replace("mastered && (await prisma.masteryLedgerEntry.count(", "").match(/await /g) ?? []).length === 1 && /Promise\.all\(\[\s*readReviewIdea\(ideaId\)/.test(beforeWrite) && /relationLoadStrategy: "join"/.test(srs) && !/domain\.findUniqueOrThrow/.test(srs));
   const action = code(read("src/app/actions/review.ts"));
   const submit = action.slice(action.indexOf("export async function submitReview"));
   const toApply = submit.slice(0, submit.indexOf("await applyReviewResult("));
@@ -513,7 +563,7 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     "override: the miss is read from the idea's own latest REVIEW row (xp 0, its outcome and level), never from the client",
     /source: "REVIEW", sourceId: ideaId \}, orderBy: \{ occurredAt: "desc" \}/.test(undo) && /r\.xp === 0 \? \/\^\(strike\|degraded\|shielded\|retry\) · L\(\\d\+\)\//.test(undo)
   );
-  check("override: once per miss (an ADJUST row keyed review-override:<row>)", /dedupeKey: `review-override:\$\{row\.id\}`/.test(undo) && /isDuplicateActivity\(err\)\) return \{ ok: false, error: "Already counted as right\." \}/.test(undo));
+  check("override: once per miss (an ADJUST row keyed review-override:<row>); again only if its pass never landed", /dedupeKey: `review-override:\$\{row\.id\}`/.test(undo) && /if \(!isDuplicateActivity\(err\)\) throw err;/.test(undo) && /return passed > 0 \? \{ ok: false, error: "Already counted as right\." \} : \{ ok: true, levelBefore \};/.test(undo));
   check("override: a degradation is undone: its level and the points it took come back", /ops\.push\(prisma\.idea\.update\(\{ where: \{ id: ideaId \}, data: \{ level: levelBefore \} \}\)\)/.test(undo) && /const refund = levelLossPoints\(levelBefore\);/.test(undo));
   const over = action.slice(action.indexOf("export async function overrideReview"));
   check("override: the action takes the miss back first, then records the answer as a pass", over.indexOf("undoMissCore(userId, input.ideaId, now)") > 0 && over.indexOf("undoMissCore(") < over.indexOf("applyReviewResult(idea.id, true, now, combo"));
@@ -754,13 +804,24 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const c = fx.recall.cards[0];
   const m = (correct: boolean, i: number, cardId = c.id): Mark => ({ cardId, correct, key: `k${i}` });
   const misses = Array.from({ length: SESSION_RETURNS_MAX + 1 }, (_, i) => m(false, i));
-  check("rating: Not yet brings the card back at the end, up to three times; Got it never", queueAfterRating([c], misses.slice(0, 1), c, false).length === 2 && queueAfterRating([c], misses, c, false).length === 1 && queueAfterRating([c], [m(true, 0)], c, true).length === 1);
-  check("rating: the button says which ('Again at the end', then 'Back tomorrow')", notYetReturns([], c.id) && notYetReturns(misses.slice(0, 2), c.id) && !notYetReturns(misses.slice(0, 3), c.id) && notYetLineOf(true) === "Again at the end" && notYetLineOf(false) === "Back tomorrow");
-  const twoCards = [c, fx.recall.cards[1]];
-  check("undo: taking a Not yet back takes its return out of the queue", eq(queueAfterOverride(queueAfterRating(twoCards, [m(false, 0)], c, false), 0, c.id), twoCards));
+  const others = Array.from({ length: 8 }, (_, i) => ({ ...c, id: `o${i}` }));
+  const after = (marks: Mark[], correct: boolean) => lineAfter(lineOf([c, ...others], []), marks, c, { correct }).queue.length - 9;
+  check("rating: Not yet brings the card back at the end, up to three times; Got it never", after(misses.slice(0, 1), false) === 1 && after(misses, false) === 0 && after([m(true, 0)], true) === 0);
+  const wide = lineOf([c, ...others], []);
+  check("rating: the button says which ('Again at the end', 'Retry at the end' with no gap for it, then 'Back tomorrow')", comebackOf(wide, [], c.id) === "again" && comebackOf(wide, misses.slice(0, 2), c.id) === "again" && comebackOf(wide, misses.slice(0, 3), c.id) === "tomorrow" && comebackOf(lineOf([c], []), [], c.id) === "later" && notYetLineOf("again") === "Again at the end" && notYetLineOf("later") === "Retry at the end" && notYetLineOf("tomorrow") === "Back tomorrow");
+  const ws = code(read("src/components/workspace/WorkspaceView.tsx"));
+  check("undo: taking a Not yet back restores the line from before it, spares included", /\.\.\.\(cur\.before\?\.key === m\.key \? cur\.before\.line : \{\}\), before: null/.test(ws));
+  check("retry: what a run leaves unasked can be asked again today, on every way out (recap, hub, another page)", (ws.match(/leaveRetries\(today, (r|runRef\.current)\);/g) ?? []).length === 3 && leftToRetry({ ...lineAfter(lineOf([c], []), [m(false, 0)], c, { correct: false }), marks: [m(false, 0)] }).length === 1);
+  check("retry: the recap offers it as a choice, and says the cards otherwise come back tomorrow", /Retry \{retryCount\} now/.test(read("src/components/workspace/SessionComplete.tsx")) && /they come back tomorrow/.test(read("src/components/workspace/SessionComplete.tsx")));
   const t = sessionTallyOf([], [m(true, 0, "x"), m(false, 1, "y"), m(true, 2, "y"), { ...m(true, 3, "z"), unsure: true }]);
   check("recap: the counts read the marks, so a rating still saving is counted; one saved before is not claimed", t.cards === 2 && t.firstTry === 1 && t.relearned === 1 && t.notYet === 0);
-  check("quest: never behind the cards answered here", questShown({ done: 3, target: 15 }, [], [m(true, 0), m(true, 1)]).done === 5 && answeredOf([m(true, 0)])[0].card.id === c.id);
+  check("quest: never behind the cards answered here", questShown({ done: 3, target: 15 }, [], [m(true, 0), m(true, 1, "y")]).done === 5 && answeredOf([m(true, 0)])[0].card.id === c.id);
+
+  const redo = [m(false, 0), { ...m(true, 1), retry: true }];
+  check("quest: a card counts once, however often it is asked; a retry of an earlier miss adds none", newCardsOf(redo) === 1 && newCardsOf(redo.slice(1)) === 0 && questShown({ done: 3, target: 15 }, [], redo).done === 4);
+  const redone = sessionTallyOf([], redo.slice(1));
+  check("recap: a session of retries reads as relearned, never as first tries", redone.cards === 0 && headlineOf(redone) === "1 of 1 relearned" && headlineOf(t) === "1 of 2 recalled" && eq(sessionFirstTry(redo), { right: 0, cards: 1 }));
+  check("outbox: a rating goes out with the time it was given", /at: g\.at/.test(hook));
 
   // Multiple choice: the same options, in the day's own order.
   const opts = ["a", "b", "c", "d", "e"];
@@ -797,7 +858,7 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   check("return: a Not yet that may cost a level or spend a ward gives a day only when both agree", again === null || again === low);
   const fell = idea({ level: 1, dueDate: at("2026-10-20") });
   const keys = [3, 2].map((l) => forgetDedupeKey(fell.id, fell.dueDate, l));
-  check("return: levels the nightly job took come back first, as the write gives them back", returnsOf(fell, keys, now, rules).gotDay === dayKeyOf(passPlanOf({ ...fell, level: 3 }, now, 1, 0).dueDate));
+  check("return: levels the nightly job took come back first and rise no further, as the write gives them back", returnsOf(fell, keys, now, rules).gotDay === dayKeyOf(passPlanOf({ ...fell, level: 3 }, now, 1, 0, true).dueDate));
   check("return: its words", gotLineOf("2026-12-28", null, "2026-12-27") === "Back tomorrow" && gotLineOf("2027-01-08", null, "2026-12-27") === "Back Fri 8 Jan" && gotLineOf(null, 18, "2026-12-27") === "In about 3 weeks" && gotLineOf(null, 12, "2026-12-27") === "In about 12 days" && gotLineOf(null, null, "2026-12-27") === null && gotLineOf("2028-02-01", null, "2026-12-27") === "Back 1 Feb 2028");
 
   // What a rating pays, and what the server refuses.
@@ -807,7 +868,7 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   check("self: Got it pays the level's base at your yield with combo x1.00", p.comboMultiplier === 1 && Math.abs(p.total - p.base * 1.2) < 1e-9 && /const paidCombo = input\.self \? 0 : combo;/.test(submit) && /applyReviewResult\(idea\.id, passed, now, paidCombo,/.test(submit));
   check("self: neither rating moves the combo (it comes back as it was sent)", /const nextCombo = input\.self \? combo : outcome\.nextCombo;/.test(submit) && /next: nextCombo,/.test(submit));
   check("self: the rating replaces the verdict and nothing else, and is refused for a multiple choice before any write", /const passed = input\.self \? input\.self === "got" : correct;/.test(submit) && submit.indexOf('throw new Error("Choose an option.")') > 0 && submit.indexOf('throw new Error("Choose an option.")') < submit.indexOf("applyReviewResult("));
-  check("due: a card that is neither due nor waiting for today's retry is refused before any write", /if \(!isDue\(idea\.dueDate, now\) && !retryToday\) throw new NotDueError\(idea\.id\);/.test(submit) && submit.indexOf("NotDueError(") < submit.indexOf("applyReviewResult("));
+  check("due: a card that is neither due nor waiting for today's retry is refused before any write", /if \(!isDue\(idea\.dueDate, now\) && !\(idea\.cycleMissed && lapsedJustNow\(idea, now\)\)\) throw new NotDueError\(idea\.id\);/.test(submit) && submit.indexOf("NotDueError(") < submit.indexOf("applyReviewResult("));
   const rc = action.slice(action.indexOf("export async function reviewCard"));
   check("reviewCard: always guards the due date, keys a rating 'self:<uuid>', and names what a repeat found", /guardDue: true/.test(rc) && /self \? `self:\$\{input\.answerKey\}` : input\.answerKey/.test(rc) && /code: "not-due"/.test(rc) && /code: "gone"/.test(rc) && (rc.match(/await savedReply\(\)/g) ?? []).length === 3 && /code: "unavailable"/.test(rc));
   const lb = action.slice(action.indexOf("export async function loadBacks"), action.indexOf("export type ReviewCardReply"));

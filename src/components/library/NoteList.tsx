@@ -1,17 +1,18 @@
 "use client";
 
 /**
- * Thoughts kept as notes: a row each (its words, what happens to it next, and the one thing it needs from you), the
+ * Thoughts kept as notes: a row each (its label, its words, what happens to it next, and the one thing it needs from you), the
  * newest few first and the rest behind "Show all". The Library's search shows the matching ones, and /library?view=notes
  * every one.
  *
- *   NoteAction    [Make a card] (makeCardFromNote) or [Add an answer] (/add?draft=<id>); nothing for a link or a few words
+ *   NoteAction    [Make a card] (makeCardFromNote) or [Add an answer] (/add?draft=<id>); nothing for a link or a single word
  *   needsYou      whether a note waits for that tap: a question always, a statement only when it hasn't filed itself
  */
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { makeCardFromNote } from "@/app/actions/notes";
 import { NOTE_FILING_LIVE, noteStateLine, planNote } from "@/lib/note-card";
+import { noteLabelOf } from "@/lib/idea-label";
 import { snippetOf } from "@/lib/brain-search";
 import { foldText } from "@/lib/fold-text";
 import { Button } from "@/components/ui/Button";
@@ -23,8 +24,13 @@ const FILES_WITHIN_MS = 24 * 3_600_000;
 
 export function needsYou(note: BrainNote, now: number): boolean {
   const plan = planNote(note.text);
-  if (plan.kind === "card") return !NOTE_FILING_LIVE || now - note.createdAt > FILES_WITHIN_MS;
+  if (plan.kind === "card") return !NOTE_FILING_LIVE || note.stuck === true || now - note.createdAt > FILES_WITHIN_MS;
   return plan.why === "question";
+}
+
+/** What a note is in a mixed list: on its way to a card, or just kept. */
+export function noteKindWords(note: BrainNote): string {
+  return NOTE_FILING_LIVE && !note.stuck && planNote(note.text).kind === "card" ? "Waiting to become a card" : "Note";
 }
 
 type Made = { kind: "card" | "attached"; ideaId: string };
@@ -64,8 +70,8 @@ export function NoteAction({ note, variant = "quiet" }: { note: BrainNote; varia
       </p>
     );
   }
-  if (plan.kind === "wait") {
-    return plan.why === "question" ? (
+  if (plan.kind === "wait" || note.stuck) {
+    return note.stuck || (plan.kind === "wait" && plan.why === "question") ? (
       <Button variant={variant} href={`/add?draft=${encodeURIComponent(note.id)}`}>
         Add an answer
       </Button>
@@ -90,10 +96,12 @@ function NoteRow({ note, now, words }: { note: BrainNote; now: number; words: re
   const top = foldText(note.text.slice(0, 120));
   const snippet = words.some((w) => !top.includes(w)) ? snippetOf(note.text, words.filter((w) => !top.includes(w))) : null;
   const when = whenWords(note.createdAt, now);
+  const label = noteLabelOf(note.text);
   return (
     <li className="br-note">
       <Link href={`/library/${note.id}`} prefetch={false} className="br-row">
-        <span className="br-t br-t3">{note.text}</span>
+        {label && <span className="br-t">{label}</span>}
+        <span className={label ? "br-ask br-t3" : "br-t br-t3"}>{note.text}</span>
         {snippet && <Snippet parts={snippet} />}
         <span className="t-meta">
           {when.charAt(0).toUpperCase() + when.slice(1)} · {noteStateLine(note.text)}

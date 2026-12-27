@@ -6,14 +6,17 @@
  *   DueToday      "3 due today" and Start (/review?view=run), or one quiet line when nothing is due
  *   Recent        the newest thoughts and cards, merged; a note that waits for you carries its one action
  *   Connected     one pair of your own cards that read close: Link them, or Not related (kept on this device)
- *   Topics        the Fields as plain rows: name, how many ideas, how many due
+ *   Fields        plain rows: name, how many due, how many ideas, its level
+ *   Collections   the same for Book, Actionable and Proposal: a tap lists its ideas
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { linkIdeas, loadConnections, type Connection } from "@/app/actions/brain";
 import { Button } from "@/components/ui/Button";
-import { NoteAction, needsYou } from "./NoteList";
-import { ideaHeadline, nextDayWords, plural, recentOf, whenWords, type BrainNote, type LibraryField, type LibraryIdea } from "./library-model";
+import { NoteAction, needsYou, noteKindWords } from "./NoteList";
+import { noteLabelOf } from "@/lib/idea-label";
+import type { CollectionSummary } from "./field-model";
+import { COLLECTION_NAME, askLine, ideaHeadline, levelText, nextDayWords, plural, recentOf, whenWords, type BrainNote, type LibraryField, type LibraryIdea } from "./library-model";
 
 export function DueToday({ due, nextAt, now }: { due: number; nextAt: number | null; now: number }) {
   if (due === 0) return <p className="br-nodue">Nothing due.{nextAt !== null && ` Next: ${nextDayWords(nextAt, now)}`}</p>;
@@ -30,12 +33,12 @@ export function DueToday({ due, nextAt, now }: { due: number; nextAt: number | n
 }
 
 /** With no Field at all a note has nowhere to file itself, so it would wait without a word: say so, with the way on. */
-export function FirstTopic() {
+export function FirstField() {
   return (
-    <section className="br-due" aria-label="Your first topic">
-      <p className="br-nodue">Notes turn into cards once you have a topic to file them under.</p>
+    <section className="br-due" aria-label="Your first field">
+      <p className="br-nodue">Notes turn into cards once you have a field to file them under.</p>
       <Button variant="primary" size="lg" href="/structure">
-        Add a topic
+        Add a field
       </Button>
     </section>
   );
@@ -53,12 +56,15 @@ export function Recent({ notes, ideas, now, onAllNotes }: { notes: readonly Brai
       <ul className="br-list">
         {items.map((it) => {
           const id = it.kind === "note" ? it.note.id : it.idea.id;
+          const label = it.kind === "note" ? noteLabelOf(it.note.text) : ideaHeadline(it.idea);
+          const under = it.kind === "note" ? label && it.note.text : askLine(it.idea);
           return (
             <li key={id} className="br-item">
               <Link href={`/library/${id}`} prefetch={false} className="br-row">
-                <span className="br-t">{it.kind === "note" ? it.note.text : ideaHeadline(it.idea)}</span>
+                <span className="br-t">{label ?? (it.kind === "note" && it.note.text)}</span>
+                {under && <span className="br-ask">{under}</span>}
                 <span className="t-meta">
-                  {it.kind === "note" ? "Note" : it.idea.fieldName}, {whenWords(it.at, now)}
+                  {it.kind === "note" ? noteKindWords(it.note) : it.idea.fieldName}, {whenWords(it.at, now)}
                 </span>
               </Link>
               {it.kind === "note" && needsYou(it.note, now) && <NoteAction note={it.note} />}
@@ -170,6 +176,7 @@ export function ConnectionView({
           <li key={i.id}>
             <Link href={`/library/${i.id}`} prefetch={false}>
               {i.title}
+              {i.ask && <span className="br-ask">{i.ask}</span>}
             </Link>
           </li>
         ))}
@@ -199,20 +206,20 @@ export function ConnectionView({
   );
 }
 
-// ─── Topics ─────────────────────────────────────────────────────────────────
+// ─── Fields ─────────────────────────────────────────────────────────────────
 
-const TOPICS_CAP = 8;
+const FIELDS_CAP = 8;
 
-/** A tap opens the topic's pop-up (FieldSheet): its level and record, "Filter the list" and "Open the Field". */
-export function Topics({ fields, counts, onOpen }: { fields: readonly LibraryField[]; counts: ReadonlyMap<string, { ideas: number; due: number }>; onOpen: (id: string) => void }) {
+/** A tap opens the Field's pop-up (FieldSheet): its level and record, "Filter the list" and "Open the Field". */
+export function Fields({ fields, counts, onOpen }: { fields: readonly LibraryField[]; counts: ReadonlyMap<string, { ideas: number; due: number }>; onOpen: (id: string) => void }) {
   const [all, setAll] = useState(false);
   if (fields.length === 0) return null;
   // One more than the cap is shown rather than hidden behind a button of the same height.
-  const shown = all || fields.length <= TOPICS_CAP + 1 ? fields : fields.slice(0, TOPICS_CAP);
+  const shown = all || fields.length <= FIELDS_CAP + 1 ? fields : fields.slice(0, FIELDS_CAP);
   return (
-    <section className="br-sec" aria-labelledby="br-topics">
-      <h2 className="br-h" id="br-topics">
-        Topics
+    <section className="br-sec" aria-labelledby="br-fields">
+      <h2 className="br-h" id="br-fields">
+        Fields
       </h2>
       <ul className="br-list">
         {shown.map((f) => {
@@ -224,6 +231,7 @@ export function Topics({ fields, counts, onOpen }: { fields: readonly LibraryFie
                 <span className="t-meta num">
                   {c.due > 0 && <b>{c.due.toLocaleString("en-GB")} due</b>}
                   <span>{plural(c.ideas, "idea")}</span>
+                  <span>{levelText(f.level)}</span>
                 </span>
               </button>
             </li>
@@ -232,9 +240,35 @@ export function Topics({ fields, counts, onOpen }: { fields: readonly LibraryFie
       </ul>
       {shown.length < fields.length && (
         <Button variant="quiet" className="br-more" onClick={() => setAll(true)}>
-          All {fields.length} topics
+          All {fields.length} fields
         </Button>
       )}
+    </section>
+  );
+}
+
+/** Only the collections that hold an idea. */
+export function Collections({ rows, onOpen }: { rows: readonly CollectionSummary[]; onOpen: (label: CollectionSummary["label"]) => void }) {
+  const held = rows.filter((c) => c.ideas > 0);
+  if (held.length === 0) return null;
+  return (
+    <section className="br-sec" aria-labelledby="br-collections">
+      <h2 className="br-h" id="br-collections">
+        Collections
+      </h2>
+      <ul className="br-list">
+        {held.map((c) => (
+          <li key={c.label}>
+            <button type="button" className="br-topic" onClick={() => onOpen(c.label)}>
+              <span>{COLLECTION_NAME[c.label]}</span>
+              <span className="t-meta num">
+                <span>{plural(c.ideas, "idea")}</span>
+                <span>{levelText(c.level)}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

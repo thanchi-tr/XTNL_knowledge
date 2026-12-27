@@ -47,7 +47,10 @@ export interface ReviewEffects {
 
 export interface RecentIdea {
   id: string;
+  /** The label (idea-label.ts). */
   title: string;
+  /** Its question, on the quiet line under it. */
+  ask?: string;
   domainName: string;
   /** Revision 5, lane 9 (contracts ruling 67): the Domain carries the Gemini mark. */
   domainGeminiNamed?: boolean;
@@ -135,6 +138,7 @@ export function RecentIdeas({ ideas }: { ideas: RecentIdea[] }) {
           <Link key={i.id} className="rv-idea" href={`/library/${i.id}`}>
             <div style={{ minWidth: 0 }}>
               <b title={i.title}>{i.title}</b>
+              {i.ask && i.ask !== i.title && <span className="rv-ask">{i.ask}</span>}
               <span className="t-meta">
                 {i.domainGeminiNamed ? <DomainName name={i.domainName} geminiNamed /> : <span>{i.domainName}</span>}
                 <span>{i.nextLabel}</span>

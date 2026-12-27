@@ -507,7 +507,7 @@ console.log("\n── §5 Copy and wiring");
   check("rules: no promise of a knee reconcile (deferred)", !/KNEE_RECONCILE_TOLERANCE/.test(rules) && /that drift is not\s+corrected yet/.test(rules));
   check(
     "rules: the pre-launch Full day no longer offers 'the queue clear' (decision 7: the day-open target, up to the cap)",
-    !/queue\s+clear/.test(rules) && /as many reviews as the\s+day opened with due, up to \{QUEST_CAP\}; nothing due counts as met/.test(rules)
+    !/queue\s+clear/.test(rules) && /as many cards answered as the\s+day opened with due, up to \{QUEST_CAP\}; nothing due counts as met/.test(rules)
   );
   check(
     "rules: 'Changing a must' names only weakenings an action makes (no 'sending it back to the Inbox')",

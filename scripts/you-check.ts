@@ -474,8 +474,8 @@ function scoresOf(v: (a: string, i: number) => number): AttributeScores {
       !/Attribute/.test(traitsOn + traitsOff)
   );
   check(
-    "traits (P2): the plot is named 'Trait radar'; with nothing yet, 'Traits grow from every Domain you work…'",
-    /aria-label="Trait radar\. Top three: /.test(traitsOn) && traitsOff.includes("Traits grow from every Domain you work. Review an idea and the first one appears.") && radarHtml({ launched: true, contributes: false }, []).includes("Traits grow from every Domain you work and from life tracks.")
+    "traits (P2): the plot is named 'Trait radar'; with nothing yet, 'Traits grow from every Topic you work…'",
+    /aria-label="Trait radar\. Top three: /.test(traitsOn) && traitsOff.includes("Traits grow from every Topic you work. Review an idea and the first one appears.") && radarHtml({ launched: true, contributes: false }, []).includes("Traits grow from every Topic you work and from life tracks.")
   );
   // Blueprint P28 (D24b): the radar reads the traits at condition, so while an attribute is below 100% one quiet line
   // says so inside the card; while condition decay is off (no conditions, so no line) the card is exactly as before.

@@ -103,6 +103,7 @@ import { prisma } from "./prisma";
 import { cached, invalidate } from "./cache";
 import { activityData, isDuplicateActivity } from "./activity";
 import { addDays, dateColumn, dayKeyOf, dayStartOf, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
+import { REVIEWS_SQL } from "./recall-score";
 import {
   DUTY_REHEARSAL_PORT,
   SETTLE_CHUNK_DAYS,
@@ -476,7 +477,7 @@ export async function readSettlementState(
       SELECT "day",
              COUNT(*)::int AS "n",
              SUM(CASE WHEN "countsForStreak" THEN 1 WHEN "source" = 'UNDO' THEN -1 ELSE 0 END)::int AS "units",
-             (COUNT(*) FILTER (WHERE "source" = 'REVIEW'))::int AS "reviews",
+             (${Prisma.raw(REVIEWS_SQL)} FILTER (WHERE "source" = 'REVIEW'))::int AS "reviews",
              (COUNT(*) FILTER (WHERE "source" = 'IDEA_CREATE'))::int AS "ideas",
              (COUNT(*) FILTER (WHERE "source" = 'DAY_OPEN'))::int AS "dayOpens",
              (MAX("qty") FILTER (WHERE "source" = 'DAY_OPEN'))::float8 AS "dayOpenQty"

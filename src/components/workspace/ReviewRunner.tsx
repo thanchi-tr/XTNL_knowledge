@@ -15,7 +15,7 @@
  * run and calls the server. This component owns the keyboard, the Escape
  * layer, the focus and the sounds (src/lib/celebrate.ts):
  *   correct   T0 mark (a pluck and its sentence).
- *   miss      "Not yet": the answer is shown and the card comes back at the end of the session (review-model missLineOf).
+ *   miss      "Not yet": the answer is shown, and when the card comes back (review-model missLineOf).
  *   first deed of the day   T1 chime "Today kept" (the Day ledger's own beat lives on Today).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -35,7 +35,7 @@ import { RATE_SEEN_KEY, setFlag, useFlag } from "./review-prefs";
 import { RecallCard } from "./RecallCard";
 import { ResultPanel } from "./ResultPanel";
 import { SessionCard, multiOptionsOf, type CardPhase } from "./SessionCard";
-import { answeredOf, bossView, encounterTallyOf, keptStreakOf, missLineOf, missesOf, notYetReturns, optionsShown, progressOf, type CardResult, type Mark, type RunCard } from "./review-model";
+import { bossView, comebackOf, encounterTallyOf, keptStreakOf, missLineOf, optionsShown, progressOf, wentTo, type CardResult, type Mark, type RunLine } from "./review-model";
 
 export type RunPhase =
   | { kind: "ask" }
@@ -72,8 +72,7 @@ export interface RecallWiring {
   waiting: number;
 }
 
-interface Props {
-  queue: readonly RunCard[];
+interface Props extends RunLine {
   index: number;
   /** One per position asked, at once; `results` holds the server's replies. */
   marks: readonly Mark[];
@@ -112,6 +111,8 @@ const ARM_MS = 220;
 
 export function ReviewRunner({
   queue,
+  spares,
+  waiting,
   index,
   marks,
   results,
@@ -135,9 +136,10 @@ export function ReviewRunner({
   const rateSeen = useFlag(RATE_SEEN_KEY, true);
 
   const result = phase.kind === "answered" ? phase.result : null;
-  // A miss: the parent has already queued the card again at the end when it returns (review-model queueAfterAnswer).
-  const returns = result != null && !result.correct && card != null && queue.slice(index + 1).some((c) => c.id === card.id);
-  const missLine = result && !result.correct ? missLineOf({ returns, boss: boss != null }) : null;
+  const line = { queue, spares, waiting };
+  // A miss: the parent has already put the card where it goes (review-model lineAfter).
+  const went = result && !result.correct && card ? wentTo(line, index, card.id) : null;
+  const missLine = went ? missLineOf({ back: went, boss: boss != null }) : null;
   // Enter moves on only once armed (220 ms after the result), so the key that answered cannot also skip it.
   const [armedFor, setArmedFor] = useState<SubmitReviewResult | null>(null);
   const armed = result != null && armedFor === result;
@@ -180,7 +182,7 @@ export function ReviewRunner({
         text: `${result.trueFact.headline}. ${formatAmount(result.outcome.pointsAwarded)} review points, ${card.domainName}.`,
       });
     } else {
-      announce(`Not yet. The answer is ${result.expected}. ${returns ? "It comes back at the end of this session" : "It comes back tomorrow"}. ${result.trueFact.detail}.`);
+      announce(`Not yet. The answer is ${result.expected}. ${went === "again" ? "It comes back at the end of this session" : went === "later" ? "You can retry it at the end" : "It comes back tomorrow"}. ${result.trueFact.detail}.`);
     }
     return () => window.clearTimeout(armT);
     // Once per result: everything else is read from the result itself.
@@ -257,7 +259,6 @@ export function ReviewRunner({
   // "Card 7 of 12 · 2 to retry", or "Retry 1 of 2" while a missed card is asked again.
   const progress = progressOf(queue, index);
   const count = progress.retrying ? progress.label : progress.label.replace(/^Card | · .*$/g, "");
-  const answered = answeredOf(marks);
 
   return (
     <>
@@ -309,8 +310,8 @@ export function ReviewRunner({
               back={back}
               backFailed={recall.failed}
               showing={showing}
-              again={missesOf(answered, card.id) > 0}
-              returns={notYetReturns(marks, card.id)}
+              again={card.retry === true}
+              comeback={comebackOf(line, marks, card.id)}
               firstTime={!rateSeen}
               onShow={show}
               onRate={rate}

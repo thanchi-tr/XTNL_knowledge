@@ -121,7 +121,7 @@ check("the runner's combo label pays what it prints at the fatigued ceiling (×1
 const srs = readCode("src/lib/srs.ts");
 check(
   "MP's combo bonus reads the run, never the ceiling: comboMasteryBonus(combo) takes no cap, and srs.ts mints it from the answer's combo",
-  comboMasteryBonus.length === 1 && /const fractionMultiplier = modifiers\.masteryMultiplier \* comboMasteryBonus\(combo\);/.test(srs)
+  comboMasteryBonus.length === 1 && /const fractionMultiplier = modifiers\.masteryMultiplier \* comboMasteryBonus\(combo\) \* share;/.test(srs)
 );
 
 // ══ §3 the trigger ══════════════════════════════════════════════════════════
@@ -351,7 +351,7 @@ void (async () => {
   const page = src("src/app/review/page.tsx");
   check(
     "the Review hub publishes it only while in force: the page passes `fatigue` only then (today's answers, the row in effect from the progression it read)",
-    /const fatigue: FatigueSummary \| null = fatigueOn\(today\) \? \{ answers: day\.reviews, until: fatiguedOf\(progression\.debuffs, now\)\?\.until \?\? null \} : null;/.test(page) &&
+    /const fatigue: FatigueSummary \| null = fatigueOn\(today\) \? \{ answers: day\.answers, until: fatiguedOf\(progression\.debuffs, now\)\?\.until \?\? null \} : null;/.test(page) &&
       /\{\.\.\.\(fatigue \? \{ fatigue \} : \{\}\)\}/.test(page)
   );
   const view = src("src/components/workspace/WorkspaceView.tsx");
