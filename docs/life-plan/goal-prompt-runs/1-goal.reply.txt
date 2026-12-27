@@ -1,0 +1,26 @@
+STATUS: OK
+THEME: Business and career
+FAMILY: KNOW
+EXECUTION: YES; managing a fund requires real time decision making under pressure
+MUST DO: Value companies using discounted cash flow models, Construct a diversified equity portfolio, Assess macroeconomic indicators for asset allocation, Pitch an investment thesis to stakeholders, Manage portfolio risk using hedging instruments
+ASSUMED: United States market; equity long short strategy; no CFA required for initial learning
+FINISH: Pitch a complete long short investment thesis; evaluated by a simulated fund investment committee; with a written report and a ten minute oral presentation judged on analytical rigor and risk management
+SOURCES: MEMORY; none
+SIZE: 2100 h
+STAGES
+S1: Master financial statement analysis and accounting principles; 90 h; so far 90 h; uses none
+S2: Apply corporate valuation methods using discounted cash flow models; 90 h; so far 180 h; uses S1 accounting analysis to project future free cash flows
+S3: Analyze macroeconomic indicators and monetary policy; 90 h; so far 270 h; uses none
+S4: Conduct industry analysis and competitive positioning research; 90 h; so far 360 h; uses S2 valuation to identify undervalued sectors
+S5: Evaluate business models and management quality; 90 h; so far 450 h; uses S4 industry analysis to assess competitive advantages
+S6: Build financial models for earnings forecasting; 90 h; so far 540 h; uses S2 valuation and S1 statements to project future performance
+S7: Construct equity long short investment theses; 90 h; so far 630 h; uses S6 financial models to identify mispriced securities
+S8: Assess portfolio risk and factor exposures; 90 h; so far 720 h; uses S7 investment theses to measure systematic risk
+S9: Implement portfolio construction and sizing techniques; 90 h; so far 810 h; uses S8 risk assessment to allocate capital efficiently
+S10: Utilize derivatives and hedging instruments for risk management; 90 h; so far 900 h; uses S8 risk assessment to protect portfolio downside
+S11: Master trading execution and liquidity management; 90 h; so far 990 h; uses S9 portfolio construction for trade ordering
+S12: Evaluate behavioral finance and market psychology; 90 h; so far 1080 h; uses S3 macroeconomic context to interpret market sentiment
+REST: S13: Design quantitative screening strategies for idea generation; S14: Analyze distressed debt and credit instruments; S15: Navigate regulatory compliance and fund legal structures; S16: Establish operational infrastructure and prime broker relationships; S17: Develop investor relations and fundraising pitches; S18: Perform attribution analysis on portfolio performance; S19: Execute stress testing and scenario analysis; S20: Simulate a live fund investment committee defense; 930 h
+TIME: 2100 h / 7 = 300 weeks; no deadline; NO DEADLINE
+LATER: High frequency trading execution; Distressed asset restructuring; Venture capital investing; Private equity buyout modeling; Real estate fund management; Commodity trading strategies; Crypto asset management; Global macro currency trading
+NEXT: run the STAGE prompt on S1. If SOURCES is MEMORY, run the RESEARCH prompt first for a checked plan.

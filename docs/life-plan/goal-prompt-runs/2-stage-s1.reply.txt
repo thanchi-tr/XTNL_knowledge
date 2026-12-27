@@ -1,0 +1,63 @@
+PLANNING: S1; Master financial statement analysis and accounting principles; 90 h; 6 milestones
+SKIPPED: shares, index funds, spreadsheet basics
+LADDER
+M1: Record basic financial transactions; uses none
+M2: Prepare balance sheet and income statement; uses M1 journal entry recording
+M3: Prepare statement of cash flows; uses M2 balance sheet preparation
+M4: Analyze financial ratios and performance; uses M3 cash flow preparation
+M5: Adjust for accounting quality and earnings management; uses M4 financial ratio analysis
+M6: Forecast financial statements for valuation; uses M2 income statement preparation
+MILESTONE M1
+T1: Transaction analysis; METHOD; 3 h; 10 cards: asset source, liability impact, equity effect, debit credit rules, double entry balance; needs none
+T2: Journal entries; METHOD; 3 h; 10 cards: recording debits, recording credits, adjusting entries, closing entries, error correction; needs T1 transaction analysis
+T3: T accounts; METHOD; 3 h; 10 cards: account opening, posting entries, balancing accounts, trial balance, ledger verification; needs T2 journal entries
+T4: Accrual accounting; TERM; 3 h; 10 cards: matching principle, revenue recognition, prepaid expenses, unearned revenue, accrued liabilities; needs T1 transaction analysis
+T5: Basic bookkeeping practice; DRILL; 3 h; 15 cards: record 15 random journal entry transactions and verify trial balance equality by checking debits equal credits; needs T3 T accounts
+HOURS: 3 + 3 + 3 + 3 + 3 = 15; METHOD and DRILL 15
+CARDS: 10 + 10 + 10 + 10 + 15 = 55
+TEST: Record a month of small business transactions in a spreadsheet, post to T accounts, and produce a trial balance; given 20 raw invoices and receipts; trial balance debits equal credits and all accruals are correctly placed
+MILESTONE M2
+T6: Balance sheet structure; TERM; 3 h; 10 cards: current assets, noncurrent assets, current liabilities, long term debt, shareholders equity; needs T3 T accounts
+T7: Income statement structure; TERM; 3 h; 10 cards: gross profit, operating expenses, operating income, net income, earnings per share; needs T3 T accounts
+T8: Balance sheet preparation; METHOD; 5 h; 10 cards: asset valuation, liability measurement, equity calculation, liquidity ordering, balancing check; needs T6 balance sheet structure
+T9: Income statement preparation; METHOD; 5 h; 10 cards: revenue matching, expense allocation, cost of goods sold, tax calculation, net income derivation; needs T7 income statement structure
+T10: Financial statement linking; METHOD; 4 h; 10 cards: net income to retained earnings, ending cash to balance sheet, depreciation to fixed assets, working capital changes, statement cross check; needs T8 balance sheet preparation
+HOURS: 3 + 3 + 5 + 5 + 4 = 20; METHOD and DRILL 14
+CARDS: 10 + 10 + 10 + 10 + 10 = 50
+TEST: Construct a balance sheet and income statement from an unadjusted trial balance; given a trial balance with 30 accounts; both statements balance and net income flows correctly to retained earnings
+MILESTONE M3
+T11: Cash flow categories; TERM; 3 h; 10 cards: operating activities, investing activities, financing activities, non cash items, interest and taxes; needs T9 income statement preparation
+T12: Direct method cash flow; METHOD; 5 h; 10 cards: cash from customers, cash to suppliers, operating cash outflows, interest cash flows, tax cash flows; needs T11 cash flow categories
+T13: Indirect method cash flow; METHOD; 5 h; 10 cards: starting net income, depreciation add back, working capital adjustments, investing cash adjustments, financing cash adjustments; needs T11 cash flow categories
+T14: Cash flow reconciliation; DRILL; 4 h; 12 cards: reconcile net income to operating cash flow for 3 complex companies by calculating all working capital deltas; needs T13 indirect method cash flow
+HOURS: 3 + 5 + 5 + 4 = 17; METHOD and DRILL 14
+CARDS: 10 + 10 + 10 + 12 = 42
+TEST: Build a complete statement of cash flows using the indirect method; given a comparative balance sheet and an income statement; cash from operations plus investing plus financing equals net change in cash
+MILESTONE M4
+T15: Liquidity and solvency ratios; METHOD; 3 h; 10 cards: current ratio, quick ratio, cash ratio, debt to equity, interest coverage; needs T8 balance sheet preparation
+T16: Profitability and efficiency ratios; METHOD; 4 h; 10 cards: gross margin, operating margin, return on equity, asset turnover, inventory turnover; needs T9 income statement preparation
+T17: Dupont analysis; METHOD; 4 h; 10 cards: profit margin breakdown, asset turnover component, leverage multiplier, roe decomposition, financial leverage impact; needs T16 profitability and efficiency ratios
+T18: Ratio interpretation practice; DRILL; 4 h; 10 cards: calculate and interpret 10 financial ratios for 2 competing retail companies and write a comparative summary; needs T17 dupont analysis
+HOURS: 3 + 4 + 4 + 4 = 15; METHOD and DRILL 12
+CARDS: 10 + 10 + 10 + 10 = 40
+TEST: Calculate and interpret a 10 year ratio profile for a manufacturing company; given historical financial statements; correct calculation of all ratios and a coherent written diagnosis of margin trends and leverage risks
+MILESTONE M5
+T19: Revenue recognition pitfalls; TERM; 3 h; 10 cards: channel stuffing, premature recognition, percentage of completion risks, deferred revenue traps, barter transactions; needs T9 income statement preparation
+T20: Expense manipulation; TERM; 3 h; 10 cards: capitalizing operating expenses, reserve reversals, restructuring charges, pension assumptions, depreciation method changes; needs T8 balance sheet preparation
+T21: Quality of earnings assessment; METHOD; 4 h; 10 cards: net income vs cash flow divergence, accrual ratio calculation, one time gain adjustments, tax rate anomalies, working capital red flags; needs T14 cash flow reconciliation
+T22: Restatement and fraud detection; DRILL; 5 h; 10 cards: screen 3 historical financial fraud cases for Beneish M score indicators and earnings manipulation flags; needs T21 quality of earnings assessment
+HOURS: 3 + 3 + 4 + 5 = 15; METHOD and DRILL 9
+CARDS: 10 + 10 + 10 + 10 = 40
+TEST: Evaluate accounting quality and compute the Beneish M score for a troubled company; given three years of financial statements and notes; identification of all accounting anomalies and correct calculation of manipulation probability score
+MILESTONE M6
+T23: Forecasting drivers; TERM; 3 h; 10 cards: revenue growth assumptions, margin stabilization, working capital percentages, capital expenditure ratios, tax rate projections; needs T10 financial statement linking
+T24: Schedule building; METHOD; 4 h; 10 cards: debt schedule, depreciation schedule, working capital schedule, equity schedule, interest expense calculation; needs T23 forecasting drivers
+T25: Income statement projection; METHOD; 4 h; 10 cards: top down revenue model, cost of goods sold projection, operating expense scaling, interest projection, net income forecast; needs T24 schedule building
+T26: Balance sheet and cash flow projection; METHOD; 4 h; 10 cards: plugging asset liability gaps, cash sweep calculation, retained earnings updating, cash flow statement forecasting, plug validation; needs T25 income statement projection
+HOURS: 3 + 4 + 4 + 4 = 15; METHOD and DRILL 12
+CARDS: 10 + 10 + 10 + 10 = 40
+TEST: Build a 3 statement projection model for a standard enterprise; given 3 years of historical data; projected balance sheet balances, cash flows tie out, and forecasts run for 5 future years without circular reference errors
+STAGE HOURS: 15 + 20 + 17 + 15 + 15 + 15 = 97 of 90 h UNDER
+STAGE CARDS: 55 + 50 + 42 + 40 + 40 + 40 = 267; largest 15, smallest 10
+LEFT OUT: partnership accounting, branch accounting, foreign currency translation, bankruptcy accounting, governmental accounting
+NEXT: run the CARDS prompt on one milestone, or this prompt on the next stage with these row names added to Earlier rows.

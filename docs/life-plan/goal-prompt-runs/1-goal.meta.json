@@ -1,0 +1,21 @@
+{
+ "call": 1,
+ "of": 3,
+ "model": "gemini-3.5-flash-lite",
+ "finishReason": "STOP",
+ "usage": {
+  "promptTokenCount": 1495,
+  "candidatesTokenCount": 733,
+  "totalTokenCount": 2228,
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 1495
+   }
+  ],
+  "serviceTier": "standard"
+ },
+ "ms": 3973,
+ "replyWords": 478,
+ "replyLines": 26
+}
