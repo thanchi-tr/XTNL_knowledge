@@ -88,7 +88,7 @@ export function PlacesList({ view, initialQuery = "", initiallyOpen = false }: {
 
   const head = (
     <div className="pl-head">
-      <h1 className="t-display-m">Visits</h1>
+      <h2 className="t-display-m">Visits</h2>
       <Button variant="primary" href={PLACES_NEW_PATH} icon="plus">
         Check in
       </Button>

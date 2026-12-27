@@ -38,7 +38,7 @@ export default async function EditVisitPage({ params }: { params: Promise<{ id: 
   return (
     <div className="page narrow">
       <div className="pl-page">
-        <h1 className="t-display-m pl-note pl-title">{detail.visit.placeName}</h1>
+        <h2 className="t-display-m pl-note pl-title">{detail.visit.placeName}</h2>
         <PlaceFormRoute mode="edit" visitId={detail.visit.id} draft={draftOfVisit(detail.visit, detail.photos)} actions={{ saveVisit, updateVisit }} cancelHref={visitHref(detail.visit.id)} />
       </div>
     </div>

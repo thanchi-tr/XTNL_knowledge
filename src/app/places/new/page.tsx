@@ -22,7 +22,7 @@ export default async function NewVisitPage() {
   return (
     <div className="page narrow">
       <div className="pl-page">
-        <h1 className="t-display-m pl-note">Check in</h1>
+        <h2 className="t-display-m pl-note">Check in</h2>
         <PlaceFormRoute
           mode="new"
           draft={blankDraft(now)}

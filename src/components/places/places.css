@@ -11,7 +11,7 @@
 @layer components {
   .pl-page { display: flex; flex-direction: column; gap: 24px; padding-top: 12px; }
   .pl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .pl-head h1 { margin: 0; }
+  .pl-head h2 { margin: 0; }
   .pl-note { margin: 0; }
 
   /* ---------- inputs: 16 px at every width (the phone never zooms) ---------- */

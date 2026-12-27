@@ -37,7 +37,7 @@ export function GoalPage({ goal, usd }: { goal: GoalView; usd: number }) {
   return (
     <>
       <header>
-        <h1 className="gl-lead">{goal.goal}</h1>
+        <h2 className="gl-lead">{goal.goal}</h2>
         {goal.size?.status === "OK" && <p className="gl-meta" style={{ marginTop: 6 }}>{kindLine(goal.size)}</p>}
       </header>
       {goal.archived ? <PutAway goal={goal} /> : isRunning(goal.phase) ? <Planning goal={goal} runner={runner} /> : goal.phase === "ASK" ? <Ask goal={goal} runner={runner} /> : goal.phase === "CONFIRM" ? <Confirm goal={goal} runner={runner} /> : <Ready goal={goal} runner={runner} />}

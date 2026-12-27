@@ -1719,8 +1719,8 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   );
   check(
     "a visit's title is the display heading the other Places pages use (t-display-m, wrapped by pl-title, never the 16 px card name), and so is Edit's",
-    /<h1 class="t-display-m pl-note pl-title">Café Lumen<\/h1>/.test(four) && !/<h1[^>]*pl-name/.test(four) && /overflow-wrap:\s*anywhere/.test(bodyOf(".pl-title")) && !/\b(font|color)\s*:/.test(bodyOf(".pl-title")) &&
-      /<h1 className="t-display-m pl-note pl-title">\{detail\.visit\.placeName\}<\/h1>/.test(read("src/app/places/[id]/edit/page.tsx"))
+    /<h2 class="t-display-m pl-note pl-title">Café Lumen<\/h2>/.test(four) && !/<h2[^>]*pl-name/.test(four) && /overflow-wrap:\s*anywhere/.test(bodyOf(".pl-title")) && !/\b(font|color)\s*:/.test(bodyOf(".pl-title")) &&
+      /<h2 className="t-display-m pl-note pl-title">\{detail\.visit\.placeName\}<\/h2>/.test(read("src/app/places/[id]/edit/page.tsx"))
   );
   check("a visit with two ratings: the other two say Not rated, and the overall is the mean of the two (4.0)", (textOf(two).match(new RegExp(NOT_RATED, "g")) ?? []).length === 2 && two.includes('aria-label="4.0 out of 5"') && !textOf(two).includes("Other visits"));
   check("not ready and gone: one plain line each, with the way back", textOf(d("visit-not-ready")).includes(PLACES_NOT_READY) && textOf(d("visit-gone")).includes(VISIT_GONE) && /href="\/places"/.test(d("visit-gone")));

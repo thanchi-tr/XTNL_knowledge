@@ -61,7 +61,7 @@ export function VisitDetail({ detail, deleteVisit, onDeleted, initiallyArmed = f
   return (
     <article className="pl-page" data-visit={visit.id}>
       <header className="pl-body">
-        <h1 className="t-display-m pl-note pl-title">{name}</h1>
+        <h2 className="t-display-m pl-note pl-title">{name}</h2>
         <p className="t-meta pl-note">{whenLineOf(visit.visitedAt)}</p>
       </header>
 
