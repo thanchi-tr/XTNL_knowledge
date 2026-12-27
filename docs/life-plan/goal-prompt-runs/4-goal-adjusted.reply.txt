@@ -1,0 +1,20 @@
+STATUS: OK
+THEME: Money
+FAMILY: KNOW
+EXECUTION: YES; real-world portfolio management requires live decision-making under risk.
+MUST DO: Analyze financial statements / Build discounted cash flow valuation models / Construct an optimized equity portfolio / Execute risk-managed derivative trades / Pitch an investment thesis to a committee
+ASSUMED: United States / CFA charter and track record at a financial institution
+FINISH: manage a simulated $10 million equity portfolio over one year; under market conditions matching the S&P 500; generate positive alpha net of fees with a maximum drawdown under twenty percent
+SOURCES: MEMORY; none
+SIZE: 2100 h
+STAGES
+S1: Analyze corporate financial statements from SEC filings to assess profitability and solvency; 90 h; so far 90 h; uses none
+S2: Build discounted cash flow valuation models from historical financial statements to estimate intrinsic equity value; 90 h; so far 180 h; uses S1 statement analysis to project future cash flows
+S3: Model macroeconomic indicators and industry trends to identify sector allocation opportunities; 90 h; so far 270 h; uses none
+S4: Construct equity portfolios using modern portfolio theory to balance risk and expected return; 90 h; so far 360 h; uses S2 valuation outputs for asset selection
+S5: Execute options and futures derivative strategies to hedge portfolio downside risk; 90 h; so far 450 h; uses S4 portfolio holdings to determine hedging requirements
+S6: Pitch long and short equity investment theses to an investment committee with risk justification; 90 h; so far 540 h; uses S2 valuation models and S4 portfolio construction
+REST: Master fixed income security pricing and yield curve analysis / Analyze credit risk and high yield debt instruments / Implement quantitative momentum and value factor investing strategies / Perform alternative asset valuation for private equity / Execute algorithmic trading strategies using historical data / Manage regulatory compliance and operational risk for funds / Design risk management frameworks using Value at Risk metrics / Execute tax-efficient portfolio rebalancing strategies / Structure hedge fund fee schedules and investor reporting documents / Pitch distressed debt investment opportunities to partners / Conduct behavioral finance bias analysis on market anomalies / Build macro event-driven trading strategies for earnings releases / Evaluate currency risk exposure and hedging mechanisms / Execute multi-asset class arbitrage strategies / Manage liquidity risk under stressed market scenarios / Perform attribution analysis on portfolio performance returns / Structure venture capital investment terms and cap tables / Execute short selling and securities lending operations / Design catastrophe bond and insurance-linked security models / Conduct distressed asset liquidation valuation / Execute merger arbitrage strategies on announced transactions / Build machine learning models for stock price prediction / Manage counterparty credit risk in prime brokerage relationships / Execute cryptocurrency and digital asset allocation strategies / Design ESG screening models for institutional portfolios / Execute commodities futures and physical delivery strategies / Conduct forensic accounting checks on corporate balance sheets / Perform liquidity stress testing on levered portfolios / Build macroeconomic stress testing scenarios for equity portfolios; 2100 - 540 = 1560 h
+TIME: 2100 h / 7 = 300 weeks; available no deadline; NO DEADLINE
+LATER: high frequency trading infrastructure / offshore fund domicile structuring / prime broker negotiation / distressed debt restructuring / activist shareholder engagement / geopolitical risk assessment / private credit underwriting / quantitative macro modeling
+NEXT: run the STAGE prompt on S1. If SOURCES is MEMORY, run the RESEARCH prompt first for a checked plan.

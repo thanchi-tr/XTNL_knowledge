@@ -1,0 +1,69 @@
+CARDS M5
+T44.1; FACT; Q: What is the formula for gross profit margin?; A: Gross profit divided by revenue.
+T44.2; FACT; Q: What does operating profit margin measure?; A: Operating income as a percentage of revenue.
+T44.3; FACT; Q: How is net profit margin calculated?; A: Net income divided by total revenue.
+T44.4; FACT; Q: What does EBITDA margin exclude?; A: Interest, taxes, depreciation, and amortization expenses.
+T44.5; FACT; Q: What does pre-tax profit margin reflect?; A: Profitability before accounting for income taxes.
+T44.6; WHY; Q: Why use net profit margin instead of gross margin for valuation?; A: It captures all operational and financial expenses.
+T45.1; FACT; Q: What does total asset turnover measure?; A: Revenue generated per dollar of total assets.
+T45.2; FACT; Q: How is fixed asset turnover calculated?; A: Revenue divided by net fixed assets.
+T45.3; FACT; Q: What does accounts receivable turnover indicate?; A: How quickly receivables are collected into cash.
+T45.4; FACT; Q: What does inventory turnover measure?; A: How many times inventory is sold and replaced.
+T45.5; FACT; Q: How is working capital turnover defined?; A: Revenue divided by net working capital.
+T45.6; WHY; Q: Why is a high inventory turnover generally favorable?; A: It indicates efficient inventory management and lower holding costs.
+T46.1; FACT; Q: What is the return on assets formula?; A: Net income divided by total assets.
+T46.2; FACT; Q: How is return on equity calculated?; A: Net income divided by total shareholders equity.
+T46.3; FACT; Q: What is the return on invested capital formula?; A: NOPAT divided by total invested capital.
+T46.4; FACT; Q: What does the weighted average cost of capital represent?; A: The blended cost of debt and equity financing.
+T46.5; FACT; Q: How is economic spread calculated for a firm?; A: Return on invested capital minus weighted average cost of capital.
+T46.6; WHY; Q: Why is economic spread a key indicator of shareholder value creation?; A: A positive spread confirms the firm earns more than its cost of capital.
+T47.1; STEP; Q: What is the first step in three-step DuPont analysis?; A: Calculate the net profit margin component.
+T47.2; STEP; Q: What is the second step in three-step DuPont analysis?; A: Calculate the asset turnover component.
+T47.3; STEP; Q: What is the third step in three-step DuPont analysis?; A: Calculate the financial leverage component.
+T47.4; STEP; Q: What follows calculating the three DuPont ratios?; A: Multiply net profit margin by asset turnover and financial leverage to get ROE.
+T47.5; STEP; Q: What is the final step in peer DuPont comparison?; A: Identify which specific driver explains the difference in ROE.
+T47.6; WHEN; Q: When should you apply the three-step DuPont framework?; A: When breaking down return on equity into profitability, efficiency, and leverage.
+T47.7; TRAP; Q: What error occurs when using ending equity instead of average equity in DuPont?; A: It distorts the financial leverage ratio and inflates ROE.
+T47.8; WORKED; Q: Net income 100, revenue 1000, assets 2000, equity 1000. What is the three-step ROE?; A: Margin is 100 divided by 1000 or 0.1, then turnover is 1000 divided by 2000 or 0.5, then leverage is 2000 divided by 1000 or 2, then product is 0.1 times 0.5 times 2 giving 0.1.
+T47.9; WORKED; Q: Peer A ROE 15 percent, Peer B ROE 10 percent. Both have 10 percent margin and 0.5 turnover. What shows the difference?; A: Peer A has 3 leverage while Peer B has 2 leverage, so financial leverage drives the higher ROE for Peer A.
+T48.1; STEP; Q: What is the first component in five-step DuPont analysis?; A: Calculate the tax burden ratio.
+T48.2; STEP; Q: What is the second component in five-step DuPont analysis?; A: Calculate the interest burden ratio.
+T48.3; STEP; Q: What is the third component in five-step DuPont analysis?; A: Calculate the operating margin component.
+T48.4; STEP; Q: What is the fourth component in five-step DuPont analysis?; A: Calculate the asset turnover component.
+T48.5; STEP; Q: What is the fifth component in five-step DuPont analysis?; A: Calculate the financial leverage component.
+T48.6; WHEN; Q: When is the five-step DuPont analysis preferred over the three-step version?; A: When isolating the impact of taxes and interest on profitability.
+T48.7; TRAP; Q: What mistake happens when misallocating non-operating items in five-step DuPont?; A: It skews the operating margin component and distorts debt burden conclusions.
+T48.8; WORKED; Q: EBT 150, Net Income 100, EBIT 200, Revenue 1000, Assets 2000, Equity 1000. What is tax burden?; A: Net income 100 divided by EBT 150 gives 0.667 tax burden.
+T48.9; WORKED; Q: EBIT 200, EBT 150, tax burden 0.667, interest burden 0.75, margin 0.2, turnover 0.5, leverage 2. What isolates tax impact?; A: Tax burden of 0.667 multiplies interest burden of 0.75 to isolate the exact tax and interest drag on ROE.
+T49.1; STEP; Q: What is the first step in ROIC breakdown calculation?; A: Compute net operating profit after tax.
+T49.2; STEP; Q: What is the second step in ROIC breakdown calculation?; A: Calculate total invested capital including debt and equity.
+T49.3; STEP; Q: What is the third step in ROIC breakdown calculation?; A: Compute the capital efficiency ratio.
+T49.4; STEP; Q: What is the fourth step in ROIC breakdown calculation?; A: Divide NOPAT by invested capital to get ROIC.
+T49.5; STEP; Q: What is the final step in economic value added computation?; A: Multiply invested capital by the economic spread.
+T49.6; WHEN; Q: When is ROIC used instead of ROE for capital analysis?; A: When evaluating total capital productivity regardless of financing structure.
+T49.7; TRAP; Q: What error occurs from excluding operating leases in invested capital?; A: It understates true capital base and artificially inflates ROIC.
+T49.8; WORKED; Q: Operating income 200, tax rate 25 percent. What is NOPAT?; A: Operating income 200 times 1 minus 0.25 gives 150 NOPAT.
+T49.9; WORKED; Q: NOPAT is 150, invested capital is 1000, WACC is 8 percent. What is ROIC versus WACC?; A: ROIC is 150 divided by 1000 or 15 percent, then subtract 8 percent WACC to get 7 percent economic spread.
+T50.1; FACT; Q: What defines valid peer group selection criteria for asset benchmarking?; A: Similar industry classification, business model, and operational scale.
+T50.2; FACT; Q: What does median asset turnover benchmark represent?; A: The typical asset efficiency level across competing industry peers.
+T50.3; FACT; Q: What does working capital intensity comparison reveal?; A: How much capital is tied up in day-to-day operations.
+T50.4; FACT; Q: What does fixed asset productivity evaluation assess?; A: Revenue generated per dollar of property, plant, and equipment.
+T50.5; FACT; Q: What are common capacity utilization signs in asset review?; A: Changes in depreciation rates and revenue per plant.
+T50.6; WHY; Q: Why benchmark asset efficiency against industry median levels?; A: To identify operational bottlenecks and competitive advantages.
+T51.1; FACT; Q: What does a fixed versus variable cost breakdown reveal?; A: The operating risk profile and cost rigidity of a firm.
+T51.2; FACT; Q: What does operating leverage degree measure?; A: The sensitivity of operating income to changes in revenue.
+T51.3; FACT; Q: What does cost stickiness identification track?; A: How slowly costs decrease when revenues decline.
+T51.4; FACT; Q: What do pricing power indicators demonstrate?; A: The ability to raise prices without losing customer volume.
+T51.5; FACT; Q: What does scale economies assessment evaluate?; A: Per-unit cost reduction as production volume increases.
+T51.6; WHY; Q: Why is measuring operating leverage important for equity analysts?; A: High operating leverage amplifies earnings volatility during economic cycles.
+T52.1; STEP; Q: What is the first step in capital allocation evaluation?; A: Calculate the spread between ROIC and WACC.
+T52.2; STEP; Q: What is the second step in capital allocation evaluation?; A: Compute the reinvestment rate from earnings.
+T52.3; STEP; Q: What is the third step in capital allocation evaluation?; A: Calculate the sustainable growth rate.
+T52.4; STEP; Q: What is the fourth step in capital allocation evaluation?; A: Check organic versus inorganic growth contributions.
+T52.5; STEP; Q: What is the final step in return analysis?; A: Assess total shareholder value creation using the spread and reinvestment.
+T52.6; WHEN; Q: When should you evaluate sustainable growth rate?; A: When determining how fast a firm can grow without raising external equity.
+T52.7; TRAP; Q: What mistake occurs from ignoring reinvestment returns in growth analysis?; A: Assuming all growth creates value regardless of capital cost.
+T52.8; WORKED; Q: ROE is 15 percent, retention ratio is 60 percent. What is sustainable growth rate?; A: Multiply 15 percent by 60 percent to get 9 percent sustainable growth rate.
+T52.9; WORKED; Q: ROIC is 12 percent, WACC is 8 percent. What does ROIC spread evaluation show?; A: Spread is 4 percent, which shows positive economic value creation through efficient capital allocation.
+FEWER: none
+SHORT: none
