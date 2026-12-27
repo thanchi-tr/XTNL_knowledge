@@ -1,0 +1,271 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Measure ingredients and mix flour for gluten development",
+      "topicPlan": 4,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Sourdough starter biology",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Wild yeast populations",
+              "fact": "Consist of wild yeasts and lactobacilli living symbiotically in flour and water."
+            },
+            {
+              "name": "Starter feeding ratio",
+              "fact": "Feed equal parts flour and water to active starter by weight."
+            },
+            {
+              "name": "Peak activity timing",
+              "fact": "Use starter when doubled in volume and covered in bubbles."
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Kitchen scale measurement",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Tare function",
+              "fact": "Zero the scale with the empty mixing vessel placed on it."
+            },
+            {
+              "name": "Ingredient weighing",
+              "fact": "Measure each flour, water, and salt amount in grams."
+            },
+            {
+              "name": "Inaccurate measurement fault",
+              "fact": "Weighing off by more than two grams alters hydration."
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Flour hydration",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Hydration percentage formula",
+              "fact": "Divide total water weight by total flour weight multiplied by one hundred."
+            },
+            {
+              "name": "Water temperature adjustment",
+              "fact": "Use warm water to raise final dough temperature to 25 degrees Celsius."
+            },
+            {
+              "name": "Dry flour pockets fault",
+              "fact": "Dry flour patches remain visible if mixing duration is too short."
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Gluten development",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Stretch and fold technique",
+              "fact": "Pull dough edge upward and fold over the center every thirty minutes."
+            },
+            {
+              "name": "Windowpane test",
+              "fact": "Stretch a small dough piece until translucent without tearing."
+            },
+            {
+              "name": "Tear fault",
+              "fact": "Overworking the dough tears the gluten strands causing slackness."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Mix flour, water, salt, and active starter into a cohesive dough using a kitchen scale, repeating 3 times.",
+        "check": "Dough forms a uniform mass with correct total weight."
+      },
+      "test": {
+        "task": "Weigh and mix flour, water, starter, and salt into a cohesive dough.",
+        "pass": {
+          "countWhat": "cohesive dough batches",
+          "outOf": 3,
+          "needed": 2,
+          "eachWithin": "total weight matches recipe within 5 grams"
+        }
+      }
+    },
+    {
+      "name": "Ferment, shape, and retard dough into ready loaves",
+      "topicPlan": 4,
+      "topics": [
+        {
+          "id": "t5",
+          "name": "Bulk fermentation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Volume rise tracking",
+              "fact": "Monitor dough until it increases by fifty to seventy five percent in volume."
+            },
+            {
+              "name": "Bubbles observation",
+              "fact": "Small gas bubbles appear visibly underneath the transparent container walls."
+            },
+            {
+              "name": "Under-fermented sign",
+              "fact": "Dough remains dense and lacks internal gas pockets."
+            }
+          ]
+        },
+        {
+          "id": "t6",
+          "name": "Dough shaping",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Pre-shaping round",
+              "fact": "Round the fermented dough on the counter to build initial surface tension."
+            },
+            {
+              "name": "Final tension shaping",
+              "fact": "Pull the dough toward yourself to create a tight outer skin."
+            },
+            {
+              "name": "Slack loaf fault",
+              "fact": "Loose shaping causes the loaf to spread flat during baking."
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Proofing baskets",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Banneton coating",
+              "fact": "Dust the wicker basket thoroughly with rice flour to prevent sticking."
+            },
+            {
+              "name": "Seam placement",
+              "fact": "Place the shaped dough upside down with the seam facing up."
+            },
+            {
+              "name": "Sticking fault",
+              "fact": "Unfloured basket causes the dough to tear upon inversion."
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Cold retardation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Refrigerator placement",
+              "fact": "Transfer the basketed dough into a refrigerator set to 4 degrees Celsius."
+            },
+            {
+              "name": "Retardation duration",
+              "fact": "Rest the dough overnight for twelve to twenty four hours."
+            },
+            {
+              "name": "Over-proofed sign",
+              "fact": "Dough smells overly acidic and collapses when inverted."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform bulk fermentation, shape dough, and place in proofing baskets for cold retardation, repeating 2 times.",
+        "check": "Shaped dough holds surface tension without spreading flat."
+      },
+      "test": {
+        "task": "Bulk ferment, shape, and cold retard a mixed dough batch.",
+        "pass": {
+          "countWhat": "retarded dough batches",
+          "outOf": 2,
+          "needed": 2,
+          "eachWithin": "dough retains tight tension after overnight refrigeration"
+        }
+      }
+    },
+    {
+      "name": "Bake a complete sourdough loaf with proper scoring",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t9",
+          "name": "Oven spring",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Thermal expansion factor",
+              "fact": "Trapped gases expand rapidly during the first ten minutes of baking."
+            },
+            {
+              "name": "Dutch oven steam trapping",
+              "fact": "Trap steam using a preheated heavy cast-iron lid."
+            },
+            {
+              "name": "Flat loaf fault",
+              "fact": "Low oven temperature fails to trigger rapid vertical expansion."
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Bread scoring",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Razor blade angle",
+              "fact": "Hold the lame at a thirty degree angle to the dough surface."
+            },
+            {
+              "name": "Cut depth dimension",
+              "fact": "Slice a depth of one centimeter to direct expansion."
+            },
+            {
+              "name": "Dragging fault",
+              "fact": "A dull blade drags the dough surface instead of cleanly slicing."
+            }
+          ]
+        },
+        {
+          "id": "t11",
+          "name": "Crust coloration",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Lid removal timing",
+              "fact": "Remove the Dutch oven lid after twenty minutes to expose the crust."
+            },
+            {
+              "name": "Dark amber target",
+              "fact": "Bake until the crust reaches a deep amber brown color."
+            },
+            {
+              "name": "Pale crust fault",
+              "fact": "Removing from the oven too early leaves the crust soft and pale."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Score proofed dough and bake it in a Dutch oven with steam control, repeating 2 times.",
+        "check": "Crust develops deep color and crisp blistered surface."
+      },
+      "test": {
+        "task": "Bake one complete loaf of sourdough bread from mixing to slicing.",
+        "pass": {
+          "countWhat": "baked loaves",
+          "outOf": 3,
+          "needed": 2,
+          "eachWithin": "has an open crumb structure, a crisp blistered crust, and a pleasant sour aroma without a gummy center"
+        }
+      }
+    }
+  ]
+}

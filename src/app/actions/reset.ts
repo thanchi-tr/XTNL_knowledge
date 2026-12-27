@@ -7,6 +7,7 @@ import { domainLevel, fieldLevel } from "@/lib/xp";
 import { KNOWLEDGE_SOURCES } from "@/lib/activity";
 import { ROADMAP_RESET_EFFECT, ROADMAP_RESET_TABLES, lifeResetOrder, resetArchiveReason, type LifeResetTable, type ResetScope, type ResetResult } from "@/lib/reset-scopes";
 import { isMissingRestDayTable } from "@/lib/rest-rules";
+import { isMissingGoalTable } from "@/lib/goal-plan-server";
 import { isMissingRoadmapTable, type RoadmapStatus } from "@/lib/roadmap-types";
 import { todayKey } from "@/lib/life-day";
 import { AVATAR_KEY_PREFIX } from "@/lib/avatar";
@@ -140,6 +141,17 @@ async function countRestDays(userId: string): Promise<number> {
   }
 }
 
+/** Every goal plan and its call log. The narrower resets keep them: a milestone whose cards are gone can be filled again. */
+async function deleteGoalPlans(userId: string): Promise<number> {
+  try {
+    await prisma.goalPlanCall.deleteMany({ where: { userId } });
+    return (await prisma.goalPlan.deleteMany({ where: { userId } })).count;
+  } catch (err) {
+    if (isMissingGoalTable(err)) return 0;
+    throw err;
+  }
+}
+
 /**
  * The danger zone's roadmap counts (roadmap.md F16 seam 11): every roadmap
  * ('life' and 'everything' delete them) and the open ones ('ideas' and
@@ -194,6 +206,7 @@ export async function resetKnowledgeBase(scope: ResetScope, confirmation: string
   // transaction here, so if it fails nothing else has been deleted yet.
   // Their ledger delete takes the knowledge rows with it.
   if (scope === "everything") Object.assign(deleted, await deleteLifeRows(userId));
+  if (scope === "everything") deleted.goals = await deleteGoalPlans(userId);
 
   // ── The roadmap (roadmap.md F16 seam 11) ────────────────────────────
   // 'ideas' and 'knowledge' archive the open roadmap before its cards go, so

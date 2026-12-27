@@ -1,0 +1,133 @@
+{
+  "topics": [
+    {
+      "id": "T4",
+      "itemCards": [
+        {
+          "q": "What is common finger anchor placement in guitar chord switching?",
+          "a": "Keeping a shared finger pressed on the same fret between two chords to guide the hand position."
+        },
+        {
+          "q": "What is simultaneous finger lift in guitar chord switching?",
+          "a": "Lifting all fingers off the fretboard at the exact same microsecond instead of peeling them off sequentially."
+        },
+        {
+          "q": "What is blind reach muscle memory in guitar chord switching?",
+          "a": "Moving the fretting hand directly to the next chord shape without looking down at the fingerboard."
+        },
+        {
+          "q": "What is thumb position pivot in guitar chord switching?",
+          "a": "Using the thumb on the back of the neck as a stationary fulcrum to rotate the fingers into the next chord."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When fingers stumble during a transition from an open G chord to an open C chord, which switching action fits best?",
+          "a": "Use simultaneous finger lift to stop the fingers from dragging and shifting out of formation."
+        },
+        {
+          "kind": "TRAP",
+          "q": "What is wrong with lifting the index finger first, then the middle finger, and finally the ring finger when changing chords?",
+          "a": "Lifting fingers sequentially wastes precious time. The right version is to lift all fingers simultaneously."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A player needs to switch from a G major chord to a C major chord smoothly. What is the complete sequence of steps to execute this transition?",
+          "a": "First, use simultaneous finger lift. Second, keep the shared ring finger anchored if possible. Third, pivot the thumb on the neck. Fourth, land all remaining fingers together on the beat."
+        },
+        {
+          "kind": "WORKED",
+          "q": "The player is struggling to find the frets for a new chord shape without looking. What is the immediate next action to build this skill?",
+          "a": "Close the eyes, hover the hand one inch above the strings, and practice moving directly into the target shape repeatedly."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "What is root note hum matching in vocal pitch alignment?",
+          "a": "Humming the fundamental root note of the guitar chord to match the vocal target before singing words."
+        },
+        {
+          "q": "What is vowel shape adjustment in vocal pitch control?",
+          "a": "Modifying the mouth opening and tongue height to tune resonance and match pitch accurately."
+        },
+        {
+          "q": "What is breath support diaphragm control in singing?",
+          "a": "Engaging core abdominal muscles to maintain a steady, pressurized airflow through the vocal cords."
+        },
+        {
+          "q": "What is octave range finding in vocal preparation?",
+          "a": "Locating the exact upper and lower singing limits to ensure the song melody falls inside a comfortable register."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When a singer's voice sounds thin and shaky while trying to sustain a high note over an acoustic chord, which technique fits best?",
+          "a": "Use breath support diaphragm control to steady the airflow and stabilize the pitch."
+        },
+        {
+          "kind": "TRAP",
+          "q": "What is wrong with singing a vocal note by tightening the throat muscles and pushing air without abdominal engagement?",
+          "a": "Throat tension strains the vocal cords and causes pitch to drop. The right version is to use diaphragm support for steady air pressure."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A singer is having trouble matching the starting pitch of a song on the guitar. What is the complete sequence to tune the voice to the instrument?",
+          "a": "First, strum the chord root note. Second, listen closely. Third, hum the exact pitch with closed lips. Fourth, open the mouth to match the vowel shape."
+        },
+        {
+          "kind": "WORKED",
+          "q": "The singer's voice is drifting sharp on an open vowel sound during a sustained chord. What is the immediate next action to correct the pitch?",
+          "a": "Slightly lower the back of the tongue and drop the jaw to open the internal resonance space."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "What is strum on downbeat word in music coordination?",
+          "a": "Executing a guitar strum at the exact microsecond the primary sung word lands on the primary beat."
+        },
+        {
+          "q": "What is rest strum during held vocal note in guitar coordination?",
+          "a": "Continuing a silent or muted right-hand strumming motion while the voice sustains a long word without chord changes."
+        },
+        {
+          "q": "What is syncopated word entry off the beat in vocal coordination?",
+          "a": "Initiating a sung word between the primary counting beats while keeping the hand strumming steadily."
+        },
+        {
+          "q": "What is breath pause alignment in singing and playing?",
+          "a": "Timing a silent inhalation to coincide naturally with a brief pause in the guitar strumming pattern."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When a singer accidentally stops strumming the guitar every time a long vocal note is held, which coordination method fits best?",
+          "a": "Use rest strum during held vocal note to keep the right arm's timing steady."
+        },
+        {
+          "kind": "TRAP",
+          "q": "What is wrong with pausing the right arm's strumming motion whenever the voice sings a word between the beats?",
+          "a": "Pausing the arm ruins the internal rhythm. The right version is to keep the arm moving while using syncopated word entry."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A player needs to coordinate a new song excerpt where a word lands directly on the first beat. What is the complete sequence of actions?",
+          "a": "First, lock the right arm into a steady down-up pendulum. Second, align the vocal word entry with the lowest point of the downstroke. Third, strike the string and sing simultaneously on beat one."
+        },
+        {
+          "kind": "WORKED",
+          "q": "The right hand keeps freezing whenever the voice sings a complicated off-beat rhythm. What is the immediate next action to fix the timing?",
+          "a": "Stop singing completely, play the steady strumming pattern alone until the arm is relaxed, and then speak the words over the moving arm."
+        }
+      ]
+    }
+  ]
+}

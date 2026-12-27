@@ -1,0 +1,41 @@
+{
+  "foundations": [
+    "Basic Italian sound system and pronunciation rules",
+    "Essential vocabulary for everyday nouns and verbs",
+    "Present tense conjugation patterns for regular verbs",
+    "Fundamental sentence structure for declarative statements"
+  ],
+  "stages": [
+    {
+      "name": "Greet people and introduce yourself using basic present tense phrases",
+      "uses": []
+    },
+    {
+      "name": "Ask and answer questions about daily routines using frequency adverbs",
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Basic greeting patterns and personal introduction vocabulary"
+        }
+      ]
+    },
+    {
+      "name": "Describe past events and future plans using auxiliary verbs and time markers",
+      "uses": [
+        {
+          "stage": 2,
+          "what": "Daily routine vocabulary to structure time-based narratives"
+        }
+      ]
+    },
+    {
+      "name": "Hold a ten minute casual conversation with a native speaker on everyday topics",
+      "uses": [
+        {
+          "stage": 3,
+          "what": "Past and future tense structures to maintain conversational flow"
+        }
+      ]
+    }
+  ]
+}

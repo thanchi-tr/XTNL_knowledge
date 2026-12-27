@@ -1,0 +1,75 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "I place my fingers precisely on the fretboard and strum downward from the fourth string.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "I position my fingers across the fretboard and strum all six strings cleanly.",
+      "needs": []
+    },
+    {
+      "id": "T3",
+      "thinks": "I count aloud while moving my arm in steady downward and upward strokes.",
+      "needs": []
+    },
+    {
+      "id": "T4",
+      "thinks": "I place my fingers on the correct frets and strum from the fifth string down.",
+      "needs": []
+    },
+    {
+      "id": "T5",
+      "thinks": "I match my vocal entry to the downbeat while keeping a steady strumming motion.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Counting aloud while strumming"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "I adjust my strumming intensity to balance my voice and guitar volume.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Maintaining uniform arm motion"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "I organize the verse and chorus progression order for each song section.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": "Identifying chord changes that align with specific words"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "thinks": "I recall all ten song lyrics and chord progressions from memory.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": "Verse progression order"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "I manage hand fatigue and transition smoothly from one song to the next.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": "Song one title key and lyrics"
+        }
+      ]
+    }
+  ],
+  "gaps": []
+}

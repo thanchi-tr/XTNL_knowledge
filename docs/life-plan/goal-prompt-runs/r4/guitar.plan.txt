@@ -1,0 +1,76 @@
+GOAL play and sing 10 songs on acoustic guitar for friends
+LEVEL I own a guitar and know three chords
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Arts and music",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Muscle memory and rhythm cannot be mastered by theory alone.",
+ "mustDo": [
+  "Switch cleanly between open chords at a steady tempo",
+  "Strum basic rhythm patterns while keeping time",
+  "Sing in tune while playing rhythm guitar simultaneously",
+  "Memorize the lyrics and chord progressions of ten songs",
+  "Perform the ten songs from memory without stopping"
+ ],
+ "assumed": [
+  "Using standard western acoustic guitar tuning",
+  "Focusing on basic open chord song arrangements",
+  "Performing solo acoustic style for friends"
+ ],
+ "finishTask": "Play and sing all ten songs from memory in front of an audience",
+ "finishPass": "Ten songs completed from memory without stopping the rhythm",
+ "sizeHours": 45
+}
+TIME {"weeks":12,"verdict":"FITS","hoursNeeded":null}
+STAGES (1)
+S1 [45 h] play and sing 10 songs on acoustic guitar for friends | uses none
+
+STAGE 1 budget {"milestones":3,"hours":15,"practice":9,"topics":3,"methods":1} skipped E minor chord / A minor chord / D major chord
+
+M1 [15 h, 17 cards] Play basic chord transitions with steady down strums | builds on nothing
+  T1 Open D chord (SET, 2 h, 5 cards): Index finger position on third string / Middle finger position on first string / Ring finger position on second string / Muting the sixth string / Plucking individual strings for clarity | needs none
+  T2 Open G chord (SET, 1.5 h, 4 cards): Middle finger position on fifth string / Ring finger position on sixth string / Pinky finger position on first string / Strumming all six strings cleanly | needs none
+  T3 Down strumming pattern (METHOD, 2.5 h, 8 cards): Holding the pick correctly / Loose wrist movement / Striking down across all strings on beat one / Maintaining a steady metronome pulse | needs none
+  PRACTICE 9 h: Practice changing between the open G chord and open D chord using four down strums per chord, repeating the loop fifty times per session using a metronome. CHECK: Every chord rings out clearly without any buzzing strings and the transition happens exactly on the beat without stopping the rhythm.
+  TEST: Play a four chord progression using the known chords and the new chord with steady down strums. PASS: Play the chord loop twenty times at sixty beats per minute without missing a beat or producing a buzzing sound.
+
+M2 [15 h, 17 cards] Add complex rhythms and sing simple vocal lines | builds on T3 Down strumming pattern
+  T4 Open C chord (SET, 1.5 h, 3 cards): Index finger position on second string / Middle finger position on fourth string / Ring finger position on fifth string | needs none
+  T5 Up strumming pattern (METHOD, 2.5 h, 7 cards): Sweeping the pick upward across treble strings / Relaxing the wrist on the upward motion / Timing the upbeat between down strums | needs T3 Loose wrist movement
+  T6 Singing while strumming (METHOD, 2 h, 7 cards): Matching vocal pitch to root notes / Aligning lyric stress with strum beats / Maintaining breath support while playing chords | needs T3 Striking down across all strings on beat one
+  PRACTICE 9 h: Practice combining down and up strums while speaking lyric syllables on specific beats, repeating thirty times daily. CHECK: The vocal word lands on the exact grid beat of the strum without slowing down the hand.
+  TEST: Play and sing a three chord song excerpt using mixed down and up strums. PASS: Perform the excerpt ten times in a row with the vocals staying in tune and the strumming hand maintaining tempo.
+
+M3 [15 h, 24 cards] Perform ten memorized songs for an audience | builds on T5 Up strumming pattern, T4 Open C chord, T6 Singing while strumming
+  T7 Syncopated rhythm (METHOD, 2.5 h, 7 cards): Omitting strums on primary beats / Accenting offbeat upstrums / Creating groove through selective muting | needs T5 Timing the upbeat between down strums
+  T8 Chord transitions (METHOD, 2 h, 7 cards): Anticipating chord changes before the beat / Lifting fingers simultaneously / Landing all fingers together on the target fret | needs T4 Ring finger position on fifth string
+  T9 Ten song repertoire (SET, 1.5 h, 10 cards): Song one verse and chorus structure / Song two verse and chorus structure / Song three verse and chorus structure / Song four verse and chorus structure / Song five verse and chorus structure / Song six verse and chorus structure / Song seven verse and chorus structure / Song eight verse and chorus structure / Song nine verse and chorus structure / Song ten verse and chorus structure | needs T6 Aligning lyric stress with strum beats; T8 Landing all fingers together on the target fret
+  PRACTICE 9 h: Practice playing through all ten song arrangements from start to finish without looking at chord charts, repeating the full set twice per day. CHECK: Every song flows from verse to chorus without stopping or forgetting chord shapes.
+  TEST: Play and sing all ten songs from memory in front of an audience. PASS: Play and sing all ten songs from memory in front of an audience without stopping or losing the beat.
+
+CARD SPREAD 1.41
+
+CARDS for M2 (17 of 17 planned)
+  1. T4 FACT [Index finger position on second string] Q: Where does the index finger go on the open C chord? A: On the first fret of the second string.
+  2. T4 FACT [Middle finger position on fourth string] Q: Where does the middle finger go on the open C chord? A: On the second fret of the fourth string.
+  3. T4 FACT [Ring finger position on fifth string] Q: Where does the ring finger go on the open C chord? A: On the third fret of the fifth string.
+  4. T5 FACT [Sweeping the pick upward across treble strings] Q: What motion does the pick make during an up strum? A: Sweeping upward across the treble strings.
+  5. T5 FACT [Relaxing the wrist on the upward motion] Q: How should the wrist feel during the upward motion? A: Relaxed to allow a fluid sweep.
+  6. T5 FACT [Timing the upbeat between down strums] Q: When should the upbeat strum occur? A: Precisely between the steady down strums.
+  7. T5 WHEN Q: When playing a song that requires a syncopated groove between downbeats, which technique should be used? A: Use the up strumming pattern by sweeping the pick upward on the upbeat to create a steady rhythm.
+  8. T5 TRAP Q: In this up strumming pattern, sweeping the pick downward across the treble strings and keeping the wrist completely rigid provides a smooth upbeat. What is wrong and what is the right version? A: Sweeping downward is wrong because down strums are for downbeats; the right version is sweeping the pick upward with a relaxed wrist.
+  9. T5 WORKED Q: You are establishing a mixed strumming feel for a song. How do you execute the up strumming pattern across the strings? A: First, relax the wrist. Second, time the upbeat between down strums. Third, sweep the pick upward across the treble strings.
+  10. T5 WORKED Q: Your up strums sound harsh and clip the lower bass strings. What is the immediate next action to correct this? A: Tilt the pick slightly and restrict the upward sweep so it only crosses the treble strings.
+  11. T6 FACT [Matching vocal pitch to root notes] Q: What vocal adjustment helps keep the singing in tune while playing chords? A: Matching the vocal pitch directly to the root notes of the chords.
+  12. T6 FACT [Aligning lyric stress with strum beats] Q: How should lyrics relate to strumming beats? A: Aligning the lyric stress with the primary strum beats.
+  13. T6 FACT [Maintaining breath support while playing chords] Q: What physical support is needed to sing and play simultaneously? A: Maintaining steady breath support while playing chords.
+  14. T6 WHEN Q: When your voice wavers and loses pitch every time your hand strums a new chord, which technique should be used? A: Use the singing while strumming method by matching vocal pitch to root notes and maintaining breath support.
+  15. T6 TRAP Q: To sing while playing, you match your vocal pitch to a random high note and breathe shallowly during chord changes. What is wrong and what is the right version? A: Matching a random note and breathing shallowly are wrong; the right version is matching pitch to root notes and maintaining breath support.
+  16. T6 WORKED Q: You are preparing to sing over an acoustic chord progression. How do you coordinate your vocals and guitar? A: First, match vocal pitch to root notes. Second, align lyric stress with strum beats. Third, maintain breath support while playing chords.
+  17. T6 WORKED Q: Your voice cuts out halfway through the first line of the song. What is the immediate next action to correct this? A: Pause the strumming briefly to take a deep diaphragmatic breath before resuming breath support.
+
+WHAT CODE CHANGED
+size: Hours rounded from 40 to 45.
+ladder: "Muting the sixth string" is already in Open D chord; dropped from Open C chord.

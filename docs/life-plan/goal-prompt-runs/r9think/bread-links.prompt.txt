@@ -1,0 +1,34 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: bake a good sourdough loaf at home
+What I already know: I cook but have never baked bread
+>>>
+<<<
+Milestone 1: Measure ingredients and mix dough using sourdough starter
+T1 Kitchen scale measurements: (1) Tare scale (2) Weighing flour (3) Weighing water (4) Weighing salt (5) Measurement error check
+T2 Sourdough starter activity: (1) Peak float test (2) Bubbling surface (3) Fermentation aroma
+T3 Autolyse phase: (1) Mixing flour and water (2) Resting period (3) Gluten hydration check (4) Autolyse failure sign
+T4 Gluten development: (1) Incorporating starter and salt (2) Stretch and fold motion (3) Rotational folding (4) Windowpane test (5) Underdeveloped gluten sign
+Practice: Weigh flour, water, salt, and starter, perform autolyse, and complete three sets of stretches and folds using standard kitchen ingredients
+Test: Mix flour, water, salt, and active starter into a cohesive dough and build gluten structure
+Milestone 2: Ferment, shape, and basket proof sourdough dough
+T5 Bulk fermentation: (1) Container monitoring (2) Jiggle test (3) Gas bubble observation (4) Fermentation completion sign
+T6 Dough shaping: (1) Pre-shaping round (2) Bench rest interval (3) Final tight shaping (4) Seam sealing (5) Shaping failure sign
+T7 Proofing baskets: (1) Rice flour dusting (2) Inverting the loaf (3) Basket moisture absorption
+T8 Cold retardation: (1) Refrigerator placement (2) Covering the basket (3) Poke test evaluation (4) Over-proofed sign
+Practice: Ferment, pre-shape, final shape, basket proof, and cold retard dough using standard wheat flour and water
+Test: Ferment, shape, and proof fermented dough into a tight loaf ready for baking
+Milestone 3: Score and bake complete sourdough loaf in Dutch oven
+T9 Dutch oven baking: (1) Preheating cast iron (2) Loading the loaf (3) Covered steam bake (4) Uncovered crust browning (5) Undercooked sign
+T10 Bread scoring: (1) Razor blade angle (2) Executing the slash (3) Ear formation check (4) Scoring failure sign
+T11 Crumb structure: (1) Cooling interval (2) Open crumb appearance (3) Gummy center defect
+Practice: Score and bake a fully prepared proofed sourdough loaf in a cast iron Dutch oven using standard kitchen equipment
+Test: Bake one complete loaf of sourdough bread from mixing to slicing
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a short name learned as one item (Present tense of avere, Cosine of an angle), and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.

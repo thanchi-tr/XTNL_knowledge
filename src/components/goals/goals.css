@@ -1,0 +1,84 @@
+@layer theme, base, components, art, effects, utilities;
+/* =====================================================================
+   GOALS: a learning goal broken into stages, milestones and cards (src/components/goals). Imported by its pages.
+   Namespaced gl-. Laid out at 344 first. Floors: 12 px text, 44 px targets, 16 px inputs. Tokens only.
+   ===================================================================== */
+@layer components {
+  .page.gl-page { max-width: 720px; margin-inline: 0; }
+  .gl-page > * + * { margin-top: 32px; }
+  .gl-lead { margin: 0; font: 350 26px/32px var(--font-ui); letter-spacing: -.016em; color: var(--ink-0); overflow-wrap: anywhere; text-wrap: balance; }
+  .gl-text { margin: 0; font: 400 16px/24px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; text-wrap: pretty; }
+  .gl-meta { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
+  .gl-err { margin: 0; font: 600 14px/20px var(--font-ui); color: var(--ink-0); }
+  .gl-h { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .gl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .gl-acts .btn-quiet { padding-inline: 12px; }
+
+  /* ---------- the form ---------- */
+  .gl-form { display: flex; flex-direction: column; gap: 20px; }
+  .gl-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .gl-label { margin: 0; font: 600 14px/20px var(--font-ui); color: var(--ink-1); }
+  .gl-label span { font-weight: 400; color: var(--ink-2); }
+  .gl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .gl-two .gl-field { justify-content: flex-end; }
+  .gl-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gl-opt { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 22px; background: var(--tonal); color: var(--ink-0); font: 400 16px/22px var(--font-ui); text-align: left; cursor: pointer; }
+  .gl-opt:hover { background: var(--tonal-hi); }
+  .gl-opt[aria-pressed="true"] { background: var(--ink-0); color: var(--page); }
+  .gl-opt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ---------- the list ---------- */
+  .gl-list { list-style: none; margin: 4px 0 0; padding: 0; }
+  .gl-row { display: block; padding: 12px 8px; margin-inline: -8px; border-radius: 16px; color: inherit; text-decoration: none; min-height: 60px; }
+  .gl-row:hover { background: var(--tonal); }
+  .gl-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .gl-row b { display: block; font: 400 17px/24px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+
+  /* ---------- planning ---------- */
+  .gl-steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+  .gl-steps li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; font: 400 16px/24px var(--font-ui); color: var(--ink-2); }
+  .gl-steps li::before { content: ""; width: 10px; height: 10px; margin: 7px 5px 0; border-radius: 50%; border: 1.5px solid var(--ink-mute); }
+  .gl-steps li[data-s="done"] { color: var(--ink-1); }
+  .gl-steps li[data-s="done"]::before { background: var(--ink-0); border-color: var(--ink-0); }
+  .gl-steps li[data-s="now"] { color: var(--ink-0); }
+  .gl-steps li[data-s="now"]::before { border-color: var(--ink-0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .gl-steps li[data-s="now"]::before { animation: gl-breathe 1.6s ease-in-out infinite alternate; animation-play-state: var(--ambient-play); }
+  }
+  @keyframes gl-breathe { from { opacity: 1; } to { opacity: .25; } }
+
+  /* ---------- cards of the page ---------- */
+  .gl-card { margin-inline: -8px; padding: 20px 16px; border-radius: 24px; background: var(--card); display: flex; flex-direction: column; gap: 16px; }
+  .gl-card h2, .gl-card h3 { margin: 0; font: 350 22px/28px var(--font-ui); letter-spacing: -.014em; color: var(--ink-0); overflow-wrap: anywhere; text-wrap: balance; }
+  .gl-part { display: grid; gap: 4px; }
+  .gl-bul { margin: 0; padding: 0 0 0 18px; list-style: disc; display: grid; gap: 4px; font: 400 16px/24px var(--font-ui); color: var(--ink-1); }
+  .gl-bul li { overflow-wrap: anywhere; }
+
+  /* ---------- stages and milestones ---------- */
+  .gl-stages { list-style: none; margin: 8px 0 0; padding: 0; }
+  .gl-stage + .gl-stage { margin-top: 4px; }
+  .gl-fold > summary {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; min-height: 56px; padding: 10px 8px; margin-inline: -8px;
+    border-radius: 16px; cursor: pointer; list-style: none;
+  }
+  .gl-fold > summary::-webkit-details-marker { display: none; }
+  .gl-fold > summary:hover { background: var(--tonal); }
+  .gl-fold > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .gl-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 13px/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink-1); background: var(--tonal); }
+  .gl-n svg.i { width: 16px; height: 16px; }
+  .gl-n[data-s="now"] { background: var(--ink-0); color: var(--page); }
+  .gl-t { display: block; font: 400 17px/24px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+  .gl-later .gl-t { color: var(--ink-1); }
+  .gl-in { padding: 4px 0 16px 28px; display: grid; gap: 16px; }
+  .gl-in .gl-stages { margin-top: 0; }
+  .gl-topics { list-style: none; margin: 0; padding: 0; display: grid; }
+  .gl-topic > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 0; cursor: pointer; list-style: none; font: 400 16px/22px var(--font-ui); color: var(--ink-0); }
+  .gl-topic > summary::-webkit-details-marker { display: none; }
+  .gl-topic > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  .gl-topic > summary svg.i { flex: none; width: 18px; height: 18px; color: var(--ink-2); transform: rotate(90deg); }
+  .gl-topic[open] > summary svg.i { transform: rotate(-90deg); }
+  .gl-items { margin: 0 0 12px; display: grid; gap: 8px; }
+  .gl-items div { display: grid; gap: 1px; }
+  .gl-items dt { font: 500 15px/21px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+  .gl-items dd { margin: 0; font: 400 15px/21px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
+}

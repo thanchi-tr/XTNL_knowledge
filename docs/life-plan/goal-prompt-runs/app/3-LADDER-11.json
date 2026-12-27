@@ -1,0 +1,373 @@
+{
+ "ok": true,
+ "raw": {
+  "skipped": [],
+  "milestones": [
+   {
+    "name": "Establish positional hangs and basic scapular stability",
+    "topicPlan": 5,
+    "topics": [
+     {
+      "id": "t1",
+      "name": "Shoulder warm-up",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "overhead reach",
+        "fact": "arms extend straight upward beside ears without arching lower back"
+       },
+       {
+        "name": "arm circles",
+        "fact": "ten forward and ten backward rotations increase glenohumeral synovial fluid"
+       },
+       {
+        "name": "sharp joint pinch",
+        "fact": "stabbing anterior shoulder pain signals immediate cessation of all pulling exercises"
+       }
+      ]
+     },
+     {
+      "id": "t2",
+      "name": "Pronated grip",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "hand placement",
+        "fact": "palms face forward at exactly shoulder width along the horizontal bar"
+       },
+       {
+        "name": "closed pronated grip",
+        "fact": "thumbs wrap completely around the bar over the index and middle fingers"
+       },
+       {
+        "name": "callus protection",
+        "fact": "bar sits along proximal digital creases rather than deep in palm flesh"
+       },
+       {
+        "name": "finger flexor engagement",
+        "fact": "distal phalanges squeeze bar continuously to prevent slippage during hanging"
+       },
+       {
+        "name": "wrist alignment",
+        "fact": "wrists stay straight above forearms without hyperextending backward under load"
+       },
+       {
+        "name": "supraclavicular bar clearance",
+        "fact": "horizontal bar path stays centered between shoulders without wrist twisting"
+       },
+       {
+        "name": "hook grip variation",
+        "fact": "thumbs tucked under fingers is prohibited in standard strict pull-up execution"
+       },
+       {
+        "name": "uneven hand spacing",
+        "fact": "one hand wider than shoulder width creates asymmetric shoulder girdle loading"
+       }
+      ]
+     },
+     {
+      "id": "t3",
+      "name": "Dead hang",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "dead hang posture",
+        "fact": "body hangs suspended with feet completely clear of the floor"
+       },
+       {
+        "name": "passive shoulder positioning",
+        "fact": "shoulders elevate upward freely toward ears under passive bodyweight tension"
+       },
+       {
+        "name": "elbow lockout",
+        "fact": "arms remain at full 180-degree elbow extension throughout suspension duration"
+       },
+       {
+        "name": "premature grip failure",
+        "fact": "fingers uncurling rapidly indicates forearm flexor fatigue requiring timed dismount"
+       }
+      ]
+     },
+     {
+      "id": "t4",
+      "name": "Inverted row",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "horizontal bar alignment",
+        "fact": "bar positioned at waist height with heels planted on the floor"
+       },
+       {
+        "name": "torso plank alignment",
+        "fact": "heels, hips, and shoulders maintain single rigid straight line throughout pull"
+       },
+       {
+        "name": "chest-to-bar contact",
+        "fact": "lower sternum touches the bar at the apex of every repetition"
+       },
+       {
+        "name": "sagging hips",
+        "fact": "dropped pelvis during ascent indicates abdominal fatigue and invalidates repetition"
+       }
+      ]
+     },
+     {
+      "id": "t5",
+      "name": "Hollow body hold",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "hollow body position",
+        "fact": "supine body assumes shallow concave curve with arms extended overhead"
+       },
+       {
+        "name": "pelvic posterior tilt",
+        "fact": "lumbar spine presses flush into floor eliminating any space underneath"
+       },
+       {
+        "name": "quadriceps tension",
+        "fact": "knees lock straight and toes point forward with legs together"
+       },
+       {
+        "name": "lumbar arching",
+        "fact": "lower back peeling off floor indicates core breakdown requiring rest"
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "Perform a session 3 non-consecutive days per week: shoulder warm-up, dead hangs, inverted rows, hollow body holds, and 1 attempt at a strict pull-up. Week 1: 3 sets of 22-second dead hang, 3 sets of 6 inverted rows, 3 sets of 15-second hollow hold. Week 2: 3 sets of 24-second dead hang, 3 sets of 7 inverted rows, 3 sets of 17-second hollow hold. Week 3: 3 sets of 26-second dead hang, 3 sets of 8 inverted rows, 3 sets of 19-second hollow hold. Week 4: 3 sets of 29-second dead hang, 3 sets of 8 inverted rows, 3 sets of 21-second hollow hold. Week 5: 3 sets of 32-second dead hang, 3 sets of 9 inverted rows, 3 sets of 23-second hollow hold. Progress to next week only when all prescribed sets meet form standards.",
+     "check": "Record video from side view: verify lower back stays flat in hollow hold, elbows reach full 180-degree extension in dead hang, and chest contacts bar on rows."
+    },
+    "test": {
+     "task": "Perform a continuous dead hang followed by inverted rows on a waist-height bar.",
+     "pass": {
+      "countWhat": "timed seconds of continuous dead hang and consecutive inverted rows",
+      "outOf": 38,
+      "needed": 38,
+      "eachWithin": "30 seconds of unbroken dead hang with elbows locked at 180 degrees, then 8 inverted rows each touching sternum to bar without hip sag"
+     }
+    }
+   },
+   {
+    "name": "Execute scapular engagement and controlled eccentric lowers",
+    "topicPlan": 5,
+    "topics": [
+     {
+      "id": "t6",
+      "name": "Scapular pull-up",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "scapular depression",
+        "fact": "shoulder blades pull down away from ears while arms remain straight"
+       },
+       {
+        "name": "scapular retraction",
+        "fact": "shoulder blades squeeze together toward spine at peak of depression"
+       },
+       {
+        "name": "latissimus dorsi pre-tension",
+        "fact": "armpits rotate forward to activate latissimus fibers before elbow flexion"
+       },
+       {
+        "name": "unintentional elbow bending",
+        "fact": "elbow flexion exceeding ten degrees indicates compensation by biceps brachii"
+       }
+      ]
+     },
+     {
+      "id": "t7",
+      "name": "Negative pull-up",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "box step-up entry",
+        "fact": "feet jump or step off elevated platform to position chin over bar"
+       },
+       {
+        "name": "apex stabilization",
+        "fact": "hold chest close to bar for one second before initiating descent"
+       },
+       {
+        "name": "smooth downward travel",
+        "fact": "descent maintains constant speed from chin over bar to full hang"
+       },
+       {
+        "name": "sudden freefall drop",
+        "fact": "accelerating through lower half indicates loss of eccentric latissimus tension"
+       }
+      ]
+     },
+     {
+      "id": "t8",
+      "name": "Elbow drive",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "concentric lat pulling",
+        "fact": "upper back muscles initiate upward vertical travel of torso"
+       },
+       {
+        "name": "elbow drive",
+        "fact": "elbows drive down toward back pockets rather than out to sides"
+       },
+       {
+        "name": "biceps brachii contraction",
+        "fact": "forearms flex toward humerus as body rises through mid-point"
+       },
+       {
+        "name": "elbow flare",
+        "fact": "elbows pointing straight backward causes internal shoulder rotation and impingement"
+       }
+      ]
+     },
+     {
+      "id": "t9",
+      "name": "Cervical alignment",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "neutral cervical spine",
+        "fact": "head stays in line with spine with chin level to floor"
+       },
+       {
+        "name": "terminal pull height",
+        "fact": "clavicles approach bar height so chin easily clears bar without reaching"
+       },
+       {
+        "name": "cervical hyperextension",
+        "fact": "craning neck backward to reach chin over bar strains cervical vertebrae"
+       }
+      ]
+     },
+     {
+      "id": "t10",
+      "name": "Eccentric lowering",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "upper back squeezing",
+        "fact": "rhomboids and mid-trapezius maintain retraction during initial inches of descent"
+       },
+       {
+        "name": "eccentric control",
+        "fact": "descent takes exactly four continuous seconds from apex to full extension"
+       },
+       {
+        "name": "descent pacing",
+        "fact": "one second per quarter of total vertical descent distance traveled"
+       },
+       {
+        "name": "latissimus tension during lengthening",
+        "fact": "torso remains rigid and upright while latissimus fibers lengthen eccentrically"
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "Perform a session 3 non-consecutive days per week: scapular pull-ups, negative pull-ups, and 1 full pull-up attempt. Week 6: 3 sets of 5 scapular pull-ups, 3 sets of 3 negative pull-ups with 4-second descent. Week 7: 3 sets of 6 scapular pull-ups, 3 sets of 4 negative pull-ups with 4-second descent. Week 8: 3 sets of 7 scapular pull-ups, 4 sets of 4 negative pull-ups with 4-second descent. Week 9: 4 sets of 7 scapular pull-ups, 4 sets of 4 negative pull-ups with 5-second descent. Week 10: 4 sets of 8 scapular pull-ups, 4 sets of 5 negative pull-ups with 5-second descent. Increase volume only if desents are controlled without dropping.",
+     "check": "Time each eccentric repetition with an audible metronome set at 60 beats per minute, verifying descent takes at least 4 full ticks without stopping or freefalling."
+    },
+    "test": {
+     "task": "Perform consecutive scapular pull-ups followed by 4-second negative pull-up lowers.",
+     "pass": {
+      "countWhat": "scapular pull-up repetitions and 4-second negative pull-ups",
+      "outOf": 12,
+      "needed": 12,
+      "eachWithin": "8 scapular pull-ups with zero elbow bend and complete elevation-depression cycle, plus 4 consecutive negative lowers each lasting at least 4 seconds to full lockout"
+     }
+    }
+   },
+   {
+    "name": "Complete consecutive strict pull-ups with pacing and swing arrest",
+    "topicPlan": 3,
+    "topics": [
+     {
+      "id": "t11",
+      "name": "Swing arrest",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "bottom turnaround",
+        "fact": "motion pauses momentarily at full extension before initiating the next pull"
+       },
+       {
+        "name": "swing dampening",
+        "fact": "engaging abdominal wall halts forward and backward torso oscillation immediately"
+       },
+       {
+        "name": "stretch-shortening transition",
+        "fact": "concentric pull starts smoothly from dead stop without bouncing in shoulder joints"
+       },
+       {
+        "name": "kipping leg whip",
+        "fact": "kicking knees or snapping hips forward to generate momentum is zeroed"
+       }
+      ]
+     },
+     {
+      "id": "t12",
+      "name": "Repetition pacing",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "cadence control",
+        "fact": "one second concentric rise, one second eccentric descent, one second bottom pause"
+       },
+       {
+        "name": "intra-set breathing",
+        "fact": "exhale forcefully during upward pull and inhale deeply during controlled descent"
+       },
+       {
+        "name": "fatigue management",
+        "fact": "holding dead hang at bottom no more than two seconds prevents early forearm pump"
+       },
+       {
+        "name": "repetition counting",
+        "fact": "count advances only when chin visibly clears horizontal plane of bar top"
+       }
+      ]
+     },
+     {
+      "id": "t13",
+      "name": "Recovery between sets",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "controlled dismount",
+        "fact": "feet step down softly to floor from dead hang without jumping"
+       },
+       {
+        "name": "inter-set rest interval",
+        "fact": "rest exactly three minutes between heavy working sets to resynthesize phosphocreatine"
+       },
+       {
+        "name": "forearm shaking",
+        "fact": "dangling and gently shaking arms during rest clears accumulated intramuscular metabolites"
+       },
+       {
+        "name": "cold muscle cooldown",
+        "fact": "sitting immobile immediately after strenuous set increases stiffness and delayed soreness"
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "Perform a session 3 non-consecutive days per week practicing strict pull-up sets and pacing. Week 11: 4 sets of 4 strict pull-ups with 3-minute rests. Week 12: 4 sets of 5 strict pull-ups with 3-minute rests. Week 13: 3 sets of 6 strict pull-ups with 3-minute rests, plus 1 set to fatigue. Week 14: 2 sets of 8 strict pull-ups with 3-minute rests. Week 15: 1 continuous attempt of strict pull-ups aiming for 10 repetitions, followed by 3 sets of 5 repetitions with 3-minute rests.",
+     "check": "Record video from profile: confirm chin completely crosses above top edge of bar, legs do not kick or bend, and pause at bottom lockout does not exceed 2 seconds."
+    },
+    "test": {
+     "task": "Complete a single continuous set of strict overhand pull-ups on a fixed bar without touching the floor or resting more than two seconds between repetitions.",
+     "pass": {
+      "countWhat": "consecutive strict pull-up repetitions",
+      "outOf": 10,
+      "needed": 10,
+      "eachWithin": "starting from full elbow lockout at 180 degrees, chin clearly above the bar, zero leg kick or kip, and bottom pause under 2 seconds"
+     }
+    }
+   }
+  ]
+ },
+ "usd": 0.01542
+}

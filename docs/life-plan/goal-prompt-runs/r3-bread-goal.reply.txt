@@ -1,0 +1,13 @@
+STATUS: OK
+THEME: Practical skills
+FAMILY: BUILD
+EXECUTION: YES; baking requires physical technique and sensory judgment
+MUST DO: Maintain an active sourdough starter / Mix and shape a high hydration dough / Bake a loaf with an open crumb and blistered crust
+ASSUMED: European artisan style bread / domestic kitchen oven and Dutch oven
+FINISH: Bake one standard sourdough boule; using 500g flour and 75 percent hydration; observer ticks open crumb structure, crisp blistered crust, and pleasant sour aroma
+SOURCES: MEMORY; none
+SIZE: 45 h
+STAGES: 45 h / 90 h = 1; S1: Bake a basic sourdough loaf from flour and water; 45 h; so far 45 h; uses none
+TIME: 45 h / 3 = 15 weeks; available 8 x 3 = 24 h; TOO TIGHT: reachable part of S1, fits at 6 h a week
+LATER: Enriched sourdough doughs / Ancient grain sourdoughs / Sourdough pastries / Sourdough pizza crust
+NEXT: run the STAGE prompt on S1. If SOURCES is MEMORY, run the RESEARCH prompt first for a checked plan.

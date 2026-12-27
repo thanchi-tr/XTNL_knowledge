@@ -1,0 +1,239 @@
+{
+  "topics": [
+    {
+      "id": "T16 EBITDA adjustments",
+      "itemCards": [
+        {
+          "q": "What figure serves as the starting point for calculating adjusted EBITDA?",
+          "a": "Net income reported on the income statement."
+        },
+        {
+          "q": "How is interest expense treated when calculating EBITDA from net income?",
+          "a": "Interest expense is added back to net income."
+        },
+        {
+          "q": "How is tax expense treated when calculating EBITDA from net income?",
+          "a": "Tax expense is added back to net income."
+        },
+        {
+          "q": "How is depreciation treated when calculating EBITDA from net income?",
+          "a": "Depreciation expense is added back to net income."
+        },
+        {
+          "q": "How is amortization treated when calculating EBITDA from net income?",
+          "a": "Amortization expense is added back to net income."
+        },
+        {
+          "q": "What does the adjusted EBITDA total represent?",
+          "a": "Earnings before interest, taxes, depreciation, and amortization after removing non-recurring items."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When analyzing a company with fluctuating capital structures and heavy non-cash charges, which method fits?",
+          "a": "EBITDA adjustments, because it removes interest, taxes, and depreciation to show core operating profitability."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Net income is 100, interest is 10, tax is 20, depreciation is 15. Added together, EBITDA is 145. What is the mistake?",
+          "a": "Amortization was missed. Add 5 for amortization to get 150."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income is 200, interest is 30, tax is 40, depreciation is 25, amortization is 15. What is adjusted EBITDA?",
+          "a": "Start at net income 200. Add interest 30 to reach 230. Add tax 40 to reach 270. Add depreciation 25 to reach 295. Add amortization 15 to get 310."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income is 50, interest is 5, tax is 10, depreciation is 8, amortization is 2. What is adjusted EBITDA?",
+          "a": "Start at net income 50. Add interest 5 to reach 55. Add tax 10 to reach 65. Add depreciation 8 to reach 73. Add amortization 2 to get 75."
+        }
+      ]
+    },
+    {
+      "id": "T17 Core operating earnings",
+      "itemCards": [
+        {
+          "q": "What is the initial figure confirmed when calculating core operating earnings?",
+          "a": "Total top line revenue from primary operations."
+        },
+        {
+          "q": "How are recurring cost of goods sold treated in core operating earnings?",
+          "a": "Recurring COGS are subtracted from revenue."
+        },
+        {
+          "q": "How are recurring operating expenses treated in core operating earnings?",
+          "a": "Recurring OPEX are subtracted from the gross profit subtotal."
+        },
+        {
+          "q": "How is stock compensation treated in core operating earnings?",
+          "a": "Stock-based compensation expense is removed or added back."
+        },
+        {
+          "q": "What does the core earnings subtotal represent?",
+          "a": "Operating profitability generated solely by normal recurring business operations."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When a company has large non-operating gains and stock compensation distorting profits, which method fits?",
+          "a": "Core operating earnings, because it strips out non-operating noise and stock compensation to reveal true operating power."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Revenue 500, COGS 200, OPEX 150, stock compensation removal adds 20. Core earnings subtotal is 270. What is the mistake?",
+          "a": "Stock compensation is an expense removed by adding it back. Revenue 500 minus COGS 200 minus OPEX 150 plus stock compensation 20 equals 170."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Revenue 1000, recurring COGS 400, recurring OPEX 300, stock compensation removal 50. What is the core earnings subtotal?",
+          "a": "Start with revenue 1000. Subtract COGS 400 to get 600 gross profit. Subtract OPEX 300 to get 300 operating profit. Add back stock compensation 50 to get 350."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Revenue 800, recurring COGS 300, recurring OPEX 200, stock compensation removal 30. What is the core earnings subtotal?",
+          "a": "Start with revenue 800. Subtract COGS 300 to get 500 gross profit. Subtract OPEX 200 to get 300 operating profit. Add back stock compensation 30 to get 330."
+        }
+      ]
+    },
+    {
+      "id": "T18 Tax rate normalization",
+      "itemCards": [
+        {
+          "q": "What is examined first when checking the effective tax rate?",
+          "a": "The reported tax provision divided by pre-tax income on the income statement."
+        },
+        {
+          "q": "What is checked when reviewing the statutory tax rate?",
+          "a": "The official government tax rate mandated by law for corporate income."
+        },
+        {
+          "q": "How are one-time tax benefits treated in normalization?",
+          "a": "One-time tax benefits are removed from the tax calculation."
+        },
+        {
+          "q": "What defines the final normalized tax rate selection?",
+          "a": "The expected long-term sustainable tax rate after removing anomalies."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When a company has an abnormally low tax rate due to a one-time legal settlement, which method fits?",
+          "a": "Tax rate normalization, because it removes the one-time benefit to find the sustainable ongoing tax rate."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Pre-tax income is 100. Effective rate is 10 percent due to a one-time credit. Statutory rate is 25 percent. Normalized tax expense is calculated as 10. What is the mistake?",
+          "a": "The temporary effective rate was used instead of the normalized rate. Normalized tax expense using the 25 percent statutory rate is 25."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Pre-tax income is 200. Historical effective rate is 15 percent with a 10 percent one-time credit included. Statutory rate is 25 percent. What is normalized tax expense?",
+          "a": "Check effective rate 15 percent and statutory rate 25 percent. Remove the one-time 10 percent credit to find the normalized rate of 25 percent. Multiply pre-tax income 200 by 25 percent to get 50."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Pre-tax income is 400. Effective rate is 20 percent with a 5 percent one-time credit. Statutory rate is 30 percent. What is normalized tax expense?",
+          "a": "Check effective rate 20 percent and statutory rate 30 percent. Remove the one-time 5 percent credit to determine the normalized rate of 30 percent. Multiply pre-tax income 400 by 30 percent to get 120."
+        }
+      ]
+    },
+    {
+      "id": "T19 Fully diluted shares calculation",
+      "itemCards": [
+        {
+          "q": "What figure represents basic shares outstanding?",
+          "a": "The actual weighted average number of common shares currently traded in the market."
+        },
+        {
+          "q": "How are stock options factored into share count?",
+          "a": "Using the treasury stock method to add net new shares from in-the-money options."
+        },
+        {
+          "q": "What is checked regarding warrants conversion?",
+          "a": "Whether outstanding warrants are in-the-money and add dilution using proceeds."
+        },
+        {
+          "q": "How is convertible debt included in dilution?",
+          "a": "By adding the shares that would be issued if debt holders convert their notes."
+        },
+        {
+          "q": "What does the fully diluted share count represent?",
+          "a": "The total number of common shares that would exist if all dilutive securities were exercised."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When a company has extensive employee stock options and convertible bonds, which method fits?",
+          "a": "Fully diluted shares calculation, because it accounts for potential new shares from all dilutive instruments."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Basic shares 100. Options add 10 shares. Convertible debt adds 5 shares. Fully diluted share count is 105. What is the mistake?",
+          "a": "Options and convertibles were undercounted. 100 plus 10 plus 5 equals 115 total fully diluted shares."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Basic shares 1000. Options add 50 shares via treasury method. Warrants add 20 shares. Convertible debt adds 30 shares. What is the fully diluted share count?",
+          "a": "Start with basic shares 1000. Add option shares 50 to reach 1050. Add warrant shares 20 to reach 1070. Add convertible debt shares 30 to get 1100."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Basic shares 500. Options add 20 shares. Warrants add 10 shares. Convertible debt adds 20 shares. What is the fully diluted share count?",
+          "a": "Start with basic shares 500. Add option shares 20 to reach 520. Add warrant shares 10 to reach 530. Add convertible debt shares 20 to get 550."
+        }
+      ]
+    },
+    {
+      "id": "T20 Earnings per share components",
+      "itemCards": [
+        {
+          "q": "What figure is checked as the net income numerator?",
+          "a": "Total net income available to common shareholders."
+        },
+        {
+          "q": "How are preferred dividends treated in the earnings per share numerator?",
+          "a": "Preferred dividends are deducted from net income."
+        },
+        {
+          "q": "What serves as the basic share denominator?",
+          "a": "The weighted average number of basic common shares outstanding."
+        },
+        {
+          "q": "What serves as the diluted share denominator?",
+          "a": "The total fully diluted share count including options and convertibles."
+        },
+        {
+          "q": "How is adjusted EPS calculated?",
+          "a": "Dividing adjusted net income minus preferred dividends by the diluted share denominator."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When calculating final per-share profitability after adjusting for preferred dividends and dilution, which method fits?",
+          "a": "Earnings per share components, because it matches the adjusted net income numerator with the diluted share denominator."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Net income is 120, preferred dividends are 20, diluted shares are 50. Adjusted EPS is 120 divided by 50 equals 2.40. What is the mistake?",
+          "a": "Preferred dividends were not subtracted from net income. 120 minus 20 equals 100. 100 divided by 50 equals 2.00."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Adjusted net income is 200, preferred dividends are 20, diluted share denominator is 90. What is adjusted EPS?",
+          "a": "Start with net income 200. Subtract preferred dividends 20 to get numerator of 180. Divide 180 by diluted shares 90 to get adjusted EPS of 2.00."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Adjusted net income is 500, preferred dividends are 50, diluted share denominator is 150. What is adjusted EPS?",
+          "a": "Start with net income 500. Subtract preferred dividends 50 to get numerator of 450. Divide 450 by diluted shares 150 to get adjusted EPS of 3.00."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "I visualize three perpendicular axes intersecting at an origin using my right hand.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "I list three separate numbers to represent a directed length in space.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "X axis"
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "thinks": "I distinguish between a fixed location and a relative movement vector.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Component tuple representation"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "thinks": "I combine two component tuples by adding their matching parts together.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Component tuple representation"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "thinks": "I invert a target vector and add it to find the displacement between points.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Displacement semantics"
+        },
+        {
+          "topic": "T4",
+          "item": "Component pairing"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "I multiply every component of a tuple by a single scaling number.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Component tuple representation"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "I square all components, add them up, and take the square root.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Component tuple representation"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "thinks": "I divide each component of a tuple by its total length to make it unit size.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Scaling vector length without changing direction"
+        },
+        {
+          "topic": "T7",
+          "item": "Square root operation"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "I subtract two points and compute the magnitude of the resulting difference.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": "Direction from point A to point B"
+        },
+        {
+          "topic": "T7",
+          "item": "Square root operation"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "thinks": "I scale a normalized direction vector by speed and elapsed time.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Multiplying X component"
+        },
+        {
+          "topic": "T8",
+          "item": "Dividing X by magnitude"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "thinks": "I multiply matching components from two tuples and add the products together.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Component tuple representation"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "thinks": "I combine a dot product result with squared magnitude to scale an axis vector.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": "Squaring X component"
+        },
+        {
+          "topic": "T11",
+          "item": "Returning scalar result"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "thinks": "I compute the dot product of unit vectors and convert the inverse cosine to degrees.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": "Dividing X by magnitude"
+        },
+        {
+          "topic": "T11",
+          "item": "Returning scalar result"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "thinks": "I check the sign and value of a dot product against a threshold.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": "Returning scalar result"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "thinks": "I compare a normalized target vector against a forward vector using dot product.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": "Checking for zero length"
+        },
+        {
+          "topic": "T11",
+          "item": "Returning scalar result"
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "thinks": "I cross-multiply components across axes to assemble an orthogonal vector.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Component tuple representation"
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "thinks": "I subtract triangle edges, cross them, and normalize the resulting vector.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": "Dividing X by magnitude"
+        },
+        {
+          "topic": "T16",
+          "item": "Assembling orthogonal vector"
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "thinks": "I check the sign of a vertical cross product component to determine turning side.",
+      "needs": [
+        {
+          "topic": "T16",
+          "item": "Assembling orthogonal vector"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T13",
+      "item": "Inverse cosine function"
+    }
+  ]
+}

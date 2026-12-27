@@ -1,0 +1,26 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+>>>
+<<<
+Milestone 1: Play open chords and steady strumming rhythms
+T1 Open D chord: Index finger on third string second fret / Middle finger on first string second fret / Ring finger on second string third fret / Strumming from fourth string down
+T2 Open G chord: Index finger on fifth string second fret / Middle finger on sixth string third fret / Ring finger on first string third fret / Strumming all six strings
+T3 Basic strumming patterns: Downward stroke on the beat / Upward stroke between beats / Counting aloud while strumming / Maintaining uniform arm motion
+Milestone 2: Sing and strum synchronized song sections
+T4 Open C chord: Index finger on second string first fret / Middle finger on fourth string second fret / Ring finger on fifth string third fret / Strumming from fifth string down
+T5 Synchronizing vocal melody with guitar rhythm: Identifying chord changes that align with specific words / Speaking lyrics over muted guitar strums / Singing sustained notes over active strumming / Matching vocal entry to the downbeat
+T6 Dynamic volume control: Softening strumming intensity for verse sections / Increasing picking force for chorus sections / Controlling breath support while playing / Balancing voice and guitar volume levels
+Milestone 3: Perform ten songs continuously for friends
+T7 Song arrangement structures: Introductory instrumental bars / Verse progression order / Chorus progression order / Bridge transition placement / Outro ending resolution
+T8 Memorizing ten song lyrics and chords: Song one title key and lyrics / Song two title key and lyrics / Song three title key and lyrics / Song four title key and lyrics / Song five title key and lyrics / Song six title key and lyrics / Song seven title key and lyrics / Song eight title key and lyrics / Song nine title key and lyrics / Song ten title key and lyrics
+T9 Continuous performance stamina: Managing hand fatigue between songs / Tuning strings silently mid set / Maintaining posture throughout long sessions / Transitioning smoothly from one song to the next without pauses
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: under 15 words, what I actually use while doing this topic.
+- needs: for each thing in thinks that a topic above teaches, that topic's T number and the exact item, copied. Look through every earlier milestone, not only the lines just above. The topic directly above counts only if I really use one of its items. Most topics need 1 to 3; the first few need none. Every milestone after the first uses something from an earlier milestone.
+- missing: one thing in thinks that no topic above teaches, that I do not already know and that this topic does not teach either, as a short name I could learn as one item (Present tense of avere, Percentage change formula). Otherwise none.

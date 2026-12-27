@@ -1,0 +1,68 @@
+PLANNING: S1; Play and sing 10 simple acoustic songs with smooth chord transitions and steady rhythm from three known chords and vocal practice; 90 h; 6 milestones; each 12 h of rows + a 3 h DRILL; a TERM or SET row 3 h, a METHOD row 3 h
+SKIPPED: three known chords
+COVERS: Acoustic guitar anatomy and strings / Steel string acoustic maintenance / Open chord finger placement / Chord switching mechanics / Strumming hand posture and grip / Basic down-stroke strumming / Metronome timing and tempo / Chord transition rhythm / Simple chord progressions / Basic vocal pitch matching / Singing while maintaining rhythm / Synchronizing chord changes with lyrics / Song structure and arrangement / Dynamic volume control / Simple 10-song repertoire
+LADDER
+M1: Tune the guitar and maintain basic physical form and strumming grip
+M2: Transition smoothly between open chord shapes in time with a metronome
+M3: Apply down-stroke strumming patterns with steady rhythm and tempo
+M4: Match vocal pitch to guitar notes and sing simple notes while strumming
+M5: Synchronize chord changes with vocal delivery on simple two-chord songs
+M6: Perform 10 complete simple acoustic songs with steady rhythm and clean vocals
+MILESTONE M1; builds on none; rows 4 TERM or SET x 3 h + 0 METHOD x 3 h = 12 h
+T1: Acoustic Guitar Anatomy; TERM; 3 h, so far 3 of 12; Headstock / Nut / Frets / Fretboard / Neck / Body / Soundhole / Bridge; 8 items + 1 = 9 cards; needs none
+T2: String Tuning Names; SET; 3 h, so far 6 of 12; E string / A string / D string / G string / B string / E string; 6 items + 0 = 6 cards; needs T1 Nut / T1 Headstock
+T3: Guitar Maintenance Basics; TERM; 3 h, so far 9 of 12; String replacement / Winding direction / Tuning stability / Humidity care / Fretboard cleaning / Action height / Pick selection / Strap attachment; 8 items + 1 = 9 cards; needs T2 E string
+T4: Hand Posture and Grip; TERM; 3 h, so far 12 of 12; Thumb placement / Wrist curvature / Finger tip pressing / Pick grip / Arm resting / Sitting posture / Standing posture / Relaxation check; 8 items + 1 = 9 cards; needs T3 Pick selection
+T5: Tuning and Posture Drill; DRILL; 3 h, so far 15 of 15; Tune the guitar using an electronic tuner 10 times and verify pitch accuracy by ear against a reference note; 0 cards; needs T1 Headstock / T2 E string / T4 Thumb placement
+HOURS: 12 h; METHOD and DRILL 0 + 3 = 3 h
+CARDS: 9 + 6 + 9 + 9 = 33 = 33
+TEST: Tune the un-tuned acoustic guitar using a tuner and establish correct playing posture; conditions in a quiet room using a standard tuner and metronome; passes at 1 accurate tuning verification and 1 maintained posture check
+MILESTONE M2; builds on T4 Hand Posture and Grip; rows 2 TERM or SET x 3 h + 2 METHOD x 3 h = 12 h
+T6: Open Chord Shapes; SET; 3 h, so far 3 of 12; A major / A minor / C major / D major / D minor / E major / E minor / G major; 8 items + 0 = 8 cards; needs S1 three known chords / T4 Finger tip pressing
+T7: Chord Diagram Reading; TERM; 3 h, so far 6 of 12; Grid representation / Fret lines / String lines / Finger numbers / Open string symbol / Muted string symbol / Capo placement / Chord name header; 8 items + 1 = 9 cards; needs T6 A major
+T8: Chord Transition Mechanics; METHOD; 3 h, so far 9 of 12; Anchor finger identification / Common finger retention / Simultaneous finger movement / Minimal lifting height / Finger roll technique / Slow motion dry switching; 6 items + 4 = 10 cards; needs T6 C major / T7 Grid representation
+T9: Clean Chord Pressing; METHOD; 3 h, so far 12 of 12; String buzzing check / Muted string correction / Single string plucking / Finger pressure adjustment / Joint bend check / Wrist angle adjustment; 6 items + 4 = 10 cards; needs T8 Anchor finger identification / T6 E minor
+T10: Open Chord Transition Drill; DRILL; 3 h, so far 15 of 15; Switch between open chord pairs 60 times at 60 beats per minute, checking that every string rings clearly without buzzing; 0 cards; needs T8 Simultaneous finger movement / T9 String buzzing check
+HOURS: 12 h; METHOD and DRILL 3 + 3 + 3 = 9 h
+CARDS: 8 + 9 + 10 + 10 = 37 = 37
+TEST: Transition between four open chords in pairs; conditions at 60 bpm with a metronome; passes at 10 clean chord changes in a row without buzzing or pauses
+MILESTONE M3; builds on T6 Open Chord Shapes / T8 Chord Transition Mechanics; rows 2 TERM or SET x 3 h + 2 METHOD x 3 h = 12 h
+T11: Strumming Mechanics; TERM; 3 h, so far 3 of 12; Down strum motion / Up strum motion / Wrist flexibility / Elbow pivot / Pick angle / Volume balance / Muting technique / Accent placement; 8 items + 1 = 9 cards; needs T4 Pick grip / T6 A major
+T12: Metronome Fundamentals; TERM; 3 h, so far 6 of 12; Beat tracking / Tempo setting / Downbeat identification / Subdivision counting / Quarter notes / Eighth notes / Rest recognition / Tempo stability; 8 items + 1 = 9 cards; needs T11 Down strum motion
+T13: Basic Strumming Patterns; SET; 3 h, so far 9 of 12; All down strums / Down down up up down up / Alternating down up / Steady quarter notes / Steady eighth notes; 5 items + 0 = 5 cards; needs T11 Wrist flexibility / T12 Quarter notes
+T14: Rhythm Maintenance; METHOD; 3 h, so far 12 of 12; Foot tapping synchronization / Internal clock maintenance / Error recovery timing / Tempo holding / Subdivision feeling / Dynamic smoothing; 6 items + 4 = 10 cards; needs T12 Tempo setting / T13 Steady quarter notes
+T15: Steady Rhythm Strumming Drill; DRILL; 3 h, so far 15 of 15; Strum a single chord in time with a metronome at 70 beats per minute for 3 minutes without losing tempo; 0 cards; needs T13 Alternating down up / T14 Foot tapping synchronization
+HOURS: 12 h; METHOD and DRILL 3 + 3 + 3 = 9 h
+CARDS: 9 + 9 + 5 + 10 = 33 = 33
+TEST: Strum a steady rhythm over a chord progression; conditions at 70 bpm with a metronome for 2 minutes; passes at a steady tempo without slowing down or speeding up by more than 2 bpm
+MILESTONE M4; builds on T12 Metronome Fundamentals / T14 Rhythm Maintenance; rows 2 TERM or SET x 3 h + 2 METHOD x 3 h = 12 h
+T16: Vocal Anatomy Basics; TERM; 3 h, so far 3 of 12; Breath support / Diaphragm engagement / Vocal cord vibration / Resonance placement / Pitch matching / Articulation / Volume control / Relaxation; 8 items + 1 = 9 cards; needs T12 Beat tracking
+T17: Pitch Matching Practice; SET; 3 h, so far 6 of 12; Match guitar root notes / Sing major scale / Sing minor scale / Interval matching / Octave matching / Sustained tone holding; 6 items + 0 = 6 cards; needs T16 Pitch matching / S1 three known chords
+T18: Melody Delivery; METHOD; 3 h, so far 9 of 12; Vowel shaping / Consonant clarity / Pitch slide prevention / Breath timing / Volume matching / Tone blending; 6 items + 4 = 10 cards; needs T16 Breath support / T17 Match guitar root notes
+T19: Vocal Rhythm Coordination; METHOD; 3 h, so far 12 of 12; Syllable alignment with beat / Lyric timing / Breathing between phrases / Tempo matching with voice / Phrasing adjustment; 5 items + 4 = 9 cards; needs T14 Internal clock maintenance / T18 Vowel shaping
+T20: Pitch and Rhythm Matching Drill; DRILL; 3 h, so far 15 of 15; Sing a single sustained pitch while playing a matching guitar note for 30 seconds, repeating 10 times and checking pitch with a tuner; 0 cards; needs T17 Match guitar root notes / T19 Syllable alignment with beat
+HOURS: 12 h; METHOD and DRILL 3 + 3 + 3 = 9 h
+CARDS: 9 + 6 + 10 + 9 = 34 = 34
+TEST: Sing a single sustained note matching a guitar root note while maintaining steady breathing; conditions in a quiet room; passes at 10 out of 10 matched pitches held for 5 seconds each without wavering
+MILESTONE M5; builds on T10 Open Chord Transition Drill / T15 Steady Rhythm Strumming Drill / T20 Pitch and Rhythm Matching Drill; rows 1 TERM or SET x 3 h + 3 METHOD x 3 h = 12 h
+T21: Song Structure Basics; TERM; 3 h, so far 3 of 12; Verse section / Chorus section / Intro section / Outro section / Chord chart reading / Bar counting / Song form / Repeats; 8 items + 1 = 9 cards; needs T15 Steady Rhythm Strumming Drill / T20 Pitch and Rhythm Matching Drill
+T22: Chord Vocal Synchronization; METHOD; 3 h, so far 6 of 12; Aligning chord change with lyric syllable / Strumming while vocalizing / Independent hand and voice timing / Staggered entry timing / Breath timing during chord shifts; 5 items + 4 = 9 cards; needs T10 Open Chord Transition Drill / T19 Syllable alignment with beat
+T23: Two-Chord Song Integration; METHOD; 3 h, so far 9 of 12; Playing steady strumming pattern / Singing melody over two chords / Changing chords on the correct beat / Maintaining vocal pitch during chord change / Recovering from timing slips; 5 items + 4 = 9 cards; needs T21 Chord chart reading / T22 Aligning chord change with lyric syllable
+T24: Dynamic Performance Control; METHOD; 3 h, so far 12 of 12; Volume matching guitar and voice / Accent control during singing / Soft verse delivery / Strong chorus delivery / Pacing delivery; 5 items + 4 = 9 cards; needs T23 Playing steady strumming pattern
+T25: Two-Chord Song Performance Drill; DRILL; 3 h, so far 15 of 15; Play and sing a simple two-chord song 5 times from memory without stopping, checking timing against a metronome; 0 cards; needs T23 Two-Chord Song Integration / T24 Dynamic Performance Control
+HOURS: 12 h; METHOD and DRILL 3 + 3 + 3 + 3 = 12 h
+CARDS: 9 + 9 + 9 + 9 = 36 = 36
+TEST: Play and sing a simple two-chord song; conditions from memory with a steady metronome beat; passes at 1 complete song played and sung without stopping with clean chord changes and on-pitch vocals
+MILESTONE M6; builds on T25 Two-Chord Song Performance Drill; rows 1 TERM or SET x 3 h + 3 METHOD x 3 h = 12 h
+T26: Repertoire Organization; SET; 3 h, so far 3 of 12; Song list selection / Chord chart creation / Lyric sheet preparation / Tempo marking / Song order arrangement / Transition planning; 6 items + 0 = 6 cards; needs T21 Chord chart reading / T25 Two-Chord Song Performance Drill
+T27: Memorization Technique; METHOD; 3 h, so far 6 of 12; Chunking song sections / Visualizing chord progressions / Memorizing lyric cues / Mental rehearsal / Progressive recall / Full run-through practice; 6 items + 4 = 10 cards; needs T26 Song list selection
+T28: Performance Flow Maintenance; METHOD; 3 h, so far 9 of 12; Seamless song to song transitions / Tuning check between songs / Water break timing / Stage presence posture / Mistake recovery without stopping; 5 items + 4 = 9 cards; needs T27 Chunking song sections
+T29: Set Integration; METHOD; 3 h, so far 12 of 12; Playing 10 songs consecutively / Stamina management / Vocal preservation / Pacing set energy / Final run-through execution; 5 items + 4 = 9 cards; needs T28 Seamless song to song transitions
+T30: Final Repertoire Performance Drill; DRILL; 3 h, so far 15 of 15; Perform the full 10-song set from memory in a quiet living room setting without stopping, recording audio and checking against steady rhythm and clean chord changes; 0 cards; needs T27 Memorization Technique / T29 Playing 10 songs consecutively
+HOURS: 12 h; METHOD and DRILL 3 + 3 + 3 + 3 = 12 h
+CARDS: 6 + 10 + 9 + 9 = 34 = 34
+TEST: Perform a set of 10 memorized songs with guitar and vocals; conditions in a quiet living room setting without stopping, all songs played with steady rhythm and clean chord changes while singing; passes at 10 complete songs played and sung through without stopping with steady rhythm and clean chord changes
+STAGE HOURS: 12 + 12 + 12 + 12 + 12 + 12 = 72 h; stage 90 h
+STAGE CARDS: 33 + 37 + 33 + 34 + 36 + 34 = 207; largest milestone 37, smallest milestone 33; EVEN
+NOT IN THIS STAGE: fingerpicking patterns / barre chords / advanced strumming rhythms / music theory / songwriting / solo guitar arrangements / alternate tunings / live sound amplification
+NEXT: run the CARDS prompt on one milestone, or this prompt on the next stage with these row names added to Earlier rows.

@@ -1,0 +1,285 @@
+{
+  "foundations": [
+    "Corporate finance mathematics",
+    "Advanced spreadsheet financial modeling",
+    "Financial statement accounting principles",
+    "Equity market mechanics and short selling",
+    "Probability and portfolio statistics",
+    "Economic indicator interpretation"
+  ],
+  "stages": [
+    {
+      "name": "Deconstruct corporate balance sheets and income statements from public filings",
+      "uses": []
+    },
+    {
+      "name": "Reconstruct cash flow statements and reconcile working capital changes",
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Financial statement structure"
+        }
+      ]
+    },
+    {
+      "name": "Build integrated three statement financial projection models in spreadsheets",
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Historical statement data"
+        },
+        {
+          "stage": 2,
+          "what": "Cash flow mechanics"
+        }
+      ]
+    },
+    {
+      "name": "Calculate historical cost of capital and enterprise value metrics",
+      "uses": [
+        {
+          "stage": 3,
+          "what": "Projected financial data"
+        }
+      ]
+    },
+    {
+      "name": "Evaluate business competitive advantages and industry market structure dynamics",
+      "uses": []
+    },
+    {
+      "name": "Estimate future cash flows using macroeconomic and industry growth forecasts",
+      "uses": [
+        {
+          "stage": 3,
+          "what": "Financial projections"
+        },
+        {
+          "stage": 5,
+          "what": "Industry dynamics"
+        }
+      ]
+    },
+    {
+      "name": "Value a business through discounted cash flow modeling in spreadsheets",
+      "uses": [
+        {
+          "stage": 4,
+          "what": "Cost of capital"
+        },
+        {
+          "stage": 6,
+          "what": "Cash flow forecasts"
+        }
+      ]
+    },
+    {
+      "name": "Assess peer group valuation multiples for relative value comparison",
+      "uses": [
+        {
+          "stage": 4,
+          "what": "Enterprise value metrics"
+        },
+        {
+          "stage": 7,
+          "what": "Intrinsic value benchmark"
+        }
+      ]
+    },
+    {
+      "name": "Analyze financial statements to value businesses across different sectors",
+      "uses": [
+        {
+          "stage": 7,
+          "what": "Discounted cash flow model"
+        },
+        {
+          "stage": 8,
+          "what": "Relative valuation"
+        }
+      ]
+    },
+    {
+      "name": "Identify potential short selling candidates using forensic accounting red flags",
+      "uses": [
+        {
+          "stage": 2,
+          "what": "Cash flow reconciliation"
+        },
+        {
+          "stage": 9,
+          "what": "Business valuation"
+        }
+      ]
+    },
+    {
+      "name": "Calculate historical asset returns, volatility, and correlation matrices",
+      "uses": []
+    },
+    {
+      "name": "Measure portfolio systematic risk exposure using regression analysis",
+      "uses": [
+        {
+          "stage": 11,
+          "what": "Statistical matrices"
+        }
+      ]
+    },
+    {
+      "name": "Design optimal asset allocation weights using mean variance optimization",
+      "uses": [
+        {
+          "stage": 11,
+          "what": "Asset correlations"
+        },
+        {
+          "stage": 12,
+          "what": "Systematic risk metrics"
+        }
+      ]
+    },
+    {
+      "name": "Construct a diversified equity portfolio using spreadsheets and optimization tools",
+      "uses": [
+        {
+          "stage": 9,
+          "what": "Valuation targets"
+        },
+        {
+          "stage": 13,
+          "what": "Allocation weights"
+        }
+      ]
+    },
+    {
+      "name": "Establish position sizing limits based on individual security volatility",
+      "uses": [
+        {
+          "stage": 11,
+          "what": "Asset volatility"
+        },
+        {
+          "stage": 14,
+          "what": "Equity portfolio structure"
+        }
+      ]
+    },
+    {
+      "name": "Model downside tail risks and scenario stress tests for the portfolio",
+      "uses": [
+        {
+          "stage": 12,
+          "what": "Regression risk"
+        },
+        {
+          "stage": 14,
+          "what": "Portfolio holdings"
+        }
+      ]
+    },
+    {
+      "name": "Implement stop loss rules and hedging overlays using index instruments",
+      "uses": [
+        {
+          "stage": 15,
+          "what": "Position sizing"
+        },
+        {
+          "stage": 16,
+          "what": "Stress test results"
+        }
+      ]
+    },
+    {
+      "name": "Build a risk management framework to limit drawdowns in simulated trading",
+      "uses": [
+        {
+          "stage": 16,
+          "what": "Scenario stress tests"
+        },
+        {
+          "stage": 17,
+          "what": "Hedging overlays"
+        }
+      ]
+    },
+    {
+      "name": "Formulate a long equity investment thesis with catalysts and valuation models",
+      "uses": [
+        {
+          "stage": 9,
+          "what": "Business valuation"
+        }
+      ]
+    },
+    {
+      "name": "Formulate a short equity investment thesis with structural flaws and valuation models",
+      "uses": [
+        {
+          "stage": 10,
+          "what": "Short candidate analysis"
+        },
+        {
+          "stage": 19,
+          "what": "Investment thesis structure"
+        }
+      ]
+    },
+    {
+      "name": "Pitch an investment thesis with valuation models to simulated investment committee",
+      "uses": [
+        {
+          "stage": 19,
+          "what": "Long thesis"
+        },
+        {
+          "stage": 20,
+          "what": "Short thesis"
+        }
+      ]
+    },
+    {
+      "name": "Simulate long-short portfolio execution with transaction costs and borrowing fees",
+      "uses": [
+        {
+          "stage": 14,
+          "what": "Diversified equity portfolio"
+        },
+        {
+          "stage": 18,
+          "what": "Risk management framework"
+        },
+        {
+          "stage": 21,
+          "what": "Validated investment ideas"
+        }
+      ]
+    },
+    {
+      "name": "Conduct performance attribution analysis on simulated fund trading results",
+      "uses": [
+        {
+          "stage": 22,
+          "what": "Simulated execution results"
+        }
+      ]
+    },
+    {
+      "name": "Present a complete investment portfolio strategy and risk report for a simulated hedge fund",
+      "uses": [
+        {
+          "stage": 18,
+          "what": "Risk management framework"
+        },
+        {
+          "stage": 21,
+          "what": "Investment pitches"
+        },
+        {
+          "stage": 23,
+          "what": "Performance attribution"
+        }
+      ]
+    }
+  ]
+}

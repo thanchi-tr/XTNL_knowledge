@@ -1,0 +1,249 @@
+{
+ "ok": true,
+ "raw": {
+  "topics": [
+   {
+    "id": "T1",
+    "takesIn": []
+   },
+   {
+    "id": "T2",
+    "takesIn": []
+   },
+   {
+    "id": "T3",
+    "takesIn": [
+     {
+      "thing": "closed pronated grip",
+      "topic": "T2",
+      "item": 2,
+      "usedBy": 1,
+      "without": "You cannot securely suspend your body from the bar",
+      "canStill": false
+     },
+     {
+      "thing": "callus protection",
+      "topic": "T2",
+      "item": 3,
+      "usedBy": 1,
+      "without": "The bar pinches your palms and causes early skin tearing",
+      "canStill": true
+     },
+     {
+      "thing": "finger flexor engagement",
+      "topic": "T2",
+      "item": 4,
+      "usedBy": 4,
+      "without": "Your hands slip off the bar prematurely before forearm fatigue",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T4",
+    "takesIn": [
+     {
+      "thing": "closed pronated grip",
+      "topic": "T2",
+      "item": 2,
+      "usedBy": 1,
+      "without": "You cannot maintain a stable grasp on the horizontal bar",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T5",
+    "takesIn": []
+   },
+   {
+    "id": "T6",
+    "takesIn": [
+     {
+      "thing": "elbow lockout",
+      "topic": "T3",
+      "item": 3,
+      "usedBy": 1,
+      "without": "You pull with your arms instead of isolating scapular movement",
+      "canStill": false
+     },
+     {
+      "thing": "closed pronated grip",
+      "topic": "T2",
+      "item": 2,
+      "usedBy": 1,
+      "without": "You lose your hold on the bar while pulling downward",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T7",
+    "takesIn": [
+     {
+      "thing": "closed pronated grip",
+      "topic": "T2",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You slip from the bar upon jumping to the apex",
+      "canStill": false
+     },
+     {
+      "thing": "latissimus dorsi pre-tension",
+      "topic": "T6",
+      "item": 3,
+      "usedBy": 3,
+      "without": "Your descent drops uncontrollably due to inactive back musculature",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T8",
+    "takesIn": [
+     {
+      "thing": "latissimus dorsi pre-tension",
+      "topic": "T6",
+      "item": 3,
+      "usedBy": 1,
+      "without": "The pull initiates with excessive arm strain rather than your back",
+      "canStill": true
+     },
+     {
+      "thing": "scapular depression",
+      "topic": "T6",
+      "item": 1,
+      "usedBy": 1,
+      "without": "Your shoulders remain elevated near ears during the concentric pull",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T9",
+    "takesIn": [
+     {
+      "thing": "elbow drive",
+      "topic": "T8",
+      "item": 2,
+      "usedBy": 2,
+      "without": "Your body lacks the height to clear the bar without reaching",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T10",
+    "takesIn": [
+     {
+      "thing": "smooth downward travel",
+      "topic": "T7",
+      "item": 3,
+      "usedBy": 2,
+      "without": "Your descent is uneven and erratic throughout the four seconds",
+      "canStill": true
+     },
+     {
+      "thing": "scapular retraction",
+      "topic": "T6",
+      "item": 2,
+      "usedBy": 1,
+      "without": "Your upper back loosens and rounds immediately when initiating the descent",
+      "canStill": false
+     },
+     {
+      "thing": "pelvic posterior tilt",
+      "topic": "T5",
+      "item": 2,
+      "usedBy": 4,
+      "without": "Your spine arches and legs swing during lowering",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T11",
+    "takesIn": [
+     {
+      "thing": "hollow body position",
+      "topic": "T5",
+      "item": 1,
+      "usedBy": 2,
+      "without": "The torso remains loose and oscillates uncontrollably under the bar",
+      "canStill": false
+     },
+     {
+      "thing": "elbow lockout",
+      "topic": "T3",
+      "item": 3,
+      "usedBy": 1,
+      "without": "You rebound before reaching full extension at the bottom",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T12",
+    "takesIn": [
+     {
+      "thing": "bottom turnaround",
+      "topic": "T11",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You rush out of the bottom position without completing the repetition cadence",
+      "canStill": false
+     },
+     {
+      "thing": "terminal pull height",
+      "topic": "T9",
+      "item": 2,
+      "usedBy": 4,
+      "without": "You cannot judge whether the chin cleared the horizontal plane",
+      "canStill": false
+     },
+     {
+      "thing": "eccentric control",
+      "topic": "T10",
+      "item": 2,
+      "usedBy": 1,
+      "without": "Descent speed cannot be paced smoothly within the intended cadence",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T13",
+    "takesIn": [
+     {
+      "thing": "dead hang posture",
+      "topic": "T3",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You jump down abruptly from high bar elevation risking joint injury",
+      "canStill": true
+     }
+    ]
+   }
+  ],
+  "gaps": [
+   {
+    "topic": "T4",
+    "item": "Inverted row foot placement",
+    "fact": "Plant feet flat or rest heels on floor with knees extended straight."
+   },
+   {
+    "topic": "T8",
+    "item": "Bar path clearance",
+    "fact": "Lean torso back slightly so chin clears bar without striking it."
+   }
+  ],
+  "wrongFacts": [
+   {
+    "topic": "T8",
+    "item": 4,
+    "fact": "Elbows flaring straight outward causes internal rotation and impingement."
+   }
+  ]
+ },
+ "usd": 0.00873225
+}

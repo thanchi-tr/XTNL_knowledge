@@ -1,0 +1,128 @@
+GOAL learn to be a hedge fund manager
+LEVEL I know what shares and index funds are. No finance degree. Good with spreadsheets.
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Money",
+ "family": "KNOW",
+ "execution": true,
+ "executionWhy": "Practical fund management requires handling real capital under risk and pressure.",
+ "mustDo": [
+  "Analyze financial statements to value businesses",
+  "Construct a diversified equity portfolio using spreadsheets",
+  "Build a risk management framework to limit drawdowns",
+  "Pitch an investment thesis with valuation models"
+ ],
+ "assumed": [
+  "Jurisdiction is the United States",
+  "Focus is long-short equity strategy",
+  "Managing a simulated fund rather than raising actual capital"
+ ],
+ "finishTask": "Present a complete investment portfolio strategy and risk report for a simulated hedge fund.",
+ "finishPass": "4 of 5 sections of the investment report; meets professional standards for data accuracy and logical consistency",
+ "sizeHours": 2100
+}
+TIME {"weeks":300,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (24)
+S1 [90 h] Deconstruct corporate balance sheets and income statements from public filings | uses none
+S2 [90 h] Reconstruct cash flow statements and reconcile working capital changes | uses S1 Financial statement structure
+S3 [90 h] Build integrated three statement financial projection models in spreadsheets | uses S1 Historical statement data; S2 Cash flow mechanics
+S4 [90 h] Calculate historical cost of capital and enterprise value metrics | uses S3 Projected financial data
+S5 [90 h] Evaluate business competitive advantages and industry market structure dynamics | uses none
+S6 [90 h] Estimate future cash flows using macroeconomic and industry growth forecasts | uses S3 Financial projections; S5 Industry dynamics
+S7 [90 h] Value a business through discounted cash flow modeling in spreadsheets | uses S4 Cost of capital; S6 Cash flow forecasts
+S8 [90 h] Assess peer group valuation multiples for relative value comparison | uses S4 Enterprise value metrics; S7 Intrinsic value benchmark
+S9 [90 h] Analyze financial statements to value businesses across different sectors | uses S7 Discounted cash flow model; S8 Relative valuation
+S10 [90 h] Identify potential short selling candidates using forensic accounting red flags | uses S2 Cash flow reconciliation; S9 Business valuation
+S11 [90 h] Calculate historical asset returns, volatility, and correlation matrices | uses none
+S12 [90 h] Measure portfolio systematic risk exposure using regression analysis | uses S11 Statistical matrices
+S13 [90 h] Design optimal asset allocation weights using mean variance optimization | uses S11 Asset correlations; S12 Systematic risk metrics
+S14 [90 h] Construct a diversified equity portfolio using spreadsheets and optimization tools | uses S9 Valuation targets; S13 Allocation weights
+S15 [90 h] Establish position sizing limits based on individual security volatility | uses S11 Asset volatility; S14 Equity portfolio structure
+S16 [90 h] Model downside tail risks and scenario stress tests for the portfolio | uses S12 Regression risk; S14 Portfolio holdings
+S17 [90 h] Implement stop loss rules and hedging overlays using index instruments | uses S15 Position sizing; S16 Stress test results
+S18 [90 h] Build a risk management framework to limit drawdowns in simulated trading | uses S16 Scenario stress tests; S17 Hedging overlays
+S19 [90 h] Formulate a long equity investment thesis with catalysts and valuation models | uses S9 Business valuation
+S20 [90 h] Formulate a short equity investment thesis with structural flaws and valuation models | uses S10 Short candidate analysis; S19 Investment thesis structure
+S21 [75 h] Pitch an investment thesis with valuation models to simulated investment committee | uses S19 Long thesis; S20 Short thesis
+S22 [75 h] Simulate long-short portfolio execution with transaction costs and borrowing fees | uses S14 Diversified equity portfolio; S18 Risk management framework; S21 Validated investment ideas
+S23 [75 h] Conduct performance attribution analysis on simulated fund trading results | uses S22 Simulated execution results
+S24 [75 h] Present a complete investment portfolio strategy and risk report for a simulated hedge fund | uses S18 Risk management framework; S21 Investment pitches; S23 Performance attribution
+
+STAGE 1 budget {"milestones":6,"hours":15,"practice":3,"topics":5,"methods":2} skipped Shares / Index funds
+
+M1 [15 h, 30 cards] Navigate SEC filings to structure balance sheet accounts | builds on nothing
+  T1 Filing search methods (METHOD, 3.5 h, 8 cards): Input company ticker symbol / Select annual report form ten-k / Locate financial statement section / Download tabular data into spreadsheet | needs none
+  T2 Balance sheet layout (TERM, 2.5 h, 5 cards): Assets section header / Liabilities section header / Equity section header / Accounting equation balance check | needs T1 Locate financial statement section
+  T3 Current assets (SET, 2 h, 6 cards): Cash and cash equivalents / Marketable securities / Accounts receivable / Inventory / Prepaid expenses / Other current assets | needs T2 Assets section header
+  T4 Non-current assets (SET, 2 h, 5 cards): Property plant and equipment / Goodwill / Intangible assets / Long-term investments / Other non-current assets | needs T3 Other current assets
+  T5 Current liabilities (SET, 2 h, 6 cards): Accounts payable / Accrued liabilities / Short-term debt / Current portion of long-term debt / Deferred revenue / Other current liabilities | needs T2 Liabilities section header
+  PRACTICE 3 h: Extract asset and liability line items from raw company filings into a spreadsheet five times using self-sourced public reports CHECK: The sum of all listed assets equals the sum of total liabilities plus shareholders equity on the spreadsheet
+  TEST: Compile the complete asset and liability schedule for a randomly chosen public company filing PASS: 11 of 11 financial line items extracted; the numerical value matches the official report exactly to the dollar
+
+M2 [15 h, 31 cards] Extract complete balance sheet debt and equity components | builds on T5 Current liabilities, T2 Balance sheet layout, T1 Filing search methods
+  T6 Non-current liabilities (SET, 2 h, 4 cards): Long-term debt / Deferred tax liabilities / Pension obligations / Other long-term liabilities | needs T5 Other current liabilities
+  T7 Shareholders equity (SET, 2 h, 5 cards): Common stock par value / Additional paid-in capital / Retained earnings / Treasury stock / Accumulated other comprehensive income | needs T2 Equity section header
+  T8 Income statement layout (TERM, 2 h, 5 cards): Operating revenue line / Operating costs line / Operating income line / Net income line | needs T1 Select annual report form ten-k
+  T9 Revenue recognition (METHOD, 3 h, 9 cards): Identify customer contract / Identify performance obligations / Determine transaction price / Allocate transaction price / Recognize revenue when obligation is satisfied | needs T8 Operating revenue line
+  T10 Cost of goods sold (METHOD, 3 h, 8 cards): Identify direct material costs / Identify direct labor costs / Identify manufacturing overhead / Calculate cost of goods sold total | needs T8 Operating costs line
+  PRACTICE 3 h: Map debt, equity, and top income statement sections from ten company filings into a spreadsheet CHECK: Retained earnings change matches prior year ending balance plus current net income minus dividends
+  TEST: Extract non-current liabilities, equity items, and top income statement lines from a new filing PASS: 12 of 13 statement line items; the value matches the primary filing table within one dollar
+
+M3 [15 h, 38 cards] Calculate operating expenses and non-cash depreciation items | builds on T8 Income statement layout, T4 Non-current assets, T6 Non-current liabilities, T7 Shareholders equity, T2 Balance sheet layout
+  T11 Operating expenses (SET, 2 h, 4 cards): Research and development expense / Selling general and administrative expense / Marketing expense / Restructuring charges | needs T8 Operating costs line
+  T12 Depreciation and amortization (METHOD, 2.5 h, 8 cards): Identify tangible asset depreciation schedule / Identify intangible asset amortization schedule / Locate depreciation in operating expense footnotes / Locate amortization in operating expense footnotes | needs T4 Property plant and equipment; T11 Selling general and administrative expense
+  T13 Interest and tax expense (METHOD, 2.5 h, 9 cards): Extract interest expense from income statement / Extract interest income from income statement / Calculate income before tax / Extract provision for income taxes / Calculate effective tax rate | needs T6 Long-term debt; T8 Net income line
+  T14 Earnings per share (METHOD, 2.5 h, 9 cards): Identify net income available to common shareholders / Calculate basic weighted average shares outstanding / Calculate basic earnings per share / Calculate diluted weighted average shares outstanding / Calculate diluted earnings per share | needs T7 Common stock par value; T8 Net income line
+  T15 Common size financial statements (METHOD, 2.5 h, 8 cards): Select income statement base metric as total revenue / Divide each income statement item by total revenue / Select balance sheet base metric as total assets / Divide each balance sheet item by total assets | needs T2 Assets section header; T8 Operating revenue line
+  PRACTICE 3 h: Compute common size percentages for all income statement and balance sheet lines across five self-selected filings CHECK: Every common size percentage is between zero and one hundred inclusive and sums appropriately by section
+  TEST: Calculate operating expenses, taxes, per share metrics, and common size values for a test company PASS: 9 of 10 calculated financial metrics; the calculated percentage or per-share value is within one percent of the official figure
+
+M4 [15 h, 22 cards] Analyze margins and returns using financial statement ratios | builds on T9 Revenue recognition, T10 Cost of goods sold, T11 Operating expenses, T7 Shareholders equity, T8 Income statement layout
+  T16 Gross margin analysis (METHOD, 3 h, 7 cards): Subtract cost of goods sold from total revenue / Divide gross profit by total revenue / Compare gross margin across consecutive reporting periods | needs T9 Recognize revenue when obligation is satisfied; T10 Calculate cost of goods sold total
+  T17 Operating margin analysis (METHOD, 3 h, 7 cards): Subtract total operating expenses from gross profit / Divide operating income by total revenue / Compare operating margin across consecutive reporting periods | needs T11 Research and development expense; T16 Divide gross profit by total revenue
+  T18 Return on equity (METHOD, 3 h, 8 cards): Identify net income from income statement / Identify total average shareholders equity from balance sheet / Divide net income by average shareholders equity / Deconstruct return into profit margin and asset turnover components | needs T7 Retained earnings; T8 Net income line
+  PRACTICE 6 h: Calculate gross margin, operating margin, and return on equity for eight different companies using public filings CHECK: Spreadsheet formulas reference the exact corresponding cells from the income statement and balance sheet without hardcoding
+  TEST: Compute margin and return ratios for a designated company across a three-year period PASS: 8 of 9 calculated ratio outputs; the computed ratio matches independent recalculation within two basis points
+
+M5 [15 h, 17 cards] Audit balance sheet asset quality and liability risks | builds on T3 Current assets, T5 Current liabilities, T6 Non-current liabilities
+  T19 Working capital items (SET, 2 h, 3 cards): Accounts receivable aging schedule / Inventory turnover metrics / Accounts payable payment periods | needs T3 Accounts receivable; T5 Accounts payable
+  T20 Asset valuation reserves (METHOD, 3.5 h, 7 cards): Locate allowance for doubtful accounts in footnotes / Locate inventory obsolescence reserve in footnotes / Calculate net realizable value for current assets | needs T3 Inventory; T19 Accounts receivable aging schedule
+  T21 Off-balance sheet obligations (METHOD, 3.5 h, 7 cards): Locate operating lease commitments in footnotes / Locate purchase obligations in footnotes / Sum total off-balance sheet contractual commitments | needs T6 Other long-term liabilities
+  PRACTICE 6 h: Review asset reserves and lease commitments from footnotes for six different companies CHECK: Footnote figures reconcile directly to the summary adjustments noted in the primary statements
+  TEST: Perform an asset quality and liability risk audit on a target company filing PASS: 7 of 8 audited footnote items; the extracted reserve and commitment totals match the footnote tables exactly
+
+M6 [15 h, 11 cards] Produce a complete long-short equity fundamental filing deconstruction report | builds on T16 Gross margin analysis, T18 Return on equity, T15 Common size financial statements
+  T22 Long short screening criteria (TERM, 2.5 h, 4 cards): High gross margin threshold / Low debt-to-equity threshold / Positive earnings trend threshold | needs T16 Divide gross profit by total revenue; T18 Divide net income by average shareholders equity
+  T23 Financial statement synthesis (METHOD, 3.5 h, 7 cards): Assemble multi-year balance sheet spreadsheet model / Assemble multi-year income statement spreadsheet model / Calculate core profitability and solvency ratios across all years | needs T15 Divide each balance sheet item by total assets; T22 Positive earnings trend threshold
+  PRACTICE 9 h: Deconstruct balance sheets and income statements for a pair of competing public companies in a spreadsheet five separate times CHECK: All balance sheets balance and all income statement subtotals sum correctly across every modeled year
+  TEST: Produce a comprehensive deconstruction report and investment recommendation for a simulated long-short equity fund case PASS: 5 of 5 required report sections including balance sheet extraction, income breakdown, ratio analysis, and final long or short decision; each section contains fully verified spreadsheet data and a logically justified investment decision supported by the extracted figures
+
+CARD SPREAD 3.45
+
+CARDS for M4 (22 of 22 planned)
+  1. T16 FACT [Subtract cost of goods sold from total revenue] Q: What is the initial calculation performed on total revenue for gross margin? A: Subtract cost of goods sold from total revenue to find gross profit.
+  2. T16 FACT [Divide gross profit by total revenue] Q: How is gross profit converted into a ratio? A: Divide gross profit by total revenue.
+  3. T16 FACT [Compare gross margin across consecutive reporting periods] Q: What action follows the calculation of gross margins for multiple periods? A: Compare gross margin across consecutive reporting periods to spot trends.
+  4. T16 WHEN Q: When evaluating how well a company controls its direct production costs relative to sales, which method fits? A: Gross margin analysis fits because it isolates direct production efficiency by comparing gross profit to total revenue.
+  5. T16 TRAP Q: Revenue is one hundred dollars and cost of goods sold is sixty dollars. Gross margin is sixty divided by one hundred, which equals sixty percent. What is wrong? A: Cost of goods sold was divided instead of gross profit. Gross profit is forty dollars, so gross margin is forty percent.
+  6. T16 WORKED Q: Revenue is two hundred dollars. Cost of goods sold is one hundred twenty dollars. What is the gross margin? A: Gross profit is two hundred minus one hundred twenty, which is eighty dollars. Eighty divided by two hundred is forty percent.
+  7. T16 WORKED Q: Year one gross margin is thirty percent and year two is twenty-five percent. What is the trend? A: The gross margin decreased by five percentage points, showing lower profitability per sale.
+  8. T17 FACT [Subtract total operating expenses from gross profit] Q: What is subtracted from gross profit to find operating income? A: Subtract total operating expenses from gross profit.
+  9. T17 FACT [Divide operating income by total revenue] Q: How is operating margin calculated from operating income? A: Divide operating income by total revenue.
+  10. T17 FACT [Compare operating margin across consecutive reporting periods] Q: What is the final analytical step for operating margins? A: Compare operating margin across consecutive reporting periods.
+  11. T17 WHEN Q: When assessing core business profitability before interest and taxes, which method fits? A: Operating margin analysis fits because it subtracts operating expenses from gross profit and divides by revenue.
+  12. T17 TRAP Q: Gross profit is fifty dollars, operating expenses are twenty dollars, and revenue is one hundred dollars. Operating margin is fifty minus twenty equals thirty percent. What is wrong? A: Operating income was not divided by total revenue correctly in units, or rather thirty divided by one hundred is thirty percent. Wait, thirty dollars divided by one hundred dollars is thirty percent. The math is correct here. Let us fix the trap: Gross profit is fifty, operating expenses are twenty, operating income is thirty. Divided by fifty revenue gives sixty percent. What is wrong? Revenue was replaced by gross profit in the denominator.
+  13. T17 WORKED Q: Gross profit is eighty dollars, operating expenses are thirty dollars, and revenue is two hundred dollars. What is the operating margin? A: Operating income is eighty minus thirty, which is fifty dollars. Fifty divided by two hundred is twenty-five percent.
+  14. T17 WORKED Q: Year one operating margin is fifteen percent and year two is eighteen percent. What is the trend? A: The operating margin increased by three percentage points, showing improved operational efficiency.
+  15. T18 FACT [Identify net income from income statement] Q: Where is the numerator for return on equity found? A: Identify net income from the income statement.
+  16. T18 FACT [Identify total average shareholders equity from balance sheet] Q: Where is the denominator for return on equity found? A: Identify total average shareholders equity from the balance sheet.
+  17. T18 FACT [Divide net income by average shareholders equity] Q: How are net income and average equity combined? A: Divide net income by average shareholders equity.
+  18. T18 FACT [Deconstruct return into profit margin and asset turnover components] Q: What final step breaks down return on equity? A: Deconstruct return into profit margin and asset turnover components.
+  19. T18 WHEN Q: When measuring the profitability generated from shareholders investments, which method fits? A: Return on equity fits because it divides net income by average shareholders equity and deconstructs the drivers.
+  20. T18 TRAP Q: Net income is twenty dollars and ending equity is one hundred dollars. Return on equity is twenty divided by one hundred, which is twenty percent. What is wrong? A: Ending equity was used instead of average shareholders equity. Equity must be averaged across the start and end periods.
+  21. T18 WORKED Q: Net income is fifty dollars. Starting equity is two hundred dollars and ending equity is three hundred dollars. What is the return on equity? A: Average equity is two hundred plus three hundred divided by two, which is two hundred fifty dollars. Fifty divided by two hundred fifty is twenty percent.
+  22. T18 WORKED Q: Return on equity is twenty percent, profit margin is ten percent, and asset turnover is one. What is the financial deconstruction? A: Profit margin of ten percent multiplied by asset turnover of one gives ten percent, meaning leverage accounts for the rest of the return.
+
+WHAT CODE CHANGED
+nothing

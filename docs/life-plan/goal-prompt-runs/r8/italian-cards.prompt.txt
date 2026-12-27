@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+Assumed: Standard Italian used in common daily life / Familiarity with basic present tense verbs / Latin alphabet only
+Milestone: Describe professions and family using regular ere verbs
+Its test: Draft a short self-introduction mentioning personal profession and immediate family members. Pass: 5 of 5 sentences; ere verb forms and profession vocabulary are used without error
+>>>
+The topics and their numbered items:
+<<<
+T11 Regular ere verbs (TERM): 1. Infinitive ending 2. Io conjugation 3. Tu conjugation 4. Lui and lei conjugation 5. Noi conjugation 6. Voi conjugation 7. Loro conjugation
+T12 Courtesy expressions (SET): 1. Per favore 2. Grazie 3. Prego 4. Scusa 5. Scusi 6. Mi dispiace 7. Permesso 8. Buon appetito
+T13 Professions and occupations (SET): 1. Studente 2. Insegnante 3. Medico 4. Avvocato 5. Ingegnere 6. Cuoco 7. Artista 8. Commerciante
+T14 Family relationships (SET): 1. Madre 2. Padre 3. Fratello 4. Sorella 5. Figlio 6. Figlia 7. Marito 8. Moglie
+T15 Clarifying misunderstood words (METHOD): 1. Signal lack of understanding 2. Ask for repetition 3. Request slower speech
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. Ask from English to the word, form or phrase; the answer is the target language, with a short pronunciation hint in brackets when the spelling misleads.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works or matters) or WHEN (a situation, and which item fits). For a SET, none. For a METHOD, exactly 4: two SAY (a situation in English; the answer is what I say) and two GAP (a sentence with one gap and the English meaning; the answer is the missing form).
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Do not write a card you are not sure is true: choose a safer question on the same item.

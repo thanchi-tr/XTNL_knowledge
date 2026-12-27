@@ -1,0 +1,196 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "How do you say thank you in Italian?",
+          "a": "Grazie"
+        },
+        {
+          "q": "How do you say you are welcome in Italian?",
+          "a": "Prego"
+        },
+        {
+          "q": "How do you say formal excuse me in Italian?",
+          "a": "Mi scusi"
+        },
+        {
+          "q": "How do you say informal sorry in Italian?",
+          "a": "Scusa"
+        },
+        {
+          "q": "How do you say excuse me when passing someone in Italian?",
+          "a": "Permesso"
+        },
+        {
+          "q": "How do you wish someone a good meal in Italian?",
+          "a": "Buon appetito"
+        },
+        {
+          "q": "How do you wish someone a good trip in Italian?",
+          "a": "Buon viaggio"
+        },
+        {
+          "q": "How do you say congratulations or best wishes for a special occasion in Italian?",
+          "a": "Auguri"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "How do you say yes in Italian?",
+          "a": "Sì"
+        },
+        {
+          "q": "How do you say certainly in Italian?",
+          "a": "Certamente"
+        },
+        {
+          "q": "How do you say surely or definitely in Italian?",
+          "a": "Sicuramente"
+        },
+        {
+          "q": "How do you say alright in Italian?",
+          "a": "Va bene"
+        },
+        {
+          "q": "How do you say agreed in Italian?",
+          "a": "D'accordo"
+        },
+        {
+          "q": "How do you say naturally in Italian?",
+          "a": "Naturalmente"
+        },
+        {
+          "q": "How do you say exact or correct as an affirmation in Italian?",
+          "a": "Esatto"
+        },
+        {
+          "q": "How do you say perfect as an affirmation in Italian?",
+          "a": "Perfetto"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "How do you say formal goodbye in Italian?",
+          "a": "Arrivederci"
+        },
+        {
+          "q": "How do you say very formal goodbye to a distinguished person in Italian?",
+          "a": "ArrivederLa"
+        },
+        {
+          "q": "How do you say informal goodbye in Italian?",
+          "a": "Ciao"
+        },
+        {
+          "q": "How do you say see you soon in Italian?",
+          "a": "A presto"
+        },
+        {
+          "q": "How do you say see you tomorrow in Italian?",
+          "a": "A domani"
+        },
+        {
+          "q": "How do you wish someone a good day in Italian?",
+          "a": "Buona giornata"
+        },
+        {
+          "q": "How do you wish someone a good evening in Italian?",
+          "a": "Buona serata"
+        },
+        {
+          "q": "How do you wish someone goodnight in Italian?",
+          "a": "Buonanotte"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "How do you state your name using the standard reflexive pattern in Italian?",
+          "a": "Mi chiamo Marco"
+        },
+        {
+          "q": "How do you state your name using the verb to be in Italian?",
+          "a": "Io sono Anna"
+        },
+        {
+          "q": "How do you state your name using the formal possessive pattern in Italian?",
+          "a": "Il mio nome è Luca"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "Tell someone your name is Giulia using the reflexive pattern.",
+          "a": "Mi chiamo Giulia"
+        },
+        {
+          "kind": "SAY",
+          "q": "Introduce yourself by saying you are Paolo using the direct identification pattern.",
+          "a": "Io sono Paolo"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence to state your name: ___ Francesca [My name is Francesca]",
+          "a": "Il mio nome è"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence to state your name: ___ Sofia [I am Sofia]",
+          "a": "Io sono"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "How do you ask someone's name informally in Italian?",
+          "a": "Come ti chiami?"
+        },
+        {
+          "q": "How do you ask someone's name formally in Italian?",
+          "a": "Come si chiama?"
+        },
+        {
+          "q": "How do you ask what someone's name is using the direct question pattern in Italian?",
+          "a": "Qual è il tuo nome?"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "Ask a new peer what their name is using the informal question pattern.",
+          "a": "Come ti chiami tu?"
+        },
+        {
+          "kind": "SAY",
+          "q": "Ask a polite stranger what their name is using the formal question pattern.",
+          "a": "Mi dica, come si chiama Lei?"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the informal question asking for a name: ___ ti chiami? [What is your name?]",
+          "a": "Come"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the direct question asking for a name: Qual è ___ nome? [What is your name?]",
+          "a": "il tuo"
+        }
+      ]
+    }
+  ]
+}

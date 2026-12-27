@@ -1,0 +1,411 @@
+{
+  "covers": [
+    "Formal and informal greetings",
+    "Pronouns io, tu, Lei",
+    "Subject pronoun drop",
+    "Verb essere conjugation",
+    "Verb avere conjugation",
+    "Nationalities vocabulary",
+    "Professions vocabulary",
+    "Numbers one through twenty",
+    "Age expression with avere",
+    "Regular are verbs",
+    "Regular ere verbs",
+    "Regular ire verbs",
+    "Negative sentences with non",
+    "Basic conjunctions e ma",
+    "Polite question words",
+    "Expressing origin with di",
+    "Expressing location with in",
+    "Family members vocabulary",
+    "Descriptive adjectives agreement",
+    "Possessive adjectives basic"
+  ],
+  "skipped": [
+    "Habitual present tense phrases",
+    "Daily routines vocabulary",
+    "Travel questions",
+    "Food and weather opinions"
+  ],
+  "milestones": [
+    {
+      "name": "Greet people and use basic verbs to state your identity",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Formal and informal greetings",
+          "kind": "METHOD",
+          "items": [
+            "Buongiorno",
+            "Buonasera",
+            "Ciao",
+            "Salve",
+            "Arrivederci"
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Pronouns io, tu, Lei",
+          "kind": "TERM",
+          "items": [
+            "Io",
+            "Tu",
+            "Lei"
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Verb essere conjugation",
+          "kind": "METHOD",
+          "items": [
+            "Sono",
+            "Sei",
+            "È"
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Nationalities vocabulary",
+          "kind": "SET",
+          "items": [
+            "Italiano",
+            "Inglese",
+            "Francese",
+            "Spagnolo",
+            "Americano",
+            "Tedesco",
+            "Canadese",
+            "Messicano",
+            "Giapponese",
+            "Cinese"
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Expressing origin with di",
+          "kind": "METHOD",
+          "items": [
+            "Preposition di",
+            "Contracted forms",
+            "City attachment",
+            "Country attachment"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write out five greeting exchanges using self-made fictional profiles, repeating the set ten times.",
+        "check": "Verify that every pronoun matches the verb form and the greeting level is consistent."
+      },
+      "test": {
+        "task": "Write a short self-introduction including name, nationality, and origin.",
+        "pass": {
+          "countWhat": "sentences",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "the verb agrees with the pronoun and origin preposition is used correctly"
+        }
+      }
+    },
+    {
+      "name": "State your profession and express numbers using auxiliary verbs",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Verb avere conjugation",
+          "kind": "METHOD",
+          "items": [
+            "Ho",
+            "Hai",
+            "Ha"
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Professions vocabulary",
+          "kind": "SET",
+          "items": [
+            "Studente",
+            "Insegnante",
+            "Medico",
+            "Ingegnere",
+            "Avvocato",
+            "Cuoco",
+            "Artista",
+            "Musicista",
+            "Giornalista",
+            "Segretario"
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Numbers one through twenty",
+          "kind": "SET",
+          "items": [
+            "Uno",
+            "Due",
+            "Tre",
+            "Quattro",
+            "Cinque",
+            "Sei",
+            "Sette",
+            "Otto",
+            "Nove",
+            "Dieci",
+            "Undici",
+            "Dodici",
+            "Tredici",
+            "Quattordici",
+            "Quindici",
+            "Sedici",
+            "Diciassette",
+            "Diciotto",
+            "Diciannove",
+            "Venti"
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Age expression with avere",
+          "kind": "METHOD",
+          "items": [
+            "Ho anni structure",
+            "Number placement",
+            "Question Quanti anni hai"
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Subject pronoun drop",
+          "kind": "METHOD",
+          "items": [
+            "Dropping io",
+            "Dropping tu",
+            "Dropping Lei",
+            "Verb ending inference"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write out ten sentences stating age and profession using self-made figures, repeating the task five times.",
+        "check": "Verify that avere is used for age and pronouns are omitted correctly."
+      },
+      "test": {
+        "task": "Write a profile stating age and profession for three different people without using subject pronouns.",
+        "pass": {
+          "countWhat": "profiles",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "age uses avere correctly and profession matches the number and gender"
+        }
+      }
+    },
+    {
+      "name": "Form regular verb sentences and express location clearly",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Regular are verbs",
+          "kind": "TERM",
+          "items": [
+            "Parlare",
+            "Abitare",
+            "Lavorare",
+            "Studiare"
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Regular ere verbs",
+          "kind": "TERM",
+          "items": [
+            "Vivere",
+            "Scrivere",
+            "Leggere",
+            "Prendere"
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Regular ire verbs",
+          "kind": "TERM",
+          "items": [
+            "Finire",
+            "Capire",
+            "Partire",
+            "Dormire"
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Expressing location with in",
+          "kind": "METHOD",
+          "items": [
+            "Preposition in",
+            "Country usage",
+            "Region usage",
+            "City usage"
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Basic conjunctions e ma",
+          "kind": "METHOD",
+          "items": [
+            "Conjunction e",
+            "Conjunction ma",
+            "Clause joining rule"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Construct twelve sentences combining regular verb conjugations and location statements, repeating three times.",
+        "check": "Verify that verb endings match the infinitive group and location uses the correct preposition."
+      },
+      "test": {
+        "task": "Write six compound sentences about where people live and what languages they speak.",
+        "pass": {
+          "countWhat": "sentences",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "conjunctions join clauses properly and verb endings match the implied subject"
+        }
+      }
+    },
+    {
+      "name": "Build negative statements and describe family relationships",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Negative sentences with non",
+          "kind": "METHOD",
+          "items": [
+            "Placement before verb",
+            "Non sono",
+            "Non ho",
+            "Non parlo"
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Family members vocabulary",
+          "kind": "SET",
+          "items": [
+            "Padre",
+            "Madre",
+            "Fratello",
+            "Sorella",
+            "Figlio",
+            "Figlia",
+            "Marito",
+            "Moglie",
+            "Nonno",
+            "Nonna"
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Descriptive adjectives agreement",
+          "kind": "METHOD",
+          "items": [
+            "Masculine singular ending",
+            "Feminine singular ending",
+            "Plural adjustment",
+            "Position after noun"
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Possessive adjectives basic",
+          "kind": "TERM",
+          "items": [
+            "Mio",
+            "Tuo",
+            "Suo",
+            "Article agreement"
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Polite question words",
+          "kind": "SET",
+          "items": [
+            "Chi",
+            "Che cosa",
+            "Dove",
+            "Come",
+            "Quando",
+            "Perché",
+            "Quanto",
+            "Quale"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Draft eight negative sentences and family descriptions using self-made examples, repeating five times.",
+        "check": "Verify that non precedes the conjugated verb and adjectives agree in gender and number."
+      },
+      "test": {
+        "task": "Write a paragraph introducing family members, stating negative traits or facts, and asking questions.",
+        "pass": {
+          "countWhat": "sentences",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "negative particle placement is correct and adjectives match the family nouns"
+        }
+      }
+    },
+    {
+      "name": "Synthesize a complete self-introduction and personal profile document",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Merging greeting and origin",
+          "kind": "METHOD",
+          "items": [
+            "Sequence opening",
+            "Transition to origin",
+            "Closing formal statement"
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Integrating age and profession",
+          "kind": "METHOD",
+          "items": [
+            "Avere transition",
+            "Profession article rule",
+            "Combined statement flow"
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Final profile compilation",
+          "kind": "METHOD",
+          "items": [
+            "Paragraph structuring",
+            "Punctuation check",
+            "Pronoun consistency review"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Assemble three complete biographical sketches using all learned elements, repeating four times.",
+        "check": "Verify that all sentences flow logically from greeting to background without repetition."
+      },
+      "test": {
+        "task": "Produce a complete self-introduction text combining greetings, personal details, family, and location.",
+        "pass": {
+          "countWhat": "paragraphs",
+          "outOf": 1,
+          "needed": 1,
+          "eachWithin": "all grammar rules from the stage are applied without contradiction and the text forms a coherent introduction"
+        }
+      }
+    }
+  ]
+}

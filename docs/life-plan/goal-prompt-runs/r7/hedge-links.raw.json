@@ -1,0 +1,367 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "I use basic definitions of current and noncurrent assets to categorize company holdings.",
+      "needs": [],
+      "missing": "Asset liquidity hierarchy"
+    },
+    {
+      "id": "T2",
+      "thinks": "I use current asset categories to break down short term company resources.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Current assets definition"
+        }
+      ],
+      "missing": "Short term asset valuation rules"
+    },
+    {
+      "id": "T3",
+      "thinks": "I use noncurrent asset items to catalog long term company holdings.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Noncurrent assets definition"
+        }
+      ],
+      "missing": "Long term asset valuation rules"
+    },
+    {
+      "id": "T4",
+      "thinks": "I use balance sheet totals and asset definitions to classify financial filing lines.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Liquidity ordering"
+        }
+      ],
+      "missing": "Financial statement navigation"
+    },
+    {
+      "id": "T5",
+      "thinks": "I use contra asset accounts to reduce gross asset totals on the balance sheet.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": "Identify contra asset accounts"
+        }
+      ],
+      "missing": "Contra account mechanics"
+    },
+    {
+      "id": "T6",
+      "thinks": "I use liability definitions and solvency concepts to separate debt obligations.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Liquidity ordering"
+        }
+      ],
+      "missing": "Solvency evaluation principles"
+    },
+    {
+      "id": "T7",
+      "thinks": "I use current liability categories to parse short term financial obligations.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Current liabilities definition"
+        }
+      ],
+      "missing": "Short term debt timing"
+    },
+    {
+      "id": "T8",
+      "thinks": "I use long term debt types to catalog extended financial obligations.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Long term liabilities definition"
+        }
+      ],
+      "missing": "Long term obligation valuation"
+    },
+    {
+      "id": "T9",
+      "thinks": "I use stockholders equity items to calculate ownership claims and reserves.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Solvency concept"
+        }
+      ],
+      "missing": "Equity structure rules"
+    },
+    {
+      "id": "T10",
+      "thinks": "I use asset and liability totals to verify balance sheet accounting equation equality.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": "Verify total assets sum"
+        },
+        {
+          "topic": "T7",
+          "item": "Accounts payable"
+        },
+        {
+          "topic": "T8",
+          "item": "Bonds payable"
+        },
+        {
+          "topic": "T9",
+          "item": "Common stock par value"
+        }
+      ],
+      "missing": "Accounting equation balancing"
+    },
+    {
+      "id": "T11",
+      "thinks": "I use revenue recognition concepts to evaluate top line income reporting.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": "Locate balance sheet in filing"
+        }
+      ],
+      "missing": "Revenue recognition standards"
+    },
+    {
+      "id": "T12",
+      "thinks": "I use cost components to determine direct production expenses for products.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": "Top line definition"
+        }
+      ],
+      "missing": "Manufacturing cost allocation"
+    },
+    {
+      "id": "T13",
+      "thinks": "I use revenue and cost figures to compute gross profit margins.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": "Top line definition"
+        },
+        {
+          "topic": "T12",
+          "item": "Direct material costs"
+        }
+      ],
+      "missing": "Percentage change formula"
+    },
+    {
+      "id": "T14",
+      "thinks": "I use operating expense classifications to group overhead and administrative costs.",
+      "needs": [
+        {
+          "topic": "T12",
+          "item": "Manufacturing overhead"
+        }
+      ],
+      "missing": "Operating expense categorization"
+    },
+    {
+      "id": "T15",
+      "thinks": "I use gross profit and operating expenses to derive operating income.",
+      "needs": [
+        {
+          "topic": "T13",
+          "item": "Subtract cost of goods sold from revenue"
+        },
+        {
+          "topic": "T14",
+          "item": "Selling expenses"
+        }
+      ],
+      "missing": "Operating income subtotaling"
+    },
+    {
+      "id": "T16",
+      "thinks": "I use interest and gain figures to adjust income statement subtotals.",
+      "needs": [
+        {
+          "topic": "T15",
+          "item": "Confirm operating income subtotal"
+        }
+      ],
+      "missing": "Non operating income items"
+    },
+    {
+      "id": "T17",
+      "thinks": "I use pre tax income and tax expense lines to compute effective tax rates.",
+      "needs": [
+        {
+          "topic": "T16",
+          "item": "Interest expense definition"
+        }
+      ],
+      "missing": "Tax rate calculation method"
+    },
+    {
+      "id": "T18",
+      "thinks": "I use operating income and tax provisions to calculate net income bottom line.",
+      "needs": [
+        {
+          "topic": "T15",
+          "item": "Confirm operating income subtotal"
+        },
+        {
+          "topic": "T16",
+          "item": "Interest expense definition"
+        },
+        {
+          "topic": "T17",
+          "item": "Locate income tax expense line"
+        }
+      ],
+      "missing": "Bottom line aggregation"
+    },
+    {
+      "id": "T19",
+      "thinks": "I use net income and share counts to compute basic and diluted earnings per share.",
+      "needs": [
+        {
+          "topic": "T18",
+          "item": "Verify bottom line net income"
+        }
+      ],
+      "missing": "Per share division method"
+    },
+    {
+      "id": "T20",
+      "thinks": "I use statutory rates and tax differences to analyze effective tax rate variances.",
+      "needs": [
+        {
+          "topic": "T17",
+          "item": "Record effective tax rate"
+        }
+      ],
+      "missing": "Tax difference analysis"
+    },
+    {
+      "id": "T21",
+      "thinks": "I use selling and administrative cost items to evaluate overhead detail.",
+      "needs": [
+        {
+          "topic": "T14",
+          "item": "Selling expenses"
+        }
+      ],
+      "missing": "Overhead expense breakdown"
+    },
+    {
+      "id": "T22",
+      "thinks": "I use research expense rules to categorize personnel and testing costs.",
+      "needs": [
+        {
+          "topic": "T14",
+          "item": "Research and development costs"
+        }
+      ],
+      "missing": "Research capitalization criteria"
+    },
+    {
+      "id": "T23",
+      "thinks": "I use depreciation inputs and asset life estimates to calculate asset write offs.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Property plant and equipment net"
+        },
+        {
+          "topic": "T5",
+          "item": "Scan for accumulated depreciation"
+        }
+      ],
+      "missing": "Straight line depreciation formula"
+    },
+    {
+      "id": "T24",
+      "thinks": "I use prior year figures and restatement notes to adjust baseline growth figures.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": "Top line definition"
+        },
+        {
+          "topic": "T18",
+          "item": "Verify bottom line net income"
+        }
+      ],
+      "missing": "Restatement adjustment method"
+    },
+    {
+      "id": "T25",
+      "thinks": "I use balance sheet and income statement items to compute financial ratios.",
+      "needs": [
+        {
+          "topic": "T10",
+          "item": "Verify equality with total assets"
+        },
+        {
+          "topic": "T18",
+          "item": "Verify bottom line net income"
+        }
+      ],
+      "missing": "Financial ratio formulas"
+    },
+    {
+      "id": "T26",
+      "thinks": "I use multi period balance sheet and income statement data to calculate growth rates.",
+      "needs": [
+        {
+          "topic": "T10",
+          "item": "Verify equality with total assets"
+        },
+        {
+          "topic": "T18",
+          "item": "Verify bottom line net income"
+        },
+        {
+          "topic": "T24",
+          "item": "Adjust baseline growth calculations"
+        }
+      ],
+      "missing": "Multi period data alignment"
+    },
+    {
+      "id": "T27",
+      "thinks": "I use filing footnote disclosures to extract off balance sheet commitments.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Inventories"
+        },
+        {
+          "topic": "T8",
+          "item": "Notes payable long term"
+        }
+      ],
+      "missing": "Footnote reading technique"
+    },
+    {
+      "id": "T28",
+      "thinks": "I use balance sheet and income statement totals to synthesize overall financial health.",
+      "needs": [
+        {
+          "topic": "T10",
+          "item": "Verify equality with total assets"
+        },
+        {
+          "topic": "T18",
+          "item": "Verify bottom line net income"
+        },
+        {
+          "topic": "T27",
+          "item": "Extract off balance sheet obligations"
+        }
+      ],
+      "missing": "Financial health synthesis"
+    }
+  ]
+}

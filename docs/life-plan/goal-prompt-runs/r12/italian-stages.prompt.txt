@@ -1,0 +1,21 @@
+Cut this learning goal into exactly 4 stages, in the order I should learn them.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+Must be able to: 1. Pronounce standard Italian phonemes, stress patterns, and double consonants accurately enough to be understood. 2. Conjugate high-frequency regular and irregular verbs across present, past (passato prossimo), and imperfect tenses. 3. Formulate questions, statements, and polite requests across routine daily topics such as family, work, food, and travel. 4. Comprehend spoken Italian at normal conversational speed when using common vocabulary and standard accents. 5. Sustain back-and-forth dialogue by asking follow-up questions and managing communication breakdowns.
+Assumed: Standard Italian spoken in Italy. / Target proficiency corresponds roughly to CEFR B1 level conversational fluency. / Beginner means knowing basic greetings and very few isolated words.
+Final task: Hold an unscripted fifteen-minute conversation in Italian with a native speaker covering personal background, daily routines, a recent past experience, and future plans.
+Hours: 300 in all, about 75 for each stage
+>>>
+
+First fill parts: the 8 to 15 areas someone who can do the final task is good at, each by its standard name; for a profession also the instruments it uses, the rules it works under and practising its decisions. Every part is taught in some stage, in proportion to how much of the work it is; nothing that is not a part gets a stage.
+Then fill foundations: the maths, tools and background the goal leans on that I do not have yet, by standard name. Each one is in the teaches of an early stage.
+Then the stages:
+- name: 6 to 14 words, a verb and the thing I can then produce or decide, from what (Value a company by discounted cash flow from its annual report). It could be set as a test. A verb in front of a subject (Understand accounting, Analyze economics) is wrong.
+- Each stage is about 75 hours of work, as much as one full university course, so a stage must hold that much that is new. Never give one form, one ratio or one step a stage of its own: join small things into one capability. A capability bigger than that takes two stages, each a narrower one. Two stages never teach the same thing.
+- teaches: the 4 to 6 biggest new topics of this stage, by the name a textbook index prints. No topic is in two stages, none needs a topic of a later stage, and none is something I said I know.
+- reaches: the numbers of the must-be-able-to items this stage finishes teaching. Every item is reached by some stage, and they are shared out: no stage holds more than its share, and an easy opening is joined with the next harder skill.
+- Every stage is on the straight road to the final task. Leave out neighbouring jobs and specialities.
+- uses: the earlier stages whose result this one really works with, and what it takes from each. Leave it empty when I could do this stage without them. Most stages after the second use one or two.
+- The last stage teaches its own new topics and ends in the final task.

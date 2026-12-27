@@ -1,0 +1,29 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Maths and science",
+  "family": "BUILD",
+  "executionWhy": "Applying abstract geometric formulas in code requires practical spatial debugging.",
+  "execution": true,
+  "mustDo": [
+    "Review foundational trigonometry, coordinate frames, and scalar equations.",
+    "Implement 3D vector arithmetic, dot products, cross products, and projections.",
+    "Construct and multiply 4x4 affine transformation matrices for translation, rotation, and scaling.",
+    "Derive and apply perspective and orthographic camera projection matrices.",
+    "Implement quaternion math to handle smooth 3D rotations without gimbal lock.",
+    "Code bounding-box, bounding-sphere, and ray-plane collision intersection tests."
+  ],
+  "assumed": [
+    "Using standard Cartesian right-handed coordinate systems as the default reference.",
+    "Targeting implementation via code from scratch without a commercial game engine.",
+    "Using C++, C#, or similar language matching simple programming experience."
+  ],
+  "finishTask": "Build a standalone software-based 3D transformation and intersection library from scratch and write a suite of automated unit tests covering transforms, camera projections, quaternion slerp rotations, and ray-box intersections.",
+  "finishPass": {
+    "countWhat": "automated mathematical test cases verifying transform pipelines and collision queries",
+    "outOf": 20,
+    "needed": 20,
+    "eachWithin": "matches analytical ground-truth values within a floating-point tolerance of 0.001"
+  },
+  "sizeHours": 140
+}

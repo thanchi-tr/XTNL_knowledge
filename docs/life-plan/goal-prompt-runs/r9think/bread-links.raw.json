@@ -1,0 +1,145 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Using scale buttons, reading display numbers, pouring ingredients accurately, avoiding scale drift, and identifying wrong measurements.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "Recognizing yeast activity, observing gas bubbles, and smelling fermentation odors.",
+      "needs": []
+    },
+    {
+      "id": "T3",
+      "thinks": "Combining flour and water, waiting for rest intervals, checking gluten formation, and spotting dry flour pockets.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 2,
+          "without": "you cannot measure the correct ratio of flour and water for hydration"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "thinks": "Adding starter and salt, folding dough with wet hands, rotating the bowl, stretching the gluten sheet, and recognizing stiff dough.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 4,
+          "without": "you cannot measure the correct amount of salt to add to the dough"
+        },
+        {
+          "topic": "T3",
+          "item": 1,
+          "without": "you cannot mix starter and salt into the hydrated flour base"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "thinks": "Watching container rise, shaking the bowl gently, checking for trapped gas, and identifying under-fermented dough.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": 4,
+          "without": "you cannot build the gluten network required to trap fermentation gas"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "Rounding dough balls, waiting for bench relaxation, tightening skin tension, sealing bottom seams, and fixing torn dough.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": 4,
+          "without": "you cannot shape dough that has not completed its bulk ferment stage"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "Sprinkling rice flour evenly, flipping the loaf smoothly, and observing basket cloth dryness.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": 3,
+          "without": "you have no tightly shaped loaf to place into the proofing basket"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "thinks": "Placing in cold fridge, covering with plastic wrap, pressing dough with a finger, and spotting sour over-proofing.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": 2,
+          "without": "you cannot invert the shaped loaf into the basket for chilling"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "Heating heavy cast iron, transferring proofed dough safely, trapping steam under a lid, browning the crust, and preventing raw dough centers.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": 3,
+          "without": "you cannot evaluate if the cold retarded loaf is ready for the oven"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "thinks": "Holding a razor blade at an angle, making a smooth slash, lifting the crust edge, and cutting too shallow.",
+      "needs": [
+        {
+          "topic": "T9",
+          "item": 2,
+          "without": "you cannot score a loaf that is not prepared for loading into the oven"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "thinks": "Waiting for the loaf to cool, inspecting hole sizes inside, and identifying dense wet interiors.",
+      "needs": [
+        {
+          "topic": "T9",
+          "item": 4,
+          "without": "you cannot assess internal crumb structure of a baked crust"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T1",
+      "item": "Kitchen scale",
+      "fact": "A digital device used to measure ingredients in grams."
+    },
+    {
+      "topic": "T1",
+      "item": "Sourdough starter",
+      "fact": "A live culture of wild yeast and lactic acid bacteria."
+    },
+    {
+      "topic": "T7",
+      "item": "Proofing basket",
+      "fact": "A woven vessel used to support dough during final rising."
+    },
+    {
+      "topic": "T7",
+      "item": "Rice flour",
+      "fact": "A non-gluten powder used to prevent dough from sticking."
+    },
+    {
+      "topic": "T9",
+      "item": "Cast iron Dutch oven",
+      "fact": "A heavy metal pot with a lid used for baking bread."
+    }
+  ]
+}

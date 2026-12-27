@@ -1,0 +1,67 @@
+GOAL play and sing 10 songs on acoustic guitar for friends
+LEVEL I own a guitar and know three chords
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Arts and music",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Finger dexterity and timing take physical practice.",
+ "mustDo": [
+  "Switch cleanly between open chords",
+  "Maintain a steady strumming rhythm",
+  "Sing in tune while playing guitar",
+  "Memorize lyrics and chord progressions for ten songs"
+ ],
+ "assumed": [
+  "Using standard western tuning",
+  "Playing with steel strings",
+  "Using standard open chord shapes"
+ ],
+ "finishTask": "Perform ten songs with vocals and guitar in one continuous session",
+ "finishPass": "10 of 10 songs performed; performed with steady rhythm and matched pitch throughout",
+ "sizeHours": 30
+}
+TIME {"weeks":8,"verdict":"FITS","hoursNeeded":null}
+STAGES (1)
+S1 [30 h] play and sing 10 songs on acoustic guitar for friends | uses none
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":6,"topics":2,"methods":1} skipped Three basic chords
+
+M1 [10 h, 17 cards] Play basic chord transitions and steady strumming | builds on nothing
+  T1 Open chord transition (METHOD, 2 h, 8 cards): Lift fingers simultaneously / Hover fingers close to fretboard / Land all fingertips together / Maintain equal finger pressure | needs none
+  T2 Basic strumming pattern (METHOD, 2 h, 9 cards): Keep wrist completely loose / Count four steady beats / Brush down on numbered beats / Brush up on upbeat additions / Dampen strings to stop sound | needs T1 Maintain equal finger pressure
+  PRACTICE 6 h: Switch between two open chords and strum four steady downbeats using a metronome app, repeating twenty times per session CHECK: The rhythm stays even without any pause between chord changes and every string rings out clearly
+  TEST: Play four alternating open chords with a continuous down strum pattern for two minutes PASS: 30 of 32 chords changed on the correct beat; at the exact click of the metronome without buzzing strings
+
+M2 [10 h, 13 cards] Coordinate simple vocal timing with rhythmic guitar strumming | builds on T2 Basic strumming pattern
+  T3 Vocal timing (METHOD, 2.5 h, 8 cards): Speak lyrics over steady beats / Align rhyming words with downstrums / Breathe between chord changes / Sustain notes across bar lines | needs T2 Count four steady beats
+  T4 Dynamic control (TERM, 1.5 h, 5 cards): Soft picking touch for verses / Firm strumming force for choruses / Vocal projection balance / String muting for quiet breaks | needs T3 Align rhyming words with downstrums
+  PRACTICE 6 h: Sing a single verse and chorus while maintaining a steady strum using self-recorded audio, repeating ten times CHECK: The guitar volume does not drown out the spoken melody and the strumming speed remains constant
+  TEST: Perform three short song excerpts incorporating both soft verses and loud choruses PASS: 3 of 3 excerpts performed with correct volume contrast; the verse is noticeably quieter than the chorus without losing tempo
+
+M3 [10 h, 13 cards] Perform ten complete songs with continuous vocals and guitar | builds on T4 Dynamic control
+  T5 Song arrangement (SET, 1.5 h, 5 cards): Define intro strum pattern / Order verse chord sequence / Plan chorus volume boost / Create instrumental bridge break / Design final ending chord | needs T4 Firm strumming force for choruses
+  T6 Performance stamina (METHOD, 2.5 h, 8 cards): Maintain straight posture / Relax shoulder tension / Pace breathing between songs / Rest hands during pauses | needs T5 Design final ending chord
+  PRACTICE 6 h: Play through three songs back-to-back without stopping, using handwritten chord sheets, repeating five times daily CHECK: Hands do not cramp and transitions flow without hesitation from one song to the next
+  TEST: Perform ten songs with vocals and guitar in one continuous session PASS: 10 of 10 songs completed without stopping the rhythm; every song finishes with its correct final chord and intelligible vocals throughout
+
+CARD SPREAD 1.31
+
+CARDS for M2 (13 of 13 planned)
+  1. T3 FACT [Speak lyrics over steady beats] Q: How do you practice vocal timing against the guitar? A: Speak the lyrics out loud over a steady metronome beat before adding the chords.
+  2. T3 FACT [Align rhyming words with downstrums] Q: Which part of the lyric matches the guitar downstrum? A: Align the primary rhyming words of the line directly with the downward strumming motion.
+  3. T3 FACT [Breathe between chord changes] Q: When should you take a breath during a song? A: Breathe only in the brief pause between chord changes to avoid breaking the rhythm.
+  4. T3 FACT [Sustain notes across bar lines] Q: How do you handle long vocal notes spanning multiple measures? A: Sustain the sung note steadily across the bar lines without letting the pitch drop.
+  5. T3 WHEN Q: When words and guitar strumming constantly clash and fall out of sync, what practice method fixes this? A: Speak lyrics over steady beats first, because removing the chords temporarily lets you isolate and lock in the vocal rhythm.
+  6. T3 TRAP Q: A player tries to sync singing by speaking lyrics over a steady beat, but matches the rhymes to upstrums and gasps for breath mid-word. What is wrong and how is it fixed? A: Aligning rhyming words to upstrums creates bad timing, and breathing mid-word breaks phrases. Align rhyming words with downstrums and breathe between chord changes.
+  7. T3 WORKED Q: You want to sing a line starting on a downstrum. What is the very first action to take with your voice and guitar? A: Hit the first downstrum while simultaneously speaking the initial syllable of the lyric aloud to establish the timing anchor.
+  8. T3 WORKED Q: During a long sustained note across bar lines, your voice begins to fade. What is the immediate physical adjustment to make? A: Engage abdominal support and keep a steady stream of air flowing to sustain the note across the bar line without fading.
+  9. T4 FACT [Soft picking touch for verses] Q: What is a soft picking touch for verses? A: Plucking the strings gently with minimal finger resistance to create a quiet tone suitable for verses.
+  10. T4 FACT [Firm strumming force for choruses] Q: What is firm strumming force for choruses? A: Strumming the strings with higher energy and wider arm motion to produce a louder volume for choruses.
+  11. T4 FACT [Vocal projection balance] Q: What is vocal projection balance? A: Matching the volume of your voice to the dynamic level of the guitar so neither drowns out the other.
+  12. T4 FACT [String muting for quiet breaks] Q: What is string muting for quiet breaks? A: Lightly resting the palm across the strings to instantly silence all resonance during quiet musical breaks.
+  13. T4 WHY Q: Why is dynamic control using soft verses and firm choruses important for a performance? A: It creates emotional contrast and prevents listener fatigue, making the chorus stand out and feel much more impactful.
+
+WHAT CODE CHANGED
+size: Hours rounded from 35 to 30.

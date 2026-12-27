@@ -1,0 +1,238 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "What product is formed by multiplying a 2x2 matrix's top-left entry by its bottom-right entry?",
+          "a": "Main diagonal product",
+          "tag": "Main diagonal product"
+        },
+        {
+          "q": "What product is formed by multiplying a 2x2 matrix's top-right entry by its bottom-left entry?",
+          "a": "Anti-diagonal product",
+          "tag": "Anti-diagonal product"
+        },
+        {
+          "q": "A 2x2 matrix has main diagonal product 14 and anti-diagonal product 6. What is its determinant?",
+          "a": "8",
+          "tag": "Determinant calculation"
+        },
+        {
+          "q": "What geometric property of the parallelogram spanned by two 2D column vectors does their 2x2 determinant compute?",
+          "a": "Signed area",
+          "tag": "Signed area meaning"
+        },
+        {
+          "q": "What is the determinant of a 2x2 matrix whose rows are parallel multiples of each other?",
+          "a": "Zero",
+          "tag": "Collinear zero result"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You want to find whether a 2D triangle wound by vertices (0,0), (x1,y1), and (x2,y2) faces clockwise or counterclockwise. What do you calculate?",
+          "a": "Compute the determinant of the 2x2 matrix formed by the two non-zero vertex coordinates.",
+          "tag": "Triangle winding test"
+        },
+        {
+          "kind": "TRAP",
+          "q": "To compute det([[1, 5], [2, 3]]), a programmer evaluates 5 * 2 - 1 * 3 = 7. What is wrong?",
+          "a": "The anti-diagonal product was subtracted in reverse. The correct order is main diagonal minus anti-diagonal: (1 * 3) - (5 * 2) = 3 - 10 = -7.",
+          "tag": "Reversed diagonal subtraction"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Compute the determinant of [[4, -2], [3, 5]].",
+          "a": "Multiply main diagonal: 4 * 5 = 20. Multiply anti-diagonal: -2 * 3 = -6. Subtract anti-diagonal from main: 20 - (-6) = 26.",
+          "tag": "Evaluate 2x2 determinant"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Compute the determinant of [[3, 6], [2, 4]].",
+          "a": "Multiply main diagonal: 3 * 4 = 12. Multiply anti-diagonal: 6 * 2 = 12. Subtract anti-diagonal from main: 12 - 12 = 0.",
+          "tag": "Evaluate dependent determinant"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "Given 3D vectors a and b, what sub-calculation determines the x-component of their cross product?",
+          "a": "The 2x2 determinant of their y and z components: ay * bz - az * by.",
+          "tag": "Cross product component"
+        },
+        {
+          "q": "If vector a cross vector b equals (1, 3, -2), what is the value of vector b cross vector a?",
+          "a": "(-1, -3, 2)",
+          "tag": "Anti-commutativity rule"
+        },
+        {
+          "q": "What angle does the cross product of two non-parallel 3D vectors make with each original input vector?",
+          "a": "90 degrees",
+          "tag": "Perpendicularity outcome"
+        },
+        {
+          "q": "What is the cross product of vector (2, 0, 0) and vector (6, 0, 0)?",
+          "a": "(0, 0, 0)",
+          "tag": "Parallel vector zero"
+        },
+        {
+          "q": "Computing a cross product using (az*by - ay*bz) for the x-component produces what error relative to the right-hand rule?",
+          "a": "An inverted vector pointing opposite to the correct orientation.",
+          "tag": "Coordinate index swap"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You have a flat polygon in 3D space defined by three non-collinear vertices and need a surface normal vector. What do you do?",
+          "a": "Take the difference between vertices to make two edge vectors, then take their cross product.",
+          "tag": "Surface normal determination"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A function evaluates the y-component of (1, 2, 3) x (4, 5, 6) as (ax*bz - az*bx) = 1*6 - 3*4 = -6. What is wrong?",
+          "a": "The cyclic order was flipped. The y-component equals az*bx - ax*bz, giving 3*4 - 1*6 = 6.",
+          "tag": "Cross product sign error"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Evaluate the cross product of a = (1, 0, 0) and b = (0, 1, 0).",
+          "a": "x: ay*bz - az*by = 0*0 - 0*1 = 0. y: az*bx - ax*bz = 0*0 - 1*0 = 0. z: ax*by - ay*bx = 1*1 - 0*0 = 1. Result is (0, 0, 1).",
+          "tag": "Unit vector cross product"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Evaluate the cross product of a = (2, 3, 4) and b = (5, 6, 7).",
+          "a": "x: 3*7 - 4*6 = 21 - 24 = -3. y: 4*5 - 2*7 = 20 - 14 = 6. z: 2*6 - 3*5 = 12 - 15 = -3. Result is (-3, 6, -3).",
+          "tag": "General vector cross product"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "How is the dimensional structure of a matrix with M horizontal lines and N vertical lines specified?",
+          "a": "M rows by N columns",
+          "tag": "Row and column dimensions"
+        },
+        {
+          "q": "What arrangement stores matrix elements consecutively row by row in a flat memory array?",
+          "a": "Row-major order",
+          "tag": "Memory layout order"
+        },
+        {
+          "q": "In standard matrix notation, what does index pair (i, j) designate?",
+          "a": "Row i and column j",
+          "tag": "Element indexing convention"
+        },
+        {
+          "q": "In column vector convention, on which side of a transformation matrix is a 3D coordinate vector multiplied?",
+          "a": "Right side",
+          "tag": "Column vector convention"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why does column vector convention require writing sequential transformations from right to left as M2 * M1 * v?",
+          "a": "Because vectors multiply on the right, so the inner matrix applies first to the vector.",
+          "tag": "Right-to-left transformation order"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "What value appears along the main diagonal of an identity matrix?",
+          "a": "One",
+          "tag": "Diagonal element values"
+        },
+        {
+          "q": "What numeric value occupies all non-diagonal cells in an identity matrix?",
+          "a": "Zero",
+          "tag": "Off-diagonal element values"
+        },
+        {
+          "q": "What square matrix leaves any compatible matrix unchanged when multiplied against it?",
+          "a": "Identity matrix",
+          "tag": "Identity matrix definition"
+        },
+        {
+          "q": "Under matrix multiplication, what role does the identity matrix fulfill relative to other matrices?",
+          "a": "Neutral operator",
+          "tag": "Neutral operator behavior"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You are initializing a transformation matrix variable before accumulating translations and rotations in a loop. What matrix do you assign?",
+          "a": "The identity matrix, because multiplying it by subsequent transformations preserves their values without introducing distortion.",
+          "tag": "Initializing transformation state"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "Before multiplying matrix A by matrix B, what dimension of A must match the row count of B?",
+          "a": "Column count",
+          "tag": "Inner dimension matching"
+        },
+        {
+          "q": "What operation combines row i of the left matrix and column j of the right matrix to form a single entry?",
+          "a": "Dot product",
+          "tag": "Row-column dot product"
+        },
+        {
+          "q": "Where is the sum of products of left row i and right column j placed in the output matrix?",
+          "a": "Row i, column j",
+          "tag": "Accumulation into target"
+        },
+        {
+          "q": "How does matrix product A * B generally compare to matrix product B * A?",
+          "a": "They are not equal.",
+          "tag": "Non-commutative property"
+        },
+        {
+          "q": "What happens if code attempts to compute A * B when A has 3 columns and B has 2 rows?",
+          "a": "Dimension mismatch fault",
+          "tag": "Dimension mismatch fault"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You have a matrix that rotates a mesh and another that scales it, and you need a single transform applying both. What do you do?",
+          "a": "Multiply the rotation and scale matrices together in order.",
+          "tag": "Combining spatial transforms"
+        },
+        {
+          "kind": "TRAP",
+          "q": "To compute cell (1, 2) of product C = A * B, code takes the dot product of column 1 of A and row 2 of B. What is wrong?",
+          "a": "The rows and columns were swapped; it must dot row 1 of left matrix A with column 2 of right matrix B.",
+          "tag": "Transposed dot product operand"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Multiply row matrix [1, 2] by matrix [[3, 4], [5, 6]].",
+          "a": "Target cell (0, 0): 1*3 + 2*5 = 3 + 10 = 13. Target cell (0, 1): 1*4 + 2*6 = 4 + 12 = 16. The resulting matrix is [13, 16].",
+          "tag": "Row vector matrix product"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Multiply 2x2 matrix [[1, 2], [3, 4]] by [[2, 0], [1, 2]].",
+          "a": "Cell (0,0): 1*2 + 2*1 = 4. Cell (0,1): 1*0 + 2*2 = 4. Cell (1,0): 3*2 + 4*1 = 10. Cell (1,1): 3*0 + 4*2 = 8. Result is [[4, 4], [10, 8]].",
+          "tag": "Full 2x2 matrix product"
+        }
+      ]
+    }
+  ]
+}

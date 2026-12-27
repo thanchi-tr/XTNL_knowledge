@@ -1,0 +1,54 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+>>>
+<<<
+Milestone 1: Greet people and apply basic verb and pronunciation rules
+T1 Formal and informal greetings: (1) Buongiorno (2) Buon pomeriggio (3) Buonasera (4) Ciao (5) Salve (6) Come sta? (7) Come stai? (8) Piacere
+T2 Alphabet and pronunciation rules: (1) La lettera c (2) La lettera g (3) La lettera h
+T3 Subject pronouns: (1) io (2) tu (3) lui / lei (4) noi (5) voi (6) loro
+T4 Present tense of essere: (1) io sono (2) tu sei (3) lui è (4) noi siamo (5) voi siete (6) loro sono
+T5 Present tense of avere: (1) io ho (2) tu hai (3) lui ha (4) noi abbiamo (5) voi avete (6) loro hanno
+Practice: Speak and record greetings and verb conjugations aloud ten times using self-made notes.
+Test: Greet a partner and conjugate basic verbs correctly in spoken form.
+Milestone 2: Count numbers and formulate basic polite requests and questions
+T6 Numbers up to one hundred: (1) uno (2) due (3) tre (4) quattro (5) cinque (6) sei (7) sette (8) otto (9) nove (10) dieci
+T7 Polite requests and formulas: (1) Vorrei un caffè (2) Per favore (3) Mi scusi
+T8 Time of day expressions: (1) mattina (2) pomeriggio (3) sera (4) notte (5) mezzogiorno (6) mezzanotte (7) ieri (8) domani
+T9 Interrogative pronouns: (1) Chi è? (2) Che cosa è? (3) Dove è? (4) Quando è?
+T10 Prepositions of place: (1) in (2) a (3) da (4) su
+Practice: Speak and record numbers, time expressions, and polite requests aloud eight times.
+Test: Ask basic questions and state numbers and times aloud in simulated exchanges.
+Milestone 3: Execute courtesy formulas, affirmative responses, and name inquiries
+T11 Courtesy formulas: (1) Grazie (2) Prego (3) Mi scusi (4) Scusa (5) Permesso (6) Buon appetito (7) Buon viaggio (8) Auguri
+T12 Affirmative responses: (1) Sì (2) Certamente (3) Sicuramente (4) Va bene (5) D'accordo (6) Naturalmente (7) Esatto (8) Perfetto
+T13 Parting phrases: (1) Arrivederci (2) ArrivederLa (3) Ciao (4) A presto (5) A domani (6) Buona giornata (7) Buona serata (8) Buonanotte
+T14 Saying your name: (1) Mi chiamo Marco (2) Io sono Anna (3) Il mio nome è Luca
+T15 Asking for names: (1) Come ti chiami? (2) Come si chiama? (3) Qual è il tuo nome?
+Practice: Speak and record self-introductions and courtesy formulas aloud ten times.
+Test: Perform a greeting exchange stating names and parting ways.
+Milestone 4: State origin, nationalities, age, and use titles of address
+T16 Saying where you are from: (1) Vengo da Roma (2) Sono di Milano (3) Abito a Firenze
+T17 Nationalities and countries: (1) Italia (2) italiano (3) Inghilterra (4) inglese (5) Francia (6) francese (7) Spagna (8) spagnolo
+T18 Age and basic details: (1) Ho venti anni (2) Quanti anni hai? (3) Sono sposato (4) Lavoro come
+T19 Basic polite expressions: (1) Se permette (2) Non c'è di che (3) Si figuri
+T20 Titles of address: (1) Signore (2) Signora (3) Signorina (4) Dottore (5) Professore (6) Avvocato (7) Ingegnere (8) Padre
+Practice: Speak and record origin statements and titles of address aloud ten times.
+Test: State origin, age, and address someone using appropriate titles aloud.
+Milestone 5: Handle social introductions, openers, and complete conversation closures
+T21 Social introduction phrases: (1) Le presento Marco (2) Ti presento Anna (3) Molto lieto
+T22 Conversational openers: (1) Scusi il disturbo (2) Posso chiederle un'informazione? (3) Bella giornata oggi
+T23 Closing and farewells: (1) È stato un piacere (2) Ci sentiamo presto (3) Buon proseguimento (4) Alla prossima (5) Buona serata (6) Buon rientro (7) Addio (8) Tanti saluti
+Practice: Perform full everyday conversation introductions and farewells aloud ten times.
+Test: Hold a complete everyday greeting and introduction conversation on a real case.
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a piece of knowledge with a short name (Present tense of avere, Cosine of an angle), never equipment, material or the task itself, and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.
+
+Your last answer was refused: milestone 2 builds on nothing. Answer again in full and put that right.

@@ -1,0 +1,17 @@
+List what I have to learn for one stage of my learning, by walking through its task.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+This stage: Play and sing the ten songs in sequence from memory
+I must then be able to: Learn additional open and barre chords for diverse song choices / Practice smooth chord transitions at a steady rhythm / Sing while maintaining a consistent strumming pattern / Memorize lyrics and chord progressions for ten complete songs / Perform the ten-song setlist from start to finish
+Assumed: Three known chords are standard open G, C, and D / Songs will use beginner-friendly acoustic arrangements
+Left to later stages, do not teach here: none
+Final task: Play and sing the ten songs in sequence from memory Passed when: 10 of 10 songs; played with correct chords and matched vocals without stopping
+>>>
+
+steps: do this stage's task in your head on one real case, the way an expert does it, from choosing and preparing to the finished result: 8 to 14 steps. For each step, uses: every separate thing I must know or be able to do for it, by its standard name, down to school maths, word forms, materials, settings and signs to look for. Skip only what "What I already know" says in so many words.
+topics: now turn everything in uses into exactly 13 topics, in learning order, so that whatever a topic needs comes before it.
+- A topic's name is the 1 to 5 word name a textbook index prints (Barre chord, Return on equity), one clear page each. Never an activity you made up, never a word like method, analysis, synthesis, skills or basics, never a quality such as flow, stamina or confidence.
+- Things too small for a page of their own join the topic they belong to. If one topic would hold several named things that each have their own page, split it.
+- Everything the steps use is in some topic. What breaks most beginners' attempts gets a topic of its own.

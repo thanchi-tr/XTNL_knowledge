@@ -1,0 +1,74 @@
+{
+  "foundations": [
+    "Italian phonetic alphabet",
+    "Basic subject pronouns",
+    "Regular present tense conjugation",
+    "Definite and indefinite articles",
+    "Common interrogative words"
+  ],
+  "stages": [
+    {
+      "name": "Greet people and introduce yourself using standard polite phrases",
+      "teaches": [
+        "Formal and informal greetings",
+        "Alphabet and pronunciation rules",
+        "Subject pronouns and basic verbs",
+        "Numbers up to one hundred",
+        "Polite requests and formulas"
+      ],
+      "reaches": [1],
+      "uses": []
+    },
+    {
+      "name": "Describe your daily routine and home life using present tense verbs",
+      "teaches": [
+        "Regular and irregular present tense",
+        "Household vocabulary and rooms",
+        "Daily routine reflexive verbs",
+        "Food items and restaurant phrases",
+        "Currency and asking prices"
+      ],
+      "reaches": [2, 3],
+      "uses": [
+        {
+          "stage": 1,
+          "what": "basic greeting structures and pronouns"
+        }
+      ]
+    },
+    {
+      "name": "Describe past events and future plans using simple compound tenses",
+      "teaches": [
+        "Passato prossimo with auxiliary verbs",
+        "Future tense regular and irregular",
+        "Direct and indirect object pronouns",
+        "Time expressions for past and future",
+        "Common irregular past participles"
+      ],
+      "reaches": [4],
+      "uses": [
+        {
+          "stage": 2,
+          "what": "present tense verb conjugation rules"
+        }
+      ]
+    },
+    {
+      "name": "Maintain a fluid dialogue about hobbies and interests by asking questions",
+      "teaches": [
+        "Hobbies and leisure vocabulary",
+        "Complex question formulation",
+        "Conversational filler phrases",
+        "Expressing opinions and preferences",
+        "Listening comprehension strategies"
+      ],
+      "reaches": [5],
+      "uses": [
+        {
+          "stage": 3,
+          "what": "compound tenses for past narratives"
+        }
+      ]
+    }
+  ]
+}

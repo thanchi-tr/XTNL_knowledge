@@ -1,0 +1,134 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Pitch reference uses external tone, peg adjustment uses gear mechanics, string names use standard naming conventions.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "Anchor finger uses stationary contact point, success metric uses clean note ring, common error uses finger lifting.",
+      "needs": []
+    },
+    {
+      "id": "T3",
+      "thinks": "Pivot finger uses shared finger placement, success metric uses beat retention, common error uses deadened strings.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": 1,
+          "without": "you cannot keep a finger planted when shifting hand positions"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "thinks": "Fret position numbering uses fretboard layout, finger numbering uses hand digit labels, tip pressure uses fingertip callus formation.",
+      "needs": []
+    },
+    {
+      "id": "T5",
+      "thinks": "All downstroke pattern uses unidirectional picking, alternating pattern uses bidirectional motion, syncopated pattern uses accented offbeats.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 3,
+          "without": "you cannot target the correct strings during strumming patterns"
+        },
+        {
+          "topic": "T4",
+          "item": 2,
+          "without": "you cannot execute chord shapes required for strumming"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "Wrist rotation uses loose joint movement, success metric uses fluid motion, common error uses stiff arm movement.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": 2,
+          "without": "you cannot alternate stroke directions smoothly"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "Beat subdivision uses fractional time divisions, tempo setting uses speed selection, audio cue uses click sound.",
+      "needs": []
+    },
+    {
+      "id": "T8",
+      "thinks": "Internal pulse uses steady mental count, success metric uses drift prevention, common error uses speeding up.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": 2,
+          "without": "you cannot set or follow a target tempo"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "Song sorting uses order arrangement, flow planning uses transition smoothness, set length uses time calculation.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": 1,
+          "without": "you cannot maintain a steady rhythm across multiple songs"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "thinks": "Syllable alignment uses word placement against beats, success metric uses lyric grid sync, common error uses rushing words.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": 1,
+          "without": "you cannot align vocal syllables to a steady beat"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "thinks": "Limb independence uses split attention, success metric uses dual execution, common error uses stopping the strum to breathe.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": 1,
+          "without": "your strumming arm will freeze when you try to sing"
+        },
+        {
+          "topic": "T10",
+          "item": 1,
+          "without": "you cannot sync your voice while operating your hands"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "thinks": "Starting note uses pitch matching, volume balance uses projection control, breath support uses diaphragm engagement.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 1,
+          "without": "you have no external reference to match your starting vocal pitch"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T1",
+      "item": "Metronome device",
+      "fact": "A mechanical or digital device that produces a steady audible click at set speeds."
+    },
+    {
+      "topic": "T9",
+      "item": "Song selection",
+      "fact": "Choosing ten specific musical pieces that fit your current skill level."
+    }
+  ]
+}

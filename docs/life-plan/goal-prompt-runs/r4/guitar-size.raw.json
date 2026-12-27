@@ -1,0 +1,23 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Arts and music",
+  "family": "PERFORM",
+  "executionWhy": "Muscle memory and rhythm cannot be mastered by theory alone.",
+  "execution": true,
+  "mustDo": [
+    "Switch cleanly between open chords at a steady tempo",
+    "Strum basic rhythm patterns while keeping time",
+    "Sing in tune while playing rhythm guitar simultaneously",
+    "Memorize the lyrics and chord progressions of ten songs",
+    "Perform the ten songs from memory without stopping"
+  ],
+  "assumed": [
+    "Using standard western acoustic guitar tuning",
+    "Focusing on basic open chord song arrangements",
+    "Performing solo acoustic style for friends"
+  ],
+  "finishTask": "Play and sing all ten songs from memory in front of an audience",
+  "finishPass": "Ten songs completed from memory without stopping the rhythm",
+  "sizeHours": 40
+}

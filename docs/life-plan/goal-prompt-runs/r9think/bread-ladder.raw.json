@@ -1,0 +1,319 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Measure ingredients and mix dough using sourdough starter",
+      "topicPlan": 4,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Kitchen scale measurements",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Tare scale",
+              "fact": "Zero out the weight of the container before adding any dry or liquid ingredient"
+            },
+            {
+              "name": "Weighing flour",
+              "fact": "Add flour slowly until the digital display matches the recipe gram weight exactly"
+            },
+            {
+              "name": "Weighing water",
+              "fact": "Pour water into the bowl until the target metric weight is reached"
+            },
+            {
+              "name": "Weighing salt",
+              "fact": "Use a precision scale to measure fine salt to the exact gram"
+            },
+            {
+              "name": "Measurement error check",
+              "fact": "Total weight deviates by more than two grams requires removing excess material"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Sourdough starter activity",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Peak float test",
+              "fact": "A spoonful of active culture floats in a glass of room temperature water"
+            },
+            {
+              "name": "Bubbling surface",
+              "fact": "Numerous gas bubbles appear across the top and sides of the glass jar"
+            },
+            {
+              "name": "Fermentation aroma",
+              "fact": "Smells pleasantly tangy and slightly fruity rather than harshly acidic"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Autolyse phase",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Mixing flour and water",
+              "fact": "Combine flour and water until no dry patches remain in the bowl"
+            },
+            {
+              "name": "Resting period",
+              "fact": "Leave the covered bowl undisturbed at room temperature for forty-five minutes"
+            },
+            {
+              "name": "Gluten hydration check",
+              "fact": "Dough becomes noticeably stretchier and smoother without any added yeast"
+            },
+            {
+              "name": "Autolyse failure sign",
+              "fact": "Dough remains stiff and tears easily when pulled gently"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Gluten development",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Incorporating starter and salt",
+              "fact": "Work active starter and salt evenly into the relaxed autolyse dough"
+            },
+            {
+              "name": "Stretch and fold motion",
+              "fact": "Grab the underside of the dough, pull it upward, and fold it over the top"
+            },
+            {
+              "name": "Rotational folding",
+              "fact": "Rotate the bowl four times to complete one full set of folds"
+            },
+            {
+              "name": "Windowpane test",
+              "fact": "A small piece of dough stretches thin enough to transmit light without tearing"
+            },
+            {
+              "name": "Underdeveloped gluten sign",
+              "fact": "Dough tears immediately when stretched and lacks elastic resistance"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Weigh flour, water, salt, and starter, perform autolyse, and complete three sets of stretches and folds using standard kitchen ingredients",
+        "check": "Dough passes the windowpane test and holds a smooth dome shape after folding"
+      },
+      "test": {
+        "task": "Mix flour, water, salt, and active starter into a cohesive dough and build gluten structure",
+        "pass": {
+          "countWhat": "mixed dough batches",
+          "outOf": 3,
+          "needed": 2,
+          "eachWithin": "reaches full gluten development without tearing during stretch and fold sets"
+        }
+      }
+    },
+    {
+      "name": "Ferment, shape, and basket proof sourdough dough",
+      "topicPlan": 4,
+      "topics": [
+        {
+          "id": "t5",
+          "name": "Bulk fermentation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Container monitoring",
+              "fact": "Place dough in a straight-sided clear container to track volume expansion accurately"
+            },
+            {
+              "name": "Jiggle test",
+              "fact": "Gently shake the container to see the dough wobble like gelatin"
+            },
+            {
+              "name": "Gas bubble observation",
+              "fact": "Large air pockets appear beneath the translucent surface of the dough"
+            },
+            {
+              "name": "Fermentation completion sign",
+              "fact": "Volume has increased by fifty to seventy-five percent with a domed top surface"
+            }
+          ]
+        },
+        {
+          "id": "t6",
+          "name": "Dough shaping",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Pre-shaping round",
+              "fact": "Round the relaxed dough into a loose sphere on an un-floured countertop using a bench scraper"
+            },
+            {
+              "name": "Bench rest interval",
+              "fact": "Allow the round to rest uncovered for twenty minutes to relax the gluten network"
+            },
+            {
+              "name": "Final tight shaping",
+              "fact": "Pull and roll the dough into a tight cylinder or boule creating surface tension"
+            },
+            {
+              "name": "Seam sealing",
+              "fact": "Pinch the bottom edges together so the shaped loaf holds its form"
+            },
+            {
+              "name": "Shaping failure sign",
+              "fact": "Dough spreads flat immediately on the counter instead of standing tall"
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Proofing baskets",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Rice flour dusting",
+              "fact": "Coat the inner surface of the basket thoroughly with rice flour to prevent sticking"
+            },
+            {
+              "name": "Inverting the loaf",
+              "fact": "Place the shaped dough seam side up into the lined proofing basket"
+            },
+            {
+              "name": "Basket moisture absorption",
+              "fact": "Wicker or cane material wicks surface moisture away from the dough skin"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Cold retardation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Refrigerator placement",
+              "fact": "Transfer the basketed dough into a refrigerator set between three and four degrees Celsius"
+            },
+            {
+              "name": "Covering the basket",
+              "fact": "Enclose the basket in a plastic bag to prevent the dough surface from drying out"
+            },
+            {
+              "name": "Poke test evaluation",
+              "fact": "An indented finger leaves a slow-returning impression that partly fills back in"
+            },
+            {
+              "name": "Over-proofed sign",
+              "fact": "Indentation remains completely sunken and the dough smells strongly of vinegar"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Ferment, pre-shape, final shape, basket proof, and cold retard dough using standard wheat flour and water",
+        "check": "Dough holds structural height after shaping and passes the poke test after refrigeration"
+      },
+      "test": {
+        "task": "Ferment, shape, and proof fermented dough into a tight loaf ready for baking",
+        "pass": {
+          "countWhat": "shaped proofed loaves",
+          "outOf": 3,
+          "needed": 2,
+          "eachWithin": "maintains structural tension in the basket without flattening out"
+        }
+      }
+    },
+    {
+      "name": "Score and bake complete sourdough loaf in Dutch oven",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t9",
+          "name": "Dutch oven baking",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Preheating cast iron",
+              "fact": "Heat the covered Dutch oven inside the kitchen oven at two hundred thirty degrees Celsius for one hour"
+            },
+            {
+              "name": "Loading the loaf",
+              "fact": "Transfer the chilled dough carefully onto parchment paper and lower it into the hot pot"
+            },
+            {
+              "name": "Covered steam bake",
+              "fact": "Bake with the heavy lid on for twenty minutes to trap internal moisture for oven spring"
+            },
+            {
+              "name": "Uncovered crust browning",
+              "fact": "Remove the lid and bake for an additional twenty minutes until the crust turns deep mahogany"
+            },
+            {
+              "name": "Undercooked sign",
+              "fact": "Crust is pale yellow and the bottom sounds dense rather than hollow when tapped"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Bread scoring",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Razor blade angle",
+              "fact": "Hold the razor blade at a thirty-degree angle relative to the dough surface"
+            },
+            {
+              "name": "Executing the slash",
+              "fact": "Make a single swift, shallow cut across the top of the chilled loaf"
+            },
+            {
+              "name": "Ear formation check",
+              "fact": "Baked loaf develops a prominent crisp flap of crust along the scored edge"
+            },
+            {
+              "name": "Scoring failure sign",
+              "fact": "Cut heals shut during baking or tears raggedly across the surface"
+            }
+          ]
+        },
+        {
+          "id": "t11",
+          "name": "Crumb structure",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Cooling interval",
+              "fact": "Place the baked loaf on a wire rack for at least two hours before slicing"
+            },
+            {
+              "name": "Open crumb appearance",
+              "fact": "Interior features irregular, glossy air cells distributed evenly through the slice"
+            },
+            {
+              "name": "Gummy center defect",
+              "fact": "Center interior appears wet, dense, and compresses into a solid mass when squeezed"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Score and bake a fully prepared proofed sourdough loaf in a cast iron Dutch oven using standard kitchen equipment",
+        "check": "Baked loaf develops an open ear, a crisp blistered crust, and a hollow sound when tapped on the base"
+      },
+      "test": {
+        "task": "Bake one complete loaf of sourdough bread from mixing to slicing",
+        "pass": {
+          "countWhat": "baked sourdough loaves",
+          "outOf": 3,
+          "needed": 2,
+          "eachWithin": "has an open crumb structure, a crisp blistered crust, and a pleasant sour aroma without a gummy center"
+        }
+      }
+    }
+  ]
+}

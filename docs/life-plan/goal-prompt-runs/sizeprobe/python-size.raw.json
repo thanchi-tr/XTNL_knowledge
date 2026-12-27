@@ -1,0 +1,30 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Computing",
+  "family": "BUILD",
+  "executionWhy": "Writing working code requires practical building and debugging skill.",
+  "execution": true,
+  "mustDo": [
+    "Install Python and a code editor on your computer",
+    "Write basic Python scripts using variables and functions",
+    "Create a web framework route to display a simple webpage",
+    "Add an interactive form to collect user input",
+    "Connect the app to a local database to store data",
+    "Deploy the web app to a public hosting service"
+  ],
+  "assumed": [
+    "Using Flask as the Python web framework",
+    "Using SQLite as the database",
+    "Using HTML and CSS for the webpage design",
+    "Targeting a local development environment first"
+  ],
+  "finishTask": "Build and deploy a personal note-taking web app where users can add, view, and delete notes.",
+  "finishPass": {
+    "countWhat": "functional test cases",
+    "outOf": 5,
+    "needed": 5,
+    "eachWithin": "the app correctly performs the required action without crashing"
+  },
+  "sizeHours": 40
+}

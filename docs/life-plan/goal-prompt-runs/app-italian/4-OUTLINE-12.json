@@ -1,0 +1,168 @@
+{
+ "ok": true,
+ "raw": {
+  "steps": [
+   {
+    "step": "Identify the conversational context and partner to determine the correct register and open the exchange.",
+    "uses": [
+     "Formal and informal address",
+     "Subject pronouns",
+     "Present tense of essere"
+    ]
+   },
+   {
+    "step": "Pronounce the opening greeting and phonetically articulate words with correct vowel clarity and geminate consonant length.",
+    "uses": [
+     "Italian vowel sounds",
+     "Double consonant pronunciation",
+     "Consonant digraphs gl and gn",
+     "Hard and soft c and g"
+    ]
+   },
+   {
+    "step": "Formulate a polite inquiry about the other person's typical schedule using inverted or standard question syntax.",
+    "uses": [
+     "Basic question words",
+     "Interrogative word order",
+     "Present tense of regular are verbs"
+    ]
+   },
+   {
+    "step": "Describe the morning wake-up process using appropriate reflexive verbs and pronouns.",
+    "uses": [
+     "Reflexive pronouns",
+     "Present tense of reflexive verbs",
+     "Personal hygiene vocabulary"
+    ]
+   },
+   {
+    "step": "State the specific clock times at which recurring morning activities take place.",
+    "uses": [
+     "Telling time",
+     "Simple prepositions of time",
+     "Present tense of avere"
+    ]
+   },
+   {
+    "step": "Detail commute, movement, and standard daytime obligations using regular second and third conjugation verbs and irregular movement verbs.",
+    "uses": [
+     "Present tense of regular ere verbs",
+     "Present tense of regular ire verbs",
+     "Present tense of andare and uscire",
+     "Present tense of fare"
+    ]
+   },
+   {
+    "step": "Explain work or study tasks with correctly matched nouns and qualifying adjectives.",
+    "uses": [
+     "Definite and indefinite articles",
+     "Noun gender and pluralization",
+     "Descriptive adjective agreement"
+    ]
+   },
+   {
+    "step": "Describe daily meals, coffee breaks, and eating habits using relevant food nouns and quantities.",
+    "uses": [
+     "Meal and food vocabulary",
+     "Present tense of bere and potere"
+    ]
+   },
+   {
+    "step": "Describe afternoon and free-time pastimes using sequencing adverbs and common recreational verbs.",
+    "uses": [
+     "Hobby and leisure vocabulary",
+     "Adverbs of frequency",
+     "Time sequencing connectives"
+    ]
+   },
+   {
+    "step": "Recount late-evening winding-down habits and bedtime routines using reflexive forms.",
+    "uses": [
+     "Household and bedroom vocabulary",
+     "Reflexive verbs for sleeping"
+    ]
+   },
+   {
+    "step": "Ask a follow-up question to the conversation partner to sustain the dialogue about their daily habits.",
+    "uses": [
+     "Tag questions and intonation",
+     "Second-person verb forms"
+    ]
+   }
+  ],
+  "topics": [
+   "Italian pronunciation and double consonants",
+   "Subject pronouns",
+   "Formal and informal address",
+   "Definite and indefinite articles",
+   "Noun gender and pluralization",
+   "Descriptive adjective agreement",
+   "Present tense of essere",
+   "Present tense of avere",
+   "Basic question words",
+   "Interrogative word order",
+   "Present tense of regular are verbs",
+   "Present tense of regular ere verbs",
+   "Present tense of regular ire verbs",
+   "Present tense of fare",
+   "Present tense of andare and venire",
+   "Telling time",
+   "Simple prepositions of time",
+   "Reflexive pronouns",
+   "Present tense of reflexive verbs",
+   "Personal hygiene vocabulary",
+   "Meal and food vocabulary",
+   "Present tense of bere",
+   "Present tense of modal verbs",
+   "Adverbs of frequency",
+   "Time sequencing connectives",
+   "Hobby and leisure vocabulary",
+   "Household vocabulary",
+   "Reflexive verbs for sleeping"
+  ],
+  "covers": [
+   {
+    "ability": "Pronounce standard Italian sounds accurately including double consonants and vowels",
+    "topics": [
+     0
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Have an unscripted 15-minute spoken conversation in Italian with a native speaker covering daily life, hobbies, and past events without switching to another language.",
+    "topics": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "missing": "Passato prossimo, imperfetto, futuro semplice, direct and indirect object pronouns, conversational repair strategies"
+   }
+  ]
+ },
+ "usd": 0.0054
+}

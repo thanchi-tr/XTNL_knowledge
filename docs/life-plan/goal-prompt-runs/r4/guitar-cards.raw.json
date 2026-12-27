@@ -1,0 +1,100 @@
+{
+  "topics": [
+    {
+      "id": "T4",
+      "itemCards": [
+        {
+          "q": "Where does the index finger go on the open C chord?",
+          "a": "On the first fret of the second string."
+        },
+        {
+          "q": "Where does the middle finger go on the open C chord?",
+          "a": "On the second fret of the fourth string."
+        },
+        {
+          "q": "Where does the ring finger go on the open C chord?",
+          "a": "On the third fret of the fifth string."
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "What motion does the pick make during an up strum?",
+          "a": "Sweeping upward across the treble strings."
+        },
+        {
+          "q": "How should the wrist feel during the upward motion?",
+          "a": "Relaxed to allow a fluid sweep."
+        },
+        {
+          "q": "When should the upbeat strum occur?",
+          "a": "Precisely between the steady down strums."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When playing a song that requires a syncopated groove between downbeats, which technique should be used?",
+          "a": "Use the up strumming pattern by sweeping the pick upward on the upbeat to create a steady rhythm."
+        },
+        {
+          "kind": "TRAP",
+          "q": "In this up strumming pattern, sweeping the pick downward across the treble strings and keeping the wrist completely rigid provides a smooth upbeat. What is wrong and what is the right version?",
+          "a": "Sweeping downward is wrong because down strums are for downbeats; the right version is sweeping the pick upward with a relaxed wrist."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You are establishing a mixed strumming feel for a song. How do you execute the up strumming pattern across the strings?",
+          "a": "First, relax the wrist. Second, time the upbeat between down strums. Third, sweep the pick upward across the treble strings."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your up strums sound harsh and clip the lower bass strings. What is the immediate next action to correct this?",
+          "a": "Tilt the pick slightly and restrict the upward sweep so it only crosses the treble strings."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "What vocal adjustment helps keep the singing in tune while playing chords?",
+          "a": "Matching the vocal pitch directly to the root notes of the chords."
+        },
+        {
+          "q": "How should lyrics relate to strumming beats?",
+          "a": "Aligning the lyric stress with the primary strum beats."
+        },
+        {
+          "q": "What physical support is needed to sing and play simultaneously?",
+          "a": "Maintaining steady breath support while playing chords."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When your voice wavers and loses pitch every time your hand strums a new chord, which technique should be used?",
+          "a": "Use the singing while strumming method by matching vocal pitch to root notes and maintaining breath support."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To sing while playing, you match your vocal pitch to a random high note and breathe shallowly during chord changes. What is wrong and what is the right version?",
+          "a": "Matching a random note and breathing shallowly are wrong; the right version is matching pitch to root notes and maintaining breath support."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You are preparing to sing over an acoustic chord progression. How do you coordinate your vocals and guitar?",
+          "a": "First, match vocal pitch to root notes. Second, align lyric stress with strum beats. Third, maintain breath support while playing chords."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your voice cuts out halfway through the first line of the song. What is the immediate next action to correct this?",
+          "a": "Pause the strumming briefly to take a deep diaphragmatic breath before resuming breath support."
+        }
+      ]
+    }
+  ]
+}

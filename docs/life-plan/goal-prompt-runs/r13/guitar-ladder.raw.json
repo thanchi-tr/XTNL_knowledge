@@ -1,0 +1,569 @@
+{
+  "skipped": [
+    "G major chord",
+    "C major chord",
+    "D major chord"
+  ],
+  "milestones": [
+    {
+      "name": "Tune guitar precisely and cleanly fret open minor shapes",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "std-tuning",
+          "name": "Standard guitar tuning",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Standard guitar tuning note names",
+              "fact": "Six strings tuned lowest to highest pitch as E2, A2, D3, G3, B3, E4"
+            },
+            {
+              "name": "Peg turning direction",
+              "fact": "Counterclockwise turn increases pitch tension; clockwise turn reduces tension"
+            },
+            {
+              "name": "Target string selection",
+              "fact": "Pluck only the isolated single open string being adjusted"
+            }
+          ]
+        },
+        {
+          "id": "clip-on-tuner",
+          "name": "Chromatic clip-on tuning",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Chromatic tuner display interpretation",
+              "fact": "Needle centers and screen illuminates green when frequency matches target note"
+            },
+            {
+              "name": "Sharp pitch indicator",
+              "fact": "Needle rests to the right of center above target note"
+            },
+            {
+              "name": "Flat pitch indicator",
+              "fact": "Needle rests to the left of center below target note"
+            },
+            {
+              "name": "String overshooting",
+              "fact": "Pitch tuned above target requiring drop below pitch before tuning up"
+            }
+          ]
+        },
+        {
+          "id": "pick-grip",
+          "name": "Flatpick grip",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Flatpick grip",
+              "fact": "Pinch pick between thumb pad and side of index finger first knuckle"
+            },
+            {
+              "name": "Pick exposure",
+              "fact": "Two to three millimeters of pointed tip extends beyond thumb edge"
+            },
+            {
+              "name": "Pick slippage",
+              "fact": "Pick rotates loose in fingers due to excessive or deficient grip tension"
+            }
+          ]
+        },
+        {
+          "id": "fret-placement",
+          "name": "Fingertip fret placement",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Fingertip fret placement",
+              "fact": "Press string with perpendicular fingertip pad just behind the metal fret wire"
+            },
+            {
+              "name": "Fret buzz",
+              "fact": "String rattles against metal fret caused by finger positioned too far back"
+            },
+            {
+              "name": "Muted adjacent string",
+              "fact": "Finger pad collapses flat, unintentionally choking vibration of neighboring strings"
+            }
+          ]
+        },
+        {
+          "id": "em-chord",
+          "name": "E minor chord",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "E minor chord shape",
+              "fact": "Middle finger on fifth string fret two, ring on fourth fret two"
+            },
+            {
+              "name": "E minor root",
+              "fact": "Lowest sounding pitch is open low sixth string E"
+            },
+            {
+              "name": "E minor string count",
+              "fact": "All six strings strummed fully from low E to high E"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Tune the guitar with a clip-on chromatic tuner, then finger and pluck each individual string of Em, G, C, and D major chords one string at a time, repeating for 20 rounds alone.",
+        "check": "The tuner reads green on all 6 strings, and every plucked string rings clearly without buzzes or inadvertent muting."
+      },
+      "test": {
+        "task": "Tune the instrument from slightly detuned pegs and sound the 4 chords Em, G, C, and D by plucking all active strings individually.",
+        "pass": {
+          "countWhat": "cleanly ringing chords with fully tuned open strings",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "within 15 seconds per chord with zero muted or buzzing active strings"
+        }
+      }
+    },
+    {
+      "name": "Execute open minor chords and mute low bass strings",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "am-chord",
+          "name": "A minor chord",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "A minor chord shape",
+              "fact": "Index on second string fret one, middle on fourth string fret two, ring on third fret two"
+            },
+            {
+              "name": "A minor root",
+              "fact": "Lowest sounding pitch is open fifth string A"
+            },
+            {
+              "name": "A minor open strings",
+              "fact": "First and fifth strings ring open; sixth string is unplayed"
+            }
+          ]
+        },
+        {
+          "id": "dm-chord",
+          "name": "D minor chord",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "D minor chord shape",
+              "fact": "Index on first string fret one, middle on third string fret two, ring on second fret three"
+            },
+            {
+              "name": "D minor root",
+              "fact": "Lowest sounding pitch is open fourth string D"
+            },
+            {
+              "name": "D minor unplayed strings",
+              "fact": "Fifth and sixth strings remain unplayed"
+            }
+          ]
+        },
+        {
+          "id": "bass-muting",
+          "name": "Fret-hand bass string muting",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Fret-hand bass string muting",
+              "fact": "Flesh of thumb lightly touches low sixth string over neck top to silence it"
+            },
+            {
+              "name": "Index tip bass mute",
+              "fact": "Tip of ring or index finger touches adjacent lower unplayed string without pressing"
+            },
+            {
+              "name": "Unintended bass sounding",
+              "fact": "Sixth string rings an open E dissonant against D minor or C chords"
+            }
+          ]
+        },
+        {
+          "id": "pivot-fingers",
+          "name": "Pivot fingers",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Pivot fingers",
+              "fact": "Retain a common finger planted on the same fret and string across chord changes"
+            },
+            {
+              "name": "C to Am pivot",
+              "fact": "Keep index and middle fingers planted while moving only ring finger"
+            },
+            {
+              "name": "Lifted anchor fault",
+              "fact": "Common finger leaves string during change, destroying hand spatial orientation"
+            }
+          ]
+        },
+        {
+          "id": "fret-economy",
+          "name": "Fret-hand economy of motion",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Fret-hand economy of motion",
+              "fact": "Fingers hover within two centimeters of fretboard without flying outward"
+            },
+            {
+              "name": "Simultaneous placement",
+              "fact": "All fretting fingers drop to their respective frets in one coordinated motion"
+            },
+            {
+              "name": "Sequential finger stutter",
+              "fact": "Fingers touch strings one by one, delaying rhythm of the chord landing"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Play four-measure chord cycles switching between C, Am, Dm, and Em, checking that muted bass strings produce dead thumps and active strings ring clearly, repeated 30 times alone.",
+        "check": "The thumb reliably silences the sixth string on Am and Dm while notes 1 through 5 ring without fret buzz."
+      },
+      "test": {
+        "task": "Perform direct chord transitions between C-Am, Am-Dm, and Dm-Em, checking bass muting and notes on every change.",
+        "pass": {
+          "countWhat": "clean transitions with correct bass string muting",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "within 2 seconds per chord switch with inactive bass strings completely deadened"
+        }
+      }
+    },
+    {
+      "name": "Form open dominant seventh chords with relaxed pendulum strumming",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "dom7-shapes",
+          "name": "Dominant seventh chord shapes",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "E dominant seventh chord shape",
+              "fact": "Middle finger on fifth string fret two, index on third string fret one"
+            },
+            {
+              "name": "A dominant seventh chord shape",
+              "fact": "Middle finger on fourth string fret two, ring on second string fret two"
+            },
+            {
+              "name": "D dominant seventh chord shape",
+              "fact": "Index on second string fret one, middle on third string fret two, ring on first fret two"
+            },
+            {
+              "name": "G dominant seventh chord shape",
+              "fact": "Index on first string fret one, middle on fifth fret two, ring on sixth fret three"
+            },
+            {
+              "name": "C dominant seventh chord shape",
+              "fact": "Standard C shape with pinky finger placed on third string fret three"
+            },
+            {
+              "name": "Seventh chord interval color",
+              "fact": "Produces a tense blues-like instability that wants resolution to tonic"
+            },
+            {
+              "name": "Dominant seventh bass selection",
+              "fact": "Root notes match their letter name on open strings or fretted bass"
+            },
+            {
+              "name": "D7 unplayed bass strings",
+              "fact": "Strings five and six are excluded or muted identically to D major"
+            }
+          ]
+        },
+        {
+          "id": "pendulum-strum",
+          "name": "Pendulum strumming motion",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Pendulum strumming motion",
+              "fact": "Forearm rotates and swings elbow smoothly down and up like a steady clock pendulum"
+            },
+            {
+              "name": "Wrist relaxation",
+              "fact": "Wrist flexes loosely on strokes rather than staying rigid, softening pick contact"
+            },
+            {
+              "name": "Rigid forearm freezing",
+              "fact": "Elbow locks stiff, causing pick to catch violently on strings"
+            }
+          ]
+        },
+        {
+          "id": "quarter-pulse",
+          "name": "Quarter-note pulse",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Quarter-note pulse",
+              "fact": "Strum down on every whole beat counting one, two, three, four aloud"
+            },
+            {
+              "name": "Upward ghost stroke",
+              "fact": "Arm swings upward between downstrokes without touching the strings"
+            },
+            {
+              "name": "Rushing downbeats",
+              "fact": "Strokes arrive before the rhythmic foot tap or target pulse"
+            }
+          ]
+        },
+        {
+          "id": "eighth-pulse",
+          "name": "Eighth-note pulse",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Eighth-note pulse",
+              "fact": "Strum down on beats and strum up on the off-beats evenly"
+            },
+            {
+              "name": "Pick angle on upstroke",
+              "fact": "Pick bevel tilts slightly downward so edge glides upward across strings smoothly"
+            },
+            {
+              "name": "Lopsided swing error",
+              "fact": "Downstroke holds longer than upstroke, destroying equal straight-eighth spacing"
+            }
+          ]
+        },
+        {
+          "id": "down-up-patterns",
+          "name": "Down-up strumming patterns",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Down-up strumming patterns",
+              "fact": "Execute set combination of downward and upward strokes per measure across four beats"
+            },
+            {
+              "name": "All-downstroke pattern",
+              "fact": "Four downstrokes per bar on beats one, two, three, and four"
+            },
+            {
+              "name": "Straight down-up pattern",
+              "fact": "Eight alternating strokes: down-up down-up down-up down-up per measure"
+            },
+            {
+              "name": "Missed directional stroke",
+              "fact": "Reversing down and up order causes erratic accenting and breaks arm pendulum"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Strum a progression of E7, A7, D7, and G7 using straight eighth-note pendulum strumming, repeating for 25 four-measure cycles with one trusted person observing.",
+        "check": "The fretting fingers land on all seventh shapes accurately and the right arm keeps a continuous, steady down-up oscillation."
+      },
+      "test": {
+        "task": "Play four continuous measures each of G7, C7, D7, and E7 using steady alternating eighth-note strumming without pausing on chord changes.",
+        "pass": {
+          "countWhat": "unbroken measures of rhythmic seventh chord strumming",
+          "outOf": 16,
+          "needed": 15,
+          "eachWithin": "within steady quarter-note tempo of 60 to 72 BPM with uninterrupted strum motion"
+        }
+      }
+    },
+    {
+      "name": "Execute tied strumming rhythms locked with metronome subdivisions",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "tied-rhythms",
+          "name": "Tied strumming rhythms",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Tied strumming rhythms",
+              "fact": "Arm swings past strings on beat three without contact to sustain previous off-beat"
+            },
+            {
+              "name": "Folk strum pattern",
+              "fact": "Down on one, down-up on two, up on and-of-two, down-up on four"
+            },
+            {
+              "name": "Accidental contact on ghost beat",
+              "fact": "Pick hits strings during tie over beat three, ruining syncopated feel"
+            }
+          ]
+        },
+        {
+          "id": "time-sig",
+          "name": "Time signature notation",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Time signature notation",
+              "fact": "Two numbers stacked showing beats per measure over note value receiving one beat"
+            },
+            {
+              "name": "Four-four time signature",
+              "fact": "Four quarter-note beats per measure, known as common time"
+            },
+            {
+              "name": "Three-four time signature",
+              "fact": "Three quarter-note beats per measure, known as waltz time"
+            }
+          ]
+        },
+        {
+          "id": "subdivision-count",
+          "name": "Subdivision counting",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Subdivision counting",
+              "fact": "Verbalize 1-and-2-and-3-and-4-and out loud in synchronization with foot tap"
+            },
+            {
+              "name": "Waltz subdivision counting",
+              "fact": "Verbalize 1-and-2-and-3-and out loud across three beats"
+            },
+            {
+              "name": "Dropped count",
+              "fact": "Silencing the verbal count during chord change causing tempo drift"
+            }
+          ]
+        },
+        {
+          "id": "metronome-op",
+          "name": "Metronome operation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Metronome operation",
+              "fact": "Set clicking tempo to target beats per minute and match pulse exactly"
+            },
+            {
+              "name": "BPM tempo markings",
+              "fact": "Number specifying exact clicks occurring in sixty seconds"
+            },
+            {
+              "name": "Flamming the click",
+              "fact": "Pick strike hits fractionally before or after metronome click rather than burying it"
+            }
+          ]
+        },
+        {
+          "id": "chord-symbols",
+          "name": "Lead sheet chord symbols",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Lead sheet chord symbols",
+              "fact": "Uppercase letter alone denotes major; lowercase m denotes minor; 7 denotes dominant seventh"
+            },
+            {
+              "name": "Root note naming",
+              "fact": "Letter A through G defining harmonic foundation of the chord"
+            },
+            {
+              "name": "Slash chord bass indicator",
+              "fact": "Chord letter followed by slash and bass note letter specifying non-root bass"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Strum tied folk rhythms (D, D-U, U, D-U) in 4/4 and waltz rhythms (D, D-U, D-U) in 3/4 to a clicking metronome across G, Em, C, D7, and Am, repeating 20 progressions with one trusted friend present.",
+        "check": "Every downbeat aligns precisely with the metronome click while counting subdivisions aloud without stopping on chord changes."
+      },
+      "test": {
+        "task": "Play an 8-measure progression in 4/4 time and an 8-measure progression in 3/4 time to a metronome set to 66 BPM using tied syncopated strumming.",
+        "pass": {
+          "countWhat": "measures played in perfect sync with the metronome click",
+          "outOf": 16,
+          "needed": 15,
+          "eachWithin": "within quarter-note click timing at 66 BPM with zero dropped beats or rhythm hesitations"
+        }
+      }
+    },
+    {
+      "name": "Sight-read rhythmic open chord progressions from standard lead sheets",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "lead-sheet-reading",
+          "name": "Lead sheet sight-reading",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Lead sheet layout",
+              "fact": "Lyrics printed below chord symbols with bar lines or spacing showing change locations"
+            },
+            {
+              "name": "Lead sheet sight-reading",
+              "fact": "Scan chord symbol in advance while current measure plays to prepare finger placement"
+            },
+            {
+              "name": "Gaze lock error",
+              "fact": "Eyes stare at current chord fret hand instead of tracking next symbol"
+            }
+          ]
+        },
+        {
+          "id": "chord-anticipation",
+          "name": "On-beat chord anticipation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "On-beat chord anticipation",
+              "fact": "Release left hand on upbeat before beat one to ensure new chord lands exactly on downbeat"
+            },
+            {
+              "name": "Open string brush transition",
+              "fact": "Strumming open strings on the 'and' of beat four while hand moves"
+            },
+            {
+              "name": "Late downbeat landing",
+              "fact": "Fingers reach target chord after beat one has struck, dragging tempo"
+            }
+          ]
+        },
+        {
+          "id": "rhythmic-recovery",
+          "name": "Continuous rhythmic recovery",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Continuous rhythmic recovery",
+              "fact": "Keep strumming hand swinging in time when a chord is flubbed rather than stopping"
+            },
+            {
+              "name": "Muted recovery stroke",
+              "fact": "Strum deadened strings rhythmically while fretting hand corrects shape on next measure"
+            },
+            {
+              "name": "Hard stop breakdown",
+              "fact": "Halting right arm motion when a chord mistake happens, breaking song meter completely"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Sight-read through 16-measure lead sheets of unfamiliar popular acoustic folk progressions containing open major, minor, and seventh chords with tied strumming at 70 BPM to a metronome, repeated 15 times before a gathering of 3 friends.",
+        "check": "The strumming hand never stops swinging, the transitions land squarely on beat one, and the chord symbols match the printed sheet."
+      },
+      "test": {
+        "task": "Sight-read and perform 2 distinct full 16-measure lead sheets containing G, C, D, Em, Am, Dm, E7, A7, and D7 to a metronome at 72 BPM continuously before a group of 3 listeners.",
+        "pass": {
+          "countWhat": "correctly executed measures played in continuous meter from the sheet",
+          "outOf": 32,
+          "needed": 30,
+          "eachWithin": "within 72 BPM tempo without stopping the strumming pendulum arm across all 16 measures"
+        }
+      }
+    }
+  ]
+}

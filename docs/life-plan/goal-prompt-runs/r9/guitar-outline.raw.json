@@ -1,0 +1,117 @@
+{
+  "steps": [
+    {
+      "step": "Select ten songs with simple chord progressions",
+      "uses": [
+        "Song selection criteria",
+        "Open tuning",
+        "Major chords",
+        "Minor chords"
+      ]
+    },
+    {
+      "step": "Identify all required chord fingerings and transitions",
+      "uses": [
+        "Chord fingerings",
+        "Chord transitions",
+        "Finger placement memory"
+      ]
+    },
+    {
+      "step": "Practice slow chord changes between tricky pairs",
+      "uses": [
+        "Slow practice technique",
+        "Chord transitions",
+        "Metronome usage"
+      ]
+    },
+    {
+      "step": "Learn the strumming pattern for the first rhythm type",
+      "uses": [
+        "Strumming patterns",
+        "Downstrokes and upstrokes",
+        "Rhythm timing"
+      ]
+    },
+    {
+      "step": "Combine chord changes with the steady strumming pattern",
+      "uses": [
+        "Chord transitions",
+        "Strumming patterns",
+        "Steady tempo"
+      ]
+    },
+    {
+      "step": "Map the vocal melody entry points to the guitar beats",
+      "uses": [
+        "Vocal timing",
+        "Beat coordination",
+        "Lyric sheet markup"
+      ]
+    },
+    {
+      "step": "Practice singing and playing simultaneously at half speed",
+      "uses": [
+        "Dual task coordination",
+        "Vocal pitch control",
+        "Slow practice technique"
+      ]
+    },
+    {
+      "step": "Increase tempo to target speed for the first song",
+      "uses": [
+        "Metronome usage",
+        "Steady tempo",
+        "Stamina"
+      ]
+    },
+    {
+      "step": "Repeat learning process for remaining nine songs",
+      "uses": [
+        "Song selection criteria",
+        "Chord transitions",
+        "Strumming patterns",
+        "Dual task coordination"
+      ]
+    },
+    {
+      "step": "Arrange the ten songs into a continuous setlist order",
+      "uses": [
+        "Setlist arrangement",
+        "Transition pacing"
+      ]
+    },
+    {
+      "step": "Run through the full ten song set from memory without stopping",
+      "uses": [
+        "Memory recall",
+        "Setlist arrangement",
+        "Stamina",
+        "Steady tempo"
+      ]
+    },
+    {
+      "step": "Perform the final set for a listener in an informal setting",
+      "uses": [
+        "Informal setting",
+        "Listener engagement",
+        "Performance focus"
+      ]
+    }
+  ],
+  "topics": [
+    "Open tuning",
+    "Major chords",
+    "Minor chords",
+    "Chord fingerings",
+    "Chord transitions",
+    "Strumming patterns",
+    "Downstrokes and upstrokes",
+    "Metronome usage",
+    "Steady tempo",
+    "Vocal timing",
+    "Dual task coordination",
+    "Vocal pitch control",
+    "Setlist arrangement"
+  ]
+}

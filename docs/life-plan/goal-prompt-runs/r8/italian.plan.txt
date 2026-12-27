@@ -1,0 +1,121 @@
+GOAL hold an everyday conversation in Italian
+LEVEL beginner
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Languages",
+ "family": "LANGUAGE",
+ "execution": true,
+ "executionWhy": "Fluency requires real-time spontaneous speaking reflexes.",
+ "mustDo": [
+  "Greet people and introduce myself clearly",
+  "Describe daily routines and personal habits",
+  "Ask and answer simple travel questions",
+  "Express opinions on food and weather"
+ ],
+ "assumed": [
+  "Standard Italian used in common daily life",
+  "Familiarity with basic present tense verbs",
+  "Latin alphabet only"
+ ],
+ "finishTask": "Hold an unscripted five-minute conversation in Italian with a native speaker about daily topics",
+ "finishPass": "8 of 10 exchanges; understood without asking for repetition within five seconds",
+ "sizeHours": 300
+}
+TIME {"weeks":60,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (4)
+S1 [75 h] Greet people and introduce yourself clearly using basic present tense verbs | uses none
+S2 [75 h] Describe daily routines and personal habits using habitual present tense phrases | uses S1 Basic personal introduction and standard greeting vocabulary
+S3 [75 h] Ask and answer simple travel questions and express opinions on food and weather | uses S2 Daily routine vocabulary and present tense sentence structure
+S4 [75 h] Hold an unscripted five-minute conversation in Italian with a native speaker about daily topics | uses S3 Travel inquiry structures and opinion expression phrases
+
+STAGE 1 budget {"milestones":5,"hours":15,"practice":4.5,"topics":5,"methods":2} skipped Alphabet pronunciation rules / Basic greetings / Definite articles / Singular nouns
+
+M1 [15 h, 35 cards] Greet people and introduce yourself using basic subject pronouns | builds on nothing
+  T1 Subject pronouns (TERM, 2 h, 8 cards): Io / Tu / Lui / Lei / Noi / Voi / Loro | needs none
+  T2 Formal and informal address (TERM, 2 h, 4 cards): Tu usage rules / Lei usage rules / Capitalization of Lei | needs T1 Io
+  T3 Common greetings (SET, 1.5 h, 8 cards): Buongiorno / Buon pomeriggio / Buonasera / Salve / Ciao / Benvenuto / Come va / Tutto bene | needs none
+  T4 Personal introduction sentence pattern (METHOD, 2.5 h, 8 cards): Subject pronoun placement / Verb agreement / Name attachment / Direct address order | needs T1 Io
+  T5 Expressing basic well-being (METHOD, 2.5 h, 7 cards): State current condition / Return the question / Acknowledge the reply | needs T3 Buongiorno
+  PRACTICE 4.5 h: Write out ten introductory sentences using self-made fictional profiles, repeating the pattern five times each. CHECK: Verify that every subject pronoun matches the verb form and the correct address level is used for the context.
+  TEST: Produce a written greeting exchange and self-introduction for a new acquaintance. PASS: 5 of 5 sentences; the subject pronoun and verb form agree and the formality level matches the context
+
+M2 [15 h, 38 cards] State origins and nationalities using regular are verbs | builds on T1 Subject pronouns, T3 Common greetings, T4 Personal introduction sentence pattern, T2 Formal and informal address
+  T6 Regular are verbs (TERM, 2 h, 8 cards): Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation | needs T1 Io
+  T7 Farewell phrases (SET, 2 h, 8 cards): Arrivederci / Arrivederla / Ciao / A presto / A domani / Buonanotte / Ci vediamo / Buona giornata | needs T3 Buongiorno
+  T8 Nationalities and origins (SET, 1.5 h, 8 cards): Italiano / Inglese / Americano / Francese / Spagnolo / Tedesco / Canadese / Australiano | needs T4 Subject pronoun placement
+  T9 Stating place of residence (METHOD, 2.5 h, 7 cards): Choose correct verb / Add preposition / Attach city name | needs T6 Infinitive ending
+  T10 Asking someone else name (METHOD, 2.5 h, 7 cards): Formulate direct question / Select correct address level / Incorporate polite closing | needs T2 Tu usage rules
+  PRACTICE 4.5 h: Conjugate five regular are verbs related to living and speaking, repeating the full paradigm ten times from memory. CHECK: Confirm that all six endings for each verb match standard present tense rules.
+  TEST: Write a dialogue exchange where two people exchange names, origins, and farewells. PASS: 6 of 6 dialogue turns; the verb endings match the subjects and origin adjectives agree in form
+
+M3 [15 h, 39 cards] Describe professions and family using regular ere verbs | builds on T6 Regular are verbs, T3 Common greetings
+  T11 Regular ere verbs (TERM, 2 h, 8 cards): Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation | needs T6 Infinitive ending
+  T12 Courtesy expressions (SET, 2 h, 8 cards): Per favore / Grazie / Prego / Scusa / Scusi / Mi dispiace / Permesso / Buon appetito | needs T3 Buongiorno
+  T13 Professions and occupations (SET, 2 h, 8 cards): Studente / Insegnante / Medico / Avvocato / Ingegnere / Cuoco / Artista / Commerciante | needs T11 Infinitive ending
+  T14 Family relationships (SET, 2 h, 8 cards): Madre / Padre / Fratello / Sorella / Figlio / Figlia / Marito / Moglie | needs T11 Infinitive ending
+  T15 Clarifying misunderstood words (METHOD, 2.5 h, 7 cards): Signal lack of understanding / Ask for repetition / Request slower speech | needs T12 Per favore
+  PRACTICE 4.5 h: Write out ten sentences pairing family members and professions using regular ere verbs, repeating five times each. CHECK: Verify that all verb endings and noun agreements are grammatically correct.
+  TEST: Draft a short self-introduction mentioning personal profession and immediate family members. PASS: 5 of 5 sentences; ere verb forms and profession vocabulary are used without error
+
+M4 [15 h, 44 cards] Count and share personal details using regular ire verbs | builds on T11 Regular ere verbs, T12 Courtesy expressions
+  T16 Regular ire verbs (TERM, 2 h, 8 cards): Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation | needs T11 Infinitive ending
+  T17 Numbers zero to twenty (SET, 2 h, 12 cards): Zero / Uno / Due / Tre / Quattro / Cinque / Sei / Sette / Otto / Nove / Dieci / Undici | needs none
+  T18 Numbers eleven to twenty continuation (SET, 1.5 h, 9 cards): Dodici / Tredici / Quattordici / Quindici / Sedici / Diciassette / Diciotto / Diciannove / Venti | needs T17 Zero
+  T19 Making simple polite requests (METHOD, 2.5 h, 7 cards): Select polite modal structure / Attach infinitive verb / Append courtesy phrase | needs T12 Per favore
+  T20 Stating age and counting items (METHOD, 2.5 h, 8 cards): Present tense of avere / Select auxiliary verb for age / Attach correct number / Match noun gender to number | needs T18 Dodici
+  PRACTICE 4.5 h: Write out numbers zero to twenty in words and combine them with statements of age and quantity, repeating ten times. CHECK: Check spelling of each number and verify auxiliary verb choice for age statements.
+  TEST: Write a self-introduction paragraph including name, origin, profession, age, and a polite request. PASS: 5 of 5 statements; ire verbs, numbers, and request structures follow correct grammatical rules
+
+M5 [15 h, 21 cards] Execute a complete clear self-introduction and greeting interaction | builds on T4 Personal introduction sentence pattern, T7 Farewell phrases, T5 Expressing basic well-being
+  T21 Connecting conversation turns (METHOD, 3 h, 7 cards): Link greeting to introduction / Transition from name to origin / Bridge statement to closing farewell | needs T4 Subject pronoun placement; T7 Arrivederci
+  T22 Managing conversational flow (METHOD, 3 h, 7 cards): Acknowledge partner input / Prompt for reciprocal details / Signal conversation end | needs T5 State current condition
+  T23 Self-correction techniques (METHOD, 3 h, 7 cards): Identify grammatical mismatch / Apply immediate repair phrase / Restate corrected sentence | needs T4 Subject pronoun placement
+  PRACTICE 6 h: Roleplay a full two-minute greeting and introduction script aloud, switching between formal and informal roles, repeating ten times. CHECK: Ensure zero hesitation on verb endings, smooth transitions between topics, and immediate self-correction of any slip.
+  TEST: Deliver a complete, unscripted introductory monologue and greeting exchange covering name, origin, profession, family, age, and farewell. PASS: 6 of 6 conversational components; all present tense verbs, pronouns, and polite forms are executed accurately without external reference
+
+CARD SPREAD 2.10
+
+CARDS for M3 (39 of 39 planned)
+  1. T11 FACT [Infinitive ending] Q: What is the infinitive ending for regular second conjugation Italian verbs? A: ere
+  2. T11 FACT [Io conjugation] Q: How do you conjugate a regular second conjugation verb for I? A: o
+  3. T11 FACT [Tu conjugation] Q: How do you conjugate a regular second conjugation verb for you singular informal? A: i
+  4. T11 FACT [Lui and lei conjugation] Q: How do you conjugate a regular second conjugation verb for he or she? A: e
+  5. T11 FACT [Noi conjugation] Q: How do you conjugate a regular second conjugation verb for we? A: iamo
+  6. T11 FACT [Voi conjugation] Q: How do you conjugate a regular second conjugation verb for you plural? A: ete
+  7. T11 FACT [Loro conjugation] Q: How do you conjugate a regular second conjugation verb for they? A: ono
+  8. T11 WHY Q: Why do regular second conjugation verb endings matter when describing family and professions? A: They allow you to state actions such as reading or writing about your daily life.
+  9. T12 FACT [Per favore] Q: How do you say please in Italian? A: Per favore
+  10. T12 FACT [Grazie] Q: How do you say thank you in Italian? A: Grazie [GRA-tsyeh]
+  11. T12 FACT [Prego] Q: How do you say you are welcome in Italian? A: Prego
+  12. T12 FACT [Scusa] Q: How do you say excuse me informally in Italian? A: Scusa [SKOO-za]
+  13. T12 FACT [Scusi] Q: How do you say excuse me formally in Italian? A: Scusi [SKOO-zee]
+  14. T12 FACT [Mi dispiace] Q: How do you say I am sorry in Italian? A: Mi dispiace [mee dees-PYAH-cheh]
+  15. T12 FACT [Permesso] Q: How do you say pardon me or permission when passing by in Italian? A: Permesso [per-MEH-so]
+  16. T12 FACT [Buon appetito] Q: How do you say enjoy your meal in Italian? A: Buon appetito [bwon ap-peh-TEE-toh]
+  17. T13 FACT [Studente] Q: How do you say student in Italian? A: Studente [stoo-DEN-teh]
+  18. T13 FACT [Insegnante] Q: How do you say teacher in Italian? A: Insegnante [een-sen-YAHN-teh]
+  19. T13 FACT [Medico] Q: How do you say doctor in Italian? A: Medico [MEH-dee-koh]
+  20. T13 FACT [Avvocato] Q: How do you say lawyer in Italian? A: Avvocato [av-voh-KAH-toh]
+  21. T13 FACT [Ingegnere] Q: How do you say engineer in Italian? A: Ingegnere [een-gnyeh-NEH-reh]
+  22. T13 FACT [Cuoco] Q: How do you say cook in Italian? A: Cuoco [KWOH-koh]
+  23. T13 FACT [Artista] Q: How do you say artist in Italian? A: Artista [ar-TEES-tah]
+  24. T13 FACT [Commerciante] Q: How do you say merchant or shopkeeper in Italian? A: Commerciante [kom-mer-CHAHN-teh]
+  25. T14 FACT [Madre] Q: How do you say mother in Italian? A: Madre [MAH-dreh]
+  26. T14 FACT [Padre] Q: How do you say father in Italian? A: Padre [PAH-dreh]
+  27. T14 FACT [Fratello] Q: How do you say brother in Italian? A: Fratello [fra-TEH-loh]
+  28. T14 FACT [Sorella] Q: How do you say sister in Italian? A: Sorella [so-REH-lah]
+  29. T14 FACT [Figlio] Q: How do you say son in Italian? A: Figlio [FEEL-yoh]
+  30. T14 FACT [Figlia] Q: How do you say daughter in Italian? A: Figlia [FEEL-yah]
+  31. T14 FACT [Marito] Q: How do you say husband in Italian? A: Marito [mah-REE-toh]
+  32. T14 FACT [Moglie] Q: How do you say wife in Italian? A: Moglie [MO-lyeh]
+  33. T15 FACT [Signal lack of understanding] Q: How do you signal a lack of understanding in Italian? A: Non capisco [non kah-PEES-koh]
+  34. T15 FACT [Ask for repetition] Q: How do you ask for repetition in Italian? A: Puoi ripetere [pwoy ree-PEH-teh-reh]
+  35. T15 FACT [Request slower speech] Q: How do you request slower speech in Italian? A: Piu piano [pyoo PYAH-noh]
+  36. T15 SAY Q: You did not understand what someone said. What do you state? A: Non capisco
+  37. T15 SAY Q: You need the speaker to talk with less speed. What do you request? A: Piu piano
+  38. T15 GAP Q: Complete the phrase to ask for repetition: Puoi _____, per favore? A: ripetere
+  39. T15 GAP Q: Complete the phrase to signal lack of understanding: Non _____. A: capisco
+
+WHAT CODE CHANGED
+links: Stating age and counting items: "Present tense of avere" is used and was taught nowhere, so this topic now teaches it first.

@@ -1,0 +1,23 @@
+List what I have to learn for one stage of my learning, by walking through its task.
+
+<<<
+Goal: understand Stoic philosophy
+What I already know: nothing yet
+This stage: Write comprehensive analytical responses to five unseen case studies and theoretical essay prompts covering the core branches and historical ideas of Stoic philosophy
+I must then be able to: Outline the historical development of Stoicism from its early Greek origins to the late Roman imperial period / Explain the core tripartite division of Stoic philosophy into physics, logic, and ethics / Distinguish between what is within human control and what is external according to the dichotomy of control / Analyze the four cardinal virtues and how Stoics define virtue as the sole true good / Evaluate common ethical dilemmas and life scenarios using standard Stoic concepts such as preferred indifferents and cosmopolitanism
+Assumed: Focus is on classical Stoicism, with emphasis on Roman Stoic texts and core Greek doctrines / Study is aimed at theoretical and historical comprehension rather than clinical psychotherapy / All texts and source materials are studied in English translation
+Left to later stages, do not teach here: none
+Final task: Write comprehensive analytical responses to five unseen case studies and theoretical essay prompts covering the core branches and historical ideas of Stoic philosophy Passed when: 4 of 5 case study and theoretical responses graded for accurate terminology and coherent philosophical reasoning; identifies the relevant Stoic concepts correctly without misrepresenting core doctrines like the dichotomy of control or virtue ethics
+>>>
+
+steps: do this stage's task in your head on one real case, the way an expert does it, from choosing and preparing to the finished result: 8 to 14 steps. For each step, uses: every separate thing I must know or be able to do for it, by its standard name, down to school maths, word forms, materials, settings and signs to look for. Skip only what "What I already know" says in so many words.
+topics: now turn everything in uses into exactly 18 topics, in learning order, so that whatever a topic needs comes before it.
+- A topic's name is the 1 to 5 word name a textbook index prints (Barre chord, Return on equity), one clear page each. Never an activity you made up, never a word like method, analysis, synthesis, skills or basics, never a quality such as flow, stamina or confidence.
+- Things too small for a page of their own join the topic they belong to. If one topic would hold several named things that each have their own page, split it.
+- Checking, testing, performing or finishing is never a topic: it belongs in a milestone's practice. Two topics that would share items are one topic. When the steps are used up before the count is reached, take the next most useful things a good course teaches for this goal.
+- Read the finished list from the top: if a topic uses a later one, move the later one up.
+- Only what the final task really uses: the easiest set that is enough comes first (the chords of easy songs, not every chord).
+- Everything the steps use is in some topic. What breaks most beginners' attempts gets a topic of its own. A tool is an item inside a topic, never a topic.
+- School-level background I need again takes at most 2 topics.
+- Name what an expert really uses for this: the terms, measures, calculations or patterns, or for a subject to understand its people, events, ideas and arguments, each before what follows from it or answers it.
+covers: one row for every thing I must then be able to do and one for the final task: the numbers of the topics that together are enough to do it, and missing, what is still not taught, or none. Put anything missing into the topics before you answer, in place of the least needed one.

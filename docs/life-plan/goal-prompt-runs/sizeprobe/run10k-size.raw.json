@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Health and body",
+  "family": "PERFORM",
+  "executionWhy": "Physical endurance requires muscle adaptation and pacing, not just knowledge.",
+  "execution": true,
+  "mustDo": [
+    "Select running shoes designed for distance training",
+    "Maintain a steady breathing rhythm while jogging",
+    "Increase continuous running duration by one minute each session",
+    "Regulate running speed to prevent early exhaustion",
+    "Cool down and stretch leg muscles after running"
+  ],
+  "assumed": [
+    "Training outdoors on flat paved surfaces",
+    "No pre-existing lower limb injuries"
+  ],
+  "finishTask": "Run ten kilometers continuously without stopping to walk.",
+  "finishPass": {
+    "countWhat": "kilometers run without stopping",
+    "outOf": 10,
+    "needed": 10,
+    "eachWithin": "completed at a continuous jogging pace without resting"
+  },
+  "sizeHours": 60
+}

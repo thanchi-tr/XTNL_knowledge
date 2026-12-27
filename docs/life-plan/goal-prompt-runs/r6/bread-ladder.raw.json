@@ -1,0 +1,240 @@
+{
+  "covers": [
+    "Sourdough starter feeding",
+    "Flour hydration measurement",
+    "Autolyse resting phase",
+    "Salt incorporation method",
+    "Bulk fermentation timing",
+    "Gluten windowpane test",
+    "Dough bench shaping",
+    "Banneton proofing",
+    "Lame scoring technique",
+    "Dutch oven baking"
+  ],
+  "skipped": [
+    "Basic kitchen cooking experience"
+  ],
+  "milestones": [
+    {
+      "name": "Establish a starter and mix the dough ingredients",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Sourdough starter feeding",
+          "kind": "METHOD",
+          "items": [
+            "Discard half the starter jar",
+            "Weigh equal parts flour and water",
+            "Stir the mixture vigorously",
+            "Cover with a loose lid",
+            "Wait for peak volume rise"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Flour hydration measurement",
+          "kind": "METHOD",
+          "items": [
+            "Place mixing bowl on a digital scale",
+            "Tear the scale to zero",
+            "Measure total flour weight",
+            "Calculate water percentage ratio",
+            "Measure exact water weight"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t3",
+          "name": "Autolyse resting phase",
+          "kind": "METHOD",
+          "items": [
+            "Combine flour and water only",
+            "Mix until no dry flour remains",
+            "Cover the bowl tightly",
+            "Let the dough rest forty minutes"
+          ],
+          "needs": [
+            {
+              "topic": "Flour hydration measurement",
+              "item": "Measure exact water weight"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Feed a sourdough starter jar once daily using kitchen scale measurements for seven days",
+        "check": "The starter doubles in height within six hours after each feeding"
+      },
+      "test": {
+        "task": "Mix flour and water into an autolyse rest using calculated weights",
+        "pass": {
+          "countWhat": "measured ingredients",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "the weight matches the target within two grams"
+        }
+      }
+    },
+    {
+      "name": "Develop dough structure through fermentation and shaping",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t4",
+          "name": "Salt incorporation method",
+          "kind": "METHOD",
+          "items": [
+            "Sprinkle fine salt over resting dough",
+            "Pour reserved water over salt",
+            "Pinch dough to dissolve salt",
+            "Fold dough edges toward the center"
+          ],
+          "needs": [
+            {
+              "topic": "Autolyse resting phase",
+              "item": "Let the dough rest forty minutes"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Gluten windowpane test",
+          "kind": "METHOD",
+          "items": [
+            "Pinch a walnut sized dough piece",
+            "Gently stretch the dough between fingers",
+            "Observe light passing through the membrane",
+            "Check for tearing at the edges"
+          ],
+          "needs": [
+            {
+              "topic": "Salt incorporation method",
+              "item": "Fold dough edges toward the center"
+            }
+          ]
+        },
+        {
+          "id": "t6",
+          "name": "Bulk fermentation timing",
+          "kind": "METHOD",
+          "items": [
+            "Transfer dough to a straight sided container",
+            "Measure initial dough height with a ruler",
+            "Perform stretch and fold sets every thirty minutes",
+            "Stop fermentation at fifty percent volume increase"
+          ],
+          "needs": [
+            {
+              "topic": "Gluten windowpane test",
+              "item": "Check for tearing at the edges"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform stretch and fold sequences on a fermenting dough batch every thirty minutes for two hours",
+        "check": "The dough becomes noticeably smoother and resists tearing when pulled"
+      },
+      "test": {
+        "task": "Complete a bulk fermentation cycle with interval stretches",
+        "pass": {
+          "countWhat": "stretch and fold sets",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "each set is spaced by thirty minutes exactly"
+        }
+      }
+    },
+    {
+      "name": "Bake a finished artisan sourdough loaf from scratch",
+      "topicPlan": 4,
+      "topics": [
+        {
+          "id": "t7",
+          "name": "Dough bench shaping",
+          "kind": "METHOD",
+          "items": [
+            "Dust the work surface lightly with flour",
+            "Invert the fermentation container gently",
+            "Round the dough into a tight ball",
+            "Rest the dough uncovered for twenty minutes",
+            "Flip and stitch edges to create surface tension"
+          ],
+          "needs": [
+            {
+              "topic": "Bulk fermentation timing",
+              "item": "Stop fermentation at fifty percent volume increase"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Banneton proofing",
+          "kind": "METHOD",
+          "items": [
+            "Coat the proofing basket with rice flour",
+            "Place the shaped dough seam side up",
+            "Cover the basket with a plastic bag",
+            "Place in the refrigerator overnight"
+          ],
+          "needs": [
+            {
+              "topic": "Dough bench shaping",
+              "item": "Flip and stitch edges to create surface tension"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Lame scoring technique",
+          "kind": "METHOD",
+          "items": [
+            "Invert the cold dough onto parchment paper",
+            "Hold the razor blade at a thirty degree angle",
+            "Make a single swift slash across the top",
+            "Apply a secondary decorative slash if desired"
+          ],
+          "needs": [
+            {
+              "topic": "Banneton proofing",
+              "item": "Place in the refrigerator overnight"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Dutch oven baking",
+          "kind": "METHOD",
+          "items": [
+            "Preheat the cast iron pot inside the home oven",
+            "Transfer scored dough into the hot pot",
+            "Place the lid on the pot to trap steam",
+            "Bake covered for twenty minutes",
+            "Remove the lid and bake until deeply browned"
+          ],
+          "needs": [
+            {
+              "topic": "Lame scoring technique",
+              "item": "Make a single swift slash across the top"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Shape and score a loaf using parchment paper and a sharp razor blade once daily for three days",
+        "check": "The score cut opens smoothly without dragging the surrounding dough"
+      },
+      "test": {
+        "task": "Bake a single artisan sourdough loaf from scratch starting with starter feeding and ending with a finished baked loaf",
+        "pass": {
+          "countWhat": "loaf quality criteria",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "the finished loaf has an ear from scoring, an internal temperature above ninety-eight degrees Celsius, even crumb holes, and a crisp dark crust"
+        }
+      }
+    }
+  ]
+}

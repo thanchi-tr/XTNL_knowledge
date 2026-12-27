@@ -298,7 +298,7 @@ const near = (a: number, b: number, eps = 1e-9) => Math.abs(a - b) <= eps;
       /decayStaleMastery\(userId, new Date\(\), runs\)/.test(route) &&
       /enforceWeeklyQuotas\(userId, new Date\(\), runs\)/.test(route)
   );
-  check("cron: filing notes and repairing embeddings can fail without failing the job", /quietly\("notes", \(\) => sweepNotes\(userId, \{ max: 10 \}\)\)/.test(route) && /quietly\("embeddings", \(\) => repairEmbeddings\(10\)\)/.test(route));
+  check("cron: filing notes and repairing embeddings can fail without failing the job", /quietly\("notes", \(\) => sweepNotes\(userId, \{ max: 10 \}\)\)/.test(route) && /quietly\("embeddings", \(\) => repairEmbeddings\(50\)\)/.test(route));
   check("cron: the purge counts carry their own names", /\[boonsPurged, debuffsPurged\] = await Promise\.all\(\[purgeExpiredBoons\(\), purgeExpiredDebuffs\(\)\]\)/.test(route));
   check("cron: the nightly route still runs the job first", /const results = await degradeOverdueIdeas\(\);/.test(read("src/app/api/cron/degrade/route.ts")));
   check("ledger: FORGET counts against the Domain (DEFAULT_SINK)", /FORGET: "DOMAIN"/.test(read("src/lib/activity.ts")));

@@ -1,0 +1,26 @@
+STATUS: OK
+THEME: Money
+FAMILY: KNOW
+EXECUTION: YES; managing a fund requires real-time allocation decisions under uncertainty
+MUST DO: Analyze company financial statements to determine intrinsic value / Build a discounted cash flow model in a spreadsheet / Evaluate macroeconomic indicators to position a portfolio / Construct a risk-adjusted equity portfolio using Excel
+ASSUMED: United States / equity long short hedge fund / bachelor degree in a quantitative field or equivalent self-taught track record
+FINISH: Pitch a long and a short equity investment thesis using a financial model; portfolio simulation over one quarter; beating the benchmark index by risk-adjusted return and meeting maximum drawdown limits verified by an independent panel
+SOURCES: MEMORY; none
+SIZE: 2100 h
+STAGES: 2100 h / 90 h = 24 or more; S lines below: 12
+S1: Build functioning financial statement models from raw quarterly filings; 75 h; so far 75 h; uses none
+S2: Value companies using discounted cash flow and comparable multiples models; 90 h; so far 165 h; uses S1 financial statement models to project future cash flows
+S3: Analyze business moats and industry structure for competitive advantage; 75 h; so far 240 h; uses S2 company valuation to ground qualitative assessments in numbers
+S4: Build equity research reports with comprehensive investment theses; 90 h; so far 330 h; uses S3 competitive analysis and S2 valuation to write investment recommendations
+S5: Analyze macroeconomic data and central bank policies to gauge business cycles; 75 h; so far 405 h; uses none
+S6: Screen equity markets using spreadsheet tools based on fundamental and valuation metrics; 90 h; so far 495 h; uses S2 company valuation to define screening criteria
+S7: Construct diversified portfolios with targeted factor tilts using spreadsheet optimization; 90 h; so far 585 h; uses S6 market screening and S5 macro analysis to weight holdings
+S8: Measure portfolio risk exposures including volatility and beta using spreadsheet tools; 75 h; so far 660 h; uses S7 portfolio construction to evaluate risk parameters
+S9: Implement risk management rules including position sizing and stop-loss limits; 90 h; so far 750 h; uses S8 portfolio risk measurement to set risk limits
+S10: Model options and derivatives pricing for hedging downside portfolio risk; 90 h; so far 840 h; uses S8 portfolio risk measurement to identify hedging needs
+S11: Backtest trading strategies using historical market data in spreadsheets; 90 h; so far 930 h; uses S7 portfolio construction to test strategy performance
+S12: Execute simulated trading sessions managing a live risk blotter and order log; 90 h; so far 1020 h; uses S9 risk management and S11 strategy backtesting to run the portfolio
+REST: Pitch long and short ideas to simulated investment committees / Design operational and legal structures for a fund / Build investor pitch decks and performance track records / Model mergers and acquisitions accounting impacts / Analyze distressed debt and credit default cycles / Evaluate alternative data sources for quantitative edges / Manage prime brokerage relationships and securities lending / Build tax-efficient portfolio rebalancing schedules / 2100 - 1020 = 1080 h
+TIME: 2100 h / 7 = 300 weeks; available no deadline; NO DEADLINE
+LATER: High-frequency trading algorithms / Commodity futures pricing / Real estate private equity underwriting / Venture capital term sheet negotiation / Cryptocurrency market microstructure / Quantitative macro trading models / Distressed asset liquidation / Global macro FX carry trades
+NEXT: run the STAGE prompt on S1. If SOURCES is MEMORY, run the RESEARCH prompt first for a checked plan.

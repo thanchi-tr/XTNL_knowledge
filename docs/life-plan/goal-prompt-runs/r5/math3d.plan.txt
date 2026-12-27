@@ -1,0 +1,117 @@
+GOAL master 3d math for making games
+LEVEL High school algebra, rusty. I can write simple code.
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Maths and science",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Must write working physics and movement code.",
+ "mustDo": [
+  "Calculate vector lengths and dot and cross products",
+  "Transform points using matrices and quaternions",
+  "Compute collisions between basic geometric shapes",
+  "Implement projection and camera view matrices",
+  "Apply linear algebra to solve game movement problems"
+ ],
+ "assumed": [
+  "Focus on game engine vector and matrix math",
+  "Use standard Cartesian coordinate systems",
+  "Assume use of a common programming language for implementation"
+ ],
+ "finishTask": "Write a complete 3D collision resolution and camera projection simulation from scratch using raw vector and matrix math",
+ "finishPass": "8 of 10 math test problems and code checks; within five percent of the correct floating point value or visual intersection",
+ "sizeHours": 120
+}
+TIME {"weeks":20,"verdict":"FITS","hoursNeeded":null}
+STAGES (2)
+S1 [60 h] Calculate vector lengths, dot products, and cross products for movement | uses none
+S2 [60 h] Write a complete 3D collision resolution and camera projection simulation from scratch | uses S1 Vector lengths, dot products, and cross products
+
+STAGE 1 budget {"milestones":4,"hours":15,"practice":6,"topics":5,"methods":2} skipped High school algebra / Basic programming syntax
+
+M1 [15 h, 38 cards] Map coordinates and measure basic vector lengths | builds on nothing
+  T1 Cartesian coordinate system (TERM, 1.5 h, 6 cards): Origin point / X axis / Y axis / Z axis / Right handed convention | needs none
+  T2 Position vector (TERM, 1.5 h, 5 cards): Tail point / Tip point / Component form / Column representation | needs T1 Origin point
+  T3 Vector magnitude (METHOD, 2 h, 9 cards): Square X component / Square Y component / Square Z component / Sum squared components / Calculate square root | needs T2 Component form
+  T4 Vector normalization (METHOD, 2 h, 9 cards): Calculate magnitude / Divide X by magnitude / Divide Y by magnitude / Divide Z by magnitude / Construct unit vector | needs T3 Calculate square root
+  T5 Scalar multiplication (METHOD, 2 h, 9 cards): Select scalar factor / Multiply X component / Multiply Y component / Multiply Z component / Assemble scaled vector | needs T2 Component form
+  PRACTICE 6 h: Calculate the magnitude of ten different hand written three dimensional position vectors using self generated coordinates CHECK: Verify that the manual square root of the sum of squared components matches the expected geometric distance formula on graph paper
+  TEST: Compute magnitudes and unit vectors for five distinct coordinate points PASS: 5 of 5 correctly computed components; calculated magnitude matches the manual geometric length within 1 percent tolerance
+
+M2 [15 h, 41 cards] Combine vectors to calculate relative movement distances | builds on T2 Position vector, T3 Vector magnitude
+  T6 Vector addition (METHOD, 2 h, 9 cards): Align first vector components / Align second vector components / Add X components / Add Y components / Add Z components | needs T2 Component form
+  T7 Vector subtraction (METHOD, 2 h, 7 cards): Subtract X components / Subtract Y components / Subtract Z components | needs T2 Component form
+  T8 Distance formula (METHOD, 2 h, 7 cards): Subtract starting point from end point / Square resulting difference components / Sum squared differences | needs T7 Subtract Z components; T3 Calculate square root
+  T9 Dot product calculation (METHOD, 1.5 h, 8 cards): Multiply X components / Multiply Y components / Multiply Z components / Sum product results | needs T2 Component form
+  T10 Angle between vectors (METHOD, 1.5 h, 10 cards): Calculate dot product / Calculate first magnitude / Calculate second magnitude / Multiply magnitudes / Divide dot product by product of magnitudes / Calculate inverse cosine | needs T9 Sum product results; T3 Calculate square root
+  PRACTICE 6 h: Find the distance and angle between eight pairs of random positions using self written code functions CHECK: Confirm that swapping vector order in subtraction reverses the resulting direction vector correctly
+  TEST: Compute distances and angles for four pairs of game object positions PASS: 4 of 4 correct calculation outputs; calculated angle matches expected trigonometric value within 1 degree
+
+M3 [15 h, 43 cards] Project vectors and determine directional alignments | builds on T9 Dot product calculation, T5 Scalar multiplication, T2 Position vector, T4 Vector normalization, T10 Angle between vectors, T6 Vector addition
+  T11 Vector projection (METHOD, 2 h, 8 cards): Calculate dot product of target and surface vector / Calculate magnitude squared of surface vector / Divide dot product by squared magnitude / Multiply resulting scalar by surface vector | needs T9 Sum product results; T5 Assemble scaled vector
+  T12 Cross product calculation (METHOD, 2 h, 13 cards): Multiply Y1 by Z2 / Multiply Z1 by Y2 / Subtract products for X component / Multiply Z1 by X2 / Multiply X1 by Z2 / Subtract products for Y component / Multiply X1 by Y2 / Multiply Y1 by X2 / Subtract products for Z component | needs T2 Component form
+  T13 Surface normal generation (METHOD, 2 h, 8 cards): Define first triangle edge vector / Define second triangle edge vector / Calculate cross product of edges / Normalize resulting vector | needs T12 Subtract products for Z component; T4 Construct unit vector
+  T14 Forward vector calculation (TERM, 1 h, 6 cards): Yaw angle component / Pitch angle component / Cosine scale factor / Sine scale factor / Direction vector assembly | needs T10 Calculate inverse cosine
+  T15 Velocity vector resolution (METHOD, 2 h, 8 cards): Decompose speed into components / Apply acceleration scalar / Add gravity vector / Update position vector | needs T6 Add Z components; T5 Assemble scaled vector
+  PRACTICE 6 h: Generate surface normals for six arbitrary triangles defined by coordinate sets in code CHECK: Verify that the generated normal vector is perpendicular to both edge vectors by checking that their dot product equals zero
+  TEST: Compute projections and surface normals for five polygon test cases PASS: 5 of 5 correct normal and projection vectors; calculated dot product between the normal and edge vectors is strictly less than 0.001
+
+M4 [15 h, 24 cards] Calculate complete movement vectors for game entities | builds on T7 Vector subtraction, T4 Vector normalization, T5 Scalar multiplication, T6 Vector addition
+  T16 Movement direction vector (METHOD, 3 h, 8 cards): Extract destination coordinates / Extract current position coordinates / Subtract current from destination / Normalize direction vector | needs T7 Subtract Z components; T4 Construct unit vector
+  T17 Movement speed scaling (METHOD, 3 h, 8 cards): Define scalar delta time / Define scalar base speed / Multiply speed by delta time / Scale direction vector | needs T16 Normalize direction vector; T5 Assemble scaled vector
+  T18 Position update calculation (METHOD, 3 h, 8 cards): Retrieve current position vector / Retrieve scaled movement vector / Add movement vector to current position / Store new position vector | needs T17 Scale direction vector; T6 Add Z components
+  PRACTICE 6 h: Simulate ten steps of movement for a point traveling between two arbitrary positions using custom vector functions CHECK: Confirm that the final position matches the target destination vector within floating point limits
+  TEST: Produce a complete simulation script that calculates vector lengths, dot products, cross products, and updates a moving entity across ten frames PASS: 10 of 10 correct frame position updates; each frame position matches manual vector addition calculations within 0.01 units
+
+CARD SPREAD 1.79
+
+CARDS for M3 (39 of 43 planned)
+  1. T11 FACT [Calculate dot product of target and surface vector] Q: What is the calculation for the dot product of target and surface vector? A: Multiply corresponding components of the target vector and the surface vector, then sum the three products.
+  2. T11 FACT [Calculate magnitude squared of surface vector] Q: What is the calculation for the magnitude squared of the surface vector? A: Square the X, Y, and Z components of the surface vector and add the three squared values together.
+  3. T11 FACT [Divide dot product by squared magnitude] Q: How is the scaling factor determined from the dot product and squared magnitude? A: Divide the dot product value by the squared magnitude value to get a single scalar number.
+  4. T11 FACT [Multiply resulting scalar by surface vector] Q: How is the final projected vector produced from the scaling factor and surface vector? A: Multiply every component of the surface vector by the scalar scaling factor.
+  5. T11 WHEN Q: When should you isolate how much of a movement vector lies along a wall? A: Use vector projection because it extracts the parallel component of a target vector onto a surface vector.
+  6. T11 TRAP Q: To project target (3, 4, 0) onto surface (2, 0, 0), dot product is 6 and squared magnitude is 2, so the scalar is 3. Is the projection vector (9, 12, 0)? A: Wrong. Multiply the scalar 3 by the surface vector (2, 0, 0), giving the projection vector (6, 0, 0).
+  7. T11 WORKED Q: Project target (4, 2, 0) onto surface (2, 0, 0) step by step. A: Dot product is 8. Squared magnitude of surface is 4. Divide 8 by 4 to get scalar 2. Multiply scalar 2 by surface (2, 0, 0) to get projection (4, 0, 0).
+  8. T12 FACT [Multiply Y1 by Z2] Q: What is the first product in the cross product X component calculation? A: Multiply the Y component of the first vector by the Z component of the second vector.
+  9. T12 FACT [Multiply Z1 by Y2] Q: What is the second product subtracted in the cross product X component calculation? A: Multiply the Z component of the first vector by the Y component of the second vector.
+  10. T12 FACT [Subtract products for X component] Q: How is the final X component of a cross product derived? A: Subtract the second product from the first product.
+  11. T12 FACT [Multiply Z1 by X2] Q: What is the first product in the cross product Y component calculation? A: Multiply the Z component of the first vector by the X component of the second vector.
+  12. T12 FACT [Multiply X1 by Z2] Q: What is the second product subtracted in the cross product Y component calculation? A: Multiply the X component of the first vector by the Z component of the second vector.
+  13. T12 FACT [Subtract products for Y component] Q: How is the final Y component of a cross product derived? A: Subtract the second product from the first product.
+  14. T12 FACT [Multiply X1 by Y2] Q: What is the first product in the cross product Z component calculation? A: Multiply the X component of the first vector by the Y component of the second vector.
+  15. T12 FACT [Multiply Y1 by X2] Q: What is the second product subtracted in the cross product Z component calculation? A: Multiply the Y component of the first vector by the X component of the second vector.
+  16. T12 FACT [Subtract products for Z component] Q: How is the final Z component of a cross product derived? A: Subtract the second product from the first product.
+  17. T12 WHEN Q: When do you need a vector perpendicular to two existing directional vectors? A: Use cross product calculation because it generates a third vector orthogonal to both input vectors.
+  18. T12 TRAP Q: For vectors (1, 0, 0) and (0, 1, 0), Y1 times Z2 is 0 and Z1 times Y2 is 0, giving X component 0. Is the cross product (0, 0, 0)? A: Wrong. The Z component calculation multiplies X1 by Y2 and Y1 by X2, giving (1 times 1) minus (0 times 0), resulting in (0, 0, 1).
+  19. T12 WORKED Q: Calculate the cross product of vector (1, 0, 0) and vector (0, 1, 0) step by step. A: X component is (0 times 0) minus (0 times 1) equals 0. Y component is (0 times 0) minus (1 times 0) equals 0. Z component is (1 times 1) minus (0 times 0) equals 1. Result is (0, 0, 1).
+  20. T13 FACT [Define first triangle edge vector] Q: How is the first triangle edge vector defined from triangle vertices? A: Subtract the first vertex coordinates from the second vertex coordinates.
+  21. T13 FACT [Define second triangle edge vector] Q: How is the second triangle edge vector defined from triangle vertices? A: Subtract the first vertex coordinates from the third vertex coordinates.
+  22. T13 FACT [Calculate cross product of edges] Q: How do you combine the two edge vectors to get a perpendicular direction? A: Calculate the cross product of the first edge vector and the second edge vector.
+  23. T13 FACT [Normalize resulting vector] Q: How is the resulting perpendicular vector prepared for lighting or physics checks? A: Divide each component of the cross product vector by its total magnitude to normalize it to length one.
+  24. T13 WHEN Q: When must you find the flat orientation facing of a triangle in 3D space? A: Use surface normal generation because it builds two edge vectors, crosses them, and normalizes the result.
+  25. T13 TRAP Q: Edges are (1, 0, 0) and (0, 1, 0). Cross product is (0, 0, 1) with magnitude 1. Is the surface normal vector (0, 0, 2)? A: Wrong. Normalization divides every component by the magnitude 1, keeping the surface normal vector as (0, 0, 1).
+  26. T13 WORKED Q: Find surface normal for triangle with vertices (0, 0, 0), (1, 0, 0), and (0, 1, 0) step by step. A: First edge is (1, 0, 0). Second edge is (0, 1, 0). Cross product is (0, 0, 1). Magnitude is 1. Normalize to get surface normal (0, 0, 1).
+  27. T14 FACT [Yaw angle component] Q: What angle component determines rotation around the vertical axis in a forward vector? A: The yaw angle component.
+  28. T14 FACT [Pitch angle component] Q: What angle component determines rotation around the horizontal axis in a forward vector? A: The pitch angle component.
+  29. T14 FACT [Cosine scale factor] Q: What trigonometric scale factor adjusts horizontal distance based on pitch? A: The cosine of the pitch angle.
+  30. T14 FACT [Sine scale factor] Q: What trigonometric scale factor determines the vertical height component? A: The sine of the pitch angle.
+  31. T14 FACT [Direction vector assembly] Q: How are the scaled components combined into a final forward vector? A: Assemble the X, Y, and Z components using yaw sines and cosines multiplied by the pitch cosine.
+  32. T14 WHY Q: Why use pitch cosine scaling when assembling a directional forward vector from angles? A: It shrinks the horizontal travel distance when looking straight up or down so the final vector retains a unit length of one.
+  33. T15 FACT [Decompose speed into components] Q: How is a movement speed broken down into directional parts? A: Decompose the scalar speed along the unit orientation vector axes.
+  34. T15 FACT [Apply acceleration scalar] Q: How is external force applied to the decomposed speed components? A: Multiply the acceleration scalar by the directional movement vector.
+  35. T15 FACT [Add gravity vector] Q: How is downward environmental pull incorporated into movement? A: Add the constant downward gravity vector to the current movement vector.
+  36. T15 FACT [Update position vector] Q: How is the character or object position updated using the final velocity? A: Add the resulting velocity vector to the current position vector.
+  37. T15 WHEN Q: When do you need to update an object position based on speed, steering, and falling? A: Use velocity vector resolution because it breaks down speed, adds acceleration and gravity, and updates position.
+  38. T15 TRAP Q: Velocity is (10, 0, 0) and gravity is (0, -9.8, 0). Adding gravity gives (10, -9.8, 0). If position is (0, 0, 0), is the updated position (10, 0, 0)? A: Wrong. The velocity includes the downward gravity component, so adding velocity (10, -9.8, 0) to position (0, 0, 0) yields (10, -9.8, 0).
+  39. T15 WORKED Q: Resolve velocity for speed vector (5, 0, 0) with gravity (0, -2, 0) from position (1, 1, 1) step by step. A: Decomposed speed is (5, 0, 0). Add gravity (0, -2, 0) to get velocity (5, -2, 0). Add velocity to position (1, 1, 1) to get updated position (6, -1, 1).
+
+WHAT CODE CHANGED
+ladder: "Align first vector components" is already in Vector addition; dropped from Vector subtraction.
+ladder: "Align second vector components" is already in Vector addition; dropped from Vector subtraction.
+ladder: "Calculate square root" is already in Vector magnitude; dropped from Distance formula.
+cards: T11: a repeated question was dropped.
+cards: T12: a repeated question was dropped.
+cards: T13: a repeated question was dropped.
+cards: T15: a repeated question was dropped.

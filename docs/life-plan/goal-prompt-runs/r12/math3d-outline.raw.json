@@ -1,0 +1,45 @@
+{
+  "steps": [
+    {"step": "Establish the 3D right-handed Cartesian coordinate system and conversion factors between degrees and radians.", "uses": ["Right-handed Cartesian coordinates", "Radian measure conversion", "Basis vectors"]},
+    {"step": "Define a 3D vector data structure and write component-wise vector addition, subtraction, and scalar multiplication.", "uses": ["Cartesian coordinates", "Vector addition and subtraction", "Scalar multiplication"]},
+    {"step": "Calculate vector magnitude, implement vector normalization, and write a function to handle zero-length edge cases.", "uses": ["Euclidean norm", "Unit vectors", "Square root"]},
+    {"step": "Implement the dot product to compute angles between vectors and project one vector onto another.", "uses": ["Vector dot product", "Trigonometric cosine", "Vector projection"]},
+    {"step": "Implement the cross product to compute surface normals and verify right-handed orthogonal directions.", "uses": ["Vector cross product", "Determinants of 2x2 matrices", "Right-hand rule"]},
+    {"step": "Define a 4x4 matrix data structure using column-major or row-major layout and establish the identity matrix.", "uses": ["Matrix representation", "Identity matrix", "Memory layout"]},
+    {"step": "Implement 4x4 matrix multiplication and vector transformation using 4D homogeneous coordinates.", "uses": ["Matrix multiplication", "Homogeneous coordinates", "Affine transformations"]},
+    {"step": "Construct elementary transformation matrices for translation, uniform/non-uniform scaling, and primary axis rotations.", "uses": ["Translation matrix", "Scaling matrix", "Rotation matrix around coordinate axes", "Trigonometric sine and cosine"]},
+    {"step": "Compose individual transformation matrices into a single model-to-world transform using strict multiplication order.", "uses": ["Matrix multiplication order", "Matrix composition", "Coordinate spaces"]},
+    {"step": "Compute matrix determinants and invert affine matrices via block decomposition for rigid and affine transformations.", "uses": ["Matrix determinant", "Matrix transpose", "Affine matrix inversion"]}
+  ],
+  "topics": [
+    "Radian measure conversion",
+    "Trigonometric sine and cosine",
+    "Right-handed Cartesian coordinates",
+    "Basis vectors",
+    "Vector addition and subtraction",
+    "Scalar multiplication",
+    "Euclidean norm",
+    "Unit vectors",
+    "Vector dot product",
+    "Vector projection",
+    "Determinants of 2x2 matrices",
+    "Vector cross product",
+    "Matrix representation",
+    "Identity matrix",
+    "Matrix multiplication",
+    "Homogeneous coordinates",
+    "Translation matrix",
+    "Scaling matrix",
+    "Rotation matrix around coordinate axes",
+    "Matrix multiplication order",
+    "Coordinate spaces",
+    "Matrix transpose",
+    "Affine matrix inversion"
+  ],
+  "covers": [
+    {"ability": "Review foundational trigonometry, coordinate frames, and scalar equations.", "topics": [0, 1, 2, 3], "missing": "none"},
+    {"ability": "Implement 3D vector arithmetic, dot products, cross products, and projections.", "topics": [4, 5, 6, 7, 8, 9, 10, 11], "missing": "none"},
+    {"ability": "Construct and multiply 4x4 affine transformation matrices for translation, rotation, and scaling.", "topics": [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], "missing": "none"},
+    {"ability": "Build 3D vector and 4x4 matrix transformation pipelines from scalar math and geometry", "topics": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], "missing": "none"}
+  ]
+}

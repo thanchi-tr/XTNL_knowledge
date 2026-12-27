@@ -1,0 +1,18 @@
+List what I have to learn for one stage of my learning, by walking through its task.
+
+<<<
+Goal: learn to be a hedge fund manager
+What I already know: I know what shares and index funds are. No finance degree. Good with spreadsheets.
+This stage: Master double-entry bookkeeping to read basic corporate balance sheets and income statements
+It teaches at least: Balance sheets / Income statements / Debits and credits / Ledger accounts / Journal entries
+Assumed: Equity long short strategy in the United States market / Self funded personal portfolio management track record / No formal professional license needed for personal investing
+Left to later stages, do not teach here: Compute financial ratios to evaluate historical profitability and operational efficiency of firms / Evaluate revenue recognition policies to uncover hidden liabilities in corporate filings / Analyze cash flow statements to determine true operating cash generation capacity / Calculate cost of capital using capital asset pricing models and debt structures
+>>>
+
+steps: do this stage's task in your head on one real case, the way an expert does it, from choosing and preparing to the finished result: 8 to 14 steps. For each step, uses: every separate thing I must know or be able to do for it, by its standard name, down to school maths, word forms, materials, settings and signs to look for. Skip only what "What I already know" says in so many words.
+topics: now turn everything in uses into exactly 28 topics, in learning order, so that whatever a topic needs comes before it.
+- A topic's name is the 1 to 5 word name a textbook index prints (Barre chord, Return on equity), one clear page each. Never an activity you made up, never a word like method, analysis, synthesis, skills or basics, never a quality such as flow, stamina or confidence.
+- Things too small for a page of their own join the topic they belong to. If one topic would hold several named things that each have their own page, split it.
+- Everything the steps use is in some topic. What breaks most beginners' attempts gets a topic of its own. A tool is an item inside a topic, never a topic.
+- School-level background I need again takes at most 2 topics.
+- Name the terms, measures and calculations an expert really uses for this task, the basic ones before those built on them.

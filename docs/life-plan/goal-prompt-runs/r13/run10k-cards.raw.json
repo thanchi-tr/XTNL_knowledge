@@ -1,0 +1,259 @@
+{
+  "topics": [
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "What footstrike count matches conversational breathing during an aerobic run?",
+          "a": "Inhale continuously across three footstrikes, then exhale continuously across three footstrikes.",
+          "tag": "Conversational breathing pattern"
+        },
+        {
+          "q": "What action defines locomotor-respiratory coupling?",
+          "a": "Locking the timing of breath inhalation and exhalation directly to the rhythm of your footstrikes.",
+          "tag": "Coupling footfalls breathing"
+        },
+        {
+          "q": "How should air be exchanged during continuous aerobic running?",
+          "a": "Draw air in and out through both the nose and a relaxed open mouth simultaneously.",
+          "tag": "Nasal-oral breathing technique"
+        },
+        {
+          "q": "You find yourself panting erratically from the upper chest out of sync with your feet. What caused this and how do you fix it?",
+          "a": "Hyperventilation breath lock caused by sudden oxygen deficit; slow your pace and re-establish a rhythmic three-in, three-out step count.",
+          "tag": "Breath lock remedy"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You are 3 km into a continuous run, feeling slightly breathless and losing your breathing rhythm on a mild incline. What do you do?",
+          "a": "Synchronize your breathing directly to your steps by counting three footstrikes while inhaling and three footstrikes while exhaling.",
+          "tag": "Restoring breathing rhythm"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A runner notices their breathing quickening to an irregular, gasping pant and tries to regain composure by holding their breath for several strides. What is wrong with this approach?",
+          "a": "Holding the breath worsens erratic upper-chest panting and causes breath lock. The correct response is slowing the pace and forcing a rhythmic three-step inhale and three-step exhale.",
+          "tag": "Breath holding error"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You are running at 168 steps per minute and adopt a three-step in, three-step out breathing pattern. How many full breathing cycles do you complete each minute?",
+          "a": "One complete breath cycle takes 3 steps in plus 3 steps out, totaling 6 steps. Divide 168 steps per minute by 6 steps per breath cycle to reach exactly 28 full breaths per minute.",
+          "tag": "Coupled breathing calculation"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You start panting erratically during kilometre 4 of a 6 km target run. Your step rate is 162 steps per minute. How do you re-establish locomotor-respiratory coupling?",
+          "a": "Drop running speed slightly. Time your inhalation across three consecutive footfalls, then smoothly exhale across the next three footfalls. At 162 steps per minute, this locks your respiration into exactly 27 calm breathing cycles per minute.",
+          "tag": "Resetting breath lock"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "itemCards": [
+        {
+          "q": "What structure characterizes a cadence workout?",
+          "a": "Running short intervals executed strictly at your target step frequency to ingrain turnover rhythm.",
+          "tag": "Cadence workout structure"
+        },
+        {
+          "q": "What is the target step frequency range for efficient distance running?",
+          "a": "Between one hundred sixty and one hundred eighty steps per minute.",
+          "tag": "Target step frequency"
+        },
+        {
+          "q": "How do you regulate stride length to keep your foot strike directly beneath your center of mass?",
+          "a": "Take shorter strides rather than reaching forward with the lead foot.",
+          "tag": "Stride length adjustment"
+        },
+        {
+          "q": "How do you track cadence manually with an ordinary sixty-second watch cycle?",
+          "a": "Count how many times one single foot strikes the ground in sixty seconds, then multiply by two.",
+          "tag": "Manual cadence tracking"
+        },
+        {
+          "q": "A runner strikes the ground heavily with loud thuds below 150 steps per minute. What causes this and what cures it?",
+          "a": "Low cadence plodding increases vertical impact; shorten your stride and increase leg turnover to at least 160 steps per minute.",
+          "tag": "Plodding cadence cure"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "During a flat road session you feel high impact shock in your shins and knees with each footfall. What do you do?",
+          "a": "Increase your step frequency to between 160 and 180 steps per minute by shortening your stride so feet land under your hips.",
+          "tag": "High impact correction"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A runner trying to hit 165 steps per minute realizes they are at 144 steps per minute, so they push harder off each toe to reach further forward. What is wrong and what is the fix?",
+          "a": "Overstriding increases ground impact and slows turnover. The fix is to shorten the stride length, landing feet under the center of mass, which naturally speeds turnover to target cadence.",
+          "tag": "Overstriding cadence trap"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You time your cadence over 30 seconds and count 41 strikes of your right foot. What is your total cadence, and does it meet the target range?",
+          "a": "41 right-foot strikes in 30 seconds equals 82 right-foot strikes in 60 seconds. Multiply 82 by 2 to account for both feet, giving 164 steps per minute. This falls inside the target range of 160 to 180 steps per minute.",
+          "tag": "Turnover rate calculation"
+        },
+        {
+          "kind": "WORKED",
+          "q": "During a run, you count 72 total steps across 30 seconds. What is your step rate, and what adjustment should you make?",
+          "a": "72 steps in 30 seconds equals 144 steps per minute. This is below the 160 steps per minute threshold, indicating plodding. Shorten your stride length immediately to increase step turnover into the 160 to 180 range.",
+          "tag": "Correcting low turnover"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "itemCards": [
+        {
+          "q": "What exertion level defines an easy run?",
+          "a": "A continuous aerobic effort where you can speak full sentences without gasping for breath.",
+          "tag": "Easy run exertion"
+        },
+        {
+          "q": "How do you calculate your target split time per kilometre?",
+          "a": "Divide the total planned running time equally by the planned distance in kilometres.",
+          "tag": "Split calculation formula"
+        },
+        {
+          "q": "What is the goal of an even pacing strategy?",
+          "a": "Completing every individual kilometre split in the exact same elapsed time duration.",
+          "tag": "Even pacing goal"
+        },
+        {
+          "q": "How frequently should you check GPS lap pace readouts to correct pacing drift?",
+          "a": "Every five hundred meters.",
+          "tag": "GPS check frequency"
+        },
+        {
+          "q": "A runner finishes kilometre one twenty-five seconds faster than planned target pace and feels fatigued early. What caused this and how is it corrected?",
+          "a": "An early surge fault; decelerate immediately to the prescribed split pace to conserve glycogen.",
+          "tag": "Early surge correction"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You want to complete a planned 6 km training run without walking, but you tend to tire out midway through. What strategy do you implement from the start?",
+          "a": "Run at an even pace by dividing planned duration by distance and maintaining that exact split time on every single kilometre.",
+          "tag": "Preventing mid-run fatigue"
+        },
+        {
+          "kind": "TRAP",
+          "q": "Aiming for a 6:00 per kilometre pace over 6 km, a runner completes the first kilometre in 5:35 to 'bank extra time' for expected fatigue later. What is the mistake and proper action?",
+          "a": "Banking time by surging more than 20 seconds ahead of target split triggers premature metabolic fatigue. The runner must hold 6:00 pace from the opening kilometre.",
+          "tag": "Banking time error"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You plan to complete an unbroken 6 km run in exactly 39 minutes using even splits. What is your target split per kilometre, and what should your elapsed watch time read at 3 km?",
+          "a": "Divide 39 minutes by 6 km to get a target split of 6 minutes and 30 seconds per kilometre. Multiply 6:30 by 3 to find the 3 km elapsed time, which should read exactly 19 minutes and 30 seconds.",
+          "tag": "Even split timing"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your target split is 6:00 per kilometre. At the 500-meter check of lap two, your elapsed lap time is 2:45. What adjustment do you make for the second half of the kilometre?",
+          "a": "At 6:00 per kilometre, 500 meters should take 3:00. At 2:45, you are 15 seconds fast. Ease off your pace slightly to run the remaining 500 meters in 3:15, finishing the full kilometre on target at 6:00.",
+          "tag": "Mid-kilometre pace correction"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "itemCards": [
+        {
+          "q": "How much water should you drink two hours prior to running?",
+          "a": "Five hundred millilitres.",
+          "tag": "Pre-run water volume"
+        },
+        {
+          "q": "How much fluid should you sip every twenty minutes while running?",
+          "a": "One hundred to one hundred fifty millilitres.",
+          "tag": "Running fluid volume"
+        },
+        {
+          "q": "How much sodium should be added per litre of water during hot running conditions?",
+          "a": "Three hundred to six hundred milligrams.",
+          "tag": "Electrolyte sodium dosage"
+        },
+        {
+          "q": "At what percentage of body mass loss from sweating does aerobic running performance deteriorate?",
+          "a": "Exceeding two percent of total body weight.",
+          "tag": "Dehydration performance threshold"
+        },
+        {
+          "q": "What running fluid intake rate causes a heavy sloshing feeling in the stomach?",
+          "a": "Consuming more than eight hundred millilitres of fluid per hour.",
+          "tag": "Gastric slosh cause"
+        },
+        {
+          "q": "What urine color confirms adequate baseline hydration before starting a run?",
+          "a": "Pale straw coloration.",
+          "tag": "Baseline hydration indicator"
+        },
+        {
+          "q": "How much fluid must you drink post-run for each kilogram of body weight lost?",
+          "a": "One point two to one point five litres.",
+          "tag": "Post-run fluid replacement"
+        },
+        {
+          "q": "What does a white gritty residue on your face and apparel after a run indicate?",
+          "a": "High sodium loss in your sweat, requiring supplemental electrolyte intake.",
+          "tag": "Salt crust indicator"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T10",
+      "itemCards": [
+        {
+          "q": "What is the primary function of distance mapping tools before an outdoor session?",
+          "a": "Verifying accurately measured metric road or path segments before beginning a run.",
+          "tag": "Distance mapping purpose"
+        },
+        {
+          "q": "What criteria define a safe pedestrian route for continuous distance running?",
+          "a": "Paved pathways free of vehicular traffic interruptions and pedestrian congestion bottlenecks.",
+          "tag": "Pedestrian route criteria"
+        },
+        {
+          "q": "How should target running pace be modified when ambient temperature rises above twenty degrees Celsius?",
+          "a": "Slow down your target pace by ten seconds per kilometre.",
+          "tag": "Warm weather pace adjustment"
+        },
+        {
+          "q": "At what accumulated distance should running footwear cushioning be retired and replaced?",
+          "a": "Between five hundred and eight hundred kilometres of use.",
+          "tag": "Shoe replacement mileage"
+        },
+        {
+          "q": "Where should petroleum jelly or anti-chafing lubricant be applied before running?",
+          "a": "Inner thighs and underarms.",
+          "tag": "Chafing prevention zones"
+        },
+        {
+          "q": "How can you reduce repetitive impact vibration from running exclusively on hard pavement?",
+          "a": "Alternate pavement running with sections of smooth, packed gravel.",
+          "tag": "Impact vibration reduction"
+        },
+        {
+          "q": "What cross-training activities provide active aerobic recovery without repetitive foot impact?",
+          "a": "Cycling or swimming.",
+          "tag": "Low-impact cross-training"
+        },
+        {
+          "q": "How should running shoe laces be threaded to secure the heel without pinching top foot nerves?",
+          "a": "Thread through the top eyelets using a heel lock loop while leaving the lower laces over the dorsal bridge comfortably snug.",
+          "tag": "Heel lock lacing"
+        }
+      ],
+      "extraCards": []
+    }
+  ]
+}

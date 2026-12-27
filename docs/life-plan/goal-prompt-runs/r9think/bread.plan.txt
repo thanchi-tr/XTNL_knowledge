@@ -1,0 +1,96 @@
+GOAL bake a good sourdough loaf at home
+LEVEL I cook but have never baked bread
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Practical skills",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Baking sourdough requires physical touch and practical timing.",
+ "mustDo": [
+  "Mix flour, water, salt, and active starter into a cohesive dough",
+  "Perform stretch and fold techniques to build gluten structure during bulk fermentation",
+  "Shape the fermented dough into a tight loaf ready for proofing",
+  "Score the proofed loaf properly for optimal oven spring",
+  "Bake the shaped loaf using a Dutch oven with correct temperature and steam control"
+ ],
+ "assumed": [
+  "Use standard unbleached wheat flour and water",
+  "Bake using a standard home kitchen oven with a cast-iron Dutch oven",
+  "Maintain a live sourdough starter at room temperature"
+ ],
+ "finishTask": "Bake one complete loaf of sourdough bread from mixing to slicing",
+ "finishPass": "2 of 3 loaves baked; has an open crumb structure, a crisp blistered crust, and a pleasant sour aroma without a gummy center",
+ "sizeHours": 30
+}
+TIME {"weeks":10,"verdict":"TOO_TIGHT","hoursNeeded":4}
+STAGES (1)
+S1 [30 h] bake a good sourdough loaf at home | uses none
+
+OUTLINE of stage 1's topics: Kitchen scale measurements / Autolyse phase / Sourdough starter activity / Gluten development / Bulk fermentation / Dough shaping / Proofing baskets / Cold retardation / Dutch oven baking / Bread scoring / Crumb structure
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":4,"topics":4,"methods":2} skipped 
+
+M1 [10 h, 30 cards] Measure ingredients and mix dough using sourdough starter | builds on nothing
+  T1 Kitchen scale measurements (METHOD, 2 h, 9 cards): Tare scale = Zero out the weight of the container before adding any dry or liquid ingredient / Weighing flour = Add flour slowly until the digital display matches the recipe gram weight exactly / Weighing water = Pour water into the bowl until the target metric weight is reached / Weighing salt = Use a precision scale to measure fine salt to the exact gram / Measurement error check = Total weight deviates by more than two grams requires removing excess material | needs none
+  T2 Sourdough starter activity (TERM, 1 h, 4 cards): Peak float test = A spoonful of active culture floats in a glass of room temperature water / Bubbling surface = Numerous gas bubbles appear across the top and sides of the glass jar / Fermentation aroma = Smells pleasantly tangy and slightly fruity rather than harshly acidic | needs none
+  T3 Autolyse phase (METHOD, 1.5 h, 8 cards): Mixing flour and water = Combine flour and water until no dry patches remain in the bowl / Resting period = Leave the covered bowl undisturbed at room temperature for forty-five minutes / Gluten hydration check = Dough becomes noticeably stretchier and smoother without any added yeast / Autolyse failure sign = Dough remains stiff and tears easily when pulled gently | needs T1 Weighing flour
+  T4 Gluten development (METHOD, 1.5 h, 9 cards): Incorporating starter and salt = Work active starter and salt evenly into the relaxed autolyse dough / Stretch and fold motion = Grab the underside of the dough, pull it upward, and fold it over the top / Rotational folding = Rotate the bowl four times to complete one full set of folds / Windowpane test = A small piece of dough stretches thin enough to transmit light without tearing / Underdeveloped gluten sign = Dough tears immediately when stretched and lacks elastic resistance | needs T1 Weighing salt; T3 Mixing flour and water
+  PRACTICE 4 h: Weigh flour, water, salt, and starter, perform autolyse, and complete three sets of stretches and folds using standard kitchen ingredients CHECK: Dough passes the windowpane test and holds a smooth dome shape after folding
+  TEST: Mix flour, water, salt, and active starter into a cohesive dough and build gluten structure PASS: 2 of 3 mixed dough batches; reaches full gluten development without tearing during stretch and fold sets
+
+M2 [10 h, 30 cards] Ferment, shape, and basket proof sourdough dough | builds on T4 Gluten development
+  T5 Bulk fermentation (METHOD, 2 h, 8 cards): Container monitoring = Place dough in a straight-sided clear container to track volume expansion accurately / Jiggle test = Gently shake the container to see the dough wobble like gelatin / Gas bubble observation = Large air pockets appear beneath the translucent surface of the dough / Fermentation completion sign = Volume has increased by fifty to seventy-five percent with a domed top surface | needs T4 Windowpane test
+  T6 Dough shaping (METHOD, 1.5 h, 9 cards): Pre-shaping round = Round the relaxed dough into a loose sphere on an un-floured countertop using a bench scraper / Bench rest interval = Allow the round to rest uncovered for twenty minutes to relax the gluten network / Final tight shaping = Pull and roll the dough into a tight cylinder or boule creating surface tension / Seam sealing = Pinch the bottom edges together so the shaped loaf holds its form / Shaping failure sign = Dough spreads flat immediately on the counter instead of standing tall | needs T5 Fermentation completion sign
+  T7 Proofing baskets (TERM, 1 h, 5 cards): Proofing basket = A woven vessel used to support dough during final rising. / Rice flour dusting = Coat the inner surface of the basket thoroughly with rice flour to prevent sticking / Inverting the loaf = Place the shaped dough seam side up into the lined proofing basket / Basket moisture absorption = Wicker or cane material wicks surface moisture away from the dough skin | needs T6 Final tight shaping
+  T8 Cold retardation (METHOD, 1.5 h, 8 cards): Refrigerator placement = Transfer the basketed dough into a refrigerator set between three and four degrees Celsius / Covering the basket = Enclose the basket in a plastic bag to prevent the dough surface from drying out / Poke test evaluation = An indented finger leaves a slow-returning impression that partly fills back in / Over-proofed sign = Indentation remains completely sunken and the dough smells strongly of vinegar | needs T7 Rice flour dusting
+  PRACTICE 4 h: Ferment, pre-shape, final shape, basket proof, and cold retard dough using standard wheat flour and water CHECK: Dough holds structural height after shaping and passes the poke test after refrigeration
+  TEST: Ferment, shape, and proof fermented dough into a tight loaf ready for baking PASS: 2 of 3 shaped proofed loaves; maintains structural tension in the basket without flattening out
+
+M3 [10 h, 22 cards] Score and bake complete sourdough loaf in Dutch oven | builds on T8 Cold retardation
+  T9 Dutch oven baking (METHOD, 2.5 h, 10 cards): Cast iron Dutch oven = A heavy metal pot with a lid used for baking bread. / Preheating cast iron = Heat the covered Dutch oven inside the kitchen oven at two hundred thirty degrees Celsius for one hour / Loading the loaf = Transfer the chilled dough carefully onto parchment paper and lower it into the hot pot / Covered steam bake = Bake with the heavy lid on for twenty minutes to trap internal moisture for oven spring / Uncovered crust browning = Remove the lid and bake for an additional twenty minutes until the crust turns deep mahogany / Undercooked sign = Crust is pale yellow and the bottom sounds dense rather than hollow when tapped | needs T8 Poke test evaluation
+  T10 Bread scoring (METHOD, 2 h, 8 cards): Razor blade angle = Hold the razor blade at a thirty-degree angle relative to the dough surface / Executing the slash = Make a single swift, shallow cut across the top of the chilled loaf / Ear formation check = Baked loaf develops a prominent crisp flap of crust along the scored edge / Scoring failure sign = Cut heals shut during baking or tears raggedly across the surface | needs T9 Preheating cast iron
+  T11 Crumb structure (TERM, 1.5 h, 4 cards): Cooling interval = Place the baked loaf on a wire rack for at least two hours before slicing / Open crumb appearance = Interior features irregular, glossy air cells distributed evenly through the slice / Gummy center defect = Center interior appears wet, dense, and compresses into a solid mass when squeezed | needs T9 Covered steam bake
+  PRACTICE 4 h: Score and bake a fully prepared proofed sourdough loaf in a cast iron Dutch oven using standard kitchen equipment CHECK: Baked loaf develops an open ear, a crisp blistered crust, and a hollow sound when tapped on the base
+  TEST: Bake one complete loaf of sourdough bread from mixing to slicing PASS: 2 of 3 baked sourdough loaves; has an open crumb structure, a crisp blistered crust, and a pleasant sour aroma without a gummy center
+
+CARD SPREAD 1.36
+
+CARDS for M2 (30 of 30 planned)
+  1. T5 FACT [Container monitoring] Q: What specific vessel tracks volume expansion accurately during bulk fermentation? A: A straight-sided clear container.
+  2. T5 FACT [Jiggle test] Q: How does dough behave during the jiggle test when it is ready? A: It wobbles like gelatin.
+  3. T5 FACT [Gas bubble observation] Q: What visual cue appears beneath the translucent surface of properly fermenting dough? A: Large air pockets.
+  4. T5 FACT [Fermentation completion sign] Q: What percentage volume increase and surface shape signal fermentation completion? A: Fifty to seventy-five percent increase with a domed top.
+  5. T5 WHEN Q: You need to gauge dough rise accurately in a container with sloping sides; what should you use instead? A: Switch to a straight-sided clear container for tracking volume expansion.
+  6. T5 TRAP Q: The dough shows a flat top and only a ten percent volume expansion after six hours; is it ready to shape? A: No, it lacks the required fifty to seventy-five percent increase and domed top; ferment longer.
+  7. T5 WORKED Q: The dough is in a clear container and shows a fifty percent volume increase with a domed top and gelatin-like wobble; what is your next action? A: Proceed immediately to dough shaping because fermentation completion signs are met.
+  8. T5 WORKED Q: You gently shake the fermenting dough container and it remains rigid with zero wobble; what action do you take? A: Continue fermenting until the dough exhibits a gelatin-like wobble and volume increase.
+  9. T6 FACT [Pre-shaping round] Q: How do you round the relaxed dough on an un-floured countertop during pre-shaping? A: Use a bench scraper to form a loose sphere.
+  10. T6 FACT [Bench rest interval] Q: How long should the dough rest uncovered after pre-shaping to relax the gluten network? A: Twenty minutes.
+  11. T6 FACT [Final tight shaping] Q: What action creates surface tension during final shaping? A: Pull and roll the dough into a tight cylinder or boule.
+  12. T6 FACT [Seam sealing] Q: How do you ensure the shaped loaf holds its form at the bottom edges? A: Pinch the bottom edges together to seal the seam.
+  13. T6 FACT [Shaping failure sign] Q: What indicates shaping failure when the dough touches the counter? A: The dough spreads flat immediately instead of standing tall.
+  14. T6 WHEN Q: The dough was just pre-shaped into a loose sphere and you want to start final shaping immediately; is this correct? A: No, allow a twenty-minute bench rest interval first to relax the gluten network.
+  15. T6 TRAP Q: You shape the dough tightly and immediately place it in the basket without pinching the bottom edges; is this correct? A: No, you must pinch the bottom edges together to seal the seam so the loaf holds its form.
+  16. T6 WORKED Q: A relaxed dough ball has finished its twenty-minute bench rest; what are the next two actions to complete shaping? A: Pull and roll the dough into a tight cylinder or boule, then pinch the bottom edges to seal the seam.
+  17. T6 WORKED Q: You place the newly rounded dough on the counter and it immediately spreads completely flat; what does this indicate? A: A shaping failure sign, meaning the dough lacks internal structure and needs better gluten development.
+  18. T7 FACT [Proofing basket] Q: What is the function of a woven proofing basket? A: To support dough during final rising.
+  19. T7 FACT [Rice flour dusting] Q: What substance should you coat the inner surface of the basket with to prevent sticking? A: Rice flour.
+  20. T7 FACT [Inverting the loaf] Q: In what orientation should you place the shaped dough into the lined proofing basket? A: Seam side up.
+  21. T7 FACT [Basket moisture absorption] Q: How do wicker or cane materials interact with the dough skin? A: They wick surface moisture away from the dough.
+  22. T7 WHY Q: Why must you coat the proofing basket inner surface thoroughly with rice flour? A: Because rice flour lacks gluten and prevents wet dough from sticking to the woven vessel.
+  23. T8 FACT [Refrigerator placement] Q: What temperature range should the refrigerator be set to for cold retardation? A: Between three and four degrees Celsius.
+  24. T8 FACT [Covering the basket] Q: How should you enclose the basket in the refrigerator to prevent the surface from drying? A: In a plastic bag.
+  25. T8 FACT [Poke test evaluation] Q: What indicates proper dough readiness during the poke test evaluation? A: An indented finger leaves a slow-returning impression that partly fills back in.
+  26. T8 FACT [Over-proofed sign] Q: What two signs indicate the dough is over-proofed during testing? A: The indentation remains completely sunken and the dough smells strongly of vinegar.
+  27. T8 WHEN Q: You place a basketed dough uncovered on an open refrigerator shelf; what will happen? A: The dough surface will dry out because it lacks a protective plastic bag enclosure.
+  28. T8 TRAP Q: The poke test leaves an impression that stays completely sunken and the dough smells intensely of vinegar; should you bake it immediately? A: No, this is an over-proofed sign meaning the dough has degraded; salvage is unlikely.
+  29. T8 WORKED Q: You retrieve basketed dough from the refrigerator at four degrees Celsius and press it with a finger; the indentation partly fills back in slowly; what is your next action? A: Proceed to bake the loaf since the poke test evaluation confirms proper proofing.
+  30. T8 WORKED Q: You forgot to cover the dough basket in the refrigerator and notice a hard, dry skin has formed on top; what caused this? A: Failure to enclose the basket in a plastic bag to prevent surface drying.
+
+WHAT CODE CHANGED
+size: Hours rounded from 25 to 30.
+links: Proofing baskets: "Proofing basket" is used and was taught nowhere, so this topic now teaches it first.
+links: Dutch oven baking: "Cast iron Dutch oven" is used and was taught nowhere, so this topic now teaches it first.
+cards: kept: T6: the WHEN question names its own answer (The dough was just pre-shaped into a loose sphere and you want to start final sh)
+cards: kept: T7: the answer only repeats the question or the item's name (Rice flour.)

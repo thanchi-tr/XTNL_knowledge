@@ -1,0 +1,56 @@
+CARDS M3
+T13.1; FACT; Ho; Q: How do you conjugate avere for io; A: ho
+T13.2; FACT; Hai; Q: How do you conjugate avere for tu; A: hai
+T13.3; FACT; Ha; Q: How do you conjugate avere for lui and lei; A: ha
+T13.4; FACT; Abbiamo; Q: How do you conjugate avere for noi; A: abbiamo
+T13.5; FACT; Avete; Q: How do you conjugate avere for voi; A: avete
+T13.6; FACT; Hanno; Q: How do you conjugate avere for loro; A: hanno
+T13.7; WHY; EXTRA; Q: Why is avere considered an auxiliary verb in Italian; A: It helps form compound tenses like the past perfect
+T14.1; FACT; Parlare root; Q: What is the root of the regular ARE verb parlare; A: parl
+T14.2; FACT; Parlo ending; Q: What is the present tense ending for io with regular ARE verbs; A: o
+T14.3; FACT; Parli ending; Q: What is the present tense ending for tu with regular ARE verbs; A: i
+T14.4; FACT; Parla ending; Q: What is the present tense ending for lui and lei with regular ARE verbs; A: a
+T14.5; FACT; Parliamo ending; Q: What is the present tense ending for noi with regular ARE verbs; A: iamo
+T14.6; FACT; Parlate ending; Q: What is the present tense ending for voi with regular ARE verbs; A: ate
+T14.7; FACT; Parlano ending; Q: What is the present tense ending for loro with regular ARE verbs; A: ano
+T14.8; WHEN; EXTRA; Q: When do you drop the final o of the io form in regular ARE verbs; A: Never in the present tense
+T15.1; FACT; Vivere root; Q: What is the root of the regular ERE verb vivere; A: viv
+T15.2; FACT; Vivo ending; Q: What is the present tense ending for io with regular ERE verbs; A: o
+T15.3; FACT; Vivi ending; Q: What is the present tense ending for tu with regular ERE verbs; A: i
+T15.4; FACT; Vive ending; Q: What is the present tense ending for lui and lei with regular ERE verbs; A: e
+T15.5; FACT; Viviamo ending; Q: What is the present tense ending for noi with regular ERE verbs; A: iamo
+T15.6; FACT; Vivete ending; Q: What is the present tense ending for voi with regular ERE verbs; A: ete
+T15.7; FACT; Vivono ending; Q: What is the present tense ending for loro with regular ERE verbs; A: ono
+T15.8; WHEN; EXTRA; Q: When do you use the ERE verb ending ete instead of ate; A: For the voi subject pronoun with regular ERE verbs
+T16.1; FACT; Partire root; Q: What is the root of the regular IRE verb partire; A: part
+T16.2; FACT; Parto ending; Q: What is the present tense ending for io with regular IRE verbs; A: o
+T16.3; FACT; Parti ending; Q: What is the present tense ending for tu with regular IRE verbs; A: i
+T16.4; FACT; Parte ending; Q: What is the present tense ending for lui and lei with regular IRE verbs; A: e
+T16.5; FACT; Partiamo ending; Q: What is the present tense ending for noi with regular IRE verbs; A: iamo
+T16.6; FACT; Partite ending; Q: What is the present tense ending for voi with regular IRE verbs; A: ite
+T16.7; FACT; Partono ending; Q: What is the present tense ending for loro with regular IRE verbs; A: ono
+T16.8; WHEN; EXTRA; Q: When do you use the IRE verb ending ite instead of ate; A: For the voi subject pronoun with regular IRE verbs
+T17.1; FACT; Wake up verb structure; Q: What verb structure expresses waking up oneself in a daily routine; A: reflexive verb alzarsi
+T17.2; FACT; Breakfast noun use; Q: What noun represents the morning meal in a daily routine; A: colazione
+T17.3; FACT; Work verb use; Q: What verb expresses working in a daily routine; A: lavorare
+T17.4; FACT; Lunch noun use; Q: What noun represents the midday meal in a daily routine; A: pranzo
+T17.5; FACT; Evening routine verb use; Q: What verb expresses resting in an evening routine; A: riposare
+T17.6; SAY; EXTRA; Q: How do you say I wake up in Italian; A: Mi sveglio
+T17.7; SAY; EXTRA; Q: How do you say I eat breakfast in Italian; A: Faccio colazione
+T17.8; GAP; EXTRA; Q: Fill in the gap for I work in Italian: Io _____
+A: lavoro
+T17.9; GAP; EXTRA; Q: Fill in the gap for I eat lunch in Italian: Io _____
+A: pranzo
+T18.1; FACT; Time adverb placement; Q: Where do time adverbs typically go in relation to the conjugated verb; A: immediately after the verb
+T18.2; FACT; Negative non placement; Q: Where does the negative word non go in relation to the conjugated verb; A: immediately before the verb
+T18.3; FACT; Conjunction e use; Q: What is the function of the conjunction e in routine sentences; A: to connect affirmative clauses
+T18.4; FACT; Conjunction ma use; Q: What is the function of the conjunction ma in routine sentences; A: to introduce a contrast
+T18.5; FACT; Preposition a use; Q: What is the function of the preposition a before a clock time; A: to indicate at what time an action occurs
+T18.6; SAY; EXTRA; Q: How do you say I do not work in the morning in Italian; A: Non lavoro la mattina
+T18.7; SAY; EXTRA; Q: How do you say I work and I rest in Italian; A: Lavoro e riposo
+T18.8; GAP; EXTRA; Q: Fill in the gap for I wake up at seven in Italian: Mi sveglio ___ sette
+A: alle
+T18.9; GAP; EXTRA; Q: Fill in the gap for I eat but I am not hungry in Italian: Mangio ___ non ho fame
+A: ma
+FEWER: none
+SHORT: none

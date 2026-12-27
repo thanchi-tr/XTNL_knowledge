@@ -1,0 +1,160 @@
+GOAL learn to be a hedge fund manager
+LEVEL I know what shares and index funds are. No finance degree. Good with spreadsheets.
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Money",
+ "family": "KNOW",
+ "execution": true,
+ "executionWhy": "Managing risk and executing trades requires practical experience beyond theory.",
+ "mustDo": [
+  "Analyze financial statements to value public companies",
+  "Construct a diversified portfolio matching a specific risk profile",
+  "Model cash flows and financial scenarios in spreadsheets",
+  "Develop a systematic trading strategy using historical market data",
+  "Calculate risk metrics including value at risk and drawdown"
+ ],
+ "assumed": [
+  "Focus on public equity long short equity strategy in the United States",
+  "Study without institutional capital backing or regulatory licensing",
+  "Assume standard industry risk management models"
+ ],
+ "finishTask": "Build a complete pitch deck for a simulated long short equity fund including historical backtesting results and risk metrics.",
+ "finishPass": "An independent financial analyst confirms the pitch deck follows industry standard valuation models and risk frameworks.",
+ "sizeHours": 2100
+}
+TIME {"weeks":300,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (24)
+S1 [90 h] Deconstruct corporate income statements to extract recurring operational revenues and expenses | uses none
+S2 [90 h] Map balance sheet assets and liabilities to determine tangible book value | uses none
+S3 [90 h] Reconcile cash flow statements against operational earnings for quality checks | uses S1 Operational revenue and expense data; S2 Asset and liability balances
+S4 [90 h] Build three statement financial projection models in a spreadsheet | uses S3 Historical reconciled cash flow data
+S5 [90 h] Calculate weighted average cost of capital for listed equities | uses S2 Capital structure data
+S6 [90 h] Forecast free cash flows using historical drivers and scenario assumptions | uses S4 Financial projection model; S5 Cost of capital metrics
+S7 [90 h] Value a public company using discounted cash flow models from annual reports | uses S5 Cost of capital; S6 Free cash flow forecasts
+S8 [90 h] Evaluate competitor positioning using industry sector financial ratios | uses S7 Valuation output
+S9 [90 h] Screen public equity databases for potential long and short investment candidates | uses S8 Industry financial benchmarks
+S10 [90 h] Construct thesis memos outlining operational catalysts for targeted companies | uses S9 Screened candidates
+S11 [90 h] Clean and structure historical market price data for quantitative analysis | uses none
+S12 [90 h] Develop systematic trading rules using historical market price data | uses S11 Clean price data
+S13 [90 h] Backtest trading strategies against historical multi-year price series | uses S12 Systematic trading rules
+S14 [90 h] Calculate portfolio volatility and correlation matrices across multiple assets | uses S11 Historical price series
+S15 [90 h] Calculate value at risk and maximum drawdown metrics for asset combinations | uses S14 Volatility and correlation matrices
+S16 [90 h] Design optimal position sizing limits based on volatility risk budgets | uses S15 Risk metrics including value at risk
+S17 [90 h] Construct a diversified equity portfolio matching a specific risk profile | uses S10 Investment thesis memos; S16 Position sizing limits
+S18 [90 h] Incorporate long short hedging mechanics to neutralize market beta exposure | uses S13 Backtested strategy results; S17 Diversified equity portfolio
+S19 [90 h] Model dynamic cash flow scenarios under varying macroeconomic conditions | uses S4 Financial projection model; S17 Diversified portfolio
+S20 [90 h] Stress test portfolio performance against historical market crash scenarios | uses S15 Drawdown metrics; S18 Hedged equity portfolio
+S21 [75 h] Establish portfolio rebalancing rules based on drawdown trigger thresholds | uses S20 Stress test results
+S22 [75 h] Draft investment management terms including fee structures and lockups | uses S17 Portfolio construction framework
+S23 [75 h] Compile performance attribution reports analyzing alpha and beta sources | uses S13 Backtesting results; S18 Hedged portfolio
+S24 [75 h] Build a complete pitch deck for a simulated long short equity fund including backtesting results | uses S21 Rebalancing rules; S22 Fund terms; S23 Performance attribution reports
+
+STAGE 1 budget {"milestones":6,"hours":15,"practice":3,"topics":5,"methods":2} skipped Shares / Index funds / Spreadsheets
+
+M1 [15 h, 41 cards] Navigate income statement layout and revenue recognition principles | builds on nothing
+  T1 Income statement layout (TERM, 2 h, 9 cards): Revenue line item / Cost of revenues / Gross profit subtotal / Operating expenses / Operating income subtotal / Interest expense / Income before taxes / Net income bottom line | needs none
+  T2 Revenue recognition principles (METHOD, 3 h, 9 cards): Contract identification / Performance obligations definition / Transaction price determination / Price allocation to obligations / Revenue satisfaction timing | needs T1 Revenue line item
+  T3 Deferred revenue adjustments (METHOD, 2.5 h, 9 cards): Unearned revenue balance check / Cash collected prior to delivery / Milestone billing identification / Subscription period proration / Recognized revenue addition | needs T2 Revenue satisfaction timing
+  T4 Cost of goods sold components (SET, 2 h, 6 cards): Direct material costs / Direct labor expenses / Production overhead allocation / Freight and shipping costs / Inventory write downs / Warranty costs provision | needs T1 Cost of revenues
+  T5 Gross profit margin (METHOD, 2.5 h, 8 cards): Total revenue extraction / Cost of goods sold extraction / Gross profit subtraction / Margin percentage division | needs T4 Direct material costs
+  PRACTICE 3 h: Extract revenue and gross profit items from public company filings found online, repeating this 5 times. CHECK: Every extracted figure matches the primary financial statement row exactly.
+  TEST: Calculate gross profit margin and deferred revenue impact for a chosen listed company filing. PASS: Calculations match the reported figures within 0.1 percent.
+
+M2 [15 h, 34 cards] Categorize operating expenses and calculate operating margins | builds on T1 Income statement layout, T5 Gross profit margin
+  T6 Operating expense categories (SET, 2 h, 6 cards): Research and development costs / Selling and marketing expenses / General and administrative costs / Professional fees allocation / Rent and lease expenses / Utilities and maintenance costs | needs T1 Operating expenses
+  T7 Depreciation and amortization (METHOD, 3 h, 9 cards): Property plant equipment identification / Intangible assets identification / Straight line method application / Useful life estimation check / Amortization schedule extraction | needs T6 Rent and lease expenses
+  T8 Stock based compensation (TERM, 2 h, 6 cards): Stock option grants / Restricted stock units / Grant date fair value / Vesting schedule timeline / Expense non cash addition | needs T6 General and administrative costs
+  T9 Operating margin analysis (METHOD, 3 h, 8 cards): Operating income extraction / Total revenue division / Margin trend comparison / Operating leverage identification | needs T5 Gross profit subtraction
+  T10 Segment reporting breakdown (SET, 2 h, 5 cards): Business segment identification / Geographic region revenue / Intersegment elimination / Segment operating profit / Customer concentration data | needs T9 Total revenue division
+  PRACTICE 3 h: Classify operating expenses from company annual reports into research, selling, and administrative buckets, repeating 5 times. CHECK: Sum of classified expenses equals total reported operating expenses.
+  TEST: Compute operating margin across three business segments using disclosed segment data. PASS: All segment operating margins match reported segment data within 1 percent.
+
+M3 [15 h, 34 cards] Identify and isolate non recurring operational charges | builds on T7 Depreciation and amortization, T10 Segment reporting breakdown
+  T11 Restructuring charges (TERM, 2 h, 6 cards): Severance package costs / Facility closure expenses / Contract termination fees / Employee relocation costs / One time write down | needs none
+  T12 Impairment charges (METHOD, 3 h, 9 cards): Asset carrying value check / Fair value estimation / Goodwill impairment test / Long lived asset write down / Non cash expense recording | needs T7 Intangible assets identification
+  T13 Acquisition related costs (SET, 2 h, 5 cards): Investment banker advisory fees / Legal and accounting fees / Integration consulting costs / Transaction bonus payments / Severance of acquired staff | needs T11 Severance package costs
+  T14 Geographic revenue split (TERM, 2 h, 5 cards): Domestic revenue share / International revenue share / Export sales identification / Currency translation impact | needs T10 Geographic region revenue
+  T15 Non recurring items identification (METHOD, 3 h, 9 cards): Footnote disclosure scan / Legal settlement isolation / Discontinued operation separation / Asset sale gain removal / Adjusted operating total | needs T12 Goodwill impairment test; T13 Investment banker advisory fees
+  PRACTICE 3 h: Scan financial footnotes to locate and list all restructuring and acquisition charges, repeating 5 times. CHECK: List matches all exceptional line items mentioned in the footnotes.
+  TEST: Adjust operating income by removing all identified non-recurring charges for a chosen company. PASS: Adjusted operating income calculation reconciles with footnote disclosures without omission.
+
+M4 [15 h, 45 cards] Calculate normalized core operating earnings and EBITDA | builds on T1 Income statement layout, T7 Depreciation and amortization, T8 Stock based compensation, T15 Non recurring items identification
+  T16 EBITDA adjustments (METHOD, 2.5 h, 10 cards): Net income starting point / Interest expense addition / Tax expense addition / Depreciation addition / Amortization addition / Adjusted EBITDA total | needs T1 Income before taxes; T7 Straight line method application
+  T17 Core operating earnings (METHOD, 2.5 h, 9 cards): Revenue base confirmation / Recurring COGS subtraction / Recurring OPEX subtraction / Stock compensation removal / Core earnings subtotal | needs T8 Expense non cash addition; T15 Adjusted operating total
+  T18 Tax rate normalization (METHOD, 2.5 h, 8 cards): Effective tax rate check / Statutory tax rate check / One time tax benefit removal / Normalized tax rate selection | needs T15 Adjusted operating total
+  T19 Fully diluted shares calculation (METHOD, 2.5 h, 9 cards): Basic shares outstanding / Stock options treasury method / Warrants conversion check / Convertible debt inclusion / Fully diluted share count | needs T8 Stock option grants
+  T20 Earnings per share components (METHOD, 2 h, 9 cards): Net income numerator check / Preferred dividends deduction / Basic share denominator / Diluted share denominator / Adjusted EPS calculation | needs T19 Fully diluted share count
+  PRACTICE 3 h: Compute EBITDA and adjusted earnings per share from corporate reports, repeating 5 times. CHECK: Calculated metrics match reported figures or reconcile via stated adjustments.
+  TEST: Derive normalized core operating earnings per share for a public company using all adjustments learned. PASS: Computed core earnings per share is within 2 percent of normalized consensus figures.
+
+M5 [15 h, 40 cards] Deconstruct recurring operational revenues and expenses | builds on T2 Revenue recognition principles, T3 Deferred revenue adjustments, T4 Cost of goods sold components, T6 Operating expense categories, T5 Gross profit margin, T9 Operating margin analysis, T17 Core operating earnings, T15 Non recurring items identification
+  T21 Revenue sustainability check (METHOD, 2.5 h, 8 cards): Recurring versus one-off split / Customer churn rate review / Contract duration analysis / Pricing power verification | needs T2 Contract identification; T3 Recognized revenue addition
+  T22 Expense fixity analysis (METHOD, 2.5 h, 8 cards): Fixed cost identification / Variable cost separation / Semi variable cost splitting / Operating leverage estimation | needs T4 Production overhead allocation; T6 Rent and lease expenses
+  T23 Margin drift evaluation (METHOD, 2.5 h, 8 cards): Multi year gross margin comparison / Operating expense ratio trend / Inflation impact isolation / Efficiency gain identification | needs T5 Margin percentage division; T9 Margin trend comparison
+  T24 Operating run rate determination (METHOD, 2.5 h, 8 cards): Trailing quarter extraction / Seasonality adjustment / Recent price hike inclusion / Normalized run rate output | needs T17 Core earnings subtotal
+  T25 Earnings quality scorecard (METHOD, 2 h, 8 cards): Accrual ratio check / Non recurring items weight / Revenue predictability score / Overall quality rating | needs T15 Adjusted operating total; T21 Recurring versus one-off split
+  PRACTICE 3 h: Perform revenue and expense deconstruction on quarterly financial statements from two companies, repeating 5 times. CHECK: All recurring items are separated from noise with a consistent methodology.
+  TEST: Create a complete earnings quality scorecard and run rate report for a selected listed company. PASS: Scorecard correctly identifies all recurring operational lines and classifies risk accurately in 9 of 10 checks.
+
+M6 [15 h, 37 cards] Produce complete recurring operational earnings extraction on real case | builds on T1 Income statement layout, T3 Deferred revenue adjustments, T21 Revenue sustainability check, T11 Restructuring charges, T12 Impairment charges, T25 Earnings quality scorecard
+  T26 Full income statement parsing (METHOD, 2.5 h, 8 cards): Raw filing data download / Line item mapping check / Total revenue verification / Expense subtotal confirmation | needs T1 Net income bottom line
+  T27 Operational revenue extraction (METHOD, 2.5 h, 7 cards): Deferred revenue stripping / One time sale removal / Core recurring revenue sum | needs T3 Unearned revenue balance check; T21 Recurring versus one-off split
+  T28 Operational expense extraction (METHOD, 2.5 h, 8 cards): Restructuring cost removal / Impairment charge removal / Stock compensation adjustment / Core recurring expense sum | needs T11 One time write down; T12 Non cash expense recording
+  T29 Normalized margin calculation (METHOD, 2.5 h, 7 cards): Core revenue division / Core expense division / Normalized operating margin | needs T27 Core recurring revenue sum; T28 Core recurring expense sum
+  T30 Final operational summary (METHOD, 2 h, 7 cards): Earnings breakdown synthesis / Key findings writing / Final decision recommendation | needs T25 Overall quality rating; T29 Normalized operating margin
+  PRACTICE 3 h: Execute full extraction workflow on public filings of chosen companies, repeating 3 times. CHECK: Final output tables contain zero math errors and all adjustments are footnoted.
+  TEST: Deconstruct a real chosen company income statement to extract all recurring operational revenues and expenses, producing a final written decision report. PASS: The finished report extracts recurring revenues and expenses completely, justifies every adjustment, and reaches a verified operational earnings conclusion checked against independent financial research.
+
+CARD SPREAD 1.32
+
+CARDS for M4 (45 of 45 planned)
+  1. T16 FACT [Net income starting point] Q: What figure serves as the starting point for calculating adjusted EBITDA? A: Net income reported on the income statement.
+  2. T16 FACT [Interest expense addition] Q: How is interest expense treated when calculating EBITDA from net income? A: Interest expense is added back to net income.
+  3. T16 FACT [Tax expense addition] Q: How is tax expense treated when calculating EBITDA from net income? A: Tax expense is added back to net income.
+  4. T16 FACT [Depreciation addition] Q: How is depreciation treated when calculating EBITDA from net income? A: Depreciation expense is added back to net income.
+  5. T16 FACT [Amortization addition] Q: How is amortization treated when calculating EBITDA from net income? A: Amortization expense is added back to net income.
+  6. T16 FACT [Adjusted EBITDA total] Q: What does the adjusted EBITDA total represent? A: Earnings before interest, taxes, depreciation, and amortization after removing non-recurring items.
+  7. T16 WHEN Q: When analyzing a company with fluctuating capital structures and heavy non-cash charges, which method fits? A: EBITDA adjustments, because it removes interest, taxes, and depreciation to show core operating profitability.
+  8. T16 TRAP Q: Net income is 100, interest is 10, tax is 20, depreciation is 15. Added together, EBITDA is 145. What is the mistake? A: Amortization was missed. Add 5 for amortization to get 150.
+  9. T16 WORKED Q: Net income is 200, interest is 30, tax is 40, depreciation is 25, amortization is 15. What is adjusted EBITDA? A: Start at net income 200. Add interest 30 to reach 230. Add tax 40 to reach 270. Add depreciation 25 to reach 295. Add amortization 15 to get 310.
+  10. T16 WORKED Q: Net income is 50, interest is 5, tax is 10, depreciation is 8, amortization is 2. What is adjusted EBITDA? A: Start at net income 50. Add interest 5 to reach 55. Add tax 10 to reach 65. Add depreciation 8 to reach 73. Add amortization 2 to get 75.
+  11. T17 FACT [Revenue base confirmation] Q: What is the initial figure confirmed when calculating core operating earnings? A: Total top line revenue from primary operations.
+  12. T17 FACT [Recurring COGS subtraction] Q: How are recurring cost of goods sold treated in core operating earnings? A: Recurring COGS are subtracted from revenue.
+  13. T17 FACT [Recurring OPEX subtraction] Q: How are recurring operating expenses treated in core operating earnings? A: Recurring OPEX are subtracted from the gross profit subtotal.
+  14. T17 FACT [Stock compensation removal] Q: How is stock compensation treated in core operating earnings? A: Stock-based compensation expense is removed or added back.
+  15. T17 FACT [Core earnings subtotal] Q: What does the core earnings subtotal represent? A: Operating profitability generated solely by normal recurring business operations.
+  16. T17 WHEN Q: When a company has large non-operating gains and stock compensation distorting profits, which method fits? A: Core operating earnings, because it strips out non-operating noise and stock compensation to reveal true operating power.
+  17. T17 TRAP Q: Revenue 500, COGS 200, OPEX 150, stock compensation removal adds 20. Core earnings subtotal is 270. What is the mistake? A: Stock compensation is an expense removed by adding it back. Revenue 500 minus COGS 200 minus OPEX 150 plus stock compensation 20 equals 170.
+  18. T17 WORKED Q: Revenue 1000, recurring COGS 400, recurring OPEX 300, stock compensation removal 50. What is the core earnings subtotal? A: Start with revenue 1000. Subtract COGS 400 to get 600 gross profit. Subtract OPEX 300 to get 300 operating profit. Add back stock compensation 50 to get 350.
+  19. T17 WORKED Q: Revenue 800, recurring COGS 300, recurring OPEX 200, stock compensation removal 30. What is the core earnings subtotal? A: Start with revenue 800. Subtract COGS 300 to get 500 gross profit. Subtract OPEX 200 to get 300 operating profit. Add back stock compensation 30 to get 330.
+  20. T18 FACT [Effective tax rate check] Q: What is examined first when checking the effective tax rate? A: The reported tax provision divided by pre-tax income on the income statement.
+  21. T18 FACT [Statutory tax rate check] Q: What is checked when reviewing the statutory tax rate? A: The official government tax rate mandated by law for corporate income.
+  22. T18 FACT [One time tax benefit removal] Q: How are one-time tax benefits treated in normalization? A: One-time tax benefits are removed from the tax calculation.
+  23. T18 FACT [Normalized tax rate selection] Q: What defines the final normalized tax rate selection? A: The expected long-term sustainable tax rate after removing anomalies.
+  24. T18 WHEN Q: When a company has an abnormally low tax rate due to a one-time legal settlement, which method fits? A: Tax rate normalization, because it removes the one-time benefit to find the sustainable ongoing tax rate.
+  25. T18 TRAP Q: Pre-tax income is 100. Effective rate is 10 percent due to a one-time credit. Statutory rate is 25 percent. Normalized tax expense is calculated as 10. What is the mistake? A: The temporary effective rate was used instead of the normalized rate. Normalized tax expense using the 25 percent statutory rate is 25.
+  26. T18 WORKED Q: Pre-tax income is 200. Historical effective rate is 15 percent with a 10 percent one-time credit included. Statutory rate is 25 percent. What is normalized tax expense? A: Check effective rate 15 percent and statutory rate 25 percent. Remove the one-time 10 percent credit to find the normalized rate of 25 percent. Multiply pre-tax income 200 by 25 percent to get 50.
+  27. T18 WORKED Q: Pre-tax income is 400. Effective rate is 20 percent with a 5 percent one-time credit. Statutory rate is 30 percent. What is normalized tax expense? A: Check effective rate 20 percent and statutory rate 30 percent. Remove the one-time 5 percent credit to determine the normalized rate of 30 percent. Multiply pre-tax income 400 by 30 percent to get 120.
+  28. T19 FACT [Basic shares outstanding] Q: What figure represents basic shares outstanding? A: The actual weighted average number of common shares currently traded in the market.
+  29. T19 FACT [Stock options treasury method] Q: How are stock options factored into share count? A: Using the treasury stock method to add net new shares from in-the-money options.
+  30. T19 FACT [Warrants conversion check] Q: What is checked regarding warrants conversion? A: Whether outstanding warrants are in-the-money and add dilution using proceeds.
+  31. T19 FACT [Convertible debt inclusion] Q: How is convertible debt included in dilution? A: By adding the shares that would be issued if debt holders convert their notes.
+  32. T19 FACT [Fully diluted share count] Q: What does the fully diluted share count represent? A: The total number of common shares that would exist if all dilutive securities were exercised.
+  33. T19 WHEN Q: When a company has extensive employee stock options and convertible bonds, which method fits? A: Fully diluted shares calculation, because it accounts for potential new shares from all dilutive instruments.
+  34. T19 TRAP Q: Basic shares 100. Options add 10 shares. Convertible debt adds 5 shares. Fully diluted share count is 105. What is the mistake? A: Options and convertibles were undercounted. 100 plus 10 plus 5 equals 115 total fully diluted shares.
+  35. T19 WORKED Q: Basic shares 1000. Options add 50 shares via treasury method. Warrants add 20 shares. Convertible debt adds 30 shares. What is the fully diluted share count? A: Start with basic shares 1000. Add option shares 50 to reach 1050. Add warrant shares 20 to reach 1070. Add convertible debt shares 30 to get 1100.
+  36. T19 WORKED Q: Basic shares 500. Options add 20 shares. Warrants add 10 shares. Convertible debt adds 20 shares. What is the fully diluted share count? A: Start with basic shares 500. Add option shares 20 to reach 520. Add warrant shares 10 to reach 530. Add convertible debt shares 20 to get 550.
+  37. T20 FACT [Net income numerator check] Q: What figure is checked as the net income numerator? A: Total net income available to common shareholders.
+  38. T20 FACT [Preferred dividends deduction] Q: How are preferred dividends treated in the earnings per share numerator? A: Preferred dividends are deducted from net income.
+  39. T20 FACT [Basic share denominator] Q: What serves as the basic share denominator? A: The weighted average number of basic common shares outstanding.
+  40. T20 FACT [Diluted share denominator] Q: What serves as the diluted share denominator? A: The total fully diluted share count including options and convertibles.
+  41. T20 FACT [Adjusted EPS calculation] Q: How is adjusted EPS calculated? A: Dividing adjusted net income minus preferred dividends by the diluted share denominator.
+  42. T20 WHEN Q: When calculating final per-share profitability after adjusting for preferred dividends and dilution, which method fits? A: Earnings per share components, because it matches the adjusted net income numerator with the diluted share denominator.
+  43. T20 TRAP Q: Net income is 120, preferred dividends are 20, diluted shares are 50. Adjusted EPS is 120 divided by 50 equals 2.40. What is the mistake? A: Preferred dividends were not subtracted from net income. 120 minus 20 equals 100. 100 divided by 50 equals 2.00.
+  44. T20 WORKED Q: Adjusted net income is 200, preferred dividends are 20, diluted share denominator is 90. What is adjusted EPS? A: Start with net income 200. Subtract preferred dividends 20 to get numerator of 180. Divide 180 by diluted shares 90 to get adjusted EPS of 2.00.
+  45. T20 WORKED Q: Adjusted net income is 500, preferred dividends are 50, diluted share denominator is 150. What is adjusted EPS? A: Start with net income 500. Subtract preferred dividends 50 to get numerator of 450. Divide 450 by diluted shares 150 to get adjusted EPS of 3.00.
+
+WHAT CODE CHANGED
+ladder seed 11 refused: milestone 4 has 3 usable topics of 5
+ladder: Restructuring charges: a prerequisite that is not taught above was dropped (t6: Operating expense categories).

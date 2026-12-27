@@ -1,0 +1,311 @@
+{
+  "skipped": [
+    "three known chords"
+  ],
+  "milestones": [
+    {
+      "name": "Establish tuning, open chord fingerings, and smooth transitions",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Standard tuning",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Pitch reference",
+              "fact": "Frequencies correspond to specific musical notes for strings."
+            },
+            {
+              "name": "Peg adjustment",
+              "fact": "Tightening raises pitch and loosening lowers pitch."
+            },
+            {
+              "name": "String names",
+              "fact": "Strings are ordered from thickest to thinnest."
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Open minor chords",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "A minor finger placement",
+              "fact": "Index finger rests on the second string at the first fret."
+            },
+            {
+              "name": "E minor finger placement",
+              "fact": "Middle and ring fingers press the fifth and fourth strings at the second fret."
+            },
+            {
+              "name": "D minor finger placement",
+              "fact": "Index finger bars the first two strings at the first fret."
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Finger independence exercise",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Anchor finger",
+              "fact": "Keep one fingertip pressed against a fret while moving adjacent fingers."
+            },
+            {
+              "name": "Success metric",
+              "fact": "Fingers hover less than one centimeter above the fretboard during shifts."
+            },
+            {
+              "name": "Common error",
+              "fact": "Accidental muting of adjacent strings by flattening knuckles."
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Chord transition technique",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Pivot finger",
+              "fact": "Maintain contact with a shared string when moving between chords."
+            },
+            {
+              "name": "Success metric",
+              "fact": "The transition completes within a single beat gap."
+            },
+            {
+              "name": "Common error",
+              "fact": "Lifting all fingers simultaneously before finding the next shape."
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Chord fingerings",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Fret position numbering",
+              "fact": "Frets are counted starting from the nut towards the soundhole."
+            },
+            {
+              "name": "Finger numbering",
+              "fact": "Index is one and pinky is four."
+            },
+            {
+              "name": "Tip pressure",
+              "fact": "Strings are pressed down using the absolute tip of each finger."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Practice transitioning between two open chords using a metronome set to sixty beats per minute for ten minutes daily.",
+        "check": "Listen for any dead string sounds or timing gaps between chord changes."
+      },
+      "test": {
+        "task": "Perform smooth chord transitions between four selected chords without stopping.",
+        "pass": {
+          "countWhat": "chord transitions",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "completed within one beat interval with no muted strings"
+        }
+      }
+    },
+    {
+      "name": "Master basic strumming patterns and steady metronome timing",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Strumming patterns",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "All downstroke pattern",
+              "fact": "Four equal-duration downward motions per measure."
+            },
+            {
+              "name": "Alternating pattern",
+              "fact": "Down down up up down up rhythm sequence."
+            },
+            {
+              "name": "Syncopated pattern",
+              "fact": "Omission of the second downstroke for accent variation."
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Downstrokes and upstrokes",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Wrist rotation",
+              "fact": "Motion originates entirely from the wrist joint rather than the elbow."
+            },
+            {
+              "name": "Success metric",
+              "fact": "All six strings sound with equal volume during the stroke."
+            },
+            {
+              "name": "Common error",
+              "fact": "Striking only the top three bass strings during upstrokes."
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Metronome usage",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Beat subdivision",
+              "fact": "Clicks represent quarter note pulses."
+            },
+            {
+              "name": "Tempo setting",
+              "fact": "Speed is measured in beats per minute."
+            },
+            {
+              "name": "Audio cue",
+              "fact": "The primary accent click designates the start of each measure."
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Steady tempo",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Internal pulse",
+              "fact": "Foot taps silently on the floor in time with the click."
+            },
+            {
+              "name": "Success metric",
+              "fact": "Strumming impact lands within twenty milliseconds of the click."
+            },
+            {
+              "name": "Common error",
+              "fact": "Speeding up during simple chord progressions and slowing during complex ones."
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Setlist arrangement",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Song sorting",
+              "fact": "Pieces are ordered by matching tempo and shared key signatures."
+            },
+            {
+              "name": "Flow planning",
+              "fact": "Transitions between songs use the same tuning without adjustment."
+            },
+            {
+              "name": "Set length",
+              "fact": "Total sequence comprises exactly three songs for this milestone."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Play a three-song set using steady strumming patterns matched to a metronome for fifteen minutes.",
+        "check": "Verify that strumming hits the beat precisely without rushing or dragging."
+      },
+      "test": {
+        "task": "Play three songs consecutively using steady strumming patterns.",
+        "pass": {
+          "countWhat": "songs",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "maintained steady tempo with metronome for the entire duration"
+        }
+      }
+    },
+    {
+      "name": "Coordinate vocals and guitar to perform ten songs",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Vocal timing",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Syllable alignment",
+              "fact": "Specific lyrics are spoken on exact downbeats of the measure."
+            },
+            {
+              "name": "Success metric",
+              "fact": "Vocal entry matches the intended strumming beat without hesitation."
+            },
+            {
+              "name": "Common error",
+              "fact": "Stopping the guitar rhythm to remember or deliver a vocal line."
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Dual task coordination",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Limb independence",
+              "fact": "Right hand maintains rhythm while voice delivers an independent melody."
+            },
+            {
+              "name": "Success metric",
+              "fact": "Strumming tempo remains constant while singing lyrics."
+            },
+            {
+              "name": "Common error",
+              "fact": "Strumming hand stops moving whenever a difficult vocal note is reached."
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Vocal pitch control",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Starting note",
+              "fact": "First sung pitch is verified against a guitar string reference."
+            },
+            {
+              "name": "Volume balance",
+              "fact": "Singing projects clearly over the acoustic guitar without straining."
+            },
+            {
+              "name": "Breath support",
+              "fact": "Air is drawn from the diaphragm at natural phrase breaks."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Play and sing three songs simultaneously, focusing on vocal timing and steady rhythm, repeated five times.",
+        "check": "Confirm that guitar strumming never pauses while singing the vocal melody."
+      },
+      "test": {
+        "task": "Play and sing all ten songs consecutively from memory for a listener.",
+        "pass": {
+          "countWhat": "songs",
+          "outOf": 10,
+          "needed": 10,
+          "eachWithin": "performed without stopping and with steady rhythm and pitch"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+List what I have to learn for one stage of my learning, by walking through its task.
+
+<<<
+Goal: master 3d math for making games
+What I already know: High school algebra, rusty. I can write simple code.
+This stage: Write a program that simulates a 3D camera moving around a rotating object with dynamic lighting and collision detection.
+I must then be able to: Review vector operations and coordinate systems in two and three dimensions / Calculate dot and cross products to determine angles and surface orientations / Apply matrix transformations for rotation scaling and translation / Implement basic collision detection using bounding boxes and spheres / Calculate vectors for camera positioning and simple lighting effects
+Assumed: Using standard cartesian coordinate systems common in game engines / Using a basic programming language like python or javascript for math scripts
+Left to later stages, do not teach here: none
+Final task: Write a program that simulates a 3D camera moving around a rotating object with dynamic lighting and collision detection. Passed when: 8 of 10 calculations in the simulation script; produces the correct visual output or numerical coordinate without error
+>>>
+
+steps: do this stage's task in your head on one real case, the way an expert does it, from choosing and preparing to the finished result: 8 to 14 steps. For each step, uses: every separate thing I must know or be able to do for it, by its standard name, down to school maths, word forms, materials, settings and signs to look for. Skip only what "What I already know" says in so many words.
+topics: now turn everything in uses into exactly 18 topics, in learning order, so that whatever a topic needs comes before it.
+- A topic's name is the 1 to 5 word name a textbook index prints (Barre chord, Return on equity), one clear page each. Never an activity you made up, never a word like method, analysis, synthesis, skills or basics, never a quality such as flow, stamina or confidence.
+- Things too small for a page of their own join the topic they belong to. If one topic would hold several named things that each have their own page, split it.
+- Everything the steps use is in some topic. What breaks most beginners' attempts gets a topic of its own. A tool is an item inside a topic, never a topic.
+- School-level background I need again takes at most 2 topics.
+- Follow the making from raw material to finished piece: every phase has its topic, waiting and testing included, and so does whatever must be prepared days before.

@@ -1,0 +1,825 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Pronounce Italian sounds correctly and conjugate basic auxiliary verbs",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "it-alph-pron",
+          "name": "Italian alphabet and pronunciation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Pronuncia delle vocali a, e, i, o, u",
+              "fact": "Produce pure vowels without English diphthongs across all word positions."
+            },
+            {
+              "name": "Pronuncia di z sorda e sonora",
+              "fact": "Produce voiceless ts in marzo and voiced dz in zero."
+            },
+            {
+              "name": "Pronuncia di r vibrante",
+              "fact": "Tap tongue tip for single r between vowels and trill for rr."
+            },
+            {
+              "name": "Pronuncia di h muta",
+              "fact": "Remain silent whenever encountering h at the start or inside words."
+            }
+          ]
+        },
+        {
+          "id": "hard-soft-cons",
+          "name": "Hard and soft consonants",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "c e g seguite da a, o, u",
+              "fact": "Pronounce as hard k and hard g sounds before back vowels."
+            },
+            {
+              "name": "c e g seguite da e, i",
+              "fact": "Pronounce as ch in chair and j in joy before front vowels."
+            },
+            {
+              "name": "digrammi ch e gh",
+              "fact": "Preserve hard k and hard g sound before front vowels e and i."
+            },
+            {
+              "name": "digrammi cia, cio, ciu e gia, gio, giu",
+              "fact": "Pronounce soft affricate sound while the i serves solely as spelling marker."
+            },
+            {
+              "name": "gruppi sc, sci, sce",
+              "fact": "Pronounce sk before a, o, u, but sh before e and i."
+            },
+            {
+              "name": "digrammi gn e gli",
+              "fact": "Pronounce palatal nasal gn like canyon and palatal lateral gli like million."
+            }
+          ]
+        },
+        {
+          "id": "gem-stress",
+          "name": "Double consonants and stress",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Consonanti doppie",
+              "fact": "Hold closure phase twice as long to distinguish words like note and notte."
+            },
+            {
+              "name": "Parole piane",
+              "fact": "Place default spoken word stress on penultimate syllable as in casa."
+            },
+            {
+              "name": "Parole sdrucciole",
+              "fact": "Place spoken accent on antepenultimate syllable as in tavolo."
+            },
+            {
+              "name": "Accento grafico finale",
+              "fact": "Stress written graphic vowel at end of oxytone words like città."
+            }
+          ]
+        },
+        {
+          "id": "subj-pron",
+          "name": "Subject pronouns",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "io",
+              "fact": "First person singular subject pronoun meaning I."
+            },
+            {
+              "name": "tu",
+              "fact": "Second person singular informal subject pronoun meaning you."
+            },
+            {
+              "name": "lui",
+              "fact": "Third person singular masculine subject pronoun meaning he."
+            },
+            {
+              "name": "lei",
+              "fact": "Third person singular feminine subject pronoun meaning she."
+            },
+            {
+              "name": "Lei",
+              "fact": "Second person singular formal subject pronoun meaning you."
+            },
+            {
+              "name": "noi",
+              "fact": "First person plural subject pronoun meaning we."
+            },
+            {
+              "name": "voi",
+              "fact": "Second person plural subject pronoun meaning you all."
+            },
+            {
+              "name": "loro",
+              "fact": "Third person plural subject pronoun meaning they."
+            }
+          ]
+        },
+        {
+          "id": "pres-essere",
+          "name": "Present tense of essere",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "sono",
+              "fact": "First person singular present indicative of to be meaning I am."
+            },
+            {
+              "name": "sei",
+              "fact": "Second person singular present indicative of to be meaning you are."
+            },
+            {
+              "name": "è",
+              "fact": "Third person singular present indicative of to be meaning he or she is."
+            },
+            {
+              "name": "siamo",
+              "fact": "First person plural present indicative of to be meaning we are."
+            },
+            {
+              "name": "siete",
+              "fact": "Second person plural present indicative of to be meaning you all are."
+            },
+            {
+              "name": "sono",
+              "fact": "Third person plural present indicative of to be meaning they are."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Pick 20 isolated Italian words from a dictionary exhibiting double consonants, c/g combinations, or gn/gli, read each aloud into a voice recorder, and dictate personal identity sentences with subject pronouns and conjugated forms of essere.",
+        "check": "Play back recordings against speech synthesizer phonetics to confirm double consonant length pause occurs and vowel qualities match standard non-diphthongized vowels."
+      },
+      "test": {
+        "task": "Read aloud 20 unfamiliar Italian vocabulary terms containing complex consonant clusters and recite 6 complete subject pronoun plus essere declarative clauses.",
+        "pass": {
+          "countWhat": "correctly pronounced consonant clusters and conjugated essere clauses",
+          "outOf": 26,
+          "needed": 24,
+          "eachWithin": "word stress matches standard pronunciation rules and verb form agrees exactly with subject"
+        }
+      }
+    },
+    {
+      "name": "Apply noun gender rules and form definite and indefinite articles",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "pres-avere",
+          "name": "Present tense of avere",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "ho",
+              "fact": "First person singular present indicative of to have with silent initial h."
+            },
+            {
+              "name": "hai",
+              "fact": "Second person singular present indicative of to have meaning you have."
+            },
+            {
+              "name": "ha",
+              "fact": "Third person singular present indicative of to have meaning he has."
+            },
+            {
+              "name": "abbiamo",
+              "fact": "First person plural present indicative of to have meaning we have."
+            },
+            {
+              "name": "avete",
+              "fact": "Second person plural present indicative of to have meaning you all have."
+            },
+            {
+              "name": "hanno",
+              "fact": "Third person plural present indicative of to have meaning they have."
+            }
+          ]
+        },
+        {
+          "id": "nouns-gender",
+          "name": "Nouns and gender",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Sostantivi maschili in -o",
+              "fact": "Assign masculine gender to standard singular nouns terminating in o."
+            },
+            {
+              "name": "Sostantivi femminili in -a",
+              "fact": "Assign feminine gender to standard singular nouns terminating in a."
+            },
+            {
+              "name": "Sostantivi in -e",
+              "fact": "Identify lexical gender individually for singular nouns terminating in e."
+            },
+            {
+              "name": "Sostantivi invariabili",
+              "fact": "Retain singular shape for accented or foreign ending nouns in plural."
+            }
+          ]
+        },
+        {
+          "id": "sing-plur-nouns",
+          "name": "Singular and plural nouns",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Desinenza plurale maschile -i",
+              "fact": "Change masculine singular suffix o or e into plural ending i."
+            },
+            {
+              "name": "Desinenza plurale femminile -e",
+              "fact": "Change feminine singular suffix a into plural ending e."
+            },
+            {
+              "name": "Desinenza plurale femminile -i",
+              "fact": "Change feminine singular suffix e into plural ending i."
+            },
+            {
+              "name": "Modifiche ortografiche -co, -go, -ca, -ga",
+              "fact": "Insert or omit h to preserve phonetic hard consonant stops in plurals."
+            }
+          ]
+        },
+        {
+          "id": "def-articles",
+          "name": "Definite articles",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "il",
+              "fact": "Masculine singular definite article before words starting with a single consonant."
+            },
+            {
+              "name": "lo",
+              "fact": "Masculine singular definite article before s+consonant, z, gn, or ps."
+            },
+            {
+              "name": "l'",
+              "fact": "Elided definite article before singular nouns starting with any vowel."
+            },
+            {
+              "name": "la",
+              "fact": "Feminine singular definite article before words starting with a consonant."
+            },
+            {
+              "name": "i",
+              "fact": "Masculine plural definite article corresponding to singular il."
+            },
+            {
+              "name": "gli",
+              "fact": "Masculine plural definite article before vowels, s+consonant, z, or gn."
+            },
+            {
+              "name": "le",
+              "fact": "Feminine plural definite article for all plural feminine nouns."
+            }
+          ]
+        },
+        {
+          "id": "indef-articles",
+          "name": "Indefinite articles",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "un",
+              "fact": "Masculine indefinite article used before consonants and vowels."
+            },
+            {
+              "name": "uno",
+              "fact": "Masculine indefinite article used before s+consonant, z, gn, and ps."
+            },
+            {
+              "name": "una",
+              "fact": "Feminine indefinite article used before words beginning with a consonant."
+            },
+            {
+              "name": "un'",
+              "fact": "Feminine indefinite article with apostrophe used before words beginning with vowels."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Take 25 singular nouns from your environment, determine their gender, pair each aloud with its correct definite and indefinite article, pluralize them aloud with correct plural articles, and record.",
+        "check": "Verify that article selection follows the initial letter of each word and noun endings match gender and number rules."
+      },
+      "test": {
+        "task": "Provide orally the appropriate definite article, indefinite article, and plural transformation for 20 provided Italian nouns with varying initial letters.",
+        "pass": {
+          "countWhat": "correct article pairings and plural forms",
+          "outOf": 20,
+          "needed": 18,
+          "eachWithin": "both articles and plural suffixes precisely match phonetic and gender rules"
+        }
+      }
+    },
+    {
+      "name": "Conjugate regular verbs across three conjugations and common irregulars",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "reg-are-verbs",
+          "name": "Regular -are verbs",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "io parlo",
+              "fact": "Drop -are and attach -o for first person singular present."
+            },
+            {
+              "name": "tu parli",
+              "fact": "Drop -are and attach -i for second person singular present."
+            },
+            {
+              "name": "lui parla",
+              "fact": "Drop -are and attach -a for third person singular present."
+            },
+            {
+              "name": "noi parliamo",
+              "fact": "Drop -are and attach -iamo for first person plural present."
+            },
+            {
+              "name": "voi parlate",
+              "fact": "Drop -are and attach -ate for second person plural present."
+            },
+            {
+              "name": "loro parlano",
+              "fact": "Drop -are and attach -ano with stress on stem."
+            }
+          ]
+        },
+        {
+          "id": "reg-ere-verbs",
+          "name": "Regular -ere verbs",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "io prendo",
+              "fact": "Drop -ere and attach -o for first person singular present."
+            },
+            {
+              "name": "tu prendi",
+              "fact": "Drop -ere and attach -i for second person singular present."
+            },
+            {
+              "name": "lei prende",
+              "fact": "Drop -ere and attach -e for third person singular present."
+            },
+            {
+              "name": "noi prendiamo",
+              "fact": "Drop -ere and attach -iamo for first person plural present."
+            },
+            {
+              "name": "voi prendete",
+              "fact": "Drop -ere and attach -ete for second person plural present."
+            },
+            {
+              "name": "loro prendono",
+              "fact": "Drop -ere and attach -ono with stress on stem."
+            }
+          ]
+        },
+        {
+          "id": "reg-ire-verbs",
+          "name": "Regular -ire verbs",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "io dormo",
+              "fact": "Drop -ire and attach -o for first person singular present."
+            },
+            {
+              "name": "tu dormi",
+              "fact": "Drop -ire and attach -i for second person singular present."
+            },
+            {
+              "name": "lui dorme",
+              "fact": "Drop -ire and attach -e for third person singular present."
+            },
+            {
+              "name": "noi dormiamo",
+              "fact": "Drop -ire and attach -iamo for first person plural present."
+            },
+            {
+              "name": "voi dormite",
+              "fact": "Drop -ire and attach -ite for second person plural present."
+            },
+            {
+              "name": "loro dormono",
+              "fact": "Drop -ire and attach -ono with stress on stem."
+            }
+          ]
+        },
+        {
+          "id": "isc-ire-verbs",
+          "name": "Verbs with -isc- suffix",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "io capisco",
+              "fact": "Insert -isc- between stem and -o in first person singular."
+            },
+            {
+              "name": "tu capisci",
+              "fact": "Insert -isc- between stem and -i pronounced with soft sh sound."
+            },
+            {
+              "name": "lei capisce",
+              "fact": "Insert -isc- between stem and -e pronounced with soft sh sound."
+            },
+            {
+              "name": "noi capiamo",
+              "fact": "Keep regular ending -iamo without suffix -isc- in first person plural."
+            },
+            {
+              "name": "voi capite",
+              "fact": "Keep regular ending -ite without suffix -isc- in second person plural."
+            },
+            {
+              "name": "loro capiscono",
+              "fact": "Insert -isc- between stem and -ono in third person plural."
+            }
+          ]
+        },
+        {
+          "id": "pres-andare-fare",
+          "name": "Present tense of andare e fare",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "io vado",
+              "fact": "First person singular present of to go using root vad-."
+            },
+            {
+              "name": "tu vai",
+              "fact": "Second person singular present indicative form of to go."
+            },
+            {
+              "name": "lui va",
+              "fact": "Third person singular present indicative form of to go."
+            },
+            {
+              "name": "noi andiamo",
+              "fact": "First person plural present of to go using root and-."
+            },
+            {
+              "name": "voi andate",
+              "fact": "Second person plural present indicative form of to go."
+            },
+            {
+              "name": "loro vanno",
+              "fact": "Third person plural present of to go with double consonant nn."
+            },
+            {
+              "name": "io faccio",
+              "fact": "First person singular present indicative of to do or make."
+            },
+            {
+              "name": "tu fai",
+              "fact": "Second person singular present indicative of to do or make."
+            },
+            {
+              "name": "lei fa",
+              "fact": "Third person singular present indicative of to do or make."
+            },
+            {
+              "name": "noi facciamo",
+              "fact": "First person plural present indicative of to do or make."
+            },
+            {
+              "name": "voi fate",
+              "fact": "Second person plural present indicative of to do or make."
+            },
+            {
+              "name": "loro fanno",
+              "fact": "Third person plural present of to do with double consonant nn."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Randomly select 10 verbs across -are, -ere, -ire, -isc-, and irregular andare/fare, roll a six-sided die to pick a grammatical person, speak the inflected form aloud into a recorder, and repeat 30 times.",
+        "check": "Verify each conjugated form against inflection patterns ensuring stem vowels and terminal personal endings match."
+      },
+      "test": {
+        "task": "Conjugate aloud 24 verb-person prompts combining diverse subjects with -are, -ere, -ire, -isc-, andare, and fare.",
+        "pass": {
+          "countWhat": "correctly inflected verb forms",
+          "outOf": 24,
+          "needed": 22,
+          "eachWithin": "verbal desinence agrees with subject pronoun and stem phonology is accurate"
+        }
+      }
+    },
+    {
+      "name": "Express temporal settings and time markers for scheduled activities",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "days-months",
+          "name": "Days and months",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "lunedì, martedì, mercoledì",
+              "fact": "First three weekdays taking final graphic accent and masculine gender."
+            },
+            {
+              "name": "giovedì, venerdì",
+              "fact": "Thursday and Friday taking graphic accent on terminal i."
+            },
+            {
+              "name": "sabato e domenica",
+              "fact": "Weekend days where domenica is feminine and sabato is masculine."
+            },
+            {
+              "name": "gennaio, febbraio, marzo",
+              "fact": "First quarter calendar months spoken without capitalization in Italian."
+            },
+            {
+              "name": "aprile, maggio, giugno",
+              "fact": "Second quarter calendar months spoken without capitalization."
+            },
+            {
+              "name": "luglio, agosto, settembre",
+              "fact": "Third quarter calendar months spoken without capitalization."
+            },
+            {
+              "name": "ottobre, novembre, dicembre",
+              "fact": "Fourth quarter calendar months spoken without capitalization."
+            }
+          ]
+        },
+        {
+          "id": "telling-time",
+          "name": "Telling time",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Che ora è? / Che ore sono?",
+              "fact": "Ask what time it is using singular or plural verb essere."
+            },
+            {
+              "name": "È l'una / È mezzogiorno / È mezzanotte",
+              "fact": "State singular time expressions using third person singular è."
+            },
+            {
+              "name": "Sono le due / Sono le dieci",
+              "fact": "State plural hours using sono le followed by cardinal number."
+            },
+            {
+              "name": "e un quarto / e mezza",
+              "fact": "Express quarter past and half past following stated hour."
+            },
+            {
+              "name": "meno un quarto / meno dieci",
+              "fact": "Subtract minutes approaching the upcoming hour using word meno."
+            }
+          ]
+        },
+        {
+          "id": "parts-of-day",
+          "name": "Parts of the day",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "la mattina",
+              "fact": "Morning period spanning dawn until midday."
+            },
+            {
+              "name": "il pomeriggio",
+              "fact": "Afternoon period between midday and sunset."
+            },
+            {
+              "name": "la sera",
+              "fact": "Evening period from dusk until sleep time."
+            },
+            {
+              "name": "la notte",
+              "fact": "Night period while darkness prevails."
+            },
+            {
+              "name": "di mattina / di sera",
+              "fact": "Adverbial expressions specifying habitual occurrence during day or evening."
+            },
+            {
+              "name": "a mezzogiorno / a mezzanotte",
+              "fact": "Temporal markers fixing an event specifically at 12:00 or 24:00."
+            },
+            {
+              "name": "all'alba / al tramonto",
+              "fact": "Specific daylight transition moments denoting sunrise and sunset."
+            },
+            {
+              "name": "prima / dopo",
+              "fact": "Relative temporal sequence markers signifying before and after."
+            }
+          ]
+        },
+        {
+          "id": "adverbs-freq",
+          "name": "Common adverbs of frequency",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "sempre",
+              "fact": "Frequency adverb meaning always, placed directly after inflected verb."
+            },
+            {
+              "name": "spesso",
+              "fact": "Frequency adverb meaning often, placed directly after inflected verb."
+            },
+            {
+              "name": "di solito",
+              "fact": "Adverbial phrase meaning usually, placed at beginning or end."
+            },
+            {
+              "name": "qualche volta",
+              "fact": "Adverbial phrase meaning sometimes, placed at sentence boundaries."
+            },
+            {
+              "name": "raramente",
+              "fact": "Frequency adverb meaning rarely, placed immediately after finite verb."
+            },
+            {
+              "name": "mai",
+              "fact": "Frequency adverb meaning never, requiring non before the inflected verb."
+            },
+            {
+              "name": "tutti i giorni",
+              "fact": "Idiomatic temporal phrase meaning every day."
+            },
+            {
+              "name": "ogni tanto",
+              "fact": "Idiomatic adverbial phrase meaning once in a while."
+            }
+          ]
+        },
+        {
+          "id": "sched-time-phrasing",
+          "name": "Phrasing scheduled routines",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "A che ora...? / Alle...",
+              "fact": "Inquire and state event times using preposition a combined with article."
+            },
+            {
+              "name": "Il lunedì + verbo al presente",
+              "fact": "Prefix definite article before weekday to mark habitual regular action."
+            },
+            {
+              "name": "Dalle... alle...",
+              "fact": "State start and end boundaries of a duration or shift."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Construct and state aloud 15 distinct statements indicating specific days, clock times, and frequency adverbs describing schedules, recording each utterance.",
+        "check": "Verify that time uses correct singular vs plural verb forms (è l'una vs sono le...) and frequency adverbs are situated correctly relative to the verb."
+      },
+      "test": {
+        "task": "Orally announce 15 temporal statements specifying clock times, days of the week, and routine recurrence markers in response to visual schedule prompts.",
+        "pass": {
+          "countWhat": "syntactically and phonetically accurate time and scheduling statements",
+          "outOf": 15,
+          "needed": 14,
+          "eachWithin": "time expressions correctly use singular/plural agreement and frequency placement is correct"
+        }
+      }
+    },
+    {
+      "name": "Express routine daily actions using present tense indicative forms",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "daily-rout-verbs",
+          "name": "Daily routine verbs",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "svegliarsi",
+              "fact": "To wake up in the morning."
+            },
+            {
+              "name": "alzarsi",
+              "fact": "To get out of bed."
+            },
+            {
+              "name": "lavarsi",
+              "fact": "To wash oneself."
+            },
+            {
+              "name": "vestirsi",
+              "fact": "To get dressed."
+            },
+            {
+              "name": "fare colazione",
+              "fact": "Idiomatic verbal expression meaning to eat breakfast."
+            },
+            {
+              "name": "uscire di casa",
+              "fact": "Verbal phrase meaning to leave the house."
+            },
+            {
+              "name": "lavorare",
+              "fact": "Regular first conjugation verb meaning to work."
+            },
+            {
+              "name": "studiare",
+              "fact": "Regular first conjugation verb meaning to study."
+            },
+            {
+              "name": "tornare a casa",
+              "fact": "Verbal phrase meaning to return home."
+            },
+            {
+              "name": "riposarsi",
+              "fact": "To rest during leisure time."
+            },
+            {
+              "name": "cenare",
+              "fact": "Regular first conjugation verb meaning to have dinner."
+            },
+            {
+              "name": "andare a letto",
+              "fact": "Idiomatic verbal phrase meaning to go to bed."
+            }
+          ]
+        },
+        {
+          "id": "meals-transport",
+          "name": "Meals and transport vocabulary",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "il pranzo / pranzare",
+              "fact": "Noun and related regular verb denoting midday lunch."
+            },
+            {
+              "name": "la colazione / fare colazione",
+              "fact": "Noun and expression denoting morning meal."
+            },
+            {
+              "name": "la cena / cenare",
+              "fact": "Noun and related regular verb denoting evening meal."
+            },
+            {
+              "name": "in autobus / in treno / in metro",
+              "fact": "Use preposition in directly before motorized vehicles without article."
+            },
+            {
+              "name": "a piedi / in bicicletta",
+              "fact": "Specify non-motorized movement using a piedi or in bicicletta."
+            },
+            {
+              "name": "prendere il mezzo di trasporto",
+              "fact": "Use regular verb prendere with definite article for transit."
+            }
+          ]
+        },
+        {
+          "id": "daily-routine-monologue",
+          "name": "Present tense daily narrative",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Sequenza temporale quotidiana",
+              "fact": "Connect actions chronologically using prima, poi, dopo, e infine."
+            },
+            {
+              "name": "Coniugazione del soggetto narrativo",
+              "fact": "Maintain consistent first or third person inflections across multi-verb daily accounts."
+            },
+            {
+              "name": "Integrazione di frequenza e orario",
+              "fact": "Combine time markers, frequency adverbs, and verbs within single clauses."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Deliver and record a continuous 3-minute oral monologue recounting a realistic full daily routine from waking to sleeping, incorporating specific clock times, meals, transport, and frequency adverbs.",
+        "check": "Listen to the recording to confirm all regular and irregular verbs match the intended grammatical person, double consonants sound distinct, and time expressions use appropriate articles."
+      },
+      "test": {
+        "task": "Deliver an unscripted, spoken 3-minute narration describing a typical workday routine and a weekend routine, using accurate pronunciation, present indicative conjugations, clock times, meals, and transport methods.",
+        "pass": {
+          "countWhat": "correctly constructed daily routine statements incorporating verb, time, and routine action",
+          "outOf": 20,
+          "needed": 18,
+          "eachWithin": "verb conjugation agrees with the subject, pronunciation of double consonants and consonant clusters is clear, and time/transport phrasing follows established syntax"
+        }
+      }
+    }
+  ]
+}

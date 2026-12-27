@@ -1,0 +1,107 @@
+{
+  "topics": [
+    {
+      "id": "T4",
+      "itemCards": [
+        {
+          "q": "What is fine sea salt used for in dough mixing?",
+          "a": "It dissolves quickly and distributes evenly through the flour mixture."
+        },
+        {
+          "q": "What is reserved mixing water used for?",
+          "a": "It dissolves the salt before adding it to the main dough mass."
+        },
+        {
+          "q": "What is the dough strengthening effect of salt?",
+          "a": "It tightens the gluten network so the dough holds its shape better."
+        },
+        {
+          "q": "What is the flavor balancing role of salt?",
+          "a": "It restrains yeast activity and balances the sour notes in the bread."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why is salt added after the initial flour and water mix rather than at the very beginning?",
+          "a": "It allows the gluten network to start forming without salt interference before tightening the structure."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "What is wet hand insertion in a stretch and fold step?",
+          "a": "Sliding damp fingers down the inside wall of the bowl beneath the dough edge."
+        },
+        {
+          "q": "What is dough edge lifting during a fold?",
+          "a": "Pulling the underside edge of the dough upward firmly until resistance is felt."
+        },
+        {
+          "q": "What is the center folding action?",
+          "a": "Dropping the lifted edge of dough over the top onto the center of the mass."
+        },
+        {
+          "q": "What is bowl rotation during the folding series?",
+          "a": "Turning the container one quarter turn to prepare for the next grip."
+        },
+        {
+          "q": "What is seam tightening at the end of the process?",
+          "a": "Turning the dough over so the final folded seams sit underneath on the bowl bottom."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When the dough is slack and spreading flat in the bowl during bulk fermentation, which action fits?",
+          "a": "Perform a stretch and fold series because the gluten needs strengthening to hold gas."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Find the mistake in this stretch and fold step: Pull the dough edge forcefully until it tears, then drop it in the center.",
+          "a": "Tearing the dough ruins the gluten structure. The right version is to pull only until gentle resistance is felt before folding."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Carry out a complete stretch and fold step on a sticky dough mass in a round bowl.",
+          "a": "Wet your fingers, slide them under one side of the dough, pull upward until resistance is felt, fold it over the center, rotate the bowl ninety degrees, and repeat four times."
+        },
+        {
+          "kind": "WORKED",
+          "q": "What is the next action when your hand sticks to the dough while trying to lift the edge?",
+          "a": "Dip your hand into a bowl of clean water to re-wet your skin so it slides off the dough cleanly."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "What is ambient room temperature in bulk fermentation?",
+          "a": "The surrounding air warmth that dictates how fast the yeast ferments."
+        },
+        {
+          "q": "What is dough volume expansion percent?",
+          "a": "The measurable increase in overall size from the start of fermentation."
+        },
+        {
+          "q": "What is gas bubble formation in the dough?",
+          "a": "Trapped carbon dioxide pockets creating airy spots inside the gluten structure."
+        },
+        {
+          "q": "What is the jiggle test for fermentation end?",
+          "a": "Shaking the container gently to see if the dough wobbles like a soft gelatin mass."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When the dough volume has increased by fifty percent and wobbles when shaken, which action fits?",
+          "a": "Stop bulk fermentation and move to shaping because the dough is properly aerated."
+        }
+      ]
+    }
+  ]
+}

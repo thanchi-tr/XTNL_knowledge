@@ -1,0 +1,233 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "Which personal psychological operations are classified as being completely up to our own agency?",
+          "a": "Opinions, impulses toward action, desires, and aversions.",
+          "tag": "Internal items list"
+        },
+        {
+          "q": "Which physical and societal assets are classified as not within our sovereign agency?",
+          "a": "The physical body, material property, social reputation, and public offices.",
+          "tag": "External items list"
+        },
+        {
+          "q": "What core diagnostic error causes mental anguish, fear, or frustration according to Epictetus?",
+          "a": "Treating external factors outside our sovereign control as if they were internal goods up to us.",
+          "tag": "Attribution of disturbance"
+        },
+        {
+          "q": "How should one regard outcomes produced by external causal factors beyond human choice?",
+          "a": "Relinquish emotional entitlement over them, accepting whatever events transpire as independent of moral will.",
+          "tag": "Externals detachment posture"
+        },
+        {
+          "q": "What fault occurs when someone treats securing a promotion as a moral good under sovereign command?",
+          "a": "Category inversion fault.",
+          "tag": "Control inversion error"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A storm threatens to destroy a merchant's incoming shipment, provoking rising panic. What specific act restores composure?",
+          "a": "Separate the physical vessel from personal volition, withholding anxiety because ship survival depends on natural forces, not moral agency.",
+          "tag": "Storm cargo panic"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A speaker prepares by rehearsing arguments, but considers the speech a failure because the audience voted negatively. What error occurred?",
+          "a": "The speaker committed the category inversion fault by judging success by the audience's vote, an external outcome, rather than their own internal effort.",
+          "tag": "Audience rejection trap"
+        },
+        {
+          "kind": "WORKED",
+          "q": "A magistrate faces public slander while deciding a legal verdict. Walk through resolving this disruption using control boundaries.",
+          "a": "First, identify slander as an external matter of reputation not up to us. Second, isolate the legal verdict as an internal choice up to us. Third, trace any personal distress to misvaluing public opinion. Fourth, surrender emotional attachment to public praise. Conclude by rendering a just verdict indifferent to slander.",
+          "tag": "Defaming magistrate scenario"
+        },
+        {
+          "kind": "WORKED",
+          "q": "An athlete suffers an unexpected leg injury right before competing. What is the immediate correct determination?",
+          "a": "Classify the leg's physical state as an external matter not up to sovereign control, while retaining full agency over personal assent, patience, and moral integrity.",
+          "tag": "Athlete injury analysis"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "Why is arete sufficient for achieving a completely flourishing life?",
+          "a": "Moral excellence constitutes the only genuine good and requires no external additions for eudaimonia.",
+          "tag": "Arete sufficiency claim"
+        },
+        {
+          "q": "What constitutes the only true evil capable of inflicting real harm on a rational being?",
+          "a": "Vice or kakia, which is moral badness corrupting the rational soul.",
+          "tag": "Sole evil definition"
+        },
+        {
+          "q": "How does the drowning analogy illustrate the moral state between virtue and vice?",
+          "a": "A person drowns equally whether submerged by one inch of water or an entire fathom.",
+          "tag": "Drowning analogy doctrine"
+        },
+        {
+          "q": "If a person fully possesses justice, how many cardinal virtues do they possess in total?",
+          "a": "Four, because having one cardinal virtue entails possessing all four.",
+          "tag": "Cardinal virtues unity"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why can external losses, such as financial ruin, never diminish a person's eudaimonia?",
+          "a": "Only moral character affects eudaimonia; external assets are indifferent to the rational soul's virtue, which is the sole good.",
+          "tag": "External loss insusceptibility"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "How is phronesis defined regarding goods, evils, and indifferents?",
+          "a": "The knowledge of what is good, what is bad, and what is indifferent.",
+          "tag": "Phronesis core definition"
+        },
+        {
+          "q": "How is andreia defined regarding what must be confronted?",
+          "a": "The knowledge of what is to be endured, what not, and what is neither.",
+          "tag": "Andreia core definition"
+        },
+        {
+          "q": "How is dikaiosyne defined regarding interactions with others?",
+          "a": "The knowledge of distributing to each person according to their proper moral desert.",
+          "tag": "Dikaiosyne core definition"
+        },
+        {
+          "q": "How is sophrosyne defined regarding choices and avoidances?",
+          "a": "The knowledge of what is to be chosen, what avoided, and what is neither.",
+          "tag": "Sophrosyne core definition"
+        },
+        {
+          "q": "Which subordinate virtues fall directly under the primary virtue of practical wisdom?",
+          "a": "Good deliberation, calculating ability, resourcefulness, and a keen sense of discretion.",
+          "tag": "Subordinate wisdom traits"
+        },
+        {
+          "q": "Which subordinate virtues fall directly under the primary virtue of courage?",
+          "a": "Endurance, confidence, great-heartedness, stout-heartedness, and steady industriousness.",
+          "tag": "Subordinate courage traits"
+        },
+        {
+          "q": "Which subordinate virtues fall directly under the primary virtue of justice?",
+          "a": "Piety, kindness, fair fellowship, and honesty in common interpersonal dealing.",
+          "tag": "Subordinate justice traits"
+        },
+        {
+          "q": "Which subordinate virtues fall directly under the primary virtue of temperance?",
+          "a": "Organization, orderliness, modesty, self-restraint, and disciplined behavioral moderation.",
+          "tag": "Subordinate temperance traits"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "What term designates things that neither promote moral flourishing nor produce vice?",
+          "a": "Adiaphora.",
+          "tag": "Adiaphora term definition"
+        },
+        {
+          "q": "How are items like health, wealth, and physical safety classified within indifferents?",
+          "a": "Preferred indifferents or proegmena, possessing positive natural value.",
+          "tag": "Preferred indifferents classification"
+        },
+        {
+          "q": "How are items like sickness, poverty, and physical pain classified within indifferents?",
+          "a": "Dispreferred indifferents or apoproegmena, possessing negative natural value.",
+          "tag": "Dispreferred indifferents classification"
+        },
+        {
+          "q": "What term describes matters of total neutrality like having an odd versus even number of hairs?",
+          "a": "Absolute adiaphora.",
+          "tag": "Absolute indifferents term"
+        },
+        {
+          "q": "What is the selective natural value that guides a rational being toward preferred indifferents without granting moral virtue?",
+          "a": "Axia.",
+          "tag": "Axia value concept"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A doctor chooses between prescribing an effective medicine or letting a fever run untreated. Which concept justifies choosing medicine?",
+          "a": "Proegmena, because physical health possesses positive natural value (axia) that reason naturally selects, even though health is not a moral good.",
+          "tag": "Medical selection justification"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "What step determines the concrete obligations a person holds toward family and civic communities?",
+          "a": "Assess the specific social or familial role currently occupied.",
+          "tag": "Role assessment step"
+        },
+        {
+          "q": "How is a basic kathekon action chosen in everyday practical life?",
+          "a": "Select actions supported by a reasonable justification aligned with human nature and preservation.",
+          "tag": "Appropriate action selection"
+        },
+        {
+          "q": "How does an agent evaluate the moral depth of an externally appropriate duty they have performed?",
+          "a": "Examine whether the act sprang from ordinary social duty or from perfected, virtuous disposition.",
+          "tag": "Agent disposition check"
+        },
+        {
+          "q": "What distinguishes a katorthoma from an ordinary appropriate act?",
+          "a": "It is a fully perfected virtuous action executed exclusively by a wise sage.",
+          "tag": "Katorthoma definition boundary"
+        },
+        {
+          "q": "What fault occurs when someone assumes that merely paying a debt on time makes them fully virtuous?",
+          "a": "Legalistic duty fault.",
+          "tag": "Legalistic duty error"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "An adult child considers how much time to spend caring for an aging parent. What grounds the required duty?",
+          "a": "Assess the filial role; the natural relationship determines the kathekon obligation to provide care and support.",
+          "tag": "Filial duty case"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A citizen returns a borrowed tool solely to avoid a fine, claiming they acted with complete Stoic virtue. What is the error?",
+          "a": "This is the legalistic duty fault; merely performing an externally appropriate act (kathekon) out of fear is not a perfected virtuous action (katorthoma), which requires a purely virtuous disposition.",
+          "tag": "Returned tool trap"
+        },
+        {
+          "kind": "WORKED",
+          "q": "A citizen is called to testify in an honest merchant's defense. Walk through verifying and executing this duty.",
+          "a": "First, assess the civic role requiring honesty to peers. Second, select the kathekon action: giving truthful testimony to preserve justice. Third, examine internal disposition to ensure the motive is justice rather than social approval. Fourth, execute the act knowing it achieves katorthoma only if done from complete, sage-like virtuous wisdom.",
+          "tag": "Courtroom testimony progression"
+        },
+        {
+          "kind": "WORKED",
+          "q": "A soldier on watch duty notices freezing weather tempts him to leave his post early. What is the immediate next decision?",
+          "a": "Identify the duty grounded in the soldier role, select enduring the cold as the rationally justified kathekon, and maintain watch regardless of external discomfort.",
+          "tag": "Soldier post evaluation"
+        }
+      ]
+    }
+  ]
+}

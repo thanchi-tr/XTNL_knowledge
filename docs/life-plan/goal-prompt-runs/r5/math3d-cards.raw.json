@@ -1,0 +1,228 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "What is the calculation for the dot product of target and surface vector?",
+          "a": "Multiply corresponding components of the target vector and the surface vector, then sum the three products."
+        },
+        {
+          "q": "What is the calculation for the magnitude squared of the surface vector?",
+          "a": "Square the X, Y, and Z components of the surface vector and add the three squared values together."
+        },
+        {
+          "q": "How is the scaling factor determined from the dot product and squared magnitude?",
+          "a": "Divide the dot product value by the squared magnitude value to get a single scalar number."
+        },
+        {
+          "q": "How is the final projected vector produced from the scaling factor and surface vector?",
+          "a": "Multiply every component of the surface vector by the scalar scaling factor."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When should you isolate how much of a movement vector lies along a wall?",
+          "a": "Use vector projection because it extracts the parallel component of a target vector onto a surface vector."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To project target (3, 4, 0) onto surface (2, 0, 0), dot product is 6 and squared magnitude is 2, so the scalar is 3. Is the projection vector (9, 12, 0)?",
+          "a": "Wrong. Multiply the scalar 3 by the surface vector (2, 0, 0), giving the projection vector (6, 0, 0)."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Project target (4, 2, 0) onto surface (2, 0, 0) step by step.",
+          "a": "Dot product is 8. Squared magnitude of surface is 4. Divide 8 by 4 to get scalar 2. Multiply scalar 2 by surface (2, 0, 0) to get projection (4, 0, 0)."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Project target (0, 6, 0) onto surface (0, 3, 0) step by step.",
+          "a": "Dot product is 18. Squared magnitude of surface is 9. Divide 18 by 9 to get scalar 2. Multiply scalar 2 by surface (0, 3, 0) to get projection (0, 6, 0)."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "What is the first product in the cross product X component calculation?",
+          "a": "Multiply the Y component of the first vector by the Z component of the second vector."
+        },
+        {
+          "q": "What is the second product subtracted in the cross product X component calculation?",
+          "a": "Multiply the Z component of the first vector by the Y component of the second vector."
+        },
+        {
+          "q": "How is the final X component of a cross product derived?",
+          "a": "Subtract the second product from the first product."
+        },
+        {
+          "q": "What is the first product in the cross product Y component calculation?",
+          "a": "Multiply the Z component of the first vector by the X component of the second vector."
+        },
+        {
+          "q": "What is the second product subtracted in the cross product Y component calculation?",
+          "a": "Multiply the X component of the first vector by the Z component of the second vector."
+        },
+        {
+          "q": "How is the final Y component of a cross product derived?",
+          "a": "Subtract the second product from the first product."
+        },
+        {
+          "q": "What is the first product in the cross product Z component calculation?",
+          "a": "Multiply the X component of the first vector by the Y component of the second vector."
+        },
+        {
+          "q": "What is the second product subtracted in the cross product Z component calculation?",
+          "a": "Multiply the Y component of the first vector by the X component of the second vector."
+        },
+        {
+          "q": "How is the final Z component of a cross product derived?",
+          "a": "Subtract the second product from the first product."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When do you need a vector perpendicular to two existing directional vectors?",
+          "a": "Use cross product calculation because it generates a third vector orthogonal to both input vectors."
+        },
+        {
+          "kind": "TRAP",
+          "q": "For vectors (1, 0, 0) and (0, 1, 0), Y1 times Z2 is 0 and Z1 times Y2 is 0, giving X component 0. Is the cross product (0, 0, 0)?",
+          "a": "Wrong. The Z component calculation multiplies X1 by Y2 and Y1 by X2, giving (1 times 1) minus (0 times 0), resulting in (0, 0, 1)."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Calculate the cross product of vector (1, 0, 0) and vector (0, 1, 0) step by step.",
+          "a": "X component is (0 times 0) minus (0 times 1) equals 0. Y component is (0 times 0) minus (1 times 0) equals 0. Z component is (1 times 1) minus (0 times 0) equals 1. Result is (0, 0, 1)."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Calculate the cross product of vector (0, 1, 0) and vector (0, 0, 1) step by step.",
+          "a": "X component is (1 times 1) minus (0 times 0) equals 1. Y component is (0 times 0) minus (0 times 1) equals 0. Z component is (0 times 0) minus (1 times 0) equals 0. Result is (1, 0, 0)."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "How is the first triangle edge vector defined from triangle vertices?",
+          "a": "Subtract the first vertex coordinates from the second vertex coordinates."
+        },
+        {
+          "q": "How is the second triangle edge vector defined from triangle vertices?",
+          "a": "Subtract the first vertex coordinates from the third vertex coordinates."
+        },
+        {
+          "q": "How do you combine the two edge vectors to get a perpendicular direction?",
+          "a": "Calculate the cross product of the first edge vector and the second edge vector."
+        },
+        {
+          "q": "How is the resulting perpendicular vector prepared for lighting or physics checks?",
+          "a": "Divide each component of the cross product vector by its total magnitude to normalize it to length one."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When must you find the flat orientation facing of a triangle in 3D space?",
+          "a": "Use surface normal generation because it builds two edge vectors, crosses them, and normalizes the result."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Edges are (1, 0, 0) and (0, 1, 0). Cross product is (0, 0, 1) with magnitude 1. Is the surface normal vector (0, 0, 2)?",
+          "a": "Wrong. Normalization divides every component by the magnitude 1, keeping the surface normal vector as (0, 0, 1)."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Find surface normal for triangle with vertices (0, 0, 0), (1, 0, 0), and (0, 1, 0) step by step.",
+          "a": "First edge is (1, 0, 0). Second edge is (0, 1, 0). Cross product is (0, 0, 1). Magnitude is 1. Normalize to get surface normal (0, 0, 1)."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Find surface normal for triangle with vertices (0, 0, 0), (2, 0, 0), and (0, 2, 0) step by step.",
+          "a": "First edge is (2, 0, 0). Second edge is (0, 2, 0). Cross product is (0, 0, 4). Magnitude is 4. Normalize by dividing by 4 to get (0, 0, 1)."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "What angle component determines rotation around the vertical axis in a forward vector?",
+          "a": "The yaw angle component."
+        },
+        {
+          "q": "What angle component determines rotation around the horizontal axis in a forward vector?",
+          "a": "The pitch angle component."
+        },
+        {
+          "q": "What trigonometric scale factor adjusts horizontal distance based on pitch?",
+          "a": "The cosine of the pitch angle."
+        },
+        {
+          "q": "What trigonometric scale factor determines the vertical height component?",
+          "a": "The sine of the pitch angle."
+        },
+        {
+          "q": "How are the scaled components combined into a final forward vector?",
+          "a": "Assemble the X, Y, and Z components using yaw sines and cosines multiplied by the pitch cosine."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why use pitch cosine scaling when assembling a directional forward vector from angles?",
+          "a": "It shrinks the horizontal travel distance when looking straight up or down so the final vector retains a unit length of one."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "How is a movement speed broken down into directional parts?",
+          "a": "Decompose the scalar speed along the unit orientation vector axes."
+        },
+        {
+          "q": "How is external force applied to the decomposed speed components?",
+          "a": "Multiply the acceleration scalar by the directional movement vector."
+        },
+        {
+          "q": "How is downward environmental pull incorporated into movement?",
+          "a": "Add the constant downward gravity vector to the current movement vector."
+        },
+        {
+          "q": "How is the character or object position updated using the final velocity?",
+          "a": "Add the resulting velocity vector to the current position vector."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When do you need to update an object position based on speed, steering, and falling?",
+          "a": "Use velocity vector resolution because it breaks down speed, adds acceleration and gravity, and updates position."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Velocity is (10, 0, 0) and gravity is (0, -9.8, 0). Adding gravity gives (10, -9.8, 0). If position is (0, 0, 0), is the updated position (10, 0, 0)?",
+          "a": "Wrong. The velocity includes the downward gravity component, so adding velocity (10, -9.8, 0) to position (0, 0, 0) yields (10, -9.8, 0)."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Resolve velocity for speed vector (5, 0, 0) with gravity (0, -2, 0) from position (1, 1, 1) step by step.",
+          "a": "Decomposed speed is (5, 0, 0). Add gravity (0, -2, 0) to get velocity (5, -2, 0). Add velocity to position (1, 1, 1) to get updated position (6, -1, 1)."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Resolve velocity for speed vector (0, 0, 10) with gravity (0, -5, 0) from position (0, 5, 0) step by step.",
+          "a": "Decomposed speed is (0, 0, 10). Add gravity (0, -5, 0) to get velocity (0, -5, 10). Add velocity to position (0, 5, 0) to get updated position (0, 0, 10)."
+        }
+      ]
+    }
+  ]
+}

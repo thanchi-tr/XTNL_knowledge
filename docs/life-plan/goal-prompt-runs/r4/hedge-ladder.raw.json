@@ -1,0 +1,677 @@
+{
+  "covers": [
+    "Revenue recognition principles",
+    "Cost of goods sold components",
+    "Operating expense categories",
+    "Gross profit margin",
+    "Operating margin analysis",
+    "Depreciation and amortization",
+    "Stock based compensation",
+    "Restructuring charges",
+    "Impairment charges",
+    "Acquisition related costs",
+    "Deferred revenue adjustments",
+    "Non recurring items identification",
+    "EBITDA adjustments",
+    "Core operating earnings",
+    "Segment reporting breakdown",
+    "Geographic revenue split",
+    "Tax rate normalization",
+    "Fully diluted shares calculation",
+    "Earnings per share components",
+    "Income statement layout"
+  ],
+  "skipped": [
+    "Shares",
+    "Index funds",
+    "Spreadsheets"
+  ],
+  "milestones": [
+    {
+      "name": "Navigate income statement layout and revenue recognition principles",
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Income statement layout",
+          "kind": "TERM",
+          "items": [
+            "Revenue line item",
+            "Cost of revenues",
+            "Gross profit subtotal",
+            "Operating expenses",
+            "Operating income subtotal",
+            "Interest expense",
+            "Income before taxes",
+            "Net income bottom line"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Revenue recognition principles",
+          "kind": "METHOD",
+          "items": [
+            "Contract identification",
+            "Performance obligations definition",
+            "Transaction price determination",
+            "Price allocation to obligations",
+            "Revenue satisfaction timing"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Revenue line item"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Deferred revenue adjustments",
+          "kind": "METHOD",
+          "items": [
+            "Unearned revenue balance check",
+            "Cash collected prior to delivery",
+            "Milestone billing identification",
+            "Subscription period proration",
+            "Recognized revenue addition"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Revenue satisfaction timing"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Cost of goods sold components",
+          "kind": "SET",
+          "items": [
+            "Direct material costs",
+            "Direct labor expenses",
+            "Production overhead allocation",
+            "Freight and shipping costs",
+            "Inventory write downs",
+            "Warranty costs provision"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Cost of revenues"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Gross profit margin",
+          "kind": "METHOD",
+          "items": [
+            "Total revenue extraction",
+            "Cost of goods sold extraction",
+            "Gross profit subtraction",
+            "Margin percentage division"
+          ],
+          "needs": [
+            {
+              "topic": "t4",
+              "item": "Direct material costs"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Extract revenue and gross profit items from public company filings found online, repeating this 5 times.",
+        "check": "Every extracted figure matches the primary financial statement row exactly."
+      },
+      "test": {
+        "task": "Calculate gross profit margin and deferred revenue impact for a chosen listed company filing.",
+        "pass": "Calculations match the reported figures within 0.1 percent."
+      }
+    },
+    {
+      "name": "Categorize operating expenses and calculate operating margins",
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Operating expense categories",
+          "kind": "SET",
+          "items": [
+            "Research and development costs",
+            "Selling and marketing expenses",
+            "General and administrative costs",
+            "Professional fees allocation",
+            "Rent and lease expenses",
+            "Utilities and maintenance costs"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Operating expenses"
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Depreciation and amortization",
+          "kind": "METHOD",
+          "items": [
+            "Property plant equipment identification",
+            "Intangible assets identification",
+            "Straight line method application",
+            "Useful life estimation check",
+            "Amortization schedule extraction"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "Rent and lease expenses"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Stock based compensation",
+          "kind": "TERM",
+          "items": [
+            "Stock option grants",
+            "Restricted stock units",
+            "Grant date fair value",
+            "Vesting schedule timeline",
+            "Expense non cash addition"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "General and administrative costs"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Operating margin analysis",
+          "kind": "METHOD",
+          "items": [
+            "Operating income extraction",
+            "Total revenue division",
+            "Margin trend comparison",
+            "Operating leverage identification"
+          ],
+          "needs": [
+            {
+              "topic": "t5",
+              "item": "Gross profit subtraction"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Segment reporting breakdown",
+          "kind": "SET",
+          "items": [
+            "Business segment identification",
+            "Geographic region revenue",
+            "Intersegment elimination",
+            "Segment operating profit",
+            "Customer concentration data"
+          ],
+          "needs": [
+            {
+              "topic": "t9",
+              "item": "Total revenue division"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Classify operating expenses from company annual reports into research, selling, and administrative buckets, repeating 5 times.",
+        "check": "Sum of classified expenses equals total reported operating expenses."
+      },
+      "test": {
+        "task": "Compute operating margin across three business segments using disclosed segment data.",
+        "pass": "All segment operating margins match reported segment data within 1 percent."
+      }
+    },
+    {
+      "name": "Identify and isolate non recurring operational charges",
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Restructuring charges",
+          "kind": "TERM",
+          "items": [
+            "Severance package costs",
+            "Facility closure expenses",
+            "Contract termination fees",
+            "Employee relocation costs",
+            "One time write down"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "Operating expense categories"
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Impairment charges",
+          "kind": "METHOD",
+          "items": [
+            "Asset carrying value check",
+            "Fair value estimation",
+            "Goodwill impairment test",
+            "Long lived asset write down",
+            "Non cash expense recording"
+          ],
+          "needs": [
+            {
+              "topic": "t7",
+              "item": "Intangible assets identification"
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Acquisition related costs",
+          "kind": "SET",
+          "items": [
+            "Investment banker advisory fees",
+            "Legal and accounting fees",
+            "Integration consulting costs",
+            "Transaction bonus payments",
+            "Severance of acquired staff"
+          ],
+          "needs": [
+            {
+              "topic": "t11",
+              "item": "Severance package costs"
+            }
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Geographic revenue split",
+          "kind": "TERM",
+          "items": [
+            "Domestic revenue share",
+            "International revenue share",
+            "Export sales identification",
+            "Currency translation impact"
+          ],
+          "needs": [
+            {
+              "topic": "t10",
+              "item": "Geographic region revenue"
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Non recurring items identification",
+          "kind": "METHOD",
+          "items": [
+            "Footnote disclosure scan",
+            "Legal settlement isolation",
+            "Discontinued operation separation",
+            "Asset sale gain removal",
+            "Adjusted operating total"
+          ],
+          "needs": [
+            {
+              "topic": "t12",
+              "item": "Goodwill impairment test"
+            },
+            {
+              "topic": "t13",
+              "item": "Investment banker advisory fees"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Scan financial footnotes to locate and list all restructuring and acquisition charges, repeating 5 times.",
+        "check": "List matches all exceptional line items mentioned in the footnotes."
+      },
+      "test": {
+        "task": "Adjust operating income by removing all identified non-recurring charges for a chosen company.",
+        "pass": "Adjusted operating income calculation reconciles with footnote disclosures without omission."
+      }
+    },
+    {
+      "name": "Calculate normalized core operating earnings and EBITDA",
+      "topics": [
+        {
+          "id": "t16",
+          "name": "EBITDA adjustments",
+          "kind": "METHOD",
+          "items": [
+            "Net income starting point",
+            "Interest expense addition",
+            "Tax expense addition",
+            "Depreciation addition",
+            "Amortization addition",
+            "Adjusted EBITDA total"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Income before taxes"
+            },
+            {
+              "topic": "t7",
+              "item": "Straight line method application"
+            }
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Core operating earnings",
+          "kind": "METHOD",
+          "items": [
+            "Revenue base confirmation",
+            "Recurring COGS subtraction",
+            "Recurring OPEX subtraction",
+            "Stock compensation removal",
+            "Core earnings subtotal"
+          ],
+          "needs": [
+            {
+              "topic": "t8",
+              "item": "Expense non cash addition"
+            },
+            {
+              "topic": "t15",
+              "item": "Adjusted operating total"
+            }
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Tax rate normalization",
+          "kind": "METHOD",
+          "items": [
+            "Effective tax rate check",
+            "Statutory tax rate check",
+            "One time tax benefit removal",
+            "Normalized tax rate selection"
+          ],
+          "needs": [
+            {
+              "topic": "t15",
+              "item": "Adjusted operating total"
+            }
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Fully diluted shares calculation",
+          "kind": "METHOD",
+          "items": [
+            "Basic shares outstanding",
+            "Stock options treasury method",
+            "Warrants conversion check",
+            "Convertible debt inclusion",
+            "Fully diluted share count"
+          ],
+          "needs": [
+            {
+              "topic": "t8",
+              "item": "Stock option grants"
+            }
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Earnings per share components",
+          "kind": "METHOD",
+          "items": [
+            "Net income numerator check",
+            "Preferred dividends deduction",
+            "Basic share denominator",
+            "Diluted share denominator",
+            "Adjusted EPS calculation"
+          ],
+          "needs": [
+            {
+              "topic": "t19",
+              "item": "Fully diluted share count"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute EBITDA and adjusted earnings per share from corporate reports, repeating 5 times.",
+        "check": "Calculated metrics match reported figures or reconcile via stated adjustments."
+      },
+      "test": {
+        "task": "Derive normalized core operating earnings per share for a public company using all adjustments learned.",
+        "pass": "Computed core earnings per share is within 2 percent of normalized consensus figures."
+      }
+    },
+    {
+      "name": "Deconstruct recurring operational revenues and expenses",
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Revenue sustainability check",
+          "kind": "METHOD",
+          "items": [
+            "Recurring versus one-off split",
+            "Customer churn rate review",
+            "Contract duration analysis",
+            "Pricing power verification"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Contract identification"
+            },
+            {
+              "topic": "t3",
+              "item": "Recognized revenue addition"
+            }
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Expense fixity analysis",
+          "kind": "METHOD",
+          "items": [
+            "Fixed cost identification",
+            "Variable cost separation",
+            "Semi variable cost splitting",
+            "Operating leverage estimation"
+          ],
+          "needs": [
+            {
+              "topic": "t4",
+              "item": "Production overhead allocation"
+            },
+            {
+              "topic": "t6",
+              "item": "Rent and lease expenses"
+            }
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Margin drift evaluation",
+          "kind": "METHOD",
+          "items": [
+            "Multi year gross margin comparison",
+            "Operating expense ratio trend",
+            "Inflation impact isolation",
+            "Efficiency gain identification"
+          ],
+          "needs": [
+            {
+              "topic": "t5",
+              "item": "Margin percentage division"
+            },
+            {
+              "topic": "t9",
+              "item": "Margin trend comparison"
+            }
+          ]
+        },
+        {
+          "id": "t24",
+          "name": "Operating run rate determination",
+          "kind": "METHOD",
+          "items": [
+            "Trailing quarter extraction",
+            "Seasonality adjustment",
+            "Recent price hike inclusion",
+            "Normalized run rate output"
+          ],
+          "needs": [
+            {
+              "topic": "t17",
+              "item": "Core earnings subtotal"
+            }
+          ]
+        },
+        {
+          "id": "t25",
+          "name": "Earnings quality scorecard",
+          "kind": "METHOD",
+          "items": [
+            "Accrual ratio check",
+            "Non recurring items weight",
+            "Revenue predictability score",
+            "Overall quality rating"
+          ],
+          "needs": [
+            {
+              "topic": "t15",
+              "item": "Adjusted operating total"
+            },
+            {
+              "topic": "t21",
+              "item": "Recurring versus one-off split"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform revenue and expense deconstruction on quarterly financial statements from two companies, repeating 5 times.",
+        "check": "All recurring items are separated from noise with a consistent methodology."
+      },
+      "test": {
+        "task": "Create a complete earnings quality scorecard and run rate report for a selected listed company.",
+        "pass": "Scorecard correctly identifies all recurring operational lines and classifies risk accurately in 9 of 10 checks."
+      }
+    },
+    {
+      "name": "Produce complete recurring operational earnings extraction on real case",
+      "topics": [
+        {
+          "id": "t26",
+          "name": "Full income statement parsing",
+          "kind": "METHOD",
+          "items": [
+            "Raw filing data download",
+            "Line item mapping check",
+            "Total revenue verification",
+            "Expense subtotal confirmation"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Net income bottom line"
+            }
+          ]
+        },
+        {
+          "id": "t27",
+          "name": "Operational revenue extraction",
+          "kind": "METHOD",
+          "items": [
+            "Deferred revenue stripping",
+            "One time sale removal",
+            "Core recurring revenue sum"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "Unearned revenue balance check"
+            },
+            {
+              "topic": "t21",
+              "item": "Recurring versus one-off split"
+            }
+          ]
+        },
+        {
+          "id": "t28",
+          "name": "Operational expense extraction",
+          "kind": "METHOD",
+          "items": [
+            "Restructuring cost removal",
+            "Impairment charge removal",
+            "Stock compensation adjustment",
+            "Core recurring expense sum"
+          ],
+          "needs": [
+            {
+              "topic": "t11",
+              "item": "One time write down"
+            },
+            {
+              "topic": "t12",
+              "item": "Non cash expense recording"
+            }
+          ]
+        },
+        {
+          "id": "t29",
+          "name": "Normalized margin calculation",
+          "kind": "METHOD",
+          "items": [
+            "Core revenue division",
+            "Core expense division",
+            "Normalized operating margin"
+          ],
+          "needs": [
+            {
+              "topic": "t27",
+              "item": "Core recurring revenue sum"
+            },
+            {
+              "topic": "t28",
+              "item": "Core recurring expense sum"
+            }
+          ]
+        },
+        {
+          "id": "t30",
+          "name": "Final operational summary",
+          "kind": "METHOD",
+          "items": [
+            "Earnings breakdown synthesis",
+            "Key findings writing",
+            "Final decision recommendation"
+          ],
+          "needs": [
+            {
+              "topic": "t25",
+              "item": "Overall quality rating"
+            },
+            {
+              "topic": "t29",
+              "item": "Normalized operating margin"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Execute full extraction workflow on public filings of chosen companies, repeating 3 times.",
+        "check": "Final output tables contain zero math errors and all adjustments are footnoted."
+      },
+      "test": {
+        "task": "Deconstruct a real chosen company income statement to extract all recurring operational revenues and expenses, producing a final written decision report.",
+        "pass": "The finished report extracts recurring revenues and expenses completely, justifies every adjustment, and reaches a verified operational earnings conclusion checked against independent financial research."
+      }
+    }
+  ]
+}

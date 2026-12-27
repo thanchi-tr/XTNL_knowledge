@@ -1,0 +1,176 @@
+{
+ "ok": true,
+ "raw": {
+  "steps": [
+   {
+    "step": "Check bar clearance, apply chalk if needed, and step under the pull-up bar.",
+    "uses": [
+     "overhead reach",
+     "hand placement",
+     "callus protection"
+    ]
+   },
+   {
+    "step": "Grasp the bar with a full pronated overhand grip just outside shoulder width and wrap the thumbs.",
+    "uses": [
+     "closed pronated grip",
+     "finger flexor engagement",
+     "wrist alignment"
+    ]
+   },
+   {
+    "step": "Step off the support into a relaxed dead hang with straight elbows and legs aligned.",
+    "uses": [
+     "dead hang posture",
+     "passive shoulder positioning",
+     "elbow lockout"
+    ]
+   },
+   {
+    "step": "Depress and retract the scapulae to bring the shoulders down and away from the ears into an active hang.",
+    "uses": [
+     "scapular depression",
+     "scapular retraction",
+     "latissimus dorsi pre-tension"
+    ]
+   },
+   {
+    "step": "Brace the abdominal wall, tuck the pelvis slightly, and lock the knees and pointed toes to prevent body swing.",
+    "uses": [
+     "hollow body position",
+     "pelvic posterior tilt",
+     "quadriceps tension"
+    ]
+   },
+   {
+    "step": "Drive the elbows downward toward the ribs and pull the chest upward toward the bar smoothly without jerking.",
+    "uses": [
+     "concentric lat pulling",
+     "biceps brachii contraction",
+     "elbow drive"
+    ]
+   },
+   {
+    "step": "Continue pulling until the chin clears the plane of the bar cleanly without reaching or craning the neck.",
+    "uses": [
+     "terminal pull height",
+     "neutral cervical spine",
+     "upper back squeezing"
+    ]
+   },
+   {
+    "step": "Lower the body under control along the same path over one to two seconds until elbows are fully extended.",
+    "uses": [
+     "eccentric control",
+     "descent pacing",
+     "latissimus tension during lengthening"
+    ]
+   },
+   {
+    "step": "Re-engage into the active hang at the bottom without losing core tension or allowing a swing to develop.",
+    "uses": [
+     "bottom turnaround",
+     "swing dampening",
+     "stretch-shortening transition"
+    ]
+   },
+   {
+    "step": "Breathe rhythmically at the turnarounds while repeating repetitions with steady tempo.",
+    "uses": [
+     "intra-set breathing",
+     "cadence control",
+     "fatigue management"
+    ]
+   },
+   {
+    "step": "Reach full lockout on the tenth repetition, hold briefly in the hang, and step down cleanly.",
+    "uses": [
+     "repetition counting",
+     "controlled dismount"
+    ]
+   }
+  ],
+  "topics": [
+   "Shoulder warm-up",
+   "Pronated grip",
+   "Dead hang",
+   "Inverted row",
+   "Hollow body hold",
+   "Scapular pull-up",
+   "Negative pull-up",
+   "Elbow drive",
+   "Cervical alignment",
+   "Eccentric lowering",
+   "Swing arrest",
+   "Repetition pacing",
+   "Recovery between sets"
+  ],
+  "covers": [
+   {
+    "ability": "Engage scapular retractors and depressors from a dead hang position",
+    "topics": [
+     2,
+     5
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Perform controlled eccentric lowers from over the bar",
+    "topics": [
+     6,
+     9
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Complete bodyweight horizontal rows with full range of motion",
+    "topics": [
+     1,
+     3,
+     4
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Execute full pull-ups from a dead hang until chin clears the bar without kipping",
+    "topics": [
+     1,
+     4,
+     5,
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Pace consecutive repetitions to manage forearm and lat fatigue across a set",
+    "topics": [
+     10,
+     11,
+     12
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Complete a single continuous set of strict overhand pull-ups on a fixed bar without touching the floor or resting more than two seconds between repetitions.",
+    "topics": [
+     0,
+     1,
+     2,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "missing": "none"
+   }
+  ]
+ },
+ "usd": 0.0043215
+}

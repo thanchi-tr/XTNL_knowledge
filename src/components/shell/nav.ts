@@ -21,8 +21,9 @@
  *
  * Brain (2026-12-27, second brain): the section that was Ideas. Its id stays
  * "ideas" (types, badges and capture modes use it); it lands on /library, and
- * its sub-pages are Brain (/library), Review, Write a card (/add), Roadmap and
- * Fields & Domains.
+ * its sub-pages are Brain (/library), Review, Goals (/library/goals, 2026-12-28:
+ * a learning goal broken into milestones and cards), Write a card (/add),
+ * Roadmap and Fields & Domains.
  *
  * Every URL stays where it was: the sections only regroup them. Roadmap
  * (/you/roadmap and its intake, /you/roadmap/new) is a Brain sub-page,
@@ -93,6 +94,7 @@ export const SECTIONS: readonly Section[] = [
     subs: [
       { href: "/library", label: "Brain" },
       { href: "/review", label: "Review", also: ["/workspace"] },
+      { href: "/library/goals", label: "Goals" },
       { href: "/add", label: "Write a card" },
       { href: "/you/roadmap", label: "Roadmap" },
       { href: "/structure", label: "Fields & Domains", also: ["/taxonomy"] },
@@ -344,6 +346,8 @@ export function titleFor(pathname: string | null | undefined, dayKey?: string): 
   if (path === "/library") return { eyebrow: null, title: "Brain" };
   // A Field's page (/library/field/<id>): its name is data (the page's <ShellTitle/>); until then, 'Field'.
   if (under(path, "/library/field")) return { eyebrow: "Brain", title: "Field" };
+  // A goal's own words are its page's heading.
+  if (under(path, "/library/goals")) return { eyebrow: "Brain", title: path === "/library/goals" ? "Goals" : "Goal" };
   if (under(path, "/library") && path !== "/library") return { eyebrow: "Brain", title: "Idea" };
   // The intake form sits under the Roadmap tab, which would title it "Roadmap".
   if (under(path, "/you/roadmap/new")) return { eyebrow: "Brain", title: "Set an aim" };

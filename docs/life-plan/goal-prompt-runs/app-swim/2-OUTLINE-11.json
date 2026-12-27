@@ -1,0 +1,188 @@
+{
+ "ok": true,
+ "raw": {
+  "steps": [
+   {
+    "step": "Assess lane safety, adjust goggles and cap, and enter the shallow or deep end wall safely",
+    "uses": [
+     "Swim lane etiquette",
+     "Swim cap and goggle fitting",
+     "Pool water entry"
+    ]
+   },
+   {
+    "step": "Establish resting baseline breathing and an easy target heart rate before initiating swimming",
+    "uses": [
+     "RPE scale",
+     "Resting breathing regulation",
+     "Warmup pacing"
+    ]
+   },
+   {
+    "step": "Push off wall into a prone underwater streamline with face submerged",
+    "uses": [
+     "Streamline position",
+     "Wall push-off mechanics",
+     "Submerged nose exhalation"
+    ]
+   },
+   {
+    "step": "Initiate rhythmic flutter kick from the hips to maintain body elevation and alignment",
+    "uses": [
+     "Flutter kick mechanics",
+     "Core engagement for body position",
+     "Horizontal surface alignment"
+    ]
+   },
+   {
+    "step": "Establish bilateral arm pull cycle with high elbow entry and early catch",
+    "uses": [
+     "Hand entry and extension",
+     "Early vertical forearm catch",
+     "Freestyle pull and push phase",
+     "High elbow recovery"
+    ]
+   },
+   {
+    "step": "Rotate torso along the longitudinal axis to inhale smoothly without lifting head",
+    "uses": [
+     "Longitudinal body roll",
+     "Side-breathing head position",
+     "Continuous underwater exhalation",
+     "Bilateral breathing pattern"
+    ]
+   },
+   {
+    "step": "Settle into a relaxed stroke tempo and stroke length appropriate for a sustained 400m aerobic pace",
+    "uses": [
+     "Distance per stroke",
+     "Aerobic pacing",
+     "Shoulder impingement pain warning signs"
+    ]
+   },
+   {
+    "step": "Approach the 25m wall, execute an open touch turn, and tuck legs to contact the wall",
+    "uses": [
+     "Open turn technique",
+     "Wall touch timing",
+     "Knee tuck and rotation"
+    ]
+   },
+   {
+    "step": "Push off deep into streamline, exhale gently underwater, and transition back into stroke rhythm",
+    "uses": [
+     "Wall push-off mechanics",
+     "Breakout stroke timing",
+     "Streamline position"
+    ]
+   },
+   {
+    "step": "Repeat alternating lengths across the 16 laps while monitoring breathing stability and heart rate",
+    "uses": [
+     "Lap counting strategies",
+     "Cadence control",
+     "Fatigue management"
+    ]
+   },
+   {
+    "step": "Recognize signs of form breakdown or shoulder fatigue and self-correct head height and hip position",
+    "uses": [
+     "Stroke mechanics correction",
+     "Shoulder strain signs",
+     "Body position drift recovery"
+    ]
+   },
+   {
+    "step": "Complete the 16th length, touch the wall cleanly, and transition into controlled recovery breathing",
+    "uses": [
+     "Wall finish contact",
+     "Cool-down recovery breathing"
+    ]
+   }
+  ],
+  "topics": [
+   "Shoulder impingement and pain indicators",
+   "Perceived exertion and aerobic pacing",
+   "Continuous underwater exhalation",
+   "Streamline position",
+   "Flutter kick",
+   "Horizontal body alignment",
+   "Bilateral breathing",
+   "High elbow recovery",
+   "Early vertical forearm catch",
+   "Longitudinal body roll",
+   "Open turn",
+   "Breakout stroke transition",
+   "Lap pacing and endurance maintenance"
+  ],
+  "covers": [
+   {
+    "ability": "Exhale smoothly underwater and rotate to breathe without lifting the head",
+    "topics": [
+     3,
+     6,
+     7,
+     10
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Maintain a horizontal, streamlined body position with a steady flutter kick",
+    "topics": [
+     4,
+     5,
+     6
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Execute bilateral front-crawl arm strokes with early vertical forearm catch",
+    "topics": [
+     7,
+     8,
+     9,
+     10
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Push off each pool wall into a streamline glide and stroke transition",
+    "topics": [
+     4,
+     11,
+     12
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Pace stroke rate to sustain continuous aerobic output across 16 lengths",
+    "topics": [
+     1,
+     2,
+     13
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Swim 400 continuous metres of freestyle in a 25-metre pool without touching the bottom, resting on lane ropes, or stopping at the walls",
+    "topics": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13
+    ],
+    "missing": "none"
+   }
+  ]
+ },
+ "usd": 0.0045615
+}

@@ -1,0 +1,90 @@
+GOAL bake a good sourdough loaf at home
+LEVEL I cook but have never baked bread
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Practical skills",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Baking sourdough requires physical touch and practical timing.",
+ "mustDo": [
+  "Mix flour, water, salt, and active starter into a cohesive dough",
+  "Perform stretch and fold techniques to build gluten structure during bulk fermentation",
+  "Shape the fermented dough into a tight loaf ready for proofing",
+  "Score the proofed loaf properly for optimal oven spring",
+  "Bake the shaped loaf using a Dutch oven with correct temperature and steam control"
+ ],
+ "assumed": [
+  "Use standard unbleached wheat flour and water",
+  "Bake using a standard home kitchen oven with a cast-iron Dutch oven",
+  "Maintain a live sourdough starter at room temperature"
+ ],
+ "finishTask": "Bake one complete loaf of sourdough bread from mixing to slicing",
+ "finishPass": "2 of 3 loaves baked; has an open crumb structure, a crisp blistered crust, and a pleasant sour aroma without a gummy center",
+ "sizeHours": 30
+}
+TIME {"weeks":10,"verdict":"TOO_TIGHT","hoursNeeded":4}
+STAGES (1)
+S1 [30 h] bake a good sourdough loaf at home | uses none
+
+OUTLINE of stage 1's topics: Sourdough starter biology / Kitchen scale measurement / Flour hydration / Gluten development / Bulk fermentation / Dough shaping / Proofing baskets / Cold retardation / Oven spring / Bread scoring / Crust coloration
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":4,"topics":4,"methods":2} skipped 
+
+M1 [10 h, 26 cards] Measure ingredients and mix flour for gluten development | builds on nothing
+  T1 Sourdough starter biology (TERM, 1 h, 5 cards): Salt ratio calculation = Salt is measured at two percent of total flour weight. / Wild yeast populations = Consist of wild yeasts and lactobacilli living symbiotically in flour and water. / Starter feeding ratio = Feed equal parts flour and water to active starter by weight. / Peak activity timing = Use starter when doubled in volume and covered in bubbles. | needs none
+  T2 Kitchen scale measurement (METHOD, 2 h, 7 cards): Tare function = Zero the scale with the empty mixing vessel placed on it. / Ingredient weighing = Measure each flour, water, and salt amount in grams. / Inaccurate measurement fault = Weighing off by more than two grams alters hydration. | needs none
+  T3 Flour hydration (METHOD, 1.5 h, 7 cards): Hydration percentage formula = Divide total water weight by total flour weight multiplied by one hundred. / Water temperature adjustment = Use warm water to raise final dough temperature to 25 degrees Celsius. / Dry flour pockets fault = Dry flour patches remain visible if mixing duration is too short. | needs T2 Ingredient weighing
+  T4 Gluten development (METHOD, 1.5 h, 7 cards): Stretch and fold technique = Pull dough edge upward and fold over the center every thirty minutes. / Windowpane test = Stretch a small dough piece until translucent without tearing. / Tear fault = Overworking the dough tears the gluten strands causing slackness. | needs T3 Hydration percentage formula
+  PRACTICE 4 h: Mix flour, water, salt, and active starter into a cohesive dough using a kitchen scale, repeating 3 times. CHECK: Dough forms a uniform mass with correct total weight.
+  TEST: Weigh and mix flour, water, starter, and salt into a cohesive dough. PASS: 2 of 3 cohesive dough batches; total weight matches recipe within 5 grams
+
+M2 [10 h, 26 cards] Ferment, shape, and retard dough into ready loaves | builds on T1 Sourdough starter biology, T4 Gluten development
+  T5 Bulk fermentation (METHOD, 2 h, 8 cards): Temperature effect on yeast = Warmer ambient temperatures speed up bulk fermentation. / Volume rise tracking = Monitor dough until it increases by fifty to seventy five percent in volume. / Bubbles observation = Small gas bubbles appear visibly underneath the transparent container walls. / Under-fermented sign = Dough remains dense and lacks internal gas pockets. | needs T1 Starter feeding ratio
+  T6 Dough shaping (METHOD, 1.5 h, 7 cards): Pre-shaping round = Round the fermented dough on the counter to build initial surface tension. / Final tension shaping = Pull the dough toward yourself to create a tight outer skin. / Slack loaf fault = Loose shaping causes the loaf to spread flat during baking. | needs T4 Stretch and fold technique
+  T7 Proofing baskets (TERM, 1 h, 4 cards): Banneton coating = Dust the wicker basket thoroughly with rice flour to prevent sticking. / Seam placement = Place the shaped dough upside down with the seam facing up. / Sticking fault = Unfloured basket causes the dough to tear upon inversion. | needs T6 Final tension shaping
+  T8 Cold retardation (METHOD, 1.5 h, 7 cards): Refrigerator placement = Transfer the basketed dough into a refrigerator set to 4 degrees Celsius. / Retardation duration = Rest the dough overnight for twelve to twenty four hours. / Over-proofed sign = Dough smells overly acidic and collapses when inverted. | needs T5 Bubbles observation
+  PRACTICE 4 h: Perform bulk fermentation, shape dough, and place in proofing baskets for cold retardation, repeating 2 times. CHECK: Shaped dough holds surface tension without spreading flat.
+  TEST: Bulk ferment, shape, and cold retard a mixed dough batch. PASS: 2 of 2 retarded dough batches; dough retains tight tension after overnight refrigeration
+
+M3 [10 h, 18 cards] Bake a complete sourdough loaf with proper scoring | builds on T8 Cold retardation, T6 Dough shaping
+  T9 Oven spring (TERM, 1.5 h, 4 cards): Thermal expansion factor = Trapped gases expand rapidly during the first ten minutes of baking. / Dutch oven steam trapping = Trap steam using a preheated heavy cast-iron lid. / Flat loaf fault = Low oven temperature fails to trigger rapid vertical expansion. | needs T8 Retardation duration
+  T10 Bread scoring (METHOD, 2.5 h, 7 cards): Razor blade angle = Hold the lame at a thirty degree angle to the dough surface. / Cut depth dimension = Slice a depth of one centimeter to direct expansion. / Dragging fault = A dull blade drags the dough surface instead of cleanly slicing. | needs T6 Final tension shaping
+  T11 Crust coloration (METHOD, 2 h, 7 cards): Lid removal timing = Remove the Dutch oven lid after twenty minutes to expose the crust. / Dark amber target = Bake until the crust reaches a deep amber brown color. / Pale crust fault = Removing from the oven too early leaves the crust soft and pale. | needs T9 Dutch oven steam trapping
+  PRACTICE 4 h: Score proofed dough and bake it in a Dutch oven with steam control, repeating 2 times. CHECK: Crust develops deep color and crisp blistered surface.
+  TEST: Bake one complete loaf of sourdough bread from mixing to slicing. PASS: 2 of 3 baked loaves; has an open crumb structure, a crisp blistered crust, and a pleasant sour aroma without a gummy center
+
+CARD SPREAD 1.44
+
+CARDS for M2 (26 of 26 planned)
+  1. T5 FACT [Temperature effect on yeast] Q: What happens to bulk fermentation speed when ambient kitchen temperatures rise? A: Warmer ambient temperatures accelerate yeast activity and speed up bulk fermentation.
+  2. T5 FACT [Volume rise tracking] Q: By what percentage should the dough volume increase during monitoring? A: Fifty to seventy five percent.
+  3. T5 FACT [Bubbles observation] Q: What visual sign appears underneath the transparent container walls during fermentation? A: Small gas bubbles appear visibly.
+  4. T5 FACT [Under-fermented sign] Q: What texture indicates that dough is under-fermented? A: The dough remains dense and lacks internal gas pockets.
+  5. T5 WHEN Q: The kitchen is twenty eight degrees Celsius and the dough needs controlled yeast growth; which process manages this? A: Bulk fermentation, because temperature dictates how fast the yeast produces gas.
+  6. T5 TRAP Q: A baker checks the dough at ten percent volume rise and proceeds to shaping. What went wrong and what is the fix? A: The volume rise was too low; wait until the dough increases by fifty to seventy five percent before shaping.
+  7. T5 WORKED Q: Ambient temperature is twenty two degrees Celsius, and the dough starts at one liter. What is the target volume and what action do you take when reaching it? A: Target volume is one point five to one point seven five liters. Stop fermentation and proceed to shaping.
+  8. T5 WORKED Q: The transparent container shows small gas bubbles, but the volume has only increased by twenty percent. What is the immediate next action? A: Continue monitoring the dough until it reaches the fifty to seventy five percent volume increase target.
+  9. T6 FACT [Pre-shaping round] Q: Why do you round the fermented dough on the counter initially? A: To build initial surface tension.
+  10. T6 FACT [Final tension shaping] Q: What motion creates a tight outer skin during final shaping? A: Pull the dough toward yourself.
+  11. T6 FACT [Slack loaf fault] Q: What structural fault causes the loaf to spread flat during baking? A: Loose shaping.
+  12. T6 WHEN Q: The fermented dough is relaxed on the counter and needs surface skin tension before basket placement; what process is required? A: Dough shaping, because pulling it toward yourself builds the required outer skin tension.
+  13. T6 TRAP Q: A baker pushes the dough away from themselves during final shaping to build tension. What went wrong and what is the fix? A: Pushing away fails to build skin; pull the dough toward yourself to create a tight outer skin.
+  14. T6 WORKED Q: You have a fermented dough mass on the counter. What are the two successive actions to prepare it for the basket? A: First, round the dough on the counter for initial tension. Second, pull the dough toward yourself for the final tight outer skin.
+  15. T6 WORKED Q: A shaped loaf is resting on the counter and visibly spreading outward. What action or correction is needed? A: The shaping was too slack; tighten the outer skin by pulling the dough toward yourself again.
+  16. T7 FACT [Banneton coating] Q: What substance should you dust the wicker basket with to prevent sticking? A: Rice flour.
+  17. T7 FACT [Seam placement] Q: How should you position the shaped dough inside the basket? A: Place it upside down with the seam facing up.
+  18. T7 FACT [Sticking fault] Q: What causes the dough to tear upon inversion from the basket? A: An unfloured basket.
+  19. T7 WHY Q: Why does dusting the wicker basket thoroughly with rice flour prevent dough from sticking? A: Rice flour contains no gluten, creating a non-adhesive barrier between the wet dough and the porous wicker.
+  20. T8 FACT [Refrigerator placement] Q: At what exact temperature should the refrigerator be set for retardation? A: Four degrees Celsius.
+  21. T8 FACT [Retardation duration] Q: How long should the dough rest in the refrigerator overnight? A: Twelve to twenty four hours.
+  22. T8 FACT [Over-proofed sign] Q: What signs indicate the dough became over-proofed in the cold? A: The dough smells overly acidic and collapses when inverted.
+  23. T8 WHEN Q: The shaped dough is in a floured basket and needs an overnight rest to develop flavor and slow yeast activity; what process is this? A: Cold retardation, because placing the dough in a four degree Celsius environment slows yeast while developing flavor.
+  24. T8 TRAP Q: A baker places shaped dough in a refrigerator set to twelve degrees Celsius for twenty hours. What went wrong and what is the fix? A: The temperature was too high; lower the refrigerator setting to four degrees Celsius to prevent over-proofing.
+  25. T8 WORKED Q: Shaped dough is placed in a four degree Celsius refrigerator at eight in the evening. When is the earliest and latest acceptable time to remove it? A: Earliest is eight in the morning; latest is eight in the evening of the next day.
+  26. T8 WORKED Q: After eighteen hours in the refrigerator, the dough smells heavily like vinegar and collapses upon inversion. What is the diagnosis and correction? A: The dough is over-proofed; reduce the retardation duration next time to stay within twelve to twenty four hours.
+
+WHAT CODE CHANGED
+size: Hours rounded from 25 to 30.
+links: Sourdough starter biology: "Salt ratio calculation" is used and was taught nowhere, so this topic now teaches it first.
+links: Bulk fermentation: "Temperature effect on yeast" is used and was taught nowhere, so this topic now teaches it first.

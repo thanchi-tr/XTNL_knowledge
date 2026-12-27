@@ -1,0 +1,243 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "Where should the guitar pick sit between your fingers for a relaxed grip?",
+          "a": "Place it between the flat pad of your thumb and the outer side of your curled index finger."
+        },
+        {
+          "q": "Where should your strumming forearm contact the guitar body?",
+          "a": "Rest it gently over the upper curve of the lower bout edge so the elbow hinges freely."
+        },
+        {
+          "q": "How many millimeters of pick tip should stick out past your gripping fingers?",
+          "a": "Three to four millimeters."
+        },
+        {
+          "q": "What physical movement creates the brush of the pick across the strings during strumming?",
+          "a": "A relaxed rotational turn of the forearm and wrist flick, not a rigid full-arm motion."
+        },
+        {
+          "q": "What causes the pick to twist in your fingers and slip into the soundhole during play?",
+          "a": "Pinching the pick too close to its pointed tip."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "Your right shoulder and biceps tighten up after two minutes of practice, making your rhythm choppy. What adjustment should you make?",
+          "a": "Drop your arm onto the lower bout edge and generate the motion solely by rotating the forearm and flicking the wrist."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A player holds 1 mm of the pick tip exposed and clamps their thumb and forefinger tightly so the pick will not shift. What error occurred?",
+          "a": "Gripping too close to the point with rigid tension causes the pick to twist and slip. Expose three to four millimeters between your thumb pad and curled index with a loose wrist."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You pick up a flatpick to set your arm and hand posture from scratch. What sequential alignments do you establish?",
+          "a": "First, seat the pick between your thumb pad and the side of your curled index finger, exposing 3 to 4 mm. Next, place your forearm over the front lower bout edge. Finally, loosen your wrist and initiate motion through a gentle forearm rotation."
+        },
+        {
+          "kind": "WORKED",
+          "q": "The pick catches roughly on strings because your whole arm pumps from the shoulder. How do you re-establish correct mechanics?",
+          "a": "Rest your forearm firmly on the lower bout edge to anchor the elbow. Relax your shoulder muscles completely, and strum across the strings using only a slight forearm rotation combined with a loose wrist flick."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "What starting speed and meter should you dial into your metronome for rhythm training?",
+          "a": "Seventy beats per minute in four-four time."
+        },
+        {
+          "q": "How do you align pick strokes with an audible metronome click?",
+          "a": "Strike downward across the strings at the exact instant the audible click sounds."
+        },
+        {
+          "q": "How should your foot move to keep time with the metronome beat?",
+          "a": "Tap your toe down precisely on each click and lift it back up between clicks."
+        },
+        {
+          "q": "What audio effect confirms your guitar downstroke is perfectly synchronized with the metronome?",
+          "a": "The sound of your pick striking the strings completely masks the metronome click."
+        },
+        {
+          "q": "What physical tension causes a player to strike strings consistently ahead of the click?",
+          "a": "Tense contraction in the shoulder muscles."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You find your strumming speed drifts unpredictably during transitions between measures. What practice action should you take?",
+          "a": "Turn on a metronome at 70 bpm in four-four and lock your downward pick strikes to the clicks."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A player attempts to align with a 70 bpm metronome, but their pick strikes land consistently 30 milliseconds before each click while their shoulders hunch. What is the fault and correction?",
+          "a": "The player is rushing the beat due to shoulder contraction. Consciously drop and relax the shoulder muscles, tap the toe on the click, and allow the strike to mask the pulse."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You want to achieve a phase-locked strum over a four-beat measure at 70 bpm. Step by step, how do you execute it?",
+          "a": "Set the metronome to 70 bpm in four-four. Tap your foot down on click one. Relax your shoulder, drop your pick across the strings precisely on each click so the pick sound masks the metronome, and raise your toe between clicks."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your guitar strike sounds slightly split, creating a double-click effect with the metronome. What exact correction do you apply?",
+          "a": "Identify whether your strike precedes or follows the click. Relax your shoulder and arm, tap your toe simultaneously with the pulse, and shift your downward pick arrival until the click is completely covered by the chord sound."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "How many degrees downward should the pick slant when slicing across strings from sixth to first?",
+          "a": "Five degrees."
+        },
+        {
+          "q": "Which direction should the pick angle, and which strings does it brush, on an upstroke?",
+          "a": "Angle slightly upward, brushing from the first string toward the third or fourth string."
+        },
+        {
+          "q": "What must your hand do immediately after crossing the outermost string in either direction?",
+          "a": "Follow through past the outer string without abruptly braking or stopping the hand."
+        },
+        {
+          "q": "How should the volume of an upstroke compare to the downstroke that came before it?",
+          "a": "Their sound pressure levels should match evenly."
+        },
+        {
+          "q": "Why does a pick snag or stall against the strings during an upstroke?",
+          "a": "It is held flat at a perpendicular ninety-degree angle to the strings."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "Your strumming sounds weak and uneven because the upward motion sounds like a faint, hesitant scrape. What mechanic fixes this?",
+          "a": "Angle the pick slightly upward, brush strings one through four, and swing completely through to match the downstroke volume."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A player holds the pick perpendicular at a 90-degree angle to the soundboard to maximize contact, but the pick catches and halts on the first string during an upstroke. What is wrong?",
+          "a": "Holding the pick flat at 90 degrees snags strings. Tilt the pick slightly upward on the upstroke and follow through past the strings."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Execute one balanced downstroke followed by one upstroke across the strings with proper pick angles.",
+          "a": "Tilt the pick downward 5 degrees and swing down across all six strings, following through past the first string. Then, angle the pick slightly upward, sweep up across strings one through four matching the downstroke volume, and follow through past the fourth string."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your downstroke rings loudly across all six strings, but your upstroke catches on the second string and sounds muted. How do you resolve this?",
+          "a": "Stop holding the pick at 90 degrees. Tilt the tip upward so it slices across strings one to four without snagging, match the pressure of the downstroke, and allow your hand to follow through."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "What musical symbols represent downstrokes and upstrokes in strumming notation?",
+          "a": "Downstrokes are marked with a bracket symbol and upstrokes with a V symbol."
+        },
+        {
+          "q": "What syllables do you speak aloud to count quarter and eighth note subdivisions in a measure?",
+          "a": "Speak numbers on the downstrokes and the syllable 'and' on the upstrokes."
+        },
+        {
+          "q": "How is each quarter note pulse divided to create straight eighth notes?",
+          "a": "Split into two equal intervals of identical time duration."
+        },
+        {
+          "q": "Which specific strokes are omitted in the standard down-down-up-up-down pattern?",
+          "a": "The upstroke on beat one and the downstroke on beat three."
+        },
+        {
+          "q": "What describes rhythmic groove stability in eighth-note strumming?",
+          "a": "Maintaining constant tempo without expanding or contracting any eighth note duration."
+        },
+        {
+          "q": "What rhythm error happens when an upstroke is played too early, close to the preceding downbeat?",
+          "a": "The eighth note duration shrinks, producing a jerky, uneven swing rhythm."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A sheet displays bracket and V symbols over counts 1, 2, and, and, 4, and. What strumming routine do you execute?",
+          "a": "Strum down on 1, down on 2, up on the and of 2, up on the and of 3, and down on 4, keeping eighths equal."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A student counts '1 and 2 and 3 and 4 and', but plays the upstroke on the 'and' of beat 2 right after beat 2, turning straight eighths into a swing bounce. What is the error?",
+          "a": "Rushing the upbeat by shortening the interval. Divide the beat into two strictly equal halves so the upbeat lands exactly midway between beats 2 and 3."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You need to count and strum a full 4/4 measure of the down-down-up-up-down pattern. Detail every beat, stroke, and motion.",
+          "a": "On beat 1, strum down and miss up on 'and'. On beat 2, strum down and strum up on 'and'. On beat 3, miss down and strum up on 'and'. On beat 4, strum down and strum up on 'and'. Maintain equal spacing between all counts and subdivisions."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your hand is stopping on beat three, breaking the continuous flow of the measure. How do you correct your hand motion?",
+          "a": "Keep your strumming hand moving down and up continuously. Swing down past the strings on beat 3 without striking them, then catch the upward stroke on the 'and' of 3 to preserve steady eighth-note division."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "How do fretting fingers mute unplayed strings adjacent to a chord shape?",
+          "a": "Rest the flesh on the side of a fretting finger lightly against the string to deaden vibration."
+        },
+        {
+          "q": "How does the fretting-hand thumb mute the sixth string during open C or D chords?",
+          "a": "Drape the thumb over the top edge of the neck so it rests against the sixth string without pressing to the fret."
+        },
+        {
+          "q": "What sound indicates that an unplayed string is properly muted when plucked alone?",
+          "a": "A dry, percussive thud devoid of any musical pitch."
+        },
+        {
+          "q": "What characterizes clean strum isolation across all six guitar strings?",
+          "a": "Only intended chord tones ring out clearly, while unwanted strings remain completely silent."
+        },
+        {
+          "q": "Why does a muted string produce a high ringing harmonic overtone instead of a dead thud?",
+          "a": "The muting finger is resting directly over the metal fretwire."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You want to strum a wide, energetic rhythm across all six strings on a C major chord without sounding a discordant low E. What should you do?",
+          "a": "Drape your fretting thumb lightly over the neck to touch the low E string, deadening its sound."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To mute the low E string on a chord, a guitarist touches the string directly on top of the fifth fretwire, but an audible chime rings on every strum. What went wrong?",
+          "a": "Resting a finger directly over the fretwire produces a natural harmonic overtone. Move the finger away from the fretwire into the space between frets to produce a dead thud."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Set up a clean, full-strum open C major chord where the low E string is eliminated and all five other strings ring true.",
+          "a": "Fret the C chord notes. Drape your thumb lightly onto the sixth string between frets, or touch its edge with the tip of your third finger. Pluck the sixth string to verify a dry thud, then sweep all six strings to confirm only chord tones sound."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You test an open D chord and pluck the fifth and sixth strings, but the fifth string sounds a faint, muddy note. How do you isolate the problem and fix it?",
+          "a": "Your muting finger is not applying sufficient contact. Lean the side of your fretting finger or draped thumb firmly enough against the fifth string to completely stop vibration, then re-pluck to verify a pitchless thud."
+        }
+      ]
+    }
+  ]
+}

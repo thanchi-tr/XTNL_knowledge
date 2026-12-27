@@ -1,0 +1,260 @@
+{
+ "ok": true,
+ "raw": {
+  "topics": [
+   {
+    "id": "T1",
+    "itemCards": [
+     {
+      "q": "What physical sensation indicates a subacromial space pinch during arm elevation past 90 degrees?",
+      "a": "Sharp anterior shoulder pain.",
+      "tag": "Subacromial pinch sensation"
+     },
+     {
+      "q": "Where is supraspinatus tendon tenderness typically located after swimming laps?",
+      "a": "A dull ache along the anterior-lateral acromion edge.",
+      "tag": "Supraspinatus ache location"
+     },
+     {
+      "q": "What immediate action must be taken upon feeling sudden sharp catches of shoulder pain during recovery?",
+      "a": "Stop swimming strokes immediately.",
+      "tag": "Shoulder catch response"
+     },
+     {
+      "q": "What duration of post-swim burning ache in the rotator cuff confirms a shoulder strain?",
+      "a": "A burning ache persisting longer than two hours.",
+      "tag": "Rotator cuff duration"
+     }
+    ],
+    "extraCards": [
+     {
+      "kind": "WHEN",
+      "q": "An athlete finishes a workout without acute pain, but two hours later feels an anterior-lateral acromial ache; what occurred?",
+      "a": "Supraspinatus tendon tenderness.",
+      "tag": "Delayed post-swim ache"
+     }
+    ]
+   },
+   {
+    "id": "T2",
+    "itemCards": [
+     {
+      "q": "What target range on a 1-to-10 scale should perceived exertion stay within during aerobic intervals?",
+      "a": "Between 4 and 6.",
+      "tag": "Target RPE range"
+     },
+     {
+      "q": "What proportion should the exhale have relative to the inhale while resting at the wall?",
+      "a": "Exhale twice as long as the inhale.",
+      "tag": "Wall resting ratio"
+     },
+     {
+      "q": "At what percentage of maximum heart rate should initial warmup lengths be swum?",
+      "a": "At 50 percent of maximum heart rate.",
+      "tag": "Warmup intensity target"
+     },
+     {
+      "q": "How many deep submerged exhales per minute should be performed until the pulse drops below 100?",
+      "a": "Five deep submerged exhales per minute.",
+      "tag": "Cooldown exhale count"
+     },
+     {
+      "q": "A swimmer begins panting within two laps without gaining speed; what is the cause and remedy?",
+      "a": "Aerobic pace drift caused by pacing too fast early; drop effort back down to an RPE between 4 and 6.",
+      "tag": "Early panting correction"
+     }
+    ],
+    "extraCards": [
+     {
+      "kind": "WHEN",
+      "q": "A swimmer wants to settle rapid breathing during a 30-second wall pause; what specific breathing rhythm should be applied?",
+      "a": "Inhale briefly through the mouth, then exhale twice as long as the inhale because the wall rest interval requires deliberate down-regulation.",
+      "tag": "Wall rest application"
+     },
+     {
+      "kind": "TRAP",
+      "q": "A swimmer with a maximum heart rate of 190 swims initial warmup laps at 135 bpm to loosen up. What is wrong?",
+      "a": "135 bpm is 71 percent of maximum heart rate. Warmup lengths must be swum at 50 percent of maximum heart rate, which for this swimmer is 95 bpm.",
+      "tag": "Warmup target error"
+     },
+     {
+      "kind": "WORKED",
+      "q": "A swimmer with a maximum heart rate of 180 warms up, swims at target RPE, and finishes with a 130 bpm pulse. Calculate the target warmup heart rate and the cooldown breathing procedure.",
+      "a": "Warmup at 50% max heart rate: 0.50 x 180 = 90 bpm. Swim at RPE 4 to 6. At cooldown with pulse 130 bpm, perform 5 deep submerged exhales per minute continuously until pulse drops below 100 bpm.",
+      "tag": "Full pacing session"
+     },
+     {
+      "kind": "WORKED",
+      "q": "At the wall on a 30-second interval, a swimmer inhales for 2 seconds. How many seconds must the exhale last, and what is the target RPE upon restarting?",
+      "a": "Exhale ratio is 2 to 1, so exhale for 4 seconds (2 x 2). Restart the next length maintaining an RPE between 4 and 6.",
+      "tag": "Interval breathing calculation"
+     }
+    ]
+   },
+   {
+    "id": "T3",
+    "itemCards": [
+     {
+      "q": "How should air be continuously expelled underwater through the nose?",
+      "a": "Discharge a steady stream of bubbles through the nose.",
+      "tag": "Nose bubble release"
+     },
+     {
+      "q": "For how long should continuous bubble release be maintained while face-down in the water?",
+      "a": "Smoothly throughout face submersion until the head starts rotation.",
+      "tag": "Continuous exhalation duration"
+     },
+     {
+      "q": "A swimmer surfaces gasping with an elevated heart rate; what is the mechanical cause and cure?",
+      "a": "Breath-holding underwater; cure by maintaining a steady, uninterrupted nasal exhalation until turning to breathe.",
+      "tag": "Surfacing gasp correction"
+     },
+     {
+      "q": "When precisely may the mouth inhale air during freestyle breathing rotation?",
+      "a": "Only when the mouth clears the water line completely.",
+      "tag": "Inhalation timing point"
+     }
+    ],
+    "extraCards": [
+     {
+      "kind": "WHEN",
+      "q": "A swimmer notices their chest feeling pressurized while gliding under the surface; what action must be initiated?",
+      "a": "Blow a steady stream of bubbles through the nose, because submersion requires uninterrupted nasal exhalation to prevent pressure buildup.",
+      "tag": "Chest pressure relief"
+     },
+     {
+      "kind": "TRAP",
+      "q": "A swimmer holds their breath across 20 metres, then violently clears all air right as their mouth reaches the surface to inhale. What is wrong?",
+      "a": "Holding breath and explosively clearing causes immediate gasping and spikes heart rate. The swimmer must discharge a continuous stream of nose bubbles throughout submersion, reserving the surface solely for inhalation.",
+      "tag": "Explosive clearing mistake"
+     },
+     {
+      "kind": "WORKED",
+      "q": "A swimmer completes a 12-second underwater segment before surfacing to breathe. Detail the exhalation and inhalation sequence across this interval.",
+      "a": "From 0 to 12 seconds, maintain a steady stream of bubbles discharged through the nose without holding breath. As the head rotates and the mouth completely clears the surface, inhale through the mouth, then immediately submerge and resume nasal bubbling.",
+      "tag": "Submerged breathing progression"
+     },
+     {
+      "kind": "WORKED",
+      "q": "A swimmer's face enters the water after taking a breath. What must occur immediately, and when does it stop?",
+      "a": "Discharge a steady stream of bubbles through the nose immediately upon face submersion. Continue this smooth stream without pausing until the head begins rotating to breathe.",
+      "tag": "Submerged phase duration"
+     }
+    ]
+   },
+   {
+    "id": "T4",
+    "itemCards": [
+     {
+      "q": "How should goggle straps be placed around the head to ensure a secure, leak-free seal?",
+      "a": "Fit flat around the head crown without twisting.",
+      "tag": "Goggle strap placement"
+     },
+     {
+      "q": "How should a swimmer enter the water safely from the pool deck?",
+      "a": "Enter via shallow end steps or slide smoothly feet-first from the pool edge.",
+      "tag": "Pool entry protocol"
+     },
+     {
+      "q": "Where must a swimmer position themselves relative to the lane line while swimming laps?",
+      "a": "Stay to the right-hand side of the lane black line.",
+      "tag": "Lane positioning rule"
+     },
+     {
+      "q": "What is the hand and arm configuration for an effective streamline position?",
+      "a": "Lock one hand over the other behind wrists with ears clamped between biceps.",
+      "tag": "Streamline arm lock"
+     },
+     {
+      "q": "What knee angle and foot position are set against the wall before pushing off underwater?",
+      "a": "Knees bent to 90 degrees with feet parallel.",
+      "tag": "Wall push stance"
+     },
+     {
+      "q": "A swimmer glides after pushing off the wall but suddenly slows down; what forearm position causes this and how is it fixed?",
+      "a": "Forearms drifting wider than the head creating frontal drag; fix by clamping ears tightly between biceps with locked hands.",
+      "tag": "Flared elbows correction"
+     }
+    ],
+    "extraCards": [
+     {
+      "kind": "WHEN",
+      "q": "A swimmer is crouched at the wall ready to glide across the first five metres underwater; what arm posture must they set before leaving the wall?",
+      "a": "Lock one hand over the other behind the wrists and clamp ears between biceps, because maximizing glide distance requires full frontal drag reduction.",
+      "tag": "Pre-glide arm setup"
+     },
+     {
+      "kind": "TRAP",
+      "q": "A swimmer pushes off the wall with knees at 90 degrees, but keeps their hands shoulder-width apart to steer during the glide. What is wrong?",
+      "a": "Keeping hands shoulder-width apart flares forearms wider than the head, creating heavy frontal drag that stops glide. One hand must lock over the other with biceps clamping ears.",
+      "tag": "Separated hands mistake"
+     },
+     {
+      "kind": "WORKED",
+      "q": "A swimmer enters the lane to push off. Detail the step-by-step procedure from entry through the end of the push-off glide.",
+      "a": "Enter feet-first from the edge. Position on the right side of the black line. Bend knees to 90 degrees with feet parallel against the wall. Lock one hand over the other behind the wrists, clamping ears between biceps. Push off underwater holding this streamline until momentum slows.",
+      "tag": "Entry to glide execution"
+     },
+     {
+      "kind": "WORKED",
+      "q": "A swimmer preparing at the wall has their feet staggered and knees bent to 120 degrees with elbows flared. What adjustments create the correct push-off stance?",
+      "a": "Align feet parallel against the wall, increase knee bend to exactly 90 degrees, lock one hand over the other behind the wrists, and clamp ears tightly between biceps.",
+      "tag": "Push-off realignment"
+     }
+    ]
+   },
+   {
+    "id": "T5",
+    "itemCards": [
+     {
+      "q": "From what joint is flutter kick initiated, and what is the state of the ankles?",
+      "a": "Initiate from the hips with loose, floppy ankles.",
+      "tag": "Flutter kick origin"
+     },
+     {
+      "q": "What is the maximum vertical range allowable for alternating foot travel during flutter kick?",
+      "a": "A 30 to 40 centimetre vertical envelope.",
+      "tag": "Kick vertical boundary"
+     },
+     {
+      "q": "A swimmer's hips sink deeply during flutter kick; what knee angle causes this and how is it corrected?",
+      "a": "Knees flexing past 45 degrees downward; fix by kicking from the hips with relatively straight legs within a 30 to 40 cm envelope.",
+      "tag": "Excessive knee bend"
+     },
+     {
+      "q": "What visual disturbance should heels create when flutter kicking at the surface?",
+      "a": "Heels breaking the surface creating small boils without loud splashing.",
+      "tag": "Surface boil visual"
+     }
+    ],
+    "extraCards": [
+     {
+      "kind": "WHEN",
+      "q": "A swimmer's kick is producing loud thashing and spraying water high into the air without moving forward; what should they adjust?",
+      "a": "Submerge the kick so heels merely break the surface to create small boils without splashing, because propulsion requires continuous water displacement.",
+      "tag": "Noisy kick adjustment"
+     },
+     {
+      "kind": "TRAP",
+      "q": "A swimmer kicks by bending knees to 60 degrees and driving downward with rigid, dorsiflexed ankles to push water backward. What is wrong?",
+      "a": "Bending knees past 45 degrees causes bicycle kicking drag, and rigid ankles kill propulsion. The kick must initiate from the hips within a 30 to 40 cm envelope with loose, floppy ankles.",
+      "tag": "Rigid ankle kick"
+     },
+     {
+      "kind": "WORKED",
+      "q": "A swimmer glides off the wall and initiates flutter kicking. Step through the joint mechanics, vertical boundaries, and surface markers required.",
+      "a": "Initiate alternating leg movement directly from the hips. Relax ankles so they remain floppy. Restrict vertical foot amplitude to a 30 to 40 centimetre envelope, keeping knee bend under 45 degrees. Allow heels to barely break the surface, forming small boils rather than loud splashes.",
+      "tag": "Full kick sequence"
+     },
+     {
+      "kind": "WORKED",
+      "q": "A swimmer measures their foot amplitude at 60 cm with 55 degrees knee flexion and stiff ankles. What specific adjustments bring the kick to standard?",
+      "a": "Narrow vertical foot travel to between 30 and 40 cm, reduce knee flexion to under 45 degrees by driving from hips, and loosen ankles into a floppy state.",
+      "tag": "Kick amplitude calibration"
+     }
+    ]
+   }
+  ]
+ },
+ "usd": 0.01354125
+}

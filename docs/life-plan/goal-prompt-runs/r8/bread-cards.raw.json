@@ -1,0 +1,116 @@
+{
+  "topics": [
+    {
+      "id": "T4",
+      "itemCards": [
+        {
+          "q": "What is the physical action performed on the salt once it is placed on the dough surface?",
+          "a": "Sprinkle the salt evenly over the top of the dough."
+        },
+        {
+          "q": "What liquid is added immediately after spreading the salt?",
+          "a": "Pour the reserved water over the salted dough to help dissolve the salt crystals."
+        },
+        {
+          "q": "How is the salt driven into the dough mass initially?",
+          "a": "Dimple the salt and water into the dough using your fingertips."
+        },
+        {
+          "q": "What hand movement ensures the salt is fully integrated throughout the dough?",
+          "a": "Pinch the dough repeatedly to distribute the salt evenly."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "In which specific situation should you apply the salt incorporation steps to the mixing bowl?",
+          "a": "Use this method right after the autolyse phase when the flour and water have rested and gluten has begun to form."
+        },
+        {
+          "kind": "TRAP",
+          "q": "What is wrong with this procedure: sprinkle salt on the dry flour before adding any water, then mix?",
+          "a": "Salt added directly to dry flour inhibits initial water absorption and gluten development. The correct way is to add salt after the flour and water autolyse."
+        },
+        {
+          "kind": "WORKED",
+          "q": "The dough has finished autolyse. Execute the complete salt incorporation method from start to finish.",
+          "a": "First, sprinkle salt over the dough. Second, pour the reserved water over it. Third, dimple the salt in with your fingertips. Fourth, pinch the dough to distribute evenly."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have sprinkled the salt and poured the reserved water, and now your fingers are pressing into the mass. What is the single right next action?",
+          "a": "Pinch the dough repeatedly to ensure the salt is distributed evenly throughout the mass."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "What must be done to your hand before touching the wet dough to prevent sticking?",
+          "a": "Wet your hand thoroughly with water."
+        },
+        {
+          "q": "Where should your hand be positioned inside the bowl to begin a fold?",
+          "a": "Reach under the edge of the dough."
+        },
+        {
+          "q": "In what direction is the dough moved once your hand is underneath?",
+          "a": "Pull the dough upward firmly without tearing."
+        },
+        {
+          "q": "What is done with the portion of dough that was just pulled upward?",
+          "a": "Fold it over the center of the dough mass."
+        },
+        {
+          "q": "How is the bowl prepared for the next stretch and fold movement?",
+          "a": "Rotate the bowl ninety degrees before repeating the process."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When should you execute a stretch and fold sequence during dough preparation?",
+          "a": "Use this method at regular intervals during bulk fermentation to build dough strength and trap air."
+        },
+        {
+          "kind": "TRAP",
+          "q": "What is wrong with this action: dry your hand completely with a towel, reach under the dough, pull up, and fold?",
+          "a": "A dry hand will stick to the wet dough and tear it. The correct action is to wet your hand first so it slides smoothly."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You need to build gluten strength. Execute the complete stretch and fold technique step by step.",
+          "a": "First, wet your hand. Second, reach under the dough edge. Third, pull the dough upward. Fourth, fold it over the center. Fifth, rotate the bowl ninety degrees."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have wetted your hand, reached under the dough edge, and pulled the dough upward. What is the single right next action?",
+          "a": "Fold the pulled dough over the center of the mass."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "What visual metric involving container space indicates that bulk fermentation is progressing?",
+          "a": "The percentage increase in the overall dough volume."
+        },
+        {
+          "q": "What visual feature appearing on the top surface shows active gas production?",
+          "a": "Small surface bubbles indicating fermentation activity."
+        },
+        {
+          "q": "What physical movement test checks the internal airy structure of the fermenting dough?",
+          "a": "Jiggle the container to observe the wobble and consistency of the dough."
+        },
+        {
+          "q": "What sensory characteristic evaluated through the nose reveals the maturity of the dough?",
+          "a": "The aroma profile transitioning from raw flour to pleasant fermentation smells."
+        }
+      ],
+      "extraCards": []
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: bake a good sourdough loaf at home
+What I already know: I cook but have never baked bread
+>>>
+<<<
+Milestone 1: Build a vigorous starter and mix initial dough.
+T1 Sourdough starter culture: (1) Wild yeast colony (2) Starter hydration ratio (3) Peak activity indicator
+T2 Flour and water hydration: (1) Flour protein content (2) Water temperature calculation (3) Flour and water weighting (4) Hydration calculation meaning (5) Hydration measurement error
+T3 Dough incorporation: (1) Autolyse rest phase (2) Starter incorporation technique (3) Salt integration method (4) Incorporation success sign (5) Incorporation failure sign
+T4 Gluten development: (1) Stretch and fold procedure (2) Interval timing schedule (3) Windowpane test execution (4) Gluten strength meaning (5) Gluten development failure
+Practice: Mix a small batch of flour, water, and starter using gram weights and perform two stretch and fold cycles using household flour and water.
+Test: Prepare an active starter feeding schedule and mix a flour-water-starter blend with proper hydration and gluten development steps.
+Milestone 2: Ferment, shape, retard, and score the loaf.
+T5 Bulk fermentation: (1) Ambient temperature control (2) Fermentation progress monitoring (3) Jiggle test execution (4) Fermentation completion meaning (5) Over-fermentation indicator
+T6 Dough shaping: (1) Pre-shaping round creation (2) Final shaping tension technique (3) Banneton placement method (4) Shaping tightness meaning (5) Shaping failure sign
+T7 Cold retardation: (1) Refrigerator temperature setting (2) Retardation timing window (3) Flavor development action (4) Retardation success sign (5) Retardation failure sign
+T8 Bread scoring: (1) Lame blade angle setup (2) Execution slash stroke (3) Expansion vent function (4) Scoring depth meaning (5) Scoring error indicator
+Practice: Shape a mock dough batch, place it in a lined bowl, refrigerate overnight, and practice scoring technique on a chilled surface using standard flour and water.
+Test: Execute bulk fermentation monitoring, final shaping, overnight cold retardation, and precise bread scoring on a prepared dough round.
+Milestone 3: Bake, steam, and evaluate the final loaf.
+T9 Oven spring and steam: (1) Dutch oven preheating procedure (2) Steam injection method (3) Lid removal timing (4) Oven spring meaning (5) Steam failure symptom
+T10 Crust browning: (1) Baking temperature adjustment (2) Maillard reaction milestone (3) Internal temperature target (4) Browning completion meaning (5) Browning failure sign
+T11 Bread crumb evaluation: (1) Cooling rest period (2) Slice cross section inspection (3) Open crumb assessment (4) Crumb quality meaning (5) Gummy crumb defect
+Practice: Bake a complete sourdough loaf from scratch using your active starter, utilizing a preheated Dutch oven, steaming, cooling, and slicing to inspect crumb structure, repeating three times.
+Test: Bake a single sourdough loaf from scratch using your active starter and perform a complete structural and crumb evaluation across multiple center slices.
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a short name learned as one item (Present tense of avere, Cosine of an angle), and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.

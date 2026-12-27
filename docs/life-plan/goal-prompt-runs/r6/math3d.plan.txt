@@ -1,0 +1,117 @@
+GOAL master 3d math for making games
+LEVEL High school algebra, rusty. I can write simple code.
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Maths and science",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Must write working physics and movement code.",
+ "mustDo": [
+  "Calculate vector lengths and dot and cross products",
+  "Transform points using matrices and quaternions",
+  "Compute collisions between basic geometric shapes",
+  "Implement projection and camera view matrices",
+  "Apply linear algebra to solve game movement problems"
+ ],
+ "assumed": [
+  "Focus on game engine vector and matrix math",
+  "Use standard Cartesian coordinate systems",
+  "Assume use of a common programming language for implementation"
+ ],
+ "finishTask": "Write a complete 3D collision resolution and camera projection simulation from scratch using raw vector and matrix math",
+ "finishPass": "8 of 10 math test problems and code checks; within five percent of the correct floating point value or visual intersection",
+ "sizeHours": 120
+}
+TIME {"weeks":20,"verdict":"FITS","hoursNeeded":null}
+STAGES (2)
+S1 [60 h] Calculate vector lengths, dot products, and cross products for movement | uses none
+S2 [60 h] Write a complete 3D collision resolution and camera projection simulation from scratch | uses S1 Vector lengths, dot products, and cross products
+
+STAGE 1 budget {"milestones":4,"hours":15,"practice":6,"topics":5,"methods":2} skipped High school algebra / Simple code writing
+
+M1 [15 h, 35 cards] Calculate vector components and magnitudes for directional movement | builds on nothing
+  T1 Cartesian coordinate systems (TERM, 1.5 h, 6 cards): Origin point / X axis / Y axis / Z axis / Right hand rule | needs none
+  T2 Position vectors (TERM, 1.5 h, 5 cards): Component form / Coordinate tuple / Vector dimension / Zero vector | needs T1 Origin point
+  T3 Displacement vectors (METHOD, 2 h, 8 cards): Start point coordinates / End point coordinates / Coordinate subtraction / Displacement vector result | needs T2 Component form
+  T4 Vector magnitude (METHOD, 2 h, 8 cards): Component squaring / Component sum / Square root extraction / Vector length result | needs T2 Component form
+  T5 Vector normalization (METHOD, 2 h, 8 cards): Magnitude retrieval / Scalar division / Unit vector result / Unit length verification | needs T4 Vector length result
+  PRACTICE 6 h: Compute the magnitude and normalized unit vector for randomly generated 3D coordinate pairs using self-written code, repeating this ten times. CHECK: Verify that the computed unit vector length equals exactly one using the Pythagorean theorem.
+  TEST: Calculate displacement vectors, magnitudes, and normalized directions between twenty pairs of random 3D game entity coordinates using code. PASS: 19 of 20 normalized direction vectors; the magnitude equals exactly one within zero point zero one percent
+
+M2 [15 h, 36 cards] Apply vector addition and scalar multiplication for object positioning | builds on T2 Position vectors, T5 Vector normalization
+  T6 Vector addition (METHOD, 2 h, 8 cards): First vector components / Second vector components / Component-wise addition / Resultant vector | needs T2 Component form
+  T7 Vector subtraction (METHOD, 2 h, 7 cards): Minuend components / Subtrahend components / Component-wise subtraction | needs T2 Component form
+  T8 Scalar multiplication (METHOD, 2 h, 8 cards): Vector components / Scalar value / Component scaling / Scaled vector result | needs T2 Component form
+  T9 Velocity vectors (TERM, 1 h, 5 cards): Speed scalar / Direction unit vector / Velocity composition / Frame time scaling | needs T5 Unit vector result; T8 Scaled vector result
+  T10 Linear interpolation (METHOD, 2 h, 8 cards): Start position / End position / Interpolation factor / Blended position result | needs T6 Resultant vector; T8 Scaled vector result
+  PRACTICE 6 h: Simulate frame-based movement by scaling velocity vectors and adding them to current positions using custom code, repeating this ten times. CHECK: Verify that the final position matches manual arithmetic calculation of start position plus scaled velocity.
+  TEST: Compute twenty stepped positions for moving game objects using vector addition, subtraction, scalar multiplication, and linear interpolation. PASS: 19 of 20 interpolated position vectors; each component matches manual calculation within zero point zero one percent
+
+M3 [15 h, 40 cards] Compute dot products and angles for field of view checks | builds on T2 Position vectors, T5 Vector normalization
+  T11 Dot product calculation (METHOD, 2 h, 8 cards): X component product / Y component product / Z component product / Scalar sum result | needs T2 Component form
+  T12 Angle between vectors (METHOD, 2 h, 8 cards): First vector normalization / Second vector normalization / Dot product evaluation / Inverse cosine extraction | needs T5 Unit vector result; T11 Scalar sum result
+  T13 Vector projection (METHOD, 2 h, 8 cards): Target vector / Axis vector normalization / Dot product calculation / Projected vector result | needs T5 Unit vector result; T11 Scalar sum result
+  T14 Vector rejection (METHOD, 1.5 h, 8 cards): Original vector / Projected vector / Vector subtraction / Perpendicular vector result | needs T13 Projected vector result
+  T15 Field of view check (METHOD, 1.5 h, 8 cards): Forward look vector / Target direction vector / Dot product threshold / Visibility boolean result | needs T5 Unit vector result; T11 Scalar sum result
+  PRACTICE 6 h: Determine whether randomly placed target points fall within a forward cone using dot products and self-written code, repeating this ten times. CHECK: Verify that the calculated angle matches the trigonometric arc-cosine of the dot product.
+  TEST: Evaluate twenty visibility checks and vector projections for game characters against target positions using code. PASS: 19 of 20 visibility determination results; each boolean result matches trigonometric angle threshold within zero point one degrees
+
+M4 [15 h, 23 cards] Calculate cross products and surface normals for game movement | builds on T2 Position vectors, T5 Vector normalization
+  T16 Cross product calculation (METHOD, 3 h, 7 cards): X component expansion / Y component expansion / Z component expansion | needs T2 Component form
+  T17 Surface normals (METHOD, 3 h, 8 cards): First edge vector / Second edge vector / Cross product calculation / Normal normalization | needs T5 Unit vector result
+  T18 Directional movement (METHOD, 3 h, 8 cards): Surface normal retrieval / Movement direction input / Cross product alignment / Sliding vector output | needs T17 Normal normalization
+  PRACTICE 6 h: Compute surface normals and sliding movement vectors for triangles using custom code, repeating this ten times. CHECK: Verify that the computed surface normal yields a dot product of zero with both input triangle edge vectors.
+  TEST: Produce a complete script that calculates surface normals from triangle vertices and computes sliding movement vectors for twenty game entities. PASS: 19 of 20 sliding movement output vectors; each output vector is orthogonal to the surface normal within zero point zero one percent
+
+CARD SPREAD 1.74
+
+CARDS for M3 (40 of 40 planned)
+  1. T11 FACT [X component product] Q: How is the X component product found during a dot product calculation? A: Multiply the X coordinate of the first vector by the X coordinate of the second vector.
+  2. T11 FACT [Y component product] Q: How is the Y component product found during a dot product calculation? A: Multiply the Y coordinate of the first vector by the Y coordinate of the second vector.
+  3. T11 FACT [Z component product] Q: How is the Z component product found during a dot product calculation? A: Multiply the Z coordinate of the first vector by the Z coordinate of the second vector.
+  4. T11 FACT [Scalar sum result] Q: How is the scalar sum result obtained in a dot product calculation? A: Add the X, Y, and Z component products together into a single number.
+  5. T11 WHEN Q: When do you need to calculate the dot product of two game entity direction vectors? A: Use dot product calculation to measure how closely aligned two directions are, because it outputs a single scalar value indicating directional similarity.
+  6. T11 TRAP Q: To dot vectors [1, 2, 3] and [4, 5, 6], I multiplied X to get 4, Y to get 10, and Z to get 18, then subtracted them to get -4. What is wrong? A: You subtracted the products instead of adding them. The correct sum is 4 plus 10 plus 18, which equals 32.
+  7. T11 WORKED Q: What is the dot product of vector [2, 3, 4] and vector [1, -2, 5]? A: Multiply X to get 2. Multiply Y to get -6. Multiply Z to get 20. Sum them up to get 16.
+  8. T11 WORKED Q: What is the dot product of vector [0, 5, -1] and vector [3, 2, 4]? A: Multiply X to get 0. Multiply Y to get 10. Multiply Z to get -4. Sum them up to get 6.
+  9. T12 FACT [First vector normalization] Q: How is the first vector normalized before finding the angle between vectors? A: Divide each component of the first vector by its length to make its length equal to one.
+  10. T12 FACT [Second vector normalization] Q: How is the second vector normalized before finding the angle between vectors? A: Divide each component of the second vector by its length to make its length equal to one.
+  11. T12 FACT [Dot product evaluation] Q: How is the dot product evaluated when finding the angle between vectors? A: Multiply the corresponding components of the two normalized vectors and add the products together.
+  12. T12 FACT [Inverse cosine extraction] Q: How is the inverse cosine extraction performed to find the angle between vectors? A: Apply the arccosine function to the dot product result to output the angle in radians or degrees.
+  13. T12 WHEN Q: When do you need to find the exact angle between two character facing directions in a game? A: Use angle between vectors to compute the precise angular difference, because inverse cosine extracts the exact angle from normalized dot products.
+  14. T12 TRAP Q: To find the angle between vectors, I took their dot product of 2.5 and applied inverse cosine. What is wrong? A: A dot product cannot exceed 1.0 for normalized vectors. You must normalize both vectors first so the dot product falls between -1 and 1.
+  15. T12 WORKED Q: Two normalized vectors have a dot product of zero point five. What is the angle between them? A: Evaluate the dot product which is zero point five. Extract the inverse cosine of zero point five to get sixty degrees.
+  16. T12 WORKED Q: Two normalized vectors have a dot product of zero. What is the angle between them? A: Evaluate the dot product which is zero. Extract the inverse cosine of zero to get ninety degrees.
+  17. T13 FACT [Target vector] Q: What role does the target vector play in vector projection? A: It represents the position or vector that will have its shadow cast onto another axis vector.
+  18. T13 FACT [Axis vector normalization] Q: How is the axis vector normalized during vector projection? A: Divide the axis vector by its length so it becomes a unit vector of length one.
+  19. T13 FACT [Dot product calculation] Q: How is the dot product calculated during vector projection? A: Multiply the target vector by the normalized axis vector to find the scalar magnitude of the projection.
+  20. T13 FACT [Projected vector result] Q: How is the projected vector result formed? A: Multiply the scalar dot product result by the normalized axis vector to produce the final parallel vector.
+  21. T13 WHEN Q: When do you need to find how far a character has moved along a specific wall direction? A: Use vector projection to find the parallel component, because multiplying the normalized axis by the dot product yields the exact projected vector.
+  22. T13 TRAP Q: To project target [3, 4, 0] onto axis [1, 0, 0], I normalized the axis to [1, 0, 0], got a dot product of 3, and multiplied the target by 3 to get [9, 12, 0]. What is wrong? A: You multiplied the target vector instead of the normalized axis vector. The correct projected vector is 3 times [1, 0, 0], which is [3, 0, 0].
+  23. T13 WORKED Q: Project target vector [4, 3, 0] onto normalized axis vector [1, 0, 0]. What is the projected vector? A: Identify target [4, 3, 0]. Axis is already normalized as [1, 0, 0]. Calculate dot product to get 4. Multiply axis by 4 to get [4, 0, 0].
+  24. T13 WORKED Q: Project target vector [0, 5, 0] onto normalized axis vector [0, 1, 0]. What is the projected vector? A: Identify target [0, 5, 0]. Axis is already normalized as [0, 1, 0]. Calculate dot product to get 5. Multiply axis by 5 to get [0, 5, 0].
+  25. T14 FACT [Original vector] Q: What role does the original vector play in vector rejection? A: It provides the starting vector from which the parallel projected component will be removed.
+  26. T14 FACT [Projected vector] Q: What role does the projected vector play in vector rejection? A: It represents the parallel component that gets subtracted away from the original vector.
+  27. T14 FACT [Vector subtraction] Q: How is vector subtraction performed in vector rejection? A: Subtract each component of the projected vector from the corresponding component of the original vector.
+  28. T14 FACT [Perpendicular vector result] Q: What is the perpendicular vector result of vector rejection? A: The remaining vector after subtraction, which sits at a right angle to the projection axis.
+  29. T14 WHEN Q: When do you need to isolate the sliding movement of a character perpendicular to a wall normal? A: Use vector rejection to find the perpendicular slide vector, because subtracting the projection from the original vector leaves the remainder.
+  30. T14 TRAP Q: For original [5, 5, 0] and projected [3, 0, 0], I added them to get [8, 5, 0] as the rejection. What is wrong? A: You added the vectors instead of subtracting them. The correct rejection is original minus projected, which is [5, 5, 0] minus [3, 0, 0], yielding [2, 5, 0].
+  31. T14 WORKED Q: Find the vector rejection given original vector [4, 5, 0] and projected vector [4, 0, 0]. A: Identify original [4, 5, 0] and projected [4, 0, 0]. Subtract projected components from original to get [0, 5, 0] as the perpendicular result.
+  32. T14 WORKED Q: Find the vector rejection given original vector [3, 7, 2] and projected vector [1, 2, 0]. A: Identify original [3, 7, 2] and projected [1, 2, 0]. Subtract X to get 2, Y to get 5, Z to get 2, yielding [2, 5, 2].
+  33. T15 FACT [Forward look vector] Q: What role does the forward look vector play in a field of view check? A: It defines the central direction that the game character is currently facing.
+  34. T15 FACT [Target direction vector] Q: What role does the target direction vector play in a field of view check? A: It points from the game character toward the position of the target object being checked.
+  35. T15 FACT [Dot product threshold] Q: How is the dot product threshold set up for a field of view check? A: Precompute the cosine of half the field of view angle to act as the minimum allowed dot product value.
+  36. T15 FACT [Visibility boolean result] Q: How is the visibility boolean result determined in a field of view check? A: Return true if the dot product of the normalized vectors is greater than or equal to the threshold, otherwise false.
+  37. T15 WHEN Q: When do you need to check if an enemy character can see the player within a cone of vision? A: Use field of view check to determine visibility, because comparing the dot product of normalized vectors against a cosine threshold returns a boolean.
+  38. T15 TRAP Q: For a forward vector [1, 0, 0] and target vector [0, 1, 0], their dot product is 0. With a threshold of zero point five, I returned true because zero is less than zero point five. What is wrong? A: A dot product must be greater than or equal to the threshold to be inside the view cone. Since zero is less than zero point five, the result is false.
+  39. T15 WORKED Q: Forward vector is [1, 0, 0], normalized target vector is [1, 0, 0], and threshold is zero point seven. Is the target visible? A: Calculate dot product of [1, 0, 0] and [1, 0, 0] to get 1. Compare 1 to threshold zero point seven. Since 1 is greater, return true.
+  40. T15 WORKED Q: Forward vector is [1, 0, 0], normalized target vector is [0, 1, 0], and threshold is zero point five. Is the target visible? A: Calculate dot product of [1, 0, 0] and [0, 1, 0] to get 0. Compare 0 to threshold zero point five. Since 0 is smaller, return false.
+
+WHAT CODE CHANGED
+ladder: "Resultant vector" is already in Vector addition; dropped from Vector subtraction.
+ladder: Linear interpolation: a prerequisite that is not taught above was dropped (t7: Resultant vector).
+ladder: Vector rejection: a prerequisite that is not taught above was dropped (t7: Resultant vector).
+ladder: "Perpendicular vector result" is already in Vector rejection; dropped from Cross product calculation.
+ladder: Surface normals: a prerequisite that is not taught above was dropped (t16: Perpendicular vector result).
+ladder: Directional movement: a prerequisite that is not taught above was dropped (t16: Perpendicular vector result).

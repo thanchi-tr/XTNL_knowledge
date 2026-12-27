@@ -1,0 +1,389 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Greet people and apply basic verb and pronunciation rules",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Formal and informal greetings",
+          "kind": "SET",
+          "items": [
+            {"name": "Buongiorno", "fact": "Good morning, used in formal daytime interactions."},
+            {"name": "Buon pomeriggio", "fact": "Good afternoon, used formally during midday hours."},
+            {"name": "Buonasera", "fact": "Good evening, used formally after sunset."},
+            {"name": "Ciao", "fact": "Hello or goodbye, used in informal situations."},
+            {"name": "Salve", "fact": "Hello, used as a neutral polite greeting."},
+            {"name": "Come sta?", "fact": "How are you, formal polite inquiry."},
+            {"name": "Come stai?", "fact": "How are you, informal friendly inquiry."},
+            {"name": "Piacere", "fact": "Nice to meet you, used upon first meeting."}
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Alphabet and pronunciation rules",
+          "kind": "METHOD",
+          "items": [
+            {"name": "La lettera c", "fact": "Pronounced as ch before e and i."},
+            {"name": "La lettera g", "fact": "Pronounced as j sound before e and i."},
+            {"name": "La lettera h", "fact": "Always completely silent at the start of words."}
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Subject pronouns",
+          "kind": "TERM",
+          "items": [
+            {"name": "io", "fact": "First person singular pronoun meaning I."},
+            {"name": "tu", "fact": "Second person singular informal pronoun meaning you."},
+            {"name": "lui / lei", "fact": "Third person singular pronouns meaning he and she."},
+            {"name": "noi", "fact": "First person plural pronoun meaning we."},
+            {"name": "voi", "fact": "Second person plural pronoun meaning you all."},
+            {"name": "loro", "fact": "Third person plural pronoun meaning they."}
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Present tense of essere",
+          "kind": "METHOD",
+          "items": [
+            {"name": "io sono", "fact": "First person singular of the verb to be."},
+            {"name": "tu sei", "fact": "Second person singular informal of the verb to be."},
+            {"name": "lui è", "fact": "Third person singular masculine of the verb to be."},
+            {"name": "noi siamo", "fact": "First person plural of the verb to be."},
+            {"name": "voi siete", "fact": "Second person plural of the verb to be."},
+            {"name": "loro sono", "fact": "Third person plural of the verb to be."}
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Present tense of avere",
+          "kind": "METHOD",
+          "items": [
+            {"name": "io ho", "fact": "First person singular of the verb to have."},
+            {"name": "tu hai", "fact": "Second person singular informal of the verb to have."},
+            {"name": "lui ha", "fact": "Third person singular masculine of the verb to have."},
+            {"name": "noi abbiamo", "fact": "First person plural of the verb to have."},
+            {"name": "voi avete", "fact": "Second person plural of the verb to have."},
+            {"name": "loro hanno", "fact": "Third person plural of the verb to have."}
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Speak and record greetings and verb conjugations aloud ten times using self-made notes.",
+        "check": "Verify pronunciation accuracy and correct verb endings against memorized rules."
+      },
+      "test": {
+        "task": "Greet a partner and conjugate basic verbs correctly in spoken form.",
+        "pass": {
+          "countWhat": "correct spoken greetings and verb forms",
+          "outOf": 10,
+          "needed": 9,
+          "eachWithin": "pronounced clearly without hesitation or grammatical error"
+        }
+      }
+    },
+    {
+      "name": "Count numbers and formulate basic polite requests and questions",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Numbers up to one hundred",
+          "kind": "SET",
+          "items": [
+            {"name": "uno", "fact": "Number one in Italian counting."},
+            {"name": "due", "fact": "Number two in Italian counting."},
+            {"name": "tre", "fact": "Number three in Italian counting."},
+            {"name": "quattro", "fact": "Number four in Italian counting."},
+            {"name": "cinque", "fact": "Number five in Italian counting."},
+            {"name": "sei", "fact": "Number six in Italian counting."},
+            {"name": "sette", "fact": "Number seven in Italian counting."},
+            {"name": "otto", "fact": "Number eight in Italian counting."},
+            {"name": "nove", "fact": "Number nine in Italian counting."},
+            {"name": "dieci", "fact": "Number ten in Italian counting."}
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Polite requests and formulas",
+          "kind": "METHOD",
+          "items": [
+            {"name": "Vorrei un caffè", "fact": "Pattern using conditional verb for polite ordering."},
+            {"name": "Per favore", "fact": "Standard polite formula meaning please."},
+            {"name": "Mi scusi", "fact": "Polite expression to capture attention or apologize."}
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Time of day expressions",
+          "kind": "SET",
+          "items": [
+            {"name": "mattina", "fact": "Morning period of the day."},
+            {"name": "pomeriggio", "fact": "Afternoon period of the day."},
+            {"name": "sera", "fact": "Evening period of the day."},
+            {"name": "notte", "fact": "Night period of the day."},
+            {"name": "mezzogiorno", "fact": "Midday or twelve in the afternoon."},
+            {"name": "mezzanotte", "fact": "Midnight or twelve at night."},
+            {"name": "ieri", "fact": "The day before today."},
+            {"name": "domani", "fact": "The day after today."}
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Interrogative pronouns",
+          "kind": "METHOD",
+          "items": [
+            {"name": "Chi è?", "fact": "Question pattern asking who someone is."},
+            {"name": "Che cosa è?", "fact": "Question pattern asking what an object is."},
+            {"name": "Dove è?", "fact": "Question pattern asking where something is located."},
+            {"name": "Quando è?", "fact": "Question pattern asking when an event occurs."}
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Prepositions of place",
+          "kind": "TERM",
+          "items": [
+            {"name": "in", "fact": "Preposition indicating location inside countries or cities."},
+            {"name": "a", "fact": "Preposition indicating location in specific towns."},
+            {"name": "da", "fact": "Preposition indicating origin or place of coming."},
+            {"name": "su", "fact": "Preposition indicating position on top of surfaces."}
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Speak and record numbers, time expressions, and polite requests aloud eight times.",
+        "check": "Check number pronunciation and polite phrasing against standard usage rules."
+      },
+      "test": {
+        "task": "Ask basic questions and state numbers and times aloud in simulated exchanges.",
+        "pass": {
+          "countWhat": "correctly formed questions and numbers",
+          "outOf": 8,
+          "needed": 7,
+          "eachWithin": "accurate pronunciation and appropriate contextual usage"
+        }
+      }
+    },
+    {
+      "name": "Execute courtesy formulas, affirmative responses, and name inquiries",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Courtesy formulas",
+          "kind": "SET",
+          "items": [
+            {"name": "Grazie", "fact": "Standard expression of gratitude meaning thank you."},
+            {"name": "Prego", "fact": "Polite response meaning you are welcome."},
+            {"name": "Mi scusi", "fact": "Formal apology for interrupting or bothering someone."},
+            {"name": "Scusa", "fact": "Informal apology between friends or peers."},
+            {"name": "Permesso", "fact": "Polite formula when passing by someone."},
+            {"name": "Buon appetito", "fact": "Polite wish before starting a meal."},
+            {"name": "Buon viaggio", "fact": "Polite wish for someone starting a trip."},
+            {"name": "Auguri", "fact": "Polite congratulatory formula for special occasions."}
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Affirmative responses",
+          "kind": "SET",
+          "items": [
+            {"name": "Sì", "fact": "Standard affirmative word meaning yes."},
+            {"name": "Certamente", "fact": "Strong affirmative response meaning certainly."},
+            {"name": "Sicuramente", "fact": "Affirmative response meaning surely or definitely."},
+            {"name": "Va bene", "fact": "Common affirmative agreement meaning alright."},
+            {"name": "D'accordo", "fact": "Agreement phrase meaning agreed."},
+            {"name": "Naturalmente", "fact": "Affirmative response meaning naturally."},
+            {"name": "Esatto", "fact": "Affirmative response meaning exact or correct."},
+            {"name": "Perfetto", "fact": "Enthusiastic affirmative response meaning perfect."}
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Parting phrases",
+          "kind": "SET",
+          "items": [
+            {"name": "Arrivederci", "fact": "Formal parting phrase meaning goodbye."},
+            {"name": "ArrivederLa", "fact": "Very formal parting phrase for distinguished people."},
+            {"name": "Ciao", "fact": "Informal parting word used with friends."},
+            {"name": "A presto", "fact": "Parting phrase meaning see you soon."},
+            {"name": "A domani", "fact": "Parting phrase meaning see you tomorrow."},
+            {"name": "Buona giornata", "fact": "Parting wish for a good day."},
+            {"name": "Buona serata", "fact": "Parting wish for a good evening."},
+            {"name": "Buonanotte", "fact": "Parting wish before going to sleep."}
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Saying your name",
+          "kind": "METHOD",
+          "items": [
+            {"name": "Mi chiamo Marco", "fact": "Standard reflexive pattern to state your name."},
+            {"name": "Io sono Anna", "fact": "Direct identification pattern using verb to be."},
+            {"name": "Il mio nome è Luca", "fact": "Formal possessive pattern to state your name."}
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Asking for names",
+          "kind": "METHOD",
+          "items": [
+            {"name": "Come ti chiami?", "fact": "Informal question pattern asking someone's name."},
+            {"name": "Come si chiama?", "fact": "Formal question pattern asking someone's name."},
+            {"name": "Qual è il tuo nome?", "fact": "Direct question pattern asking what your name is."}
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Speak and record self-introductions and courtesy formulas aloud ten times.",
+        "check": "Verify that name patterns and parting phrases match conversational context."
+      },
+      "test": {
+        "task": "Perform a greeting exchange stating names and parting ways.",
+        "pass": {
+          "countWhat": "successful polite exchanges",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "correct formula usage and clear pronunciation"
+        }
+      }
+    },
+    {
+      "name": "State origin, nationalities, age, and use titles of address",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Saying where you are from",
+          "kind": "METHOD",
+          "items": [
+            {"name": "Vengo da Roma", "fact": "Pattern expressing origin city using verb to come."},
+            {"name": "Sono di Milano", "fact": "Pattern expressing hometown using verb to be."},
+            {"name": "Abito a Firenze", "fact": "Pattern expressing current residence city."}
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Nationalities and countries",
+          "kind": "SET",
+          "items": [
+            {"name": "Italia", "fact": "Country name for Italy."},
+            {"name": "italiano", "fact": "Nationality adjective for an Italian man."},
+            {"name": "Inghilterra", "fact": "Country name for England."},
+            {"name": "inglese", "fact": "Nationality adjective for English people."},
+            {"name": "Francia", "fact": "Country name for France."},
+            {"name": "francese", "fact": "Nationality adjective for French people."},
+            {"name": "Spagna", "fact": "Country name for Spain."},
+            {"name": "spagnolo", "fact": "Nationality adjective for Spanish people."}
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Age and basic details",
+          "kind": "TERM",
+          "items": [
+            {"name": "Ho venti anni", "fact": "Grammar structure expressing age using verb to have."},
+            {"name": "Quanti anni hai?", "fact": "Interrogative structure asking someone's age."},
+            {"name": "Sono sposato", "fact": "Adjectival structure stating marital status."},
+            {"name": "Lavoro come", "fact": "Structure stating occupation details."}
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Basic polite expressions",
+          "kind": "METHOD",
+          "items": [
+            {"name": "Se permette", "fact": "Polite conversational pattern asking permission."},
+            {"name": "Non c'è di che", "fact": "Polite formula responding to thanks."},
+            {"name": "Si figuri", "fact": "Formal polite formula meaning think nothing of it."}
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Titles of address",
+          "kind": "SET",
+          "items": [
+            {"name": "Signore", "fact": "Title of address for an adult man."},
+            {"name": "Signora", "fact": "Title of address for a married woman."},
+            {"name": "Signorina", "fact": "Title of address for a young unmarried woman."},
+            {"name": "Dottore", "fact": "Professional title for someone with a degree."},
+            {"name": "Professore", "fact": "Title of address for a teacher or professor."},
+            {"name": "Avvocato", "fact": "Professional title for a lawyer."},
+            {"name": "Ingegnere", "fact": "Professional title for an engineer."},
+            {"name": "Padre", "fact": "Title of address for a priest."}
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Speak and record origin statements and titles of address aloud ten times.",
+        "check": "Check age structures and country matching against grammar rules."
+      },
+      "test": {
+        "task": "State origin, age, and address someone using appropriate titles aloud.",
+        "pass": {
+          "countWhat": "correctly stated personal details and titles",
+          "outOf": 6,
+          "needed": 5,
+          "eachWithin": "accurate grammar forms and clear speech delivery"
+        }
+      }
+    },
+    {
+      "name": "Handle social introductions, openers, and complete conversation closures",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Social introduction phrases",
+          "kind": "METHOD",
+          "items": [
+            {"name": "Le presento Marco", "fact": "Formal pattern used to introduce someone else."},
+            {"name": "Ti presento Anna", "fact": "Informal pattern used to introduce a friend."},
+            {"name": "Molto lieto", "fact": "Standard polite response when introduced to someone."}
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Conversational openers",
+          "kind": "METHOD",
+          "items": [
+            {"name": "Scusi il disturbo", "fact": "Opening pattern apologizing for interrupting a stranger."},
+            {"name": "Posso chiederle un'informazione?", "fact": "Polite opening pattern asking for help."},
+            {"name": "Bella giornata oggi", "fact": "Casual opening pattern commenting on weather."}
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Closing and farewells",
+          "kind": "SET",
+          "items": [
+            {"name": "È stato un piacere", "fact": "Farewell phrase meaning it was a pleasure."},
+            {"name": "Ci sentiamo presto", "fact": "Farewell phrase meaning we will talk soon."},
+            {"name": "Buon proseguimento", "fact": "Farewell wish for the rest of their day."},
+            {"name": "Alla prossima", "fact": "Casual farewell meaning until next time."},
+            {"name": "Buona serata", "fact": "Farewell wish for a good evening."},
+            {"name": "Buon rientro", "fact": "Farewell wish for a safe return home."},
+            {"name": "Addio", "fact": "Final dramatic farewell meaning goodbye forever."},
+            {"name": "Tanti saluti", "fact": "Farewell phrase meaning best regards to others."}
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform full everyday conversation introductions and farewells aloud ten times.",
+        "check": "Verify fluid transitions between openers, introductions, and final farewells."
+      },
+      "test": {
+        "task": "Hold a complete everyday greeting and introduction conversation on a real case.",
+        "pass": {
+          "countWhat": "successful complete conversation exchanges",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "flawless application of greetings, introductions, and farewells without pauses"
+        }
+      }
+    }
+  ]
+}

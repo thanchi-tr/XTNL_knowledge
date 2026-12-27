@@ -1,0 +1,201 @@
+{
+  "topics": [
+    {
+      "id": "T16 Interest expense and other income",
+      "itemCards": [
+        {
+          "q": "What is interest expense on an income statement?",
+          "a": "The cost of borrowing money on debt during the period."
+        },
+        {
+          "q": "What is interest income on an income statement?",
+          "a": "Earnings generated from cash holdings, loans made, or investments."
+        },
+        {
+          "q": "What is a gain on asset sale?",
+          "a": "The profit made when selling a long-term asset above its book value."
+        },
+        {
+          "q": "What are foreign exchange effects on earnings?",
+          "a": "Gains or losses caused by fluctuations in currency exchange rates."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why must interest expense be separated from operating expenses?",
+          "a": "To isolate the cost of financing from the core operational performance of the business."
+        }
+      ]
+    },
+    {
+      "id": "T17 Provision for income taxes",
+      "itemCards": [
+        {
+          "q": "Where is the pre-tax income subtotal located on the income statement?",
+          "a": "Directly above the provision for income taxes line."
+        },
+        {
+          "q": "What is the income tax expense line?",
+          "a": "The total estimated tax owed to governments based on pre-tax earnings."
+        },
+        {
+          "q": "How is the effective tax rate calculated from financial statements?",
+          "a": "Divide income tax expense by pre-tax income."
+        },
+        {
+          "q": "What does the effective tax rate represent?",
+          "a": "The actual percentage of pre-tax income paid in taxes."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When calculating the tax burden relative to earnings, which method fits?",
+          "a": "Divide income tax expense by pre-tax income to find the effective tax rate."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Income tax expense is 20 and revenue is 200. Pre-tax income is 100. The effective tax rate is 10 percent because 20 divided by 200 is 0.10. What is wrong?",
+          "a": "Tax is divided by revenue instead of pre-tax income. The correct rate is 20 divided by 100, which is 20 percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Pre-tax income is 400 and income tax expense is 100. What are the steps to record the effective tax rate?",
+          "a": "Locate pre-tax income of 400. Locate tax expense of 100. Divide 100 by 400. Record the effective tax rate as 25 percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Pre-tax income is 50 and income tax expense is 10. Walk through finding the effective tax rate.",
+          "a": "Locate pre-tax income of 50. Locate tax expense of 10. Divide 10 by 50. Record the effective tax rate as 20 percent."
+        }
+      ]
+    },
+    {
+      "id": "T18 Net income calculation",
+      "itemCards": [
+        {
+          "q": "What figure starts the bottom-line calculation sequence?",
+          "a": "Operating income."
+        },
+        {
+          "q": "How are interest and other income treated in net income calculations?",
+          "a": "Added to operating income."
+        },
+        {
+          "q": "How is interest expense treated in net income calculations?",
+          "a": "Subtracted from the running total."
+        },
+        {
+          "q": "How is the income tax provision treated in net income calculations?",
+          "a": "Subtracted from pre-tax income."
+        },
+        {
+          "q": "What is verified at the bottom line of the income statement?",
+          "a": "Net income."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When arriving at final profitability from operations, which method fits?",
+          "a": "Net income calculation: start with operating income, add other income, subtract interest and taxes to find the bottom line."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Operating income is 100, interest expense is 10, and taxes are 20. Net income is calculated as 100 plus 10 minus 20, equaling 90. What is wrong?",
+          "a": "Interest expense was added instead of subtracted. The correct calculation is 100 minus 10 minus 20, equaling 70."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Operating income is 200, interest income is 10, interest expense is 20, and taxes are 38. Walk through finding net income.",
+          "a": "Start with operating income of 200. Add 10 to get 210. Subtract 20 interest expense to get 190 pre-tax income. Subtract 38 taxes. Verify bottom-line net income is 152."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Operating income is 500, other income is 50, interest expense is 50, and taxes are 100. Walk through verifying bottom line net income.",
+          "a": "Start with operating income of 500. Add 50 other income to reach 550. Subtract 50 interest expense to reach 500 pre-tax income. Subtract 100 taxes. Verify bottom-line net income is 400."
+        }
+      ]
+    },
+    {
+      "id": "T19 Earnings per share computation",
+      "itemCards": [
+        {
+          "q": "What is the weighted average share formula?",
+          "a": "The sum of shares outstanding in each period weighted by the fraction of the period they were active."
+        },
+        {
+          "q": "What figure is located to represent net income available to common?",
+          "a": "Net income minus preferred dividends."
+        },
+        {
+          "q": "What figure is located for weighted average basic shares?",
+          "a": "The number of actual common shares outstanding weighted over the period."
+        },
+        {
+          "q": "How is basic earnings per share computed?",
+          "a": "Divide net income available to common by weighted average basic shares."
+        },
+        {
+          "q": "What figure is located for weighted average diluted shares?",
+          "a": "Basic shares plus all dilutive options, warrants, and convertible securities."
+        },
+        {
+          "q": "How is diluted earnings per share computed?",
+          "a": "Divide net income available to common by weighted average diluted shares."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When determining profit per share including potential share dilution, which method fits?",
+          "a": "Earnings per share computation: divide net income available to common by weighted average diluted shares."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Net income is 100 and basic shares are 50. Diluted shares are 100. Basic EPS is 100 divided by 100, equaling 1.00. What is wrong?",
+          "a": "Diluted shares were used instead of basic shares for the basic EPS calculation. Basic EPS is 100 divided by 50, equaling 2.00."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income available to common is 300, basic shares are 100, and diluted shares are 150. Walk through computing EPS.",
+          "a": "Locate net income of 300 and basic shares of 100. Divide 300 by 100 to get basic EPS of 3.00. Locate diluted shares of 150. Divide 300 by 150 to get diluted EPS of 2.00."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income available to common is 150, basic shares are 50, and diluted shares are 60. Walk through the EPS steps.",
+          "a": "Locate net income of 150 and basic shares of 50. Divide 150 by 50 for basic EPS of 3.00. Locate diluted shares of 60. Divide 150 by 60 for diluted EPS of 2.50."
+        }
+      ]
+    },
+    {
+      "id": "T20 Effective tax rate analysis",
+      "itemCards": [
+        {
+          "q": "What is the statutory tax rate?",
+          "a": "The legally mandated corporate income tax rate set by the government."
+        },
+        {
+          "q": "What are permanent tax differences?",
+          "a": "Revenue or expense items that are never taxable or tax-deductible by law."
+        },
+        {
+          "q": "What are temporary tax differences?",
+          "a": "Differences between financial accounting income and taxable income that reverse over time."
+        },
+        {
+          "q": "What is a valuation allowance impact on taxes?",
+          "a": "A reduction in deferred tax assets when it is more likely than not they will not be realized."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why does the effective tax rate differ from the statutory tax rate?",
+          "a": "Permanent and temporary differences, tax credits, and jurisdictional variations alter the actual tax paid."
+        }
+      ]
+    }
+  ]
+}

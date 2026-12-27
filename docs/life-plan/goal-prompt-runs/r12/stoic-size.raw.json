@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Humanities",
+  "family": "KNOW",
+  "executionWhy": "Understanding is demonstrated entirely through conceptual recall and analytical explanation.",
+  "execution": false,
+  "mustDo": [
+    "Outline the historical development of Stoicism from its early Greek origins to the late Roman imperial period",
+    "Explain the core tripartite division of Stoic philosophy into physics, logic, and ethics",
+    "Distinguish between what is within human control and what is external according to the dichotomy of control",
+    "Analyze the four cardinal virtues and how Stoics define virtue as the sole true good",
+    "Evaluate common ethical dilemmas and life scenarios using standard Stoic concepts such as preferred indifferents and cosmopolitanism"
+  ],
+  "assumed": [
+    "Focus is on classical Stoicism, with emphasis on Roman Stoic texts and core Greek doctrines",
+    "Study is aimed at theoretical and historical comprehension rather than clinical psychotherapy",
+    "All texts and source materials are studied in English translation"
+  ],
+  "finishTask": "Write comprehensive analytical responses to five unseen case studies and theoretical essay prompts covering the core branches and historical ideas of Stoic philosophy",
+  "finishPass": {
+    "countWhat": "case study and theoretical responses graded for accurate terminology and coherent philosophical reasoning",
+    "outOf": 5,
+    "needed": 4,
+    "eachWithin": "identifies the relevant Stoic concepts correctly without misrepresenting core doctrines like the dichotomy of control or virtue ethics"
+  },
+  "sizeHours": 60
+}

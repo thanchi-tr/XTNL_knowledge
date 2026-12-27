@@ -1,0 +1,171 @@
+{
+  "topics": [
+    {
+      "id": "T6 Aerobic Energy Systems",
+      "itemCards": [
+        {
+          "q": "What fuel source supplies the majority of energy when running at or below the aerobic threshold?",
+          "a": "Cellular oxidation of stored fats supplies the majority of energy."
+        },
+        {
+          "q": "What verbal benchmark confirms that a running pace remains strictly within the aerobic zone?",
+          "a": "Speaking full, unbroken sentences out loud without gasping for air."
+        },
+        {
+          "q": "What blood lactate concentration signifies crossing above the aerobic threshold?",
+          "a": "A concentration rising above 2.0 millimoles per litre."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why does keeping blood lactate under 2.0 mmol/L allow someone to run continuously for an hour?",
+          "a": "Fat oxidation spares limited glycogen stores and prevents metabolic byproducts from forcing premature muscle fatigue."
+        }
+      ]
+    },
+    {
+      "id": "T7 Rhythmic Breathing",
+      "itemCards": [
+        {
+          "q": "Across how many footstrikes should an inhalation and exhalation cycle be distributed for stable pacing?",
+          "a": "Inhale across three footstrikes and exhale across two footstrikes."
+        },
+        {
+          "q": "How should the torso move during proper belly breathing while running?",
+          "a": "The abdomen expands on inhalation while the upper ribcage and chest remain relaxed."
+        },
+        {
+          "q": "What physical motion indicates shallow chest breathing while running?",
+          "a": "Rapid, elevated expansion of the upper chest, indicating hyperventilation and poor gas exchange."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "Your shoulders feel tense, your chest is heaving, and side stitches start after two continuous kilometres. What action should you take?",
+          "a": "Switch to an odd-count belly breathing pattern, expanding the abdomen over three steps and emptying over two to relieve diaphragm tension."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A runner notices their breathing is labored and tries to fix it by rapidly pumping their upper chest on every footstrike. What is wrong, and what is the correction?",
+          "a": "Rapid upper-chest movement causes shallow hyperventilation and elevated tension. The runner must relax the upper chest and push the abdomen outward during a slower, three-step inhalation."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You step right, left, right, left, right. How do you map a 3:2 breathing cycle onto these five footstrikes?",
+          "a": "Inhale continuously across the first three footstrikes (right, left, right). Then exhale completely across the next two footstrikes (left, right). The cycle then alternates sides on the following step."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Midway through kilometre four, you feel breathless. How do you shift from a rapid 2:2 chest breath into a functional recovery pattern?",
+          "a": "Slow the breathing rate down across five steps: inhale deeply by extending the belly for three consecutive footstrikes, then exhale fully for two footstrikes."
+        }
+      ]
+    },
+    {
+      "id": "T8 Rate of Perceived Exertion",
+      "itemCards": [
+        {
+          "q": "What numerical range on a 10-point Borg scale corresponds to an easy, sustainable aerobic run?",
+          "a": "A rating of 4 to 5."
+        },
+        {
+          "q": "How large a gradual rise in heart rate at a steady pace indicates cardiovascular drift?",
+          "a": "An increase exceeding 10 beats per minute over baseline steady pace."
+        },
+        {
+          "q": "What metabolic shift is happening if a runner's Borg scale rating climbs to 7 during a continuous distance run?",
+          "a": "Premature anaerobic glycogen burning due to exceeding the aerobic threshold."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You run at an unvarying pace, but your baseline heart rate climbs from 145 to 158 bpm and breathing feels labored. What action should you take?",
+          "a": "Slow down immediately because a drift of over 10 beats per minute signals excessive cardiovascular strain."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A runner on an easy distance day aims for a Borg rating of 4, but feels strong at kilometre 3, pushes to a rating of 7, and decides to maintain it. What is wrong, and what is the correction?",
+          "a": "Rating 7 shifts metabolism into premature anaerobic glycogen burning, causing early exhaustion. The runner must reduce effort back to Borg 4 to 5 immediately."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your initial steady heart rate at kilometre one is 142 bpm. At kilometre four, it reads 155 bpm at the same pace. Assess your exertion and state the required action.",
+          "a": "155 minus 142 is 13 beats per minute. Because 13 exceeds the 10 bpm drift threshold, reduce running effort to bring exertion back within safe aerobic limits."
+        },
+        {
+          "kind": "WORKED",
+          "q": "At kilometre five of a long run, you assess your effort on the 10-point scale: you can only speak two words at a time and rate effort as 7. What is your assessment and immediate action?",
+          "a": "Rating 7 indicates an anaerobic overshoot. Immediately reduce running speed until sentences can be spoken and the perceived exertion drops to between 4 and 5."
+        }
+      ]
+    },
+    {
+      "id": "T9 Split Time Pacing",
+      "itemCards": [
+        {
+          "q": "How is a target split pace calculated from total planned time and distance?",
+          "a": "Divide planned total run time by total course distance."
+        },
+        {
+          "q": "How should course distance intervals be verified before running outdoors without a calibrated track?",
+          "a": "Map out precise one-kilometre milestones prior to departure using a satellite mapping tool."
+        },
+        {
+          "q": "What tool and metric track pacing consistency at every measured kilometre marker?",
+          "a": "A stopwatch recording elapsed split time."
+        },
+        {
+          "q": "When adjusting pace during a run, what mechanical element should be altered instead of cadence?",
+          "a": "Shorten or lengthen stride length and push-off force."
+        },
+        {
+          "q": "How much deceleration between consecutive kilometres indicates an excessively fast start?",
+          "a": "Slowing down by more than 30 seconds on successive kilometres."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You hit kilometre two 25 seconds faster than planned and notice your breathing rate spiking. What physical adjustment should you make?",
+          "a": "Reduce push-off force and shorten stride length while maintaining footstrike cadence to bring split times back to target."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To slow down after running a kilometre 20 seconds too fast, a runner deliberately cuts cadence from 170 steps per minute down to 145. What is wrong, and what is the correction?",
+          "a": "Dropping cadence causes overstriding and heavy joint impact. The runner must maintain their normal cadence and reduce speed by shortening stride length and push-off force."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You plan to run a 6 km course in 42 minutes flat. What is your required target kilometre split time?",
+          "a": "Divide total time by distance: 42 minutes divided by 6 kilometres equals 7 minutes per kilometre. The target split is 7:00 per kilometre."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your split for kilometre 1 is 6:10. Your split for kilometre 2 is 6:45. Diagnose the pacing error and state the adjustment.",
+          "a": "6:45 minus 6:10 is a 35-second deceleration. Because deceleration exceeds 30 seconds, early pace was too fast; immediately shorten stride to settle into an even, sustainable pace."
+        }
+      ]
+    },
+    {
+      "id": "T10 Progressive Overload and Volume",
+      "itemCards": [
+        {
+          "q": "What is the maximum permissible percentage increase for total running distance from one week to the next?",
+          "a": "Ten percent."
+        },
+        {
+          "q": "What minimum percentage of total weekly running distance must be completed at a conversational pace?",
+          "a": "Eighty percent."
+        },
+        {
+          "q": "By what percentage should total weekly mileage be reduced during a scheduled recovery week?",
+          "a": "Twenty-five percent."
+        }
+      ],
+      "extraCards": []
+    }
+  ]
+}

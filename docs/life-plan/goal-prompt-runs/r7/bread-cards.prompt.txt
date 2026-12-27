@@ -1,0 +1,24 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: bake a good sourdough loaf at home
+What I already know: I cook but have never baked bread
+Assumed: Use standard wheat flour and active sourdough starter / Bake using a domestic home oven and a cast iron pot
+Milestone: Build dough strength through folds and bulk fermentation
+Its test: Incorporate salt into autolysed dough and execute a complete stretch and fold sequence. Pass: 5 of 5 fold movements executed correctly; dough resists tearing and holds tension
+>>>
+The topics and their numbered items:
+<<<
+T4 Salt incorporation (METHOD): 1. Sprinkle salt over dough 2. Pour reserved water 3. Dimple salt into dough 4. Pinch to distribute evenly
+T5 Stretch and fold technique (METHOD): 1. Gluten network formation 2. Wet hand 3. Reach under dough edge 4. Pull dough upward 5. Fold over center 6. Rotate bowl ninety degrees
+T6 Bulk fermentation judgement (SET): 1. Yeast fermentation kinetics 2. Volume increase percentage 3. Surface bubbles 4. Jiggle consistency 5. Aroma profile
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content itself: for a formula, the formula in words; for a term, what it is, exactly enough to tell it from its neighbours; for a step, what is done to which figure or part. Never ask what is first, second or next, and never answer with only a name the question already gave.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works or matters) or WHEN (a situation, and which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a situation; the answer is the method that fits and why), one TRAP (a short piece of work with one mistake in it; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Do not write a card you are not sure is true: choose a safer question on the same item.

@@ -1,0 +1,198 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "What is the Italian word for student?",
+          "a": "studente [stoo-DEN-te]"
+        },
+        {
+          "q": "What is the Italian word for teacher?",
+          "a": "insegnante [in-sen-YAHN-te]"
+        },
+        {
+          "q": "What is the Italian word for doctor?",
+          "a": "medico [ME-di-co]"
+        },
+        {
+          "q": "What is the Italian word for lawyer?",
+          "a": "avvocato [ahv-vo-CAH-to]"
+        },
+        {
+          "q": "What is the Italian word for engineer?",
+          "a": "ingegnere [in-gen-YE-re]"
+        },
+        {
+          "q": "What is the Italian word for cook?",
+          "a": "cuoco [CWO-co]"
+        },
+        {
+          "q": "What is the Italian word for artist?",
+          "a": "artista [ar-TEES-ta]"
+        },
+        {
+          "q": "What is the Italian word for employee?",
+          "a": "impiegato [im-pyeh-GAH-to]"
+        },
+        {
+          "q": "What is the Italian word for merchant or shopkeeper?",
+          "a": "commerciante [com-mer-CHAHN-te]"
+        },
+        {
+          "q": "What is the Italian word for journalist?",
+          "a": "giornalista [jor-nah-LEES-ta]"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "What is the Italian word for father?",
+          "a": "padre [PAH-dre]"
+        },
+        {
+          "q": "What is the Italian word for mother?",
+          "a": "madre [MAH-dre]"
+        },
+        {
+          "q": "What is the Italian word for brother?",
+          "a": "fratello [fra-TEL-lo]"
+        },
+        {
+          "q": "What is the Italian word for sister?",
+          "a": "sorella [so-REL-la]"
+        },
+        {
+          "q": "What is the Italian word for son?",
+          "a": "figlio [FEE-lyo]"
+        },
+        {
+          "q": "What is the Italian word for daughter?",
+          "a": "figlia [FEE-lya]"
+        },
+        {
+          "q": "What is the Italian word for husband?",
+          "a": "marito [mah-REE-to]"
+        },
+        {
+          "q": "What is the Italian word for wife?",
+          "a": "moglie [MO-lye]"
+        },
+        {
+          "q": "What is the Italian word for grandfather?",
+          "a": "nonno [NON-no]"
+        },
+        {
+          "q": "What is the Italian word for grandmother?",
+          "a": "nonna [NON-na]"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "What is the masculine singular indefinite article used before consonant sounds?",
+          "a": "un"
+        },
+        {
+          "q": "What is the feminine singular indefinite article used before consonant sounds?",
+          "a": "una"
+        },
+        {
+          "q": "What is the feminine singular indefinite article used before vowel sounds?",
+          "a": "un'"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When introducing a female artist, which indefinite article fits?",
+          "a": "un'"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "What is the first step in the profession declaration pattern?",
+          "a": "Select indefinite article"
+        },
+        {
+          "q": "What is the second step in the profession declaration pattern?",
+          "a": "Add profession noun"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "How do you say 'I am a doctor' in Italian when speaking as a male?",
+          "a": "Sono un medico"
+        },
+        {
+          "kind": "SAY",
+          "q": "How do you say 'She is an engineer' in Italian?",
+          "a": "Lei è un'ingegnere"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the profession declaration for 'He is a student': Lui è ___ studente.",
+          "a": "un"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the profession declaration for 'You are a teacher' addressed to a woman: Tu sei ___ insegnante.",
+          "a": "un'"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "What is the first step in the family introduction construction?",
+          "a": "Select demonstrative or possessive introduction phrase"
+        },
+        {
+          "q": "What is the second step in the family introduction construction?",
+          "a": "Add definite article"
+        },
+        {
+          "q": "What is the third step in the family introduction construction?",
+          "a": "Select family member noun"
+        },
+        {
+          "q": "What is the fourth step in the family introduction construction?",
+          "a": "Add identifying detail"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "How do you say 'This is my mother' in Italian?",
+          "a": "Questa è mia madre"
+        },
+        {
+          "kind": "SAY",
+          "q": "How do you say 'Here is my brother' in Italian?",
+          "a": "Ecco mio fratello"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the family introduction for 'This is my sister': Questa è ___ sorella.",
+          "a": "mia"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the family introduction for 'Here is my father': Ecco ___ padre.",
+          "a": "mio"
+        }
+      ]
+    }
+  ]
+}

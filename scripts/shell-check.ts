@@ -143,9 +143,10 @@ eq("nav: the Places titles from the path (no ShellTitle swap): Visits, Check in,
   { eyebrow: "Places", title: "Edit visit" },
 ]);
 eq("nav: the Places fixtures page is in the dev strip, titled from the path", [DEV_STYLE_PAGES.find((p) => p.href === "/dev/style/places")?.label ?? null, titleFor("/dev/style/places").title], ["Places fixtures", "Places fixtures"]);
-eq("nav: Brain's sub-pages: Brain, Review, Write a card, Roadmap, Fields & Domains", sectionById("ideas").subs.map((s) => [s.label, s.href, s.also ?? []]), [
+eq("nav: Brain's sub-pages: Brain, Review, Goals, Write a card, Roadmap, Fields & Domains", sectionById("ideas").subs.map((s) => [s.label, s.href, s.also ?? []]), [
   ["Brain", "/library", []],
   ["Review", "/review", ["/workspace"]],
+  ["Goals", "/library/goals", []],
   ["Write a card", "/add", []],
   ["Roadmap", "/you/roadmap", []],
   ["Fields & Domains", "/structure", ["/taxonomy"]],
@@ -404,9 +405,9 @@ check(
   // Re-pinned for the check-in (D23): Body's strip has three tabs (This week, Exercise, Mind). Re-pinned for Places
   // (2026-11-01): its strip has two (Visits, Check in), so it shows.
   eq(
-    "phone strip: each section's tabs, from nav.ts (Brain 5, Tasks 4, Body 3, Places 2; all over one page, so all shown)",
+    "phone strip: each section's tabs, from nav.ts (Brain 6, Tasks 4, Body 3, Places 2; all over one page, so all shown)",
     SECTIONS.map((x) => [x.id, x.subs.length]),
-    [["ideas", 5], ["tasks", 4], ["body", 3], ["places", 2]]
+    [["ideas", 6], ["tasks", 4], ["body", 3], ["places", 2]]
   );
   check(`tabs at 344: the Brain strip (${widthAt(sectionById("ideas").subs.map((x) => x.label))} px at least) scrolls, so its cue matters`, widthAt(sectionById("ideas").subs.map((x) => x.label)) > 312);
 }

@@ -1,0 +1,133 @@
+{
+  "topics": [
+    {
+      "id": "T4",
+      "itemCards": [
+        {
+          "q": "What is the first physical action applied to the resting dough when incorporating salt?",
+          "a": "Sprinkle fine salt evenly over the resting dough surface."
+        },
+        {
+          "q": "What liquid is poured directly over the salt during the incorporation method?",
+          "a": "Pour the reserved water over the sprinkled salt."
+        },
+        {
+          "q": "How is the salt physically integrated into the mass of dough?",
+          "a": "Pinch the dough repeatedly to dissolve the salt into the structure."
+        },
+        {
+          "q": "What final action completes the salt incorporation process?",
+          "a": "Fold the edges of the dough toward the center."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When is the correct time during mixing to sprinkle fine salt and pour reserved water over the dough?",
+          "a": "Use the salt incorporation method right after the initial resting period following flour hydration."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A baker dumps coarse salt directly onto dry flour and immediately begins folding the edges without adding any water. What is wrong and what is the right version?",
+          "a": "Coarse salt will not dissolve properly without water and needs fine salt plus reserved water. The right version is to sprinkle fine salt and pour reserved water over the resting dough before pinching."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have resting dough ready for salt. You add fine salt and reserved water. What is the immediate next action to dissolve the salt?",
+          "a": "Pinch the dough repeatedly with your fingers until the salt and water are fully absorbed and dissolved."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have pinched the dough to dissolve the salt and water mixture. What is the final action to complete the incorporation process?",
+          "a": "Fold the outer edges of the dough firmly toward the center to enclose the mixture."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "How much dough is removed from the main mass to perform the gluten windowpane test?",
+          "a": "Pinch a walnut sized piece of dough."
+        },
+        {
+          "q": "How is the walnut sized piece of dough manipulated between the fingers?",
+          "a": "Gently stretch the dough piece between your fingers."
+        },
+        {
+          "q": "What visual feature is observed through the stretched dough membrane?",
+          "a": "Observe light passing through the thin membrane."
+        },
+        {
+          "q": "What specific structural check is performed at the edges of the stretched membrane?",
+          "a": "Check for tearing or ripping at the edges of the stretched area."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When should you test gluten development by checking if light passes through a stretched membrane?",
+          "a": "Use the gluten windowpane test near the end of bulk fermentation or kneading to verify structural strength."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A baker pulls a massive half pound chunk of dough and tears it apart rapidly to check for light. What is wrong and what is the right version?",
+          "a": "Using a massive chunk and pulling rapidly will tear any dough. The right version is to pinch a walnut sized piece and gently stretch it."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You need to check gluten strength. You pinch a walnut sized piece of dough. What is the next action to test the membrane?",
+          "a": "Gently stretch the dough piece between your fingers until a thin translucent membrane forms."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have gently stretched the walnut sized dough piece into a thin membrane. What are the final two checks to confirm gluten development?",
+          "a": "Observe if light passes through the membrane and check that the edges do not tear prematurely."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "Where is the dough placed to accurately monitor bulk fermentation timing and volume?",
+          "a": "Transfer the dough to a straight sided container."
+        },
+        {
+          "q": "What tool is used to record the starting position of the dough in the container?",
+          "a": "Measure the initial dough height using a ruler."
+        },
+        {
+          "q": "How often must stretch and fold sets be performed during the active phase of bulk fermentation?",
+          "a": "Perform stretch and fold sets every thirty minutes."
+        },
+        {
+          "q": "What specific physical metric signals the exact moment to stop bulk fermentation?",
+          "a": "Stop fermentation at a fifty percent volume increase."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When should you measure initial height and start performing stretch and fold sets every thirty minutes?",
+          "a": "Use the bulk fermentation timing method right after mixing the dough and transferring it to a straight sided container."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A baker uses a round mixing bowl, guesses the starting height without a ruler, and stops fermentation after a ten percent volume increase. What is wrong and what is the right version?",
+          "a": "Round bowls make measuring volume hard, guessing lacks precision, and ten percent is too short. The right version is to use a straight sided container, measure initial height with a ruler, and stop at a fifty percent volume increase."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have mixed your dough. You transfer it to a straight sided container and measure initial height with a ruler. What is the next recurring action?",
+          "a": "Perform stretch and fold sets every thirty minutes while monitoring the dough."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have completed your interval stretches in the straight sided container. How do you know when to finally stop the fermentation process?",
+          "a": "Stop fermentation when the dough height shows a fifty percent volume increase compared to the initial measurement."
+        }
+      ]
+    }
+  ]
+}

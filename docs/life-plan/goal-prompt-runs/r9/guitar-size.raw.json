@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Arts and music",
+  "family": "PERFORM",
+  "executionWhy": "Muscle memory and physical coordination are required to perform songs smoothly.",
+  "execution": true,
+  "mustDo": [
+    "Select ten acoustic songs with simple chord progressions",
+    "Practice smooth chord transitions at a steady tempo",
+    "Master basic strumming patterns for different rhythms",
+    "Coordinate singing melodies while maintaining guitar rhythm",
+    "Perform the full set of ten songs from start to finish"
+  ],
+  "assumed": [
+    "The three known chords are major open chords like G, C, and D",
+    "The songs require standard open tuning and basic major and minor chords",
+    "Friends will listen in an informal setting"
+  ],
+  "finishTask": "Play and sing all ten songs consecutively from memory for a listener",
+  "finishPass": {
+    "countWhat": "songs played and sung",
+    "outOf": 10,
+    "needed": 10,
+    "eachWithin": "performed without stopping and with steady rhythm and pitch"
+  },
+  "sizeHours": 40
+}

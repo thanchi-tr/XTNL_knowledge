@@ -1,0 +1,203 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Basic spatial reference points.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "Numbers representing direction and length.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 3,
+          "without": "magnitudes cannot be calculated without coordinate units."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "thinks": "Defining points as directional arrows from origin.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": 2,
+          "without": "points cannot be expressed in vector notation."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "thinks": "Shifting points in space using grid math.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 2,
+          "without": "movement direction lacks spatial axis orientation."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "thinks": "Resizing coordinate values by multiplying.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": 1,
+          "without": "scaling factors cannot use scalar values."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "Turning coordinates around an axis using angles.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": 1,
+          "without": "rotation math cannot be structured into a matrix setup."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "Combining multiple transformation steps together.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": 1,
+          "without": "combined transformations cannot process angle insertion."
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "thinks": "Applying matrices to 3D vectors via extra dimensions.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": 1,
+          "without": "base vectors cannot perform vector creation."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "Finding a vector orthogonal to two other vectors.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": 2,
+          "without": "vector components cannot use vector notation."
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "thinks": "Computing outward-facing vectors from triangle edges.",
+      "needs": [
+        {
+          "topic": "T9",
+          "item": 2,
+          "without": "surface orientation vectors cannot use a perpendicular result."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "thinks": "Multiplying matching components to find directional alignment.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": 1,
+          "without": "component values cannot use scalar values."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "thinks": "Calculating surface brightness based on light direction.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": 2,
+          "without": "alignment angles cannot use a scalar angle result."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "thinks": "Defining the direction the viewer is looking.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": 1,
+          "without": "view directions cannot perform vector creation."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "thinks": "Defining rectangular limits around objects.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 1,
+          "without": "spatial limits lack an origin point reference."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "thinks": "Defining spherical limits using center and radius.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 1,
+          "without": "sphere centers lack an origin point reference."
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "thinks": "Measuring spatial gap between two coordinate points.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 3,
+          "without": "spatial measurements lack coordinate units."
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "thinks": "Checking if bounding volumes intersect.",
+      "needs": [
+        {
+          "topic": "T15",
+          "item": 2,
+          "without": "collision checks lack radius distance data."
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "thinks": "Checking if numbers stay within safe boundaries.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 3,
+          "without": "bounds checks lack coordinate units context."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T6",
+      "item": "Trigonometric sine and cosine",
+      "fact": "Trigonometry functions calculate rotation angles and coordinate offsets."
+    }
+  ]
+}

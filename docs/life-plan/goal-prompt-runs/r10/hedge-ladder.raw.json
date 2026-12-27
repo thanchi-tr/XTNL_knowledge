@@ -1,0 +1,845 @@
+{
+  "skipped": [
+    "Shares and index funds"
+  ],
+  "milestones": [
+    {
+      "name": "Read corporate filings and verify basic accounting equations",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "SEC Form 10-K",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Business overview section",
+              "fact": "Described in item one, covers company operations and principal products"
+            },
+            {
+              "name": "Risk factors section",
+              "fact": "Discloses principal business risks, found in Item 1A"
+            },
+            {
+              "name": "Unresolved staff comments",
+              "fact": "Lists SEC staff inquiries awaiting corporate response in Item 1B"
+            },
+            {
+              "name": "Properties section",
+              "fact": "Details physical facilities and headquarters owned or leased in Item 2"
+            },
+            {
+              "name": "Legal proceedings section",
+              "fact": "Reports active pending lawsuits and regulatory actions in Item 3"
+            },
+            {
+              "name": "Market for registrant equity",
+              "fact": "Shows common stock trading markets and dividends in Item 5"
+            },
+            {
+              "name": "Management discussion and analysis",
+              "fact": "Provides financial review and operating results in Item 7"
+            },
+            {
+              "name": "Financial statements section",
+              "fact": "Contains audited balance sheets and income statements in Item 8"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Financial statement notes",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Accounting policies disclosure",
+              "fact": "Explains revenue recognition methods and inventory valuation rules"
+            },
+            {
+              "name": "Contingencies disclosure",
+              "fact": "Reports pending lawsuits and potential liabilities"
+            },
+            {
+              "name": "Segment reporting disclosure",
+              "fact": "Details financial performance by business segment or geographic region"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Accounting equation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Assets definition",
+              "fact": "Represents economic resources controlled by the entity"
+            },
+            {
+              "name": "Liabilities definition",
+              "fact": "Represents present obligations arising from past events"
+            },
+            {
+              "name": "Equity definition",
+              "fact": "Residual interest in assets after deducting liabilities"
+            },
+            {
+              "name": "Balancing equation check",
+              "fact": "Total assets must equal sum of liabilities and equity"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Current assets",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Cash and cash equivalents",
+              "fact": "Holds currency and short-term liquid investments maturing under ninety days"
+            },
+            {
+              "name": "Marketable securities",
+              "fact": "Includes short-term debt and equity investments held for trading"
+            },
+            {
+              "name": "Accounts receivable",
+              "fact": "Represents uncollected customer payments for delivered goods"
+            },
+            {
+              "name": "Inventories",
+              "fact": "Records raw materials and finished goods held for sale"
+            },
+            {
+              "name": "Prepaid expenses",
+              "fact": "Represents advance payments for goods or services received later"
+            },
+            {
+              "name": "Income taxes receivable",
+              "fact": "Captures tax refunds due from government authorities"
+            },
+            {
+              "name": "Restricted cash current",
+              "fact": "Holds funds segregated for specific contractual obligations within a year"
+            },
+            {
+              "name": "Other current assets",
+              "fact": "Includes miscellaneous short-term economic resources not fitting other categories"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Non-current assets classification",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Property plant and equipment",
+              "fact": "Includes tangible long-lived assets used in operations"
+            },
+            {
+              "name": "Intangible assets identification",
+              "fact": "Recognizes non-physical assets like patents and trademarks"
+            },
+            {
+              "name": "Goodwill measurement",
+              "fact": "Calculates excess purchase price over acquired net assets"
+            },
+            {
+              "name": "Classification test",
+              "fact": "Verifies assets provide economic benefits exceeding one operating cycle"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Extract sections from ten public company 10-K filings obtained from regulatory databases and verify balance sheet equation balance five times.",
+        "check": "Confirm that total assets equal the exact sum of liabilities and equity for every extracted financial statement."
+      },
+      "test": {
+        "task": "Examine public filing sections and verify accounting equations across multiple company reports.",
+        "pass": {
+          "countWhat": "verified balance sheet equations",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "assets equal liabilities plus equity exactly"
+        }
+      }
+    },
+    {
+      "name": "Analyze liabilities and calculate core operating expense components",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Current liabilities",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Accounts payable",
+              "fact": "Represents short-term obligations due to suppliers for goods"
+            },
+            {
+              "name": "Accrued expenses",
+              "fact": "Includes incurred operating costs not yet paid in cash"
+            },
+            {
+              "name": "Short-term borrowings",
+              "fact": "Covers debt obligations maturing within twelve months"
+            },
+            {
+              "name": "Current portion of long-term debt",
+              "fact": "Records long-term principal due within one year"
+            },
+            {
+              "name": "Income taxes payable",
+              "fact": "Captures unpaid corporate tax liabilities due presently"
+            },
+            {
+              "name": "Customer deposits",
+              "fact": "Holds prepayments received from customers for future delivery"
+            },
+            {
+              "name": "Unearned revenue",
+              "fact": "Records cash collected for services not yet performed"
+            },
+            {
+              "name": "Other current liabilities",
+              "fact": "Includes miscellaneous short-term obligations due shortly"
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Long-term debt",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Bonds payable",
+              "fact": "Represents formal debt securities issued to public investors"
+            },
+            {
+              "name": "Notes payable",
+              "fact": "Documents long-term loan agreements with financial institutions"
+            },
+            {
+              "name": "Covenants definition",
+              "fact": "Establishes financial restrictions imposed by lenders on borrowers"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Stockholders equity",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Common stock par value",
+              "fact": "Records nominal capital assigned to issued common shares"
+            },
+            {
+              "name": "Preferred stock par value",
+              "fact": "Records capital assigned to senior preference shares issued"
+            },
+            {
+              "name": "Additional paid-in capital",
+              "fact": "Captures share subscription proceeds exceeding par value"
+            },
+            {
+              "name": "Retained earnings",
+              "fact": "Accumulates net income retained rather than distributed as dividends"
+            },
+            {
+              "name": "Treasury stock",
+              "fact": "Measures company-repurchased shares reducing total equity"
+            },
+            {
+              "name": "Accumulated other comprehensive income",
+              "fact": "Tracks unrealized gains and losses from foreign currency or hedging"
+            },
+            {
+              "name": "Non-controlling interest",
+              "fact": "Represents minority shareholder equity in consolidated subsidiaries"
+            },
+            {
+              "name": "Subscribed capital unpaid",
+              "fact": "Records committed share capital awaiting cash receipt"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Cost of goods sold calculation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Beginning inventory input",
+              "fact": "Records physical inventory value at period start"
+            },
+            {
+              "name": "Purchases addition",
+              "fact": "Adds cost of inventory acquired during accounting period"
+            },
+            {
+              "name": "Ending inventory subtraction",
+              "fact": "Subtracts physical inventory value remaining at period end"
+            },
+            {
+              "name": "COGS formula execution",
+              "fact": "Calculates direct production costs associated with sold goods"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Operating expenses analysis",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Selling expenses categorization",
+              "fact": "Groups marketing and distribution costs incurred to generate sales"
+            },
+            {
+              "name": "General administrative costs",
+              "fact": "Captures overhead expenses supporting entire organization"
+            },
+            {
+              "name": "R and D expense tracking",
+              "fact": "Measures direct research and development expenditures"
+            },
+            {
+              "name": "Expense ratio calculation",
+              "fact": "Divides operating expenses by total revenue generated"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Calculate cost of goods sold and operating expenses from five company income statements using spreadsheet models built by hand.",
+        "check": "Verify that calculated expense totals match reported subtotals within one dollar."
+      },
+      "test": {
+        "task": "Compute operating expenses and cost of goods sold for multiple corporate income statements.",
+        "pass": {
+          "countWhat": "computed expense calculations",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "calculated figures match reported totals within one dollar"
+        }
+      }
+    },
+    {
+      "name": "Compute gross margins and operating cash flow metrics",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Gross profit",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Revenue input extraction",
+              "fact": "Pulls total net sales from income statement"
+            },
+            {
+              "name": "COGS input extraction",
+              "fact": "Pulls cost of goods sold from income statement"
+            },
+            {
+              "name": "Gross profit calculation",
+              "fact": "Subtracts COGS from net revenue"
+            },
+            {
+              "name": "Gross margin computation",
+              "fact": "Divides gross profit by net revenue as percentage"
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Operating income",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Gross profit baseline",
+              "fact": "Starts with calculated gross profit figure"
+            },
+            {
+              "name": "Operating expense subtraction",
+              "fact": "Subtracts total selling and administrative expenses"
+            },
+            {
+              "name": "Operating income derivation",
+              "fact": "Yields core earnings before interest and taxes"
+            },
+            {
+              "name": "Operating margin calculation",
+              "fact": "Divides operating income by total net sales"
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Earnings per share calculation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Net income extraction",
+              "fact": "Pulls net income available to common shareholders"
+            },
+            {
+              "name": "Preferred dividend adjustment",
+              "fact": "Subtracts preferred stock dividends from net income"
+            },
+            {
+              "name": "Weighted shares calculation",
+              "fact": "Computes average number of common shares outstanding"
+            },
+            {
+              "name": "Basic EPS computation",
+              "fact": "Divides adjusted net income by weighted shares"
+            }
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Operating cash flow",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Net income starting point",
+              "fact": "Begins cash flow statement with net income"
+            },
+            {
+              "name": "Non-cash adjustment addition",
+              "fact": "Adds back depreciation and amortization charges"
+            },
+            {
+              "name": "Working capital adjustment",
+              "fact": "Accounts for changes in current assets and liabilities"
+            },
+            {
+              "name": "Operating cash derivation",
+              "fact": "Totals net cash provided by operating activities"
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Investing cash flow",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Capital expenditures outflow",
+              "fact": "Records cash spent on property plant and equipment purchases"
+            },
+            {
+              "name": "Asset sale proceeds",
+              "fact": "Captures cash received from selling long-term operating assets"
+            },
+            {
+              "name": "Acquisition cash outflow",
+              "fact": "Measures cash paid to acquire other businesses or subsidiaries"
+            },
+            {
+              "name": "Investment purchase outflow",
+              "fact": "Records cash used to buy marketable securities or bonds"
+            },
+            {
+              "name": "Investment sale proceeds",
+              "fact": "Captures cash received from liquidating investment securities"
+            },
+            {
+              "name": "Loans made to others",
+              "fact": "Records cash advanced as loans to third parties"
+            },
+            {
+              "name": "Loan collection proceeds",
+              "fact": "Measures cash received from repayment of advanced loans"
+            },
+            {
+              "name": "Other investing activities",
+              "fact": "Captures miscellaneous cash flows from investing transactions"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Calculate gross profit margins, operating margins, and operating cash flows for five company financial reports using self-built spreadsheet models.",
+        "check": "Confirm that calculated margin percentages and cash flow sums reconcile with reported statement totals."
+      },
+      "test": {
+        "task": "Analyze operating profitability and cash flows across multiple company reports.",
+        "pass": {
+          "countWhat": "analyzed financial reports",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "margins and cash flows reconcile with reported figures within one percent"
+        }
+      }
+    },
+    {
+      "name": "Account for leases and impairment charges in statements",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Financing cash flow",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Debt issuance proceeds",
+              "fact": "Records cash raised through borrowing or bond offerings"
+            },
+            {
+              "name": "Debt repayment outflow",
+              "fact": "Measures cash paid to settle principal borrowings"
+            },
+            {
+              "name": "Dividend payment outflow",
+              "fact": "Captures cash distributed to equity shareholders"
+            },
+            {
+              "name": "Share repurchase cash outflow",
+              "fact": "Records cash used to buy back company stock"
+            },
+            {
+              "name": "Stock issuance proceeds",
+              "fact": "Captures cash received from issuing new equity shares"
+            },
+            {
+              "name": "Lease principal payments",
+              "fact": "Records cash paid toward finance or operating lease liabilities"
+            },
+            {
+              "name": "Contribution from non-controlling owners",
+              "fact": "Captures capital invested by minority subsidiary owners"
+            },
+            {
+              "name": "Other financing activities",
+              "fact": "Includes miscellaneous cash flows from financing transactions"
+            }
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Restructuring charges",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Employee severance costs",
+              "fact": "Reports termination payments made during workforce reductions"
+            },
+            {
+              "name": "Facility closure expenses",
+              "fact": "Measures costs of shutting down operating plants"
+            },
+            {
+              "name": "Contract termination penalties",
+              "fact": "Captures fees paid to break long-term agreements"
+            }
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Impairment charges",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Carrying value identification",
+              "fact": "Finds recorded asset value on balance sheet"
+            },
+            {
+              "name": "Fair value estimation",
+              "fact": "Calculates current market value of asset"
+            },
+            {
+              "name": "Impairment test execution",
+              "fact": "Compares carrying value to recoverable amount"
+            },
+            {
+              "name": "Charge recognition",
+              "fact": "Reduces asset value and records loss on income statement"
+            }
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Operating leases",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Lease liability measurement",
+              "fact": "Calculates present value of future lease payments"
+            },
+            {
+              "name": "Right-of-use asset valuation",
+              "fact": "Measures asset representing right to use leased item"
+            },
+            {
+              "name": "Balance sheet capitalization",
+              "fact": "Recognizes lease asset and liability on balance sheet"
+            },
+            {
+              "name": "Expense recognition",
+              "fact": "Records lease cost as operating expense over term"
+            }
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Contingent liabilities",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Probable loss condition",
+              "fact": "Requires accrual when loss is likely and measurable"
+            },
+            {
+              "name": "Possible loss disclosure",
+              "fact": "Mandates footnote explanation when loss is reasonably possible"
+            },
+            {
+              "name": "Remote loss omission",
+              "fact": "Excludes disclosure when probability of loss is minimal"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Adjust financial statements for operating leases, impairment charges, and restructuring events across five company filings.",
+        "check": "Verify that adjusted debt and asset figures correctly reflect capitalized lease obligations and impairment losses."
+      },
+      "test": {
+        "task": "Adjust financial statements for leases and special charges on multiple corporate cases.",
+        "pass": {
+          "countWhat": "adjusted statement cases",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "adjustments correctly reflect capitalized obligations and impairment losses"
+        }
+      }
+    },
+    {
+      "name": "Evaluate working capital and compute standard liquidity ratios",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Accounts receivable",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Gross receivable recording",
+              "fact": "Records billed sales awaiting customer payment"
+            },
+            {
+              "name": "Allowance for doubtful accounts",
+              "fact": "Estimates uncollectible accounts using historical rates"
+            },
+            {
+              "name": "Net realizable value calculation",
+              "fact": "Subtracts allowance from gross accounts receivable"
+            },
+            {
+              "name": "Bad debt expense recording",
+              "fact": "Charges estimated uncollectible amount to income statement"
+            }
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Inventory valuation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "FIFO cost flow assumption",
+              "fact": "Assumes earliest acquired inventory is sold first"
+            },
+            {
+              "name": "LIFO cost flow assumption",
+              "fact": "Assumes most recent acquired inventory is sold first"
+            },
+            {
+              "name": "Weighted average cost calculation",
+              "fact": "Computes average unit cost across available inventory"
+            },
+            {
+              "name": "Lower of cost and net realizable value",
+              "fact": "Adjusts inventory downward if market value drops below cost"
+            }
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Depreciation and amortization",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Depreciable base determination",
+              "fact": "Subtracts salvage value from original asset cost"
+            },
+            {
+              "name": "Useful life estimation",
+              "fact": "Defines expected operating period in years"
+            },
+            {
+              "name": "Straight-line calculation",
+              "fact": "Divides depreciable base evenly across useful life"
+            },
+            {
+              "name": "Accumulated depreciation tracking",
+              "fact": "Sums cumulative depreciation recorded to date"
+            }
+          ]
+        },
+        {
+          "id": "t24",
+          "name": "Current ratio",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Current assets sum",
+              "fact": "Totals cash receivables and inventory on balance sheet"
+            },
+            {
+              "name": "Current liabilities sum",
+              "fact": "Totals accounts payable and short-term debt"
+            },
+            {
+              "name": "Ratio computation",
+              "fact": "Divides total current assets by current liabilities"
+            },
+            {
+              "name": "Liquidity assessment",
+              "fact": "Interprets ratio above one as adequate short-term solvency"
+            }
+          ]
+        },
+        {
+          "id": "t25",
+          "name": "Quick ratio",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Liquid assets sum",
+              "fact": "Sums cash and marketable securities and receivables"
+            },
+            {
+              "name": "Inventory exclusion",
+              "fact": "Removes less liquid inventory from asset total"
+            },
+            {
+              "name": "Ratio computation",
+              "fact": "Divides liquid assets by current liabilities"
+            },
+            {
+              "name": "Acid-test interpretation",
+              "fact": "Evaluates immediate ability to cover short-term debts"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute current ratios, quick ratios, and inventory valuations for five company balance sheets using custom spreadsheet calculations.",
+        "check": "Confirm that liquidity ratios and inventory allowances reconcile correctly with underlying ledger accounts."
+      },
+      "test": {
+        "task": "Evaluate working capital liquidity and inventory valuations across multiple company reports.",
+        "pass": {
+          "countWhat": "evaluated company reports",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "ratios and valuations match underlying ledger accounts exactly"
+        }
+      }
+    },
+    {
+      "name": "Assess corporate financial health through complete financial statement adjustments",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t26",
+          "name": "Debt-to-equity ratio",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Total liabilities extraction",
+              "fact": "Pulls short and long-term debt obligations"
+            },
+            {
+              "name": "Total stockholders equity",
+              "fact": "Pulls total equity from balance sheet"
+            },
+            {
+              "name": "Ratio calculation",
+              "fact": "Divides total liabilities by stockholders equity"
+            },
+            {
+              "name": "Leverage evaluation",
+              "fact": "Interprets high ratio as elevated financial risk"
+            }
+          ]
+        },
+        {
+          "id": "t27",
+          "name": "Interest coverage ratio",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Operating income extraction",
+              "fact": "Pulls operating income before interest and taxes"
+            },
+            {
+              "name": "Interest expense extraction",
+              "fact": "Pulls total interest payments due on debt"
+            },
+            {
+              "name": "Ratio computation",
+              "fact": "Divides operating income by interest expense"
+            },
+            {
+              "name": "Solvency interpretation",
+              "fact": "Assesses capacity to service debt interest payments"
+            }
+          ]
+        },
+        {
+          "id": "t28",
+          "name": "Cash conversion cycle",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Days sales outstanding calculation",
+              "fact": "Computes average collection period for receivables"
+            },
+            {
+              "name": "Days inventory outstanding calculation",
+              "fact": "Computes average holding period for inventory"
+            },
+            {
+              "name": "Days payable outstanding calculation",
+              "fact": "Computes average payment period to suppliers"
+            },
+            {
+              "name": "Cycle computation",
+              "fact": "Sums DSO and DIO and subtracts DPO to find net cash days"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Evaluate corporate financial health by adjusting balance sheets, income statements, and cash flow statements for five real company cases.",
+        "check": "Verify that all leverage ratios, interest coverages, and cash conversion cycles are calculated without arithmetic error."
+      },
+      "test": {
+        "task": "Conduct a complete financial health evaluation and solvency decision on a real company case.",
+        "pass": {
+          "countWhat": "evaluated financial health components",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "all computed solvency metrics and cycle days are mathematically accurate"
+        }
+      }
+    }
+  ]
+}

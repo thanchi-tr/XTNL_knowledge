@@ -1,0 +1,27 @@
+GOAL run 10 km without stopping
+LEVEL I can jog for five minutes
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Health and body",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Physical endurance requires muscle adaptation and pacing, not just knowledge.",
+ "mustDo": [
+  "Select running shoes designed for distance training",
+  "Maintain a steady breathing rhythm while jogging",
+  "Increase continuous running duration by one minute each session",
+  "Regulate running speed to prevent early exhaustion",
+  "Cool down and stretch leg muscles after running"
+ ],
+ "assumed": [
+  "Training outdoors on flat paved surfaces",
+  "No pre-existing lower limb injuries"
+ ],
+ "finishTask": "Run ten kilometers continuously without stopping to walk.",
+ "finishPass": "10 of 10 kilometers run without stopping; completed at a continuous jogging pace without resting",
+ "sizeHours": 60
+}
+
+WHAT CODE CHANGED
+nothing

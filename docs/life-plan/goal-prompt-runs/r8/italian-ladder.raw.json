@@ -1,0 +1,417 @@
+{
+  "covers": [
+    "Subject pronouns",
+    "Formal and informal address",
+    "Regular are verbs",
+    "Regular ere verbs",
+    "Regular ire verbs",
+    "Common greetings",
+    "Farewell phrases",
+    "Courtesy expressions",
+    "Nationalities and origins",
+    "Professions and occupations",
+    "Family relationships",
+    "Numbers zero to twenty",
+    "Personal introduction sentence pattern",
+    "Asking someone else name",
+    "Expressing basic well-being",
+    "Clarifying misunderstood words",
+    "Making simple polite requests",
+    "Stating place of residence"
+  ],
+  "skipped": [
+    "Alphabet pronunciation rules",
+    "Basic greetings",
+    "Definite articles",
+    "Singular nouns"
+  ],
+  "milestones": [
+    {
+      "name": "Greet people and introduce yourself using basic subject pronouns",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Subject pronouns",
+          "kind": "TERM",
+          "items": [
+            "Io",
+            "Tu",
+            "Lui",
+            "Lei",
+            "Noi",
+            "Voi",
+            "Loro"
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Formal and informal address",
+          "kind": "TERM",
+          "items": [
+            "Tu usage rules",
+            "Lei usage rules",
+            "Capitalization of Lei"
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Common greetings",
+          "kind": "SET",
+          "items": [
+            "Buongiorno",
+            "Buon pomeriggio",
+            "Buonasera",
+            "Salve",
+            "Ciao",
+            "Benvenuto",
+            "Come va",
+            "Tutto bene"
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Personal introduction sentence pattern",
+          "kind": "METHOD",
+          "items": [
+            "Subject pronoun placement",
+            "Verb agreement",
+            "Name attachment",
+            "Direct address order"
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Expressing basic well-being",
+          "kind": "METHOD",
+          "items": [
+            "State current condition",
+            "Return the question",
+            "Acknowledge the reply"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write out ten introductory sentences using self-made fictional profiles, repeating the pattern five times each.",
+        "check": "Verify that every subject pronoun matches the verb form and the correct address level is used for the context."
+      },
+      "test": {
+        "task": "Produce a written greeting exchange and self-introduction for a new acquaintance.",
+        "pass": {
+          "countWhat": "sentences",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "the subject pronoun and verb form agree and the formality level matches the context"
+        }
+      }
+    },
+    {
+      "name": "State origins and nationalities using regular are verbs",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Regular are verbs",
+          "kind": "TERM",
+          "items": [
+            "Infinitive ending",
+            "Io conjugation",
+            "Tu conjugation",
+            "Lui and lei conjugation",
+            "Noi conjugation",
+            "Voi conjugation",
+            "Loro conjugation"
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Farewell phrases",
+          "kind": "SET",
+          "items": [
+            "Arrivederci",
+            "Arrivederla",
+            "Ciao",
+            "A presto",
+            "A domani",
+            "Buonanotte",
+            "Ci vediamo",
+            "Buona giornata"
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Nationalities and origins",
+          "kind": "SET",
+          "items": [
+            "Italiano",
+            "Inglese",
+            "Americano",
+            "Francese",
+            "Spagnolo",
+            "Tedesco",
+            "Canadese",
+            "Australiano"
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Stating place of residence",
+          "kind": "METHOD",
+          "items": [
+            "Choose correct verb",
+            "Add preposition",
+            "Attach city name"
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Asking someone else name",
+          "kind": "METHOD",
+          "items": [
+            "Formulate direct question",
+            "Select correct address level",
+            "Incorporate polite closing"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Conjugate five regular are verbs related to living and speaking, repeating the full paradigm ten times from memory.",
+        "check": "Confirm that all six endings for each verb match standard present tense rules."
+      },
+      "test": {
+        "task": "Write a dialogue exchange where two people exchange names, origins, and farewells.",
+        "pass": {
+          "countWhat": "dialogue turns",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "the verb endings match the subjects and origin adjectives agree in form"
+        }
+      }
+    },
+    {
+      "name": "Describe professions and family using regular ere verbs",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Regular ere verbs",
+          "kind": "TERM",
+          "items": [
+            "Infinitive ending",
+            "Io conjugation",
+            "Tu conjugation",
+            "Lui and lei conjugation",
+            "Noi conjugation",
+            "Voi conjugation",
+            "Loro conjugation"
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Courtesy expressions",
+          "kind": "SET",
+          "items": [
+            "Per favore",
+            "Grazie",
+            "Prego",
+            "Scusa",
+            "Scusi",
+            "Mi dispiace",
+            "Permesso",
+            "Buon appetito"
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Professions and occupations",
+          "kind": "SET",
+          "items": [
+            "Studente",
+            "Insegnante",
+            "Medico",
+            "Avvocato",
+            "Ingegnere",
+            "Cuoco",
+            "Artista",
+            "Commerciante"
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Family relationships",
+          "kind": "SET",
+          "items": [
+            "Madre",
+            "Padre",
+            "Fratello",
+            "Sorella",
+            "Figlio",
+            "Figlia",
+            "Marito",
+            "Moglie"
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Clarifying misunderstood words",
+          "kind": "METHOD",
+          "items": [
+            "Signal lack of understanding",
+            "Ask for repetition",
+            "Request slower speech"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write out ten sentences pairing family members and professions using regular ere verbs, repeating five times each.",
+        "check": "Verify that all verb endings and noun agreements are grammatically correct."
+      },
+      "test": {
+        "task": "Draft a short self-introduction mentioning personal profession and immediate family members.",
+        "pass": {
+          "countWhat": "sentences",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "ere verb forms and profession vocabulary are used without error"
+        }
+      }
+    },
+    {
+      "name": "Count and share personal details using regular ire verbs",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Regular ire verbs",
+          "kind": "TERM",
+          "items": [
+            "Infinitive ending",
+            "Io conjugation",
+            "Tu conjugation",
+            "Lui and lei conjugation",
+            "Noi conjugation",
+            "Voi conjugation",
+            "Loro conjugation"
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Numbers zero to twenty",
+          "kind": "SET",
+          "items": [
+            "Zero",
+            "Uno",
+            "Due",
+            "Tre",
+            "Quattro",
+            "Cinque",
+            "Sei",
+            "Sette",
+            "Otto",
+            "Nove",
+            "Dieci",
+            "Undici"
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Numbers eleven to twenty continuation",
+          "kind": "SET",
+          "items": [
+            "Dodici",
+            "Tredici",
+            "Quattordici",
+            "Quindici",
+            "Sedici",
+            "Diciassette",
+            "Diciotto",
+            "Diciannove",
+            "Venti"
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Making simple polite requests",
+          "kind": "METHOD",
+          "items": [
+            "Select polite modal structure",
+            "Attach infinitive verb",
+            "Append courtesy phrase"
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Stating age and counting items",
+          "kind": "METHOD",
+          "items": [
+            "Select auxiliary verb for age",
+            "Attach correct number",
+            "Match noun gender to number"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write out numbers zero to twenty in words and combine them with statements of age and quantity, repeating ten times.",
+        "check": "Check spelling of each number and verify auxiliary verb choice for age statements."
+      },
+      "test": {
+        "task": "Write a self-introduction paragraph including name, origin, profession, age, and a polite request.",
+        "pass": {
+          "countWhat": "statements",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "ire verbs, numbers, and request structures follow correct grammatical rules"
+        }
+      }
+    },
+    {
+      "name": "Execute a complete clear self-introduction and greeting interaction",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Connecting conversation turns",
+          "kind": "METHOD",
+          "items": [
+            "Link greeting to introduction",
+            "Transition from name to origin",
+            "Bridge statement to closing farewell"
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Managing conversational flow",
+          "kind": "METHOD",
+          "items": [
+            "Acknowledge partner input",
+            "Prompt for reciprocal details",
+            "Signal conversation end"
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Self-correction techniques",
+          "kind": "METHOD",
+          "items": [
+            "Identify grammatical mismatch",
+            "Apply immediate repair phrase",
+            "Restate corrected sentence"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Roleplay a full two-minute greeting and introduction script aloud, switching between formal and informal roles, repeating ten times.",
+        "check": "Ensure zero hesitation on verb endings, smooth transitions between topics, and immediate self-correction of any slip."
+      },
+      "test": {
+        "task": "Deliver a complete, unscripted introductory monologue and greeting exchange covering name, origin, profession, family, age, and farewell.",
+        "pass": {
+          "countWhat": "conversational components",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "all present tense verbs, pronouns, and polite forms are executed accurately without external reference"
+        }
+      }
+    }
+  ]
+}

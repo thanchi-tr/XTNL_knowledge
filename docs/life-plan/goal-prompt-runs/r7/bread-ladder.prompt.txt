@@ -1,0 +1,22 @@
+Plan one stage of my learning as exactly 3 milestones of 10 hours each.
+
+<<<
+Goal: bake a good sourdough loaf at home
+What I already know: I cook but have never baked bread
+This stage: bake a good sourdough loaf at home
+Assumed: Use standard wheat flour and active sourdough starter / Bake using a domestic home oven and a cast iron pot
+Left to later stages, do not teach here: none
+Final task: Bake a single artisan sourdough loaf from scratch
+>>>
+
+covers: first list the 9 to 12 topics a good course for this stage teaches, chosen for my goal, in learning order. Then place them all in the milestones. What I already know goes in skipped.
+
+Each milestone:
+- name: 4 to 10 words, a verb and what I can then produce or decide. The first starts from what I know. The last is this stage's own capability, done whole on a real case.
+- topicPlan and topics: Milestone 1: 3 topics, 1 or more of them METHOD. Milestone 2: 3 topics, 1 or more of them METHOD. Milestone 3: 2 topics, 1 or more of them METHOD. Write that count in topicPlan first, then exactly that many topics. The late milestones are as full as the early ones. Every topic is new: never a topic that repeats, combines, reviews or sums up earlier ones. In the last milestone the new topics are what the whole case still lacks (a harder case, an exception, a finishing technique). TERM is things to know. SET is items learned one by one (symbols, dates). METHOD is a procedure, calculation or judgement I carry out.
+- A topic's name is 1 to 5 words that an expert would search for and find one clear page about (Straight line depreciation, Barre chord). Never a whole field (Accounting), and never Basics, Introduction or Overview.
+- items: what the topic teaches, in the order I learn it, each a thing with one right answer: a named term, formula, form, step or movement. A formula is named as itself (Current ratio), a step by its action (Subtract total liabilities). Never an aspect or activity (ratio evaluation, peer comparison, common uses). Give as many as the topic truly has: 3 to 8, or 8 to 15 for a SET. Topics differ, so their counts differ. When something has 8 parts, list all 8.
+- No item and no topic appears twice in the stage.
+- Learning order: before a topic uses something, an earlier topic has taught it.
+- practice: one task I repeat, using material I can get or make myself (say which kind), how many times, and in check how I can tell on my own that each try was right. Never use an answer key or data someone must prepare for me.
+- test: one task using this milestone's topics and what it builds on. pass: how a stranger could mark it: what is counted, how many there are, how many must be right, and in eachWithin what "right" means for one of them (within 2 percent, at 60 beats a minute, the ending matches the subject). The last milestone's test ends in a decision or a finished piece.

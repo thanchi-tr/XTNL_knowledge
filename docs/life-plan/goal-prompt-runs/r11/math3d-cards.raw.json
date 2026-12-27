@@ -1,0 +1,173 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "What operation combines matching components of two vectors and sums them?",
+          "a": "Multiply x1 by x2, y1 by y2, and z1 by z2, then add the three products together."
+        },
+        {
+          "q": "What single numerical value does the dot product produce regarding two vectors?",
+          "a": "A scalar representing their relative alignment and angle."
+        },
+        {
+          "q": "What dot product result indicates that two vectors are perfectly perpendicular?",
+          "a": "Exactly zero."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "Two vectors point in different directions and you need to find their relative angular alignment without trigonometric functions. What tool do you use and why?",
+          "a": "Use the dot product because it outputs a scalar directly proportional to the cosine of the angle between them."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To find the dot product of vectors [1, 2, 3] and [4, 5, 6], you multiply 1 by 4, then add 2 plus 5 and 3 plus 6, yielding 21. What is the error?",
+          "a": "Matching components must be multiplied individually before summing, not added before multiplying. The correct result is 4 plus 10 plus 18, which is 32."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Calculate the dot product of vector [2, 3, 4] and vector [1, -2, 5].",
+          "a": "Multiply 2 by 1 to get 2, multiply 3 by negative 2 to get negative 6, and multiply 4 by 5 to get 20. Sum them up: 2 minus 6 plus 20 equals 16."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Find the dot product of [0, 5, 0] and [2, 0, 3].",
+          "a": "Multiply 0 by 2 to get 0, 5 by 0 to get 0, and 0 by 3 to get 0. Sum them to get 0, showing they are perpendicular."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "How do you check the alignment between a surface and a light source?",
+          "a": "Calculate the dot product of the surface normal vector and the light direction vector."
+        },
+        {
+          "q": "How do you determine final surface brightness from a dot product result?",
+          "a": "Clamp the dot product value so it never drops below zero or exceeds one."
+        },
+        {
+          "q": "When does a surface receive zero illumination from a light source?",
+          "a": "When the surface faces directly away from the light source, yielding a negative dot product clamped to zero."
+        },
+        {
+          "q": "What happens if input vectors lack unit length during lighting calculations?",
+          "a": "It produces erratic brightness values that exceed standard intensity limits."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A game engine needs to shade a polygon based on the angle of incoming light. Which technique applies here?",
+          "a": "Diffuse lighting calculations using vector dot products to measure light alignment."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A surface normal vector [2, 0, 0] and light vector [1, 0, 0] are dotted to get 2, which is used directly as brightness. What is wrong?",
+          "a": "The brightness exceeds one because the vectors were not normalized to unit length. You must normalize them first."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A normalized surface normal is [0, 1, 0] and normalized light direction is [0, 1, 0]. Calculate the diffuse brightness.",
+          "a": "Multiply matching components: 0 times 0 plus 1 times 1 plus 0 times 0 equals 1. Clamp between zero and one, resulting in maximum brightness of 1."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A normalized surface normal is [0, 1, 0] and normalized light direction is [0, -1, 0]. What is the resulting brightness?",
+          "a": "Multiply components to get minus 1. Clamp this negative value to zero, resulting in total darkness with a brightness of 0."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "How do you establish the initial view direction vector toward a target?",
+          "a": "Subtract the camera position coordinates from the target position coordinates."
+        },
+        {
+          "q": "How do you ensure a view direction vector has a length of one?",
+          "a": "Divide each of its components by the vector's total magnitude."
+        },
+        {
+          "q": "What mathematical error occurs if the camera and target occupy the exact same spatial coordinates?",
+          "a": "Division by zero occurs when calculating the vector magnitude for normalization."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You need to orient a virtual lens to point precisely at a moving player character in a 3D scene. What sequence of math steps is required?",
+          "a": "Camera vector calculation, where you subtract positions and normalize the resulting direction vector."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To find the view direction from camera [0, 0, 0] to target [0, 5, 0], you subtract target from camera to get [0, -5, 0] and normalize it to [0, -1, 0]. What is the error?",
+          "a": "You must subtract the camera position from the target position, not the target from the camera. The correct view vector is [0, 5, 0] normalized to [0, 1, 0]."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Camera is at [0, 0, 0] and target is at [3, 4, 0]. Calculate the normalized view vector.",
+          "a": "Subtract camera from target to get [3, 4, 0]. Magnitude is the square root of 9 plus 16, which is 5. Divide components by 5 to get [0.6, 0.8, 0]."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Camera is at [1, 2, 2] and target is at [1, 6, 2]. What is the normalized view vector?",
+          "a": "Subtract camera from target to get [0, 4, 0]. Magnitude is 4. Divide components by 4 to get [0, 1, 0]."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "What values define the extents of a bounding box?",
+          "a": "The lowest and highest x, y, and z coordinate values of the enclosed object."
+        },
+        {
+          "q": "What is the spatial orientation of a standard bounding box relative to coordinate systems?",
+          "a": "Its edges remain strictly parallel to the standard coordinate axes."
+        },
+        {
+          "q": "How does a bounding box simplify complex geometric shapes for calculations?",
+          "a": "It encloses the entire irregular object within a simple rectangular prism."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why must bounding box edges remain parallel to the standard coordinate axes?",
+          "a": "Because axis alignment makes overlap tests mathematically trivial by comparing only single-axis min and max scalar intervals."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "How is the center point of a bounding sphere calculated from object geometry?",
+          "a": "By taking the average of all extreme object vertices."
+        },
+        {
+          "q": "What defines the size of a bounding sphere after finding its center?",
+          "a": "The scalar distance from the center point to the furthest vertex."
+        },
+        {
+          "q": "What property does a bounding sphere maintain when the enclosed object spins?",
+          "a": "Rotation invariance, keeping identical collision bounds regardless of orientation."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You need a collision volume for a rolling asteroid that maintains identical performance and size no matter how it spins. Which bounding shape do you choose?",
+          "a": "A bounding sphere, because its radius and center remain completely unchanged by rotation."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,511 @@
+{
+  "covers": [
+    "Formal and informal greetings",
+    "Subject pronouns",
+    "Regular are verbs",
+    "Regular ere verbs",
+    "Regular ire verbs",
+    "To be and to have",
+    "Nationalities and countries",
+    "Professions and jobs",
+    "Asking who and what",
+    "Saying hello and goodbye",
+    "Introducing family members",
+    "Stating origin and residence",
+    "Expressing basic likes",
+    "Polite requests",
+    "Numbers zero to twenty",
+    "Basic introductions conversation"
+  ],
+  "skipped": [
+    "Alphabet pronunciation",
+    "Basic present tense verbs"
+  ],
+  "milestones": [
+    {
+      "name": "Greet people and introduce yourself clearly using basic present tense verbs",
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Formal and informal greetings",
+          "kind": "SET",
+          "items": [
+            "Buongiorno",
+            "Buonasera",
+            "Salve",
+            "Ciao",
+            "Arrivederci",
+            "Buongiorno",
+            "Buonanotte",
+            "A presto",
+            "Ci vediamo"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Subject pronouns",
+          "kind": "TERM",
+          "items": [
+            "Io",
+            "Tu",
+            "Lui",
+            "Lei",
+            "Noi",
+            "Voi",
+            "Loro"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t3",
+          "name": "Regular are verbs",
+          "kind": "METHOD",
+          "items": [
+            "Parlare",
+            "Abitare",
+            "Lavorare",
+            "Cantare"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Io"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "To be and to have",
+          "kind": "TERM",
+          "items": [
+            "Essere",
+            "Avere",
+            "Sono",
+            "Ho"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Io"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Saying hello and goodbye",
+          "kind": "METHOD",
+          "items": [
+            "Greeting someone formally",
+            "Greeting someone informally",
+            "Parting ways"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Buongiorno"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write out ten greeting exchanges using self-made dialogues on paper",
+        "check": "Verify that every greeting matches the formal or informal context requested without consulting outside notes"
+      },
+      "test": {
+        "task": "Perform a simulated greeting exchange choosing correct forms for three different social scenarios",
+        "pass": {
+          "countWhat": "dialogue lines",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "the greeting matches the correct level of formality and subject pronoun"
+        }
+      }
+    },
+    {
+      "name": "State your origin and profession using regular are verbs",
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Nationalities and countries",
+          "kind": "SET",
+          "items": [
+            "Italia",
+            "Inghilterra",
+            "Francia",
+            "Germania",
+            "Spagna",
+            "Italiano",
+            "Inglese",
+            "Francese",
+            "Tedesco",
+            "Spagnolo"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t7",
+          "name": "Professions and jobs",
+          "kind": "SET",
+          "items": [
+            "Studente",
+            "Insegnante",
+            "Medico",
+            "Ingegnere",
+            "Cuoco",
+            "Avvocato",
+            "Impiegato",
+            "Artista",
+            "Giornalista"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t8",
+          "name": "Stating origin and residence",
+          "kind": "METHOD",
+          "items": [
+            "Vengo da",
+            "Abito a",
+            "Sono di"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "Italia"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Regular ere verbs",
+          "kind": "METHOD",
+          "items": [
+            "Prendere",
+            "Credere",
+            "Vendere",
+            "Leggere"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "Parlare"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Numbers zero to twenty",
+          "kind": "SET",
+          "items": [
+            "Zero",
+            "Uno",
+            "Due",
+            "Tre",
+            "Quattro",
+            "Cinque",
+            "Sei",
+            "Sette",
+            "Otto",
+            "Nove",
+            "Dieci",
+            "Undici",
+            "Dodici",
+            "Tredici",
+            "Quattordici"
+          ],
+          "needs": []
+        }
+      ],
+      "practice": {
+        "task": "Write twelve sentences stating your job and country of origin using self-generated prompts",
+        "check": "Confirm each verb ending matches the subject pronoun correctly by checking against grammar rules"
+      },
+      "test": {
+        "task": "Translate ten short sentences describing origin and profession into Italian",
+        "pass": {
+          "countWhat": "sentences",
+          "outOf": 10,
+          "needed": 9,
+          "eachWithin": "the verb conjugation and nationality agreement are completely correct"
+        }
+      }
+    },
+    {
+      "name": "Ask and answer simple questions about identity and regular ire verbs",
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Regular ire verbs",
+          "kind": "METHOD",
+          "items": [
+            "Dormire",
+            "Sentire",
+            "Partire",
+            "Finire"
+          ],
+          "needs": [
+            {
+              "topic": "t9",
+              "item": "Prendere"
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Asking who and what",
+          "kind": "TERM",
+          "items": [
+            "Chi",
+            "Che",
+            "Cosa",
+            "Dove",
+            "Come"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t13",
+          "name": "Introducing family members",
+          "kind": "SET",
+          "items": [
+            "Madre",
+            "Padre",
+            "Fratello",
+            "Sorella",
+            "Figlio",
+            "Figlia",
+            "Marito",
+            "Moglie",
+            "Nipote"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t14",
+          "name": "Expressing basic likes",
+          "kind": "METHOD",
+          "items": [
+            "Mi piace",
+            "Ti piace",
+            "Gli piace",
+            "Le piace"
+          ],
+          "needs": [
+            {
+              "topic": "t12",
+              "item": "Cosa"
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Forming questions",
+          "kind": "METHOD",
+          "items": [
+            "Rising intonation query",
+            "Question word placement",
+            "Inversion style check"
+          ],
+          "needs": [
+            {
+              "topic": "t12",
+              "item": "Dove"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Create and answer eight questions about personal details and preferences using written prompts",
+        "check": "Check that question words and verb endings align without missing punctuation or agreement"
+      },
+      "test": {
+        "task": "Formulate questions and answers for five distinct identity prompts",
+        "pass": {
+          "countWhat": "question answer pairs",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "the question word and ire verb conjugation are correctly formed"
+        }
+      }
+    },
+    {
+      "name": "Make polite requests and describe basic personal attributes",
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Polite requests",
+          "kind": "METHOD",
+          "items": [
+            "Vorrei",
+            "Per favore",
+            "Mi scusi",
+            "Posso"
+          ],
+          "needs": [
+            {
+              "topic": "t4",
+              "item": "Essere"
+            }
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Describing traits",
+          "kind": "SET",
+          "items": [
+            "Alto",
+            "Basso",
+            "Simpatico",
+            "Antipatico",
+            "Felice",
+            "Triste",
+            "Stanco",
+            "Giovane",
+            "Vecchio"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t18",
+          "name": "Expressing age",
+          "kind": "METHOD",
+          "items": [
+            "Ho venti anni",
+            "Quanti anni hai"
+          ],
+          "needs": [
+            {
+              "topic": "t4",
+              "item": "Ho"
+            },
+            {
+              "topic": "t10",
+              "item": "Dieci"
+            }
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Describing appearance",
+          "kind": "METHOD",
+          "items": [
+            "Capelli neri",
+            "Occhi blu",
+            "Porto gli occhiali"
+          ],
+          "needs": [
+            {
+              "topic": "t4",
+              "item": "Ho"
+            },
+            {
+              "topic": "t17",
+              "item": "Alto"
+            }
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Social pleasantries",
+          "kind": "SET",
+          "items": [
+            "Piacere",
+            "Grazie",
+            "Prego",
+            "Scusa",
+            "Mi dispiace",
+            "Buon appetito",
+            "Salute",
+            "Auguri"
+          ],
+          "needs": []
+        }
+      ],
+      "practice": {
+        "task": "Draft ten requests and personal descriptions based on self-drawn character profiles",
+        "check": "Verify that polite request phrasing and adjective agreements match the subject"
+      },
+      "test": {
+        "task": "Write a short personal profile containing age, physical trait, and two polite requests",
+        "pass": {
+          "countWhat": "profile sentences",
+          "outOf": 6,
+          "needed": 5,
+          "eachWithin": "adjectives match gender and number and polite forms are used correctly"
+        }
+      }
+    },
+    {
+      "name": "Hold a complete self-introduction conversation using present tense verbs",
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Basic introductions conversation",
+          "kind": "METHOD",
+          "items": [
+            "Stating name and age",
+            "Telling origin and profession",
+            "Sharing simple preference"
+          ],
+          "needs": [
+            {
+              "topic": "t8",
+              "item": "Vengo da"
+            },
+            {
+              "topic": "t18",
+              "item": "Quanti anni hai"
+            }
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Closing a conversation",
+          "kind": "METHOD",
+          "items": [
+            "Piacere di conoscerti",
+            "A presto",
+            "Buona giornata"
+          ],
+          "needs": [
+            {
+              "topic": "t5",
+              "item": "Parting ways"
+            }
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Reviewing vocabulary",
+          "kind": "SET",
+          "items": [
+            "Amico",
+            "Persona",
+            "Nome",
+            "Cognome",
+            "Città",
+            "Lingua",
+            "Casa",
+            "Lavoro",
+            "Giorno"
+          ],
+          "needs": []
+        }
+      ],
+      "practice": {
+        "task": "Roleplay a two-minute self-introduction out loud to an empty room five times",
+        "check": "Confirm that speech flows without long pauses and all verbs are conjugated correctly"
+      },
+      "test": {
+        "task": "Deliver a complete unscripted self-introduction including greeting, origin, profession, age, and closing",
+        "pass": {
+          "countWhat": "conversation components",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "the component is communicated clearly using correct present tense verbs and appropriate vocabulary"
+        }
+      }
+    }
+  ]
+}

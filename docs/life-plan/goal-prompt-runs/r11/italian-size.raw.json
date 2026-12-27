@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Languages",
+  "family": "LANGUAGE",
+  "executionWhy": "Speaking requires real-time spontaneous fluency under social pressure.",
+  "execution": true,
+  "mustDo": [
+    "Greet people and introduce yourself using standard polite phrases",
+    "Describe your daily routine and home life using present tense verbs",
+    "Order food at a restaurant and ask basic questions about prices",
+    "Describe past events and future plans using simple compound tenses",
+    "Maintain a fluid dialogue about hobbies and interests by asking questions"
+  ],
+  "assumed": [
+    "Italian language taught in standard modern European dialect",
+    "Focus on spoken fluency rather than formal writing or literature"
+  ],
+  "finishTask": "Have an unscripted ten-minute conversation with a native speaker about daily life and personal background",
+  "finishPass": {
+    "countWhat": "exchanged turns of speech",
+    "outOf": 20,
+    "needed": 16,
+    "eachWithin": "understood and answered without pausing longer than five seconds"
+  },
+  "sizeHours": 300
+}

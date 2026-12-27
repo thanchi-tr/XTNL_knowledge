@@ -1,0 +1,27 @@
+GOAL hold a freestanding handstand for 30 seconds
+LEVEL I can do 10 push-ups. Never been upside down.
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Sport and games",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Physical strength and balance require deliberate neuromuscular adaptation.",
+ "mustDo": [
+  "Assess wrist and shoulder mobility to prevent injury.",
+  "Build upper body and core strength with targeted bodyweight exercises.",
+  "Practice wall walks to get comfortable with the upside down position.",
+  "Drill kick-ups against a wall to control entry and alignment.",
+  "Practice freestanding balance adjustments and bail-outs safely."
+ ],
+ "assumed": [
+  "Training indoors on a flat surface using a yoga mat.",
+  "Using a clear wall for early support drills."
+ ],
+ "finishTask": "Hold a completely freestanding handstand for 30 consecutive seconds without touching a wall or any other support.",
+ "finishPass": "30 of 30 seconds held in the handstand; maintaining straight arms and legs without touching any support for one full second",
+ "sizeHours": 45
+}
+
+WHAT CODE CHANGED
+size: Hours rounded from 50 to 45.

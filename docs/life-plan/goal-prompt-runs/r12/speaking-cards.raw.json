@@ -1,0 +1,54 @@
+{
+  "topics": [
+    {
+      "id": "T4",
+      "itemCards": [
+        {"q": "What two audience attributes must be defined before outlining the presentation content?", "a": "Their primary stakeholder interest and their baseline familiarity with the topic.", "tag": "Audience baseline analysis"},
+        {"q": "What form must the single intended organizational outcome of a talk take?", "a": "One declarative sentence stating the exact result sought.", "tag": "Talk objective formulation"},
+        {"q": "How many core supporting points are retained when narrowing the presentation body?", "a": "Exactly three core supporting points, excluding secondary project details.", "tag": "Core message count"},
+        {"q": "Within what initial timeframe and with what content formats should a presentation open?", "a": "Within the first thirty seconds using a stark metric, question, or scenario.", "tag": "Opening hook timing"},
+        {"q": "What element must be explicitly stated to the audience immediately before concluding?", "a": "One explicit next action requested from them.", "tag": "Closing action request"},
+        {"q": "How are the ten minutes of a standard corporate talk partitioned across its three sections?", "a": "One minute for the hook, eight minutes for the body points, and one minute for the close.", "tag": "Talk section allocation"}
+      ],
+      "extraCards": [
+        {"kind": "WHEN", "q": "Your manager asks for an update on project delays, but you have ten slides of raw test logs and bug lists. What do you do?", "a": "Define the manager's decision stakes, pick one desired outcome, narrow the body to three main findings, and structure a hook and ask.", "tag": "Scattered data restructuring"},
+        {"kind": "TRAP", "q": "A draft talk opens with 2 minutes of team history, covers 6 technical subprojects for 7 minutes, and ends with 'Any questions?'. What is wrong?", "a": "The opening is too long, the body has six points instead of three, and the ending lacks a call to action. Allocate 1 minute to hook, 8 minutes to 3 points, and 1 minute to one explicit request.", "tag": "Unstructured speech correction"},
+        {"kind": "WORKED", "q": "You must pitch adopting a new testing tool to engineers in a 10-minute slot. Apply the complete three-part structure to outline the talk.", "a": "First, analyze audience: engineers want fewer bug escapes. Second, objective: 'Adopt Tool X for sprint 12.' Third, narrow to three points: speed, coverage, cost. Fourth, hook: start with a 40% outage statistic in 30 seconds. Fifth, body: 8 minutes. Sixth, call to action: approve installation tickets today in the final minute.", "tag": "Structuring tool pitch"},
+        {"kind": "WORKED", "q": "A speaker has 5 complex architecture updates for an 8-minute body section. How do they prune and pace the body?", "a": "Select the 3 updates that directly impact the core objective. Eliminate the other 2 or move them to an appendix. Divide the 8 minutes across the 3 chosen points, allocating approximately 2 minutes and 40 seconds to each.", "tag": "Pacing body points"}
+      ]
+    },
+    {
+      "id": "T5",
+      "itemCards": [
+        {"q": "What is the maximum number of bullet points permitted per cue card or slide note area?", "a": "Three spaced bullet points.", "tag": "Card bullet limit"},
+        {"q": "What information belongs in the top right corner of each cue card?", "a": "The running cumulative target minutes for that point in the talk.", "tag": "Cue card timestamp"},
+        {"q": "What font sizes and styles distinguish cue card headings from keywords?", "a": "Headings use bold twenty-point text; keywords use fourteen-point plain text.", "tag": "Note typography hierarchy"},
+        {"q": "What are the ceiling limits for words per bullet and bullets per slide under text reduction rules?", "a": "Under six words per bullet and six bullets per slide.", "tag": "Slide text limits"},
+        {"q": "How must diagrams be placed relative to the active trigger point on a slide?", "a": "Positioned to directly substantiate the single active trigger point.", "tag": "Graphic alignment rule"},
+        {"q": "What physical delivery failure is triggered by writing continuous sentences on presentation cue cards?", "a": "Looking down and reading directly from the notes instead of speaking outward.", "tag": "Verbatim card fault"}
+      ],
+      "extraCards": [
+        {"kind": "WHEN", "q": "You notice your rehearsal notes contain full paragraphs and you keep staring down to read them. What change do you make?", "a": "Replace the paragraphs with three spaced bullets containing only fourteen-point keywords and bold twenty-point headings, because full text triggers reading.", "tag": "Paragraph note conversion"},
+        {"kind": "TRAP", "q": "A cue card reads: 'Our Q3 performance was strong because customer acquisitions doubled in July due to marketing campaigns (2:00).' What is wrong?", "a": "The card contains a continuous verbatim sentence. Format it as bold heading with three spaced bullet keywords below 14-point plain text, placing the cumulative timestamp '2:00' at the top right.", "tag": "Verbatim card correction"},
+        {"kind": "WORKED", "q": "Construct a compliant cue card for point 2 of a talk, which should be reached at minute 4, covering cloud migration cost drops.", "a": "Write '04:00' in the top right corner. Write '**Cloud Migration**' in bold 20-point text at the top. Below, place three spaced bullets in 14-point text: '- Cost drop', '- AWS tiering', '- 15% savings'.", "tag": "Creating cue card"},
+        {"kind": "WORKED", "q": "A draft slide has 8 bullets, each with 10 words, describing a database migration timeline. How do you format it to comply with slide rules?", "a": "Reduce the total bullets to no more than 6. Edit each bullet down to 5 or fewer words. Align any architecture diagram directly next to the active bullet discussing timeline milestones.", "tag": "Reformatting dense slide"}
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {"q": "How does a speaker execute a quadrant eye sweep across an audience?", "a": "Divide the room into four spatial sectors and shift visual focus across them sequentially.", "tag": "Quadrant sweep execution"},
+        {"q": "What gaze behavior must occur immediately before speaking the first word of a presentation?", "a": "Look directly at audience members for three seconds in silence.", "tag": "Opening gaze duration"},
+        {"q": "What sequence of physical actions defines the glance-and-deliver technique?", "a": "Glance down silently at notes, lift head fully, and then speak the thought.", "tag": "Glance-and-deliver steps"},
+        {"q": "What setting should be used during rehearsal video playback to evaluate gaze stability?", "a": "Mute the audio to check gaze duration and drift without distraction.", "tag": "Muted video review"},
+        {"q": "What visual delivery fault occurs when speaking words while looking downward at notes or the floor?", "a": "Floor staring fault.", "tag": "Downward speech fault"}
+      ],
+      "extraCards": [
+        {"kind": "WHEN", "q": "You review a practice recording and notice your head stays down while sentences are coming out of your mouth. What do you do?", "a": "Use glance-and-deliver: look down to capture the keyword in silence, raise your chin to face the room, and only then speak.", "tag": "Correcting speech timing"},
+        {"kind": "TRAP", "q": "A speaker glances at their card, begins speaking 'Our findings show...', and finishes raising their head on '...great promise.' What is wrong?", "a": "The speaker vocalized while lifting their head. They must glance down silently, raise their head fully until eye contact is established, and only then articulate the words.", "tag": "Early speech trap"},
+        {"kind": "WORKED", "q": "Execute the visual anchoring sequence from walking to the podium through the first sentence across an audience seated in a square room.", "a": "Step to the podium. Stand in silence and hold direct eye contact with audience members for three seconds. Speak the opening hook sentence. For the next sections, cycle eye contact systematically across the front-left, front-right, rear-left, and rear-right quadrants.", "tag": "Executing opening gaze"},
+        {"kind": "WORKED", "q": "You want to evaluate your rehearsal video for gaze drift across a 6-minute practice run. What exact review protocol do you follow?", "a": "Turn video audio volume to zero. Play the recording while observing eyes during speech segments. Note every instance where gaze drops to cards while lips move or wanders to the carpet, verifying full chin elevation on every vocalization.", "tag": "Reviewing muted rehearsal"}
+      ]
+    }
+  ]
+}

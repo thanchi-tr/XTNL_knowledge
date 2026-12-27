@@ -1,0 +1,75 @@
+{
+  "topics": [
+    {
+      "id": "T16",
+      "itemCards": [
+        {"q": "What balance comprises the historical acquisition cost of an entity's land, structures, machinery, and active construction projects?", "a": "Gross property, plant, and equipment.", "tag": "Gross PP&E balance"},
+        {"q": "How is net property, plant, and equipment calculated from reported balance sheet balances?", "a": "Gross property, plant, and equipment minus total accumulated depreciation.", "tag": "Net PP&E formula"},
+        {"q": "Where in the financial statements do you locate cash outlays for additions to property, plant, and equipment?", "a": "In the investing activities section of the cash flow statement as capital expenditures.", "tag": "Locating capital expenditures"},
+        {"q": "What financial distortion occurs if recurring machine oil changes and routine parts servicing are capitalized to balance sheet machinery?", "a": "Operating expenses are understated, current period net income is overstated, and net assets are artificially inflated.", "tag": "Routine maintenance capitalization"}
+      ],
+      "extraCards": [
+        {"kind": "WHEN", "q": "You must audit whether reported capacity expansions were operational during the fiscal year. What balance sheet and cash flow comparison do you execute?", "a": "Trace capital expenditures in investing cash flows to increases in gross equipment versus construction in progress footnote roll-forwards.", "tag": "PP&E audit timing"},
+        {"kind": "TRAP", "q": "A company reports 500 million in gross assets, 100 million accumulated depreciation, and adds 20 million of routine belt replacements to gross assets. What is the correction?", "a": "Routine maintenance must be expensed immediately. Remove 20 million from gross assets, reduce operating income by 20 million, and report gross assets as 500 million.", "tag": "Capitalizing routine repairs"},
+        {"kind": "WORKED", "q": "Gross PP&E is 800 million with 250 million accumulated depreciation. The firm makes 70 million capex, has 40 million depreciation, and retires 20 million gross assets (fully depreciated). What is ending net PP&E?", "a": "Ending gross PP&E is 800 plus 70 capex minus 20 retirement, which equals 850 million. Ending accumulated depreciation is 250 plus 40 depreciation minus 20 retirement, which equals 270 million. Ending net PP&E is 850 minus 270, yielding 580 million.", "tag": "Net PP&E rollforward"},
+        {"kind": "WORKED", "q": "Net PP&E opens at 400 million and closes at 460 million. Depreciation is 50 million. There were no asset disposals. What was the capital expenditure figure for the year?", "a": "Ending Net PP&E equals Beginning Net PP&E plus Capex minus Depreciation. 460 million equals 400 million plus Capex minus 50 million. Solving for Capex gives 460 minus 350, which equals 110 million.", "tag": "Deriving capex amount"}
+      ]
+    },
+    {
+      "id": "T17",
+      "itemCards": [
+        {"q": "How is annual straight-line depreciation expense calculated for an operational fixed asset?", "a": "Historical acquisition cost minus salvage value, divided by estimated useful life in years.", "tag": "Straight-line depreciation formula"},
+        {"q": "What formula determines depreciation under the double-declining balance method for a given year?", "a": "Beginning net book value multiplied by two divided by the asset's useful life.", "tag": "Double-declining balance formula"},
+        {"q": "What entries remove an asset sold for cash above carrying value from the general ledger?", "a": "Debit cash and accumulated depreciation; credit gross asset historical cost and credit gain on asset disposal.", "tag": "Asset disposal mechanics"},
+        {"q": "What error occurs if standard depreciation formulas are applied to an asset whose book value already equals salvage value?", "a": "Depreciation expense is improperly recognized, accumulated depreciation is overstated, and net book value falls below the salvage floor.", "tag": "Depreciating past salvage"}
+      ],
+      "extraCards": [
+        {"kind": "WHEN", "q": "A production line wears out its economic value heavily in early usage stages while generating front-loaded cash flow. Which cost allocation choice fits this asset profile?", "a": "Apply accelerated double-declining balance depreciation to allocate higher expense burdens against early revenues.", "tag": "Accelerated method selection"},
+        {"kind": "TRAP", "q": "An asset cost 100,000 with a 10,000 salvage floor. Book value reached 12,000. Applying a 40 percent double-declining rate, the analyst records 4,800 of depreciation. What is the correction?", "a": "The maximum allowable expense is limited to 2,000, which reduces book value to the 10,000 salvage value floor. Cap depreciation at 2,000.", "tag": "Salvage floor breach"},
+        {"kind": "WORKED", "q": "Calculate Year 1 and Year 2 straight-line depreciation for a machine purchased for 120,000 with a 20,000 salvage value and a 5-year life.", "a": "Depreciable base is 120,000 minus 20,000, which equals 100,000. Annual expense is 100,000 divided by 5, which equals 20,000. Year 1 is 20,000 and Year 2 is 20,000.", "tag": "Straight-line two-year schedule"},
+        {"kind": "WORKED", "q": "A vehicle cost 50,000 with a 5,000 salvage value and 4-year life. Using double-declining balance, calculate depreciation in Year 1 and Year 2.", "a": "The straight-line rate is 25 percent, doubled to 50 percent. Year 1 expense is 50,000 multiplied by 0.50, which equals 25,000. Book value becomes 25,000. Year 2 expense is 25,000 multiplied by 0.50, which equals 12,500.", "tag": "Double-declining two-year calculation"}
+      ]
+    },
+    {
+      "id": "T18",
+      "itemCards": [
+        {"q": "What balance sheet line represents an entity's right to payment for delivered goods that remains contingent on future performance milestones?", "a": "Contract asset.", "tag": "Contract asset definition"},
+        {"q": "What balance sheet item represents customer prepayments received prior to the transfer of contracted goods or services?", "a": "Contract liability.", "tag": "Contract liability definition"},
+        {"q": "How is net contract presentation determined across multiple client agreements under ASC 606?", "a": "Net assets and liabilities are calculated individually per discrete contract; different customer contracts cannot be netted together.", "tag": "Net contract position"},
+        {"q": "What accounting error is made when an unbilled milestone payment contingent on future client inspection is recorded as a receivable?", "a": "Prematurely recording an unconditional trade receivable when the balance is contingent, which should be presented as a contract asset.", "tag": "Conflating conditional rights"}
+      ],
+      "extraCards": [
+        {"kind": "WHEN", "q": "A contractor fulfills custom manufacturing milestones ahead of schedule but cannot legally invoice until the customer formally signs off on integration. What balance sheet classification is required?", "a": "Record the recognized unbilled revenue as a contract asset because the right to cash depends on an event other than elapsed time.", "tag": "Unbilled milestone classification"},
+        {"kind": "TRAP", "q": "Contract A has a 50,000 contract asset and Contract B has a 30,000 contract liability. A manager nets them and presents a single 20,000 asset. What is the correction?", "a": "Contracts cannot be netted across different counterparties. Present a 50,000 contract asset and a separate 30,000 contract liability on the balance sheet.", "tag": "Cross-contract netting error"},
+        {"kind": "WORKED", "q": "A company signs a 100,000 contract, receives a 30,000 cash advance, and completes 45 percent of performance obligations. What is the net contract asset or liability position?", "a": "Recognized revenue is 100,000 multiplied by 0.45, which equals 45,000. Compare cumulative revenue of 45,000 to cumulative billings of 30,000. The result is a net contract asset of 15,000.", "tag": "Contract position calculation"},
+        {"kind": "WORKED", "q": "A software provider receives 120,000 in advance for a 12-month subscription. After 4 months have elapsed, what are the recognized revenue and remaining contract liability?", "a": "Monthly revenue is 120,000 divided by 12, which equals 10,000. Revenue recognized over 4 months is 40,000. Remaining contract liability is 120,000 minus 40,000, which equals 80,000.", "tag": "Subscription revenue recognition"}
+      ]
+    },
+    {
+      "id": "T19",
+      "itemCards": [
+        {"q": "Why is depreciation expense added back to net income in the indirect operating cash flow statement?", "a": "It reduced reported net income without any actual cash outflow occurring during the current reporting period.", "tag": "Depreciation add-back rationale"},
+        {"q": "What financial statement impact does an asset impairment charge produce on the balance sheet and cash flow statement?", "a": "It writes down asset carrying value and reduces net income, with a non-cash add-back in operating cash flow.", "tag": "Asset impairment mechanics"},
+        {"q": "How is an accounting gain on the sale of a fixed asset treated within indirect operating cash flows?", "a": "It is subtracted from net income to avoid double-counting proceeds that appear inside investing cash flows.", "tag": "Gain on sale treatment"}
+      ],
+      "extraCards": [
+        {"kind": "WHY", "q": "Why must the total net gain on a factory sale be subtracted from net income when preparing operating cash flow?", "a": "The entire gross cash collected from the factory sale is reported inside investing activities; leaving the gain in operating flows double-counts cash.", "tag": "Operating gain deduction reason"}
+      ]
+    },
+    {
+      "id": "T20",
+      "itemCards": [
+        {"q": "Which major classes of transactions are reported within the investing section of the cash flow statement?", "a": "Cash payments and receipts from purchasing and selling property, plant, equipment, intangible assets, and non-operating securities.", "tag": "Investing section scope"},
+        {"q": "How do acquisitions of production machinery appear on the statement of cash flows?", "a": "As a negative line item or cash outflow under investing activities titled capital expenditures.", "tag": "Capex presentation format"},
+        {"q": "Where and at what value are cash proceeds received from selling decommissioned equipment presented?", "a": "Under investing activities as a cash inflow equal to the total gross cash received from the buyer.", "tag": "Disposal proceeds presentation"},
+        {"q": "What classification error occurs if monthly routine lubrication of factory machines is bundled into capitalized plant equipment expenditures?", "a": "Operating cash outflows are improperly shifted into investing cash outflows, artificially inflating operating cash flow.", "tag": "Operating cash flow leak"}
+      ],
+      "extraCards": [
+        {"kind": "WHEN", "q": "You observe a firm reporting positive operating cash flow while free cash flow is negative due to heavy regular facility outlays. What must you audit?", "a": "Examine investing capex lines and PP&E additions to determine if routine maintenance is being capitalized rather than expensed.", "tag": "Capex classification audit"},
+        {"kind": "TRAP", "q": "A company sells equipment with a 20,000 book value for 25,000 cash, reporting 5,000 under investing activities and 20,000 in operating activities. What is the correction?", "a": "The entire 25,000 gross cash proceeds must be presented as an investing cash inflow. The 5,000 gain is subtracted from net income in operating flows.", "tag": "Asset sale misallocation"},
+        {"kind": "WORKED", "q": "A firm buys 100 million of equipment, sells old land with book value 30 million for 42 million cash, and purchases 15 million in marketable bonds. What is net investing cash flow?", "a": "Equipment purchase is negative 100 million. Land sale is positive 42 million gross proceeds. Bond purchase is negative 15 million. Net investing cash flow is negative 100 plus 42 minus 15, which equals negative 73 million.", "tag": "Net investing cash flow"},
+        {"kind": "WORKED", "q": "An analyst needs capex. The PP&E note shows 60 million gross additions, but 10 million was acquired via direct capital lease financing without cash. What is investing cash capex?", "a": "Exclude non-cash lease transactions. Total gross additions of 60 million minus 10 million non-cash lease additions equals 50 million cash paid for capital expenditures in investing activities.", "tag": "Cash capex reconciliation"}
+      ]
+    }
+  ]
+}

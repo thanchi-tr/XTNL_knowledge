@@ -1,0 +1,258 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Numbering accounts, grouping assets and liabilities",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "Economic resources, future benefits, obligations",
+      "needs": []
+    },
+    {
+      "id": "T3",
+      "thinks": "Settlement transfers and enforceability",
+      "needs": []
+    },
+    {
+      "id": "T4",
+      "thinks": "Residual interest, owner capital, calculations",
+      "needs": []
+    },
+    {
+      "id": "T5",
+      "thinks": "Realization principle and timing matches",
+      "needs": []
+    },
+    {
+      "id": "T6",
+      "thinks": "Operating expenses, capital expenditures, period costs",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 2,
+          "without": "you cannot distinguish operating expenses from asset accounts."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "Invoices, receipts, purchase orders",
+      "needs": []
+    },
+    {
+      "id": "T8",
+      "thinks": "Chronological order, equal totals, dual aspect",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 1,
+          "without": "you cannot record journal entries without account numbers."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "Debit sides, credit sides, calculation errors",
+      "needs": []
+    },
+    {
+      "id": "T10",
+      "thinks": "Asset balances, liability balances, normal balance meanings",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": 1,
+          "without": "you cannot determine normal asset balances without knowing economic resources."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "thinks": "Master records, page separation, cross references",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": 1,
+          "without": "you cannot post to a ledger without chronological entries."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "thinks": "Ending balances, footing processes, zero balances",
+      "needs": []
+    },
+    {
+      "id": "T13",
+      "thinks": "Transfer steps, reference logging, calculation errors",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": 1,
+          "without": "you cannot transfer entries without a master ledger record."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "thinks": "List generation, equality checks, calculation errors",
+      "needs": [
+        {
+          "topic": "T12",
+          "item": 1,
+          "without": "you cannot generate a trial balance without ending account balances."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "thinks": "Timing adjustments, accrual inclusions, calculation errors",
+      "needs": []
+    },
+    {
+      "id": "T16",
+      "thinks": "Accrued expenses, accrued revenues, timing recognition",
+      "needs": []
+    },
+    {
+      "id": "T17",
+      "thinks": "Prepaid expenses, unearned revenues, asset conversions",
+      "needs": []
+    },
+    {
+      "id": "T18",
+      "thinks": "Header structures, revenue sections, expense deductions",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": 1,
+          "without": "you cannot format revenue sections without realization principles."
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "thinks": "Asset allocations, straight line methods, calculation errors",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": 1,
+          "without": "you cannot allocate asset costs without knowing resource definitions."
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "thinks": "Post adjustments, final checks, calculation errors",
+      "needs": [
+        {
+          "topic": "T14",
+          "item": 1,
+          "without": "you cannot check adjusted balances without an initial trial balance."
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "thinks": "Sales revenues, service revenues, net sales",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": 1,
+          "without": "you cannot compile operating revenues without realization rules."
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "thinks": "Cost of goods sold, selling expenses, administrative overhead",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": 1,
+          "without": "you cannot classify operating expenses properly."
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "thinks": "Accounting equations, classified layouts, date specificities",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": 1,
+          "without": "you cannot build a balance sheet without asset definitions."
+        }
+      ]
+    },
+    {
+      "id": "T24",
+      "thinks": "Cash equivalents, accounts receivable, calculation errors",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": 1,
+          "without": "you cannot list current assets without economic resource definitions."
+        }
+      ]
+    },
+    {
+      "id": "T25",
+      "thinks": "Property plant equipment, accumulated depreciation, calculation errors",
+      "needs": [
+        {
+          "topic": "T19",
+          "item": 2,
+          "without": "you cannot calculate accumulated depreciation without straight line methods."
+        }
+      ]
+    },
+    {
+      "id": "T26",
+      "thinks": "Accounts payable, accrued liabilities, short-term debt",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": 1,
+          "without": "you cannot list current liabilities without settlement transfer rules."
+        }
+      ]
+    },
+    {
+      "id": "T27",
+      "thinks": "Cumulative earnings, dividend reductions, calculation errors",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": 1,
+          "without": "you cannot determine retained earnings without residual interest rules."
+        }
+      ]
+    },
+    {
+      "id": "T28",
+      "thinks": "Revenue clearing, expense clearing, calculation errors",
+      "needs": [
+        {
+          "topic": "T18",
+          "item": 3,
+          "without": "you cannot clear revenues and expenses without income statement formats."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T1",
+      "item": "Arithmetic",
+      "fact": "Basic addition and subtraction are required for account totals."
+    },
+    {
+      "topic": "T6",
+      "item": "Tax law",
+      "fact": "Tax rules dictate capital versus operating expense treatments."
+    }
+  ]
+}

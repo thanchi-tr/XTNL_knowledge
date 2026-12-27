@@ -1,0 +1,30 @@
+GOAL build a web app in Python on my own
+LEVEL I can use spreadsheets
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Computing",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Writing working code requires practical building and debugging skill.",
+ "mustDo": [
+  "Install Python and a code editor on your computer",
+  "Write basic Python scripts using variables and functions",
+  "Create a web framework route to display a simple webpage",
+  "Add an interactive form to collect user input",
+  "Connect the app to a local database to store data",
+  "Deploy the web app to a public hosting service"
+ ],
+ "assumed": [
+  "Using Flask as the Python web framework",
+  "Using SQLite as the database",
+  "Using HTML and CSS for the webpage design",
+  "Targeting a local development environment first"
+ ],
+ "finishTask": "Build and deploy a personal note-taking web app where users can add, view, and delete notes.",
+ "finishPass": "5 of 5 functional test cases; the app correctly performs the required action without crashing",
+ "sizeHours": 45
+}
+
+WHAT CODE CHANGED
+size: Hours rounded from 40 to 45.

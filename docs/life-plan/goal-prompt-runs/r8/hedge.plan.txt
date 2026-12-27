@@ -1,0 +1,148 @@
+GOAL learn to be a hedge fund manager
+LEVEL I know what shares and index funds are. No finance degree. Good with spreadsheets.
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Money",
+ "family": "KNOW",
+ "execution": true,
+ "executionWhy": "Practical fund management requires handling real capital under risk and pressure.",
+ "mustDo": [
+  "Analyze financial statements to value businesses",
+  "Construct a diversified equity portfolio using spreadsheets",
+  "Build a risk management framework to limit drawdowns",
+  "Pitch an investment thesis with valuation models"
+ ],
+ "assumed": [
+  "Jurisdiction is the United States",
+  "Focus is long-short equity strategy",
+  "Managing a simulated fund rather than raising actual capital"
+ ],
+ "finishTask": "Present a complete investment portfolio strategy and risk report for a simulated hedge fund.",
+ "finishPass": "4 of 5 sections of the investment report; meets professional standards for data accuracy and logical consistency",
+ "sizeHours": 2100
+}
+TIME {"weeks":300,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (24)
+S1 [90 h] Deconstruct corporate balance sheets and income statements from public filings | uses none
+S2 [90 h] Reconstruct cash flow statements and reconcile working capital changes | uses S1 Financial statement structure
+S3 [90 h] Build integrated three statement financial projection models in spreadsheets | uses S1 Historical statement data; S2 Cash flow mechanics
+S4 [90 h] Calculate historical cost of capital and enterprise value metrics | uses S3 Projected financial data
+S5 [90 h] Evaluate business competitive advantages and industry market structure dynamics | uses none
+S6 [90 h] Estimate future cash flows using macroeconomic and industry growth forecasts | uses S3 Financial projections; S5 Industry dynamics
+S7 [90 h] Value a business through discounted cash flow modeling in spreadsheets | uses S4 Cost of capital; S6 Cash flow forecasts
+S8 [90 h] Assess peer group valuation multiples for relative value comparison | uses S4 Enterprise value metrics; S7 Intrinsic value benchmark
+S9 [90 h] Analyze financial statements to value businesses across different sectors | uses S7 Discounted cash flow model; S8 Relative valuation
+S10 [90 h] Identify potential short selling candidates using forensic accounting red flags | uses S2 Cash flow reconciliation; S9 Business valuation
+S11 [90 h] Calculate historical asset returns, volatility, and correlation matrices | uses none
+S12 [90 h] Measure portfolio systematic risk exposure using regression analysis | uses S11 Statistical matrices
+S13 [90 h] Design optimal asset allocation weights using mean variance optimization | uses S11 Asset correlations; S12 Systematic risk metrics
+S14 [90 h] Construct a diversified equity portfolio using spreadsheets and optimization tools | uses S9 Valuation targets; S13 Allocation weights
+S15 [90 h] Establish position sizing limits based on individual security volatility | uses S11 Asset volatility; S14 Equity portfolio structure
+S16 [90 h] Model downside tail risks and scenario stress tests for the portfolio | uses S12 Regression risk; S14 Portfolio holdings
+S17 [90 h] Implement stop loss rules and hedging overlays using index instruments | uses S15 Position sizing; S16 Stress test results
+S18 [90 h] Build a risk management framework to limit drawdowns in simulated trading | uses S16 Scenario stress tests; S17 Hedging overlays
+S19 [90 h] Formulate a long equity investment thesis with catalysts and valuation models | uses S9 Business valuation
+S20 [90 h] Formulate a short equity investment thesis with structural flaws and valuation models | uses S10 Short candidate analysis; S19 Investment thesis structure
+S21 [75 h] Pitch an investment thesis with valuation models to simulated investment committee | uses S19 Long thesis; S20 Short thesis
+S22 [75 h] Simulate long-short portfolio execution with transaction costs and borrowing fees | uses S14 Diversified equity portfolio; S18 Risk management framework; S21 Validated investment ideas
+S23 [75 h] Conduct performance attribution analysis on simulated fund trading results | uses S22 Simulated execution results
+S24 [75 h] Present a complete investment portfolio strategy and risk report for a simulated hedge fund | uses S18 Risk management framework; S21 Investment pitches; S23 Performance attribution
+
+STAGE 1 budget {"milestones":6,"hours":15,"practice":3,"topics":5,"methods":2} skipped Shares and index funds basics
+
+M1 [15 h, 34 cards] Classify all categories of balance sheet assets | builds on nothing
+  T1 Balance sheet assets (TERM, 2 h, 5 cards): Current assets definition / Noncurrent assets definition / Liquidity ordering / Book value concept | needs none
+  T2 Current assets breakdown (SET, 2 h, 6 cards): Cash and cash equivalents / Short term marketable securities / Accounts receivable net / Inventories / Prepaid expenses / Other current assets | needs T1 Current assets definition
+  T3 Noncurrent assets breakdown (SET, 2 h, 6 cards): Property plant and equipment net / Goodwill / Intangible assets net / Long term investments / Deferred tax assets / Other noncurrent assets | needs T1 Noncurrent assets definition
+  T4 Asset classification method (METHOD, 3 h, 9 cards): Locate balance sheet in filing / Verify total assets sum / Separate current from noncurrent / Identify contra asset accounts / Confirm presentation currency | needs T1 Liquidity ordering
+  T5 Contra asset identification (METHOD, 3 h, 8 cards): Scan for allowance for doubtful accounts / Scan for accumulated depreciation / Deduct contra balances from gross accounts / Verify net asset totals | needs T4 Identify contra asset accounts
+  PRACTICE 3 h: Extract asset line items from public company filings using self-downloaded reports, twenty times CHECK: Sum of current and noncurrent asset items equals the reported total assets value exactly
+  TEST: List and classify all asset items from an unread company balance sheet into current and noncurrent categories PASS: 10 of 10 asset line items classified; Category matches the standard balance sheet classification order
+
+M2 [15 h, 31 cards] Determine liabilities and stockholders equity components | builds on T1 Balance sheet assets
+  T6 Balance sheet liabilities (TERM, 2.5 h, 5 cards): Current liabilities definition / Long term liabilities definition / Obligation priority / Solvency concept | needs T1 Book value concept
+  T7 Current liabilities breakdown (SET, 2 h, 6 cards): Accounts payable / Accrued expenses / Short term debt / Current portion of long term debt / Deferred revenue / Income taxes payable | needs T6 Current liabilities definition
+  T8 Long term debt obligations (SET, 2 h, 5 cards): Bonds payable / Notes payable long term / Capital lease obligations / Pension liabilities / Deferred tax liabilities | needs T6 Long term liabilities definition
+  T9 Stockholders equity components (SET, 2 h, 6 cards): Common stock par value / Preferred stock / Additional paid in capital / Retained earnings / Accumulated other comprehensive income / Treasury stock | needs T6 Solvency concept
+  T10 Liability parsing method (METHOD, 3.5 h, 9 cards): Sum current liabilities items / Sum long term liabilities items / Sum stockholders equity items / Add total liabilities and total equity / Verify equality with total assets | needs T7 Accounts payable; T8 Bonds payable; T9 Common stock par value
+  PRACTICE 3 h: Extract liability and equity line items from public company filings, twenty times CHECK: Sum of total liabilities plus total equity equals reported total assets without rounding errors
+  TEST: Extract and sum all liability and equity components from a selected public filing PASS: 5 of 5 balance sheet equation balances; Difference between total liabilities plus equity and total assets is zero
+
+M3 [15 h, 31 cards] Calculate operating and gross profit metrics | builds on T10 Liability parsing method
+  T11 Income statement revenue recognition (TERM, 2 h, 5 cards): Top line definition / Gross versus net revenue / Product versus service revenue / Timing of recognition | needs T10 Verify equality with total assets
+  T12 Cost of goods sold components (SET, 2 h, 4 cards): Direct material costs / Direct labor costs / Manufacturing overhead / Shipping and fulfillment costs | needs T11 Gross versus net revenue
+  T13 Gross profit calculation (METHOD, 3 h, 8 cards): Locate total revenue / Locate cost of goods sold / Subtract cost of goods sold from revenue / Compute gross margin percentage | needs T11 Top line definition; T12 Direct material costs
+  T14 Operating expenses classification (SET, 2 h, 5 cards): Selling expenses / General and administrative expenses / Research and development costs / Depreciation and amortization operating / Restructuring charges | needs T13 Compute gross margin percentage
+  T15 Operating income derivation (METHOD, 3 h, 9 cards): Take gross profit figure / List all operating expense items / Sum operating expenses / Subtract operating expenses from gross profit / Confirm operating income subtotal | needs T13 Locate total revenue; T14 Selling expenses
+  PRACTICE 3 h: Recompute gross profit and operating income from raw income statement lines, twenty times CHECK: Calculated operating income matches reported operating income to the dollar
+  TEST: Derive gross profit and operating income for three different company filings PASS: 6 of 6 income statement subtotals calculated; Calculated value matches filing within one cent
+
+M4 [15 h, 37 cards] Compute net income and earnings per share | builds on T15 Operating income derivation
+  T16 Interest expense and other income (TERM, 2 h, 5 cards): Interest expense definition / Interest income definition / Gain on asset sale / Foreign exchange effects | needs T15 Confirm operating income subtotal
+  T17 Provision for income taxes (METHOD, 3 h, 8 cards): Locate income before tax subtotal / Locate income tax expense line / Divide tax expense by pre tax income / Record effective tax rate | needs T16 Interest expense definition
+  T18 Net income calculation (METHOD, 2.5 h, 9 cards): Start with operating income / Add interest and other income / Subtract interest expense / Subtract income tax provision / Verify bottom line net income | needs T15 Confirm operating income subtotal; T16 Gain on asset sale; T17 Locate income tax expense line
+  T19 Earnings per share computation (METHOD, 2.5 h, 10 cards): Weighted average share formula / Locate net income available to common / Locate weighted average basic shares / Divide net income by basic shares / Locate weighted average diluted shares / Divide net income by diluted shares | needs T18 Verify bottom line net income
+  T20 Effective tax rate analysis (TERM, 2 h, 5 cards): Statutory tax rate / Permanent tax differences / Temporary tax differences / Valuation allowance impact | needs T17 Record effective tax rate
+  PRACTICE 3 h: Compute net income and basic and diluted EPS from income statement subtotals, twenty times CHECK: Computed EPS matches reported EPS to two decimal places
+  TEST: Calculate net income and earnings per share from raw pre-tax income lines for two companies PASS: 4 of 4 EPS figures computed; Computed value matches reported value within one cent
+
+M5 [15 h, 34 cards] Evaluate expense details and nonrecurring adjustments | builds on T14 Operating expenses classification, T5 Contra asset identification, T18 Net income calculation, T2 Current assets breakdown, T6 Balance sheet liabilities
+  T21 Selling general and administrative expenses (TERM, 2 h, 5 cards): Sales commission costs / Administrative salaries / Office rent and utilities / Advertising expenses | needs T14 General and administrative expenses
+  T22 Research and development expense (TERM, 2 h, 5 cards): Expense capitalization rules / Personnel costs for R and D / Contracted research services / Materials consumed in testing | needs T14 Research and development costs
+  T23 Depreciation and amortization methods (METHOD, 3 h, 8 cards): Identify straight line depreciation inputs / Locate asset useful life estimates / Locate salvage value estimates / Verify amortization of intangibles | needs T5 Scan for accumulated depreciation
+  T24 Income statement restatements (METHOD, 2.5 h, 8 cards): Compare prior year figures in current filing / Identify restatement disclosure notes / Isolate accounting policy changes / Adjust baseline growth calculations | needs T18 Start with operating income
+  T25 Balance sheet ratio adjustments (METHOD, 2.5 h, 8 cards): Calculate working capital ratio / Calculate debt to equity ratio / Compute return on assets / Compute return on equity | needs T2 Cash and cash equivalents; T6 Solvency concept; T18 Verify bottom line net income
+  PRACTICE 3 h: Compute operating ratios and adjust for restated figures from company filings, twenty times CHECK: Calculated ratios use consistent restated figures across periods
+  TEST: Analyze an income statement containing restated prior periods and compute adjusted margins PASS: 4 of 4 margin calculations correct; Margin percentage is within 0.5 percent of the verified figure
+
+M6 [15 h, 24 cards] Deconstruct a complete corporate balance sheet and income statement | builds on T4 Asset classification method, T11 Income statement revenue recognition, T8 Long term debt obligations, T10 Liability parsing method, T18 Net income calculation
+  T26 Multi period filing comparison (METHOD, 3 h, 8 cards): Align three years of balance sheet data / Align three years of income statement data / Calculate year over year asset growth rates / Calculate year over year revenue growth rates | needs T4 Locate balance sheet in filing; T11 Top line definition
+  T27 Footnote disclosure extraction (METHOD, 3 h, 8 cards): Locate inventory valuation footnote / Locate debt maturity schedule footnote / Locate lease commitment footnote / Extract off balance sheet obligations | needs T8 Capital lease obligations
+  T28 Financial statement synthesis (METHOD, 3 h, 8 cards): Cross check balance sheet totals with income statement items / Identify deferred items affecting both statements / Flag accounting policy anomalies / Summarize financial health findings | needs T10 Verify equality with total assets; T18 Verify bottom line net income
+  PRACTICE 6 h: Perform full deconstruction of balance sheet and income statement from a real SEC filing, five times CHECK: All assets sum, all liabilities sum, net income ties to retained earnings change, without discrepancy
+  TEST: Deconstruct a complete corporate balance sheet and income statement from a complex public filing and produce a structural summary report PASS: 10 of 10 financial components verified; Reported asset, liability, revenue, and income figures match filing data exactly with correct analytical conclusions
+
+CARD SPREAD 1.54
+
+CARDS for M4 (37 of 37 planned)
+  1. T16 FACT [Interest expense definition] Q: What is interest expense on an income statement? A: The cost of borrowing money on debt during the period.
+  2. T16 FACT [Interest income definition] Q: What is interest income on an income statement? A: Earnings generated from cash holdings, loans made, or investments.
+  3. T16 FACT [Gain on asset sale] Q: What is a gain on asset sale? A: The profit made when selling a long-term asset above its book value.
+  4. T16 FACT [Foreign exchange effects] Q: What are foreign exchange effects on earnings? A: Gains or losses caused by fluctuations in currency exchange rates.
+  5. T16 WHY Q: Why must interest expense be separated from operating expenses? A: To isolate the cost of financing from the core operational performance of the business.
+  6. T17 FACT [Locate income before tax subtotal] Q: Where is the pre-tax income subtotal located on the income statement? A: Directly above the provision for income taxes line.
+  7. T17 FACT [Locate income tax expense line] Q: What is the income tax expense line? A: The total estimated tax owed to governments based on pre-tax earnings.
+  8. T17 FACT [Divide tax expense by pre tax income] Q: How is the effective tax rate calculated from financial statements? A: Divide income tax expense by pre-tax income.
+  9. T17 FACT [Record effective tax rate] Q: What does the effective tax rate represent? A: The actual percentage of pre-tax income paid in taxes.
+  10. T17 WHEN Q: When calculating the tax burden relative to earnings, which method fits? A: Divide income tax expense by pre-tax income to find the effective tax rate.
+  11. T17 TRAP Q: Income tax expense is 20 and revenue is 200. Pre-tax income is 100. The effective tax rate is 10 percent because 20 divided by 200 is 0.10. What is wrong? A: Tax is divided by revenue instead of pre-tax income. The correct rate is 20 divided by 100, which is 20 percent.
+  12. T17 WORKED Q: Pre-tax income is 400 and income tax expense is 100. What are the steps to record the effective tax rate? A: Locate pre-tax income of 400. Locate tax expense of 100. Divide 100 by 400. Record the effective tax rate as 25 percent.
+  13. T17 WORKED Q: Pre-tax income is 50 and income tax expense is 10. Walk through finding the effective tax rate. A: Locate pre-tax income of 50. Locate tax expense of 10. Divide 10 by 50. Record the effective tax rate as 20 percent.
+  14. T18 FACT [Start with operating income] Q: What figure starts the bottom-line calculation sequence? A: Operating income.
+  15. T18 FACT [Add interest and other income] Q: How are interest and other income treated in net income calculations? A: Added to operating income.
+  16. T18 FACT [Subtract interest expense] Q: How is interest expense treated in net income calculations? A: Subtracted from the running total.
+  17. T18 FACT [Subtract income tax provision] Q: How is the income tax provision treated in net income calculations? A: Subtracted from pre-tax income.
+  18. T18 FACT [Verify bottom line net income] Q: What is verified at the bottom line of the income statement? A: Net income.
+  19. T18 WHEN Q: When arriving at final profitability from operations, which method fits? A: Net income calculation: start with operating income, add other income, subtract interest and taxes to find the bottom line.
+  20. T18 TRAP Q: Operating income is 100, interest expense is 10, and taxes are 20. Net income is calculated as 100 plus 10 minus 20, equaling 90. What is wrong? A: Interest expense was added instead of subtracted. The correct calculation is 100 minus 10 minus 20, equaling 70.
+  21. T18 WORKED Q: Operating income is 200, interest income is 10, interest expense is 20, and taxes are 38. Walk through finding net income. A: Start with operating income of 200. Add 10 to get 210. Subtract 20 interest expense to get 190 pre-tax income. Subtract 38 taxes. Verify bottom-line net income is 152.
+  22. T18 WORKED Q: Operating income is 500, other income is 50, interest expense is 50, and taxes are 100. Walk through verifying bottom line net income. A: Start with operating income of 500. Add 50 other income to reach 550. Subtract 50 interest expense to reach 500 pre-tax income. Subtract 100 taxes. Verify bottom-line net income is 400.
+  23. T19 FACT [Weighted average share formula] Q: What is the weighted average share formula? A: The sum of shares outstanding in each period weighted by the fraction of the period they were active.
+  24. T19 FACT [Locate net income available to common] Q: What figure is located to represent net income available to common? A: Net income minus preferred dividends.
+  25. T19 FACT [Locate weighted average basic shares] Q: What figure is located for weighted average basic shares? A: The number of actual common shares outstanding weighted over the period.
+  26. T19 FACT [Divide net income by basic shares] Q: How is basic earnings per share computed? A: Divide net income available to common by weighted average basic shares.
+  27. T19 FACT [Locate weighted average diluted shares] Q: What figure is located for weighted average diluted shares? A: Basic shares plus all dilutive options, warrants, and convertible securities.
+  28. T19 FACT [Divide net income by diluted shares] Q: How is diluted earnings per share computed? A: Divide net income available to common by weighted average diluted shares.
+  29. T19 WHEN Q: When determining profit per share including potential share dilution, which method fits? A: Earnings per share computation: divide net income available to common by weighted average diluted shares.
+  30. T19 TRAP Q: Net income is 100 and basic shares are 50. Diluted shares are 100. Basic EPS is 100 divided by 100, equaling 1.00. What is wrong? A: Diluted shares were used instead of basic shares for the basic EPS calculation. Basic EPS is 100 divided by 50, equaling 2.00.
+  31. T19 WORKED Q: Net income available to common is 300, basic shares are 100, and diluted shares are 150. Walk through computing EPS. A: Locate net income of 300 and basic shares of 100. Divide 300 by 100 to get basic EPS of 3.00. Locate diluted shares of 150. Divide 300 by 150 to get diluted EPS of 2.00.
+  32. T19 WORKED Q: Net income available to common is 150, basic shares are 50, and diluted shares are 60. Walk through the EPS steps. A: Locate net income of 150 and basic shares of 50. Divide 150 by 50 for basic EPS of 3.00. Locate diluted shares of 60. Divide 150 by 60 for diluted EPS of 2.50.
+  33. T20 FACT [Statutory tax rate] Q: What is the statutory tax rate? A: The legally mandated corporate income tax rate set by the government.
+  34. T20 FACT [Permanent tax differences] Q: What are permanent tax differences? A: Revenue or expense items that are never taxable or tax-deductible by law.
+  35. T20 FACT [Temporary tax differences] Q: What are temporary tax differences? A: Differences between financial accounting income and taxable income that reverse over time.
+  36. T20 FACT [Valuation allowance impact] Q: What is a valuation allowance impact on taxes? A: A reduction in deferred tax assets when it is more likely than not they will not be realized.
+  37. T20 WHY Q: Why does the effective tax rate differ from the statutory tax rate? A: Permanent and temporary differences, tax credits, and jurisdictional variations alter the actual tax paid.
+
+WHAT CODE CHANGED
+links: Earnings per share computation: "Weighted average share formula" is used and was taught nowhere, so this topic now teaches it first.

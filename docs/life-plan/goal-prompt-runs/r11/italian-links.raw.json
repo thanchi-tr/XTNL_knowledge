@@ -1,0 +1,231 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Formal and informal greetings and polite status inquiries.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "Alphabet sounds and letter pronunciation rules.",
+      "needs": []
+    },
+    {
+      "id": "T3",
+      "thinks": "Basic subject pronouns for singular and plural persons.",
+      "needs": []
+    },
+    {
+      "id": "T4",
+      "thinks": "Present tense conjugation of the verb to be.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": 1,
+          "without": "you cannot match verb forms to subject pronouns"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "thinks": "Present tense conjugation of the verb to have.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": 1,
+          "without": "you cannot pair verb forms with subject pronouns"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "Cardinal numbers from one to one hundred.",
+      "needs": []
+    },
+    {
+      "id": "T7",
+      "thinks": "Basic polite requests and excuse formulas.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 6,
+          "without": "you lack the base form for polite attention"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "thinks": "Times of day and relative day expressions.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 2,
+          "without": "you do not know the root word for afternoon"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "Interrogative question words combined with verbs.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": 3,
+          "without": "you cannot form questions using the verb to be"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "thinks": "Prepositions indicating basic locations.",
+      "needs": []
+    },
+    {
+      "id": "T11",
+      "thinks": "Courtesy formulas and good wishes.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 6,
+          "without": "you do not know formal address conventions"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "thinks": "Affirmative response words and agreements.",
+      "needs": []
+    },
+    {
+      "id": "T13",
+      "thinks": "Parting phrases and farewell expressions.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 4,
+          "without": "you do not know the informal parting word"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "thinks": "Stating personal names using pronouns and verbs.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": 1,
+          "without": "you cannot use first person subject pronouns"
+        },
+        {
+          "topic": "T4",
+          "item": 1,
+          "without": "you cannot use the first person verb form"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "thinks": "Asking other people for their names.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": 2,
+          "without": "you cannot address the second person directly"
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "thinks": "Stating hometown and origin locations.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": 1,
+          "without": "you cannot use the verb to be for origin"
+        },
+        {
+          "topic": "T10",
+          "item": 3,
+          "without": "you cannot express movement from a place"
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "thinks": "Names of countries and corresponding nationalities.",
+      "needs": []
+    },
+    {
+      "id": "T18",
+      "thinks": "Stating personal age and basic employment status.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": 1,
+          "without": "you cannot state your age using the verb to have"
+        },
+        {
+          "topic": "T6",
+          "item": 1,
+          "without": "you cannot state numerical age values"
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "thinks": "Advanced polite expressions and reassurances.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": 2,
+          "without": "you lack foundational polite phrasing"
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "thinks": "Titles of formal address and professions.",
+      "needs": []
+    },
+    {
+      "id": "T21",
+      "thinks": "Social introduction phrases for other people.",
+      "needs": [
+        {
+          "topic": "T14",
+          "item": 1,
+          "without": "you cannot introduce specific named individuals"
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "thinks": "Conversational openers and attention grabbers.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": 3,
+          "without": "you cannot excuse yourself to start talking"
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "thinks": "Comprehensive closing phrases and final farewells.",
+      "needs": [
+        {
+          "topic": "T13",
+          "item": 1,
+          "without": "you lack basic parting expressions"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T18",
+      "item": "Age expression structure",
+      "fact": "Expressing age in Italian requires the verb to have followed by the number and the word for years."
+    }
+  ]
+}

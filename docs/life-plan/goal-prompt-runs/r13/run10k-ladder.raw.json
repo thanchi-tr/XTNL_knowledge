@@ -1,0 +1,413 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Establish baseline running intervals using safe posture",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Dynamic warm-up",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Leg swings",
+              "fact": "Ten controlled swings per leg along sagittal and frontal planes."
+            },
+            {
+              "name": "Walking lunges",
+              "fact": "Ten strides keeping front knee behind toe line at ninety degrees."
+            },
+            {
+              "name": "Ankle mobility drills",
+              "fact": "Ten clockwise and ten counterclockwise rotations per foot without ground load."
+            },
+            {
+              "name": "Heart rate elevation",
+              "fact": "Light marching until breathing rate perceptibly deepens over three minutes."
+            },
+            {
+              "name": "Excessive initial velocity",
+              "fact": "Elevates pulse abruptly above aerobic threshold before baseline running begins."
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Running injury warning signs",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Fatigue differentiation",
+              "fact": "Bilateral muscle dull ache dissipating within minutes of stopping activity."
+            },
+            {
+              "name": "Sharp pain recognition",
+              "fact": "Unilateral focal joint or bone sensation requiring immediate run cessation."
+            },
+            {
+              "name": "Side stitch relief",
+              "fact": "Sharp abdominal spasm alleviated by slowing pace and exhaling on alternate footstrikes."
+            },
+            {
+              "name": "Numbness in toes",
+              "fact": "Paresthesia signaling excessively tight shoelace tension across the instep."
+            },
+            {
+              "name": "Sudden localized swelling",
+              "fact": "Joint effusion presenting within one hour of running impact stress."
+            },
+            {
+              "name": "Asymmetrical limping",
+              "fact": "Gait alteration indicating compensatory avoidance of tissue impact overload."
+            },
+            {
+              "name": "Morning tendon stiffness",
+              "fact": "Achilles tightness lasting over thirty minutes after waking indicating tendinopathy."
+            },
+            {
+              "name": "Radiating spine pain",
+              "fact": "Sharp sensation extending past glutes during foot landing requiring total rest."
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Rating of perceived exertion",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Rating of perceived exertion",
+              "fact": "Scored on Borg six to twenty scale reflecting systemic physical strain."
+            },
+            {
+              "name": "Talk test standard",
+              "fact": "Ability to recite full unbroken sentences out loud without gasping."
+            },
+            {
+              "name": "Initial pace restraint",
+              "fact": "Maintaining exertion at level eleven to twelve during opening kilometre."
+            },
+            {
+              "name": "Anaerobic drift fault",
+              "fact": "Speaking interrupted by involuntary gasps between individual words."
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Run-walk training progression",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Continuous stride commitment",
+              "fact": "Sustaining uninterrupted jogging biomechanics across the planned running segment."
+            },
+            {
+              "name": "Walking recovery segment",
+              "fact": "Brisk ninety to one-hundred-twenty second walk to lower heart rate between runs."
+            },
+            {
+              "name": "Weekly volume ceiling",
+              "fact": "Increasing total running time by maximum ten percent per seven days."
+            },
+            {
+              "name": "Sudden deceleration fault",
+              "fact": "Stopping motion abruptly rather than downshifting into a walking stride."
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Running posture",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Midfoot strike mechanics",
+              "fact": "Landing with ground contact centered directly beneath an upright torso."
+            },
+            {
+              "name": "Forward lean from ankles",
+              "fact": "Slight full-body tilt of five to eight degrees from ankles, not waist."
+            },
+            {
+              "name": "Arm carriage",
+              "fact": "Elbows flexed at ninety degrees swinging sagittally without crossing torso midline."
+            },
+            {
+              "name": "Overstriding heel strike",
+              "fact": "Foot landing ahead of knee creating a braking ground reaction force."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Execute run-walk sessions 3 days per week with at least one rest day between runs, starting dynamic warm-up beforehand. Week 1: 3 sets of 5 min run, 2 min walk (15 min total run). Week 2: 3 sets of 6 min run, 2 min walk (18 min run). Week 3: 3 sets of 7 min run, 2 min walk (21 min run). Week 4: 3 sets of 8 min run, 1.5 min walk (24 min run).",
+        "check": "Check that the talk test is met during every running segment by speaking an entire complete sentence aloud, and verify that no sharp unilateral pain occurs."
+      },
+      "test": {
+        "task": "Run an unbroken continuous duration on a flat marked outdoor route using midfoot strike mechanics and ankle lean.",
+        "pass": {
+          "countWhat": "Consecutive minutes run continuously without walking breaks",
+          "outOf": 20,
+          "needed": 20,
+          "eachWithin": "maintaining conversational breathing and unbroken forward running motion"
+        }
+      }
+    },
+    {
+      "name": "Sustain aerobic rhythm and pacing over intermediate distance",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Locomotor-respiratory coupling",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Conversational breathing",
+              "fact": "Inhaling for three steps and exhaling for three steps rhythmically."
+            },
+            {
+              "name": "Locomotor-respiratory coupling",
+              "fact": "Synchronizing footstrikes strictly to rhythmic inhalation and exhalation cycles."
+            },
+            {
+              "name": "Nasal-oral air exchange",
+              "fact": "Drawing air simultaneously through nose and relaxed open mouth."
+            },
+            {
+              "name": "Hyperventilation breath lock",
+              "fact": "Erratic, shallow upper-chest panting breaking synchronization with footfalls."
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Running cadence",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Cadence control",
+              "fact": "Maintaining step frequency between one hundred sixty and one hundred eighty steps per minute."
+            },
+            {
+              "name": "Stride length regulation",
+              "fact": "Shortening stride distance to keep foot strike directly under center of mass."
+            },
+            {
+              "name": "Auditory cadence tracking",
+              "fact": "Counting footfalls against a sixty-second watch cycle to monitor tempo."
+            },
+            {
+              "name": "Low cadence plodding",
+              "fact": "Dropping below one hundred fifty steps per minute increasing vertical ground impact."
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Even split pacing",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Split time calculation",
+              "fact": "Total planned time divided equally by distance in kilometres."
+            },
+            {
+              "name": "Even pacing strategy",
+              "fact": "Targeting identical elapsed durations for each successive kilometre split."
+            },
+            {
+              "name": "GPS pace monitoring",
+              "fact": "Checking lap pace readouts every five hundred meters to correct drift."
+            },
+            {
+              "name": "Early surge fault",
+              "fact": "Running kilometre one more than twenty seconds faster than target split."
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Fluid replacement guidelines",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Pre-run fluid intake guidelines",
+              "fact": "Consuming five hundred millilitres of water two hours before running."
+            },
+            {
+              "name": "Running fluid consumption",
+              "fact": "Sipping one hundred to one hundred fifty millilitres every twenty minutes running."
+            },
+            {
+              "name": "Electrolyte balance",
+              "fact": "Adding three hundred to six hundred milligrams sodium per litre when hot."
+            },
+            {
+              "name": "Dehydration threshold",
+              "fact": "Body mass loss exceeding two percent causing aerobic performance deterioration."
+            },
+            {
+              "name": "Gastric slosh indicator",
+              "fact": "Excessive stomach fluid volume caused by drinking over eight hundred millilitres hourly."
+            },
+            {
+              "name": "Clear urine marker",
+              "fact": "Pale straw coloration confirming adequate baseline pre-run hydration status."
+            },
+            {
+              "name": "Post-run replacement volume",
+              "fact": "Drinking one point two to one point five litres per kilogram lost."
+            },
+            {
+              "name": "Salt crust formation",
+              "fact": "White residue on skin or clothing indicating high sweat sodium loss."
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Overuse injury prevention",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Distance mapping tools",
+              "fact": "Using mapped paths to verify accurate metric road segments before running."
+            },
+            {
+              "name": "Pedestrian route safety",
+              "fact": "Selecting paved paths unobstructed by vehicle traffic and pedestrian bottlenecks."
+            },
+            {
+              "name": "Weather temperature assessment",
+              "fact": "Adjusting target pace slower by ten seconds per kilometre above twenty degrees."
+            },
+            {
+              "name": "Running shoe selection",
+              "fact": "Replacing footwear when cushioning surpasses five hundred to eight hundred kilometres."
+            },
+            {
+              "name": "Anti-chafing measures",
+              "fact": "Applying petroleum jelly or barrier lubricant to inner thighs and underarms."
+            },
+            {
+              "name": "Surface hardness check",
+              "fact": "Balancing pavement running with smooth packed gravel to reduce musculoskeletal vibration."
+            },
+            {
+              "name": "Cross-training alternation",
+              "fact": "Using non-impact cycling or swimming on designated recovery days."
+            },
+            {
+              "name": "Shoe lacing tension",
+              "fact": "Lock-lacing heel eyelets to prevent foot slip without constricting metatarsal dorsal nerves."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Execute 3 weekly training sessions on flat pavement with at least one rest day between runs. Session 1: easy run. Session 2: cadence workout. Session 3: long continuous run. Week 5 long run: 4 km continuous. Week 6 long run: 4.5 km continuous. Week 7 long run: 5 km continuous. Week 8 long run: 5.5 km continuous.",
+        "check": "Verify step frequency is between 160 and 180 spm via sixty-second counting intervals, and confirm GPS kilometre splits do not vary by more than fifteen seconds across the run."
+      },
+      "test": {
+        "task": "Complete an unbroken outdoor continuous run over marked distance while monitoring pace and breathing.",
+        "pass": {
+          "countWhat": "Consecutive single kilometres run continuously without walking breaks",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "within 15 seconds of the planned target pace split while maintaining conversational breathing rhythm"
+        }
+      }
+    },
+    {
+      "name": "Run continuous 10 km without stopping outdoors",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Attentional focus strategies",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Attentional dissociation",
+              "fact": "Directing sensory awareness toward external roadside markers during intermediate kilometres."
+            },
+            {
+              "name": "Fatigue form maintenance",
+              "fact": "Scanning shoulders and jaw to drop tension when physical tiredness mounts."
+            },
+            {
+              "name": "Finish line form completion",
+              "fact": "Maintaining upright posture through final kilometre rather than collapsing forward."
+            },
+            {
+              "name": "Internal panic spiral",
+              "fact": "Fixating anxious thoughts on breathing discomfort causing unnecessary pace slowing."
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Static stretching",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Static hamstring stretch",
+              "fact": "Extending leg forward with heel down, hinging hips thirty seconds per side."
+            },
+            {
+              "name": "Quadriceps stretch",
+              "fact": "Holding ankle to glutes with knees aligned for thirty seconds per leg."
+            },
+            {
+              "name": "Calf stretch",
+              "fact": "Pressing straight rear heel into flat ground thirty seconds per side."
+            },
+            {
+              "name": "Ballistic bouncing fault",
+              "fact": "Pulsing rapidly at end range of motion triggering stretch reflex contractions."
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Habitual training recovery",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Deceleration protocol",
+              "fact": "Downshifting smoothly over fifty meters rather than freezing in place."
+            },
+            {
+              "name": "Cool-down walking",
+              "fact": "Five minutes easy strolling until pulse returns below one hundred beats."
+            },
+            {
+              "name": "Post-run carbohydrate replenishment",
+              "fact": "Consuming one gram carbohydrate per kilogram bodyweight within sixty minutes."
+            },
+            {
+              "name": "Hypotensive venous pooling",
+              "fact": "Sitting down immediately post-run causing blood pooling in lower extremities."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Execute 3 weekly training sessions on flat outdoor routes with rest days between runs, concluding with dynamic recovery and static stretches. Week 9 long run: 6.5 km continuous. Week 10 long run: 7.5 km continuous. Week 11 long run: 8.5 km continuous. Week 12 long run: 9.5 km continuous.",
+        "check": "Confirm all kilometres are completed with unbroken forward running, splits remain within twenty seconds of each other, and heart rate settles below 100 bpm after 5 minutes of cool-down walking."
+      },
+      "test": {
+        "task": "Run a continuous 10-kilometre course outdoors without taking any walking breaks or stopping.",
+        "pass": {
+          "countWhat": "Consecutive single kilometres run without stopping",
+          "outOf": 10,
+          "needed": 10,
+          "eachWithin": "continuous running forward motion with zero walking or pause"
+        }
+      }
+    }
+  ]
+}

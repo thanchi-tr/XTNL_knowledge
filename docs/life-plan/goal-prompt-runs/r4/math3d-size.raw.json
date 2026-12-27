@@ -1,0 +1,21 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Maths and science",
+  "family": "BUILD",
+  "executionWhy": "Applying math formulas correctly in game code requires hands-on practice.",
+  "execution": true,
+  "mustDo": [
+    "Calculate vector lengths and dot products for game object positioning",
+    "Use cross products to find perpendicular directions",
+    "Apply matrix transformations for rotation, scaling, and translation",
+    "Compute ray-plane intersections for object selection"
+  ],
+  "assumed": [
+    "Using a standard vector math library in game code",
+    "Focusing on three dimensional Cartesian coordinates"
+  ],
+  "finishTask": "Write a program from scratch that renders rotating three dimensional shapes using custom vector and matrix math.",
+  "finishPass": "All shapes render correctly with proper perspective and lighting calculations across one hundred frames without errors.",
+  "sizeHours": 80
+}

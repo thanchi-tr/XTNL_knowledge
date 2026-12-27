@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: run 10 km without stopping
+What I already know: I can jog for five minutes
+Assumed: Running on flat outdoor pavement or track / No current musculoskeletal injuries preventing impact exercise / Training frequency of three to four sessions per week / No specific target finish time beyond continuous running
+Milestone: Regulate aerobic pacing across progressive multi-kilometre continuous training
+Its test: Run 6 continuous single kilometres outdoors along a measured course without taking any walking breaks or stopping. Pass: 6 of 6 Consecutive single kilometres run continuously; Kilometre completed continuously with split time within 15 seconds of baseline and conversational talk test passed
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T6 Aerobic Energy Systems (TERM): 1. Aerobic threshold pace setting = Effort level where fuel derives predominantly from cellular oxidation of fats. | 2. Conversational talk test = Ability to recite full unbroken sentences out loud without gasping for breath. | 3. Blood lactate accumulation mark = Exceeding aerobic threshold increases blood lactate above 2.0 millimoles per litre.
+T7 Rhythmic Breathing (METHOD): 1. Rhythmic breathing ratios = Inhale for three footstrikes and exhale for two footstrikes across stride cycle. | 2. Belly breathing = Expand abdomen on inhalation while keeping upper ribcage and chest relaxed. | 3. Shallow chest breathing fault = Elevated rapid chest expansion signifies hyperventilation and poor oxygen exchange.
+T8 Rate of Perceived Exertion (METHOD): 1. Perceived exertion monitoring = Maintain running effort strictly at 4 to 5 on 10-point Borg scale. | 2. Heart rate drift marker = Gradual heart rate increase beyond 10 beats over steady pace indicates strain. | 3. Anaerobic overshoot symptom = Rating of perceived exertion rising to 7 indicates premature anaerobic glycogen burning.
+T9 Split Time Pacing (METHOD): 1. Target split pace calculation = Target split equals planned total run completion time divided by course distance. | 2. Route distance measurement = Map out precise one-kilometre milestones prior to departure via satellite mapping tool. | 3. Kilometre split tracking = Record split time elapsed at each kilometre marker using a stopwatch. | 4. Pacing adjustment = Pacing adjustment requires shortening stride length or push-off force rather than altering optimal cadence. | 5. Positive split deceleration = Running successive kilometres more than 30 seconds slower reveals excessive early speed.
+T10 Progressive Overload and Volume (SET): 1. Ten percent volume rule = Total weekly running distance must not increase by more than 10 percent. | 2. Easy run weekly proportion = At least 80 percent of weekly running volume occurs at conversational pace. | 3. Recovery week reduction = Reduce total weekly volume by 25 percent every fourth consecutive training week.
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content, not the name: the figure, the formula in words, the position, the cause, or what right and wrong look or sound like. An answer whose words are already in the question is worthless (Q: How is volume adjusted? A: By adjusting volume). The answer may be the item's name when the question describes the thing without naming it. Use the ordinary words an expert uses, never a paraphrase to avoid them. For a step, put me in the situation with its figures and ask what I do or get (Pre-tax income is 80 and tax 20: what is net income?), never which step is first, next or last. If a fact is wrong, write the card with the right one. Two cards never have the same answer.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a concrete case with something I want, that never names the method or its words: An enemy stands somewhere near a guard; can the guard see it? The answer is something I do, never a fault or a symptom, and says what in the case points to it), one TRAP (a short piece of work with one mistake in it that every expert calls a mistake, not a matter of style; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method, and its result is not already in the question. A TRAP uses one of the topic's own faults where it has one. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never a question answered yes or no (Is this correct? Should I?), never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.

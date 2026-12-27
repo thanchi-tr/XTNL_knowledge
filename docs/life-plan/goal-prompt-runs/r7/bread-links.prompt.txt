@@ -1,0 +1,25 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: bake a good sourdough loaf at home
+What I already know: I cook but have never baked bread
+>>>
+<<<
+Milestone 1: Feed starter and mix dough with correct hydration
+T1 Sourdough starter feeding: Discard inactive portion / Weigh mature starter culture / Add unbleached flour / Add tepid water / Stir until smooth
+T2 Flour hydration ratio: Baker percentage formula / Water weight calculation / Flour weight calculation / Target hydration range
+T3 Autolyse rest: Combine flour and water / Mix until no dry lumps / Cover mixing bowl / Rest for target duration
+Milestone 2: Build dough strength through folds and bulk fermentation
+T4 Salt incorporation: Sprinkle salt over dough / Pour reserved water / Dimple salt into dough / Pinch to distribute evenly
+T5 Stretch and fold technique: Wet hand / Reach under dough edge / Pull dough upward / Fold over center / Rotate bowl ninety degrees
+T6 Bulk fermentation judgement: Volume increase percentage / Surface bubbles / Jiggle consistency / Aroma profile
+Milestone 3: Shape loaf score surface and bake in cast iron
+T7 Final basket shaping: Pre shape round / Rest twenty minutes / Dust banneton with rice flour / Pull and stitch tight skin / Place seam side up
+T8 Dutch oven baking: Preheat pot in oven / Invert dough onto parchment / Score top with razor / Cover with hot lid / Bake covered then uncovered
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: under 15 words, what I actually use while doing this topic.
+- needs: for each thing in thinks that a topic above teaches, that topic's T number and the exact item, copied. Look through every earlier milestone, not only the lines just above. The topic directly above counts only if I really use one of its items. Most topics need 1 to 3; the first few need none. Every milestone after the first uses something from an earlier milestone.
+- missing: one thing in thinks that no topic above teaches, that I do not already know and that this topic does not teach either, as a short name I could learn as one item (Present tense of avere, Percentage change formula). Otherwise none.

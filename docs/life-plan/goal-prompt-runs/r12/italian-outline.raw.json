@@ -1,0 +1,51 @@
+{
+  "steps": [
+    {"step": "Select the daily activity to communicate and determine the appropriate base verb", "uses": ["Daily routine vocabulary", "Italian verb infinitives"]},
+    {"step": "Identify the grammatical subject performing the routine action", "uses": ["Subject pronouns", "Person and number identification"]},
+    {"step": "Select the correct present tense conjugation pattern based on the infinitive ending (-are, -ere, -ire)", "uses": ["First conjugation regular verbs", "Second conjugation regular verbs", "Third conjugation regular verbs"]},
+    {"step": "Apply irregular present tense stem changes if using common irregular verbs like andare or fare", "uses": ["Present tense of andare", "Present tense of fare", "Present tense of avere", "Present tense of essere"]},
+    {"step": "Identify the direct object or noun related to the daily action and determine its gender and number", "uses": ["Noun gender rules", "Noun plural formation"]},
+    {"step": "Choose and attach the matching definite or indefinite article to the noun", "uses": ["Definite articles", "Indefinite articles"]},
+    {"step": "Incorporate time expressions, frequency adverbs, or daily schedule words", "uses": ["Telling time vocabulary", "Days of the week", "Frequency adverbs"]},
+    {"step": "Apply phonetic rules to correctly pronounce hard and soft consonants in the sentence", "uses": ["Hard and soft c and g", "Pronunciation of sc, gl, and gn"]},
+    {"step": "Enunciate single versus double consonants distinctly to preserve lexical meaning", "uses": ["Double consonant pronunciation"]},
+    {"step": "Locate and emphasize the correct tonic stress syllable while speaking the complete statement", "uses": ["Word stress patterns"]}
+  ],
+  "topics": [
+    "Italian alphabet and pronunciation",
+    "Hard and soft consonants",
+    "Double consonants and stress",
+    "Subject pronouns",
+    "Present tense of essere",
+    "Present tense of avere",
+    "Nouns and gender",
+    "Singular and plural nouns",
+    "Definite articles",
+    "Indefinite articles",
+    "Regular -are verbs",
+    "Regular -ere verbs",
+    "Regular -ire verbs",
+    "Verbs with -isc- suffix",
+    "Present tense of andare",
+    "Present tense of fare",
+    "Days and months",
+    "Telling time",
+    "Parts of the day",
+    "Daily routine verbs",
+    "Meals and food vocabulary",
+    "Common adverbs of frequency",
+    "Means of transport"
+  ],
+  "covers": [
+    {
+      "ability": "Pronounce standard Italian phonemes, stress patterns, and double consonants accurately enough to be understood.",
+      "topics": [0, 1, 2],
+      "missing": "none"
+    },
+    {
+      "ability": "Pronounce words accurately and express routine daily actions using present tense indicative forms",
+      "topics": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+      "missing": "none"
+    }
+  ]
+}

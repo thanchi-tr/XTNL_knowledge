@@ -1,0 +1,26 @@
+GOAL understand Stoic philosophy
+LEVEL nothing yet
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Humanities",
+ "family": "KNOW",
+ "execution": true,
+ "executionWhy": "Understanding philosophy requires applying concepts, not just memory.",
+ "mustDo": [
+  "Identify the foundational figures of Stoicism and their main texts",
+  "Explain the core Stoic principles regarding control and virtue",
+  "Analyze historical Stoic letters and essays for key arguments",
+  "Apply Stoic exercises to modern hypothetical ethical dilemmas"
+ ],
+ "assumed": [
+  "Focus on ancient Roman and Greek Stoicism",
+  "Study through translated texts rather than original languages"
+ ],
+ "finishTask": "Write an essay analyzing a modern ethical dilemma using Stoic principles",
+ "finishPass": "4 of 5 arguments in the essay; accurately applies a core Stoic concept without contradiction",
+ "sizeHours": 45
+}
+
+WHAT CODE CHANGED
+size: Hours rounded from 40 to 45.

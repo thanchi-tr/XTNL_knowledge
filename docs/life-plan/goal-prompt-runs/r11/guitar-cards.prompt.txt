@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+Assumed: Standard tuning for the acoustic guitar / Simple folk and pop songs appropriate for beginners / The three known chords are G, C, and D
+Milestone: Execute smooth chord transitions and memorize vocal parts
+Its test: Perform chord transitions and sing memorized lyrics for the next four songs in the set Pass: 4 of 4 songs performed; smooth chord transitions and sung in tune without stopping
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T6 Chord transitions (METHOD): 1. Finger pivoting = Keeping one shared finger planted while moving others | 2. Air changing = Shifting hand shape mid-strum to land cleanly on the next beat | 3. Delayed landing = Missing the beat boundary creates a noticeable gap in sound
+T7 Lyric memorization (SET): 1. Verse lines = Narrative sections establishing the song story | 2. Chorus hooks = Repeated central phrases carrying the main theme
+T8 Vocal pitch accuracy (METHOD): 1. Note matching = Singing a sustained vowel to match a reference pitch | 2. Interval stepping = Moving smoothly from one scale degree to the next | 3. Sharp intonation = Singing slightly above the target frequency makes the voice sound strained
+T9 Breath support (METHOD): 1. Posture alignment = Upright posture is required for proper diaphragmatic expansion. | 2. Diaphragmatic expansion = Pushing the abdomen outward while inhaling deeply | 3. Controlled exhaling = Releasing air gradually through steady vocalization | 4. Chest tension = Shallow breathing causes voice cracking and early fatigue
+T10 Guitar accompaniment (METHOD): 1. Dynamic control = Adjusting strumming force to match vocal volume levels | 2. Bass emphasis = Plucking the lowest root string on the primary beat | 3. Overpowering chords = Playing too loudly drowns out the sung melody line
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content, not the name: the figure, the formula in words, the position, the cause, or what right and wrong look or sound like. An answer whose words are already in the question is worthless (Q: How is volume adjusted? A: By adjusting volume). The answer may be the item's name when the question describes the thing without naming it. Use the ordinary words an expert uses, never a paraphrase to avoid them. For a step, put me in the situation with its figures and ask what I do or get (Pre-tax income is 80 and tax 20: what is net income?), never which step is first, next or last. If a fact is wrong, write the card with the right one. Two cards never have the same answer.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a concrete case with something I want, that never names the method or its words: An enemy stands somewhere near a guard; can the guard see it? The answer names the method and the clue that points to it), one TRAP (a short piece of work with one mistake in it that every expert calls a mistake, not a matter of style; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never a question answered yes or no (Is this correct? Should I?), never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.

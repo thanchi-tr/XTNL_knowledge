@@ -1,0 +1,81 @@
+GOAL play and sing 10 songs on acoustic guitar for friends
+LEVEL I own a guitar and know three chords
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Arts and music",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Finger dexterity and timing take physical practice.",
+ "mustDo": [
+  "Switch cleanly between open chords",
+  "Maintain a steady strumming rhythm",
+  "Sing in tune while playing guitar",
+  "Memorize lyrics and chord progressions for ten songs"
+ ],
+ "assumed": [
+  "Using standard western tuning",
+  "Playing with steel strings",
+  "Using standard open chord shapes"
+ ],
+ "finishTask": "Perform ten songs with vocals and guitar in one continuous session",
+ "finishPass": "10 of 10 songs performed; performed with steady rhythm and matched pitch throughout",
+ "sizeHours": 30
+}
+TIME {"weeks":8,"verdict":"FITS","hoursNeeded":null}
+STAGES (1)
+S1 [30 h] play and sing 10 songs on acoustic guitar for friends | uses none
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":6,"topics":2,"methods":1} skipped Basic guitar parts / Standard tuning / Three basic open chords
+
+M1 [10 h, 22 cards] Build clean open chords and steady strumming timing | builds on nothing
+  T1 Open chords (SET, 1 h, 5 cards): A minor / E minor / D major / C major / G major | needs none
+  T2 Plectrum technique (METHOD, 1.5 h, 9 cards): Thumb and index grip / Wrist rotation angle / Downstroke motion / Upstroke motion / String clearing path | needs none
+  T3 Rhythm strumming patterns (METHOD, 1.5 h, 8 cards): Quarter note downstrum pulse / Eighth note alternating strum / Muted percussive chop / Tied note accent shift | needs T2 Downstroke motion
+  PRACTICE 6 h: Play four downstrums and four upstrums per minute using a metronome made with a smartphone app for thirty repetitions daily. CHECK: The metronome click falls exactly on the moment the pick strikes the strings without dragging or rushing.
+  TEST: Play five open chord shapes in sequence using continuous eighth note strums at eighty beats per minute. PASS: 5 of 5 chord transitions; every string rings clearly without buzzing and the strum maintains steady timing
+
+M2 [10 h, 24 cards] Execute fast chord switching and synchronous vocal delivery | builds on T1 Open chords
+  T4 Chord switching speed (METHOD, 1.5 h, 8 cards): Common finger anchor placement / Simultaneous finger lift / Blind reach muscle memory / Thumb position pivot | needs T1 G major
+  T5 Vocal pitch matching (METHOD, 1.5 h, 8 cards): Root note hum matching / Vowel shape adjustment / Breath support diaphragm control / Octave range finding | needs none
+  T6 Vocal and guitar coordination (METHOD, 1 h, 8 cards): Strum on downbeat word / Rest strum during held vocal note / Syncopated word entry off the beat / Breath pause alignment | needs T4 Simultaneous finger lift; T5 Root note hum matching
+  PRACTICE 6 h: Sing a single sustained vowel while changing between two chords every two beats for twenty repetitions using a self-recorded audio clip. CHECK: The vocal pitch does not waver during the exact millisecond the left hand changes chord shapes.
+  TEST: Play three different two-chord song excerpts while singing the accompanying vocal line simultaneously. PASS: 3 of 3 song excerpts; the vocals remain in tune while the chord changes happen precisely on the assigned beat
+
+M3 [10 h, 21 cards] Perform ten acoustic songs with dynamic volume and stage presence | builds on T3 Rhythm strumming patterns, T5 Vocal pitch matching, T2 Plectrum technique, T6 Vocal and guitar coordination
+  T7 Dynamic volume control (METHOD, 1.5 h, 8 cards): Bridge palm damping / Soundhole pick attack shift / Vocal whisper projection / Belting chest resonance | needs T3 Quarter note downstrum pulse; T5 Breath support diaphragm control
+  T8 Acoustic tone projection (METHOD, 1.5 h, 8 cards): Guitar body angle tilt / Room boundary acoustic reflection use / Fingernail strike brightness / Fleshy thumb warmth | needs T2 String clearing path
+  T9 Setlist memory (TERM, 1 h, 5 cards): Song order sequence list / Introductory spoken transition phrase / Key signature grouping / Tempo transition pacing | needs T6 Breath pause alignment
+  PRACTICE 6 h: Run through three songs in a row while varying volume from soft verse to loud chorus using a room recorder device for ten sessions. CHECK: The chorus sounds noticeably louder and fuller than the verse without any loss of rhythm stability.
+  TEST: Perform ten songs with vocals and guitar in one continuous session for an audience of friends. PASS: 10 of 10 performed songs; all songs are completed from start to finish with correct chords, steady rhythm, and audible vocals
+
+CARD SPREAD 1.14
+
+CARDS for M2 (24 of 24 planned)
+  1. T4 FACT [Common finger anchor placement] Q: What is common finger anchor placement in guitar chord switching? A: Keeping a shared finger pressed on the same fret between two chords to guide the hand position.
+  2. T4 FACT [Simultaneous finger lift] Q: What is simultaneous finger lift in guitar chord switching? A: Lifting all fingers off the fretboard at the exact same microsecond instead of peeling them off sequentially.
+  3. T4 FACT [Blind reach muscle memory] Q: What is blind reach muscle memory in guitar chord switching? A: Moving the fretting hand directly to the next chord shape without looking down at the fingerboard.
+  4. T4 FACT [Thumb position pivot] Q: What is thumb position pivot in guitar chord switching? A: Using the thumb on the back of the neck as a stationary fulcrum to rotate the fingers into the next chord.
+  5. T4 WHEN Q: When fingers stumble during a transition from an open G chord to an open C chord, which switching action fits best? A: Use simultaneous finger lift to stop the fingers from dragging and shifting out of formation.
+  6. T4 TRAP Q: What is wrong with lifting the index finger first, then the middle finger, and finally the ring finger when changing chords? A: Lifting fingers sequentially wastes precious time. The right version is to lift all fingers simultaneously.
+  7. T4 WORKED Q: A player needs to switch from a G major chord to a C major chord smoothly. What is the complete sequence of steps to execute this transition? A: First, use simultaneous finger lift. Second, keep the shared ring finger anchored if possible. Third, pivot the thumb on the neck. Fourth, land all remaining fingers together on the beat.
+  8. T4 WORKED Q: The player is struggling to find the frets for a new chord shape without looking. What is the immediate next action to build this skill? A: Close the eyes, hover the hand one inch above the strings, and practice moving directly into the target shape repeatedly.
+  9. T5 FACT [Root note hum matching] Q: What is root note hum matching in vocal pitch alignment? A: Humming the fundamental root note of the guitar chord to match the vocal target before singing words.
+  10. T5 FACT [Vowel shape adjustment] Q: What is vowel shape adjustment in vocal pitch control? A: Modifying the mouth opening and tongue height to tune resonance and match pitch accurately.
+  11. T5 FACT [Breath support diaphragm control] Q: What is breath support diaphragm control in singing? A: Engaging core abdominal muscles to maintain a steady, pressurized airflow through the vocal cords.
+  12. T5 FACT [Octave range finding] Q: What is octave range finding in vocal preparation? A: Locating the exact upper and lower singing limits to ensure the song melody falls inside a comfortable register.
+  13. T5 WHEN Q: When a singer's voice sounds thin and shaky while trying to sustain a high note over an acoustic chord, which technique fits best? A: Use breath support diaphragm control to steady the airflow and stabilize the pitch.
+  14. T5 TRAP Q: What is wrong with singing a vocal note by tightening the throat muscles and pushing air without abdominal engagement? A: Throat tension strains the vocal cords and causes pitch to drop. The right version is to use diaphragm support for steady air pressure.
+  15. T5 WORKED Q: A singer is having trouble matching the starting pitch of a song on the guitar. What is the complete sequence to tune the voice to the instrument? A: First, strum the chord root note. Second, listen closely. Third, hum the exact pitch with closed lips. Fourth, open the mouth to match the vowel shape.
+  16. T5 WORKED Q: The singer's voice is drifting sharp on an open vowel sound during a sustained chord. What is the immediate next action to correct the pitch? A: Slightly lower the back of the tongue and drop the jaw to open the internal resonance space.
+  17. T6 FACT [Strum on downbeat word] Q: What is strum on downbeat word in music coordination? A: Executing a guitar strum at the exact microsecond the primary sung word lands on the primary beat.
+  18. T6 FACT [Rest strum during held vocal note] Q: What is rest strum during held vocal note in guitar coordination? A: Continuing a silent or muted right-hand strumming motion while the voice sustains a long word without chord changes.
+  19. T6 FACT [Syncopated word entry off the beat] Q: What is syncopated word entry off the beat in vocal coordination? A: Initiating a sung word between the primary counting beats while keeping the hand strumming steadily.
+  20. T6 FACT [Breath pause alignment] Q: What is breath pause alignment in singing and playing? A: Timing a silent inhalation to coincide naturally with a brief pause in the guitar strumming pattern.
+  21. T6 WHEN Q: When a singer accidentally stops strumming the guitar every time a long vocal note is held, which coordination method fits best? A: Use rest strum during held vocal note to keep the right arm's timing steady.
+  22. T6 TRAP Q: What is wrong with pausing the right arm's strumming motion whenever the voice sings a word between the beats? A: Pausing the arm ruins the internal rhythm. The right version is to keep the arm moving while using syncopated word entry.
+  23. T6 WORKED Q: A player needs to coordinate a new song excerpt where a word lands directly on the first beat. What is the complete sequence of actions? A: First, lock the right arm into a steady down-up pendulum. Second, align the vocal word entry with the lowest point of the downstroke. Third, strike the string and sing simultaneously on beat one.
+  24. T6 WORKED Q: The right hand keeps freezing whenever the voice sings a complicated off-beat rhythm. What is the immediate next action to fix the timing? A: Stop singing completely, play the steady strumming pattern alone until the arm is relaxed, and then speak the words over the moving arm.
+
+WHAT CODE CHANGED
+size: Hours rounded from 35 to 30.

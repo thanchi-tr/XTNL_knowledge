@@ -1,0 +1,120 @@
+GOAL hold an everyday conversation in Italian
+LEVEL beginner
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Languages",
+ "family": "LANGUAGE",
+ "execution": true,
+ "executionWhy": "Fluency requires real-time spontaneous speaking reflexes.",
+ "mustDo": [
+  "Greet people and introduce myself clearly",
+  "Describe daily routines and personal habits",
+  "Ask and answer simple travel questions",
+  "Express opinions on food and weather"
+ ],
+ "assumed": [
+  "Standard Italian used in common daily life",
+  "Familiarity with basic present tense verbs",
+  "Latin alphabet only"
+ ],
+ "finishTask": "Hold an unscripted five-minute conversation in Italian with a native speaker about daily topics",
+ "finishPass": "8 of 10 exchanges; understood without asking for repetition within five seconds",
+ "sizeHours": 300
+}
+TIME {"weeks":60,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (4)
+S1 [75 h] Greet people and introduce yourself clearly using basic present tense verbs | uses none
+S2 [75 h] Describe daily routines and personal habits using habitual present tense phrases | uses S1 Basic personal introduction and standard greeting vocabulary
+S3 [75 h] Ask and answer simple travel questions and express opinions on food and weather | uses S2 Daily routine vocabulary and present tense sentence structure
+S4 [75 h] Hold an unscripted five-minute conversation in Italian with a native speaker about daily topics | uses S3 Travel inquiry structures and opinion expression phrases
+
+STAGE 1 budget {"milestones":5,"hours":15,"practice":4.5,"topics":5,"methods":2} skipped Alphabet pronunciation / Basic present tense verbs
+
+M1 [15 h, 37 cards] Greet people and introduce yourself clearly using basic present tense verbs | builds on nothing
+  T1 Formal and informal greetings (SET, 2 h, 9 cards): Buongiorno / Buonasera / Salve / Ciao / Arrivederci / Buongiorno / Buonanotte / A presto / Ci vediamo | needs none
+  T2 Subject pronouns (TERM, 2 h, 8 cards): Io / Tu / Lui / Lei / Noi / Voi / Loro | needs none
+  T3 Regular are verbs (METHOD, 2.5 h, 8 cards): Parlare / Abitare / Lavorare / Cantare | needs T2 Io
+  T4 To be and to have (TERM, 1.5 h, 5 cards): Essere / Avere / Sono / Ho | needs T2 Io
+  T5 Saying hello and goodbye (METHOD, 2.5 h, 7 cards): Greeting someone formally / Greeting someone informally / Parting ways | needs T1 Buongiorno
+  PRACTICE 4.5 h: Write out ten greeting exchanges using self-made dialogues on paper CHECK: Verify that every greeting matches the formal or informal context requested without consulting outside notes
+  TEST: Perform a simulated greeting exchange choosing correct forms for three different social scenarios PASS: 3 of 3 dialogue lines; the greeting matches the correct level of formality and subject pronoun
+
+M2 [15 h, 49 cards] State your origin and profession using regular are verbs | builds on T3 Regular are verbs
+  T6 Nationalities and countries (SET, 2 h, 10 cards): Italia / Inghilterra / Francia / Germania / Spagna / Italiano / Inglese / Francese / Tedesco / Spagnolo | needs none
+  T7 Professions and jobs (SET, 2 h, 9 cards): Studente / Insegnante / Medico / Ingegnere / Cuoco / Avvocato / Impiegato / Artista / Giornalista | needs none
+  T8 Stating origin and residence (METHOD, 2.5 h, 7 cards): Vengo da / Abito a / Sono di | needs T6 Italia
+  T9 Regular ere verbs (METHOD, 2.5 h, 8 cards): Prendere / Credere / Vendere / Leggere | needs T3 Parlare
+  T10 Numbers zero to twenty (SET, 1.5 h, 15 cards): Zero / Uno / Due / Tre / Quattro / Cinque / Sei / Sette / Otto / Nove / Dieci / Undici / Dodici / Tredici / Quattordici | needs none
+  PRACTICE 4.5 h: Write twelve sentences stating your job and country of origin using self-generated prompts CHECK: Confirm each verb ending matches the subject pronoun correctly by checking against grammar rules
+  TEST: Translate ten short sentences describing origin and profession into Italian PASS: 9 of 10 sentences; the verb conjugation and nationality agreement are completely correct
+
+M3 [15 h, 38 cards] Ask and answer simple questions about identity and regular ire verbs | builds on T9 Regular ere verbs
+  T11 Regular ire verbs (METHOD, 2.5 h, 8 cards): Dormire / Sentire / Partire / Finire | needs T9 Prendere
+  T12 Asking who and what (TERM, 1.5 h, 6 cards): Chi / Che / Cosa / Dove / Come | needs none
+  T13 Introducing family members (SET, 1.5 h, 9 cards): Madre / Padre / Fratello / Sorella / Figlio / Figlia / Marito / Moglie / Nipote | needs none
+  T14 Expressing basic likes (METHOD, 2.5 h, 8 cards): Mi piace / Ti piace / Gli piace / Le piace | needs T12 Cosa
+  T15 Forming questions (METHOD, 2.5 h, 7 cards): Rising intonation query / Question word placement / Inversion style check | needs T12 Dove
+  PRACTICE 4.5 h: Create and answer eight questions about personal details and preferences using written prompts CHECK: Check that question words and verb endings align without missing punctuation or agreement
+  TEST: Formulate questions and answers for five distinct identity prompts PASS: 4 of 5 question answer pairs; the question word and ire verb conjugation are correctly formed
+
+M4 [15 h, 38 cards] Make polite requests and describe basic personal attributes | builds on T4 To be and to have, T10 Numbers zero to twenty
+  T16 Polite requests (METHOD, 2.5 h, 8 cards): Vorrei / Per favore / Mi scusi / Posso | needs T4 Essere
+  T17 Describing traits (SET, 1.5 h, 9 cards): Alto / Basso / Simpatico / Antipatico / Felice / Triste / Stanco / Giovane / Vecchio | needs none
+  T18 Expressing age (METHOD, 2.5 h, 6 cards): Ho venti anni / Quanti anni hai | needs T4 Ho; T10 Dieci
+  T19 Describing appearance (METHOD, 2.5 h, 7 cards): Capelli neri / Occhi blu / Porto gli occhiali | needs T4 Ho; T17 Alto
+  T20 Social pleasantries (SET, 1.5 h, 8 cards): Piacere / Grazie / Prego / Scusa / Mi dispiace / Buon appetito / Salute / Auguri | needs none
+  PRACTICE 4.5 h: Draft ten requests and personal descriptions based on self-drawn character profiles CHECK: Verify that polite request phrasing and adjective agreements match the subject
+  TEST: Write a short personal profile containing age, physical trait, and two polite requests PASS: 5 of 6 profile sentences; adjectives match gender and number and polite forms are used correctly
+
+M5 [15 h, 22 cards] Hold a complete self-introduction conversation using present tense verbs | builds on T8 Stating origin and residence, T18 Expressing age, T5 Saying hello and goodbye
+  T21 Basic introductions conversation (METHOD, 3.5 h, 7 cards): Stating name and age / Telling origin and profession / Sharing simple preference | needs T8 Vengo da; T18 Quanti anni hai
+  T22 Closing a conversation (METHOD, 3.5 h, 6 cards): Piacere di conoscerti / Buona giornata | needs T5 Parting ways
+  T23 Reviewing vocabulary (SET, 2 h, 9 cards): Amico / Persona / Nome / Cognome / Città / Lingua / Casa / Lavoro / Giorno | needs none
+  PRACTICE 6 h: Roleplay a two-minute self-introduction out loud to an empty room five times CHECK: Confirm that speech flows without long pauses and all verbs are conjugated correctly
+  TEST: Deliver a complete unscripted self-introduction including greeting, origin, profession, age, and closing PASS: 5 of 5 conversation components; the component is communicated clearly using correct present tense verbs and appropriate vocabulary
+
+CARD SPREAD 2.23
+
+CARDS for M3 (38 of 38 planned)
+  1. T11 FACT [Dormire] Q: What is the Italian verb for to sleep? A: Dormire [dor-MEE-reh]
+  2. T11 FACT [Sentire] Q: What is the Italian verb for to hear or to feel? A: Sentire [sen-TEE-reh]
+  3. T11 FACT [Partire] Q: What is the Italian verb for to leave or depart? A: Partire [par-TEE-reh]
+  4. T11 FACT [Finire] Q: What is the Italian verb for to finish? A: Finire [fee-NEE-reh]
+  5. T11 SAY Q: You want to say you sleep well in Italian. A: Dormo bene.
+  6. T11 SAY Q: You want to say you finish the work in Italian. A: Finisco il lavoro.
+  7. T11 GAP Q: Complete the sentence: Io ___ alle sette. (I leave at seven.) A: parto
+  8. T11 GAP Q: Complete the sentence: Tu ___ un rumore. (You hear a noise.) A: senti
+  9. T12 FACT [Chi] Q: What is the Italian question word for who? A: Chi [kee]
+  10. T12 FACT [Che] Q: What is the Italian question word for what used before nouns? A: Che [keh]
+  11. T12 FACT [Cosa] Q: What is the Italian question word for what used alone or as a pronoun? A: Cosa [KOH-zah]
+  12. T12 FACT [Dove] Q: What is the Italian question word for where? A: Dove [DOH-veh]
+  13. T12 FACT [Come] Q: What is the Italian question word for how? A: Come [KOH-meh]
+  14. T12 WHEN Q: You want to ask about a location. Which item fits? A: Dove
+  15. T13 FACT [Madre] Q: What is the Italian word for mother? A: Madre [MAH-dreh]
+  16. T13 FACT [Padre] Q: What is the Italian word for father? A: Padre [PAH-dreh]
+  17. T13 FACT [Fratello] Q: What is the Italian word for brother? A: Fratello [frah-TELL-loh]
+  18. T13 FACT [Sorella] Q: What is the Italian word for sister? A: Sorella [soh-RELL-lah]
+  19. T13 FACT [Figlio] Q: What is the Italian word for son? A: Figlio [FEEL-yoh]
+  20. T13 FACT [Figlia] Q: What is the Italian word for daughter? A: Figlia [FEEL-lyah]
+  21. T13 FACT [Marito] Q: What is the Italian word for husband? A: Marito [mah-REE-toh]
+  22. T13 FACT [Moglie] Q: What is the Italian word for wife? A: Moglie [MOH-lyeh]
+  23. T13 FACT [Nipote] Q: What is the Italian word for nephew, niece, or grandchild? A: Nipote [nee-POH-teh]
+  24. T14 FACT [Mi piace] Q: How do you say it pleases me or I like it in Italian? A: Mi piace [mee PYAH-cheh]
+  25. T14 FACT [Ti piace] Q: How do you say it pleases you or you like it in informal Italian? A: Ti piace [tee PYAH-cheh]
+  26. T14 FACT [Gli piace] Q: How do you say it pleases him or he likes it in Italian? A: Gli piace [lyee PYAH-cheh]
+  27. T14 FACT [Le piace] Q: How do you say it pleases her or she likes it in Italian? A: Le piace [leh PYAH-cheh]
+  28. T14 SAY Q: You want to tell a friend that you like coffee in Italian. A: Mi piace il caffè.
+  29. T14 SAY Q: You want to ask a friend if they like music in Italian. A: Ti piace la musica?
+  30. T14 GAP Q: Complete the sentence: ___ piace viaggiare. (He likes to travel.) A: Gli
+  31. T14 GAP Q: Complete the sentence: ___ piace leggere. (She likes to read.) A: Le
+  32. T15 FACT [Rising intonation query] Q: How do you form a basic question using voice pitch without changing word order? A: Rising intonation query
+  33. T15 FACT [Question word placement] Q: Where does the interrogative word go in a basic information question? A: Question word placement at the start
+  34. T15 FACT [Inversion style check] Q: What check ensures the verb and subject are in the right order for formal queries? A: Inversion style check
+  35. T15 SAY Q: You want to ask where someone lives by raising your voice at the end of the statement. A: Tu abiti qui?
+  36. T15 SAY Q: You want to ask what your name is using a standard question word at the beginning. A: Come ti chiami?
+  37. T15 GAP Q: Complete the rule: A question starting with 'dove' places the question word at the ___. A: inizio
+  38. T15 GAP Q: Complete the rule: Raising voice pitch at the end of a sentence creates a spoken ___. A: domanda
+
+WHAT CODE CHANGED
+ladder: "A presto" is already in Formal and informal greetings; dropped from Closing a conversation.

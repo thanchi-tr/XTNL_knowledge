@@ -1,0 +1,470 @@
+{
+  "covers": [
+    "Balance sheet assets",
+    "Current assets breakdown",
+    "Noncurrent assets breakdown",
+    "Balance sheet liabilities",
+    "Current liabilities breakdown",
+    "Long term debt obligations",
+    "Stockholders equity components",
+    "Retained earnings mechanics",
+    "Treasury stock accounting",
+    "Income statement revenue recognition",
+    "Cost of goods sold components",
+    "Gross profit calculation",
+    "Operating expenses classification",
+    "Selling general and administrative expenses",
+    "Research and development expense",
+    "Depreciation and amortization methods",
+    "Operating income derivation",
+    "Interest expense and other income",
+    "Provision for income taxes",
+    "Net income calculation",
+    "Earnings per share computation",
+    "Effective tax rate analysis",
+    "Income statement restatements",
+    "Balance sheet ratio adjustments"
+  ],
+  "skipped": [
+    "Shares and index funds basics"
+  ],
+  "milestones": [
+    {
+      "name": "Classify all categories of balance sheet assets",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Balance sheet assets",
+          "kind": "TERM",
+          "items": [
+            "Current assets definition",
+            "Noncurrent assets definition",
+            "Liquidity ordering",
+            "Book value concept"
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Current assets breakdown",
+          "kind": "SET",
+          "items": [
+            "Cash and cash equivalents",
+            "Short term marketable securities",
+            "Accounts receivable net",
+            "Inventories",
+            "Prepaid expenses",
+            "Other current assets"
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Noncurrent assets breakdown",
+          "kind": "SET",
+          "items": [
+            "Property plant and equipment net",
+            "Goodwill",
+            "Intangible assets net",
+            "Long term investments",
+            "Deferred tax assets",
+            "Other noncurrent assets"
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Asset classification method",
+          "kind": "METHOD",
+          "items": [
+            "Locate balance sheet in filing",
+            "Verify total assets sum",
+            "Separate current from noncurrent",
+            "Identify contra asset accounts",
+            "Confirm presentation currency"
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Contra asset identification",
+          "kind": "METHOD",
+          "items": [
+            "Scan for allowance for doubtful accounts",
+            "Scan for accumulated depreciation",
+            "Deduct contra balances from gross accounts",
+            "Verify net asset totals"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Extract asset line items from public company filings using self-downloaded reports, twenty times",
+        "check": "Sum of current and noncurrent asset items equals the reported total assets value exactly"
+      },
+      "test": {
+        "task": "List and classify all asset items from an unread company balance sheet into current and noncurrent categories",
+        "pass": {
+          "countWhat": "asset line items classified",
+          "outOf": 10,
+          "needed": 10,
+          "eachWithin": "Category matches the standard balance sheet classification order"
+        }
+      }
+    },
+    {
+      "name": "Determine liabilities and stockholders equity components",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Balance sheet liabilities",
+          "kind": "TERM",
+          "items": [
+            "Current liabilities definition",
+            "Long term liabilities definition",
+            "Obligation priority",
+            "Solvency concept"
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Current liabilities breakdown",
+          "kind": "SET",
+          "items": [
+            "Accounts payable",
+            "Accrued expenses",
+            "Short term debt",
+            "Current portion of long term debt",
+            "Deferred revenue",
+            "Income taxes payable"
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Long term debt obligations",
+          "kind": "SET",
+          "items": [
+            "Bonds payable",
+            "Notes payable long term",
+            "Capital lease obligations",
+            "Pension liabilities",
+            "Deferred tax liabilities"
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Stockholders equity components",
+          "kind": "SET",
+          "items": [
+            "Common stock par value",
+            "Preferred stock",
+            "Additional paid in capital",
+            "Retained earnings",
+            "Accumulated other comprehensive income",
+            "Treasury stock"
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Liability parsing method",
+          "kind": "METHOD",
+          "items": [
+            "Sum current liabilities items",
+            "Sum long term liabilities items",
+            "Sum stockholders equity items",
+            "Add total liabilities and total equity",
+            "Verify equality with total assets"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Extract liability and equity line items from public company filings, twenty times",
+        "check": "Sum of total liabilities plus total equity equals reported total assets without rounding errors"
+      },
+      "test": {
+        "task": "Extract and sum all liability and equity components from a selected public filing",
+        "pass": {
+          "countWhat": "balance sheet equation balances",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "Difference between total liabilities plus equity and total assets is zero"
+        }
+      }
+    },
+    {
+      "name": "Calculate operating and gross profit metrics",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Income statement revenue recognition",
+          "kind": "TERM",
+          "items": [
+            "Top line definition",
+            "Gross versus net revenue",
+            "Product versus service revenue",
+            "Timing of recognition"
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Cost of goods sold components",
+          "kind": "SET",
+          "items": [
+            "Direct material costs",
+            "Direct labor costs",
+            "Manufacturing overhead",
+            "Shipping and fulfillment costs"
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Gross profit calculation",
+          "kind": "METHOD",
+          "items": [
+            "Locate total revenue",
+            "Locate cost of goods sold",
+            "Subtract cost of goods sold from revenue",
+            "Compute gross margin percentage"
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Operating expenses classification",
+          "kind": "SET",
+          "items": [
+            "Selling expenses",
+            "General and administrative expenses",
+            "Research and development costs",
+            "Depreciation and amortization operating",
+            "Restructuring charges"
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Operating income derivation",
+          "kind": "METHOD",
+          "items": [
+            "Take gross profit figure",
+            "List all operating expense items",
+            "Sum operating expenses",
+            "Subtract operating expenses from gross profit",
+            "Confirm operating income subtotal"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Recompute gross profit and operating income from raw income statement lines, twenty times",
+        "check": "Calculated operating income matches reported operating income to the dollar"
+      },
+      "test": {
+        "task": "Derive gross profit and operating income for three different company filings",
+        "pass": {
+          "countWhat": "income statement subtotals calculated",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "Calculated value matches filing within one cent"
+        }
+      }
+    },
+    {
+      "name": "Compute net income and earnings per share",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Interest expense and other income",
+          "kind": "TERM",
+          "items": [
+            "Interest expense definition",
+            "Interest income definition",
+            "Gain on asset sale",
+            "Foreign exchange effects"
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Provision for income taxes",
+          "kind": "METHOD",
+          "items": [
+            "Locate income before tax subtotal",
+            "Locate income tax expense line",
+            "Divide tax expense by pre tax income",
+            "Record effective tax rate"
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Net income calculation",
+          "kind": "METHOD",
+          "items": [
+            "Start with operating income",
+            "Add interest and other income",
+            "Subtract interest expense",
+            "Subtract income tax provision",
+            "Verify bottom line net income"
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Earnings per share computation",
+          "kind": "METHOD",
+          "items": [
+            "Locate net income available to common",
+            "Locate weighted average basic shares",
+            "Divide net income by basic shares",
+            "Locate weighted average diluted shares",
+            "Divide net income by diluted shares"
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Effective tax rate analysis",
+          "kind": "TERM",
+          "items": [
+            "Statutory tax rate",
+            "Permanent tax differences",
+            "Temporary tax differences",
+            "Valuation allowance impact"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute net income and basic and diluted EPS from income statement subtotals, twenty times",
+        "check": "Computed EPS matches reported EPS to two decimal places"
+      },
+      "test": {
+        "task": "Calculate net income and earnings per share from raw pre-tax income lines for two companies",
+        "pass": {
+          "countWhat": "EPS figures computed",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "Computed value matches reported value within one cent"
+        }
+      }
+    },
+    {
+      "name": "Evaluate expense details and nonrecurring adjustments",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Selling general and administrative expenses",
+          "kind": "TERM",
+          "items": [
+            "Sales commission costs",
+            "Administrative salaries",
+            "Office rent and utilities",
+            "Advertising expenses"
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Research and development expense",
+          "kind": "TERM",
+          "items": [
+            "Expense capitalization rules",
+            "Personnel costs for R and D",
+            "Contracted research services",
+            "Materials consumed in testing"
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Depreciation and amortization methods",
+          "kind": "METHOD",
+          "items": [
+            "Identify straight line depreciation inputs",
+            "Locate asset useful life estimates",
+            "Locate salvage value estimates",
+            "Verify amortization of intangibles"
+          ]
+        },
+        {
+          "id": "t24",
+          "name": "Income statement restatements",
+          "kind": "METHOD",
+          "items": [
+            "Compare prior year figures in current filing",
+            "Identify restatement disclosure notes",
+            "Isolate accounting policy changes",
+            "Adjust baseline growth calculations"
+          ]
+        },
+        {
+          "id": "t25",
+          "name": "Balance sheet ratio adjustments",
+          "kind": "METHOD",
+          "items": [
+            "Calculate working capital ratio",
+            "Calculate debt to equity ratio",
+            "Compute return on assets",
+            "Compute return on equity"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute operating ratios and adjust for restated figures from company filings, twenty times",
+        "check": "Calculated ratios use consistent restated figures across periods"
+      },
+      "test": {
+        "task": "Analyze an income statement containing restated prior periods and compute adjusted margins",
+        "pass": {
+          "countWhat": "margin calculations correct",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "Margin percentage is within 0.5 percent of the verified figure"
+        }
+      }
+    },
+    {
+      "name": "Deconstruct a complete corporate balance sheet and income statement",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t26",
+          "name": "Multi period filing comparison",
+          "kind": "METHOD",
+          "items": [
+            "Align three years of balance sheet data",
+            "Align three years of income statement data",
+            "Calculate year over year asset growth rates",
+            "Calculate year over year revenue growth rates"
+          ]
+        },
+        {
+          "id": "t27",
+          "name": "Footnote disclosure extraction",
+          "kind": "METHOD",
+          "items": [
+            "Locate inventory valuation footnote",
+            "Locate debt maturity schedule footnote",
+            "Locate lease commitment footnote",
+            "Extract off balance sheet obligations"
+          ]
+        },
+        {
+          "id": "t28",
+          "name": "Financial statement synthesis",
+          "kind": "METHOD",
+          "items": [
+            "Cross check balance sheet totals with income statement items",
+            "Identify deferred items affecting both statements",
+            "Flag accounting policy anomalies",
+            "Summarize financial health findings"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform full deconstruction of balance sheet and income statement from a real SEC filing, five times",
+        "check": "All assets sum, all liabilities sum, net income ties to retained earnings change, without discrepancy"
+      },
+      "test": {
+        "task": "Deconstruct a complete corporate balance sheet and income statement from a complex public filing and produce a structural summary report",
+        "pass": {
+          "countWhat": "financial components verified",
+          "outOf": 10,
+          "needed": 10,
+          "eachWithin": "Reported asset, liability, revenue, and income figures match filing data exactly with correct analytical conclusions"
+        }
+      }
+    }
+  ]
+}

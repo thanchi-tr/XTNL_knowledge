@@ -1,0 +1,186 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "What is the rule for regular are verb conjugation in the present tense?",
+          "a": "Drop are and add o, i, a, iamo, ate, ano."
+        },
+        {
+          "q": "How do you translate to speak in Italian?",
+          "a": "Parlare [pahr-LAH-reh]."
+        },
+        {
+          "q": "How do you translate to live in Italian?",
+          "a": "Abitare [ah-bee-TAH-reh]."
+        },
+        {
+          "q": "How do you translate to work in Italian?",
+          "a": "Lavorare [lah-voh-RAH-reh]."
+        },
+        {
+          "q": "How do you translate to study in Italian?",
+          "a": "Studiare [stoo-DYAH-reh]."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why do regular are verb endings change based on the pronoun?",
+          "a": "They change to show clearly who is performing the action without needing to repeat the pronoun."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "What is the rule for regular ere verb conjugation in the present tense?",
+          "a": "Drop ere and add o, i, e, iamo, ete, ono."
+        },
+        {
+          "q": "How do you translate to live in Italian?",
+          "a": "Vivere [VEE-veh-reh]."
+        },
+        {
+          "q": "How do you translate to write in Italian?",
+          "a": "Scrivere [SKREE-veh-reh]."
+        },
+        {
+          "q": "How do you translate to read in Italian?",
+          "a": "Leggere [LED-jeh-reh]."
+        },
+        {
+          "q": "How do you translate to take in Italian?",
+          "a": "Prendere [PREN-deh-reh]."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why is knowing ere verb endings essential for daily conversation?",
+          "a": "Many common actions in everyday life use these specific verb endings."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "What is the rule for regular ire verb conjugation in the present tense?",
+          "a": "Drop ire and add o, i, e, iamo, ite, ono."
+        },
+        {
+          "q": "How do you translate to finish in Italian?",
+          "a": "Finire [fee-NEE-reh]."
+        },
+        {
+          "q": "How do you translate to understand in Italian?",
+          "a": "Capire [kah-PEE-reh]."
+        },
+        {
+          "q": "How do you translate to leave in Italian?",
+          "a": "Partire [pahr-TEE-reh]."
+        },
+        {
+          "q": "How do you translate to sleep in Italian?",
+          "a": "Dormire [dor-MEE-reh]."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why do some ire verbs require an extra syllable in the present tense?",
+          "a": "They insert isc before the ending for singular forms and the third person plural."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "Which preposition expresses being in a place in Italian?",
+          "a": "In [een]."
+        },
+        {
+          "q": "How do you say in plus a country name in Italian?",
+          "a": "Use the preposition in directly before the country name."
+        },
+        {
+          "q": "How do you say in plus a region name in Italian?",
+          "a": "Use the preposition in directly before the region name."
+        },
+        {
+          "q": "How do you say in plus a city name in Italian?",
+          "a": "Use the preposition a before the city name."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "How do you say I live in Italy?",
+          "a": "Io abito in Italia."
+        },
+        {
+          "kind": "SAY",
+          "q": "How do you say she lives in Rome?",
+          "a": "Lei abita a Roma."
+        },
+        {
+          "kind": "GAP",
+          "q": "Fill in the missing preposition: Io abito _____ Francia. (I live in France.)",
+          "a": "in"
+        },
+        {
+          "kind": "GAP",
+          "q": "Fill in the missing preposition: Tu abiti _____ Milano. (You live in Milan.)",
+          "a": "a"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "What are the basic conjunctions used to connect clauses in Italian?",
+          "a": "E and ma."
+        },
+        {
+          "q": "How do you translate and in Italian?",
+          "a": "E [eh]."
+        },
+        {
+          "q": "How do you translate but in Italian?",
+          "a": "Ma [mah]."
+        },
+        {
+          "q": "What is the basic rule for joining clauses with conjunctions in Italian?",
+          "a": "Place the conjunction directly between two complete or partial sentences."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "How do you say I speak Italian and I study Spanish?",
+          "a": "Parlo italiano e studio spagnolo."
+        },
+        {
+          "kind": "SAY",
+          "q": "How do you say I live in Rome but I work in Milan?",
+          "a": "Abito a Roma ma lavorò a Milano."
+        },
+        {
+          "kind": "GAP",
+          "q": "Fill in the missing conjunction: Studio inglese _____ non parlo bene. (I study English but I do not speak well.)",
+          "a": "ma"
+        },
+        {
+          "kind": "GAP",
+          "q": "Fill in the missing conjunction: Parlo francese _____ vivo in Francia. (I speak French and I live in France.)",
+          "a": "e"
+        }
+      ]
+    }
+  ]
+}

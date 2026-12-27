@@ -1,0 +1,147 @@
+GOAL learn to be a hedge fund manager
+LEVEL I know what shares and index funds are. No finance degree. Good with spreadsheets.
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Money",
+ "family": "KNOW",
+ "execution": true,
+ "executionWhy": "Practical fund management requires handling real capital under risk and pressure.",
+ "mustDo": [
+  "Analyze financial statements to value businesses",
+  "Construct a diversified equity portfolio using spreadsheets",
+  "Build a risk management framework to limit drawdowns",
+  "Pitch an investment thesis with valuation models"
+ ],
+ "assumed": [
+  "Jurisdiction is the United States",
+  "Focus is long-short equity strategy",
+  "Managing a simulated fund rather than raising actual capital"
+ ],
+ "finishTask": "Present a complete investment portfolio strategy and risk report for a simulated hedge fund.",
+ "finishPass": "4 of 5 sections of the investment report; meets professional standards for data accuracy and logical consistency",
+ "sizeHours": 2100
+}
+TIME {"weeks":300,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (24)
+S1 [90 h] Deconstruct corporate balance sheets and income statements from public filings | uses none
+S2 [90 h] Reconstruct cash flow statements and reconcile working capital changes | uses S1 Financial statement structure
+S3 [90 h] Build integrated three statement financial projection models in spreadsheets | uses S1 Historical statement data; S2 Cash flow mechanics
+S4 [90 h] Calculate historical cost of capital and enterprise value metrics | uses S3 Projected financial data
+S5 [90 h] Evaluate business competitive advantages and industry market structure dynamics | uses none
+S6 [90 h] Estimate future cash flows using macroeconomic and industry growth forecasts | uses S3 Financial projections; S5 Industry dynamics
+S7 [90 h] Value a business through discounted cash flow modeling in spreadsheets | uses S4 Cost of capital; S6 Cash flow forecasts
+S8 [90 h] Assess peer group valuation multiples for relative value comparison | uses S4 Enterprise value metrics; S7 Intrinsic value benchmark
+S9 [90 h] Analyze financial statements to value businesses across different sectors | uses S7 Discounted cash flow model; S8 Relative valuation
+S10 [90 h] Identify potential short selling candidates using forensic accounting red flags | uses S2 Cash flow reconciliation; S9 Business valuation
+S11 [90 h] Calculate historical asset returns, volatility, and correlation matrices | uses none
+S12 [90 h] Measure portfolio systematic risk exposure using regression analysis | uses S11 Statistical matrices
+S13 [90 h] Design optimal asset allocation weights using mean variance optimization | uses S11 Asset correlations; S12 Systematic risk metrics
+S14 [90 h] Construct a diversified equity portfolio using spreadsheets and optimization tools | uses S9 Valuation targets; S13 Allocation weights
+S15 [90 h] Establish position sizing limits based on individual security volatility | uses S11 Asset volatility; S14 Equity portfolio structure
+S16 [90 h] Model downside tail risks and scenario stress tests for the portfolio | uses S12 Regression risk; S14 Portfolio holdings
+S17 [90 h] Implement stop loss rules and hedging overlays using index instruments | uses S15 Position sizing; S16 Stress test results
+S18 [90 h] Build a risk management framework to limit drawdowns in simulated trading | uses S16 Scenario stress tests; S17 Hedging overlays
+S19 [90 h] Formulate a long equity investment thesis with catalysts and valuation models | uses S9 Business valuation
+S20 [90 h] Formulate a short equity investment thesis with structural flaws and valuation models | uses S10 Short candidate analysis; S19 Investment thesis structure
+S21 [75 h] Pitch an investment thesis with valuation models to simulated investment committee | uses S19 Long thesis; S20 Short thesis
+S22 [75 h] Simulate long-short portfolio execution with transaction costs and borrowing fees | uses S14 Diversified equity portfolio; S18 Risk management framework; S21 Validated investment ideas
+S23 [75 h] Conduct performance attribution analysis on simulated fund trading results | uses S22 Simulated execution results
+S24 [75 h] Present a complete investment portfolio strategy and risk report for a simulated hedge fund | uses S18 Risk management framework; S21 Investment pitches; S23 Performance attribution
+
+STAGE 1 budget {"milestones":6,"hours":15,"practice":3,"topics":5,"methods":2} skipped Shares and equity ownership basics / Index fund construction and mechanics
+
+M1 [15 h, 30 cards] Navigate SEC filings to extract raw balance sheet tables | builds on nothing
+  T1 Form 10-K filing structure (TERM, 2 h, 5 cards): Part I business overview / Part II financial statements / Item 8 financial statements location / Signatures section | needs none
+  T2 SEC filing accession numbers (SET, 2 h, 4 cards): Central Index Key identifier / Commission file number / Filing date stamp / Amendment indicator flag | needs none
+  T3 Asset classification criteria (METHOD, 3 h, 8 cards): Define operating cycle duration / Identify cash and cash equivalents / Test current versus non-current threshold / Evaluate economic benefit probability | needs none
+  T4 Current asset line items (SET, 2 h, 5 cards): Accounts receivable balance / Inventory ending value / Prepaid expenses total / Marketable securities value / Restricted cash amount | needs T3 Test current versus non-current threshold
+  T5 Non-current asset categories (METHOD, 3 h, 8 cards): Locate property plant and equipment net / Identify goodwill balance / Sum intangible assets / Extract long-term investments | needs T3 Test current versus non-current threshold
+  PRACTICE 3 h: Extract raw balance sheet assets from public company filings found online, repeating this extraction 10 times across different reporting periods. CHECK: I can tell my try was right when the extracted asset sub-totals match the reported total assets sum exactly.
+  TEST: Extract all asset line items from a designated corporate filing and categorize them correctly into current and non-current buckets. PASS: 9 of 9 asset line items extracted and categorized; the line item name matches the filing text and the classification matches the balance sheet presentation exactly
+
+M2 [15 h, 34 cards] Extract all liability and equity items from financial filings | builds on nothing
+  T6 Liability recognition rules (METHOD, 3 h, 8 cards): Identify present obligation criteria / Determine past event occurrence / Test outflow probability of resources / Estimate settlement amount | needs none
+  T7 Current liability accounts (SET, 2 h, 5 cards): Accounts payable balance / Accrued expenses total / Short-term debt portion / Deferred revenue amount / Income taxes payable | needs T6 Test outflow probability of resources
+  T8 Long-term debt components (METHOD, 2.5 h, 8 cards): Extract senior notes principal / Locate mortgage liabilities / Identify capital lease obligations / Sum total long-term debt | needs T6 Estimate settlement amount
+  T9 Stockholders equity accounts (SET, 2 h, 5 cards): Common stock par value / Additional paid-in capital / Retained earnings balance / Treasury stock contra account / Accumulated other comprehensive income | needs none
+  T10 Balance sheet vertical analysis (METHOD, 2.5 h, 8 cards): Select total assets as base denominator / Divide each asset item by base denominator / Divide each liability item by base denominator / Divide each equity item by base denominator | needs T7 Accounts payable balance; T9 Retained earnings balance
+  PRACTICE 3 h: Calculate the vertical percentage for every liability and equity item from self-sourced filings, repeating the calculation 10 times. CHECK: I can tell my try was right when the sum of vertical percentages for liabilities and equity equals one hundred percent.
+  TEST: Extract liabilities and equity from a filing and compute their vertical analysis percentages. PASS: 10 of 10 vertical analysis percentages computed; calculated percentage is within 0.1 percentage points of the mathematical result
+
+M3 [15 h, 35 cards] Isolate revenue and direct cost categories from income statements | builds on nothing
+  T11 Revenue recognition principles (METHOD, 3 h, 9 cards): Identify contract with customer / Identify performance obligations / Determine transaction price / Allocate price to obligations / Recognize revenue upon transfer | needs none
+  T12 Cost of goods sold components (SET, 2 h, 5 cards): Direct material costs / Direct labor expenses / Manufacturing overhead allocation / Freight and shipping costs / Inventory write-down charges | needs none
+  T13 Gross margin calculation (METHOD, 2.5 h, 8 cards): Locate total net revenue / Locate cost of goods sold / Subtract cost of goods sold from net revenue / Divide gross profit by net revenue | needs T11 Recognize revenue upon transfer; T12 Direct material costs
+  T14 Operating expense categories (SET, 2 h, 5 cards): Research and development expense / Selling general and administrative expense / Depreciation and amortization expense / Restructuring charges / Impairment of long-lived assets | needs none
+  T15 Income statement vertical analysis (METHOD, 2.5 h, 8 cards): Select total net revenue as base denominator / Divide cost of goods sold by base / Divide each operating expense by base / Divide operating income by base | needs T13 Locate total net revenue; T14 Research and development expense
+  PRACTICE 3 h: Compute gross margin and operating expense percentages from self-sourced income statements, repeating the task 10 times. CHECK: I can tell my try was right when the operating expenses plus operating income plus cost of goods sold sum to total revenue.
+  TEST: Analyze an income statement by extracting revenues, cost of goods sold, and operating expenses, then compute gross and operating margins. PASS: 8 of 8 margin and expense ratios computed; computed ratio is within 0.5 percent of the verified filing numbers
+
+M4 [15 h, 37 cards] Deconstruct operating income down to net earnings per share | builds on nothing
+  T16 Non-operating items (SET, 2 h, 5 cards): Interest income earned / Interest expense incurred / Gain on sale of assets / Foreign exchange translation loss / Investment income dividends | needs none
+  T17 Tax expense calculation (METHOD, 2.5 h, 9 cards): Extract income before taxes / Locate statutory tax rate / Identify permanent tax differences / Extract deferred tax provision / Sum total income tax expense | needs none
+  T18 Net profit margin assessment (METHOD, 2.5 h, 8 cards): Locate net income bottom line / Divide net income by total net revenue / Compare profit margin to gross margin / Identify margin compression drivers | needs T17 Sum total income tax expense
+  T19 Per share metrics (METHOD, 2.5 h, 8 cards): Extract basic weighted average shares / Calculate basic earnings per share / Extract diluted share count adjustments / Calculate diluted earnings per share | needs T18 Locate net income bottom line
+  T20 Operating margin computation (METHOD, 2.5 h, 7 cards): Subtract operating expenses from gross profit / Divide operating income by net revenue / Isolate core business profitability from non-operating noise | needs T16 Interest expense incurred
+  PRACTICE 3 h: Compute basic and diluted earnings per share from self-sourced income statements, repeating the calculation 10 times. CHECK: I can tell my try was right when net income divided by shares equals the stated basic earnings per share within rounding limits.
+  TEST: Extract non-operating items, tax expenses, net income, and share counts from an income statement, then calculate net profit margin and diluted earnings per share. PASS: 6 of 6 metrics and margins calculated; calculated metric is within 1 percent of the reported filing figure
+
+M5 [15 h, 32 cards] Calculate short-term liquidity and leverage solvency ratios | builds on T7 Current liability accounts, T8 Long-term debt components, T9 Stockholders equity accounts, T16 Non-operating items
+  T21 Working capital current ratio (METHOD, 3 h, 8 cards): Sum total current assets / Sum total current liabilities / Divide current assets by current liabilities / Evaluate solvency safety threshold | needs T7 Accounts payable balance
+  T22 Quick ratio calculation (METHOD, 3 h, 8 cards): Extract cash and marketable securities / Extract accounts receivable / Sum liquid assets excluding inventory / Divide liquid assets by current liabilities | needs T21 Sum total current liabilities
+  T23 Debt to equity ratio (METHOD, 3 h, 8 cards): Sum short-term and long-term debt / Locate total stockholders equity / Divide total debt by total equity / Assess financial leverage risk | needs T8 Sum total long-term debt; T9 Retained earnings balance
+  T24 Interest coverage ratio (METHOD, 3 h, 8 cards): Locate earnings before interest and taxes / Locate total interest expense / Divide EBIT by interest expense / Determine debt servicing capacity | needs T16 Interest expense incurred
+  PRACTICE 3 h: Compute current ratio, quick ratio, debt to equity, and interest coverage ratios using self-sourced balance sheets and income statements, repeating 10 times. CHECK: I can tell my try was right when each ratio formula uses the correct numerator and denominator items from the financial statements without line item omission.
+  TEST: Extract liquidity and solvency inputs from corporate filings and compute the four primary financial ratios. PASS: 4 of 4 financial ratios computed; computed ratio value is within 2 percent of the verified manual calculation
+
+M6 [15 h, 24 cards] Produce a complete long-short equity balance sheet and income statement deconstruction report | builds on T21 Working capital current ratio, T23 Debt to equity ratio, T13 Gross margin calculation, T20 Operating margin computation
+  T25 Balance sheet deconstruction summary (METHOD, 3 h, 8 cards): Extract all asset sub-totals / Extract all liability sub-totals / Extract total equity / Verify accounting equation balance | needs T21 Sum total current assets; T23 Assess financial leverage risk
+  T26 Income statement deconstruction summary (METHOD, 3 h, 8 cards): Extract net revenue and cost of goods sold / Extract operating and non-operating expenses / Extract tax expense and net income / Verify bottom line profit consistency | needs T13 Subtract cost of goods sold from net revenue; T20 Isolate core business profitability from non-operating noise
+  T27 Long-short equity profile synthesis (METHOD, 3 h, 8 cards): Compare asset quality across filings / Evaluate margin stability trends / Assess solvency and leverage risks / Formulate investment thesis support decision | needs T25 Verify accounting equation balance; T26 Verify bottom line profit consistency
+  PRACTICE 6 h: Deconstruct a full set of financial statements from a real public company filing, repeating the complete analysis workflow 5 times on different companies. CHECK: I can tell my try was right when the balance sheet assets equal liabilities plus equity and all calculated margins reconcile with reported figures.
+  TEST: Deconstruct a complete corporate balance sheet and income statement from a real public filing and produce a written investment profile decision. PASS: 5 of 5 statement components deconstructed and decision formulated; each extracted figure matches the filing and the final thesis decision is supported by the calculated margins and ratios
+
+CARD SPREAD 1.54
+
+CARDS for M4 (37 of 37 planned)
+  1. T16 FACT [Interest income earned] Q: What is interest income earned in an income statement? A: Cash generated from cash balances held or loans provided to external parties.
+  2. T16 FACT [Interest expense incurred] Q: What is interest expense incurred on an income statement? A: Cost of servicing debt obligations owed to lenders and bondholders.
+  3. T16 FACT [Gain on sale of assets] Q: What is a gain on the sale of assets? A: Proceeds exceeding the book value when long-term property or investments are sold.
+  4. T16 FACT [Foreign exchange translation loss] Q: What is a foreign exchange translation loss? A: Reduction in value caused by unfavorable currency movements during international operations.
+  5. T16 FACT [Investment income dividends] Q: What is investment income from dividends? A: Cash distributions received from equity holdings in other companies.
+  6. T17 FACT [Extract income before taxes] Q: How is income before taxes extracted for tax calculations? A: Locate the subtotal line representing operating income minus net non-operating expenses.
+  7. T17 FACT [Locate statutory tax rate] Q: How is the statutory tax rate identified for calculations? A: Check the regulatory corporate income tax rate enacted for the specific jurisdiction.
+  8. T17 FACT [Identify permanent tax differences] Q: How are permanent tax differences identified on filings? A: Find items that are recognized for financial reporting but never for tax purposes.
+  9. T17 FACT [Extract deferred tax provision] Q: How is the deferred tax provision extracted from statements? A: Locate the line item capturing temporary timing differences between book and tax income.
+  10. T17 FACT [Sum total income tax expense] Q: How is total income tax expense calculated? A: Add the current tax liability to the deferred tax provision for the period.
+  11. T17 WHEN Q: When adjusting an earnings model for reporting discrepancies, which method fits to compute final tax obligations? A: Use the tax expense calculation method because it reconciles statutory rates with permanent differences and deferred provisions.
+  12. T17 TRAP Q: Income before taxes is 1000 dollars, current tax is 200 dollars, and deferred tax is 50 dollars. Total tax expense is 150 dollars. What is wrong? A: Current and deferred taxes must be added together, not subtracted. Total tax expense is 250 dollars.
+  13. T17 WORKED Q: Income before taxes is 2000 dollars, statutory rate is 21 percent, permanent differences are zero, and deferred provision is 50 dollars. What is total tax expense? A: First multiply 2000 dollars by 21 percent to get 420 dollars. Then add the 50 dollars deferred provision to get 470 dollars.
+  14. T17 WORKED Q: Income before taxes is 5000 dollars, statutory rate is 20 percent, permanent differences reduce tax by 100 dollars, and deferred tax is zero. What is total tax expense? A: First multiply 5000 dollars by 20 percent to get 1000 dollars. Then subtract the 100 dollar permanent difference to get 900 dollars.
+  15. T18 FACT [Locate net income bottom line] Q: How is the net income bottom line located on the statement? A: Find the final profit figure after all expenses, taxes, and non-operating items are deducted.
+  16. T18 FACT [Divide net income by total net revenue] Q: How is the net profit margin calculated from financial statements? A: Divide net income by total net revenue to yield a percentage.
+  17. T18 FACT [Compare profit margin to gross margin] Q: How is profit margin compared to gross margin in analysis? A: Subtract net profit margin from gross margin to measure the impact of operating and tax overhead.
+  18. T18 FACT [Identify margin compression drivers] Q: How are margin compression drivers identified in financial statements? A: Compare line-item expense ratios across periods to find which cost grew faster than revenue.
+  19. T18 WHEN Q: When evaluating overall bottom-line profitability relative to total sales, which method fits best? A: Use the net profit margin assessment method because it divides final earnings by total revenue.
+  20. T18 TRAP Q: Net income is 50 dollars and net revenue is 500 dollars. Net profit margin is calculated as 500 divided by 50 to get 1000 percent. What is wrong? A: Revenue goes in the denominator, not the numerator. Net income of 50 divided by 500 revenue equals 10 percent.
+  21. T18 WORKED Q: Net income is 150 dollars and total net revenue is 1000 dollars. What is the net profit margin? A: First identify net income of 150 dollars. Next identify total revenue of 1000 dollars. Finally divide 150 by 1000 to get 15 percent.
+  22. T18 WORKED Q: Net income is 40 dollars and total net revenue is 800 dollars. What is the net profit margin? A: First locate net income of 40 dollars. Next locate revenue of 800 dollars. Finally divide 40 by 800 to get 5 percent.
+  23. T19 FACT [Extract basic weighted average shares] Q: How is the basic weighted average shares figure extracted? A: Locate the denominator value used for basic earnings per share in the financial statement notes.
+  24. T19 FACT [Calculate basic earnings per share] Q: How is basic earnings per share calculated? A: Divide net income available to common shareholders by basic weighted average shares.
+  25. T19 FACT [Extract diluted share count adjustments] Q: How are diluted share count adjustments extracted from filings? A: Locate the additional shares from stock options, warrants, and convertible bonds in the footnotes.
+  26. T19 FACT [Calculate diluted earnings per share] Q: How is diluted earnings per share calculated? A: Divide net income by basic shares plus all dilutive potential common shares.
+  27. T19 WHEN Q: When determining shareholder value per share including potential future dilution from options, which method fits? A: Use the per share metrics method because it incorporates both basic and diluted share counts.
+  28. T19 TRAP Q: Net income is 100 dollars, basic shares are 50, and options add 10 shares. Diluted EPS is calculated as 100 divided by 50 to get 2 dollars. What is wrong? A: Diluted EPS must include the 10 additional shares in the denominator. 100 dollars divided by 60 shares equals 1.67 dollars.
+  29. T19 WORKED Q: Net income is 200 dollars and basic weighted average shares equal 100. What is basic earnings per share? A: First locate net income of 200 dollars. Next locate basic shares of 100. Finally divide 200 by 100 to get 2 dollars per share.
+  30. T19 WORKED Q: Net income is 300 dollars, basic shares equal 100, and dilutive options add 50 shares. What is diluted earnings per share? A: First add basic shares and dilutive shares to get 150 total shares. Then divide net income of 300 dollars by 150 shares to get 2 dollars.
+  31. T20 FACT [Subtract operating expenses from gross profit] Q: How are operating expenses subtracted from gross profit? A: Deduct selling, general, and administrative costs from the gross profit line.
+  32. T20 FACT [Divide operating income by net revenue] Q: How is operating income divided by net revenue? A: Divide operating income by total net revenue to compute the operating margin percentage.
+  33. T20 FACT [Isolate core business profitability from non-operating noise] Q: How is core business profitability isolated from non-operating noise? A: Exclude interest, taxes, and asset sales to focus purely on day-to-day operations.
+  34. T20 WHEN Q: When assessing the profitability of core business operations before financing costs, which method fits? A: Use the operating margin computation method because it isolates operating income relative to net revenue.
+  35. T20 TRAP Q: Gross profit is 500 dollars and operating expenses are 300 dollars. Operating income is calculated as 500 plus 300 to get 800 dollars. What is wrong? A: Operating expenses must be subtracted from gross profit, not added. 500 minus 300 equals 200 dollars of operating income.
+  36. T20 WORKED Q: Gross profit is 1000 dollars, operating expenses are 600 dollars, and net revenue is 4000 dollars. What is the operating margin? A: First subtract 600 from 1000 to get 400 dollars operating income. Then divide 400 by 4000 to get an operating margin of 10 percent.
+  37. T20 WORKED Q: Gross profit is 2000 dollars, operating expenses are 1200 dollars, and net revenue is 5000 dollars. What is the operating margin? A: First subtract 1200 from 2000 to get 800 dollars operating income. Then divide 800 by 5000 to get an operating margin of 16 percent.
+
+WHAT CODE CHANGED
+nothing

@@ -1,0 +1,98 @@
+GOAL play and sing 10 songs on acoustic guitar for friends
+LEVEL I own a guitar and know three chords
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Arts and music",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Muscle memory and physical coordination are required to perform songs smoothly.",
+ "mustDo": [
+  "Select ten acoustic songs with simple chord progressions",
+  "Practice smooth chord transitions at a steady tempo",
+  "Master basic strumming patterns for different rhythms",
+  "Coordinate singing melodies while maintaining guitar rhythm",
+  "Perform the full set of ten songs from start to finish"
+ ],
+ "assumed": [
+  "The three known chords are major open chords like G, C, and D",
+  "The songs require standard open tuning and basic major and minor chords",
+  "Friends will listen in an informal setting"
+ ],
+ "finishTask": "Play and sing all ten songs consecutively from memory for a listener",
+ "finishPass": "10 of 10 songs played and sung; performed without stopping and with steady rhythm and pitch",
+ "sizeHours": 45
+}
+TIME {"weeks":12,"verdict":"FITS","hoursNeeded":null}
+STAGES (1)
+S1 [45 h] play and sing 10 songs on acoustic guitar for friends | uses none
+
+OUTLINE of stage 1's topics: Open tuning / Major chords / Minor chords / Chord fingerings / Chord transitions / Strumming patterns / Downstrokes and upstrokes / Metronome usage / Steady tempo / Vocal timing / Dual task coordination / Vocal pitch control / Setlist arrangement
+
+STAGE 1 budget {"milestones":3,"hours":15,"practice":9,"topics":5,"methods":2} skipped three known chords
+
+M1 [15 h, 23 cards] Establish tuning, open chord fingerings, and smooth transitions | builds on nothing
+  T1 Standard tuning (TERM, 1 h, 5 cards): Metronome device = A mechanical or digital device that produces a steady audible click at set speeds. / Pitch reference = Frequencies correspond to specific musical notes for strings. / Peg adjustment = Tightening raises pitch and loosening lowers pitch. / String names = Strings are ordered from thickest to thinnest. | needs none
+  T2 Finger independence exercise (METHOD, 2 h, 7 cards): Anchor finger = Keep one fingertip pressed against a fret while moving adjacent fingers. / Success metric = Fingers hover less than one centimeter above the fretboard during shifts. / Common error = Accidental muting of adjacent strings by flattening knuckles. | needs none
+  T3 Chord transition technique (METHOD, 2 h, 7 cards): Pivot finger = Maintain contact with a shared string when moving between chords. / Success metric = The transition completes within a single beat gap. / Common error = Lifting all fingers simultaneously before finding the next shape. | needs T2 Anchor finger
+  T4 Chord fingerings (TERM, 1 h, 4 cards): Fret position numbering = Frets are counted starting from the nut towards the soundhole. / Finger numbering = Index is one and pinky is four. / Tip pressure = Strings are pressed down using the absolute tip of each finger. | needs none
+  PRACTICE 9 h: Practice transitioning between two open chords using a metronome set to sixty beats per minute for ten minutes daily. CHECK: Listen for any dead string sounds or timing gaps between chord changes.
+  TEST: Perform smooth chord transitions between four selected chords without stopping. PASS: 4 of 4 chord transitions; completed within one beat interval with no muted strings
+
+M2 [15 h, 26 cards] Master basic strumming patterns and steady metronome timing | builds on T1 Standard tuning, T4 Chord fingerings
+  T5 Strumming patterns (SET, 1 h, 3 cards): All downstroke pattern = Four equal-duration downward motions per measure. / Alternating pattern = Down down up up down up rhythm sequence. / Syncopated pattern = Omission of the second downstroke for accent variation. | needs T1 Peg adjustment; T4 Finger numbering
+  T6 Downstrokes and upstrokes (METHOD, 1.5 h, 7 cards): Wrist rotation = Motion originates entirely from the wrist joint rather than the elbow. / Success metric = All six strings sound with equal volume during the stroke. / Common error = Striking only the top three bass strings during upstrokes. | needs T5 Alternating pattern
+  T7 Metronome usage (TERM, 1 h, 4 cards): Beat subdivision = Clicks represent quarter note pulses. / Tempo setting = Speed is measured in beats per minute. / Audio cue = The primary accent click designates the start of each measure. | needs none
+  T8 Steady tempo (METHOD, 1.5 h, 7 cards): Internal pulse = Foot taps silently on the floor in time with the click. / Success metric = Strumming impact lands within twenty milliseconds of the click. / Common error = Speeding up during simple chord progressions and slowing during complex ones. | needs T7 Tempo setting
+  T9 Setlist arrangement (TERM, 1 h, 5 cards): Song selection = Choosing ten specific musical pieces that fit your current skill level. / Song sorting = Pieces are ordered by matching tempo and shared key signatures. / Flow planning = Transitions between songs use the same tuning without adjustment. / Set length = Total sequence comprises exactly three songs for this milestone. | needs T5 All downstroke pattern
+  PRACTICE 9 h: Play a three-song set using steady strumming patterns matched to a metronome for fifteen minutes. CHECK: Verify that strumming hits the beat precisely without rushing or dragging.
+  TEST: Play three songs consecutively using steady strumming patterns. PASS: 3 of 3 songs; maintained steady tempo with metronome for the entire duration
+
+M3 [15 h, 18 cards] Coordinate vocals and guitar to perform ten songs | builds on T8 Steady tempo, T6 Downstrokes and upstrokes, T1 Standard tuning
+  T10 Vocal timing (METHOD, 2.5 h, 7 cards): Syllable alignment = Specific lyrics are spoken on exact downbeats of the measure. / Success metric = Vocal entry matches the intended strumming beat without hesitation. / Common error = Stopping the guitar rhythm to remember or deliver a vocal line. | needs T8 Internal pulse
+  T11 Dual task coordination (METHOD, 2 h, 7 cards): Limb independence = Right hand maintains rhythm while voice delivers an independent melody. / Success metric = Strumming tempo remains constant while singing lyrics. / Common error = Strumming hand stops moving whenever a difficult vocal note is reached. | needs T6 Wrist rotation; T10 Syllable alignment
+  T12 Vocal pitch control (TERM, 1.5 h, 4 cards): Starting note = First sung pitch is verified against a guitar string reference. / Volume balance = Singing projects clearly over the acoustic guitar without straining. / Breath support = Air is drawn from the diaphragm at natural phrase breaks. | needs T1 Metronome device
+  PRACTICE 9 h: Play and sing three songs simultaneously, focusing on vocal timing and steady rhythm, repeated five times. CHECK: Confirm that guitar strumming never pauses while singing the vocal melody.
+  TEST: Play and sing all ten songs consecutively from memory for a listener. PASS: 10 of 10 songs; performed without stopping and with steady rhythm and pitch
+
+CARD SPREAD 1.44
+
+CARDS for M2 (26 of 26 planned)
+  1. T5 FACT [All downstroke pattern] Q: What is the exact motion count for a measure using four equal-duration downward motions? A: Four downward motions per measure.
+  2. T5 FACT [Alternating pattern] Q: What motion sequence defines a down down up up down up rhythm? A: Downward, downward, upward, upward, downward, upward.
+  3. T5 FACT [Syncopated pattern] Q: Which stroke is omitted to create a syncopated accent variation? A: The second downstroke.
+  4. T6 FACT [Wrist rotation] Q: Where must the physical motion originate during a strumming stroke? A: The wrist joint rather than the elbow.
+  5. T6 FACT [Success metric] Q: What indicates that all strings were struck properly during a stroke? A: All six strings sound with equal volume.
+  6. T6 FACT [Common error] Q: Which strings are incorrectly struck during upstrokes when a common error occurs? A: Only the top three bass strings.
+  7. T6 WHEN Q: When a player notices that only the top three strings sound during upward motions while the bottom strings remain silent, what physical adjustment is needed? A: Shift the motion source entirely to the wrist joint to sweep across all strings evenly.
+  8. T6 TRAP Q: A player initiates a strumming motion entirely from the elbow joint, producing a weak sound on the treble strings. What is the error and what is the fix? A: Motion originates from the elbow instead of the wrist. The fix is to lock the elbow and pivot solely from the wrist joint.
+  9. T6 WORKED Q: A player wants to ensure all six strings sound with equal volume during a strumming pass. How should they execute this? A: Relax the wrist joint, swing the pick across all six strings in one fluid motion, and keep the stroke depth uniform so bass and treble strings receive identical force.
+  10. T6 WORKED Q: A player struggles with hitting only the top three bass strings on an upstroke. What is the immediate physical correction? A: Lower the starting height of the pick slightly before the upstroke and sweep the wrist upward to engage all six strings equally.
+  11. T7 FACT [Beat subdivision] Q: What musical value do metronome clicks represent in terms of beat subdivision? A: Quarter note pulses.
+  12. T7 FACT [Tempo setting] Q: How is the speed of a metronome measurement expressed? A: Beats per minute.
+  13. T7 FACT [Audio cue] Q: What indicates the beginning of a new measure on a metronome audio cue? A: The primary accent click.
+  14. T7 WHY Q: Why does a metronome use quarter note pulses for basic timing practice? A: Quarter notes provide a steady, unambiguous pulse that aligns naturally with downbeats in standard 4/4 time signatures.
+  15. T8 FACT [Internal pulse] Q: What physical action maintains an internal pulse silently on the floor? A: Tapping a foot in time with the click.
+  16. T8 FACT [Success metric] Q: What is the maximum time window for a strumming impact to land relative to the metronome click for success? A: Within twenty milliseconds of the click.
+  17. T8 FACT [Common error] Q: How does tempo incorrectly shift during simple versus complex chord progressions? A: Speeding up during simple chord progressions and slowing down during complex ones.
+  18. T8 WHEN Q: When a player consistently speeds up during easy chord changes and slows down when reaching difficult finger placements, which specific timing practice resolves this discrepancy? A: Maintain an internal pulse by tapping the foot silently on the floor in time with the click to anchor the physical rhythm.
+  19. T8 TRAP Q: A player's strumming impact lands forty milliseconds after the metronome click during a chord change. What is the error and what is the fix? A: The timing is too late and exceeds the twenty-millisecond threshold. The fix is to anticipate the click slightly by initiating the arm motion earlier.
+  20. T8 WORKED Q: A metronome is set to sixty beats per minute. How does a player achieve a successful timing impact during strumming? A: Tap the foot silently on the floor with every click, align the pick strike so it lands within twenty milliseconds of the audio cue, and keep the tempo steady without speeding up or slowing down.
+  21. T8 WORKED Q: A player notices they are speeding up during a simple chord transition. What is the immediate physical action to correct the tempo? A: Focus on the silent foot tap on the floor, locking the downward foot motion strictly to the metronome click to override the tendency to rush.
+  22. T9 FACT [Song selection] Q: How many specific musical pieces are chosen for the initial song selection? A: Ten specific musical pieces.
+  23. T9 FACT [Song sorting] Q: What two criteria determine the sorting order of selected musical pieces? A: Matching tempo and shared key signatures.
+  24. T9 FACT [Flow planning] Q: What instrument setting remains unchanged during flow planning transitions between songs? A: The tuning.
+  25. T9 FACT [Set length] Q: How many total songs comprise the sequence for this milestone set length? A: Exactly three songs.
+  26. T9 WHY Q: Why must songs in a practice set share matching tempos and key signatures? A: Sorting by these factors prevents jarring transitions and maintains steady timing without requiring tuning adjustments between songs.
+
+WHAT CODE CHANGED
+size: Hours rounded from 40 to 45.
+ladder seed 11 refused: "Open major chords" splits one item into copies (E major chord, A major chord, F major triad); "Open minor chords" splits one item into copies (A minor chord, E minor chord, D minor chord)
+ladder: "Open minor chords" had nothing new to teach and was dropped.
+ladder: last try: kept with "Open minor chords" splits one item into copies (A minor finger placement, E minor finger placement, D minor finger placement).
+ladder: last try: kept with these topics of the list are missing: Major chords, Minor chords.
+links seed 11 refused: milestone 2 builds on nothing
+links: Standard tuning: "Metronome device" is used and was taught nowhere, so this topic now teaches it first.
+links: Setlist arrangement: "Song selection" is used and was taught nowhere, so this topic now teaches it first.
+cards: kept: T5: the answer only repeats the question or the item's name (Four downward motions per measure.)
+cards: kept: T9: the answer only repeats the question or the item's name (Ten specific musical pieces.)

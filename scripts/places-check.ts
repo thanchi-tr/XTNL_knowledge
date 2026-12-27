@@ -1397,7 +1397,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   check("no Gemini module is reachable from Places (not gemini.ts, not any of its importers, not @google/*, not even a type)", hit.length === 0 && pkg.length === 0 && !PLACES_CODE.some((f) => /gemini/i.test(code(read(f)))), [...hit, ...pkg].join(", "));
   eq("places.ts imports only ./fold-text and ./life-day (pure, client-safe)", specsOf(read("src/lib/places.ts")).map((s) => s.spec), ["./fold-text", "./life-day"]);
   eq("fold-text.ts imports nothing", specsOf(read("src/lib/fold-text.ts")).map((s) => s.spec), []);
-  eq("places-server.ts imports Prisma, the client, the cache, life-day, the user and places only", specsOf(read("src/lib/places-server.ts")).map((s) => s.spec), ["@prisma/client", "./prisma", "./cache", "./life-day", "./user", "./places"]);
+  eq("places-server.ts imports the same-site test, Prisma, the client, the cache, life-day, the user and places only", specsOf(read("src/lib/places-server.ts")).map((s) => s.spec), ["./same-site", "@prisma/client", "./prisma", "./cache", "./life-day", "./user", "./places"]);
   eq("the actions import refresh, the user, places and places-server only", specsOf(read("src/app/actions/places.ts")).map((s) => s.spec), ["next/cache", "@/lib/user", "@/lib/places", "@/lib/places-server"]);
   const comps = filesUnder(join(ROOT, "src/components/places")).map(rel);
   const stray: string[] = [];
@@ -1452,7 +1452,8 @@ console.log("— migration");
   check("the migration is there, hand-authored (no CR in it)", sql.length > 0 && !readFileSync(resolve(ROOT, path), "utf8").includes("\r"));
   check("its name avoids the words other checks reserve (health, ingest, hc_, connect, audit, mobile, roadmap)", !/health|ingest|hc_|connect|audit|mobile|roadmap/i.test(NAME));
   const newest = readdirSync(join(ROOT, "prisma/migrations")).filter((d) => /^\d{14}_/.test(d)).sort();
-  check("it is the newest migration, right after strength_sets", newest[newest.length - 1] === NAME && newest[newest.length - 2] === "20270104000000_strength_sets", newest.slice(-2).join(", "));
+  // Re-pinned for Goals (2026-12-28): 20270106000000_goal_plans (two tables of its own) follows it.
+  check("it follows strength_sets directly, and only goal_plans comes after it", newest[newest.indexOf(NAME) - 1] === "20270104000000_strength_sets" && newest.slice(newest.indexOf(NAME) + 1).join() === "20270106000000_goal_plans", newest.slice(-3).join(", "));
   const header = sql.split("\n").filter((l) => l.startsWith("--")).join("\n");
   check(
     "the header says what it adds, that it is additive only, the target ref (never XTNL_thesis), the apply commands, that the code tolerates its absence, and that a record pays nothing",

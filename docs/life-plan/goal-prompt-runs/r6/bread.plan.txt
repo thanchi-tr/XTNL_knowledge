@@ -1,0 +1,82 @@
+GOAL bake a good sourdough loaf at home
+LEVEL I cook but have never baked bread
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Practical skills",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Practical physical technique cannot be learned from facts alone.",
+ "mustDo": [
+  "Mix water, flour, salt, and starter to form a cohesive dough",
+  "Perform stretch and fold cycles to build gluten structure",
+  "Shape the fermented dough into a tight loaf",
+  "Score the loaf surface to control oven expansion",
+  "Bake the loaf in a covered vessel to develop crust and crumb"
+ ],
+ "assumed": [
+  "Use standard wheat flour and active sourdough starter",
+  "Bake using a domestic home oven and a cast iron pot"
+ ],
+ "finishTask": "Bake a single artisan sourdough loaf from scratch",
+ "finishPass": "2 of 3 baked loaves; has an ear, open crumb, and crisp dark crust",
+ "sizeHours": 30
+}
+TIME {"weeks":10,"verdict":"TOO_TIGHT","hoursNeeded":4}
+STAGES (1)
+S1 [30 h] bake a good sourdough loaf at home | uses none
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":4,"topics":3,"methods":1} skipped Basic kitchen cooking experience
+
+M1 [10 h, 26 cards] Establish a starter and mix the dough ingredients | builds on nothing
+  T1 Sourdough starter feeding (METHOD, 2 h, 9 cards): Discard half the starter jar / Weigh equal parts flour and water / Stir the mixture vigorously / Cover with a loose lid / Wait for peak volume rise | needs none
+  T2 Flour hydration measurement (METHOD, 2 h, 9 cards): Place mixing bowl on a digital scale / Tear the scale to zero / Measure total flour weight / Calculate water percentage ratio / Measure exact water weight | needs none
+  T3 Autolyse resting phase (METHOD, 2 h, 8 cards): Combine flour and water only / Mix until no dry flour remains / Cover the bowl tightly / Let the dough rest forty minutes | needs T2 Measure exact water weight
+  PRACTICE 4 h: Feed a sourdough starter jar once daily using kitchen scale measurements for seven days CHECK: The starter doubles in height within six hours after each feeding
+  TEST: Mix flour and water into an autolyse rest using calculated weights PASS: 3 of 3 measured ingredients; the weight matches the target within two grams
+
+M2 [10 h, 24 cards] Develop dough structure through fermentation and shaping | builds on T3 Autolyse resting phase
+  T4 Salt incorporation method (METHOD, 2 h, 8 cards): Sprinkle fine salt over resting dough / Pour reserved water over salt / Pinch dough to dissolve salt / Fold dough edges toward the center | needs T3 Let the dough rest forty minutes
+  T5 Gluten windowpane test (METHOD, 2 h, 8 cards): Pinch a walnut sized dough piece / Gently stretch the dough between fingers / Observe light passing through the membrane / Check for tearing at the edges | needs T4 Fold dough edges toward the center
+  T6 Bulk fermentation timing (METHOD, 2 h, 8 cards): Transfer dough to a straight sided container / Measure initial dough height with a ruler / Perform stretch and fold sets every thirty minutes / Stop fermentation at fifty percent volume increase | needs T5 Check for tearing at the edges
+  PRACTICE 4 h: Perform stretch and fold sequences on a fermenting dough batch every thirty minutes for two hours CHECK: The dough becomes noticeably smoother and resists tearing when pulled
+  TEST: Complete a bulk fermentation cycle with interval stretches PASS: 4 of 4 stretch and fold sets; each set is spaced by thirty minutes exactly
+
+M3 [10 h, 34 cards] Bake a finished artisan sourdough loaf from scratch | builds on T6 Bulk fermentation timing
+  T7 Dough bench shaping (METHOD, 1.5 h, 9 cards): Dust the work surface lightly with flour / Invert the fermentation container gently / Round the dough into a tight ball / Rest the dough uncovered for twenty minutes / Flip and stitch edges to create surface tension | needs T6 Stop fermentation at fifty percent volume increase
+  T8 Banneton proofing (METHOD, 1.5 h, 8 cards): Coat the proofing basket with rice flour / Place the shaped dough seam side up / Cover the basket with a plastic bag / Place in the refrigerator overnight | needs T7 Flip and stitch edges to create surface tension
+  T9 Lame scoring technique (METHOD, 1.5 h, 8 cards): Invert the cold dough onto parchment paper / Hold the razor blade at a thirty degree angle / Make a single swift slash across the top / Apply a secondary decorative slash if desired | needs T8 Place in the refrigerator overnight
+  T10 Dutch oven baking (METHOD, 1.5 h, 9 cards): Preheat the cast iron pot inside the home oven / Transfer scored dough into the hot pot / Place the lid on the pot to trap steam / Bake covered for twenty minutes / Remove the lid and bake until deeply browned | needs T9 Make a single swift slash across the top
+  PRACTICE 4 h: Shape and score a loaf using parchment paper and a sharp razor blade once daily for three days CHECK: The score cut opens smoothly without dragging the surrounding dough
+  TEST: Bake a single artisan sourdough loaf from scratch starting with starter feeding and ending with a finished baked loaf PASS: 4 of 4 loaf quality criteria; the finished loaf has an ear from scoring, an internal temperature above ninety-eight degrees Celsius, even crumb holes, and a crisp dark crust
+
+CARD SPREAD 1.42
+
+CARDS for M2 (24 of 24 planned)
+  1. T4 FACT [Sprinkle fine salt over resting dough] Q: What is the first physical action applied to the resting dough when incorporating salt? A: Sprinkle fine salt evenly over the resting dough surface.
+  2. T4 FACT [Pour reserved water over salt] Q: What liquid is poured directly over the salt during the incorporation method? A: Pour the reserved water over the sprinkled salt.
+  3. T4 FACT [Pinch dough to dissolve salt] Q: How is the salt physically integrated into the mass of dough? A: Pinch the dough repeatedly to dissolve the salt into the structure.
+  4. T4 FACT [Fold dough edges toward the center] Q: What final action completes the salt incorporation process? A: Fold the edges of the dough toward the center.
+  5. T4 WHEN Q: When is the correct time during mixing to sprinkle fine salt and pour reserved water over the dough? A: Use the salt incorporation method right after the initial resting period following flour hydration.
+  6. T4 TRAP Q: A baker dumps coarse salt directly onto dry flour and immediately begins folding the edges without adding any water. What is wrong and what is the right version? A: Coarse salt will not dissolve properly without water and needs fine salt plus reserved water. The right version is to sprinkle fine salt and pour reserved water over the resting dough before pinching.
+  7. T4 WORKED Q: You have resting dough ready for salt. You add fine salt and reserved water. What is the immediate next action to dissolve the salt? A: Pinch the dough repeatedly with your fingers until the salt and water are fully absorbed and dissolved.
+  8. T4 WORKED Q: You have pinched the dough to dissolve the salt and water mixture. What is the final action to complete the incorporation process? A: Fold the outer edges of the dough firmly toward the center to enclose the mixture.
+  9. T5 FACT [Pinch a walnut sized dough piece] Q: How much dough is removed from the main mass to perform the gluten windowpane test? A: Pinch a walnut sized piece of dough.
+  10. T5 FACT [Gently stretch the dough between fingers] Q: How is the walnut sized piece of dough manipulated between the fingers? A: Gently stretch the dough piece between your fingers.
+  11. T5 FACT [Observe light passing through the membrane] Q: What visual feature is observed through the stretched dough membrane? A: Observe light passing through the thin membrane.
+  12. T5 FACT [Check for tearing at the edges] Q: What specific structural check is performed at the edges of the stretched membrane? A: Check for tearing or ripping at the edges of the stretched area.
+  13. T5 WHEN Q: When should you test gluten development by checking if light passes through a stretched membrane? A: Use the gluten windowpane test near the end of bulk fermentation or kneading to verify structural strength.
+  14. T5 TRAP Q: A baker pulls a massive half pound chunk of dough and tears it apart rapidly to check for light. What is wrong and what is the right version? A: Using a massive chunk and pulling rapidly will tear any dough. The right version is to pinch a walnut sized piece and gently stretch it.
+  15. T5 WORKED Q: You need to check gluten strength. You pinch a walnut sized piece of dough. What is the next action to test the membrane? A: Gently stretch the dough piece between your fingers until a thin translucent membrane forms.
+  16. T5 WORKED Q: You have gently stretched the walnut sized dough piece into a thin membrane. What are the final two checks to confirm gluten development? A: Observe if light passes through the membrane and check that the edges do not tear prematurely.
+  17. T6 FACT [Transfer dough to a straight sided container] Q: Where is the dough placed to accurately monitor bulk fermentation timing and volume? A: Transfer the dough to a straight sided container.
+  18. T6 FACT [Measure initial dough height with a ruler] Q: What tool is used to record the starting position of the dough in the container? A: Measure the initial dough height using a ruler.
+  19. T6 FACT [Perform stretch and fold sets every thirty minutes] Q: How often must stretch and fold sets be performed during the active phase of bulk fermentation? A: Perform stretch and fold sets every thirty minutes.
+  20. T6 FACT [Stop fermentation at fifty percent volume increase] Q: What specific physical metric signals the exact moment to stop bulk fermentation? A: Stop fermentation at a fifty percent volume increase.
+  21. T6 WHEN Q: When should you measure initial height and start performing stretch and fold sets every thirty minutes? A: Use the bulk fermentation timing method right after mixing the dough and transferring it to a straight sided container.
+  22. T6 TRAP Q: A baker uses a round mixing bowl, guesses the starting height without a ruler, and stops fermentation after a ten percent volume increase. What is wrong and what is the right version? A: Round bowls make measuring volume hard, guessing lacks precision, and ten percent is too short. The right version is to use a straight sided container, measure initial height with a ruler, and stop at a fifty percent volume increase.
+  23. T6 WORKED Q: You have mixed your dough. You transfer it to a straight sided container and measure initial height with a ruler. What is the next recurring action? A: Perform stretch and fold sets every thirty minutes while monitoring the dough.
+  24. T6 WORKED Q: You have completed your interval stretches in the straight sided container. How do you know when to finally stop the fermentation process? A: Stop fermentation when the dough height shows a fifty percent volume increase compared to the initial measurement.
+
+WHAT CODE CHANGED
+nothing

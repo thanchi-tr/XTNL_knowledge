@@ -1,0 +1,62 @@
+{
+  "steps": [
+    {"step": "Map a safe, flat 10-kilometre outdoor route free from mandatory stops such as long traffic signals.", "uses": ["route distance measurement", "traffic flow evaluation", "elevation profile analysis"]},
+    {"step": "Select properly fitted running shoes, moisture-wicking apparel, and anti-chafing balm based on weather.", "uses": ["running shoe fit assessment", "apparel moisture regulation", "chafing prevention"]},
+    {"step": "Drink sufficient fluids and eat an easily digestible carbohydrate snack 60 to 90 minutes before the run.", "uses": ["pre-run hydration timing", "digestible carbohydrate selection", "gastric emptying rate"]},
+    {"step": "Perform dynamic mobility exercises to prepare joints and elevate muscle temperature without inducing fatigue.", "uses": ["leg swings", "walking lunges", "high knees", "ankle mobility drills"]},
+    {"step": "Establish an initial running posture with an upright torso, relaxed shoulders, and compact arm swings.", "uses": ["upright torso alignment", "arm swing mechanics", "shoulder tension release"]},
+    {"step": "Settle into a sustainable aerobic pace using rhythmic conversational breathing to prevent early lactate accumulation.", "uses": ["conversational talk test", "rhythmic breathing ratios", "aerobic threshold pace setting"]},
+    {"step": "Maintain a short stride with midfoot impact underneath the center of mass to minimize braking forces.", "uses": ["step cadence adjustment", "midfoot strike pattern", "stride length regulation"]},
+    {"step": "Track elapsed split times per kilometre to regulate pace and prevent starting too fast.", "uses": ["perceived exertion monitoring", "kilometre split tracking", "pacing adjustment"]},
+    {"step": "Counter late-run fatigue by focusing on breathing depth, posture resets, and mental milestones.", "uses": ["posture reset under fatigue", "belly breathing", "mental compartmentalization"]},
+    {"step": "Complete the final kilometre continuously without speeding up excessively or stopping.", "uses": ["aerobic effort endurance", "cadence maintenance", "continual forward momentum"]},
+    {"step": "Transition immediately into a brisk cool-down walk followed by targeted static stretching.", "uses": ["active deceleration walking", "quadriceps static stretch", "hamstring static stretch", "calf static stretch"]}
+  ],
+  "topics": [
+    "Running Footwear and Gear",
+    "Pre-Run Nutrition and Hydration",
+    "Dynamic Warm-Up Drills",
+    "Running Posture and Arm Mechanics",
+    "Cadence and Footstrike",
+    "Aerobic Energy Systems",
+    "Rhythmic Breathing",
+    "Rate of Perceived Exertion",
+    "Split Time Pacing",
+    "Progressive Overload and Volume",
+    "Fatigue Coping Strategies",
+    "Post-Run Static Stretching",
+    "Injury Warning Signs"
+  ],
+  "covers": [
+    {
+      "ability": "Warm up dynamically and set an easy aerobic target pace",
+      "topics": [2, 3, 5, 7],
+      "missing": "none"
+    },
+    {
+      "ability": "Run continuously using a conversational breathing rhythm",
+      "topics": [3, 4, 6, 7],
+      "missing": "none"
+    },
+    {
+      "ability": "Pace the effort to maintain consistent kilometre split times",
+      "topics": [7, 8],
+      "missing": "none"
+    },
+    {
+      "ability": "Hydrate and manage exertion across a multi-week progressive training volume",
+      "topics": [1, 7, 9, 12],
+      "missing": "none"
+    },
+    {
+      "ability": "Cool down and stretch key lower-body muscle groups",
+      "topics": [11],
+      "missing": "none"
+    },
+    {
+      "ability": "Run a continuous 10-kilometre course outdoors without taking any walking breaks or stopping.",
+      "topics": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "missing": "none"
+    }
+  ]
+}

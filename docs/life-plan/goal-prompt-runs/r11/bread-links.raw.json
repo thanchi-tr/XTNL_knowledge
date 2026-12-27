@@ -1,0 +1,130 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Wild yeast populations, starter feeding ratio, and peak activity timing are new concepts about biology.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "Tare function, ingredient weighing, and inaccurate measurement fault rely on kitchen scale operation.",
+      "needs": []
+    },
+    {
+      "id": "T3",
+      "thinks": "Hydration percentage formula, water temperature adjustment, and dry flour pockets fault depend on measurement and proportion skills.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": 2,
+          "without": "weighing flour and water incorrectly leads to wrong hydration"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "thinks": "Stretch and fold technique, windowpane test, and tear fault require physical dough handling.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": 1,
+          "without": "without hydration percentage the dough structure fails during folding"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "thinks": "Volume rise tracking, bubbles observation, and under-fermented sign rely on biological activity observation.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 3,
+          "without": "without peak activity timing fermentation monitoring becomes guesswork"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "Pre-shaping round, final tension shaping, and slack loaf fault depend on dough strength.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": 1,
+          "without": "without stretch and fold technique the dough lacks tension for shaping"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "Banneton coating, seam placement, and sticking fault require proper dough handling after shaping.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": 2,
+          "without": "without final tension shaping the loaf loses form in the basket"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "thinks": "Refrigerator placement, retardation duration, and over-proofed sign rely on temperature control knowledge.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": 3,
+          "without": "without knowing under-fermented signs the cold retardation timing is wrong"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "Thermal expansion factor, Dutch oven steam trapping, and flat loaf fault require baking physics understanding.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": 2,
+          "without": "without retardation duration control the oven spring fails"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "thinks": "Razor blade angle, cut depth dimension, and dragging fault depend on sharp tool handling.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": 2,
+          "without": "without tension shaping the surface cannot be scored cleanly"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "thinks": "Lid removal timing, dark amber target, and pale crust fault rely on thermal management.",
+      "needs": [
+        {
+          "topic": "T9",
+          "item": 2,
+          "without": "without steam trapping the crust forms too early"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T1",
+      "item": "Salt ratio calculation",
+      "fact": "Salt is measured at two percent of total flour weight."
+    },
+    {
+      "topic": "T5",
+      "item": "Temperature effect on yeast",
+      "fact": "Warmer ambient temperatures speed up bulk fermentation."
+    },
+    {
+      "topic": "T9",
+      "item": "Preheating Dutch oven",
+      "fact": "The baking vessel must be thoroughly preheated before loading dough."
+    }
+  ]
+}

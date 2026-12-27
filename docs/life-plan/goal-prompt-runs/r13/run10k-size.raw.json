@@ -1,0 +1,29 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Sport and games",
+  "family": "PERFORM",
+  "executionWhy": "Physical endurance and pacing require bodily conditioning, not mere knowledge.",
+  "execution": true,
+  "mustDo": [
+    "Warm up dynamically and set an easy aerobic target pace",
+    "Run continuously using a conversational breathing rhythm",
+    "Pace the effort to maintain consistent kilometre split times",
+    "Hydrate and manage exertion across a multi-week progressive training volume",
+    "Cool down and stretch key lower-body muscle groups"
+  ],
+  "assumed": [
+    "Running on flat outdoor pavement or track",
+    "No current musculoskeletal injuries preventing impact exercise",
+    "Training frequency of three to four sessions per week",
+    "No specific target finish time beyond continuous running"
+  ],
+  "finishTask": "Run a continuous 10-kilometre course outdoors without taking any walking breaks or stopping.",
+  "finishPass": {
+    "countWhat": "Consecutive single kilometres run without stopping",
+    "outOf": 10,
+    "needed": 10,
+    "eachWithin": "Continuous running forward motion with zero walking or pause"
+  },
+  "sizeHours": 45
+}

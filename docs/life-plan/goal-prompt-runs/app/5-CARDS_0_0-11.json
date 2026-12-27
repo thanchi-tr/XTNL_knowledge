@@ -1,0 +1,258 @@
+{
+ "ok": true,
+ "raw": {
+  "topics": [
+   {
+    "id": "T1",
+    "itemCards": [
+     {
+      "q": "How must the arms and spine align during an overhead reach?",
+      "a": "Extend arms straight upward beside the ears while keeping the lower back neutral without arching.",
+      "tag": "Overhead reach alignment"
+     },
+     {
+      "q": "How many directional rotations are completed during warm-up arm circles to lubricate the glenohumeral joint?",
+      "a": "Perform ten forward rotations followed by ten backward rotations.",
+      "tag": "Arm circle repetitions"
+     },
+     {
+      "q": "What action is required if a stabbing anterior pain occurs in the shoulder joint while preparing to pull?",
+      "a": "Immediately stop all pulling exercises.",
+      "tag": "Shoulder pinch response"
+     }
+    ],
+    "extraCards": [
+     {
+      "kind": "WHEN",
+      "q": "Your upper back and shoulders feel stiff before hanging from a bar. What pre-exercise movement prepares the glenohumeral joint?",
+      "a": "Raise arms overhead beside ears without arching, then complete ten forward and ten backward arm circles to stimulate synovial fluid.",
+      "tag": "Pre hang preparation"
+     },
+     {
+      "kind": "TRAP",
+      "q": "During pre-pulling arm circles, an athlete feels a sharp stabbing pain in the front of the right shoulder and continues through the set to loosen it up. What is the mistake and the correction?",
+      "a": "Continuing through sharp anterior shoulder pain risks injury. The athlete must cease all pulling and warm-up exercises immediately.",
+      "tag": "Pinching shoulder trap"
+     },
+     {
+      "kind": "WORKED",
+      "q": "Carry out the shoulder warm-up routine from start to finish.",
+      "a": "First, extend both arms straight upward beside your ears while maintaining a flat lumbar spine. Second, perform ten forward full arm rotations. Third, perform ten backward rotations. Ensure no anterior joint pinching occurs throughout.",
+      "tag": "Shoulder warm-up execution"
+     },
+     {
+      "kind": "WORKED",
+      "q": "You begin arm circles and reach 10 forward rotations, but your lower back arches as you bring arms backward. What is the correction before finishing backward rotations?",
+      "a": "Brace the abdominals to lock the lumbar spine flat, reset arm height beside ears, and complete the ten backward rotations without lumbar extension.",
+      "tag": "Warm-up spinal reset"
+     }
+    ]
+   },
+   {
+    "id": "T2",
+    "itemCards": [
+     {
+      "q": "Where are the hands placed on the bar in a standard pronated setup?",
+      "a": "Palms face forward placed exactly shoulder-width apart along the bar.",
+      "tag": "Hand placement width"
+     },
+     {
+      "q": "How do the thumbs wrap in a closed pronated grip?",
+      "a": "Thumbs wrap fully around the bar, closing over the index and middle fingers.",
+      "tag": "Thumb wrapping position"
+     },
+     {
+      "q": "Where along the hand should the bar rest to prevent painful callus tearing?",
+      "a": "Along the proximal digital creases at the base of the fingers, not deep in the palm.",
+      "tag": "Bar crease contact"
+     },
+     {
+      "q": "How do the finger flexors maintain secure contact against bar slippage?",
+      "a": "The distal phalanges squeeze firmly against the bar throughout the hang.",
+      "tag": "Distal phalange squeeze"
+     },
+     {
+      "q": "What position must the wrists maintain under hanging load?",
+      "a": "Straight in line with the forearms, avoiding backward hyperextension.",
+      "tag": "Wrist angle maintenance"
+     },
+     {
+      "q": "How is the horizontal bar centered relative to the body to ensure supraclavicular clearance?",
+      "a": "Evenly centered between both shoulders without twisting either wrist.",
+      "tag": "Supraclavicular bar centering"
+     },
+     {
+      "q": "Why is tucking the thumbs beneath the fingers disallowed in standard strict pull-up execution?",
+      "a": "It forms a hook grip variation, which is prohibited in standard strict execution.",
+      "tag": "Hook grip prohibition"
+     },
+     {
+      "q": "What mechanical problem occurs if one hand is placed wider than shoulder width on the bar?",
+      "a": "It causes asymmetric loading across the shoulder girdle.",
+      "tag": "Asymmetric hand spacing"
+     }
+    ],
+    "extraCards": []
+   },
+   {
+    "id": "T3",
+    "itemCards": [
+     {
+      "q": "What defines the body's lower-body clearance during a dead hang?",
+      "a": "The body remains fully suspended with feet completely clear of the floor.",
+      "tag": "Foot floor clearance"
+     },
+     {
+      "q": "Where do the shoulders sit relative to the ears during a dead hang?",
+      "a": "Elevated freely upward toward the ears under passive bodyweight tension.",
+      "tag": "Passive shoulder elevation"
+     },
+     {
+      "q": "What is the required joint angle at the elbows throughout a dead hang?",
+      "a": "Elbows remain locked at 180 degrees of full extension.",
+      "tag": "Dead hang elbow angle"
+     },
+     {
+      "q": "What occurs when the forearm flexors reach exhaustion during a timed hang?",
+      "a": "The fingers uncurl rapidly, requiring an immediate timed dismount.",
+      "tag": "Forearm flexor fatigue"
+     }
+    ],
+    "extraCards": [
+     {
+      "kind": "WHEN",
+      "q": "You need to build passive shoulder tolerance and achieve a 30-second unbroken hold with locked elbows. What action do you take?",
+      "a": "Grip the overhead bar at shoulder width and hang with feet clear, passive elevated shoulders, and straight 180-degree elbows.",
+      "tag": "Passive suspension requirement"
+     },
+     {
+      "kind": "TRAP",
+      "q": "An athlete hangs from the bar for 30 seconds with feet off the floor, but keeps their elbows bent at 160 degrees to protect the joint. What is the mistake and the correction?",
+      "a": "Bent elbows invalidate the dead hang. The athlete must lock out both elbows to full 180-degree extension throughout suspension.",
+      "tag": "Bent elbow hang"
+     },
+     {
+      "kind": "WORKED",
+      "q": "Execute a full continuous 30-second dead hang to pass milestone standards.",
+      "a": "Grasp the bar with a pronated shoulder-width grip. Suspend your body with feet fully clear of the floor. Let shoulders elevate passively toward ears and lock elbows at 180 degrees. Hold for 30 unbroken seconds before dismounting.",
+      "tag": "Dead hang execution"
+     },
+     {
+      "kind": "WORKED",
+      "q": "You are at second 24 of a 30-second dead hang attempt and your fingers begin opening rapidly. What is the right decision?",
+      "a": "Dismount immediately, as rapid finger uncurling indicates forearm flexor failure and prevents safe continuous suspension.",
+      "tag": "Mid hang grip loss"
+     }
+    ]
+   },
+   {
+    "id": "T4",
+    "itemCards": [
+     {
+      "q": "How must the feet and knees be positioned on the floor during an inverted row?",
+      "a": "Feet planted flat or resting on heels with knees locked straight.",
+      "tag": "Inverted row foot position"
+     },
+     {
+      "q": "At what height is the horizontal bar set for an inverted row?",
+      "a": "At waist height.",
+      "tag": "Inverted row bar height"
+     },
+     {
+      "q": "What line must the heels, hips, and shoulders maintain during the row?",
+      "a": "A single rigid straight plank line throughout the pull.",
+      "tag": "Row plank alignment"
+     },
+     {
+      "q": "Where must the bar touch the body at the top of an inverted row repetition?",
+      "a": "The lower sternum touches the bar at the apex of every repetition.",
+      "tag": "Chest to bar contact"
+     },
+     {
+      "q": "What causes the pelvis to drop toward the floor during an inverted row ascent?",
+      "a": "Abdominal fatigue, which causes hip sagging and invalidates the repetition.",
+      "tag": "Pelvis drop cause"
+     }
+    ],
+    "extraCards": [
+     {
+      "kind": "WHEN",
+      "q": "You have completed a 30-second hang and need to finish the horizontal pulling portion of your milestone test. What do you do?",
+      "a": "Position under a waist-height bar, extend knees, maintain a straight plank, and pull the lower sternum to the bar for 8 reps.",
+      "tag": "Row milestone completion"
+     },
+     {
+      "kind": "TRAP",
+      "q": "A lifter performs 8 inverted rows to waist height, but on repetitions 6 through 8 their hips drop below the shoulder-heel line. What is wrong and what is the correction?",
+      "a": "Sagging hips invalidate the repetitions. The lifter must contract the abdominals and glutes to keep heels, hips, and shoulders in a rigid line.",
+      "tag": "Sagging hip trap"
+     },
+     {
+      "kind": "WORKED",
+      "q": "Execute 8 consecutive inverted rows on a waist-height bar following standard form.",
+      "a": "Set bar at waist height. Grip shoulder-width, plant heels with straight knees, and form a rigid plank. Pull until the lower sternum touches the bar, then lower with control. Repeat for 8 consecutive repetitions without dropping the pelvis.",
+      "tag": "Inverted row execution"
+     },
+     {
+      "kind": "WORKED",
+      "q": "During repetition 5 of inverted rows, your sternum stops 2 inches short of the bar. What must you do for this repetition to count?",
+      "a": "Continue pulling through the shoulder blades and arms until the lower sternum makes physical contact with the bar before descending.",
+      "tag": "Row apex correction"
+     }
+    ]
+   },
+   {
+    "id": "T5",
+    "itemCards": [
+     {
+      "q": "What overall curve does the body form in a hollow body hold?",
+      "a": "A shallow concave curve lying supine with arms extended overhead.",
+      "tag": "Hollow body shape"
+     },
+     {
+      "q": "How does posterior pelvic tilt alter contact between the spine and the floor?",
+      "a": "It presses the lumbar spine completely flush against the floor, eliminating space.",
+      "tag": "Posterior pelvic floor contact"
+     },
+     {
+      "q": "How are the knees and toes arranged to create lower-body tension in a hollow hold?",
+      "a": "Knees are locked straight and toes pointed forward with legs held together.",
+      "tag": "Leg tension alignment"
+     },
+     {
+      "q": "What problem does the lower back arching away from the floor signify?",
+      "a": "Core breakdown, indicating the hold must end for rest.",
+      "tag": "Lumbar peeling cause"
+     }
+    ],
+    "extraCards": [
+     {
+      "kind": "WHEN",
+      "q": "You struggle with loose ribs and hip sag while pulling. What supine floor drill trains the trunk to stay in a rigid shallow bowl?",
+      "a": "Lie supine, posteriorly tilt the pelvis to press lumbar flat, extend arms overhead, and lift shoulders and straight legs into a shallow concave curve.",
+      "tag": "Trunk stability drill"
+     },
+     {
+      "kind": "TRAP",
+      "q": "During a hollow body hold, a practitioner lifts hands and feet high into a deep V-shape, causing the lower back to bridge off the floor. What is the mistake and correction?",
+      "a": "The back arching off the floor breaks core engagement. The practitioner must tilt the pelvis posteriorly to pin the lumbar flush against the floor.",
+      "tag": "Lumbar arch trap"
+     },
+     {
+      "kind": "WORKED",
+      "q": "Execute a strict hollow body hold on the floor step by step.",
+      "a": "Lie supine. Press your lumbar spine flush against the floor using posterior pelvic tilt. Extend arms overhead beside ears. Squeeze legs together, lock knees, and point toes. Elevate shoulders and legs slightly to create a shallow concave curve.",
+      "tag": "Hollow body execution"
+     },
+     {
+      "kind": "WORKED",
+      "q": "While holding a hollow body position, a trainer slides a hand under your lower back. What immediate physical adjustment must you make?",
+      "a": "Contract the abdominals into a deeper posterior pelvic tilt, crushing the lumbar spine downward to eliminate the gap under your lower back.",
+      "tag": "Hollow gap correction"
+     }
+    ]
+   }
+  ]
+ },
+ "usd": 0.01265775
+}

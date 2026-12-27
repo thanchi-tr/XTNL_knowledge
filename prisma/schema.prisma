@@ -2443,3 +2443,50 @@ model LocationPhoto {
   @@index([userId, kind])
   @@schema("public")
 }
+
+/// A learning goal and its plan (migration 20270106000000_goal_plans; src/lib/goal-plan.ts, goal-view.ts).
+/// CHECKs Prisma 6 cannot declare: GoalPlan_goal_check, _level_check, _hours_check, _weeks_check, _phase_check.
+model GoalPlan {
+  id           String    @id @default(cuid())
+  userId       String
+  /// The user's words, never rewritten.
+  goal         String
+  level        String    @default("")
+  hoursPerWeek Int?
+  weeks        Int?
+  /// [{q, a}]: Gemini's questions with the user's answers.
+  answers      Json?
+  /// SIZE | ASK | CONFIRM | STAGES | OUTLINE | LADDER | LINKS | READY: the next thing to happen.
+  phase        String    @default("SIZE")
+  stage        Int       @default(0)
+  /// goal-view.ts StoredPlan.
+  plan         Json      @default("{}")
+  /// goal-view.ts Marks: what the user did with each milestone.
+  marks        Json      @default("{}")
+  fieldName    String?
+  /// A plain id, no foreign key.
+  fieldId      String?
+  busyUntil    DateTime? @db.Timestamptz(3)
+  error        String?
+  archivedAt   DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+  @@schema("public")
+}
+
+/// One Gemini call for a goal plan: the daily limit counts these.
+model GoalPlanCall {
+  id     String   @id @default(cuid())
+  userId String
+  goalId String
+  step   String
+  ok     Boolean  @default(false)
+  usd    Float?
+  at     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, at])
+  @@index([goalId])
+  @@schema("public")
+}

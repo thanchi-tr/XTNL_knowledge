@@ -1,0 +1,315 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "takesIn": []
+    },
+    {
+      "id": "T2",
+      "takesIn": [
+        {
+          "thing": "Standard guitar tuning note names",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You do not know which target note letter the tuner display must match for each string"
+        },
+        {
+          "thing": "Peg turning direction",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 4,
+          "without": "You turn the peg the wrong way when trying to lower pitch after overshooting"
+        },
+        {
+          "thing": "Target string selection",
+          "topic": "T1",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Sympathetic vibration from multiple ringing strings confuses the chromatic tuner sensor"
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "takesIn": []
+    },
+    {
+      "id": "T4",
+      "takesIn": []
+    },
+    {
+      "id": "T5",
+      "takesIn": [
+        {
+          "thing": "Fingertip fret placement",
+          "topic": "T4",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Fingers mute adjacent open strings or buzz against frets instead of ringing clearly"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "takesIn": [
+        {
+          "thing": "Fingertip fret placement",
+          "topic": "T4",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Collapsed finger pads mute the open first or third strings"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "takesIn": [
+        {
+          "thing": "Fingertip fret placement",
+          "topic": "T4",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Fingers lean flat against the fretboard, buzzing or deadening adjacent open strings"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "takesIn": [
+        {
+          "thing": "D minor unplayed strings",
+          "topic": "T7",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You do not know which bass strings need to be muted during the chord"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "takesIn": [
+        {
+          "thing": "A minor chord shape",
+          "topic": "T6",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You cannot identify which fingers share identical frets between C and Am"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "takesIn": [
+        {
+          "thing": "Fingertip fret placement",
+          "topic": "T4",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Fingers land haphazardly across the fret space instead of behind the fret wire"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "takesIn": [
+        {
+          "thing": "Fingertip fret placement",
+          "topic": "T4",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Flat finger angles choke adjacent active strings in the seventh chord voicings"
+        },
+        {
+          "thing": "Fret-hand bass string muting",
+          "topic": "T8",
+          "item": 1,
+          "usedBy": 8,
+          "without": "Low unplayed strings ring out dissonantly against dominant seventh chords"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "takesIn": [
+        {
+          "thing": "Flatpick grip",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 2,
+          "without": "A rigid or displaced grip prevents the wrist and pick from flexing smoothly across strings"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "takesIn": [
+        {
+          "thing": "Pendulum strumming motion",
+          "topic": "T12",
+          "item": 1,
+          "usedBy": 2,
+          "without": "The arm lacks a continuous up-and-down oscillation to execute ghost strokes between downbeats"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "takesIn": [
+        {
+          "thing": "Flatpick grip",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Improper pick orientation prevents angling the pick edge smoothly during the upstroke"
+        },
+        {
+          "thing": "Pendulum strumming motion",
+          "topic": "T12",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Without a steady arm swing, alternating downstrokes and upstrokes cannot maintain equal timing"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "takesIn": [
+        {
+          "thing": "Quarter-note pulse",
+          "topic": "T13",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Downstrokes lack consistent downbeat timing across the four beats of each measure"
+        },
+        {
+          "thing": "Eighth-note pulse",
+          "topic": "T14",
+          "item": 1,
+          "usedBy": 3,
+          "without": "The alternating rhythm falters into uneven subdivisions rather than steady eighth notes"
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "takesIn": [
+        {
+          "thing": "Upward ghost stroke",
+          "topic": "T13",
+          "item": 2,
+          "usedBy": 1,
+          "without": "The strumming hand stops moving rather than ghosting over strings to sustain the tie"
+        },
+        {
+          "thing": "Down-up strumming patterns",
+          "topic": "T15",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You cannot coordinate the baseline alternating pattern before omitting specific strokes"
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "takesIn": []
+    },
+    {
+      "id": "T18",
+      "takesIn": [
+        {
+          "thing": "Time signature notation",
+          "topic": "T17",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You cannot map the counted beats to the measure structure specified by the meter"
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "takesIn": [
+        {
+          "thing": "Subdivision counting",
+          "topic": "T18",
+          "item": 1,
+          "usedBy": 3,
+          "without": "You cannot align pick strokes to the metronome pulse without internal subdivision counting"
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "takesIn": []
+    },
+    {
+      "id": "T21",
+      "takesIn": [
+        {
+          "thing": "Lead sheet chord symbols",
+          "topic": "T20",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You cannot recognize the chord types indicated in the notation while sight-reading"
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "takesIn": [
+        {
+          "thing": "Fret-hand economy of motion",
+          "topic": "T10",
+          "item": 2,
+          "usedBy": 3,
+          "without": "Fingers move individually and slowly, missing the beat-one arrival deadline"
+        },
+        {
+          "thing": "Subdivision counting",
+          "topic": "T18",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You cannot locate the exact 'and' of beat four to execute the transition brush"
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "takesIn": [
+        {
+          "thing": "Pendulum strumming motion",
+          "topic": "T12",
+          "item": 1,
+          "usedBy": 1,
+          "without": "The strumming hand freezes when interrupted instead of maintaining continuous motion"
+        },
+        {
+          "thing": "Metronome operation",
+          "topic": "T19",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You lose synchronization with the underlying tempo grid during mistake recovery"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T1",
+      "item": "String numbering convention",
+      "fact": "Strings are numbered one to six from thinnest highest pitch to thickest lowest pitch"
+    },
+    {
+      "topic": "T17",
+      "item": "Bar lines",
+      "fact": "Vertical lines on music staves that divide notes into measures according to time signature"
+    }
+  ],
+  "wrongFacts": [
+    {
+      "topic": "T1",
+      "item": 2,
+      "fact": "Peg turn direction depends on whether the tuner post sits on the headstock top or bottom"
+    }
+  ]
+}

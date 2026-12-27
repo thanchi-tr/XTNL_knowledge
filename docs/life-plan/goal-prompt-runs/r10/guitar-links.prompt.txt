@@ -1,0 +1,36 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+>>>
+<<<
+Milestone 1: Select songs and play basic chord transitions
+T1 Song selection criteria: (1) Vocal range match (2) Chord complexity limit (3) Rhythm stability (4) Lyrical familiarity
+T2 Chord chart reading: (1) Fretboard grid layout (2) Finger placement numbers (3) Chord diagram symbols (4) Tablature numbers
+T3 Open chord fingerings: (1) E minor chord shape (2) A minor chord shape (3) E major chord shape (4) A major chord shape (5) D minor chord shape
+T4 Chord transition exercises: (1) Anchor finger identification (2) Slow motion switching (3) Dead string diagnosis (4) Clean chord ringing
+T5 Rhythm counting: (1) Beat subdivision calling (2) Metronome synchronization (3) Downbeat emphasis (4) Timing drift detection
+Practice: Practice chord transitions between open chords using a metronome at sixty beats per minute for ten minutes daily using a personal acoustic guitar
+Test: Identify song charts and perform basic chord transitions for three beginner songs
+Milestone 2: Master barre chords, strumming patterns, and singing sync
+T6 Barre chord technique: (1) Index finger flattening (2) Thumb placement (3) Arm leverage pulling (4) Hand cramp warning (5) Full chord ring
+T7 Strumming patterns: (1) Wrist relaxation motion (2) Down strum execution (3) Up strum execution (4) Muted scratch strike (5) Rhythm breakdown
+T8 Vocal pitch matching: (1) Starting note humming (2) Breath support engagement (3) Interval tuning (4) Pitch drift warning
+T9 Vocal rhythm synchronization: (1) Lyric placement mapping (2) Syllable stretching (3) Breath pause planning (4) Timing mismatch diagnosis
+T10 Memory recall strategies: (1) Song structure mapping (2) Visual chord cueing (3) Lyrical anchor phrases (4) Progressive layering
+Practice: Practice singing while maintaining a steady down up strumming pattern for three selected songs twenty times using a personal guitar
+Test: Perform three songs combining barre chords, strumming patterns, and synchronized vocals
+Milestone 3: Perform the complete ten song memory setlist
+T11 Setlist sequencing: (1) Energy flow planning (2) Key signature grouping (3) Opening track selection (4) Fatigue management placement (5) Setlist cohesion failure
+T12 Performance stamina: (1) Posture adjustment (2) Hand relaxation breaks (3) Hydration pacing (4) Physical exhaustion warning
+T13 Error recovery techniques: (1) Seamless beat continuation (2) Lyrical improvisation (3) Quick capo adjustment (4) Panic freeze failure
+Practice: Perform the full ten song setlist from start to finish from memory five times using a personal acoustic guitar
+Test: Play and sing the ten songs in sequence from memory for an audience of friends
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a short name learned as one item (Present tense of avere, Cosine of an angle), and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.

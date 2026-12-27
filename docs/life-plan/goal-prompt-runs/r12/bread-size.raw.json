@@ -1,0 +1,29 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Practical skills",
+  "family": "BUILD",
+  "executionWhy": "Fermentation timing and dough handling require tactile physical practice.",
+  "execution": true,
+  "mustDo": [
+    "Culture and maintain a thriving sourdough starter from flour and water",
+    "Calculate baker's percentages to mix flour, water, levain, and salt",
+    "Develop gluten through stretch-and-fold techniques during bulk fermentation",
+    "Judge when bulk fermentation and proofing are complete using volume and touch",
+    "Pre-shape, shape into a tight boule or batard, and score the surface",
+    "Bake in a preheated Dutch oven to manage steam and crust development"
+  ],
+  "assumed": [
+    "Using standard unbleached wheat bread flour",
+    "Baking in a conventional home oven using a lidded cast-iron Dutch oven",
+    "Targeting a classic open-crumb rustic sourdough loaf"
+  ],
+  "finishTask": "Bake a freestanding rustic sourdough loaf from your own starter from scratch",
+  "finishPass": {
+    "countWhat": "quality criteria (visible oven spring, distinct blistered crust, open even crumb, no gummy texture)",
+    "outOf": 4,
+    "needed": 4,
+    "eachWithin": "assessed upon cooling the baked loaf for two hours and slicing it open"
+  },
+  "sizeHours": 35
+}

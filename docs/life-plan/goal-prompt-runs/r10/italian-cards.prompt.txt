@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+Assumed: Standard European Italian dialect / Everyday informal and polite registers
+Milestone: Conjugate irregular verbs and describe people and states
+Its test: Conjugate irregular and auxiliary verbs and apply descriptive, color, and emotional adjectives aloud. Pass: 18 of 20 verb forms and adjective agreements; correct irregular conjugation and precise adjective agreement with modified nouns
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T11 Common irregular verbs (SET): 1. essere = Meaning to be, used for identity and states. | 2. avere = Meaning to have, used for possession and age. | 3. andare = Meaning to go, used for movement toward places. | 4. venire = Meaning to come, used for movement toward speaker. | 5. fare = Meaning to do or make, used for actions. | 6. dire = Meaning to say or tell, used for speech. | 7. potere = Meaning to be able to, used for ability. | 8. volere = Meaning to want, used for desires.
+T12 Auxiliary verb conjugations (METHOD): 1. avere auxiliary usage = Deploy avere for transitive action verb compound structures. | 2. essere auxiliary usage = Deploy essere for movement and reflexive compound structures. | 3. auxiliary agreement rule = Match past participle gender and number with essere auxiliary.
+T13 Descriptive adjectives (SET): 1. grande = Meaning big, used for large physical size. | 2. piccolo = Meaning small, used for tiny physical size. | 3. bello = Meaning beautiful, used for attractive appearance. | 4. brutto = Meaning ugly, used for unattractive appearance. | 5. buono = Meaning good, used for positive quality. | 6. cattivo = Meaning bad, used for negative quality. | 7. nuovo = Meaning new, used for recent items. | 8. vecchio = Meaning old, used for aged items.
+T14 Color adjectives (METHOD): 1. rosso agreement rule = Inflect red adjective ending to match noun gender. | 2. bianco agreement rule = Inflect white adjective ending to match noun pluralization. | 3. nero agreement rule = Inflect black adjective ending for standard noun pairs. | 4. blu invariable rule = Keep foreign origin color adjectives invariable across nouns.
+T15 Emotional state adjectives (METHOD): 1. felice agreement pattern = Match e-ending emotion adjectives for singular subjects. | 2. triste agreement pattern = Match sad emotion adjective forms with plural subjects. | 3. stanco agreement pattern = Inflect tired adjective endings for masculine and feminine. | 4. arrabbiato agreement pattern = Inflect angry adjective endings for gender and number.
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. Ask from English to the word, form or phrase; the answer is the target language, with every accent.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: two SAY (a situation in English; the answer is a new whole sentence I say, never just an item) and two GAP (a new sentence with one gap ___ and its English meaning in brackets; the answer is the missing form, and only one form fits).
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.

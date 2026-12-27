@@ -1,0 +1,27 @@
+GOAL reach 1500 rating in chess
+LEVEL I know how the pieces move
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Sport and games",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Practical pattern recognition and calculation under time limits are required.",
+ "mustDo": [
+  "Select solid opening repertoires for white and black",
+  "Calculate tactical sequences accurately three moves deep",
+  "Convert basic winning endgames without mistakes",
+  "Analyze played games to identify recurrent tactical errors",
+  "Manage game time effectively to avoid time trouble"
+ ],
+ "assumed": [
+  "Play online rapid chess with a ten minute timer",
+  "Learn standard algebraic notation"
+ ],
+ "finishTask": "Play a standard tournament game applying proper opening principles and tactical awareness",
+ "finishPass": "35 of 40 moves played without major tactical blunders; made in under two minutes without missing a one-move capture",
+ "sizeHours": 300
+}
+
+WHAT CODE CHANGED
+nothing

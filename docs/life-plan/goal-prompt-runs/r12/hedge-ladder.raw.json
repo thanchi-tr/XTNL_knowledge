@@ -1,0 +1,743 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Navigate SEC EDGAR filings and trace basic balance sheets",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "m1-t1",
+          "name": "Double-entry bookkeeping",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Debit-credit equality",
+              "fact": "Debits must equal credits for every single recorded business transaction."
+            },
+            {
+              "name": "Asset debit rule",
+              "fact": "Debits increase asset accounts while credits decrease asset accounts."
+            },
+            {
+              "name": "Liability and equity credit rule",
+              "fact": "Credits increase liabilities and shareholders equity while debits decrease them."
+            },
+            {
+              "name": "Ledger out of balance",
+              "fact": "Debit total does not match credit total due to one-sided entry."
+            }
+          ]
+        },
+        {
+          "id": "m1-t2",
+          "name": "Classified balance sheet",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Fundamental balance sheet equation",
+              "fact": "Total assets must exactly equal total liabilities plus shareholders equity."
+            },
+            {
+              "name": "Current classification threshold",
+              "fact": "Assets converted to cash or liabilities settled within twelve operating months."
+            },
+            {
+              "name": "Shareholders equity components",
+              "fact": "Sum of common stock, additional paid-in capital, retained earnings, and accumulated comprehensive income."
+            },
+            {
+              "name": "Unbalanced balance sheet error",
+              "fact": "Assets minus liabilities fails to equal ending total shareholders equity."
+            }
+          ]
+        },
+        {
+          "id": "m1-t3",
+          "name": "Accrual accounting",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Revenue realization principle",
+              "fact": "Record income when performance obligation is fulfilled regardless of cash receipt timing."
+            },
+            {
+              "name": "Matching principle",
+              "fact": "Recognize expenses in the exact period of the related generated revenues."
+            },
+            {
+              "name": "Expense accrual journalizing",
+              "fact": "Debit operating expense and credit accrued liabilities before invoice payment occurs."
+            },
+            {
+              "name": "Premature revenue recognition error",
+              "fact": "Booking revenue before goods ship creates unearned liabilities as improper revenue."
+            }
+          ]
+        },
+        {
+          "id": "m1-t4",
+          "name": "SEC EDGAR database",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Company CIK search",
+              "fact": "Central Index Key ten-digit identifier retrieves entity filing records directly."
+            },
+            {
+              "name": "Filing taxonomy filtering",
+              "fact": "Filter filings specifically by form type 10-K for annual or 10-Q for quarterly."
+            },
+            {
+              "name": "Interactive data export",
+              "fact": "Download primary financial statements directly as standardized spreadsheet workbooks."
+            },
+            {
+              "name": "Mismatched entity CIK error",
+              "fact": "Pulling filings for a similarly named parent or subsidiary entity."
+            }
+          ]
+        },
+        {
+          "id": "m1-t5",
+          "name": "Form 10-K",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Part II Item 8",
+              "fact": "Location containing audited financial statements, supplementary data, and formal footnotes."
+            },
+            {
+              "name": "Fiscal year vs calendar year calendars",
+              "fact": "Corporate fiscal periods may end on dates other than December thirty-first."
+            },
+            {
+              "name": "Multi-year filing vintage alignment",
+              "fact": "Comparing sequential 10-K reports requires aligning restated retrospective prior-year periods."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Extract the balance sheets of 5 distinct non-financial public companies from their latest Form 10-K filings on SEC EDGAR and verify that assets equal liabilities plus equity across all reporting periods.",
+        "check": "Total assets minus the sum of total liabilities and equity equals exactly 0.00 in each year column."
+      },
+      "test": {
+        "task": "Retrieve Form 10-K filings from SEC EDGAR for 4 designated public corporations and extract their classified balance sheet totals across 2 consecutive fiscal years.",
+        "pass": {
+          "countWhat": "balance sheets verified with zero discrepancy between assets and total liabilities plus equity",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "within 0.00 dollars difference across all reported historical fiscal periods"
+        }
+      }
+    },
+    {
+      "name": "Reconstruct income statements and verify share dilution metrics",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "m2-t1",
+          "name": "Revenue recognition under ASC 606",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "ASC 606 five-step model",
+              "fact": "Identify contract, identify obligations, determine price, allocate price, recognize on transfer."
+            },
+            {
+              "name": "Over time transfer test",
+              "fact": "Recognize revenue continuously if customer simultaneously receives and consumes asset benefits."
+            },
+            {
+              "name": "Point in time transfer test",
+              "fact": "Recognize revenue upon customer obtaining legal title, possession, and ownership risks."
+            },
+            {
+              "name": "Premature delivery transfer error",
+              "fact": "Booking revenue prior to passing physical control or legal title."
+            }
+          ]
+        },
+        {
+          "id": "m2-t2",
+          "name": "Unearned revenue",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Deferred revenue liability classification",
+              "fact": "Current liability representing received cash for goods or services yet undelivered."
+            },
+            {
+              "name": "Deferred revenue release mechanic",
+              "fact": "Debit unearned revenue liability and credit recognized revenue upon performance completion."
+            },
+            {
+              "name": "Customer deposit balance",
+              "fact": "Upfront advance cash payment refundable if seller fails contract execution terms."
+            }
+          ]
+        },
+        {
+          "id": "m2-t3",
+          "name": "Gross profit",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Gross profit calculation",
+              "fact": "Total net revenues minus cost of goods sold equals gross profit."
+            },
+            {
+              "name": "Cost of goods sold components",
+              "fact": "Direct materials, direct labor, and manufacturing overhead allocated directly to production."
+            },
+            {
+              "name": "Gross margin percentage",
+              "fact": "Gross profit divided by net revenues expressed as an operational percentage."
+            },
+            {
+              "name": "Misclassified selling costs error",
+              "fact": "Including sales commissions in cost of goods sold distorts gross profit."
+            }
+          ]
+        },
+        {
+          "id": "m2-t4",
+          "name": "Operating expenses",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Operating income calculation",
+              "fact": "Gross profit minus selling, general, administrative, and research development expenses."
+            },
+            {
+              "name": "Operating vs non-operating classification",
+              "fact": "Separate core business operations from non-operating interest, dividend income, and taxes."
+            },
+            {
+              "name": "Operating margin",
+              "fact": "Operating income divided by net revenues reveals core enterprise profitability rate."
+            },
+            {
+              "name": "Below-the-line misallocation error",
+              "fact": "Burying routine ongoing operational overhead inside non-operating other expenses."
+            }
+          ]
+        },
+        {
+          "id": "m2-t5",
+          "name": "Earnings per share",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Basic earnings per share formula",
+              "fact": "Net income minus preferred dividends divided by weighted-average common shares outstanding."
+            },
+            {
+              "name": "Diluted shares treasury stock method",
+              "fact": "Add in-the-money options assuming proceeds repurchase common shares at average price."
+            },
+            {
+              "name": "Diluted earnings per share formula",
+              "fact": "Adjusted net income divided by fully diluted weighted-average shares outstanding."
+            },
+            {
+              "name": "Antidilutive inclusion error",
+              "fact": "Including convertible securities that increase earnings per share instead of reducing."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Extract the multi-step income statements from 5 Form 10-K filings, calculate operating margins and confirm basic and diluted EPS matches reported figures to the penny.",
+        "check": "Calculated basic and diluted EPS match the reported line items on Item 8 within 0.01 dollars."
+      },
+      "test": {
+        "task": "Reconstruct full income statements from 4 distinct Form 10-K filings and verify gross profit, operating income, and EPS figures.",
+        "pass": {
+          "countWhat": "income statement EPS reconciliations verified against SEC 10-K Item 8",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "within 0.01 dollars per share of reported basic and diluted EPS"
+        }
+      }
+    },
+    {
+      "name": "Audit working capital accounts and inventory cost adjustments",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "m3-t1",
+          "name": "Working capital",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Net working capital formula",
+              "fact": "Current assets minus current liabilities defines total operating liquidity cushion."
+            },
+            {
+              "name": "Operating working capital formula",
+              "fact": "Current assets excluding cash minus current liabilities excluding short-term debt."
+            },
+            {
+              "name": "Current ratio",
+              "fact": "Total current assets divided by total current liabilities evaluates solvency coverage."
+            },
+            {
+              "name": "Debt inclusion error",
+              "fact": "Including current portion of long-term debt inside core operating working capital."
+            }
+          ]
+        },
+        {
+          "id": "m3-t2",
+          "name": "Trade receivables",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Trade receivables definition",
+              "fact": "Uncollected customer balances from delivery of goods or services on credit."
+            },
+            {
+              "name": "Gross vs net receivables",
+              "fact": "Gross accounts receivable minus allowance for doubtful accounts equals net realizable value."
+            },
+            {
+              "name": "Days sales outstanding",
+              "fact": "Net receivables divided by total credit sales multiplied by three hundred sixty-five."
+            }
+          ]
+        },
+        {
+          "id": "m3-t3",
+          "name": "Allowance for doubtful accounts",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Contra-asset classification",
+              "fact": "Offsets gross trade receivables on balance sheet to reflect estimated uncollectible credit."
+            },
+            {
+              "name": "Bad debt expense entry",
+              "fact": "Debit bad debt expense and credit allowance for doubtful accounts contra-asset."
+            },
+            {
+              "name": "Receivable write-off entry",
+              "fact": "Debit allowance for doubtful accounts and credit gross accounts receivable asset."
+            },
+            {
+              "name": "Overstated net receivables error",
+              "fact": "Failing to expand allowance during customer default spikes inflates reported assets."
+            }
+          ]
+        },
+        {
+          "id": "m3-t4",
+          "name": "Inventory cost flows",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "First-In First-Out cost flow",
+              "fact": "Oldest acquisition costs flow into cost of goods sold; newest remain inventory."
+            },
+            {
+              "name": "Last-In First-Out cost flow",
+              "fact": "Newest acquisition costs flow into cost of goods sold; oldest remain inventory."
+            },
+            {
+              "name": "Lower of cost or net realizable value",
+              "fact": "Write down inventory asset when estimated selling price less disposal cost drops."
+            },
+            {
+              "name": "Inventory obsolescence write-down error",
+              "fact": "Carrying spoiled or outmoded inventory at historic cost above net realizable value."
+            }
+          ]
+        },
+        {
+          "id": "m3-t5",
+          "name": "LIFO reserve",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "LIFO reserve disclosure",
+              "fact": "Footnote contra-inventory account measuring difference between FIFO inventory and LIFO inventory."
+            },
+            {
+              "name": "Inventory FIFO conversion formula",
+              "fact": "Reported LIFO inventory plus disclosed LIFO reserve equals ending FIFO inventory."
+            },
+            {
+              "name": "COGS FIFO conversion formula",
+              "fact": "LIFO cost of goods sold minus current period increase in LIFO reserve."
+            },
+            {
+              "name": "LIFO liquidation distortion",
+              "fact": "Depleting older low-cost inventory layers artificially inflates current period gross profits."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Analyze 5 Form 10-K annual filings of inventory-intensive companies to restate reported LIFO inventories and cost of goods sold to FIFO basis using footnote disclosures.",
+        "check": "Recomputed FIFO inventory matches LIFO inventory plus reported LIFO reserve exactly across all audited years."
+      },
+      "test": {
+        "task": "Examine 4 distinct Form 10-K filings with LIFO inventory disclosures and calculate restated FIFO inventory, FIFO COGS, and adjusted operating working capital.",
+        "pass": {
+          "countWhat": "LIFO-to-FIFO footnote reconciliations calculated correctly",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "within 0.00 dollars error against the reported footnote schedules"
+        }
+      }
+    },
+    {
+      "name": "Track fixed assets and contract balances across balance sheets",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "m4-t1",
+          "name": "Property, plant, and equipment",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Gross PP&E definition",
+              "fact": "Historical acquisition cost of land, buildings, machinery, and capital construction projects."
+            },
+            {
+              "name": "Net PP&E formula",
+              "fact": "Gross property, plant, and equipment minus total cumulative accumulated depreciation balances."
+            },
+            {
+              "name": "Capital expenditures identification",
+              "fact": "Additions to property, plant, and equipment disclosed in investing activities cash section."
+            },
+            {
+              "name": "Maintenance expense misclassification error",
+              "fact": "Capitalizing routine recurring repairs as assets instead of expensing immediately."
+            }
+          ]
+        },
+        {
+          "id": "m4-t2",
+          "name": "Depreciation methods",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Straight-line depreciation formula",
+              "fact": "Asset cost minus salvage value divided by estimated useful life years."
+            },
+            {
+              "name": "Double-declining balance formula",
+              "fact": "Book value at start of period multiplied by two over useful life."
+            },
+            {
+              "name": "Asset retirement and disposal mechanics",
+              "fact": "Remove gross cost and accumulated depreciation; record net difference as gain loss."
+            },
+            {
+              "name": "Depreciation below salvage value error",
+              "fact": "Continuing depreciation calculations after book value reaches designated salvage floor level."
+            }
+          ]
+        },
+        {
+          "id": "m4-t3",
+          "name": "Contract liabilities and assets",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Contract asset definition",
+              "fact": "Entity right to consideration conditional on terms other than time passage."
+            },
+            {
+              "name": "Contract liability definition",
+              "fact": "Entity obligation to transfer goods to customer for previously received consideration."
+            },
+            {
+              "name": "Net contract position calculation",
+              "fact": "Contract assets minus contract liabilities evaluated separately across each discrete contract."
+            },
+            {
+              "name": "Conditional asset receivable conflation error",
+              "fact": "Classifying unbilled performance rights as unconditional trade accounts receivable."
+            }
+          ]
+        },
+        {
+          "id": "m4-t4",
+          "name": "Non-cash expenses",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Depreciation and amortization add-back",
+              "fact": "Non-cash expense reducing net income added back in operating cash flow."
+            },
+            {
+              "name": "Non-cash asset impairment charge",
+              "fact": "Carrying value write-down recognized on income statement without contemporaneous cash outflow."
+            },
+            {
+              "name": "Gain or loss on asset sale",
+              "fact": "Net accounting profit or loss subtracted from or added to operating activities."
+            }
+          ]
+        },
+        {
+          "id": "m4-t5",
+          "name": "Investing cash flows",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Investing activities scope",
+              "fact": "Cash flows from purchase and sale of long-term assets and securities."
+            },
+            {
+              "name": "Capital expenditure outflow entry",
+              "fact": "Cash paid for property, plant, and equipment acquisitions presented as cash outflow."
+            },
+            {
+              "name": "Cash proceeds from asset sale",
+              "fact": "Gross cash received from disposal of fixed assets entered as cash inflow."
+            },
+            {
+              "name": "Operating leak into investing error",
+              "fact": "Recording inventory manufacturing equipment maintenance as an investing capital expenditure."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Extract PP&E roll-forwards, contract assets/liabilities, and investing cash flows from 5 Form 10-K filings and verify Net PP&E matches balance sheet disclosures.",
+        "check": "Ending Gross PP&E minus Accumulated Depreciation exactly equals reported Net PP&E on balance sheet."
+      },
+      "test": {
+        "task": "Audit fixed asset footnote schedules and investing cash flows across 4 distinct Form 10-K annual reports.",
+        "pass": {
+          "countWhat": "PP&E roll-forward schedules reconciled to balance sheet net carrying amounts",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "within 0.00 dollars variance across all reported historical periods"
+        }
+      }
+    },
+    {
+      "name": "Reconcile indirect cash flows and capitalize operating leases",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "m5-t1",
+          "name": "Financing cash flows",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Financing activities scope",
+              "fact": "Cash flows relating to transactions with debt holders and equity shareholders."
+            },
+            {
+              "name": "Debt issuance and repayment entries",
+              "fact": "Cash proceeds from borrowing recorded positive; cash principal repayments recorded negative."
+            },
+            {
+              "name": "Shareholder distributions",
+              "fact": "Cash dividend distributions and equity stock repurchases recorded as cash outflows."
+            },
+            {
+              "name": "Operating interest misclassification error",
+              "fact": "Classifying interest expense outflows in financing cash flows under US GAAP."
+            }
+          ]
+        },
+        {
+          "id": "m5-t2",
+          "name": "Operating cash flow",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Indirect method cash flow formula",
+              "fact": "Net income plus non-cash expenses plus or minus working capital cash changes."
+            },
+            {
+              "name": "Working capital cash changes rules",
+              "fact": "Operating asset increases reduce cash; operating liability increases add to operating cash."
+            },
+            {
+              "name": "Statement cash tie-out validation",
+              "fact": "Sum of operating, investing, and financing cash flows equals net change in cash."
+            },
+            {
+              "name": "Inverted working capital cash flow error",
+              "fact": "Adding an increase in accounts receivable instead of subtracting from net income."
+            }
+          ]
+        },
+        {
+          "id": "m5-t3",
+          "name": "ASC 842 lease accounting",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Operating versus finance lease criteria",
+              "fact": "Ownership transfer, purchase option, lease term majority, present value test, specialization."
+            },
+            {
+              "name": "Operating lease balance sheet inclusion",
+              "fact": "All leases longer than twelve months must appear on the balance sheet."
+            },
+            {
+              "name": "Lease liability measurement",
+              "fact": "Present value of future contractual lease payments discounted using incremental borrowing rate."
+            },
+            {
+              "name": "Short-term lease capitalization error",
+              "fact": "Capitalizing leases under twelve months that qualify for direct monthly expensing."
+            }
+          ]
+        },
+        {
+          "id": "m5-t4",
+          "name": "Right-of-use assets",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Right-of-use asset initial measurement",
+              "fact": "Initial lease liability plus initial direct costs plus prepayments minus lease incentives."
+            },
+            {
+              "name": "Operating right-of-use asset amortization",
+              "fact": "Single straight-line lease expense calculated and allocated across lease duration term."
+            },
+            {
+              "name": "ROU asset impairment",
+              "fact": "Right-of-use asset written down when market lease value falls below carrying amount."
+            }
+          ]
+        },
+        {
+          "id": "m5-t5",
+          "name": "Lease commitment disclosure",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Maturity analysis footnote schedule",
+              "fact": "Contractual undiscounted lease obligations broken down across each next five years."
+            },
+            {
+              "name": "Undiscounted to present value bridge",
+              "fact": "Total undiscounted future commitments minus imputed interest equals reported balance sheet liability."
+            },
+            {
+              "name": "Weighted average discount rate disclosure",
+              "fact": "Required footnote rate used by entity to discount future operating lease payments."
+            },
+            {
+              "name": "Imputed interest calculation error",
+              "fact": "Failing to deduct discount interest when calculating lease liabilities from commitments."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Reconstruct statement of cash flows via indirect method for 5 Form 10-K filings, verifying cash tie-out and comparing footnote lease liabilities against balance sheet lines.",
+        "check": "Sum of operating, investing, and financing flows exactly matches the change in cash on balance sheet."
+      },
+      "test": {
+        "task": "Tie out indirect cash flows and lease footnote maturity schedules for 4 public companies from their SEC 10-K reports.",
+        "pass": {
+          "countWhat": "cash flow tie-outs and lease footnote reconciliations fully matching balance sheet",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "within 0.00 dollars difference on net cash change and lease liabilities"
+        }
+      }
+    },
+    {
+      "name": "Reconstruct full historical financials with Non-GAAP segment reconciliations",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "m6-t1",
+          "name": "Segment reporting",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Chief operating decision maker test",
+              "fact": "Segment identified based on operational structure reviewed by primary strategic decision maker."
+            },
+            {
+              "name": "Reportable segment quantitative thresholds",
+              "fact": "Ten percent or more of combined revenue, profit loss, or total assets."
+            },
+            {
+              "name": "Segment revenue and profit reconciliation",
+              "fact": "Sum of segment operating profits reconciled to total consolidated corporate operating profit."
+            },
+            {
+              "name": "Unallocated corporate overhead error",
+              "fact": "Reconciliations failing to account for unallocated corporate costs across operating segments."
+            }
+          ]
+        },
+        {
+          "id": "m6-t2",
+          "name": "Regulation G",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Equal prominence rule",
+              "fact": "Most directly comparable GAAP metric must precede non-GAAP metric with equal prominence."
+            },
+            {
+              "name": "Clear quantitative reconciliation requirement",
+              "fact": "Schedule explicitly displaying mathematical bridge between GAAP measure and Non-GAAP measure."
+            },
+            {
+              "name": "Prohibited non-GAAP adjustments",
+              "fact": "Cannot smooth or eliminate normal recurring cash operating expenses from non-GAAP measures."
+            },
+            {
+              "name": "Misleading non-GAAP label error",
+              "fact": "Labeling non-GAAP measure as non-recurring when similar charges occurred in prior years."
+            }
+          ]
+        },
+        {
+          "id": "m6-t3",
+          "name": "Adjusted EBITDA",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Standard EBITDA formula",
+              "fact": "Operating income plus depreciation and amortization expenses."
+            },
+            {
+              "name": "One-time restructuring adjustments",
+              "fact": "Severance, facility shutdown costs, and legal settlements added back to calculate Adjusted EBITDA."
+            },
+            {
+              "name": "Adjusted EBITDA bridge construction",
+              "fact": "Net Income plus Interest plus Taxes plus D&A plus approved non-operating adjustments."
+            },
+            {
+              "name": "Recurring expense add-back fault",
+              "fact": "Adding back normal operational expenses like ongoing marketing to artificially inflate EBITDA."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Reconstruct three complete consecutive years of historical financial statements (Income Statement, Balance Sheet, Indirect Cash Flow) from Form 10-K filings and build full Regulation G reconciliations for segment profits and Adjusted EBITDA across 3 real public companies.",
+        "check": "All reconstructed three-statement balances tie out to 0.00 difference against Item 8 and Adjusted EBITDA bridges match earnings release tables perfectly."
+      },
+      "test": {
+        "task": "Produce a complete historical financial statement model and Non-GAAP Adjusted EBITDA reconciliation for 2 public corporations across 3 historical fiscal years exclusively from SEC 10-K reports.",
+        "pass": {
+          "countWhat": "fully completed company three-statement historical models with Non-GAAP bridges",
+          "outOf": 2,
+          "needed": 2,
+          "eachWithin": "within 0.00 dollars discrepancy across all statement tie-outs and footnote bridges"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "steps": [
+    {"step": "Evaluate and choose a reference photo based on lighting clarity, feature visibility, and head rotation.", "uses": ["Key light direction", "Form shadow edges", "Perspective foreshortening of the face", "Three-quarter pose angles"]},
+    {"step": "Set up drawing paper and easel at eye level to prevent perspective distortion while sighting.", "uses": ["Drawing surface inclination", "Sight-size orientation", "Parallax error control"]},
+    {"step": "Establish the height-to-width ratio of the entire head using comparative measurement.", "uses": ["Pencil sighting technique", "Comparative measurement unit", "Bounding box aspect ratio"]},
+    {"step": "Block in the cranium and jaw orientation using tilt angles and primary rhythm lines.", "uses": ["Cranial sphere projection", "Angle sighting using pencil alignment", "Jawline contour angle", "Facial centerline tilt"]},
+    {"step": "Divide the head height into primary vertical thirds to locate the brow line, nose base, and chin.", "uses": ["Classical cranial thirds", "Hairline-to-brow proportion", "Subnasale landmark", "Gnathion landmark"]},
+    {"step": "Place the eye line and measure the horizontal spacing of the eye sockets.", "uses": ["Eye-line midpoint division", "Intercanthal distance ratio", "Orbital socket shape", "Zygomatic arch markers"]},
+    {"step": "Construct the underlying planes of the brow, nose bridge, and cheekbones.", "uses": ["Glabella planar structure", "Nasal bone orientation", "Cheekbone plane shifts", "Temporal ridge placement"]},
+    {"step": "Map the coordinates and secondary proportions of the mouth and philtrum relative to pupils and nose width.", "uses": ["Plumb line alignment", "Cheilion to pupil vertical projection", "Philtrum length proportion", "Vermilion border angles"]},
+    {"step": "Draw the geometric contours of the eyes, including eyelids, irises, and tear ducts.", "uses": ["Palpebral fissure shape", "Eyelid overlap construction", "Iris diameter relative to sclera", "Inner and outer canthus placement"]},
+    {"step": "Draw the detailed planar contours of the nose ball, nostrils, and alar wings.", "uses": ["Nasal tip cartilages", "Alar crease placement", "Nostril elliptical foreshortening", "Columella angle"]},
+    {"step": "Construct the exact contours of the lips, lip corners, and chin mass.", "uses": ["Lip tubercle shapes", "Commissure nodes", "Mentolabial sulcus", "Mental protuberance"]},
+    {"step": "Map the contour of the hairline, ears, and neck attachment lines.", "uses": ["Hairline growth pattern boundary", "Ear vertical alignment to brow and nose base", "Sternocleidomastoid alignment", "Trapezius origin line"]},
+    {"step": "Verify all feature placements using cross-facial triangulations and negative space checks.", "uses": ["Negative space verification", "Triangulation point checking", "Horizontal leveling comparison"]}
+  ],
+  "topics": [
+    "Reference photo lighting evaluation",
+    "Drawing board ergonomics",
+    "Pencil sighting",
+    "Angle sighting",
+    "Bounding box construction",
+    "Negative space",
+    "Triangulation alignment",
+    "Cranial sphere",
+    "Facial thirds",
+    "Facial centerline",
+    "Orbital sockets",
+    "Zygomatic arch",
+    "Glabella and brow ridge",
+    "Nasal bone structure",
+    "Nasal tip and alar wings",
+    "Palpebral fissure and canthi",
+    "Eyelid and iris placement",
+    "Mouth proportions and philtrum",
+    "Vermilion border and commissures",
+    "Chin and jaw contours",
+    "Ear placement and orientation",
+    "Hairline contours",
+    "Drawing correction routine"
+  ],
+  "covers": [
+    {
+      "ability": "Select and analyse a reference photo for clear lighting and head angle",
+      "topics": [0, 1],
+      "missing": "none"
+    },
+    {
+      "ability": "Block in head proportions and facial feature placements using sighting techniques",
+      "topics": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "missing": "none"
+    },
+    {
+      "ability": "Construct accurate contours of the eyes, nose, mouth, and hairline",
+      "topics": [12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+      "missing": "none"
+    },
+    {
+      "ability": "Construct an accurate proportional block-in and feature layout from a reference photo",
+      "topics": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+      "missing": "none"
+    }
+  ]
+}

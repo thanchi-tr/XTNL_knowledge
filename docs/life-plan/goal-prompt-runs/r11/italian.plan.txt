@@ -1,0 +1,125 @@
+GOAL hold an everyday conversation in Italian
+LEVEL beginner
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Languages",
+ "family": "LANGUAGE",
+ "execution": true,
+ "executionWhy": "Speaking requires real-time spontaneous fluency under social pressure.",
+ "mustDo": [
+  "Greet people and introduce yourself using standard polite phrases",
+  "Describe your daily routine and home life using present tense verbs",
+  "Order food at a restaurant and ask basic questions about prices",
+  "Describe past events and future plans using simple compound tenses",
+  "Maintain a fluid dialogue about hobbies and interests by asking questions"
+ ],
+ "assumed": [
+  "Italian language taught in standard modern European dialect",
+  "Focus on spoken fluency rather than formal writing or literature"
+ ],
+ "finishTask": "Have an unscripted ten-minute conversation with a native speaker about daily life and personal background",
+ "finishPass": "16 of 20 exchanged turns of speech; understood and answered without pausing longer than five seconds",
+ "sizeHours": 300
+}
+TIME {"weeks":60,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (4)
+S1 [75 h] Greet people and introduce yourself using standard polite phrases | uses none | teaches Formal and informal greetings, Alphabet and pronunciation rules, Subject pronouns and basic verbs, Numbers up to one hundred, Polite requests and formulas
+S2 [75 h] Describe your daily routine and home life using present tense verbs | uses S1 basic greeting structures and pronouns | teaches Regular and irregular present tense, Household vocabulary and rooms, Daily routine reflexive verbs, Food items and restaurant phrases, Currency and asking prices
+S3 [75 h] Describe past events and future plans using simple compound tenses | uses S2 present tense verb conjugation rules | teaches Passato prossimo with auxiliary verbs, Future tense regular and irregular, Direct and indirect object pronouns, Time expressions for past and future, Common irregular past participles
+S4 [75 h] Maintain a fluid dialogue about hobbies and interests by asking questions | uses S3 compound tenses for past narratives | teaches Hobbies and leisure vocabulary, Complex question formulation, Conversational filler phrases, Expressing opinions and preferences, Listening comprehension strategies
+
+OUTLINE of stage 1's topics: Formal and informal greetings / Alphabet and pronunciation rules / Subject pronouns / Present tense of essere / Present tense of avere / Numbers up to one hundred / Polite requests and formulas / Time of day expressions / Interrogative pronouns / Prepositions of place / Courtesy formulas / Affirmative responses / Parting phrases / Saying your name / Asking for names / Saying where you are from / Nationalities and countries / Age and basic details / Basic polite expressions / Titles of address / Social introduction phrases / Conversational openers / Closing and farewells
+
+STAGE 1 budget {"milestones":5,"hours":15,"practice":4.5,"topics":5,"methods":2} skipped 
+
+M1 [15 h, 42 cards] Greet people and apply basic verb and pronunciation rules | builds on nothing
+  T1 Formal and informal greetings (SET, 1.5 h, 8 cards): Buongiorno = Good morning, used in formal daytime interactions. / Buon pomeriggio = Good afternoon, used formally during midday hours. / Buonasera = Good evening, used formally after sunset. / Ciao = Hello or goodbye, used in informal situations. / Salve = Hello, used as a neutral polite greeting. / Come sta? = How are you, formal polite inquiry. / Come stai? = How are you, informal friendly inquiry. / Piacere = Nice to meet you, used upon first meeting. | needs none
+  T2 Alphabet and pronunciation rules (METHOD, 2.5 h, 7 cards): La lettera c = Pronounced as ch before e and i. / La lettera g = Pronounced as j sound before e and i. / La lettera h = Always completely silent at the start of words. | needs none
+  T3 Subject pronouns (TERM, 1.5 h, 7 cards): io = First person singular pronoun meaning I. / tu = Second person singular informal pronoun meaning you. / lui / lei = Third person singular pronouns meaning he and she. / noi = First person plural pronoun meaning we. / voi = Second person plural pronoun meaning you all. / loro = Third person plural pronoun meaning they. | needs none
+  T4 Present tense of essere (METHOD, 2.5 h, 10 cards): io sono = First person singular of the verb to be. / tu sei = Second person singular informal of the verb to be. / lui è = Third person singular masculine of the verb to be. / noi siamo = First person plural of the verb to be. / voi siete = Second person plural of the verb to be. / loro sono = Third person plural of the verb to be. | needs T3 io
+  T5 Present tense of avere (METHOD, 2.5 h, 10 cards): io ho = First person singular of the verb to have. / tu hai = Second person singular informal of the verb to have. / lui ha = Third person singular masculine of the verb to have. / noi abbiamo = First person plural of the verb to have. / voi avete = Second person plural of the verb to have. / loro hanno = Third person plural of the verb to have. | needs T3 io
+  PRACTICE 4.5 h: Speak and record greetings and verb conjugations aloud ten times using self-made notes. CHECK: Verify pronunciation accuracy and correct verb endings against memorized rules.
+  TEST: Greet a partner and conjugate basic verbs correctly in spoken form. PASS: 9 of 10 correct spoken greetings and verb forms; pronounced clearly without hesitation or grammatical error
+
+M2 [15 h, 38 cards] Count numbers and formulate basic polite requests and questions | builds on T1 Formal and informal greetings, T4 Present tense of essere
+  T6 Numbers up to one hundred (SET, 2 h, 10 cards): uno = Number one in Italian counting. / due = Number two in Italian counting. / tre = Number three in Italian counting. / quattro = Number four in Italian counting. / cinque = Number five in Italian counting. / sei = Number six in Italian counting. / sette = Number seven in Italian counting. / otto = Number eight in Italian counting. / nove = Number nine in Italian counting. / dieci = Number ten in Italian counting. | needs none
+  T7 Polite requests and formulas (METHOD, 2.5 h, 7 cards): Vorrei un caffè = Pattern using conditional verb for polite ordering. / Per favore = Standard polite formula meaning please. / Mi scusi = Polite expression to capture attention or apologize. | needs T1 Come sta?
+  T8 Time of day expressions (SET, 2 h, 8 cards): mattina = Morning period of the day. / pomeriggio = Afternoon period of the day. / sera = Evening period of the day. / notte = Night period of the day. / mezzogiorno = Midday or twelve in the afternoon. / mezzanotte = Midnight or twelve at night. / ieri = The day before today. / domani = The day after today. | needs T1 Buon pomeriggio
+  T9 Interrogative pronouns (METHOD, 2.5 h, 8 cards): Chi è? = Question pattern asking who someone is. / Che cosa è? = Question pattern asking what an object is. / Dove è? = Question pattern asking where something is located. / Quando è? = Question pattern asking when an event occurs. | needs T4 lui è
+  T10 Prepositions of place (TERM, 1.5 h, 5 cards): in = Preposition indicating location inside countries or cities. / a = Preposition indicating location in specific towns. / da = Preposition indicating origin or place of coming. / su = Preposition indicating position on top of surfaces. | needs none
+  PRACTICE 4.5 h: Speak and record numbers, time expressions, and polite requests aloud eight times. CHECK: Check number pronunciation and polite phrasing against standard usage rules.
+  TEST: Ask basic questions and state numbers and times aloud in simulated exchanges. PASS: 7 of 8 correctly formed questions and numbers; accurate pronunciation and appropriate contextual usage
+
+M3 [15 h, 38 cards] Execute courtesy formulas, affirmative responses, and name inquiries | builds on T1 Formal and informal greetings, T3 Subject pronouns, T4 Present tense of essere
+  T11 Courtesy formulas (SET, 2 h, 8 cards): Grazie = Standard expression of gratitude meaning thank you. / Prego = Polite response meaning you are welcome. / Mi scusi = Formal apology for interrupting or bothering someone. / Scusa = Informal apology between friends or peers. / Permesso = Polite formula when passing by someone. / Buon appetito = Polite wish before starting a meal. / Buon viaggio = Polite wish for someone starting a trip. / Auguri = Polite congratulatory formula for special occasions. | needs T1 Come sta?
+  T12 Affirmative responses (SET, 2 h, 8 cards): Sì = Standard affirmative word meaning yes. / Certamente = Strong affirmative response meaning certainly. / Sicuramente = Affirmative response meaning surely or definitely. / Va bene = Common affirmative agreement meaning alright. / D'accordo = Agreement phrase meaning agreed. / Naturalmente = Affirmative response meaning naturally. / Esatto = Affirmative response meaning exact or correct. / Perfetto = Enthusiastic affirmative response meaning perfect. | needs none
+  T13 Parting phrases (SET, 1.5 h, 8 cards): Arrivederci = Formal parting phrase meaning goodbye. / ArrivederLa = Very formal parting phrase for distinguished people. / Ciao = Informal parting word used with friends. / A presto = Parting phrase meaning see you soon. / A domani = Parting phrase meaning see you tomorrow. / Buona giornata = Parting wish for a good day. / Buona serata = Parting wish for a good evening. / Buonanotte = Parting wish before going to sleep. | needs T1 Ciao
+  T14 Saying your name (METHOD, 2.5 h, 7 cards): Mi chiamo Marco = Standard reflexive pattern to state your name. / Io sono Anna = Direct identification pattern using verb to be. / Il mio nome è Luca = Formal possessive pattern to state your name. | needs T3 io; T4 io sono
+  T15 Asking for names (METHOD, 2.5 h, 7 cards): Come ti chiami? = Informal question pattern asking someone's name. / Come si chiama? = Formal question pattern asking someone's name. / Qual è il tuo nome? = Direct question pattern asking what your name is. | needs T3 tu
+  PRACTICE 4.5 h: Speak and record self-introductions and courtesy formulas aloud ten times. CHECK: Verify that name patterns and parting phrases match conversational context.
+  TEST: Perform a greeting exchange stating names and parting ways. PASS: 4 of 5 successful polite exchanges; correct formula usage and clear pronunciation
+
+M4 [15 h, 36 cards] State origin, nationalities, age, and use titles of address | builds on T4 Present tense of essere, T10 Prepositions of place, T5 Present tense of avere, T6 Numbers up to one hundred, T7 Polite requests and formulas
+  T16 Saying where you are from (METHOD, 2.5 h, 7 cards): Vengo da Roma = Pattern expressing origin city using verb to come. / Sono di Milano = Pattern expressing hometown using verb to be. / Abito a Firenze = Pattern expressing current residence city. | needs T4 io sono; T10 da
+  T17 Nationalities and countries (SET, 2 h, 8 cards): Italia = Country name for Italy. / italiano = Nationality adjective for an Italian man. / Inghilterra = Country name for England. / inglese = Nationality adjective for English people. / Francia = Country name for France. / francese = Nationality adjective for French people. / Spagna = Country name for Spain. / spagnolo = Nationality adjective for Spanish people. | needs none
+  T18 Age and basic details (TERM, 2 h, 6 cards): Age expression structure = Expressing age in Italian requires the verb to have followed by the number and the word for years. / Ho venti anni = Grammar structure expressing age using verb to have. / Quanti anni hai? = Interrogative structure asking someone's age. / Sono sposato = Adjectival structure stating marital status. / Lavoro come = Structure stating occupation details. | needs T5 io ho; T6 uno
+  T19 Basic polite expressions (METHOD, 2.5 h, 7 cards): Se permette = Polite conversational pattern asking permission. / Non c'è di che = Polite formula responding to thanks. / Si figuri = Formal polite formula meaning think nothing of it. | needs T7 Per favore
+  T20 Titles of address (SET, 1.5 h, 8 cards): Signore = Title of address for an adult man. / Signora = Title of address for a married woman. / Signorina = Title of address for a young unmarried woman. / Dottore = Professional title for someone with a degree. / Professore = Title of address for a teacher or professor. / Avvocato = Professional title for a lawyer. / Ingegnere = Professional title for an engineer. / Padre = Title of address for a priest. | needs none
+  PRACTICE 4.5 h: Speak and record origin statements and titles of address aloud ten times. CHECK: Check age structures and country matching against grammar rules.
+  TEST: State origin, age, and address someone using appropriate titles aloud. PASS: 5 of 6 correctly stated personal details and titles; accurate grammar forms and clear speech delivery
+
+M5 [15 h, 22 cards] Handle social introductions, openers, and complete conversation closures | builds on T14 Saying your name, T7 Polite requests and formulas, T13 Parting phrases
+  T21 Social introduction phrases (METHOD, 3.5 h, 7 cards): Le presento Marco = Formal pattern used to introduce someone else. / Ti presento Anna = Informal pattern used to introduce a friend. / Molto lieto = Standard polite response when introduced to someone. | needs T14 Mi chiamo Marco
+  T22 Conversational openers (METHOD, 3.5 h, 7 cards): Scusi il disturbo = Opening pattern apologizing for interrupting a stranger. / Posso chiederle un'informazione? = Polite opening pattern asking for help. / Bella giornata oggi = Casual opening pattern commenting on weather. | needs T7 Mi scusi
+  T23 Closing and farewells (SET, 2 h, 8 cards): È stato un piacere = Farewell phrase meaning it was a pleasure. / Ci sentiamo presto = Farewell phrase meaning we will talk soon. / Buon proseguimento = Farewell wish for the rest of their day. / Alla prossima = Casual farewell meaning until next time. / Buona serata = Farewell wish for a good evening. / Buon rientro = Farewell wish for a safe return home. / Addio = Final dramatic farewell meaning goodbye forever. / Tanti saluti = Farewell phrase meaning best regards to others. | needs T13 Arrivederci
+  PRACTICE 6 h: Perform full everyday conversation introductions and farewells aloud ten times. CHECK: Verify fluid transitions between openers, introductions, and final farewells.
+  TEST: Hold a complete everyday greeting and introduction conversation on a real case. PASS: 3 of 3 successful complete conversation exchanges; flawless application of greetings, introductions, and farewells without pauses
+
+CARD SPREAD 1.91
+
+CARDS for M3 (38 of 38 planned)
+  1. T11 FACT [Grazie] Q: How do you say thank you in Italian? A: Grazie
+  2. T11 FACT [Prego] Q: How do you say you are welcome in Italian? A: Prego
+  3. T11 FACT [Mi scusi] Q: How do you say formal excuse me in Italian? A: Mi scusi
+  4. T11 FACT [Scusa] Q: How do you say informal sorry in Italian? A: Scusa
+  5. T11 FACT [Permesso] Q: How do you say excuse me when passing someone in Italian? A: Permesso
+  6. T11 FACT [Buon appetito] Q: How do you wish someone a good meal in Italian? A: Buon appetito
+  7. T11 FACT [Buon viaggio] Q: How do you wish someone a good trip in Italian? A: Buon viaggio
+  8. T11 FACT [Auguri] Q: How do you say congratulations or best wishes for a special occasion in Italian? A: Auguri
+  9. T12 FACT [Sì] Q: How do you say yes in Italian? A: Sì
+  10. T12 FACT [Certamente] Q: How do you say certainly in Italian? A: Certamente
+  11. T12 FACT [Sicuramente] Q: How do you say surely or definitely in Italian? A: Sicuramente
+  12. T12 FACT [Va bene] Q: How do you say alright in Italian? A: Va bene
+  13. T12 FACT [D'accordo] Q: How do you say agreed in Italian? A: D'accordo
+  14. T12 FACT [Naturalmente] Q: How do you say naturally in Italian? A: Naturalmente
+  15. T12 FACT [Esatto] Q: How do you say exact or correct as an affirmation in Italian? A: Esatto
+  16. T12 FACT [Perfetto] Q: How do you say perfect as an affirmation in Italian? A: Perfetto
+  17. T13 FACT [Arrivederci] Q: How do you say formal goodbye in Italian? A: Arrivederci
+  18. T13 FACT [ArrivederLa] Q: How do you say very formal goodbye to a distinguished person in Italian? A: ArrivederLa
+  19. T13 FACT [Ciao] Q: How do you say informal goodbye in Italian? A: Ciao
+  20. T13 FACT [A presto] Q: How do you say see you soon in Italian? A: A presto
+  21. T13 FACT [A domani] Q: How do you say see you tomorrow in Italian? A: A domani
+  22. T13 FACT [Buona giornata] Q: How do you wish someone a good day in Italian? A: Buona giornata
+  23. T13 FACT [Buona serata] Q: How do you wish someone a good evening in Italian? A: Buona serata
+  24. T13 FACT [Buonanotte] Q: How do you wish someone goodnight in Italian? A: Buonanotte
+  25. T14 FACT [Mi chiamo Marco] Q: How do you state your name using the standard reflexive pattern in Italian? A: Mi chiamo Marco
+  26. T14 FACT [Io sono Anna] Q: How do you state your name using the verb to be in Italian? A: Io sono Anna
+  27. T14 FACT [Il mio nome è Luca] Q: How do you state your name using the formal possessive pattern in Italian? A: Il mio nome è Luca
+  28. T14 SAY Q: Tell someone your name is Giulia using the reflexive pattern. A: Mi chiamo Giulia
+  29. T14 SAY Q: Introduce yourself by saying you are Paolo using the direct identification pattern. A: Io sono Paolo
+  30. T14 GAP Q: Complete the sentence to state your name: ___ Francesca [My name is Francesca] A: Il mio nome è
+  31. T14 GAP Q: Complete the sentence to state your name: ___ Sofia [I am Sofia] A: Io sono
+  32. T15 FACT [Come ti chiami?] Q: How do you ask someone's name informally in Italian? A: Come ti chiami?
+  33. T15 FACT [Come si chiama?] Q: How do you ask someone's name formally in Italian? A: Come si chiama?
+  34. T15 FACT [Qual è il tuo nome?] Q: How do you ask what someone's name is using the direct question pattern in Italian? A: Qual è il tuo nome?
+  35. T15 SAY Q: Ask a new peer what their name is using the informal question pattern. A: Come ti chiami tu?
+  36. T15 SAY Q: Ask a polite stranger what their name is using the formal question pattern. A: Mi dica, come si chiama Lei?
+  37. T15 GAP Q: Complete the informal question asking for a name: ___ ti chiami? [What is your name?] A: Come
+  38. T15 GAP Q: Complete the direct question asking for a name: Qual è ___ nome? [What is your name?] A: il tuo
+
+WHAT CODE CHANGED
+ladder seed 11 refused: milestone 4 has 3 usable topics of 5
+links seed 11 refused: milestone 2 builds on nothing
+links: Age and basic details: "Age expression structure" is used and was taught nowhere, so this topic now teaches it first.
+cards seed 11 refused: T14: a SAY card repeats an item card (Mi chiamo Marco); T14: a SAY card repeats an item card (Io sono Anna); T15: a SAY card repeats an item card (Come ti chiami?); T15: a SAY card repeats an item card (Come si chiama?)

@@ -1,0 +1,190 @@
+{
+  "topics": [
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "How is a single stretch and fold performed across an entire bowl of dough?",
+          "a": "Pull one edge upward until tense, fold it over the center, rotate the bowl 90 degrees, and repeat on all four sides.",
+          "tag": "Stretch and fold"
+        },
+        {
+          "q": "How do hands manipulate dough resting in a square container during a coil fold?",
+          "a": "Lift from the center with wet hands until the ends release, then lower the dough, tucking both loose ends underneath.",
+          "tag": "Coil fold execution"
+        },
+        {
+          "q": "What physical change in dough signals that gluten structure has shifted from extensibility to elasticity?",
+          "a": "The dough stops yielding to long, easy stretches and actively snaps back inward against tension.",
+          "tag": "Extensibility vs elasticity"
+        },
+        {
+          "q": "What visual evidence during a stretch test proves the gluten matrix is adequately developed for bulk fermentation?",
+          "a": "A small portion stretches thin enough for light to pass through without ripping.",
+          "tag": "Windowpane test evaluation"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A high-hydration dough rests in an open container and spreads entirely flat across the base 30 minutes after mixing. What action is required?",
+          "a": "Perform manual gluten-strengthening folds; the flat pooling indicates underdeveloped gluten that needs physical realignment to hold vertical structure.",
+          "tag": "Dough spreading flat"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A baker attempts a windowpane test on a stiff, freshly mixed dough by gripping it dry and yanking it outward quickly until it tears. What is the mistake and the correction?",
+          "a": "Yanking dry dough tears immature gluten prematurely. Cut a small piece, wet fingers, and slowly ease the dough outwards in circular motions using gentle thumb pressure.",
+          "tag": "Windowpane testing error"
+        },
+        {
+          "kind": "WORKED",
+          "q": "A 75% hydration dough has rested 30 minutes after mixing and feels loose. Execute the complete strengthening fold sequence right now.",
+          "a": "First, wet hands and lift one quadrant upward until taut, folding it over the center. Rotate 90 degrees and repeat for the remaining three quadrants. Finally, cover the bowl and rest the dough for 30 minutes.",
+          "tag": "Full fold sequence"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Dough shows high elasticity during its third fold set, resisting extension after only one quadrant is folded. What is the immediate next step?",
+          "a": "Stop folding immediately; forcing tight dough tears the gluten matrix. Cover the container and allow the gluten to relax for at least 30 to 45 minutes before testing tension again.",
+          "tag": "Excessive dough resistance"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "What is the target internal temperature range for sourdough dough during bulk fermentation?",
+          "a": "Between 24 and 27 degrees Celsius.",
+          "tag": "Fermentation temperature target"
+        },
+        {
+          "q": "By what percentage should total dough volume expand before ending bulk fermentation for standard open-crumb bread?",
+          "a": "Between 30 and 50 percent.",
+          "tag": "Volume increase percentage"
+        },
+        {
+          "q": "What surface contour and feature along the container edge signal healthy gas retention during bulk fermentation?",
+          "a": "Scattered translucent bubbles with rounded, domed edges curving upward where dough meets the container wall.",
+          "tag": "Gas retention markers"
+        },
+        {
+          "q": "What tactile response and movement indicate that dough has reached an aerated bulk state?",
+          "a": "It jiggles like gelatin when gently shaken and feels light, airy, and pillowy to a soft touch.",
+          "tag": "Aerated dough texture"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why must dough bulk fermentation conclude at 30 to 50 percent volume expansion rather than doubling?",
+          "a": "Stopping at 30 to 50 percent preserves gluten elasticity and unfermented sugars needed to fuel final proofing and explosive oven spring.",
+          "tag": "Restricting volume rise"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "itemCards": [
+        {
+          "q": "At what angle should a metal bench knife meet the work surface to turn and cup dough?",
+          "a": "45 degrees.",
+          "tag": "Bench knife angle"
+        },
+        {
+          "q": "How do you form a loose round during pre-shaping on an unfloured work surface?",
+          "a": "Rotate the dough against the bare board using the bench knife and a cupped hand, pulling it across the friction point.",
+          "tag": "Pre-shaping technique"
+        },
+        {
+          "q": "How long should dough rest on the bench between pre-shaping and final shaping?",
+          "a": "20 to 30 minutes.",
+          "tag": "Bench rest duration"
+        },
+        {
+          "q": "What visual behavior indicates dough has relaxed properly after a bench rest without breaking down?",
+          "a": "The edges soften and spread slightly outward into a gentle dome without dissolving into a flat, runny pool.",
+          "tag": "Assessing bench slackness"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "Bulk fermentation is complete and the dough is tipped onto the counter as an amorphous mass. What is the immediate physical technique to apply?",
+          "a": "Pre-shape the dough into a loose round using a bench knife at 45 degrees, as the bare dough mass requires organized surface tension before final shaping.",
+          "tag": "Handling tipped dough"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A baker coats the entire bench in heavy flour, places the dough down, and tries to drag it with a bench knife to build round surface tension. What is the error and the fix?",
+          "a": "Heavy flour eliminates board friction, causing dough to slide rather than roll taut. Clear away flour from the board surface to let tacky dough grip the wood.",
+          "tag": "Pre-shaping board traction"
+        },
+        {
+          "kind": "WORKED",
+          "q": "A bulk-fermented dough mass rests on an unfloured counter. Carry out the pre-shaping process to completion.",
+          "a": "First, slide a bench knife under the dough at 45 degrees. Next, use a cupped off-hand to turn and pull the mass toward you against the friction of the table. Repeat circular drags three times until a loose, smooth round forms with seam underneath.",
+          "tag": "Complete pre-shaping procedure"
+        },
+        {
+          "kind": "WORKED",
+          "q": "A pre-shaped dough round has rested for 25 minutes, but the surface skin still pulls back aggressively when lightly tugged. What is the single correct next action?",
+          "a": "Leave the dough covered on the counter for another 5 to 10 minutes; the gluten has not relaxed enough for final shaping without tearing.",
+          "tag": "Unrelaxed dough round"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "itemCards": [
+        {
+          "q": "What motion builds surface tension when shaping a round boule?",
+          "a": "Fold the dough envelope-style, roll it forward, and cup both hands around it while dragging it toward your body against the table.",
+          "tag": "Boule tension pull"
+        },
+        {
+          "q": "How are the final seams secured when shaping an oblong batard using stitching?",
+          "a": "Fold side flaps into the center, roll the dough down into a cylinder, and cross-lace opposing dough edges over the seam.",
+          "tag": "Batard stitching method"
+        },
+        {
+          "q": "What does a properly tensioned dough surface look like prior to entering the banneton?",
+          "a": "A smooth, taut, tear-free outer skin that holds a three-dimensional spherical or oblong shape without sagging.",
+          "tag": "Surface tension appearance"
+        },
+        {
+          "q": "Which flour should coat cane bannetons to prevent moist sourdough from adhering during cold proofing?",
+          "a": "White rice flour.",
+          "tag": "Banneton dusting flour"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A relaxed dough round sits on the bench ready for final shaping into an oval basket. What method builds the lateral seam structure required?",
+          "a": "Use the batard stitch method; folding sides in and cross-lacing the longitudinal seam provides lateral tension that matches oblong baskets.",
+          "tag": "Choosing batard stitching"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A baker dusts a cane banneton heavily with standard unbleached wheat bread flour before placing a shaped loaf inside for overnight refrigeration. What is the mistake and correction?",
+          "a": "Standard wheat flour contains gluten that hydrates and glues wet dough to the cane. Dust the banneton with gluten-free white rice flour instead.",
+          "tag": "Banneton flour selection"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Shape a relaxed dough round into a boule and place it into a banneton.",
+          "a": "Dust top lightly, flip smooth-side down, fold edges to center like an envelope, and roll over. Cup hands around dough, dragging it across the unfloured counter to create a taut skin. Dust a cane banneton with rice flour, then invert boule into it seam-side up.",
+          "tag": "Full boule shaping"
+        },
+        {
+          "kind": "WORKED",
+          "q": "While rolling a cylinder into a batard, the outer epidermal skin tears across the top center. What is the immediate corrective action?",
+          "a": "Stop pulling and roll the dough back open gently. Ease the tension, roll more loosely to protect the torn skin, and let the seam relax before basket transfer.",
+          "tag": "Batard skin tearing"
+        }
+      ]
+    }
+  ]
+}

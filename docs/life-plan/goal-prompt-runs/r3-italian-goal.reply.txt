@@ -1,0 +1,18 @@
+STATUS: OK
+THEME: Languages
+FAMILY: LANGUAGE
+EXECUTION: YES; speaking requires fluent real-time physical and cognitive habits.
+MUST DO: Greet and introduce myself / Order food and drinks in a restaurant / Ask for and understand simple directions / Describe my daily routine and past events / Express opinions and preferences in a casual chat
+ASSUMED: Italy / standard Italian / no official certificate needed
+FINISH: Hold a 10-minute casual conversation with a native speaker on everyday topics; in a quiet room using basic vocabulary; an observer can tick that I kept the turn-taking, used present and past tenses correctly, and repaired breakdowns.
+SOURCES: MEMORY; none
+SIZE: 300 h
+STAGES: 300 h / 90 h = 4 or more; S1 to S12 below
+S1: Introduce myself and exchange basic pleasantries from absolute beginner knowledge; 60 h; so far 60 h; uses none
+S2: Order food, ask prices, and handle simple transactions from S1; 75 h; so far 135 h; uses S1 basic greetings and vocabulary to request items
+S3: Ask for directions, navigate transport, and describe locations from S2; 75 h; so far 210 h; uses S2 numbers and polite requests to ask for help
+S4: Narrate past events and discuss daily routines from S3; 90 h; so far 300 h; uses S3 travel vocabulary and adds past tense verbs for storytelling
+REST: none
+TIME: 300 h; hours per week not given; no deadline
+LATER: Slang and regional dialects / Idiomatic expressions / Business Italian / Reading classic literature / Writing formal letters / Italian media and cinema analysis
+NEXT: run the STAGE prompt on S1. If SOURCES is MEMORY, run the RESEARCH prompt first for a checked plan.

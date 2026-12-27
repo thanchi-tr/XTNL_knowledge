@@ -1,0 +1,180 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "takesIn": []
+    },
+    {
+      "id": "T2",
+      "takesIn": []
+    },
+    {
+      "id": "T3",
+      "takesIn": []
+    },
+    {
+      "id": "T4",
+      "takesIn": [
+        {
+          "thing": "Initial pace restraint",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 1,
+          "without": "You sprint the early running intervals and exhaust aerobic energy prematurely."
+        },
+        {
+          "thing": "Side stitch relief",
+          "topic": "T2",
+          "item": 3,
+          "usedBy": 2,
+          "without": "You cannot alleviate mid-run abdominal cramps when downshifting into the walking interval."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "takesIn": [
+        {
+          "thing": "Ankle mobility drills",
+          "topic": "T1",
+          "item": 3,
+          "usedBy": 2,
+          "without": "Stiff ankles force you to hinge from the waist rather than leaning from the ankles."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "takesIn": [
+        {
+          "thing": "Talk test standard",
+          "topic": "T3",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You cannot evaluate whether your breathing rhythm matches an aerobic conversational pace."
+        },
+        {
+          "thing": "Midfoot strike mechanics",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Inconsistent footstrike timing disrupts synchronizing breath counts with steps."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "takesIn": [
+        {
+          "thing": "Midfoot strike mechanics",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You overstride with a braking heel strike instead of landing under your center of mass."
+        },
+        {
+          "thing": "Forward lean from ankles",
+          "topic": "T5",
+          "item": 2,
+          "usedBy": 2,
+          "without": "Upright or backward torso posture prevents landing directly underneath your body mass."
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "takesIn": [
+        {
+          "thing": "Cadence control",
+          "topic": "T7",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Unstable step frequency causes erratic pacing variations between kilometre splits."
+        },
+        {
+          "thing": "Initial pace restraint",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 4,
+          "without": "You begin the first kilometre at an unsustainable sprint and burn out early."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "takesIn": []
+    },
+    {
+      "id": "T10",
+      "takesIn": [
+        {
+          "thing": "Toe numbness detection",
+          "topic": "T2",
+          "item": 4,
+          "usedBy": 8,
+          "without": "You fail to recognize when lace compression over the instep causes nerve paresthesia."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "takesIn": [
+        {
+          "thing": "Forward lean from ankles",
+          "topic": "T5",
+          "item": 2,
+          "usedBy": 3,
+          "without": "You collapse forward at the waist under late-run exhaustion instead of holding an ankle lean."
+        },
+        {
+          "thing": "Conversational breathing",
+          "topic": "T6",
+          "item": 1,
+          "usedBy": 4,
+          "without": "You cannot distinguish controlled aerobic breathing discomfort from an out-of-control panic spiral."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "takesIn": []
+    },
+    {
+      "id": "T13",
+      "takesIn": [
+        {
+          "thing": "Sudden deceleration fault",
+          "topic": "T4",
+          "item": 4,
+          "usedBy": 1,
+          "without": "You stop running abruptly at the finish line, increasing the risk of venous blood pooling."
+        },
+        {
+          "thing": "Post-run replacement volume",
+          "topic": "T9",
+          "item": 7,
+          "usedBy": 3,
+          "without": "You fail to consume sufficient fluid alongside carbohydrates to rehydrate and replenish glycogen."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T1",
+      "item": "Sagittal and frontal planes",
+      "fact": "Sagittal plane swings forward and back; frontal plane swings sideways across the body."
+    },
+    {
+      "topic": "T7",
+      "item": "Cadence workout",
+      "fact": "A cadence workout uses short intervals at target step rate to practice turnover."
+    },
+    {
+      "topic": "T8",
+      "item": "Easy run",
+      "fact": "An easy run maintains an aerobic talk-test effort throughout the entire duration."
+    }
+  ],
+  "wrongFacts": []
+}

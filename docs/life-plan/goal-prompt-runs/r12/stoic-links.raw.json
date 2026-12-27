@@ -1,0 +1,330 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "takesIn": []
+    },
+    {
+      "id": "T2",
+      "takesIn": [
+        {
+          "thing": "Linear succession of early scholarchs",
+          "topic": "T1",
+          "item": 6,
+          "usedBy": 1,
+          "without": "You cannot trace how the school evolved into the Middle Stoa without knowing the early lineage."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "takesIn": [
+        {
+          "thing": "Geographic shift to Rome",
+          "topic": "T2",
+          "item": 8,
+          "usedBy": 1,
+          "without": "You cannot explain why late Stoics operated entirely within the Roman political and imperial environment."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "takesIn": [
+        {
+          "thing": "Standardization of the three interdependent branches",
+          "topic": "T1",
+          "item": 7,
+          "usedBy": 4,
+          "without": "You would mistake the division for separate disciplines rather than an organic unity."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "takesIn": [
+        {
+          "thing": "Hymn to Zeus cosmic order",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 3,
+          "without": "You cannot identify the historical theological precedent for the rational providential principle."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "takesIn": [
+        {
+          "thing": "Trace universal logos",
+          "topic": "T5",
+          "item": 3,
+          "usedBy": 1,
+          "without": "You cannot ground antecedent causal chains in providential deterministic cosmic order."
+        },
+        {
+          "thing": "Corporealist validation",
+          "topic": "T5",
+          "item": 4,
+          "usedBy": 2,
+          "without": "You cannot frame causal interactions as physical bodies exerting mechanical effects."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "takesIn": [
+        {
+          "thing": "Rejection of Academic skepticism",
+          "topic": "T1",
+          "item": 8,
+          "usedBy": 1,
+          "without": "You cannot grasp why Stoics required a criterion for cognitive certainty against skeptics."
+        },
+        {
+          "thing": "Incorporeal category of sayables",
+          "topic": "T5",
+          "item": 5,
+          "usedBy": 3,
+          "without": "You would incorrectly classify propositions as corporeal entities capable of physical action."
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "takesIn": [
+        {
+          "thing": "Kataleptic impression criterion",
+          "topic": "T7",
+          "item": 2,
+          "usedBy": 3,
+          "without": "You have no objective standard against which to test whether an impression represents reality."
+        },
+        {
+          "thing": "Compatibilist moral responsibility from internal assent",
+          "topic": "T6",
+          "item": 4,
+          "usedBy": 4,
+          "without": "You cannot link conscious mental assent to voluntary moral agency and culpability."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "takesIn": [
+        {
+          "thing": "Premature assent fault",
+          "topic": "T8",
+          "item": 5,
+          "usedBy": 2,
+          "without": "You cannot explain how false cognitive judgments give rise to disruptive emotional passions."
+        },
+        {
+          "thing": "Pneuma tension across physical bodies",
+          "topic": "T5",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You cannot comprehend how passions physically disturb the soul's pneumatic tension."
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "takesIn": [
+        {
+          "thing": "Execute volitional assent",
+          "topic": "T8",
+          "item": 4,
+          "usedBy": 3,
+          "without": "You cannot explain how deliberate moral agency remains independent of external physical compulsion."
+        },
+        {
+          "thing": "Epictetus on volition and internal agency",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 1,
+          "without": "You lack the textual and conceptual source establishing prohairesis as human moral choice."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "takesIn": [
+        {
+          "thing": "Inviolability of prohairesis",
+          "topic": "T10",
+          "item": 3,
+          "usedBy": 1,
+          "without": "You cannot delineate which cognitive faculties remain autonomous from external coercion."
+        },
+        {
+          "thing": "Correct use of impressions",
+          "topic": "T10",
+          "item": 4,
+          "usedBy": 3,
+          "without": "You cannot diagnose improper mental attachment to external circumstances."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "takesIn": [
+        {
+          "thing": "Cynic inheritance of virtue sufficiency",
+          "topic": "T1",
+          "item": 5,
+          "usedBy": 1,
+          "without": "You lack the foundational philosophical rationale for dismissing external goods as superfluous to happiness."
+        },
+        {
+          "thing": "Apatheia",
+          "topic": "T9",
+          "item": 4,
+          "usedBy": 2,
+          "without": "You cannot explain why vice alone damages the soul by enslaving it to passions."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "takesIn": [
+        {
+          "thing": "Arete sufficiency",
+          "topic": "T12",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot define practical wisdom without establishing that virtue alone is good."
+        },
+        {
+          "thing": "Mutual entailment of virtues",
+          "topic": "T12",
+          "item": 4,
+          "usedBy": 5,
+          "without": "You cannot understand how sub-virtues integrate into a singular unified character."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "takesIn": [
+        {
+          "thing": "Phronesis as knowledge of indifferents",
+          "topic": "T13",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot classify items as indifferent without practical wisdom defining moral value."
+        },
+        {
+          "thing": "Categorize external items",
+          "topic": "T11",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You cannot assign health or wealth to indifferents without identifying them as externals."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "takesIn": [
+        {
+          "thing": "Axia natural value",
+          "topic": "T14",
+          "item": 5,
+          "usedBy": 2,
+          "without": "You cannot justify appropriate duties without non-moral natural value guiding choices."
+        },
+        {
+          "thing": "All-or-nothing thesis",
+          "topic": "T12",
+          "item": 3,
+          "usedBy": 4,
+          "without": "You cannot distinguish an external appropriate duty from a sage's perfected virtuous act."
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "takesIn": [
+        {
+          "thing": "Axia natural value",
+          "topic": "T14",
+          "item": 5,
+          "usedBy": 2,
+          "without": "You cannot explain how animals recognize innate physical value before acquiring reason."
+        },
+        {
+          "thing": "Arete sufficiency",
+          "topic": "T12",
+          "item": 1,
+          "usedBy": 3,
+          "without": "You cannot account for the mature intellect identifying virtue as its supreme end."
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "takesIn": [
+        {
+          "thing": "Hierocles' circles",
+          "topic": "T16",
+          "item": 4,
+          "usedBy": 2,
+          "without": "You cannot extend kinship to distant humans without expanding the concentric ethical model."
+        },
+        {
+          "thing": "Trace universal logos",
+          "topic": "T5",
+          "item": 3,
+          "usedBy": 1,
+          "without": "You cannot ground common human citizenship without shared participation in universal reason."
+        },
+        {
+          "thing": "Dikaiosyne",
+          "topic": "T13",
+          "item": 3,
+          "usedBy": 4,
+          "without": "You cannot establish moral equality without the virtue that distributes desert impartially."
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "takesIn": [
+        {
+          "thing": "Idle argument refutation",
+          "topic": "T6",
+          "item": 3,
+          "usedBy": 2,
+          "without": "You cannot reconcile proactive virtuous action with deterministic cosmic providence."
+        },
+        {
+          "thing": "Trace universal reason for cosmopolitanism",
+          "topic": "T17",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot harmonize personal choice with cosmic nature without shared universal reason."
+        },
+        {
+          "thing": "Philosophia unity",
+          "topic": "T4",
+          "item": 4,
+          "usedBy": 4,
+          "without": "You cannot build a unified thesis without integrating physics, logic, and ethics."
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "wrongFacts": [
+    {
+      "topic": "T12",
+      "item": 4,
+      "fact": "Possessing one cardinal virtue entails possessing all three other cardinal virtues, totalling four."
+    },
+    {
+      "topic": "T16",
+      "item": 4,
+      "fact": "Hierocles' circles expand outward from the individual mind to family, neighbors, and humanity."
+    }
+  ]
+}

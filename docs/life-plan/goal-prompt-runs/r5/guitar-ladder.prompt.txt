@@ -1,0 +1,22 @@
+Plan one stage of my learning as exactly 3 milestones of 10 hours each.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+This stage: play and sing 10 songs on acoustic guitar for friends
+Assumed: Using standard western tuning / Playing with steel strings / Using standard open chord shapes
+Left to later stages, do not teach here: none
+Final task: Perform ten songs with vocals and guitar in one continuous session
+>>>
+
+covers: first list the 9 to 12 topics a good course for this stage teaches, chosen for my goal, in learning order. Then place them all in the milestones. What I already know goes in skipped.
+
+Each milestone:
+- name: 4 to 10 words, a verb and what I can then produce or decide. The first starts from what I know. The last is this stage's own capability, done whole on a real case.
+- topics: exactly 2, at least 1 of them METHOD. Every topic is new: never a topic that repeats, combines, reviews or sums up earlier ones. TERM is things to know. SET is items learned one by one. METHOD is a technique I carry out with my body or instrument.
+- A topic's name is 1 to 5 words that an expert would search for and find one clear page about (Straight line depreciation, Barre chord). Never a whole field (Accounting), and never Basics, Introduction or Overview.
+- items: what the topic teaches, in the order I learn it, each a thing with one right answer: a named term, formula, form, step or movement. A formula is named as itself (Current ratio), a step by its action (Subtract total liabilities). Never an aspect or activity (ratio evaluation, peer comparison, common uses). Give as many as the topic truly has: 3 to 8, or 8 to 15 for a SET. Topics differ, so their counts differ. When something has 8 parts, list all 8.
+- No item and no topic appears twice in the stage.
+- needs: the earlier topics whose items I must use to learn this one, each with the exact item used. Skip a topic that is only next to it in the list. Many topics need two; a fresh start needs none. If it needs something taught nowhere above, teach that first.
+- practice: one task I repeat, using material I can get or make myself (say which kind), how many times, and in check how I can tell on my own that each try was right. Never use an answer key or data someone must prepare for me.
+- test: one task using this milestone's topics and what it builds on. pass: how a stranger could mark it: what is counted, how many there are, how many must be right, and in eachWithin what "right" means for one of them (within 2 percent, at 60 beats a minute, the ending matches the subject). The last milestone's test ends in a decision or a finished piece.

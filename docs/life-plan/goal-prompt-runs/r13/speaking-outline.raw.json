@@ -1,0 +1,56 @@
+{
+  "steps": [
+    {"step": "Frame the central objective and key takeaway for the 10-minute work talk", "uses": ["Audience analysis", "Core message definition", "Scoping limits for time constraints"]},
+    {"step": "Structure the narrative using an attention-grabbing hook, three substantive points, and a conclusive call to action", "uses": ["Hook construction", "Three-act structure", "Call to action framing", "Time-budgeting per section"]},
+    {"step": "Draft minimalistic cue cards using key phrases rather than complete sentences", "uses": ["Bullet-point shorthand", "Visual hierarchy on index cards", "Script-to-prompt reduction"]},
+    {"step": "Design minimal slide prompts to anchor audience attention without encouraging reading", "uses": ["Visual signaling", "Slide text minimalism", "Off-screen orientation"]},
+    {"step": "Establish baseline physical control using physiological sighs, box breathing, and neutral stance", "uses": ["Diaphragmatic breathing", "Grounding stance", "Tension release techniques"]},
+    {"step": "Execute vocal drills focusing on diaphragmatic projection, strategic silence, and pacing cadence", "uses": ["Vocal projection", "Strategic pausing", "Pacing regulation", "Verbal filler elimination"]},
+    {"step": "Rehearse delivery on camera to evaluate gaze distribution across a room", "uses": ["Room scanning pattern", "Direct eye contact duration", "Video self-critique"]},
+    {"step": "Conduct a live dry run with a timer to verify target duration between 9 and 11 minutes", "uses": ["Stopwatch monitoring", "Section pacing adjustment", "Mid-speech time recovery"]},
+    {"step": "Deliver the live presentation using grounded stance, gaze anchors, and card prompts", "uses": ["Grounding stance", "Pacing regulation", "Strategic pausing", "Room scanning pattern", "Bullet-point shorthand"]},
+    {"step": "Handle the question segment by pausing, clarifying, and bridging back to core themes", "uses": ["Active listening", "Reframing techniques", "Bridging statements", "Answering unknown questions"]}
+  ],
+  "topics": [
+    "Diaphragmatic breathing",
+    "Grounded posture",
+    "Pacing",
+    "Strategic pause",
+    "Speech structuring",
+    "Speaking notes",
+    "Eye contact",
+    "Bridging"
+  ],
+  "covers": [
+    {
+      "ability": "Structure a ten-minute talk using an opening hook, three key points, and a clear call to action",
+      "topics": [5],
+      "missing": "none"
+    },
+    {
+      "ability": "Design concise speaking notes and slide prompts that prevent reading directly from a script",
+      "topics": [6],
+      "missing": "none"
+    },
+    {
+      "ability": "Regulate physical anxiety symptoms through paced breathing, grounded posture, and deliberate pacing",
+      "topics": [1, 2, 3],
+      "missing": "none"
+    },
+    {
+      "ability": "Rehearse vocal projection, strategic pauses, and audience eye contact through recorded runs",
+      "topics": [3, 4, 7],
+      "missing": "none"
+    },
+    {
+      "ability": "Field unexpected follow-up questions calmly without losing composure",
+      "topics": [4, 8],
+      "missing": "none"
+    },
+    {
+      "ability": "Deliver a continuous 10-minute work presentation to an audience of three or more colleagues, followed by a short question segment, without reading word-for-word from notes.",
+      "topics": [1, 2, 3, 4, 5, 6, 7, 8],
+      "missing": "none"
+    }
+  ]
+}

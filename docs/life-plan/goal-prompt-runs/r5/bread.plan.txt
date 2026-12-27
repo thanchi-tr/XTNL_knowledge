@@ -1,0 +1,77 @@
+GOAL bake a good sourdough loaf at home
+LEVEL I cook but have never baked bread
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Practical skills",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Practical physical technique cannot be learned from facts alone.",
+ "mustDo": [
+  "Mix water, flour, salt, and starter to form a cohesive dough",
+  "Perform stretch and fold cycles to build gluten structure",
+  "Shape the fermented dough into a tight loaf",
+  "Score the loaf surface to control oven expansion",
+  "Bake the loaf in a covered vessel to develop crust and crumb"
+ ],
+ "assumed": [
+  "Use standard wheat flour and active sourdough starter",
+  "Bake using a domestic home oven and a cast iron pot"
+ ],
+ "finishTask": "Bake a single artisan sourdough loaf from scratch",
+ "finishPass": "2 of 3 baked loaves; has an ear, open crumb, and crisp dark crust",
+ "sizeHours": 30
+}
+TIME {"weeks":10,"verdict":"TOO_TIGHT","hoursNeeded":4}
+STAGES (1)
+S1 [30 h] bake a good sourdough loaf at home | uses none
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":4,"topics":3,"methods":1} skipped General cooking experience
+
+M1 [10 h, 18 cards] Establish a fed sourdough starter and measure flour hydration | builds on nothing
+  T1 Sourdough starter feeding (TERM, 2 h, 6 cards): Active wild yeast culture / Discard ratio / Unbleached flour / Filtered water / Peak activity point | needs none
+  T2 Flour hydration ratios (METHOD, 2.5 h, 8 cards): Baker's percentage calculation / Total flour weight baseline / Water weight adjustment / Starter water deduction | needs T1 Filtered water
+  T3 Autolyse resting period (SET, 1.5 h, 4 cards): Flour and water dry mix / Covering bowl for moisture retention / Gluten network formation / Resting duration check | needs T2 Total flour weight baseline
+  PRACTICE 4 h: Feed a jar of starter and mix flour and water for autolyse, repeating this daily for five days using tap water and grocery store flour. CHECK: The starter doubles in height within six hours of feeding, and the autolyse dough is fully hydrated with no dry flour pockets.
+  TEST: Calculate the water and flour amounts for a loaf and prepare the active starter and autolyse mix. PASS: 4 of 4 calculated ratios and physical mixture preparations; math matches the baker percentage formula and the autolyse dough is cohesive and free of dry clumps
+
+M2 [10 h, 19 cards] Perform dough mixing, bulk fermentation, and stretch and fold steps | builds on T3 Autolyse resting period
+  T4 Salt incorporation (TERM, 2 h, 5 cards): Fine sea salt / Reserved mixing water / Dough strengthening effect / Flavor balancing | needs T3 Gluten network formation
+  T5 Stretch and fold technique (METHOD, 2.5 h, 9 cards): Wet hand insertion / Dough edge lifting / Center folding action / Bowl rotation / Seam tightening | needs T4 Dough strengthening effect
+  T6 Bulk fermentation timing (TERM, 1.5 h, 5 cards): Ambient room temperature / Dough volume expansion percent / Gas bubble formation / Jiggle test | needs T5 Seam tightening
+  PRACTICE 4 h: Incorporate salt and execute four rounds of stretch and folds spaced thirty minutes apart during bulk fermentation, repeating three times over three separate days using domestic kitchen ingredients. CHECK: The dough transitions from a sticky mass into a smooth, elastic ball with visible trapped gas bubbles by the end of fermentation.
+  TEST: Mix salt into the dough, perform a series of stretch and folds, and judge the end of bulk fermentation. PASS: 3 of 3 dough handling steps and fermentation assessment; salt is fully dissolved, folds build visible tension in the dough, and fermentation is stopped when volume increases by fifty percent
+
+M3 [10 h, 27 cards] Shape, score, and bake a complete sourdough loaf | builds on T6 Bulk fermentation timing
+  T7 Dough shaping (METHOD, 2 h, 8 cards): Pre-shaping round / Bench rest period / Final surface tension pull / Banneton basket placement | needs T6 Dough volume expansion percent
+  T8 Proofing temperature control (TERM, 1 h, 4 cards): Refrigerator retarder setup / Cold temperature slowing / Overnight resting duration | needs T7 Banneton basket placement
+  T9 Lame scoring (METHOD, 1.5 h, 7 cards): Razor blade angle tilt / Surface tension slicing / Expansion ear creation | needs T8 Cold temperature slowing
+  T10 Cast iron dutch oven baking (METHOD, 1.5 h, 8 cards): Pot preheating procedure / Lidded steam retention phase / Lid removal browning phase / Cooling rack resting | needs T9 Surface tension slicing
+  PRACTICE 4 h: Shape, cold proof, score, and bake a loaf in a cast iron pot, repeating this whole process twice using standard flour and water. CHECK: The baked loaf has a dark brown crust, an open crumb structure with airy pockets, and a distinct raised score line.
+  TEST: Bake a single artisan sourdough loaf from scratch starting with feeding the starter and ending with a finished, sliced bread loaf. PASS: 5 of 5 baked loaf physical qualities; the crust is blistered and dark brown, the crumb has irregular gas holes, the base is not burned, the slice is pliable, and the flavor has a pleasant lactic tang
+
+CARD SPREAD 1.50
+
+CARDS for M2 (19 of 19 planned)
+  1. T4 FACT [Fine sea salt] Q: What is fine sea salt used for in dough mixing? A: It dissolves quickly and distributes evenly through the flour mixture.
+  2. T4 FACT [Reserved mixing water] Q: What is reserved mixing water used for? A: It dissolves the salt before adding it to the main dough mass.
+  3. T4 FACT [Dough strengthening effect] Q: What is the dough strengthening effect of salt? A: It tightens the gluten network so the dough holds its shape better.
+  4. T4 FACT [Flavor balancing] Q: What is the flavor balancing role of salt? A: It restrains yeast activity and balances the sour notes in the bread.
+  5. T4 WHY Q: Why is salt added after the initial flour and water mix rather than at the very beginning? A: It allows the gluten network to start forming without salt interference before tightening the structure.
+  6. T5 FACT [Wet hand insertion] Q: What is wet hand insertion in a stretch and fold step? A: Sliding damp fingers down the inside wall of the bowl beneath the dough edge.
+  7. T5 FACT [Dough edge lifting] Q: What is dough edge lifting during a fold? A: Pulling the underside edge of the dough upward firmly until resistance is felt.
+  8. T5 FACT [Center folding action] Q: What is the center folding action? A: Dropping the lifted edge of dough over the top onto the center of the mass.
+  9. T5 FACT [Bowl rotation] Q: What is bowl rotation during the folding series? A: Turning the container one quarter turn to prepare for the next grip.
+  10. T5 FACT [Seam tightening] Q: What is seam tightening at the end of the process? A: Turning the dough over so the final folded seams sit underneath on the bowl bottom.
+  11. T5 WHEN Q: When the dough is slack and spreading flat in the bowl during bulk fermentation, which action fits? A: Perform a stretch and fold series because the gluten needs strengthening to hold gas.
+  12. T5 TRAP Q: Find the mistake in this stretch and fold step: Pull the dough edge forcefully until it tears, then drop it in the center. A: Tearing the dough ruins the gluten structure. The right version is to pull only until gentle resistance is felt before folding.
+  13. T5 WORKED Q: Carry out a complete stretch and fold step on a sticky dough mass in a round bowl. A: Wet your fingers, slide them under one side of the dough, pull upward until resistance is felt, fold it over the center, rotate the bowl ninety degrees, and repeat four times.
+  14. T5 WORKED Q: What is the next action when your hand sticks to the dough while trying to lift the edge? A: Dip your hand into a bowl of clean water to re-wet your skin so it slides off the dough cleanly.
+  15. T6 FACT [Ambient room temperature] Q: What is ambient room temperature in bulk fermentation? A: The surrounding air warmth that dictates how fast the yeast ferments.
+  16. T6 FACT [Dough volume expansion percent] Q: What is dough volume expansion percent? A: The measurable increase in overall size from the start of fermentation.
+  17. T6 FACT [Gas bubble formation] Q: What is gas bubble formation in the dough? A: Trapped carbon dioxide pockets creating airy spots inside the gluten structure.
+  18. T6 FACT [Jiggle test] Q: What is the jiggle test for fermentation end? A: Shaking the container gently to see if the dough wobbles like a soft gelatin mass.
+  19. T6 WHEN Q: When the dough volume has increased by fifty percent and wobbles when shaken, which action fits? A: Stop bulk fermentation and move to shaping because the dough is properly aerated.
+
+WHAT CODE CHANGED
+nothing

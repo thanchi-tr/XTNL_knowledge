@@ -1,0 +1,219 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "How is the X component product found during a dot product calculation?",
+          "a": "Multiply the X coordinate of the first vector by the X coordinate of the second vector."
+        },
+        {
+          "q": "How is the Y component product found during a dot product calculation?",
+          "a": "Multiply the Y coordinate of the first vector by the Y coordinate of the second vector."
+        },
+        {
+          "q": "How is the Z component product found during a dot product calculation?",
+          "a": "Multiply the Z coordinate of the first vector by the Z coordinate of the second vector."
+        },
+        {
+          "q": "How is the scalar sum result obtained in a dot product calculation?",
+          "a": "Add the X, Y, and Z component products together into a single number."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When do you need to calculate the dot product of two game entity direction vectors?",
+          "a": "Use dot product calculation to measure how closely aligned two directions are, because it outputs a single scalar value indicating directional similarity."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To dot vectors [1, 2, 3] and [4, 5, 6], I multiplied X to get 4, Y to get 10, and Z to get 18, then subtracted them to get -4. What is wrong?",
+          "a": "You subtracted the products instead of adding them. The correct sum is 4 plus 10 plus 18, which equals 32."
+        },
+        {
+          "kind": "WORKED",
+          "q": "What is the dot product of vector [2, 3, 4] and vector [1, -2, 5]?",
+          "a": "Multiply X to get 2. Multiply Y to get -6. Multiply Z to get 20. Sum them up to get 16."
+        },
+        {
+          "kind": "WORKED",
+          "q": "What is the dot product of vector [0, 5, -1] and vector [3, 2, 4]?",
+          "a": "Multiply X to get 0. Multiply Y to get 10. Multiply Z to get -4. Sum them up to get 6."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "How is the first vector normalized before finding the angle between vectors?",
+          "a": "Divide each component of the first vector by its length to make its length equal to one."
+        },
+        {
+          "q": "How is the second vector normalized before finding the angle between vectors?",
+          "a": "Divide each component of the second vector by its length to make its length equal to one."
+        },
+        {
+          "q": "How is the dot product evaluated when finding the angle between vectors?",
+          "a": "Multiply the corresponding components of the two normalized vectors and add the products together."
+        },
+        {
+          "q": "How is the inverse cosine extraction performed to find the angle between vectors?",
+          "a": "Apply the arccosine function to the dot product result to output the angle in radians or degrees."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When do you need to find the exact angle between two character facing directions in a game?",
+          "a": "Use angle between vectors to compute the precise angular difference, because inverse cosine extracts the exact angle from normalized dot products."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To find the angle between vectors, I took their dot product of 2.5 and applied inverse cosine. What is wrong?",
+          "a": "A dot product cannot exceed 1.0 for normalized vectors. You must normalize both vectors first so the dot product falls between -1 and 1."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Two normalized vectors have a dot product of zero point five. What is the angle between them?",
+          "a": "Evaluate the dot product which is zero point five. Extract the inverse cosine of zero point five to get sixty degrees."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Two normalized vectors have a dot product of zero. What is the angle between them?",
+          "a": "Evaluate the dot product which is zero. Extract the inverse cosine of zero to get ninety degrees."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "What role does the target vector play in vector projection?",
+          "a": "It represents the position or vector that will have its shadow cast onto another axis vector."
+        },
+        {
+          "q": "How is the axis vector normalized during vector projection?",
+          "a": "Divide the axis vector by its length so it becomes a unit vector of length one."
+        },
+        {
+          "q": "How is the dot product calculated during vector projection?",
+          "a": "Multiply the target vector by the normalized axis vector to find the scalar magnitude of the projection."
+        },
+        {
+          "q": "How is the projected vector result formed?",
+          "a": "Multiply the scalar dot product result by the normalized axis vector to produce the final parallel vector."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When do you need to find how far a character has moved along a specific wall direction?",
+          "a": "Use vector projection to find the parallel component, because multiplying the normalized axis by the dot product yields the exact projected vector."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To project target [3, 4, 0] onto axis [1, 0, 0], I normalized the axis to [1, 0, 0], got a dot product of 3, and multiplied the target by 3 to get [9, 12, 0]. What is wrong?",
+          "a": "You multiplied the target vector instead of the normalized axis vector. The correct projected vector is 3 times [1, 0, 0], which is [3, 0, 0]."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Project target vector [4, 3, 0] onto normalized axis vector [1, 0, 0]. What is the projected vector?",
+          "a": "Identify target [4, 3, 0]. Axis is already normalized as [1, 0, 0]. Calculate dot product to get 4. Multiply axis by 4 to get [4, 0, 0]."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Project target vector [0, 5, 0] onto normalized axis vector [0, 1, 0]. What is the projected vector?",
+          "a": "Identify target [0, 5, 0]. Axis is already normalized as [0, 1, 0]. Calculate dot product to get 5. Multiply axis by 5 to get [0, 5, 0]."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "What role does the original vector play in vector rejection?",
+          "a": "It provides the starting vector from which the parallel projected component will be removed."
+        },
+        {
+          "q": "What role does the projected vector play in vector rejection?",
+          "a": "It represents the parallel component that gets subtracted away from the original vector."
+        },
+        {
+          "q": "How is vector subtraction performed in vector rejection?",
+          "a": "Subtract each component of the projected vector from the corresponding component of the original vector."
+        },
+        {
+          "q": "What is the perpendicular vector result of vector rejection?",
+          "a": "The remaining vector after subtraction, which sits at a right angle to the projection axis."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When do you need to isolate the sliding movement of a character perpendicular to a wall normal?",
+          "a": "Use vector rejection to find the perpendicular slide vector, because subtracting the projection from the original vector leaves the remainder."
+        },
+        {
+          "kind": "TRAP",
+          "q": "For original [5, 5, 0] and projected [3, 0, 0], I added them to get [8, 5, 0] as the rejection. What is wrong?",
+          "a": "You added the vectors instead of subtracting them. The correct rejection is original minus projected, which is [5, 5, 0] minus [3, 0, 0], yielding [2, 5, 0]."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Find the vector rejection given original vector [4, 5, 0] and projected vector [4, 0, 0].",
+          "a": "Identify original [4, 5, 0] and projected [4, 0, 0]. Subtract projected components from original to get [0, 5, 0] as the perpendicular result."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Find the vector rejection given original vector [3, 7, 2] and projected vector [1, 2, 0].",
+          "a": "Identify original [3, 7, 2] and projected [1, 2, 0]. Subtract X to get 2, Y to get 5, Z to get 2, yielding [2, 5, 2]."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "What role does the forward look vector play in a field of view check?",
+          "a": "It defines the central direction that the game character is currently facing."
+        },
+        {
+          "q": "What role does the target direction vector play in a field of view check?",
+          "a": "It points from the game character toward the position of the target object being checked."
+        },
+        {
+          "q": "How is the dot product threshold set up for a field of view check?",
+          "a": "Precompute the cosine of half the field of view angle to act as the minimum allowed dot product value."
+        },
+        {
+          "q": "How is the visibility boolean result determined in a field of view check?",
+          "a": "Return true if the dot product of the normalized vectors is greater than or equal to the threshold, otherwise false."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When do you need to check if an enemy character can see the player within a cone of vision?",
+          "a": "Use field of view check to determine visibility, because comparing the dot product of normalized vectors against a cosine threshold returns a boolean."
+        },
+        {
+          "kind": "TRAP",
+          "q": "For a forward vector [1, 0, 0] and target vector [0, 1, 0], their dot product is 0. With a threshold of zero point five, I returned true because zero is less than zero point five. What is wrong?",
+          "a": "A dot product must be greater than or equal to the threshold to be inside the view cone. Since zero is less than zero point five, the result is false."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Forward vector is [1, 0, 0], normalized target vector is [1, 0, 0], and threshold is zero point seven. Is the target visible?",
+          "a": "Calculate dot product of [1, 0, 0] and [1, 0, 0] to get 1. Compare 1 to threshold zero point seven. Since 1 is greater, return true."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Forward vector is [1, 0, 0], normalized target vector is [0, 1, 0], and threshold is zero point five. Is the target visible?",
+          "a": "Calculate dot product of [1, 0, 0] and [0, 1, 0] to get 0. Compare 0 to threshold zero point five. Since 0 is smaller, return false."
+        }
+      ]
+    }
+  ]
+}

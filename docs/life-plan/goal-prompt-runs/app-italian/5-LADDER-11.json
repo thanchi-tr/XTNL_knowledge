@@ -1,0 +1,1067 @@
+{
+ "ok": true,
+ "raw": {
+  "skipped": [],
+  "milestones": [
+   {
+    "name": "Pronounce fundamental sounds and address conversation partners",
+    "topicPlan": 5,
+    "topics": [
+     {
+      "id": "italian-pronunciation-and-double-consonants",
+      "name": "Italian pronunciation and double consonants",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "a, e, i, o, u",
+        "fact": "pure vowel sounds pronounced clearly without diphthong gliding at the end"
+       },
+       {
+        "name": "fatto vs fato",
+        "fact": "double consonant held longer with a brief stop before release"
+       },
+       {
+        "name": "famiglia",
+        "fact": "digraph gl sounds like the palatal lateral glide in million"
+       },
+       {
+        "name": "bagno",
+        "fact": "digraph gn sounds like the palatal nasal in onion"
+       },
+       {
+        "name": "ciao e cena vs cane e conto",
+        "fact": "letter c sounds soft before e and i, hard before a, o, and u"
+       },
+       {
+        "name": "giro e gelato vs gatto e gusto",
+        "fact": "letter g sounds soft before e and i, hard before a, o, and u"
+       }
+      ]
+     },
+     {
+      "id": "subject-pronouns",
+      "name": "Subject pronouns",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "io",
+        "fact": "I, used for first-person singular subject"
+       },
+       {
+        "name": "tu",
+        "fact": "you, used for second-person singular informal subject"
+       },
+       {
+        "name": "lui",
+        "fact": "he, used for third-person singular masculine subject"
+       },
+       {
+        "name": "lei",
+        "fact": "she, used for third-person singular feminine subject"
+       },
+       {
+        "name": "noi",
+        "fact": "we, used for first-person plural subject"
+       },
+       {
+        "name": "voi",
+        "fact": "you all, used for second-person plural subject"
+       },
+       {
+        "name": "loro",
+        "fact": "they, used for third-person plural subject"
+       },
+       {
+        "name": "esso",
+        "fact": "it, archaic or formal masculine subject for things and animals"
+       }
+      ]
+     },
+     {
+      "id": "formal-and-informal-address",
+      "name": "Formal and informal address",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Come ti chiami?",
+        "fact": "informal address used with peers, friends, family members, and children"
+       },
+       {
+        "name": "Come si chiama, Lei?",
+        "fact": "formal singular address written with capital Lei for strangers and professionals"
+       },
+       {
+        "name": "Di dove sei?",
+        "fact": "informal second-person inquiry asking a familiar person their place of origin"
+       },
+       {
+        "name": "Di dov'è Lei?",
+        "fact": "formal third-person inquiry asking an unfamiliar adult their place of origin"
+       }
+      ]
+     },
+     {
+      "id": "definite-and-indefinite-articles",
+      "name": "Definite and indefinite articles",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "il",
+        "fact": "definite masculine singular article used before consonants except s-impure and z"
+       },
+       {
+        "name": "lo",
+        "fact": "definite masculine singular article used before s plus consonant, z, gn, or ps"
+       },
+       {
+        "name": "l'",
+        "fact": "definite singular article used before words beginning with a vowel sound"
+       },
+       {
+        "name": "la",
+        "fact": "definite feminine singular article used before consonants"
+       },
+       {
+        "name": "i",
+        "fact": "definite masculine plural article used before standard consonants"
+       },
+       {
+        "name": "gli",
+        "fact": "definite masculine plural article used before vowels, s plus consonant, and z"
+       },
+       {
+        "name": "le",
+        "fact": "definite feminine plural article used before all consonants and vowels"
+       },
+       {
+        "name": "un",
+        "fact": "indefinite masculine singular article used before vowels and standard consonants"
+       },
+       {
+        "name": "uno",
+        "fact": "indefinite masculine singular article used before s plus consonant and z"
+       },
+       {
+        "name": "una",
+        "fact": "indefinite feminine singular article used before consonants"
+       },
+       {
+        "name": "un'",
+        "fact": "indefinite feminine singular article used before feminine words starting with a vowel"
+       }
+      ]
+     },
+     {
+      "id": "noun-gender-and-pluralization",
+      "name": "Noun gender and pluralization",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "il libro, i libri",
+        "fact": "masculine nouns ending in o change to i in the plural"
+       },
+       {
+        "name": "la casa, le case",
+        "fact": "feminine nouns ending in a change to e in the plural"
+       },
+       {
+        "name": "lo studente, gli studenti",
+        "fact": "masculine nouns ending in e change to i in the plural"
+       },
+       {
+        "name": "la notte, le notti",
+        "fact": "feminine nouns ending in e change to i in the plural"
+       },
+       {
+        "name": "la città, le città",
+        "fact": "nouns ending with an accented vowel do not change form when pluralized"
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "Pick 10 physical items around your room. Speak aloud and record a 2-minute personal monologue alone, stating who you are, greeting an imagined elder formally then a friend informally, and naming each item using its correct definite and indefinite article with correct vowel and consonant sounds.",
+     "check": "Listen to the recording against written flashcard notes for those 10 items. Verify that double consonants have an audible hold, gn and gl are palatalized, and each article matches the noun initial sound and gender."
+    },
+    "test": {
+     "task": "Record an unscripted 2-minute spoken introduction alone, stating your name and identifying 12 objects in the room using articles, singular forms, plural forms, and both formal and informal address phrases.",
+     "pass": {
+      "countWhat": "correctly pronounced noun-article pairs and address phrases",
+      "outOf": 14,
+      "needed": 12,
+      "eachWithin": "the article matches gender and initial letter, and double consonants are audibly doubled"
+     }
+    }
+   },
+   {
+    "name": "Form descriptive statements and questions with basic verbs",
+    "topicPlan": 5,
+    "topics": [
+     {
+      "id": "descriptive-adjective-agreement",
+      "name": "Descriptive adjective agreement",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "il ragazzo alto, la ragazza alta",
+        "fact": "four-ending adjectives end in o for masculine singular and a for feminine singular"
+       },
+       {
+        "name": "i ragazzi alti, le ragazze alte",
+        "fact": "four-ending adjectives end in i for masculine plural and e for feminine plural"
+       },
+       {
+        "name": "il libro verde, la mela verde",
+        "fact": "two-ending adjectives ending in e remain e for both singular genders"
+       },
+       {
+        "name": "i libri verdi, le mele verdi",
+        "fact": "two-ending adjectives change ending e to i for both masculine and feminine plurals"
+       }
+      ]
+     },
+     {
+      "id": "present-tense-of-essere",
+      "name": "Present tense of essere",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "io sono",
+        "fact": "I am, first-person singular present of essere"
+       },
+       {
+        "name": "tu sei",
+        "fact": "you are, second-person singular present of essere"
+       },
+       {
+        "name": "lui/lei è",
+        "fact": "he/she is, third-person singular present of essere"
+       },
+       {
+        "name": "noi siamo",
+        "fact": "we are, first-person plural present of essere"
+       },
+       {
+        "name": "voi siete",
+        "fact": "you all are, second-person plural present of essere"
+       },
+       {
+        "name": "loro sono",
+        "fact": "they are, third-person plural present of essere"
+       }
+      ]
+     },
+     {
+      "id": "present-tense-of-avere",
+      "name": "Present tense of avere",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "io ho",
+        "fact": "I have, first-person singular present of avere with silent h"
+       },
+       {
+        "name": "tu hai",
+        "fact": "you have, second-person singular present of avere with silent h"
+       },
+       {
+        "name": "lui/lei ha",
+        "fact": "he/she has, third-person singular present of avere with silent h"
+       },
+       {
+        "name": "noi abbiamo",
+        "fact": "we have, first-person plural present of avere with double b"
+       },
+       {
+        "name": "voi avete",
+        "fact": "you all have, second-person plural present of avere"
+       },
+       {
+        "name": "loro hanno",
+        "fact": "they have, third-person plural present of avere with double n"
+       }
+      ]
+     },
+     {
+      "id": "basic-question-words",
+      "name": "Basic question words",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "chi",
+        "fact": "who, used to ask about an unknown person"
+       },
+       {
+        "name": "che cosa",
+        "fact": "what, used to inquire about things or actions"
+       },
+       {
+        "name": "dove",
+        "fact": "where, used to request a physical location"
+       },
+       {
+        "name": "quando",
+        "fact": "when, used to ask for a time or date"
+       },
+       {
+        "name": "perché",
+        "fact": "why, used to request reasons or explanations"
+       },
+       {
+        "name": "come",
+        "fact": "how, used to ask about manner, method, or state"
+       },
+       {
+        "name": "quanto",
+        "fact": "how much, used to ask quantity and agrees in gender and number"
+       },
+       {
+        "name": "quale",
+        "fact": "which, used to choose between alternatives"
+       }
+      ]
+     },
+     {
+      "id": "interrogative-word-order",
+      "name": "Interrogative word order",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Dove sei tu?",
+        "fact": "placing the question word first followed immediately by the verb and optional subject"
+       },
+       {
+        "name": "Sei italiano?",
+        "fact": "forming a yes-no question purely by raising voice intonation at phrase end"
+       },
+       {
+        "name": "Sei a casa, no?",
+        "fact": "attaching tag question no at the end with rising pitch to seek confirmation"
+       },
+       {
+        "name": "Hai fame, vero?",
+        "fact": "attaching tag question vero at statement end with rising pitch to seek agreement"
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "Record yourself simulating a 3-minute conversation in front of a mirror: utter 6 descriptive sentences about yourself and items in the room using essere and avere with descriptive adjectives, then ask 6 questions aloud using different question words and tag endings.",
+     "check": "Replay the audio while checking against a verb chart and adjective list. Verify that each adjective ending agrees with the gender and number of its noun, and that questions feature clear rising terminal intonation."
+    },
+    "test": {
+     "task": "Spoken presentation recorded alone: describe your own traits and possessions in 8 sentences using essere and avere with agreed adjectives, then speak 6 distinct questions using interrogative words and tag intonation.",
+     "pass": {
+      "countWhat": "sentences with correct verb conjugations, adjective agreements, or question syntax",
+      "outOf": 14,
+      "needed": 12,
+      "eachWithin": "verb ending matches the subject, adjective agrees in gender/number, and question has rising pitch"
+     }
+    }
+   },
+   {
+    "name": "Express standard present actions and movement verbs orally",
+    "topicPlan": 5,
+    "topics": [
+     {
+      "id": "present-tense-of-regular-are-verbs",
+      "name": "Present tense of regular are verbs",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "io parlo",
+        "fact": "drop are and add o for first-person singular"
+       },
+       {
+        "name": "tu parli",
+        "fact": "drop are and add i for second-person singular"
+       },
+       {
+        "name": "lui parla",
+        "fact": "drop are and add a for third-person singular"
+       },
+       {
+        "name": "noi parliamo",
+        "fact": "drop are and add iamo for first-person plural"
+       },
+       {
+        "name": "voi parlate",
+        "fact": "drop are and add ate for second-person plural"
+       },
+       {
+        "name": "loro parlano",
+        "fact": "drop are and add ano for third-person plural with stress on par"
+       }
+      ]
+     },
+     {
+      "id": "present-tense-of-regular-ere-verbs",
+      "name": "Present tense of regular ere verbs",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "io prendo",
+        "fact": "drop ere and add o for first-person singular"
+       },
+       {
+        "name": "tu prendi",
+        "fact": "drop ere and add i for second-person singular"
+       },
+       {
+        "name": "lei prende",
+        "fact": "drop ere and add e for third-person singular"
+       },
+       {
+        "name": "noi prendiamo",
+        "fact": "drop ere and add iamo for first-person plural"
+       },
+       {
+        "name": "voi prendete",
+        "fact": "drop ere and add ete for second-person plural"
+       },
+       {
+        "name": "loro prendono",
+        "fact": "drop ere and add ono for third-person plural with stress on pren"
+       }
+      ]
+     },
+     {
+      "id": "present-tense-of-regular-ire-verbs",
+      "name": "Present tense of regular ire verbs",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "io dormo vs io capisco",
+        "fact": "standard ire verbs take o while isc verbs insert isc before the ending"
+       },
+       {
+        "name": "tu dormi vs tu capisci",
+        "fact": "standard ire verbs take i while isc verbs insert isc pronounced soft isci"
+       },
+       {
+        "name": "lui dorme vs lui capisce",
+        "fact": "standard ire verbs take e while isc verbs insert isc pronounced soft isce"
+       },
+       {
+        "name": "noi dormiamo vs noi capiamo",
+        "fact": "both standard and isc ire verbs take regular ending iamo without isc"
+       },
+       {
+        "name": "voi dormite vs voi capite",
+        "fact": "both standard and isc ire verbs take regular ending ite without isc"
+       },
+       {
+        "name": "loro dormono vs loro capiscono",
+        "fact": "standard ire verbs take ono while isc verbs take iscono with hard c"
+       }
+      ]
+     },
+     {
+      "id": "present-tense-of-fare",
+      "name": "Present tense of fare",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "io faccio",
+        "fact": "I do or I make, first-person singular present of fare"
+       },
+       {
+        "name": "tu fai",
+        "fact": "you do or make, second-person singular present of fare"
+       },
+       {
+        "name": "lui/lei fa",
+        "fact": "he/she does or makes, third-person singular present of fare"
+       },
+       {
+        "name": "noi facciamo",
+        "fact": "we do or make, first-person plural present of fare with double c"
+       },
+       {
+        "name": "voi fate",
+        "fact": "you all do or make, second-person plural present of fare"
+       },
+       {
+        "name": "loro fanno",
+        "fact": "they do or make, third-person plural present of fare with double n"
+       }
+      ]
+     },
+     {
+      "id": "present-tense-of-andare-venire-uscire",
+      "name": "Present tense of andare e venire",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "io vado",
+        "fact": "I go, irregular first-person singular of andare"
+       },
+       {
+        "name": "tu vai",
+        "fact": "you go, irregular second-person singular of andare"
+       },
+       {
+        "name": "lui va",
+        "fact": "he goes, irregular third-person singular of andare"
+       },
+       {
+        "name": "loro vanno",
+        "fact": "they go, irregular third-person plural of andare"
+       },
+       {
+        "name": "io vengo",
+        "fact": "I come, irregular first-person singular of venire"
+       },
+       {
+        "name": "tu vieni",
+        "fact": "you come, irregular second-person singular of venire"
+       },
+       {
+        "name": "lui viene",
+        "fact": "he comes, irregular third-person singular of venire"
+       },
+       {
+        "name": "loro vengono",
+        "fact": "they come, irregular third-person plural of venire"
+       },
+       {
+        "name": "io esco",
+        "fact": "I go out, irregular first-person singular of uscire with hard c"
+       },
+       {
+        "name": "tu esci",
+        "fact": "you go out, irregular second-person singular of uscire with soft c"
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "Voice-record a 4-minute simulated dialogue speaking with a trusted family member or friend: state 6 activities you do every week using are, ere, and ire verbs, describe 4 movements using andare, venire, or uscire, and ask your partner 4 questions about what they do.",
+     "check": "Listen back while reading a self-written conjugation grid. Check that the verb stems and personal endings match every pronoun subject, and that third-person plural forms place stress on the antepenultimate syllable."
+    },
+    "test": {
+     "task": "Spoken dialogue of 4 minutes with a trusted partner: recount your regular weekly activities using are, ere, ire, fare, andare, venire, and uscire, and ask 4 direct questions to your partner using second-person verb forms.",
+     "pass": {
+      "countWhat": "correctly conjugated verb utterances in context",
+      "outOf": 14,
+      "needed": 12,
+      "eachWithin": "the verb root and inflectional ending match the intended grammatical subject"
+     }
+    }
+   },
+   {
+    "name": "State morning routines and personal care by the clock",
+    "topicPlan": 5,
+    "topics": [
+     {
+      "id": "telling-time",
+      "name": "Telling time",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Che ore sono?",
+        "fact": "standard spoken inquiry asking what time it is currently"
+       },
+       {
+        "name": "È l'una",
+        "fact": "singular expression used exclusively for one o'clock"
+       },
+       {
+        "name": "È mezzogiorno / È mezzanotte",
+        "fact": "singular expressions used for midday and midnight without articles"
+       },
+       {
+        "name": "Sono le otto",
+        "fact": "plural expression used for all hours from two to twelve"
+       },
+       {
+        "name": "Sono le nove e un quarto",
+        "fact": "adding e un quarto to indicate fifteen minutes past the hour"
+       },
+       {
+        "name": "Sono le dieci e mezza",
+        "fact": "adding e mezza to indicate thirty minutes past the hour"
+       },
+       {
+        "name": "Sono le undici meno venti",
+        "fact": "subtracting minutes using meno from the approaching hour"
+       }
+      ]
+     },
+     {
+      "id": "simple-prepositions-of-time",
+      "name": "Simple prepositions of time",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "alle sette",
+        "fact": "combining preposition a with plural article le to specify at what hour"
+       },
+       {
+        "name": "all'una",
+        "fact": "combining preposition a with singular article l' for at one o'clock"
+       },
+       {
+        "name": "da ... a ...",
+        "fact": "marking duration from an initial time point to a final time point"
+       },
+       {
+        "name": "di mattina / di sera",
+        "fact": "using di with broad parts of the day to indicate recurring times"
+       }
+      ]
+     },
+     {
+      "id": "reflexive-pronouns",
+      "name": "Reflexive pronouns",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "mi",
+        "fact": "myself, reflexive pronoun preceding first-person singular verbs"
+       },
+       {
+        "name": "ti",
+        "fact": "yourself, reflexive pronoun preceding second-person singular verbs"
+       },
+       {
+        "name": "si (singolare)",
+        "fact": "himself/herself, reflexive pronoun preceding third-person singular verbs"
+       },
+       {
+        "name": "ci",
+        "fact": "ourselves, reflexive pronoun preceding first-person plural verbs"
+       },
+       {
+        "name": "vi",
+        "fact": "yourselves, reflexive pronoun preceding second-person plural verbs"
+       },
+       {
+        "name": "si (plurale)",
+        "fact": "themselves, reflexive pronoun preceding third-person plural verbs"
+       },
+       {
+        "name": "svegliarsi",
+        "fact": "reflexive infinitive formed by dropping final e and appending pronoun si"
+       },
+       {
+        "name": "lavarsi",
+        "fact": "reflexive infinitive indicating the subject performs washing on oneself"
+       }
+      ]
+     },
+     {
+      "id": "present-tense-of-reflexive-verbs",
+      "name": "Present tense of reflexive verbs",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "io mi sveglio",
+        "fact": "first-person singular placing mi immediately before conjugated verb sveglio"
+       },
+       {
+        "name": "tu ti svegli",
+        "fact": "second-person singular placing ti immediately before conjugated verb svegli"
+       },
+       {
+        "name": "lui si sveglia",
+        "fact": "third-person singular placing si immediately before conjugated verb sveglia"
+       },
+       {
+        "name": "noi ci svegliamo",
+        "fact": "first-person plural placing ci immediately before conjugated verb svegliamo"
+       },
+       {
+        "name": "voi vi svegliate",
+        "fact": "second-person plural placing vi immediately before conjugated verb svegliate"
+       },
+       {
+        "name": "loro si svegliano",
+        "fact": "third-person plural placing si immediately before conjugated verb svegliano"
+       }
+      ]
+     },
+     {
+      "id": "personal-hygiene-vocabulary",
+      "name": "Personal hygiene vocabulary",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "alzarsi",
+        "fact": "to get out of bed in the morning"
+       },
+       {
+        "name": "farsi la doccia",
+        "fact": "to take a shower as part of morning hygiene"
+       },
+       {
+        "name": "lavarsi i denti",
+        "fact": "to brush one's teeth using toothbrush and toothpaste"
+       },
+       {
+        "name": "pettinarsi",
+        "fact": "to comb or brush one's hair"
+       },
+       {
+        "name": "vestirsi",
+        "fact": "to get dressed with clothing items"
+       },
+       {
+        "name": "radersi",
+        "fact": "to shave facial or body hair"
+       },
+       {
+        "name": "truccarsi",
+        "fact": "to put on cosmetic makeup"
+       },
+       {
+        "name": "lo spazzolino",
+        "fact": "the toothbrush, masculine noun used with lo"
+       },
+       {
+        "name": "il sapone",
+        "fact": "the soap, masculine noun used for washing"
+       },
+       {
+        "name": "l'asciugamano",
+        "fact": "the towel, masculine noun starting with vowel used with l'"
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "Voice-record a 5-minute simulated morning routine walkthrough alone: narrate your personal waking and grooming timeline step-by-step from 06:30 to 08:30, explicitly stating the clock time for each action using reflexive verbs, hygiene terms, and prepositions of time.",
+     "check": "Replay the audio and cross-check against an analog clock face or list of times. Ensure reflexive pronouns match the subject, prepositions combine correctly with articles (e.g., alle sette), and times use appropriate singular or plural verbs."
+    },
+    "test": {
+     "task": "Oral test recorded in one unedited take: speak for 4 minutes detailing a complete morning schedule with at least 8 hygiene steps, each anchored to a specific clock time using time prepositions and reflexive verbs.",
+     "pass": {
+      "countWhat": "timed daily routine statements",
+      "outOf": 10,
+      "needed": 8,
+      "eachWithin": "reflexive pronoun matches the verb inflection and the time preposition is grammatically accurate"
+     }
+    }
+   },
+   {
+    "name": "Describe meals and schedule daily activities with connectives",
+    "topicPlan": 5,
+    "topics": [
+     {
+      "id": "meal-and-food-vocabulary",
+      "name": "Meal and food vocabulary",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "la colazione",
+        "fact": "breakfast, the morning meal often consisting of coffee and pastries"
+       },
+       {
+        "name": "il pranzo",
+        "fact": "lunch, the midday main meal"
+       },
+       {
+        "name": "la cena",
+        "fact": "dinner, the evening meal eaten with family or friends"
+       },
+       {
+        "name": "lo spuntino",
+        "fact": "snack, a small food portion eaten between main meals"
+       },
+       {
+        "name": "il caffè",
+        "fact": "espresso coffee, central beverage in Italian daily routine"
+       },
+       {
+        "name": "il cornetto",
+        "fact": "croissant pastry traditionally eaten at breakfast"
+       },
+       {
+        "name": "il pane",
+        "fact": "bread, everyday staple carbohydrate served at lunch and dinner"
+       },
+       {
+        "name": "la pasta",
+        "fact": "pasta, common first course served hot"
+       },
+       {
+        "name": "l'acqua",
+        "fact": "water, essential beverage ordered natural or sparkling"
+       },
+       {
+        "name": "la frutta",
+        "fact": "fruit, commonly eaten at the conclusion of lunch or dinner"
+       }
+      ]
+     },
+     {
+      "id": "present-tense-of-bere",
+      "name": "Present tense of bere",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "io bevo",
+        "fact": "I drink, first-person singular present from stem bev"
+       },
+       {
+        "name": "tu bevi",
+        "fact": "you drink, second-person singular present from stem bev"
+       },
+       {
+        "name": "lui/lei beve",
+        "fact": "he/she drinks, third-person singular present from stem bev"
+       },
+       {
+        "name": "noi beviamo",
+        "fact": "we drink, first-person plural present from stem bev"
+       },
+       {
+        "name": "voi bevete",
+        "fact": "you all drink, second-person plural present from stem bev"
+       },
+       {
+        "name": "loro bevono",
+        "fact": "they drink, third-person plural present with stress on be"
+       }
+      ]
+     },
+     {
+      "id": "present-tense-of-modal-verbs",
+      "name": "Present tense of modal verbs",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "io posso, tu puoi, lui può",
+        "fact": "singular present forms of potere expressing ability or permission"
+       },
+       {
+        "name": "noi possiamo, voi potete, loro possono",
+        "fact": "plural present forms of potere expressing ability or permission"
+       },
+       {
+        "name": "io voglio, tu vuoi, lui vuole",
+        "fact": "singular present forms of volere expressing desire or intention"
+       },
+       {
+        "name": "noi vogliamo, voi volete, loro vogliono",
+        "fact": "plural present forms of volere expressing desire or intention"
+       },
+       {
+        "name": "io devo, tu devi, lui deve",
+        "fact": "singular present forms of dovere expressing obligation or necessity"
+       },
+       {
+        "name": "noi dobbiamo, voi dovete, loro devono",
+        "fact": "plural present forms of dovere expressing obligation or necessity"
+       },
+       {
+        "name": "Posso mangiare una mela?",
+        "fact": "combining conjugated modal verb directly with an unmodified infinitive verb"
+       }
+      ]
+     },
+     {
+      "id": "adverbs-of-frequency",
+      "name": "Adverbs of frequency",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "sempre",
+        "fact": "always, placed typically right after the conjugated verb"
+       },
+       {
+        "name": "spesso",
+        "fact": "often, indicating frequent recurrence of an action"
+       },
+       {
+        "name": "di solito",
+        "fact": "usually, used at the start or middle of routine sentences"
+       },
+       {
+        "name": "qualche volta",
+        "fact": "sometimes, denoting occasional actions during the week"
+       },
+       {
+        "name": "raramente",
+        "fact": "rarely, indicating low frequency of occurrence"
+       },
+       {
+        "name": "non ... mai",
+        "fact": "never, requiring non before verb and mai after verb"
+       },
+       {
+        "name": "tutti i giorni",
+        "fact": "every day, idiomatic temporal adverbial phrase"
+       },
+       {
+        "name": "ogni tanto",
+        "fact": "once in a while, describing intermittent events"
+       }
+      ]
+     },
+     {
+      "id": "time-sequencing-connectives",
+      "name": "Time sequencing connectives",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "prima",
+        "fact": "first or beforehand, introducing the initial chronological step"
+       },
+       {
+        "name": "poi",
+        "fact": "then, introducing an immediate subsequent event in narrative order"
+       },
+       {
+        "name": "dopo",
+        "fact": "afterwards or later, indicating a following action in sequence"
+       },
+       {
+        "name": "infine",
+        "fact": "finally, introducing the conclusive action of a routine"
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "Voice-record a 5-minute simulated spoken exchange with a native or fluent speaker (or language partner): detail what you eat and drink across three meals using bere, modal verbs, and adverbs of frequency, linking steps using prima, poi, dopo, and infine.",
+     "check": "Listen to the recording and confirm that modal verbs are directly followed by infinitives, bere forms match the subject pronoun, non ... mai sandwiches the verb, and chronological connectives mark each transition."
+    },
+    "test": {
+     "task": "Spoken presentation of 5 minutes describing your entire daily meal routine and habits: use food terms, conjugated forms of bere, at least two modal verbs, 4 adverbs of frequency, and all 4 sequencing connectives.",
+     "pass": {
+      "countWhat": "correctly structured sequence sentences containing food, modal, or frequency elements",
+      "outOf": 12,
+      "needed": 10,
+      "eachWithin": "modal verb is followed by an infinitive and frequency adverb is placed correctly relative to the verb"
+     }
+    }
+   },
+   {
+    "name": "Describe personal routines and simple daily situations fluently",
+    "topicPlan": 3,
+    "topics": [
+     {
+      "id": "hobby-and-leisure-vocabulary",
+      "name": "Hobby and leisure vocabulary",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "leggere un libro",
+        "fact": "to read a book during spare quiet hours"
+       },
+       {
+        "name": "ascoltare la musica",
+        "fact": "to listen to music for entertainment"
+       },
+       {
+        "name": "guardare la televisione",
+        "fact": "to watch television shows or series"
+       },
+       {
+        "name": "giocare a calcio",
+        "fact": "to play soccer with friends using preposition a"
+       },
+       {
+        "name": "fare una passeggiata",
+        "fact": "to take a relaxing walk outside"
+       },
+       {
+        "name": "fare sport",
+        "fact": "to exercise or practice athletics"
+       },
+       {
+        "name": "suonare la chitarra",
+        "fact": "to play the guitar, using suonare for musical instruments"
+       },
+       {
+        "name": "cucinare",
+        "fact": "to cook homemade meals as a pastime"
+       },
+       {
+        "name": "navigare su Internet",
+        "fact": "to browse websites online on a computer or phone"
+       }
+      ]
+     },
+     {
+      "id": "household-vocabulary",
+      "name": "Household vocabulary",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "la camera da letto",
+        "fact": "bedroom, the room where one sleeps and rests"
+       },
+       {
+        "name": "il letto",
+        "fact": "bed, piece of furniture used for resting"
+       },
+       {
+        "name": "la cucina",
+        "fact": "kitchen, the household room dedicated to food preparation"
+       },
+       {
+        "name": "il soggiorno",
+        "fact": "living room, space for relaxation and entertaining guests"
+       },
+       {
+        "name": "il bagno",
+        "fact": "bathroom, room for personal hygiene and washing"
+       },
+       {
+        "name": "pulire la casa",
+        "fact": "to clean the home using isc present conjugations"
+       },
+       {
+        "name": "riordinare la stanza",
+        "fact": "to tidy up one's room"
+       },
+       {
+        "name": "la sveglia",
+        "fact": "alarm clock, device sounding wake-up signals"
+       }
+      ]
+     },
+     {
+      "id": "reflexive-verbs-for-sleeping",
+      "name": "Reflexive verbs for sleeping",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "addormentarsi",
+        "fact": "to fall asleep, reflexive process transitioning into slumber"
+       },
+       {
+        "name": "io mi addormento alle undici",
+        "fact": "first-person singular expressing falling asleep at a specific time"
+       },
+       {
+        "name": "riposarsi",
+        "fact": "to rest oneself after work or physical exertion"
+       },
+       {
+        "name": "noi ci riposiamo sul divano",
+        "fact": "first-person plural describing taking a rest on the couch"
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "Engage in 3 consecutive 10-minute unscripted spoken conversations with an Italian speaker: narrate your full 24-hour daily life from morning awakening and hygiene to leisure, meals, household activities, and falling asleep, answering partner questions and asking about their routine.",
+     "check": "Review the recorded conversation to confirm that every daily period from morning to night is addressed, standard phonetics (vowels, double consonants, gl/gn) are preserved, and present-tense verbs match their subjects without long English pauses."
+    },
+    "test": {
+     "task": "Conduct a live, continuous 10-minute unscripted spoken conversation with an Italian native speaker describing personal routines and daily situations, responding to spontaneous questions about habits and asking questions about theirs.",
+     "pass": {
+      "countWhat": "accurate conversational turns expressing daily routine statements or questions",
+      "outOf": 20,
+      "needed": 17,
+      "eachWithin": "pronounced with accurate Italian vowel/double-consonant sounds, correct present-tense subject agreement, and without switching into English"
+     }
+    }
+   }
+  ]
+ },
+ "usd": 0.0371445
+}

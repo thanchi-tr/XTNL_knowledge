@@ -1,0 +1,103 @@
+GOAL bake a good sourdough loaf at home
+LEVEL I cook but have never baked bread
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Practical skills",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Physical handling of live dough requires practiced tactile skill.",
+ "mustDo": [
+  "Maintain a vigorous sourdough starter daily",
+  "Mix, stretch, and fold dough through bulk fermentation",
+  "Shape dough into tight rounds with surface tension",
+  "Score the loaf and bake it with controlled steam"
+ ],
+ "assumed": [
+  "Baking in a standard home kitchen oven",
+  "Using standard unbleached wheat flour and water"
+ ],
+ "finishTask": "Bake a single sourdough loaf from scratch using your own active starter.",
+ "finishPass": "5 of 6 slices across the center of the loaf; shows an open crumb structure without dense gummy patches",
+ "sizeHours": 30
+}
+TIME {"weeks":10,"verdict":"TOO_TIGHT","hoursNeeded":4}
+STAGES (1)
+S1 [30 h] bake a good sourdough loaf at home | uses none
+
+OUTLINE of stage 1's topics: Sourdough starter culture / Flour and water hydration / Dough incorporation / Gluten development / Bulk fermentation / Dough shaping / Cold retardation / Bread scoring / Oven spring and steam / Crust browning / Bread crumb evaluation
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":4,"topics":4,"methods":2} skipped 
+
+M1 [10 h, 32 cards] Build a vigorous starter and mix initial dough. | builds on nothing
+  T1 Sourdough starter culture (TERM, 1 h, 4 cards): Wild yeast colony = Symbiotic culture of wild yeasts and lactic acid bacteria. / Starter hydration ratio = Equal weights of flour and water fed daily. / Peak activity indicator = Doubles in volume and shows gas bubbles throughout. | needs none
+  T2 Flour and water hydration (METHOD, 2 h, 10 cards): Kitchen scale = Digital device used to measure ingredients in grams accurately. / Flour protein content = Unbleached bread flour contains twelve to fourteen percent protein. / Water temperature calculation = Adjust water temperature to hit desired final dough temperature. / Flour and water weighting = Measure ingredients by gram weight using a digital scale. / Hydration calculation meaning = Higher hydration creates a stickier dough and more open crumb. / Hydration measurement error = Inaccurate weighing leads to overly dry or soupy dough. | needs none
+  T3 Dough incorporation (METHOD, 1.5 h, 9 cards): Autolyse rest phase = Mix flour and water without starter and rest for one hour. / Starter incorporation technique = Dimple active starter into rested dough and pinch evenly. / Salt integration method = Sprinkle salt over dough with reserved water and dimple thoroughly. / Incorporation success sign = Dough is uniform in color without dry flour pockets. / Incorporation failure sign = Streaks of unmixed flour remain trapped inside the mass. | needs T1 Peak activity indicator
+  T4 Gluten development (METHOD, 1.5 h, 9 cards): Stretch and fold procedure = Grab underside of dough, stretch upward, and fold over top. / Interval timing schedule = Perform four sets of folds spaced thirty minutes apart. / Windowpane test execution = Stretch a small dough piece until translucent without tearing. / Gluten strength meaning = Strong gluten traps fermentation gas to support loaf height. / Gluten development failure = Dough remains slack and tears easily under tension. | needs T3 Incorporation success sign
+  PRACTICE 4 h: Mix a small batch of flour, water, and starter using gram weights and perform two stretch and fold cycles using household flour and water. CHECK: Verify the dough holds together without dry spots and feels elastic after stretching.
+  TEST: Prepare an active starter feeding schedule and mix a flour-water-starter blend with proper hydration and gluten development steps. PASS: 3 of 3 starter and dough samples; starter doubles in size and dough passes the windowpane test without tearing
+
+M2 [10 h, 38 cards] Ferment, shape, retard, and score the loaf. | builds on T4 Gluten development
+  T5 Bulk fermentation (METHOD, 1.5 h, 9 cards): Ambient temperature control = Maintain dough temperature between seventy-four and seventy-eight degrees Fahrenheit. / Fermentation progress monitoring = Observe fifty percent volume increase and domed surface top. / Jiggle test execution = Gently shake container to check if dough jiggles like jelly. / Fermentation completion meaning = Sufficient gas production creates a light and aerated dough matrix. / Over-fermentation indicator = Dough smells overly acidic and collapses when touched. | needs T4 Gluten strength meaning
+  T6 Dough shaping (METHOD, 1.5 h, 10 cards): Banneton basket = Round wicker basket used to support shaped dough during proofing. / Pre-shaping round creation = Round loose dough into a tight cylinder and rest twenty minutes. / Final shaping tension technique = Pull dough toward you across the counter to build surface tension. / Banneton placement method = Dust proofing basket with rice flour and place dough seam side up. / Shaping tightness meaning = Surface tension forces the loaf to expand upward instead of outward. / Shaping failure sign = Dough surface remains slack and loses its shape immediately. | needs T5 Fermentation completion meaning
+  T7 Cold retardation (METHOD, 1.5 h, 9 cards): Refrigerator temperature setting = Place shaped dough in basket inside refrigerator at thirty-eight degrees. / Retardation timing window = Chill dough overnight for twelve to sixteen hours. / Flavor development action = Slow yeast activity allows lactic acid bacteria to build complex sourness. / Retardation success sign = Dough is firm to the touch and holds a cold temperature core. / Retardation failure sign = Warm refrigerator allows over-expansion and slack dough structure. | needs T6 Pre-shaping round creation
+  T8 Bread scoring (METHOD, 1.5 h, 10 cards): Razor lame = Sharp razor tool used to slash raw dough before baking. / Lame blade angle setup = Hold razor blade at a thirty-degree angle to the dough surface. / Execution slash stroke = Make a single swift cut one quarter inch deep across the loaf. / Expansion vent function = Scored seam directs the explosive steam release during baking. / Scoring depth meaning = Proper depth creates a pronounced ear on the baked crust. / Scoring error indicator = Dragged blade tears the dough surface instead of cleanly slicing. | needs T7 Retardation success sign
+  PRACTICE 4 h: Shape a mock dough batch, place it in a lined bowl, refrigerate overnight, and practice scoring technique on a chilled surface using standard flour and water. CHECK: Confirm the surface tension holds the shape and the score cut creates a clean flap.
+  TEST: Execute bulk fermentation monitoring, final shaping, overnight cold retardation, and precise bread scoring on a prepared dough round. PASS: 3 of 3 shaped and scored dough units; dough holds tight surface tension and score cut is clean without tearing
+
+M3 [10 h, 28 cards] Bake, steam, and evaluate the final loaf. | builds on T8 Bread scoring
+  T9 Oven spring and steam (METHOD, 2 h, 10 cards): Cast iron Dutch oven = Covered heavy pot that traps steam to bake crusty bread. / Dutch oven preheating procedure = Heat heavy iron pot inside oven at four hundred fifty degrees. / Steam injection method = Cover hot pot with heavy lid to trap escaping internal moisture. / Lid removal timing = Remove pot lid after twenty minutes of baking to dry surface. / Oven spring meaning = Trapped steam keeps crust flexible allowing maximum vertical expansion. / Steam failure symptom = Crust sets prematurely resulting in a flat dense loaf. | needs T8 Execution slash stroke
+  T10 Crust browning (METHOD, 2 h, 9 cards): Baking temperature adjustment = Lower oven temperature to four hundred degrees after lid removal. / Maillard reaction milestone = Heat transforms surface sugars and proteins into deep brown color. / Internal temperature target = Bread center reaches two hundred ten degrees when fully baked. / Browning completion meaning = Dark mahogany crust indicates complete starch gelatinization and flavor development. / Browning failure sign = Pale crust remains soft and lacks complex caramelized flavor notes. | needs T9 Steam injection method
+  T11 Bread crumb evaluation (METHOD, 2 h, 9 cards): Cooling rest period = Cool baked loaf on wire rack for at least two hours before slicing. / Slice cross section inspection = Cut loaf directly through the center to expose internal structure. / Open crumb assessment = Inspect for irregular gas pockets surrounded by a glossy net. / Crumb quality meaning = Open crumb confirms successful fermentation and proper gluten network strength. / Gummy crumb defect = Dense patches and wet texture indicate under-baking or premature slicing. | needs T10 Browning completion meaning
+  PRACTICE 4 h: Bake a complete sourdough loaf from scratch using your active starter, utilizing a preheated Dutch oven, steaming, cooling, and slicing to inspect crumb structure, repeating three times. CHECK: Verify the loaf achieves good oven spring, dark crust color, and a set interior without wet spots.
+  TEST: Bake a single sourdough loaf from scratch using your active starter and perform a complete structural and crumb evaluation across multiple center slices. PASS: 5 of 6 slices across the center of the loaf; shows an open crumb structure without dense gummy patches
+
+CARD SPREAD 1.36
+
+CARDS for M2 (38 of 38 planned)
+  1. T5 FACT [Ambient temperature control] Q: What dough temperature range should you maintain during bulk fermentation? A: Between seventy-four and seventy-eight degrees Fahrenheit.
+  2. T5 FACT [Fermentation progress monitoring] Q: What visual signs indicate the correct progress during bulk fermentation? A: A fifty percent volume increase and a domed surface top.
+  3. T5 FACT [Jiggle test execution] Q: How do you perform the jiggle test on fermenting dough? A: Gently shake the container to check if the dough jiggles like jelly.
+  4. T5 FACT [Fermentation completion meaning] Q: What does sufficient gas production achieve in the dough matrix? A: It creates a light and aerated dough matrix.
+  5. T5 FACT [Over-fermentation indicator] Q: What happens to over-fermented dough when touched and smelled? A: It smells overly acidic and collapses when touched.
+  6. T5 WHEN Q: You want to know if your dough has produced enough gas for a light and aerated matrix without collapsing; which check should you perform? A: Execute the jiggle test by gently shaking the container to check if the dough jiggles like jelly.
+  7. T5 TRAP Q: During bulk fermentation, your dough temperature drops to sixty degrees Fahrenheit and volume increases by ten percent, so you stop fermentation. Why is this incorrect? A: The temperature is too low and volume expansion is insufficient; dough must reach seventy-four to seventy-eight degrees with a fifty percent increase.
+  8. T5 WORKED Q: Your dough is at seventy-six degrees. How do you manage and verify bulk fermentation until completion? A: Maintain temperature between seventy-four and seventy-eight degrees, watch for a fifty percent volume increase and domed top, and verify with a jelly-like jiggle shake.
+  9. T5 WORKED Q: Your fermenting dough smells sharply acidic and collapses entirely when the container is bumped. What is your immediate decision regarding this dough? A: Recognize over-fermentation due to excessive yeast activity and discard or adjust the batch because it has lost structural integrity.
+  10. T6 FACT [Banneton basket] Q: What object supports shaped dough during proofing? A: A round wicker basket used to support dough.
+  11. T6 FACT [Pre-shaping round creation] Q: How do you handle loose dough before final shaping? A: Round it into a tight cylinder and rest it for twenty minutes.
+  12. T6 FACT [Final shaping tension technique] Q: How do you build surface tension during final shaping? A: Pull the dough toward you across the counter.
+  13. T6 FACT [Banneton placement method] Q: How should you prepare and load the proofing basket? A: Dust it with rice flour and place the dough seam side up.
+  14. T6 FACT [Shaping tightness meaning] Q: Why is shaping tightness necessary for baking? A: Surface tension forces the loaf to expand upward instead of outward.
+  15. T6 FACT [Shaping failure sign] Q: What indicates a failure in the dough shaping process? A: The dough surface remains slack and loses its shape immediately.
+  16. T6 WHEN Q: You need to support your shaped loaf during proofing so it expands upward instead of outward; what item and placement do you use? A: Place the dough seam side up into a rice-flour-dusted round wicker basket.
+  17. T6 TRAP Q: You dust your proofing basket with wheat flour, shape the dough loosely without tension, and place it seam side down. What is wrong? A: Wheat flour causes sticking, lack of tension makes it expand outward, and seam side down prevents proper sealing; use rice flour, pull tight, and place seam side up.
+  18. T6 WORKED Q: You have a relaxed dough blob. How do you execute the complete shaping process into the basket? A: Round into a tight cylinder, rest twenty minutes, pull across the counter for surface tension, dust a wicker basket with rice flour, and place dough seam side up.
+  19. T6 WORKED Q: After your shaping attempt, the dough surface remains completely slack and flattens out on the counter. What is your next action? A: Regrip the dough and pull it firmly across the counter again to rebuild necessary surface tension before proofing.
+  20. T7 FACT [Refrigerator temperature setting] Q: What temperature setting should the refrigerator be at for dough retardation? A: Thirty-eight degrees Fahrenheit.
+  21. T7 FACT [Retardation timing window] Q: What is the optimal timing window for chilling shaped dough? A: Overnight for twelve to sixteen hours.
+  22. T7 FACT [Flavor development action] Q: How does slowing yeast activity affect bread flavor during chilling? A: It allows lactic acid bacteria to build complex sourness.
+  23. T7 FACT [Retardation success sign] Q: What tactile sign confirms successful cold retardation? A: The dough is firm to the touch and holds a cold temperature core.
+  24. T7 FACT [Retardation failure sign] Q: What happens to dough structure if the refrigerator is too warm? A: It allows over-expansion and creates a slack dough structure.
+  25. T7 WHEN Q: You want lactic acid bacteria to build complex sourness while slowing yeast activity overnight; what environment and duration do you use? A: Chill the shaped dough in a refrigerator set to thirty-eight degrees for twelve to sixteen hours.
+  26. T7 TRAP Q: You leave your shaped dough in a fifty-degree refrigerator for four hours to chill. Why is this incorrect? A: The temperature is too warm and the time is too short, leading to over-expansion and slack structure; use thirty-eight degrees for twelve to sixteen hours.
+  27. T7 WORKED Q: How do you execute cold retardation for a freshly shaped loaf? A: Place the basketed dough into a refrigerator maintained at thirty-eight degrees and chill it undisturbed for twelve to sixteen hours until firm.
+  28. T7 WORKED Q: You pull your dough from the refrigerator after sixteen hours and notice it is warm and overly expanded. What action should you take? A: Recognize retardation failure due to a warm refrigerator and bake immediately before structural collapse worsens.
+  29. T8 FACT [Razor lame] Q: What tool do you use to slash raw dough before baking? A: A sharp razor tool.
+  30. T8 FACT [Lame blade angle setup] Q: At what angle should you hold the cutting blade to the dough? A: At a thirty-degree angle to the dough surface.
+  31. T8 FACT [Execution slash stroke] Q: How do you execute the slash stroke across the loaf? A: Make a single swift cut one quarter inch deep across the loaf.
+  32. T8 FACT [Expansion vent function] Q: What is the purpose of the scored seam during baking? A: It directs the explosive steam release during baking.
+  33. T8 FACT [Scoring depth meaning] Q: What does proper scoring depth achieve on the finished crust? A: It creates a pronounced ear on the baked crust.
+  34. T8 FACT [Scoring error indicator] Q: What indicates an error when scoring the dough? A: The dragged blade tears the dough surface instead of cleanly slicing.
+  35. T8 WHEN Q: You need to direct the explosive steam release during baking and create a pronounced ear; what tool and action do you use? A: Make a single swift one-quarter-inch-deep cut at a thirty-degree angle using a sharp razor blade.
+  36. T8 TRAP Q: You hold your blade perpendicular to the dough and press slowly, resulting in a ragged tear. Why is this incorrect? A: The blade angle must be thirty degrees and the cut must be a swift, clean stroke one quarter inch deep to avoid tearing.
+  37. T8 WORKED Q: How do you prepare your blade and score a raw loaf for baking? A: Hold a sharp razor lame at a thirty-degree angle and make a swift, one-quarter-inch-deep cut across the loaf to direct steam and form an ear.
+  38. T8 WORKED Q: Your blade drags and catches on the sticky raw dough, tearing the surface. What should you change? A: Use a sharper razor tool and execute a single swift stroke instead of a slow push to ensure a clean slice.
+
+WHAT CODE CHANGED
+size: Hours rounded from 25 to 30.
+links: Flour and water hydration: "Kitchen scale" is used and was taught nowhere, so this topic now teaches it first.
+links: Dough shaping: "Banneton basket" is used and was taught nowhere, so this topic now teaches it first.
+links: Bread scoring: "Razor lame" is used and was taught nowhere, so this topic now teaches it first.
+links: Oven spring and steam: "Cast iron Dutch oven" is used and was taught nowhere, so this topic now teaches it first.
+cards seed 11 refused: T6: the answer only repeats the question or the item's name (A banneton basket.); T6: the answer only repeats the question or the item's name (Pre-shaping round creation.); T6: the answer only repeats the question or the item's name (Final shaping tension technique.); T6: the answer only repeats the question or the item's name (Banneton placement method.); T8: the answer only repeats the question or the item's name (A razor lame.)

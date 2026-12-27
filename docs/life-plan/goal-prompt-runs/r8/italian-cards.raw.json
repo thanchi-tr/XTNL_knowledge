@@ -1,0 +1,197 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "What is the infinitive ending for regular second conjugation Italian verbs?",
+          "a": "ere"
+        },
+        {
+          "q": "How do you conjugate a regular second conjugation verb for I?",
+          "a": "o"
+        },
+        {
+          "q": "How do you conjugate a regular second conjugation verb for you singular informal?",
+          "a": "i"
+        },
+        {
+          "q": "How do you conjugate a regular second conjugation verb for he or she?",
+          "a": "e"
+        },
+        {
+          "q": "How do you conjugate a regular second conjugation verb for we?",
+          "a": "iamo"
+        },
+        {
+          "q": "How do you conjugate a regular second conjugation verb for you plural?",
+          "a": "ete"
+        },
+        {
+          "q": "How do you conjugate a regular second conjugation verb for they?",
+          "a": "ono"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why do regular second conjugation verb endings matter when describing family and professions?",
+          "a": "They allow you to state actions such as reading or writing about your daily life."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "How do you say please in Italian?",
+          "a": "Per favore"
+        },
+        {
+          "q": "How do you say thank you in Italian?",
+          "a": "Grazie [GRA-tsyeh]"
+        },
+        {
+          "q": "How do you say you are welcome in Italian?",
+          "a": "Prego"
+        },
+        {
+          "q": "How do you say excuse me informally in Italian?",
+          "a": "Scusa [SKOO-za]"
+        },
+        {
+          "q": "How do you say excuse me formally in Italian?",
+          "a": "Scusi [SKOO-zee]"
+        },
+        {
+          "q": "How do you say I am sorry in Italian?",
+          "a": "Mi dispiace [mee dees-PYAH-cheh]"
+        },
+        {
+          "q": "How do you say pardon me or permission when passing by in Italian?",
+          "a": "Permesso [per-MEH-so]"
+        },
+        {
+          "q": "How do you say enjoy your meal in Italian?",
+          "a": "Buon appetito [bwon ap-peh-TEE-toh]"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "How do you say student in Italian?",
+          "a": "Studente [stoo-DEN-teh]"
+        },
+        {
+          "q": "How do you say teacher in Italian?",
+          "a": "Insegnante [een-sen-YAHN-teh]"
+        },
+        {
+          "q": "How do you say doctor in Italian?",
+          "a": "Medico [MEH-dee-koh]"
+        },
+        {
+          "q": "How do you say lawyer in Italian?",
+          "a": "Avvocato [av-voh-KAH-toh]"
+        },
+        {
+          "q": "How do you say engineer in Italian?",
+          "a": "Ingegnere [een-gnyeh-NEH-reh]"
+        },
+        {
+          "q": "How do you say cook in Italian?",
+          "a": "Cuoco [KWOH-koh]"
+        },
+        {
+          "q": "How do you say artist in Italian?",
+          "a": "Artista [ar-TEES-tah]"
+        },
+        {
+          "q": "How do you say merchant or shopkeeper in Italian?",
+          "a": "Commerciante [kom-mer-CHAHN-teh]"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "How do you say mother in Italian?",
+          "a": "Madre [MAH-dreh]"
+        },
+        {
+          "q": "How do you say father in Italian?",
+          "a": "Padre [PAH-dreh]"
+        },
+        {
+          "q": "How do you say brother in Italian?",
+          "a": "Fratello [fra-TEH-loh]"
+        },
+        {
+          "q": "How do you say sister in Italian?",
+          "a": "Sorella [so-REH-lah]"
+        },
+        {
+          "q": "How do you say son in Italian?",
+          "a": "Figlio [FEEL-yoh]"
+        },
+        {
+          "q": "How do you say daughter in Italian?",
+          "a": "Figlia [FEEL-yah]"
+        },
+        {
+          "q": "How do you say husband in Italian?",
+          "a": "Marito [mah-REE-toh]"
+        },
+        {
+          "q": "How do you say wife in Italian?",
+          "a": "Moglie [MO-lyeh]"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "How do you signal a lack of understanding in Italian?",
+          "a": "Non capisco [non kah-PEES-koh]"
+        },
+        {
+          "q": "How do you ask for repetition in Italian?",
+          "a": "Puoi ripetere [pwoy ree-PEH-teh-reh]"
+        },
+        {
+          "q": "How do you request slower speech in Italian?",
+          "a": "Piu piano [pyoo PYAH-noh]"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "You did not understand what someone said. What do you state?",
+          "a": "Non capisco"
+        },
+        {
+          "kind": "SAY",
+          "q": "You need the speaker to talk with less speed. What do you request?",
+          "a": "Piu piano"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the phrase to ask for repetition: Puoi _____, per favore?",
+          "a": "ripetere"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the phrase to signal lack of understanding: Non _____.",
+          "a": "capisco"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "parts": [
+    "Italian phonology and orthography",
+    "Present indicative verb morphology",
+    "Noun gender and pluralization",
+    "Definite and indefinite articles",
+    "Direct and indirect object pronouns",
+    "Passato prossimo and auxiliary selection",
+    "Imperfect indicative and aspectual contrast",
+    "Futuro semplice and intention framing",
+    "Interrogative and negative syntax",
+    "Conversational listening comprehension",
+    "Turn-taking and interaction management",
+    "Lexicon of daily life and travel"
+  ],
+  "foundations": [
+    "Italian phonetic spelling rules",
+    "Grammatical gender system",
+    "Verb conjugation inflectional patterns",
+    "Subject pronoun omission principles"
+  ],
+  "stages": [
+    {
+      "name": "Pronounce words accurately and express routine daily actions using present tense indicative forms",
+      "teaches": [
+        "Italian phonetic spelling rules",
+        "Grammatical gender system",
+        "Verb conjugation inflectional patterns",
+        "Definite and indefinite articles",
+        "Present indicative verb morphology",
+        "Lexicon of daily life and travel"
+      ],
+      "reaches": [1],
+      "uses": []
+    },
+    {
+      "name": "Frame everyday inquiries, polite transactions, and personal profiles using basic syntax and pronouns",
+      "teaches": [
+        "Subject pronoun omission principles",
+        "Interrogative and negative syntax",
+        "Modal verbs and polite requests",
+        "Prepositions and spatial descriptions",
+        "Direct and indirect object pronouns"
+      ],
+      "reaches": [3],
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Standard pronunciation and basic present tense vocabulary for routines and personal details"
+        }
+      ]
+    },
+    {
+      "name": "Narrate personal events and habitual past experiences by distinguishing passato prossimo from imperfetto",
+      "teaches": [
+        "Passato prossimo and auxiliary selection",
+        "Past participle irregular forms",
+        "Imperfect indicative and aspectual contrast",
+        "Time markers and sequential connectors",
+        "Reflexive verbs in past tenses"
+      ],
+      "reaches": [2],
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Auxiliary verb conjugations of essere and avere in the present indicative"
+        },
+        {
+          "stage": 2,
+          "what": "Pronoun placement rules and foundational sentence construction patterns"
+        }
+      ]
+    },
+    {
+      "name": "Sustain a dynamic fifteen-minute unscripted conversation by tracking natural speech and managing discourse",
+      "teaches": [
+        "Conversational listening comprehension",
+        "Futuro semplice and intention framing",
+        "Turn-taking and interaction management",
+        "Clarification requests and circumlocution strategies",
+        "Spoken discourse markers and fillers"
+      ],
+      "reaches": [4, 5],
+      "uses": [
+        {
+          "stage": 2,
+          "what": "Question formulation and interactive social dialogue structures"
+        },
+        {
+          "stage": 3,
+          "what": "Narrative fluency across past narrative tenses and chronological sequencing"
+        }
+      ]
+    }
+  ]
+}

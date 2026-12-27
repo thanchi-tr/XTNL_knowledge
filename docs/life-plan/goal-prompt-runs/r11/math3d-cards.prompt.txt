@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: master 3d math for making games
+What I already know: High school algebra, rusty. I can write simple code.
+Assumed: Using standard cartesian coordinate systems common in game engines / Using a basic programming language like python or javascript for math scripts
+Milestone: Position cameras and calculate lighting effects using dot products.
+Its test: Calculate lighting intensity and camera vectors for three surface points. Pass: 3 of 3 lighting calculations; within 0.05 of target intensity value
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T11 Dot product (METHOD): 1. Component multiplication = Multiply matching vector components together and sum the results. | 2. Scalar angle result = Produces a single number representing the alignment of two vectors. | 3. Orthogonal zero result = Yields zero when the two input vectors are perfectly perpendicular.
+T12 Diffuse lighting (METHOD): 1. Light alignment check = Calculate the dot product between the surface normal and light direction vector. | 2. Brightness calculation = Clamps the dot product result between zero and one for intensity. | 3. Total darkness result = Occurs when the surface faces directly away from the light source. | 4. Unnormalized vector fault = Produces erratic brightness values when input vectors lack unit length.
+T13 Camera vector (METHOD): 1. View direction setup = Subtract camera position from target position to find view direction. | 2. Vector normalization = Divide vector components by its magnitude to ensure unit length. | 3. Zero distance fault = Division by zero occurs when camera and target share identical coordinates.
+T14 Bounding boxes (TERM): 1. Min max bounds = Defined by the lowest and highest x, y, and z coordinate values. | 2. Axis alignment = Box edges remain parallel to the standard coordinate axes. | 3. Spatial enclosure = Encloses the entire irregular object within a simple rectangular prism.
+T15 Bounding spheres (TERM): 1. Center point = Calculated as the average of all extreme object vertices. | 2. Radius distance = Distance from the center point to the furthest vertex. | 3. Rotation invariance = Maintains identical collision bounds regardless of object rotation.
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content, not the name: the figure, the formula in words, the position, the cause, or what right and wrong look or sound like. An answer whose words are already in the question is worthless (Q: How is volume adjusted? A: By adjusting volume). The answer may be the item's name when the question describes the thing without naming it. Use the ordinary words an expert uses, never a paraphrase to avoid them. For a step, put me in the situation with its figures and ask what I do or get (Pre-tax income is 80 and tax 20: what is net income?), never which step is first, next or last. If a fact is wrong, write the card with the right one. Two cards never have the same answer.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a concrete case with something I want, that never names the method or its words: An enemy stands somewhere near a guard; can the guard see it? The answer names the method and the clue that points to it), one TRAP (a short piece of work with one mistake in it that every expert calls a mistake, not a matter of style; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never a question answered yes or no (Is this correct? Should I?), never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.

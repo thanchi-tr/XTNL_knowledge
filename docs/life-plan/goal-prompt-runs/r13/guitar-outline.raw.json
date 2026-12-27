@@ -1,0 +1,62 @@
+{
+  "steps": [
+    {"step": "Inspect guitar tuning using a chromatic electronic clip-on tuner, adjusting peg tension string by string to standard pitch", "uses": ["Standard guitar tuning note names", "Peg turning direction", "Chromatic tuner display interpretation"]},
+    {"step": "Scan the lead sheet to identify the time signature, tempo marking, and section structure", "uses": ["Lead sheet layout", "Time signature notation", "BPM tempo markings"]},
+    {"step": "Identify all chord symbols written above the lyrics or measures across the song", "uses": ["Lead sheet chord symbols", "Root note naming"]},
+    {"step": "Form the new open minor chords appearing in the chart to ensure clean finger placement", "uses": ["E minor chord shape", "A minor chord shape", "D minor chord shape", "Fingertip fret placement"]},
+    {"step": "Form the dominant seventh chords required by the progression", "uses": ["E dominant seventh chord shape", "A dominant seventh chord shape", "D dominant seventh chord shape", "G dominant seventh chord shape", "C dominant seventh chord shape"]},
+    {"step": "Map shared anchor fingers and pivot points between successive chord changes", "uses": ["Pivot fingers", "Fret-hand economy of motion"]},
+    {"step": "Set a metronome to the target tempo and establish the subdivision feel", "uses": ["Metronome operation", "Quarter-note pulse", "Eighth-note pulse"]},
+    {"step": "Hold the flatpick and execute a continuous down-up strumming stroke without fretting", "uses": ["Flatpick grip", "Pendulum strumming motion", "Wrist relaxation"]},
+    {"step": "Execute the specified down-up rhythmic strumming pattern aligned with the meter", "uses": ["Down-up strumming patterns", "Tied strumming rhythms", "Subdivision counting"]},
+    {"step": "Apply thumb and finger edge muting to eliminate unwanted open bass strings during chords", "uses": ["Fret-hand bass string muting", "Target string selection"]},
+    {"step": "Play the entire progression continuously along with the metronome while reading the chart", "uses": ["On-beat chord anticipation", "Lead sheet sight-reading", "Continuous rhythmic recovery"]}
+  ],
+  "topics": [
+    "Standard guitar tuning",
+    "Chromatic clip-on tuning",
+    "Flatpick grip",
+    "Fingertip fret placement",
+    "E minor chord",
+    "A minor chord",
+    "D minor chord",
+    "Dominant seventh chord shapes",
+    "Fret-hand bass string muting",
+    "Pivot fingers",
+    "Fret-hand economy of motion",
+    "Pendulum strumming motion",
+    "Quarter-note pulse",
+    "Eighth-note pulse",
+    "Down-up strumming patterns",
+    "Tied strumming rhythms",
+    "Time signature notation",
+    "Subdivision counting",
+    "Metronome operation",
+    "Lead sheet chord symbols",
+    "Lead sheet sight-reading",
+    "On-beat chord anticipation",
+    "Continuous rhythmic recovery"
+  ],
+  "covers": [
+    {
+      "ability": "Tune the guitar accurately using an electronic tuner or reference pitch",
+      "topics": [0, 1],
+      "missing": "none"
+    },
+    {
+      "ability": "Form and transition smoothly between basic open major, minor, and seventh chords",
+      "topics": [3, 4, 5, 6, 7, 8, 9, 10],
+      "missing": "none"
+    },
+    {
+      "ability": "Maintain consistent strumming patterns in common time signatures while keeping steady tempo",
+      "topics": [2, 11, 12, 13, 14, 15, 16, 17, 18],
+      "missing": "none"
+    },
+    {
+      "ability": "Play rhythmic open chord progressions in steady meter from standard lead sheets",
+      "topics": [19, 20, 21, 22],
+      "missing": "none"
+    }
+  ]
+}

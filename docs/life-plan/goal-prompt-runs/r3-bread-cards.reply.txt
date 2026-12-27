@@ -1,0 +1,47 @@
+CARDS M2
+T8.1; FACT; Enzyme activation; Q: What process breaks down starches into fermentable sugars during autolyse?; A: Enzymatic hydrolysis
+T8.2; FACT; Hydration without salt; Q: What condition allows flour proteins to absorb water efficiently during autolyse?; A: Absence of salt
+T8.3; FACT; Gluten network initiation; Q: What structural development begins spontaneously during the autolyse rest period?; A: Gluten strand formation
+T8.4; FACT; Dough extensibility; Q: What physical property improves as dough rests during the autolyse phase?; A: Stretchability without tearing
+T8.5; FACT; Rest period; Q: How is the initial resting duration defined before salt addition in bread making?; A: Autolyse
+T8.6; FACT; Temperature management; Q: What parameter must be controlled during autolyse to regulate fermentation speed?; A: Dough temperature
+T8.7; WHY; EXTRA; Q: Why is salt withheld during the autolyse phase of mixing?; A: To maximize water absorption and gluten development
+T9.1; FACT; Tightening effect; Q: What physical change does salt impart to the gluten structure upon addition?; A: Increased elasticity and strength
+T9.2; FACT; Flavor enhancement; Q: What sensory attribute does salt primarily improve in a sourdough loaf?; A: Savory depth
+T9.3; FACT; Fermentation slowing; Q: How does salt regulate yeast activity and gas production?; A: By slowing down yeast metabolism
+T9.4; FACT; Water binding; Q: What capacity of the dough does salt improve regarding moisture retention?; A: Osmotic water holding
+T9.5; FACT; Dissolution method; Q: How should salt be incorporated into the dough for even distribution?; A: Dissolved in a small amount of water
+T9.6; FACT; Timing of addition; Q: At what point in the mixing process is salt typically added?; A: After the autolyse period
+T9.7; WHY; EXTRA; Q: Why does salt strengthen the gluten network in bread dough?; A: By shielding ionic repulsions between protein molecules
+T10.1; FACT; Lag phase; Q: What initial stage of bulk fermentation involves yeast adaptation to the environment?; A: Lag phase
+T10.2; FACT; Exponential growth; Q: What bulk fermentation phase follows the lag phase with rapid yeast multiplication?; A: Exponential growth
+T10.3; FACT; Gas production; Q: What primary metabolic output of yeast inflates the dough bubbles?; A: Carbon dioxide
+T10.4; FACT; Volume increase; Q: What observable metric indicates the progress of bulk fermentation?; A: Percentage expansion
+T10.5; FACT; Dome formation; Q: What top surface shape indicates healthy gas retention in fermenting dough?; A: Convex dome
+T10.6; FACT; Temperature tracking; Q: What environmental factor must be monitored to predict bulk fermentation duration?; A: Ambient and dough temperature
+T10.7; WHEN; EXTRA; Q: When is bulk fermentation considered complete based on volume and feel?; A: At thirty to fifty percent expansion with a domed top
+T11.1; SET; Bowl scraping; Q: What action gathers dough from the container walls during folds?; A: Bowl scraping
+T11.2; SET; Edge grasping; Q: What movement lifts the dough perimeter during a strength set?; A: Edge grasping
+T11.3; SET; Upward pulling; Q: What vertical motion introduces tension into the dough during folds?; A: Upward pulling
+T11.4; SET; Folding over; Q: What action deposits the stretched dough onto its center?; A: Folding over
+T11.5; SET; Seam alignment; Q: How should folds be oriented across successive sets for uniform strength?; A: Rotated around the bowl
+T11.6; SET; Resting interval; Q: What period between stretch and fold sets allows gluten relaxation?; A: Resting interval
+T12.1; FACT; Measuring water temperature; Q: What calculation determines the target water temperature for a given flour warmth?; A: Desired dough temperature formula
+T12.2; FACT; Mixing flour and water; Q: What step combines flour and water before the autolyse rest?; A: Initial incorporation
+T12.3; FACT; Performing autolyse; Q: What action allows flour and water to rest without salt?; A: Autolyse execution
+T12.4; FACT; Adding salt and water; Q: What action incorporates the reserved water and salt after autolyse?; A: Salt integration
+T12.5; FACT; Executing stretch and fold sets; Q: What physical manipulation builds dough strength at regular intervals?; A: Stretch and fold
+T12.6; FACT; Testing bulk readiness; Q: What checks confirm the end of bulk fermentation?; A: Volume and dome assessment
+T12.7; WHEN; EXTRA; Q: When should stretch and fold sets be performed during bulk fermentation?; A: Every thirty minutes during early fermentation
+T12.8; TRAP; EXTRA; Q: What goes wrong if stretch and fold sets are applied too aggressively late in bulk fermentation?; A: Degassing the dough and tearing the gluten network
+T12.9; WORKED; EXTRA; Q: How do you calculate total hydration for a recipe with five hundred grams of flour and three hundred seventy five grams of water?; A: Divide water weight by flour weight then multiply by one hundred to get seventy five percent
+T12.10; WORKED; EXTRA; Q: What does checking bulk readiness by volume show about yeast activity?; A: Reaching thirty to fifty percent expansion shows sufficient carbon dioxide production for shaping
+T13.1; FACT; Bench rest; Q: What short rest on the counter relaxes dough before final shaping?; A: Bench rest
+T13.2; FACT; Surface tension; Q: What taut outer layer must be created during dough shaping?; A: Surface tension
+T13.3; FACT; Round creation; Q: What preliminary geometric shape is formed before final shaping?; A: Boule
+T13.4; FACT; Seam sealing; Q: What bottom closure prevents the dough from unravelling during proofing?; A: Seam sealing
+T13.5; FACT; Flour dusting; Q: What powder prevents dough from sticking to hands and counters during shaping?; A: Rice flour or wheat flour
+T13.6; FACT; Banneton prep; Q: How should a proofing basket be treated to prevent sticking?; A: Dusted with rice flour
+T13.7; WHY; EXTRA; Q: Why is a bench rest necessary between pre shaping and final shaping?; A: To relax the gluten and make final shaping easier
+FEWER: none
+SHORT: none

@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Business and career",
+  "family": "PERFORM",
+  "executionWhy": "Physical vocal delivery and anxiety control require live rehearsed performance.",
+  "execution": true,
+  "mustDo": [
+    "Structure a ten-minute talk using an opening hook, three key points, and a clear call to action",
+    "Design concise speaking notes and slide prompts that prevent reading directly from a script",
+    "Regulate physical anxiety symptoms through paced breathing, grounded posture, and deliberate pacing",
+    "Rehearse vocal projection, strategic pauses, and audience eye contact through recorded runs",
+    "Field unexpected follow-up questions calmly without losing composure"
+  ],
+  "assumed": [
+    "The talk is delivered in English in a standard corporate or team setting",
+    "The topic is a project update or proposal related to your current role",
+    "Practice involves recording yourself and presenting to a trusted colleague or small group first"
+  ],
+  "finishTask": "Deliver a continuous 10-minute work presentation to an audience of three or more colleagues, followed by a short question segment, without reading word-for-word from notes.",
+  "finishPass": {
+    "countWhat": "presentation elements delivered successfully (stays between 9 and 11 minutes; maintains eye contact instead of reading verbatim; maintains steady vocal pace without freeze or panic; answers at least one question clearly)",
+    "outOf": 4,
+    "needed": 4,
+    "eachWithin": "conforming fully to the specified standard during the live session"
+  },
+  "sizeHours": 35
+}

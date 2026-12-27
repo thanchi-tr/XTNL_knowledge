@@ -1,0 +1,89 @@
+GOAL give a confident 10 minute talk at work
+LEVEL I avoid speaking in meetings
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Business and career",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Physical vocal delivery and anxiety control require live rehearsed performance.",
+ "mustDo": [
+  "Structure a ten-minute talk using an opening hook, three key points, and a clear call to action",
+  "Design concise speaking notes and slide prompts that prevent reading directly from a script",
+  "Regulate physical anxiety symptoms through paced breathing, grounded posture, and deliberate pacing",
+  "Rehearse vocal projection, strategic pauses, and audience eye contact through recorded runs",
+  "Field unexpected follow-up questions calmly without losing composure"
+ ],
+ "assumed": [
+  "The talk is delivered in English in a standard corporate or team setting",
+  "The topic is a project update or proposal related to your current role",
+  "Practice involves recording yourself and presenting to a trusted colleague or small group first"
+ ],
+ "finishTask": "Deliver a continuous 10-minute work presentation to an audience of three or more colleagues, followed by a short question segment, without reading word-for-word from notes.",
+ "finishPass": "4 of 4 presentation elements delivered successfully (stays between 9 and 11 minutes; maintains eye contact instead of reading verbatim; maintains steady vocal pace; conforming fully to the specified standard during the live session",
+ "sizeHours": 30
+}
+TIME {"weeks":15,"verdict":"TOO_TIGHT","hoursNeeded":3}
+STAGES (1)
+S1 [30 h] give a confident 10 minute talk at work | uses none
+
+OUTLINE of stage 1's topics: Diaphragmatic breathing / Grounded posture / Pacing / Strategic pause / Speech structuring / Speaking notes / Eye contact / Bridging
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":6,"topics":3,"methods":1} skipped 
+
+M1 [10 h, 25 cards] Regulate physical tension and pace during vocal practice | builds on nothing
+  T1 Diaphragmatic breathing (METHOD, 1.5 h, 9 cards): Belly expansion placement = Abdomen moves outward while chest and shoulders remain level during inhalation. / Four-second inhalation count = Inhale through the nose steadily for exactly four seconds. / Six-second exhalation count = Exhale through pursed lips steadily for exactly six seconds. / Tension release techniques = Drop shoulders downward and unclench jaw during the exhalation phase. / High chest breathing fault = Shoulders rising vertically indicates shallow non-diaphragmatic breathing. | needs none
+  T2 Grounded posture (METHOD, 1.5 h, 8 cards): Grounding stance = Feet placed parallel directly below hips with weight distributed evenly. / Knee micro-bend = Keep knees soft and unlocked to prevent blood pooling and fainting. / Vocal projection alignment = Chin parallel to floor aligns larynx for full acoustic volume. / Weight-shifting sway fault = Rocking side-to-side indicates ungrounded foot placement. | needs T1 Tension release techniques
+  T3 Pacing (METHOD, 1 h, 8 cards): Pacing regulation = Speak between 130 and 150 words per minute for clear comprehension. / Stopwatch monitoring = Check elapsed seconds against paragraph target word counts during run-throughs. / Verbal filler elimination = Remain fully silent instead of vocalizing sounds like um or ah. / Rapid-fire acceleration fault = Exceeding 160 words per minute signals rushed delivery under stress. | needs T1 Six-second exhalation count; T2 Vocal projection alignment
+  PRACTICE 6 h: Stand alone and record a 3-minute spoken passage 5 times using a phone camera and stopwatch while pacing breath and speech. CHECK: Verify on video playback that shoulders never rise on inhales, feet remain planted without swaying, and word rate measures between 130 and 150 words per minute.
+  TEST: Deliver a continuous 5-minute spoken passage alone on video without shifting feet or using vocal fillers. PASS: 4 of 5 one-minute spoken intervals delivered within 130 to 150 words per minute without fillers or swaying; within 130 to 150 words per minute with 0 filler sounds
+
+M2 [10 h, 29 cards] Structure content and deliver from prompt notes | builds on T3 Pacing, T2 Grounded posture
+  T4 Strategic pause (METHOD, 1.5 h, 8 cards): Strategic pausing duration = Hold silent pauses for 2 to 3 seconds before key points. / Mid-speech time recovery = Extend or trim planned pauses to realign with cumulative time targets. / Section pacing adjustment = Expand next main section examples when running ahead of stopwatch marks. / Rushed transition fault = Speaking instantly across topic boundaries without a pause blurs distinct concepts. | needs T3 Verbal filler elimination; T3 Stopwatch monitoring
+  T5 Speech structuring (METHOD, 1.5 h, 11 cards): Audience analysis = Determine audience technical depth and decision-making role before writing. / Core message definition = Draft a single sentence that captures the central takeaway of the talk. / Scoping limits for time constraints = Select no more than three subtopics for a ten-minute total allocation. / Hook construction = Open with an observation, provocative question, or metric within 30 seconds. / Three-act structure = Split speech into introduction, three supporting arguments, and a synthesis conclusion. / Time-budgeting per section = Allocate 1 minute to intro, 8 minutes to body, 1 minute to close. / Call to action framing = State one specific next step required from the listeners at conclusion. | needs T3 Stopwatch monitoring
+  T6 Speaking notes (METHOD, 1 h, 10 cards): Script-to-prompt reduction = Condense full narrative sentences down to three or four trigger keywords. / Bullet-point shorthand = Limit each card line to five words maximum to prevent reading. / Visual hierarchy on index cards = Underline main headings and highlight numerical metrics with color. / Visual signaling = Draw forward slashes to mark planned 2-second silent pause locations. / Slide text minimalism = Display fewer than six words per visual slide to avoid audience reading. / Off-screen orientation = Face body toward listeners rather than turning toward display slides. | needs T4 Strategic pausing duration; T5 Core message definition; T5 Three-act structure; T2 Grounding stance
+  PRACTICE 6 h: Deliver an 8-minute structured project talk to one trusted colleague 4 times using only keyword index cards and slides. CHECK: Verify that your partner confirms you never read continuous sentences from cards or turned toward the slide screen, and elapsed time finished between 7 and 9 minutes.
+  TEST: Deliver an 8-minute structured talk to one trusted colleague using only prompt cards. PASS: 4 of 5 talk sections completed within their planned time limit using prompt cues without verbatim reading; within 15 seconds of the planned section budget
+
+M3 [10 h, 17 cards] Deliver a continuous ten-minute talk and field questions | builds on T2 Grounded posture, T6 Speaking notes, T1 Diaphragmatic breathing, T3 Pacing, T5 Speech structuring
+  T7 Eye contact (METHOD, 2 h, 8 cards): Room scanning pattern = Rotate gaze across left, center, and right audience zones systematically. / Direct eye contact duration = Hold visual gaze with one individual person for 3 to 5 seconds. / Video self-critique = Inspect recorded rehearsals to tally seconds spent looking down versus at listeners. / Ceiling glancing fault = Looking upward while recalling points reveals visible nervousness to listeners. | needs T2 Vocal projection alignment; T6 Off-screen orientation; T6 Bullet-point shorthand
+  T8 Bridging (METHOD, 2 h, 9 cards): Active listening = Nod and remain fully silent until questioner completely finishes their sentence. / Reframing techniques = Paraphrase the question into an operational theme before answering. / Bridging statements = Use pivot phrases like the core issue here to guide back to message. / Answering unknown questions = Acknowledge missing information directly and specify an exact follow-up date. / Defensive arguing fault = Interrupting or contradicting the questioner damages credibility and composure. | needs T1 Tension release techniques; T3 Verbal filler elimination; T5 Core message definition; T7 Direct eye contact duration
+  PRACTICE 6 h: Deliver the full 10-minute work presentation followed by a 3-minute Q and A to an audience of three colleagues 3 times. CHECK: Confirm using a stopwatch that speech finishes between 9 and 11 minutes, video shows sustained 3 to 5 second eye contact across all three colleagues, and each question begins with a pause and reframe or bridge.
+  TEST: Deliver a continuous 10-minute work presentation to an audience of three colleagues, followed by a short question segment, without reading word-for-word from notes. PASS: 4 of 4 presentation elements delivered successfully; conforming fully to the specified standard during the live session
+
+CARD SPREAD 1.71
+
+CARDS for M2 (29 of 29 planned)
+  1. T4 FACT [Strategic pausing duration] {Key point pause} Q: How long should you hold silence immediately before delivering a key point? A: Two to three seconds.
+  2. T4 FACT [Mid-speech time recovery] {Mid-speech time recovery} Q: Your cumulative timer shows you are running 20 seconds behind schedule mid-talk: how do you use silence to recover? A: Trim or shorten your planned pauses until you realign with your targets.
+  3. T4 FACT [Section pacing adjustment] {Section pacing adjustment} Q: Your stopwatch shows you have 40 extra seconds remaining before the next milestone: how do you adjust the upcoming section? A: Add detailed examples to the upcoming main points.
+  4. T4 FACT [Rushed transition fault] {Rushed transition fix} Q: A speaker finishes one topic and instantly begins the next; listeners confuse the arguments. What went wrong and how is it fixed? A: Speaking across topic boundaries without a pause blurs concepts. Fix it by inserting silent pauses at transitions.
+  5. T4 WHEN {Restoring listener focus} Q: You are presenting financial results and notice audience attention flagging just before revealing the core budget deficit figure. What do you do? A: Stop speaking completely for two to three seconds before stating the deficit figure to regain focus.
+  6. T4 TRAP {Boundary transition error} Q: A speaker finishes section one and immediately says, 'Now moving on to system costs...' without stopping. What is wrong, and what is the fix? A: The speaker talked across the topic boundary without pausing, blurring the distinction between sections. The fix is inserting a silent pause of two to three seconds before announcing the new topic.
+  7. T4 WORKED {Section three adjustment} Q: You have a 6-minute body split into three 2-minute sections. At section one end, your stopwatch reads 2:20. At section two end, it reads 4:30. How do you adjust pauses and content in section three to finish at 6:00? A: You are 30 seconds behind cumulative budget (4:30 versus 4:00 planned). In section three, trim all planned silent pauses to minimal lengths and skip supplementary examples to complete the section within 1 minute 30 seconds, hitting the 6:00 mark.
+  8. T4 WORKED {Surplus pace correction} Q: At minute 4 of an 8-minute talk, your stopwatch reads 3:20. You have two sections left, each budgeted for 2 minutes. How do you pace section three to realign with the 6:00 target? A: You are 40 seconds ahead of schedule. Expand section three by introducing an extra supporting example and extending planned silent pauses before key points to consume the surplus 40 seconds, completing section three at exactly 6:00.
+  9. T5 FACT [Audience analysis] {Audience traits check} Q: What two audience traits must you verify before drafting content? A: Their technical depth and their decision-making authority.
+  10. T5 FACT [Core message definition] {Core message length} Q: What is the length and role of a core message statement? A: A single sentence that captures the central takeaway of the entire presentation.
+  11. T5 FACT [Scoping limits for time constraints] {Ten minute scoping} Q: What is the maximum number of subtopics allowed in a 10-minute presentation? A: Three subtopics.
+  12. T5 FACT [Hook construction] {Opening hook window} Q: Within what initial timeframe must you deliver an opening hook, such as a metric or question? A: Within the first thirty seconds.
+  13. T5 FACT [Three-act structure] {Three act division} Q: How is content divided across a three-act speech structure? A: An introduction, three supporting arguments, and a synthesis conclusion.
+  14. T5 FACT [Time-budgeting per section] {Ten minute allocation} Q: How many minutes are allocated to introduction, body, and conclusion in a ten-minute budget? A: One minute for introduction, eight minutes for body, and one minute for conclusion.
+  15. T5 FACT [Call to action framing] {Call to action} Q: What must you state in the final call to action of a talk? A: One specific next step required from the listeners.
+  16. T5 WHEN {Excess material scoping} Q: You have compiled eight separate technical project updates for a brief team sync and need an executive presentation format. What do you do? A: Select the three highest-priority updates to form the body and synthesize the rest under a single core message sentence.
+  17. T5 TRAP {Talk structure trap} Q: An engineer plans a 10-minute briefing: 2 minutes for the hook and team history, 4 minutes for five feature updates, and 4 minutes to debate solutions. What is wrong, and what is the fix? A: The talk exceeds the three-subtopic limit and misallocates time. Fix by reducing to three subtopics, cutting the intro to 1 minute, dedicating 8 minutes to the body, and setting a 1-minute close.
+  18. T5 WORKED {Cloud migration plan} Q: Structure a 10-minute proposal on migrating to cloud servers for non-technical managers: determine audience fit, core message, subtopics, time blocks, and call to action. A: 1. Fit: Non-technical managers deciding budget. 2. Core message: 'Migrating to cloud servers cuts downtime by half.' 3. Three subtopics: Cost, reliability, timeline. 4. Time: 1 minute hook/intro, 8 minutes body (2.5m cost, 3m reliability, 2.5m timeline), 1 minute synthesis/close. 5. Call to action: Approve the migration pilot budget today.
+  19. T5 WORKED {Sixty second opening} Q: Design an introductory 60-second opening for a talk on internal software bugs that complies with hook and introduction rules. A: Spend seconds 0 to 25 delivering a hook: 'Last month, unresolved bugs delayed 35% of client deliverables.' Spend seconds 26 to 60 stating the core message: 'Standardizing our code review process eliminates release bottlenecks,' followed by naming the three agenda subtopics.
+  20. T6 FACT [Script-to-prompt reduction] {Script keyword reduction} Q: When converting a narrative speech script into speaking prompts, to what should each sentence be condensed? A: Three or four trigger keywords.
+  21. T6 FACT [Bullet-point shorthand] {Card line limit} Q: What is the word limit per bullet line on a prompt card to prevent verbatim reading? A: Five words maximum.
+  22. T6 FACT [Visual hierarchy on index cards] {Prompt card formatting} Q: How should main headings and numerical metrics be visually distinguished on index cards? A: Underline main headings and highlight numerical metrics with color.
+  23. T6 FACT [Visual signaling] {Pause mark symbol} Q: What symbol marks a planned two-second silent pause on a speaking prompt card? A: Forward slashes.
+  24. T6 FACT [Slide text minimalism] {Slide word ceiling} Q: What is the maximum number of words allowed on a display slide to prevent audience reading? A: Fewer than six words.
+  25. T6 FACT [Off-screen orientation] {Presenter body orientation} Q: Where should a speaker's body face while presenting slides? A: Directly toward the listeners, rather than toward the display screen.
+  26. T6 WHEN {Card reading intervention} Q: During practice, you catch yourself reading sentences directly from your cards instead of engaging the room. What do you change on your cards? A: Strip full sentences down to lines containing at most five trigger words, marking two-second pauses with slashes.
+  27. T6 TRAP {Long prompt line} Q: A prompt card line reads: 'Our platform server operating expenses increased dramatically by 42% over last quarter.' What is wrong, and what is the fix? A: The line contains 11 words, inviting verbatim reading. Fix it by shortening to five words or fewer with a highlighted metric: 'Server expenses up [42%] //'.
+  28. T6 WORKED {Script to card conversion} Q: Convert this script into an index card cue: 'We must invest in automated unit testing because manual verification currently takes twenty-two hours per release cycle.' A: 1. Extract core ideas: invest in automated testing; manual verification 22 hours. 2. Underline main heading cue: 'Automation Need'. 3. Limit to under 5 words per line. 4. Highlight metric: '[22 hrs] manual testing //'. Result: Underline 'Automation Need', write 'Manual testing [22 hrs] //', write 'Fund automated test suite'.
+  29. T6 WORKED {Slide and card pairing} Q: You need to format a visual slide and a matching prompt card for a point explaining that third-quarter churn fell to 3 percent. What goes on each? A: On the visual slide, place fewer than six words: 'Q3 Churn: 3%'. On the prompt card, underline the heading 'Retention', write 'Q3 churn dropped [3%] //', and face forward toward the audience without turning your body to look at the screen.
+
+WHAT CODE CHANGED
+size: Hours rounded from 35 to 30.
+cards: kept: T5: the answer is already in the question (One minute for introduction, eight minutes for body, and one minute for conclusi)

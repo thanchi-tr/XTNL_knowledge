@@ -1,0 +1,239 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "Where do your fingers go on the fretboard to form an open E dominant seventh chord?",
+          "a": "Place your middle finger on the fifth string at fret two and your index finger on the third string at fret one.",
+          "tag": "E7 finger placement"
+        },
+        {
+          "q": "Which strings and frets do you press to play an open A dominant seventh chord?",
+          "a": "Fret the fourth string at fret two with your middle finger and the second string at fret two with your ring finger.",
+          "tag": "A7 finger placement"
+        },
+        {
+          "q": "How do your fingers arrange across the fretboard for an open D dominant seventh chord?",
+          "a": "Put your index finger on string two fret one, middle on string three fret two, and ring on string one fret two.",
+          "tag": "D7 finger placement"
+        },
+        {
+          "q": "Where are your fingers placed to fret an open G dominant seventh chord?",
+          "a": "Press the first string at fret one with your index, fifth string fret two with middle, and sixth string fret three with ring.",
+          "tag": "G7 finger placement"
+        },
+        {
+          "q": "What finger addition turns a standard open C major chord into a C dominant seventh chord?",
+          "a": "Add your pinky finger to the third string at the third fret while holding the standard C shape.",
+          "tag": "C7 chord addition"
+        },
+        {
+          "q": "What sonic quality and musical tendency does the minor seventh interval add to a major triad?",
+          "a": "It creates an unstable, tense, bluesy tone that exerts strong pull toward a resolving tonic chord.",
+          "tag": "Dominant seventh color"
+        },
+        {
+          "q": "How do you choose the lowest sounding string when strumming an open dominant seventh chord?",
+          "a": "Play the lowest string whose fretted note or open pitch matches the letter name of the chord root.",
+          "tag": "Seventh bass selection"
+        },
+        {
+          "q": "Which low strings must be avoided or muted when strumming an open D7 chord?",
+          "a": "Leave the fifth and sixth strings unplayed, sounding only the top four strings from the open fourth string downward.",
+          "tag": "D7 muted strings"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "What physical motion produces steady strumming across the guitar strings?",
+          "a": "The forearm swings smoothly from the elbow in an uninterrupted downward and upward arc like a clock pendulum.",
+          "tag": "Pendulum strum motion"
+        },
+        {
+          "q": "How should your wrist behave as the pick brushes across acoustic guitar strings?",
+          "a": "Keep the wrist loose and flexible to let the pick glide softly instead of snagging.",
+          "tag": "Wrist relaxation state"
+        },
+        {
+          "q": "Your pick catches harshly on strings and produces a stiff, jarring sound. What is the cause and cure?",
+          "a": "A locked, rigid elbow freezes the joint; loosen the forearm and allow the elbow to swing freely.",
+          "tag": "Stiff pick catching"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "Your right hand feels tense and your strumming speeds up and slows down uncontrollably during a song. What action helps?",
+          "a": "Drop your picking shoulder, loosen your elbow joint, and let the forearm oscillate in a continuous down-up arc without stopping.",
+          "tag": "Tense uneven strumming"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A guitarist strums four beats by moving their arm strictly from the shoulder joint while keeping elbow and wrist locked straight. What is wrong?",
+          "a": "Locking the elbow and wrist forces the entire arm into rigid motion, creating harsh pick snags. Let the elbow swing the forearm like a pendulum while the wrist flexes freely.",
+          "tag": "Whole arm strumming"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You sit with your guitar to establish a pendulum strumming motion before touching strings. How do you execute the movement step by step?",
+          "a": "Rest your right forearm gently on the guitar's upper bout. Release tension in your wrist and elbow. Swing your hand down past the soundhole, then immediately return upward along the same path. Maintain this continuous two-way arc at a steady pace without pausing at the top or bottom.",
+          "tag": "Establishing pendulum motion"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your pick digs too deep into the G string during a downward stroke and stops your hand motion. What is the immediate correction?",
+          "a": "Loosen your wrist grip so the pick flexes against string resistance, and shallow the arc of your swing to brush across string tops.",
+          "tag": "Pick snag recovery"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "How do you execute a basic quarter-note pulse across a four-beat measure?",
+          "a": "Strum downward across the strings on each whole beat while counting aloud one, two, three, four.",
+          "tag": "Quarter note execution"
+        },
+        {
+          "q": "What does your strumming hand do between downstrokes in a quarter-note pulse?",
+          "a": "Swing the hand upward through the air above the strings without striking them to maintain continuous arm motion.",
+          "tag": "Upward ghost stroke"
+        },
+        {
+          "q": "Your downstrokes consistently hit strings before your foot taps down on the floor. What is the cause and remedy?",
+          "a": "You are rushing downbeats by hurrying the upward return; match each downstroke exactly to the foot impact and spoken count.",
+          "tag": "Rushing downbeats cure"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You must hold a steady beat for a slow folk song without sounding any off-beat notes. What motion do you use?",
+          "a": "Strum downward on beats one, two, three, and four while letting the hand rise silently on off-beats.",
+          "tag": "Holding slow pulse"
+        },
+        {
+          "kind": "TRAP",
+          "q": "To play four quarter notes in a bar, a player rests their hand motionless below the strings after beat one, then darts up right before beat two. What is wrong?",
+          "a": "Freezing between beats destroys continuous momentum. The hand must rise immediately in a smooth upward ghost stroke on the off-beat to time beat two accurately.",
+          "tag": "Freezing between beats"
+        },
+        {
+          "kind": "WORKED",
+          "q": "A metronome ticks at 60 BPM in 4/4 time. How do you play one complete measure of G7 using a quarter-note pulse?",
+          "a": "Fret G7. On click 1, strum down and count 'one'. On the upbeat, swing up without touching strings. On click 2, strum down and count 'two'. Ghost stroke up. On click 3, strum down and count 'three'. Ghost stroke up. On click 4, strum down and count 'four'. Ghost stroke up.",
+          "tag": "Measuring quarter pulse"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You are playing downstrokes on beats 1, 2, 3, and 4, but your arm stops moving at the bottom of beat 3. What do you do next?",
+          "a": "Immediately bring the arm upward in a ghost stroke on the upbeat of 3 so the hand is positioned to strike down on beat 4.",
+          "tag": "Restarting ghost cycle"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "How do you coordinate hand strokes to produce an eighth-note pulse in a 4/4 bar?",
+          "a": "Strum down on the numbered beats and strum up on the off-beats, keeping every stroke spaced at equal time intervals.",
+          "tag": "Eighth note coordination"
+        },
+        {
+          "q": "How must the pick tilt as your hand moves upward across the strings on an upstroke?",
+          "a": "Tilt the top edge slightly downward so the beveled face glides over strings rather than snagging under them.",
+          "tag": "Pick angle upstroke"
+        },
+        {
+          "q": "Your strumming sounds like a gallop where downstrokes linger and upstrokes rush. What causes this and how is it corrected?",
+          "a": "Unequal arm speed causes a lopsided swing; make downstrokes and upstrokes cover the same distance at identical speeds to restore straight eighths.",
+          "tag": "Lopsided swing error"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A song chart calls for driving, continuous rhythm with two equal strums per quarter-note beat. What technique do you apply?",
+          "a": "Strum down on every beat and up on every off-beat with identical spacing while counting one-and-two-and-three-and-four-and.",
+          "tag": "Driving rhythmic strum"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A student plays straight eighth notes by strumming down on beat one, pausing, then doing a rapid down-up burst on beat two. What is wrong?",
+          "a": "Pausing breaks the steady rhythmic grid. Straight eighth notes require constant, evenly spaced downstrokes on the numbers and upstrokes on the 'ands' across all beats.",
+          "tag": "Uneven burst strumming"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Set a metronome to 64 BPM in 4/4 time. How do you play one measure of an eighth-note pulse over an E7 chord?",
+          "a": "Hold E7. On click 1, strum down ('one'). Halfway to click 2, strum up ('and'). On click 2, strum down ('two'). Halfway, strum up ('and'). On click 3, strum down ('three'). Halfway, strum up ('and'). On click 4, strum down ('four'). Halfway, strum up ('and'). All eight strokes last equal duration.",
+          "tag": "E7 eighth pulse practice"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You are playing eighth notes and notice your upstroke sounds harsh and louder than your downstroke. What specific adjustment do you make?",
+          "a": "Angle the pick tip slightly toward the floor so the back edge skims strings lightly, and strum only the top three or four strings.",
+          "tag": "Balancing upstroke volume"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "What defines a down-up strumming pattern in a measure of 4/4 time?",
+          "a": "A predetermined sequence of downward and upward pick passes mapped across four beats and their subdivisions.",
+          "tag": "Strum pattern definition"
+        },
+        {
+          "q": "What stroke directions comprise an all-downstroke quarter-note strumming pattern?",
+          "a": "Four successive downward strokes executed on beats one, two, three, and four.",
+          "tag": "All downstroke pattern"
+        },
+        {
+          "q": "What exact sequence of pick strokes makes up a straight down-up eighth-note pattern in one measure?",
+          "a": "Eight strokes alternating down, up, down, up, down, up, down, up across beats one through four.",
+          "tag": "Straight down up pattern"
+        },
+        {
+          "q": "A player strums upward on beat one and downward on the off-beat. What is the consequence and cure?",
+          "a": "Reversed direction breaks pendulum timing and misplaces accents; reset the hand to strike down on numbered beats and up on off-beats.",
+          "tag": "Missed directional stroke"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A progression of seventh chords requires an energetic, unbroken rhythmic backdrop at 70 BPM. Which strumming approach do you choose?",
+          "a": "Use a continuous alternating down-up pattern across all four beats to keep the arm swinging without interruption.",
+          "tag": "Energetic unbroken backdrop"
+        },
+        {
+          "kind": "TRAP",
+          "q": "When switching from G7 to C7 at the start of a bar, a player strums up on beat one because their hand ended down on beat four. What is wrong?",
+          "a": "Beat one must always be a downstroke. The hand should have completed an upward ghost stroke on the final upbeat of the prior measure to prepare the downstroke.",
+          "tag": "Upstroke on beat one"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You need to play two continuous bars of straight down-up eighth notes moving from C7 to D7 at 68 BPM. How do you execute the strokes?",
+          "a": "Bar 1 on C7: down on 1, up on 'and', down on 2, up on 'and', down on 3, up on 'and', down on 4, up on 'and'. Shift fingers to D7 during the final upward brush. Bar 2 on D7: continue without pause, playing down-up on beats 1, 2, 3, and 4.",
+          "tag": "Two measure chord switch"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You finish beat 4 with a downstroke in an all-downstroke pattern and need to begin beat 1 of the next bar. What path does your hand take?",
+          "a": "Swing your hand upward through the air past the strings on the final off-beat, arriving at the top ready for the downstroke on beat 1.",
+          "tag": "Bar transition stroke"
+        }
+      ]
+    }
+  ]
+}

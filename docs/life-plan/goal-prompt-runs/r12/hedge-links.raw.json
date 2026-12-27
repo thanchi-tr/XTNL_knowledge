@@ -1,0 +1,587 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "takesIn": []
+    },
+    {
+      "id": "T2",
+      "takesIn": [
+        {
+          "thing": "Asset debit and liability credit rules",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You cannot derive the equality of assets to liabilities and equity without knowing how debits and credits aggregate into opposing account classes."
+        },
+        {
+          "thing": "Liability and equity credit rule",
+          "topic": "T1",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You cannot classify retained earnings or paid-in capital without understanding how equity balances accumulate via credits."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "takesIn": [
+        {
+          "thing": "Debit-credit equality",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 3,
+          "without": "You will fail to record balanced accrual entries when posting expense debits against accrued liability credits."
+        },
+        {
+          "thing": "Liability and equity credit rule",
+          "topic": "T1",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You will misclassify or invert the accrued liability credit side of an expense accrual entry."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "takesIn": []
+    },
+    {
+      "id": "T5",
+      "takesIn": [
+        {
+          "thing": "Filing taxonomy filtering for 10-K",
+          "topic": "T4",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You cannot navigate to Item 8 without first filtering the EDGAR repository for the annual 10-K form."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "takesIn": [
+        {
+          "thing": "Revenue realization principle",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot evaluate the criteria of ASC 606 step five without understanding that fulfillment overrides cash receipt timing."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "takesIn": [
+        {
+          "thing": "Debit-credit equality",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You cannot construct the journal entry releasing unearned liabilities to recognized revenue without balancing debits against credits."
+        },
+        {
+          "thing": "Current classification threshold",
+          "topic": "T2",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You cannot separate short-term unearned customer deposits from long-term deferred revenue liabilities."
+        },
+        {
+          "thing": "ASC 606 transfer tests",
+          "topic": "T6",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You will debit deferred revenue prematurely before the over-time or point-in-time performance conditions are met."
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "takesIn": [
+        {
+          "thing": "Matching principle",
+          "topic": "T3",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You will assign non-production operating costs or unrelated period expenses to current-period cost of goods sold."
+        },
+        {
+          "thing": "Point in time transfer test",
+          "topic": "T6",
+          "item": 3,
+          "usedBy": 1,
+          "without": "You will calculate gross profit against premature revenue figures that have not transferred ownership risks."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "takesIn": [
+        {
+          "thing": "Matching principle",
+          "topic": "T3",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You cannot distinguish period selling and administrative overhead from capitalizable inventoriable expenses."
+        },
+        {
+          "thing": "Gross profit calculation",
+          "topic": "T8",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot compute operating income without starting from gross profit net of cost of goods sold."
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "takesIn": [
+        {
+          "thing": "Shareholders equity components",
+          "topic": "T2",
+          "item": 3,
+          "usedBy": 1,
+          "without": "You will confuse common stock shares outstanding with preferred shares or overall contributed capital equity lines."
+        },
+        {
+          "thing": "Operating income calculation",
+          "topic": "T9",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot trace how operating margins and below-the-line items resolve into net income available to common shareholders."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "takesIn": [
+        {
+          "thing": "Current classification threshold",
+          "topic": "T2",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You will mistakenly include non-current assets or long-term obligations inside the net working capital computation."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "takesIn": [
+        {
+          "thing": "Current classification threshold",
+          "topic": "T2",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You cannot separate short-term trade receivables from non-current notes receivable."
+        },
+        {
+          "thing": "Revenue realization principle",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You will book trade receivables before performance obligations have been satisfied."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "takesIn": [
+        {
+          "thing": "Asset debit and credit rules",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You will record the contra-asset as a debit balance instead of a credit offset against gross receivables."
+        },
+        {
+          "thing": "Matching principle",
+          "topic": "T3",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You will defer uncollectible accounts expense until actual default instead of matching anticipated bad debt to related credit sales."
+        },
+        {
+          "thing": "Gross vs net receivables",
+          "topic": "T12",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You cannot calculate the necessary allowance write-off balance without separating gross trade receivables from net realizable value."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "takesIn": [
+        {
+          "thing": "Cost of goods sold components",
+          "topic": "T8",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You will not know which production cost elements are moving from raw inventory into COGS across FIFO or LIFO."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "takesIn": [
+        {
+          "thing": "Interactive data export",
+          "topic": "T4",
+          "item": 3,
+          "usedBy": 1,
+          "without": "You will struggle to systematically extract footnote disclosure tables regarding inventory valuation methods."
+        },
+        {
+          "thing": "Part II Item 8",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You will look in executive discussion rather than the audited footnote disclosures for the mandatory LIFO reserve disclosures."
+        },
+        {
+          "thing": "Cost of goods sold components",
+          "topic": "T8",
+          "item": 2,
+          "usedBy": 3,
+          "without": "You will adjust the wrong income statement expense line when converting LIFO production costs to FIFO COGS."
+        },
+        {
+          "thing": "LIFO cost flow",
+          "topic": "T14",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You cannot interpret the direction of the LIFO reserve without knowing how LIFO assigns newest costs to COGS."
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "takesIn": [
+        {
+          "thing": "Fundamental balance sheet equation",
+          "topic": "T2",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You will not recognize where net PP&E aggregates inside total non-current assets to balance the balance sheet."
+        },
+        {
+          "thing": "Matching principle",
+          "topic": "T3",
+          "item": 2,
+          "usedBy": 4,
+          "without": "You cannot justify capitalizing multi-year equipment purchases versus expensing immediate periodic maintenance."
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "takesIn": [
+        {
+          "thing": "Matching principle",
+          "topic": "T3",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You will fail to spread physical asset costs across the productive periods benefiting from equipment usage."
+        },
+        {
+          "thing": "Net PP&E formula",
+          "topic": "T16",
+          "item": 2,
+          "usedBy": 3,
+          "without": "You cannot calculate gain or loss upon disposal without subtracting accumulated depreciation from gross historical cost."
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "takesIn": [
+        {
+          "thing": "Current classification threshold",
+          "topic": "T2",
+          "item": 2,
+          "usedBy": 3,
+          "without": "You will fail to segregate short-term contract liabilities from long-term project deferred revenues."
+        },
+        {
+          "thing": "ASC 606 five-step model",
+          "topic": "T6",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot determine whether performance obligations remain unsatisfied when classifying a billing as a contract asset."
+        },
+        {
+          "thing": "Deferred revenue liability classification",
+          "topic": "T7",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You will not realize that customer advance deposits create an identical obligation structure as ASC 606 contract liabilities."
+        },
+        {
+          "thing": "Trade receivables definition",
+          "topic": "T12",
+          "item": 1,
+          "usedBy": 4,
+          "without": "You will mistakenly aggregate conditional contract assets together with unconditional legal rights to payment."
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "takesIn": [
+        {
+          "thing": "Operating income calculation",
+          "topic": "T9",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You will not understand how non-cash depreciation reduced net income beneath gross operational earnings."
+        },
+        {
+          "thing": "Asset retirement and disposal mechanics",
+          "topic": "T17",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You will not realize that gains or losses on equipment disposals are non-cash accounting adjustments embedded in net income."
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "takesIn": [
+        {
+          "thing": "Part II Item 8",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You will fail to locate the primary Statement of Cash Flows within Item 8 of the annual filing."
+        },
+        {
+          "thing": "Capital expenditures identification",
+          "topic": "T16",
+          "item": 3,
+          "usedBy": 2,
+          "without": "You will omit balance sheet PP&E additions when tracing investing cash outflows."
+        },
+        {
+          "thing": "Asset retirement and disposal mechanics",
+          "topic": "T17",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You will confuse accounting book gain on disposal with the actual gross cash proceeds received from the asset sale."
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "takesIn": [
+        {
+          "thing": "Shareholders equity components",
+          "topic": "T2",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You cannot distinguish share repurchases and equity contributions from ordinary operational revenue cash."
+        },
+        {
+          "thing": "Operating vs non-operating classification",
+          "topic": "T9",
+          "item": 2,
+          "usedBy": 4,
+          "without": "You will conflate income statement borrowing interest charges with balance sheet financing principal payments."
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "takesIn": [
+        {
+          "thing": "Operating working capital formula",
+          "topic": "T11",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You will mistakenly factor short-term debt and financing items into the operating cash flow working capital adjustments."
+        },
+        {
+          "thing": "Trade receivables definition",
+          "topic": "T12",
+          "item": 1,
+          "usedBy": 4,
+          "without": "You will add increases in receivables to cash flow instead of subtracting uncollected credit revenue."
+        },
+        {
+          "thing": "Depreciation and amortization add-back",
+          "topic": "T19",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You will understate operating cash flow by omitting non-cash amortization and depreciation charges."
+        },
+        {
+          "thing": "Investing activities scope",
+          "topic": "T20",
+          "item": 1,
+          "usedBy": 3,
+          "without": "You cannot validate statement cash tie-out without summing investing cash alongside operating and financing totals."
+        },
+        {
+          "thing": "Financing activities scope",
+          "topic": "T21",
+          "item": 1,
+          "usedBy": 3,
+          "without": "You cannot validate total net change in cash without summing financing cash with operating and investing figures."
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "takesIn": [
+        {
+          "thing": "Fundamental balance sheet equation",
+          "topic": "T2",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You will fail to pair capitalized lease liabilities with corresponding capitalized asset values to balance the balance sheet."
+        },
+        {
+          "thing": "Current classification threshold",
+          "topic": "T2",
+          "item": 2,
+          "usedBy": 4,
+          "without": "You cannot differentiate between exempt short-term leases and multi-year obligations requiring capitalization."
+        }
+      ]
+    },
+    {
+      "id": "T24",
+      "takesIn": [
+        {
+          "thing": "Operating versus finance lease criteria",
+          "topic": "T23",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You will apply finance lease front-loaded amortization to operating lease contracts requiring straight-line expense."
+        },
+        {
+          "thing": "Lease liability measurement",
+          "topic": "T23",
+          "item": 3,
+          "usedBy": 1,
+          "without": "You cannot compute the initial ROU asset carrying value without establishing the base present value of lease liabilities."
+        }
+      ]
+    },
+    {
+      "id": "T25",
+      "takesIn": [
+        {
+          "thing": "Part II Item 8",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You will be unable to locate the mandatory contractual commitments footnote table in the SEC filing."
+        },
+        {
+          "thing": "Lease liability measurement",
+          "topic": "T23",
+          "item": 3,
+          "usedBy": 2,
+          "without": "You will not understand how contractual future rent payments bridge down to the discounted balance sheet lease obligation."
+        }
+      ]
+    },
+    {
+      "id": "T26",
+      "takesIn": [
+        {
+          "thing": "Part II Item 8",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 3,
+          "without": "You will look in the front narrative rather than the formal footnote disclosures to find audited segment financial data."
+        },
+        {
+          "thing": "Operating income calculation",
+          "topic": "T9",
+          "item": 1,
+          "usedBy": 3,
+          "without": "You cannot construct the reconciliation bridge between disaggregated segment operational margins and total consolidated GAAP operating income."
+        }
+      ]
+    },
+    {
+      "id": "T27",
+      "takesIn": [
+        {
+          "thing": "Part II Item 8",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot identify the official GAAP baseline metrics required to satisfy the equal prominence mandate."
+        },
+        {
+          "thing": "Operating vs non-operating classification",
+          "topic": "T9",
+          "item": 2,
+          "usedBy": 3,
+          "without": "You will improperly strip recurring operational expenditures out of adjusted measures as if they were non-operating."
+        }
+      ]
+    },
+    {
+      "id": "T28",
+      "takesIn": [
+        {
+          "thing": "Operating working capital formula",
+          "topic": "T11",
+          "item": 2,
+          "usedBy": 3,
+          "without": "You will conflate working capital cash movements with accrual-based restructuring add-backs when modeling enterprise performance."
+        },
+        {
+          "thing": "Depreciation and amortization add-back",
+          "topic": "T19",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot calculate standard EBITDA without adding back non-cash depreciation and amortization to operating profit."
+        },
+        {
+          "thing": "Indirect method cash flow formula",
+          "topic": "T22",
+          "item": 1,
+          "usedBy": 3,
+          "without": "You will confuse non-cash charges on the operating cash flow statement with eligible Non-GAAP earnings adjustments."
+        },
+        {
+          "thing": "Operating versus finance lease criteria",
+          "topic": "T23",
+          "item": 1,
+          "usedBy": 4,
+          "without": "You will improperly add back operational lease rent payments into EBITDA by treating them as financing interest and amortization."
+        },
+        {
+          "thing": "Clear quantitative reconciliation requirement",
+          "topic": "T27",
+          "item": 2,
+          "usedBy": 3,
+          "without": "You will construct non-compliant Adjusted EBITDA bridges that fail SEC Regulation G transparency rules."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T10",
+      "item": "Net Income definition",
+      "fact": "Net Income is operating income minus net interest expense and income taxes."
+    },
+    {
+      "topic": "T28",
+      "item": "Interest Expense identification",
+      "fact": "Interest expense is contractual borrowing cost recognized as non-operating expense on income statements."
+    },
+    {
+      "topic": "T28",
+      "item": "Provision for Income Taxes",
+      "fact": "Income tax expense is corporate tax liability recognized on income statements."
+    }
+  ],
+  "wrongFacts": []
+}

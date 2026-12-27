@@ -1,0 +1,23 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Money",
+  "family": "KNOW",
+  "executionWhy": "Managing risk and executing trades requires practical experience beyond theory.",
+  "execution": true,
+  "mustDo": [
+    "Analyze financial statements to value public companies",
+    "Construct a diversified portfolio matching a specific risk profile",
+    "Model cash flows and financial scenarios in spreadsheets",
+    "Develop a systematic trading strategy using historical market data",
+    "Calculate risk metrics including value at risk and drawdown"
+  ],
+  "assumed": [
+    "Focus on public equity long short equity strategy in the United States",
+    "Study without institutional capital backing or regulatory licensing",
+    "Assume standard industry risk management models"
+  ],
+  "finishTask": "Build a complete pitch deck for a simulated long short equity fund including historical backtesting results and risk metrics.",
+  "finishPass": "An independent financial analyst confirms the pitch deck follows industry standard valuation models and risk frameworks.",
+  "sizeHours": 2100
+}

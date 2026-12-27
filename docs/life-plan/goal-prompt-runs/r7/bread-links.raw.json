@@ -1,0 +1,77 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Weigh mature starter culture",
+      "needs": [],
+      "missing": "Kitchen scale usage"
+    },
+    {
+      "id": "T2",
+      "thinks": "Water weight calculation",
+      "needs": [],
+      "missing": "Percentage change formula"
+    },
+    {
+      "id": "T3",
+      "thinks": "Combine flour and water",
+      "needs": [],
+      "missing": "none"
+    },
+    {
+      "id": "T4",
+      "thinks": "Pour reserved water",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Water weight calculation"
+        }
+      ],
+      "missing": "none"
+    },
+    {
+      "id": "T5",
+      "thinks": "Pull dough upward",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Combine flour and water"
+        }
+      ],
+      "missing": "Gluten network formation"
+    },
+    {
+      "id": "T6",
+      "thinks": "Volume increase percentage",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": "Pull dough upward"
+        }
+      ],
+      "missing": "Yeast fermentation kinetics"
+    },
+    {
+      "id": "T7",
+      "thinks": "Dust banneton with rice flour",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Volume increase percentage"
+        }
+      ],
+      "missing": "Surface tension shaping"
+    },
+    {
+      "id": "T8",
+      "thinks": "Score top with razor",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": "Dust banneton with rice flour"
+        }
+      ],
+      "missing": "Thermal dynamics of Dutch ovens"
+    }
+  ]
+}

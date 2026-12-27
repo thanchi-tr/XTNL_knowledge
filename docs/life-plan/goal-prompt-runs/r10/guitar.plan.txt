@@ -1,0 +1,106 @@
+GOAL play and sing 10 songs on acoustic guitar for friends
+LEVEL I own a guitar and know three chords
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Arts and music",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Physical coordination and muscle memory are required to play guitar.",
+ "mustDo": [
+  "Learn additional open and barre chords for diverse song choices",
+  "Practice smooth chord transitions at a steady rhythm",
+  "Sing while maintaining a consistent strumming pattern",
+  "Memorize lyrics and chord progressions for ten complete songs",
+  "Perform the ten-song setlist from start to finish"
+ ],
+ "assumed": [
+  "Three known chords are standard open G, C, and D",
+  "Songs will use beginner-friendly acoustic arrangements"
+ ],
+ "finishTask": "Play and sing the ten songs in sequence from memory",
+ "finishPass": "10 of 10 songs; played with correct chords and matched vocals without stopping",
+ "sizeHours": 45
+}
+TIME {"weeks":12,"verdict":"FITS","hoursNeeded":null}
+STAGES (1)
+S1 [45 h] play and sing 10 songs on acoustic guitar for friends | uses none
+
+OUTLINE of stage 1's topics: Song selection criteria / Chord chart reading / Open chord fingerings / Barre chord technique / Chord transition exercises / Rhythm counting / Strumming patterns / Vocal pitch matching / Vocal rhythm synchronization / Memory recall strategies / Setlist sequencing / Performance stamina / Error recovery techniques
+
+STAGE 1 budget {"milestones":3,"hours":15,"practice":9,"topics":5,"methods":2} skipped Standard open G chord / Standard open C chord / Standard open D chord
+
+M1 [15 h, 33 cards] Select songs and play basic chord transitions | builds on nothing
+  T1 Song selection criteria (TERM, 1 h, 6 cards): Beginner songs = Specific musical pieces with simple chords suitable for starting players. / Vocal range match = Song notes fit comfortably within a normal speaking range / Chord complexity limit = Songs use no more than four total chords / Rhythm stability = Steady and consistent underlying beat throughout the track / Lyrical familiarity = Lyrics are already known or easily memorized by heart | needs none
+  T2 Chord chart reading (TERM, 1 h, 5 cards): Fretboard grid layout = Vertical lines represent strings and horizontal lines represent frets / Finger placement numbers = Index is one through pinky is four for fingers / Chord diagram symbols = X marks muted strings and O marks open strings / Tablature numbers = Numeric indicators showing specific frets to press down | needs none
+  T3 Open chord fingerings (SET, 1 h, 5 cards): E minor chord shape = Second fret on A and D strings pressed down / A minor chord shape = Second fret on D and G with first on B / E major chord shape = Second fret on A and D with first on G / A major chord shape = Second fret on D and G and B strings / D minor chord shape = Second fret on G first on high E third on B | needs T2 Finger placement numbers
+  T4 Chord transition exercises (METHOD, 1.5 h, 8 cards): Anchor finger identification = Keeping shared fingers planted between chord changes / Slow motion switching = Moving fingers simultaneously at half speed without strumming / Dead string diagnosis = Muffled notes caused by insufficient finger arching or placement / Clean chord ringing = Every individual string sounds clear when plucked separately | needs T3 E minor chord shape
+  T5 Rhythm counting (METHOD, 1.5 h, 9 cards): Tempo value = A specific numerical beats per minute setting for a metronome. / Beat subdivision calling = Vocalizing numbers and and syllables aloud for eighth notes / Metronome synchronization = Matching foot taps precisely to mechanical click tracks / Downbeat emphasis = Accenting the primary beat of each musical measure / Timing drift detection = Noticing when tempo speeds up or slows down | needs none
+  PRACTICE 9 h: Practice chord transitions between open chords using a metronome at sixty beats per minute for ten minutes daily using a personal acoustic guitar CHECK: Every chord transition lands on the beat with zero muted strings when strummed individually
+  TEST: Identify song charts and perform basic chord transitions for three beginner songs PASS: 3 of 3 songs played correctly; transitions occur on beat with no buzzing strings
+
+M2 [15 h, 39 cards] Master barre chords, strumming patterns, and singing sync | builds on T2 Chord chart reading, T5 Rhythm counting, T3 Open chord fingerings
+  T6 Barre chord technique (METHOD, 1.5 h, 9 cards): Index finger flattening = Pressing across all six strings flat near the fret wire / Thumb placement = Positioned squarely in the middle of the back of the neck / Arm leverage pulling = Using shoulder and arm weight instead of hand squeeze / Hand cramp warning = Pain caused by excessive gripping force requiring a stretch break / Full chord ring = All six strings sound clearly without buzzing | needs T2 Finger placement numbers
+  T7 Strumming patterns (METHOD, 1.5 h, 9 cards): Wrist relaxation motion = Keeping elbow still while using loose wrist rotation / Down strum execution = Striking all strings downward from thickest to thinnest / Up strum execution = Sweeping upward across bottom strings with the nail edge / Muted scratch strike = Slapping strings with palm while strumming for percussion / Rhythm breakdown = Loss of steady arm motion caused by hesitation between strokes | needs T5 Beat subdivision calling
+  T8 Vocal pitch matching (METHOD, 1 h, 8 cards): Starting note humming = Matching voice to the root guitar note before singing / Breath support engagement = Drawing air from diaphragm to sustain steady vocal tone / Interval tuning = Adjusting vocal pitch upward or downward until beating stops / Pitch drift warning = Singing flat due to insufficient breath or muscle fatigue | needs none
+  T9 Vocal rhythm synchronization (METHOD, 1 h, 8 cards): Lyric placement mapping = Aligning specific words with exact guitar strum beats / Syllable stretching = Holding vowel sounds across multiple rhythmic subdivisions / Breath pause planning = Taking breaths only during silent strumming intervals / Timing mismatch diagnosis = Singing ahead or behind the beat due to divided attention | needs T5 Tempo value
+  T10 Memory recall strategies (TERM, 1 h, 5 cards): Song structure mapping = Dividing tracks into verse and chorus blocks / Visual chord cueing = Picturing fretboard shapes instead of reading charts / Lyrical anchor phrases = Memorizing starting words for each verse section / Progressive layering = Adding lyrics only after strumming pattern becomes automatic | needs T3 E minor chord shape
+  PRACTICE 9 h: Practice singing while maintaining a steady down up strumming pattern for three selected songs twenty times using a personal guitar CHECK: Strumming rhythm remains completely steady while vocals stay on pitch with the chords
+  TEST: Perform three songs combining barre chords, strumming patterns, and synchronized vocals PASS: 3 of 3 songs performed with synchronized singing and playing; strumming and vocals remain synchronized without rhythm breaks
+
+M3 [15 h, 27 cards] Perform the complete ten song memory setlist | builds on T1 Song selection criteria, T6 Barre chord technique, T5 Rhythm counting
+  T11 Setlist sequencing (METHOD, 2 h, 10 cards): Ten song setlist = A curated sequence of ten specific songs to perform together. / Energy flow planning = Alternating fast and slow tempos to maintain listener engagement / Key signature grouping = Ordering songs by tuning requirements to minimize pauses / Opening track selection = Starting with a familiar confident song to build momentum / Fatigue management placement = Putting challenging vocal songs in the middle of the set / Setlist cohesion failure = Loss of audience interest caused by poor song transitions | needs T1 Beginner songs
+  T12 Performance stamina (METHOD, 2 h, 8 cards): Posture adjustment = Sitting or standing with straight spine to prevent back fatigue / Hand relaxation breaks = Shaking out fingers between songs to release muscle tension / Hydration pacing = Sipping water at designated set breaks to maintain vocal cord moisture / Physical exhaustion warning = Loss of finger coordination caused by playing too long without rest | needs T6 Hand cramp warning
+  T13 Error recovery techniques (METHOD, 2 h, 9 cards): Capo device = A mechanical clamp attached to the guitar neck to raise pitch. / Seamless beat continuation = Ignoring minor chord flubs and keeping the rhythm going / Lyrical improvisation = Humming or substituting placeholder words when forgetting lines / Quick capo adjustment = Fixing tuning or capo placement rapidly between numbers / Panic freeze failure = Stopping entirely due to a single mistake instead of recovering | needs T5 Downbeat emphasis
+  PRACTICE 9 h: Perform the full ten song setlist from start to finish from memory five times using a personal acoustic guitar CHECK: All ten songs are played continuously without stopping or missing chord changes
+  TEST: Play and sing the ten songs in sequence from memory for an audience of friends PASS: 10 of 10 songs played and sung in sequence from memory; played with correct chords and matched vocals without stopping
+
+CARD SPREAD 1.44
+
+CARDS for M2 (38 of 39 planned)
+  1. T6 FACT [Index finger flattening] Q: How should your index finger touch the fretboard when forming a barre chord? A: Press completely flat across all six strings positioned directly adjacent to the metal fret wire.
+  2. T6 FACT [Thumb placement] Q: Where should your thumb be located on the guitar neck for maximum barre chord pressure? A: Positioned squarely in the middle of the back of the neck.
+  3. T6 FACT [Arm leverage pulling] Q: What physical force should replace hand squeezing when pressing a barre chord? A: Pull back using your shoulder and arm weight to leverage the fretboard.
+  4. T6 FACT [Hand cramp warning] Q: What causes hand cramps during extended barre chord practice? A: Excessive gripping force using only thumb muscles that requires an immediate stretch break.
+  5. T6 FACT [Full chord ring] Q: How do you know a barre chord is successfully executed? A: All six individual strings sound clearly without any muffled buzzing noises.
+  6. T6 TRAP Q: Your thumb is hooked over the top edge of the fretboard while your index finger presses the strings loosely in the middle of the fret space. What is wrong? A: The thumb must be squarely in the middle of the back of the neck, and the index finger must press flat near the fret wire.
+  7. T6 WORKED Q: You are setting up your hand to play an F barre chord. What is your immediate next action for finger positioning? A: Flatten your index finger across all six strings right next to the fret wire while centering your thumb on the back of the neck.
+  8. T6 WORKED Q: Your hand starts aching from squeezing the guitar neck too tightly during barre practice. What is your immediate next action? A: Stop playing immediately, shake out your hand, and take a brief stretch break to relieve excessive gripping force.
+  9. T7 FACT [Wrist relaxation motion] Q: How should your arm move to create a fluid strumming motion? A: Keep your elbow completely still while utilizing loose wrist rotation.
+  10. T7 FACT [Down strum execution] Q: In what direction and across which strings does a down strum travel? A: It strikes downward across all strings starting from the thickest down to the thinnest.
+  11. T7 FACT [Up strum execution] Q: How do you properly execute an upward strum? A: Sweep upward across the bottom strings using the nail edge of your fingers.
+  12. T7 FACT [Muted scratch strike] Q: How do you perform a muted scratch strike for percussive effect? A: Slap the strings with your palm simultaneously while strumming across them.
+  13. T7 FACT [Rhythm breakdown] Q: What causes a rhythm breakdown during a strumming sequence? A: Hesitation between strokes leads to a loss of steady arm motion.
+  14. T7 WHEN Q: You want to add percussive rhythm to your acoustic playing without notes ringing out; which physical motion involves striking strings while dampening them? A: Apply strumming patterns by slapping the strings with your palm while strumming for percussion.
+  15. T7 TRAP Q: You are bending your entire forearm up and down from the elbow with a stiff wrist to play fast strumming patterns. What is wrong? A: The elbow must remain still while using loose wrist rotation.
+  16. T7 WORKED Q: You need to execute an upward strum on the guitar. What is your immediate next action? A: Sweep upward across the bottom strings using the nail edge of your fingers.
+  17. T7 WORKED Q: Your rhythm is stuttering because you pause briefly between changing chord shapes. What is your immediate next action? A: Keep your arm moving in a continuous steady motion without hesitating between strokes.
+  18. T8 FACT [Starting note humming] Q: What action should you take before singing to ensure your vocal pitch is correct? A: Hum the root guitar note to match your voice directly to it.
+  19. T8 FACT [Breath support engagement] Q: How do you physically support your voice to sustain a steady tone? A: Draw air from your diaphragm to engage deep breath support.
+  20. T8 FACT [Interval tuning] Q: How do you correct vocal pitch when it does not match the instrument? A: Adjust your vocal pitch upward or downward until audio beating stops.
+  21. T8 FACT [Pitch drift warning] Q: What causes vocal pitch drift during a long song performance? A: Insufficient breath or muscle fatigue causes you to sing flat.
+  22. T8 WHEN Q: Your voice keeps dipping below the correct note while singing over an acoustic chord; which adjustment involves listening for acoustic interference waves? A: Apply vocal pitch matching by adjusting pitch upward or downward until beating stops.
+  23. T8 TRAP Q: You are singing from your throat while slumping your upper chest to hit high notes during a song. What is wrong? A: You must draw air from your diaphragm to engage proper breath support instead of straining your throat.
+  24. T8 WORKED Q: You are about to start singing the first verse of a song. What is your immediate next action? A: Hum the starting root note to match your voice to the guitar before singing words.
+  25. T8 WORKED Q: Your voice starts sounding flat and weak near the end of a long vocal phrase. What is your immediate next action? A: Engage your diaphragm to draw fresh breath and support your vocal tone.
+  26. T9 FACT [Lyric placement mapping] Q: How do you coordinate specific words with your guitar playing? A: Align specific lyrics with exact guitar strum beats.
+  27. T9 FACT [Syllable stretching] Q: How do you sustain a word across short rhythmic beats without breaking timing? A: Stretch vowel sounds across multiple rhythmic subdivisions.
+  28. T9 FACT [Breath pause planning] Q: When is it safe to take a breath while singing and playing simultaneously? A: Take breaths only during silent strumming intervals.
+  29. T9 FACT [Timing mismatch diagnosis] Q: What causes timing mismatches between your singing and playing? A: Divided attention causes you to sing either ahead of or behind the beat.
+  30. T9 WHEN Q: You keep getting out of sync because your words fall in between strumming beats; which coordination method connects specific syllables to rhythmic pulses? A: Apply vocal rhythm synchronization by aligning specific words with exact guitar strum beats.
+  31. T9 TRAP Q: You are taking big gulps of air in the middle of singing important lyric words while strumming. What is wrong? A: You must plan breath pauses to occur only during silent strumming intervals rather than interrupting lyrics.
+  32. T9 WORKED Q: You need to sustain a single vowel sound across two separate strumming beats without stopping. What is your immediate next action? A: Stretch the vowel sound across the multiple rhythmic subdivisions.
+  33. T9 WORKED Q: You notice your vocals are rushing ahead of the guitar strumming beat due to divided attention. What is your immediate next action? A: Pause slightly to realign your lyric placement with the exact strum beats.
+  34. T10 FACT [Song structure mapping] Q: What practice divides a full song into manageable sections for easier learning? A: Song structure mapping separates tracks into distinct verse and chorus blocks.
+  35. T10 FACT [Visual chord cueing] Q: How can you recall chord shapes without looking at printed sheets? A: Use visual chord cueing to picture fretboard shapes in your mind.
+  36. T10 FACT [Lyrical anchor phrases] Q: What device helps you remember the beginning words of each song section? A: Lyrical anchor phrases serve as memory prompts for starting each verse.
+  37. T10 FACT [Progressive layering] Q: What learning strategy involves adding lyrics only after mastering instrument mechanics? A: Progressive layering introduces words only after the strumming pattern is completely automatic.
+  38. T10 WHY Q: When learning a complex song, why should you practice the guitar strumming pattern until it is automatic before singing? A: Progressive layering prevents cognitive overload by ensuring instrumental mechanics require no conscious attention before adding vocals.
+
+WHAT CODE CHANGED
+links: Song selection criteria: "Beginner songs" is used and was taught nowhere, so this topic now teaches it first.
+links: Rhythm counting: "Tempo value" is used and was taught nowhere, so this topic now teaches it first.
+links: Setlist sequencing: "Ten song setlist" is used and was taught nowhere, so this topic now teaches it first.
+links: Error recovery techniques: "Capo device" is used and was taught nowhere, so this topic now teaches it first.
+cards seed 11 refused: T10: the answer only repeats the question or the item's name (Song structure mapping.); T10: the answer only repeats the question or the item's name (Visual chord cueing.); T10: the answer only repeats the question or the item's name (Lyrical anchor phrases.); T10: the answer only repeats the question or the item's name (Progressive layering.)
+cards: dropped: T6: the WHEN question names its own answer (You need to play a clean F major barre chord without hand strain; which physical)

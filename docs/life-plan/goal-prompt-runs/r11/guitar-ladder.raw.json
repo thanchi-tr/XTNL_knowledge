@@ -1,0 +1,305 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Select songs and master open chords and strumming",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Song selection",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Folk songs",
+              "fact": "Simple melodies requiring basic open chords"
+            },
+            {
+              "name": "Pop songs",
+              "fact": "Contemporary tunes with repetitive chord progressions"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Guitar anatomy",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Headstock",
+              "fact": "Houses the tuning pegs at the top"
+            },
+            {
+              "name": "Fretboard",
+              "fact": "Wooden strip marked with metal frets for finger placement"
+            },
+            {
+              "name": "Soundhole",
+              "fact": "Circular opening projecting acoustic string vibrations"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Open chords",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "E minor",
+              "fact": "Placing two fingers on the second frets of fifth and fourth strings"
+            },
+            {
+              "name": "A minor",
+              "fact": "Positioning fingers across second and first frets on inner strings"
+            },
+            {
+              "name": "D major",
+              "fact": "Triad shape formed on the top three frets"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Strumming patterns",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Downstroke motion",
+              "fact": "Sweeping the pick across all strings from top to bottom"
+            },
+            {
+              "name": "Upstroke motion",
+              "fact": "Lifting the pick across strings from bottom to top"
+            },
+            {
+              "name": "Rhythmic flow",
+              "fact": "Even spacing between down and up movements produces consistent pulses"
+            },
+            {
+              "name": "Stiff wrist",
+              "fact": "Locks the motion and creates an uneven mechanical sound"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Metronome usage",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Tempo setting",
+              "fact": "Adjusting clicks per minute to a slow baseline pace"
+            },
+            {
+              "name": "Click alignment",
+              "fact": "Striking the string precisely on the auditory click"
+            },
+            {
+              "name": "Drifting tempo",
+              "fact": "Slowing down or speeding up indicates loss of internal pulse"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Practice strumming open chords along with a metronome for ten minutes daily using self-generated downstrokes",
+        "check": "Listen for steady timing matching every click without any pauses"
+      },
+      "test": {
+        "task": "Perform open chords using strumming patterns for the first three selected songs",
+        "pass": {
+          "countWhat": "songs played",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "played with steady rhythm and without stopping"
+        }
+      }
+    },
+    {
+      "name": "Execute smooth chord transitions and memorize vocal parts",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Chord transitions",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Finger pivoting",
+              "fact": "Keeping one shared finger planted while moving others"
+            },
+            {
+              "name": "Air changing",
+              "fact": "Shifting hand shape mid-strum to land cleanly on the next beat"
+            },
+            {
+              "name": "Delayed landing",
+              "fact": "Missing the beat boundary creates a noticeable gap in sound"
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Lyric memorization",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Verse lines",
+              "fact": "Narrative sections establishing the song story"
+            },
+            {
+              "name": "Chorus hooks",
+              "fact": "Repeated central phrases carrying the main theme"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Vocal pitch accuracy",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Note matching",
+              "fact": "Singing a sustained vowel to match a reference pitch"
+            },
+            {
+              "name": "Interval stepping",
+              "fact": "Moving smoothly from one scale degree to the next"
+            },
+            {
+              "name": "Sharp intonation",
+              "fact": "Singing slightly above the target frequency makes the voice sound strained"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Breath support",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Diaphragmatic expansion",
+              "fact": "Pushing the abdomen outward while inhaling deeply"
+            },
+            {
+              "name": "Controlled exhaling",
+              "fact": "Releasing air gradually through steady vocalization"
+            },
+            {
+              "name": "Chest tension",
+              "fact": "Shallow breathing causes voice cracking and early fatigue"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Guitar accompaniment",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Dynamic control",
+              "fact": "Adjusting strumming force to match vocal volume levels"
+            },
+            {
+              "name": "Bass emphasis",
+              "fact": "Plucking the lowest root string on the primary beat"
+            },
+            {
+              "name": "Overpowering chords",
+              "fact": "Playing too loudly drowns out the sung melody line"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Practice transitioning between chord pairs while singing memorized lyrics using proper breath support for ten minutes daily",
+        "check": "Verify that chord changes happen on time and voice stays in tune"
+      },
+      "test": {
+        "task": "Perform chord transitions and sing memorized lyrics for the next four songs in the set",
+        "pass": {
+          "countWhat": "songs performed",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "smooth chord transitions and sung in tune without stopping"
+        }
+      }
+    },
+    {
+      "name": "Coordinate simultaneous performance and execute live set",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Vocal performance",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Phrasing delivery",
+              "fact": "Grouping words into natural expressive musical sentences"
+            },
+            {
+              "name": "Tone rounding",
+              "fact": "Shaping vowels inside the mouth for a warm sound"
+            },
+            {
+              "name": "Nasality",
+              "fact": "Trapping sound in the nasal cavity produces a thin harsh tone"
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Simultaneous performance",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Limb independence",
+              "fact": "Strumming a steady rhythm while changing vocal pitch independently"
+            },
+            {
+              "name": "Pulse locking",
+              "fact": "Aligning lyric delivery exact on guitar strumming downbeats"
+            },
+            {
+              "name": "Rhythm collapse",
+              "fact": "Stopping the guitar hand when concentrating on complex lyrics"
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Live performance execution",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Set pacing",
+              "fact": "Managing brief pauses between consecutive songs smoothly"
+            },
+            {
+              "name": "Stage composure",
+              "fact": "Maintaining steady posture and breathing during a full run"
+            },
+            {
+              "name": "Rushing tempo",
+              "fact": "Accelerating speed through nervousness ruins the song rhythm"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform the final three songs while coordinating guitar playing and singing simultaneously using self-directed pacing",
+        "check": "Ensure guitar and vocals remain locked together without rhythm breaks"
+      },
+      "test": {
+        "task": "Perform the full set of ten songs while playing and singing live for an audience",
+        "pass": {
+          "countWhat": "songs performed",
+          "outOf": 10,
+          "needed": 10,
+          "eachWithin": "played with steady rhythm and sung in tune without stopping"
+        }
+      }
+    }
+  ]
+}

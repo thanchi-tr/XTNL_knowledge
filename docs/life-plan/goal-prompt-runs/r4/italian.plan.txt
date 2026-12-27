@@ -1,0 +1,123 @@
+GOAL hold an everyday conversation in Italian
+LEVEL beginner
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Languages",
+ "family": "LANGUAGE",
+ "execution": true,
+ "executionWhy": "Fluency requires real-time spontaneous speaking reflexes.",
+ "mustDo": [
+  "Greet people and introduce yourself",
+  "Ask and answer questions about daily routines",
+  "Describe past events and future plans",
+  "Express preferences and opinions on familiar topics"
+ ],
+ "assumed": [
+  "Learning standard European Italian",
+  "Focusing on spoken communication rather than formal writing"
+ ],
+ "finishTask": "Hold a ten minute casual conversation with a native speaker on everyday topics.",
+ "finishPass": "Speak continuously for ten minutes with fewer than five major grammar interruptions.",
+ "sizeHours": 300
+}
+TIME {"weeks":60,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (4)
+S1 [75 h] Greet people and introduce yourself using basic present tense phrases | uses none
+S2 [75 h] Ask and answer questions about daily routines using frequency adverbs | uses S1 Basic greeting patterns and personal introduction vocabulary
+S3 [75 h] Describe past events and future plans using auxiliary verbs and time markers | uses S2 Daily routine vocabulary to structure time-based narratives
+S4 [75 h] Hold a ten minute casual conversation with a native speaker on everyday topics | uses S3 Past and future tense structures to maintain conversational flow
+
+STAGE 1 budget {"milestones":5,"hours":15,"practice":4.5,"topics":5,"methods":2} skipped Alphabet and vowel sounds / Cognates and loanwords
+
+M1 [15 h, 35 cards] Speak basic greetings and address new acquaintances correctly | builds on nothing
+  T1 Italian alphabet pronunciation (TERM, 2 h, 6 cards): Vowel sounds / Hard and soft c / Hard and soft g / Silent h / Double consonant stress | needs none
+  T2 Common Italian greetings (SET, 2 h, 8 cards): Buongiorno / Buon pomeriggio / Buonasera / Ciao / Salve / Come va / Tutto bene / Buongiorno a tutti | needs none
+  T3 Formal and informal address (TERM, 2 h, 6 cards): Tu pronoun usage / Lei pronoun usage / Signore title / Signora title / Signorina title | needs none
+  T4 Simple greeting dialogue pattern (METHOD, 2.5 h, 8 cards): Initiating contact with time of day / Responding to how are you / Returning the greeting / Closing the exchange politely | needs T2 Buongiorno; T3 Tu pronoun usage
+  T5 Basic farewell expressions (SET, 2 h, 7 cards): Arrivederci / ArrivederLa / A presto / A domani / Buona notte / Buona giornata / Ci vediamo | needs none
+  PRACTICE 4.5 h: Speak aloud a standard greeting dialogue pattern using self made audio recordings fifty times CHECK: Verify that pronunciation matches the targeted vowel sounds and consonant rules on every replay
+  TEST: Perform a spoken greeting exchange switching between formal and informal address PASS: Deliver four correct greeting turns without hesitation or pronunciation errors
+
+M2 [15 h, 51 cards] State personal identity numbers and origins in simple sentences | builds on nothing
+  T6 Subject pronouns (TERM, 2 h, 8 cards): Io / Tu / Lui / Lei / Noi / Voi / Loro | needs none
+  T7 Numbers zero to twenty (SET, 2 h, 15 cards): Zero / Uno / Due / Tre / Quattro / Cinque / Sei / Sette / Otto / Nove / Dieci / Undici / Dodici / Tredici / Quattordici | needs none
+  T8 Nationalities and countries (SET, 2 h, 12 cards): Italia / Italiano / Inghilterra / Inglese / Stati Uniti / Americano / Francia / Francese / Germania / Tedesco / Spagna / Spagnolo | needs none
+  T9 Personal introduction phrases (METHOD, 2.5 h, 8 cards): Stating name with io sono / Stating age with ho and numbers / Stating origin with vengo da / Stating nationality with sono | needs T6 Io; T7 Dieci
+  T10 Polite conversational filler phrases (SET, 2 h, 8 cards): Per favore / Grazie / Prego / Mi scusi / Scusa / Piacere / Anche per me / Non c'è problema | needs none
+  PRACTICE 4.5 h: Write and speak aloud self introduction sentences combining name origin and age forty times CHECK: Confirm that subject pronouns match verb forms and numbers are spelled correctly in every sentence
+  TEST: Recite a complete personal introduction including name age and nationality PASS: Speak five complete introduction sentences without grammar or word order errors
+
+M3 [15 h, 40 cards] Describe professions and family relationships using present tense verbs | builds on T6 Subject pronouns, T8 Nationalities and countries
+  T11 Present tense of regular verbs ending in are (TERM, 2 h, 6 cards): Abitare conjugation / Lavorare conjugation / Parlare conjugation / Studiare conjugation / Incontrare conjugation | needs T6 Tu
+  T12 Professions and occupations (SET, 2 h, 10 cards): Studente / Insegnante / Medico / Ingegnere / Avvocato / Cuoco / Impiegato / Commerciante / Artista / Giornalista | needs none
+  T13 Family relationship terms (SET, 2 h, 10 cards): Madre / Padre / Fratello / Sorella / Figlio / Figlia / Marito / Moglie / Nonno / Nonna | needs none
+  T14 Self introduction conversation pattern (METHOD, 2.5 h, 8 cards): Asking name with come ti chiami / Answering with mi chiamo / Asking origin with di dove sei / Answering with sono di | needs T11 Parlare conjugation; T8 Italiano
+  T15 Present tense of regular verbs ending in ere and ire (TERM, 2 h, 6 cards): Vivere conjugation / Scrivere conjugation / Sentire conjugation / Dormire conjugation / Capire conjugation | needs T6 Noi
+  PRACTICE 4.5 h: Create spoken sentences about family members and professions using regular verb conjugations sixty times CHECK: Verify that verb endings match the subject pronoun in every constructed sentence
+  TEST: Describe three family members stating their names professions and living places PASS: Produce six grammatically correct sentences using at least three different regular verbs
+
+M4 [15 h, 40 cards] Sustain a basic introductory dialogue exchanging personal details | builds on T11 Present tense of regular verbs ending in are, T12 Professions and occupations, T13 Family relationship terms, T15 Present tense of regular verbs ending in ere and ire, T10 Polite conversational filler phrases, T2 Common Italian greetings, T7 Numbers zero to twenty, T5 Basic farewell expressions
+  T16 Asking about occupation pattern (METHOD, 2.5 h, 8 cards): Asking what work someone does / Stating current profession / Expressing study focus / Confirming mutual workplace | needs T11 Lavorare conjugation; T12 Insegnante
+  T17 Asking about family pattern (METHOD, 2.5 h, 8 cards): Asking about siblings / Stating family size / Describing parents residence / Mentioning marital status | needs T13 Fratello; T15 Vivere conjugation
+  T18 Expressing pleasure of meeting (METHOD, 2 h, 8 cards): Saying nice to meet you / Responding with the same sentiment / Asking how someone is settling in / Offering polite assistance | needs T10 Piacere; T2 Come va
+  T19 Exchanging contact details pattern (METHOD, 2 h, 8 cards): Asking for phone number / Reading numbers aloud / Confirming number digits / Saying goodbye until next time | needs T7 Uno; T5 A presto
+  T20 Clarification request phrases (SET, 1.5 h, 8 cards): Non ho capito / Può ripetere / Più lentamente / Come si dice / Cosa significa / Parla inglese / Sì / No | needs none
+  PRACTICE 4.5 h: Simulate two sided conversation turns asking and answering about jobs and family forty times CHECK: Ensure each response logically follows the preceding question without using notes
+  TEST: Roleplay a structured conversation exchanging occupation and family details with requests for repetition PASS: Complete eight conversational turns smoothly using clarification phrases when needed
+
+M5 [15 h, 40 cards] Greet strangers and introduce yourself fluently in an unscripted roleplay | builds on T2 Common Italian greetings, T3 Formal and informal address, T9 Personal introduction phrases, T12 Professions and occupations, T14 Self introduction conversation pattern, T18 Expressing pleasure of meeting, T20 Clarification request phrases, T10 Polite conversational filler phrases, T5 Basic farewell expressions
+  T21 Comprehensive greeting integration (METHOD, 2.5 h, 8 cards): Selecting correct time greeting / Transitioning to formal address / Using polite filler expressions / Establishing friendly tone | needs T2 Buonasera; T3 Lei pronoun usage
+  T22 Complete personal profile presentation (METHOD, 2 h, 8 cards): Combining name and age / Stating country of origin / Describing current occupation / Mentioning family members | needs T9 Stating name with io sono; T12 Studente
+  T23 Interactive dialogue management (METHOD, 2 h, 8 cards): Returning questions to speaker / Managing conversational turns / Acknowledging shared details / Expressing mutual interests | needs T14 Asking name with come ti chiami; T18 Saying nice to meet you
+  T24 Troubleshooting communication breakdowns (METHOD, 2 h, 8 cards): Requesting slower speech / Asking for spelling clarification / Confirming understanding / Apologizing for mistakes | needs T20 Non ho capito; T10 Mi scusi
+  T25 Polite conversation closure (METHOD, 2 h, 8 cards): Indicating departure time / Expressing enjoyment of meeting / Exchanging farewell wishes / Final parting wave | needs T5 Arrivederci; T18 Saying nice to meet you
+  PRACTICE 4.5 h: Perform end to end introductory dialogues incorporating greetings profile details and farewells thirty times CHECK: Verify that all conversation stages flow continuously from initial greeting to final farewell without stopping
+  TEST: Execute a continuous unscripted meeting roleplay starting from a cold greeting and concluding with a polite farewell PASS: Maintain a natural dialogue for two minutes with zero conversational freezes and correct usage of introductory forms
+
+CARD SPREAD 1.46
+
+CARDS for M3 (40 of 40 planned)
+  1. T11 FACT [Abitare conjugation] Q: How do you say to live in Italian? A: abitare [ah-bee-TAH-reh]
+  2. T11 FACT [Lavorare conjugation] Q: How do you say to work in Italian? A: lavorare [lah-voh-RAH-reh]
+  3. T11 FACT [Parlare conjugation] Q: How do you say to speak in Italian? A: parlare [par-LAH-reh]
+  4. T11 FACT [Studiare conjugation] Q: How do you say to study in Italian? A: studiare [stoo-DYAH-reh]
+  5. T11 FACT [Incontrare conjugation] Q: How do you say to meet in Italian? A: incontrare [in-kohn-TRAH-reh]
+  6. T11 WHY Q: Why do regular verbs ending in are matter for describing family and jobs? A: They provide the necessary endings to state where people live and what they do for work.
+  7. T12 FACT [Studente] Q: How do you say student in Italian? A: studente [stoo-DEN-teh]
+  8. T12 FACT [Insegnante] Q: How do you say teacher in Italian? A: insegnante [in-sen-YAHN-teh]
+  9. T12 FACT [Medico] Q: How do you say doctor in Italian? A: medico [MEH-dee-koh]
+  10. T12 FACT [Ingegnere] Q: How do you say engineer in Italian? A: ingegnere [in-jeh-NYEH-reh]
+  11. T12 FACT [Avvocato] Q: How do you say lawyer in Italian? A: avvocato [ahv-voh-KAH-toh]
+  12. T12 FACT [Cuoco] Q: How do you say cook in Italian? A: cuoco [KWOH-koh]
+  13. T12 FACT [Impiegato] Q: How do you say office worker in Italian? A: impiegato [im-pyeh-GAH-toh]
+  14. T12 FACT [Commerciante] Q: How do you say shopkeeper or merchant in Italian? A: commerciante [kohm-mer-CHAN-teh]
+  15. T12 FACT [Artista] Q: How do you say artist in Italian? A: artista [ar-TEES-tah]
+  16. T12 FACT [Giornalista] Q: How do you say journalist in Italian? A: giornalista [jor-nah-LEES-tah]
+  17. T13 FACT [Madre] Q: How do you say mother in Italian? A: madre [MAH-dreh]
+  18. T13 FACT [Padre] Q: How do you say father in Italian? A: padre [PAH-dreh]
+  19. T13 FACT [Fratello] Q: How do you say brother in Italian? A: fratello [frah-TELL-loh]
+  20. T13 FACT [Sorella] Q: How do you say sister in Italian? A: sorella [soh-RELL-lah]
+  21. T13 FACT [Figlio] Q: How do you say son in Italian? A: figlio [FEEL-yoh]
+  22. T13 FACT [Figlia] Q: How do you say daughter in Italian? A: figlia [FEEL-yah]
+  23. T13 FACT [Marito] Q: How do you say husband in Italian? A: marito [mah-REE-toh]
+  24. T13 FACT [Moglie] Q: How do you say wife in Italian? A: moglie [MOH-lyeh]
+  25. T13 FACT [Nonno] Q: How do you say grandfather in Italian? A: nonno [NOHN-noh]
+  26. T13 FACT [Nonna] Q: How do you say grandmother in Italian? A: nonna [NOHN-nah]
+  27. T14 FACT [Asking name with come ti chiami] Q: How do you ask someone's name informally in Italian? A: come ti chiami [KOH-meh tee KYAH-mee]
+  28. T14 FACT [Answering with mi chiamo] Q: How do you state your name in Italian? A: mi chiamo [mee KYAH-moh]
+  29. T14 FACT [Asking origin with di dove sei] Q: How do you ask someone where they are from informally in Italian? A: di dove sei [dee DOH-veh say]
+  30. T14 FACT [Answering with sono di] Q: How do you state where you are from in Italian? A: sono di [SOH-noh dee]
+  31. T14 SAY Q: Ask a new acquaintance what their name is. A: Come ti chiami?
+  32. T14 SAY Q: Tell someone you are from Rome. A: Sono di Roma.
+  33. T14 GAP Q: Fill the missing word: Io [gap] Marco (My name is Marco) A: mi chiamo
+  34. T14 GAP Q: Fill the missing word: Di dove [gap]? (Where are you from?) A: sei
+  35. T15 FACT [Vivere conjugation] Q: How do you say to live or reside in Italian? A: vivere [VEE-veh-reh]
+  36. T15 FACT [Scrivere conjugation] Q: How do you say to write in Italian? A: scrivere [SKREE-veh-reh]
+  37. T15 FACT [Sentire conjugation] Q: How do you say to hear or feel in Italian? A: sentire [sen-TEE-reh]
+  38. T15 FACT [Dormire conjugation] Q: How do you say to sleep in Italian? A: dormire [dor-MEE-reh]
+  39. T15 FACT [Capire conjugation] Q: How do you say to understand in Italian? A: capire [kah-PEE-reh]
+  40. T15 WHEN Q: When talking about sleeping habits of family members, which verb do you use? A: dormire
+
+WHAT CODE CHANGED
+ladder: "Ciao" is already in Common Italian greetings; dropped from Basic farewell expressions.

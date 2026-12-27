@@ -84,7 +84,7 @@ export async function GET(request: Request) {
   // After the degrade, so the levels read the levels it took; before the roadmap readings, which read the levels.
   const levels = await recomputeAllLevels({ now: new Date() });
   const notes = await quietly("notes", () => sweepNotes(userId, { max: 10 }));
-  const embedded = await quietly("embeddings", () => repairEmbeddings(10));
+  const embedded = await quietly("embeddings", () => repairEmbeddings(50));
   const decay = await decayStaleMastery(userId, new Date(), runs);
   const quota = await enforceWeeklyQuotas(userId, new Date(), runs);
   // After the degrade and the quota judge: the readings see today's lowered levels.

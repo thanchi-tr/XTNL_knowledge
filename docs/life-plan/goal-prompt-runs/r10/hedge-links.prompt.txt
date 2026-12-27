@@ -1,0 +1,60 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: learn to be a hedge fund manager
+What I already know: I know what shares and index funds are. No finance degree. Good with spreadsheets.
+>>>
+<<<
+Milestone 1: Read corporate filings and verify basic accounting equations
+T1 SEC Form 10-K: (1) Business overview section (2) Risk factors section (3) Unresolved staff comments (4) Properties section (5) Legal proceedings section (6) Market for registrant equity (7) Management discussion and analysis (8) Financial statements section
+T2 Financial statement notes: (1) Accounting policies disclosure (2) Contingencies disclosure (3) Segment reporting disclosure
+T3 Accounting equation: (1) Assets definition (2) Liabilities definition (3) Equity definition (4) Balancing equation check
+T4 Current assets: (1) Cash and cash equivalents (2) Marketable securities (3) Accounts receivable (4) Inventories (5) Prepaid expenses (6) Income taxes receivable (7) Restricted cash current (8) Other current assets
+T5 Non-current assets classification: (1) Property plant and equipment (2) Intangible assets identification (3) Goodwill measurement (4) Classification test
+Practice: Extract sections from ten public company 10-K filings obtained from regulatory databases and verify balance sheet equation balance five times.
+Test: Examine public filing sections and verify accounting equations across multiple company reports.
+Milestone 2: Analyze liabilities and calculate core operating expense components
+T6 Current liabilities: (1) Accounts payable (2) Accrued expenses (3) Short-term borrowings (4) Current portion of long-term debt (5) Income taxes payable (6) Customer deposits (7) Unearned revenue (8) Other current liabilities
+T7 Long-term debt: (1) Bonds payable (2) Notes payable (3) Covenants definition
+T8 Stockholders equity: (1) Common stock par value (2) Preferred stock par value (3) Additional paid-in capital (4) Retained earnings (5) Treasury stock (6) Accumulated other comprehensive income (7) Non-controlling interest (8) Subscribed capital unpaid
+T9 Cost of goods sold calculation: (1) Beginning inventory input (2) Purchases addition (3) Ending inventory subtraction (4) COGS formula execution
+T10 Operating expenses analysis: (1) Selling expenses categorization (2) General administrative costs (3) R and D expense tracking (4) Expense ratio calculation
+Practice: Calculate cost of goods sold and operating expenses from five company income statements using spreadsheet models built by hand.
+Test: Compute operating expenses and cost of goods sold for multiple corporate income statements.
+Milestone 3: Compute gross margins and operating cash flow metrics
+T11 Gross profit: (1) Revenue input extraction (2) COGS input extraction (3) Gross profit calculation (4) Gross margin computation
+T12 Operating income: (1) Gross profit baseline (2) Operating expense subtraction (3) Operating income derivation (4) Operating margin calculation
+T13 Earnings per share calculation: (1) Net income extraction (2) Preferred dividend adjustment (3) Weighted shares calculation (4) Basic EPS computation
+T14 Operating cash flow: (1) Net income starting point (2) Non-cash adjustment addition (3) Working capital adjustment (4) Operating cash derivation
+T15 Investing cash flow: (1) Capital expenditures outflow (2) Asset sale proceeds (3) Acquisition cash outflow (4) Investment purchase outflow (5) Investment sale proceeds (6) Loans made to others (7) Loan collection proceeds (8) Other investing activities
+Practice: Calculate gross profit margins, operating margins, and operating cash flows for five company financial reports using self-built spreadsheet models.
+Test: Analyze operating profitability and cash flows across multiple company reports.
+Milestone 4: Account for leases and impairment charges in statements
+T16 Financing cash flow: (1) Debt issuance proceeds (2) Debt repayment outflow (3) Dividend payment outflow (4) Share repurchase cash outflow (5) Stock issuance proceeds (6) Lease principal payments (7) Contribution from non-controlling owners (8) Other financing activities
+T17 Restructuring charges: (1) Employee severance costs (2) Facility closure expenses (3) Contract termination penalties
+T18 Impairment charges: (1) Carrying value identification (2) Fair value estimation (3) Impairment test execution (4) Charge recognition
+T19 Operating leases: (1) Lease liability measurement (2) Right-of-use asset valuation (3) Balance sheet capitalization (4) Expense recognition
+T20 Contingent liabilities: (1) Probable loss condition (2) Possible loss disclosure (3) Remote loss omission
+Practice: Adjust financial statements for operating leases, impairment charges, and restructuring events across five company filings.
+Test: Adjust financial statements for leases and special charges on multiple corporate cases.
+Milestone 5: Evaluate working capital and compute standard liquidity ratios
+T21 Accounts receivable: (1) Gross receivable recording (2) Allowance for doubtful accounts (3) Net realizable value calculation (4) Bad debt expense recording
+T22 Inventory valuation: (1) FIFO cost flow assumption (2) LIFO cost flow assumption (3) Weighted average cost calculation (4) Lower of cost and net realizable value
+T23 Depreciation and amortization: (1) Depreciable base determination (2) Useful life estimation (3) Straight-line calculation (4) Accumulated depreciation tracking
+T24 Current ratio: (1) Current assets sum (2) Current liabilities sum (3) Ratio computation (4) Liquidity assessment
+T25 Quick ratio: (1) Liquid assets sum (2) Inventory exclusion (3) Ratio computation (4) Acid-test interpretation
+Practice: Compute current ratios, quick ratios, and inventory valuations for five company balance sheets using custom spreadsheet calculations.
+Test: Evaluate working capital liquidity and inventory valuations across multiple company reports.
+Milestone 6: Assess corporate financial health through complete financial statement adjustments
+T26 Debt-to-equity ratio: (1) Total liabilities extraction (2) Total stockholders equity (3) Ratio calculation (4) Leverage evaluation
+T27 Interest coverage ratio: (1) Operating income extraction (2) Interest expense extraction (3) Ratio computation (4) Solvency interpretation
+T28 Cash conversion cycle: (1) Days sales outstanding calculation (2) Days inventory outstanding calculation (3) Days payable outstanding calculation (4) Cycle computation
+Practice: Evaluate corporate financial health by adjusting balance sheets, income statements, and cash flow statements for five real company cases.
+Test: Conduct a complete financial health evaluation and solvency decision on a real company case.
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a short name learned as one item (Present tense of avere, Cosine of an angle), and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.

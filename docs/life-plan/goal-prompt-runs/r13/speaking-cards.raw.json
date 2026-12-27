@@ -1,0 +1,182 @@
+{
+  "topics": [
+    {
+      "id": "T4 Strategic pause",
+      "itemCards": [
+        {
+          "q": "How long should you hold silence immediately before delivering a key point?",
+          "a": "Two to three seconds.",
+          "tag": "Key point pause"
+        },
+        {
+          "q": "Your cumulative timer shows you are running 20 seconds behind schedule mid-talk: how do you use silence to recover?",
+          "a": "Trim or shorten your planned pauses until you realign with your targets.",
+          "tag": "Mid-speech time recovery"
+        },
+        {
+          "q": "Your stopwatch shows you have 40 extra seconds remaining before the next milestone: how do you adjust the upcoming section?",
+          "a": "Add detailed examples to the upcoming main points.",
+          "tag": "Section pacing adjustment"
+        },
+        {
+          "q": "A speaker finishes one topic and instantly begins the next; listeners confuse the arguments. What went wrong and how is it fixed?",
+          "a": "Speaking across topic boundaries without a pause blurs concepts. Fix it by inserting silent pauses at transitions.",
+          "tag": "Rushed transition fix"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You are presenting financial results and notice audience attention flagging just before revealing the core budget deficit figure. What do you do?",
+          "a": "Stop speaking completely for two to three seconds before stating the deficit figure to regain focus.",
+          "tag": "Restoring listener focus"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A speaker finishes section one and immediately says, 'Now moving on to system costs...' without stopping. What is wrong, and what is the fix?",
+          "a": "The speaker talked across the topic boundary without pausing, blurring the distinction between sections. The fix is inserting a silent pause of two to three seconds before announcing the new topic.",
+          "tag": "Boundary transition error"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have a 6-minute body split into three 2-minute sections. At section one end, your stopwatch reads 2:20. At section two end, it reads 4:30. How do you adjust pauses and content in section three to finish at 6:00?",
+          "a": "You are 30 seconds behind cumulative budget (4:30 versus 4:00 planned). In section three, trim all planned silent pauses to minimal lengths and skip supplementary examples to complete the section within 1 minute 30 seconds, hitting the 6:00 mark.",
+          "tag": "Section three adjustment"
+        },
+        {
+          "kind": "WORKED",
+          "q": "At minute 4 of an 8-minute talk, your stopwatch reads 3:20. You have two sections left, each budgeted for 2 minutes. How do you pace section three to realign with the 6:00 target?",
+          "a": "You are 40 seconds ahead of schedule. Expand section three by introducing an extra supporting example and extending planned silent pauses before key points to consume the surplus 40 seconds, completing section three at exactly 6:00.",
+          "tag": "Surplus pace correction"
+        }
+      ]
+    },
+    {
+      "id": "T5 Speech structuring",
+      "itemCards": [
+        {
+          "q": "What two audience traits must you verify before drafting content?",
+          "a": "Their technical depth and their decision-making authority.",
+          "tag": "Audience traits check"
+        },
+        {
+          "q": "What is the length and role of a core message statement?",
+          "a": "A single sentence that captures the central takeaway of the entire presentation.",
+          "tag": "Core message length"
+        },
+        {
+          "q": "What is the maximum number of subtopics allowed in a 10-minute presentation?",
+          "a": "Three subtopics.",
+          "tag": "Ten minute scoping"
+        },
+        {
+          "q": "Within what initial timeframe must you deliver an opening hook, such as a metric or question?",
+          "a": "Within the first thirty seconds.",
+          "tag": "Opening hook window"
+        },
+        {
+          "q": "How is content divided across a three-act speech structure?",
+          "a": "An introduction, three supporting arguments, and a synthesis conclusion.",
+          "tag": "Three act division"
+        },
+        {
+          "q": "How many minutes are allocated to introduction, body, and conclusion in a ten-minute budget?",
+          "a": "One minute for introduction, eight minutes for body, and one minute for conclusion.",
+          "tag": "Ten minute allocation"
+        },
+        {
+          "q": "What must you state in the final call to action of a talk?",
+          "a": "One specific next step required from the listeners.",
+          "tag": "Call to action"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You have compiled eight separate technical project updates for a brief team sync and need an executive presentation format. What do you do?",
+          "a": "Select the three highest-priority updates to form the body and synthesize the rest under a single core message sentence.",
+          "tag": "Excess material scoping"
+        },
+        {
+          "kind": "TRAP",
+          "q": "An engineer plans a 10-minute briefing: 2 minutes for the hook and team history, 4 minutes for five feature updates, and 4 minutes to debate solutions. What is wrong, and what is the fix?",
+          "a": "The talk exceeds the three-subtopic limit and misallocates time. Fix by reducing to three subtopics, cutting the intro to 1 minute, dedicating 8 minutes to the body, and setting a 1-minute close.",
+          "tag": "Talk structure trap"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Structure a 10-minute proposal on migrating to cloud servers for non-technical managers: determine audience fit, core message, subtopics, time blocks, and call to action.",
+          "a": "1. Fit: Non-technical managers deciding budget. 2. Core message: 'Migrating to cloud servers cuts downtime by half.' 3. Three subtopics: Cost, reliability, timeline. 4. Time: 1 minute hook/intro, 8 minutes body (2.5m cost, 3m reliability, 2.5m timeline), 1 minute synthesis/close. 5. Call to action: Approve the migration pilot budget today.",
+          "tag": "Cloud migration plan"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Design an introductory 60-second opening for a talk on internal software bugs that complies with hook and introduction rules.",
+          "a": "Spend seconds 0 to 25 delivering a hook: 'Last month, unresolved bugs delayed 35% of client deliverables.' Spend seconds 26 to 60 stating the core message: 'Standardizing our code review process eliminates release bottlenecks,' followed by naming the three agenda subtopics.",
+          "tag": "Sixty second opening"
+        }
+      ]
+    },
+    {
+      "id": "T6 Speaking notes",
+      "itemCards": [
+        {
+          "q": "When converting a narrative speech script into speaking prompts, to what should each sentence be condensed?",
+          "a": "Three or four trigger keywords.",
+          "tag": "Script keyword reduction"
+        },
+        {
+          "q": "What is the word limit per bullet line on a prompt card to prevent verbatim reading?",
+          "a": "Five words maximum.",
+          "tag": "Card line limit"
+        },
+        {
+          "q": "How should main headings and numerical metrics be visually distinguished on index cards?",
+          "a": "Underline main headings and highlight numerical metrics with color.",
+          "tag": "Prompt card formatting"
+        },
+        {
+          "q": "What symbol marks a planned two-second silent pause on a speaking prompt card?",
+          "a": "Forward slashes.",
+          "tag": "Pause mark symbol"
+        },
+        {
+          "q": "What is the maximum number of words allowed on a display slide to prevent audience reading?",
+          "a": "Fewer than six words.",
+          "tag": "Slide word ceiling"
+        },
+        {
+          "q": "Where should a speaker's body face while presenting slides?",
+          "a": "Directly toward the listeners, rather than toward the display screen.",
+          "tag": "Presenter body orientation"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "During practice, you catch yourself reading sentences directly from your cards instead of engaging the room. What do you change on your cards?",
+          "a": "Strip full sentences down to lines containing at most five trigger words, marking two-second pauses with slashes.",
+          "tag": "Card reading intervention"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A prompt card line reads: 'Our platform server operating expenses increased dramatically by 42% over last quarter.' What is wrong, and what is the fix?",
+          "a": "The line contains 11 words, inviting verbatim reading. Fix it by shortening to five words or fewer with a highlighted metric: 'Server expenses up [42%] //'.",
+          "tag": "Long prompt line"
+        },
+        {
+          "kind": "WORKED",
+          "q": "Convert this script into an index card cue: 'We must invest in automated unit testing because manual verification currently takes twenty-two hours per release cycle.'",
+          "a": "1. Extract core ideas: invest in automated testing; manual verification 22 hours. 2. Underline main heading cue: 'Automation Need'. 3. Limit to under 5 words per line. 4. Highlight metric: '[22 hrs] manual testing //'. Result: Underline 'Automation Need', write 'Manual testing [22 hrs] //', write 'Fund automated test suite'.",
+          "tag": "Script to card conversion"
+        },
+        {
+          "kind": "WORKED",
+          "q": "You need to format a visual slide and a matching prompt card for a point explaining that third-quarter churn fell to 3 percent. What goes on each?",
+          "a": "On the visual slide, place fewer than six words: 'Q3 Churn: 3%'. On the prompt card, underline the heading 'Retention', write 'Q3 churn dropped [3%] //', and face forward toward the audience without turning your body to look at the screen.",
+          "tag": "Slide and card pairing"
+        }
+      ]
+    }
+  ]
+}

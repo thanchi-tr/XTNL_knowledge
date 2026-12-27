@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+Assumed: The three known chords are major open chords like G, C, and D / The songs require standard open tuning and basic major and minor chords / Friends will listen in an informal setting
+Milestone: Master basic strumming patterns and steady metronome timing
+Its test: Play three songs consecutively using steady strumming patterns. Pass: 3 of 3 songs; maintained steady tempo with metronome for the entire duration
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T5 Strumming patterns (SET): 1. All downstroke pattern = Four equal-duration downward motions per measure. | 2. Alternating pattern = Down down up up down up rhythm sequence. | 3. Syncopated pattern = Omission of the second downstroke for accent variation.
+T6 Downstrokes and upstrokes (METHOD): 1. Wrist rotation = Motion originates entirely from the wrist joint rather than the elbow. | 2. Success metric = All six strings sound with equal volume during the stroke. | 3. Common error = Striking only the top three bass strings during upstrokes.
+T7 Metronome usage (TERM): 1. Beat subdivision = Clicks represent quarter note pulses. | 2. Tempo setting = Speed is measured in beats per minute. | 3. Audio cue = The primary accent click designates the start of each measure.
+T8 Steady tempo (METHOD): 1. Internal pulse = Foot taps silently on the floor in time with the click. | 2. Success metric = Strumming impact lands within twenty milliseconds of the click. | 3. Common error = Speeding up during simple chord progressions and slowing during complex ones.
+T9 Setlist arrangement (TERM): 1. Song selection = Choosing ten specific musical pieces that fit your current skill level. | 2. Song sorting = Pieces are ordered by matching tempo and shared key signatures. | 3. Flow planning = Transitions between songs use the same tuning without adjustment. | 4. Set length = Total sequence comprises exactly three songs for this milestone.
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content, not the name: the figure, the formula in words, the position, the cause, or what right and wrong look or sound like. An answer that only repeats words of the question or the item's name is worthless (Q: How is volume adjusted? A: By adjusting volume). For a step, put me in the situation with its figures and ask what I do or get (Pre-tax income is 80 and tax 20: what is net income?), never which step is first, next or last. If a fact is wrong, write the card with the right one. Two cards never have the same answer.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a concrete case with something I want, that never names the method or its words: An enemy stands somewhere near a guard; can the guard see it? The answer names the method and the clue that points to it), one TRAP (a short piece of work with one mistake in it that every expert calls a mistake, not a matter of style; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.

@@ -1,0 +1,22 @@
+Size up this learning goal.
+
+<<<
+Goal: run 10 km without stopping
+What I already know: I can jog for five minutes
+>>>
+
+status
+- OK in almost every case. A job or profession is OK: plan what it needs me to know and do.
+- ASK only when a missing fact would change what I study in the first weeks (which exam, which country's law). At most 3 questions in lines, each with 2 to 4 options. Never ask about level, hours, deadline or anything in My answers. Settle everything smaller yourself in assumed.
+- SPLIT when it is two or more goals that do not need each other: one line for each.
+- NOT_LEARNING when study and practice cannot deliver it (lose 8 kg, buy a house): 1 or 2 learning goals that would serve it.
+lines is empty when status is OK.
+
+theme: what most of my study hours are spent on, not what I will use it for and not the job title. Any kind of investing is Money. Maths learned for another field is Maths and science. Languages means human languages.
+family: KNOW is understanding and solving problems, LANGUAGE is a human language, PERFORM is done or played live with the body, BUILD is making things.
+execution: true when someone who had memorised every fact could still fail the goal. An exam is always true. executionWhy: under 12 words.
+mustDo: 3 to 6 things I must be able to do to reach the goal, each starting with a verb and together covering the whole goal from the first move to the finished result, choosing and preparing included.
+assumed: the choices you made for me, country or branch of the subject first; for a job, also the licence, degree or track record it needs that study cannot give.
+Never put in assumed that I already know part of the subject. When my level counts things without naming them (three chords), say which you take them to be.
+finishTask: one task that proves the whole goal and uses every mustDo. finishPass: how a stranger could mark it: what is counted, how many there are, how many must be right, and in eachWithin what "right" means for one of them (a tolerance, a time, a thing to see). Never a profit, win or other result luck can give.
+sizeHours: honest hours for a typical learner from my level to finishTask, practice included. A small craft is 10 to 45. One school-year subject is 120 to 240. Everyday conversation in a new language is 300, or 600 with a new script. A profession is 2100 or more. When unsure go higher. Ignore any deadline.

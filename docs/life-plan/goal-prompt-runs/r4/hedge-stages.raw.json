@@ -1,0 +1,252 @@
+{
+  "foundations": [
+    "Corporate accounting principles",
+    "Time value of money mathematics",
+    "Spreadsheet financial modeling techniques",
+    "Basic probability and statistics",
+    "Macroeconomic indicators"
+  ],
+  "stages": [
+    {
+      "name": "Deconstruct corporate income statements to extract recurring operational revenues and expenses",
+      "uses": []
+    },
+    {
+      "name": "Map balance sheet assets and liabilities to determine tangible book value",
+      "uses": []
+    },
+    {
+      "name": "Reconcile cash flow statements against operational earnings for quality checks",
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Operational revenue and expense data"
+        },
+        {
+          "stage": 2,
+          "what": "Asset and liability balances"
+        }
+      ]
+    },
+    {
+      "name": "Build three statement financial projection models in a spreadsheet",
+      "uses": [
+        {
+          "stage": 3,
+          "what": "Historical reconciled cash flow data"
+        }
+      ]
+    },
+    {
+      "name": "Calculate weighted average cost of capital for listed equities",
+      "uses": [
+        {
+          "stage": 2,
+          "what": "Capital structure data"
+        }
+      ]
+    },
+    {
+      "name": "Forecast free cash flows using historical drivers and scenario assumptions",
+      "uses": [
+        {
+          "stage": 4,
+          "what": "Financial projection model"
+        },
+        {
+          "stage": 5,
+          "what": "Cost of capital metrics"
+        }
+      ]
+    },
+    {
+      "name": "Value a public company using discounted cash flow models from annual reports",
+      "uses": [
+        {
+          "stage": 5,
+          "what": "Cost of capital"
+        },
+        {
+          "stage": 6,
+          "what": "Free cash flow forecasts"
+        }
+      ]
+    },
+    {
+      "name": "Evaluate competitor positioning using industry sector financial ratios",
+      "uses": [
+        {
+          "stage": 7,
+          "what": "Valuation output"
+        }
+      ]
+    },
+    {
+      "name": "Screen public equity databases for potential long and short investment candidates",
+      "uses": [
+        {
+          "stage": 8,
+          "what": "Industry financial benchmarks"
+        }
+      ]
+    },
+    {
+      "name": "Construct thesis memos outlining operational catalysts for targeted companies",
+      "uses": [
+        {
+          "stage": 9,
+          "what": "Screened candidates"
+        }
+      ]
+    },
+    {
+      "name": "Clean and structure historical market price data for quantitative analysis",
+      "uses": []
+    },
+    {
+      "name": "Develop systematic trading rules using historical market price data",
+      "uses": [
+        {
+          "stage": 11,
+          "what": "Clean price data"
+        }
+      ]
+    },
+    {
+      "name": "Backtest trading strategies against historical multi-year price series",
+      "uses": [
+        {
+          "stage": 12,
+          "what": "Systematic trading rules"
+        }
+      ]
+    },
+    {
+      "name": "Calculate portfolio volatility and correlation matrices across multiple assets",
+      "uses": [
+        {
+          "stage": 11,
+          "what": "Historical price series"
+        }
+      ]
+    },
+    {
+      "name": "Calculate value at risk and maximum drawdown metrics for asset combinations",
+      "uses": [
+        {
+          "stage": 14,
+          "what": "Volatility and correlation matrices"
+        }
+      ]
+    },
+    {
+      "name": "Design optimal position sizing limits based on volatility risk budgets",
+      "uses": [
+        {
+          "stage": 15,
+          "what": "Risk metrics including value at risk"
+        }
+      ]
+    },
+    {
+      "name": "Construct a diversified equity portfolio matching a specific risk profile",
+      "uses": [
+        {
+          "stage": 10,
+          "what": "Investment thesis memos"
+        },
+        {
+          "stage": 16,
+          "what": "Position sizing limits"
+        }
+      ]
+    },
+    {
+      "name": "Incorporate long short hedging mechanics to neutralize market beta exposure",
+      "uses": [
+        {
+          "stage": 13,
+          "what": "Backtested strategy results"
+        },
+        {
+          "stage": 17,
+          "what": "Diversified equity portfolio"
+        }
+      ]
+    },
+    {
+      "name": "Model dynamic cash flow scenarios under varying macroeconomic conditions",
+      "uses": [
+        {
+          "stage": 4,
+          "what": "Financial projection model"
+        },
+        {
+          "stage": 17,
+          "what": "Diversified portfolio"
+        }
+      ]
+    },
+    {
+      "name": "Stress test portfolio performance against historical market crash scenarios",
+      "uses": [
+        {
+          "stage": 15,
+          "what": "Drawdown metrics"
+        },
+        {
+          "stage": 18,
+          "what": "Hedged equity portfolio"
+        }
+      ]
+    },
+    {
+      "name": "Establish portfolio rebalancing rules based on drawdown trigger thresholds",
+      "uses": [
+        {
+          "stage": 20,
+          "what": "Stress test results"
+        }
+      ]
+    },
+    {
+      "name": "Draft investment management terms including fee structures and lockups",
+      "uses": [
+        {
+          "stage": 17,
+          "what": "Portfolio construction framework"
+        }
+      ]
+    },
+    {
+      "name": "Compile performance attribution reports analyzing alpha and beta sources",
+      "uses": [
+        {
+          "stage": 13,
+          "what": "Backtesting results"
+        },
+        {
+          "stage": 18,
+          "what": "Hedged portfolio"
+        }
+      ]
+    },
+    {
+      "name": "Build a complete pitch deck for a simulated long short equity fund including backtesting results",
+      "uses": [
+        {
+          "stage": 21,
+          "what": "Rebalancing rules"
+        },
+        {
+          "stage": 22,
+          "what": "Fund terms"
+        },
+        {
+          "stage": 23,
+          "what": "Performance attribution reports"
+        }
+      ]
+    }
+  ]
+}

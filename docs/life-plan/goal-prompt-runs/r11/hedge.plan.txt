@@ -1,0 +1,145 @@
+GOAL learn to be a hedge fund manager
+LEVEL I know what shares and index funds are. No finance degree. Good with spreadsheets.
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Money",
+ "family": "KNOW",
+ "execution": true,
+ "executionWhy": "Managing a fund requires real money risk management beyond mere knowledge.",
+ "mustDo": [
+  "Analyze financial statements of public companies to assess value",
+  "Construct a diversified portfolio of equities matching risk criteria",
+  "Build a financial model in a spreadsheet to forecast earnings",
+  "Pitch an investment thesis with downside risks clearly defined",
+  "Monitor portfolio performance and rebalance according to market shifts"
+ ],
+ "assumed": [
+  "Equity long short strategy in the United States market",
+  "Self funded personal portfolio management track record",
+  "No formal professional license needed for personal investing"
+ ],
+ "finishTask": "Present a complete investment portfolio pitch with a detailed financial model and risk assessment",
+ "finishPass": "4 of 5 written investment theses; contains clear valuation metrics and downside risk limits",
+ "sizeHours": 2100
+}
+TIME {"weeks":300,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (24)
+S1 [90 h] Master double-entry bookkeeping to read basic corporate balance sheets and income statements | uses none | teaches Balance sheets, Income statements, Debits and credits, Ledger accounts, Journal entries
+S2 [90 h] Compute financial ratios to evaluate historical profitability and operational efficiency of firms | uses S1 balance sheets and income statements | teaches Profitability ratios, Liquidity ratios, Solvency metrics, Asset turnover, Margin analysis
+S3 [90 h] Evaluate revenue recognition policies to uncover hidden liabilities in corporate filings | uses S2 historical ratios | teaches Revenue recognition, Deferred revenue, Off balance sheet, Contingent liabilities, Lease accounting
+S4 [90 h] Analyze cash flow statements to determine true operating cash generation capacity | uses S3 revenue and liability policies | teaches Operating cash flow, Investing cash flow, Financing cash flow, Free cash flow, Working capital adjustments
+S5 [90 h] Calculate cost of capital using capital asset pricing models and debt structures | uses S2 solvency metrics | teaches Cost of equity, Cost of debt, Weighted average cost of capital, Capital asset pricing model, Debt tax shields
+S6 [90 h] Apply time value of money equations to value future cash streams accurately | uses S5 cost of capital | teaches Present value, Future value, Net present value, Internal rate of return, Discounted cash flow
+S7 [90 h] Assess tax implications and capital expenditures in long term corporate planning | uses S4 cash flow statements | teaches Deferred taxes, Capital expenditures, Depreciation schedules, Amortization, Maintenance capex
+S8 [90 h] Evaluate public company financial statements to assess intrinsic equity value and health | uses S6 discounted cash flow; S7 capital expenditures | teaches Intrinsic value, Relative valuation, Price to earnings, Price to book, Enterprise value
+S9 [90 h] Build historical spreadsheet templates to organize multi-year financial data effectively | uses S8 historical statement analysis | teaches Financial data structuring, Spreadsheet formatting, Dynamic naming, Data tables, Time series organization
+S10 [90 h] Forecast future income statements using revenue growth drivers and operating assumptions | uses S9 historical templates | teaches Revenue drivers, Volume pricing models, Operating expenses, EBITDA projections, Seasonality adjustments
+S11 [90 h] Project balance sheet items and debt schedules to model complete capital structures | uses S10 income statement forecasts | teaches Revolving credit facilities, Term loans, Share repurchases, Dividends, Retained earnings roll forward
+S12 [90 h] Construct a dynamic financial model in a spreadsheet to forecast earnings accurately | uses S11 debt schedules and projections | teaches Three statement models, Circular references, Sensitivity analysis, Scenario manager, Model auditing
+S13 [90 h] Calculate expected returns and standard deviations for individual equity assets | uses none | teaches Expected return, Variance, Standard deviation, Probability distributions, Historical returns
+S14 [90 h] Measure asset correlations and covariance matrices for multi-asset groupings | uses S13 standard deviations | teaches Covariance, Correlation coefficient, Portfolio variance, Diversification effect, Beta coefficient
+S15 [90 h] Apply mean variance optimization techniques to balance portfolio risk and return | uses S14 covariance matrices | teaches Efficient frontier, Optimal portfolio, Risk aversion, Utility maximization, Capital allocation line
+S16 [90 h] Design equity long short hedging strategies to mitigate broad market exposure risks | uses S15 optimization techniques | teaches Long positions, Short selling, Stock borrowing, Beta neutral, Gross exposure
+S17 [90 h] Construct a diversified portfolio of equities matching specific risk criteria successfully | uses S16 hedging strategies | teaches Portfolio constraints, Tracking error limits, Risk budgeting, Liquidity management, Asset allocation
+S18 [90 h] Conduct primary industry research to identify structural equity mispricing opportunities | uses none | teaches Industry lifecycle, Competitive advantage, Porter five forces, Market share, Barrier to entry
+S19 [90 h] Evaluate macroeconomic indicators and sector cycles to time equity market entries | uses S18 industry research | teaches Leading indicators, Interest rates, Inflation metrics, Business cycle, Yield curve
+S20 [90 h] Structure comprehensive downside risk scenarios for targeted long and short positions | uses S12 financial model | teaches Tail risk, Stress testing, Value at risk, Maximum drawdown, Catalyst tracking
+S21 [75 h] Pitch an investment thesis with downside risks clearly defined for potential stakeholders | uses S20 downside risk scenarios | teaches Investment thesis, Executive summary, Valuation summary, Catalyst timeline, Risk reward ratio
+S22 [75 h] Track tracking errors and factor exposures across active equity portfolio holdings | uses S17 diversified portfolio | teaches Performance attribution, Brinson attribution, Factor models, Style analysis, Benchmark comparison
+S23 [75 h] Monitor portfolio performance and rebalance according to shifting market conditions and risk limits | uses S22 factor exposures | teaches Portfolio rebalancing, Transaction costs, Turnover limits, Stop loss rules, Liquidity rebalancing
+S24 [75 h] Present a complete investment portfolio pitch with a detailed financial model and risk assessment | uses S21 investment thesis; S23 rebalanced portfolio | teaches Portfolio pitch deck, Final presentation, Risk mitigation, Executive briefing, Investment committee defense
+
+OUTLINE of stage 1's topics: Chart of accounts / Assets definition / Liabilities definition / Equity definition / Revenue recognition / Expense classification / Source documents / Journal entries / Debits and credits / Normal balances / General ledger / Posting process / Account balances / Trial balance / Adjusting entries / Accruals / Prepayments / Depreciation / Adjusted trial balance / Income statement format / Operating revenues / Operating expenses / Balance sheet format / Current assets / Long-term assets / Current liabilities / Retained earnings / Closing entries
+
+STAGE 1 budget {"milestones":6,"hours":15,"practice":3,"topics":5,"methods":2} skipped Shares and index funds
+
+M1 [15 h, 28 cards] List asset, liability, and equity accounts in spreadsheets | builds on nothing
+  T1 Chart of accounts (TERM, 2 h, 5 cards): Arithmetic = Basic addition and subtraction are required for account totals. / Account numbering = Digits assigned sequentially by financial statement category / Asset accounts = Numbered in the one thousands range / Liability accounts = Numbered in the two thousands range | needs none
+  T2 Assets definition (TERM, 2 h, 4 cards): Economic resource = Controlled by enterprise from past transactions / Future benefit = Expected cash inflows or service potential / Present obligation = Absent for assets unlike liabilities | needs none
+  T3 Liabilities definition (TERM, 2 h, 3 cards): Settlement transfer = Involves future outflow of economic resources / Enforceability = Legally binding claims against entity assets | needs none
+  T4 Equity definition (METHOD, 3 h, 8 cards): Residual interest = Calculated as assets minus total liabilities / Owner capital = Contributed funds by shareholders or owners / Result meaning = Positive value shows net worth / Calculation error = Assets not matching liability plus equity sum | needs none
+  T5 Revenue recognition (METHOD, 3 h, 8 cards): Realization principle = Earned through delivery of goods or services / Timing match = Recorded when performance obligations are satisfied / Result meaning = Increases net income and owner equity / Calculation error = Recording unearned cash as earned revenue | needs none
+  PRACTICE 3 h: List twenty sample company accounts in a spreadsheet file using self-made transaction notes five times CHECK: Every account code falls within the correct numerical range and balances properly
+  TEST: Identify and categorize twenty accounts and equity values from a self-created ledger list PASS: 18 of 20 correctly categorized accounts; within exact financial statement definitions
+
+M2 [15 h, 28 cards] Record daily business transactions into proper journal entries | builds on T1 Chart of accounts, T2 Assets definition
+  T6 Expense classification (TERM, 2 h, 4 cards): Operating expense = Costs incurred in normal primary business operations / Capital expenditure = Outlays creating future benefits capitalized as assets / Period cost = Expenses matched directly to current accounting periods | needs T1 Account numbering
+  T7 Source documents (TERM, 2 h, 4 cards): Invoice document = Billing statement demanding payment for goods sold / Receipt proof = Document confirming exchange of cash for items / Purchase order = Binding contract detailing ordered merchandise specifications | needs none
+  T8 Journal entries (TERM, 2 h, 4 cards): Chronological order = Recorded in the order transactions occur / Equal totals = Total debits must always equal total credits / Dual aspect = Every transaction affects at least two accounts equally | needs T1 Arithmetic
+  T9 Debits and credits (METHOD, 3 h, 8 cards): Debit side = Left side of a ledger account recording increases / Credit side = Right side of a ledger account recording decreases / Result meaning = Indicates correct financial statement positioning / Calculation error = Negative balance on a normal credit account | needs none
+  T10 Normal balances (METHOD, 3 h, 8 cards): Asset balance = Normally sits on the debit side / Liability balance = Normally sits on the credit side / Result meaning = Captures complete transaction details before posting / Calculation error = Unbalanced debit and credit entry totals | needs T2 Economic resource
+  PRACTICE 3 h: Draft fifteen journal entries from self-made invoice documents in a spreadsheet file five times CHECK: Debits equal credits for every single recorded journal entry line
+  TEST: Record fifteen journal entries from source documents for a mock enterprise PASS: 13 of 15 correctly balanced journal entries; within one cent of matching transaction values
+
+M3 [15 h, 32 cards] Post journal entries and construct an unadjusted trial balance | builds on T8 Journal entries
+  T11 General ledger (TERM, 2 h, 4 cards): Master record = Contains all individual company ledger accounts / Page separation = Each account maintains its own distinct ledger sheet / Cross reference = Links back to original journal entry numbers | needs T8 Chronological order
+  T12 Account balances (TERM, 2 h, 4 cards): Ending balance = Net difference between total debits and credits / Footing process = Summing columns to find interim totals / Zero balance = Occurs when debits equal credits exactly | needs none
+  T13 Posting process (METHOD, 3 h, 8 cards): Transfer step = Moving journal amounts to specific ledger pages / Reference logging = Entering journal page number in ledger column / Result meaning = Updates individual account standings accurately / Calculation error = Posting a debit amount to a credit column | needs T11 Master record
+  T14 Trial balance (METHOD, 2.5 h, 8 cards): List generation = Compiling all ledger ending balances together / Equality check = Verifying total trial debits match credits / Result meaning = Proves mathematical accuracy of ledger postings / Calculation error = Imbalanced total debit and credit columns | needs T12 Ending balance
+  T15 Adjusting entries (METHOD, 2.5 h, 8 cards): Timing adjustment = Updating accounts at period end before closing / Accrual inclusion = Recording unrecorded revenues or expenses / Result meaning = Aligns revenues and expenses to correct periods / Calculation error = Omission of required period end adjustments | needs none
+  PRACTICE 3 h: Post ten journal entries to ledger accounts and extract a trial balance in a spreadsheet file five times CHECK: Trial balance total debits equal total credits precisely
+  TEST: Construct a complete unadjusted trial balance from posted ledgers for a mock enterprise PASS: 10 of 12 correct ledger ending balances; within one dollar of expected account totals
+
+M4 [15 h, 28 cards] Calculate adjusting entries and draft an income statement | builds on T5 Revenue recognition, T2 Assets definition, T14 Trial balance
+  T16 Accruals (TERM, 2 h, 4 cards): Accrued expense = Incurred cost not yet paid in cash / Accrued revenue = Earned income not yet received in cash / Timing recognition = Recorded before cash settlement occurs | needs none
+  T17 Prepayments (TERM, 2 h, 4 cards): Prepaid expense = Cash paid in advance for future asset use / Unearned revenue = Cash received in advance of service delivery / Asset conversion = Prepaid expenses expire into operating costs | needs none
+  T18 Income statement format (TERM, 2 h, 4 cards): Header structure = Company name statement title and period covered / Revenue section = Total top-line earnings from primary operations / Expense deduction = Subtracted operating costs yielding net income | needs T5 Realization principle
+  T19 Depreciation (METHOD, 3 h, 8 cards): Asset allocation = Spreading tangible asset cost over useful life / Straight line method = Equal expense allocation each operating period / Result meaning = Reflects asset wear and tear over time / Calculation error = Failing to subtract salvage value from basis | needs T2 Economic resource
+  T20 Adjusted trial balance (METHOD, 3 h, 8 cards): Post adjustment = Trial balance compiled after posting adjusting entries / Final check = Ensures debits and credits still balance perfectly / Result meaning = Provides clean figures for financial statements / Calculation error = Unbalanced trial balance after adjustments | needs T14 List generation
+  PRACTICE 3 h: Calculate five adjusting entries and draft an income statement in a spreadsheet file five times CHECK: Net income equals total revenues minus total adjusted expenses
+  TEST: Draft an income statement from an adjusted trial balance for a mock company PASS: 9 of 10 correctly reported revenue and expense lines; within one dollar of calculated net income
+
+M5 [15 h, 28 cards] Compile operating revenues and format a balance sheet | builds on T5 Revenue recognition, T6 Expense classification, T2 Assets definition, T19 Depreciation
+  T21 Operating revenues (TERM, 2 h, 4 cards): Sales revenue = Primary income from core merchandise transactions / Service revenue = Income earned by performing professional labor / Net sales = Gross sales minus returns and allowances | needs T5 Realization principle
+  T22 Operating expenses (TERM, 2 h, 4 cards): Cost of goods sold = Direct costs attributable to production / Selling expenses = Costs incurred promoting and distributing products / Administrative overhead = General corporate operating expenses | needs T6 Operating expense
+  T23 Balance sheet format (TERM, 2 h, 4 cards): Accounting equation = Assets equal liabilities plus owner equity / Classified layout = Groups items into distinct current and long-term sections / Date specificity = Presents financial position at a single point | needs T2 Economic resource
+  T24 Current assets (METHOD, 3 h, 8 cards): Cash equivalents = Liquid funds readily available for use / Accounts receivable = Short-term customer debts due within one year / Result meaning = Validates liquid resource availability / Calculation error = Including long-term receivables in current section | needs T2 Economic resource
+  T25 Long-term assets (METHOD, 3 h, 8 cards): Property plant equipment = Tangible long-lived operational assets / Accumulated depreciation = Total asset depreciation subtracted from cost basis / Result meaning = Reflects net book value of long-term investments / Calculation error = Adding depreciation instead of subtracting it | needs T19 Straight line method
+  PRACTICE 3 h: Compile operating revenues and build a classified balance sheet in a spreadsheet file five times CHECK: Total assets equal the sum of total liabilities and equity
+  TEST: Construct a classified balance sheet from ledger accounts for a mock enterprise PASS: 9 of 10 correctly balanced asset and liability sections; within one dollar of total equity
+
+M6 [15 h, 20 cards] Execute closing entries to read a complete corporate balance sheet | builds on T3 Liabilities definition, T4 Equity definition, T18 Income statement format
+  T26 Current liabilities (TERM, 2 h, 4 cards): Accounts payable = Short-term obligations owed to suppliers / Accrued liabilities = Unpaid expenses accumulated over the period / Short-term debt = Borrowings due within twelve months | needs T3 Settlement transfer
+  T27 Retained earnings (METHOD, 3.5 h, 8 cards): Cumulative earnings = Total net income kept within the business / Dividend reduction = Payouts to shareholders reducing retained earnings / Result meaning = Shows accumulated reinvested company profits / Calculation error = Omitting prior period adjustments from balance | needs T4 Residual interest
+  T28 Closing entries (METHOD, 3.5 h, 8 cards): Revenue clearing = Transferring temporary revenue balances to income summary / Expense clearing = Transferring temporary expense balances to income summary / Result meaning = Resets temporary accounts to zero for next period / Calculation error = Failing to transfer net income to retained earnings | needs T18 Expense deduction
+  PRACTICE 6 h: Execute full closing entries and read a completed balance sheet on a real case five times CHECK: Temporary accounts show zero balances and retained earnings reconcile
+  TEST: Read a complete set of financial statements and verify double-entry integrity on a real case PASS: 9 of 10 verified account balances and statement items; within one percent of actual statement figures
+
+CARD SPREAD 1.60
+
+CARDS for M4 (28 of 28 planned)
+  1. T16 FACT [Accrued expense] Q: What do you call an incurred operating cost that has not yet been settled with a cash payment? A: An accrued expense.
+  2. T16 FACT [Accrued revenue] Q: What is the term for revenue that has been earned through delivered service but for which cash has not yet been collected? A: Accrued revenue.
+  3. T16 FACT [Timing recognition] Q: When are accruals required to be recognized in the accounting records relative to cash settlement? A: Before the cash settlement occurs.
+  4. T16 WHY Q: Why must accrued expenses be recorded before cash changes hands? A: To match incurred operating costs with the correct accounting period when the liability arises.
+  5. T17 FACT [Prepaid expense] Q: What is a prepaid expense? A: Cash paid in advance for a future economic benefit or asset use.
+  6. T17 FACT [Unearned revenue] Q: What represents cash collected from customers before the related service or product is actually delivered? A: Unearned revenue.
+  7. T17 FACT [Asset conversion] Q: What happens to prepaid expenses over time as the underlying benefit is consumed? A: They expire into operating costs.
+  8. T17 WHEN Q: When should a company record unearned revenue on its balance sheet? A: When cash is received from a customer prior to delivering the goods or services.
+  9. T18 FACT [Header structure] Q: What three core elements must appear at the top of an income statement? A: The company name, the statement title, and the period covered.
+  10. T18 FACT [Revenue section] Q: What does the revenue section of an income statement represent? A: Total top-line earnings generated from primary business operations.
+  11. T18 FACT [Expense deduction] Q: What is the final mathematical result of deducting operating costs from total revenue on the income statement? A: Net income.
+  12. T18 WHY Q: Why are expenses subtracted from revenues in the income statement format? A: To calculate the net profit generated by business operations during the specified period.
+  13. T19 FACT [Asset allocation] Q: What accounting process spreads the initial cost of a tangible asset over its estimated useful life? A: Depreciation.
+  14. T19 FACT [Straight line method] Q: Which depreciation method allocates an equal amount of expense to every operating period? A: The straight line method.
+  15. T19 FACT [Result meaning] Q: What economic reality does the recording of depreciation expense reflect on the financial statements? A: Asset wear, tear, and obsolescence over time.
+  16. T19 FACT [Calculation error] Q: What common calculation error occurs when determining the total depreciable base of an asset? A: Failing to subtract the estimated salvage value from the historical cost.
+  17. T19 WHEN Q: You buy equipment for ten thousand dollars expecting it to run for five years with zero salvage value. What method divides cost evenly across those five years and what is the clue? A: Straight line method, indicated by equal expense allocation over useful life.
+  18. T19 TRAP Q: An asset costs twelve thousand dollars, has a two thousand dollar salvage value, and a four year life. Straight line depreciation is recorded as three thousand dollars per year. What is wrong and what is right? A: The basis used was twelve thousand without subtracting salvage. The correct basis is ten thousand, yielding two thousand five hundred per year.
+  19. T19 WORKED Q: An asset costs fifteen thousand dollars, has a three thousand dollar salvage value, and a four year useful life. Calculate the annual straight line depreciation. A: Subtract salvage value three thousand from fifteen thousand to get twelve thousand depreciable base. Divide by four years to get three thousand annual depreciation.
+  20. T19 WORKED Q: Equipment with a ten thousand dollar cost and one thousand dollar salvage value has a three year life. What is the straight line depreciation expense for year two? A: Subtract one thousand from ten thousand to get nine thousand base. Divide by three years to get three thousand annual depreciation expense.
+  21. T20 FACT [Post adjustment] Q: At what stage in the accounting cycle is the adjusted trial balance compiled? A: After all adjusting entries have been posted to the ledger.
+  22. T20 FACT [Final check] Q: What primary mathematical verification does the adjusted trial balance perform? A: It ensures total debits still equal total credits perfectly.
+  23. T20 FACT [Result meaning] Q: What do the final figures on an adjusted trial balance provide for the accounting process? A: Clean, up-to-date balances ready for financial statements.
+  24. T20 FACT [Calculation error] Q: What indicates a calculation or posting error when preparing an adjusted trial balance? A: Total debits failing to equal total credits.
+  25. T20 WHEN Q: You have posted end of period adjusting entries for accruals and prepayments and need to verify the general ledger accounts balance before drafting statements. What tool do you compile and what is the clue? A: Adjusted trial balance, indicated by verifying balanced debits and credits post-adjustments.
+  26. T20 TRAP Q: Total debits are fifty thousand and total credits are forty-eight thousand on the adjusted trial balance because an adjusting entry was only posted to one side. What is wrong and what is the fix? A: The trial balance does not balance. Post the offsetting credit or debit to restore equality between debits and credits.
+  27. T20 WORKED Q: Cash is ten thousand debit, accounts receivable is five thousand debit, and accounts payable is three thousand credit. What must total credits equal if total debits equal fifteen thousand? A: Total credits must equal fifteen thousand, matching the fifteen thousand total debits from cash and accounts receivable.
+  28. T20 WORKED Q: Total debits equal twenty-two thousand and total credits equal twenty-two thousand after adjustments. What is your next action regarding the financial statements? A: Use these balances directly to draft the income statement, balance sheet, and statement of cash flows.
+
+WHAT CODE CHANGED
+ladder: "Present obligation" is already in Assets definition; dropped from Liabilities definition.
+links seed 11 refused: milestone 2 builds on nothing
+links: Chart of accounts: "Arithmetic" is used and was taught nowhere, so this topic now teaches it first.
+cards: kept: T18: the answer is already in the question (Net income.)

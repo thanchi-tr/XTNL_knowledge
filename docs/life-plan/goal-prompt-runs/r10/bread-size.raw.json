@@ -1,0 +1,26 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Practical skills",
+  "family": "BUILD",
+  "executionWhy": "Physical handling of live dough requires practiced tactile skill.",
+  "execution": true,
+  "mustDo": [
+    "Maintain a vigorous sourdough starter daily",
+    "Mix, stretch, and fold dough through bulk fermentation",
+    "Shape dough into tight rounds with surface tension",
+    "Score the loaf and bake it with controlled steam"
+  ],
+  "assumed": [
+    "Baking in a standard home kitchen oven",
+    "Using standard unbleached wheat flour and water"
+  ],
+  "finishTask": "Bake a single sourdough loaf from scratch using your own active starter.",
+  "finishPass": {
+    "countWhat": "slices across the center of the loaf",
+    "outOf": 6,
+    "needed": 5,
+    "eachWithin": "shows an open crumb structure without dense gummy patches"
+  },
+  "sizeHours": 25
+}

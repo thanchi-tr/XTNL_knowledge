@@ -1,0 +1,28 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+Assumed: Italian language taught in standard modern European dialect / Focus on spoken fluency rather than formal writing or literature
+Milestone: Execute courtesy formulas, affirmative responses, and name inquiries
+Its test: Perform a greeting exchange stating names and parting ways. Pass: 4 of 5 successful polite exchanges; correct formula usage and clear pronunciation
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T11 Courtesy formulas (SET): 1. Grazie = Standard expression of gratitude meaning thank you. | 2. Prego = Polite response meaning you are welcome. | 3. Mi scusi = Formal apology for interrupting or bothering someone. | 4. Scusa = Informal apology between friends or peers. | 5. Permesso = Polite formula when passing by someone. | 6. Buon appetito = Polite wish before starting a meal. | 7. Buon viaggio = Polite wish for someone starting a trip. | 8. Auguri = Polite congratulatory formula for special occasions.
+T12 Affirmative responses (SET): 1. Sì = Standard affirmative word meaning yes. | 2. Certamente = Strong affirmative response meaning certainly. | 3. Sicuramente = Affirmative response meaning surely or definitely. | 4. Va bene = Common affirmative agreement meaning alright. | 5. D'accordo = Agreement phrase meaning agreed. | 6. Naturalmente = Affirmative response meaning naturally. | 7. Esatto = Affirmative response meaning exact or correct. | 8. Perfetto = Enthusiastic affirmative response meaning perfect.
+T13 Parting phrases (SET): 1. Arrivederci = Formal parting phrase meaning goodbye. | 2. ArrivederLa = Very formal parting phrase for distinguished people. | 3. Ciao = Informal parting word used with friends. | 4. A presto = Parting phrase meaning see you soon. | 5. A domani = Parting phrase meaning see you tomorrow. | 6. Buona giornata = Parting wish for a good day. | 7. Buona serata = Parting wish for a good evening. | 8. Buonanotte = Parting wish before going to sleep.
+T14 Saying your name (METHOD): 1. Mi chiamo Marco = Standard reflexive pattern to state your name. | 2. Io sono Anna = Direct identification pattern using verb to be. | 3. Il mio nome è Luca = Formal possessive pattern to state your name.
+T15 Asking for names (METHOD): 1. Come ti chiami? = Informal question pattern asking someone's name. | 2. Come si chiama? = Formal question pattern asking someone's name. | 3. Qual è il tuo nome? = Direct question pattern asking what your name is.
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. Ask from English to the word, form or phrase; the answer is the target language, with every accent.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: two SAY (a situation in English; the answer is a new whole sentence I say, never just an item) and two GAP (a new sentence with one gap ___ and its English meaning in brackets; the answer is the missing form, and only one form fits).
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never a question answered yes or no (Is this correct? Should I?), never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.
+
+Your last answer was refused: T14: a SAY card repeats an item card (Mi chiamo Marco); T14: a SAY card repeats an item card (Io sono Anna); T15: a SAY card repeats an item card (Come ti chiami?); T15: a SAY card repeats an item card (Come si chiama?). Answer again in full and put that right.

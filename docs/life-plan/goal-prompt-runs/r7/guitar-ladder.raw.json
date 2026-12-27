@@ -1,0 +1,181 @@
+{
+  "covers": [
+    "Open D chord",
+    "Open G chord",
+    "Open C chord",
+    "Basic strumming patterns",
+    "Synchronizing vocal melody with guitar rhythm",
+    "Dynamic volume control",
+    "Song arrangement structures",
+    "Memorizing ten song lyrics and chords",
+    "Continuous performance stamina"
+  ],
+  "skipped": [
+    "Three basic guitar chords"
+  ],
+  "milestones": [
+    {
+      "name": "Play open chords and steady strumming rhythms",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Open D chord",
+          "kind": "TERM",
+          "items": [
+            "Index finger on third string second fret",
+            "Middle finger on first string second fret",
+            "Ring finger on second string third fret",
+            "Strumming from fourth string down"
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Open G chord",
+          "kind": "TERM",
+          "items": [
+            "Index finger on fifth string second fret",
+            "Middle finger on sixth string third fret",
+            "Ring finger on first string third fret",
+            "Strumming all six strings"
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Basic strumming patterns",
+          "kind": "METHOD",
+          "items": [
+            "Downward stroke on the beat",
+            "Upward stroke between beats",
+            "Counting aloud while strumming",
+            "Maintaining uniform arm motion"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Transition between known chords and new chords using a metronome for twenty repetitions daily.",
+        "check": "The chord change completes within one beat without stopping the rhythm."
+      },
+      "test": {
+        "task": "Play four different open chord progressions using down and up strums at a steady tempo.",
+        "pass": {
+          "countWhat": "chord transitions",
+          "outOf": 20,
+          "needed": 18,
+          "eachWithin": "sounded cleanly without buzzing strings and stayed on the beat"
+        }
+      }
+    },
+    {
+      "name": "Sing and strum synchronized song sections",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t4",
+          "name": "Open C chord",
+          "kind": "TERM",
+          "items": [
+            "Index finger on second string first fret",
+            "Middle finger on fourth string second fret",
+            "Ring finger on fifth string third fret",
+            "Strumming from fifth string down"
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Synchronizing vocal melody with guitar rhythm",
+          "kind": "METHOD",
+          "items": [
+            "Identifying chord changes that align with specific words",
+            "Speaking lyrics over muted guitar strums",
+            "Singing sustained notes over active strumming",
+            "Matching vocal entry to the downbeat"
+          ]
+        },
+        {
+          "id": "t6",
+          "name": "Dynamic volume control",
+          "kind": "METHOD",
+          "items": [
+            "Softening strumming intensity for verse sections",
+            "Increasing picking force for chorus sections",
+            "Controlling breath support while playing",
+            "Balancing voice and guitar volume levels"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Sing a verse and chorus while playing open chords twenty times using self recorded audio.",
+        "check": "The vocal start aligns precisely with the first chord strum."
+      },
+      "test": {
+        "task": "Perform three single songs combining vocals and guitar accompaniment with varied volume dynamics.",
+        "pass": {
+          "countWhat": "song sections",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "vocal pitch remains stable and chord changes align with designated words"
+        }
+      }
+    },
+    {
+      "name": "Perform ten songs continuously for friends",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t7",
+          "name": "Song arrangement structures",
+          "kind": "SET",
+          "items": [
+            "Introductory instrumental bars",
+            "Verse progression order",
+            "Chorus progression order",
+            "Bridge transition placement",
+            "Outro ending resolution"
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Memorizing ten song lyrics and chords",
+          "kind": "SET",
+          "items": [
+            "Song one title key and lyrics",
+            "Song two title key and lyrics",
+            "Song three title key and lyrics",
+            "Song four title key and lyrics",
+            "Song five title key and lyrics",
+            "Song six title key and lyrics",
+            "Song seven title key and lyrics",
+            "Song eight title key and lyrics",
+            "Song nine title key and lyrics",
+            "Song ten title key and lyrics"
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Continuous performance stamina",
+          "kind": "METHOD",
+          "items": [
+            "Managing hand fatigue between songs",
+            "Tuning strings silently mid set",
+            "Maintaining posture throughout long sessions",
+            "Transitioning smoothly from one song to the next without pauses"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Play through a sequence of three memorized songs without stopping, repeating ten times.",
+        "check": "No reference to lyric sheets or chord charts is needed during the run."
+      },
+      "test": {
+        "task": "Perform ten songs with vocals and guitar in one continuous session without stopping.",
+        "pass": {
+          "countWhat": "completed songs",
+          "outOf": 10,
+          "needed": 10,
+          "eachWithin": "played from memory with correct chords and synchronized vocals from start to finish"
+        }
+      }
+    }
+  ]
+}

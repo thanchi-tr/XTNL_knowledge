@@ -1,0 +1,202 @@
+{
+  "topics": [
+    {
+      "id": "T16",
+      "itemCards": [
+        {
+          "q": "What is interest income earned in an income statement?",
+          "a": "Cash generated from cash balances held or loans provided to external parties."
+        },
+        {
+          "q": "What is interest expense incurred on an income statement?",
+          "a": "Cost of servicing debt obligations owed to lenders and bondholders."
+        },
+        {
+          "q": "What is a gain on the sale of assets?",
+          "a": "Proceeds exceeding the book value when long-term property or investments are sold."
+        },
+        {
+          "q": "What is a foreign exchange translation loss?",
+          "a": "Reduction in value caused by unfavorable currency movements during international operations."
+        },
+        {
+          "q": "What is investment income from dividends?",
+          "a": "Cash distributions received from equity holdings in other companies."
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T17",
+      "itemCards": [
+        {
+          "q": "How is income before taxes extracted for tax calculations?",
+          "a": "Locate the subtotal line representing operating income minus net non-operating expenses."
+        },
+        {
+          "q": "How is the statutory tax rate identified for calculations?",
+          "a": "Check the regulatory corporate income tax rate enacted for the specific jurisdiction."
+        },
+        {
+          "q": "How are permanent tax differences identified on filings?",
+          "a": "Find items that are recognized for financial reporting but never for tax purposes."
+        },
+        {
+          "q": "How is the deferred tax provision extracted from statements?",
+          "a": "Locate the line item capturing temporary timing differences between book and tax income."
+        },
+        {
+          "q": "How is total income tax expense calculated?",
+          "a": "Add the current tax liability to the deferred tax provision for the period."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When adjusting an earnings model for reporting discrepancies, which method fits to compute final tax obligations?",
+          "a": "Use the tax expense calculation method because it reconciles statutory rates with permanent differences and deferred provisions."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Income before taxes is 1000 dollars, current tax is 200 dollars, and deferred tax is 50 dollars. Total tax expense is 150 dollars. What is wrong?",
+          "a": "Current and deferred taxes must be added together, not subtracted. Total tax expense is 250 dollars."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Income before taxes is 2000 dollars, statutory rate is 21 percent, permanent differences are zero, and deferred provision is 50 dollars. What is total tax expense?",
+          "a": "First multiply 2000 dollars by 21 percent to get 420 dollars. Then add the 50 dollars deferred provision to get 470 dollars."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Income before taxes is 5000 dollars, statutory rate is 20 percent, permanent differences reduce tax by 100 dollars, and deferred tax is zero. What is total tax expense?",
+          "a": "First multiply 5000 dollars by 20 percent to get 1000 dollars. Then subtract the 100 dollar permanent difference to get 900 dollars."
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "itemCards": [
+        {
+          "q": "How is the net income bottom line located on the statement?",
+          "a": "Find the final profit figure after all expenses, taxes, and non-operating items are deducted."
+        },
+        {
+          "q": "How is the net profit margin calculated from financial statements?",
+          "a": "Divide net income by total net revenue to yield a percentage."
+        },
+        {
+          "q": "How is profit margin compared to gross margin in analysis?",
+          "a": "Subtract net profit margin from gross margin to measure the impact of operating and tax overhead."
+        },
+        {
+          "q": "How are margin compression drivers identified in financial statements?",
+          "a": "Compare line-item expense ratios across periods to find which cost grew faster than revenue."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When evaluating overall bottom-line profitability relative to total sales, which method fits best?",
+          "a": "Use the net profit margin assessment method because it divides final earnings by total revenue."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Net income is 50 dollars and net revenue is 500 dollars. Net profit margin is calculated as 500 divided by 50 to get 1000 percent. What is wrong?",
+          "a": "Revenue goes in the denominator, not the numerator. Net income of 50 divided by 500 revenue equals 10 percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income is 150 dollars and total net revenue is 1000 dollars. What is the net profit margin?",
+          "a": "First identify net income of 150 dollars. Next identify total revenue of 1000 dollars. Finally divide 150 by 1000 to get 15 percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income is 40 dollars and total net revenue is 800 dollars. What is the net profit margin?",
+          "a": "First locate net income of 40 dollars. Next locate revenue of 800 dollars. Finally divide 40 by 800 to get 5 percent."
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "itemCards": [
+        {
+          "q": "How is the basic weighted average shares figure extracted?",
+          "a": "Locate the denominator value used for basic earnings per share in the financial statement notes."
+        },
+        {
+          "q": "How is basic earnings per share calculated?",
+          "a": "Divide net income available to common shareholders by basic weighted average shares."
+        },
+        {
+          "q": "How are diluted share count adjustments extracted from filings?",
+          "a": "Locate the additional shares from stock options, warrants, and convertible bonds in the footnotes."
+        },
+        {
+          "q": "How is diluted earnings per share calculated?",
+          "a": "Divide net income by basic shares plus all dilutive potential common shares."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When determining shareholder value per share including potential future dilution from options, which method fits?",
+          "a": "Use the per share metrics method because it incorporates both basic and diluted share counts."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Net income is 100 dollars, basic shares are 50, and options add 10 shares. Diluted EPS is calculated as 100 divided by 50 to get 2 dollars. What is wrong?",
+          "a": "Diluted EPS must include the 10 additional shares in the denominator. 100 dollars divided by 60 shares equals 1.67 dollars."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income is 200 dollars and basic weighted average shares equal 100. What is basic earnings per share?",
+          "a": "First locate net income of 200 dollars. Next locate basic shares of 100. Finally divide 200 by 100 to get 2 dollars per share."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income is 300 dollars, basic shares equal 100, and dilutive options add 50 shares. What is diluted earnings per share?",
+          "a": "First add basic shares and dilutive shares to get 150 total shares. Then divide net income of 300 dollars by 150 shares to get 2 dollars."
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "itemCards": [
+        {
+          "q": "How are operating expenses subtracted from gross profit?",
+          "a": "Deduct selling, general, and administrative costs from the gross profit line."
+        },
+        {
+          "q": "How is operating income divided by net revenue?",
+          "a": "Divide operating income by total net revenue to compute the operating margin percentage."
+        },
+        {
+          "q": "How is core business profitability isolated from non-operating noise?",
+          "a": "Exclude interest, taxes, and asset sales to focus purely on day-to-day operations."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When assessing the profitability of core business operations before financing costs, which method fits?",
+          "a": "Use the operating margin computation method because it isolates operating income relative to net revenue."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Gross profit is 500 dollars and operating expenses are 300 dollars. Operating income is calculated as 500 plus 300 to get 800 dollars. What is wrong?",
+          "a": "Operating expenses must be subtracted from gross profit, not added. 500 minus 300 equals 200 dollars of operating income."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Gross profit is 1000 dollars, operating expenses are 600 dollars, and net revenue is 4000 dollars. What is the operating margin?",
+          "a": "First subtract 600 from 1000 to get 400 dollars operating income. Then divide 400 by 4000 to get an operating margin of 10 percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Gross profit is 2000 dollars, operating expenses are 1200 dollars, and net revenue is 5000 dollars. What is the operating margin?",
+          "a": "First subtract 1200 from 2000 to get 800 dollars operating income. Then divide 800 by 5000 to get an operating margin of 16 percent."
+        }
+      ]
+    }
+  ]
+}

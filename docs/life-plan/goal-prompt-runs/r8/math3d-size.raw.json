@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Maths and science",
+  "family": "BUILD",
+  "executionWhy": "Must write working physics and movement code.",
+  "execution": true,
+  "mustDo": [
+    "Calculate vector lengths and dot and cross products",
+    "Transform points using matrices and quaternions",
+    "Compute collisions between basic geometric shapes",
+    "Implement projection and camera view matrices",
+    "Apply linear algebra to solve game movement problems"
+  ],
+  "assumed": [
+    "Focus on game engine vector and matrix math",
+    "Use standard Cartesian coordinate systems",
+    "Assume use of a common programming language for implementation"
+  ],
+  "finishTask": "Write a complete 3D collision resolution and camera projection simulation from scratch using raw vector and matrix math",
+  "finishPass": {
+    "countWhat": "math test problems and code checks",
+    "outOf": 10,
+    "needed": 8,
+    "eachWithin": "within five percent of the correct floating point value or visual intersection"
+  },
+  "sizeHours": 120
+}

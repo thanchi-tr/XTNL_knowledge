@@ -1,0 +1,549 @@
+"use client";
+
+/**
+ * One goal (/library/goals/[id]), by where it stands:
+ *   planning   the steps, ticking off as each Gemini call lands
+ *   ASK        Gemini's questions, or the smaller goals it suggests instead
+ *   CONFIRM    what it took the goal to be: theme, what you must be able to do, hours and weeks. One tap plans it
+ *   READY      the milestone you are on, open; then every stage and milestone in order
+ */
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { archiveGoal, confirmGoal, markMilestone, openStage, pickGoal, reviseGoal } from "@/app/actions/goals";
+import type { GoalResult } from "@/lib/goal-plan-server";
+import { HOURS_MAX, STEP_WORDS, isRunning, kindLine, paceWords, type GoalPhase, type GoalView, type MilestoneView, type StageView } from "@/lib/goal-view";
+import { BODY_HOURS_MAX, isBody } from "@/lib/goal-plan";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Meter } from "@/components/ui/Meter";
+import { GoalForm, type GoalDraft } from "./GoalForm";
+import { useGoalRunner, type GoalRunner } from "./useGoalRunner";
+
+const draftOf = (g: GoalView): GoalDraft => ({ goal: g.goal, level: g.level, hoursPerWeek: g.hoursPerWeek ? String(g.hoursPerWeek) : "", weeks: g.weeks ? String(g.weeks) : "" });
+const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
+
+export function GoalPage({ goal, usd }: { goal: GoalView; usd: number }) {
+  // A plan that stopped waits for a tap; any other unfinished one carries on by itself.
+  const auto = isRunning(goal.phase) && !goal.error && !goal.archived;
+  const runner = useGoalRunner(goal.id, auto);
+  // Cards another tab, or this page before a reload, is still having written: look again until they are in.
+  const router = useRouter();
+  const elsewhere = goal.phase === "READY" && goal.busy && !runner.running;
+  useEffect(() => {
+    if (!elsewhere) return;
+    const t = setInterval(() => router.refresh(), 4000);
+    return () => clearInterval(t);
+  }, [elsewhere, router]);
+  return (
+    <>
+      <header>
+        <h1 className="gl-lead">{goal.goal}</h1>
+        {goal.size?.status === "OK" && <p className="gl-meta" style={{ marginTop: 6 }}>{kindLine(goal.size)}</p>}
+      </header>
+      {goal.archived ? <PutAway goal={goal} /> : isRunning(goal.phase) ? <Planning goal={goal} runner={runner} /> : goal.phase === "ASK" ? <Ask goal={goal} runner={runner} /> : goal.phase === "CONFIRM" ? <Confirm goal={goal} runner={runner} /> : <Ready goal={goal} runner={runner} />}
+      {!goal.archived && <Foot goal={goal} usd={usd} />}
+    </>
+  );
+}
+
+/** One save at a time, its error said beside it. */
+function useSave() {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function save(work: () => Promise<GoalResult>): Promise<boolean> {
+    setSaving(true);
+    setError(null);
+    const r = await work().catch((): GoalResult => ({ ok: false, error: "Couldn't save that. Try again." }));
+    setSaving(false);
+    if (!r.ok) setError(r.error);
+    return r.ok;
+  }
+  return { saving, error, save };
+}
+const Err = ({ text }: { text: string | null }) =>
+  text ? (
+    <p className="gl-err" role="alert">
+      {text}
+    </p>
+  ) : null;
+
+// ─── Planning ───────────────────────────────────────────────────────────────
+
+function Planning({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
+  const all: GoalPhase[] = goal.phase === "SIZE" ? ["SIZE"] : goal.stages.length === 1 || (goal.planning ?? 0) > 0 ? ["OUTLINE", "LADDER", "LINKS"] : ["STAGES", "OUTLINE", "LADDER", "LINKS"];
+  const at = all.indexOf(goal.phase);
+  const error = runner.running ? null : (runner.error ?? goal.error);
+  const [rewording, setRewording] = useState(false);
+  if (rewording && goal.phase === "SIZE" && !runner.running) return <Reword goal={goal} runner={runner} submitLabel="Plan it" onClose={() => setRewording(false)} />;
+  return (
+    <section aria-label="Planning" aria-busy={runner.running}>
+      <p className="gl-text" role="status">
+        {error
+          ? "The planning stopped."
+          : goal.phase === "SIZE"
+            ? "Reading your goal. A few seconds."
+            : `Planning ${goal.stages.length > 1 && goal.planning !== null ? `stage ${goal.planning + 1}` : "your goal"}. This takes two or three minutes. If you leave, it carries on when you come back.`}
+      </p>
+      {all.length > 1 && (
+        <ol className="gl-steps">
+          {all.map((p, i) => (
+            <li key={p} data-s={i < at ? "done" : i === at ? (error ? "stopped" : "now") : "next"}>
+              {STEP_WORDS[p]}
+            </li>
+          ))}
+        </ol>
+      )}
+      {error && (
+        <div style={{ marginTop: 16, display: "grid", gap: 12 }}>
+          <Err text={error} />
+          <div className="gl-acts">
+            <Button variant="primary" onClick={() => void runner.run()}>
+              Try again
+            </Button>
+            {goal.phase === "SIZE" && (
+              <Button variant="quiet" onClick={() => setRewording(true)}>
+                Reword the goal
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The goal's own form again; it is read anew when its words changed. */
+function Reword({ goal, runner, submitLabel, onClose }: { goal: GoalView; runner: GoalRunner; submitLabel: string; onClose: () => void }) {
+  return (
+    <GoalForm
+      initial={draftOf(goal)}
+      submitLabel={submitLabel}
+      onSubmit={async (d) => {
+        const r = await reviseGoal(goal.id, d);
+        if (!r.ok) return r.error;
+        onClose();
+        void runner.run();
+        return null;
+      }}
+      onCancel={onClose}
+    />
+  );
+}
+
+// ─── A question back ────────────────────────────────────────────────────────
+
+function Ask({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
+  const size = goal.size;
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [rewording, setRewording] = useState(false);
+  const { saving, error, save } = useSave();
+  if (!size) return null;
+  const then = async (work: () => Promise<GoalResult>) => {
+    if (await save(work)) void runner.run();
+  };
+  if (rewording) return <Reword goal={goal} runner={runner} submitLabel="Plan it" onClose={() => setRewording(false)} />;
+  const asks = size.status === "ASK";
+  return (
+    <section className="gl-form" aria-label={asks ? "Questions" : "Suggested goals"}>
+      <p className="gl-text">
+        {asks
+          ? "Your answer changes what the first weeks teach."
+          : size.status === "SPLIT"
+            ? "This is more than one goal. Pick the one to plan now. The others are kept in your goals for later."
+            : "Study alone can't deliver this. These learning goals would help with it."}
+      </p>
+      {size.lines.map((l, i) =>
+        asks ? (
+          <fieldset key={l.text} className="gl-field" style={{ border: 0, margin: 0, padding: 0 }}>
+            <legend className="gl-label" style={{ padding: 0, marginBottom: 8 }}>
+              {l.text}
+            </legend>
+            {l.options.length > 0 && (
+              <div className="gl-opts">
+                {l.options.map((o) => (
+                  <button key={o} type="button" className="gl-opt" aria-pressed={answers[i] === o} onClick={() => setAnswers((a) => ({ ...a, [i]: o }))}>
+                    {o}
+                  </button>
+                ))}
+              </div>
+            )}
+            <input
+              className="input"
+              aria-label={`Your own answer: ${l.text}`}
+              placeholder={l.options.length ? "Or in your own words" : "Your answer"}
+              maxLength={300}
+              value={l.options.includes(answers[i] ?? "") ? "" : (answers[i] ?? "")}
+              onChange={(e) => setAnswers((a) => ({ ...a, [i]: e.target.value }))}
+            />
+          </fieldset>
+        ) : (
+          <button key={l.text} type="button" className="gl-row" style={{ textAlign: "left", border: 0, background: "var(--tonal)", margin: 0, padding: 16, cursor: "pointer" }} disabled={saving} onClick={() => void then(() => pickGoal(goal.id, i))}>
+            <b>{l.text}</b>
+          </button>
+        )
+      )}
+      <Err text={error ?? runner.error} />
+      <div className="gl-acts">
+        {asks && (
+          <Button variant="primary" size="lg" disabled={saving || size.lines.some((_, i) => !answers[i]?.trim())} onClick={() => void then(() => reviseGoal(goal.id, draftOf(goal), size.lines.map((l, i) => ({ q: l.text, a: answers[i] }))))}>
+            Carry on
+          </Button>
+        )}
+        <Button variant="quiet" onClick={() => setRewording(true)} disabled={saving}>
+          Reword the goal
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+// ─── Is this what you meant? ────────────────────────────────────────────────
+
+function timeWords(g: GoalView): string {
+  const s = g.size!;
+  const t = g.time;
+  const hours = `${plural(s.sizeHours, "hour")} in all`;
+  if (!t || t.weeks === null) return `${hours}.`;
+  const at = `about ${plural(t.weeks, "week")} at ${plural(g.pace!, "hour")} a week`;
+  const slow = isBody(s) && (g.hoursPerWeek ?? 0) > BODY_HOURS_MAX ? " Your body needs the days between, so more hours would not make it quicker." : "";
+  if (t.verdict !== "TOO_TIGHT") return `${hours}: ${at}.${slow}`;
+  const fits = !isBody(s) && t.hoursNeeded !== null && t.hoursNeeded <= HOURS_MAX / 2;
+  return `${hours}: ${at}, more than the ${g.weeks} you have.${slow} ${fits ? `${t.hoursNeeded} hours a week would fit.` : "Give it more weeks, or choose a smaller goal."}`;
+}
+
+function Confirm({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
+  const s = goal.size;
+  const [changing, setChanging] = useState(false);
+  const [field, setField] = useState(goal.fieldName);
+  const { saving, error, save } = useSave();
+  if (!s) return null;
+  if (changing) return <Reword goal={goal} runner={runner} submitLabel="Save" onClose={() => setChanging(false)} />;
+  return (
+    <section className="gl-form" aria-label="What this goal takes">
+      <p className="gl-text">{timeWords(goal)}</p>
+      <div className="gl-part">
+        <h2 className="gl-h">You will be able to</h2>
+        <ul className="gl-bul">
+          {s.mustDo.map((m) => (
+            <li key={m}>{m}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="gl-part">
+        <h2 className="gl-h">{s.execution ? "It takes practice, not only facts" : "It takes understanding, not a practised skill"}</h2>
+        {s.executionWhy && <p className="gl-text">{s.executionWhy.charAt(0).toUpperCase() + s.executionWhy.slice(1)}</p>}
+      </div>
+      <div className="gl-part">
+        <h2 className="gl-h">You are done when</h2>
+        <p className="gl-text">{s.finishTask}</p>
+        {s.finishPass && <p className="gl-meta">Passed: {s.finishPass}</p>}
+      </div>
+      {s.assumed.length > 0 && (
+        <div className="gl-part">
+          <h2 className="gl-h">Taken for granted</h2>
+          <ul className="gl-bul">
+            {s.assumed.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="gl-field">
+        <label className="gl-label" htmlFor="gl-topic">
+          Keep its cards under
+        </label>
+        <input id="gl-topic" className="input" maxLength={80} value={field} onChange={(e) => setField(e.target.value)} />
+      </div>
+      <Err text={error} />
+      <div className="gl-acts">
+        <Button
+          variant="primary"
+          size="lg"
+          disabled={saving || !field.trim()}
+          onClick={() =>
+            void save(() => confirmGoal(goal.id, field)).then((ok) => {
+              if (ok) void runner.run();
+            })
+          }
+        >
+          Plan the milestones
+        </Button>
+        <Button variant="quiet" onClick={() => setChanging(true)} disabled={saving}>
+          Change the goal
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+// ─── The plan ───────────────────────────────────────────────────────────────
+
+function Ready({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
+  const { saving, error, save } = useSave();
+  const si = goal.stages.findIndex((s) => s.state === "now");
+  const now = goal.stages[si]?.milestones?.find((m) => m.state === "now") ?? null;
+  const many = goal.stages.length > 1;
+  return (
+    <>
+      {goal.finished && (
+        <section className="gl-card" aria-label="Done">
+          <h2>Goal reached</h2>
+          <p className="gl-text">Every milestone is passed.{goal.stages.some((s) => s.milestones?.some((m) => m.hasCards)) && " Its cards stay in your reviews."}</p>
+        </section>
+      )}
+      {now && <Current key={now.key} goal={goal} m={now} stage={many ? si : null} count={goal.stages[si].milestones!.length} runner={runner} />}
+      {goal.nextStage !== null && (
+        <section className="gl-card" aria-label="Next stage">
+          <p className="gl-h">
+            Stage {goal.nextStage + 1} of {goal.stages.length}
+          </p>
+          <h2>{goal.stages[goal.nextStage].name}</h2>
+          <p className="gl-text">Its milestones are planned now, on top of everything you have learned.</p>
+          <Err text={error ?? runner.error} />
+          <div className="gl-acts">
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={saving}
+              onClick={() =>
+                void save(() => openStage(goal.id)).then((ok) => {
+                  if (ok) void runner.run();
+                })
+              }
+            >
+              Plan stage {goal.nextStage + 1}
+            </Button>
+          </div>
+        </section>
+      )}
+      <section aria-labelledby="gl-road">
+        <h2 className="gl-h" id="gl-road">
+          {many ? `The whole road: ${plural(goal.stages.length, "stage")}` : `The whole road: ${plural(goal.stages[0]?.milestones?.length ?? 0, "milestone")}`}
+        </h2>
+        {many ? (
+          <ol className="gl-stages">
+            {goal.stages.map((s, i) => (
+              <li key={i} className="gl-stage">
+                <Stage s={s} n={i + 1} goalId={goal.id} />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <Milestones list={goal.stages[0]?.milestones ?? []} goalId={goal.id} />
+        )}
+        {goal.unplanned > 0 && <p className="gl-meta">{plural(goal.unplanned, "hour")} more come after these stages.</p>}
+      </section>
+    </>
+  );
+}
+
+const Dot = ({ n, state }: { n: number; state: string }) => (
+  <span className="gl-n" data-s={state} aria-hidden="true">
+    {state === "done" ? <Icon name="check" /> : n}
+  </span>
+);
+const STATE_WORDS = { done: "Done", now: "You are here", later: "" } as const;
+
+function Stage({ s, n, goalId }: { s: StageView; n: number; goalId: string }) {
+  return (
+    <details className={`gl-fold gl-${s.state}`}>
+      <summary>
+        <Dot n={n} state={s.state} />
+        <span>
+          <span className="gl-t">{s.name}</span>
+          <span className="gl-meta">{[STATE_WORDS[s.state], plural(s.hours, "hour"), s.weeks].filter(Boolean).join(" · ")}</span>
+        </span>
+      </summary>
+      <div className="gl-in">
+        {s.uses.length > 0 && <p className="gl-meta">Uses {s.uses.map((u) => `stage ${u.stage} (${u.what})`).join(", ")}</p>}
+        {s.milestones ? <Milestones list={s.milestones} goalId={goalId} /> : <p className="gl-text">{s.teaches.join(", ")}. Its milestones are planned when you reach it.</p>}
+      </div>
+    </details>
+  );
+}
+
+function Milestones({ list, goalId }: { list: MilestoneView[]; goalId: string }) {
+  return (
+    <ol className="gl-stages">
+      {list.map((m, i) => (
+        <li key={m.key} className="gl-stage">
+          <details className={`gl-fold gl-${m.state}`}>
+            <summary>
+              <Dot n={i + 1} state={m.state} />
+              <span>
+                <span className="gl-t">{m.name}</span>
+                <span className="gl-meta">{[m.skipped ? "Already known" : STATE_WORDS[m.state], plural(m.hours, "hour"), m.weeks, m.skipped ? null : m.hasCards ? plural(m.added, "card") : m.state === "done" ? "No cards" : plural(m.planned, "card")].filter(Boolean).join(" · ")}</span>
+              </span>
+            </summary>
+            <div className="gl-in">
+              <Inside m={m} />
+              {m.state === "done" && <TakeBack goalId={goalId} m={m} />}
+            </div>
+          </details>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function TakeBack({ goalId, m }: { goalId: string; m: MilestoneView }) {
+  const { saving, error, save } = useSave();
+  return (
+    <div className="gl-part">
+      <Err text={error} />
+      <div className="gl-acts">
+        <Button variant="quiet" disabled={saving} onClick={() => void save(() => markMilestone(goalId, m.key, "undo"))}>
+          Not done after all
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** A practice written week by week reads as a list, not one long line. */
+function Task({ text }: { text: string }) {
+  const parts = text.split(/\s+(?=(?:Week|Session|Day) \d+[^.:]{0,24}:)/);
+  if (parts.length < 3) return <p className="gl-text">{text}</p>;
+  const weeks = parts.filter((p) => /^(Week|Session|Day) \d/.test(p));
+  return (
+    <>
+      {parts.length > weeks.length && <p className="gl-text">{parts.filter((p) => !weeks.includes(p)).join(" ")}</p>}
+      <ul className="gl-bul">
+        {weeks.map((w) => (
+          <li key={w}>{w}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** What a milestone builds on, teaches, has you practise, and how it is tested. */
+function Inside({ m }: { m: MilestoneView }) {
+  return (
+    <>
+      {m.buildsOn.length > 0 && <p className="gl-meta">Builds on {m.buildsOn.join(", ")}</p>}
+      <ul className="gl-topics" aria-label="Topics">
+        {m.topics.map((t) => (
+          <li key={t.id}>
+            <details className="gl-topic">
+              <summary>
+                {t.name}
+                <Icon name="chev" />
+              </summary>
+              {t.needs.length > 0 && (
+                <p className="gl-meta" style={{ marginBottom: 8 }}>
+                  First: {t.needs.map((n) => `${n.item} (${n.topic})`).join(", ")}
+                </p>
+              )}
+              <dl className="gl-items">
+                {t.items.map((x) => (
+                  <div key={x.name}>
+                    <dt>{x.name}</dt>
+                    {x.fact && <dd>{x.fact}</dd>}
+                  </div>
+                ))}
+              </dl>
+            </details>
+          </li>
+        ))}
+      </ul>
+      <div className="gl-part">
+        <h4 className="gl-h">Practise, {plural(m.practice.hours, "hour")}</h4>
+        <Task text={m.practice.task} />
+        {m.practice.check && <p className="gl-meta">Right when: {m.practice.check}</p>}
+      </div>
+      <div className="gl-part">
+        <h4 className="gl-h">Test</h4>
+        <p className="gl-text">{m.test.task}</p>
+        {m.test.pass && <p className="gl-meta">Passed: {m.test.pass}</p>}
+      </div>
+    </>
+  );
+}
+
+function Current({ goal, m, stage, count, runner }: { goal: GoalView; m: MilestoneView; stage: number | null; count: number; runner: GoalRunner }) {
+  const { saving, error, save } = useSave();
+  const [added, setAdded] = useState<number | null>(null);
+  const n = Number(m.key.split(".")[1]) + 1;
+  const writing = runner.running || goal.busy;
+  const busy = saving || writing;
+  return (
+    <section className="gl-card" aria-labelledby="gl-now">
+      <div className="gl-part">
+        <p className="gl-h">
+          {stage !== null && `Stage ${stage + 1}, `}
+          {stage !== null ? "milestone" : "Milestone"} {n} of {count}
+          {m.weeks && ` · ${m.weeks}`}
+        </p>
+        <h2 id="gl-now">{m.name}</h2>
+      </div>
+      {m.hasCards ? (
+        <div className="gl-part">
+          <Meter value={m.added ? m.learned / m.added : 0} thin label="Cards learned" valueText={`${m.learned} of ${m.added}`} />
+          <p className="gl-meta" role="status">
+            {added !== null && `${plural(added, "card")} added, ${paceWords(added, m.hours, goal.pace)}. `}
+            {m.learned} of {plural(m.added, "card")} learned
+          </p>
+          {m.learned < m.added && (
+            <div className="gl-acts" style={{ marginTop: 12 }}>
+              <Button variant="primary" size="lg" href="/review">
+                Review
+              </Button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="gl-acts">
+          <Button variant="primary" size="lg" disabled={busy} onClick={() => void runner.run(m.key).then(setAdded)}>
+            {writing ? "Writing the cards" : `Add its ${m.planned} cards`}
+          </Button>
+          <span className="gl-meta">{writing ? "About half a minute" : paceWords(m.planned, m.hours, goal.pace)}</span>
+        </div>
+      )}
+      <Inside m={m} />
+      <Err text={error ?? runner.error} />
+      <div className="gl-acts">
+        <Button variant={m.hasCards && m.learned >= m.added ? "primary" : "secondary"} disabled={busy} onClick={() => void save(() => markMilestone(goal.id, m.key, "passed"))}>
+          I passed the test
+        </Button>
+        {!m.hasCards && (
+          <Button variant="quiet" disabled={busy} onClick={() => void save(() => markMilestone(goal.id, m.key, "known"))}>
+            I know this already
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ─── Away and back ──────────────────────────────────────────────────────────
+
+function PutAway({ goal }: { goal: GoalView }) {
+  const { saving, error, save } = useSave();
+  return (
+    <section className="gl-form">
+      <p className="gl-text">This goal is put away. Its cards are still in your reviews.</p>
+      <Err text={error} />
+      <div className="gl-acts">
+        <Button variant="primary" disabled={saving} onClick={() => void save(() => archiveGoal(goal.id, false))}>
+          Bring it back
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+function Foot({ goal, usd }: { goal: GoalView; usd: number }) {
+  const { saving, error, save } = useSave();
+  return (
+    <footer className="gl-part">
+      {usd > 0 && <p className="gl-meta">Planned by Gemini, so check anything that matters. About US${usd < 0.01 ? "0.01" : usd.toFixed(2)} so far.</p>}
+      <Err text={error} />
+      <div className="gl-acts">
+        <Button variant="quiet" style={{ marginLeft: -12 }} disabled={saving} onClick={() => void save(() => archiveGoal(goal.id, true))}>
+          Put this goal away
+        </Button>
+      </div>
+    </footer>
+  );
+}

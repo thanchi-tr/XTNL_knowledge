@@ -1,0 +1,200 @@
+{
+  "covers": [
+    "Open D chord",
+    "Open G chord",
+    "Open C chord",
+    "Down strumming pattern",
+    "Up strumming pattern",
+    "Syncopated rhythm",
+    "Chord transitions",
+    "Singing while strumming",
+    "Ten song repertoire",
+    "Memorized solo performance"
+  ],
+  "skipped": [
+    "E minor chord",
+    "A minor chord",
+    "D major chord"
+  ],
+  "milestones": [
+    {
+      "name": "Play basic chord transitions with steady down strums",
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Open D chord",
+          "kind": "SET",
+          "items": [
+            "Index finger position on third string",
+            "Middle finger position on first string",
+            "Ring finger position on second string",
+            "Muting the sixth string",
+            "Plucking individual strings for clarity"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Open G chord",
+          "kind": "SET",
+          "items": [
+            "Middle finger position on fifth string",
+            "Ring finger position on sixth string",
+            "Pinky finger position on first string",
+            "Strumming all six strings cleanly"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t3",
+          "name": "Down strumming pattern",
+          "kind": "METHOD",
+          "items": [
+            "Holding the pick correctly",
+            "Loose wrist movement",
+            "Striking down across all strings on beat one",
+            "Maintaining a steady metronome pulse"
+          ],
+          "needs": []
+        }
+      ],
+      "practice": {
+        "task": "Practice changing between the open G chord and open D chord using four down strums per chord, repeating the loop fifty times per session using a metronome.",
+        "check": "Every chord rings out clearly without any buzzing strings and the transition happens exactly on the beat without stopping the rhythm."
+      },
+      "test": {
+        "task": "Play a four chord progression using the known chords and the new chord with steady down strums.",
+        "pass": "Play the chord loop twenty times at sixty beats per minute without missing a beat or producing a buzzing sound."
+      }
+    },
+    {
+      "name": "Add complex rhythms and sing simple vocal lines",
+      "topics": [
+        {
+          "id": "t4",
+          "name": "Open C chord",
+          "kind": "SET",
+          "items": [
+            "Index finger position on second string",
+            "Middle finger position on fourth string",
+            "Ring finger position on fifth string",
+            "Muting the sixth string"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t5",
+          "name": "Up strumming pattern",
+          "kind": "METHOD",
+          "items": [
+            "Sweeping the pick upward across treble strings",
+            "Relaxing the wrist on the upward motion",
+            "Timing the upbeat between down strums"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "Loose wrist movement"
+            }
+          ]
+        },
+        {
+          "id": "t6",
+          "name": "Singing while strumming",
+          "kind": "METHOD",
+          "items": [
+            "Matching vocal pitch to root notes",
+            "Aligning lyric stress with strum beats",
+            "Maintaining breath support while playing chords"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "Striking down across all strings on beat one"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Practice combining down and up strums while speaking lyric syllables on specific beats, repeating thirty times daily.",
+        "check": "The vocal word lands on the exact grid beat of the strum without slowing down the hand."
+      },
+      "test": {
+        "task": "Play and sing a three chord song excerpt using mixed down and up strums.",
+        "pass": "Perform the excerpt ten times in a row with the vocals staying in tune and the strumming hand maintaining tempo."
+      }
+    },
+    {
+      "name": "Perform ten memorized songs for an audience",
+      "topics": [
+        {
+          "id": "t7",
+          "name": "Syncopated rhythm",
+          "kind": "METHOD",
+          "items": [
+            "Omitting strums on primary beats",
+            "Accenting offbeat upstrums",
+            "Creating groove through selective muting"
+          ],
+          "needs": [
+            {
+              "topic": "t5",
+              "item": "Timing the upbeat between down strums"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Chord transitions",
+          "kind": "METHOD",
+          "items": [
+            "Anticipating chord changes before the beat",
+            "Lifting fingers simultaneously",
+            "Landing all fingers together on the target fret"
+          ],
+          "needs": [
+            {
+              "topic": "t4",
+              "item": "Ring finger position on fifth string"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Ten song repertoire",
+          "kind": "SET",
+          "items": [
+            "Song one verse and chorus structure",
+            "Song two verse and chorus structure",
+            "Song three verse and chorus structure",
+            "Song four verse and chorus structure",
+            "Song five verse and chorus structure",
+            "Song six verse and chorus structure",
+            "Song seven verse and chorus structure",
+            "Song eight verse and chorus structure",
+            "Song nine verse and chorus structure",
+            "Song ten verse and chorus structure"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "Aligning lyric stress with strum beats"
+            },
+            {
+              "topic": "t8",
+              "item": "Landing all fingers together on the target fret"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Practice playing through all ten song arrangements from start to finish without looking at chord charts, repeating the full set twice per day.",
+        "check": "Every song flows from verse to chorus without stopping or forgetting chord shapes."
+      },
+      "test": {
+        "task": "Play and sing all ten songs from memory in front of an audience.",
+        "pass": "Play and sing all ten songs from memory in front of an audience without stopping or losing the beat."
+      }
+    }
+  ]
+}

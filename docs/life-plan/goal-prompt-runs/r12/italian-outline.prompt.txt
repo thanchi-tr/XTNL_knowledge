@@ -1,0 +1,23 @@
+List what I have to learn for one stage of my learning, by walking through its task.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+This stage: Pronounce words accurately and express routine daily actions using present tense indicative forms
+I must then be able to: Pronounce standard Italian phonemes, stress patterns, and double consonants accurately enough to be understood.
+It teaches at least: Italian phonetic spelling rules / Grammatical gender system / Verb conjugation inflectional patterns / Definite and indefinite articles / Present indicative verb morphology / Lexicon of daily life and travel
+Assumed: Standard Italian spoken in Italy. / Target proficiency corresponds roughly to CEFR B1 level conversational fluency. / Beginner means knowing basic greetings and very few isolated words.
+Left to later stages, do not teach here: Frame everyday inquiries, polite transactions, and personal profiles using basic syntax and pronouns (Subject pronoun omission principles, Interrogative and negative syntax, Modal verbs and polite requests, Prepositions and spatial descriptions, Direct and indirect object pronouns) / Narrate personal events and habitual past experiences by distinguishing passato prossimo from imperfetto (Passato prossimo and auxiliary selection, Past participle irregular forms, Imperfect indicative and aspectual contrast, Time markers and sequential connectors, Reflexive verbs in past tenses) / Sustain a dynamic fifteen-minute unscripted conversation by tracking natural speech and managing discourse (Conversational listening comprehension, Futuro semplice and intention framing, Turn-taking and interaction management, Clarification requests and circumlocution strategies, Spoken discourse markers and fillers)
+>>>
+
+steps: do this stage's task in your head on one real case, the way an expert does it, from choosing and preparing to the finished result: 8 to 14 steps. For each step, uses: every separate thing I must know or be able to do for it, by its standard name, down to school maths, word forms, materials, settings and signs to look for. Skip only what "What I already know" says in so many words.
+topics: now turn everything in uses into exactly 23 topics, in learning order, so that whatever a topic needs comes before it.
+- A topic's name is the 1 to 5 word name a textbook index prints (Barre chord, Return on equity), one clear page each. Never an activity you made up, never a word like method, analysis, synthesis, skills or basics, never a quality such as flow, stamina or confidence.
+- Things too small for a page of their own join the topic they belong to. If one topic would hold several named things that each have their own page, split it.
+- Checking, testing, performing or finishing is never a topic: it belongs in a milestone's practice. Two topics that would share items are one topic. When the steps are used up before the count is reached, take the next most useful things a good course teaches for this goal.
+- Read the finished list from the top: if a topic uses a later one, move the later one up.
+- Only what the final task really uses: the easiest set that is enough comes first (the chords of easy songs, not every chord).
+- Everything the steps use is in some topic. What breaks most beginners' attempts gets a topic of its own. A tool is an item inside a topic, never a topic.
+- School-level background I need again takes at most 2 topics.
+- Name what the contents page of a course book lists: something I say (Saying where I am from), a grammar point (Present tense of essere) or a word set (Numbers to twenty). Order it by what I can say: greetings and introducing myself first, with the full forms of to be and to have before anything built on them, then question words, the regular verbs and the word sets the conversation needs. At most one topic on pronunciation, none on grammar the stage does not use, and never the terms of linguistics.
+covers: one row for every thing I must then be able to do and one for the final task: the numbers of the topics that together are enough to do it, and missing, what is still not taught, or none. Put anything missing into the topics before you answer, in place of the least needed one.

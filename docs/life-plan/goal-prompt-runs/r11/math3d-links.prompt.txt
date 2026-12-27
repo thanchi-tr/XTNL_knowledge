@@ -1,0 +1,44 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: master 3d math for making games
+What I already know: High school algebra, rusty. I can write simple code.
+>>>
+<<<
+Milestone 1: Calculate coordinate positions and apply translation and scaling matrices.
+T1 Cartesian coordinate system: (1) Origin point (2) Axis orientation (3) Coordinate units
+T2 Vector components: (1) Scalar values (2) Vector notation (3) Magnitude calculation
+T3 Position vectors: (1) Vector creation (2) Zero vector result (3) Reversed direction fault
+T4 Translation matrix: (1) Matrix setup (2) Point addition (3) Stationary result (4) Dimension mismatch fault
+T5 Scaling matrix: (1) Diagonal setup (2) Coordinate multiplication (3) Inverted scale result (4) Zero scale distortion
+Practice: Write a python script to translate and scale 3D points using custom matrix functions five times.
+Test: Calculate coordinate transformations for five distinct points using translation and scaling.
+Milestone 2: Rotate objects and compute surface orientations using matrix operations.
+T6 Rotation matrix: (1) Angle insertion (2) Axis selection (3) Full rotation result (4) Gimbal lock fault
+T7 Matrix multiplication: (1) Row column dot product (2) Combined transformation result (3) Order mismatch fault
+T8 Vector transformation: (1) Homogeneous conversion (2) Transformed vector result (3) Perspective distortion fault
+T9 Cross product: (1) Component cross multiplication (2) Perpendicular result (3) Parallel vector fault
+T10 Surface normals: (1) Edge vector extraction (2) Normal calculation (3) Normalized result (4) Inverted normal fault
+Practice: Write a python script to rotate a 3D triangle and compute its surface normal five times.
+Test: Compute rotation and surface normals for three distinct triangles.
+Milestone 3: Position cameras and calculate lighting effects using dot products.
+T11 Dot product: (1) Component multiplication (2) Scalar angle result (3) Orthogonal zero result
+T12 Diffuse lighting: (1) Light alignment check (2) Brightness calculation (3) Total darkness result (4) Unnormalized vector fault
+T13 Camera vector: (1) View direction setup (2) Vector normalization (3) Zero distance fault
+T14 Bounding boxes: (1) Min max bounds (2) Axis alignment (3) Spatial enclosure
+T15 Bounding spheres: (1) Center point (2) Radius distance (3) Rotation invariance
+Practice: Write a python script calculating camera vectors and diffuse lighting intensity for three objects.
+Test: Calculate lighting intensity and camera vectors for three surface points.
+Milestone 4: Simulate a complete 3D camera moving around a scene.
+T16 Distance formula: (1) Coordinate differences (2) Square root execution (3) Zero distance result
+T17 Collision detection: (1) Sphere distance check (2) Collision response result (3) Tunneling fault
+T18 Coordinate verification: (1) Range validation (2) Valid state result (3) Overflow fault
+Practice: Write the complete program simulating a camera moving around a rotating, lighted, colliding object five times.
+Test: Run the complete simulation script and verify final output states and calculations.
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a piece of knowledge with a short name (Present tense of avere, Cosine of an angle), never equipment, material or the task itself, and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.

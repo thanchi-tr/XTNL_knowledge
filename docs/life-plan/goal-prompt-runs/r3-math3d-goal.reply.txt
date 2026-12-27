@@ -1,0 +1,18 @@
+STATUS: OK
+THEME: Computing
+FAMILY: BUILD
+EXECUTION: YES; Code must run correctly and handle 3D vector math.
+MUST DO: Calculate vector dot and cross products / Apply matrix transformations for rotation and scaling / Convert 3D coordinates to 2D screen space using perspective projection / Implement collision detection using bounding volumes
+ASSUMED: Game development branch / Linear algebra foundations
+FINISH: Write a working 3D wireframe renderer in code from scratch; display a rotating cube with perspective projection; observer can tick that rotation is smooth, perspective is correct, and wireframe edges render without distortion.
+SOURCES: MEMORY; none
+SIZE: 240 h
+STAGES: 240 h / 90 h = 3 or more; 12
+S1: Calculate vector and matrix operations for 3D translation and scaling using basic algebra; 60 h; so far 60 h; uses none
+S2: Apply dot and cross products to solve directional game logic and lighting vectors; 60 h; so far 120 h; uses S1 vector operations to find angles and normals
+S3: Perform affine transformations combining rotation, scaling, and translation matrices; 60 h; so far 180 h; uses S2 dot and cross products for coordinate space changes
+S4: Project 3D coordinates onto a 2D viewport using perspective divide and camera matrices; 60 h; so far 240 h; uses S3 affine transformations to position objects relative to the camera
+REST: none
+TIME: 240 h / 6 = 40 weeks; available 40 x 6 = 240 h; FITS
+LATER: Quaternions for gimbal lock prevention / Barycentric coordinates / Spatial partitioning trees / Ray casting and ray-plane intersections / Skeletal animation math / Bézier curves for movement / Compute shaders for parallel math / Signed distance fields
+NEXT: run the STAGE prompt on S1. If SOURCES is MEMORY, run the RESEARCH prompt first for a checked plan.

@@ -1,0 +1,225 @@
+{
+  "covers": [
+    "Open chords",
+    "Chord switching speed",
+    "Rhythm strumming patterns",
+    "Plectrum technique",
+    "Vocal pitch matching",
+    "Vocal and guitar coordination",
+    "Dynamic volume control",
+    "Acoustic tone projection",
+    "Setlist memory"
+  ],
+  "skipped": [
+    "Basic guitar parts",
+    "Standard tuning",
+    "Three basic open chords"
+  ],
+  "milestones": [
+    {
+      "name": "Build clean open chords and steady strumming timing",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Open chords",
+          "kind": "SET",
+          "items": [
+            "A minor",
+            "E minor",
+            "D major",
+            "C major",
+            "G major"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Plectrum technique",
+          "kind": "METHOD",
+          "items": [
+            "Thumb and index grip",
+            "Wrist rotation angle",
+            "Downstroke motion",
+            "Upstroke motion",
+            "String clearing path"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t3",
+          "name": "Rhythm strumming patterns",
+          "kind": "METHOD",
+          "items": [
+            "Quarter note downstrum pulse",
+            "Eighth note alternating strum",
+            "Muted percussive chop",
+            "Tied note accent shift"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Downstroke motion"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Play four downstrums and four upstrums per minute using a metronome made with a smartphone app for thirty repetitions daily.",
+        "check": "The metronome click falls exactly on the moment the pick strikes the strings without dragging or rushing."
+      },
+      "test": {
+        "task": "Play five open chord shapes in sequence using continuous eighth note strums at eighty beats per minute.",
+        "pass": {
+          "countWhat": "chord transitions",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "every string rings clearly without buzzing and the strum maintains steady timing"
+        }
+      }
+    },
+    {
+      "name": "Execute fast chord switching and synchronous vocal delivery",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t4",
+          "name": "Chord switching speed",
+          "kind": "METHOD",
+          "items": [
+            "Common finger anchor placement",
+            "Simultaneous finger lift",
+            "Blind reach muscle memory",
+            "Thumb position pivot"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "G major"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Vocal pitch matching",
+          "kind": "METHOD",
+          "items": [
+            "Root note hum matching",
+            "Vowel shape adjustment",
+            "Breath support diaphragm control",
+            "Octave range finding"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t6",
+          "name": "Vocal and guitar coordination",
+          "kind": "METHOD",
+          "items": [
+            "Strum on downbeat word",
+            "Rest strum during held vocal note",
+            "Syncopated word entry off the beat",
+            "Breath pause alignment"
+          ],
+          "needs": [
+            {
+              "topic": "t4",
+              "item": "Simultaneous finger lift"
+            },
+            {
+              "topic": "t5",
+              "item": "Root note hum matching"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Sing a single sustained vowel while changing between two chords every two beats for twenty repetitions using a self-recorded audio clip.",
+        "check": "The vocal pitch does not waver during the exact millisecond the left hand changes chord shapes."
+      },
+      "test": {
+        "task": "Play three different two-chord song excerpts while singing the accompanying vocal line simultaneously.",
+        "pass": {
+          "countWhat": "song excerpts",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "the vocals remain in tune while the chord changes happen precisely on the assigned beat"
+        }
+      }
+    },
+    {
+      "name": "Perform ten acoustic songs with dynamic volume and stage presence",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t7",
+          "name": "Dynamic volume control",
+          "kind": "METHOD",
+          "items": [
+            "Bridge palm damping",
+            "Soundhole pick attack shift",
+            "Vocal whisper projection",
+            "Belting chest resonance"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "Quarter note downstrum pulse"
+            },
+            {
+              "topic": "t5",
+              "item": "Breath support diaphragm control"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Acoustic tone projection",
+          "kind": "METHOD",
+          "items": [
+            "Guitar body angle tilt",
+            "Room boundary acoustic reflection use",
+            "Fingernail strike brightness",
+            "Fleshy thumb warmth"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "String clearing path"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Setlist memory",
+          "kind": "TERM",
+          "items": [
+            "Song order sequence list",
+            "Introductory spoken transition phrase",
+            "Key signature grouping",
+            "Tempo transition pacing"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "Breath pause alignment"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Run through three songs in a row while varying volume from soft verse to loud chorus using a room recorder device for ten sessions.",
+        "check": "The chorus sounds noticeably louder and fuller than the verse without any loss of rhythm stability."
+      },
+      "test": {
+        "task": "Perform ten songs with vocals and guitar in one continuous session for an audience of friends.",
+        "pass": {
+          "countWhat": "performed songs",
+          "outOf": 10,
+          "needed": 10,
+          "eachWithin": "all songs are completed from start to finish with correct chords, steady rhythm, and audible vocals"
+        }
+      }
+    }
+  ]
+}

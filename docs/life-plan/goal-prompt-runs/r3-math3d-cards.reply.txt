@@ -1,0 +1,33 @@
+CARDS M3
+T11.1; FACT; Dimensions of a matrix; Q: What indicates the size of a matrix? A: The number of rows and columns written as rows by columns.
+T11.2; FACT; Row and column indices; Q: What specifies the exact position of an element inside a matrix? A: Its row number followed by its column number.
+T11.3; FACT; Square matrix; Q: What is a matrix with an equal number of rows and columns called? A: A square matrix.
+T11.4; FACT; Zero matrix; Q: What is a matrix containing only zero elements called? A: A zero matrix.
+T11.5; FACT; Identity matrix; Q: What square matrix has ones on its main diagonal and zeros elsewhere? A: An identity matrix.
+T11.6; WHY; Square matrix; Q: Why are square matrices essential in 3D game development transformations? A: Because they allow combining rotation and scaling with vector translation.
+T12.1; FACT; Element-wise addition; Q: How is matrix addition performed between two matrices of the same dimensions? A: By adding corresponding elements together.
+T12.2; FACT; Scalar factor distribution; Q: How does multiplying a matrix by a scalar affect its contents? A: Every element in the matrix is multiplied by that scalar.
+T12.3; FACT; Matrix subtraction; Q: How is matrix subtraction performed between two matrices of the same dimensions? A: By subtracting corresponding elements of the second matrix from the first.
+T12.4; FACT; Commutative property; Q: Does the order of matrices matter in addition? A: No because matrix addition is commutative.
+T12.5; WHEN; Element-wise addition; Q: When can two matrices be added together? A: When they have identical row and column dimensions.
+T12.6; TRAP; Scalar factor distribution; Q: What error occurs when multiplying a matrix by a scalar? A: Multiplying only a single row instead of every element.
+T12.7; WORKED; Element-wise addition; Q: What is the sum of matrix [1 2; 3 4] and [5 6; 7 8]? A: Add row one to get 6 and 8 then add row two to get 10 and 12 then result is [6 8; 10 12].
+T12.8; WORKED; Square matrix; Q: What is the result of adding two 2 by 2 identity matrices? A: Add top-left elements to get 2 then bottom-right elements to get 2 then result is [2 0; 0 2].
+T13.1; FACT; Row by column dot product; Q: How is each element in a matrix product calculated from the two source matrices? A: By taking the dot product of a row from the first matrix and a column from the second.
+T13.2; FACT; Inner dimension matching; Q: What must match for two matrices to be multiplied? A: The column count of the first matrix must equal the row count of the second matrix.
+T13.3; FACT; Non-commutative property; Q: Does the order of multiplication matter for standard matrices? A: Yes because matrix multiplication is generally non-commutative.
+T13.4; FACT; Resulting dimension rule; Q: What determines the dimensions of a product matrix? A: The row count of the first matrix and the column count of the second matrix.
+T13.5; WHEN; Inner dimension matching; Q: When is a matrix multiplication operation invalid? A: When the inner dimensions do not match.
+T13.6; TRAP; Row by column dot product; Q: What error occurs when multiplying matrices by columns instead of rows? A: Multiplying columns of the first matrix with rows of the second.
+T13.7; WORKED; Row by column dot product; Q: What is the product of [1 2] and [3; 4]? A: Multiply 1 by 3 to get 3 then multiply 2 by 4 to get 8 then add them to get 11.
+T13.8; WORKED; Inner dimension matching; Q: Can a 2 by 3 matrix multiply a 2 by 2 matrix? A: Check inner dimensions 3 and 2 then see they do not match then result is multiplication is impossible.
+T14.1; FACT; Diagonal scaling factors; Q: Where are the scaling factors placed in a standard 3D scaling matrix? A: Along the main diagonal of the matrix.
+T14.2; FACT; Uniform scaling; Q: What type of scaling multiplies all three axes by the exact same factor? A: Uniform scaling.
+T14.3; FACT; Non-uniform scaling; Q: What type of scaling uses different scale factors for the X, Y, and Z axes? A: Non-uniform scaling.
+T14.4; FACT; Matrix vector multiplication; Q: How does a scaling matrix resize a 3D vector? A: By multiplying the vector with the scaling matrix.
+T14.5; WHEN; Uniform scaling; Q: When is a uniform scaling matrix used in game development? A: When an object needs to grow or shrink equally in all directions.
+T14.6; TRAP; Diagonal scaling factors; Q: What error happens when placing scaling factors on the off-diagonal elements? A: The object undergoes shear distortion instead of pure scaling.
+T14.7; WORKED; Diagonal scaling factors; Q: What is the scaled vector when scaling vector [1 2 3] by uniform factor 2? A: Multiply 1 by 2 to get 2 then multiply 2 by 2 to get 4 then multiply 3 by 2 to get 6 then result is [2 4 6].
+T14.8; WORKED; Matrix vector multiplication; Q: What is the result of applying a scaling matrix with diagonal [2 3 4] to vector [1 1 1]? A: Multiply 2 by 1 to get 2 then multiply 3 by 1 to get 3 then multiply 4 by 1 to get 4 then result is [2 3 4].
+FEWER: none
+SHORT: none

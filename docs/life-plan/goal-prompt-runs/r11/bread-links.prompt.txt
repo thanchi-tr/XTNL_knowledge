@@ -1,0 +1,34 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: bake a good sourdough loaf at home
+What I already know: I cook but have never baked bread
+>>>
+<<<
+Milestone 1: Measure ingredients and mix flour for gluten development
+T1 Sourdough starter biology: (1) Wild yeast populations (2) Starter feeding ratio (3) Peak activity timing
+T2 Kitchen scale measurement: (1) Tare function (2) Ingredient weighing (3) Inaccurate measurement fault
+T3 Flour hydration: (1) Hydration percentage formula (2) Water temperature adjustment (3) Dry flour pockets fault
+T4 Gluten development: (1) Stretch and fold technique (2) Windowpane test (3) Tear fault
+Practice: Mix flour, water, salt, and active starter into a cohesive dough using a kitchen scale, repeating 3 times.
+Test: Weigh and mix flour, water, starter, and salt into a cohesive dough.
+Milestone 2: Ferment, shape, and retard dough into ready loaves
+T5 Bulk fermentation: (1) Volume rise tracking (2) Bubbles observation (3) Under-fermented sign
+T6 Dough shaping: (1) Pre-shaping round (2) Final tension shaping (3) Slack loaf fault
+T7 Proofing baskets: (1) Banneton coating (2) Seam placement (3) Sticking fault
+T8 Cold retardation: (1) Refrigerator placement (2) Retardation duration (3) Over-proofed sign
+Practice: Perform bulk fermentation, shape dough, and place in proofing baskets for cold retardation, repeating 2 times.
+Test: Bulk ferment, shape, and cold retard a mixed dough batch.
+Milestone 3: Bake a complete sourdough loaf with proper scoring
+T9 Oven spring: (1) Thermal expansion factor (2) Dutch oven steam trapping (3) Flat loaf fault
+T10 Bread scoring: (1) Razor blade angle (2) Cut depth dimension (3) Dragging fault
+T11 Crust coloration: (1) Lid removal timing (2) Dark amber target (3) Pale crust fault
+Practice: Score proofed dough and bake it in a Dutch oven with steam control, repeating 2 times.
+Test: Bake one complete loaf of sourdough bread from mixing to slicing.
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a piece of knowledge with a short name (Present tense of avere, Cosine of an angle), never equipment, material or the task itself, and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.

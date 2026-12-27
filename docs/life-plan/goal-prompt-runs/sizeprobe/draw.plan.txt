@@ -1,0 +1,28 @@
+GOAL draw a realistic portrait from a photo
+LEVEL I doodle
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Arts and music",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Practical motor skills require physical practice beyond mere knowledge.",
+ "mustDo": [
+  "Select a clear reference photo with good lighting and contrast",
+  "Block in the major facial proportions and angles using simple shapes",
+  "Measure and adjust placement of eyes, nose, and mouth for accurate likeness",
+  "Render core shadows and midtones to establish volume and three dimensional form",
+  "Add fine details including highlights, skin texture, and hair strands"
+ ],
+ "assumed": [
+  "Medium is graphite pencil on standard drawing paper",
+  "Style is realistic portraiture from a flat photograph",
+  "Level assumes basic control of hand movement from doodling"
+ ],
+ "finishTask": "Draw a complete realistic portrait of a given reference photo on paper.",
+ "finishPass": "1 of 1 drawn portraits; proportions match the photo within five percent and values show clear depth",
+ "sizeHours": 30
+}
+
+WHAT CODE CHANGED
+size: Hours rounded from 35 to 30.

@@ -1,0 +1,84 @@
+{
+ "ok": true,
+ "raw": {
+  "parts": [
+   "Italian phonetics and phonology",
+   "Present indicative of regular and irregular verbs",
+   "Passato prossimo and imperfetto selection",
+   "Futuro semplice and intentions",
+   "Direct and indirect object pronouns",
+   "Conversational question formation",
+   "Listening comprehension of connected speech",
+   "Circumlocution and conversational repair strategies",
+   "Food and dining vocabulary",
+   "Travel and navigation vocabulary",
+   "Daily routines and leisure activities"
+  ],
+  "foundations": [
+   "Italian vowel and consonant phonetics",
+   "Gender and number agreement rules",
+   "Present indicative regular conjugation paradigms",
+   "Basic interrogative pronouns and syntax"
+  ],
+  "stages": [
+   {
+    "name": "Describe personal routines and simple daily situations using correct pronunciation and present tense structures",
+    "teaches": [
+     "Italian vowel and consonant phonetics",
+     "Present indicative regular and irregular verbs",
+     "Reflexive verbs and daily routines",
+     "Basic interrogative pronouns and syntax",
+     "Gender and number agreement rules"
+    ],
+    "reaches": [
+     1
+    ],
+    "uses": []
+   },
+   {
+    "name": "Recount past events and describe future plans during functional exchanges about travel and food",
+    "teaches": [
+     "Passato prossimo with avere and essere",
+     "Imperfetto for descriptions and past habits",
+     "Futuro semplice for predictions and plans",
+     "Direct and indirect object pronouns",
+     "Travel, transit, and restaurant vocabulary"
+    ],
+    "reaches": [
+     2,
+     3
+    ],
+    "uses": [
+     {
+      "stage": 1,
+      "what": "Correct pronunciation habits and present tense question-and-answer mechanics"
+     }
+    ]
+   },
+   {
+    "name": "Sustain an unscripted conversation at natural speed using repair strategies to resolve gaps",
+    "teaches": [
+     "Listening comprehension of connected speech and elisions",
+     "Circumlocution and lexical substitution techniques",
+     "Discourse markers and conversational fillers",
+     "Interactive turn-taking and clarification questions"
+    ],
+    "reaches": [
+     4,
+     5
+    ],
+    "uses": [
+     {
+      "stage": 1,
+      "what": "Spoken fluency in foundational personal and routine vocabulary"
+     },
+     {
+      "stage": 2,
+      "what": "Past and future verb morphology for narration and planning"
+     }
+    ]
+   }
+  ]
+ },
+ "usd": 0.00275175
+}

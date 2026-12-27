@@ -1,0 +1,203 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "How do you say to live in Italian?",
+          "a": "abitare [ah-bee-TAH-reh]"
+        },
+        {
+          "q": "How do you say to work in Italian?",
+          "a": "lavorare [lah-voh-RAH-reh]"
+        },
+        {
+          "q": "How do you say to speak in Italian?",
+          "a": "parlare [par-LAH-reh]"
+        },
+        {
+          "q": "How do you say to study in Italian?",
+          "a": "studiare [stoo-DYAH-reh]"
+        },
+        {
+          "q": "How do you say to meet in Italian?",
+          "a": "incontrare [in-kohn-TRAH-reh]"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why do regular verbs ending in are matter for describing family and jobs?",
+          "a": "They provide the necessary endings to state where people live and what they do for work."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "How do you say student in Italian?",
+          "a": "studente [stoo-DEN-teh]"
+        },
+        {
+          "q": "How do you say teacher in Italian?",
+          "a": "insegnante [in-sen-YAHN-teh]"
+        },
+        {
+          "q": "How do you say doctor in Italian?",
+          "a": "medico [MEH-dee-koh]"
+        },
+        {
+          "q": "How do you say engineer in Italian?",
+          "a": "ingegnere [in-jeh-NYEH-reh]"
+        },
+        {
+          "q": "How do you say lawyer in Italian?",
+          "a": "avvocato [ahv-voh-KAH-toh]"
+        },
+        {
+          "q": "How do you say cook in Italian?",
+          "a": "cuoco [KWOH-koh]"
+        },
+        {
+          "q": "How do you say office worker in Italian?",
+          "a": "impiegato [im-pyeh-GAH-toh]"
+        },
+        {
+          "q": "How do you say shopkeeper or merchant in Italian?",
+          "a": "commerciante [kohm-mer-CHAN-teh]"
+        },
+        {
+          "q": "How do you say artist in Italian?",
+          "a": "artista [ar-TEES-tah]"
+        },
+        {
+          "q": "How do you say journalist in Italian?",
+          "a": "giornalista [jor-nah-LEES-tah]"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "How do you say mother in Italian?",
+          "a": "madre [MAH-dreh]"
+        },
+        {
+          "q": "How do you say father in Italian?",
+          "a": "padre [PAH-dreh]"
+        },
+        {
+          "q": "How do you say brother in Italian?",
+          "a": "fratello [frah-TELL-loh]"
+        },
+        {
+          "q": "How do you say sister in Italian?",
+          "a": "sorella [soh-RELL-lah]"
+        },
+        {
+          "q": "How do you say son in Italian?",
+          "a": "figlio [FEEL-yoh]"
+        },
+        {
+          "q": "How do you say daughter in Italian?",
+          "a": "figlia [FEEL-yah]"
+        },
+        {
+          "q": "How do you say husband in Italian?",
+          "a": "marito [mah-REE-toh]"
+        },
+        {
+          "q": "How do you say wife in Italian?",
+          "a": "moglie [MOH-lyeh]"
+        },
+        {
+          "q": "How do you say grandfather in Italian?",
+          "a": "nonno [NOHN-noh]"
+        },
+        {
+          "q": "How do you say grandmother in Italian?",
+          "a": "nonna [NOHN-nah]"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "How do you ask someone's name informally in Italian?",
+          "a": "come ti chiami [KOH-meh tee KYAH-mee]"
+        },
+        {
+          "q": "How do you state your name in Italian?",
+          "a": "mi chiamo [mee KYAH-moh]"
+        },
+        {
+          "q": "How do you ask someone where they are from informally in Italian?",
+          "a": "di dove sei [dee DOH-veh say]"
+        },
+        {
+          "q": "How do you state where you are from in Italian?",
+          "a": "sono di [SOH-noh dee]"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "Ask a new acquaintance what their name is.",
+          "a": "Come ti chiami?"
+        },
+        {
+          "kind": "SAY",
+          "q": "Tell someone you are from Rome.",
+          "a": "Sono di Roma."
+        },
+        {
+          "kind": "GAP",
+          "q": "Fill the missing word: Io [gap] Marco (My name is Marco)",
+          "a": "mi chiamo"
+        },
+        {
+          "kind": "GAP",
+          "q": "Fill the missing word: Di dove [gap]? (Where are you from?)",
+          "a": "sei"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "How do you say to live or reside in Italian?",
+          "a": "vivere [VEE-veh-reh]"
+        },
+        {
+          "q": "How do you say to write in Italian?",
+          "a": "scrivere [SKREE-veh-reh]"
+        },
+        {
+          "q": "How do you say to hear or feel in Italian?",
+          "a": "sentire [sen-TEE-reh]"
+        },
+        {
+          "q": "How do you say to sleep in Italian?",
+          "a": "dormire [dor-MEE-reh]"
+        },
+        {
+          "q": "How do you say to understand in Italian?",
+          "a": "capire [kah-PEE-reh]"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When talking about sleeping habits of family members, which verb do you use?",
+          "a": "dormire"
+        }
+      ]
+    }
+  ]
+}

@@ -119,6 +119,6 @@ export const RESET_SCOPES: Record<ResetScope, { label: string; phrase: string; b
     label: "Everything, including progression",
     phrase: "DELETE EVERYTHING",
     blurb:
-      "A completely new account: the taxonomy, every idea, every task and the activity history, and all progression — unlocked emblems, the mastery ledger, capital and augments, boss encounters, boons and debuffs. It deletes your roadmap too.",
+      "A completely new account: the taxonomy, every idea, every task and the activity history, and all progression — unlocked emblems, the mastery ledger, capital and augments, boss encounters, boons and debuffs. It deletes your roadmap and your learning goals too.",
   },
 };

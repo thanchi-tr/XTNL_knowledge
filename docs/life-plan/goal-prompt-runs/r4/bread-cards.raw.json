@@ -1,0 +1,122 @@
+{
+  "topics": [
+    {
+      "id": "T4",
+      "itemCards": [
+        {
+          "q": "What is done during dry mixing in the autolyse technique?",
+          "a": "Measure and blend the dry flour thoroughly in a bowl to ensure even distribution before adding moisture."
+        },
+        {
+          "q": "What is done during water integration in the autolyse technique?",
+          "a": "Pour measured room temperature water over the flour and mix until no dry flour remains visible."
+        },
+        {
+          "q": "What is done during the rest period in the autolyse technique?",
+          "a": "Cover the bowl and let the dough sit undisturbed so the starch and proteins hydrate fully."
+        },
+        {
+          "q": "What is done during enzyme activation in the autolyse technique?",
+          "a": "Allow natural enzymes within the flour to begin breaking down starches and proteins into sugars and amino acids."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When should the autolyse rest period be extended beyond standard timing?",
+          "a": "Use a longer autolyse when using whole grain flours that require more time to absorb water and hydrate fully."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A baker adds salt and active sourdough starter during the initial dry mixing step of the autolyse. What is wrong and what is the right version?",
+          "a": "Salt tightens gluten and starter begins fermentation too early. Leave salt and starter out during the initial flour and water autolyse stage."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A baker combines five hundred grams of flour and three hundred fifty grams of water, mixes them until wet, and covers the bowl. What is the next action or decision?",
+          "a": "Set a timer for forty-five minutes to let the flour hydrate and develop gluten structure naturally without any added salt or yeast."
+        },
+        {
+          "kind": "WORKED",
+          "q": "After thirty minutes of autolyse, the dough surface looks dry and stiff. What is the next action or decision?",
+          "a": "Lightly mist the top of the dough with water and continue the rest period to ensure complete starch hydration."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "What is yeast activity rate in bulk fermentation?",
+          "a": "The speed at which wild yeasts consume sugars and produce carbon dioxide gas at a given room temperature."
+        },
+        {
+          "q": "What is acid buildup in bulk fermentation?",
+          "a": "The accumulation of organic acids produced by bacteria that strengthen the dough matrix and create flavor."
+        },
+        {
+          "q": "What is gas retention in bulk fermentation?",
+          "a": "The ability of the developed gluten network to trap carbon dioxide bubbles produced by fermentation without leaking."
+        },
+        {
+          "q": "What is volume expansion percentage in bulk fermentation?",
+          "a": "The measurable increase in total dough size from the start to the end of the fermentation period."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why does monitoring volume expansion percentage matter during bulk fermentation?",
+          "a": "It ensures the dough captures enough gas to rise properly in the oven without over-fermenting and collapsing the gluten structure."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "What is done during the bowl grip in the stretch and fold method?",
+          "a": "Anchor the mixing bowl firmly with one hand while sliding the fingers of the other hand down the inner curve."
+        },
+        {
+          "q": "What is done during the upward pull in the stretch and fold method?",
+          "a": "Slide fingers under the dough edge and lift upward gently until resistance is felt without tearing the gluten."
+        },
+        {
+          "q": "What is done during the center fold in the stretch and fold method?",
+          "a": "Fold the stretched dough edge over the top and down into the center of the dough mass."
+        },
+        {
+          "q": "What is done during the rotation angle in the stretch and fold method?",
+          "a": "Turn the bowl roughly ninety degrees to present a fresh section of dough for the next fold."
+        },
+        {
+          "q": "What is done during seam placement in the stretch and fold method?",
+          "a": "Finish the sequence by leaving the final folded dough seam side down in the center of the bowl."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When should the stretch and fold method be applied during the bulk fermentation stage?",
+          "a": "Perform sets every thirty minutes during the first half of bulk fermentation to build dough strength and redistribute internal temperature."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A baker aggressively yanks the dough upward until it tears, then drops it on the side. What is wrong and what is the right version?",
+          "a": "Pulling too fast tears the gluten strands. Lift gently only until resistance is felt, then fold smoothly into the center."
+        },
+        {
+          "kind": "WORKED",
+          "q": "The baker grabs the dough edge, pulls it up smoothly until it resists, and drops it into the center. What is the next action or decision?",
+          "a": "Rotate the bowl ninety degrees and repeat the stretch and pull action on the next section of the dough."
+        },
+        {
+          "kind": "WORKED",
+          "q": "The baker has completed four stretches and folds around the entire perimeter of the bowl. What is the next action or decision?",
+          "a": "Turn the dough over so the seam rests on the bottom, cover the bowl, and set a timer for the next fermentation interval."
+        }
+      ]
+    }
+  ]
+}

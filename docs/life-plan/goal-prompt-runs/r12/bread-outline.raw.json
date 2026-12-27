@@ -1,0 +1,37 @@
+{
+  "steps": [
+    {"step": "Inoculate and cultivate a stable sourdough starter over several days using flour, ambient water, and timed daily feedings until it reliably doubles within hours of feeding.", "uses": ["Wild yeast and lactic acid bacteria biology", "Fermentation temperature control", "Daily feeding ratios by weight", "Volume rise markers and peak activity detection"]},
+    {"step": "Formulate the dough formula using baker's percentages to balance flour, water, mature starter, and salt.", "uses": ["Baker's percentage calculations", "Hydration percentages", "Digital scale operation in grams"]},
+    {"step": "Mix flour and water to initiate autolyse, allowing enzymatic breakdown and passive gluten development before adding the active starter and salt.", "uses": ["Autolyse process and hydration mechanisms", "Flour protein content and gluten network mechanics"]},
+    {"step": "Incorporate active levain and salt thoroughly into the autolysed dough until fully blended.", "uses": ["Levain incorporation techniques", "Salt inhibition on fermentation", "Dough consistency adjustment"]},
+    {"step": "Perform spaced stretch-and-fold and coil-fold sets throughout the initial hours of bulk fermentation to build tensile strength.", "uses": ["Stretch and fold technique", "Coil fold technique", "Dough extensibility versus elasticity", "Windowpane test"]},
+    {"step": "Monitor bulk fermentation until the dough increases in volume, feels aerated, domes at the edges, and shows sub-surface aeration bubbles.", "uses": ["Bulk fermentation cues", "Gas retention and aeration assessment", "Fermentation temperature monitoring"]},
+    {"step": "Turn the dough onto an unfloured or lightly dusted work surface to pre-shape into a loose round and let it rest to relax gluten tension.", "uses": ["Bench knife handling", "Pre-shaping technique", "Bench rest relaxation"]},
+    {"step": "Shape the dough into a tight boule or batard by creating surface tension without tearing the outer skin or degasifying the interior.", "uses": ["Final shaping mechanics", "Surface tension creation", "Banneton dusting with rice flour"]},
+    {"step": "Transfer the shaped dough into a proofing basket and execute a cold retarded proof in the refrigerator.", "uses": ["Cold retardation dynamics", "Dough poke test", "Moisture retention in refrigeration"]},
+    {"step": "Preheat the cast-iron Dutch oven inside the home oven to high temperature, invert the chilled dough onto parchment, and score with a razor blade.", "uses": ["Oven and Dutch oven preheating", "Lame scoring angle and depth", "Thermal transfer and steam trapping"]},
+    {"step": "Bake the loaf covered to trap steam for oven spring, then uncover to develop a crisp, blistered, deeply browned crust, and finally cool completely.", "uses": ["Steam retention dynamics", "Starch gelatinization and Maillard reaction", "Oven spring cues", "Gelatinized crumb stabilization during cooling"]}
+  ],
+  "topics": [
+    "Sourdough microbiology and starter cultivation",
+    "Baker's percentage arithmetic",
+    "Flour protein and gluten development",
+    "Autolyse and dough mixing",
+    "Bulk fermentation timing and markers",
+    "Dough strengthening folds",
+    "Pre-shaping and bench resting",
+    "Final dough shaping",
+    "Cold proofing and retardation",
+    "Dough scoring and lame handling",
+    "Dutch oven baking and steam"
+  ],
+  "covers": [
+    {"ability": "Culture and maintain a thriving sourdough starter from flour and water", "topics": [0], "missing": "none"},
+    {"ability": "Calculate baker's percentages to mix flour, water, levain, and salt", "topics": [1], "missing": "none"},
+    {"ability": "Develop gluten through stretch-and-fold techniques during bulk fermentation", "topics": [2, 5], "missing": "none"},
+    {"ability": "Judge when bulk fermentation and proofing are complete using volume and touch", "topics": [4, 8], "missing": "none"},
+    {"ability": "Pre-shape, shape into a tight boule or batard, and score the surface", "topics": [6, 7, 9], "missing": "none"},
+    {"ability": "Bake in a preheated Dutch oven to manage steam and crust development", "topics": [10], "missing": "none"},
+    {"ability": "Bake a freestanding rustic sourdough loaf from your own starter from scratch", "topics": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "missing": "none"}
+  ]
+}

@@ -1,0 +1,442 @@
+{
+  "covers": [
+    "Cartesian coordinate system",
+    "Position vector",
+    "Vector magnitude",
+    "Vector normalization",
+    "Scalar multiplication",
+    "Vector addition",
+    "Vector subtraction",
+    "Distance formula",
+    "Dot product calculation",
+    "Angle between vectors",
+    "Vector projection",
+    "Cross product calculation",
+    "Surface normal generation"
+  ],
+  "skipped": [
+    "High school algebra",
+    "Basic programming syntax"
+  ],
+  "milestones": [
+    {
+      "name": "Map coordinates and measure basic vector lengths",
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Cartesian coordinate system",
+          "kind": "TERM",
+          "items": [
+            "Origin point",
+            "X axis",
+            "Y axis",
+            "Z axis",
+            "Right handed convention"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Position vector",
+          "kind": "TERM",
+          "items": [
+            "Tail point",
+            "Tip point",
+            "Component form",
+            "Column representation"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Origin point"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Vector magnitude",
+          "kind": "METHOD",
+          "items": [
+            "Square X component",
+            "Square Y component",
+            "Square Z component",
+            "Sum squared components",
+            "Calculate square root"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Vector normalization",
+          "kind": "METHOD",
+          "items": [
+            "Calculate magnitude",
+            "Divide X by magnitude",
+            "Divide Y by magnitude",
+            "Divide Z by magnitude",
+            "Construct unit vector"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "Calculate square root"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Scalar multiplication",
+          "kind": "METHOD",
+          "items": [
+            "Select scalar factor",
+            "Multiply X component",
+            "Multiply Y component",
+            "Multiply Z component",
+            "Assemble scaled vector"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Calculate the magnitude of ten different hand written three dimensional position vectors using self generated coordinates",
+        "check": "Verify that the manual square root of the sum of squared components matches the expected geometric distance formula on graph paper"
+      },
+      "test": {
+        "task": "Compute magnitudes and unit vectors for five distinct coordinate points",
+        "pass": {
+          "countWhat": "correctly computed components",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "calculated magnitude matches the manual geometric length within 1 percent tolerance"
+        }
+      }
+    },
+    {
+      "name": "Combine vectors to calculate relative movement distances",
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Vector addition",
+          "kind": "METHOD",
+          "items": [
+            "Align first vector components",
+            "Align second vector components",
+            "Add X components",
+            "Add Y components",
+            "Add Z components"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Vector subtraction",
+          "kind": "METHOD",
+          "items": [
+            "Align first vector components",
+            "Align second vector components",
+            "Subtract X components",
+            "Subtract Y components",
+            "Subtract Z components"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Distance formula",
+          "kind": "METHOD",
+          "items": [
+            "Subtract starting point from end point",
+            "Square resulting difference components",
+            "Sum squared differences",
+            "Calculate square root"
+          ],
+          "needs": [
+            {
+              "topic": "t7",
+              "item": "Subtract Z components"
+            },
+            {
+              "topic": "t3",
+              "item": "Calculate square root"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Dot product calculation",
+          "kind": "METHOD",
+          "items": [
+            "Multiply X components",
+            "Multiply Y components",
+            "Multiply Z components",
+            "Sum product results"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Angle between vectors",
+          "kind": "METHOD",
+          "items": [
+            "Calculate dot product",
+            "Calculate first magnitude",
+            "Calculate second magnitude",
+            "Multiply magnitudes",
+            "Divide dot product by product of magnitudes",
+            "Calculate inverse cosine"
+          ],
+          "needs": [
+            {
+              "topic": "t9",
+              "item": "Sum product results"
+            },
+            {
+              "topic": "t3",
+              "item": "Calculate square root"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Find the distance and angle between eight pairs of random positions using self written code functions",
+        "check": "Confirm that swapping vector order in subtraction reverses the resulting direction vector correctly"
+      },
+      "test": {
+        "task": "Compute distances and angles for four pairs of game object positions",
+        "pass": {
+          "countWhat": "correct calculation outputs",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "calculated angle matches expected trigonometric value within 1 degree"
+        }
+      }
+    },
+    {
+      "name": "Project vectors and determine directional alignments",
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Vector projection",
+          "kind": "METHOD",
+          "items": [
+            "Calculate dot product of target and surface vector",
+            "Calculate magnitude squared of surface vector",
+            "Divide dot product by squared magnitude",
+            "Multiply resulting scalar by surface vector"
+          ],
+          "needs": [
+            {
+              "topic": "t9",
+              "item": "Sum product results"
+            },
+            {
+              "topic": "t5",
+              "item": "Assemble scaled vector"
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Cross product calculation",
+          "kind": "METHOD",
+          "items": [
+            "Multiply Y1 by Z2",
+            "Multiply Z1 by Y2",
+            "Subtract products for X component",
+            "Multiply Z1 by X2",
+            "Multiply X1 by Z2",
+            "Subtract products for Y component",
+            "Multiply X1 by Y2",
+            "Multiply Y1 by X2",
+            "Subtract products for Z component"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Surface normal generation",
+          "kind": "METHOD",
+          "items": [
+            "Define first triangle edge vector",
+            "Define second triangle edge vector",
+            "Calculate cross product of edges",
+            "Normalize resulting vector"
+          ],
+          "needs": [
+            {
+              "topic": "t12",
+              "item": "Subtract products for Z component"
+            },
+            {
+              "topic": "t4",
+              "item": "Construct unit vector"
+            }
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Forward vector calculation",
+          "kind": "TERM",
+          "items": [
+            "Yaw angle component",
+            "Pitch angle component",
+            "Cosine scale factor",
+            "Sine scale factor",
+            "Direction vector assembly"
+          ],
+          "needs": [
+            {
+              "topic": "t10",
+              "item": "Calculate inverse cosine"
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Velocity vector resolution",
+          "kind": "METHOD",
+          "items": [
+            "Decompose speed into components",
+            "Apply acceleration scalar",
+            "Add gravity vector",
+            "Update position vector"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "Add Z components"
+            },
+            {
+              "topic": "t5",
+              "item": "Assemble scaled vector"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Generate surface normals for six arbitrary triangles defined by coordinate sets in code",
+        "check": "Verify that the generated normal vector is perpendicular to both edge vectors by checking that their dot product equals zero"
+      },
+      "test": {
+        "task": "Compute projections and surface normals for five polygon test cases",
+        "pass": {
+          "countWhat": "correct normal and projection vectors",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "calculated dot product between the normal and edge vectors is strictly less than 0.001"
+        }
+      }
+    },
+    {
+      "name": "Calculate complete movement vectors for game entities",
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Movement direction vector",
+          "kind": "METHOD",
+          "items": [
+            "Extract destination coordinates",
+            "Extract current position coordinates",
+            "Subtract current from destination",
+            "Normalize direction vector"
+          ],
+          "needs": [
+            {
+              "topic": "t7",
+              "item": "Subtract Z components"
+            },
+            {
+              "topic": "t4",
+              "item": "Construct unit vector"
+            }
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Movement speed scaling",
+          "kind": "METHOD",
+          "items": [
+            "Define scalar delta time",
+            "Define scalar base speed",
+            "Multiply speed by delta time",
+            "Scale direction vector"
+          ],
+          "needs": [
+            {
+              "topic": "t16",
+              "item": "Normalize direction vector"
+            },
+            {
+              "topic": "t5",
+              "item": "Assemble scaled vector"
+            }
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Position update calculation",
+          "kind": "METHOD",
+          "items": [
+            "Retrieve current position vector",
+            "Retrieve scaled movement vector",
+            "Add movement vector to current position",
+            "Store new position vector"
+          ],
+          "needs": [
+            {
+              "topic": "t17",
+              "item": "Scale direction vector"
+            },
+            {
+              "topic": "t6",
+              "item": "Add Z components"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Simulate ten steps of movement for a point traveling between two arbitrary positions using custom vector functions",
+        "check": "Confirm that the final position matches the target destination vector within floating point limits"
+      },
+      "test": {
+        "task": "Produce a complete simulation script that calculates vector lengths, dot products, cross products, and updates a moving entity across ten frames",
+        "pass": {
+          "countWhat": "correct frame position updates",
+          "outOf": 10,
+          "needed": 10,
+          "eachWithin": "each frame position matches manual vector addition calculations within 0.01 units"
+        }
+      }
+    }
+  ]
+}

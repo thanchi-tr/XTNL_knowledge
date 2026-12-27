@@ -1,0 +1,406 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "takesIn": []
+    },
+    {
+      "id": "T2",
+      "takesIn": [
+        {
+          "thing": "Guitar string pitch names",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 3,
+          "without": "You cannot tell which target note the tuner display should show for each plucked string."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "takesIn": [
+        {
+          "thing": "Needle centering on tuner",
+          "topic": "T2",
+          "item": 3,
+          "usedBy": 2,
+          "without": "You cannot verify whether adjusting the peg brings the pitch accurately to in-tune center."
+        },
+        {
+          "thing": "Guitar string numbering and pitches",
+          "topic": "T1",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You will not know which adjacent higher open string pairs with the fifth fret."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "takesIn": []
+    },
+    {
+      "id": "T5",
+      "takesIn": []
+    },
+    {
+      "id": "T6",
+      "takesIn": []
+    },
+    {
+      "id": "T7",
+      "takesIn": [
+        {
+          "thing": "Elevated neck angle posture",
+          "topic": "T4",
+          "item": 3,
+          "usedBy": 2,
+          "without": "The wrist will collapse at an awkward angle, preventing proper thumb centering behind the neck."
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "takesIn": [
+        {
+          "thing": "Perpendicular fingertip placement behind frets",
+          "topic": "T7",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Fingers will mute adjacent strings or buzz against the fretwire instead of ringing cleanly."
+        },
+        {
+          "thing": "Curved knuckle arching",
+          "topic": "T7",
+          "item": 3,
+          "usedBy": 7,
+          "without": "Flat finger pads will accidentally touch and deaden adjacent open strings."
+        },
+        {
+          "thing": "Minor chord naming symbol",
+          "topic": "T5",
+          "item": 3,
+          "usedBy": 4,
+          "without": "You will not know which chord letters require minor fingerings on a chart."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "takesIn": [
+        {
+          "thing": "Curved knuckle arching",
+          "topic": "T7",
+          "item": 3,
+          "usedBy": 2,
+          "without": "Dense multi-finger shapes like B7 will collapse and mute adjacent vibrating strings."
+        },
+        {
+          "thing": "Dominant seventh chord notation",
+          "topic": "T5",
+          "item": 4,
+          "usedBy": 1,
+          "without": "You will not associate chord letters ending in 7 with these specific open shapes."
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "takesIn": [
+        {
+          "thing": "Perpendicular fingertip placement behind frets",
+          "topic": "T7",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Adjacent open strings will buzz or be muffled by flat finger placement."
+        },
+        {
+          "thing": "Major seventh chord symbol",
+          "topic": "T5",
+          "item": 5,
+          "usedBy": 1,
+          "without": "You cannot identify when a chart calls for an open major seventh shape."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "takesIn": [
+        {
+          "thing": "Stable torso and guitar body placement",
+          "topic": "T4",
+          "item": 1,
+          "usedBy": 2,
+          "without": "The guitar will slide around, destabilizing the forearm pivot over the lower bout."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "takesIn": [
+        {
+          "thing": "Common time four-four meter",
+          "topic": "T6",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You cannot orient yourself to four beats per measure when aligning to clicks."
+        },
+        {
+          "thing": "Pick grip and loose wrist motion",
+          "topic": "T11",
+          "item": 1,
+          "usedBy": 2,
+          "without": "A stiff arm will drag across strings and miss the precise timing of the click."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "takesIn": [
+        {
+          "thing": "Pick protrusion length",
+          "topic": "T11",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Too much pick tip exposed will snag strings rather than slice across smoothly."
+        },
+        {
+          "thing": "Rotational wrist flick",
+          "topic": "T11",
+          "item": 4,
+          "usedBy": 3,
+          "without": "Stiff arm movement will cause rigid, uneven swings that abruptly stop across strings."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "takesIn": [
+        {
+          "thing": "Downstroke and upstroke slicing angles",
+          "topic": "T13",
+          "item": 1,
+          "usedBy": 3,
+          "without": "The pick will catch on the strings during rapid down-and-up eighth-note cycles."
+        },
+        {
+          "thing": "Metronome pulse synchronization",
+          "topic": "T12",
+          "item": 2,
+          "usedBy": 4,
+          "without": "Subdivisions will drift and swing erratically without locking downstrokes to a pulse."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "takesIn": [
+        {
+          "thing": "Thumb positioning behind neck contour",
+          "topic": "T7",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You cannot correctly reposition the thumb over the top edge to damp the bass string."
+        },
+        {
+          "thing": "Downstroke follow-through across strings",
+          "topic": "T13",
+          "item": 3,
+          "usedBy": 4,
+          "without": "You will not strike across muted strings cleanly during full strumming strokes."
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "takesIn": [
+        {
+          "thing": "Simultaneous curved knuckle arching",
+          "topic": "T7",
+          "item": 3,
+          "usedBy": 3,
+          "without": "Fingers landing simultaneously will collapse flat rather than landing in playing position."
+        },
+        {
+          "thing": "Open minor and seventh chord shapes",
+          "topic": "T8",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You cannot pre-shape chord contours in the air without knowing the chord fingerings."
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "takesIn": [
+        {
+          "thing": "Perpendicular fret proximity placement",
+          "topic": "T7",
+          "item": 1,
+          "usedBy": 4,
+          "without": "The anchored finger will slip away from the fretwire and buzz when tension shifts."
+        },
+        {
+          "thing": "Minimal finger lift height",
+          "topic": "T16",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Lifting free fingers too high pulls the anchored finger off its string."
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "takesIn": [
+        {
+          "thing": "Perpendicular fingertip placement behind frets",
+          "topic": "T7",
+          "item": 1,
+          "usedBy": 3,
+          "without": "The sliding finger will not properly re-engage clean fretting pressure at the destination."
+        },
+        {
+          "thing": "Minimal finger lift economy",
+          "topic": "T16",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Fingers will lift off entirely instead of maintaining light contact along the string."
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "takesIn": [
+        {
+          "thing": "Down-up strumming rhythm pattern",
+          "topic": "T14",
+          "item": 3,
+          "usedBy": 1,
+          "without": "The arm will lack an established continuous rhythmic oscillation to maintain."
+        },
+        {
+          "thing": "Simultaneous chord finger landing",
+          "topic": "T16",
+          "item": 3,
+          "usedBy": 2,
+          "without": "The fretting hand will stall and trigger a hesitation hitch in the strumming arm."
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "takesIn": [
+        {
+          "thing": "Lead sheet layout format",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 4,
+          "without": "You cannot track measure progression across lyrics and chord symbols."
+        },
+        {
+          "thing": "Meter beat counting",
+          "topic": "T6",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You cannot recognize when a measure reaches its full beat count at the barline."
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "takesIn": [
+        {
+          "thing": "Even down-up stroke volume control",
+          "topic": "T13",
+          "item": 4,
+          "usedBy": 1,
+          "without": "You cannot intentionally contrast soft and loud strums without baseline volume control."
+        },
+        {
+          "thing": "Continuous strumming pendulum",
+          "topic": "T19",
+          "item": 1,
+          "usedBy": 3,
+          "without": "Altering dynamics will disrupt steady arm speed and break rhythmic time."
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "takesIn": [
+        {
+          "thing": "Metronome pulse synchronization",
+          "topic": "T12",
+          "item": 2,
+          "usedBy": 1,
+          "without": "You will rush ahead instead of strictly keeping to the slow 40 bpm pulse."
+        },
+        {
+          "thing": "Anticipatory fretting preparation",
+          "topic": "T16",
+          "item": 2,
+          "usedBy": 2,
+          "without": "Fingers cannot find chord shapes blindly without pre-shaping in the air."
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "takesIn": [
+        {
+          "thing": "Barline and repeat form tracking",
+          "topic": "T20",
+          "item": 4,
+          "usedBy": 3,
+          "without": "You cannot navigate through an entire song chart without getting lost."
+        },
+        {
+          "thing": "Slow-motion transition drilling under tempo",
+          "topic": "T22",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Isolating difficult transitions will be done at random tempos without systematic accuracy."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T3",
+      "item": "Tuning peg string correspondence",
+      "fact": "Each tuning peg connects to one specific guitar string post."
+    },
+    {
+      "topic": "T3",
+      "item": "Standard guitar string pitch series",
+      "fact": "Standard tuning pitches from low to high are E2, A2, D3, G3, B3, E4."
+    },
+    {
+      "topic": "T10",
+      "item": "Finger number assignments",
+      "fact": "Fretting fingers index through pinky are numbered one through four."
+    },
+    {
+      "topic": "T14",
+      "item": "Pick stroke direction notation",
+      "fact": "Downstrokes are marked with a bracket symbol and upstrokes with a V."
+    }
+  ],
+  "wrongFacts": [
+    {
+      "topic": "T1",
+      "item": 4,
+      "fact": "Easter Bunny Gets Drunk At Easter orders strings low to high: E, A, D, G, B, E."
+    },
+    {
+      "topic": "T3",
+      "item": 1,
+      "fact": "Peg turning direction to raise or lower pitch varies by headstock side."
+    },
+    {
+      "topic": "T3",
+      "item": 3,
+      "fact": "The third string G uses the fourth fret to match the open second string B."
+    }
+  ]
+}

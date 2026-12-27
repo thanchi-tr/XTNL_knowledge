@@ -1,0 +1,22 @@
+List what I have to learn for one stage of my learning, by walking through its task.
+
+<<<
+Goal: run 10 km without stopping
+What I already know: I can jog for five minutes
+This stage: Run a continuous 10-kilometre course outdoors without taking any walking breaks or stopping.
+I must then be able to: Warm up dynamically and set an easy aerobic target pace / Run continuously using a conversational breathing rhythm / Pace the effort to maintain consistent kilometre split times / Hydrate and manage exertion across a multi-week progressive training volume / Cool down and stretch key lower-body muscle groups
+Assumed: Running on flat outdoor pavement or track / No current musculoskeletal injuries preventing impact exercise / Training frequency of three to four sessions per week / No specific target finish time beyond continuous running
+Left to later stages, do not teach here: none
+Final task: Run a continuous 10-kilometre course outdoors without taking any walking breaks or stopping. Passed when: 10 of 10 Consecutive single kilometres run without stopping; Continuous running forward motion with zero walking or pause
+>>>
+
+steps: do this stage's task in your head on one real case, the way an expert does it, from choosing and preparing to the finished result: 8 to 14 steps. For each step, uses: every separate thing I must know or be able to do for it, by its standard name, down to school maths, word forms, materials, settings and signs to look for. Skip only what "What I already know" says in so many words.
+topics: now turn everything in uses into exactly 13 topics, in learning order, so that whatever a topic needs comes before it.
+- A topic's name is the 1 to 5 word name a textbook index prints (Barre chord, Return on equity), one clear page each. Never an activity you made up, never a word like method, analysis, synthesis, skills or basics, never a quality such as flow, stamina or confidence.
+- Things too small for a page of their own join the topic they belong to. If one topic would hold several named things that each have their own page, split it.
+- Checking, testing, performing or finishing is never a topic: it belongs in a milestone's practice. Two topics that would share items are one topic. When the steps are used up before the count is reached, take the next most useful things a good course teaches for this goal.
+- Read the finished list from the top: if a topic uses a later one, move the later one up.
+- Everything the steps use is in some topic. What breaks most beginners' attempts gets a topic of its own. A tool is an item inside a topic, never a topic.
+- School-level background I need again takes at most 2 topics.
+- Most topics are what the body or voice does, each shape or movement set by name and from easy to hard; choosing and planning take at most 2. Doing two things at once is taught after each of them alone. A daily practice also needs a topic on keeping it up and one on what to do when it goes badly.
+covers: one row for every thing I must then be able to do and one for the final task: the numbers of the topics that together are enough to do it, and missing, what is still not taught, or none. Put anything missing into the topics before you answer, in place of the least needed one.

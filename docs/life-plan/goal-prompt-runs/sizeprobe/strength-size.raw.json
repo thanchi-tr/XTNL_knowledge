@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Health and body",
+  "family": "PERFORM",
+  "executionWhy": "Muscle adaptation and endurance cannot be mastered purely by memorisation.",
+  "execution": true,
+  "mustDo": [
+    "Choose a suitable pull-up bar and grip width",
+    "Strengthen scapular retraction and lower traps with active dead hangs",
+    "Build pulling power using negative pull-ups from top to bottom",
+    "Develop mid-range strength with resistance band assisted pull-ups",
+    "Execute ten consecutive strict pull-ups with no kipping"
+  ],
+  "assumed": [
+    "Using an overhand grip",
+    "Performing the movement from a dead hang to chin over the bar"
+  ],
+  "finishTask": "Perform ten strict pull-ups on a straight bar without touching the floor between reps",
+  "finishPass": {
+    "countWhat": "completed strict pull-ups",
+    "outOf": 10,
+    "needed": 10,
+    "eachWithin": "chin clears the bar without kipping or swinging"
+  },
+  "sizeHours": 35
+}

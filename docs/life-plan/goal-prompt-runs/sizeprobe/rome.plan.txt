@@ -1,0 +1,26 @@
+GOAL know the history of the Roman Empire
+LEVEL I know who Julius Caesar was
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Humanities",
+ "family": "KNOW",
+ "execution": false,
+ "executionWhy": "Knowing history requires recalling facts rather than performing a physical action.",
+ "mustDo": [
+  "Outline the transition from the Roman Republic to the early Empire",
+  "Identify the major emperors and their key reforms",
+  "Trace the economic and military factors leading to the decline",
+  "Analyze the cultural and political impact of Rome on Europe"
+ ],
+ "assumed": [
+  "Focus on the Western Roman Empire until its fall in 476 AD",
+  "Study using general historical literature and timelines"
+ ],
+ "finishTask": "Write a comprehensive essay explaining the rise and fall of the Roman Empire covering political, economic, and social factors.",
+ "finishPass": "18 of 20 historical claims made in the essay; historically accurate according to standard scholarly consensus",
+ "sizeHours": 60
+}
+
+WHAT CODE CHANGED
+nothing

@@ -1,0 +1,238 @@
+{
+  "covers": [
+    "Sourdough starter feeding",
+    "Flour hydration ratios",
+    "Autolyse resting period",
+    "Salt incorporation",
+    "Bulk fermentation timing",
+    "Stretch and fold technique",
+    "Dough shaping",
+    "Proofing temperature control",
+    "Lame scoring",
+    "Cast iron dutch oven baking"
+  ],
+  "skipped": [
+    "General cooking experience"
+  ],
+  "milestones": [
+    {
+      "name": "Establish a fed sourdough starter and measure flour hydration",
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Sourdough starter feeding",
+          "kind": "TERM",
+          "items": [
+            "Active wild yeast culture",
+            "Discard ratio",
+            "Unbleached flour",
+            "Filtered water",
+            "Peak activity point"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Flour hydration ratios",
+          "kind": "METHOD",
+          "items": [
+            "Baker's percentage calculation",
+            "Total flour weight baseline",
+            "Water weight adjustment",
+            "Starter water deduction"
+          ],
+          "needs": [
+            {
+              "topic": "Sourdough starter feeding",
+              "item": "Filtered water"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Autolyse resting period",
+          "kind": "SET",
+          "items": [
+            "Flour and water dry mix",
+            "Covering bowl for moisture retention",
+            "Gluten network formation",
+            "Resting duration check"
+          ],
+          "needs": [
+            {
+              "topic": "Flour hydration ratios",
+              "item": "Total flour weight baseline"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Feed a jar of starter and mix flour and water for autolyse, repeating this daily for five days using tap water and grocery store flour.",
+        "check": "The starter doubles in height within six hours of feeding, and the autolyse dough is fully hydrated with no dry flour pockets."
+      },
+      "test": {
+        "task": "Calculate the water and flour amounts for a loaf and prepare the active starter and autolyse mix.",
+        "pass": {
+          "countWhat": "calculated ratios and physical mixture preparations",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "math matches the baker percentage formula and the autolyse dough is cohesive and free of dry clumps"
+        }
+      }
+    },
+    {
+      "name": "Perform dough mixing, bulk fermentation, and stretch and fold steps",
+      "topics": [
+        {
+          "id": "t4",
+          "name": "Salt incorporation",
+          "kind": "TERM",
+          "items": [
+            "Fine sea salt",
+            "Reserved mixing water",
+            "Dough strengthening effect",
+            "Flavor balancing"
+          ],
+          "needs": [
+            {
+              "topic": "Autolyse resting period",
+              "item": "Gluten network formation"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Stretch and fold technique",
+          "kind": "METHOD",
+          "items": [
+            "Wet hand insertion",
+            "Dough edge lifting",
+            "Center folding action",
+            "Bowl rotation",
+            "Seam tightening"
+          ],
+          "needs": [
+            {
+              "topic": "Salt incorporation",
+              "item": "Dough strengthening effect"
+            }
+          ]
+        },
+        {
+          "id": "t6",
+          "name": "Bulk fermentation timing",
+          "kind": "TERM",
+          "items": [
+            "Ambient room temperature",
+            "Dough volume expansion percent",
+            "Gas bubble formation",
+            "Jiggle test"
+          ],
+          "needs": [
+            {
+              "topic": "Stretch and fold technique",
+              "item": "Seam tightening"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Incorporate salt and execute four rounds of stretch and folds spaced thirty minutes apart during bulk fermentation, repeating three times over three separate days using domestic kitchen ingredients.",
+        "check": "The dough transitions from a sticky mass into a smooth, elastic ball with visible trapped gas bubbles by the end of fermentation."
+      },
+      "test": {
+        "task": "Mix salt into the dough, perform a series of stretch and folds, and judge the end of bulk fermentation.",
+        "pass": {
+          "countWhat": "dough handling steps and fermentation assessment",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "salt is fully dissolved, folds build visible tension in the dough, and fermentation is stopped when volume increases by fifty percent"
+        }
+      }
+    },
+    {
+      "name": "Shape, score, and bake a complete sourdough loaf",
+      "topics": [
+        {
+          "id": "t7",
+          "name": "Dough shaping",
+          "kind": "METHOD",
+          "items": [
+            "Pre-shaping round",
+            "Bench rest period",
+            "Final surface tension pull",
+            "Banneton basket placement"
+          ],
+          "needs": [
+            {
+              "topic": "Bulk fermentation timing",
+              "item": "Dough volume expansion percent"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Proofing temperature control",
+          "kind": "TERM",
+          "items": [
+            "Refrigerator retarder setup",
+            "Cold temperature slowing",
+            "Overnight resting duration"
+          ],
+          "needs": [
+            {
+              "topic": "Dough shaping",
+              "item": "Banneton basket placement"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Lame scoring",
+          "kind": "METHOD",
+          "items": [
+            "Razor blade angle tilt",
+            "Surface tension slicing",
+            "Expansion ear creation"
+          ],
+          "needs": [
+            {
+              "topic": "Proofing temperature control",
+              "item": "Cold temperature slowing"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Cast iron dutch oven baking",
+          "kind": "METHOD",
+          "items": [
+            "Pot preheating procedure",
+            "Lidded steam retention phase",
+            "Lid removal browning phase",
+            "Cooling rack resting"
+          ],
+          "needs": [
+            {
+              "topic": "Lame scoring",
+              "item": "Surface tension slicing"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Shape, cold proof, score, and bake a loaf in a cast iron pot, repeating this whole process twice using standard flour and water.",
+        "check": "The baked loaf has a dark brown crust, an open crumb structure with airy pockets, and a distinct raised score line."
+      },
+      "test": {
+        "task": "Bake a single artisan sourdough loaf from scratch starting with feeding the starter and ending with a finished, sliced bread loaf.",
+        "pass": {
+          "countWhat": "baked loaf physical qualities",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "the crust is blistered and dark brown, the crumb has irregular gas holes, the base is not burned, the slice is pliable, and the flavor has a pleasant lactic tang"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,462 @@
+{
+  "covers": [
+    "cartesian coordinate systems",
+    "vector addition and subtraction",
+    "scalar multiplication",
+    "vector magnitude",
+    "vector normalization",
+    "dot product",
+    "cross product",
+    "linear interpolation",
+    "translation matrices",
+    "scaling matrices",
+    "rotation matrices",
+    "matrix multiplication",
+    "homogeneous coordinates",
+    "perspective projection",
+    "orthographic projection",
+    "view matrix",
+    "viewport transformation",
+    "rasterization wireframes"
+  ],
+  "skipped": [
+    "high school algebra",
+    "basic programming syntax"
+  ],
+  "milestones": [
+    {
+      "name": "Draw spatial points using cartesian coordinates and basic vectors",
+      "topics": [
+        {
+          "id": "t1",
+          "name": "cartesian coordinate systems",
+          "kind": "TERM",
+          "items": [
+            "origin",
+            "x-axis",
+            "y-axis",
+            "z-axis",
+            "octants",
+            "handedness rule"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "vector addition and subtraction",
+          "kind": "METHOD",
+          "items": [
+            "component-wise addition",
+            "component-wise subtraction",
+            "geometric tail-to-head rule",
+            "displacement interpretation"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "x-axis"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "scalar multiplication",
+          "kind": "METHOD",
+          "items": [
+            "scalar distribution",
+            "vector scaling factor",
+            "direction reversal"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "component-wise addition"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "vector magnitude",
+          "kind": "TERM",
+          "items": [
+            "euclidean length formula",
+            "squared distance optimization",
+            "distance between two points"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "origin"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "vector normalization",
+          "kind": "METHOD",
+          "items": [
+            "division by magnitude",
+            "unit vector output",
+            "zero-length edge case check"
+          ],
+          "needs": [
+            {
+              "topic": "t4",
+              "item": "euclidean length formula"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write code to compute vector operations using self-generated numbers, repeating 20 times.",
+        "check": "Verify results against manual calculation using a text output log."
+      },
+      "test": {
+        "task": "Write a script that creates three points in 3d space and calculates their pairwise distances and unit direction vectors.",
+        "pass": "All calculated distances match manual Pythagorean verification within 0.001 units."
+      }
+    },
+    {
+      "name": "Calculate angles and directional relationships using advanced vector products",
+      "topics": [
+        {
+          "id": "t6",
+          "name": "dot product",
+          "kind": "METHOD",
+          "items": [
+            "algebraic sum of products",
+            "geometric angle formula",
+            "projection of one vector",
+            "parallel check",
+            "perpendicular check"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "vector scaling factor"
+            },
+            {
+              "topic": "t5",
+              "item": "unit vector output"
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "cross product",
+          "kind": "METHOD",
+          "items": [
+            "determinant expansion",
+            "orthogonal vector output",
+            "right-hand rule orientation",
+            "surface normal calculation"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "handedness rule"
+            },
+            {
+              "topic": "t6",
+              "item": "perpendicular check"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "linear interpolation",
+          "kind": "METHOD",
+          "items": [
+            "interpolation formula",
+            "alpha parameter clamping",
+            "vector blending"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "vector scaling factor"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "orthographic projection",
+          "kind": "METHOD",
+          "items": [
+            "vector projection onto vector",
+            "rejection vector calculation",
+            "decomposition into parallel and perpendicular parts"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "projection of one vector"
+            },
+            {
+              "topic": "t7",
+              "item": "orthogonal vector output"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "viewport transformation",
+          "kind": "METHOD",
+          "items": [
+            "normalization mapping",
+            "aspect ratio correction",
+            "pixel coordinate scaling"
+          ],
+          "needs": [
+            {
+              "topic": "t8",
+              "item": "interpolation formula"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute dot and cross products of random vectors 15 times in code.",
+        "check": "Confirm cross product is orthogonal to both inputs using the dot product test equaling zero."
+      },
+      "test": {
+        "task": "Write a function that takes two direction vectors and computes their angle, perpendicular normal, and interpolated midpoint.",
+        "pass": "Calculated angle and normal vector are verified correct across 5 different test pairs."
+      }
+    },
+    {
+      "name": "Transform object positions using matrices and homogeneous coordinates",
+      "topics": [
+        {
+          "id": "t11",
+          "name": "translation matrices",
+          "kind": "TERM",
+          "items": [
+            "4x4 identity matrix",
+            "translation vector placement",
+            "offset application"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "origin"
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "scaling matrices",
+          "kind": "TERM",
+          "items": [
+            "diagonal scaling factors",
+            "uniform scaling",
+            "non-uniform scaling"
+          ],
+          "needs": [
+            {
+              "topic": "t11",
+              "item": "4x4 identity matrix"
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "rotation matrices",
+          "kind": "TERM",
+          "items": [
+            "x-axis rotation matrix",
+            "y-axis rotation matrix",
+            "z-axis rotation matrix",
+            "trigonometric components"
+          ],
+          "needs": [
+            {
+              "topic": "t11",
+              "item": "4x4 identity matrix"
+            }
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "matrix multiplication",
+          "kind": "METHOD",
+          "items": [
+            "row-column dot product step",
+            "matrix dimension compatibility",
+            "non-commutative property",
+            "concatenation order"
+          ],
+          "needs": [
+            {
+              "topic": "t12",
+              "item": "diagonal scaling factors"
+            },
+            {
+              "topic": "t13",
+              "item": "z-axis rotation matrix"
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "homogeneous coordinates",
+          "kind": "TERM",
+          "items": [
+            "w-component definition",
+            "point versus vector flag",
+            "perspective divide setup"
+          ],
+          "needs": [
+            {
+              "topic": "t11",
+              "item": "translation vector placement"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Multiply pairs of custom 4x4 matrices in code, repeating 15 times.",
+        "check": "Verify matrix multiplication output against alternative manual step-by-step products."
+      },
+      "test": {
+        "task": "Write a program that builds a combined transformation matrix using scale, rotate, and translate matrices multiplied together, and transforms a test point.",
+        "pass": "The final transformed point matches expected manual coordinate calculations within 0.001."
+      }
+    },
+    {
+      "name": "Project 3d scenes into 2d screens using camera and projection matrices",
+      "topics": [
+        {
+          "id": "t16",
+          "name": "view matrix",
+          "kind": "METHOD",
+          "items": [
+            "camera position vector",
+            "target look-at point",
+            "up vector adjustment",
+            "basis change construction"
+          ],
+          "needs": [
+            {
+              "topic": "t7",
+              "item": "surface normal calculation"
+            },
+            {
+              "topic": "t14",
+              "item": "concatenation order"
+            },
+            {
+              "topic": "t15",
+              "item": "w-component definition"
+            }
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "perspective projection",
+          "kind": "METHOD",
+          "items": [
+            "field of view angle",
+            "near clipping plane",
+            "far clipping plane",
+            "perspective matrix formula",
+            "homogeneous divide"
+          ],
+          "needs": [
+            {
+              "topic": "t15",
+              "item": "perspective divide setup"
+            }
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "rasterization wireframes",
+          "kind": "METHOD",
+          "items": [
+            "vertex list collection",
+            "edge line drawing algorithm",
+            "screen boundary clipping"
+          ],
+          "needs": [
+            {
+              "topic": "t10",
+              "item": "pixel coordinate scaling"
+            },
+            {
+              "topic": "t17",
+              "item": "homogeneous divide"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Set up a virtual camera position and project 5 test points into screen space using code, repeating 10 times.",
+        "check": "Check that points behind the camera are correctly clipped or flagged."
+      },
+      "test": {
+        "task": "Write a script that defines a camera, a perspective matrix, and 8 vertices of a box, then computes their final screen positions.",
+        "pass": "All 8 projected vertices fall within standard normalized device coordinate bounds and display correct depth ordering."
+      }
+    },
+    {
+      "name": "Render rotating three dimensional shapes using custom vector and matrix math",
+      "topics": [
+        {
+          "id": "t19",
+          "name": "mesh vertex buffer",
+          "kind": "SET",
+          "items": [
+            "cube vertex coordinates",
+            "cube triangle indices",
+            "pyramid vertex coordinates",
+            "pyramid triangle indices"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "octants"
+            }
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "frame animation loop",
+          "kind": "METHOD",
+          "items": [
+            "time delta accumulation",
+            "angle increment calculation",
+            "matrix update per frame",
+            "buffer clear and redraw cycle"
+          ],
+          "needs": [
+            {
+              "topic": "t13",
+              "item": "trigonometric components"
+            },
+            {
+              "topic": "t16",
+              "item": "basis change construction"
+            },
+            {
+              "topic": "t18",
+              "item": "edge line drawing algorithm"
+            },
+            {
+              "topic": "t19",
+              "item": "cube triangle indices"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write small animation loops updating rotation angles over simulated time steps, repeating 10 times.",
+        "check": "Confirm rotation angles increase linearly with time delta without stutter."
+      },
+      "test": {
+        "task": "Write a complete program from scratch that renders rotating three dimensional shapes using custom vector and matrix math.",
+        "pass": "The program successfully opens a window, computes model-view-projection matrices from scratch every frame, and renders a continuously rotating 3d wireframe shape without crashing or visual distortion."
+      }
+    }
+  ]
+}

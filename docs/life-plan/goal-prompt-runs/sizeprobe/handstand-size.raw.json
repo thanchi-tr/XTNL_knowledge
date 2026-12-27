@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Sport and games",
+  "family": "PERFORM",
+  "executionWhy": "Physical strength and balance require deliberate neuromuscular adaptation.",
+  "execution": true,
+  "mustDo": [
+    "Assess wrist and shoulder mobility to prevent injury.",
+    "Build upper body and core strength with targeted bodyweight exercises.",
+    "Practice wall walks to get comfortable with the upside down position.",
+    "Drill kick-ups against a wall to control entry and alignment.",
+    "Practice freestanding balance adjustments and bail-outs safely."
+  ],
+  "assumed": [
+    "Training indoors on a flat surface using a yoga mat.",
+    "Using a clear wall for early support drills."
+  ],
+  "finishTask": "Hold a completely freestanding handstand for 30 consecutive seconds without touching a wall or any other support.",
+  "finishPass": {
+    "countWhat": "seconds held in the handstand",
+    "outOf": 30,
+    "needed": 30,
+    "eachWithin": "maintaining straight arms and legs without touching any support for one full second"
+  },
+  "sizeHours": 50
+}

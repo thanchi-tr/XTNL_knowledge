@@ -1,0 +1,44 @@
+{
+  "steps": [
+    {"step": "Inspect guitar condition, sit with proper posture, and attach the chromatic tuner to the headstock.", "uses": ["Classical and casual guitar posture", "Clip-on chromatic tuner operation", "Guitar string names and numbers"]},
+    {"step": "Pluck each open string individually and adjust the tuning pegs until all six strings match standard pitch.", "uses": ["Standard guitar tuning pitches", "Peg turning direction", "Pitch comparison and needle centering"]},
+    {"step": "Read the lead sheet header to determine meter, starting tempo, and listed chords.", "uses": ["Lead sheet layout", "Time signature notation", "Chord symbol nomenclature"]},
+    {"step": "Form the new open chords found in the sheet and verify clean note production without buzzing.", "uses": ["Fingertip placement behind frets", "Thumb positioning on neck", "Open minor chord shapes", "Open dominant seventh shapes", "String muting with fretting fingers"]},
+    {"step": "Identify shared fingers and pivot points between adjacent chord pairs to map the shortest path between shapes.", "uses": ["Fret-hand economy of motion", "Common finger anchors", "Finger grouping transitions"]},
+    {"step": "Turn on the metronome to the target beats per minute and establish an internal quarter-note pulse.", "uses": ["Metronome tempo selection", "Auditory pulse synchronization", "Foot tapping on downbeats"]},
+    {"step": "Execute the required down-up strumming pattern on muted strings to lock the wrist into continuous subdivision motion.", "uses": ["Pick grip and wrist relaxation", "Continuous strumming pendulum", "Quarter and eighth note subdivisions"]},
+    {"step": "Transition through the chord progression in tempo with the metronome, keeping the strumming arm moving without pauses.", "uses": ["Open chord switching under tempo", "Anticipatory fretting preparation", "Strumming hand continuity during chord changes"]},
+    {"step": "Play the entire lead sheet sequence with consistent dynamics, repeating sections as specified by structure markings.", "uses": ["Lead sheet repeat signs", "Strum dynamic control", "Form tracking across measures"]}
+  ],
+  "topics": [
+    "Guitar string numbering and pitch names",
+    "Clip-on chromatic tuner operation",
+    "Standard guitar tuning",
+    "Casual seated playing posture",
+    "Lead sheet layout and chord symbols",
+    "Simple time signatures and meter",
+    "Fretting hand finger placement",
+    "Open minor chord shapes",
+    "Open dominant seventh shapes",
+    "Open major seventh shapes",
+    "Pick grip and arm alignment",
+    "Metronome beat synchronization",
+    "Downstroke and upstroke mechanics",
+    "Subdivision and down-up strumming",
+    "Fret-hand finger muting",
+    "Common finger anchors",
+    "Guide finger slide transitions",
+    "Continuous strumming pendulum",
+    "Bar-line tracking and repeat signs",
+    "Dynamic strum control",
+    "Slow-motion chord transition drill",
+    "Daily structured guitar practice routine",
+    "Plateau and fret-hand fatigue recovery"
+  ],
+  "covers": [
+    {"ability": "Tune the guitar accurately using an electronic tuner or reference pitch", "topics": [0, 1, 2], "missing": "none"},
+    {"ability": "Form and transition smoothly between basic open major, minor, and seventh chords", "topics": [6, 7, 8, 9, 14, 15, 16, 20], "missing": "none"},
+    {"ability": "Maintain consistent strumming patterns in common time signatures while keeping steady tempo", "topics": [5, 10, 11, 12, 13, 17, 19], "missing": "none"},
+    {"ability": "Play rhythmic open chord progressions in steady meter from standard lead sheets", "topics": [3, 4, 5, 7, 8, 9, 11, 13, 15, 17, 18, 19, 21, 22], "missing": "none"}
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "parts": [
+    "Trigonometry and radian measure",
+    "Cartesian coordinate systems and change of basis",
+    "Vector arithmetic and norms",
+    "Dot product, cross product, and projections",
+    "Matrix arithmetic and determinant calculations",
+    "Affine transformations and homogeneous coordinates",
+    "Perspective and orthographic projection matrices",
+    "Euler angles and gimbal lock analysis",
+    "Quaternion arithmetic and spherical linear interpolation",
+    "Bounding volume representation",
+    "Ray tracing and intersection testing algorithms",
+    "Software unit testing and numerical tolerance"
+  ],
+  "foundations": [
+    "Trigonometry",
+    "Cartesian coordinate systems",
+    "Systems of linear equations",
+    "Vector arithmetic",
+    "Matrix multiplication"
+  ],
+  "stages": [
+    {
+      "name": "Build 3D vector and 4x4 matrix transformation pipelines from scalar math and geometry",
+      "teaches": [
+        "Trigonometric functions and radian measures",
+        "3D vector arithmetic and vector projections",
+        "Cross product and dot product operations",
+        "Homogeneous coordinates and affine transformation matrices",
+        "Matrix multiplication and matrix inversion"
+      ],
+      "reaches": [
+        1,
+        2,
+        3
+      ],
+      "uses": []
+    },
+    {
+      "name": "Implement camera projections, quaternion rotations, and geometric collision tests from transformation pipelines",
+      "teaches": [
+        "Perspective and orthographic camera projection matrices",
+        "Quaternion algebra and spherical linear interpolation",
+        "Ray-plane and ray-triangle intersection algorithms",
+        "Axis-aligned bounding box and bounding sphere collision detection",
+        "Floating-point unit testing with numerical epsilon"
+      ],
+      "reaches": [
+        4,
+        5,
+        6
+      ],
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Vector operations, dot/cross products, and 4x4 homogeneous transformation matrices"
+        }
+      ]
+    }
+  ]
+}

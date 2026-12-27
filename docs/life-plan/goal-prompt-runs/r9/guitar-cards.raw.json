@@ -1,0 +1,152 @@
+{
+  "topics": [
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "What is the exact motion count for a measure using four equal-duration downward motions?",
+          "a": "Four downward motions per measure."
+        },
+        {
+          "q": "What motion sequence defines a down down up up down up rhythm?",
+          "a": "Downward, downward, upward, upward, downward, upward."
+        },
+        {
+          "q": "Which stroke is omitted to create a syncopated accent variation?",
+          "a": "The second downstroke."
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "Where must the physical motion originate during a strumming stroke?",
+          "a": "The wrist joint rather than the elbow."
+        },
+        {
+          "q": "What indicates that all strings were struck properly during a stroke?",
+          "a": "All six strings sound with equal volume."
+        },
+        {
+          "q": "Which strings are incorrectly struck during upstrokes when a common error occurs?",
+          "a": "Only the top three bass strings."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When a player notices that only the top three strings sound during upward motions while the bottom strings remain silent, what physical adjustment is needed?",
+          "a": "Shift the motion source entirely to the wrist joint to sweep across all strings evenly."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A player initiates a strumming motion entirely from the elbow joint, producing a weak sound on the treble strings. What is the error and what is the fix?",
+          "a": "Motion originates from the elbow instead of the wrist. The fix is to lock the elbow and pivot solely from the wrist joint."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A player wants to ensure all six strings sound with equal volume during a strumming pass. How should they execute this?",
+          "a": "Relax the wrist joint, swing the pick across all six strings in one fluid motion, and keep the stroke depth uniform so bass and treble strings receive identical force."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A player struggles with hitting only the top three bass strings on an upstroke. What is the immediate physical correction?",
+          "a": "Lower the starting height of the pick slightly before the upstroke and sweep the wrist upward to engage all six strings equally."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "itemCards": [
+        {
+          "q": "What musical value do metronome clicks represent in terms of beat subdivision?",
+          "a": "Quarter note pulses."
+        },
+        {
+          "q": "How is the speed of a metronome measurement expressed?",
+          "a": "Beats per minute."
+        },
+        {
+          "q": "What indicates the beginning of a new measure on a metronome audio cue?",
+          "a": "The primary accent click."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why does a metronome use quarter note pulses for basic timing practice?",
+          "a": "Quarter notes provide a steady, unambiguous pulse that aligns naturally with downbeats in standard 4/4 time signatures."
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "itemCards": [
+        {
+          "q": "What physical action maintains an internal pulse silently on the floor?",
+          "a": "Tapping a foot in time with the click."
+        },
+        {
+          "q": "What is the maximum time window for a strumming impact to land relative to the metronome click for success?",
+          "a": "Within twenty milliseconds of the click."
+        },
+        {
+          "q": "How does tempo incorrectly shift during simple versus complex chord progressions?",
+          "a": "Speeding up during simple chord progressions and slowing down during complex ones."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When a player consistently speeds up during easy chord changes and slows down when reaching difficult finger placements, which specific timing practice resolves this discrepancy?",
+          "a": "Maintain an internal pulse by tapping the foot silently on the floor in time with the click to anchor the physical rhythm."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A player's strumming impact lands forty milliseconds after the metronome click during a chord change. What is the error and what is the fix?",
+          "a": "The timing is too late and exceeds the twenty-millisecond threshold. The fix is to anticipate the click slightly by initiating the arm motion earlier."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A metronome is set to sixty beats per minute. How does a player achieve a successful timing impact during strumming?",
+          "a": "Tap the foot silently on the floor with every click, align the pick strike so it lands within twenty milliseconds of the audio cue, and keep the tempo steady without speeding up or slowing down."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A player notices they are speeding up during a simple chord transition. What is the immediate physical action to correct the tempo?",
+          "a": "Focus on the silent foot tap on the floor, locking the downward foot motion strictly to the metronome click to override the tendency to rush."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "itemCards": [
+        {
+          "q": "How many specific musical pieces are chosen for the initial song selection?",
+          "a": "Ten specific musical pieces."
+        },
+        {
+          "q": "What two criteria determine the sorting order of selected musical pieces?",
+          "a": "Matching tempo and shared key signatures."
+        },
+        {
+          "q": "What instrument setting remains unchanged during flow planning transitions between songs?",
+          "a": "The tuning."
+        },
+        {
+          "q": "How many total songs comprise the sequence for this milestone set length?",
+          "a": "Exactly three songs."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why must songs in a practice set share matching tempos and key signatures?",
+          "a": "Sorting by these factors prevents jarring transitions and maintains steady timing without requiring tuning adjustments between songs."
+        }
+      ]
+    }
+  ]
+}

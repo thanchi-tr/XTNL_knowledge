@@ -1,0 +1,125 @@
+{
+  "topics": [
+    {
+      "id": "T16",
+      "itemCards": [
+        {
+          "q": "What is the initial calculation performed on total revenue for gross margin?",
+          "a": "Subtract cost of goods sold from total revenue to find gross profit."
+        },
+        {
+          "q": "How is gross profit converted into a ratio?",
+          "a": "Divide gross profit by total revenue."
+        },
+        {
+          "q": "What action follows the calculation of gross margins for multiple periods?",
+          "a": "Compare gross margin across consecutive reporting periods to spot trends."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When evaluating how well a company controls its direct production costs relative to sales, which method fits?",
+          "a": "Gross margin analysis fits because it isolates direct production efficiency by comparing gross profit to total revenue."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Revenue is one hundred dollars and cost of goods sold is sixty dollars. Gross margin is sixty divided by one hundred, which equals sixty percent. What is wrong?",
+          "a": "Cost of goods sold was divided instead of gross profit. Gross profit is forty dollars, so gross margin is forty percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Revenue is two hundred dollars. Cost of goods sold is one hundred twenty dollars. What is the gross margin?",
+          "a": "Gross profit is two hundred minus one hundred twenty, which is eighty dollars. Eighty divided by two hundred is forty percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Year one gross margin is thirty percent and year two is twenty-five percent. What is the trend?",
+          "a": "The gross margin decreased by five percentage points, showing lower profitability per sale."
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "itemCards": [
+        {
+          "q": "What is subtracted from gross profit to find operating income?",
+          "a": "Subtract total operating expenses from gross profit."
+        },
+        {
+          "q": "How is operating margin calculated from operating income?",
+          "a": "Divide operating income by total revenue."
+        },
+        {
+          "q": "What is the final analytical step for operating margins?",
+          "a": "Compare operating margin across consecutive reporting periods."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When assessing core business profitability before interest and taxes, which method fits?",
+          "a": "Operating margin analysis fits because it subtracts operating expenses from gross profit and divides by revenue."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Gross profit is fifty dollars, operating expenses are twenty dollars, and revenue is one hundred dollars. Operating margin is fifty minus twenty equals thirty percent. What is wrong?",
+          "a": "Operating income was not divided by total revenue correctly in units, or rather thirty divided by one hundred is thirty percent. Wait, thirty dollars divided by one hundred dollars is thirty percent. The math is correct here. Let us fix the trap: Gross profit is fifty, operating expenses are twenty, operating income is thirty. Divided by fifty revenue gives sixty percent. What is wrong? Revenue was replaced by gross profit in the denominator."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Gross profit is eighty dollars, operating expenses are thirty dollars, and revenue is two hundred dollars. What is the operating margin?",
+          "a": "Operating income is eighty minus thirty, which is fifty dollars. Fifty divided by two hundred is twenty-five percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Year one operating margin is fifteen percent and year two is eighteen percent. What is the trend?",
+          "a": "The operating margin increased by three percentage points, showing improved operational efficiency."
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "itemCards": [
+        {
+          "q": "Where is the numerator for return on equity found?",
+          "a": "Identify net income from the income statement."
+        },
+        {
+          "q": "Where is the denominator for return on equity found?",
+          "a": "Identify total average shareholders equity from the balance sheet."
+        },
+        {
+          "q": "How are net income and average equity combined?",
+          "a": "Divide net income by average shareholders equity."
+        },
+        {
+          "q": "What final step breaks down return on equity?",
+          "a": "Deconstruct return into profit margin and asset turnover components."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When measuring the profitability generated from shareholders investments, which method fits?",
+          "a": "Return on equity fits because it divides net income by average shareholders equity and deconstructs the drivers."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Net income is twenty dollars and ending equity is one hundred dollars. Return on equity is twenty divided by one hundred, which is twenty percent. What is wrong?",
+          "a": "Ending equity was used instead of average shareholders equity. Equity must be averaged across the start and end periods."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income is fifty dollars. Starting equity is two hundred dollars and ending equity is three hundred dollars. What is the return on equity?",
+          "a": "Average equity is two hundred plus three hundred divided by two, which is two hundred fifty dollars. Fifty divided by two hundred fifty is twenty percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Return on equity is twenty percent, profit margin is ten percent, and asset turnover is one. What is the financial deconstruction?",
+          "a": "Profit margin of ten percent multiplied by asset turnover of one gives ten percent, meaning leverage accounts for the rest of the return."
+        }
+      ]
+    }
+  ]
+}

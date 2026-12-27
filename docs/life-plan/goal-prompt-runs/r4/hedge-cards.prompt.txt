@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: learn to be a hedge fund manager
+What I already know: I know what shares and index funds are. No finance degree. Good with spreadsheets.
+Assumed: Focus on public equity long short equity strategy in the United States / Study without institutional capital backing or regulatory licensing / Assume standard industry risk management models
+Milestone: Calculate normalized core operating earnings and EBITDA
+Its test: Derive normalized core operating earnings per share for a public company using all adjustments learned. Pass: Computed core earnings per share is within 2 percent of normalized consensus figures.
+>>>
+The topics and their numbered items:
+<<<
+T16 EBITDA adjustments (METHOD): 1. Net income starting point 2. Interest expense addition 3. Tax expense addition 4. Depreciation addition 5. Amortization addition 6. Adjusted EBITDA total
+T17 Core operating earnings (METHOD): 1. Revenue base confirmation 2. Recurring COGS subtraction 3. Recurring OPEX subtraction 4. Stock compensation removal 5. Core earnings subtotal
+T18 Tax rate normalization (METHOD): 1. Effective tax rate check 2. Statutory tax rate check 3. One time tax benefit removal 4. Normalized tax rate selection
+T19 Fully diluted shares calculation (METHOD): 1. Basic shares outstanding 2. Stock options treasury method 3. Warrants conversion check 4. Convertible debt inclusion 5. Fully diluted share count
+T20 Earnings per share components (METHOD): 1. Net income numerator check 2. Preferred dividends deduction 3. Basic share denominator 4. Diluted share denominator 5. Adjusted EPS calculation
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content itself: for a formula, the formula in words; for a term, what it is, exactly enough to tell it from its neighbours; for a step, what is done to which figure or part. Never ask what is first, second or next, and never answer with only a name the question already gave.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works or matters) or WHEN (a situation, and which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a situation; the answer is the method that fits and why), one TRAP (a short piece of work with one mistake in it; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Do not write a card you are not sure is true: choose a safer question on the same item.

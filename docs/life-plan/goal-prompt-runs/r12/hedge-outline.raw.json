@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {"step": "Select the target public company and retrieve the consecutive series of audited annual 10-K and quarterly 10-Q filings from the SEC EDGAR system.", "uses": ["SEC EDGAR navigation", "Filing taxonomies 10-K and 10-Q", "Fiscal year vs calendar year calendars"]},
+    {"step": "Extract and tabulate the as-reported historical Income Statements across years, noting presentation changes across filing vintages.", "uses": ["Multi-year filing vintage alignment", "Operating vs non-operating classification", "Gross profit and operating income lines", "Basic and diluted shares outstanding"]},
+    {"step": "Reconstruct historical revenue lines by auditing footnote segment disclosures and applying contract revenue recognition criteria.", "uses": ["ASC 606 revenue recognition criteria", "Contract asset and unearned revenue balances", "Operating segment footnote disclosures"]},
+    {"step": "Standardize the historical Balance Sheet accounts into current assets, non-current assets, liabilities, and shareholders equity categories.", "uses": ["Classified balance sheet structure", "Working capital accounts", "Contra-asset accounts", "Shareholders equity components"]},
+    {"step": "Extract the Cash Flow Statement and map historical operating cash flows using the indirect method starting from Net Income.", "uses": ["Indirect cash flow construction", "Non-cash expense add-backs", "Working capital cash changes", "Capital expenditures identification"]},
+    {"step": "Capitalize operating leases historically under pre-ASC 842 rules using footnote minimum rental commitments and discount rates, and reconcile to post-ASC 842 balance sheet balances.", "uses": ["ASC 842 lease accounting standard", "Operating lease right-of-use asset", "Present value of future commitments", "Operating lease footnote disclosures"]},
+    {"step": "Trace inventory accounting conventions and adjustments through notes to reconcile Cost of Goods Sold and working capital trends.", "uses": ["FIFO and LIFO inventory methods", "LIFO reserve inventory adjustment", "Lower of cost or net realizable value"]},
+    {"step": "Audit property, plant, and equipment footnotes to reconcile gross assets, accumulated depreciation, disposals, and net book value movements.", "uses": ["Property plant and equipment schedules", "Depreciation straight-line and accelerated", "Asset retirement and disposal mechanics"]},
+    {"step": "Reconcile reported GAAP Net Income and Operating Profit to management Non-GAAP metrics using footnote reconciliations.", "uses": ["Regulation G Non-GAAP rules", "EBITDA and Adjusted EBITDA calculation", "One-time restructuring adjustments"]},
+    {"step": "Build a cross-statement mathematical validation check ensuring the balance sheet balances and cash balances tie to the cash flow statement across all reconstructed years.", "uses": ["Double-entry accounting mechanics", "Balance sheet equation", "Statement cash tie-out validation"]}
+  ],
+  "topics": [
+    "Double-entry bookkeeping",
+    "Classified balance sheet",
+    "Accrual accounting",
+    "SEC EDGAR database",
+    "Form 10-K",
+    "Revenue recognition under ASC 606",
+    "Unearned revenue",
+    "Gross profit",
+    "Operating expenses",
+    "Earnings per share",
+    "Working capital",
+    "Trade receivables",
+    "Allowance for doubtful accounts",
+    "Inventory cost flows",
+    "LIFO reserve",
+    "Property, plant, and equipment",
+    "Depreciation methods",
+    "Contract liabilities and assets",
+    "Operating cash flow",
+    "Non-cash expenses",
+    "Investing cash flows",
+    "Financing cash flows",
+    "ASC 842 lease accounting",
+    "Right-of-use assets",
+    "Lease commitment disclosure",
+    "Segment reporting",
+    "Regulation G",
+    "Adjusted EBITDA"
+  ],
+  "covers": [
+    {"ability": "Income statement revenue recognition", "topics": [2, 5, 6, 7, 17], "missing": "none"},
+    {"ability": "Balance sheet working capital mechanics", "topics": [0, 1, 10, 11, 12, 13, 14, 17], "missing": "none"},
+    {"ability": "Cash flow statement indirect method", "topics": [0, 2, 18, 19, 20, 21], "missing": "none"},
+    {"ability": "Footnote disclosures and lease capitalization", "topics": [22, 23, 24, 25], "missing": "none"},
+    {"ability": "Non-GAAP reconciliations", "topics": [7, 8, 26, 27], "missing": "none"},
+    {"ability": "Reconstruct historical financial statements from SEC filings and notes", "topics": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27], "missing": "none"}
+  ]
+}

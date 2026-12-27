@@ -1,0 +1,651 @@
+{
+ "ok": true,
+ "raw": {
+  "topics": [
+   {
+    "id": "T1",
+    "takesIn": []
+   },
+   {
+    "id": "T2",
+    "takesIn": []
+   },
+   {
+    "id": "T3",
+    "takesIn": [
+     {
+      "thing": "Lei formal pronoun",
+      "topic": "T2",
+      "item": 4,
+      "usedBy": 2,
+      "without": "You cannot recognise or form the formal third-person address phrase correctly.",
+      "canStill": false
+     },
+     {
+      "thing": "Lei formal pronoun",
+      "topic": "T2",
+      "item": 4,
+      "usedBy": 4,
+      "without": "You would not recognise why the formal inquiry uses third-person reference.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T4",
+    "takesIn": [
+     {
+      "thing": "digraph gn pronunciation",
+      "topic": "T1",
+      "item": 4,
+      "usedBy": 2,
+      "without": "You mispronounce words beginning with gn that take lo.",
+      "canStill": true
+     },
+     {
+      "thing": "digraph gl sound",
+      "topic": "T1",
+      "item": 3,
+      "usedBy": 6,
+      "without": "You mispronounce gli as a hard g sound rather than a palatal glide.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T5",
+    "takesIn": [
+     {
+      "thing": "masculine and feminine singular articles",
+      "topic": "T4",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot pair the noun with its corresponding masculine singular article.",
+      "canStill": true
+     },
+     {
+      "thing": "feminine singular article la",
+      "topic": "T4",
+      "item": 4,
+      "usedBy": 2,
+      "without": "You cannot identify the feminine grammatical gender of casa.",
+      "canStill": true
+     },
+     {
+      "thing": "masculine article lo for s-impure",
+      "topic": "T4",
+      "item": 2,
+      "usedBy": 3,
+      "without": "You cannot select lo for masculine nouns starting with s followed by a consonant.",
+      "canStill": false
+     },
+     {
+      "thing": "plural masculine article gli",
+      "topic": "T4",
+      "item": 6,
+      "usedBy": 3,
+      "without": "You cannot pair plural nouns starting with s-impure with the appropriate plural article.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T6",
+    "takesIn": [
+     {
+      "thing": "noun vowel gender patterns",
+      "topic": "T5",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot match adjective vowel endings to the grammatical gender of the noun.",
+      "canStill": false
+     },
+     {
+      "thing": "noun plural ending shifts",
+      "topic": "T5",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You cannot produce the correct plural vowel concord for modifying plural feminine nouns.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T7",
+    "takesIn": [
+     {
+      "thing": "subject pronouns",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You do not know which subject person io corresponds to.",
+      "canStill": true
+     },
+     {
+      "thing": "third-person formal address",
+      "topic": "T3",
+      "item": 4,
+      "usedBy": 3,
+      "without": "You cannot connect the conjugated form è to formal polite dialogue address.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T8",
+    "takesIn": [
+     {
+      "thing": "subject pronouns",
+      "topic": "T2",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You cannot link tu to the informal second-person singular role.",
+      "canStill": true
+     },
+     {
+      "thing": "double consonant pronunciation",
+      "topic": "T1",
+      "item": 2,
+      "usedBy": 4,
+      "without": "You pronounce abbiamo with a single b rather than holding the consonant stop.",
+      "canStill": true
+     },
+     {
+      "thing": "double consonant pronunciation",
+      "topic": "T1",
+      "item": 2,
+      "usedBy": 6,
+      "without": "You pronounce hanno with a single n rather than holding the consonant stop.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T9",
+    "takesIn": [
+     {
+      "thing": "four-ending adjective agreement pattern",
+      "topic": "T6",
+      "item": 1,
+      "usedBy": 7,
+      "without": "You will not understand how or why quanto inflects for gender and number.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T10",
+    "takesIn": [
+     {
+      "thing": "question word dove",
+      "topic": "T9",
+      "item": 3,
+      "usedBy": 1,
+      "without": "You do not know what question word begins the interrogative statement.",
+      "canStill": false
+     },
+     {
+      "thing": "present conjugation tu sei",
+      "topic": "T7",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You cannot form the underlying verbal statement to ask the yes-no question.",
+      "canStill": false
+     },
+     {
+      "thing": "present conjugation tu hai",
+      "topic": "T8",
+      "item": 2,
+      "usedBy": 4,
+      "without": "You cannot conjugate the verb required before the confirmation tag vero.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T11",
+    "takesIn": [
+     {
+      "thing": "subject pronouns",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot align the grammatical persons with their respective verb endings.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T12",
+    "takesIn": [
+     {
+      "thing": "subject pronouns",
+      "topic": "T2",
+      "item": 4,
+      "usedBy": 3,
+      "without": "You cannot identify the subject role for third-person verb forms.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T13",
+    "takesIn": [
+     {
+      "thing": "hard and soft c pronunciation",
+      "topic": "T1",
+      "item": 5,
+      "usedBy": 2,
+      "without": "You mispronounce capisci with a hard sound instead of a soft palatal sound.",
+      "canStill": false
+     },
+     {
+      "thing": "hard and soft c pronunciation",
+      "topic": "T1",
+      "item": 5,
+      "usedBy": 6,
+      "without": "You mispronounce capiscono with a soft sound instead of a hard guttural sound.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T14",
+    "takesIn": [
+     {
+      "thing": "double consonant pronunciation",
+      "topic": "T1",
+      "item": 2,
+      "usedBy": 1,
+      "without": "You fail to hold the lengthened double consonant sound in faccio.",
+      "canStill": true
+     },
+     {
+      "thing": "subject pronouns",
+      "topic": "T2",
+      "item": 5,
+      "usedBy": 4,
+      "without": "You do not know which subject person corresponds to facciamo.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T15",
+    "takesIn": [
+     {
+      "thing": "hard and soft c pronunciation",
+      "topic": "T1",
+      "item": 5,
+      "usedBy": 9,
+      "without": "You pronounce esco with a soft palatal fricative rather than a hard velar stop.",
+      "canStill": false
+     },
+     {
+      "thing": "hard and soft c pronunciation",
+      "topic": "T1",
+      "item": 5,
+      "usedBy": 10,
+      "without": "You pronounce esci with a hard velar stop rather than a soft postalveolar affricate.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T16",
+    "takesIn": [
+     {
+      "thing": "present forms of essere",
+      "topic": "T7",
+      "item": 3,
+      "usedBy": 2,
+      "without": "You cannot conjugate the third-person singular copula used to tell one o'clock.",
+      "canStill": false
+     },
+     {
+      "thing": "present forms of essere",
+      "topic": "T7",
+      "item": 6,
+      "usedBy": 4,
+      "without": "You cannot conjugate the third-person plural copula used for the plural hours.",
+      "canStill": false
+     },
+     {
+      "thing": "elision of definite article before vowels",
+      "topic": "T4",
+      "item": 3,
+      "usedBy": 2,
+      "without": "You write or speak la una rather than eliding the article to l'una.",
+      "canStill": false
+     },
+     {
+      "thing": "feminine plural definite article",
+      "topic": "T4",
+      "item": 7,
+      "usedBy": 4,
+      "without": "You fail to use the correct article le before the hour numerals.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T17",
+    "takesIn": [
+     {
+      "thing": "plural article le with clock times",
+      "topic": "T16",
+      "item": 4,
+      "usedBy": 1,
+      "without": "You cannot identify the plural temporal noun phrase that combines with a into alle.",
+      "canStill": false
+     },
+     {
+      "thing": "singular one o'clock expression",
+      "topic": "T16",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You cannot recognize the base form l'una that fuses with a into all'una.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T18",
+    "takesIn": [
+     {
+      "thing": "subject pronouns",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot associate reflexive pronouns with their corresponding personal subjects.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T19",
+    "takesIn": [
+     {
+      "thing": "reflexive pronouns",
+      "topic": "T18",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You do not have the preceding reflexive clitic mi to attach to the conjugated verb.",
+      "canStill": false
+     },
+     {
+      "thing": "regular are present endings",
+      "topic": "T11",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot conjugate the base verb svegliare into its present personal forms.",
+      "canStill": false
+     },
+     {
+      "thing": "digraph gl sound",
+      "topic": "T1",
+      "item": 3,
+      "usedBy": 1,
+      "without": "You mispronounce the palatal lateral glide in the stem of svegliare.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T20",
+    "takesIn": [
+     {
+      "thing": "masculine article lo for s-impure",
+      "topic": "T4",
+      "item": 2,
+      "usedBy": 8,
+      "without": "You fail to use lo before spazzolino which begins with s plus consonant.",
+      "canStill": false
+     },
+     {
+      "thing": "elided article l' before vowels",
+      "topic": "T4",
+      "item": 3,
+      "usedBy": 10,
+      "without": "You fail to elide the definite article before asciugamano.",
+      "canStill": false
+     },
+     {
+      "thing": "irregular conjugation of fare",
+      "topic": "T14",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot conjugate the verbal component of the idiomatic phrase farsi la doccia.",
+      "canStill": false
+     },
+     {
+      "thing": "reflexive verb present conjugation pattern",
+      "topic": "T19",
+      "item": 1,
+      "usedBy": 3,
+      "without": "You cannot conjugate the reflexive hygiene verbs into first-person daily statements.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T21",
+    "takesIn": [
+     {
+      "thing": "pure vowel sounds",
+      "topic": "T1",
+      "item": 1,
+      "usedBy": 5,
+      "without": "You pronounce the open final accented vowel with English diphthong gliding.",
+      "canStill": true
+     },
+     {
+      "thing": "masculine singular article lo",
+      "topic": "T4",
+      "item": 2,
+      "usedBy": 4,
+      "without": "You choose the wrong article for a masculine word beginning with s-impure.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T22",
+    "takesIn": [
+     {
+      "thing": "subject pronouns",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot align the grammatical persons with each verb conjugation.",
+      "canStill": true
+     },
+     {
+      "thing": "regular ere present endings",
+      "topic": "T12",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You do not know the standard personal endings added to the irregular stem bev-.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T23",
+    "takesIn": [
+     {
+      "thing": "regular are infinitive structure",
+      "topic": "T11",
+      "item": 1,
+      "usedBy": 7,
+      "without": "You cannot identify the base unmodified verb to follow the conjugated modal.",
+      "canStill": true
+     },
+     {
+      "thing": "interrogative intonation without inversion",
+      "topic": "T10",
+      "item": 2,
+      "usedBy": 7,
+      "without": "You cannot deliver the sentence as an authentic spoken question.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T24",
+    "takesIn": [
+     {
+      "thing": "regular present verb conjugation",
+      "topic": "T11",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You do not have a conjugated verb to position adverbs like sempre immediately after.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T25",
+    "takesIn": [
+     {
+      "thing": "meal and activity vocabulary",
+      "topic": "T21",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You have no narrated actions or daily events to connect in temporal sequence.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T26",
+    "takesIn": [
+     {
+      "thing": "hard c pronunciation",
+      "topic": "T1",
+      "item": 5,
+      "usedBy": 4,
+      "without": "You mispronounce the velar consonant in the stem of giocare.",
+      "canStill": true
+     },
+     {
+      "thing": "present conjugation of fare",
+      "topic": "T14",
+      "item": 1,
+      "usedBy": 5,
+      "without": "You cannot conjugate fare when describing taking a walk in conversation.",
+      "canStill": false
+     },
+     {
+      "thing": "adverbial frequency placement",
+      "topic": "T24",
+      "item": 3,
+      "usedBy": 8,
+      "without": "You cannot frame your hobbies into habitual frequency statements.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T27",
+    "takesIn": [
+     {
+      "thing": "noun gender and plural endings",
+      "topic": "T5",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot identify the gender or form plurals of household items.",
+      "canStill": true
+     },
+     {
+      "thing": "regular ire verbs with isc insertions",
+      "topic": "T13",
+      "item": 1,
+      "usedBy": 6,
+      "without": "You cannot conjugate pulire in the singular persons because you lack the isc infix.",
+      "canStill": false
+     },
+     {
+      "thing": "definite article before standard masculine consonants",
+      "topic": "T4",
+      "item": 1,
+      "usedBy": 5,
+      "without": "You fail to pair bagno with its masculine singular article.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T28",
+    "takesIn": [
+     {
+      "thing": "reflexive pronouns",
+      "topic": "T18",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot supply the required preceding reflexive pronoun mi.",
+      "canStill": false
+     },
+     {
+      "thing": "reflexive verb present conjugation pattern",
+      "topic": "T19",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot apply present-tense endings to reflexive sleeping verbs.",
+      "canStill": false
+     },
+     {
+      "thing": "time prepositions combining with clock numerals",
+      "topic": "T17",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot specify the clock time using the articulated preposition alle undici.",
+      "canStill": false
+     },
+     {
+      "thing": "telling time expressions",
+      "topic": "T16",
+      "item": 4,
+      "usedBy": 2,
+      "without": "You do not understand the numerical clock reference undici in the sentence.",
+      "canStill": false
+     },
+     {
+      "thing": "informal and formal inquiry questions",
+      "topic": "T3",
+      "item": 1,
+      "usedBy": 3,
+      "without": "You cannot query conversation partners about their sleep and daily schedules.",
+      "canStill": true
+     }
+    ]
+   }
+  ],
+  "gaps": [
+   {
+    "topic": "T16",
+    "items": [
+     {
+      "name": "I numeri da uno a dodici",
+      "fact": "Uno, due, tre, quattro, cinque, sei, sette, otto, nove, dieci, undici, dodici."
+     },
+     {
+      "name": "I numeri da tredici a ventiquattro",
+      "fact": "Tredici, quattordici, quindici, sedici, diciassette, diciotto, diciannove, venti, ventuno, ventidue, ventitré, ventiquattro."
+     }
+    ]
+   },
+   {
+    "topic": "T1",
+    "items": [
+     {
+      "name": "Pronunciation of letter h",
+      "fact": "Letter h is always completely silent in Italian."
+     }
+    ]
+   }
+  ],
+  "wrongFacts": []
+ },
+ "usd": 0.02340825
+}

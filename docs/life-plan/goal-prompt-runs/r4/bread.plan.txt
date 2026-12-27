@@ -1,0 +1,79 @@
+GOAL bake a good sourdough loaf at home
+LEVEL I cook but have never baked bread
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Practical skills",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Practical physical technique and environmental factors affect bread baking.",
+ "mustDo": [
+  "Maintain a healthy sourdough starter",
+  "Mix and knead dough to develop gluten",
+  "Shape dough for optimal oven spring",
+  "Bake bread using a Dutch oven"
+ ],
+ "assumed": [
+  "Standard domestic kitchen equipment",
+  "Basic white wheat flour and water",
+  "Room temperature fermentation"
+ ],
+ "finishTask": "Bake a single loaf of sourdough bread from scratch and present it for evaluation",
+ "finishPass": "The loaf has an ear, an open crumb structure, and a crisp crust",
+ "sizeHours": 30
+}
+TIME {"weeks":10,"verdict":"TOO_TIGHT","hoursNeeded":4}
+STAGES (1)
+S1 [30 h] bake a good sourdough loaf at home | uses none
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":4,"topics":3,"methods":1} skipped Commercial yeast baking / Cake mixing methods
+
+M1 [10 h, 19 cards] Establish a starter and mix the dough | builds on nothing
+  T1 Sourdough starter hydration (SET, 2 h, 5 cards): Flour weight / Water weight / Feeding interval / Discard amount / Peak rise indicator | needs none
+  T2 Flour selection and protein (TERM, 1.5 h, 5 cards): Gluten strength / Extraction rate / Ash content / Milling type | needs none
+  T3 Water temperature calculation (METHOD, 2.5 h, 9 cards): Ambient temperature / Flour temperature / Target dough temperature / Friction factor / Water temperature formula | needs T1 Flour weight; T2 Gluten strength
+  PRACTICE 4 h: Feed a starter daily for 5 days using tap water and all-purpose flour, measuring volumes and tracking peak rise times on a wall chart. CHECK: I can visually confirm the starter doubles in volume within 6 hours of feeding.
+  TEST: Mix a fresh batch of flour and water using a calculated water temperature to hit the target dough temperature. PASS: The measured dough temperature is within 1 degree Celsius of the target.
+
+M2 [10 h, 22 cards] Manage bulk fermentation and shape the loaf | builds on T3 Water temperature calculation
+  T4 Autolyse technique (METHOD, 2.5 h, 8 cards): Dry mixing / Water integration / Rest period / Enzyme activation | needs T3 Target dough temperature
+  T5 Bulk fermentation timing (TERM, 1.5 h, 5 cards): Yeast activity rate / Acid buildup / Gas retention / Volume expansion percentage | needs T4 Rest period
+  T6 Stretch and fold method (METHOD, 2 h, 9 cards): Bowl grip / Upward pull / Center fold / Rotation angle / Seam placement | needs T5 Volume expansion percentage
+  PRACTICE 4 h: Perform sets of stretch and fold actions on a resting flour dough mass every 30 minutes for 2 hours, repeating this over 3 separate days. CHECK: The dough transitions from slack and sticky to smooth and elastic with visible resistance on the final fold.
+  TEST: Execute a full autolyse, bulk fermentation schedule, and shaping sequence on a test batch of dough. PASS: The shaped dough holds a round tension without flattening out on the counter over 15 minutes.
+
+M3 [10 h, 22 cards] Bake a single loaf of sourdough bread | builds on T6 Stretch and fold method
+  T7 Banneton proofing (SET, 1.5 h, 5 cards): Rice flour dusting / Inversion placement / Seam closure / Cold retarder temperature / Retardation duration | needs T6 Seam placement
+  T8 Score blade angle (METHOD, 2.5 h, 8 cards): Razor depth / Blade tilt angle / Stroke speed / Ear creation path | needs T7 Inversion placement
+  T9 Baking with dutch oven (METHOD, 2 h, 9 cards): Preheat duration / Lid sealing / Steam release timing / Browning adjustment / Cooling grid transfer | needs T8 Blade tilt angle
+  PRACTICE 4 h: Score a piece of parchment paper taped to a cutting board using a razor blade, repeating the angle motion 10 times. CHECK: The cut path maintains a consistent 30-degree bevel from start to finish without jagged edges.
+  TEST: Bake a single loaf of sourdough bread from scratch and present it for evaluation. PASS: The finished loaf features an ear raised at least 5 millimeters, an open interior crumb structure with evenly distributed air pockets, and a crisp, dark brown crust.
+
+CARD SPREAD 1.16
+
+CARDS for M2 (22 of 22 planned)
+  1. T4 FACT [Dry mixing] Q: What is done during dry mixing in the autolyse technique? A: Measure and blend the dry flour thoroughly in a bowl to ensure even distribution before adding moisture.
+  2. T4 FACT [Water integration] Q: What is done during water integration in the autolyse technique? A: Pour measured room temperature water over the flour and mix until no dry flour remains visible.
+  3. T4 FACT [Rest period] Q: What is done during the rest period in the autolyse technique? A: Cover the bowl and let the dough sit undisturbed so the starch and proteins hydrate fully.
+  4. T4 FACT [Enzyme activation] Q: What is done during enzyme activation in the autolyse technique? A: Allow natural enzymes within the flour to begin breaking down starches and proteins into sugars and amino acids.
+  5. T4 WHEN Q: When should the autolyse rest period be extended beyond standard timing? A: Use a longer autolyse when using whole grain flours that require more time to absorb water and hydrate fully.
+  6. T4 TRAP Q: A baker adds salt and active sourdough starter during the initial dry mixing step of the autolyse. What is wrong and what is the right version? A: Salt tightens gluten and starter begins fermentation too early. Leave salt and starter out during the initial flour and water autolyse stage.
+  7. T4 WORKED Q: A baker combines five hundred grams of flour and three hundred fifty grams of water, mixes them until wet, and covers the bowl. What is the next action or decision? A: Set a timer for forty-five minutes to let the flour hydrate and develop gluten structure naturally without any added salt or yeast.
+  8. T4 WORKED Q: After thirty minutes of autolyse, the dough surface looks dry and stiff. What is the next action or decision? A: Lightly mist the top of the dough with water and continue the rest period to ensure complete starch hydration.
+  9. T5 FACT [Yeast activity rate] Q: What is yeast activity rate in bulk fermentation? A: The speed at which wild yeasts consume sugars and produce carbon dioxide gas at a given room temperature.
+  10. T5 FACT [Acid buildup] Q: What is acid buildup in bulk fermentation? A: The accumulation of organic acids produced by bacteria that strengthen the dough matrix and create flavor.
+  11. T5 FACT [Gas retention] Q: What is gas retention in bulk fermentation? A: The ability of the developed gluten network to trap carbon dioxide bubbles produced by fermentation without leaking.
+  12. T5 FACT [Volume expansion percentage] Q: What is volume expansion percentage in bulk fermentation? A: The measurable increase in total dough size from the start to the end of the fermentation period.
+  13. T5 WHY Q: Why does monitoring volume expansion percentage matter during bulk fermentation? A: It ensures the dough captures enough gas to rise properly in the oven without over-fermenting and collapsing the gluten structure.
+  14. T6 FACT [Bowl grip] Q: What is done during the bowl grip in the stretch and fold method? A: Anchor the mixing bowl firmly with one hand while sliding the fingers of the other hand down the inner curve.
+  15. T6 FACT [Upward pull] Q: What is done during the upward pull in the stretch and fold method? A: Slide fingers under the dough edge and lift upward gently until resistance is felt without tearing the gluten.
+  16. T6 FACT [Center fold] Q: What is done during the center fold in the stretch and fold method? A: Fold the stretched dough edge over the top and down into the center of the dough mass.
+  17. T6 FACT [Rotation angle] Q: What is done during the rotation angle in the stretch and fold method? A: Turn the bowl roughly ninety degrees to present a fresh section of dough for the next fold.
+  18. T6 FACT [Seam placement] Q: What is done during seam placement in the stretch and fold method? A: Finish the sequence by leaving the final folded dough seam side down in the center of the bowl.
+  19. T6 WHEN Q: When should the stretch and fold method be applied during the bulk fermentation stage? A: Perform sets every thirty minutes during the first half of bulk fermentation to build dough strength and redistribute internal temperature.
+  20. T6 TRAP Q: A baker aggressively yanks the dough upward until it tears, then drops it on the side. What is wrong and what is the right version? A: Pulling too fast tears the gluten strands. Lift gently only until resistance is felt, then fold smoothly into the center.
+  21. T6 WORKED Q: The baker grabs the dough edge, pulls it up smoothly until it resists, and drops it into the center. What is the next action or decision? A: Rotate the bowl ninety degrees and repeat the stretch and pull action on the next section of the dough.
+  22. T6 WORKED Q: The baker has completed four stretches and folds around the entire perimeter of the bowl. What is the next action or decision? A: Turn the dough over so the seam rests on the bottom, cover the bowl, and set a timer for the next fermentation interval.
+
+WHAT CODE CHANGED
+nothing

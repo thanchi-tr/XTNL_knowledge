@@ -1,0 +1,274 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Regulate physical tension and pace during vocal practice",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "diaphragmatic-breathing",
+          "name": "Diaphragmatic breathing",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Belly expansion placement",
+              "fact": "Abdomen moves outward while chest and shoulders remain level during inhalation."
+            },
+            {
+              "name": "Four-second inhalation count",
+              "fact": "Inhale through the nose steadily for exactly four seconds."
+            },
+            {
+              "name": "Six-second exhalation count",
+              "fact": "Exhale through pursed lips steadily for exactly six seconds."
+            },
+            {
+              "name": "Tension release techniques",
+              "fact": "Drop shoulders downward and unclench jaw during the exhalation phase."
+            },
+            {
+              "name": "High chest breathing fault",
+              "fact": "Shoulders rising vertically indicates shallow non-diaphragmatic breathing."
+            }
+          ]
+        },
+        {
+          "id": "grounded-posture",
+          "name": "Grounded posture",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Grounding stance",
+              "fact": "Feet placed parallel directly below hips with weight distributed evenly."
+            },
+            {
+              "name": "Knee micro-bend",
+              "fact": "Keep knees soft and unlocked to prevent blood pooling and fainting."
+            },
+            {
+              "name": "Vocal projection alignment",
+              "fact": "Chin parallel to floor aligns larynx for full acoustic volume."
+            },
+            {
+              "name": "Weight-shifting sway fault",
+              "fact": "Rocking side-to-side indicates ungrounded foot placement."
+            }
+          ]
+        },
+        {
+          "id": "pacing",
+          "name": "Pacing",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Pacing regulation",
+              "fact": "Speak between 130 and 150 words per minute for clear comprehension."
+            },
+            {
+              "name": "Stopwatch monitoring",
+              "fact": "Check elapsed seconds against paragraph target word counts during run-throughs."
+            },
+            {
+              "name": "Verbal filler elimination",
+              "fact": "Remain fully silent instead of vocalizing sounds like um or ah."
+            },
+            {
+              "name": "Rapid-fire acceleration fault",
+              "fact": "Exceeding 160 words per minute signals rushed delivery under stress."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Stand alone and record a 3-minute spoken passage 5 times using a phone camera and stopwatch while pacing breath and speech.",
+        "check": "Verify on video playback that shoulders never rise on inhales, feet remain planted without swaying, and word rate measures between 130 and 150 words per minute."
+      },
+      "test": {
+        "task": "Deliver a continuous 5-minute spoken passage alone on video without shifting feet or using vocal fillers.",
+        "pass": {
+          "countWhat": "one-minute spoken intervals delivered within 130 to 150 words per minute without fillers or swaying",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "within 130 to 150 words per minute with 0 filler sounds"
+        }
+      }
+    },
+    {
+      "name": "Structure content and deliver from prompt notes",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "strategic-pause",
+          "name": "Strategic pause",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Strategic pausing duration",
+              "fact": "Hold silent pauses for 2 to 3 seconds before key points."
+            },
+            {
+              "name": "Mid-speech time recovery",
+              "fact": "Extend or trim planned pauses to realign with cumulative time targets."
+            },
+            {
+              "name": "Section pacing adjustment",
+              "fact": "Expand next main section examples when running ahead of stopwatch marks."
+            },
+            {
+              "name": "Rushed transition fault",
+              "fact": "Speaking instantly across topic boundaries without a pause blurs distinct concepts."
+            }
+          ]
+        },
+        {
+          "id": "speech-structuring",
+          "name": "Speech structuring",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Audience analysis",
+              "fact": "Determine audience technical depth and decision-making role before writing."
+            },
+            {
+              "name": "Core message definition",
+              "fact": "Draft a single sentence that captures the central takeaway of the talk."
+            },
+            {
+              "name": "Scoping limits for time constraints",
+              "fact": "Select no more than three subtopics for a ten-minute total allocation."
+            },
+            {
+              "name": "Hook construction",
+              "fact": "Open with an observation, provocative question, or metric within 30 seconds."
+            },
+            {
+              "name": "Three-act structure",
+              "fact": "Split speech into introduction, three supporting arguments, and a synthesis conclusion."
+            },
+            {
+              "name": "Time-budgeting per section",
+              "fact": "Allocate 1 minute to intro, 8 minutes to body, 1 minute to close."
+            },
+            {
+              "name": "Call to action framing",
+              "fact": "State one specific next step required from the listeners at conclusion."
+            }
+          ]
+        },
+        {
+          "id": "speaking-notes",
+          "name": "Speaking notes",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Script-to-prompt reduction",
+              "fact": "Condense full narrative sentences down to three or four trigger keywords."
+            },
+            {
+              "name": "Bullet-point shorthand",
+              "fact": "Limit each card line to five words maximum to prevent reading."
+            },
+            {
+              "name": "Visual hierarchy on index cards",
+              "fact": "Underline main headings and highlight numerical metrics with color."
+            },
+            {
+              "name": "Visual signaling",
+              "fact": "Draw forward slashes to mark planned 2-second silent pause locations."
+            },
+            {
+              "name": "Slide text minimalism",
+              "fact": "Display fewer than six words per visual slide to avoid audience reading."
+            },
+            {
+              "name": "Off-screen orientation",
+              "fact": "Face body toward listeners rather than turning toward display slides."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Deliver an 8-minute structured project talk to one trusted colleague 4 times using only keyword index cards and slides.",
+        "check": "Verify that your partner confirms you never read continuous sentences from cards or turned toward the slide screen, and elapsed time finished between 7 and 9 minutes."
+      },
+      "test": {
+        "task": "Deliver an 8-minute structured talk to one trusted colleague using only prompt cards.",
+        "pass": {
+          "countWhat": "talk sections completed within their planned time limit using prompt cues without verbatim reading",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "within 15 seconds of the planned section budget"
+        }
+      }
+    },
+    {
+      "name": "Deliver a continuous ten-minute talk and field questions",
+      "topicPlan": 2,
+      "topics": [
+        {
+          "id": "eye-contact",
+          "name": "Eye contact",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Room scanning pattern",
+              "fact": "Rotate gaze across left, center, and right audience zones systematically."
+            },
+            {
+              "name": "Direct eye contact duration",
+              "fact": "Hold visual gaze with one individual person for 3 to 5 seconds."
+            },
+            {
+              "name": "Video self-critique",
+              "fact": "Inspect recorded rehearsals to tally seconds spent looking down versus at listeners."
+            },
+            {
+              "name": "Ceiling glancing fault",
+              "fact": "Looking upward while recalling points reveals visible nervousness to listeners."
+            }
+          ]
+        },
+        {
+          "id": "bridging",
+          "name": "Bridging",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Active listening",
+              "fact": "Nod and remain fully silent until questioner completely finishes their sentence."
+            },
+            {
+              "name": "Reframing techniques",
+              "fact": "Paraphrase the question into an operational theme before answering."
+            },
+            {
+              "name": "Bridging statements",
+              "fact": "Use pivot phrases like the core issue here to guide back to message."
+            },
+            {
+              "name": "Answering unknown questions",
+              "fact": "Acknowledge missing information directly and specify an exact follow-up date."
+            },
+            {
+              "name": "Defensive arguing fault",
+              "fact": "Interrupting or contradicting the questioner damages credibility and composure."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Deliver the full 10-minute work presentation followed by a 3-minute Q and A to an audience of three colleagues 3 times.",
+        "check": "Confirm using a stopwatch that speech finishes between 9 and 11 minutes, video shows sustained 3 to 5 second eye contact across all three colleagues, and each question begins with a pause and reframe or bridge."
+      },
+      "test": {
+        "task": "Deliver a continuous 10-minute work presentation to an audience of three colleagues, followed by a short question segment, without reading word-for-word from notes.",
+        "pass": {
+          "countWhat": "presentation elements delivered successfully",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "conforming fully to the specified standard during the live session"
+        }
+      }
+    }
+  ]
+}

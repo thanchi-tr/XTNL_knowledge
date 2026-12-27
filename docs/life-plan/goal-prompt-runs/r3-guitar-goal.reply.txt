@@ -1,0 +1,14 @@
+STATUS: OK
+THEME: Arts and music
+FAMILY: PERFORM
+EXECUTION: YES; physical coordination and timing cannot be mastered by memory alone
+MUST DO: Play 10 complete songs on acoustic guitar / Sing in tune while playing guitar / Maintain a steady rhythm and tempo / Transition smoothly between open chords
+ASSUMED: popular songs / steel string acoustic guitar / solo amateur performance
+FINISH: Perform a set of 10 memorized songs with guitar and vocals for friends; in a quiet living room setting without stopping; all songs played with steady rhythm and clean chord changes while singing
+SOURCES: MEMORY; none
+SIZE: 90 h
+STAGES: 90 h / 90 h = 1; S lines below: 1
+S1: Play and sing 10 simple acoustic songs with smooth chord transitions and steady rhythm from three known chords and vocal practice; 90 h; so far 90 h; uses none
+TIME: 90 h / 4 hours per week = 23 weeks; available 52 x 4 = 208 h; FITS
+LATER: fingerpicking patterns / barre chords / advanced strumming rhythms / music theory / songwriting / solo guitar arrangements / alternate tunings / live sound amplification
+NEXT: run the STAGE prompt on S1. If SOURCES is MEMORY, run the RESEARCH prompt first for a checked plan.

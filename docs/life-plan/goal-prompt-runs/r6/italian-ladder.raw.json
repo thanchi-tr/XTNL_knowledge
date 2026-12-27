@@ -1,0 +1,544 @@
+{
+  "covers": [
+    "Formal and informal greetings",
+    "Subject pronouns",
+    "Regular ar verbs",
+    "Regular er verbs",
+    "Regular ir verbs",
+    "Numbers zero to twenty",
+    "Countries and nationalities",
+    "Basic professions",
+    "Alphabet and spelling",
+    "Indefinite articles",
+    "Definite articles",
+    "Common adjectives",
+    "Family members vocabulary",
+    "Expressing age with avere",
+    "Expressing origin with essere",
+    "Saying goodbye phrases",
+    "Interrogative pronouns",
+    "Basic conjunctions"
+  ],
+  "skipped": [
+    "Alphabet and spelling"
+  ],
+  "milestones": [
+    {
+      "name": "Greet people and introduce yourself using formal and informal greetings",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Formal and informal greetings",
+          "kind": "SET",
+          "items": [
+            "Buongiorno",
+            "Buonasera",
+            "Ciao",
+            "Salve",
+            "Come stai",
+            "Come sta",
+            "Sto bene",
+            "E tu",
+            "E Lei",
+            "Piacere"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Subject pronouns",
+          "kind": "TERM",
+          "items": [
+            "Io",
+            "Tu",
+            "Lui",
+            "Lei",
+            "Noi",
+            "Voi",
+            "Loro"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t3",
+          "name": "Saying goodbye phrases",
+          "kind": "SET",
+          "items": [
+            "Arrivederci",
+            "ArrivederLa",
+            "Ciao",
+            "A presto",
+            "A domani",
+            "Buona notte",
+            "Buona giornata",
+            "Ci vediamo",
+            "Buon proseguimento"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t4",
+          "name": "Basic introduction sentence pattern",
+          "kind": "METHOD",
+          "items": [
+            "Select subject pronoun",
+            "Conjugate essere for first person",
+            "Add personal name or noun",
+            "Add polite greeting ending"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Io"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Greeting exchange simulation",
+          "kind": "METHOD",
+          "items": [
+            "Select appropriate greeting level",
+            "Initiate greeting phrase",
+            "Respond to wellbeing inquiry",
+            "Execute parting phrase"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Buongiorno"
+            },
+            {
+              "topic": "t3",
+              "item": "Arrivederci"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Record a self-introduction audio clip using a self-made script, repeating ten times.",
+        "check": "Verify that every subject pronoun and greeting matches the target form without hesitation."
+      },
+      "test": {
+        "task": "Perform a recorded one-minute greeting and self-introduction exchange using correct forms.",
+        "pass": {
+          "countWhat": "greeting elements used correctly",
+          "outOf": 10,
+          "needed": 9,
+          "eachWithin": "the greeting or pronoun matches the required formal or informal context"
+        }
+      }
+    },
+    {
+      "name": "State your age and origin using basic verbs",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Numbers zero to twenty",
+          "kind": "SET",
+          "items": [
+            "Zero",
+            "Uno",
+            "Due",
+            "Tre",
+            "Quattro",
+            "Cinque",
+            "Sei",
+            "Sette",
+            "Otto",
+            "Nove",
+            "Dieci",
+            "Undici",
+            "Dodici",
+            "Tredici",
+            "Quattordici",
+            "Quindici",
+            "Sedici",
+            "Diciassette",
+            "Diciotto",
+            "Diciannove",
+            "Venti"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t7",
+          "name": "Countries and nationalities",
+          "kind": "SET",
+          "items": [
+            "Italia",
+            "Italiano",
+            "Inghilterra",
+            "Inglese",
+            "Francia",
+            "Francese",
+            "Spagna",
+            "Spagnolo",
+            "Germania",
+            "Tedesco",
+            "Stati Uniti",
+            "Americano"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t8",
+          "name": "Expressing age with avere",
+          "kind": "METHOD",
+          "items": [
+            "Select subject pronoun",
+            "Conjugate avere for subject",
+            "Select number for age",
+            "Append anni"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "Venti"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Expressing origin with essere",
+          "kind": "METHOD",
+          "items": [
+            "Select subject pronoun",
+            "Conjugate essere",
+            "Add preposition di",
+            "Add country name"
+          ],
+          "needs": [
+            {
+              "topic": "t7",
+              "item": "Italia"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Origin and age pairing conversation",
+          "kind": "METHOD",
+          "items": [
+            "State name",
+            "State origin",
+            "State age",
+            "Ask listener age"
+          ],
+          "needs": [
+            {
+              "topic": "t8",
+              "item": "Conjugate avere for subject"
+            },
+            {
+              "topic": "t9",
+              "item": "Add country name"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write out ten sentences stating different ages and home countries using self-made notes, repeating five times.",
+        "check": "Check that the auxiliary verb conjugation matches the specific subject pronoun every time."
+      },
+      "test": {
+        "task": "Write a five-sentence personal profile stating name, nationality, and age.",
+        "pass": {
+          "countWhat": "sentences with correct age and origin structure",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "the verb conjugation and preposition usage strictly match the subject"
+        }
+      }
+    },
+    {
+      "name": "Describe professions and family using nouns and articles",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Basic professions",
+          "kind": "SET",
+          "items": [
+            "Studente",
+            "Insegnante",
+            "Medico",
+            "Avvocato",
+            "Ingegnere",
+            "Cuoco",
+            "Artista",
+            "Impiegato",
+            "Commerciante",
+            "Giornalista"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t12",
+          "name": "Family members vocabulary",
+          "kind": "SET",
+          "items": [
+            "Padre",
+            "Madre",
+            "Fratello",
+            "Sorella",
+            "Figlio",
+            "Figlia",
+            "Marito",
+            "Moglie",
+            "Nonno",
+            "Nonna"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t13",
+          "name": "Indefinite articles",
+          "kind": "TERM",
+          "items": [
+            "Un",
+            "Uno",
+            "Una",
+            "Un'"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t14",
+          "name": "Profession declaration pattern",
+          "kind": "METHOD",
+          "items": [
+            "Select subject pronoun",
+            "Conjugate essere",
+            "Select indefinite article",
+            "Add profession noun"
+          ],
+          "needs": [
+            {
+              "topic": "t11",
+              "item": "Studente"
+            },
+            {
+              "topic": "t13",
+              "item": "Un"
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Family introduction construction",
+          "kind": "METHOD",
+          "items": [
+            "Select demonstrative or possessive introduction phrase",
+            "Add definite article",
+            "Select family member noun",
+            "Add identifying detail"
+          ],
+          "needs": [
+            {
+              "topic": "t12",
+              "item": "Padre"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Describe ten imaginary family members and their jobs in writing, repeating four times.",
+        "check": "Verify that the indefinite article matches the gender and starting letter of each profession."
+      },
+      "test": {
+        "task": "Present a written paragraph introducing three family members, their relationships, and their professions.",
+        "pass": {
+          "countWhat": "correct article and noun pairings",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "article gender matches the noun and verb agreement is correct"
+        }
+      }
+    },
+    {
+      "name": "Discuss regular actions using present tense verb conjugation",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Regular ar verbs",
+          "kind": "TERM",
+          "items": [
+            "Parlare",
+            "Lavorare",
+            "Abitare",
+            "Studiare",
+            "Ascoltare",
+            "Mangiare",
+            "Cucinare",
+            "Camminare"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t17",
+          "name": "Regular er verbs",
+          "kind": "TERM",
+          "items": [
+            "Vedere",
+            "Leggere",
+            "Scrivere",
+            "Prendere",
+            "Chiudere",
+            "Ripetere",
+            "Vendere",
+            "Credere"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t18",
+          "name": "Regular ir verbs",
+          "kind": "TERM",
+          "items": [
+            "Dormire",
+            "Sentire",
+            "Partire",
+            "Aprire",
+            "Finire",
+            "Capire",
+            "Preferire",
+            "Pulire"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t19",
+          "name": "Present tense sentence builder",
+          "kind": "METHOD",
+          "items": [
+            "Select subject pronoun",
+            "Remove verb infinitive ending",
+            "Add matching present tense ending",
+            "Add direct object or location"
+          ],
+          "needs": [
+            {
+              "topic": "t16",
+              "item": "Parlare"
+            },
+            {
+              "topic": "t17",
+              "item": "Vedere"
+            },
+            {
+              "topic": "t18",
+              "item": "Dormire"
+            }
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Action inquiry formulation",
+          "kind": "METHOD",
+          "items": [
+            "Select interrogative pronoun",
+            "Add conjugated verb",
+            "Add subject or context",
+            "Apply rising intonation"
+          ],
+          "needs": [
+            {
+              "topic": "t19",
+              "item": "Add matching present tense ending"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Conjugate ten verbs across all persons and write five sentences for each conjugation group, repeating three times.",
+        "check": "Verify that verb endings correspond exactly to the subject pronoun rules."
+      },
+      "test": {
+        "task": "Write ten distinct sentences using regular ar, er, and ir verbs with correct personal endings.",
+        "pass": {
+          "countWhat": "verbs conjugated correctly in sentences",
+          "outOf": 10,
+          "needed": 9,
+          "eachWithin": "the verb ending matches the subject pronoun and conjugation group"
+        }
+      }
+    },
+    {
+      "name": "Produce clear self-introductions incorporating adjectives and basic verbs",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Common adjectives",
+          "kind": "SET",
+          "items": [
+            "Grande",
+            "Piccolo",
+            "Buono",
+            "Cattivo",
+            "Bello",
+            "Brutto",
+            "Felice",
+            "Triste",
+            "Simpatico",
+            "Antipatico"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t22",
+          "name": "Definite articles",
+          "kind": "TERM",
+          "items": [
+            "Il",
+            "Lo",
+            "La",
+            "I",
+            "Gli",
+            "Le",
+            "L'"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t23",
+          "name": "Descriptive sentence construction",
+          "kind": "METHOD",
+          "items": [
+            "Select subject noun",
+            "Add definite article",
+            "Add conjugated essere",
+            "Add agreeing adjective"
+          ],
+          "needs": [
+            {
+              "topic": "t21",
+              "item": "Grande"
+            },
+            {
+              "topic": "t22",
+              "item": "Il"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Draft personal descriptions combining greetings, origin, profession, family, and descriptive adjectives using self-made prompts, repeating five times.",
+        "check": "Ensure all adjectives match the gender and number of the modified nouns."
+      },
+      "test": {
+        "task": "Deliver a complete self-introduction speech including name, age, origin, profession, family mention, and personality adjectives, and record the final audio.",
+        "pass": {
+          "countWhat": "grammatical components used accurately in the speech",
+          "outOf": 15,
+          "needed": 13,
+          "eachWithin": "pronouns, verbs, articles, and adjectives match in gender, number, and person"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+>>>
+<<<
+Milestone 1: Establish tuning, open chord fingerings, and smooth transitions
+T1 Standard tuning: (1) Pitch reference (2) Peg adjustment (3) String names
+T2 Finger independence exercise: (1) Anchor finger (2) Success metric (3) Common error
+T3 Chord transition technique: (1) Pivot finger (2) Success metric (3) Common error
+T4 Chord fingerings: (1) Fret position numbering (2) Finger numbering (3) Tip pressure
+Practice: Practice transitioning between two open chords using a metronome set to sixty beats per minute for ten minutes daily.
+Test: Perform smooth chord transitions between four selected chords without stopping.
+Milestone 2: Master basic strumming patterns and steady metronome timing
+T5 Strumming patterns: (1) All downstroke pattern (2) Alternating pattern (3) Syncopated pattern
+T6 Downstrokes and upstrokes: (1) Wrist rotation (2) Success metric (3) Common error
+T7 Metronome usage: (1) Beat subdivision (2) Tempo setting (3) Audio cue
+T8 Steady tempo: (1) Internal pulse (2) Success metric (3) Common error
+T9 Setlist arrangement: (1) Song sorting (2) Flow planning (3) Set length
+Practice: Play a three-song set using steady strumming patterns matched to a metronome for fifteen minutes.
+Test: Play three songs consecutively using steady strumming patterns.
+Milestone 3: Coordinate vocals and guitar to perform ten songs
+T10 Vocal timing: (1) Syllable alignment (2) Success metric (3) Common error
+T11 Dual task coordination: (1) Limb independence (2) Success metric (3) Common error
+T12 Vocal pitch control: (1) Starting note (2) Volume balance (3) Breath support
+Practice: Play and sing three songs simultaneously, focusing on vocal timing and steady rhythm, repeated five times.
+Test: Play and sing all ten songs consecutively from memory for a listener.
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a short name learned as one item (Present tense of avere, Cosine of an angle), and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.
+
+Your last answer was refused: milestone 2 builds on nothing. Answer again in full and put that right.

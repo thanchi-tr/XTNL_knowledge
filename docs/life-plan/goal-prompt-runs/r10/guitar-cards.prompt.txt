@@ -1,0 +1,28 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+Assumed: Three known chords are standard open G, C, and D / Songs will use beginner-friendly acoustic arrangements
+Milestone: Master barre chords, strumming patterns, and singing sync
+Its test: Perform three songs combining barre chords, strumming patterns, and synchronized vocals Pass: 3 of 3 songs performed with synchronized singing and playing; strumming and vocals remain synchronized without rhythm breaks
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T6 Barre chord technique (METHOD): 1. Index finger flattening = Pressing across all six strings flat near the fret wire | 2. Thumb placement = Positioned squarely in the middle of the back of the neck | 3. Arm leverage pulling = Using shoulder and arm weight instead of hand squeeze | 4. Hand cramp warning = Pain caused by excessive gripping force requiring a stretch break | 5. Full chord ring = All six strings sound clearly without buzzing
+T7 Strumming patterns (METHOD): 1. Wrist relaxation motion = Keeping elbow still while using loose wrist rotation | 2. Down strum execution = Striking all strings downward from thickest to thinnest | 3. Up strum execution = Sweeping upward across bottom strings with the nail edge | 4. Muted scratch strike = Slapping strings with palm while strumming for percussion | 5. Rhythm breakdown = Loss of steady arm motion caused by hesitation between strokes
+T8 Vocal pitch matching (METHOD): 1. Starting note humming = Matching voice to the root guitar note before singing | 2. Breath support engagement = Drawing air from diaphragm to sustain steady vocal tone | 3. Interval tuning = Adjusting vocal pitch upward or downward until beating stops | 4. Pitch drift warning = Singing flat due to insufficient breath or muscle fatigue
+T9 Vocal rhythm synchronization (METHOD): 1. Lyric placement mapping = Aligning specific words with exact guitar strum beats | 2. Syllable stretching = Holding vowel sounds across multiple rhythmic subdivisions | 3. Breath pause planning = Taking breaths only during silent strumming intervals | 4. Timing mismatch diagnosis = Singing ahead or behind the beat due to divided attention
+T10 Memory recall strategies (TERM): 1. Song structure mapping = Dividing tracks into verse and chorus blocks | 2. Visual chord cueing = Picturing fretboard shapes instead of reading charts | 3. Lyrical anchor phrases = Memorizing starting words for each verse section | 4. Progressive layering = Adding lyrics only after strumming pattern becomes automatic
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content, not the name: the figure, the formula in words, the position, the cause, or what right and wrong look or sound like. An answer that only repeats words of the question or the item's name is worthless (Q: How is volume adjusted? A: By adjusting volume). For a step, put me in the situation with its figures and ask what I do or get (Pre-tax income is 80 and tax 20: what is net income?), never which step is first, next or last. If a fact is wrong, write the card with the right one. Two cards never have the same answer.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a concrete case with something I want, that never names the method or its words: An enemy stands somewhere near a guard; can the guard see it? The answer names the method and the clue that points to it), one TRAP (a short piece of work with one mistake in it that every expert calls a mistake, not a matter of style; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.
+
+Your last answer was refused: T10: the answer only repeats the question or the item's name (Song structure mapping.); T10: the answer only repeats the question or the item's name (Visual chord cueing.); T10: the answer only repeats the question or the item's name (Lyrical anchor phrases.); T10: the answer only repeats the question or the item's name (Progressive layering.). Answer again in full and put that right.

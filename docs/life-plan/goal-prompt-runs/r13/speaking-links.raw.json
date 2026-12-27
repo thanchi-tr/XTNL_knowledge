@@ -1,0 +1,171 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "takesIn": []
+    },
+    {
+      "id": "T2",
+      "takesIn": [
+        {
+          "thing": "Tension release during exhalation",
+          "topic": "T1",
+          "item": 4,
+          "usedBy": 3,
+          "without": "Shoulder and neck tension restricts larynx alignment and reduces vocal projection"
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "takesIn": [
+        {
+          "thing": "Six-second exhalation breath control",
+          "topic": "T1",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Exhausting breath too quickly forces gasping and unpredictable speech pacing"
+        },
+        {
+          "thing": "Larynx acoustic projection alignment",
+          "topic": "T2",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Poor vocal resonance muffles articulation and impairs pacing clarity"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "takesIn": [
+        {
+          "thing": "Verbal filler elimination silence",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Uttering filler sounds fills deliberate pauses with noise instead of silence"
+        },
+        {
+          "thing": "Stopwatch pacing monitoring",
+          "topic": "T3",
+          "item": 2,
+          "usedBy": 2,
+          "without": "Unable to assess whether current speech is ahead or behind cumulative targets"
+        },
+        {
+          "thing": "Pacing regulation under 150 wpm",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 3,
+          "without": "Speaking too fast blurs dynamic pacing adjustments across speech sections"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "takesIn": [
+        {
+          "thing": "Stopwatch time tracking",
+          "topic": "T3",
+          "item": 2,
+          "usedBy": 6,
+          "without": "Budgeted time allocations cannot be measured or executed accurately"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "takesIn": [
+        {
+          "thing": "Planned silent pause duration",
+          "topic": "T4",
+          "item": 1,
+          "usedBy": 4,
+          "without": "Slash marks lack deliberate timing meaning during note delivery"
+        },
+        {
+          "thing": "Core message definition",
+          "topic": "T5",
+          "item": 2,
+          "usedBy": 1,
+          "without": "Notes wander without grounding key trigger words in the core takeaway"
+        },
+        {
+          "thing": "Three-act structure segments",
+          "topic": "T5",
+          "item": 5,
+          "usedBy": 3,
+          "without": "Index cards lack logical sequence and hierarchical grouping"
+        },
+        {
+          "thing": "Grounded parallel foot stance",
+          "topic": "T2",
+          "item": 1,
+          "usedBy": 6,
+          "without": "Ungrounded stance leads to turning hips toward screen display"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "takesIn": [
+        {
+          "thing": "Chin parallel floor alignment",
+          "topic": "T2",
+          "item": 3,
+          "usedBy": 2,
+          "without": "Dropping or raising chin breaks direct horizontal eye contact"
+        },
+        {
+          "thing": "Off-screen orientation facing listeners",
+          "topic": "T6",
+          "item": 6,
+          "usedBy": 1,
+          "without": "Facing screen pulls gaze away from audience zones"
+        },
+        {
+          "thing": "Keyword prompt reliance over reading",
+          "topic": "T6",
+          "item": 2,
+          "usedBy": 3,
+          "without": "Looking down constantly to read sentences prevents audience visual contact"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "takesIn": [
+        {
+          "thing": "Tension release techniques",
+          "topic": "T1",
+          "item": 4,
+          "usedBy": 5,
+          "without": "Physical fight-or-flight tension triggers defensive defensive interruptions under pressure"
+        },
+        {
+          "thing": "Verbal filler elimination silence",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Filling listener pauses with interjections interrupts the questioner"
+        },
+        {
+          "thing": "Core message definition",
+          "topic": "T5",
+          "item": 2,
+          "usedBy": 3,
+          "without": "Pivot statements fail to redirect the discussion back to the talk's primary message"
+        },
+        {
+          "thing": "Direct eye contact hold",
+          "topic": "T7",
+          "item": 2,
+          "usedBy": 1,
+          "without": "Darting gaze away makes listening appear disengaged or untrustworthy"
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "wrongFacts": []
+}

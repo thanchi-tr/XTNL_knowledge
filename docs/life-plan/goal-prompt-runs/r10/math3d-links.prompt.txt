@@ -1,0 +1,44 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: master 3d math for making games
+What I already know: High school algebra, rusty. I can write simple code.
+>>>
+<<<
+Milestone 1: Map spatial positions and solve basic linear equations
+T1 Cartesian coordinates: (1) Origin point (2) Axis orientation (3) Ordered pair
+T2 Right-handed coordinate system: (1) Thumb axis (2) Index finger axis (3) Middle finger axis
+T3 Right triangles: (1) Hypotenuse side (2) Adjacent leg (3) Opposite leg (4) Pythagorean theorem
+T4 Trigonometric ratios: (1) Sine ratio (2) Cosine ratio (3) Tangent ratio (4) Calculation result meaning (5) Calculation error handling
+T5 Linear equations: (1) Equation isolation (2) Term balancing (3) Calculation result meaning (4) Calculation error handling
+Practice: Calculate triangle side lengths and linear equation values using hand-drawn geometric sketches and scratch paper, repeated four times.
+Test: Determine triangle angles and solve linear equations for 5 distinct spatial geometry problems.
+Milestone 2: Manipulate algebraic expressions and compute component vector operations
+T6 Algebraic manipulation: (1) Parentheses expansion (2) Like term grouping (3) Calculation result meaning (4) Calculation error handling
+T7 Component-wise operation: (1) Coordinate pairing (2) Parallel application (3) Calculation result meaning (4) Calculation error handling
+T8 Vector addition: (1) Tail to tip combination (2) Geometric placement (3) Calculation result meaning (4) Calculation error handling
+T9 Vector subtraction: (1) Component difference (2) Direction reversal (3) Calculation result meaning (4) Calculation error handling
+T10 Vector magnitude: (1) Component squaring (2) Sum extraction (3) Calculation result meaning (4) Calculation error handling
+Practice: Compute vector additions, subtractions, and magnitudes for 4 custom 3D point pairs using pencil and grid paper.
+Test: Simplify algebraic expressions and compute vector additions, subtractions, and magnitudes for 5 vector sets.
+Milestone 3: Calculate vector normalizations, dot products, and cross products
+T11 Vector normalization: (1) Magnitude division (2) Unit length scaling (3) Calculation result meaning (4) Calculation error handling
+T12 Scalar division: (1) Component scaling (2) Inverse multiplication (3) Calculation result meaning (4) Calculation error handling
+T13 Dot product: (1) Component products (2) Product summation (3) Calculation result meaning (4) Calculation error handling
+T14 Scalar projection: (1) Dot product scaling (2) Length extraction (3) Calculation result meaning (4) Calculation error handling
+T15 Cross product: (1) Determinant expansion (2) Right-hand rule alignment (3) Calculation result meaning (4) Calculation error handling
+Practice: Calculate dot products, cross products, and unit vector normalizations for 4 vector pairs using written notes.
+Test: Compute normalizations, dot products, projections, and cross products for 5 complex vector pairs.
+Milestone 4: Transform spatial coordinates and scale vectors for game scenes
+T16 Coordinate spaces: (1) Local frame origin (2) Reference frame boundary (3) Hierarchy nesting
+T17 World space: (1) Global origin point (2) Absolute positioning (3) Scene integration
+T18 Scalar multiplication: (1) Component scaling (2) Length adjustment (3) Calculation result meaning (4) Calculation error handling
+Practice: Perform scalar multiplications and map local to world coordinate transformations across 4 game object scenarios using written math.
+Test: Execute final spatial coordinate transformations and scalar scaling calculations to position game objects in world space.
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a short name learned as one item (Present tense of avere, Cosine of an angle), and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.

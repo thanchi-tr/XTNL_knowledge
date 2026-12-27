@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Arts and music",
+  "family": "PERFORM",
+  "executionWhy": "Physical coordination and muscle memory are required under live conditions.",
+  "execution": true,
+  "mustDo": [
+    "Tune the guitar accurately using an electronic tuner or reference pitch",
+    "Form and transition smoothly between basic open major, minor, and seventh chords",
+    "Maintain consistent strumming patterns in common time signatures while keeping steady tempo",
+    "Sing lyrics in tune while executing rhythm patterns on the guitar simultaneously",
+    "Perform full song structures from memory or chord charts without stopping"
+  ],
+  "assumed": [
+    "Genre focused on popular folk, pop, or rock acoustic songs",
+    "Current three chords known are G, C, and D major",
+    "Vocal delivery is untutored casual singing rather than classical vocal training"
+  ],
+  "finishTask": "Perform a set of 10 complete acoustic songs while singing live in front of a small group of friends",
+  "finishPass": {
+    "countWhat": "songs played through from start to finish without pausing or breaking rhythm",
+    "outOf": 10,
+    "needed": 9,
+    "eachWithin": "sung on pitch with recognizable chord transitions and steady tempo throughout"
+  },
+  "sizeHours": 140
+}

@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: bake a good sourdough loaf at home
+What I already know: I cook but have never baked bread
+Assumed: Using standard unbleached wheat bread flour / Baking in a conventional home oven using a lidded cast-iron Dutch oven / Targeting a classic open-crumb rustic sourdough loaf
+Milestone: Ferment and shape dough into proofed loaves
+Its test: Bulk ferment, pre-shape, and shape 3 separate loaves ready for proofing. Pass: 3 of 3 shaped dough rounds with intact surface tension; passes windowpane test and holds taut shape in banneton without surface tearing
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T5 Dough strengthening folds (METHOD): 1. Stretch and fold technique = Pull one edge upward until tense, fold over top, and repeat on four quadrants. | 2. Coil fold technique = Lift dough with wet hands from center until ends release, tucking ends underneath. | 3. Extensibility versus elasticity balance = Dough shifts from stretching easily to snapping back as gluten bonds multiply. | 4. Windowpane test = Gently stretch dough translucent thin without tearing to confirm sufficient gluten network strength.
+T6 Bulk fermentation monitoring (TERM): 1. Fermentation temperature monitoring = Internal dough temperature must remain steady between 24 and 27 degrees Celsius. | 2. Volume increase target = End bulk fermentation when dough expands between 30 and 50 percent in volume. | 3. Gas retention markers = Surface develops scattered translucent air bubbles with rounded, domed edges along the bowl. | 4. Dough aerated texture = Dough jiggles when container is shaken gently, feeling light and pillowy to touch.
+T7 Pre-shaping and bench resting (METHOD): 1. Bench knife handling = Hold metal blade at 45 degrees against work surface to turn and cup dough. | 2. Pre-shaping round technique = Rotate dough against unfloured board with knife and hand to form loose round. | 3. Bench rest relaxation = Cover dough round uncovered or under bowl for 20 to 30 minutes to relax gluten. | 4. Slackness assessment = Dough edges flatten slightly without spreading into a completely liquid pool.
+T8 Final dough shaping (METHOD): 1. Boule tension pull = Fold envelope style, roll toward body, and drag across table to tighten outer skin. | 2. Batard stitch method = Fold sides into center, roll into cylinder, and cross-lace seams to build lateral tension. | 3. Surface tension creation = Taut epidermal skin shows no tears while holding three-dimensional spherical or oblong shape. | 4. Banneton dusting with rice flour = Coat cane banneton evenly with white rice flour to prevent moist dough from sticking.
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content, not the name: the figure, the formula in words, the position, the cause, or what right and wrong look or sound like. An answer whose words are already in the question is worthless (Q: How is volume adjusted? A: By adjusting volume). The answer may be the item's name when the question describes the thing without naming it. Use the ordinary words an expert uses, never a paraphrase to avoid them. For a step, put me in the situation with its figures and ask what I do or get (Pre-tax income is 80 and tax 20: what is net income?), never which step is first, next or last. If a fact is wrong, write the card with the right one. Two cards never have the same answer.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a concrete case with something I want, that never names the method or its words: An enemy stands somewhere near a guard; can the guard see it? The answer is something I do, never a fault or a symptom, and says what in the case points to it), one TRAP (a short piece of work with one mistake in it that every expert calls a mistake, not a matter of style; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method, and its result is not already in the question. A TRAP uses one of the topic's own faults where it has one. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never a question answered yes or no (Is this correct? Should I?), never "list" or "describe".
+- tag: the question in 2 to 4 words, as I would jot it down (Split pace formula, Greeting a stranger). It names what is asked, never the answer, and no two cards share one.
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.

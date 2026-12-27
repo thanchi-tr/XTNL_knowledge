@@ -1,0 +1,178 @@
+{
+  "topics": [
+    {
+      "id": "T6 Chord transitions",
+      "itemCards": [
+        {
+          "q": "Shifting between two chords that share a common fretted note requires keeping what anchor point in place?",
+          "a": "Keep the shared finger planted while moving the other fingers."
+        },
+        {
+          "q": "When changing chords with no shared finger, what hand movement keeps the rhythm steady?",
+          "a": "Shift the hand shape mid-strum to land cleanly on the next beat."
+        },
+        {
+          "q": "What causes a noticeable gap in sound during a chord change?",
+          "a": "Missing the beat boundary while moving the fingers."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A guitarist struggles to change chords in time because all fingers lift off the fretboard at once. What technique fixes this?",
+          "a": "Finger pivoting, by keeping a shared finger planted to anchor the hand."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To switch chords, a player lifts all fingers, pauses to look at the fretboard, and strums late. What is the mistake and fix?",
+          "a": "Pausing causes a sound gap; the player should use air changing to shift the hand shape mid-strum."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You are switching between two chords with no shared notes on the beat. What is your immediate physical action?",
+          "a": "Shift the hand shape mid-strum to land cleanly on the next beat."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You need to switch from a C chord to an Am chord quickly. Which finger stays anchored?",
+          "a": "The index finger on the first fret of the B string stays planted while the other fingers move."
+        }
+      ]
+    },
+    {
+      "id": "T7 Lyric memorization",
+      "itemCards": [
+        {
+          "q": "What narrative sections establish the song story?",
+          "a": "Verse lines."
+        },
+        {
+          "q": "What repeated central phrases carry the main theme?",
+          "a": "Chorus hooks."
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T8 Vocal pitch accuracy",
+      "itemCards": [
+        {
+          "q": "How do you check if your vocal pitch aligns with a reference tone?",
+          "a": "Sing a sustained vowel to match a reference pitch."
+        },
+        {
+          "q": "How do you transition accurately from one scale degree to the next?",
+          "a": "Move smoothly from one scale degree to the next."
+        },
+        {
+          "q": "What causes the voice to sound strained during singing?",
+          "a": "Singing slightly above the target frequency."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A singer's voice sounds tense and high when hitting a target note. What method addresses this issue?",
+          "a": "Sharp intonation, identified by singing slightly above the target frequency."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A singer holds a flat vowel to find a note and forces extra volume to compensate. What is the error?",
+          "a": "The singer used a flat vowel instead of note matching with a sustained vowel to align the pitch."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You hear a reference tone on a guitar. What is your first vocal action to check your pitch?",
+          "a": "Sing a sustained vowel to match a reference pitch."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You must move your voice from a root note to the third scale degree. What action do you take?",
+          "a": "Move smoothly from one scale degree to the next."
+        }
+      ]
+    },
+    {
+      "id": "T9 Breath support",
+      "itemCards": [
+        {
+          "q": "What physical setup is required for proper diaphragmatic expansion?",
+          "a": "Upright posture alignment."
+        },
+        {
+          "q": "How do you expand your lungs using the diaphragm while inhaling?",
+          "a": "Push the abdomen outward while inhaling deeply."
+        },
+        {
+          "q": "How do you release air during steady vocalization?",
+          "a": "Release air gradually through steady vocalization."
+        },
+        {
+          "q": "What causes voice cracking and early vocal fatigue?",
+          "a": "Shallow breathing and chest tension."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A singer experiences early vocal fatigue and voice cracking during a performance. Which method identifies the root cause?",
+          "a": "Chest tension, caused by shallow breathing."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A singer slouches over the guitar and pulls the stomach inward while inhaling. What is the mistake and its correction?",
+          "a": "Pulling the stomach inward is wrong; the singer must push the abdomen outward while inhaling deeply."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You are preparing to sing a long vocal phrase. What is your first physical adjustment?",
+          "a": "Set an upright posture for proper diaphragmatic expansion."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You are inhaling deeply for a breath. Which body part should move outward?",
+          "a": "The abdomen."
+        }
+      ]
+    },
+    {
+      "id": "T10 Guitar accompaniment",
+      "itemCards": [
+        {
+          "q": "How do you match your guitar playing volume to your vocal volume?",
+          "a": "Adjust strumming force to match vocal volume levels."
+        },
+        {
+          "q": "What action highlights the primary beat on an acoustic guitar?",
+          "a": "Plucking the lowest root string on the primary beat."
+        },
+        {
+          "q": "What happens when you strum an acoustic guitar too loudly while singing?",
+          "a": "Playing too loudly drowns out the sung melody line."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "A vocalist is entirely drowned out by loud guitar strumming. Which method addresses this imbalance?",
+          "a": "Dynamic control, by adjusting strumming force to match vocal volume levels."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A player strums every string with maximum force while singing softly. What is the error?",
+          "a": "The player is overpowering chords, which drowns out the sung melody line; they must reduce strumming force."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your guitar is drowning out your vocals. What is your immediate adjustment?",
+          "a": "Adjust strumming force to match vocal volume levels."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You are playing the first beat of a measure on the guitar. Which string do you pluck to emphasize it?",
+          "a": "The lowest root string."
+        }
+      ]
+    }
+  ]
+}

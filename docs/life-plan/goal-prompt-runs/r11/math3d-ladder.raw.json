@@ -1,0 +1,445 @@
+{
+  "skipped": [
+    "Algebra fundamentals"
+  ],
+  "milestones": [
+    {
+      "name": "Calculate coordinate positions and apply translation and scaling matrices.",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "1",
+          "name": "Cartesian coordinate system",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Origin point",
+              "fact": "The exact center where all coordinate axes intersect at zero."
+            },
+            {
+              "name": "Axis orientation",
+              "fact": "The right-handed system places the positive z-axis pointing outward."
+            },
+            {
+              "name": "Coordinate units",
+              "fact": "Distances are measured in uniform abstract units across all axes."
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Vector components",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Scalar values",
+              "fact": "Individual numerical values representing magnitude along specific axes."
+            },
+            {
+              "name": "Vector notation",
+              "fact": "Expressed as ordered triplets of numbers inside square brackets."
+            },
+            {
+              "name": "Magnitude calculation",
+              "fact": "Computed using the square root of the sum of squared components."
+            }
+          ]
+        },
+        {
+          "id": "3",
+          "name": "Position vectors",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Vector creation",
+              "fact": "Subtracting starting point coordinates from ending point coordinates."
+            },
+            {
+              "name": "Zero vector result",
+              "fact": "Indicates identical start and end points with zero magnitude."
+            },
+            {
+              "name": "Reversed direction fault",
+              "fact": "Occurs when subtraction order is accidentally inverted."
+            }
+          ]
+        },
+        {
+          "id": "4",
+          "name": "Translation matrix",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Matrix setup",
+              "fact": "An identity matrix with translation offsets placed in the final column."
+            },
+            {
+              "name": "Point addition",
+              "fact": "Multiplying the matrix by a homogeneous coordinate vector shifts position."
+            },
+            {
+              "name": "Stationary result",
+              "fact": "Zero offset values leave the target coordinates completely unchanged."
+            },
+            {
+              "name": "Dimension mismatch fault",
+              "fact": "Happens when mixing three-element vectors with four-element matrices."
+            }
+          ]
+        },
+        {
+          "id": "5",
+          "name": "Scaling matrix",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Diagonal setup",
+              "fact": "Scale factors are placed along the main diagonal of the matrix."
+            },
+            {
+              "name": "Coordinate multiplication",
+              "fact": "Multiplies each axis component by its corresponding scale factor."
+            },
+            {
+              "name": "Inverted scale result",
+              "fact": "Negative scale factors mirror the object across the origin point."
+            },
+            {
+              "name": "Zero scale distortion",
+              "fact": "Flattens the entire object geometry into a single point."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write a python script to translate and scale 3D points using custom matrix functions five times.",
+        "check": "Output coordinates match expected mathematical values without error."
+      },
+      "test": {
+        "task": "Calculate coordinate transformations for five distinct points using translation and scaling.",
+        "pass": {
+          "countWhat": "transformed points",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "within 0.01 units of the expected coordinate"
+        }
+      }
+    },
+    {
+      "name": "Rotate objects and compute surface orientations using matrix operations.",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "6",
+          "name": "Rotation matrix",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Angle insertion",
+              "fact": "Trigonometric sine and cosine functions are placed in specific matrix slots."
+            },
+            {
+              "name": "Axis selection",
+              "fact": "Separate matrices exist for rotations around the x, y, and z axes."
+            },
+            {
+              "name": "Full rotation result",
+              "fact": "Orients the point around the chosen axis by the specified angle."
+            },
+            {
+              "name": "Gimbal lock fault",
+              "fact": "Loss of a rotational degree of freedom due to axis alignment."
+            }
+          ]
+        },
+        {
+          "id": "7",
+          "name": "Matrix multiplication",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Row column dot product",
+              "fact": "Multiply rows of the first matrix by columns of the second matrix."
+            },
+            {
+              "name": "Combined transformation result",
+              "fact": "Merges multiple translation, scaling, and rotation steps into one matrix."
+            },
+            {
+              "name": "Order mismatch fault",
+              "fact": "Occurs because matrix multiplication is not commutative."
+            }
+          ]
+        },
+        {
+          "id": "8",
+          "name": "Vector transformation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Homogeneous conversion",
+              "fact": "Appends a value of one to the coordinate vector for multiplication."
+            },
+            {
+              "name": "Transformed vector result",
+              "fact": "Produces the final rotated and translated spatial coordinate."
+            },
+            {
+              "name": "Perspective distortion fault",
+              "fact": "Caused by failing to normalize the homogeneous w coordinate."
+            }
+          ]
+        },
+        {
+          "id": "9",
+          "name": "Cross product",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Component cross multiplication",
+              "fact": "Multiplies mismatched vector components and subtracts the resulting products."
+            },
+            {
+              "name": "Perpendicular result",
+              "fact": "Produces a new vector perpendicular to both input vectors."
+            },
+            {
+              "name": "Parallel vector fault",
+              "fact": "Yields a zero vector when input vectors point in identical directions."
+            }
+          ]
+        },
+        {
+          "id": "10",
+          "name": "Surface normals",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Edge vector extraction",
+              "fact": "Compute two edge vectors from three points of a triangle."
+            },
+            {
+              "name": "Normal calculation",
+              "fact": "Compute the cross product of the two triangle edge vectors."
+            },
+            {
+              "name": "Normalized result",
+              "fact": "Scales the normal vector to a unit length of one."
+            },
+            {
+              "name": "Inverted normal fault",
+              "fact": "Points inward instead of outward due to incorrect vertex winding order."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write a python script to rotate a 3D triangle and compute its surface normal five times.",
+        "check": "Normal vector is strictly orthogonal to the surface triangle."
+      },
+      "test": {
+        "task": "Compute rotation and surface normals for three distinct triangles.",
+        "pass": {
+          "countWhat": "normal calculations",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "within 0.01 of correct normal vector values"
+        }
+      }
+    },
+    {
+      "name": "Position cameras and calculate lighting effects using dot products.",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "11",
+          "name": "Dot product",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Component multiplication",
+              "fact": "Multiply matching vector components together and sum the results."
+            },
+            {
+              "name": "Scalar angle result",
+              "fact": "Produces a single number representing the alignment of two vectors."
+            },
+            {
+              "name": "Orthogonal zero result",
+              "fact": "Yields zero when the two input vectors are perfectly perpendicular."
+            }
+          ]
+        },
+        {
+          "id": "12",
+          "name": "Diffuse lighting",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Light alignment check",
+              "fact": "Calculate the dot product between the surface normal and light direction vector."
+            },
+            {
+              "name": "Brightness calculation",
+              "fact": "Clamps the dot product result between zero and one for intensity."
+            },
+            {
+              "name": "Total darkness result",
+              "fact": "Occurs when the surface faces directly away from the light source."
+            },
+            {
+              "name": "Unnormalized vector fault",
+              "fact": "Produces erratic brightness values when input vectors lack unit length."
+            }
+          ]
+        },
+        {
+          "id": "13",
+          "name": "Camera vector",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "View direction setup",
+              "fact": "Subtract camera position from target position to find view direction."
+            },
+            {
+              "name": "Vector normalization",
+              "fact": "Divide vector components by its magnitude to ensure unit length."
+            },
+            {
+              "name": "Zero distance fault",
+              "fact": "Division by zero occurs when camera and target share identical coordinates."
+            }
+          ]
+        },
+        {
+          "id": "14",
+          "name": "Bounding boxes",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Min max bounds",
+              "fact": "Defined by the lowest and highest x, y, and z coordinate values."
+            },
+            {
+              "name": "Axis alignment",
+              "fact": "Box edges remain parallel to the standard coordinate axes."
+            },
+            {
+              "name": "Spatial enclosure",
+              "fact": "Encloses the entire irregular object within a simple rectangular prism."
+            }
+          ]
+        },
+        {
+          "id": "15",
+          "name": "Bounding spheres",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Center point",
+              "fact": "Calculated as the average of all extreme object vertices."
+            },
+            {
+              "name": "Radius distance",
+              "fact": "Distance from the center point to the furthest vertex."
+            },
+            {
+              "name": "Rotation invariance",
+              "fact": "Maintains identical collision bounds regardless of object rotation."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write a python script calculating camera vectors and diffuse lighting intensity for three objects.",
+        "check": "Lighting values vary smoothly based on the light source angle."
+      },
+      "test": {
+        "task": "Calculate lighting intensity and camera vectors for three surface points.",
+        "pass": {
+          "countWhat": "lighting calculations",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "within 0.05 of target intensity value"
+        }
+      }
+    },
+    {
+      "name": "Simulate a complete 3D camera moving around a scene.",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "16",
+          "name": "Distance formula",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Coordinate differences",
+              "fact": "Square the differences between corresponding points on each axis."
+            },
+            {
+              "name": "Square root execution",
+              "fact": "Take the square root of the summed squared coordinate differences."
+            },
+            {
+              "name": "Zero distance result",
+              "fact": "Indicates both checked points occupy the exact same spatial location."
+            }
+          ]
+        },
+        {
+          "id": "17",
+          "name": "Collision detection",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Sphere distance check",
+              "fact": "Compare the distance between sphere centers against sum of radii."
+            },
+            {
+              "name": "Collision response result",
+              "fact": "Triggers a boolean flag indicating an active spatial intersection."
+            },
+            {
+              "name": "Tunneling fault",
+              "fact": "Occurs when fast-moving objects pass through each other between frames."
+            }
+          ]
+        },
+        {
+          "id": "18",
+          "name": "Coordinate verification",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Range validation",
+              "fact": "Check that all simulation output coordinates fall within expected bounds."
+            },
+            {
+              "name": "Valid state result",
+              "fact": "Confirms the simulation produces numbers without logical NaN errors."
+            },
+            {
+              "name": "Overflow fault",
+              "fact": "Produces infinite numerical values due to unconstrained matrix growth."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write the complete program simulating a camera moving around a rotating, lighted, colliding object five times.",
+        "check": "Program runs smoothly and detects collisions correctly without errors."
+      },
+      "test": {
+        "task": "Run the complete simulation script and verify final output states and calculations.",
+        "pass": {
+          "countWhat": "simulation checks",
+          "outOf": 10,
+          "needed": 8,
+          "eachWithin": "produces the correct visual output or numerical coordinate without error"
+        }
+      }
+    }
+  ]
+}

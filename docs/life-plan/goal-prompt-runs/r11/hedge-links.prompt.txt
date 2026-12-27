@@ -1,0 +1,62 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: learn to be a hedge fund manager
+What I already know: I know what shares and index funds are. No finance degree. Good with spreadsheets.
+>>>
+<<<
+Milestone 1: List asset, liability, and equity accounts in spreadsheets
+T1 Chart of accounts: (1) Account numbering (2) Asset accounts (3) Liability accounts
+T2 Assets definition: (1) Economic resource (2) Future benefit (3) Present obligation
+T3 Liabilities definition: (1) Settlement transfer (2) Enforceability
+T4 Equity definition: (1) Residual interest (2) Owner capital (3) Result meaning (4) Calculation error
+T5 Revenue recognition: (1) Realization principle (2) Timing match (3) Result meaning (4) Calculation error
+Practice: List twenty sample company accounts in a spreadsheet file using self-made transaction notes five times
+Test: Identify and categorize twenty accounts and equity values from a self-created ledger list
+Milestone 2: Record daily business transactions into proper journal entries
+T6 Expense classification: (1) Operating expense (2) Capital expenditure (3) Period cost
+T7 Source documents: (1) Invoice document (2) Receipt proof (3) Purchase order
+T8 Journal entries: (1) Chronological order (2) Equal totals (3) Dual aspect
+T9 Debits and credits: (1) Debit side (2) Credit side (3) Result meaning (4) Calculation error
+T10 Normal balances: (1) Asset balance (2) Liability balance (3) Result meaning (4) Calculation error
+Practice: Draft fifteen journal entries from self-made invoice documents in a spreadsheet file five times
+Test: Record fifteen journal entries from source documents for a mock enterprise
+Milestone 3: Post journal entries and construct an unadjusted trial balance
+T11 General ledger: (1) Master record (2) Page separation (3) Cross reference
+T12 Account balances: (1) Ending balance (2) Footing process (3) Zero balance
+T13 Posting process: (1) Transfer step (2) Reference logging (3) Result meaning (4) Calculation error
+T14 Trial balance: (1) List generation (2) Equality check (3) Result meaning (4) Calculation error
+T15 Adjusting entries: (1) Timing adjustment (2) Accrual inclusion (3) Result meaning (4) Calculation error
+Practice: Post ten journal entries to ledger accounts and extract a trial balance in a spreadsheet file five times
+Test: Construct a complete unadjusted trial balance from posted ledgers for a mock enterprise
+Milestone 4: Calculate adjusting entries and draft an income statement
+T16 Accruals: (1) Accrued expense (2) Accrued revenue (3) Timing recognition
+T17 Prepayments: (1) Prepaid expense (2) Unearned revenue (3) Asset conversion
+T18 Income statement format: (1) Header structure (2) Revenue section (3) Expense deduction
+T19 Depreciation: (1) Asset allocation (2) Straight line method (3) Result meaning (4) Calculation error
+T20 Adjusted trial balance: (1) Post adjustment (2) Final check (3) Result meaning (4) Calculation error
+Practice: Calculate five adjusting entries and draft an income statement in a spreadsheet file five times
+Test: Draft an income statement from an adjusted trial balance for a mock company
+Milestone 5: Compile operating revenues and format a balance sheet
+T21 Operating revenues: (1) Sales revenue (2) Service revenue (3) Net sales
+T22 Operating expenses: (1) Cost of goods sold (2) Selling expenses (3) Administrative overhead
+T23 Balance sheet format: (1) Accounting equation (2) Classified layout (3) Date specificity
+T24 Current assets: (1) Cash equivalents (2) Accounts receivable (3) Result meaning (4) Calculation error
+T25 Long-term assets: (1) Property plant equipment (2) Accumulated depreciation (3) Result meaning (4) Calculation error
+Practice: Compile operating revenues and build a classified balance sheet in a spreadsheet file five times
+Test: Construct a classified balance sheet from ledger accounts for a mock enterprise
+Milestone 6: Execute closing entries to read a complete corporate balance sheet
+T26 Current liabilities: (1) Accounts payable (2) Accrued liabilities (3) Short-term debt
+T27 Retained earnings: (1) Cumulative earnings (2) Dividend reduction (3) Result meaning (4) Calculation error
+T28 Closing entries: (1) Revenue clearing (2) Expense clearing (3) Result meaning (4) Calculation error
+Practice: Execute full closing entries and read a completed balance sheet on a real case five times
+Test: Read a complete set of financial statements and verify double-entry integrity on a real case
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a piece of knowledge with a short name (Present tense of avere, Cosine of an angle), never equipment, material or the task itself, and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.
+
+Your last answer was refused: milestone 2 builds on nothing. Answer again in full and put that right.

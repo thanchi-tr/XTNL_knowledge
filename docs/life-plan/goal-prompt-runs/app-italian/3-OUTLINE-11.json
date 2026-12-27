@@ -1,0 +1,190 @@
+{
+ "ok": true,
+ "raw": {
+  "steps": [
+   {
+    "step": "Select the morning routine context and open the conversation using standard opening phrases",
+    "uses": [
+     "Italian vowel sounds",
+     "Italian consonant sounds",
+     "Formal and informal address"
+    ]
+   },
+   {
+    "step": "State waking time using reflexive verbs and time expressions",
+    "uses": [
+     "Telling the time",
+     "Reflexive pronouns",
+     "Present tense of svegliarsi",
+     "Cardinal numbers above twenty"
+    ]
+   },
+   {
+    "step": "Describe personal hygiene and dressing activities with appropriate noun agreements",
+    "uses": [
+     "Present tense of alzarsi",
+     "Present tense of lavarsi",
+     "Present tense of vestirsi",
+     "Definite articles",
+     "Noun gender",
+     "Noun plurals"
+    ]
+   },
+   {
+    "step": "Explain typical breakfast items and habits using regular present tense verbs",
+    "uses": [
+     "Present tense of regular -are verbs",
+     "Present tense of fare",
+     "Food vocabulary",
+     "Partitive articles"
+    ]
+   },
+   {
+    "step": "Describe transportation and daily commute to work or school",
+    "uses": [
+     "Present tense of andare",
+     "Prepositions of place",
+     "Simple prepositions with transport",
+     "City and transport vocabulary"
+    ]
+   },
+   {
+    "step": "Narrate midday activities and work or study routines",
+    "uses": [
+     "Present tense of regular -ere verbs",
+     "Present tense of regular -ire verbs",
+     "Work and study vocabulary",
+     "Adverbs of frequency"
+    ]
+   },
+   {
+    "step": "Formulate a question to ask the conversation partner about their typical day",
+    "uses": [
+     "Interrogative pronouns",
+     "Question intonation",
+     "Word order in questions"
+    ]
+   },
+   {
+    "step": "Describe free time and evening activities around the home",
+    "uses": [
+     "Present tense of uscire",
+     "Present tense of potere and volere",
+     "Household activities vocabulary",
+     "Days of the week"
+    ]
+   },
+   {
+    "step": "Summarize bedtime preparations and sleep schedule",
+    "uses": [
+     "Present tense of coricarsi",
+     "Present tense of andare a dormire",
+     "Night routine expressions"
+    ]
+   },
+   {
+    "step": "Conclude the exchange and say goodbye using appropriate closing formulas",
+    "uses": [
+     "Leave-taking expressions",
+     "Double consonants articulation"
+    ]
+   }
+  ],
+  "topics": [
+   "Italian pronunciation and double consonants",
+   "Introducing oneself",
+   "Formal and informal address",
+   "Definite and indefinite articles",
+   "Noun gender and plural forms",
+   "Descriptive adjectives and agreement",
+   "Present tense of essere",
+   "Present tense of avere",
+   "Days of the week and months",
+   "Telling the time",
+   "Present tense of regular -are verbs",
+   "Present tense of regular -ere verbs",
+   "Present tense of regular -ire verbs",
+   "Present tense of fare and andare",
+   "Present tense of uscire and venire",
+   "Present tense of dovere, potere, volere",
+   "Simple and articulated prepositions",
+   "Question words and question syntax",
+   "Reflexive pronouns",
+   "Present tense of reflexive verbs",
+   "Daily routine vocabulary",
+   "Adverbs of frequency and time",
+   "Food and drink for breakfast",
+   "Means of transport",
+   "Work and study places",
+   "Leisure activities and hobbies",
+   "Home and evening routine",
+   "Leave-taking expressions"
+  ],
+  "covers": [
+   {
+    "ability": "Pronounce standard Italian sounds accurately including double consonants and vowels",
+    "topics": [
+     0
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Describe personal routines and simple daily situations using correct pronunciation and present tense structures",
+    "topics": [
+     0,
+     3,
+     4,
+     5,
+     6,
+     7,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "missing": "none"
+   },
+   {
+    "ability": "Have an unscripted 15-minute spoken conversation in Italian with a native speaker covering daily life, hobbies, and past events without switching to another language",
+    "topics": [
+     0,
+     1,
+     2,
+     6,
+     7,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     25,
+     27
+    ],
+    "missing": "Passato prossimo, imperfetto, direct and indirect object pronouns, and conversational repair strategies"
+   }
+  ]
+ },
+ "usd": 0.00468
+}

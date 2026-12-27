@@ -1,0 +1,27 @@
+GOAL swim 400 metres freestyle
+LEVEL I can float and do a few strokes
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Sport and games",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Physical endurance and stroke efficiency require muscle memory and practice.",
+ "mustDo": [
+  "Warm up with shoulder mobility and core exercises",
+  "Drill bilateral breathing and body roll",
+  "Swim intervals focusing on stroke count per length",
+  "Build endurance by adding distance each session",
+  "Swim continuous freestyle maintaining steady pace"
+ ],
+ "assumed": [
+  "Pool access is available for regular practice",
+  "Standard short course pool length of 25 metres"
+ ],
+ "finishTask": "Swim 400 metres of continuous freestyle in a pool without stopping",
+ "finishPass": "16 of 16 lengths of the pool; completed using freestyle stroke without touching the bottom or lane rope",
+ "sizeHours": 30
+}
+
+WHAT CODE CHANGED
+size: Hours rounded from 35 to 30.

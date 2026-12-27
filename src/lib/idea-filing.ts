@@ -403,7 +403,8 @@ export async function sweepNotes(userId: string, opts: { max: number }): Promise
 /**
  * Embeds up to `max` ideas that have no embedding (an edit whose re-embed
  * failed), oldest first, so they are found by routing, the duplicate check
- * and related ideas again. Stops at the first failure. Never throws.
+ * and related ideas again. One failure is passed over; three in a row are an
+ * outage, and it stops. Never throws.
  */
 export async function repairEmbeddings(max: number): Promise<number> {
   let done = 0;
@@ -416,9 +417,14 @@ export async function repairEmbeddings(max: number): Promise<number> {
       ORDER BY "createdAt" ASC
       LIMIT ${Math.floor(max)}
     `;
+    let failures = 0;
     for (const row of rows) {
       const embedding = await embedOrError(() => embedText(embeddingTextFromStored(row.questionType, row.question, row.answer)), "repairEmbeddings");
-      if (!Array.isArray(embedding)) break;
+      if (!Array.isArray(embedding)) {
+        if (++failures === 3) break;
+        continue;
+      }
+      failures = 0;
       const literal = toVectorLiteral(embedding);
       // Only if the card still reads as it was embedded.
       done += await prisma.$executeRaw`UPDATE "Idea" SET embedding = ${literal}::vector WHERE id = ${row.id} AND embedding IS NULL AND question = ${row.question} AND answer = ${row.answer}`;

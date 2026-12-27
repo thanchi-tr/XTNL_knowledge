@@ -1,0 +1,124 @@
+{
+  "topics": [
+    {
+      "id": "T4",
+      "itemCards": [
+        {
+          "q": "What action is performed by sprinkling salt over the surface of the autolysed dough?",
+          "a": "Salt is distributed evenly across the top of the dough mass to begin integration."
+        },
+        {
+          "q": "What action is performed by pouring reserved water onto the salted dough?",
+          "a": "Water is added to dissolve the salt grains and ease their incorporation into the dense dough structure."
+        },
+        {
+          "q": "What action is performed by dimpling salt into the dough with the fingertips?",
+          "a": "Fingers press deeply into the dough mass to anchor the salt and liquid into the upper layers."
+        },
+        {
+          "q": "What action is performed by pinching the dough repeatedly after adding salt and water?",
+          "a": "The dough is squeezed between fingers to thoroughly blend the salt and water into the interior without tearing."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "In which situation do you use salt incorporation techniques on the dough?",
+          "a": "Use this right after the initial autolyse phase to strengthen gluten and season the loaf evenly."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A baker dumps dry salt directly onto cold dough without extra water and immediately rolls the mass into a tight ball. What is wrong and what is the right version?",
+          "a": "Dry salt will not dissolve properly. The right version is to sprinkle salt, add reserved water, dimple it in, and pinch to distribute."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have a bowl of autolysed dough. You sprinkle measured salt and pour twenty grams of reserved water. What is the immediate next action?",
+          "a": "Dimple the salt and water into the dough using your fingertips to anchor the moisture."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have dimpled salt and water into your autolysed dough. What is the final action to ensure complete integration?",
+          "a": "Pinch the dough repeatedly to distribute the salt evenly throughout the mass before resting."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "What is gluten network formation during stretch and fold sequences?",
+          "a": "The alignment and strengthening of wheat proteins into elastic sheets that trap gas."
+        },
+        {
+          "q": "What action is performed by wetting your hand before touching the dough?",
+          "a": "Water coats the skin to prevent sticky dough from adhering to your fingers."
+        },
+        {
+          "q": "What action is performed by reaching under the edge of the dough?",
+          "a": "Fingers slide beneath the lower surface of the dough mass to grip the outer boundary."
+        },
+        {
+          "q": "What action is performed by pulling the dough edge upward?",
+          "a": "The edge is lifted vertically to stretch the gluten strands without tearing the sheet."
+        },
+        {
+          "q": "What action is performed by folding the stretched dough over the center?",
+          "a": "The lifted edge is draped across the top of the dough mass to build internal tension."
+        },
+        {
+          "q": "What action is performed by rotating the bowl ninety degrees?",
+          "a": "The container is turned to position a fresh un-stretched edge for the next fold cycle."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "In which situation do you execute a stretch and fold sequence?",
+          "a": "Use this during bulk fermentation to build dough strength and redistribute internal temperature."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A baker uses dry unwashed hands to grip sticky dough, pulls it violently until it snaps, and drops it back down without folding. What is wrong and what is the right version?",
+          "a": "Dry hands stick and violent pulling tears gluten. Wet hands, stretch gently upward, and fold over the center."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You begin strengthening your dough by ensuring your hands are wet. What is your immediate next action?",
+          "a": "Reach under the dough edge, pull it upward, fold it over the center, and rotate the bowl."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You have just pulled the dough edge upward. What is the exact next action to complete this single fold movement?",
+          "a": "Fold the stretched edge over the center of the dough mass, then rotate the bowl ninety degrees."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "What are yeast fermentation kinetics during bulk fermentation?",
+          "a": "The rate at which yeast consumes sugars and produces carbon dioxide gas and organic acids."
+        },
+        {
+          "q": "What is volume increase percentage during bulk fermentation?",
+          "a": "The total physical expansion of the dough mass relative to its starting size."
+        },
+        {
+          "q": "What are surface bubbles during bulk fermentation?",
+          "a": "Trapped pockets of carbon dioxide gas visible underneath the top skin of the dough."
+        },
+        {
+          "q": "What is jiggle consistency during bulk fermentation?",
+          "a": "The degree to which the dough mass wobbles and holds shape when the container is shaken."
+        },
+        {
+          "q": "What is the aroma profile during bulk fermentation?",
+          "a": "The balance of pleasant fermented yeast and lactic acid scents rising from the dough."
+        }
+      ],
+      "extraCards": []
+    }
+  ]
+}

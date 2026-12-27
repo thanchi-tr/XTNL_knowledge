@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Practical skills",
+  "family": "BUILD",
+  "executionWhy": "Practical physical technique cannot be learned from facts alone.",
+  "execution": true,
+  "mustDo": [
+    "Mix water, flour, salt, and starter to form a cohesive dough",
+    "Perform stretch and fold cycles to build gluten structure",
+    "Shape the fermented dough into a tight loaf",
+    "Score the loaf surface to control oven expansion",
+    "Bake the loaf in a covered vessel to develop crust and crumb"
+  ],
+  "assumed": [
+    "Use standard wheat flour and active sourdough starter",
+    "Bake using a domestic home oven and a cast iron pot"
+  ],
+  "finishTask": "Bake a single artisan sourdough loaf from scratch",
+  "finishPass": {
+    "countWhat": "baked loaves",
+    "outOf": 3,
+    "needed": 2,
+    "eachWithin": "has an ear, open crumb, and crisp dark crust"
+  },
+  "sizeHours": 30
+}

@@ -1,0 +1,171 @@
+{
+  "covers": [
+    "Open chord transition",
+    "Basic strumming pattern",
+    "Vocal timing",
+    "Dynamic control",
+    "Song arrangement",
+    "Memorization technique",
+    "Stage posture",
+    "Performance stamina",
+    "Acoustic projection"
+  ],
+  "skipped": [
+    "Three basic chords"
+  ],
+  "milestones": [
+    {
+      "name": "Play basic chord transitions and steady strumming",
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Open chord transition",
+          "kind": "METHOD",
+          "items": [
+            "Lift fingers simultaneously",
+            "Hover fingers close to fretboard",
+            "Land all fingertips together",
+            "Maintain equal finger pressure"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Basic strumming pattern",
+          "kind": "METHOD",
+          "items": [
+            "Keep wrist completely loose",
+            "Count four steady beats",
+            "Brush down on numbered beats",
+            "Brush up on upbeat additions",
+            "Dampen strings to stop sound"
+          ],
+          "needs": [
+            {
+              "topic": "Open chord transition",
+              "item": "Maintain equal finger pressure"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Switch between two open chords and strum four steady downbeats using a metronome app, repeating twenty times per session",
+        "check": "The rhythm stays even without any pause between chord changes and every string rings out clearly"
+      },
+      "test": {
+        "task": "Play four alternating open chords with a continuous down strum pattern for two minutes",
+        "pass": {
+          "countWhat": "chords changed on the correct beat",
+          "outOf": 32,
+          "needed": 30,
+          "eachWithin": "at the exact click of the metronome without buzzing strings"
+        }
+      }
+    },
+    {
+      "name": "Coordinate simple vocal timing with rhythmic guitar strumming",
+      "topics": [
+        {
+          "id": "t3",
+          "name": "Vocal timing",
+          "kind": "METHOD",
+          "items": [
+            "Speak lyrics over steady beats",
+            "Align rhyming words with downstrums",
+            "Breathe between chord changes",
+            "Sustain notes across bar lines"
+          ],
+          "needs": [
+            {
+              "topic": "Basic strumming pattern",
+              "item": "Count four steady beats"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Dynamic control",
+          "kind": "TERM",
+          "items": [
+            "Soft picking touch for verses",
+            "Firm strumming force for choruses",
+            "Vocal projection balance",
+            "String muting for quiet breaks"
+          ],
+          "needs": [
+            {
+              "topic": "Vocal timing",
+              "item": "Align rhyming words with downstrums"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Sing a single verse and chorus while maintaining a steady strum using self-recorded audio, repeating ten times",
+        "check": "The guitar volume does not drown out the spoken melody and the strumming speed remains constant"
+      },
+      "test": {
+        "task": "Perform three short song excerpts incorporating both soft verses and loud choruses",
+        "pass": {
+          "countWhat": "excerpts performed with correct volume contrast",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "the verse is noticeably quieter than the chorus without losing tempo"
+        }
+      }
+    },
+    {
+      "name": "Perform ten complete songs with continuous vocals and guitar",
+      "topics": [
+        {
+          "id": "t5",
+          "name": "Song arrangement",
+          "kind": "SET",
+          "items": [
+            "Define intro strum pattern",
+            "Order verse chord sequence",
+            "Plan chorus volume boost",
+            "Create instrumental bridge break",
+            "Design final ending chord"
+          ],
+          "needs": [
+            {
+              "topic": "Dynamic control",
+              "item": "Firm strumming force for choruses"
+            }
+          ]
+        },
+        {
+          "id": "t6",
+          "name": "Performance stamina",
+          "kind": "METHOD",
+          "items": [
+            "Maintain straight posture",
+            "Relax shoulder tension",
+            "Pace breathing between songs",
+            "Rest hands during pauses"
+          ],
+          "needs": [
+            {
+              "topic": "Song arrangement",
+              "item": "Design final ending chord"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Play through three songs back-to-back without stopping, using handwritten chord sheets, repeating five times daily",
+        "check": "Hands do not cramp and transitions flow without hesitation from one song to the next"
+      },
+      "test": {
+        "task": "Perform ten songs with vocals and guitar in one continuous session",
+        "pass": {
+          "countWhat": "songs completed without stopping the rhythm",
+          "outOf": 10,
+          "needed": 10,
+          "eachWithin": "every song finishes with its correct final chord and intelligible vocals throughout"
+        }
+      }
+    }
+  ]
+}

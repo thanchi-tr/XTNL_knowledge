@@ -1,0 +1,23 @@
+{
+  "foundations": [
+    "Cartesian coordinate systems in three dimensions",
+    "Vector arithmetic and magnitudes",
+    "Matrix multiplication rules",
+    "Basic geometric primitives"
+  ],
+  "stages": [
+    {
+      "name": "Calculate vector lengths, dot products, and cross products for movement",
+      "uses": []
+    },
+    {
+      "name": "Write a complete 3D collision resolution and camera projection simulation from scratch",
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Vector lengths, dot products, and cross products"
+        }
+      ]
+    }
+  ]
+}

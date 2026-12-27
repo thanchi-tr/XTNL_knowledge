@@ -1,0 +1,592 @@
+{
+  "covers": [
+    "Form 10-K filing structure",
+    "SEC filing accession numbers",
+    "Asset classification criteria",
+    "Current asset line items",
+    "Non-current asset categories",
+    "Liability recognition rules",
+    "Current liability accounts",
+    "Long-term debt components",
+    "Stockholders equity accounts",
+    "Revenue recognition principles",
+    "Cost of goods sold components",
+    "Operating expense categories",
+    "Non-operating items",
+    "Tax expense calculation",
+    "Per share metrics",
+    "Balance sheet vertical analysis",
+    "Income statement vertical analysis",
+    "Gross margin calculation",
+    "Operating margin computation",
+    "Net profit margin assessment",
+    "Working capital current ratio",
+    "Quick ratio calculation",
+    "Debt to equity ratio",
+    "Interest coverage ratio"
+  ],
+  "skipped": [
+    "Shares and equity ownership basics",
+    "Index fund construction and mechanics"
+  ],
+  "milestones": [
+    {
+      "name": "Navigate SEC filings to extract raw balance sheet tables",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Form 10-K filing structure",
+          "kind": "TERM",
+          "items": [
+            "Part I business overview",
+            "Part II financial statements",
+            "Item 8 financial statements location",
+            "Signatures section"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "SEC filing accession numbers",
+          "kind": "SET",
+          "items": [
+            "Central Index Key identifier",
+            "Commission file number",
+            "Filing date stamp",
+            "Amendment indicator flag"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t3",
+          "name": "Asset classification criteria",
+          "kind": "METHOD",
+          "items": [
+            "Define operating cycle duration",
+            "Identify cash and cash equivalents",
+            "Test current versus non-current threshold",
+            "Evaluate economic benefit probability"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t4",
+          "name": "Current asset line items",
+          "kind": "SET",
+          "items": [
+            "Accounts receivable balance",
+            "Inventory ending value",
+            "Prepaid expenses total",
+            "Marketable securities value",
+            "Restricted cash amount"
+          ],
+          "needs": [
+            {
+              "topic": "Asset classification criteria",
+              "item": "Test current versus non-current threshold"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Non-current asset categories",
+          "kind": "METHOD",
+          "items": [
+            "Locate property plant and equipment net",
+            "Identify goodwill balance",
+            "Sum intangible assets",
+            "Extract long-term investments"
+          ],
+          "needs": [
+            {
+              "topic": "Asset classification criteria",
+              "item": "Test current versus non-current threshold"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Extract raw balance sheet assets from public company filings found online, repeating this extraction 10 times across different reporting periods.",
+        "check": "I can tell my try was right when the extracted asset sub-totals match the reported total assets sum exactly."
+      },
+      "test": {
+        "task": "Extract all asset line items from a designated corporate filing and categorize them correctly into current and non-current buckets.",
+        "pass": {
+          "countWhat": "asset line items extracted and categorized",
+          "outOf": 9,
+          "needed": 9,
+          "eachWithin": "the line item name matches the filing text and the classification matches the balance sheet presentation exactly"
+        }
+      }
+    },
+    {
+      "name": "Extract all liability and equity items from financial filings",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Liability recognition rules",
+          "kind": "METHOD",
+          "items": [
+            "Identify present obligation criteria",
+            "Determine past event occurrence",
+            "Test outflow probability of resources",
+            "Estimate settlement amount"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t7",
+          "name": "Current liability accounts",
+          "kind": "SET",
+          "items": [
+            "Accounts payable balance",
+            "Accrued expenses total",
+            "Short-term debt portion",
+            "Deferred revenue amount",
+            "Income taxes payable"
+          ],
+          "needs": [
+            {
+              "topic": "Liability recognition rules",
+              "item": "Test outflow probability of resources"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Long-term debt components",
+          "kind": "METHOD",
+          "items": [
+            "Extract senior notes principal",
+            "Locate mortgage liabilities",
+            "Identify capital lease obligations",
+            "Sum total long-term debt"
+          ],
+          "needs": [
+            {
+              "topic": "Liability recognition rules",
+              "item": "Estimate settlement amount"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Stockholders equity accounts",
+          "kind": "SET",
+          "items": [
+            "Common stock par value",
+            "Additional paid-in capital",
+            "Retained earnings balance",
+            "Treasury stock contra account",
+            "Accumulated other comprehensive income"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t10",
+          "name": "Balance sheet vertical analysis",
+          "kind": "METHOD",
+          "items": [
+            "Select total assets as base denominator",
+            "Divide each asset item by base denominator",
+            "Divide each liability item by base denominator",
+            "Divide each equity item by base denominator"
+          ],
+          "needs": [
+            {
+              "topic": "Current liability accounts",
+              "item": "Accounts payable balance"
+            },
+            {
+              "topic": "Stockholders equity accounts",
+              "item": "Retained earnings balance"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Calculate the vertical percentage for every liability and equity item from self-sourced filings, repeating the calculation 10 times.",
+        "check": "I can tell my try was right when the sum of vertical percentages for liabilities and equity equals one hundred percent."
+      },
+      "test": {
+        "task": "Extract liabilities and equity from a filing and compute their vertical analysis percentages.",
+        "pass": {
+          "countWhat": "vertical analysis percentages computed",
+          "outOf": 10,
+          "needed": 10,
+          "eachWithin": "calculated percentage is within 0.1 percentage points of the mathematical result"
+        }
+      }
+    },
+    {
+      "name": "Isolate revenue and direct cost categories from income statements",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Revenue recognition principles",
+          "kind": "METHOD",
+          "items": [
+            "Identify contract with customer",
+            "Identify performance obligations",
+            "Determine transaction price",
+            "Allocate price to obligations",
+            "Recognize revenue upon transfer"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t12",
+          "name": "Cost of goods sold components",
+          "kind": "SET",
+          "items": [
+            "Direct material costs",
+            "Direct labor expenses",
+            "Manufacturing overhead allocation",
+            "Freight and shipping costs",
+            "Inventory write-down charges"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t13",
+          "name": "Gross margin calculation",
+          "kind": "METHOD",
+          "items": [
+            "Locate total net revenue",
+            "Locate cost of goods sold",
+            "Subtract cost of goods sold from net revenue",
+            "Divide gross profit by net revenue"
+          ],
+          "needs": [
+            {
+              "topic": "Revenue recognition principles",
+              "item": "Recognize revenue upon transfer"
+            },
+            {
+              "topic": "Cost of goods sold components",
+              "item": "Direct material costs"
+            }
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Operating expense categories",
+          "kind": "SET",
+          "items": [
+            "Research and development expense",
+            "Selling general and administrative expense",
+            "Depreciation and amortization expense",
+            "Restructuring charges",
+            "Impairment of long-lived assets"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t15",
+          "name": "Income statement vertical analysis",
+          "kind": "METHOD",
+          "items": [
+            "Select total net revenue as base denominator",
+            "Divide cost of goods sold by base",
+            "Divide each operating expense by base",
+            "Divide operating income by base"
+          ],
+          "needs": [
+            {
+              "topic": "Gross margin calculation",
+              "item": "Locate total net revenue"
+            },
+            {
+              "topic": "Operating expense categories",
+              "item": "Research and development expense"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute gross margin and operating expense percentages from self-sourced income statements, repeating the task 10 times.",
+        "check": "I can tell my try was right when the operating expenses plus operating income plus cost of goods sold sum to total revenue."
+      },
+      "test": {
+        "task": "Analyze an income statement by extracting revenues, cost of goods sold, and operating expenses, then compute gross and operating margins.",
+        "pass": {
+          "countWhat": "margin and expense ratios computed",
+          "outOf": 8,
+          "needed": 8,
+          "eachWithin": "computed ratio is within 0.5 percent of the verified filing numbers"
+        }
+      }
+    },
+    {
+      "name": "Deconstruct operating income down to net earnings per share",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Non-operating items",
+          "kind": "SET",
+          "items": [
+            "Interest income earned",
+            "Interest expense incurred",
+            "Gain on sale of assets",
+            "Foreign exchange translation loss",
+            "Investment income dividends"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t17",
+          "name": "Tax expense calculation",
+          "kind": "METHOD",
+          "items": [
+            "Extract income before taxes",
+            "Locate statutory tax rate",
+            "Identify permanent tax differences",
+            "Extract deferred tax provision",
+            "Sum total income tax expense"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t18",
+          "name": "Net profit margin assessment",
+          "kind": "METHOD",
+          "items": [
+            "Locate net income bottom line",
+            "Divide net income by total net revenue",
+            "Compare profit margin to gross margin",
+            "Identify margin compression drivers"
+          ],
+          "needs": [
+            {
+              "topic": "Tax expense calculation",
+              "item": "Sum total income tax expense"
+            }
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Per share metrics",
+          "kind": "METHOD",
+          "items": [
+            "Extract basic weighted average shares",
+            "Calculate basic earnings per share",
+            "Extract diluted share count adjustments",
+            "Calculate diluted earnings per share"
+          ],
+          "needs": [
+            {
+              "topic": "Net profit margin assessment",
+              "item": "Locate net income bottom line"
+            }
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Operating margin computation",
+          "kind": "METHOD",
+          "items": [
+            "Subtract operating expenses from gross profit",
+            "Divide operating income by net revenue",
+            "Isolate core business profitability from non-operating noise"
+          ],
+          "needs": [
+            {
+              "topic": "Non-operating items",
+              "item": "Interest expense incurred"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute basic and diluted earnings per share from self-sourced income statements, repeating the calculation 10 times.",
+        "check": "I can tell my try was right when net income divided by shares equals the stated basic earnings per share within rounding limits."
+      },
+      "test": {
+        "task": "Extract non-operating items, tax expenses, net income, and share counts from an income statement, then calculate net profit margin and diluted earnings per share.",
+        "pass": {
+          "countWhat": "metrics and margins calculated",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "calculated metric is within 1 percent of the reported filing figure"
+        }
+      }
+    },
+    {
+      "name": "Calculate short-term liquidity and leverage solvency ratios",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Working capital current ratio",
+          "kind": "METHOD",
+          "items": [
+            "Sum total current assets",
+            "Sum total current liabilities",
+            "Divide current assets by current liabilities",
+            "Evaluate solvency safety threshold"
+          ],
+          "needs": [
+            {
+              "topic": "Current liability accounts",
+              "item": "Accounts payable balance"
+            }
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Quick ratio calculation",
+          "kind": "METHOD",
+          "items": [
+            "Extract cash and marketable securities",
+            "Extract accounts receivable",
+            "Sum liquid assets excluding inventory",
+            "Divide liquid assets by current liabilities"
+          ],
+          "needs": [
+            {
+              "topic": "Working capital current ratio",
+              "item": "Sum total current liabilities"
+            }
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Debt to equity ratio",
+          "kind": "METHOD",
+          "items": [
+            "Sum short-term and long-term debt",
+            "Locate total stockholders equity",
+            "Divide total debt by total equity",
+            "Assess financial leverage risk"
+          ],
+          "needs": [
+            {
+              "topic": "Long-term debt components",
+              "item": "Sum total long-term debt"
+            },
+            {
+              "topic": "Stockholders equity accounts",
+              "item": "Retained earnings balance"
+            }
+          ]
+        },
+        {
+          "id": "t24",
+          "name": "Interest coverage ratio",
+          "kind": "METHOD",
+          "items": [
+            "Locate earnings before interest and taxes",
+            "Locate total interest expense",
+            "Divide EBIT by interest expense",
+            "Determine debt servicing capacity"
+          ],
+          "needs": [
+            {
+              "topic": "Non-operating items",
+              "item": "Interest expense incurred"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute current ratio, quick ratio, debt to equity, and interest coverage ratios using self-sourced balance sheets and income statements, repeating 10 times.",
+        "check": "I can tell my try was right when each ratio formula uses the correct numerator and denominator items from the financial statements without line item omission."
+      },
+      "test": {
+        "task": "Extract liquidity and solvency inputs from corporate filings and compute the four primary financial ratios.",
+        "pass": {
+          "countWhat": "financial ratios computed",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "computed ratio value is within 2 percent of the verified manual calculation"
+        }
+      }
+    },
+    {
+      "name": "Produce a complete long-short equity balance sheet and income statement deconstruction report",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t25",
+          "name": "Balance sheet deconstruction summary",
+          "kind": "METHOD",
+          "items": [
+            "Extract all asset sub-totals",
+            "Extract all liability sub-totals",
+            "Extract total equity",
+            "Verify accounting equation balance"
+          ],
+          "needs": [
+            {
+              "topic": "Working capital current ratio",
+              "item": "Sum total current assets"
+            },
+            {
+              "topic": "Debt to equity ratio",
+              "item": "Assess financial leverage risk"
+            }
+          ]
+        },
+        {
+          "id": "t26",
+          "name": "Income statement deconstruction summary",
+          "kind": "METHOD",
+          "items": [
+            "Extract net revenue and cost of goods sold",
+            "Extract operating and non-operating expenses",
+            "Extract tax expense and net income",
+            "Verify bottom line profit consistency"
+          ],
+          "needs": [
+            {
+              "topic": "Gross margin calculation",
+              "item": "Subtract cost of goods sold from net revenue"
+            },
+            {
+              "topic": "Operating margin computation",
+              "item": "Isolate core business profitability from non-operating noise"
+            }
+          ]
+        },
+        {
+          "id": "t27",
+          "name": "Long-short equity profile synthesis",
+          "kind": "METHOD",
+          "items": [
+            "Compare asset quality across filings",
+            "Evaluate margin stability trends",
+            "Assess solvency and leverage risks",
+            "Formulate investment thesis support decision"
+          ],
+          "needs": [
+            {
+              "topic": "Balance sheet deconstruction summary",
+              "item": "Verify accounting equation balance"
+            },
+            {
+              "topic": "Income statement deconstruction summary",
+              "item": "Verify bottom line profit consistency"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Deconstruct a full set of financial statements from a real public company filing, repeating the complete analysis workflow 5 times on different companies.",
+        "check": "I can tell my try was right when the balance sheet assets equal liabilities plus equity and all calculated margins reconcile with reported figures."
+      },
+      "test": {
+        "task": "Deconstruct a complete corporate balance sheet and income statement from a real public filing and produce a written investment profile decision.",
+        "pass": {
+          "countWhat": "statement components deconstructed and decision formulated",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "each extracted figure matches the filing and the final thesis decision is supported by the calculated margins and ratios"
+        }
+      }
+    }
+  ]
+}

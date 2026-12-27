@@ -1,0 +1,699 @@
+{
+  "skipped": [
+    "High school algebra"
+  ],
+  "milestones": [
+    {
+      "name": "Map 3D positions with basic trigonometric and vector arithmetic",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "rad-conv",
+          "name": "Radian measure conversion",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Radian definition",
+              "fact": "Arc length along circle radius equals the subtended angle in radians."
+            },
+            {
+              "name": "Degrees to radians formula",
+              "fact": "Multiply degree measure by pi and divide product by 180."
+            },
+            {
+              "name": "Radians to degrees formula",
+              "fact": "Multiply radian measure by 180 and divide product by pi."
+            },
+            {
+              "name": "Full circle value",
+              "fact": "A full revolution measures exactly two times pi radians."
+            },
+            {
+              "name": "Degree scale mismatch fault",
+              "fact": "Supplying degrees to trigonometric code expecting radians distorts wave period."
+            }
+          ]
+        },
+        {
+          "id": "trig-sin-cos",
+          "name": "Trigonometric sine and cosine",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Unit circle definition",
+              "fact": "Cosine gives circle point horizontal coordinate and sine gives vertical."
+            },
+            {
+              "name": "Pythagorean trigonometric identity",
+              "fact": "Squared cosine plus squared sine of identical angle equals one."
+            },
+            {
+              "name": "Trigonometric period",
+              "fact": "Values repeat every interval of two times pi radians."
+            },
+            {
+              "name": "Odd-even symmetry",
+              "fact": "Cosine of negative angle matches positive while sine flips sign."
+            }
+          ]
+        },
+        {
+          "id": "cartesian-sys",
+          "name": "Right-handed Cartesian coordinates",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Coordinate axes definition",
+              "fact": "Three mutually perpendicular lines intersect at origin coordinate zero zero zero."
+            },
+            {
+              "name": "Right-hand rule",
+              "fact": "Thumb points positive X, index points positive Y, middle points positive Z."
+            },
+            {
+              "name": "Cartesian coordinates",
+              "fact": "Signed perpendicular distances from orthogonal reference planes express spatial point."
+            }
+          ]
+        },
+        {
+          "id": "basis-vec",
+          "name": "Basis vectors",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "X basis vector",
+              "fact": "Directed line segment with components one, zero, zero."
+            },
+            {
+              "name": "Y basis vector",
+              "fact": "Directed line segment with components zero, one, zero."
+            },
+            {
+              "name": "Z basis vector",
+              "fact": "Directed line segment with components zero, zero, one."
+            },
+            {
+              "name": "Linear combination rule",
+              "fact": "Any vector equals scalar sum of weighted standard basis vectors."
+            },
+            {
+              "name": "Linear independence",
+              "fact": "Zero vector results only when all basis scalar weights are zero."
+            },
+            {
+              "name": "Orthogonality",
+              "fact": "Each standard basis vector lies perpendicular to other two basis vectors."
+            },
+            {
+              "name": "Standard basis",
+              "fact": "Minimal spanning set generating all coordinates in three-dimensional space."
+            },
+            {
+              "name": "Orthonormal basis set",
+              "fact": "Set of basis vectors having unit length and mutual perpendicularity."
+            }
+          ]
+        },
+        {
+          "id": "vec-add-sub",
+          "name": "Vector addition and subtraction",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Component-wise addition",
+              "fact": "Sum corresponding X, Y, and Z values into new vector."
+            },
+            {
+              "name": "Component-wise subtraction",
+              "fact": "Subtract subtrahend X, Y, and Z values from minuend."
+            },
+            {
+              "name": "Geometric displacement meaning",
+              "fact": "Vector subtraction yields displacement vector directed from subtrahend to minuend."
+            },
+            {
+              "name": "Parallelogram law",
+              "fact": "Sum corresponds to diagonal of parallelogram spanned by two input vectors."
+            },
+            {
+              "name": "Reversed direction fault",
+              "fact": "Subtracting head from tail reverses the intended spatial direction."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Write a program that takes pairs of three-dimensional point coordinates and angle inputs, converts angles to radians, evaluates their sine and cosine, and calculates component-wise point offsets for 10 distinct coordinate sets.",
+        "check": "Summing displacement vectors in reverse order produces zero, and calculated cosine and sine satisfy the Pythagorean identity within 0.001."
+      },
+      "test": {
+        "task": "Compute 6 vector additions, subtractions, and coordinate offsets using self-generated right-handed coordinate points and angle-driven displacements.",
+        "pass": {
+          "countWhat": "Calculated vector coordinate offsets",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "Calculated coordinates match analytical sum or difference to within 0.0001"
+        }
+      }
+    },
+    {
+      "name": "Calculate directional magnitudes, unit vectors, and vector projections",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "scal-mult",
+          "name": "Scalar multiplication",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Component scaling calculation",
+              "fact": "Multiply every individual coordinate component by real scalar value."
+            },
+            {
+              "name": "Direction inversion condition",
+              "fact": "Multiplying vector by negative scalar value points vector in reverse."
+            },
+            {
+              "name": "Zero magnitude result",
+              "fact": "Multiplying any vector by scalar zero results in zero vector."
+            },
+            {
+              "name": "Distributive property",
+              "fact": "Scalar times vector sum equals sum of scalar multiples."
+            },
+            {
+              "name": "Magnitude scaling fault",
+              "fact": "Omitting a coordinate from scaling changes vector direction."
+            }
+          ]
+        },
+        {
+          "id": "euc-norm",
+          "name": "Euclidean norm",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Square root",
+              "fact": "Find non-negative real value whose square equals given sum."
+            },
+            {
+              "name": "Sum of squared components",
+              "fact": "Sum squares of individual X, Y, and Z vector coordinates."
+            },
+            {
+              "name": "Length computation step",
+              "fact": "Calculate principal square root of sum of squared coordinates."
+            },
+            {
+              "name": "Triangle inequality condition",
+              "fact": "Norm of sum is bounded above by sum of individual norms."
+            },
+            {
+              "name": "Zero norm outcome",
+              "fact": "Only vector containing all zero coordinates produces zero norm."
+            }
+          ]
+        },
+        {
+          "id": "unit-vec",
+          "name": "Unit vectors",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Vector normalization step",
+              "fact": "Divide vector coordinate components by calculated Euclidean norm."
+            },
+            {
+              "name": "Unit magnitude check",
+              "fact": "Normalized vector length evaluates exactly to scalar one."
+            },
+            {
+              "name": "Division by zero fault",
+              "fact": "Attempting to normalize zero vector causes mathematical divide-by-zero error."
+            },
+            {
+              "name": "Direction preservation",
+              "fact": "Normalized vector points along original vector direction."
+            }
+          ]
+        },
+        {
+          "id": "vec-dot",
+          "name": "Vector dot product",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Algebraic dot calculation",
+              "fact": "Sum products of matching coordinate components across two vectors."
+            },
+            {
+              "name": "Geometric cosine formula",
+              "fact": "Product of vector lengths multiplied by cosine of included angle."
+            },
+            {
+              "name": "Dot product of zero",
+              "fact": "Non-zero vectors producing dot product zero are perpendicular."
+            },
+            {
+              "name": "Sign interpretation",
+              "fact": "Positive indicates acute angle and negative indicates obtuse angle."
+            },
+            {
+              "name": "Self dot product property",
+              "fact": "Dot product of vector with itself equals squared Euclidean norm."
+            }
+          ]
+        },
+        {
+          "id": "vec-proj",
+          "name": "Vector projection",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Scalar projection calculation",
+              "fact": "Divide dot product of vectors by Euclidean norm of target."
+            },
+            {
+              "name": "Vector projection formula",
+              "fact": "Multiply scalar projection by target unit vector."
+            },
+            {
+              "name": "Orthogonal rejection calculation",
+              "fact": "Subtract vector projection from original vector to isolate perpendicular part."
+            },
+            {
+              "name": "Orthogonality check",
+              "fact": "Dot product of rejection with target vector equals zero."
+            },
+            {
+              "name": "Non-unit basis fault",
+              "fact": "Omitting target norm division scales projection by target length."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Construct a module that calculates magnitudes, unit normal vectors, dot products, and orthogonal projections for 10 arbitrary vector pairs.",
+        "check": "Normalized vectors compute length 1.0 within 0.0001, and projections added to rejections reconstruct original vectors."
+      },
+      "test": {
+        "task": "Execute 6 distinct unit normalization and vector projection operations across varied 3D test vectors.",
+        "pass": {
+          "countWhat": "Calculated projections and normalized vectors",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "Vector components match projected formula within 0.0001"
+        }
+      }
+    },
+    {
+      "name": "Compute orthogonal vectors and compose basic matrix operations",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "det-2x2",
+          "name": "Determinants of 2x2 matrices",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Main diagonal product",
+              "fact": "Multiply top-left element by bottom-right element."
+            },
+            {
+              "name": "Anti-diagonal product",
+              "fact": "Multiply top-right element by bottom-left element."
+            },
+            {
+              "name": "Determinant calculation",
+              "fact": "Subtract anti-diagonal product from main diagonal product."
+            },
+            {
+              "name": "Signed area meaning",
+              "fact": "Value represents signed area of parallelogram formed by column vectors."
+            },
+            {
+              "name": "Collinear zero result",
+              "fact": "Determinant evaluates to zero when row vectors are linearly dependent."
+            }
+          ]
+        },
+        {
+          "id": "vec-cross",
+          "name": "Vector cross product",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Cross product component calculation",
+              "fact": "Compute cyclic 2x2 minor determinants across input coordinate components."
+            },
+            {
+              "name": "Anti-commutativity rule",
+              "fact": "Swapping input vector order negates resulting vector direction."
+            },
+            {
+              "name": "Perpendicularity outcome",
+              "fact": "Cross product result lies perpendicular to both original vectors."
+            },
+            {
+              "name": "Parallel vector zero result",
+              "fact": "Parallel or anti-parallel input vectors produce zero vector."
+            },
+            {
+              "name": "Coordinate index swap fault",
+              "fact": "Transposing coordinate indices flips output direction opposite to right-hand rule."
+            }
+          ]
+        },
+        {
+          "id": "mat-rep",
+          "name": "Matrix representation",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Row and column dimensions",
+              "fact": "Rectangular grid structured with M rows and N columns."
+            },
+            {
+              "name": "Memory layout",
+              "fact": "Contiguous array order configured as row-major or column-major sequence."
+            },
+            {
+              "name": "Element indexing convention",
+              "fact": "Element position referenced by row index followed by column index."
+            },
+            {
+              "name": "Column vector convention",
+              "fact": "Spatial vectors represented as single-column matrices multiplied on right."
+            }
+          ]
+        },
+        {
+          "id": "ident-mat",
+          "name": "Identity matrix",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Diagonal element values",
+              "fact": "Main diagonal entries from top-left to bottom-right equal one."
+            },
+            {
+              "name": "Off-diagonal element values",
+              "fact": "All entries outside main diagonal equal zero."
+            },
+            {
+              "name": "Identity matrix",
+              "fact": "Square matrix yielding unchanged original when multiplied by any matrix."
+            },
+            {
+              "name": "Neutral operator behavior",
+              "fact": "Acts as identity element under matrix multiplication for compatible dimensions."
+            }
+          ]
+        },
+        {
+          "id": "mat-mult",
+          "name": "Matrix multiplication",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Inner dimension matching check",
+              "fact": "Column count of left matrix must equal row count of right."
+            },
+            {
+              "name": "Row-column dot product",
+              "fact": "Multiply left matrix row elements by right matrix column elements."
+            },
+            {
+              "name": "Accumulation into target cell",
+              "fact": "Sum scalar products into entry at corresponding row and column."
+            },
+            {
+              "name": "Non-commutative property",
+              "fact": "Product A times B generally differs from product B times A."
+            },
+            {
+              "name": "Dimension mismatch fault",
+              "fact": "Multiplying matrices with incompatible inner dimensions yields runtime or algorithmic failure."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Implement code computing 3D cross products via 2x2 determinants and perform general matrix-matrix multiplications across varied square matrices 10 times.",
+        "check": "Cross product vectors have dot products of 0.0 with both parents, and multiplying by identity returns the unaltered matrix."
+      },
+      "test": {
+        "task": "Evaluate 6 cross products and matrix multiplication operations on arbitrary 3D vectors and 3x3 matrices.",
+        "pass": {
+          "countWhat": "Calculated vector and matrix products",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "Outputs match hand-checked algebraic values within 0.0001"
+        }
+      }
+    },
+    {
+      "name": "Construct affine transformation matrices for translation, scaling, and rotation",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "homo-coords",
+          "name": "Homogeneous coordinates",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Homogeneous coordinates",
+              "fact": "Four-element vector representation adding fourth component W to 3D Cartesian coordinates."
+            },
+            {
+              "name": "Affine transformations",
+              "fact": "Geometric operations preserving collinearity and parallel line ratios."
+            },
+            {
+              "name": "Point representation",
+              "fact": "Spatial point encoded with fourth coordinate W equal to one."
+            },
+            {
+              "name": "Direction vector representation",
+              "fact": "Displacement vector encoded with fourth coordinate W equal to zero."
+            }
+          ]
+        },
+        {
+          "id": "trans-mat",
+          "name": "Translation matrix",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Matrix representation",
+              "fact": "Identity matrix populated with offset scalars in fourth column."
+            },
+            {
+              "name": "Translation matrix",
+              "fact": "Affine matrix displacing point positions by fixed coordinate offsets."
+            },
+            {
+              "name": "Vector invariance check",
+              "fact": "Direction vector multiplied by translation matrix remains unchanged."
+            },
+            {
+              "name": "Point offset calculation",
+              "fact": "Translates point components by adding fourth column offset values."
+            },
+            {
+              "name": "Point-vector mixup fault",
+              "fact": "Translating direction vector with W equal to one applies unintended displacement."
+            }
+          ]
+        },
+        {
+          "id": "scale-mat",
+          "name": "Scaling matrix",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Scaling matrix",
+              "fact": "Diagonal matrix holding independent scaling factors for X, Y, and Z axes."
+            },
+            {
+              "name": "Diagonal assignment step",
+              "fact": "Place scale factors into positions row one col one through row three col three."
+            },
+            {
+              "name": "Uniform scaling case",
+              "fact": "Identical scale factors preserve shape proportions while altering size."
+            },
+            {
+              "name": "Non-uniform scaling case",
+              "fact": "Varying scale factors stretch or squish geometry along specific axes."
+            },
+            {
+              "name": "Zero scale factor fault",
+              "fact": "Supplying zero scale factor collapses geometric dimension into flat plane."
+            }
+          ]
+        },
+        {
+          "id": "rot-mat-axis",
+          "name": "Rotation matrix around coordinate axes",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Axis selection step",
+              "fact": "Choose coordinate axis X, Y, or Z to hold fixed."
+            },
+            {
+              "name": "Trigonometric evaluation step",
+              "fact": "Compute sine and cosine of input rotation angle in radians."
+            },
+            {
+              "name": "Axis matrix assignment",
+              "fact": "Fill active plane entries with sine and cosine leaving fixed axis unit."
+            },
+            {
+              "name": "Rigid body length preservation",
+              "fact": "Vector lengths and relative angles remain invariant under pure rotation."
+            },
+            {
+              "name": "Row-column transposed angle fault",
+              "fact": "Swapping off-diagonal sine positions negates rotation angle direction."
+            }
+          ]
+        },
+        {
+          "id": "mat-mult-order",
+          "name": "Matrix multiplication order",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Matrix multiplication order",
+              "fact": "Successive transformations apply from rightmost matrix to leftmost in column notation."
+            },
+            {
+              "name": "Matrix composition",
+              "fact": "Combining multiple transformation matrices into single composite 4x4 matrix."
+            },
+            {
+              "name": "Order sensitivity rule",
+              "fact": "Translating then rotating produces different final position than rotating then translating."
+            },
+            {
+              "name": "Local versus global application",
+              "fact": "Premultiplying alters global orientation while postmultiplying alters local coordinates."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Construct translation, scaling, and axis-aligned rotation 4x4 matrices from scalar inputs, multiplying them into compound matrices and applying them to test vertices 10 times.",
+        "check": "Points transformed by translation shift by offset vector while vectors with W of zero ignore translation."
+      },
+      "test": {
+        "task": "Construct and multiply 6 compound affine 4x4 matrices combining scale, coordinate axis rotation, and translation, verifying output vertices.",
+        "pass": {
+          "countWhat": "Calculated 4D transformed vertex coordinates",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "Coordinates match expected analytical transformation within 0.0001"
+        }
+      }
+    },
+    {
+      "name": "Build full 3D transformation pipelines with coordinate changes and inversions",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "coord-spaces",
+          "name": "Coordinate spaces",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Coordinate spaces",
+              "fact": "Frames of reference establishing position and orientation relative to specific origins."
+            },
+            {
+              "name": "Model space",
+              "fact": "Local coordinate system centered at mesh object center of definition."
+            },
+            {
+              "name": "World space",
+              "fact": "Global coordinate frame common to all active objects in scene."
+            },
+            {
+              "name": "Model-to-world transform",
+              "fact": "Transformation matrix positioning and orienting local mesh into world coordinates."
+            }
+          ]
+        },
+        {
+          "id": "mat-transp",
+          "name": "Matrix transpose",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Matrix transpose",
+              "fact": "Matrix operation reflecting entries across main diagonal by swapping rows with columns."
+            },
+            {
+              "name": "Index swapping step",
+              "fact": "Element at row I and column J moves to row J and column I."
+            },
+            {
+              "name": "Rotation transpose property",
+              "fact": "Transpose of orthogonal rotation matrix equals its mathematical inverse."
+            },
+            {
+              "name": "Product transpose identity",
+              "fact": "Transpose of product AB equals transpose of B multiplied by transpose of A."
+            },
+            {
+              "name": "Asymmetric diagonal fault",
+              "fact": "Failing to swap off-diagonal elements in both directions corrupts transpose."
+            }
+          ]
+        },
+        {
+          "id": "aff-mat-inv",
+          "name": "Affine matrix inversion",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Matrix determinant",
+              "fact": "Scalar value representing geometric volume scaling factor of linear transform."
+            },
+            {
+              "name": "Affine matrix inversion",
+              "fact": "Reversing affine transformation by inverting linear block and negating rotated translation."
+            },
+            {
+              "name": "Linear block inverse step",
+              "fact": "Invert upper-left 3x3 rotational and scale components independently."
+            },
+            {
+              "name": "Inverse translation calculation",
+              "fact": "Multiply inverted 3x3 block by negated original translation vector."
+            },
+            {
+              "name": "Singular matrix fault",
+              "fact": "Attempting to invert matrix with zero determinant fails due to non-invertibility."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Build a pipeline converting mesh vertices from model space to world space using scale, rotation, and translation, then invert the matrix to transform world points back to model space across 10 distinct configurations.",
+        "check": "Multiplying the composite affine matrix by its calculated inverse yields the 4x4 identity matrix within 0.0001 precision."
+      },
+      "test": {
+        "task": "Execute full model-to-world transformation and affine matrix inversion pipelines across 6 complete geometric test sets.",
+        "pass": {
+          "countWhat": "Round-trip inverted vertex position vectors",
+          "outOf": 6,
+          "needed": 6,
+          "eachWithin": "Round-trip vertex matches original coordinates within 0.0001"
+        }
+      }
+    }
+  ]
+}

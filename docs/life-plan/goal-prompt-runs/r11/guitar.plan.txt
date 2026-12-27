@@ -1,0 +1,97 @@
+GOAL play and sing 10 songs on acoustic guitar for friends
+LEVEL I own a guitar and know three chords
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Arts and music",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Playing and singing together requires physical practice and muscle memory.",
+ "mustDo": [
+  "Learn essential open chords and strumming patterns",
+  "Practice smooth chord transitions at a steady tempo",
+  "Memorize lyrics and vocal melodies for ten songs",
+  "Coordinate guitar playing and singing simultaneously",
+  "Perform the full set of ten songs for an audience"
+ ],
+ "assumed": [
+  "Standard tuning for the acoustic guitar",
+  "Simple folk and pop songs appropriate for beginners",
+  "The three known chords are G, C, and D"
+ ],
+ "finishTask": "Perform the set of ten songs while playing and singing live.",
+ "finishPass": "10 of 10 songs performed; played with steady rhythm and sung in tune without stopping",
+ "sizeHours": 45
+}
+TIME {"weeks":12,"verdict":"FITS","hoursNeeded":null}
+STAGES (1)
+S1 [45 h] play and sing 10 songs on acoustic guitar for friends | uses none
+
+OUTLINE of stage 1's topics: Song selection / Guitar anatomy / Open chords / Strumming patterns / Metronome usage / Chord transitions / Lyric memorization / Vocal pitch accuracy / Breath support / Guitar accompaniment / Vocal performance / Simultaneous performance / Live performance execution
+
+STAGE 1 budget {"milestones":3,"hours":15,"practice":9,"topics":5,"methods":2} skipped 
+
+M1 [15 h, 25 cards] Select songs and master open chords and strumming | builds on nothing
+  T1 Song selection (SET, 1 h, 2 cards): Folk songs = Simple melodies requiring basic open chords / Pop songs = Contemporary tunes with repetitive chord progressions | needs none
+  T2 Guitar anatomy (TERM, 1 h, 4 cards): Headstock = Houses the tuning pegs at the top / Fretboard = Wooden strip marked with metal frets for finger placement / Soundhole = Circular opening projecting acoustic string vibrations | needs none
+  T3 Open chords (SET, 1 h, 3 cards): E minor = Placing two fingers on the second frets of fifth and fourth strings / A minor = Positioning fingers across second and first frets on inner strings / D major = Triad shape formed on the top three frets | needs none
+  T4 Strumming patterns (METHOD, 1.5 h, 8 cards): Downstroke motion = Sweeping the pick across all strings from top to bottom / Upstroke motion = Lifting the pick across strings from bottom to top / Rhythmic flow = Even spacing between down and up movements produces consistent pulses / Stiff wrist = Locks the motion and creates an uneven mechanical sound | needs none
+  T5 Metronome usage (METHOD, 1.5 h, 8 cards): Beat counting = Counting beats aloud helps align strumming with the metronome click. / Tempo setting = Adjusting clicks per minute to a slow baseline pace / Click alignment = Striking the string precisely on the auditory click / Drifting tempo = Slowing down or speeding up indicates loss of internal pulse | needs none
+  PRACTICE 9 h: Practice strumming open chords along with a metronome for ten minutes daily using self-generated downstrokes CHECK: Listen for steady timing matching every click without any pauses
+  TEST: Perform open chords using strumming patterns for the first three selected songs PASS: 3 of 3 songs played; played with steady rhythm and without stopping
+
+M2 [15 h, 31 cards] Execute smooth chord transitions and memorize vocal parts | builds on T3 Open chords
+  T6 Chord transitions (METHOD, 1.5 h, 7 cards): Finger pivoting = Keeping one shared finger planted while moving others / Air changing = Shifting hand shape mid-strum to land cleanly on the next beat / Delayed landing = Missing the beat boundary creates a noticeable gap in sound | needs T3 E minor
+  T7 Lyric memorization (SET, 1 h, 2 cards): Verse lines = Narrative sections establishing the song story / Chorus hooks = Repeated central phrases carrying the main theme | needs none
+  T8 Vocal pitch accuracy (METHOD, 1.5 h, 7 cards): Note matching = Singing a sustained vowel to match a reference pitch / Interval stepping = Moving smoothly from one scale degree to the next / Sharp intonation = Singing slightly above the target frequency makes the voice sound strained | needs none
+  T9 Breath support (METHOD, 1 h, 8 cards): Posture alignment = Upright posture is required for proper diaphragmatic expansion. / Diaphragmatic expansion = Pushing the abdomen outward while inhaling deeply / Controlled exhaling = Releasing air gradually through steady vocalization / Chest tension = Shallow breathing causes voice cracking and early fatigue | needs none
+  T10 Guitar accompaniment (METHOD, 1 h, 7 cards): Dynamic control = Adjusting strumming force to match vocal volume levels / Bass emphasis = Plucking the lowest root string on the primary beat / Overpowering chords = Playing too loudly drowns out the sung melody line | needs T6 Air changing
+  PRACTICE 9 h: Practice transitioning between chord pairs while singing memorized lyrics using proper breath support for ten minutes daily CHECK: Verify that chord changes happen on time and voice stays in tune
+  TEST: Perform chord transitions and sing memorized lyrics for the next four songs in the set PASS: 4 of 4 songs performed; smooth chord transitions and sung in tune without stopping
+
+M3 [15 h, 21 cards] Coordinate simultaneous performance and execute live set | builds on T8 Vocal pitch accuracy, T10 Guitar accompaniment, T1 Song selection
+  T11 Vocal performance (METHOD, 2 h, 7 cards): Phrasing delivery = Grouping words into natural expressive musical sentences / Tone rounding = Shaping vowels inside the mouth for a warm sound / Nasality = Trapping sound in the nasal cavity produces a thin harsh tone | needs T8 Note matching
+  T12 Simultaneous performance (METHOD, 2 h, 7 cards): Limb independence = Strumming a steady rhythm while changing vocal pitch independently / Pulse locking = Aligning lyric delivery exact on guitar strumming downbeats / Rhythm collapse = Stopping the guitar hand when concentrating on complex lyrics | needs T10 Dynamic control
+  T13 Live performance execution (METHOD, 2 h, 7 cards): Set pacing = Managing brief pauses between consecutive songs smoothly / Stage composure = Maintaining steady posture and breathing during a full run / Rushing tempo = Accelerating speed through nervousness ruins the song rhythm | needs T1 Folk songs
+  PRACTICE 9 h: Perform the final three songs while coordinating guitar playing and singing simultaneously using self-directed pacing CHECK: Ensure guitar and vocals remain locked together without rhythm breaks
+  TEST: Perform the full set of ten songs while playing and singing live for an audience PASS: 10 of 10 songs performed; played with steady rhythm and sung in tune without stopping
+
+CARD SPREAD 1.48
+
+CARDS for M2 (31 of 31 planned)
+  1. T6 FACT [Finger pivoting] Q: Shifting between two chords that share a common fretted note requires keeping what anchor point in place? A: Keep the shared finger planted while moving the other fingers.
+  2. T6 FACT [Air changing] Q: When changing chords with no shared finger, what hand movement keeps the rhythm steady? A: Shift the hand shape mid-strum to land cleanly on the next beat.
+  3. T6 FACT [Delayed landing] Q: What causes a noticeable gap in sound during a chord change? A: Missing the beat boundary while moving the fingers.
+  4. T6 WHEN Q: A guitarist struggles to change chords in time because all fingers lift off the fretboard at once. What technique fixes this? A: Finger pivoting, by keeping a shared finger planted to anchor the hand.
+  5. T6 TRAP Q: To switch chords, a player lifts all fingers, pauses to look at the fretboard, and strums late. What is the mistake and fix? A: Pausing causes a sound gap; the player should use air changing to shift the hand shape mid-strum.
+  6. T6 WORKED Q: You are switching between two chords with no shared notes on the beat. What is your immediate physical action? A: Shift the hand shape mid-strum to land cleanly on the next beat.
+  7. T6 WORKED Q: You need to switch from a C chord to an Am chord quickly. Which finger stays anchored? A: The index finger on the first fret of the B string stays planted while the other fingers move.
+  8. T7 FACT [Verse lines] Q: What narrative sections establish the song story? A: Verse lines.
+  9. T7 FACT [Chorus hooks] Q: What repeated central phrases carry the main theme? A: Chorus hooks.
+  10. T8 FACT [Note matching] Q: How do you check if your vocal pitch aligns with a reference tone? A: Sing a sustained vowel to match a reference pitch.
+  11. T8 FACT [Interval stepping] Q: How do you transition accurately from one scale degree to the next? A: Move smoothly from one scale degree to the next.
+  12. T8 FACT [Sharp intonation] Q: What causes the voice to sound strained during singing? A: Singing slightly above the target frequency.
+  13. T8 WHEN Q: A singer's voice sounds tense and high when hitting a target note. What method addresses this issue? A: Sharp intonation, identified by singing slightly above the target frequency.
+  14. T8 TRAP Q: A singer holds a flat vowel to find a note and forces extra volume to compensate. What is the error? A: The singer used a flat vowel instead of note matching with a sustained vowel to align the pitch.
+  15. T8 WORKED Q: You hear a reference tone on a guitar. What is your first vocal action to check your pitch? A: Sing a sustained vowel to match a reference pitch.
+  16. T8 WORKED Q: You must move your voice from a root note to the third scale degree. What action do you take? A: Move smoothly from one scale degree to the next.
+  17. T9 FACT [Posture alignment] Q: What physical setup is required for proper diaphragmatic expansion? A: Upright posture alignment.
+  18. T9 FACT [Diaphragmatic expansion] Q: How do you expand your lungs using the diaphragm while inhaling? A: Push the abdomen outward while inhaling deeply.
+  19. T9 FACT [Controlled exhaling] Q: How do you release air during steady vocalization? A: Release air gradually through steady vocalization.
+  20. T9 FACT [Chest tension] Q: What causes voice cracking and early vocal fatigue? A: Shallow breathing and chest tension.
+  21. T9 WHEN Q: A singer experiences early vocal fatigue and voice cracking during a performance. Which method identifies the root cause? A: Chest tension, caused by shallow breathing.
+  22. T9 TRAP Q: A singer slouches over the guitar and pulls the stomach inward while inhaling. What is the mistake and its correction? A: Pulling the stomach inward is wrong; the singer must push the abdomen outward while inhaling deeply.
+  23. T9 WORKED Q: You are preparing to sing a long vocal phrase. What is your first physical adjustment? A: Set an upright posture for proper diaphragmatic expansion.
+  24. T9 WORKED Q: You are inhaling deeply for a breath. Which body part should move outward? A: The abdomen.
+  25. T10 FACT [Dynamic control] Q: How do you match your guitar playing volume to your vocal volume? A: Adjust strumming force to match vocal volume levels.
+  26. T10 FACT [Bass emphasis] Q: What action highlights the primary beat on an acoustic guitar? A: Plucking the lowest root string on the primary beat.
+  27. T10 FACT [Overpowering chords] Q: What happens when you strum an acoustic guitar too loudly while singing? A: Playing too loudly drowns out the sung melody line.
+  28. T10 WHEN Q: A vocalist is entirely drowned out by loud guitar strumming. Which method addresses this imbalance? A: Dynamic control, by adjusting strumming force to match vocal volume levels.
+  29. T10 TRAP Q: A player strums every string with maximum force while singing softly. What is the error? A: The player is overpowering chords, which drowns out the sung melody line; they must reduce strumming force.
+  30. T10 WORKED Q: Your guitar is drowning out your vocals. What is your immediate adjustment? A: Adjust strumming force to match vocal volume levels.
+  31. T10 WORKED Q: You are playing the first beat of a measure on the guitar. Which string do you pluck to emphasize it? A: The lowest root string.
+
+WHAT CODE CHANGED
+size: Hours rounded from 40 to 45.
+links: Metronome usage: "Beat counting" is used and was taught nowhere, so this topic now teaches it first.
+links: Breath support: "Posture alignment" is used and was taught nowhere, so this topic now teaches it first.

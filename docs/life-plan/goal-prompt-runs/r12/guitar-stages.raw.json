@@ -1,0 +1,50 @@
+{
+  "parts": [
+    "Instrument tuning",
+    "Open chord fingering",
+    "Chord transitioning",
+    "Strumming dynamics",
+    "Metronome timing",
+    "Vocal pitch matching",
+    "Singing and playing synchronization",
+    "Song form memorization",
+    "Lead sheet interpretation",
+    "Performance continuity"
+  ],
+  "foundations": [
+    "Standard guitar tuning systems",
+    "Time signatures and bar counts",
+    "Basic chord chart notation"
+  ],
+  "stages": [
+    {
+      "name": "Play rhythmic open chord progressions in steady meter from standard lead sheets",
+      "teaches": [
+        "Chromatic electronic tuning",
+        "Open minor and seventh chords",
+        "Fret-hand economy of motion",
+        "Down-up strumming patterns",
+        "Metronome division practice"
+      ],
+      "reaches": [1, 2, 3],
+      "uses": []
+    },
+    {
+      "name": "Perform complete acoustic vocal arrangements of full songs smoothly from memory",
+      "teaches": [
+        "Vocal-instrument independence",
+        "Vocal pitch coordination",
+        "Verse-chorus dynamic transitions",
+        "Lead sheet chord charting",
+        "Performance error recovery"
+      ],
+      "reaches": [4, 5],
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Automated chord transitions and steady strumming patterns in time"
+        }
+      ]
+    }
+  ]
+}

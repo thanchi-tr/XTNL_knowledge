@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Money",
+  "family": "KNOW",
+  "executionWhy": "Managing a fund requires real money risk management beyond mere knowledge.",
+  "execution": true,
+  "mustDo": [
+    "Analyze financial statements of public companies to assess value",
+    "Construct a diversified portfolio of equities matching risk criteria",
+    "Build a financial model in a spreadsheet to forecast earnings",
+    "Pitch an investment thesis with downside risks clearly defined",
+    "Monitor portfolio performance and rebalance according to market shifts"
+  ],
+  "assumed": [
+    "Equity long short strategy in the United States market",
+    "Self funded personal portfolio management track record",
+    "No formal professional license needed for personal investing"
+  ],
+  "finishTask": "Present a complete investment portfolio pitch with a detailed financial model and risk assessment",
+  "finishPass": {
+    "countWhat": "written investment theses",
+    "outOf": 5,
+    "needed": 4,
+    "eachWithin": "contains clear valuation metrics and downside risk limits"
+  },
+  "sizeHours": 2100
+}

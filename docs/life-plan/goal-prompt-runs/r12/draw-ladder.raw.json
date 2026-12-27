@@ -1,0 +1,657 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Establish sighting setup and frame initial bounding envelope",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Reference photo lighting evaluation",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Key light direction",
+              "fact": "Defines primary illumination vector revealing cranial volume via directional planes."
+            },
+            {
+              "name": "Form shadow edges",
+              "fact": "Mark smooth planar turning points where surface curvature rolls away from light."
+            },
+            {
+              "name": "Perspective foreshortening of the face",
+              "fact": "Compresses visible surface distance as head tilts toward or away from viewer."
+            },
+            {
+              "name": "Three-quarter pose angles",
+              "fact": "Rotate facial midline between thirty and sixty degrees away from direct frontal view."
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Drawing board ergonomics",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Drawing surface inclination",
+              "fact": "Tilt board parallel to visual plane between sixty and eighty degrees upright."
+            },
+            {
+              "name": "Sight-size orientation",
+              "fact": "Position reference and paper at identical height to allow direct horizontal scanning."
+            },
+            {
+              "name": "Parallax error control",
+              "fact": "Lock eye position at fixed distance using chin rest or arm extension point."
+            },
+            {
+              "name": "Keystoning distortion fault",
+              "fact": "Appears as tapered horizontal widths when drawing board lies flat on desk."
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Pencil sighting",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Pencil sighting technique",
+              "fact": "Hold pencil at full arm extension with elbow locked and one eye closed."
+            },
+            {
+              "name": "Comparative measurement unit",
+              "fact": "Use pencil tip to thumb span to gauge key distance as modular ruler."
+            },
+            {
+              "name": "Locked arm verify",
+              "fact": "Prevents inconsistent measurement scale between successive readings."
+            },
+            {
+              "name": "Slipping thumb error",
+              "fact": "Shows as shifting proportion ratios between initial unit and compared landmarks."
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Angle sighting",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Angle sighting using pencil alignment",
+              "fact": "Align pencil shaft directly over reference edge then translate angle to drawing paper."
+            },
+            {
+              "name": "Clock face reference",
+              "fact": "Translate observed slant into minute hand positions relative to vertical twelve."
+            },
+            {
+              "name": "Rotational wrist lock",
+              "fact": "Keep wrist rigid during arm translation between reference photo and drawing surface."
+            },
+            {
+              "name": "Skewed slant fault",
+              "fact": "Shows when drawing line diverges from sighted reference angle by over three degrees."
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Bounding box construction",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Bounding box aspect ratio",
+              "fact": "Fixes extreme cranial height against extreme cranial width into rectangular envelope."
+            },
+            {
+              "name": "Outer limits capture",
+              "fact": "Encloses top of cranium, bottom of chin, and lateral extremities of head."
+            },
+            {
+              "name": "Ratio calculation step",
+              "fact": "Express width as decimal fraction or whole ratio against total vertical height."
+            },
+            {
+              "name": "Compressed envelope fault",
+              "fact": "Reveals squashed head proportions when initial width-to-height ratio is drawn too narrow."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Sighting across 8 distinct reference photos set vertically beside an inclined drawing board, lock elbow and mark out extreme height and width boundaries, establishing a pencil-sighted bounding box for each head.",
+        "check": "Lay transparent metric overlay across reference and scaled drawing to verify aspect ratio matches within 3 percent on all boundaries."
+      },
+      "test": {
+        "task": "Construct pencil-sighted bounding boxes for 6 different adult portrait references using upright sight-size alignment.",
+        "pass": {
+          "countWhat": "accurate bounding box aspect ratios",
+          "outOf": 6,
+          "needed": 5,
+          "eachWithin": "aspect ratio within 4 percent of reference"
+        }
+      }
+    },
+    {
+      "name": "Locate primary facial thirds and structural midline axis",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Negative space",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Negative space verification",
+              "fact": "Check empty shapes between head exterior edges and bounding box boundary lines."
+            },
+            {
+              "name": "Exterior triangle isolate",
+              "fact": "Trace triangular voids between jaw slant, shoulder line, and box perimeter."
+            },
+            {
+              "name": "Inverse silhouette match",
+              "fact": "Confirm foreground shape correctness by inspecting matching geometry of surrounding ground."
+            },
+            {
+              "name": "Bulging contour fault",
+              "fact": "Shows as pinched or reduced negative space compared to photo background volume."
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Triangulation alignment",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Triangulation point checking",
+              "fact": "Verify landmark by measuring distance from two already confirmed distant points."
+            },
+            {
+              "name": "Three-point apex fix",
+              "fact": "Forms rigid geometric triangle confirming relative coordinate position on plane."
+            },
+            {
+              "name": "Horizontal leveling comparison",
+              "fact": "Hold pencil level horizontally to locate bilateral features along single cross-axis."
+            },
+            {
+              "name": "Drifting point fault",
+              "fact": "Occurs when sighting landmark relative to only one reference coordinate."
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Cranial sphere",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Cranial sphere projection",
+              "fact": "Draw major circular mass representing neurocranium occupying upper two-thirds of head."
+            },
+            {
+              "name": "Lateral skull flattening",
+              "fact": "Slice side disc off sphere to represent temporal plane in perspective."
+            },
+            {
+              "name": "Temporal ridge placement",
+              "fact": "Trace curved temporal line separating frontal cranial plane from lateral temple plane."
+            },
+            {
+              "name": "Inflated cranium fault",
+              "fact": "Appears when skull sphere extends beyond true parietal bone limits."
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Facial thirds",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Classical cranial thirds",
+              "fact": "Divides frontal head height into three equal sections across specific anatomical markers."
+            },
+            {
+              "name": "Hairline-to-brow proportion",
+              "fact": "Defines upper third spanning trichion down to glabella and brow line."
+            },
+            {
+              "name": "Subnasale landmark",
+              "fact": "Marks middle third base where nasal septum merges into upper philtrum."
+            },
+            {
+              "name": "Gnathion landmark",
+              "fact": "Marks lower third base at lowest anterior point of bony chin."
+            },
+            {
+              "name": "Eye-line midpoint division",
+              "fact": "Locates pupil line exactly halfway between crown top and chin base."
+            },
+            {
+              "name": "Intercanthal distance ratio",
+              "fact": "Measures gap between inner eye corners as one eye-width wide."
+            },
+            {
+              "name": "Philtrum length proportion",
+              "fact": "Measures one-third the distance between nose base and chin bottom."
+            },
+            {
+              "name": "Lower lip-chin ratio",
+              "fact": "Allocates bottom two-thirds of lower facial third to mouth-chin complex."
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Facial centerline",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Facial centerline tilt",
+              "fact": "Draw curving or angled median axis through glabella, subnasale, and chin apex."
+            },
+            {
+              "name": "Plumb line alignment",
+              "fact": "Drop true vertical sighting line to calculate tilt offset of facial features."
+            },
+            {
+              "name": "Facial curvature tracking",
+              "fact": "Follow cylinder-like convexity of anterior face when drawing three-quarter pose midline."
+            },
+            {
+              "name": "Flat centerline fault",
+              "fact": "Shows as straight midline across three-quarter pose, flattening facial convexity."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "On 8 blank sheets with established bounding boxes, plot the cranial sphere, negative space triangles, facial thirds, and angled facial centerline across diverse three-quarter portraits.",
+        "check": "Measure vertical facial third divisions with sliding calipers against photo source to ensure third markers match within 2 millimeters."
+      },
+      "test": {
+        "task": "Draw cranial sphere layout, thirds divisions, and facial centerline on 6 reference photo block-ins.",
+        "pass": {
+          "countWhat": "correctly proportioned facial thirds layouts",
+          "outOf": 6,
+          "needed": 5,
+          "eachWithin": "within 2 millimeters of reference third measurements"
+        }
+      }
+    },
+    {
+      "name": "Construct primary eye and nose bony landmarks",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Orbital sockets",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Orbital socket shape",
+              "fact": "Block in rectangular or rounded quadrilateral socket apertures tilted slightly downward outward."
+            },
+            {
+              "name": "Supraorbital margin line",
+              "fact": "Mark heavy upper brow bone ridge defining top limit of eye cavity."
+            },
+            {
+              "name": "Infraorbital margin boundary",
+              "fact": "Trace lower bony eye socket rim sitting flush with upper cheekbone plane."
+            },
+            {
+              "name": "Floating socket fault",
+              "fact": "Appears when orbital cavities lack structural anchor to brow and nasal root."
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Zygomatic arch",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Zygomatic arch markers",
+              "fact": "Connect lateral cheekbone prominence back horizontally to auditory canal entrance."
+            },
+            {
+              "name": "Cheekbone plane shifts",
+              "fact": "Establish sharp directional corner between anterior facial plane and lateral cheek plane."
+            },
+            {
+              "name": "Zygomatic angle sighting",
+              "fact": "Sight diagonal slope from outer orbital corner along malar bone edge."
+            },
+            {
+              "name": "Sunken cheekbone fault",
+              "fact": "Shows when lateral cheekbone plane is drawn inside the orbital perimeter line."
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Glabella and brow ridge",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Glabella planar structure",
+              "fact": "Forms trapezoidal wedge narrowing downward between eyebrows toward nasal root depression."
+            },
+            {
+              "name": "Superciliary arch path",
+              "fact": "Traces raised bony arc across forehead directly above orbital margins."
+            },
+            {
+              "name": "Frontonasal suture",
+              "fact": "Indicates precise structural junction where frontal bone meets nasal bone bridge."
+            }
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Nasal bone structure",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Nasal bone orientation",
+              "fact": "Projects outward from nasion depression forming rigid keystone of upper nasal bridge."
+            },
+            {
+              "name": "Bridge roof planes",
+              "fact": "Consists of flat anterior dorsal plane bordered by two steeply sloping side planes."
+            },
+            {
+              "name": "Internasal junction line",
+              "fact": "Forms central crest where left and right nasal bones fuse together."
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Nasal tip and alar wings",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Nasal tip cartilages",
+              "fact": "Block in paired greater alar cartilage masses forming bulbous apex."
+            },
+            {
+              "name": "Alar crease placement",
+              "fact": "Trace curved furrow joining outer nostril wing to maxilla cheek surface."
+            },
+            {
+              "name": "Nostril elliptical foreshortening",
+              "fact": "Draw teardrop-shaped nostril apertures foreshortened into angled perspective ellipses."
+            },
+            {
+              "name": "Columella angle",
+              "fact": "Draw median cartilaginous septum strip dipping lower than outer alar wings."
+            },
+            {
+              "name": "Detached alar fault",
+              "fact": "Occurs when nostril wings are drawn without connecting base to subnasale."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Using pre-blocked thirds on 8 portrait drawings, construct orbital socket perimeters, zygomatic arches, glabella wedge, nasal bone bridge, and nasal tip cartilage blocks using sighting techniques.",
+        "check": "Drop plumb lines from inner orbital corners to alar wing edges; verify nasal width spans exactly one intercanthal unit."
+      },
+      "test": {
+        "task": "Construct the complete eye socket, brow ridge, and nose structural planes on 6 fresh portrait layouts.",
+        "pass": {
+          "countWhat": "correctly placed nose and socket planar structures",
+          "outOf": 6,
+          "needed": 5,
+          "eachWithin": "alar base width within 1 millimeter of intercanthal span"
+        }
+      }
+    },
+    {
+      "name": "Construct feature contours of eyes, mouth, and lower jaw",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Palpebral fissure and canthi",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Palpebral fissure shape",
+              "fact": "Describes almond-shaped eye opening framed by curving upper and lower lid boundaries."
+            },
+            {
+              "name": "Inner and outer canthus placement",
+              "fact": "Sets outer corner slightly higher than inner corner along upward tilting cantus line."
+            },
+            {
+              "name": "Lacrimal caruncle notch",
+              "fact": "Forms small fleshy pink triangle at medial corner of palpebral aperture."
+            }
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Eyelid and iris placement",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Eyelid overlap construction",
+              "fact": "Draw upper eyelid contour overlapping outer lateral corner of lower eyelid line."
+            },
+            {
+              "name": "Iris diameter relative to sclera",
+              "fact": "Size iris circle to occupy roughly two-quarters of exposed palpebral fissure height."
+            },
+            {
+              "name": "Curvature wrap around globe",
+              "fact": "Curve eyelid margins along spherical contour of eyeball beneath."
+            },
+            {
+              "name": "Staring eye fault",
+              "fact": "Shows complete circular iris boundary with sclera visible on all four sides."
+            }
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Mouth proportions and philtrum",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Cheilion to pupil vertical projection",
+              "fact": "Align outer corners of relaxed mouth with inner margins of eye pupils."
+            },
+            {
+              "name": "Philtrum column lines",
+              "fact": "Draw paired vertical ridges descending from columella borders to cupid's bow peaks."
+            },
+            {
+              "name": "Cupid's bow indentation",
+              "fact": "Shape central V-notch along superior edge of upper vermilion border."
+            },
+            {
+              "name": "Misaligned mouth width fault",
+              "fact": "Occurs when mouth corners extend past pupils or fall inside canthi lines."
+            }
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Vermilion border and commissures",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Vermilion border angles",
+              "fact": "Define distinct angled breaks along five lip planes across upper and lower lips."
+            },
+            {
+              "name": "Lip tubercle shapes",
+              "fact": "Three teardrop masses on upper lip lock over two oval masses on lower."
+            },
+            {
+              "name": "Commissure nodes",
+              "fact": "Mark flesh anchors at mouth corners where muscles intertwine into dark pits."
+            }
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Chin and jaw contours",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Jawline contour angle",
+              "fact": "Sight angle of mandibular ramus downward to gonial angle, then forward to chin."
+            },
+            {
+              "name": "Mentolabial sulcus",
+              "fact": "Mark horizontal groove indenting chin pad below vermilion border of lower lip."
+            },
+            {
+              "name": "Mental protuberance",
+              "fact": "Block in triangular or trapezoidal bony mass forming forward protrusion of chin."
+            },
+            {
+              "name": "Slack jawline fault",
+              "fact": "Shows as continuous curve omitting distinct sharp bend at mandibular angle."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Draw detailed structural contours of eyes, eyelids, irises, lips, philtrum, and jawline across 8 head block-in underdrawings.",
+        "check": "Drop vertical sighting plumb lines from pupil centers down to lip commissures; confirm alignment matches photo within 1 millimeter."
+      },
+      "test": {
+        "task": "Execute accurate eye contours, mouth placement, and jawline construction on 6 structural portrait drawings.",
+        "pass": {
+          "countWhat": "accurately aligned lip commissures and jaw angles",
+          "outOf": 6,
+          "needed": 5,
+          "eachWithin": "commissure plumb alignment to pupil within 1.5 millimeters"
+        }
+      }
+    },
+    {
+      "name": "Construct an accurate proportional block-in and feature layout from a reference photo",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Ear placement and orientation",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Ear vertical alignment to brow and nose base",
+              "fact": "Span top of helix horizontally to brow ridge and lobule to subnasale."
+            },
+            {
+              "name": "Ear tilt angle",
+              "fact": "Angle ear axis parallel to backward slant of mandibular ramus line."
+            },
+            {
+              "name": "Concha bowl socket",
+              "fact": "Position deep inner hollow directly behind posterior border of mandibular ramus."
+            },
+            {
+              "name": "Helix outer rim",
+              "fact": "Trace curved external cartilaginous flange terminating downward into fatty lobule."
+            },
+            {
+              "name": "Antihelix inner Y-ridge",
+              "fact": "Form bifurcated internal cartilage crest contouring around concha aperture."
+            },
+            {
+              "name": "Tragus flap projection",
+              "fact": "Place small anterior nodule covering external acoustic meatus entrance."
+            },
+            {
+              "name": "Antitragus tubercle",
+              "fact": "Mark small cartilage bump resting opposite tragus across intertragic notch."
+            },
+            {
+              "name": "Lobule contour",
+              "fact": "Draw rounded fleshy earlobe attaching either free or adherent to cheek."
+            }
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Hairline contours",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Hairline growth pattern boundary",
+              "fact": "Trace perimeter of hair mass across forehead temples sideburns and nape."
+            },
+            {
+              "name": "Temporal recession angles",
+              "fact": "Sight diagonal step-ins of hairline along superior corners of forehead."
+            },
+            {
+              "name": "Sternocleidomastoid alignment",
+              "fact": "Draw neck muscle diagonal extending from mastoid behind ear down to clavicle."
+            },
+            {
+              "name": "Trapezius origin line",
+              "fact": "Trace descending shoulder slope line originating from base of occipital bone."
+            },
+            {
+              "name": "Helmet hair fault",
+              "fact": "Draws hairline as single continuous opaque arc disregarding skull plane shifts."
+            }
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Drawing correction routine",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Mirror image inspection",
+              "fact": "View drawing in mirror to instantly expose asymmetries and slanted alignments."
+            },
+            {
+              "name": "Inverted orientation review",
+              "fact": "Turn both reference and drawing upside down to evaluate pure abstract shapes."
+            },
+            {
+              "name": "Distance step-back check",
+              "fact": "Step back three paces to inspect total proportion and tonal block balance."
+            },
+            {
+              "name": "Targeted erasure revision",
+              "fact": "Erase and redraw identified misaligned contours before declaring layout complete."
+            },
+            {
+              "name": "Complacent acceptance fault",
+              "fact": "Failing to flip or step back, leaving unnoticed structural leans in piece."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Execute 6 complete portrait block-ins from high-resolution photo references from scratch, constructing whole cranial volume, facial thirds, all feature contours, ear alignments, hairline shapes, and running the full mirror/inversion correction routine on each.",
+        "check": "Hold drawing and reference upside down in front of a mirror; confirm eye tilts, midline curvature, and feature distances show zero perceptual slant or disproportion."
+      },
+      "test": {
+        "task": "Construct complete, fully proportioned freehand block-in feature layouts for 4 unseen adult portrait photo references using pencil sighting, cranial planar breakdown, contour alignment, and correction validation.",
+        "pass": {
+          "countWhat": "accurate freehand portrait line constructions",
+          "outOf": 4,
+          "needed": 3,
+          "eachWithin": "all primary landmark distances within 2 percent of photo dimensions"
+        }
+      }
+    }
+  ]
+}

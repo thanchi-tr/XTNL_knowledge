@@ -1,0 +1,273 @@
+{
+ "ok": true,
+ "raw": {
+  "topics": [
+   {
+    "id": "T1",
+    "takesIn": []
+   },
+   {
+    "id": "T2",
+    "takesIn": []
+   },
+   {
+    "id": "T3",
+    "takesIn": [
+     {
+      "thing": "Resting breathing regulation",
+      "topic": "T2",
+      "item": 2,
+      "usedBy": 3,
+      "without": "You cannot quickly reset elevated heart rates after explosive breath-holding gasps.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T4",
+    "takesIn": []
+   },
+   {
+    "id": "T5",
+    "takesIn": [
+     {
+      "thing": "Streamline position",
+      "topic": "T4",
+      "item": 4,
+      "usedBy": 1,
+      "without": "Kicking without an aligned upper body causes hip drag and uneven propulsion.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T6",
+    "takesIn": [
+     {
+      "thing": "Continuous underwater exhalation",
+      "topic": "T3",
+      "item": 2,
+      "usedBy": 3,
+      "without": "Looking down while holding breath causes panic, tense neck, and chest stiffness.",
+      "canStill": true
+     },
+     {
+      "thing": "Flutter kick mechanics",
+      "topic": "T5",
+      "item": 1,
+      "usedBy": 2,
+      "without": "The lower body sinks without continuous gentle flutter kicks keeping heels at surface level.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T7",
+    "takesIn": [
+     {
+      "thing": "Continuous underwater exhalation",
+      "topic": "T3",
+      "item": 2,
+      "usedBy": 1,
+      "without": "You attempt to exhale while head turns, truncating the brief window for air intake.",
+      "canStill": false
+     },
+     {
+      "thing": "Head position check",
+      "topic": "T6",
+      "item": 3,
+      "usedBy": 3,
+      "without": "Failing to maintain neutral head alignment causes lifting the chin rather than rolling sideways.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T8",
+    "takesIn": [
+     {
+      "thing": "Subacromial space pinch",
+      "topic": "T1",
+      "item": 1,
+      "usedBy": 4,
+      "without": "You fail to recognize when wide, stiff arm recoveries are impinging the subacromial shoulder tissue.",
+      "canStill": true
+     },
+     {
+      "thing": "Horizontal surface alignment",
+      "topic": "T6",
+      "item": 2,
+      "usedBy": 1,
+      "without": "Dropping the torso or hips causes high elbow recoveries to push the body underwater.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T9",
+    "takesIn": [
+     {
+      "thing": "Subacromial space pinch",
+      "topic": "T1",
+      "item": 1,
+      "usedBy": 1,
+      "without": "Catching water with an improper internal shoulder rotation causes unrecognized anterior joint impingement.",
+      "canStill": true
+     },
+     {
+      "thing": "Horizontal surface alignment",
+      "topic": "T6",
+      "item": 2,
+      "usedBy": 2,
+      "without": "Pulling backward against an unaligned sinking torso produces poor propulsion and heavy resistance.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T10",
+    "takesIn": [
+     {
+      "thing": "Flutter kick depth boundary",
+      "topic": "T5",
+      "item": 2,
+      "usedBy": 2,
+      "without": "Leg kicks flare too wide during hip rotation and create massive counter-rotational drag.",
+      "canStill": true
+     },
+     {
+      "thing": "Core engagement for body position",
+      "topic": "T6",
+      "item": 1,
+      "usedBy": 1,
+      "without": "The pelvis and shoulders twist separately rather than rolling together as a rigid unit.",
+      "canStill": false
+     },
+     {
+      "thing": "Side-breathing head position",
+      "topic": "T7",
+      "item": 1,
+      "usedBy": 4,
+      "without": "You crank the neck independently to breathe instead of rotating along the spine axis.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T11",
+    "takesIn": [
+     {
+      "thing": "Wall push-off mechanics",
+      "topic": "T4",
+      "item": 5,
+      "usedBy": 3,
+      "without": "Feet fail to plant parallel at the correct depth to push off efficiently.",
+      "canStill": false
+     },
+     {
+      "thing": "Streamline position",
+      "topic": "T4",
+      "item": 4,
+      "usedBy": 3,
+      "without": "Gliding off the wall without clamped biceps immediately arrests forward momentum.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T12",
+    "takesIn": [
+     {
+      "thing": "Wall push-off mechanics",
+      "topic": "T4",
+      "item": 5,
+      "usedBy": 1,
+      "without": "Lacking push-off glide speed leaves no initial forward momentum to transition from.",
+      "canStill": false
+     },
+     {
+      "thing": "Continuous underwater exhalation",
+      "topic": "T3",
+      "item": 2,
+      "usedBy": 2,
+      "without": "Breath-holding underwater leads to explosive gasping the moment the face breaks the surface.",
+      "canStill": false
+     },
+     {
+      "thing": "Early vertical forearm catch",
+      "topic": "T9",
+      "item": 1,
+      "usedBy": 1,
+      "without": "The breakout stroke slips through the water without anchoring or establishing horizontal propulsion.",
+      "canStill": true
+     },
+     {
+      "thing": "Flutter kick mechanics",
+      "topic": "T5",
+      "item": 1,
+      "usedBy": 4,
+      "without": "Legs drag motionless during underwater glide and breakout, causing hips to sink.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T13",
+    "takesIn": [
+     {
+      "thing": "RPE scale",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot gauge pace against fatigue and over-swim the opening lengths.",
+      "canStill": true
+     },
+     {
+      "thing": "Early vertical forearm catch",
+      "topic": "T9",
+      "item": 1,
+      "usedBy": 3,
+      "without": "Trying to lengthen stroke reach without proper forearm catch causes dropped elbows and drag.",
+      "canStill": true
+     },
+     {
+      "thing": "Open turn technique",
+      "topic": "T11",
+      "item": 3,
+      "usedBy": 1,
+      "without": "Pausing or grabbing the lane wall at every turn breaks continuous 400-metre pacing.",
+      "canStill": false
+     },
+     {
+      "thing": "Breakout stroke timing",
+      "topic": "T12",
+      "item": 1,
+      "usedBy": 2,
+      "without": "Surfacing late or early off each wall disrupts stroke cadence and rhythm.",
+      "canStill": true
+     }
+    ]
+   }
+  ],
+  "gaps": [
+   {
+    "topic": "T13",
+    "items": [
+     {
+      "name": "Pool length to total laps calculation",
+      "fact": "A 400-metre swim requires completing 16 lengths in a standard 25-metre pool."
+     }
+    ]
+   }
+  ],
+  "wrongFacts": [
+   {
+    "topic": "T13",
+    "item": 5,
+    "onlySometimes": false,
+    "fact": "Touch pool wall with outstretched hand on lap 16 without breaking stroke rhythm."
+   }
+  ]
+ },
+ "usd": 0.00999375
+}

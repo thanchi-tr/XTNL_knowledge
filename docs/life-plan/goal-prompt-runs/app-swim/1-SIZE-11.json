@@ -1,0 +1,33 @@
+{
+ "ok": true,
+ "raw": {
+  "status": "OK",
+  "lines": [],
+  "theme": "Sport and games",
+  "subject": "Freestyle swimming",
+  "family": "PERFORM",
+  "executionWhy": "Requires physical endurance, cardiovascular conditioning, and continuous movement coordination.",
+  "execution": true,
+  "mustDo": [
+   "Exhale smoothly underwater and rotate to breathe without lifting the head",
+   "Maintain a horizontal, streamlined body position with a steady flutter kick",
+   "Execute bilateral front-crawl arm strokes with early vertical forearm catch",
+   "Push off each pool wall into a streamline glide and stroke transition",
+   "Pace stroke rate to sustain continuous aerobic output across 16 lengths"
+  ],
+  "assumed": [
+   "Training takes place in a standard 25-metre indoor pool",
+   "Open turns at the pool walls are acceptable rather than mandatory tumble turns",
+   "Basic comfort floating on both front and back in deep water"
+  ],
+  "finishTask": "Swim 400 continuous metres of freestyle in a 25-metre pool without touching the bottom, resting on lane ropes, or stopping at the walls",
+  "finishPass": {
+   "countWhat": "25-metre laps completed continuously with legal freestyle technique",
+   "outOf": 16,
+   "needed": 16,
+   "eachWithin": "Continuous forward propulsion without pausing or resting at the wall"
+  },
+  "sizeHours": 40
+ },
+ "usd": 0.0018645
+}

@@ -1,0 +1,641 @@
+{
+ "ok": true,
+ "raw": {
+  "topics": [
+   {
+    "id": "T1",
+    "takesIn": []
+   },
+   {
+    "id": "T2",
+    "takesIn": []
+   },
+   {
+    "id": "T3",
+    "takesIn": [
+     {
+      "thing": "Pronoun Lei for formal address",
+      "topic": "T2",
+      "item": 4,
+      "usedBy": 2,
+      "without": "You cannot select or recognize the polite third-person pronoun Lei when addressing an unfamiliar person.",
+      "canStill": false
+     },
+     {
+      "thing": "Pronoun Lei for formal address",
+      "topic": "T2",
+      "item": 4,
+      "usedBy": 4,
+      "without": "You cannot construct the formal inquiry using third-person reference.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T4",
+    "takesIn": [
+     {
+      "thing": "Digraph gn sound",
+      "topic": "T1",
+      "item": 4,
+      "usedBy": 2,
+      "without": "You would mispronounce words beginning with gn when choosing and uttering lo.",
+      "canStill": true
+     },
+     {
+      "thing": "Digraph gl sound",
+      "topic": "T1",
+      "item": 3,
+      "usedBy": 6,
+      "without": "You would mispronounce the plural article gli as a hard g sound.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T5",
+    "takesIn": [
+     {
+      "thing": "Definite articles il and i",
+      "topic": "T4",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot correctly pair the singular masculine noun with its appropriate definite article.",
+      "canStill": true
+     },
+     {
+      "thing": "Definite articles la and le",
+      "topic": "T4",
+      "item": 4,
+      "usedBy": 2,
+      "without": "You cannot provide the corresponding feminine article when pluralizing casa.",
+      "canStill": true
+     },
+     {
+      "thing": "Definite articles lo and gli",
+      "topic": "T4",
+      "item": 2,
+      "usedBy": 3,
+      "without": "You will use standard il/i instead of lo/gli before an s-impure noun.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T6",
+    "takesIn": [
+     {
+      "thing": "Noun gender and plural inflection rules",
+      "topic": "T5",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot align the adjective ending with the masculine singular noun.",
+      "canStill": false
+     },
+     {
+      "thing": "Noun gender and plural inflection rules",
+      "topic": "T5",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You cannot match plural masculine and feminine adjective endings to plural nouns.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T7",
+    "takesIn": [
+     {
+      "thing": "Subject pronouns",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot associate the verb form sono with the first-person subject io.",
+      "canStill": true
+     },
+     {
+      "thing": "Subject pronouns",
+      "topic": "T2",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You cannot associate the verb form sei with the second-person singular subject.",
+      "canStill": true
+     },
+     {
+      "thing": "Subject pronouns",
+      "topic": "T2",
+      "item": 3,
+      "usedBy": 3,
+      "without": "You cannot identify which grammatical persons use è.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T8",
+    "takesIn": [
+     {
+      "thing": "Double consonant lengthening",
+      "topic": "T1",
+      "item": 2,
+      "usedBy": 4,
+      "without": "You will pronounce abbiamo with a single b, altering standard Italian phonology.",
+      "canStill": true
+     },
+     {
+      "thing": "Double consonant lengthening",
+      "topic": "T1",
+      "item": 2,
+      "usedBy": 6,
+      "without": "You will fail to pronounce the geminate double n in hanno.",
+      "canStill": true
+     },
+     {
+      "thing": "Subject pronouns",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot match ho to the first-person subject.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T9",
+    "takesIn": [
+     {
+      "thing": "Adjective agreement patterns",
+      "topic": "T6",
+      "item": 1,
+      "usedBy": 7,
+      "without": "You will fail to inflect quanto into quanta, quanti, and quante.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T10",
+    "takesIn": [
+     {
+      "thing": "Question words",
+      "topic": "T9",
+      "item": 3,
+      "usedBy": 1,
+      "without": "You cannot formulate questions fronted with dove.",
+      "canStill": false
+     },
+     {
+      "thing": "Present tense form of essere",
+      "topic": "T7",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You cannot produce the verb sei needed to form the intonation question.",
+      "canStill": false
+     },
+     {
+      "thing": "Present tense form of avere",
+      "topic": "T8",
+      "item": 2,
+      "usedBy": 4,
+      "without": "You cannot construct the tag question requiring hai.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T11",
+    "takesIn": [
+     {
+      "thing": "Subject pronoun system",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot map the first-person singular personal ending -o to its subject.",
+      "canStill": true
+     },
+     {
+      "thing": "Subject pronoun system",
+      "topic": "T2",
+      "item": 7,
+      "usedBy": 6,
+      "without": "You cannot align the third-person plural suffix -ano with subject loro.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T12",
+    "takesIn": [
+     {
+      "thing": "Subject pronoun system",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot map the verb ending -o to first-person singular.",
+      "canStill": true
+     },
+     {
+      "thing": "Subject pronoun system",
+      "topic": "T2",
+      "item": 4,
+      "usedBy": 3,
+      "without": "You will confuse third-person singular -e with other grammatical persons.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T13",
+    "takesIn": [
+     {
+      "thing": "Hard and soft c pronunciation",
+      "topic": "T1",
+      "item": 5,
+      "usedBy": 2,
+      "without": "You will mispronounce the isc suffix before i as a hard k sound.",
+      "canStill": false
+     },
+     {
+      "thing": "Hard and soft c pronunciation",
+      "topic": "T1",
+      "item": 5,
+      "usedBy": 6,
+      "without": "You will mispronounce iscono as a soft palato-alveolar sound before o.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T14",
+    "takesIn": [
+     {
+      "thing": "Double consonant lengthening",
+      "topic": "T1",
+      "item": 2,
+      "usedBy": 1,
+      "without": "You will articulate faccio without holding the double affricate consonant.",
+      "canStill": true
+     },
+     {
+      "thing": "Double consonant lengthening",
+      "topic": "T1",
+      "item": 2,
+      "usedBy": 6,
+      "without": "You will articulate fanno with a single short n.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T15",
+    "takesIn": [
+     {
+      "thing": "Hard and soft c pronunciation",
+      "topic": "T1",
+      "item": 5,
+      "usedBy": 9,
+      "without": "You will fail to realize esco with a hard velar sound before o.",
+      "canStill": false
+     },
+     {
+      "thing": "Hard and soft c pronunciation",
+      "topic": "T1",
+      "item": 5,
+      "usedBy": 10,
+      "without": "You will fail to realize esci with a soft postalveolar affricate sound before i.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T16",
+    "takesIn": [
+     {
+      "thing": "Present tense forms of essere",
+      "topic": "T7",
+      "item": 3,
+      "usedBy": 2,
+      "without": "You cannot form the singular time statement È l'una.",
+      "canStill": false
+     },
+     {
+      "thing": "Present tense forms of essere",
+      "topic": "T7",
+      "item": 6,
+      "usedBy": 4,
+      "without": "You cannot conjugate Sono le otto to tell plural clock times.",
+      "canStill": false
+     },
+     {
+      "thing": "Definite articles l' and le",
+      "topic": "T4",
+      "item": 3,
+      "usedBy": 2,
+      "without": "You cannot attach the necessary feminine article before una.",
+      "canStill": false
+     },
+     {
+      "thing": "Definite articles l' and le",
+      "topic": "T4",
+      "item": 7,
+      "usedBy": 4,
+      "without": "You cannot prefix plural hour numbers with the article le.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T17",
+    "takesIn": [
+     {
+      "thing": "Telling time expressions",
+      "topic": "T16",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You cannot recognize that una takes the elided preposition all'una.",
+      "canStill": false
+     },
+     {
+      "thing": "Telling time expressions",
+      "topic": "T16",
+      "item": 4,
+      "usedBy": 1,
+      "without": "You cannot identify the plural feminine noun phrase required after preposition a.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T18",
+    "takesIn": [
+     {
+      "thing": "Subject pronouns",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot determine which reflexive pronoun corresponds to first-person singular.",
+      "canStill": true
+     },
+     {
+      "thing": "Subject pronouns",
+      "topic": "T2",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You cannot determine which reflexive pronoun corresponds to second-person singular.",
+      "canStill": true
+     }
+    ]
+   },
+   {
+    "id": "T19",
+    "takesIn": [
+     {
+      "thing": "Reflexive pronouns",
+      "topic": "T18",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot supply the pronoun mi preceding the conjugated verb.",
+      "canStill": false
+     },
+     {
+      "thing": "Regular -are verb conjugations",
+      "topic": "T11",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot conjugate the stem svegli- into first-person present.",
+      "canStill": false
+     },
+     {
+      "thing": "Regular -are verb conjugations",
+      "topic": "T11",
+      "item": 2,
+      "usedBy": 2,
+      "without": "You cannot conjugate the stem svegli- into second-person present.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T20",
+    "takesIn": [
+     {
+      "thing": "Definite articles lo, il, l'",
+      "topic": "T4",
+      "item": 2,
+      "usedBy": 8,
+      "without": "You will use the incorrect masculine article il instead of lo for spazzolino.",
+      "canStill": false
+     },
+     {
+      "thing": "Definite articles lo, il, l'",
+      "topic": "T4",
+      "item": 3,
+      "usedBy": 10,
+      "without": "You will fail to elide the article before the vowel-initial noun asciugamano.",
+      "canStill": true
+     },
+     {
+      "thing": "Present tense of reflexive verbs",
+      "topic": "T19",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot conjugate alzarsi into spoken first-person sentences for your morning routine.",
+      "canStill": false
+     },
+     {
+      "thing": "Present tense of fare",
+      "topic": "T14",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot conjugate the idiomatic hygiene verb farsi la doccia.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T21",
+    "takesIn": [
+     {
+      "thing": "Definite articles il, la, lo, l'",
+      "topic": "T4",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot attach the correct article to masculine food items.",
+      "canStill": true
+     },
+     {
+      "thing": "Definite articles il, la, lo, l'",
+      "topic": "T4",
+      "item": 2,
+      "usedBy": 4,
+      "without": "You will default to il instead of lo before s-impure spuntino.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T22",
+    "takesIn": [
+     {
+      "thing": "Regular present personal verb endings",
+      "topic": "T12",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot attach the personal endings to the stem bev-.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T23",
+    "takesIn": [
+     {
+      "thing": "Subject pronouns",
+      "topic": "T2",
+      "item": 1,
+      "usedBy": 1,
+      "without": "You cannot associate modal forms with grammatical subjects.",
+      "canStill": true
+     },
+     {
+      "thing": "Verb infinitive concepts",
+      "topic": "T18",
+      "item": 7,
+      "usedBy": 7,
+      "without": "You will attempt to conjugate both verbs instead of placing the second in the infinitive.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T24",
+    "takesIn": []
+   },
+   {
+    "id": "T25",
+    "takesIn": []
+   },
+   {
+    "id": "T26",
+    "takesIn": [
+     {
+      "thing": "Present tense of fare",
+      "topic": "T14",
+      "item": 1,
+      "usedBy": 5,
+      "without": "You cannot conjugate fare una passeggiata in the present tense.",
+      "canStill": false
+     },
+     {
+      "thing": "Regular -are verb conjugations",
+      "topic": "T11",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot conjugate leisure verbs like ascoltare and guardare.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T27",
+    "takesIn": [
+     {
+      "thing": "-isc- present verb conjugations",
+      "topic": "T13",
+      "item": 1,
+      "usedBy": 6,
+      "without": "You cannot correctly conjugate the verb pulire across different grammatical persons.",
+      "canStill": false
+     },
+     {
+      "thing": "Regular -are verb conjugations",
+      "topic": "T11",
+      "item": 1,
+      "usedBy": 7,
+      "without": "You cannot conjugate riordinare in everyday household descriptions.",
+      "canStill": false
+     }
+    ]
+   },
+   {
+    "id": "T28",
+    "takesIn": [
+     {
+      "thing": "Reflexive verb conjugation pattern",
+      "topic": "T19",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot conjugate addormentarsi in the first person singular.",
+      "canStill": false
+     },
+     {
+      "thing": "Telling time prepositional phrases",
+      "topic": "T17",
+      "item": 1,
+      "usedBy": 2,
+      "without": "You cannot link the reflexive sleeping action to a specific clock time.",
+      "canStill": false
+     },
+     {
+      "thing": "Reflexive verb conjugation pattern",
+      "topic": "T19",
+      "item": 4,
+      "usedBy": 4,
+      "without": "You cannot conjugate riposarsi in the first person plural.",
+      "canStill": false
+     }
+    ]
+   }
+  ],
+  "gaps": [
+   {
+    "topic": "T16",
+    "items": [
+     {
+      "name": "uno to dodici",
+      "fact": "Italian numbers 1 to 12 are uno, due, tre, quattro, cinque, sei, sette, otto, nove, dieci, undici, dodici."
+     },
+     {
+      "name": "venti to sessanta",
+      "fact": "Italian numbers 20, 30, 40, 50, 60 are venti, trenta, quaranta, cinquanta, sessanta."
+     }
+    ]
+   },
+   {
+    "topic": "T15",
+    "items": [
+     {
+      "name": "andare: noi, voi",
+      "fact": "First and second plural of andare are noi andiamo and voi andate."
+     },
+     {
+      "name": "venire: noi, voi",
+      "fact": "First and second plural of venire are noi veniamo and voi venite."
+     },
+     {
+      "name": "uscire: lui, noi, voi, loro",
+      "fact": "Other present forms of uscire are lui esce, noi usciamo, voi uscite, loro escono."
+     }
+    ]
+   },
+   {
+    "topic": "T1",
+    "items": [
+     {
+      "name": "Pronunciation of sci and sce",
+      "fact": "The digraph sc followed by e or i makes the soft 'sh' sound."
+     }
+    ]
+   }
+  ],
+  "wrongFacts": [
+   {
+    "topic": "T15",
+    "item": 10,
+    "onlySometimes": false,
+    "fact": "tu esci = you go out, irregular second-person singular of uscire with soft sh sound"
+   }
+  ]
+ },
+ "usd": 0.02305575
+}

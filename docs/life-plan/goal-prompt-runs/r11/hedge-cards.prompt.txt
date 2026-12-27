@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: learn to be a hedge fund manager
+What I already know: I know what shares and index funds are. No finance degree. Good with spreadsheets.
+Assumed: Equity long short strategy in the United States market / Self funded personal portfolio management track record / No formal professional license needed for personal investing
+Milestone: Calculate adjusting entries and draft an income statement
+Its test: Draft an income statement from an adjusted trial balance for a mock company Pass: 9 of 10 correctly reported revenue and expense lines; within one dollar of calculated net income
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T16 Accruals (TERM): 1. Accrued expense = Incurred cost not yet paid in cash | 2. Accrued revenue = Earned income not yet received in cash | 3. Timing recognition = Recorded before cash settlement occurs
+T17 Prepayments (TERM): 1. Prepaid expense = Cash paid in advance for future asset use | 2. Unearned revenue = Cash received in advance of service delivery | 3. Asset conversion = Prepaid expenses expire into operating costs
+T18 Income statement format (TERM): 1. Header structure = Company name statement title and period covered | 2. Revenue section = Total top-line earnings from primary operations | 3. Expense deduction = Subtracted operating costs yielding net income
+T19 Depreciation (METHOD): 1. Asset allocation = Spreading tangible asset cost over useful life | 2. Straight line method = Equal expense allocation each operating period | 3. Result meaning = Reflects asset wear and tear over time | 4. Calculation error = Failing to subtract salvage value from basis
+T20 Adjusted trial balance (METHOD): 1. Post adjustment = Trial balance compiled after posting adjusting entries | 2. Final check = Ensures debits and credits still balance perfectly | 3. Result meaning = Provides clean figures for financial statements | 4. Calculation error = Unbalanced trial balance after adjustments
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content, not the name: the figure, the formula in words, the position, the cause, or what right and wrong look or sound like. An answer whose words are already in the question is worthless (Q: How is volume adjusted? A: By adjusting volume). The answer may be the item's name when the question describes the thing without naming it. Use the ordinary words an expert uses, never a paraphrase to avoid them. For a step, put me in the situation with its figures and ask what I do or get (Pre-tax income is 80 and tax 20: what is net income?), never which step is first, next or last. If a fact is wrong, write the card with the right one. Two cards never have the same answer.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a concrete case with something I want, that never names the method or its words: An enemy stands somewhere near a guard; can the guard see it? The answer names the method and the clue that points to it), one TRAP (a short piece of work with one mistake in it that every expert calls a mistake, not a matter of style; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never a question answered yes or no (Is this correct? Should I?), never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.

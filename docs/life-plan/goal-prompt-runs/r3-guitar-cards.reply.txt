@@ -1,0 +1,37 @@
+CARDS M4
+T16.1; FACT; Breath support; Q: What anatomical structure is primarily engaged for vocal breath support in singing?; A: Diaphragm.
+T16.2; FACT; Diaphragm engagement; Q: What action of the diaphragm controls the outward flow of air during singing?; A: Contraction and controlled release.
+T16.3; FACT; Vocal cord vibration; Q: What happens to vocal cords to produce higher pitched sounds?; A: They stretch and thin.
+T16.4; FACT; Resonance placement; Q: Where should vocal resonance be directed for a bright acoustic tone without strain?; A: Nasal and facial cavities.
+T16.5; FACT; Pitch matching; Q: What cognitive skill identifies a heard reference tone before reproducing it vocally?; A: Relative pitch recognition.
+T16.6; FACT; Articulation; Q: What articulators shape vowel sounds inside the oral cavity during singing?; A: Tongue and lips.
+T16.7; FACT; Volume control; Q: What variable controls vocal volume beyond breath pressure?; A: Oral cavity opening size.
+T16.8; FACT; Relaxation; Q: Which muscle group must remain relaxed in the neck to prevent vocal strain?; A: Jaw and throat muscles.
+T16.9; WHY; EXTRA; Q: Why is diaphragmatic engagement necessary for sustained vocal notes?; A: It prevents air pressure drops that cause pitch wavering.
+T17.1; FACT; Match guitar root notes; Q: What is the first step in matching a guitar root note with the voice?; A: Listen passively to the sustained string.
+T17.2; FACT; Sing major scale; Q: What interval pattern defines the standard major scale sung during pitch drills?; A: Whole whole half whole whole whole half.
+T17.3; FACT; Sing minor scale; Q: What scale degree distinguishes a natural minor scale from a major scale?; A: Flattened third scale degree.
+T17.4; FACT; Interval matching; Q: What vocal technique bridges the gap between two disparate pitched notes?; A: Glissando slide correction.
+T17.5; FACT; Octave matching; Q: How does a male voice match a female guitar root note an octave apart?; A: By singing at half the vibration frequency.
+T17.6; FACT; Sustained tone holding; Q: What maintains a steady pitch during a five second vocal hold?; A: Constant steady abdominal muscle tension.
+T18.1; FACT; Vowel shaping; Q: What mouth shape produces an open resonant vowel sound during singing?; A: Tall vertical oval jaw drop.
+T18.2; FACT; Consonant clarity; Q: How should plosive consonants be delivered to avoid disrupting vocal rhythm?; A: Crisp and lightly clipped.
+T18.3; FACT; Pitch slide prevention; Q: What prevents a voice from sliding up into a target note?; A: Immediate vocal placement on the exact frequency.
+T18.4; FACT; Breath timing; Q: When must a singer inhale during a song with continuous guitar accompaniment?; A: During natural lyric pauses.
+T18.5; FACT; Volume matching; Q: How do you balance vocal volume with an acoustic guitar accompaniment?; A: Match the natural projection of the wood body.
+T18.6; FACT; Tone blending; Q: What achieves tone blending between a steel string guitar and vocals?; A: Matching timbre brightness in the upper registers.
+T18.7; WHEN; EXTRA; Q: When should a singer adjust vowel shaping during a melody delivery?; A: When the current vowel creates tension in the throat.
+T18.8; TRAP; EXTRA; Q: What is wrong with inhaling through the upper chest during rapid phrase breath timing?; A: It raises shoulder tension and chokes vocal cord support.
+T18.9; WORKED; EXTRA; Q: How do you check if a vowel is shaped correctly for tone blending?; A: Check that jaw is dropped then verify tone matches guitar timber then check for throat tension then confirm resonance placement then test volume balance then ensure stable pitch.
+T18.10; WORKED; EXTRA; Q: What does the tone blending result show about the acoustic performance?; A: It shows that vocal timbre matches the steel string brightness without acoustic masking.
+T19.1; FACT; Syllable alignment with beat; Q: Where must a lyric syllable fall relative to a metronome click for tight rhythm coordination?; A: Exactly on the transient of the beat.
+T19.2; FACT; Lyric timing; Q: What dictates the duration of a sung syllable in rhythmic coordination?; A: The underlying guitar strumming grid.
+T19.3; FACT; Breathing between phrases; Q: How many beats should a singer allot for an inhalation between musical phrases?; A: Exactly one half beat.
+T19.4; FACT; Tempo matching with voice; Q: What ensures the vocal phrasing stays locked to the guitar tempo?; A: Internalizing the subdivision ticks.
+T19.5; FACT; Phrasing adjustment; Q: When should dynamic phrasing be adjusted during rhythm coordination practice?; A: When lyrical accent conflicts with the downbeat.
+T19.6; WHEN; EXTRA; Q: When is a syllable alignment adjustment necessary during rhythmic coordination practice?; A: When the consonant sound triggers ahead of the metronome click.
+T19.7; TRAP; EXTRA; Q: What is wrong with rushing the syllable alignment to catch up after a missed breath?; A: It destroys tempo matching and throws off the guitar rhythm.
+T19.8; WORKED; EXTRA; Q: How do you align a delayed syllable with the beat?; A: Identify beat location then shorten preceding vowel then place consonant on click then check tempo then verify breath timing then test final alignment.
+T19.9; WORKED; EXTRA; Q: What does the syllable alignment result show about internal clock maintenance?; A: It shows that rhythmic synchronization between breath and guitar strumming is stable.
+FEWER: none
+SHORT: none

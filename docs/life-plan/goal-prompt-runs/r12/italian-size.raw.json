@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Languages",
+  "family": "LANGUAGE",
+  "executionWhy": "Real-time listening comprehension and speech production require spontaneous retrieval under pressure.",
+  "execution": true,
+  "mustDo": [
+    "Pronounce standard Italian phonemes, stress patterns, and double consonants accurately enough to be understood.",
+    "Conjugate high-frequency regular and irregular verbs across present, past (passato prossimo), and imperfect tenses.",
+    "Formulate questions, statements, and polite requests across routine daily topics such as family, work, food, and travel.",
+    "Comprehend spoken Italian at normal conversational speed when using common vocabulary and standard accents.",
+    "Sustain back-and-forth dialogue by asking follow-up questions and managing communication breakdowns."
+  ],
+  "assumed": [
+    "Standard Italian spoken in Italy.",
+    "Target proficiency corresponds roughly to CEFR B1 level conversational fluency.",
+    "Beginner means knowing basic greetings and very few isolated words."
+  ],
+  "finishTask": "Hold an unscripted fifteen-minute conversation in Italian with a native speaker covering personal background, daily routines, a recent past experience, and future plans.",
+  "finishPass": {
+    "countWhat": "conversational turns of substantive speech produced appropriately without reverting to another language",
+    "outOf": 20,
+    "needed": 16,
+    "eachWithin": "replies within five seconds using grammatically comprehensible Italian relevant to the speaker's prompt"
+  },
+  "sizeHours": 300
+}

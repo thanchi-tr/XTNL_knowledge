@@ -1,0 +1,203 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "What is the Italian verb for to sleep?",
+          "a": "Dormire [dor-MEE-reh]"
+        },
+        {
+          "q": "What is the Italian verb for to hear or to feel?",
+          "a": "Sentire [sen-TEE-reh]"
+        },
+        {
+          "q": "What is the Italian verb for to leave or depart?",
+          "a": "Partire [par-TEE-reh]"
+        },
+        {
+          "q": "What is the Italian verb for to finish?",
+          "a": "Finire [fee-NEE-reh]"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "You want to say you sleep well in Italian.",
+          "a": "Dormo bene."
+        },
+        {
+          "kind": "SAY",
+          "q": "You want to say you finish the work in Italian.",
+          "a": "Finisco il lavoro."
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence: Io ___ alle sette. (I leave at seven.)",
+          "a": "parto"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence: Tu ___ un rumore. (You hear a noise.)",
+          "a": "senti"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "What is the Italian question word for who?",
+          "a": "Chi [kee]"
+        },
+        {
+          "q": "What is the Italian question word for what used before nouns?",
+          "a": "Che [keh]"
+        },
+        {
+          "q": "What is the Italian question word for what used alone or as a pronoun?",
+          "a": "Cosa [KOH-zah]"
+        },
+        {
+          "q": "What is the Italian question word for where?",
+          "a": "Dove [DOH-veh]"
+        },
+        {
+          "q": "What is the Italian question word for how?",
+          "a": "Come [KOH-meh]"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You want to ask about a location. Which item fits?",
+          "a": "Dove"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "What is the Italian word for mother?",
+          "a": "Madre [MAH-dreh]"
+        },
+        {
+          "q": "What is the Italian word for father?",
+          "a": "Padre [PAH-dreh]"
+        },
+        {
+          "q": "What is the Italian word for brother?",
+          "a": "Fratello [frah-TELL-loh]"
+        },
+        {
+          "q": "What is the Italian word for sister?",
+          "a": "Sorella [soh-RELL-lah]"
+        },
+        {
+          "q": "What is the Italian word for son?",
+          "a": "Figlio [FEEL-yoh]"
+        },
+        {
+          "q": "What is the Italian word for daughter?",
+          "a": "Figlia [FEEL-lyah]"
+        },
+        {
+          "q": "What is the Italian word for husband?",
+          "a": "Marito [mah-REE-toh]"
+        },
+        {
+          "q": "What is the Italian word for wife?",
+          "a": "Moglie [MOH-lyeh]"
+        },
+        {
+          "q": "What is the Italian word for nephew, niece, or grandchild?",
+          "a": "Nipote [nee-POH-teh]"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "How do you say it pleases me or I like it in Italian?",
+          "a": "Mi piace [mee PYAH-cheh]"
+        },
+        {
+          "q": "How do you say it pleases you or you like it in informal Italian?",
+          "a": "Ti piace [tee PYAH-cheh]"
+        },
+        {
+          "q": "How do you say it pleases him or he likes it in Italian?",
+          "a": "Gli piace [lyee PYAH-cheh]"
+        },
+        {
+          "q": "How do you say it pleases her or she likes it in Italian?",
+          "a": "Le piace [leh PYAH-cheh]"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "You want to tell a friend that you like coffee in Italian.",
+          "a": "Mi piace il caffè."
+        },
+        {
+          "kind": "SAY",
+          "q": "You want to ask a friend if they like music in Italian.",
+          "a": "Ti piace la musica?"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence: ___ piace viaggiare. (He likes to travel.)",
+          "a": "Gli"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence: ___ piace leggere. (She likes to read.)",
+          "a": "Le"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "How do you form a basic question using voice pitch without changing word order?",
+          "a": "Rising intonation query"
+        },
+        {
+          "q": "Where does the interrogative word go in a basic information question?",
+          "a": "Question word placement at the start"
+        },
+        {
+          "q": "What check ensures the verb and subject are in the right order for formal queries?",
+          "a": "Inversion style check"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "You want to ask where someone lives by raising your voice at the end of the statement.",
+          "a": "Tu abiti qui?"
+        },
+        {
+          "kind": "SAY",
+          "q": "You want to ask what your name is using a standard question word at the beginning.",
+          "a": "Come ti chiami?"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the rule: A question starting with 'dove' places the question word at the ___.",
+          "a": "inizio"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the rule: Raising voice pitch at the end of a sentence creates a spoken ___.",
+          "a": "domanda"
+        }
+      ]
+    }
+  ]
+}

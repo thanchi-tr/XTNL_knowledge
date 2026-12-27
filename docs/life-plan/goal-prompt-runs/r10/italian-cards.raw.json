@@ -1,0 +1,205 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "What is the Italian verb for to be, used for identity and states?",
+          "a": "essere"
+        },
+        {
+          "q": "What is the Italian verb for to have, used for possession and age?",
+          "a": "avere"
+        },
+        {
+          "q": "What is the Italian verb for to go, used for movement toward places?",
+          "a": "andare"
+        },
+        {
+          "q": "What is the Italian verb for to come, used for movement toward speaker?",
+          "a": "venire"
+        },
+        {
+          "q": "What is the Italian verb for to do or make, used for actions?",
+          "a": "fare"
+        },
+        {
+          "q": "What is the Italian verb for to say or tell, used for speech?",
+          "a": "dire"
+        },
+        {
+          "q": "What is the Italian verb for to be able to, used for ability?",
+          "a": "potere"
+        },
+        {
+          "q": "What is the Italian verb for to want, used for desires?",
+          "a": "volere"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "Which auxiliary verb is deployed for transitive action verb compound structures in Italian?",
+          "a": "avere"
+        },
+        {
+          "q": "Which auxiliary verb is deployed for movement and reflexive compound structures in Italian?",
+          "a": "essere"
+        },
+        {
+          "q": "What must the past participle gender and number match with when using the essere auxiliary?",
+          "a": "essere"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "How do you say I have eaten an apple in Italian using the correct auxiliary?",
+          "a": "Ho mangiato una mela."
+        },
+        {
+          "kind": "SAY",
+          "q": "How do you say She has gone home in Italian using the correct auxiliary?",
+          "a": "Lei è andata a casa."
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence with the correct auxiliary: Marco ___ arrivato ieri [Marco has arrived yesterday].",
+          "a": "è"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence with the correct auxiliary: Noi ___ comprato il pane [We have bought the bread].",
+          "a": "abbiamo"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "What is the Italian adjective for big, used for large physical size?",
+          "a": "grande"
+        },
+        {
+          "q": "What is the Italian adjective for small, used for tiny physical size?",
+          "a": "piccolo"
+        },
+        {
+          "q": "What is the Italian adjective for beautiful, used for attractive appearance?",
+          "a": "bello"
+        },
+        {
+          "q": "What is the Italian adjective for ugly, used for unattractive appearance?",
+          "a": "brutto"
+        },
+        {
+          "q": "What is the Italian adjective for good, used for positive quality?",
+          "a": "buono"
+        },
+        {
+          "q": "What is the Italian adjective for bad, used for negative quality?",
+          "a": "cattivo"
+        },
+        {
+          "q": "What is the Italian adjective for new, used for recent items?",
+          "a": "nuovo"
+        },
+        {
+          "q": "What is the Italian adjective for old, used for aged items?",
+          "a": "vecchio"
+        }
+      ],
+      "extraCards": []
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "How do you inflect the red adjective ending to match noun gender in Italian?",
+          "a": "match noun gender"
+        },
+        {
+          "q": "How do you inflect the white adjective ending to match noun pluralization in Italian?",
+          "a": "match noun pluralization"
+        },
+        {
+          "q": "How do you inflect the black adjective ending for standard noun pairs in Italian?",
+          "a": "match gender and number"
+        },
+        {
+          "q": "How do you treat foreign origin color adjectives across nouns in Italian?",
+          "a": "keep invariable"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "How do you say The red car in Italian?",
+          "a": "La macchina rossa."
+        },
+        {
+          "kind": "SAY",
+          "q": "How do you say The blue shoes in Italian?",
+          "a": "Le scarpe blu."
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the phrase with the correct color adjective form: Una penna ___ [A black pen].",
+          "a": "nera"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the phrase with the correct color adjective form: I fiori ___ [The white flowers].",
+          "a": "bianchi"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "What is the agreement pattern for e-ending emotion adjectives with singular subjects in Italian?",
+          "a": "match e-ending for singular subjects"
+        },
+        {
+          "q": "What is the agreement pattern for sad emotion adjective forms with plural subjects in Italian?",
+          "a": "use invariable plural form"
+        },
+        {
+          "q": "How do you inflect tired adjective endings for masculine and feminine in Italian?",
+          "a": "inflect endings for masculine and feminine"
+        },
+        {
+          "q": "How do you inflect angry adjective endings for gender and number in Italian?",
+          "a": "inflect for gender and number"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "How do you say The boy is happy in Italian?",
+          "a": "Il ragazzo è felice."
+        },
+        {
+          "kind": "SAY",
+          "q": "How do you say The tired women in Italian?",
+          "a": "Le donne stanche."
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence with the correct adjective form: Maria è ___ [Maria is tired].",
+          "a": "stanca"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence with the correct adjective form: I bambini sono ___ [The children are angry].",
+          "a": "arrabbiati"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+Assumed: Using standard western tuning / Playing with steel strings / Using standard open chord shapes
+Milestone: Sing and strum synchronized song sections
+Its test: Perform three single songs combining vocals and guitar accompaniment with varied volume dynamics. Pass: 6 of 6 song sections; vocal pitch remains stable and chord changes align with designated words
+>>>
+The topics and their numbered items:
+<<<
+T4 Open C chord (TERM): 1. Index finger on second string first fret 2. Middle finger on fourth string second fret 3. Ring finger on fifth string third fret 4. Strumming from fifth string down
+T5 Synchronizing vocal melody with guitar rhythm (METHOD): 1. Identifying chord changes that align with specific words 2. Speaking lyrics over muted guitar strums 3. Singing sustained notes over active strumming 4. Matching vocal entry to the downbeat
+T6 Dynamic volume control (METHOD): 1. Softening strumming intensity for verse sections 2. Increasing picking force for chorus sections 3. Controlling breath support while playing 4. Balancing voice and guitar volume levels
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content itself: for a formula, the formula in words; for a term, what it is, exactly enough to tell it from its neighbours; for a step, what is done to which figure or part. Never ask what is first, second or next, and never answer with only a name the question already gave.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works or matters) or WHEN (a situation, and which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a situation; the answer is the method that fits and why), one TRAP (a short piece of work with one mistake in it; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Do not write a card you are not sure is true: choose a safer question on the same item.

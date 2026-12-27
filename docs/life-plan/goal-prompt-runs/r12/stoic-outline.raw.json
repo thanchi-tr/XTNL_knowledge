@@ -1,0 +1,65 @@
+{
+  "steps": [
+    {"step": "Read prompt to identify whether it demands a historical, theoretical, or applied ethical response", "uses": ["Reading comprehension", "Stoic philosophical taxonomy", "Historical periods of Stoicism"]},
+    {"step": "Classify the core branch or era involved, mapping the scenario to Stoic physics, logic, or ethics", "uses": ["Tripartite division of Stoicism", "Early Stoa background", "Late Stoa background"]},
+    {"step": "Identify explicit and implicit agents, external events, and moral choices in the case scenario", "uses": ["Dichotomy of control", "Prohairesis", "Epictetan terminology"]},
+    {"step": "Assess circumstances using the doctrine of value, sorting features into goods, evils, and indifferents", "uses": ["Virtue as the sole good", "Vice as the sole evil", "Preferred and dispreferred indifferents"]},
+    {"step": "Analyze judgments, emotions, and assent displayed by agents in the prompt", "uses": ["Stoic epistemology of impressions", "Assent and phantasia", "Passions and eupatheiai"]},
+    {"step": "Evaluate social and relational duties of agents against the cosmopolitan ideal", "uses": ["Oikeiosis", "Cosmopolitanism", "Kathekon and appropriate action"]},
+    {"step": "Frame the theoretical resolution using the four cardinal virtues and conformity with nature", "uses": ["Cardinal virtues", "Living in accordance with nature", "Deterministic physics and logos"]},
+    {"step": "Draft the essay response structuring definitions, doctrines, textual grounding, and critical counterarguments", "uses": ["Stoic philosophical argument structure", "Classical Stoic terminology", "Philosophical counterargument resolution"]},
+    {"step": "Review and refine arguments to eliminate misrepresentations of core doctrines", "uses": ["Dichotomy of control boundaries", "Compatibilism in Stoicism", "Textual precision"]}
+  ],
+  "topics": [
+    "Early Stoa and Zeno",
+    "Middle Stoa and Roman transition",
+    "Imperial Stoa and late Roman thinkers",
+    "Stoic tripartite division",
+    "Stoic physics and logos",
+    "Fate, determinism, and compatibilism",
+    "Stoic logic and criteria of truth",
+    "Impressions, assent, and representation",
+    "Cognitive theory of passions",
+    "Virtue as the sole good",
+    "The four cardinal virtues",
+    "The dichotomy of control",
+    "Indifferents: preferred and dispreferred",
+    "Kathekon and appropriate action",
+    "Oikeiosis and human development",
+    "Cosmopolitanism and moral fellowship",
+    "Living in accordance with nature",
+    "Stoic philosophical argumentation"
+  ],
+  "covers": [
+    {
+      "ability": "Outline the historical development of Stoicism from its early Greek origins to the late Roman imperial period",
+      "topics": [0, 1, 2],
+      "missing": "none"
+    },
+    {
+      "ability": "Explain the core tripartite division of Stoic philosophy into physics, logic, and ethics",
+      "topics": [3, 4, 6, 9],
+      "missing": "none"
+    },
+    {
+      "ability": "Distinguish between what is within human control and what is external according to the dichotomy of control",
+      "topics": [7, 11, 12],
+      "missing": "none"
+    },
+    {
+      "ability": "Analyze the four cardinal virtues and how Stoics define virtue as the sole true good",
+      "topics": [9, 10, 16],
+      "missing": "none"
+    },
+    {
+      "ability": "Evaluate common ethical dilemmas and life scenarios using standard Stoic concepts such as preferred indifferents and cosmopolitanism",
+      "topics": [8, 12, 13, 14, 15],
+      "missing": "none"
+    },
+    {
+      "ability": "Write comprehensive analytical responses to five unseen case studies and theoretical essay prompts covering the core branches and historical ideas of Stoic philosophy",
+      "topics": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+      "missing": "none"
+    }
+  ]
+}

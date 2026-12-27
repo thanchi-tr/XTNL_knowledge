@@ -1,0 +1,212 @@
+{
+  "covers": [
+    "Sourdough starter hydration",
+    "Flour selection and protein",
+    "Water temperature calculation",
+    "Autolyse technique",
+    "Bulk fermentation timing",
+    "Stretch and fold method",
+    "Windowpane test",
+    "Sourdough shaping",
+    "Banneton proofing",
+    "Baking with dutch oven",
+    "Score blade angle"
+  ],
+  "skipped": [
+    "Commercial yeast baking",
+    "Cake mixing methods"
+  ],
+  "milestones": [
+    {
+      "name": "Establish a starter and mix the dough",
+      "topics": [
+        {
+          "id": "starter_hydration",
+          "name": "Sourdough starter hydration",
+          "kind": "SET",
+          "items": [
+            "Flour weight",
+            "Water weight",
+            "Feeding interval",
+            "Discard amount",
+            "Peak rise indicator"
+          ],
+          "needs": []
+        },
+        {
+          "id": "flour_protein",
+          "name": "Flour selection and protein",
+          "kind": "TERM",
+          "items": [
+            "Gluten strength",
+            "Extraction rate",
+            "Ash content",
+            "Milling type"
+          ],
+          "needs": []
+        },
+        {
+          "id": "water_temp",
+          "name": "Water temperature calculation",
+          "kind": "METHOD",
+          "items": [
+            "Ambient temperature",
+            "Flour temperature",
+            "Target dough temperature",
+            "Friction factor",
+            "Water temperature formula"
+          ],
+          "needs": [
+            {
+              "topic": "Sourdough starter hydration",
+              "item": "Flour weight"
+            },
+            {
+              "topic": "Flour selection and protein",
+              "item": "Gluten strength"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Feed a starter daily for 5 days using tap water and all-purpose flour, measuring volumes and tracking peak rise times on a wall chart.",
+        "check": "I can visually confirm the starter doubles in volume within 6 hours of feeding."
+      },
+      "test": {
+        "task": "Mix a fresh batch of flour and water using a calculated water temperature to hit the target dough temperature.",
+        "pass": "The measured dough temperature is within 1 degree Celsius of the target."
+      }
+    },
+    {
+      "name": "Manage bulk fermentation and shape the loaf",
+      "topics": [
+        {
+          "id": "autolyse",
+          "name": "Autolyse technique",
+          "kind": "METHOD",
+          "items": [
+            "Dry mixing",
+            "Water integration",
+            "Rest period",
+            "Enzyme activation"
+          ],
+          "needs": [
+            {
+              "topic": "Water temperature calculation",
+              "item": "Target dough temperature"
+            }
+          ]
+        },
+        {
+          "id": "bulk_fermentation",
+          "name": "Bulk fermentation timing",
+          "kind": "TERM",
+          "items": [
+            "Yeast activity rate",
+            "Acid buildup",
+            "Gas retention",
+            "Volume expansion percentage"
+          ],
+          "needs": [
+            {
+              "topic": "Autolyse technique",
+              "item": "Rest period"
+            }
+          ]
+        },
+        {
+          "id": "stretch_and_fold",
+          "name": "Stretch and fold method",
+          "kind": "METHOD",
+          "items": [
+            "Bowl grip",
+            "Upward pull",
+            "Center fold",
+            "Rotation angle",
+            "Seam placement"
+          ],
+          "needs": [
+            {
+              "topic": "Bulk fermentation timing",
+              "item": "Volume expansion percentage"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform sets of stretch and fold actions on a resting flour dough mass every 30 minutes for 2 hours, repeating this over 3 separate days.",
+        "check": "The dough transitions from slack and sticky to smooth and elastic with visible resistance on the final fold."
+      },
+      "test": {
+        "task": "Execute a full autolyse, bulk fermentation schedule, and shaping sequence on a test batch of dough.",
+        "pass": "The shaped dough holds a round tension without flattening out on the counter over 15 minutes."
+      }
+    },
+    {
+      "name": "Bake a single loaf of sourdough bread",
+      "topics": [
+        {
+          "id": "banneton_proofing",
+          "name": "Banneton proofing",
+          "kind": "SET",
+          "items": [
+            "Rice flour dusting",
+            "Inversion placement",
+            "Seam closure",
+            "Cold retarder temperature",
+            "Retardation duration"
+          ],
+          "needs": [
+            {
+              "topic": "Stretch and fold method",
+              "item": "Seam placement"
+            }
+          ]
+        },
+        {
+          "id": "score_blade",
+          "name": "Score blade angle",
+          "kind": "METHOD",
+          "items": [
+            "Razor depth",
+            "Blade tilt angle",
+            "Stroke speed",
+            "Ear creation path"
+          ],
+          "needs": [
+            {
+              "topic": "Banneton proofing",
+              "item": "Inversion placement"
+            }
+          ]
+        },
+        {
+          "id": "dutch_oven",
+          "name": "Baking with dutch oven",
+          "kind": "METHOD",
+          "items": [
+            "Preheat duration",
+            "Lid sealing",
+            "Steam release timing",
+            "Browning adjustment",
+            "Cooling grid transfer"
+          ],
+          "needs": [
+            {
+              "topic": "Score blade angle",
+              "item": "Blade tilt angle"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Score a piece of parchment paper taped to a cutting board using a razor blade, repeating the angle motion 10 times.",
+        "check": "The cut path maintains a consistent 30-degree bevel from start to finish without jagged edges."
+      },
+      "test": {
+        "task": "Bake a single loaf of sourdough bread from scratch and present it for evaluation.",
+        "pass": "The finished loaf features an ear raised at least 5 millimeters, an open interior crumb structure with evenly distributed air pockets, and a crisp, dark brown crust."
+      }
+    }
+  ]
+}

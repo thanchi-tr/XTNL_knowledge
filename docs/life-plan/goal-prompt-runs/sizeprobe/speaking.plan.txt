@@ -1,0 +1,28 @@
+GOAL give a confident 10 minute talk at work
+LEVEL I avoid speaking in meetings
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Business and career",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Speaking confidently under pressure requires physical and mental performance control.",
+ "mustDo": [
+  "Choose a clear topic that fits the ten minute limit",
+  "Structure the talk with a strong opening and key points",
+  "Design simple visual aids to support the message",
+  "Practice vocal projection and pacing out loud",
+  "Deliver the full talk while managing nerves"
+ ],
+ "assumed": [
+  "The talk is in English",
+  "The audience consists of colleagues at your workplace",
+  "You have basic presentation software available"
+ ],
+ "finishTask": "Deliver the ten minute talk to a colleague and handle a short feedback session",
+ "finishPass": "4 of 5 sections of the presentation delivered within time; completed without pausing for more than five seconds and covering the planned key points",
+ "sizeHours": 20
+}
+
+WHAT CODE CHANGED
+size: Hours rounded from 15 to 20.

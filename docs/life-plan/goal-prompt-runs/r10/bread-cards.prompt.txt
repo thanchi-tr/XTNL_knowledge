@@ -1,0 +1,27 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: bake a good sourdough loaf at home
+What I already know: I cook but have never baked bread
+Assumed: Baking in a standard home kitchen oven / Using standard unbleached wheat flour and water
+Milestone: Ferment, shape, retard, and score the loaf.
+Its test: Execute bulk fermentation monitoring, final shaping, overnight cold retardation, and precise bread scoring on a prepared dough round. Pass: 3 of 3 shaped and scored dough units; dough holds tight surface tension and score cut is clean without tearing
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T5 Bulk fermentation (METHOD): 1. Ambient temperature control = Maintain dough temperature between seventy-four and seventy-eight degrees Fahrenheit. | 2. Fermentation progress monitoring = Observe fifty percent volume increase and domed surface top. | 3. Jiggle test execution = Gently shake container to check if dough jiggles like jelly. | 4. Fermentation completion meaning = Sufficient gas production creates a light and aerated dough matrix. | 5. Over-fermentation indicator = Dough smells overly acidic and collapses when touched.
+T6 Dough shaping (METHOD): 1. Banneton basket = Round wicker basket used to support shaped dough during proofing. | 2. Pre-shaping round creation = Round loose dough into a tight cylinder and rest twenty minutes. | 3. Final shaping tension technique = Pull dough toward you across the counter to build surface tension. | 4. Banneton placement method = Dust proofing basket with rice flour and place dough seam side up. | 5. Shaping tightness meaning = Surface tension forces the loaf to expand upward instead of outward. | 6. Shaping failure sign = Dough surface remains slack and loses its shape immediately.
+T7 Cold retardation (METHOD): 1. Refrigerator temperature setting = Place shaped dough in basket inside refrigerator at thirty-eight degrees. | 2. Retardation timing window = Chill dough overnight for twelve to sixteen hours. | 3. Flavor development action = Slow yeast activity allows lactic acid bacteria to build complex sourness. | 4. Retardation success sign = Dough is firm to the touch and holds a cold temperature core. | 5. Retardation failure sign = Warm refrigerator allows over-expansion and slack dough structure.
+T8 Bread scoring (METHOD): 1. Razor lame = Sharp razor tool used to slash raw dough before baking. | 2. Lame blade angle setup = Hold razor blade at a thirty-degree angle to the dough surface. | 3. Execution slash stroke = Make a single swift cut one quarter inch deep across the loaf. | 4. Expansion vent function = Scored seam directs the explosive steam release during baking. | 5. Scoring depth meaning = Proper depth creates a pronounced ear on the baked crust. | 6. Scoring error indicator = Dragged blade tears the dough surface instead of cleanly slicing.
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content, not the name: the figure, the formula in words, the position, the cause, or what right and wrong look or sound like. An answer that only repeats words of the question or the item's name is worthless (Q: How is volume adjusted? A: By adjusting volume). For a step, put me in the situation with its figures and ask what I do or get (Pre-tax income is 80 and tax 20: what is net income?), never which step is first, next or last. If a fact is wrong, write the card with the right one. Two cards never have the same answer.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a concrete case with something I want, that never names the method or its words: An enemy stands somewhere near a guard; can the guard see it? The answer names the method and the clue that points to it), one TRAP (a short piece of work with one mistake in it that every expert calls a mistake, not a matter of style; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.
+
+Your last answer was refused: T6: the answer only repeats the question or the item's name (A banneton basket.); T6: the answer only repeats the question or the item's name (Pre-shaping round creation.); T6: the answer only repeats the question or the item's name (Final shaping tension technique.); T6: the answer only repeats the question or the item's name (Banneton placement method.); T8: the answer only repeats the question or the item's name (A razor lame.). Answer again in full and put that right.

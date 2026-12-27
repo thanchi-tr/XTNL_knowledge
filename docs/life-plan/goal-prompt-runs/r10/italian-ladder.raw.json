@@ -1,0 +1,745 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Pronounce basic sounds and name simple physical objects",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Italian vowel sounds",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "a",
+              "fact": "Open central unrounded vowel pronounced like father."
+            },
+            {
+              "name": "e",
+              "fact": "Mid-front unrounded vowel pronounced like bed."
+            },
+            {
+              "name": "i",
+              "fact": "Close front unrounded vowel pronounced like machine."
+            },
+            {
+              "name": "o",
+              "fact": "Mid-back rounded vowel pronounced like core."
+            },
+            {
+              "name": "u",
+              "fact": "Close back rounded vowel pronounced like flute."
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Consonant pronunciation rules",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "c before e or i",
+              "fact": "Pronounced as ch in cheese in standard speech."
+            },
+            {
+              "name": "g before e or i",
+              "fact": "Pronounced as j in jam in standard speech."
+            },
+            {
+              "name": "sc before e or i",
+              "fact": "Pronounced as sh in shoe in standard speech."
+            },
+            {
+              "name": "gl before i",
+              "fact": "Pronounced as lli in million in standard speech."
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Syllable stress patterns",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Penult stress rule",
+              "fact": "Stress falls on the second to last syllable mostly."
+            },
+            {
+              "name": "Antepenult stress",
+              "fact": "Stress falls on the third to last syllable occasionally."
+            },
+            {
+              "name": "Final syllable stress",
+              "fact": "Stress falls on the last syllable when marked with accent."
+            },
+            {
+              "name": "Diphthong stress",
+              "fact": "Stress shifts to the strong vowel in vowel clusters."
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Food noun roots",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "mela",
+              "fact": "Meaning apple, used for common red or green fruit."
+            },
+            {
+              "name": "pane",
+              "fact": "Meaning bread, used for baked wheat staple food."
+            },
+            {
+              "name": "latte",
+              "fact": "Meaning milk, used for white dairy beverage."
+            },
+            {
+              "name": "acqua",
+              "fact": "Meaning water, used for clear drinkable liquid."
+            },
+            {
+              "name": "pasta",
+              "fact": "Meaning pasta, used for wheat dough dishes."
+            },
+            {
+              "name": "carne",
+              "fact": "Meaning meat, used for animal protein food."
+            },
+            {
+              "name": "pesce",
+              "fact": "Meaning fish, used for aquatic seafood dishes."
+            },
+            {
+              "name": "riso",
+              "fact": "Meaning rice, used for grain food dishes."
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Clothing noun roots",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "scarpa",
+              "fact": "Meaning shoe, used for footwear worn on feet."
+            },
+            {
+              "name": "camicia",
+              "fact": "Meaning shirt, used for buttoned upper body garment."
+            },
+            {
+              "name": "pantaloni",
+              "fact": "Meaning pants, used for lower body leg garments."
+            },
+            {
+              "name": "giacca",
+              "fact": "Meaning jacket, used for outer warm upper garment."
+            },
+            {
+              "name": "cappello",
+              "fact": "Meaning hat, used for head covering wear."
+            },
+            {
+              "name": "calzini",
+              "fact": "Meaning socks, used for foot covering under shoes."
+            },
+            {
+              "name": "cintura",
+              "fact": "Meaning belt, used for waist tightening strap."
+            },
+            {
+              "name": "abito",
+              "fact": "Meaning dress or suit, used for full body wear."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Speak aloud and record yourself pronouncing vowel sounds, consonant rules, and naming food and clothing items twenty times using self-made flashcards.",
+        "check": "Verify correct vowel purity and consonant sound matching native phonetic standards without external keys."
+      },
+      "test": {
+        "task": "Pronounce and identify a series of Italian phonemes, food nouns, and clothing items aloud.",
+        "pass": {
+          "countWhat": "items pronounced and named",
+          "outOf": 20,
+          "needed": 18,
+          "eachWithin": "correct phoneme articulation and accurate vocabulary identification without hesitation"
+        }
+      }
+    },
+    {
+      "name": "Apply gender rules and build basic household vocabulary",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Household object roots",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "tavolo",
+              "fact": "Meaning table, used for surface for eating or working."
+            },
+            {
+              "name": "sedia",
+              "fact": "Meaning chair, used for single person seating furniture."
+            },
+            {
+              "name": "porta",
+              "fact": "Meaning door, used for room entrance and exit barrier."
+            },
+            {
+              "name": "finestra",
+              "fact": "Meaning window, used for wall opening for light and air."
+            },
+            {
+              "name": "letto",
+              "fact": "Meaning bed, used for sleeping furniture in bedrooms."
+            },
+            {
+              "name": "lampada",
+              "fact": "Meaning lamp, used for artificial light source appliance."
+            },
+            {
+              "name": "chiave",
+              "fact": "Meaning key, used for locking and unlocking doors."
+            },
+            {
+              "name": "specchio",
+              "fact": "Meaning mirror, used for reflecting visual images."
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Gender inflection rules",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Masculine o ending",
+              "fact": "Nouns ending in o are typically masculine gender."
+            },
+            {
+              "name": "Feminine a ending",
+              "fact": "Nouns ending in a are typically feminine gender."
+            },
+            {
+              "name": "Neuter e ending masculine",
+              "fact": "Nouns ending in e can be masculine or feminine."
+            },
+            {
+              "name": "Consonant borrowing",
+              "fact": "Foreign nouns ending in consonants are usually masculine."
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Singular noun endings",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Singular masculine o",
+              "fact": "Standard singular ending for masculine nouns."
+            },
+            {
+              "name": "Singular feminine a",
+              "fact": "Standard singular ending for feminine nouns."
+            },
+            {
+              "name": "Singular neutral e",
+              "fact": "Standard singular ending for mixed gender nouns."
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Plural noun endings",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "o to i shift",
+              "fact": "Transform masculine singular o nouns into plural i."
+            },
+            {
+              "name": "a to e shift",
+              "fact": "Transform feminine singular a nouns into plural e."
+            },
+            {
+              "name": "e to i shift",
+              "fact": "Transform singular e nouns into plural i."
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Regular verb roots",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "are conjugation pattern",
+              "fact": "Conjugate first group regular verbs using base endings."
+            },
+            {
+              "name": "ere conjugation pattern",
+              "fact": "Conjugate second group regular verbs using base endings."
+            },
+            {
+              "name": "ire conjugation pattern",
+              "fact": "Conjugate third group regular verbs using base endings."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Speak aloud and record yourself inflecting household nouns for gender and pluralization and conjugating regular verbs fifteen times.",
+        "check": "Confirm correct ending transformations and verb matches using self-created rules."
+      },
+      "test": {
+        "task": "Transform household object nouns between singular and plural and conjugate regular verbs aloud.",
+        "pass": {
+          "countWhat": "noun shifts and verb forms",
+          "outOf": 20,
+          "needed": 18,
+          "eachWithin": "correct grammatical ending transformation and proper verb conjugation without written prompts"
+        }
+      }
+    },
+    {
+      "name": "Conjugate irregular verbs and describe people and states",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Common irregular verbs",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "essere",
+              "fact": "Meaning to be, used for identity and states."
+            },
+            {
+              "name": "avere",
+              "fact": "Meaning to have, used for possession and age."
+            },
+            {
+              "name": "andare",
+              "fact": "Meaning to go, used for movement toward places."
+            },
+            {
+              "name": "venire",
+              "fact": "Meaning to come, used for movement toward speaker."
+            },
+            {
+              "name": "fare",
+              "fact": "Meaning to do or make, used for actions."
+            },
+            {
+              "name": "dire",
+              "fact": "Meaning to say or tell, used for speech."
+            },
+            {
+              "name": "potere",
+              "fact": "Meaning to be able to, used for ability."
+            },
+            {
+              "name": "volere",
+              "fact": "Meaning to want, used for desires."
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Auxiliary verb conjugations",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "avere auxiliary usage",
+              "fact": "Deploy avere for transitive action verb compound structures."
+            },
+            {
+              "name": "essere auxiliary usage",
+              "fact": "Deploy essere for movement and reflexive compound structures."
+            },
+            {
+              "name": "auxiliary agreement rule",
+              "fact": "Match past participle gender and number with essere auxiliary."
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Descriptive adjectives",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "grande",
+              "fact": "Meaning big, used for large physical size."
+            },
+            {
+              "name": "piccolo",
+              "fact": "Meaning small, used for tiny physical size."
+            },
+            {
+              "name": "bello",
+              "fact": "Meaning beautiful, used for attractive appearance."
+            },
+            {
+              "name": "brutto",
+              "fact": "Meaning ugly, used for unattractive appearance."
+            },
+            {
+              "name": "buono",
+              "fact": "Meaning good, used for positive quality."
+            },
+            {
+              "name": "cattivo",
+              "fact": "Meaning bad, used for negative quality."
+            },
+            {
+              "name": "nuovo",
+              "fact": "Meaning new, used for recent items."
+            },
+            {
+              "name": "vecchio",
+              "fact": "Meaning old, used for aged items."
+            }
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Color adjectives",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "rosso agreement rule",
+              "fact": "Inflect red adjective ending to match noun gender."
+            },
+            {
+              "name": "bianco agreement rule",
+              "fact": "Inflect white adjective ending to match noun pluralization."
+            },
+            {
+              "name": "nero agreement rule",
+              "fact": "Inflect black adjective ending for standard noun pairs."
+            },
+            {
+              "name": "blu invariable rule",
+              "fact": "Keep foreign origin color adjectives invariable across nouns."
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Emotional state adjectives",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "felice agreement pattern",
+              "fact": "Match e-ending emotion adjectives for singular subjects."
+            },
+            {
+              "name": "triste agreement pattern",
+              "fact": "Match sad emotion adjective forms with plural subjects."
+            },
+            {
+              "name": "stanco agreement pattern",
+              "fact": "Inflect tired adjective endings for masculine and feminine."
+            },
+            {
+              "name": "arrabbiato agreement pattern",
+              "fact": "Inflect angry adjective endings for gender and number."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Speak aloud and record yourself conjugating irregular and auxiliary verbs and matching adjectives to nouns fifteen times.",
+        "check": "Check correct irregular verb forms and adjective agreement rules using self-made notes."
+      },
+      "test": {
+        "task": "Conjugate irregular and auxiliary verbs and apply descriptive, color, and emotional adjectives aloud.",
+        "pass": {
+          "countWhat": "verb forms and adjective agreements",
+          "outOf": 20,
+          "needed": 18,
+          "eachWithin": "correct irregular conjugation and precise adjective agreement with modified nouns"
+        }
+      }
+    },
+    {
+      "name": "Navigate transportation and shopping using adverbs and vocabulary",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Adverbs of time",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "oggi",
+              "fact": "Meaning today, used for the current day."
+            },
+            {
+              "name": "ieri",
+              "fact": "Meaning yesterday, used for the past day."
+            },
+            {
+              "name": "domani",
+              "fact": "Meaning tomorrow, used for the future day."
+            },
+            {
+              "name": "adesso",
+              "fact": "Meaning now, used for the present moment."
+            },
+            {
+              "name": "sempre",
+              "fact": "Meaning always, used for continuous time."
+            },
+            {
+              "name": "mai",
+              "fact": "Meaning never, used for zero frequency."
+            },
+            {
+              "name": "presto",
+              "fact": "Meaning early or soon, used for near future."
+            },
+            {
+              "name": "tardi",
+              "fact": "Meaning late, used for delayed timing."
+            }
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Adverbs of place",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "qui",
+              "fact": "Meaning here, used for location near speaker."
+            },
+            {
+              "name": "lì",
+              "fact": "Meaning there, used for location away from speaker."
+            },
+            {
+              "name": "vicino",
+              "fact": "Meaning nearby, used for short distance."
+            },
+            {
+              "name": "lontano",
+              "fact": "Meaning far, used for long distance."
+            },
+            {
+              "name": "sopra",
+              "fact": "Meaning above, used for upper vertical position."
+            },
+            {
+              "name": "sotto",
+              "fact": "Meaning under, used for lower vertical position."
+            },
+            {
+              "name": "dentro",
+              "fact": "Meaning inside, used for internal containment."
+            },
+            {
+              "name": "fuori",
+              "fact": "Meaning outside, used for external position."
+            }
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Frequency adverbs",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Placement before verb",
+              "fact": "Position frequency adverbs right before conjugated main verbs."
+            },
+            {
+              "name": "Placement after essere",
+              "fact": "Position frequency adverbs after conjugated forms of essere."
+            },
+            {
+              "name": "Spesso usage pattern",
+              "fact": "Deploy spesso to indicate habitual frequent actions."
+            },
+            {
+              "name": "Raramente usage pattern",
+              "fact": "Deploy raramente to indicate infrequent action frequency."
+            }
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Transportation vocabulary",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "treno",
+              "fact": "Meaning train, used for rail transport vehicles."
+            },
+            {
+              "name": "autobus",
+              "fact": "Meaning bus, used for urban road transit."
+            },
+            {
+              "name": "macchina",
+              "fact": "Meaning car, used for personal road vehicles."
+            },
+            {
+              "name": "stazione",
+              "fact": "Meaning station, used for transit terminals."
+            },
+            {
+              "name": "biglietto",
+              "fact": "Meaning ticket, used for travel fare proof."
+            },
+            {
+              "name": "aeroporto",
+              "fact": "Meaning airport, used for flight hubs."
+            },
+            {
+              "name": "volo",
+              "fact": "Meaning flight, used for air travel journeys."
+            },
+            {
+              "name": "nave",
+              "fact": "Meaning ship, used for water transport vessels."
+            }
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Shopping terms",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Quanto costa formula",
+              "fact": "Ask for item price using standard inquiry phrase."
+            },
+            {
+              "name": "Vorrei purchase pattern",
+              "fact": "Express buying desire using polite modal construction."
+            },
+            {
+              "name": "Prendo selection phrase",
+              "fact": "Confirm item selection using first person verb."
+            },
+            {
+              "name": "Pagamento method inquiry",
+              "fact": "Ask about cash or card payment options."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Speak aloud and record yourself using time and place adverbs, frequency rules, transportation terms, and shopping phrases fifteen times.",
+        "check": "Confirm proper adverb placement and accurate transport/shopping vocabulary recall without external keys."
+      },
+      "test": {
+        "task": "Produce sentences using adverbs, transportation nouns, and shopping dialogue phrases aloud.",
+        "pass": {
+          "countWhat": "adverb usages and shopping expressions",
+          "outOf": 20,
+          "needed": 18,
+          "eachWithin": "correct adverb syntax and appropriate commercial interaction vocabulary"
+        }
+      }
+    },
+    {
+      "name": "Execute formal and informal greetings and polite requests",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Formal greetings",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Buongiorno formula",
+              "fact": "Greet superiors or strangers politely during morning hours."
+            },
+            {
+              "name": "Buonasera formula",
+              "fact": "Greet authorities respectfully during evening hours."
+            },
+            {
+              "name": "Come sta greeting",
+              "fact": "Inquire about well-being using polite third person."
+            },
+            {
+              "name": "Arrivederci farewell",
+              "fact": "Say goodbye in formal and polite settings."
+            }
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Informal greetings",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Ciao greeting",
+              "fact": "Say hello or goodbye to friends and peers."
+            },
+            {
+              "name": "Come stai greeting",
+              "fact": "Ask how a friend is doing informally."
+            },
+            {
+              "name": "Tutto bene response",
+              "fact": "Answer casual well-being inquiries positively."
+            },
+            {
+              "name": "Ci vediamo farewell",
+              "fact": "Say see you later to close friends."
+            }
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Polite request formulas",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Per favore phrase",
+              "fact": "Add please to requests for courteous tone."
+            },
+            {
+              "name": "Mi scusi formula",
+              "fact": "Excuse yourself politely to catch someone's attention."
+            },
+            {
+              "name": "Potrebbe formula",
+              "fact": "Ask for assistance using conditional polite modal."
+            },
+            {
+              "name": "Grazie mille expression",
+              "fact": "Express deep gratitude after receiving help."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform simulated everyday conversational exchanges involving formal greetings, informal greetings, and polite requests aloud and record yourself twenty times.",
+        "check": "Verify appropriate register selection and accurate polite request execution without reference sheets."
+      },
+      "test": {
+        "task": "Execute a complete conversational interaction combining greetings, vocabulary, and polite requests, concluding with a successful everyday social exchange decision.",
+        "pass": {
+          "countWhat": "conversational exchange steps",
+          "outOf": 10,
+          "needed": 9,
+          "eachWithin": "flawless register choice, correct vocabulary deployment, and natural conversational flow ending in a successful interaction"
+        }
+      }
+    }
+  ]
+}

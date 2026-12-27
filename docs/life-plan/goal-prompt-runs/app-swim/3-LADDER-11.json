@@ -1,0 +1,385 @@
+{
+ "ok": true,
+ "raw": {
+  "skipped": [],
+  "milestones": [
+   {
+    "name": "Establish horizontal alignment and continuous underwater exhalation mechanics",
+    "topicPlan": 5,
+    "topics": [
+     {
+      "id": "shoulder-impingement-and-pain-indicators",
+      "name": "Shoulder impingement and pain indicators",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Subacromial space pinch",
+        "fact": "Sharp anterior shoulder pain occurring during arm elevation past 90 degrees."
+       },
+       {
+        "name": "Supraspinatus tendon tenderness",
+        "fact": "Dull ache felt along the anterior-lateral acromion edge after swimming."
+       },
+       {
+        "name": "Shoulder impingement pain warning signs",
+        "fact": "Sudden sharp catches of pain during recovery signaling immediate cessation of strokes."
+       },
+       {
+        "name": "Shoulder strain signs",
+        "fact": "Persistent burning ache in the rotator cuff persisting longer than two hours."
+       }
+      ]
+     },
+     {
+      "id": "perceived-exertion-and-aerobic-pacing",
+      "name": "Perceived exertion and aerobic pacing",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "RPE scale",
+        "fact": "Maintain an effort level between 4 and 6 on 10-point scale."
+       },
+       {
+        "name": "Resting breathing regulation",
+        "fact": "Exhale twice as long as inhale during wall rest intervals."
+       },
+       {
+        "name": "Warmup pacing",
+        "fact": "Swim initial lengths at 50 percent of maximum heart rate."
+       },
+       {
+        "name": "Cool-down recovery breathing",
+        "fact": "Perform 5 deep submerged exhales per minute until pulse drops below 100."
+       },
+       {
+        "name": "Aerobic pace drift fault",
+        "fact": "Breathing rate escalates to panting within two laps without speed gain."
+       }
+      ]
+     },
+     {
+      "id": "continuous-underwater-exhalation",
+      "name": "Continuous underwater exhalation",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Submerged nose exhalation",
+        "fact": "Discharge a steady stream of bubbles through the nose under water."
+       },
+       {
+        "name": "Continuous underwater exhalation",
+        "fact": "Maintain smooth bubble release throughout face submersion until head starts rotation."
+       },
+       {
+        "name": "Explosive clearing fault",
+        "fact": "Holding breath until surfacing causes immediate gasping and elevated heart rate."
+       },
+       {
+        "name": "Inhalation timing step",
+        "fact": "Inhale through the mouth only when mouth clears water line completely."
+       }
+      ]
+     },
+     {
+      "id": "streamline-position",
+      "name": "Streamline position",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Swim cap and goggle fitting",
+        "fact": "Fit straps flat around head crown without twisting to prevent leaks."
+       },
+       {
+        "name": "Pool water entry",
+        "fact": "Enter via shallow end steps or slide smoothly feet-first from pool edge."
+       },
+       {
+        "name": "Swim lane etiquette",
+        "fact": "Stay to the right-hand side of lane black line during swimming."
+       },
+       {
+        "name": "Streamline position",
+        "fact": "Lock one hand over the other behind wrists with ears clamped between biceps."
+       },
+       {
+        "name": "Wall push-off mechanics",
+        "fact": "Bend knees to 90 degrees and push off underwater with feet parallel."
+       },
+       {
+        "name": "Flared elbows fault",
+        "fact": "Forearms drifting wider than head creates immediate frontal drag braking glide."
+       }
+      ]
+     },
+     {
+      "id": "flutter-kick",
+      "name": "Flutter kick",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Flutter kick mechanics",
+        "fact": "Initiate alternating leg movement from hips with loose, floppy ankles."
+       },
+       {
+        "name": "Kick depth boundary",
+        "fact": "Keep alternating foot travel within a 30 to 40 centimetre vertical envelope."
+       },
+       {
+        "name": "Bicycle kick fault",
+        "fact": "Knees flexing past 45 degrees downward causes heavy drag pulling hips down."
+       },
+       {
+        "name": "Surface boil signal",
+        "fact": "Heels breaking water surface create small boils without loud splashing."
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "In a 25-metre lane, execute wall push-offs into a streamline glide followed by continuous flutter kicking with continuous nasal exhalation using a kickboard or outstretched streamline. Follow schedule on Mondays, Wednesdays, and Fridays with at least one rest day between. Week 1: 4 sets of 25 metres with 60 seconds rest. Week 2: 5 sets of 25 metres with 45 seconds rest. Week 3: 6 sets of 25 metres with 40 seconds rest. Week 4: 7 sets of 25 metres with 30 seconds rest. End each session with cool-down recovery breathing.",
+     "check": "Count exhaled bubble streams: steady continuous nasal bubbles are visible for the entire 25-metre length without stopping, knees remain under the surface boil, and no shoulder pain occurs."
+    },
+    "test": {
+     "task": "Push off the wall into streamline glide and perform continuous flutter kick with steady underwater nose exhalation across 25 metres, repeated across four consecutive lengths with 30 seconds wall rest.",
+     "pass": {
+      "countWhat": "25-metre kick lengths",
+      "outOf": 4,
+      "needed": 4,
+      "eachWithin": "Continuous nasal exhalation maintained underwater without breath-holding or sudden surface gasps"
+     }
+    }
+   },
+   {
+    "name": "Execute front-crawl catch, bilateral breathing, and high elbow recovery",
+    "topicPlan": 5,
+    "topics": [
+     {
+      "id": "horizontal-body-alignment",
+      "name": "Horizontal body alignment",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Core engagement for body position",
+        "fact": "Flatten lower spine toward pool surface by gently contracting abdominal muscles."
+       },
+       {
+        "name": "Horizontal surface alignment",
+        "fact": "Align back of head, upper thoracic spine, and heels along the surface plane."
+       },
+       {
+        "name": "Head position check",
+        "fact": "Direct eyes directly downward at the black line 90 degrees to surface."
+       },
+       {
+        "name": "Body position drift recovery",
+        "fact": "Press chest gently downward into buoyancy center when feet begin to sink."
+       },
+       {
+        "name": "Sinking legs fault",
+        "fact": "Looking forward tilts hips down and creates massive drag behind pelvis."
+       }
+      ]
+     },
+     {
+      "id": "bilateral-breathing",
+      "name": "Bilateral breathing",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Side-breathing head position",
+        "fact": "Rotate head sideways keeping one goggle lens submerged inside bow wave pocket."
+       },
+       {
+        "name": "Bilateral breathing pattern",
+        "fact": "Alternate inhalation breathing side every 3 arm pull strokes regularly."
+       },
+       {
+        "name": "Head lifting fault",
+        "fact": "Lifting chin above surface rather than rolling head forces hips immediately downward."
+       },
+       {
+        "name": "Bilateral breath intake timing",
+        "fact": "Inhale rapidly as trailing hand pushes past hip during stroke exit."
+       }
+      ]
+     },
+     {
+      "id": "high-elbow-recovery",
+      "name": "High elbow recovery",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "High elbow recovery",
+        "fact": "Lift elbow higher than wrist and fingertips during forward out-of-water return."
+       },
+       {
+        "name": "Fingertip drag path",
+        "fact": "Trace fingertips within 5 centimetres of water surface forward along torso."
+       },
+       {
+        "name": "Hand entry and extension",
+        "fact": "Enter fingertips first midway between head and full arm reach ahead."
+       },
+       {
+        "name": "Straight-arm sweep fault",
+        "fact": "Swinging arm wide and stiffly stresses shoulder capsule and wastes horizontal momentum."
+       }
+      ]
+     },
+     {
+      "id": "early-vertical-forearm-catch",
+      "name": "Early vertical forearm catch",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Early vertical forearm catch",
+        "fact": "Bend elbow while keeping upper arm elevated to point fingertips downward."
+       },
+       {
+        "name": "Freestyle pull and push phase",
+        "fact": "Accelerate palm directly backward past chest, ribcage, and finally thigh."
+       },
+       {
+        "name": "Dropped elbow fault",
+        "fact": "Leading with the elbow pushes water downward instead of backward, losing thrust."
+       },
+       {
+        "name": "Distance per stroke",
+        "fact": "Achieve forward travel of at least 1.5 metres per single arm pull."
+       }
+      ]
+     },
+     {
+      "id": "longitudinal-body-roll",
+      "name": "Longitudinal body roll",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Longitudinal body roll",
+        "fact": "Rotate pelvis and shoulders as a single unit 35 to 45 degrees sideways."
+       },
+       {
+        "name": "Roll initiation point",
+        "fact": "Initiate body rotation from hips synchronized with downward flutter kick drive."
+       },
+       {
+        "name": "Over-rotation fault",
+        "fact": "Rolling past 50 degrees causes loss of horizontal balance and zig-zag swimming."
+       },
+       {
+        "name": "Neutral spine alignment check",
+        "fact": "Maintain neck straight along the spine axis during rotational changes."
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "In a 25-metre lane, swim freestyle lengths combining bilateral breathing every three strokes, early vertical forearm catches, and high elbow recoveries. Practice Mondays, Wednesdays, and Fridays with at least one rest day between. Week 5: 6 sets of 25 metres with 30 seconds rest. Week 6: 4 sets of 50 metres (rest 45 seconds). Week 7: 5 sets of 50 metres (rest 40 seconds). Week 8: 3 sets of 75 metres (rest 45 seconds).",
+     "check": "Verify during every length that breathing occurs equally to both left and right sides on stroke 3, one goggle stays submerged in the bow wave during inhalation, and hands exit past thighs."
+    },
+    "test": {
+     "task": "Swim continuous freestyle lengths maintaining bilateral breathing, body roll, and high elbow recovery.",
+     "pass": {
+      "countWhat": "50-metre freestyle intervals",
+      "outOf": 3,
+      "needed": 3,
+      "eachWithin": "Bilateral breathing alternated every 3 strokes without lifting head clear of surface"
+     }
+    }
+   },
+   {
+    "name": "Swim 400 continuous metres freestyle applying turns and endurance pacing",
+    "topicPlan": 3,
+    "topics": [
+     {
+      "id": "open-turn",
+      "name": "Open turn",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Wall touch timing",
+        "fact": "Touch wall with one hand at full forward reach during natural stroke finish."
+       },
+       {
+        "name": "Knee tuck and rotation",
+        "fact": "Tuck knees tightly toward chest while pivoting 180 degrees using wall hand."
+       },
+       {
+        "name": "Open turn technique",
+        "fact": "Release wall hand over water surface as feet plant flat 30cm below surface."
+       },
+       {
+        "name": "Slow spin fault",
+        "fact": "Leaving legs trailing long without tucking slows turn rotation and drops hips."
+       }
+      ]
+     },
+     {
+      "id": "breakout-stroke-transition",
+      "name": "Breakout stroke transition",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Breakout stroke timing",
+        "fact": "Initiate first arm pull when streamline momentum slows to surface swim speed."
+       },
+       {
+        "name": "Surface break step",
+        "fact": "Drive first pull without breathing to keep head down as crown breaks surface."
+       },
+       {
+        "name": "Premature pull fault",
+        "fact": "Pulling while still fully submerged pulls body downward against surface surface tension."
+       },
+       {
+        "name": "Kick continuity trigger",
+        "fact": "Maintain steady flutter kicks continuously through push-off, breakout, and regular stroke."
+       }
+      ]
+     },
+     {
+      "id": "lap-pacing-and-endurance-maintenance",
+      "name": "Lap pacing and endurance maintenance",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Lap counting strategies",
+        "fact": "Group 16 laps into four sets of four lengths mentally to track completion."
+       },
+       {
+        "name": "Cadence control",
+        "fact": "Maintain an even cadence between 50 and 60 single-arm strokes per minute."
+       },
+       {
+        "name": "Fatigue management",
+        "fact": "Lengthen stroke reach and deepen nasal exhalation when arm heaviness appears."
+       },
+       {
+        "name": "Stroke mechanics correction",
+        "fact": "Re-engage abdominal tuck immediately if legs drag or sink during final laps."
+       },
+       {
+        "name": "Wall finish contact",
+        "fact": "Touch pool wall with outstretched hand on stroke 16 without breaking stroke rhythm."
+       }
+      ]
+     }
+    ],
+    "practice": {
+     "task": "In a 25-metre lane, perform full freestyle swimming with open turns and breakout transitions. Practice on Mondays, Wednesdays, and Fridays with at least one rest day between. Week 9: 300 metres as 3 sets of 100 metres with 30 seconds rest. Week 10: 350 metres continuous without pausing. Week 11: 375 metres continuous without pausing. Week 12: 400 metres continuous freestyle without stopping at walls.",
+     "check": "Verify continuous propulsion across all lengths: feet plant and launch immediately during open turns without standing, cadence stays within 50 to 60 strokes per minute, and hands touch wall only to turn."
+    },
+    "test": {
+     "task": "Swim 400 continuous metres of freestyle in a 25-metre pool without touching the bottom, resting on lane ropes, or stopping at the walls.",
+     "pass": {
+      "countWhat": "consecutive 25-metre laps completed",
+      "outOf": 16,
+      "needed": 16,
+      "eachWithin": "Continuous freestyle propulsion without standing, grabbing lane ropes, or resting at walls"
+     }
+    }
+   }
+  ]
+ },
+ "usd": 0.015552
+}

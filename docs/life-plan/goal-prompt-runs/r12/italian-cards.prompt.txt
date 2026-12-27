@@ -1,0 +1,27 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+Assumed: Standard Italian spoken in Italy. / Target proficiency corresponds roughly to CEFR B1 level conversational fluency. / Beginner means knowing basic greetings and very few isolated words.
+Milestone: Conjugate regular verbs across three conjugations and common irregulars
+Its test: Conjugate aloud 24 verb-person prompts combining diverse subjects with -are, -ere, -ire, -isc-, andare, and fare. Pass: 22 of 24 correctly inflected verb forms; verbal desinence agrees with subject pronoun and stem phonology is accurate
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T11 Regular -are verbs (METHOD): 1. io parlo = Drop -are and attach -o for first person singular present. | 2. tu parli = Drop -are and attach -i for second person singular present. | 3. lui parla = Drop -are and attach -a for third person singular present. | 4. noi parliamo = Drop -are and attach -iamo for first person plural present. | 5. voi parlate = Drop -are and attach -ate for second person plural present. | 6. loro parlano = Drop -are and attach -ano with stress on stem.
+T12 Regular -ere verbs (METHOD): 1. io prendo = Drop -ere and attach -o for first person singular present. | 2. tu prendi = Drop -ere and attach -i for second person singular present. | 3. lei prende = Drop -ere and attach -e for third person singular present. | 4. noi prendiamo = Drop -ere and attach -iamo for first person plural present. | 5. voi prendete = Drop -ere and attach -ete for second person plural present. | 6. loro prendono = Drop -ere and attach -ono with stress on stem.
+T13 Regular -ire verbs (TERM): 1. io dormo = Drop -ire and attach -o for first person singular present. | 2. tu dormi = Drop -ire and attach -i for second person singular present. | 3. lui dorme = Drop -ire and attach -e for third person singular present. | 4. noi dormiamo = Drop -ire and attach -iamo for first person plural present. | 5. voi dormite = Drop -ire and attach -ite for second person plural present. | 6. loro dormono = Drop -ire and attach -ono with stress on stem.
+T14 Verbs with -isc- suffix (TERM): 1. io capisco = Insert -isc- between stem and -o in first person singular. | 2. tu capisci = Insert -isc- between stem and -i pronounced with soft sh sound. | 3. lei capisce = Insert -isc- between stem and -e pronounced with soft sh sound. | 4. noi capiamo = Keep regular ending -iamo without suffix -isc- in first person plural. | 5. voi capite = Keep regular ending -ite without suffix -isc- in second person plural. | 6. loro capiscono = Insert -isc- between stem and -ono in third person plural.
+T15 Present tense of andare e fare (SET): 1. io vado = First person singular present of to go using root vad-. | 2. tu vai = Second person singular present indicative form of to go. | 3. lui va = Third person singular present indicative form of to go. | 4. noi andiamo = First person plural present of to go using root and-. | 5. voi andate = Second person plural present indicative form of to go. | 6. loro vanno = Third person plural present of to go with double consonant nn. | 7. io faccio = First person singular present indicative of to do or make. | 8. tu fai = Second person singular present indicative of to do or make. | 9. lei fa = Third person singular present indicative of to do or make. | 10. noi facciamo = First person plural present indicative of to do or make. | 11. voi fate = Second person plural present indicative of to do or make. | 12. loro fanno = Third person plural present of to do with double consonant nn.
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. Ask from English to the word, form or phrase; the answer is the target language, with every accent.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: two SAY (a situation in English; the answer is a new whole sentence a native would really say, never just an item; the situation gives every name and fact the answer uses, and formal or informal) and two GAP (a new sentence with one gap ___ and its English meaning in brackets; the answer is the missing form, and only one word fits).
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never a question answered yes or no (Is this correct? Should I?), never "list" or "describe".
+- tag: the question in 2 to 4 words, as I would jot it down (Split pace formula, Greeting a stranger). It names what is asked, never the answer, and no two cards share one.
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.

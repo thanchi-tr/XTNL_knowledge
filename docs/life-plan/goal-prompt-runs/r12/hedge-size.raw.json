@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Money",
+  "family": "KNOW",
+  "executionWhy": "Analytical rigor and sound risk management require applying judgment under market uncertainty.",
+  "execution": true,
+  "mustDo": [
+    "Analyze corporate financial statements to project free cash flows and estimate intrinsic business value",
+    "Construct multi-asset valuation models and scenario analyses using dynamic spreadsheets",
+    "Formulate an investment mandate specifying strategy, asset classes, and risk limits",
+    "Design portfolio hedging strategies using options, futures, and short equity positions",
+    "Manage portfolio drawdowns, leverage, and liquidity constraints under historical stress conditions"
+  ],
+  "assumed": [
+    "United States regulatory environment and market structure",
+    "Fundamental equity long-short strategy rather than quantitative high-frequency trading",
+    "Track record and outside capital raising are excluded from self-study scope"
+  ],
+  "finishTask": "Present a comprehensive hedge fund pitch deck and investment memorandum for a 10-position long-short portfolio, including complete financial models, hedging mechanics, and stress-test risk metrics.",
+  "finishPass": {
+    "countWhat": "rubric evaluation categories covering accounting quality, valuation methodology, risk constraints, and scenario hedging",
+    "outOf": 8,
+    "needed": 7,
+    "eachWithin": "scored as meeting institutional investment committee standards by an experienced portfolio manager"
+  },
+  "sizeHours": 2200
+}

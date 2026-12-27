@@ -1,0 +1,438 @@
+{
+  "covers": [
+    "Cartesian coordinate systems",
+    "Position vectors",
+    "Displacement vectors",
+    "Vector addition",
+    "Vector subtraction",
+    "Scalar multiplication",
+    "Vector magnitude",
+    "Vector normalization",
+    "Dot product calculation",
+    "Angle between vectors",
+    "Vector projection",
+    "Cross product calculation",
+    "Surface normals",
+    "Directional movement"
+  ],
+  "skipped": [
+    "High school algebra",
+    "Simple code writing"
+  ],
+  "milestones": [
+    {
+      "name": "Calculate vector components and magnitudes for directional movement",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Cartesian coordinate systems",
+          "kind": "TERM",
+          "items": [
+            "Origin point",
+            "X axis",
+            "Y axis",
+            "Z axis",
+            "Right hand rule"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Position vectors",
+          "kind": "TERM",
+          "items": [
+            "Component form",
+            "Coordinate tuple",
+            "Vector dimension",
+            "Zero vector"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Origin point"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Displacement vectors",
+          "kind": "METHOD",
+          "items": [
+            "Start point coordinates",
+            "End point coordinates",
+            "Coordinate subtraction",
+            "Displacement vector result"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Vector magnitude",
+          "kind": "METHOD",
+          "items": [
+            "Component squaring",
+            "Component sum",
+            "Square root extraction",
+            "Vector length result"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Vector normalization",
+          "kind": "METHOD",
+          "items": [
+            "Magnitude retrieval",
+            "Scalar division",
+            "Unit vector result",
+            "Unit length verification"
+          ],
+          "needs": [
+            {
+              "topic": "t4",
+              "item": "Vector length result"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute the magnitude and normalized unit vector for randomly generated 3D coordinate pairs using self-written code, repeating this ten times.",
+        "check": "Verify that the computed unit vector length equals exactly one using the Pythagorean theorem."
+      },
+      "test": {
+        "task": "Calculate displacement vectors, magnitudes, and normalized directions between twenty pairs of random 3D game entity coordinates using code.",
+        "pass": {
+          "countWhat": "normalized direction vectors",
+          "outOf": 20,
+          "needed": 19,
+          "eachWithin": "the magnitude equals exactly one within zero point zero one percent"
+        }
+      }
+    },
+    {
+      "name": "Apply vector addition and scalar multiplication for object positioning",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Vector addition",
+          "kind": "METHOD",
+          "items": [
+            "First vector components",
+            "Second vector components",
+            "Component-wise addition",
+            "Resultant vector"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Vector subtraction",
+          "kind": "METHOD",
+          "items": [
+            "Minuend components",
+            "Subtrahend components",
+            "Component-wise subtraction",
+            "Resultant vector"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Scalar multiplication",
+          "kind": "METHOD",
+          "items": [
+            "Vector components",
+            "Scalar value",
+            "Component scaling",
+            "Scaled vector result"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Velocity vectors",
+          "kind": "TERM",
+          "items": [
+            "Speed scalar",
+            "Direction unit vector",
+            "Velocity composition",
+            "Frame time scaling"
+          ],
+          "needs": [
+            {
+              "topic": "t5",
+              "item": "Unit vector result"
+            },
+            {
+              "topic": "t8",
+              "item": "Scaled vector result"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Linear interpolation",
+          "kind": "METHOD",
+          "items": [
+            "Start position",
+            "End position",
+            "Interpolation factor",
+            "Blended position result"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "Resultant vector"
+            },
+            {
+              "topic": "t7",
+              "item": "Resultant vector"
+            },
+            {
+              "topic": "t8",
+              "item": "Scaled vector result"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Simulate frame-based movement by scaling velocity vectors and adding them to current positions using custom code, repeating this ten times.",
+        "check": "Verify that the final position matches manual arithmetic calculation of start position plus scaled velocity."
+      },
+      "test": {
+        "task": "Compute twenty stepped positions for moving game objects using vector addition, subtraction, scalar multiplication, and linear interpolation.",
+        "pass": {
+          "countWhat": "interpolated position vectors",
+          "outOf": 20,
+          "needed": 19,
+          "eachWithin": "each component matches manual calculation within zero point zero one percent"
+        }
+      }
+    },
+    {
+      "name": "Compute dot products and angles for field of view checks",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Dot product calculation",
+          "kind": "METHOD",
+          "items": [
+            "X component product",
+            "Y component product",
+            "Z component product",
+            "Scalar sum result"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Angle between vectors",
+          "kind": "METHOD",
+          "items": [
+            "First vector normalization",
+            "Second vector normalization",
+            "Dot product evaluation",
+            "Inverse cosine extraction"
+          ],
+          "needs": [
+            {
+              "topic": "t5",
+              "item": "Unit vector result"
+            },
+            {
+              "topic": "t11",
+              "item": "Scalar sum result"
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Vector projection",
+          "kind": "METHOD",
+          "items": [
+            "Target vector",
+            "Axis vector normalization",
+            "Dot product calculation",
+            "Projected vector result"
+          ],
+          "needs": [
+            {
+              "topic": "t5",
+              "item": "Unit vector result"
+            },
+            {
+              "topic": "t11",
+              "item": "Scalar sum result"
+            }
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Vector rejection",
+          "kind": "METHOD",
+          "items": [
+            "Original vector",
+            "Projected vector",
+            "Vector subtraction",
+            "Perpendicular vector result"
+          ],
+          "needs": [
+            {
+              "topic": "t7",
+              "item": "Resultant vector"
+            },
+            {
+              "topic": "t13",
+              "item": "Projected vector result"
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Field of view check",
+          "kind": "METHOD",
+          "items": [
+            "Forward look vector",
+            "Target direction vector",
+            "Dot product threshold",
+            "Visibility boolean result"
+          ],
+          "needs": [
+            {
+              "topic": "t5",
+              "item": "Unit vector result"
+            },
+            {
+              "topic": "t11",
+              "item": "Scalar sum result"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Determine whether randomly placed target points fall within a forward cone using dot products and self-written code, repeating this ten times.",
+        "check": "Verify that the calculated angle matches the trigonometric arc-cosine of the dot product."
+      },
+      "test": {
+        "task": "Evaluate twenty visibility checks and vector projections for game characters against target positions using code.",
+        "pass": {
+          "countWhat": "visibility determination results",
+          "outOf": 20,
+          "needed": 19,
+          "eachWithin": "each boolean result matches trigonometric angle threshold within zero point one degrees"
+        }
+      }
+    },
+    {
+      "name": "Calculate cross products and surface normals for game movement",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Cross product calculation",
+          "kind": "METHOD",
+          "items": [
+            "X component expansion",
+            "Y component expansion",
+            "Z component expansion",
+            "Perpendicular vector result"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Component form"
+            }
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Surface normals",
+          "kind": "METHOD",
+          "items": [
+            "First edge vector",
+            "Second edge vector",
+            "Cross product calculation",
+            "Normal normalization"
+          ],
+          "needs": [
+            {
+              "topic": "t5",
+              "item": "Unit vector result"
+            },
+            {
+              "topic": "t16",
+              "item": "Perpendicular vector result"
+            }
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Directional movement",
+          "kind": "METHOD",
+          "items": [
+            "Surface normal retrieval",
+            "Movement direction input",
+            "Cross product alignment",
+            "Sliding vector output"
+          ],
+          "needs": [
+            {
+              "topic": "t16",
+              "item": "Perpendicular vector result"
+            },
+            {
+              "topic": "t17",
+              "item": "Normal normalization"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute surface normals and sliding movement vectors for triangles using custom code, repeating this ten times.",
+        "check": "Verify that the computed surface normal yields a dot product of zero with both input triangle edge vectors."
+      },
+      "test": {
+        "task": "Produce a complete script that calculates surface normals from triangle vertices and computes sliding movement vectors for twenty game entities.",
+        "pass": {
+          "countWhat": "sliding movement output vectors",
+          "outOf": 20,
+          "needed": 19,
+          "eachWithin": "each output vector is orthogonal to the surface normal within zero point zero one percent"
+        }
+      }
+    }
+  ]
+}

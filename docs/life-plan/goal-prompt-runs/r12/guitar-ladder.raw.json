@@ -1,0 +1,765 @@
+{
+  "skipped": [
+    "G major chord",
+    "C major chord",
+    "D major chord"
+  ],
+  "milestones": [
+    {
+      "name": "Tune strings accurately and read basic sheet notation",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "guitar-string-numbering-and-pitch-names",
+          "name": "Guitar string numbering and pitch names",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "First string",
+              "fact": "Thinnest string located lowest towards floor tuned to high E4"
+            },
+            {
+              "name": "Second string",
+              "fact": "Plain steel string tuned to pitch B3"
+            },
+            {
+              "name": "Third string",
+              "fact": "Plain or wound string tuned to pitch G3"
+            },
+            {
+              "name": "Fourth string",
+              "fact": "Wound metal string tuned to pitch D3"
+            },
+            {
+              "name": "Fifth string",
+              "fact": "Wound metal string tuned to pitch A2"
+            },
+            {
+              "name": "Sixth string",
+              "fact": "Thickest string located highest towards ceiling tuned to low E2"
+            },
+            {
+              "name": "String numbering order",
+              "fact": "Numbers one through six count from highest pitch to lowest pitch"
+            },
+            {
+              "name": "Pitch mnemonic",
+              "fact": "Phrased as Easter Bunny Gets Drunk At Easter from high to low"
+            }
+          ]
+        },
+        {
+          "id": "clip-on-chromatic-tuner-operation",
+          "name": "Clip-on chromatic tuner operation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Headstock attachment",
+              "fact": "Clamp tuner jaw firmly onto wood of headstock clear of tuning posts"
+            },
+            {
+              "name": "Plucking single string",
+              "fact": "Strike target open string cleanly with pick using moderate thumb pressure"
+            },
+            {
+              "name": "Pitch comparison and needle centering",
+              "fact": "Adjust peg until visual meter display rests exactly on center zero mark"
+            },
+            {
+              "name": "Green screen backlight",
+              "fact": "Display illuminates bright green indicating fundamental pitch is strictly in tune"
+            },
+            {
+              "name": "Harmonic overtone jump",
+              "fact": "Display flickers erratically between intervals caused by plucking string too forcefully"
+            }
+          ]
+        },
+        {
+          "id": "standard-guitar-tuning",
+          "name": "Standard guitar tuning",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Peg turning direction",
+              "fact": "Turn button counterclockwise to raise pitch and clockwise to lower pitch"
+            },
+            {
+              "name": "Tuning up from below",
+              "fact": "Tune pitch upward into center needle mark to prevent gear backlash slippage"
+            },
+            {
+              "name": "Adjacent string reference check",
+              "fact": "Play unisons between fifth-fret fretted note and adjacent higher open string"
+            },
+            {
+              "name": "Pure zero-beat unison",
+              "fact": "Two sounding pitches ring steadily without any audible acoustic pulsation or beating"
+            },
+            {
+              "name": "Overshot sharp pitch",
+              "fact": "Needle settles past center rightward requiring detuning below target before re-raising"
+            }
+          ]
+        },
+        {
+          "id": "casual-seated-playing-posture",
+          "name": "Casual seated playing posture",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Body waist placement",
+              "fact": "Rest guitar body lower waist curve securely on dominant leg thigh"
+            },
+            {
+              "name": "Spine alignment",
+              "fact": "Sit upright near edge of firm armless chair with feet flat"
+            },
+            {
+              "name": "Neck elevation angle",
+              "fact": "Angle guitar headstock upward between thirty and forty-five degrees from horizontal"
+            },
+            {
+              "name": "Stable torso contact",
+              "fact": "Back of instrument contacts chest lightly without sliding or slipping during movement"
+            },
+            {
+              "name": "Forward neck drop",
+              "fact": "Headstock dips toward floor causing wrist overextension and strain while fretting"
+            }
+          ]
+        },
+        {
+          "id": "lead-sheet-layout-and-chord-symbols",
+          "name": "Lead sheet layout and chord symbols",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Lead sheet layout",
+              "fact": "Lyrics and melody notes printed with chord letters written directly overhead"
+            },
+            {
+              "name": "Major triad symbol",
+              "fact": "Single capital letter without suffix indicates standard major chord"
+            },
+            {
+              "name": "Minor chord symbol",
+              "fact": "Capital letter followed by lowercase m designates minor chord"
+            },
+            {
+              "name": "Dominant seventh symbol",
+              "fact": "Capital letter followed by numeral 7 indicates dominant seventh chord"
+            },
+            {
+              "name": "Major seventh symbol",
+              "fact": "Capital letter followed by maj7 indicates major seventh chord"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Tune all six guitar strings using a chromatic tuner, sit in casual posture, and read aloud chord symbols across three printed four-measure lead sheet charts.",
+        "check": "Observe that the tuner display turns solid green on all six strings and every chord symbol is spoken with its full correct chord quality name."
+      },
+      "test": {
+        "task": "Tune all six strings from detuned states and read thirty chord symbols sequentially from a lead sheet.",
+        "pass": {
+          "countWhat": "accurately identified chord symbols spoken aloud",
+          "outOf": 30,
+          "needed": 28,
+          "eachWithin": "within 2 seconds per symbol"
+        }
+      }
+    },
+    {
+      "name": "Fret open minor and seventh chord shapes cleanly",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "simple-time-signatures-and-meter",
+          "name": "Simple time signatures and meter",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Time signature notation",
+              "fact": "Two vertically stacked numbers positioned at beginning of music staff or sheet"
+            },
+            {
+              "name": "Common time four-four",
+              "fact": "Top four indicates four beats per measure and bottom four quarter note"
+            },
+            {
+              "name": "Three-four waltz meter",
+              "fact": "Three quarter-note pulses per measure with primary accent on first beat"
+            },
+            {
+              "name": "Two-four march meter",
+              "fact": "Two quarter-note pulses per measure with alternating strong and weak beats"
+            }
+          ]
+        },
+        {
+          "id": "fretting-hand-finger-placement",
+          "name": "Fretting hand finger placement",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Fingertip placement behind frets",
+              "fact": "Press finger perpendicularly onto string one to two millimeters behind metal fretwire"
+            },
+            {
+              "name": "Thumb positioning on neck",
+              "fact": "Pad of thumb rests vertically centered against back contour of guitar neck"
+            },
+            {
+              "name": "Proximal knuckle arch",
+              "fact": "Bend all three finger joints to maintain steep curve over adjacent strings"
+            },
+            {
+              "name": "Clean sustained resonance",
+              "fact": "Plucked string rings clear and unmuted for three seconds without buzz"
+            },
+            {
+              "name": "Fretwire buzzing fault",
+              "fact": "String rattles against metal fret caused by placing finger directly over fretwire"
+            }
+          ]
+        },
+        {
+          "id": "open-minor-chord-shapes",
+          "name": "Open minor chord shapes",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "A minor chord",
+              "fact": "Fretted on strings two three four using fingers one two and three"
+            },
+            {
+              "name": "E minor chord",
+              "fact": "Fretted on strings four and five using fingers two and three"
+            },
+            {
+              "name": "D minor chord",
+              "fact": "Fretted on strings one two and three using fingers one two and three"
+            },
+            {
+              "name": "Open root bass notes",
+              "fact": "Lowest sounding open string matches alphabetical name of minor chord letter"
+            },
+            {
+              "name": "Muted low bass string",
+              "fact": "Low E string is omitted from sounding during Am and Dm chords"
+            },
+            {
+              "name": "Sixth-string thumb drape",
+              "fact": "Fretting thumb rests lightly against sixth string to silence unwanted lower resonance"
+            },
+            {
+              "name": "Index finger pad angle",
+              "fact": "First finger on first fret sits curled upright away from high E"
+            },
+            {
+              "name": "Open treble ring",
+              "fact": "Open strings ringing inside chord shape sustain clearly alongside fretted pitches"
+            }
+          ]
+        },
+        {
+          "id": "open-dominant-seventh-shapes",
+          "name": "Open dominant seventh shapes",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "A7 chord",
+              "fact": "Fretted at second fret on strings two and four leaving open G"
+            },
+            {
+              "name": "B7 chord",
+              "fact": "Fretted across five strings using four fingers with open second string ringing"
+            },
+            {
+              "name": "C7 chord",
+              "fact": "Standard C shape with pinky finger added to third string third fret"
+            },
+            {
+              "name": "D7 chord",
+              "fact": "Triangle shape pointing toward headstock on strings one two and three"
+            },
+            {
+              "name": "E7 chord",
+              "fact": "First finger on third string first fret and second on fifth string"
+            },
+            {
+              "name": "G7 chord",
+              "fact": "First finger on first string first fret with standard upper bass notes"
+            },
+            {
+              "name": "Dominant flatted seventh interval",
+              "fact": "Interval added to major triad lies ten semitones above the chord root"
+            },
+            {
+              "name": "Four-finger stretch positioning",
+              "fact": "Hand shifts slightly outward to allow pinky placement without muting open strings"
+            }
+          ]
+        },
+        {
+          "id": "open-major-seventh-shapes",
+          "name": "Open major seventh shapes",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Cmaj7 chord",
+              "fact": "Standard C chord shape played without placing first finger on second string"
+            },
+            {
+              "name": "Fmaj7 chord",
+              "fact": "Fretted on strings two three and four with open high E ringing"
+            },
+            {
+              "name": "Amaj7 chord",
+              "fact": "Second fret barred or fretted on strings two three four in line"
+            },
+            {
+              "name": "Dmaj7 chord",
+              "fact": "Second fret fretted on strings one two and three simultaneously"
+            },
+            {
+              "name": "Gmaj7 chord",
+              "fact": "Third fret on first string played with index fret one half-step lower"
+            },
+            {
+              "name": "Major seventh leading tone",
+              "fact": "Interval rests exactly one semitone below tonic root of the chord"
+            },
+            {
+              "name": "Open string ringing clearance",
+              "fact": "Unfretted adjacent strings ring freely without interference from adjacent fretting pads"
+            },
+            {
+              "name": "Fmaj7 thumb mute",
+              "fact": "Fretting thumb wraps over neck touching sixth string to dampen low bass"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Fret each newly introduced minor, dominant seventh, and major seventh chord shape and arpeggiate every string individually from bass to treble twenty times.",
+        "check": "Listen that every string produces a sustained tone without muffled dead notes or fret buzz."
+      },
+      "test": {
+        "task": "Form and individually pluck all strings across 10 distinct minor and seventh chord shapes chosen at random.",
+        "pass": {
+          "countWhat": "chord shapes with all active strings ringing cleanly",
+          "outOf": 10,
+          "needed": 9,
+          "eachWithin": "within 4 seconds per chord shape"
+        }
+      }
+    },
+    {
+      "name": "Execute steady down-up strumming locked to metronome",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "pick-grip-and-arm-alignment",
+          "name": "Pick grip and arm alignment",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Pick grip and wrist relaxation",
+              "fact": "Hold pick between thumb pad and side of curled index with loose wrist"
+            },
+            {
+              "name": "Forearm resting point",
+              "fact": "Rest right forearm over front lower bout edge allowing free elbow hinge"
+            },
+            {
+              "name": "Pick protrusion length",
+              "fact": "Expose three to four millimeters of pick tip beyond flesh of fingers"
+            },
+            {
+              "name": "Effortless rotational wrist flick",
+              "fact": "Pick brushes strings through relaxed forearm rotation rather than stiff whole-arm movement"
+            },
+            {
+              "name": "Dropped pick slip",
+              "fact": "Pick rotates or falls into soundhole caused by gripping too close to point"
+            }
+          ]
+        },
+        {
+          "id": "metronome-beat-synchronization",
+          "name": "Metronome beat synchronization",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Metronome tempo selection",
+              "fact": "Set mechanical or digital metronome to seventy beats per minute in four-four"
+            },
+            {
+              "name": "Auditory pulse synchronization",
+              "fact": "Align downstroke pick strike simultaneously with audible auditory click of the metronome"
+            },
+            {
+              "name": "Foot tapping on downbeats",
+              "fact": "Drop toe to floor on every click and raise toe between clicks"
+            },
+            {
+              "name": "Phase locked strike",
+              "fact": "Guitar pick sound completely covers and masks metronome click at exact moment"
+            },
+            {
+              "name": "Rushing the beat fault",
+              "fact": "Pick contacts strings ahead of click caused by tense shoulder muscle contraction"
+            }
+          ]
+        },
+        {
+          "id": "downstroke-and-upstroke-mechanics",
+          "name": "Downstroke and upstroke mechanics",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Downstroke pick angle",
+              "fact": "Tilt pick downward five degrees slicing across strings from sixth to first"
+            },
+            {
+              "name": "Upstroke pick angle",
+              "fact": "Tilt pick slightly upward brushing strings from first toward third or fourth"
+            },
+            {
+              "name": "Follow-through trajectory",
+              "fact": "Hand swings past lowest or highest string without abruptly braking pick motion"
+            },
+            {
+              "name": "Even volume balance",
+              "fact": "Sound pressure level of upstroke matches decibel level of preceding downstroke"
+            },
+            {
+              "name": "Catching pick on string",
+              "fact": "Pick catches on upstroke caused by holding flat ninety-degree angle to strings"
+            }
+          ]
+        },
+        {
+          "id": "subdivision-and-down-up-strumming",
+          "name": "Subdivision and down-up strumming",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Quarter and eighth note subdivisions",
+              "fact": "Count numbers on downstrokes and speak syllable and aloud on subsequent upstrokes"
+            },
+            {
+              "name": "Straight eighth rhythm division",
+              "fact": "Split each quarter note pulse into two equal intervals of identical time duration"
+            },
+            {
+              "name": "Pattern down-down-up-up-down",
+              "fact": "Execute rhythmic pattern omitting downstroke on three and upstroke on beat one"
+            },
+            {
+              "name": "Rhythmic groove stability",
+              "fact": "Hand maintains equal tempo without expanding or contracting eighth note duration lengths"
+            },
+            {
+              "name": "Rushing the upbeat fault",
+              "fact": "Upstroke played too close to downbeat causing jerky uneven swing rhythm"
+            }
+          ]
+        },
+        {
+          "id": "fret-hand-finger-muting",
+          "name": "Fret-hand finger muting",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "String muting with fretting fingers",
+              "fact": "Touch unplayed lower or upper strings gently with finger side to kill vibration"
+            },
+            {
+              "name": "Thumb bass damping",
+              "fact": "Drape thumb lightly over neck edge resting against sixth string without fretting"
+            },
+            {
+              "name": "Dead string thud check",
+              "fact": "Pluck muted string individually to confirm dry thud devoid of musical pitch"
+            },
+            {
+              "name": "Clean strum isolation",
+              "fact": "Only intended chord chord-tones ring aloud when sweeping across all six strings"
+            },
+            {
+              "name": "Harmonic overtone ring fault",
+              "fact": "Muted string rings harmonic note caused by resting finger directly over fretwire"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Strum continuous eighth-note down-up patterns across G, Em, C, and D major chords along with a metronome at 70 bpm for fifteen consecutive minutes.",
+        "check": "Verify that downstrokes exactly mask the metronome click and unplayed bass strings produce no pitch."
+      },
+      "test": {
+        "task": "Maintain a steady down-down-up-up-down-up strumming pattern over twenty consecutive measures with a metronome at 72 bpm.",
+        "pass": {
+          "countWhat": "consecutive measures completed without rhythm breaks",
+          "outOf": 20,
+          "needed": 19,
+          "eachWithin": "at 72 beats a minute"
+        }
+      }
+    },
+    {
+      "name": "Transition between open chords without pausing strumming hand",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "fret-hand-economy-of-motion",
+          "name": "Fret-hand economy of motion",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Minimal finger lift height",
+              "fact": "Lift fingers no higher than one centimeter away from fingerboard during changes"
+            },
+            {
+              "name": "Anticipatory fretting preparation",
+              "fact": "Pre-shape fingers in air into next chord contour before descending toward frets"
+            },
+            {
+              "name": "Simultaneous finger landing",
+              "fact": "Drop all required chord fingers onto strings together at same instant"
+            },
+            {
+              "name": "Seamless chord arrival",
+              "fact": "Target chord sounds cleanly on downbeat of beat one without audible pause"
+            },
+            {
+              "name": "Sequential finger walking fault",
+              "fact": "Fingers land one after another causing delayed notes and late beat timing"
+            }
+          ]
+        },
+        {
+          "id": "common-finger-anchors",
+          "name": "Common finger anchors",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Common finger anchors",
+              "fact": "Keep shared finger pressed firmly in place while moving other fretting fingers"
+            },
+            {
+              "name": "G to Cadd9 anchor",
+              "fact": "Retain third and fourth fingers stationary on first two strings during change"
+            },
+            {
+              "name": "C to Am anchor",
+              "fact": "Leave first and second fingers planted while relocating only third finger"
+            },
+            {
+              "name": "Pivotal station stability",
+              "fact": "Anchored finger remains entirely motionless without shifting position inside fret wire boundaries"
+            },
+            {
+              "name": "Inadvertent anchor lift",
+              "fact": "Lifting shared finger needlessly forces fretting hand to reacquire spatial orientation"
+            }
+          ]
+        },
+        {
+          "id": "guide-finger-slide-transitions",
+          "name": "Guide finger slide transitions",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Finger grouping transitions",
+              "fact": "Maintain finger contact on string while sliding along fretboard to new fret"
+            },
+            {
+              "name": "D to Dm guide slide",
+              "fact": "Slide second finger along third string as positional track between chord shapes"
+            },
+            {
+              "name": "Pressure release before slide",
+              "fact": "Ease downward pressing force to skimming touch before shifting finger along string"
+            },
+            {
+              "name": "Silent string transit",
+              "fact": "Finger glides without string screeching or losing contact with winding"
+            },
+            {
+              "name": "String squeak friction fault",
+              "fact": "Excessive downward pressure during sliding produces loud abrasive string friction noise"
+            }
+          ]
+        },
+        {
+          "id": "continuous-strumming-pendulum",
+          "name": "Continuous strumming pendulum",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Continuous strumming pendulum",
+              "fact": "Right arm oscillates up and down constantly regardless of fretting hand changes"
+            },
+            {
+              "name": "Strumming hand continuity during chord changes",
+              "fact": "Keep right-hand rhythmic strumming continuous across barline even if chord lands late"
+            },
+            {
+              "name": "Ghost strum in air",
+              "fact": "Swing hand past strings on omitted beats without contacting instrument face"
+            },
+            {
+              "name": "Unbroken groove continuity",
+              "fact": "Down-up arm speed remains uniform across chord boundaries without stuttering or stopping"
+            },
+            {
+              "name": "Hesitation hitch fault",
+              "fact": "Right hand freezes in mid-air while waiting for fretting fingers to settle"
+            }
+          ]
+        },
+        {
+          "id": "bar-line-tracking-and-repeat-signs",
+          "name": "Bar-line tracking and repeat signs",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Single barline marker",
+              "fact": "Vertical thin line separating individual measures according to time signature meter"
+            },
+            {
+              "name": "Standard repeat signs",
+              "fact": "Double vertical barline preceded or followed by two centered dots signifies loop"
+            },
+            {
+              "name": "First and second endings",
+              "fact": "Numbered horizontal brackets directing playback sequence on initial and repeated passes"
+            },
+            {
+              "name": "Form tracking across measures",
+              "fact": "Count passing measures internally to anticipate upcoming section changes and repeats"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform forty continuous transitions across common progressions (G-Em-C-D and Am-Dm-E7-Am) using anchor fingers while maintaining an uninterrupted strumming pendulum.",
+        "check": "Confirm using a metronome that the right arm never pauses or alters its continuous swinging trajectory during chord swaps."
+      },
+      "test": {
+        "task": "Play thirty consecutive chord transitions in time with a metronome at 76 bpm following repeat signs on a practice chart.",
+        "pass": {
+          "countWhat": "smooth chord transitions landing exactly on beat one",
+          "outOf": 30,
+          "needed": 27,
+          "eachWithin": "at 76 beats a minute"
+        }
+      }
+    },
+    {
+      "name": "Play rhythmic open chord progressions in steady meter from standard lead sheets",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "dynamic-strum-control",
+          "name": "Dynamic strum control",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Strum dynamic control",
+              "fact": "Vary strum velocity and pick depth to alternate between soft and loud"
+            },
+            {
+              "name": "Bass string accentuation",
+              "fact": "Strike lower bass strings firmly on beat one to establish tonal root"
+            },
+            {
+              "name": "Treble string whisper strum",
+              "fact": "Brush outer high strings gently on subdivisions for quiet rhythmic background filler"
+            },
+            {
+              "name": "Dynamic contrast separation",
+              "fact": "Accented downbeat sounds distinctly louder than softer continuous upbeat subdivision strums"
+            },
+            {
+              "name": "Overdriven harsh buzz",
+              "fact": "Digging pick too deeply produces harsh string-clatter against fretboard metal"
+            }
+          ]
+        },
+        {
+          "id": "slow-motion-chord-transition-drill",
+          "name": "Slow-motion chord transition drill",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Open chord switching under tempo",
+              "fact": "Practice chord transitions at forty bpm to trace clean trajectories without hesitation"
+            },
+            {
+              "name": "Eyes-closed finger tracking",
+              "fact": "Execute transition without looking at fingerboard using solely proprioceptive muscle memory cues"
+            },
+            {
+              "name": "Incremental metronome speed-up",
+              "fact": "Increase tempo by four beats per minute only after five clean repetitions"
+            },
+            {
+              "name": "Flawless tactile lock",
+              "fact": "Hand forms complete chord precisely over target frets on first physical touch"
+            },
+            {
+              "name": "Fretboard staring dependency",
+              "fact": "Inability to find fret positions without gazing downward interrupts rhythm during reading"
+            }
+          ]
+        },
+        {
+          "id": "daily-structured-guitar-practice-routine",
+          "name": "Daily structured guitar practice routine",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Warmup chromatic stretching",
+              "fact": "Play gentle slow fretboard stretches for five minutes to lubricate hand tendons"
+            },
+            {
+              "name": "Targeted transition isolation block",
+              "fact": "Spend fifteen minutes isolating most difficult chord change pair of song"
+            },
+            {
+              "name": "Full lead-sheet playthrough run",
+              "fact": "Play entire lead sheet from start to finish without stopping for mistakes"
+            },
+            {
+              "name": "Cumulative tempo progression",
+              "fact": "Log daily bpm achievements showing measurable speed gains across consecutive practice sessions"
+            },
+            {
+              "name": "Tendon fatigue strain",
+              "fact": "Persistent aching in wrist or forearm tendons caused by practicing without breaks"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Read and play three full thirty-two-measure acoustic song lead sheets containing major, minor, and seventh chords using dynamic strumming along with a metronome at 80 bpm five times each.",
+        "check": "Confirm that the right hand maintains unbroken down-up strumming throughout every measure, dynamic volume shifts clearly, and every chord rings cleanly on beat one."
+      },
+      "test": {
+        "task": "Perform four distinct eight-measure song progressions chosen from unfamiliar standard lead sheets containing open major, minor, and seventh chords continuously at 80 bpm.",
+        "pass": {
+          "countWhat": "measures played cleanly in steady meter without stopping",
+          "outOf": 32,
+          "needed": 30,
+          "eachWithin": "at 80 beats a minute"
+        }
+      }
+    }
+  ]
+}

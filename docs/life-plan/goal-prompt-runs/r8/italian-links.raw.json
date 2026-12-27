@@ -1,0 +1,229 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "I use subject pronouns to start sentences.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "I apply pronouns based on social distance.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Subject pronouns: Io / Tu / Lui / Lei / Noi / Voi / Loro"
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "thinks": "I pick greetings depending on the time of day.",
+      "needs": []
+    },
+    {
+      "id": "T4",
+      "thinks": "I combine pronouns and names to introduce myself.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Subject pronouns: Io / Tu / Lui / Lei / Noi / Voi / Loro"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "thinks": "I report how I feel and ask others back.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Common greetings: Buongiorno / Buon pomeriggio / Buonasera / Salve / Ciao / Benvenuto / Come va / Tutto bene"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "I conjugate verbs ending in are for all persons.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Subject pronouns: Io / Tu / Lui / Lei / Noi / Voi / Loro"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "I say goodbye according to the time of day.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Common greetings: Buongiorno / Buon pomeriggio / Buonasera / Salve / Ciao / Benvenuto / Come va / Tutto bene"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "thinks": "I name countries and link them to myself.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": "Personal introduction sentence pattern: Subject pronoun placement / Verb agreement / Name attachment / Direct address order"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "I use verbs and places to say where I live.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Regular are verbs: Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "thinks": "I ask someone their name using formal or informal address.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Formal and informal address: Tu usage rules / Lei usage rules / Capitalization of Lei"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "thinks": "I conjugate verbs ending in ere for all persons.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Regular are verbs: Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "thinks": "I use polite words to be courteous.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Common greetings: Buongiorno / Buon pomeriggio / Buonasera / Salve / Ciao / Benvenuto / Come va / Tutto bene"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "thinks": "I name jobs using verbs and nouns.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": "Regular ere verbs: Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "thinks": "I talk about family members and relationships.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": "Regular ere verbs: Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "thinks": "I ask people to repeat when I do not understand.",
+      "needs": [
+        {
+          "topic": "T12",
+          "item": "Courtesy expressions: Per favore / Grazie / Prego / Scusa / Scusi / Mi dispiace / Permesso / Buon appetito"
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "thinks": "I conjugate verbs ending in ire for all persons.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": "Regular ere verbs: Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation"
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "thinks": "I count numbers from zero to ten.",
+      "needs": []
+    },
+    {
+      "id": "T18",
+      "thinks": "I count numbers from eleven to twenty.",
+      "needs": [
+        {
+          "topic": "T17",
+          "item": "Numbers zero to twenty: Zero / Uno / Due / Tre / Quattro / Cinque / Sei / Sette / Otto / Nove / Dieci / Undici"
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "thinks": "I make polite requests using verbs and courtesy phrases.",
+      "needs": [
+        {
+          "topic": "T12",
+          "item": "Courtesy expressions: Per favore / Grazie / Prego / Scusa / Scusi / Mi dispiace / Permesso / Buon appetito"
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "thinks": "I state my age and count items using numbers.",
+      "needs": [
+        {
+          "topic": "T18",
+          "item": "Numbers eleven to twenty continuation: Dodici / Tredici / Quattordici / Quindici / Sedici / Diciassette / Diciotto / Diciannove / Venti"
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "thinks": "I link greetings, introductions, and farewells smoothly.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": "Personal introduction sentence pattern: Subject pronoun placement / Verb agreement / Name attachment / Direct address order"
+        },
+        {
+          "topic": "T7",
+          "item": "Farewell phrases: Arrivederci / Arrivederla / Ciao / A presto / A domani / Buonanotte / Ci vediamo / Buona giornata"
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "thinks": "I manage conversation flow and prompt my partner.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": "Expressing basic well-being: State current condition / Return the question / Acknowledge the reply"
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "thinks": "I spot mistakes and correct my sentences instantly.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": "Personal introduction sentence pattern: Subject pronoun placement / Verb agreement / Name attachment / Direct address order"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T20",
+      "item": "Present tense of avere"
+    }
+  ]
+}

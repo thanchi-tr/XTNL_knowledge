@@ -1,0 +1,217 @@
+{
+  "topics": [
+    {
+      "id": "T16",
+      "itemCards": [
+        {
+          "q": "What are non operating income items?",
+          "a": "Revenues and expenses arising from secondary business activities rather than core operations."
+        },
+        {
+          "q": "What is interest expense definition?",
+          "a": "The cost incurred by an entity for borrowed funds."
+        },
+        {
+          "q": "What is interest income definition?",
+          "a": "Earnings generated from cash holdings and short term debt securities."
+        },
+        {
+          "q": "What is a gain on asset sale?",
+          "a": "The positive difference between the sale price of a non current asset and its book value."
+        },
+        {
+          "q": "What are foreign exchange effects?",
+          "a": "Gains or losses resulting from fluctuations in currency exchange rates during international transactions."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why must an analyst separate interest expense from operating expenses when studying a company?",
+          "a": "To isolate the profitability of core operations from the company financing decisions."
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "itemCards": [
+        {
+          "q": "What is the tax rate calculation method?",
+          "a": "Divide income tax expense by income before taxes to find the effective tax rate."
+        },
+        {
+          "q": "How do you locate the income before tax subtotal on an income statement?",
+          "a": "Find the line just above the provision for income taxes, representing total earnings before tax."
+        },
+        {
+          "q": "How do you locate the income tax expense line on an income statement?",
+          "a": "Find the expense subtotal listed directly below income before taxes and above net income."
+        },
+        {
+          "q": "How do you divide tax expense by pre tax income?",
+          "a": "Divide the dollar amount of income tax expense by the dollar amount of pre tax income."
+        },
+        {
+          "q": "How do you record the effective tax rate?",
+          "a": "Convert the resulting decimal quotient into a percentage to represent the tax burden."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When is the effective tax rate calculation method used instead of the statutory rate?",
+          "a": "When modeling future net income using historical tax burdens that already include permanent credits and local variations."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A company reports pre tax income of two hundred dollars and income tax expense of fifty dollars. The analyst calculates the effective tax rate by dividing pre tax income by tax expense to get four percent. What is wrong?",
+          "a": "The division was inverted. The analyst should divide tax expense by pre tax income, yielding twenty five percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A firm has pre tax income of one thousand dollars and records an income tax expense of two hundred fifty dollars. What is the effective tax rate?",
+          "a": "Locate pre tax income of one thousand dollars. Locate income tax expense of two hundred fifty dollars. Divide two hundred fifty by one thousand to get zero point two five. Record the effective tax rate as twenty five percent."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A business reports income before tax of four hundred dollars and an income tax expense of one hundred dollars. Compute the tax rate.",
+          "a": "Locate pre tax income of four hundred dollars. Locate income tax expense of one hundred dollars. Divide one hundred by four hundred to get zero point two five. State the effective tax rate as twenty five percent."
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "itemCards": [
+        {
+          "q": "What is bottom line aggregation?",
+          "a": "The sequential combination of operating and non operating revenues and expenses to find final net income."
+        },
+        {
+          "q": "How do you start with operating income?",
+          "a": "Take the gross profit minus operating expenses as the starting figure for bottom line aggregation."
+        },
+        {
+          "q": "How do you add interest and other income?",
+          "a": "Add secondary revenue items to the operating income subtotal."
+        },
+        {
+          "q": "How do you subtract interest expense?",
+          "a": "Deduct financing costs from the running income subtotal."
+        },
+        {
+          "q": "How do you subtract the income tax provision?",
+          "a": "Deduct the total tax expense from pre tax income to arrive at net income."
+        },
+        {
+          "q": "How do you verify bottom line net income?",
+          "a": "Confirm that all revenues have been added and all expenses and taxes deducted in correct sequence."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When is the bottom line aggregation method applied in financial statement modeling?",
+          "a": "When projecting final corporate profits after accounting for all operational, financial, and tax factors."
+        },
+        {
+          "kind": "TRAP",
+          "q": "An analyst calculates net income by taking operating income of five hundred dollars, adding interest expense of fifty dollars, and subtracting interest income of twenty dollars. What is wrong?",
+          "a": "Interest expense was added instead of subtracted, and interest income was subtracted instead of added. The corrected calculation subtracts fifty and adds twenty."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Operating income is one thousand dollars, interest income is fifty dollars, interest expense is one hundred dollars, and taxes are two hundred dollars. Compute net income.",
+          "a": "Start with operating income of one thousand dollars. Add fifty dollars interest income to get one thousand fifty dollars. Subtract one hundred dollars interest expense to get nine hundred fifty dollars pre tax income. Subtract two hundred dollars taxes to verify bottom line net income of seven hundred fifty dollars."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Operating income is two thousand dollars, other income is one hundred dollars, interest expense is three hundred dollars, and income tax provision is four hundred dollars. Compute net income.",
+          "a": "Start with operating income of two thousand dollars. Add one hundred dollars other income to get two thousand one hundred dollars. Subtract three hundred dollars interest expense to reach one thousand eight hundred dollars pre tax income. Subtract four hundred dollars tax provision to verify final net income of one thousand four hundred dollars."
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "itemCards": [
+        {
+          "q": "What is the per share division method?",
+          "a": "Dividing total earnings available to common shareholders by the weighted average number of shares outstanding."
+        },
+        {
+          "q": "How do you locate net income available to common?",
+          "a": "Find the final net income figure minus any preferred stock dividends."
+        },
+        {
+          "q": "How do you locate weighted average basic shares?",
+          "a": "Find the average number of common shares outstanding over the reporting period without dilution."
+        },
+        {
+          "q": "How do you divide net income by basic shares?",
+          "a": "Divide net income available to common by the weighted average basic shares."
+        },
+        {
+          "q": "How do you locate weighted average diluted shares?",
+          "a": "Find the share count that includes potential dilution from options and convertible securities."
+        },
+        {
+          "q": "How do you divide net income by diluted shares?",
+          "a": "Divide net income available to common by the weighted average diluted shares."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When is the per share division method used in valuation models?",
+          "a": "When converting total corporate earnings into a standardized per share metric for equity valuation comparisons."
+        },
+        {
+          "kind": "TRAP",
+          "q": "An analyst computes basic earnings per share by dividing weighted average basic shares of one hundred units by net income of five hundred dollars to yield zero point two dollars. What is wrong?",
+          "a": "The division was inverted. Net income of five hundred dollars must be divided by one hundred shares to yield five dollars per share."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income available to common is one thousand dollars and weighted average basic shares equals five hundred. Compute basic earnings per share.",
+          "a": "Locate net income available to common of one thousand dollars. Locate weighted average basic shares of five hundred. Divide one thousand by five hundred to calculate basic earnings per share of two dollars."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Net income available to common is two thousand dollars and weighted average diluted shares equals one thousand. Compute diluted earnings per share.",
+          "a": "Locate net income available to common of two thousand dollars. Locate weighted average diluted shares of one thousand. Divide two thousand by one thousand to calculate diluted earnings per share of two dollars."
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "itemCards": [
+        {
+          "q": "What is tax difference analysis?",
+          "a": "The comparison between statutory tax rates and the actual effective tax rate paid by a company."
+        },
+        {
+          "q": "What is statutory tax rate?",
+          "a": "The legally mandated tax rate enacted by the government."
+        },
+        {
+          "q": "What are permanent tax differences?",
+          "a": "Items that cause a permanent wedge between taxable income and accounting income with no future reversal."
+        },
+        {
+          "q": "What are temporary tax differences?",
+          "a": "Differences between tax and accounting figures that reverse in later periods, creating deferred taxes."
+        },
+        {
+          "q": "What is valuation allowance impact?",
+          "a": "A reduction in deferred tax assets when it is more likely than not that some benefits will not be realized."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why is tax difference analysis important for assessing sustainable earnings in a hedge fund long short strategy?",
+          "a": "It reveals whether a low effective tax rate is due to permanent advantages that will persist or temporary items that will soon reverse."
+        }
+      ]
+    }
+  ]
+}

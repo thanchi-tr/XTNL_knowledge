@@ -1,0 +1,17 @@
+List what I have to learn for one stage of my learning, by walking through its task.
+
+<<<
+Goal: bake a good sourdough loaf at home
+What I already know: I cook but have never baked bread
+This stage: Bake one complete loaf of sourdough bread from mixing to slicing
+I must then be able to: Mix flour, water, salt, and active starter into a cohesive dough / Perform stretch and fold techniques to build gluten structure during bulk fermentation / Shape the fermented dough into a tight loaf ready for proofing / Score the proofed loaf properly for optimal oven spring / Bake the shaped loaf using a Dutch oven with correct temperature and steam control
+Assumed: Use standard unbleached wheat flour and water / Bake using a standard home kitchen oven with a cast-iron Dutch oven / Maintain a live sourdough starter at room temperature
+Left to later stages, do not teach here: none
+Final task: Bake one complete loaf of sourdough bread from mixing to slicing Passed when: 2 of 3 loaves baked; has an open crumb structure, a crisp blistered crust, and a pleasant sour aroma without a gummy center
+>>>
+
+steps: do this stage's task in your head on one real case, the way an expert does it, from choosing and preparing to the finished result: 8 to 14 steps. For each step, uses: every separate thing I must know or be able to do for it, by its standard name, down to school maths, word forms, materials, settings and signs to look for. Skip only what "What I already know" says in so many words.
+topics: now turn everything in uses into exactly 11 topics, in learning order, so that whatever a topic needs comes before it.
+- A topic's name is the 1 to 5 word name a textbook index prints (Barre chord, Return on equity), one clear page each. Never an activity you made up, never a word like method, analysis, synthesis, skills or basics, never a quality such as flow, stamina or confidence.
+- Things too small for a page of their own join the topic they belong to. If one topic would hold several named things that each have their own page, split it.
+- Everything the steps use is in some topic. What breaks most beginners' attempts gets a topic of its own.

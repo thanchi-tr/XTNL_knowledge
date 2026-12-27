@@ -1,0 +1,170 @@
+{
+  "covers": [
+    "Sourdough starter feeding",
+    "Flour hydration ratio",
+    "Autolyse rest",
+    "Salt incorporation",
+    "Stretch and fold technique",
+    "Bulk fermentation judgement",
+    "Pre shaping dough",
+    "Final basket shaping",
+    "Score pattern cutting",
+    "Dutch oven baking"
+  ],
+  "skipped": [
+    "General cooking safety",
+    "Basic kitchen hygiene",
+    "Oven temperature settings"
+  ],
+  "milestones": [
+    {
+      "name": "Feed starter and mix dough with correct hydration",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Sourdough starter feeding",
+          "kind": "METHOD",
+          "items": [
+            "Discard inactive portion",
+            "Weigh mature starter culture",
+            "Add unbleached flour",
+            "Add tepid water",
+            "Stir until smooth"
+          ]
+        },
+        {
+          "id": "t2",
+          "name": "Flour hydration ratio",
+          "kind": "TERM",
+          "items": [
+            "Baker percentage formula",
+            "Water weight calculation",
+            "Flour weight calculation",
+            "Target hydration range"
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Autolyse rest",
+          "kind": "METHOD",
+          "items": [
+            "Combine flour and water",
+            "Mix until no dry lumps",
+            "Cover mixing bowl",
+            "Rest for target duration"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Feed a jar of starter using flour and water from home supplies once daily for seven days.",
+        "check": "The starter doubles in volume within six hours after feeding."
+      },
+      "test": {
+        "task": "Mix flour and water to a seventy five percent hydration target and complete the autolyse rest.",
+        "pass": {
+          "countWhat": "steps completed in correct order",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "measured with kitchen scale and timer"
+        }
+      }
+    },
+    {
+      "name": "Build dough strength through folds and bulk fermentation",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "t4",
+          "name": "Salt incorporation",
+          "kind": "METHOD",
+          "items": [
+            "Sprinkle salt over dough",
+            "Pour reserved water",
+            "Dimple salt into dough",
+            "Pinch to distribute evenly"
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Stretch and fold technique",
+          "kind": "METHOD",
+          "items": [
+            "Wet hand",
+            "Reach under dough edge",
+            "Pull dough upward",
+            "Fold over center",
+            "Rotate bowl ninety degrees"
+          ]
+        },
+        {
+          "id": "t6",
+          "name": "Bulk fermentation judgement",
+          "kind": "SET",
+          "items": [
+            "Volume increase percentage",
+            "Surface bubbles",
+            "Jiggle consistency",
+            "Aroma profile"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform four rounds of stretch and fold on a mixed dough batch spaced thirty minutes apart, repeating this twice a week.",
+        "check": "The dough transitions from slack to holding a taut cylinder shape."
+      },
+      "test": {
+        "task": "Incorporate salt into autolysed dough and execute a complete stretch and fold sequence.",
+        "pass": {
+          "countWhat": "fold movements executed correctly",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "dough resists tearing and holds tension"
+        }
+      }
+    },
+    {
+      "name": "Shape loaf score surface and bake in cast iron",
+      "topicPlan": 2,
+      "topics": [
+        {
+          "id": "t7",
+          "name": "Final basket shaping",
+          "kind": "METHOD",
+          "items": [
+            "Pre shape round",
+            "Rest twenty minutes",
+            "Dust banneton with rice flour",
+            "Pull and stitch tight skin",
+            "Place seam side up"
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Dutch oven baking",
+          "kind": "METHOD",
+          "items": [
+            "Preheat pot in oven",
+            "Invert dough onto parchment",
+            "Score top with razor",
+            "Cover with hot lid",
+            "Bake covered then uncovered"
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Practice shaping and scoring on a lump of scrap dough made from flour and water once daily for four days.",
+        "check": "The surface skin is tight and the razor blade glides smoothly without dragging."
+      },
+      "test": {
+        "task": "Bake a single artisan sourdough loaf from scratch using active starter and a domestic oven.",
+        "pass": {
+          "countWhat": "baked loaf quality criteria met",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "includes ear formation, blistered crust, and baked crumb"
+        }
+      }
+    }
+  ]
+}

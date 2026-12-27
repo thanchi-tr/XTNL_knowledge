@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+Assumed: Standard Italian used in common daily life / Familiarity with basic present tense verbs / Latin alphabet only
+Milestone: Form regular verb sentences and express location clearly
+Its test: Write six compound sentences about where people live and what languages they speak. Pass: 6 of 6 sentences; conjunctions join clauses properly and verb endings match the implied subject
+>>>
+The topics and their numbered items:
+<<<
+T11 Regular are verbs (TERM): 1. Regular are verb conjugation 2. Parlare 3. Abitare 4. Lavorare 5. Studiare
+T12 Regular ere verbs (TERM): 1. Regular ere verb conjugation 2. Vivere 3. Scrivere 4. Leggere 5. Prendere
+T13 Regular ire verbs (TERM): 1. Regular ire verb conjugation 2. Finire 3. Capire 4. Partire 5. Dormire
+T14 Expressing location with in (METHOD): 1. Preposition in 2. Country usage 3. Region usage 4. City usage
+T15 Basic conjunctions e ma (METHOD): 1. Basic conjunctions 2. Conjunction e 3. Conjunction ma 4. Clause joining rule
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. Ask from English to the word, form or phrase; the answer is the target language, with a short pronunciation hint in brackets when the spelling misleads.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works or matters) or WHEN (a situation, and which item fits). For a SET, none. For a METHOD, exactly 4: two SAY (a situation in English; the answer is what I say) and two GAP (a sentence with one gap and the English meaning; the answer is the missing form).
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Do not write a card you are not sure is true: choose a safer question on the same item.

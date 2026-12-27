@@ -1,0 +1,42 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+>>>
+<<<
+Milestone 1: Greet people and use basic verbs to state your identity
+T1 Formal and informal greetings: Buongiorno / Buonasera / Ciao / Salve / Arrivederci
+T2 Pronouns io, tu, Lei: Io / Tu / Lei
+T3 Verb essere conjugation: Sono / Sei / È
+T4 Nationalities vocabulary: Italiano / Inglese / Francese / Spagnolo / Americano / Tedesco / Canadese / Messicano / Giapponese / Cinese
+T5 Expressing origin with di: Preposition di / Contracted forms / City attachment / Country attachment
+Milestone 2: State your profession and express numbers using auxiliary verbs
+T6 Verb avere conjugation: Ho / Hai / Ha
+T7 Professions vocabulary: Studente / Insegnante / Medico / Ingegnere / Avvocato / Cuoco / Artista / Musicista / Giornalista / Segretario
+T8 Numbers one through twenty: Uno / Due / Tre / Quattro / Cinque / Sette / Otto / Nove / Dieci / Undici / Dodici / Tredici / Quattordici / Quindici
+T9 Age expression with avere: Ho anni structure / Number placement / Question Quanti anni hai
+T10 Subject pronoun drop: Dropping io / Dropping tu / Dropping Lei / Verb ending inference
+Milestone 3: Form regular verb sentences and express location clearly
+T11 Regular are verbs: Parlare / Abitare / Lavorare / Studiare
+T12 Regular ere verbs: Vivere / Scrivere / Leggere / Prendere
+T13 Regular ire verbs: Finire / Capire / Partire / Dormire
+T14 Expressing location with in: Preposition in / Country usage / Region usage / City usage
+T15 Basic conjunctions e ma: Conjunction e / Conjunction ma / Clause joining rule
+Milestone 4: Build negative statements and describe family relationships
+T16 Negative sentences with non: Placement before verb / Non sono / Non ho / Non parlo
+T17 Family members vocabulary: Padre / Madre / Fratello / Sorella / Figlio / Figlia / Marito / Moglie / Nonno / Nonna
+T18 Descriptive adjectives agreement: Masculine singular ending / Feminine singular ending / Plural adjustment / Position after noun
+T19 Possessive adjectives basic: Mio / Tuo / Suo / Article agreement
+T20 Polite question words: Chi / Che cosa / Dove / Come / Quando / Perché / Quanto / Quale
+Milestone 5: Synthesize a complete self-introduction and personal profile document
+T21 Merging greeting and origin: Sequence opening / Transition to origin / Closing formal statement
+T22 Integrating age and profession: Avere transition / Profession article rule / Combined statement flow
+T23 Final profile compilation: Paragraph structuring / Punctuation check / Pronoun consistency review
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: under 15 words, what I actually use while doing this topic.
+- needs: for each thing in thinks that a topic above teaches, that topic's T number and the exact item, copied. Look through every earlier milestone, not only the lines just above. The topic directly above counts only if I really use one of its items. Most topics need 1 to 3; the first few need none. Every milestone after the first uses something from an earlier milestone.
+- missing: one thing in thinks that no topic above teaches, that I do not already know and that this topic does not teach either, as a short name I could learn as one item (Present tense of avere, Percentage change formula). Otherwise none.

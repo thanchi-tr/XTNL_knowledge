@@ -1,0 +1,75 @@
+{
+  "topics": [
+    {
+      "id": "T3",
+      "itemCards": [
+        {
+          "q": "How do you practice vocal timing against the guitar?",
+          "a": "Speak the lyrics out loud over a steady metronome beat before adding the chords."
+        },
+        {
+          "q": "Which part of the lyric matches the guitar downstrum?",
+          "a": "Align the primary rhyming words of the line directly with the downward strumming motion."
+        },
+        {
+          "q": "When should you take a breath during a song?",
+          "a": "Breathe only in the brief pause between chord changes to avoid breaking the rhythm."
+        },
+        {
+          "q": "How do you handle long vocal notes spanning multiple measures?",
+          "a": "Sustain the sung note steadily across the bar lines without letting the pitch drop."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When words and guitar strumming constantly clash and fall out of sync, what practice method fixes this?",
+          "a": "Speak lyrics over steady beats first, because removing the chords temporarily lets you isolate and lock in the vocal rhythm."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A player tries to sync singing by speaking lyrics over a steady beat, but matches the rhymes to upstrums and gasps for breath mid-word. What is wrong and how is it fixed?",
+          "a": "Aligning rhyming words to upstrums creates bad timing, and breathing mid-word breaks phrases. Align rhyming words with downstrums and breathe between chord changes."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You want to sing a line starting on a downstrum. What is the very first action to take with your voice and guitar?",
+          "a": "Hit the first downstrum while simultaneously speaking the initial syllable of the lyric aloud to establish the timing anchor."
+        },
+        {
+          "kind": "WORKED",
+          "q": "During a long sustained note across bar lines, your voice begins to fade. What is the immediate physical adjustment to make?",
+          "a": "Engage abdominal support and keep a steady stream of air flowing to sustain the note across the bar line without fading."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "itemCards": [
+        {
+          "q": "What is a soft picking touch for verses?",
+          "a": "Plucking the strings gently with minimal finger resistance to create a quiet tone suitable for verses."
+        },
+        {
+          "q": "What is firm strumming force for choruses?",
+          "a": "Strumming the strings with higher energy and wider arm motion to produce a louder volume for choruses."
+        },
+        {
+          "q": "What is vocal projection balance?",
+          "a": "Matching the volume of your voice to the dynamic level of the guitar so neither drowns out the other."
+        },
+        {
+          "q": "What is string muting for quiet breaks?",
+          "a": "Lightly resting the palm across the strings to instantly silence all resonance during quiet musical breaks."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why is dynamic control using soft verses and firm choruses important for a performance?",
+          "a": "It creates emotional contrast and prevents listener fatigue, making the chorus stand out and feel much more impactful."
+        }
+      ]
+    }
+  ]
+}

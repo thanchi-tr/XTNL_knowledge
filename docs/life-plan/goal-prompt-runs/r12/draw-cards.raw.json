@@ -1,0 +1,218 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "What geometric boundary defines the opening of each eye cavity in the initial lay-in?",
+          "a": "A rectangular or rounded quadrilateral aperture tilted slightly downward and outward toward the ear.",
+          "tag": "Orbital aperture shape"
+        },
+        {
+          "q": "Where does the heavy upper brow ridge establish the structural perimeter of the eye cavity?",
+          "a": "At the supraorbital margin, marking the superior ceiling edge of the hollow socket.",
+          "tag": "Supraorbital line placement"
+        },
+        {
+          "q": "Where is the lower bony rim of the eye socket placed relative to the midface planes?",
+          "a": "Directly flush with the superior border of the upper cheekbone plane.",
+          "tag": "Infraorbital rim boundary"
+        },
+        {
+          "q": "What structural error occurs when eye cavity outlines are drawn without anchoring lines to the brow and nasal root?",
+          "a": "The floating socket fault, leaving the cavities visually detached from the skull framework.",
+          "tag": "Floating socket error"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "The cranial egg is outlined and the central facial axis is set, but the eye area is completely blank: what structural boundaries are blocked in first?",
+          "a": "Establish the quadrilateral socket cavities tilted downward and outward, using the brow line and cheekbone junction as anchors.",
+          "tag": "Socket lay-in timing"
+        },
+        {
+          "kind": "TRAP",
+          "q": "A draft shows two rounded circles drawn freely in the middle of the midface without touching the brow line or the bridge of the nose. What is the structural flaw, and how is it fixed?",
+          "a": "This is the floating socket fault; anchor the upper socket rim firmly to the supraorbital brow ridge and the inner rim to the nasal root.",
+          "tag": "Floating socket correction"
+        },
+        {
+          "kind": "WORKED",
+          "q": "On a frontal lay-in with eye level at mid-face, construct the left orbital socket starting from a 32 mm supraorbital margin line that sits 10 mm below the glabella.",
+          "a": "1. Trace the 32 mm supraorbital margin line.\n2. Drop the medial boundary along the nasal root.\n3. Angle the lateral boundary downward and outward.\n4. Close the bottom with the infraorbital rim flush with the cheekbone, forming a downward-tilted quadrilateral.",
+          "tag": "Constructing orbital socket"
+        },
+        {
+          "kind": "WORKED",
+          "q": "A portrait shows the supraorbital ridge established and the nasal root set. The draftsman needs to locate the infraorbital margin before placing the globe. What is the precise structural step?",
+          "a": "Drop down from the inner and outer supraorbital edges to mark the lower bony rim resting directly against the upper cheekbone plane.",
+          "tag": "Locating lower margin"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "Between which two anatomical points does the horizontal bony band of the zygomatic arch run?",
+          "a": "From the lateral prominence of the cheekbone straight back to the ear canal opening.",
+          "tag": "Zygomatic arch path"
+        },
+        {
+          "q": "What sharp boundary does the malar bone produce between the front and side of the head?",
+          "a": "A distinct directional corner dividing the anterior facial plane from the lateral cheek plane.",
+          "tag": "Cheek plane shift"
+        },
+        {
+          "q": "Which diagonal alignment is sighted to verify the slope of the malar bone edge?",
+          "a": "The diagonal angle running from the outer orbital corner down along the cheekbone ridge.",
+          "tag": "Malar angle sighting"
+        },
+        {
+          "q": "What structural flaw results if the side plane of the cheekbone is drawn inward past the outer orbital margin line?",
+          "a": "The sunken cheekbone fault, collapsing the cranial width and flattening the midface volume.",
+          "tag": "Sunken cheekbone fault"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "The eyes and nose are placed on a three-quarter turn, but the side of the head appears detached from the face: what structure should be drawn to lock them together?",
+          "a": "Trace the horizontal zygomatic arch connecting the prominent cheekbone corner to the auditory canal.",
+          "tag": "Connecting face and ear"
+        },
+        {
+          "kind": "TRAP",
+          "q": "In a three-quarter view, an artist places the outer edge of the cheekbone plane 5 mm inside the outer eye socket corner. What is the structural error, and how is it resolved?",
+          "a": "This creates the sunken cheekbone fault; extend the lateral cheekbone plane outward so it sits outside the orbital perimeter.",
+          "tag": "Correcting sunken cheek"
+        },
+        {
+          "kind": "WORKED",
+          "q": "In a three-quarter pose, locate and draw the full left zygomatic structure using the lateral orbit rim and the ear canal located 45 mm horizontally behind it.",
+          "a": "1. Locate the outer cheekbone prominence at the orbit corner.\n2. Sight the malar edge downward to define the anterior-to-lateral corner.\n3. Draw the horizontal zygomatic band 45 mm back to the ear canal.",
+          "tag": "Zygomatic arch lay-in"
+        },
+        {
+          "kind": "WORKED",
+          "q": "The anterior facial plane is established, but the transition to the temple and side jaw lacks volume. What structural line must be drawn next?",
+          "a": "Mark the sharp directional corner along the malar bone prominence, separating the front plane from the receding lateral cheek plane.",
+          "tag": "Cheek plane boundary"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "What geometric wedge sits between the brows and narrows downward toward the nasal root?",
+          "a": "The glabella, forming a downward-tapering trapezoidal facet.",
+          "tag": "Glabella wedge form"
+        },
+        {
+          "q": "What raised bony ridge curves across the frontal bone directly above the eye sockets?",
+          "a": "The superciliary arch, sweeping outward along the forehead brow line.",
+          "tag": "Superciliary arch trajectory"
+        },
+        {
+          "q": "What is the name of the horizontal transverse seam where the forehead bone meets the bridge of the nose?",
+          "a": "The frontonasal suture, located at the deepest point of the nasion depression.",
+          "tag": "Frontonasal suture location"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why is the glabella represented as a downward-narrowing trapezoidal wedge rather than a flat vertical strip?",
+          "a": "Because the frontal bone pinches inward between the orbits before meeting the narrow nasal root, creating distinct forward and downward-sloping facets.",
+          "tag": "Glabella trapezoid reason"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "From which anatomical depression does the nasal bone project outward to anchor the upper bridge?",
+          "a": "The nasion depression, extending forward as a rigid bony keystone.",
+          "tag": "Nasal bone projection"
+        },
+        {
+          "q": "Which three geometric planes form the upper bony roof of the nose bridge?",
+          "a": "A flat anterior dorsal plane bordered on each side by a steeply sloping lateral plane.",
+          "tag": "Bridge roof facets"
+        },
+        {
+          "q": "What central seam is formed along the midline where the two nasal bones join?",
+          "a": "The internasal junction line, which runs along the highest ridge of the bony bridge.",
+          "tag": "Internasal junction line"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why must the sides of the nasal bone bridge be rendered as steep planar slopes rather than smooth curves?",
+          "a": "Because the nasal bones drop abruptly into the maxilla, producing an immediate angle break that separates light from shadow.",
+          "tag": "Nasal plane angularity"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "Which paired structures form the rounded, bifurcated volume at the tip of the nose?",
+          "a": "The greater alar cartilages, which create the bulbous apex.",
+          "tag": "Nasal tip structure"
+        },
+        {
+          "q": "What curved groove marks the boundary between the outer nostril wing and the cheek?",
+          "a": "The alar crease, tracing the junction where nostril cartilage meets the maxilla.",
+          "tag": "Alar crease junction"
+        },
+        {
+          "q": "How does perspective foreshortening alter the teardrop shape of the nostril openings in an angled view?",
+          "a": "It compresses them into angled, foreshortened ellipses.",
+          "tag": "Nostril elliptical shape"
+        },
+        {
+          "q": "How does the vertical level of the central columella compare to the lower borders of the alar wings?",
+          "a": "The columella dips visibly lower than the outer nostril wings before tucking into the upper lip.",
+          "tag": "Columella vertical alignment"
+        },
+        {
+          "q": "What structural detachment occurs when the base of the nostril wings is drawn without attaching to the subnasale?",
+          "a": "The detached alar fault, leaving the nose wings floating unanchored above the upper lip.",
+          "tag": "Detached alar fault"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "The rigid bony upper half of the nose is constructed, but the base remains open above the upper lip: what structure is established next?",
+          "a": "Block in the paired greater alar cartilages and the lower-hanging columella connecting down to the subnasale.",
+          "tag": "Completing nasal base"
+        },
+        {
+          "kind": "TRAP",
+          "q": "An artist completes a nose lay-in by drawing the nostril wings floating 3 mm above the lip plane, omitting the columellar base at the center. What is the error, and how is it corrected?",
+          "a": "This is the detached alar fault; ground the nasal base by drawing the central columella dipping below the wings and anchoring directly into the subnasale.",
+          "tag": "Fixing detached nostrils"
+        },
+        {
+          "kind": "WORKED",
+          "q": "A lay-in has an intercanthal span of 30 mm. Construct the nasal base so the alar width matches this span, showing the apex, wings, and columella.",
+          "a": "1. Measure a 30 mm total width centered under the bridge.\n2. Place the paired greater alar cartilage apex at the center.\n3. Anchor outer alar wings within the 30 mm limit.\n4. Drop the columella lower than the wings to meet the subnasale.",
+          "tag": "Constructing nasal base"
+        },
+        {
+          "kind": "WORKED",
+          "q": "The paired greater alar tip cartilages and nostril wings are placed. The artist must now anchor the base to the maxilla. What is the required structural line?",
+          "a": "Trace the columella strip descending centrally from the tip cartilages past the alar base level into the subnasale junction.",
+          "tag": "Columella anchoring step"
+        }
+      ]
+    }
+  ]
+}

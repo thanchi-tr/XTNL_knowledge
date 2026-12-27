@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {"step": "Select the project topic, define the single primary objective, and target audience needs", "uses": ["Audience analysis", "Objective setting", "Message narrowing"]},
+    {"step": "Outline the narrative structure into an opening hook, three main pillars, and a closing call to action", "uses": ["Three-part speech structure", "Hook selection", "Call to action framing", "Time allocation per section"]},
+    {"step": "Condense the content outline into visual cue cards with bullet points, bold key terms, and time checkpoints", "uses": ["Cue card formatting", "Trigger words", "Time stamps"]},
+    {"step": "Create visual slides using minimal text to serve as visual prompts rather than a written script", "uses": ["Visual hierarchy", "Slide text reduction", "Graphic alignment"]},
+    {"step": "Apply diaphragmatic breathing, jaw relaxation, and grounded stance before speaking", "uses": ["Diaphragmatic breathing", "Progressive muscle release", "Neutral physical stance"]},
+    {"step": "Practice vocal delivery using deliberate pauses, projection from the chest, and varied inflection", "uses": ["Vocal projection", "Speech pausing", "Pacing regulation", "Pitch inflection"]},
+    {"step": "Conduct recorded solo runs while applying gaze shifting across imaginary audience quadrants", "uses": ["Visual anchoring", "Quadrant eye sweep", "Video self-review", "Stopwatch pacing"]},
+    {"step": "Deliver the presentation to a test colleague and adjust pacing according to interim checkpoints", "uses": ["Live time management", "Verbal transitions", "Spoken feedback incorporation"]},
+    {"step": "Walk into the live room, establish physical alignment, and initiate the opening hook without slides or script", "uses": ["Platform stance", "Opening eye contact", "Scriptless hook delivery"]},
+    {"step": "Deliver the three core points by glancing briefly at trigger cards and maintaining audience eye contact", "uses": ["Glance-and-deliver technique", "Room scanning", "Bullet point expansion"]},
+    {"step": "Deliver the final call to action and close smoothly within the 9 to 11 minute window", "uses": ["Call to action delivery", "Definitive conclusion signals", "Final timing verification"]},
+    {"step": "Field audience questions by pausing, clarifying intent, answering concisely, and redirecting appropriately", "uses": ["Clarifying questions", "Brief answer structuring", "Non-defensive bridging"]}
+  ],
+  "topics": [
+    "Diaphragmatic breathing",
+    "Neutral physical stance",
+    "Speech pausing",
+    "Three-part speech structure",
+    "Trigger words",
+    "Visual anchoring",
+    "Live time management",
+    "Non-defensive bridging"
+  ],
+  "covers": [
+    {"ability": "Structure a ten-minute talk using an opening hook, three key points, and a clear call to action", "topics": [4], "missing": "none"},
+    {"ability": "Design concise speaking notes and slide prompts that prevent reading directly from a script", "topics": [5], "missing": "none"},
+    {"ability": "Regulate physical anxiety symptoms through paced breathing, grounded posture, and deliberate pacing", "topics": [1, 2, 3], "missing": "none"},
+    {"ability": "Rehearse vocal projection, strategic pauses, and audience eye contact through recorded runs", "topics": [2, 3, 6], "missing": "none"},
+    {"ability": "Field unexpected follow-up questions calmly without losing composure", "topics": [1, 8], "missing": "none"},
+    {"ability": "Deliver a continuous 10-minute work presentation to an audience of three or more colleagues, followed by a short question segment, without reading word-for-word from notes.", "topics": [1, 2, 3, 4, 5, 6, 7, 8], "missing": "none"}
+  ]
+}

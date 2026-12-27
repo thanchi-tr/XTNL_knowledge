@@ -1,0 +1,83 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Index finger on third string second fret",
+      "needs": [],
+      "missing": "none"
+    },
+    {
+      "id": "T2",
+      "thinks": "Index finger on fifth string second fret",
+      "needs": [],
+      "missing": "none"
+    },
+    {
+      "id": "T3",
+      "thinks": "Downward stroke on the beat",
+      "needs": [],
+      "missing": "none"
+    },
+    {
+      "id": "T4",
+      "thinks": "Index finger on second string first fret",
+      "needs": [],
+      "missing": "none"
+    },
+    {
+      "id": "T5",
+      "thinks": "Matching vocal entry to the downbeat",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Downward stroke on the beat"
+        }
+      ],
+      "missing": "Vocal pitch matching"
+    },
+    {
+      "id": "T6",
+      "thinks": "Softening strumming intensity for verse sections",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Downward stroke on the beat"
+        }
+      ],
+      "missing": "Breath control technique"
+    },
+    {
+      "id": "T7",
+      "thinks": "Verse progression order",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Index finger on fifth string second fret"
+        }
+      ],
+      "missing": "Song structure theory"
+    },
+    {
+      "id": "T8",
+      "thinks": "Song one title key and lyrics",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": "Verse progression order"
+        }
+      ],
+      "missing": "Memory palace technique"
+    },
+    {
+      "id": "T9",
+      "thinks": "Managing hand fatigue between songs",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": "Song one title key and lyrics"
+        }
+      ],
+      "missing": "Stamina conditioning"
+    }
+  ]
+}

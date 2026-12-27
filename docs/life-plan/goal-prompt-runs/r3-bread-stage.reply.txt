@@ -1,0 +1,44 @@
+PLANNING: S1; Bake a basic sourdough loaf from flour and water; 45 h; 3 milestones; each 12 h of rows + a 3 h DRILL; a TERM or SET row 2 h, a METHOD row 3 h
+SKIPPED: I cook but have never baked bread
+COVERS: Sourdough biology / Flour types / Water quality and temperature / Salt role / Mixing techniques / Bulk fermentation / Dough strengthening / Shaping rounds / Proofing / Scoring / Baking in Dutch oven / Cooling and slicing
+LADDER
+M1: Mix and maintain active sourdough culture
+M2: Mix and ferment a shaped dough
+M3: Bake a basic sourdough loaf
+MILESTONE M1; builds on none; rows 4 TERM or SET x 2 h + 1 METHOD x 3 h = 12 h
+T1: Wild yeast and lactic acid bacteria; TERM; 2 h, so far 2 of 12; Wild yeast / Lactic acid bacteria / Acidity balance / Fermentation byproducts / Temperature influence / Flour enzymes; 6 items + 1 = 7 cards; needs none
+T2: Flour characteristics; TERM; 2 h, so far 4 of 12; Protein content / Extraction rate / Ash content / Extensibility / Elasticity / Malted barley flour; 6 items + 1 = 7 cards; needs none
+T3: Water and salt roles; TERM; 2 h, so far 6 of 12; Chlorine removal / Mineral content / Water temperature / Gluten strengthening / Osmotic pressure / Fermentation control; 6 items + 1 = 7 cards; needs none
+T4: Feeding schedule; SET; 2 h, so far 8 of 12; Discard removal / Flour addition / Water addition / Jar scraping / Lid placement / Ambient resting; 6 items + 0 = 6 cards; needs T1 Wild yeast / T1 Lactic acid bacteria / T3 Water temperature
+T5: Starter maintenance routine; METHOD; 3 h, so far 11 of 12; Weighing starter / Weighing fresh flour / Weighing water / Combining ingredients / Stirring thoroughly / Tracking rise time; 6 items + 4 = 10 cards; needs T2 Protein content / T4 Feeding schedule
+T6: Culture readiness assessment; TERM; 2 h, so far 12 of 12; Double volume / Domed surface / Aerated structure / Pleasant sour aroma / Float test / pH measurement; 6 items + 1 = 7 cards; needs T1 Fermentation byproducts / T5 Tracking rise time
+T7: Starter feeding drill; DRILL; 3 h, so far 15 of 15; Feed culture with 50g flour and 50g water every 24 hours for three days, checking volume peak visually and aroma with every cycle; 0 cards; needs T4 Feeding schedule / T5 Starter maintenance routine / T6 Culture readiness assessment
+HOURS: 12 h; METHOD and DRILL 3 + 3 = 6 h
+CARDS: 7 + 7 + 7 + 6 + 10 + 7 + 0 = 44 = 44 cards
+TEST: Feed a dormant starter until it peaks consistently at double volume; 50g starter, 50g flour, 50g water; passes at 3 consecutive days of predictable peaking within 6 hours of feeding, showing aerated structure and pleasant sour aroma
+MILESTONE M2; builds on T2 Flour characteristics, T3 Water and salt roles, T6 Culture readiness assessment; rows 4 TERM or SET x 2 h + 1 METHOD x 3 h = 12 h
+T8: Autolyse process; TERM; 2 h, so far 2 of 12; Enzyme activation / Hydration without salt / Gluten network initiation / Dough extensibility / Rest period / Temperature management; 6 items + 1 = 7 cards; needs T2 Flour characteristics / T3 Water temperature
+T9: Salt incorporation; TERM; 2 h, so far 4 of 12; Tightening effect / Flavor enhancement / Fermentation slowing / Water binding / Dissolution method / Timing of addition; 6 items + 1 = 7 cards; needs T3 Gluten strengthening / T3 Osmotic pressure
+T10: Bulk fermentation stages; TERM; 2 h, so far 6 of 12; Lag phase / Exponential growth / Gas production / Volume increase / Dome formation / Temperature tracking; 6 items + 1 = 7 cards; needs T6 Culture readiness assessment
+T11: Dough strengthening movements; SET; 2 h, so far 8 of 12; Bowl scraping / Edge grasping / Upward pulling / Folding over / Seam alignment / Resting interval; 6 items + 0 = 6 cards; needs T8 Autolyse process / T9 Tightening effect
+T12: Bulk fermentation execution; METHOD; 3 h, so far 11 of 12; Measuring water temperature / Mixing flour and water / Performing autolyse / Adding salt and water / Executing stretch and fold sets / Testing bulk readiness; 6 items + 4 = 10 cards; needs T8 Autolyse process / T9 Salt incorporation / T10 Volume increase / T11 Edge grasping
+T13: Pre shaping and shaping; TERM; 2 h, so far 12 of 12; Bench rest / Surface tension / Round creation / Seam sealing / Flour dusting / Banneton prep; 6 items + 1 = 7 cards; needs T10 Bulk fermentation stages / T11 Seam alignment
+T14: Bulk fermentation drill; DRILL; 3 h, so far 15 of 15; Mix 500g flour and 350g water with active starter, perform four stretch and fold sets at 30 minute intervals, and complete bench shaping; 0 cards; needs T12 Bulk fermentation execution / T13 Pre shaping and shaping
+HOURS: 12 h; METHOD and DRILL 3 + 3 = 6 h
+CARDS: 7 + 7 + 7 + 6 + 10 + 7 + 0 = 44 = 44 cards
+TEST: Mix, ferment, and shape a 75 percent hydration dough; 500g flour, 375g water, 100g active starter, 10g salt; passes at 30 to 50 percent volume increase during bulk fermentation, smooth surface tension after shaping, and a dough that holds its round shape without collapsing
+MILESTONE M3; builds on T12 Bulk fermentation execution, T13 Pre shaping and shaping; rows 4 TERM or SET x 2 h + 1 METHOD x 3 h = 12 h
+T15: Cold retardation; TERM; 2 h, so far 2 of 12; Refrigerator temperature / Yeast slowing / Bacterial acid production / Dough firming / Flavor development / Overnight resting; 6 items + 1 = 7 cards; needs T10 Bulk fermentation stages
+T16: Scoring physics; TERM; 2 h, so far 4 of 12; Blade angle / Depth of cut / Steam escape path / Expansion direction / Ear formation / Pattern placement; 6 items + 1 = 7 cards; needs T13 Shaping rounds
+T17: Dutch oven thermodynamics; TERM; 2 h, so far 6 of 12; Cast iron heat retention / Enclosed steam trapping / Bottom scorching prevention / Lid removal timing / Crust setting / Heat transfer; 6 items + 1 = 7 cards; needs T15 Refrigerator temperature
+T18: Cooling and slicing rules; TERM; 2 h, so far 8 of 12; Internal moisture redistribution / Crumb setting / Condensation prevention / Knife selection / Slicing angle / Storage method; 6 items + 1 = 7 cards; needs T17 Crust setting
+T19: Baking execution; METHOD; 3 h, so far 11 of 12; Preheating Dutch oven / Turning out chilled dough / Scoring surface / Baking covered / Baking uncovered / Cooling completely; 6 items + 4 = 10 cards; needs T15 Cold retardation / T16 Blade angle / T17 Cast iron heat retention / T18 Internal moisture redistribution
+T20: Post bake evaluation; TERM; 2 h, so far 12 of 12; Crumb open structure inspection / Crust blister assessment / Sour aroma detection / Oven spring height / Bottom burn check / Texture evaluation; 6 items + 1 = 7 cards; needs T18 Crumb setting / T19 Baking execution
+T21: Full loaf baking drill; DRILL; 3 h, so far 15 of 15; Bake one standard sourdough boule using 500g flour and 75 percent hydration, following the complete process from cold retardation through baking and cooling; 0 cards; needs T19 Baking execution / T20 Crumb open structure inspection
+HOURS: 12 h; METHOD and DRILL 3 + 3 = 6 h
+CARDS: 7 + 7 + 7 + 7 + 10 + 7 + 0 = 45 = 45 cards
+TEST: Bake one standard sourdough boule; using 500g flour and 75 percent hydration; observer ticks open crumb structure, crisp blistered crust, and pleasant sour aroma
+STAGE HOURS: 15 + 15 + 15 = 45; stage 45 h
+STAGE CARDS: 44 + 44 + 45 = 133; largest milestone 45, smallest milestone 44; EVEN
+NOT IN THIS STAGE: Enriched sourdough doughs / Ancient grain sourdoughs / Sourdough pastries / Sourdough pizza crust / Mill stone milling / Commercial yeast blending / Gluten free sourdough / High extraction sifting
+NEXT: run the CARDS prompt on one milestone, or this prompt on the next stage with these row names added to Earlier rows.

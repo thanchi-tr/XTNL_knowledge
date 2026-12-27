@@ -1,0 +1,75 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "I discard starter, weigh flour and water, and stir.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "I calculate water and flour weights using percentages.",
+      "needs": []
+    },
+    {
+      "id": "T3",
+      "thinks": "I combine flour and water and let it rest covered.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Flour weight calculation"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "thinks": "I add salt and water and pinch it into the dough.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Combine flour and water"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "thinks": "I pull the dough edge up and fold it over.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": "Pinch to distribute evenly"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "I check the volume increase and surface bubbles.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": "Fold over center"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "I pre shape the round, rest it, and dust the banneton with rice flour.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Volume increase percentage"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "thinks": "I preheat the pot, invert the dough, and score the top.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": "Pre shape round"
+        }
+      ]
+    }
+  ],
+  "gaps": []
+}

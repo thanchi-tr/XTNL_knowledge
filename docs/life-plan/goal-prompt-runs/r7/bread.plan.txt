@@ -1,0 +1,84 @@
+GOAL bake a good sourdough loaf at home
+LEVEL I cook but have never baked bread
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Practical skills",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Practical physical technique cannot be learned from facts alone.",
+ "mustDo": [
+  "Mix water, flour, salt, and starter to form a cohesive dough",
+  "Perform stretch and fold cycles to build gluten structure",
+  "Shape the fermented dough into a tight loaf",
+  "Score the loaf surface to control oven expansion",
+  "Bake the loaf in a covered vessel to develop crust and crumb"
+ ],
+ "assumed": [
+  "Use standard wheat flour and active sourdough starter",
+  "Bake using a domestic home oven and a cast iron pot"
+ ],
+ "finishTask": "Bake a single artisan sourdough loaf from scratch",
+ "finishPass": "2 of 3 baked loaves; has an ear, open crumb, and crisp dark crust",
+ "sizeHours": 30
+}
+TIME {"weeks":10,"verdict":"TOO_TIGHT","hoursNeeded":4}
+STAGES (1)
+S1 [30 h] bake a good sourdough loaf at home | uses none
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":4,"topics":3,"methods":1} skipped General cooking safety / Basic kitchen hygiene / Oven temperature settings
+
+M1 [10 h, 24 cards] Feed starter and mix dough with correct hydration | builds on nothing
+  T1 Sourdough starter feeding (METHOD, 2.5 h, 10 cards): Kitchen scale usage / Discard inactive portion / Weigh mature starter culture / Add unbleached flour / Add tepid water / Stir until smooth | needs none
+  T2 Flour hydration ratio (TERM, 1.5 h, 6 cards): Percentage change formula / Baker percentage formula / Water weight calculation / Flour weight calculation / Target hydration range | needs none
+  T3 Autolyse rest (METHOD, 2 h, 8 cards): Combine flour and water / Mix until no dry lumps / Cover mixing bowl / Rest for target duration | needs none
+  PRACTICE 4 h: Feed a jar of starter using flour and water from home supplies once daily for seven days. CHECK: The starter doubles in volume within six hours after feeding.
+  TEST: Mix flour and water to a seventy five percent hydration target and complete the autolyse rest. PASS: 4 of 4 steps completed in correct order; measured with kitchen scale and timer
+
+M2 [10 h, 23 cards] Build dough strength through folds and bulk fermentation | builds on T2 Flour hydration ratio, T3 Autolyse rest
+  T4 Salt incorporation (METHOD, 2.5 h, 8 cards): Sprinkle salt over dough / Pour reserved water / Dimple salt into dough / Pinch to distribute evenly | needs T2 Water weight calculation
+  T5 Stretch and fold technique (METHOD, 2 h, 10 cards): Gluten network formation / Wet hand / Reach under dough edge / Pull dough upward / Fold over center / Rotate bowl ninety degrees | needs T3 Combine flour and water
+  T6 Bulk fermentation judgement (SET, 1.5 h, 5 cards): Yeast fermentation kinetics / Volume increase percentage / Surface bubbles / Jiggle consistency / Aroma profile | needs T5 Pull dough upward
+  PRACTICE 4 h: Perform four rounds of stretch and fold on a mixed dough batch spaced thirty minutes apart, repeating this twice a week. CHECK: The dough transitions from slack to holding a taut cylinder shape.
+  TEST: Incorporate salt into autolysed dough and execute a complete stretch and fold sequence. PASS: 5 of 5 fold movements executed correctly; dough resists tearing and holds tension
+
+M3 [10 h, 20 cards] Shape loaf score surface and bake in cast iron | builds on T6 Bulk fermentation judgement
+  T7 Final basket shaping (METHOD, 3 h, 10 cards): Surface tension shaping / Pre shape round / Rest twenty minutes / Dust banneton with rice flour / Pull and stitch tight skin / Place seam side up | needs T6 Volume increase percentage
+  T8 Dutch oven baking (METHOD, 3 h, 10 cards): Thermal dynamics of Dutch ovens / Preheat pot in oven / Invert dough onto parchment / Score top with razor / Cover with hot lid / Bake covered then uncovered | needs T7 Dust banneton with rice flour
+  PRACTICE 4 h: Practice shaping and scoring on a lump of scrap dough made from flour and water once daily for four days. CHECK: The surface skin is tight and the razor blade glides smoothly without dragging.
+  TEST: Bake a single artisan sourdough loaf from scratch using active starter and a domestic oven. PASS: 5 of 5 baked loaf quality criteria met; includes ear formation, blistered crust, and baked crumb
+
+CARD SPREAD 1.20
+
+CARDS for M2 (23 of 23 planned)
+  1. T4 FACT [Sprinkle salt over dough] Q: What action is performed by sprinkling salt over the surface of the autolysed dough? A: Salt is distributed evenly across the top of the dough mass to begin integration.
+  2. T4 FACT [Pour reserved water] Q: What action is performed by pouring reserved water onto the salted dough? A: Water is added to dissolve the salt grains and ease their incorporation into the dense dough structure.
+  3. T4 FACT [Dimple salt into dough] Q: What action is performed by dimpling salt into the dough with the fingertips? A: Fingers press deeply into the dough mass to anchor the salt and liquid into the upper layers.
+  4. T4 FACT [Pinch to distribute evenly] Q: What action is performed by pinching the dough repeatedly after adding salt and water? A: The dough is squeezed between fingers to thoroughly blend the salt and water into the interior without tearing.
+  5. T4 WHEN Q: In which situation do you use salt incorporation techniques on the dough? A: Use this right after the initial autolyse phase to strengthen gluten and season the loaf evenly.
+  6. T4 TRAP Q: A baker dumps dry salt directly onto cold dough without extra water and immediately rolls the mass into a tight ball. What is wrong and what is the right version? A: Dry salt will not dissolve properly. The right version is to sprinkle salt, add reserved water, dimple it in, and pinch to distribute.
+  7. T4 WORKED Q: You have a bowl of autolysed dough. You sprinkle measured salt and pour twenty grams of reserved water. What is the immediate next action? A: Dimple the salt and water into the dough using your fingertips to anchor the moisture.
+  8. T4 WORKED Q: You have dimpled salt and water into your autolysed dough. What is the final action to ensure complete integration? A: Pinch the dough repeatedly to distribute the salt evenly throughout the mass before resting.
+  9. T5 FACT [Gluten network formation] Q: What is gluten network formation during stretch and fold sequences? A: The alignment and strengthening of wheat proteins into elastic sheets that trap gas.
+  10. T5 FACT [Wet hand] Q: What action is performed by wetting your hand before touching the dough? A: Water coats the skin to prevent sticky dough from adhering to your fingers.
+  11. T5 FACT [Reach under dough edge] Q: What action is performed by reaching under the edge of the dough? A: Fingers slide beneath the lower surface of the dough mass to grip the outer boundary.
+  12. T5 FACT [Pull dough upward] Q: What action is performed by pulling the dough edge upward? A: The edge is lifted vertically to stretch the gluten strands without tearing the sheet.
+  13. T5 FACT [Fold over center] Q: What action is performed by folding the stretched dough over the center? A: The lifted edge is draped across the top of the dough mass to build internal tension.
+  14. T5 FACT [Rotate bowl ninety degrees] Q: What action is performed by rotating the bowl ninety degrees? A: The container is turned to position a fresh un-stretched edge for the next fold cycle.
+  15. T5 WHEN Q: In which situation do you execute a stretch and fold sequence? A: Use this during bulk fermentation to build dough strength and redistribute internal temperature.
+  16. T5 TRAP Q: A baker uses dry unwashed hands to grip sticky dough, pulls it violently until it snaps, and drops it back down without folding. What is wrong and what is the right version? A: Dry hands stick and violent pulling tears gluten. Wet hands, stretch gently upward, and fold over the center.
+  17. T5 WORKED Q: You begin strengthening your dough by ensuring your hands are wet. What is your immediate next action? A: Reach under the dough edge, pull it upward, fold it over the center, and rotate the bowl.
+  18. T5 WORKED Q: You have just pulled the dough edge upward. What is the exact next action to complete this single fold movement? A: Fold the stretched edge over the center of the dough mass, then rotate the bowl ninety degrees.
+  19. T6 FACT [Yeast fermentation kinetics] Q: What are yeast fermentation kinetics during bulk fermentation? A: The rate at which yeast consumes sugars and produces carbon dioxide gas and organic acids.
+  20. T6 FACT [Volume increase percentage] Q: What is volume increase percentage during bulk fermentation? A: The total physical expansion of the dough mass relative to its starting size.
+  21. T6 FACT [Surface bubbles] Q: What are surface bubbles during bulk fermentation? A: Trapped pockets of carbon dioxide gas visible underneath the top skin of the dough.
+  22. T6 FACT [Jiggle consistency] Q: What is jiggle consistency during bulk fermentation? A: The degree to which the dough mass wobbles and holds shape when the container is shaken.
+  23. T6 FACT [Aroma profile] Q: What is the aroma profile during bulk fermentation? A: The balance of pleasant fermented yeast and lactic acid scents rising from the dough.
+
+WHAT CODE CHANGED
+links: Sourdough starter feeding: "Kitchen scale usage" is needed and was taught nowhere, so this topic now teaches it first.
+links: Flour hydration ratio: "Percentage change formula" is needed and was taught nowhere, so this topic now teaches it first.
+links: Stretch and fold technique: "Gluten network formation" is needed and was taught nowhere, so this topic now teaches it first.
+links: Bulk fermentation judgement: "Yeast fermentation kinetics" is needed and was taught nowhere, so this topic now teaches it first.
+links: Final basket shaping: "Surface tension shaping" is needed and was taught nowhere, so this topic now teaches it first.
+links: Dutch oven baking: "Thermal dynamics of Dutch ovens" is needed and was taught nowhere, so this topic now teaches it first.

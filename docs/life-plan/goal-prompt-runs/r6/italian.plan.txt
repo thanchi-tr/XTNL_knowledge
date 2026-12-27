@@ -1,0 +1,128 @@
+GOAL hold an everyday conversation in Italian
+LEVEL beginner
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Languages",
+ "family": "LANGUAGE",
+ "execution": true,
+ "executionWhy": "Fluency requires real-time spontaneous speaking reflexes.",
+ "mustDo": [
+  "Greet people and introduce myself clearly",
+  "Describe daily routines and personal habits",
+  "Ask and answer simple travel questions",
+  "Express opinions on food and weather"
+ ],
+ "assumed": [
+  "Standard Italian used in common daily life",
+  "Familiarity with basic present tense verbs",
+  "Latin alphabet only"
+ ],
+ "finishTask": "Hold an unscripted five-minute conversation in Italian with a native speaker about daily topics",
+ "finishPass": "8 of 10 exchanges; understood without asking for repetition within five seconds",
+ "sizeHours": 300
+}
+TIME {"weeks":60,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (4)
+S1 [75 h] Greet people and introduce yourself clearly using basic present tense verbs | uses none
+S2 [75 h] Describe daily routines and personal habits using habitual present tense phrases | uses S1 Basic personal introduction and standard greeting vocabulary
+S3 [75 h] Ask and answer simple travel questions and express opinions on food and weather | uses S2 Daily routine vocabulary and present tense sentence structure
+S4 [75 h] Hold an unscripted five-minute conversation in Italian with a native speaker about daily topics | uses S3 Travel inquiry structures and opinion expression phrases
+
+STAGE 1 budget {"milestones":5,"hours":15,"practice":4.5,"topics":5,"methods":2} skipped Alphabet and spelling
+
+M1 [15 h, 42 cards] Greet people and introduce yourself using formal and informal greetings | builds on nothing
+  T1 Formal and informal greetings (SET, 2 h, 10 cards): Buongiorno / Buonasera / Ciao / Salve / Come stai / Come sta / Sto bene / E tu / E Lei / Piacere | needs none
+  T2 Subject pronouns (TERM, 2 h, 8 cards): Io / Tu / Lui / Lei / Noi / Voi / Loro | needs none
+  T3 Saying goodbye phrases (SET, 1.5 h, 8 cards): Arrivederci / ArrivederLa / A presto / A domani / Buona notte / Buona giornata / Ci vediamo / Buon proseguimento | needs none
+  T4 Basic introduction sentence pattern (METHOD, 2.5 h, 8 cards): Select subject pronoun / Conjugate essere for first person / Add personal name or noun / Add polite greeting ending | needs T2 Io
+  T5 Greeting exchange simulation (METHOD, 2.5 h, 8 cards): Select appropriate greeting level / Initiate greeting phrase / Respond to wellbeing inquiry / Execute parting phrase | needs T1 Buongiorno; T3 Arrivederci
+  PRACTICE 4.5 h: Record a self-introduction audio clip using a self-made script, repeating ten times. CHECK: Verify that every subject pronoun and greeting matches the target form without hesitation.
+  TEST: Perform a recorded one-minute greeting and self-introduction exchange using correct forms. PASS: 9 of 10 greeting elements used correctly; the greeting or pronoun matches the required formal or informal context
+
+M2 [15 h, 49 cards] State your age and origin using basic verbs | builds on nothing
+  T6 Numbers zero to twenty (SET, 1.5 h, 15 cards): Zero / Uno / Due / Tre / Quattro / Cinque / Sei / Sette / Otto / Nove / Dieci / Undici / Dodici / Tredici / Quattordici | needs none
+  T7 Countries and nationalities (SET, 1.5 h, 12 cards): Italia / Italiano / Inghilterra / Inglese / Francia / Francese / Spagna / Spagnolo / Germania / Tedesco / Stati Uniti / Americano | needs none
+  T8 Expressing age with avere (METHOD, 2.5 h, 7 cards): Conjugate avere for subject / Select number for age / Append anni | needs none
+  T9 Expressing origin with essere (METHOD, 2.5 h, 7 cards): Conjugate essere / Add preposition di / Add country name | needs T7 Italia
+  T10 Origin and age pairing conversation (METHOD, 2.5 h, 8 cards): State name / State origin / State age / Ask listener age | needs T8 Conjugate avere for subject; T9 Add country name
+  PRACTICE 4.5 h: Write out ten sentences stating different ages and home countries using self-made notes, repeating five times. CHECK: Check that the auxiliary verb conjugation matches the specific subject pronoun every time.
+  TEST: Write a five-sentence personal profile stating name, nationality, and age. PASS: 5 of 5 sentences with correct age and origin structure; the verb conjugation and preposition usage strictly match the subject
+
+M3 [15 h, 38 cards] Describe professions and family using nouns and articles | builds on nothing
+  T11 Basic professions (SET, 2 h, 10 cards): Studente / Insegnante / Medico / Avvocato / Ingegnere / Cuoco / Artista / Impiegato / Commerciante / Giornalista | needs none
+  T12 Family members vocabulary (SET, 2 h, 10 cards): Padre / Madre / Fratello / Sorella / Figlio / Figlia / Marito / Moglie / Nonno / Nonna | needs none
+  T13 Indefinite articles (TERM, 1.5 h, 4 cards): Un / Una / Un' | needs none
+  T14 Profession declaration pattern (METHOD, 2.5 h, 6 cards): Select indefinite article / Add profession noun | needs T11 Studente; T13 Un
+  T15 Family introduction construction (METHOD, 2.5 h, 8 cards): Select demonstrative or possessive introduction phrase / Add definite article / Select family member noun / Add identifying detail | needs T12 Padre
+  PRACTICE 4.5 h: Describe ten imaginary family members and their jobs in writing, repeating four times. CHECK: Verify that the indefinite article matches the gender and starting letter of each profession.
+  TEST: Present a written paragraph introducing three family members, their relationships, and their professions. PASS: 6 of 6 correct article and noun pairings; article gender matches the noun and verb agreement is correct
+
+M4 [15 h, 42 cards] Discuss regular actions using present tense verb conjugation | builds on nothing
+  T16 Regular ar verbs (TERM, 2 h, 9 cards): Parlare / Lavorare / Abitare / Studiare / Ascoltare / Mangiare / Cucinare / Camminare | needs none
+  T17 Regular er verbs (TERM, 2 h, 9 cards): Vedere / Leggere / Scrivere / Prendere / Chiudere / Ripetere / Vendere / Credere | needs none
+  T18 Regular ir verbs (TERM, 1.5 h, 9 cards): Dormire / Sentire / Partire / Aprire / Finire / Capire / Preferire / Pulire | needs none
+  T19 Present tense sentence builder (METHOD, 2.5 h, 7 cards): Remove verb infinitive ending / Add matching present tense ending / Add direct object or location | needs T16 Parlare; T17 Vedere; T18 Dormire
+  T20 Action inquiry formulation (METHOD, 2.5 h, 8 cards): Select interrogative pronoun / Add conjugated verb / Add subject or context / Apply rising intonation | needs T19 Add matching present tense ending
+  PRACTICE 4.5 h: Conjugate ten verbs across all persons and write five sentences for each conjugation group, repeating three times. CHECK: Verify that verb endings correspond exactly to the subject pronoun rules.
+  TEST: Write ten distinct sentences using regular ar, er, and ir verbs with correct personal endings. PASS: 9 of 10 verbs conjugated correctly in sentences; the verb ending matches the subject pronoun and conjugation group
+
+M5 [15 h, 25 cards] Produce clear self-introductions incorporating adjectives and basic verbs | builds on nothing
+  T21 Common adjectives (SET, 2.5 h, 10 cards): Grande / Piccolo / Buono / Cattivo / Bello / Brutto / Felice / Triste / Simpatico / Antipatico | needs none
+  T22 Definite articles (TERM, 2.5 h, 8 cards): Il / Lo / La / I / Gli / Le / L' | needs none
+  T23 Descriptive sentence construction (METHOD, 4 h, 7 cards): Select subject noun / Add conjugated essere / Add agreeing adjective | needs T21 Grande; T22 Il
+  PRACTICE 6 h: Draft personal descriptions combining greetings, origin, profession, family, and descriptive adjectives using self-made prompts, repeating five times. CHECK: Ensure all adjectives match the gender and number of the modified nouns.
+  TEST: Deliver a complete self-introduction speech including name, age, origin, profession, family mention, and personality adjectives, and record the final audio. PASS: 13 of 15 grammatical components used accurately in the speech; pronouns, verbs, articles, and adjectives match in gender, number, and person
+
+CARD SPREAD 1.96
+
+CARDS for M3 (38 of 38 planned)
+  1. T11 FACT [Studente] Q: What is the Italian word for student? A: studente [stoo-DEN-te]
+  2. T11 FACT [Insegnante] Q: What is the Italian word for teacher? A: insegnante [in-sen-YAHN-te]
+  3. T11 FACT [Medico] Q: What is the Italian word for doctor? A: medico [ME-di-co]
+  4. T11 FACT [Avvocato] Q: What is the Italian word for lawyer? A: avvocato [ahv-vo-CAH-to]
+  5. T11 FACT [Ingegnere] Q: What is the Italian word for engineer? A: ingegnere [in-gen-YE-re]
+  6. T11 FACT [Cuoco] Q: What is the Italian word for cook? A: cuoco [CWO-co]
+  7. T11 FACT [Artista] Q: What is the Italian word for artist? A: artista [ar-TEES-ta]
+  8. T11 FACT [Impiegato] Q: What is the Italian word for employee? A: impiegato [im-pyeh-GAH-to]
+  9. T11 FACT [Commerciante] Q: What is the Italian word for merchant or shopkeeper? A: commerciante [com-mer-CHAHN-te]
+  10. T11 FACT [Giornalista] Q: What is the Italian word for journalist? A: giornalista [jor-nah-LEES-ta]
+  11. T12 FACT [Padre] Q: What is the Italian word for father? A: padre [PAH-dre]
+  12. T12 FACT [Madre] Q: What is the Italian word for mother? A: madre [MAH-dre]
+  13. T12 FACT [Fratello] Q: What is the Italian word for brother? A: fratello [fra-TEL-lo]
+  14. T12 FACT [Sorella] Q: What is the Italian word for sister? A: sorella [so-REL-la]
+  15. T12 FACT [Figlio] Q: What is the Italian word for son? A: figlio [FEE-lyo]
+  16. T12 FACT [Figlia] Q: What is the Italian word for daughter? A: figlia [FEE-lya]
+  17. T12 FACT [Marito] Q: What is the Italian word for husband? A: marito [mah-REE-to]
+  18. T12 FACT [Moglie] Q: What is the Italian word for wife? A: moglie [MO-lye]
+  19. T12 FACT [Nonno] Q: What is the Italian word for grandfather? A: nonno [NON-no]
+  20. T12 FACT [Nonna] Q: What is the Italian word for grandmother? A: nonna [NON-na]
+  21. T13 FACT [Un] Q: What is the masculine singular indefinite article used before consonant sounds? A: un
+  22. T13 FACT [Una] Q: What is the feminine singular indefinite article used before consonant sounds? A: una
+  23. T13 FACT [Un'] Q: What is the feminine singular indefinite article used before vowel sounds? A: un'
+  24. T13 WHEN Q: When introducing a female artist, which indefinite article fits? A: un'
+  25. T14 FACT [Select indefinite article] Q: What is the first step in the profession declaration pattern? A: Select indefinite article
+  26. T14 FACT [Add profession noun] Q: What is the second step in the profession declaration pattern? A: Add profession noun
+  27. T14 SAY Q: How do you say 'I am a doctor' in Italian when speaking as a male? A: Sono un medico
+  28. T14 SAY Q: How do you say 'She is an engineer' in Italian? A: Lei è un'ingegnere
+  29. T14 GAP Q: Complete the profession declaration for 'He is a student': Lui è ___ studente. A: un
+  30. T14 GAP Q: Complete the profession declaration for 'You are a teacher' addressed to a woman: Tu sei ___ insegnante. A: un'
+  31. T15 FACT [Select demonstrative or possessive introduction phrase] Q: What is the first step in the family introduction construction? A: Select demonstrative or possessive introduction phrase
+  32. T15 FACT [Add definite article] Q: What is the second step in the family introduction construction? A: Add definite article
+  33. T15 FACT [Select family member noun] Q: What is the third step in the family introduction construction? A: Select family member noun
+  34. T15 FACT [Add identifying detail] Q: What is the fourth step in the family introduction construction? A: Add identifying detail
+  35. T15 SAY Q: How do you say 'This is my mother' in Italian? A: Questa è mia madre
+  36. T15 SAY Q: How do you say 'Here is my brother' in Italian? A: Ecco mio fratello
+  37. T15 GAP Q: Complete the family introduction for 'This is my sister': Questa è ___ sorella. A: mia
+  38. T15 GAP Q: Complete the family introduction for 'Here is my father': Ecco ___ padre. A: mio
+
+WHAT CODE CHANGED
+ladder: "Ciao" is already in Formal and informal greetings; dropped from Saying goodbye phrases.
+ladder: "Select subject pronoun" is already in Basic introduction sentence pattern; dropped from Expressing age with avere.
+ladder: Expressing age with avere: a prerequisite that is not taught above was dropped (t6: Venti).
+ladder: "Select subject pronoun" is already in Basic introduction sentence pattern; dropped from Expressing origin with essere.
+ladder: "Uno" is already in Numbers zero to twenty; dropped from Indefinite articles.
+ladder: "Select subject pronoun" is already in Basic introduction sentence pattern; dropped from Profession declaration pattern.
+ladder: "Conjugate essere" is already in Expressing origin with essere; dropped from Profession declaration pattern.
+ladder: "Select subject pronoun" is already in Basic introduction sentence pattern; dropped from Present tense sentence builder.
+ladder: "Add definite article" is already in Family introduction construction; dropped from Descriptive sentence construction.

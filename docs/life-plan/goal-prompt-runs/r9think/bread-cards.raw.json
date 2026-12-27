@@ -1,0 +1,165 @@
+{
+  "topics": [
+    {
+      "id": "T5 Bulk fermentation",
+      "itemCards": [
+        {
+          "q": "What specific vessel tracks volume expansion accurately during bulk fermentation?",
+          "a": "A straight-sided clear container."
+        },
+        {
+          "q": "How does dough behave during the jiggle test when it is ready?",
+          "a": "It wobbles like gelatin."
+        },
+        {
+          "q": "What visual cue appears beneath the translucent surface of properly fermenting dough?",
+          "a": "Large air pockets."
+        },
+        {
+          "q": "What percentage volume increase and surface shape signal fermentation completion?",
+          "a": "Fifty to seventy-five percent increase with a domed top."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You need to gauge dough rise accurately in a container with sloping sides; what should you use instead?",
+          "a": "Switch to a straight-sided clear container for tracking volume expansion."
+        },
+        {
+          "kind": "TRAP",
+          "q": "The dough shows a flat top and only a ten percent volume expansion after six hours; is it ready to shape?",
+          "a": "No, it lacks the required fifty to seventy-five percent increase and domed top; ferment longer."
+        },
+        {
+          "kind": "WORKED",
+          "q": "The dough is in a clear container and shows a fifty percent volume increase with a domed top and gelatin-like wobble; what is your next action?",
+          "a": "Proceed immediately to dough shaping because fermentation completion signs are met."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You gently shake the fermenting dough container and it remains rigid with zero wobble; what action do you take?",
+          "a": "Continue fermenting until the dough exhibits a gelatin-like wobble and volume increase."
+        }
+      ]
+    },
+    {
+      "id": "T6 Dough shaping",
+      "itemCards": [
+        {
+          "q": "How do you round the relaxed dough on an un-floured countertop during pre-shaping?",
+          "a": "Use a bench scraper to form a loose sphere."
+        },
+        {
+          "q": "How long should the dough rest uncovered after pre-shaping to relax the gluten network?",
+          "a": "Twenty minutes."
+        },
+        {
+          "q": "What action creates surface tension during final shaping?",
+          "a": "Pull and roll the dough into a tight cylinder or boule."
+        },
+        {
+          "q": "How do you ensure the shaped loaf holds its form at the bottom edges?",
+          "a": "Pinch the bottom edges together to seal the seam."
+        },
+        {
+          "q": "What indicates shaping failure when the dough touches the counter?",
+          "a": "The dough spreads flat immediately instead of standing tall."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "The dough was just pre-shaped into a loose sphere and you want to start final shaping immediately; is this correct?",
+          "a": "No, allow a twenty-minute bench rest interval first to relax the gluten network."
+        },
+        {
+          "kind": "TRAP",
+          "q": "You shape the dough tightly and immediately place it in the basket without pinching the bottom edges; is this correct?",
+          "a": "No, you must pinch the bottom edges together to seal the seam so the loaf holds its form."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A relaxed dough ball has finished its twenty-minute bench rest; what are the next two actions to complete shaping?",
+          "a": "Pull and roll the dough into a tight cylinder or boule, then pinch the bottom edges to seal the seam."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You place the newly rounded dough on the counter and it immediately spreads completely flat; what does this indicate?",
+          "a": "A shaping failure sign, meaning the dough lacks internal structure and needs better gluten development."
+        }
+      ]
+    },
+    {
+      "id": "T7 Proofing baskets",
+      "itemCards": [
+        {
+          "q": "What is the function of a woven proofing basket?",
+          "a": "To support dough during final rising."
+        },
+        {
+          "q": "What substance should you coat the inner surface of the basket with to prevent sticking?",
+          "a": "Rice flour."
+        },
+        {
+          "q": "In what orientation should you place the shaped dough into the lined proofing basket?",
+          "a": "Seam side up."
+        },
+        {
+          "q": "How do wicker or cane materials interact with the dough skin?",
+          "a": "They wick surface moisture away from the dough."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why must you coat the proofing basket inner surface thoroughly with rice flour?",
+          "a": "Because rice flour lacks gluten and prevents wet dough from sticking to the woven vessel."
+        }
+      ]
+    },
+    {
+      "id": "T8 Cold retardation",
+      "itemCards": [
+        {
+          "q": "What temperature range should the refrigerator be set to for cold retardation?",
+          "a": "Between three and four degrees Celsius."
+        },
+        {
+          "q": "How should you enclose the basket in the refrigerator to prevent the surface from drying?",
+          "a": "In a plastic bag."
+        },
+        {
+          "q": "What indicates proper dough readiness during the poke test evaluation?",
+          "a": "An indented finger leaves a slow-returning impression that partly fills back in."
+        },
+        {
+          "q": "What two signs indicate the dough is over-proofed during testing?",
+          "a": "The indentation remains completely sunken and the dough smells strongly of vinegar."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You place a basketed dough uncovered on an open refrigerator shelf; what will happen?",
+          "a": "The dough surface will dry out because it lacks a protective plastic bag enclosure."
+        },
+        {
+          "kind": "TRAP",
+          "q": "The poke test leaves an impression that stays completely sunken and the dough smells intensely of vinegar; should you bake it immediately?",
+          "a": "No, this is an over-proofed sign meaning the dough has degraded; salvage is unlikely."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You retrieve basketed dough from the refrigerator at four degrees Celsius and press it with a finger; the indentation partly fills back in slowly; what is your next action?",
+          "a": "Proceed to bake the loaf since the poke test evaluation confirms proper proofing."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You forgot to cover the dough basket in the refrigerator and notice a hard, dry skin has formed on top; what caused this?",
+          "a": "Failure to enclose the basket in a plastic bag to prevent surface drying."
+        }
+      ]
+    }
+  ]
+}

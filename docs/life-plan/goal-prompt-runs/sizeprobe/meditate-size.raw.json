@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Mind and habits",
+  "family": "PERFORM",
+  "executionWhy": "Consistency depends on habit formation rather than just knowledge.",
+  "execution": true,
+  "mustDo": [
+    "Choose a consistent time and quiet space for practice",
+    "Sit with correct posture and focus on the breath",
+    "Notice when the mind wanders and gently return focus",
+    "Increase session length gradually week by week",
+    "Reflect on emotional state after each session"
+  ],
+  "assumed": [
+    "Practicing once daily for ten minutes",
+    "Using silent meditation without guidance"
+  ],
+  "finishTask": "Meditate for ten minutes every day for two consecutive weeks",
+  "finishPass": {
+    "countWhat": "Daily meditation sessions completed",
+    "outOf": 14,
+    "needed": 14,
+    "eachWithin": "Sit for ten minutes without quitting early"
+  },
+  "sizeHours": 20
+}

@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Business and career",
+  "family": "PERFORM",
+  "executionWhy": "Speaking confidently under pressure requires physical and mental performance control.",
+  "execution": true,
+  "mustDo": [
+    "Choose a clear topic that fits the ten minute limit",
+    "Structure the talk with a strong opening and key points",
+    "Design simple visual aids to support the message",
+    "Practice vocal projection and pacing out loud",
+    "Deliver the full talk while managing nerves"
+  ],
+  "assumed": [
+    "The talk is in English",
+    "The audience consists of colleagues at your workplace",
+    "You have basic presentation software available"
+  ],
+  "finishTask": "Deliver the ten minute talk to a colleague and handle a short feedback session",
+  "finishPass": {
+    "countWhat": "sections of the presentation delivered within time",
+    "outOf": 5,
+    "needed": 4,
+    "eachWithin": "completed without pausing for more than five seconds and covering the planned key points"
+  },
+  "sizeHours": 15
+}

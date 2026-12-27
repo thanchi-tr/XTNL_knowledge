@@ -9,19 +9,26 @@ Four short prompts, run in this order. Each one's output is pasted into the next
 
 Fill in the `{...}` parts. Leave a line blank if you don't know it.
 
+**In the app these are no longer the prompts.** Brain › Goals runs its own six-step version (SIZE, STAGES, OUTLINE, LADDER, LINKS, CARDS) from `src/lib/goal-plan.ts`, where code decides every number and Gemini writes only the content. The four below are for pasting into a chat by hand.
+
 ## What has been tested on the real model
 
-Three real calls to gemini-3.5-flash-lite on "learn to be a hedge fund manager" (seed 11). The prompts as sent and the replies are in `goal-prompt-runs/`.
+Model: gemini-3.8-flash, thinking LOW. Marked by the fixed scorecard in `goal-prompt-runs/SCORECARD.md`; the set was widened from five goals to nine when the user asked for every kind of goal.
 
-| Run | Prompt wording | Result |
-|---|---|---|
-| 1-goal | GOAL, first version | Layout followed. 2,100 h, 12 stages printed and 8 more named, skills detected with 5 abilities. Theme wrong (Business and career). Stage names were subjects. One subtraction wrong. |
-| 2-stage-s1 | STAGE, first version | 6 milestones, hours 15/20/17/15/15/15, cards 55/50/42/40/40/40. Every topic said "10 cards" by default, two milestones had no practice task, two links had nothing behind them. |
-| 3-stage-s1-adjusted | STAGE, rewritten | 6 milestones of exactly 15 h, every sum right, a practice task ends each one, analyst topics covered. But only 4 thin topics and an 8 to 10 hour practice task per milestone, and no test asked for a judgement. |
+| Round | Goals | Mean | Lowest | Note |
+|---|---|---|---|---|
+| r8 | 5 | 81.0 | | |
+| r11 | 9 | 78.8 | | first round with physical and practice goals |
+| r12 | 9 | **85.6** | run 10 km, 78.4 | passed the build rule: mean 85, no goal under 75, no criterion under 70 |
+| r13 | 3 | 84.0 | speaking, 82.1 | the three weakest of r12 again, after fixes (81.6 before) |
 
-Not yet run on the real model: the CARDS prompt; the GOAL wording changed after run 1; the STAGE wording changed after run 3 (fixed budget of 12 h of topics and a 3 h practice task, hours set by kind of topic, grouped items split into rows, tests on material you can get yourself, pass marks in the test slot). Those changes were checked only by reviewers predicting the model.
+By goal in r12: portrait 87.4, hedge fund 88.3, 3D maths 90.4, Italian 88.8, sourdough 86.2, Stoics 84.5, a talk 83.7, guitar 82.8, 10 km 78.4. Weakest criteria: the links between milestones (72) and depth (73).
 
-What this model does, learned from the runs: it fills every slot of the LAYOUT and keeps running totals and written-out sums right; it ignores numbers that appear only in the RULES; it gets bare figures wrong. So every limit that matters is a slot, and every sum is printed with its parts. Still recompute the sums in code.
+Changed after r13 and **not marked**: a physical plan is laid out on at most 4 hours a week and its practice is written for its own week numbers; an exception is added to a fact and no longer replaces it; a missing set comes in item by item; a later stage does not teach an earlier stage's topic again. Read by eye on three whole runs through the finished code (`app/` ten pull-ups, before these changes; `app-swim/` and `app-italian/`, after them).
+
+Only sized, never given a whole plan: handstand, relativity, Roman Empire, meditation, chess, a Python web app.
+
+All rounds together cost about US$2.30. A plan costs about US$0.05 to 0.10 in 2026 and twice that from 1 January 2027, when the model's price doubles.
 
 ## 1. GOAL
 
@@ -63,14 +70,14 @@ THEME: <Maths and science / Computing / Languages / Business and career / Money 
 FAMILY: <KNOW, LANGUAGE, PERFORM or BUILD>
 EXECUTION: <YES or NO>; <why, under 12 words>
 MUST DO: <up to 5 things separated by " / ", or none>
-ASSUMED: <your choices separated by " / ", country or exam first, then for a job the degree, licence or track record it also needs, or none>
-FINISH: <task>; <conditions>; <standard>
+ASSUMED: <your choices separated by " / ", country or exam first, then the branch or style of the subject you chose when it has several, then for a job the degree, licence or track record it also needs, or none>
+FINISH: <one task that needs every MUST DO item>; <conditions>; <what passes: k of n right, a measured figure, or 2-3 things an observer can tick, never a profit, return or other result luck can give>
 SOURCES: <NOTES, SEARCHED or MEMORY>; <names, or none>
 SIZE: <hours> h
-STAGES
+STAGES: <SIZE> h / 90 h = <number, rounded up> or more; S lines below: <1 if SIZE is 90 or less, 12 if that number is 12 or more, else all of them>
 S1: <what I can then produce or decide>; <hours> h; so far <total> h; uses none
 S2: <what I can then produce or decide>; <hours> h; so far <total> h; uses <none, or S<number> <what> to <do what>>
-REST: <capability> / <capability> / ...; <SIZE> - <last so far> = <hours> h
+REST: <up to 12 capabilities separated by " / ", in learning order, none of them a stage above>; <SIZE> - <last so far> = <hours> h
 TIME: <SIZE> h / <hours per week> = <weeks, rounded up> weeks; available <weeks> x <hours per week> = <hours> h, or no deadline; <FITS, NO DEADLINE, or TOO TIGHT: reachable <S number or part of S1>, fits at <h> h a week>
 LATER: <up to 8 things separated by " / " that the subject includes and no stage or REST item covers, or none>
 NEXT: run the STAGE prompt on S1. If SOURCES is MEMORY, run the RESEARCH prompt first for a checked plan.
@@ -91,39 +98,39 @@ Research notes: {output of the RESEARCH prompt for this stage, or "none"}
 >>>
 
 RULES
-COVERS: first list the 12 to 20 topics (4 to 8 in a stage of 10 h or less) a standard course for this stage's capability teaches, chosen for my goal and not for another job that shares the subject. Each one becomes at least one row, or goes on SKIPPED or LEFT OUT.
+COVERS: first list the 12 to 20 topics (4 to 8 in a stage of 10 h or less) a standard course for this stage's capability teaches, chosen for my goal and not for another job that shares the subject. Each one becomes at least one row, or goes on SKIPPED.
 LADDER: the number of milestones comes from the stage hours: 2 or 5 h is 1; 10 or 20 h is 2; 30 h is 3; from 45 h, one for every 15 hours (45 is 3, 60 is 4, 75 is 5, 90 is 6). A milestone is one capability with a test, written as what I can then produce or decide and from what, never a subject area or a verb in front of one (Analyze cell structure), and comes after every milestone whose rows it needs. The last milestone is the stage's capability, tested whole on a real case and ending in the judgement or decision it names, and every MUST DO item that this stage's capability names is tested by some milestone. Leave to a later stage what its line in the Goal plan names.
-BUDGET: every milestone is 12 hours of rows, then one DRILL of 3 hours that practises its TEST: 15 in all. A 20 or 30 h stage is 8 + 2; a 5 or 10 h stage 4 + 1, or all rows when the TEST needs no practice; a 2 h stage is 2 h of rows and no DRILL; when FAMILY is PERFORM 5 + 10. Write the budget on the PLANNING line and keep to it.
+BUDGET: every milestone is 12 hours of rows, then one DRILL of 3 hours that practises its TEST: 15 in all. A TERM or SET row is 2 hours and a METHOD row 3, so a milestone has 4 to 6 rows before its DRILL. A 20 or 30 h stage is 8 + 2; a 5 or 10 h stage 4 + 1, or all rows when the TEST needs no practice; a 2 h stage is 2 h of rows and no DRILL; in these a TERM or SET row is 1 hour and a METHOD row 2. When FAMILY is PERFORM a milestone is 5 + 10. When EXECUTION is YES a milestone has 2 or more METHOD rows (1 or more in a stage of 10 h or less). Write the budget on the PLANNING line and each milestone's mix of rows on its MILESTONE line before its rows, and keep to them.
 BUILDS ON: from M2 on, the MILESTONE line names the earlier TERM, SET or METHOD rows (never a DRILL) this milestone uses, each as its T number and name (or S<number> and a name from Earlier rows). At least one row of the milestone lists each of them under needs. Write "none" only when it truly uses nothing earlier.
 ROWS: under each milestone, what I must learn to pass its TEST and have not met before.
 - Kind: TERM (things to know), SET (items learned one by one, such as letters or words), METHOD (a procedure, calculation or judgement to carry out), DRILL (a task to repeat).
 - Items: list what the row teaches, in the order I learn or carry it out, separated by " / ": each the name of one fact, rule, formula or step that has one right answer (Quadratic formula, Past tense ending), never an aspect or area (equation solving, verb usage), never a group with several formulas or rules of its own (make that group a row and its formulas the items) and never a kind of card. A TERM or METHOD has 4 to 8 items; a SET has up to 15, in as many rows as it needs (46 characters are 4 rows). List what there is: never add an item to reach a number. If you cannot list the items without research, or there are more than fit (Estate Planning, Grammar), it is a heading and never a row: write the parts this TEST needs as rows.
-- Cards: after the items write their number, the extra and the sum. A METHOD adds 4 (when to use it, a common mistake, two worked problems), a TERM adds 1 (why or when), a SET adds 0. Do not describe the extra cards. A DRILL has 0 cards: say what I do, how many times, and how I check each answer myself, with no answer key and naming no book, site or product. For an exam, DRILLs are timed practice questions marked from the exam's own published answers, the one answer key allowed.
-- Hours: a TERM or SET row 1, a METHOD row 2, the DRILL what the budget gives it. After the hours write "so far": the hours of this milestone up to and including this row. Keep adding rows until "so far" reaches the rows budget, then write the DRILL.
+- Cards: after the items write their number, the extra and the sum. A METHOD adds 4, a TERM adds 1, a SET adds 0. A DRILL has 0 cards: say what I do, how many times, and how I check each answer myself, with no answer key and naming no book, site or product. For an exam, DRILLs are timed practice questions marked from the exam's own published answers, the one answer key allowed.
+- Hours: what the budget gives the row's kind. After the hours write "so far": the hours of this milestone up to and including this row. Keep adding rows until "so far" reaches the rows budget, then write the DRILL.
 - Name: 1-4 words, the term an expert looks up; a METHOD or DRILL is named by its task (Loan Repayment Calculation). Two names for one thing are one row. A term and its calculation are one METHOD row. No item is listed in two rows, except a DRILL repeated later at a higher standard. A name in Earlier rows, or another name for the same thing, is known: never write it again, and cite it in needs as S<number> <name>. No Basics, Introduction, Overview or Review.
-- needs: every earlier row whose items this row uses, as T numbers, often two or three, each of them above this row. Every row on the MILESTONE line is cited here by some row of the milestone. Ask what I must already be able to do to start the row; if that is not above, in an earlier stage or already known, write it as a row first. Never add a need that is not real.
-- A row that only a later milestone's TEST needs goes there. What I call rusty stays as a 1-hour row.
+- needs: the earlier rows whose items this row uses: for each, its T number and the item used. The row above is a need only when one of its items is used; a row that uses nothing earlier needs none. Every row on the MILESTONE line is cited here by some row of the milestone. Ask what I must already be able to do to start the row; if that is not above, in an earlier stage or already known, write it as a row first. Never add a need that is not real.
+- A row that only a later milestone's TEST needs goes there. What I call rusty stays as a row.
 - With Research notes, take rows from the notes where they fit, never a heading, and add "; unconfirmed" to a row the notes do not mention.
-LOAD: when EXECUTION is YES, METHOD and DRILL rows are at least half the milestone's hours. A language stage also needs word sets by situation and sentence patterns, and its DRILLs do what its TEST asks (listening, speaking or reading), checked against a transcript or a recording of myself. In a stage of 10 h or less a row may be half an hour. Never change a number to fit: print the true sums.
+LOAD: when EXECUTION is YES, METHOD and DRILL rows are at least half the milestone's hours. A language stage also needs word sets by situation and sentence patterns, and its DRILLs do what its TEST asks (listening, speaking or reading), checked against a transcript or a recording of myself. Never change a number to fit: print the true sums.
 TEST: one task written out in full that needs this milestone's rows and what it builds on; conditions; what passes (k of n right, a measured figure such as speed, time or accuracy, or 2-3 things an observer can tick, never "correct", "coherent" or "all" without a count). A method the TEST names is a row of this milestone or an earlier one. A TEST or DRILL works on material I can get or make myself and names its kind (a company's published annual report, numbers I pick), never on a data set someone else must prepare.
 Repeat the lines from MILESTONE to TEST for every milestone; T numbers run on through the stage. Do not copy the examples in these rules unless the goal needs them. No semicolons inside a field.
 
 LAYOUT
-PLANNING: S<number>; <capability>; <hours> h; <N> milestones; each <h> h of rows + a <h> h DRILL
+PLANNING: S<number>; <capability>; <hours> h; <N> milestones; each <h> h of rows + a <h> h DRILL; a TERM or SET row <h> h, a METHOD row <h> h
 SKIPPED: <what I already know, or none>
 COVERS: <topic> / <topic> / ...
 LADDER
 M1: <what I can then produce or decide, 3-8 words>
 M2: <what I can then produce or decide, 3-8 words>
-MILESTONE M<number>; builds on <earlier rows as T number and name, or S<number> row names, or none>
-T<number>: <name>; <TERM, SET or METHOD>; <1 or 2> h, so far <hours in this milestone>; <item> / <item> / ...; <n> items + <extra> = <cards> cards; needs <T numbers, S<number> row names, or none>
-T<number>: <task name>; DRILL; <h> h, so far <hours in this milestone>; <what I do, how many times, how I check it myself without an answer key>; 0 cards; needs <T numbers>
+MILESTONE M<number>; builds on <earlier TERM, SET or METHOD rows, never a DRILL, as T number and name, or S<number> row names, or none>; rows <number> TERM or SET x <h> h + <number> METHOD x <h> h = <rows budget> h
+T<number>: <name>; <TERM, SET or METHOD>; <h> h, so far <hours in this milestone> of <rows budget>; <item> / <item> / <as many more as the row really has, each one term, formula, step or word by its textbook name>; <n> items + <extra> = <cards> cards; needs <none, or T<number> <its item this row uses> for each earlier row used, separated by " / ", or S<number> row names>
+T<number>: <task name>; DRILL; <h> h, so far <hours in this milestone> of <milestone hours>; <what I do, how many times, how I check it myself without an answer key>; 0 cards; needs <T numbers of the rows it practises>
 HOURS: <last so far> h; METHOD and DRILL <h> + <h> + ... = <h> h
 CARDS: <cards> + <cards> + ... = <sum>
-TEST: <task>; <conditions>; passes at <k of n right, a measured figure, or 2-3 things to tick>
+TEST: <task>; <conditions>; passes at <k> of <n> <what is counted> <right, or within what tolerance or time>
 STAGE HOURS: <M1 hours> + <M2 hours> + ... = <sum>; stage <hours> h
 STAGE CARDS: <M1 cards> + <M2 cards> + ... = <sum>; largest milestone <n>, smallest milestone <n>; <EVEN, or UNEVEN when the largest is more than twice the smallest>
-LEFT OUT: <up to 8 COVERS topics that are in no row above, most important first, or none>
+NOT IN THIS STAGE: <up to 8 topics of the subject that no row above teaches, most important first, or none>
 NEXT: run the CARDS prompt on one milestone, or this prompt on the next stage with these row names added to Earlier rows.
 ```
 
@@ -142,16 +149,16 @@ Milestone: {the lines from "MILESTONE M<number>" to its TEST, pasted from the st
 
 RULES
 1. For each row write one card for each item on its line, in that order, then the extra cards rule 4 gives its kind, all preparing for the TEST. If that differs from the count on the line, the items win. A DRILL row gets none. If no row has cards, print NONE under the heading.
-2. One card is one question with one answer of at most 20 words (WORKED: 40). The question makes sense without the row name. Except WORKED, an answer is one item, never a sequence: ask for an order with STEP cards. No yes/no questions, no "list", no "describe", no two questions joined by "and".
-3. Kinds: FACT (a term, formula or item), WHY (why it works), WHEN (a situation: which method fits), TRAP (a wrong line of working: what is wrong), STEP (the task and the steps so far: what comes next), WORKED (a small problem: the answer is up to 4 short steps joined by "then", each with its numbers, and the result last. When the TEST asks me to interpret or judge, the second WORKED of a row ends with what the result shows). FAMILY LANGUAGE also has WORD (meaning to word), SAY (a situation: what you say) and GAP (a sentence with one gap); write each word in its own script and, if that script is not Latin, add the reading in Latin letters in brackets, except where the reading is the answer.
-4. A SET row has one FACT or WORD card per item and nothing else. A TERM row has one FACT per item, then one WHY or WHEN. A METHOD row has one card per item (STEP when the items are the steps of one procedure in order, else FACT), then one WHEN, one TRAP and two WORKED cards on different items of the row. In FAMILY LANGUAGE a METHOD row's four extra cards are SAY and GAP cards.
-5. WORKED: use numbers easy to do by hand and a problem with one right answer. If the method has no numbers or cannot be done by hand in 4 steps, write a STEP or TRAP card in its place.
+2. One card is one question with one answer of at most 20 words (WORKED: 60). The question makes sense without the row name. Except WORKED, an answer is one item, never a sequence: ask for an order with STEP cards. No yes/no questions, no "list", no "describe", no two questions joined by "and".
+3. Kinds: FACT (a term, formula or item), WHY (why it works), WHEN (a situation: which method fits), TRAP (a wrong line of working: what is wrong), STEP (the task and the steps so far: what comes next), WORKED (a small problem: the answer is up to 6 short steps joined by "then", each with its numbers, and the result last. When the TEST asks me to interpret or judge, the second WORKED of a row ends with what the result shows). FAMILY LANGUAGE also has WORD (meaning to word), SAY (a situation: what you say) and GAP (a sentence with one gap); write each word in its own script and, if that script is not Latin, add the reading in Latin letters in brackets, except where the reading is the answer.
+4. A SET row has one FACT or WORD card per item and nothing else. A TERM row has one FACT per item, then one WHY or WHEN. A METHOD row has one FACT card per item (a formula or ratio: its formula in words. A step: what is done and to which figures), then one WHEN, one TRAP and two WORKED cards: the first carries the method through from the given figures to its final result, the second is on one item of the row. In FAMILY LANGUAGE a METHOD row's four extra cards are SAY and GAP cards.
+5. WORKED: use numbers easy to do by hand and a problem with one right answer. If the method has no numbers or cannot be done by hand in 6 steps, write a STEP or TRAP card in its place.
 6. Never pad and never ask what an earlier card asks. If a row has fewer cards worth writing, leave out only those cards and name it on FEWER. If its content needs more, name it on SHORT. Print both lines always, as none when empty. A DRILL row is never FEWER.
-7. End the line with " UNSURE" when you are not sure the answer is right. No semicolons inside a field.
+7. No semicolons inside a field.
 
 LAYOUT
 CARDS M<number>
-T<number>.<card number, from 1 in each row>; <KIND>; Q: <question>; A: <answer>
+T<number>.<card number, from 1 in each row>; <KIND>; <the item this card is on, copied from the row, or EXTRA>; Q: <question>; A: <answer: on a FACT card for a formula or ratio, the formula itself in words>
 FEWER: <T<number> has <n>, for each such row, or none>
 SHORT: <T<number> needs <n> more: <what>, for each such row, or none>
 ```

@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Sport and games",
+  "family": "PERFORM",
+  "executionWhy": "Practical pattern recognition and calculation under time limits are required.",
+  "execution": true,
+  "mustDo": [
+    "Select solid opening repertoires for white and black",
+    "Calculate tactical sequences accurately three moves deep",
+    "Convert basic winning endgames without mistakes",
+    "Analyze played games to identify recurrent tactical errors",
+    "Manage game time effectively to avoid time trouble"
+  ],
+  "assumed": [
+    "Play online rapid chess with a ten minute timer",
+    "Learn standard algebraic notation"
+  ],
+  "finishTask": "Play a standard tournament game applying proper opening principles and tactical awareness",
+  "finishPass": {
+    "countWhat": "moves played without major tactical blunders",
+    "outOf": 40,
+    "needed": 35,
+    "eachWithin": "made in under two minutes without missing a one-move capture"
+  },
+  "sizeHours": 300
+}

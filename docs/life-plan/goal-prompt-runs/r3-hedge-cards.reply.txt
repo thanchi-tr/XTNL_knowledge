@@ -1,0 +1,39 @@
+CARDS M3
+T13.1; FACT; accounts receivable changes; Q: How is an increase in accounts receivable treated on the indirect cash flow statement?; A: Subtracted from net income
+T13.2; FACT; inventory changes; Q: How is an increase in inventory treated on the indirect cash flow statement?; A: Subtracted from net income
+T13.3; FACT; accounts payable changes; Q: How is an increase in accounts payable treated on the indirect cash flow statement?; A: Added to net income
+T13.4; FACT; accrued liabilities changes; Q: How is an increase in accrued liabilities treated on the indirect cash flow statement?; A: Added to net income
+T13.5; FACT; net operating working capital formula; Q: What is the standard formula for net operating working capital excluding cash and debt?; A: Current assets minus current liabilities
+T13.6; WHY; EXTRA; Q: Why are increases in operating working capital assets subtracted from net income in cash flow from operations?; A: They represent earnings recognized before cash is collected
+T14.1; FACT; consolidation accounting rules; Q: When does a parent company consolidate a subsidiary into its financial statements under US GAAP?; A: When the parent holds a controlling financial interest
+T14.2; FACT; non-controlling interest on balance sheet; Q: Where is the non-controlling interest reported on the consolidated balance sheet?; A: Within equity but separate from parent equity
+T14.3; FACT; net income attributable to parent; Q: How is consolidated net income allocated between the parent and non-controlling interest?; A: Proportional to their respective ownership percentages
+T14.4; FACT; equity method investments; Q: How is an investment accounted for when the investor has significant influence but not control?; A: Using the equity method
+T14.5; FACT; proportional consolidation exceptions; Q: Which specialized industry sector commonly uses proportionate consolidation rather than the equity method in joint ventures?; A: Oil and gas extraction
+T14.6; WHY; EXTRA; Q: Why is non-controlling interest added to total equity on the consolidated balance sheet?; A: To reflect the total net assets owned by all shareholders
+T15.1; FACT; qualitative assessment triggers; Q: What is the purpose of a qualitative goodwill impairment assessment?; A: To determine if it is more likely than not that fair value is below carrying value
+T15.2; FACT; quantitative fair value testing; Q: What is measured in the quantitative goodwill impairment test?; A: The excess of carrying amount over fair value
+T15.3; FACT; carrying value determination; Q: How is the carrying value of a reporting unit determined before impairment testing?; A: Net identifiable assets plus assigned goodwill
+T15.4; FACT; impairment loss measurement; Q: How is the amount of a goodwill impairment loss calculated?; A: The excess of reporting unit carrying amount over fair value
+T15.5; FACT; balance sheet write-down; Q: How does a recognized goodwill impairment affect the balance sheet asset total?; A: Reduces goodwill and total assets directly
+T15.6; WHEN; EXTRA; Q: When must a company perform a quantitative goodwill impairment test instead of a qualitative one?; A: When qualitative factors indicate potential impairment is likely
+T15.7; TRAP; EXTRA; Q: What is the error in writing up goodwill when the fair value of a reporting unit exceeds its carrying value?; A: Goodwill cannot be written up under current accounting standards
+T15.8; WORKED; EXTRA; Q: Calculate the impairment loss for a reporting unit with a carrying value of 500 dollars and a fair value of 350 dollars.; A: Carrying value of 500 dollars minus fair value of 350 dollars equals 150 dollars impairment loss
+T15.9; WORKED; EXTRA; Q: Determine the new goodwill balance if initial goodwill was 200 dollars and an impairment loss of 60 dollars is recognized.; A: Initial goodwill of 200 dollars minus impairment of 60 dollars leaves 140 dollars
+T16.1; FACT; total debt calculation; Q: What items are typically included in the calculation of total debt for leverage covenants?; A: Short-term borrowings plus long-term debt and capital leases
+T16.2; FACT; cash and cash equivalents offset; Q: How do some credit agreements treat cash and cash equivalents when calculating net debt?; A: Subtracted from total debt
+T16.3; FACT; interest coverage ratio; Q: What is the standard formula for the interest coverage ratio used in debt covenants?; A: Earnings before interest and taxes divided by interest expense
+T16.4; FACT; leverage ratio covenants; Q: What is the standard formula for the leverage ratio used in debt covenants?; A: Total debt divided by earnings before interest taxes depreciation and amortization
+T16.5; FACT; debt amortization schedule; Q: What does a debt amortization schedule display for each period?; A: The breakdown between principal repayment and interest expense
+T16.6; WHEN; EXTRA; Q: When is a debt covenant considered to be breached by a borrower?; A: When the calculated financial ratio crosses the agreed threshold
+T16.7; TRAP; EXTRA; Q: What is the mistake when calculating leverage by using net income instead of earnings before interest taxes depreciation and amortization?; A: Net income excludes non-cash charges and interest which distorts the operational leverage measure
+T16.8; WORKED; EXTRA; Q: Calculate the interest coverage ratio given earnings before interest and taxes of 100 dollars and interest expense of 20 dollars.; A: Earnings before interest and taxes of 100 dollars divided by interest expense of 20 dollars equals 5.0 times
+T16.9; WORKED; EXTRA; Q: Calculate the leverage ratio given total debt of 300 dollars and earnings before interest taxes depreciation and amortization of 100 dollars.; A: Total debt of 300 dollars divided by earnings before interest taxes depreciation and amortization of 100 dollars equals 3.0 times
+T17.1; FACT; stock-based compensation add-back; Q: How is stock-based compensation treated on the indirect cash flow statement?; A: Added back to net income
+T17.2; FACT; deferred tax provision adjustment; Q: How is an increase in deferred tax liabilities treated on the indirect cash flow statement?; A: Added back to net income
+T17.3; FACT; asset impairment add-back; Q: How is a non-cash asset impairment charge treated on the indirect cash flow statement?; A: Added back to net income
+T17.4; FACT; gain or loss on asset sale; Q: How is a gain on the sale of fixed assets treated on the indirect cash flow statement?; A: Subtracted from net income
+T17.5; FACT; foreign currency translation adjustments; Q: Where are unrealized foreign currency translation gains and losses reported in financial statements?; A: Accumulated other comprehensive income in equity
+T17.6; WHY; EXTRA; Q: Why are non-cash expenses like stock-based compensation added back to net income in the operating cash flow section?; A: They reduced net income but did not consume actual cash
+FEWER: none
+SHORT: none

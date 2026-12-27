@@ -1,0 +1,36 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: master 3d math for making games
+What I already know: High school algebra, rusty. I can write simple code.
+>>>
+<<<
+Milestone 1: Establish game space coordinates and vector components
+T1 Cartesian coordinate system: Origin point / X axis / Y axis / Z axis / Right hand rule
+T2 Vector components: X component / Y component / Z component / Component tuple representation
+T3 Position versus direction: Point semantics / Displacement semantics / Affine combination rules
+T4 Vector addition: Component pairing / Summing X values / Summing Y values / Summing Z values / Geometric head to tail rule
+T5 Vector subtraction: Inverting second vector / Subtracting component values / Direction from point A to point B
+Milestone 2: Scale vectors and compute lengths for movement
+T6 Scalar multiplication: Number scaling factor / Multiplying X component / Multiplying Y component / Multiplying Z component / Scaling vector length without changing direction
+T7 Vector magnitude formula: Squaring X component / Squaring Y component / Squaring Z component / Summing squared components / Square root operation
+T8 Unit vector normalization: Dividing X by magnitude / Dividing Y by magnitude / Dividing Z by magnitude / Checking for zero length
+T9 Distance between two points: Point subtraction step / Magnitude of difference vector / Final scalar distance
+T10 Speed adjustment method: Normalizing direction vector / Multiplying by speed scalar / Time step multiplication
+Milestone 3: Calculate dot products and angles for field of view
+T11 Dot product formula: Multiplying X components / Multiplying Y components / Multiplying Z components / Summing products / Returning scalar result
+T12 Vector projection: Dot product of target and axis / Squaring axis magnitude / Scaling axis vector
+T13 Angle between vectors: Dot product of normalized vectors / Inverse cosine function / Radians to degrees conversion
+T14 Parallel alignment check: Threshold comparison / Sign check of dot product / Collinearity decision
+T15 Field of view test: Forward vector definition / Target vector normalization / Cosine threshold comparison
+Milestone 4: Compute cross products and build orientation logic
+T16 Cross product formula: Multiplying Y and Z components across / Multiplying Z and X components across / Multiplying X and Y components across / Assembling orthogonal vector
+T17 Surface normal calculation: Triangle edge subtraction / Cross product of edges / Normal vector normalization
+T18 Rotation side determination: Up vector cross product / Sign of vertical component / Left or right decision
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: under 15 words, what I actually use while doing this topic.
+- needs: for each thing in thinks that a topic above teaches, that topic's T number and the exact item, copied. Look through every earlier milestone, not only the lines just above. The topic directly above counts only if I really use one of its items. Most topics need 1 to 3; the first few need none. Every milestone after the first uses something from an earlier milestone.
+After the topics, gaps: things a topic uses that no topic teaches anywhere in the plan and that I do not already know, each as a short name learned as one item (Present tense of avere, Percentage change formula) with the T number of the first topic that uses it. Most plans have none; give at most 3, and never a topic's own subject in other words.

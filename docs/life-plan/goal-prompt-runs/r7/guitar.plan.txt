@@ -1,0 +1,85 @@
+GOAL play and sing 10 songs on acoustic guitar for friends
+LEVEL I own a guitar and know three chords
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Arts and music",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Finger dexterity and timing take physical practice.",
+ "mustDo": [
+  "Switch cleanly between open chords",
+  "Maintain a steady strumming rhythm",
+  "Sing in tune while playing guitar",
+  "Memorize lyrics and chord progressions for ten songs"
+ ],
+ "assumed": [
+  "Using standard western tuning",
+  "Playing with steel strings",
+  "Using standard open chord shapes"
+ ],
+ "finishTask": "Perform ten songs with vocals and guitar in one continuous session",
+ "finishPass": "10 of 10 songs performed; performed with steady rhythm and matched pitch throughout",
+ "sizeHours": 30
+}
+TIME {"weeks":8,"verdict":"FITS","hoursNeeded":null}
+STAGES (1)
+S1 [30 h] play and sing 10 songs on acoustic guitar for friends | uses none
+
+STAGE 1 budget {"milestones":3,"hours":10,"practice":6,"topics":2,"methods":1} skipped Three basic guitar chords
+
+M1 [10 h, 18 cards] Play open chords and steady strumming rhythms | builds on nothing
+  T1 Open D chord (TERM, 1 h, 5 cards): Index finger on third string second fret / Middle finger on first string second fret / Ring finger on second string third fret / Strumming from fourth string down | needs none
+  T2 Open G chord (TERM, 1 h, 5 cards): Index finger on fifth string second fret / Middle finger on sixth string third fret / Ring finger on first string third fret / Strumming all six strings | needs none
+  T3 Basic strumming patterns (METHOD, 2 h, 8 cards): Downward stroke on the beat / Upward stroke between beats / Counting aloud while strumming / Maintaining uniform arm motion | needs none
+  PRACTICE 6 h: Transition between known chords and new chords using a metronome for twenty repetitions daily. CHECK: The chord change completes within one beat without stopping the rhythm.
+  TEST: Play four different open chord progressions using down and up strums at a steady tempo. PASS: 18 of 20 chord transitions; sounded cleanly without buzzing strings and stayed on the beat
+
+M2 [10 h, 23 cards] Sing and strum synchronized song sections | builds on T3 Basic strumming patterns
+  T4 Open C chord (TERM, 1 h, 5 cards): Index finger on second string first fret / Middle finger on fourth string second fret / Ring finger on fifth string third fret / Strumming from fifth string down | needs none
+  T5 Synchronizing vocal melody with guitar rhythm (METHOD, 1.5 h, 9 cards): Vocal pitch matching / Identifying chord changes that align with specific words / Speaking lyrics over muted guitar strums / Singing sustained notes over active strumming / Matching vocal entry to the downbeat | needs T3 Downward stroke on the beat
+  T6 Dynamic volume control (METHOD, 1.5 h, 9 cards): Breath control technique / Softening strumming intensity for verse sections / Increasing picking force for chorus sections / Controlling breath support while playing / Balancing voice and guitar volume levels | needs T3 Downward stroke on the beat
+  PRACTICE 6 h: Sing a verse and chorus while playing open chords twenty times using self recorded audio. CHECK: The vocal start aligns precisely with the first chord strum.
+  TEST: Perform three single songs combining vocals and guitar accompaniment with varied volume dynamics. PASS: 6 of 6 song sections; vocal pitch remains stable and chord changes align with designated words
+
+M3 [10 h, 26 cards] Perform ten songs continuously for friends | builds on T2 Open G chord
+  T7 Song arrangement structures (SET, 1 h, 6 cards): Song structure theory / Introductory instrumental bars / Verse progression order / Chorus progression order / Bridge transition placement / Outro ending resolution | needs T2 Index finger on fifth string second fret
+  T8 Memorizing ten song lyrics and chords (SET, 1 h, 11 cards): Memory palace technique / Song one title key and lyrics / Song two title key and lyrics / Song three title key and lyrics / Song four title key and lyrics / Song five title key and lyrics / Song six title key and lyrics / Song seven title key and lyrics / Song eight title key and lyrics / Song nine title key and lyrics / Song ten title key and lyrics | needs T7 Verse progression order
+  T9 Continuous performance stamina (METHOD, 2 h, 9 cards): Stamina conditioning / Managing hand fatigue between songs / Tuning strings silently mid set / Maintaining posture throughout long sessions / Transitioning smoothly from one song to the next without pauses | needs T8 Song one title key and lyrics
+  PRACTICE 6 h: Play through a sequence of three memorized songs without stopping, repeating ten times. CHECK: No reference to lyric sheets or chord charts is needed during the run.
+  TEST: Perform ten songs with vocals and guitar in one continuous session without stopping. PASS: 10 of 10 completed songs; played from memory with correct chords and synchronized vocals from start to finish
+
+CARD SPREAD 1.44
+
+CARDS for M2 (23 of 23 planned)
+  1. T4 FACT [Index finger on second string first fret] Q: Which finger places on the second string first fret for an open C chord? A: Index finger.
+  2. T4 FACT [Middle finger on fourth string second fret] Q: Which finger places on the fourth string second fret for an open C chord? A: Middle finger.
+  3. T4 FACT [Ring finger on fifth string third fret] Q: Which finger places on the fifth string third fret for an open C chord? A: Ring finger.
+  4. T4 FACT [Strumming from fifth string down] Q: From which string down do you strum when playing an open C chord? A: Fifth string down.
+  5. T4 WHY Q: Why does placing the ring finger on the fifth string third fret matter for an open C chord? A: It provides the root note of the chord, anchoring the overall harmony.
+  6. T5 FACT [Vocal pitch matching] Q: What vocal skill is required to keep notes steady while playing guitar accompaniment? A: Vocal pitch matching.
+  7. T5 FACT [Identifying chord changes that align with specific words] Q: What must be identified to ensure chord changes happen precisely when singing specific words? A: Chord changes that align with specific words.
+  8. T5 FACT [Speaking lyrics over muted guitar strums] Q: What exercise involves speaking lyrics over muted guitar strums to master timing? A: Speaking lyrics over muted guitar strums.
+  9. T5 FACT [Singing sustained notes over active strumming] Q: What vocal technique is practiced while executing active guitar strumming patterns? A: Singing sustained notes over active strumming.
+  10. T5 FACT [Matching vocal entry to the downbeat] Q: What timing alignment ensures the voice starts simultaneously with the guitar accompaniment? A: Matching vocal entry to the downbeat.
+  11. T5 WHEN Q: When lyrics and guitar strums constantly fall out of sync, which technique fits best to fix the rhythm? A: Speak the lyrics over muted guitar strums to isolate and lock in the timing without worrying about chords.
+  12. T5 TRAP Q: A singer matches vocal entry to the downbeat by waiting until after the first strum ends. What is wrong and what is the right version? A: Waiting until after the strum is wrong because it delays the entry. The right version is starting the vocal note exactly on the same millisecond as the first downbeat strum.
+  13. T5 WORKED Q: You need to synchronize a song section where a chord change lands on the word 'time'. Step through the synchronization process. A: First, find the exact beat for the word 'time'. Second, mute the guitar strings and speak the lyric to test alignment. Third, play the chord on the exact downbeat of 'time' while singing the note.
+  14. T5 WORKED Q: Your voice wavers in pitch while trying to sustain a long note over active guitar strumming. Step through the correction process. A: First, reduce the strumming volume slightly to hear your vocal pitch clearly. Second, focus breath support from the diaphragm. Third, match your vocal pitch to a steady hum before adding the lyric back in.
+  15. T6 FACT [Breath control technique] Q: What physical technique supports volume management during vocal performance? A: Breath control technique.
+  16. T6 FACT [Softening strumming intensity for verse sections] Q: How should strumming intensity be adjusted for verse sections to create dynamics? A: Softening strumming intensity for verse sections.
+  17. T6 FACT [Increasing picking force for chorus sections] Q: How should picking force be adjusted for chorus sections to create dynamics? A: Increasing picking force for chorus sections.
+  18. T6 FACT [Controlling breath support while playing] Q: What support mechanism must be controlled while playing dynamic guitar passages? A: Controlling breath support while playing.
+  19. T6 FACT [Balancing voice and guitar volume levels] Q: What acoustic balance must be monitored between vocals and guitar? A: Balancing voice and guitar volume levels.
+  20. T6 WHEN Q: When the guitar drowns out your singing during a chorus, which technique fits best to fix the mix? A: Increase picking force while simultaneously applying deeper breath control to project your vocals above the instrument.
+  21. T6 TRAP Q: To make a verse quieter, a player whispers the lyrics while strumming with maximum force. What is wrong and what is the right version? A: Whispering is wrong because it ruins vocal tone, and maximum strumming force defeats the quiet verse. The right version is using breath control for a soft, clear vocal while softening the strumming intensity.
+  22. T6 WORKED Q: You are transitioning from a quiet verse to a loud chorus. Step through the dynamic volume control process. A: First, soften your strumming intensity and breath support for the verse. Second, identify the first word of the chorus. Third, increase your breath support and increase your picking force simultaneously as you strike the chorus chord.
+  23. T6 WORKED Q: Your guitar volume is overpowering your voice during a practice session. Step through the balance adjustment process. A: First, check that your breath control is supporting a strong vocal projection. Second, reduce your right-hand strumming intensity for the guitar. Third, test a spoken line to ensure the voice sits comfortably above the instrument level.
+
+WHAT CODE CHANGED
+size: Hours rounded from 35 to 30.
+links: Synchronizing vocal melody with guitar rhythm: "Vocal pitch matching" is needed and was taught nowhere, so this topic now teaches it first.
+links: Dynamic volume control: "Breath control technique" is needed and was taught nowhere, so this topic now teaches it first.
+links: Song arrangement structures: "Song structure theory" is needed and was taught nowhere, so this topic now teaches it first.
+links: Memorizing ten song lyrics and chords: "Memory palace technique" is needed and was taught nowhere, so this topic now teaches it first.
+links: Continuous performance stamina: "Stamina conditioning" is needed and was taught nowhere, so this topic now teaches it first.

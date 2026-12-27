@@ -1,0 +1,311 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Culture mature sourdough starter and mix hydrated dough",
+      "topicPlan": 4,
+      "topics": [
+        {
+          "id": "starter-cultivation",
+          "name": "Sourdough starter cultivation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Wild yeast and lactic acid bacteria",
+              "fact": "Symbiotic culture where yeasts produce carbon dioxide and bacteria yield lactic and acetic acids."
+            },
+            {
+              "name": "Fermentation temperature control",
+              "fact": "Maintain culture ambient temperature between 21 and 26 degrees Celsius for balanced microbial growth."
+            },
+            {
+              "name": "Daily feeding ratio",
+              "fact": "Combine starter, flour, and water in a 1 to 1 to 1 weight ratio."
+            },
+            {
+              "name": "Volume rise markers",
+              "fact": "Starter doubles or triples in volume and shows a domed, bubbly surface at peak."
+            },
+            {
+              "name": "Peak activity detection",
+              "fact": "Starter floats in water and begins flattening on top before collapsing downward."
+            }
+          ]
+        },
+        {
+          "id": "bakers-percentages",
+          "name": "Baker's percentage arithmetic",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Total flour base",
+              "fact": "Total flour weight is always designated as 100 percent in all formulation formulas."
+            },
+            {
+              "name": "Baker's percentage calculation",
+              "fact": "Divide ingredient weight by total flour weight then multiply the resulting quotient by 100."
+            },
+            {
+              "name": "Dough hydration percentage",
+              "fact": "Divide total water weight by total flour weight then multiply by 100."
+            },
+            {
+              "name": "Digital scale operation",
+              "fact": "Measure every ingredient by mass in grams using tare functionality between additions."
+            }
+          ]
+        },
+        {
+          "id": "gluten-mechanics",
+          "name": "Gluten network mechanics",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Flour protein content",
+              "fact": "Unbleached bread flour contains 12 to 14 percent protein to form strong gluten networks."
+            },
+            {
+              "name": "Glutenin and gliadin bonding",
+              "fact": "Water hydrates proteins to link glutenin for elasticity and gliadin for extensibility."
+            },
+            {
+              "name": "Salt inhibition on fermentation",
+              "fact": "Salt slows yeast fermentation rate while strengthening gluten bonds and tightening dough structure."
+            }
+          ]
+        },
+        {
+          "id": "autolyse-mixing",
+          "name": "Autolyse and dough mixing",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Autolyse process",
+              "fact": "Mix flour and water without salt or levain; rest 30 to 60 minutes."
+            },
+            {
+              "name": "Levain incorporation technique",
+              "fact": "Dimple and fold peak starter into autolysed dough until completely absorbed without streaks."
+            },
+            {
+              "name": "Salt incorporation technique",
+              "fact": "Sprinkle salt across dough with reserved water and pinch through until grains dissolve."
+            },
+            {
+              "name": "Dough consistency adjustment",
+              "fact": "Add water in 10-gram increments if dry flour pockets persist after initial mixing."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Feed starter daily for 7 days, calculate a 75 percent hydration formula, and mix a 500-gram autolyse batch.",
+        "check": "Starter doubles in volume within 6 hours at 24 degrees Celsius, and mixed dough forms a cohesive mass without dry patches."
+      },
+      "test": {
+        "task": "Mix 3 separate test dough portions using starter cultured at home.",
+        "pass": {
+          "countWhat": "mixed dough portions passing hydration and incorporation checks",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "starter used at peak volume and dough completely homogeneous within 45 minutes of mixing"
+        }
+      }
+    },
+    {
+      "name": "Ferment and shape dough into proofed loaves",
+      "topicPlan": 4,
+      "topics": [
+        {
+          "id": "dough-strengthening",
+          "name": "Dough strengthening folds",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Stretch and fold technique",
+              "fact": "Pull one edge upward until tense, fold over top, and repeat on four quadrants."
+            },
+            {
+              "name": "Coil fold technique",
+              "fact": "Lift dough with wet hands from center until ends release, tucking ends underneath."
+            },
+            {
+              "name": "Extensibility versus elasticity balance",
+              "fact": "Dough shifts from stretching easily to snapping back as gluten bonds multiply."
+            },
+            {
+              "name": "Windowpane test",
+              "fact": "Gently stretch dough translucent thin without tearing to confirm sufficient gluten network strength."
+            }
+          ]
+        },
+        {
+          "id": "bulk-fermentation",
+          "name": "Bulk fermentation monitoring",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Fermentation temperature monitoring",
+              "fact": "Internal dough temperature must remain steady between 24 and 27 degrees Celsius."
+            },
+            {
+              "name": "Volume increase target",
+              "fact": "End bulk fermentation when dough expands between 30 and 50 percent in volume."
+            },
+            {
+              "name": "Gas retention markers",
+              "fact": "Surface develops scattered translucent air bubbles with rounded, domed edges along the bowl."
+            },
+            {
+              "name": "Dough aerated texture",
+              "fact": "Dough jiggles when container is shaken gently, feeling light and pillowy to touch."
+            }
+          ]
+        },
+        {
+          "id": "pre-shaping-resting",
+          "name": "Pre-shaping and bench resting",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Bench knife handling",
+              "fact": "Hold metal blade at 45 degrees against work surface to turn and cup dough."
+            },
+            {
+              "name": "Pre-shaping round technique",
+              "fact": "Rotate dough against unfloured board with knife and hand to form loose round."
+            },
+            {
+              "name": "Bench rest relaxation",
+              "fact": "Cover dough round uncovered or under bowl for 20 to 30 minutes to relax gluten."
+            },
+            {
+              "name": "Slackness assessment",
+              "fact": "Dough edges flatten slightly without spreading into a completely liquid pool."
+            }
+          ]
+        },
+        {
+          "id": "final-shaping-banneton",
+          "name": "Final dough shaping",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Boule tension pull",
+              "fact": "Fold envelope style, roll toward body, and drag across table to tighten outer skin."
+            },
+            {
+              "name": "Batard stitch method",
+              "fact": "Fold sides into center, roll into cylinder, and cross-lace seams to build lateral tension."
+            },
+            {
+              "name": "Surface tension creation",
+              "fact": "Taut epidermal skin shows no tears while holding three-dimensional spherical or oblong shape."
+            },
+            {
+              "name": "Banneton dusting with rice flour",
+              "fact": "Coat cane banneton evenly with white rice flour to prevent moist dough from sticking."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform bulk fermentation with four folds, pre-shape, and final shape dough into a banneton 3 times.",
+        "check": "Dough passes windowpane test, increases in volume by 40 percent, and holds spherical shape without tearing."
+      },
+      "test": {
+        "task": "Bulk ferment, pre-shape, and shape 3 separate loaves ready for proofing.",
+        "pass": {
+          "countWhat": "shaped dough rounds with intact surface tension",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "passes windowpane test and holds taut shape in banneton without surface tearing"
+        }
+      }
+    },
+    {
+      "name": "Bake a freestanding rustic sourdough loaf",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "cold-proofing",
+          "name": "Cold proofing and retardation",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Cold retardation dynamics",
+              "fact": "Refrigeration at 3 to 5 degrees Celsius halts yeast while bacteria slowly produce flavor."
+            },
+            {
+              "name": "Dough poke test",
+              "fact": "Indentation springs back slowly and leaves a shallow dimple when proofing is complete."
+            },
+            {
+              "name": "Moisture retention in refrigeration",
+              "fact": "Enclose banneton in a sealed plastic bag to prevent skin desiccation during overnight chilling."
+            }
+          ]
+        },
+        {
+          "id": "dough-scoring",
+          "name": "Dough scoring and lame handling",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Lame blade angle",
+              "fact": "Hold razor blade at a 30-degree angle relative to dough surface for expansion ears."
+            },
+            {
+              "name": "Cut depth and speed",
+              "fact": "Slice half an inch deep in one rapid, confident stroke along the longitudinal axis."
+            },
+            {
+              "name": "Expansion seam opening",
+              "fact": "Cut edges immediately separate by at least half an inch without dragging or tearing dough."
+            }
+          ]
+        },
+        {
+          "id": "dutch-oven-baking",
+          "name": "Dutch oven steam baking",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Dutch oven preheating",
+              "fact": "Preheat cast-iron Dutch oven inside conventional oven at 245 degrees Celsius for 60 minutes."
+            },
+            {
+              "name": "Steam trapping phase",
+              "fact": "Bake dough with lid secured for 20 minutes to trap evaporating dough moisture."
+            },
+            {
+              "name": "Starch gelatinization and Maillard reaction",
+              "fact": "Steam gelatinizes starches for blisters; removing lid triggers browning sugars at 230 degrees."
+            },
+            {
+              "name": "Oven spring cues",
+              "fact": "Loaf expands upward dramatically, opening the score into a distinct jagged raised ear."
+            },
+            {
+              "name": "Gelatinized crumb stabilization",
+              "fact": "Cool loaf on wire rack for 2 full hours to set internal crumb structure."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Execute cold retard, score with lame, and bake in preheated Dutch oven 3 full sourdough loaves.",
+        "check": "Loaf exhibits raised ear, blisters on crust, hollow sound when tapped on bottom, and fully set crumb."
+      },
+      "test": {
+        "task": "Bake a freestanding rustic sourdough loaf from your own starter from scratch.",
+        "pass": {
+          "countWhat": "quality criteria met upon cooling for two hours and slicing",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "matches visible oven spring, distinct blistered crust, open even crumb, and no gummy texture"
+        }
+      }
+    }
+  ]
+}

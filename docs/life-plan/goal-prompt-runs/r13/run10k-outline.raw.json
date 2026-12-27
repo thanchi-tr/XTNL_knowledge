@@ -1,0 +1,39 @@
+{
+  "steps": [
+    {"step": "Map a safe, flat 10-kilometre outdoor route and check environmental conditions.", "uses": ["Distance mapping tools", "Pedestrian route safety", "Weather temperature assessment"]},
+    {"step": "Prepare appropriate running footwear, hydration supplies, and clothing.", "uses": ["Running shoe selection", "Anti-chafing measures", "Pre-run fluid intake guidelines"]},
+    {"step": "Perform a sequence of dynamic exercises to prepare muscles and joints.", "uses": ["Leg swings", "Walking lunges", "Ankle mobility drills", "Heart rate elevation"]},
+    {"step": "Begin the run at an easy, sustainable aerobic effort rather than an eager sprint.", "uses": ["Rating of perceived exertion", "Talk test standard", "Initial pace restraint"]},
+    {"step": "Settle into a stable, rhythmic breathing pattern tied to footfalls.", "uses": ["Conversational breathing", "Locomotor-respiratory coupling", "Nasal-oral air exchange"]},
+    {"step": "Maintain upright posture, compact arm swing, and light foot strikes.", "uses": ["Cadence control", "Midfoot strike mechanics", "Forward lean from ankles", "Arm carriage"]},
+    {"step": "Track split times every kilometre to prevent creeping acceleration or deceleration.", "uses": ["Split time calculation", "Even pacing strategy", "GPS pace monitoring"]},
+    {"step": "Monitor bodily sensations to distinguish normal aerobic fatigue from injury risk.", "uses": ["Fatigue differentiation", "Sharp pain recognition", "Side stitch relief"]},
+    {"step": "Take small sips of water during the mid-portion of the run without breaking stride.", "uses": ["Running fluid consumption", "Electrolyte balance"]},
+    {"step": "Maintain running mechanics and mental focus through the final two kilometres.", "uses": ["Attentional dissociation", "Fatigue form maintenance", "Continuous stride commitment"]},
+    {"step": "Cross the 10-kilometre mark continuously without breaking into a walk before completion.", "uses": ["Finish line form completion", "Deceleration protocol"]},
+    {"step": "Walk for several minutes and stretch the major lower-body muscle groups.", "uses": ["Cool-down walking", "Static hamstring stretch", "Quadriceps stretch", "Calf stretch"]}
+  ],
+  "topics": [
+    "Dynamic warm-up",
+    "Running injury warning signs",
+    "Rating of perceived exertion",
+    "Run-walk training progression",
+    "Running posture",
+    "Locomotor-respiratory coupling",
+    "Running cadence",
+    "Even split pacing",
+    "Fluid replacement guidelines",
+    "Overuse injury prevention",
+    "Attentional focus strategies",
+    "Static stretching",
+    "Habitual training recovery"
+  ],
+  "covers": [
+    {"ability": "Warm up dynamically and set an easy aerobic target pace", "topics": [1, 3], "missing": "none"},
+    {"ability": "Run continuously using a conversational breathing rhythm", "topics": [3, 6], "missing": "none"},
+    {"ability": "Pace the effort to maintain consistent kilometre split times", "topics": [3, 8], "missing": "none"},
+    {"ability": "Hydrate and manage exertion across a multi-week progressive training volume", "topics": [4, 9, 10, 13], "missing": "none"},
+    {"ability": "Cool down and stretch key lower-body muscle groups", "topics": [12], "missing": "none"},
+    {"ability": "Run a continuous 10-kilometre course outdoors without taking any walking breaks or stopping.", "topics": [1, 2, 3, 5, 6, 7, 8, 9, 11], "missing": "none"}
+  ]
+}

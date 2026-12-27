@@ -1,0 +1,119 @@
+GOAL master 3d math for making games
+LEVEL High school algebra, rusty. I can write simple code.
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Maths and science",
+ "family": "KNOW",
+ "execution": true,
+ "executionWhy": "Must write working code applying the math correctly.",
+ "mustDo": [
+  "Refresh algebra and trigonometry fundamentals",
+  "Calculate vector operations and coordinate transformations",
+  "Apply matrices for object rotation and scaling",
+  "Program quaternion rotations and perspective projections",
+  "Implement collision detection algorithms"
+ ],
+ "assumed": [
+  "Focus on linear algebra and geometry relevant to computer graphics",
+  "Assume a standard right-handed Cartesian coordinate system"
+ ],
+ "finishTask": "Build a small 3D application from scratch featuring camera movement, object transformation, and collision detection.",
+ "finishPass": "4 of 5 functional features; Feature executes accurately within a frame time limit.",
+ "sizeHours": 120
+}
+TIME {"weeks":20,"verdict":"FITS","hoursNeeded":null}
+STAGES (2)
+S1 [60 h] Calculate vector operations and transform spatial coordinates for basic game scenes | uses none | teaches Algebraic equations, Trigonometric ratios, Vector arithmetic, Dot and cross products, Coordinate spaces
+S2 [60 h] Build a three dimensional application using matrices, quaternions, projections, and collision detection | uses S1 vector operations and coordinate spaces | teaches Matrix multiplication, Affine transformations, Quaternions, Perspective projection, Collision detection
+
+OUTLINE of stage 1's topics: Cartesian coordinates / Right-handed coordinate system / Right triangles / Trigonometric ratios / Linear equations / Algebraic manipulation / Component-wise operation / Vector subtraction / Vector magnitude / Vector normalization / Scalar division / Dot product / Scalar projection / Cross product / Coordinate spaces / World space / Vector addition / Scalar multiplication
+
+STAGE 1 budget {"milestones":4,"hours":15,"practice":3,"topics":5,"methods":2} skipped High school algebra
+
+M1 [15 h, 31 cards] Map spatial positions and solve basic linear equations | builds on nothing
+  T1 Cartesian coordinates (TERM, 2 h, 4 cards): Origin point = Coordinate where all axes intersect at zero value / Axis orientation = Perpendicular number lines defining spatial dimensions / Ordered pair = Numeric values representing exact position along coordinate axes | needs none
+  T2 Right-handed coordinate system (TERM, 2 h, 4 cards): Thumb axis = Positive thumb direction points along the x axis / Index finger axis = Positive index finger direction points along the y axis / Middle finger axis = Positive middle finger direction points along the z axis | needs T1 Axis orientation
+  T3 Right triangles (TERM, 2 h, 5 cards): Hypotenuse side = Longest side opposite the ninety degree angle / Adjacent leg = Side next to the reference angle of interest / Opposite leg = Side across from the reference angle of interest / Pythagorean theorem = Sum of squared legs equals squared hypotenuse length | needs T1 Ordered pair
+  T4 Trigonometric ratios (METHOD, 3 h, 10 cards): Inverse trigonometric function = Calculates an angle measure from a known trigonometric ratio. / Sine ratio = Divide length of opposite leg by hypotenuse / Cosine ratio = Divide length of adjacent leg by hypotenuse / Tangent ratio = Divide length of opposite leg by adjacent / Calculation result meaning = Ratio value determines corresponding geometric angle measure / Calculation error handling = Division by zero occurs with zero length legs | needs T3 Hypotenuse side
+  T5 Linear equations (METHOD, 3 h, 8 cards): Equation isolation = Perform inverse operations to isolate unknown variables / Term balancing = Apply identical arithmetic changes to both equation sides / Calculation result meaning = Numerical value satisfies the algebraic equality condition / Calculation error handling = Contradictory steps yield no valid solution values | needs none
+  PRACTICE 3 h: Calculate triangle side lengths and linear equation values using hand-drawn geometric sketches and scratch paper, repeated four times. CHECK: Verify equation balance by substituting computed values back into original expressions.
+  TEST: Determine triangle angles and solve linear equations for 5 distinct spatial geometry problems. PASS: 5 of 5 geometry problems solved correctly; numeric values match exact calculated solutions
+
+M2 [15 h, 41 cards] Manipulate algebraic expressions and compute component vector operations | builds on T5 Linear equations, T1 Cartesian coordinates
+  T6 Algebraic manipulation (METHOD, 2.5 h, 8 cards): Parentheses expansion = Multiply outer factors across all internal bracket terms / Like term grouping = Combine coefficients of identical variable powers together / Calculation result meaning = Simplified expression preserves original mathematical equivalence / Calculation error handling = Sign distribution errors invalidate the final polynomial form | needs T5 Equation isolation
+  T7 Component-wise operation (METHOD, 2.5 h, 8 cards): Coordinate pairing = Match corresponding x, y, and z vector components / Parallel application = Execute arithmetic operations independently per vector component / Calculation result meaning = Resulting vector represents combined axis-aligned transformations / Calculation error handling = Mismatched dimensions cause invalid component pairing failures | needs T1 Ordered pair
+  T8 Vector addition (METHOD, 2.5 h, 8 cards): Tail to tip combination = Add corresponding x, y, and z components together / Geometric placement = Position second vector start at first vector end / Calculation result meaning = Resulting vector represents combined displacement from origin / Calculation error handling = Incorrect component alignment produces offset position errors | needs T7 Coordinate pairing
+  T9 Vector subtraction (METHOD, 2.5 h, 8 cards): Component difference = Subtract second vector components from first vector components / Direction reversal = Invert subtrahend vector direction before combining tails / Calculation result meaning = Resulting vector points directly from second to first / Calculation error handling = Reversed operand order inverts the resulting direction | needs T7 Coordinate pairing
+  T10 Vector magnitude (METHOD, 2 h, 9 cards): Square root operation = Finds a value that multiplied by itself gives the sum. / Component squaring = Square x, y, and z vector components / Sum extraction = Compute square root of squared component sums / Calculation result meaning = Scalar value represents total straight line vector length / Calculation error handling = Negative intermediate sums indicate invalid component inputs | needs T7 Coordinate pairing
+  PRACTICE 3 h: Compute vector additions, subtractions, and magnitudes for 4 custom 3D point pairs using pencil and grid paper. CHECK: Confirm component lengths match geometric distances measured on coordinate grids.
+  TEST: Simplify algebraic expressions and compute vector additions, subtractions, and magnitudes for 5 vector sets. PASS: 5 of 5 vector operations computed correctly; computed values match expected numeric vector results
+
+M3 [15 h, 41 cards] Calculate vector normalizations, dot products, and cross products | builds on T10 Vector magnitude, T7 Component-wise operation, T2 Right-handed coordinate system
+  T11 Vector normalization (METHOD, 2.5 h, 8 cards): Magnitude division = Divide each vector component by vector magnitude value / Unit length scaling = Scale vector to exact length of one / Calculation result meaning = Resulting unit vector preserves original directional orientation / Calculation error handling = Dividing zero magnitude vector triggers undefined values | needs T10 Component squaring
+  T12 Scalar division (METHOD, 2.5 h, 8 cards): Component scaling = Divide every vector component by given scalar value / Inverse multiplication = Multiply vector components by reciprocal of divisor scalar / Calculation result meaning = Scaled vector shrinks proportionally along all axes / Calculation error handling = Division by zero scalar produces infinite values | needs T7 Coordinate pairing
+  T13 Dot product (METHOD, 2.5 h, 8 cards): Component products = Multiply corresponding x, y, and z vector components / Product summation = Sum all multiplied component products into single scalar / Calculation result meaning = Scalar value indicates directional alignment between two vectors / Calculation error handling = Orthogonal vector inputs yield zero scalar product | needs T7 Coordinate pairing
+  T14 Scalar projection (METHOD, 2.5 h, 8 cards): Dot product scaling = Compute dot product of vector and normalized target / Length extraction = Determine signed length of vector along target axis / Calculation result meaning = Scalar represents shadow length projected onto axis / Calculation error handling = Unnormalized reference vector produces distorted projection lengths | needs T13 Product summation
+  T15 Cross product (METHOD, 2 h, 9 cards): Cofactor expansion = Computes the determinant of a three by three matrix. / Determinant expansion = Compute orthogonal vector components using standard determinant cross multiplication / Right-hand rule alignment = Resulting vector direction follows right hand orientation rule / Calculation result meaning = Resulting vector is mutually perpendicular to both inputs / Calculation error handling = Parallel vector inputs result in zero vector output | needs T2 Thumb axis
+  PRACTICE 3 h: Calculate dot products, cross products, and unit vector normalizations for 4 vector pairs using written notes. CHECK: Verify cross product perpendicularity by checking dot product with inputs equals zero.
+  TEST: Compute normalizations, dot products, projections, and cross products for 5 complex vector pairs. PASS: 5 of 5 advanced vector calculations completed correctly; results match exact mathematical vector definitions
+
+M4 [15 h, 16 cards] Transform spatial coordinates and scale vectors for game scenes | builds on T1 Cartesian coordinates, T7 Component-wise operation
+  T16 Coordinate spaces (TERM, 2.5 h, 4 cards): Local frame origin = Origin point defined relative to object center / Reference frame boundary = Bounded coordinate system defining spatial measurement rules / Hierarchy nesting = Child coordinate spaces inherit parent spatial transformations | needs T1 Origin point
+  T17 World space (TERM, 2.5 h, 4 cards): Global origin point = Universal reference origin shared by all game objects / Absolute positioning = Fixed coordinate measurements relative to global scene origin / Scene integration = Common framework uniting multiple local object spaces | needs T16 Local frame origin
+  T18 Scalar multiplication (METHOD, 4 h, 8 cards): Component scaling = Multiply every vector component by given scalar value / Length adjustment = Scale vector length without altering directional angle / Calculation result meaning = Scaled vector expands or shrinks along axes / Calculation error handling = Negative scalar multipliers reverse vector directional orientation | needs T7 Coordinate pairing
+  PRACTICE 6 h: Perform scalar multiplications and map local to world coordinate transformations across 4 game object scenarios using written math. CHECK: Verify transformed coordinates align with expected global grid positions.
+  TEST: Execute final spatial coordinate transformations and scalar scaling calculations to position game objects in world space. PASS: 4 of 4 spatial transformation scenarios resolved; final world coordinates match exact geometric placement
+
+CARD SPREAD 2.56
+
+CARDS for M3 (41 of 41 planned)
+  1. T11 FACT [Magnitude division] Q: How do you divide a vector by its magnitude to normalize it? A: Divide every component of the vector by the computed magnitude value.
+  2. T11 FACT [Unit length scaling] Q: What is the resulting exact length of a normalized vector? A: The exact length becomes one.
+  3. T11 FACT [Calculation result meaning] Q: What property of the original vector is preserved after normalization? A: The original directional orientation is preserved.
+  4. T11 FACT [Calculation error handling] Q: What happens mathematically when attempting to normalize a vector with zero magnitude? A: It triggers undefined values because of division by zero.
+  5. T11 WHEN Q: You need a direction indicator of length one from an arbitrary offset vector. Which method applies and what is the clue? A: Vector normalization applies, signaled by needing a pure direction of unit length.
+  6. T11 TRAP Q: Normalizing vector (3, 4, 0): magnitude is taken as 7, components divided by 7 give (0.43, 0.57, 0). What is wrong and what is the fix? A: Magnitude is 5, not 7. Divide by 5 to get (0.6, 0.8, 0).
+  7. T11 WORKED Q: Normalize the vector (3, 0, 4) step by step. A: First, square the components: 9 plus 0 plus 16 equals 25. Take the square root to get magnitude 5. Divide each component by 5 to get (0.6, 0, 0.8).
+  8. T11 WORKED Q: Normalize the vector (0, 6, 8) step by step. A: First, square components to get 0, 36, and 64, summing to 100. Square root gives magnitude 10. Divide each component by 10 to get (0, 0.6, 0.8).
+  9. T12 FACT [Component scaling] Q: How does dividing a vector by a scalar affect its individual components? A: Every single vector component is divided by that scalar value.
+  10. T12 FACT [Inverse multiplication] Q: What alternative mathematical operation yields the same result as dividing a vector by a scalar? A: Multiplying the vector components by the reciprocal of the divisor scalar.
+  11. T12 FACT [Calculation result meaning] Q: How does scaling a vector by a number greater than one change its physical dimensions? A: The scaled vector shrinks proportionally along all axes.
+  12. T12 FACT [Calculation error handling] Q: What calculation error occurs when dividing vector components by a zero scalar? A: It produces infinite values due to division by zero.
+  13. T12 WHEN Q: You need to shrink a velocity vector uniformly by a factor of four. Which method applies and what is the clue? A: Scalar division applies, signaled by shrinking uniformly across axes using a divisor.
+  14. T12 TRAP Q: Dividing vector (10, 20, 30) by scalar 2: components are multiplied by 2 to get (20, 40, 60). What is wrong? A: Division was performed as multiplication; divide by 2 to get (5, 10, 15).
+  15. T12 WORKED Q: Divide vector (6, -9, 12) by scalar 3 step by step. A: Divide each component by 3. For x, 6 divided by 3 is 2. For y, negative 9 divided by 3 is negative 3. For z, 12 divided by 3 is 4. Result is (2, -3, 4).
+  16. T12 WORKED Q: Divide vector (4, 8, 16) by scalar 4 step by step. A: Multiply each component by the reciprocal one-fourth. For x, 4 times one-fourth is 1. For y, 8 times one-fourth is 2. For z, 16 times one-fourth is 4. Result is (1, 2, 4).
+  17. T13 FACT [Component products] Q: What initial multiplication is performed between two vectors during a dot product? A: Corresponding x, y, and z vector components are multiplied together.
+  18. T13 FACT [Product summation] Q: What is done with the individual component products to complete a dot product? A: All multiplied component products are summed into a single scalar value.
+  19. T13 FACT [Calculation result meaning] Q: What does the final scalar value of a dot product indicate about two vectors? A: It indicates the directional alignment between the two vectors.
+  20. T13 FACT [Calculation error handling] Q: What scalar product value is produced when input vectors are completely orthogonal? A: An orthogonal input yields a zero scalar product.
+  21. T13 WHEN Q: You need to measure how much a character faces toward an enemy position. Which method applies and what is the clue? A: Dot product applies, signaled by measuring directional alignment between two vectors.
+  22. T13 TRAP Q: Dot product of (1, 2, 3) and (4, 5, 6): products are 4, 10, 18, and their sum is 31, but they were subtracted instead. What is wrong? A: Products must be summed, not subtracted. The correct sum of 4, 10, and 18 is 32.
+  23. T13 WORKED Q: Compute the dot product of vectors (1, 2, 3) and (4, -5, 2) step by step. A: Multiply x components: 1 times 4 is 4. Multiply y: 2 times -5 is -10. Multiply z: 3 times 2 is 6. Sum them: 4 plus -10 plus 6 equals 0.
+  24. T13 WORKED Q: Compute the dot product of vectors (2, 3, 4) and (1, 5, -2) step by step. A: Multiply x components: 2 times 1 is 2. Multiply y: 3 times 5 is 15. Multiply z: 4 times -2 is -8. Sum them: 2 plus 15 plus -8 equals 9.
+  25. T14 FACT [Dot product scaling] Q: What core multiplication is computed between a vector and a target during scalar projection? A: The dot product of the vector and a normalized target vector is computed.
+  26. T14 FACT [Length extraction] Q: What specific geometric property is extracted from a vector along a target axis? A: The signed length of the vector along that target axis is determined.
+  27. T14 FACT [Calculation result meaning] Q: What does the resulting scalar represent in terms of shadows? A: It represents the shadow length projected onto the axis.
+  28. T14 FACT [Calculation error handling] Q: What error occurs if the reference target vector is left unnormalized during projection? A: It produces distorted projection lengths.
+  29. T14 WHEN Q: You need to find the exact shadow length of an aircraft's velocity along a runway direction. Which method applies and what is the clue? A: Scalar projection applies, signaled by finding signed length along a target axis.
+  30. T14 TRAP Q: Projecting vector (6, 8, 0) onto normalized axis (1, 0, 0): dot product gives 6, but it was multiplied by magnitude 10 instead. What is wrong? A: Dot product with a unit vector is already the projection; multiplying by magnitude 10 is wrong. The projection length is 6.
+  31. T14 WORKED Q: Calculate the scalar projection of vector (3, 4, 0) onto normalized axis (1, 0, 0) step by step. A: Compute the dot product of (3, 4, 0) and (1, 0, 0). Multiply x components to get 3, y to get 0, z to get 0. Sum them to get 3.
+  32. T14 WORKED Q: Calculate the scalar projection of vector (0, 5, 0) onto normalized axis (0, 1, 0) step by step. A: Compute the dot product of (0, 5, 0) and (0, 1, 0). Multiply x components to get 0, y to get 5, z to get 0. Sum them to get 5.
+  33. T15 FACT [Cofactor expansion] Q: What matrix determinant is evaluated during cofactor expansion for a cross product? A: The determinant of a three by three matrix containing basis vectors and inputs.
+  34. T15 FACT [Determinant expansion] Q: How are individual orthogonal vector components computed during determinant expansion? A: Using standard determinant cross multiplication of component pairs.
+  35. T15 FACT [Right-hand rule alignment] Q: What rule determines the directional orientation of the resulting cross product vector? A: The right-hand orientation rule determines the resulting vector direction.
+  36. T15 FACT [Calculation result meaning] Q: What is the geometric relationship between the resulting cross product vector and its two inputs? A: The resulting vector is mutually perpendicular to both inputs.
+  37. T15 FACT [Calculation error handling] Q: What specific output vector is produced when input vectors are completely parallel? A: A zero vector output is produced.
+  38. T15 WHEN Q: You need to find a surface normal vector pointing outward from two edge vectors of a triangle. Which method applies and what is the clue? A: Cross product applies, signaled by finding a mutually perpendicular vector to two inputs.
+  39. T15 TRAP Q: Cross product of (1, 0, 0) and (0, 1, 0): x component computed as 0 times 0 minus 0 times 1 is 0, but y component is calculated as 0 minus 1 giving -1. What is wrong? A: The y component formula has a sign inversion; for (1,0,0) and (0,1,0) the cross product is (0, 0, 1).
+  40. T15 WORKED Q: Compute the cross product of vectors (1, 0, 0) and (0, 1, 0) step by step. A: For x, 0 times 0 minus 0 times 1 is 0. For y, 0 times 0 minus 1 times 0 is 0. For z, 1 times 1 minus 0 times 0 is 1. Result is (0, 0, 1).
+  41. T15 WORKED Q: Compute the cross product of vectors (0, 1, 0) and (0, 0, 1) step by step. A: For x, 1 times 1 minus 0 times 0 is 1. For y, 0 times 0 minus 0 times 1 is 0. For z, 0 times 0 minus 1 times 0 is 0. Result is (1, 0, 0).
+
+WHAT CODE CHANGED
+ladder seed 11 refused: "Cross product" splits one item into copies (Compute x component, Compute y component, Compute z component)
+links: Trigonometric ratios: "Inverse trigonometric function" is used and was taught nowhere, so this topic now teaches it first.
+links: Vector magnitude: "Square root operation" is used and was taught nowhere, so this topic now teaches it first.
+links: Cross product: "Cofactor expansion" is used and was taught nowhere, so this topic now teaches it first.
+cards: kept: T14: the answer only repeats the question or the item's name (The dot product of the vector and a normalized target vector is computed.)
+cards: kept: T15: the answer only repeats the question or the item's name (The right-hand orientation rule determines the resulting vector direction.)

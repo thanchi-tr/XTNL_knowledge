@@ -1,0 +1,135 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Wild yeast biology, hydration ratios, and peak activity signs.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "Flour protein, water temperature math, gram weights, and scale error.",
+      "needs": []
+    },
+    {
+      "id": "T3",
+      "thinks": "Rest phases, starter blending, salt mixing, and incorporation success signs.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": 3,
+          "without": "you might mix inactive starter into the flour."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "thinks": "Stretching movements, timing schedules, and gluten testing methods.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": 4,
+          "without": "you fold poorly mixed ingredients."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "thinks": "Temperature control, monitoring methods, and jiggle tests for dough readiness.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": 4,
+          "without": "weak dough cannot trap fermentation gases."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "Shaping movements, surface tension creation, and basket placement.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": 4,
+          "without": "you shape dough at the wrong fermentation stage."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "Fridge temperatures, timing windows, and slow fermentation effects.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": 2,
+          "without": "slack dough spreads out in the cold."
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "thinks": "Blade angles, cutting strokes, and score depth control.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": 4,
+          "without": "warm sticky dough tears under the blade."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "Oven preheating, steam management, and spring timing.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": 3,
+          "without": "steam cannot open the unscored crust evenly."
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "thinks": "Temperature adjustments, chemical browning milestones, and internal targets.",
+      "needs": [
+        {
+          "topic": "T9",
+          "item": 3,
+          "without": "the crust stays pale under trapped steam."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "thinks": "Cooling rests, slice inspection methods, and crumb defect analysis.",
+      "needs": [
+        {
+          "topic": "T10",
+          "item": 4,
+          "without": "you evaluate bread before proper baking finishes."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T2",
+      "item": "Kitchen scale",
+      "fact": "Digital device used to measure ingredients in grams accurately."
+    },
+    {
+      "topic": "T6",
+      "item": "Banneton basket",
+      "fact": "Round wicker basket used to support shaped dough during proofing."
+    },
+    {
+      "topic": "T8",
+      "item": "Razor lame",
+      "fact": "Sharp razor tool used to slash raw dough before baking."
+    },
+    {
+      "topic": "T9",
+      "item": "Cast iron Dutch oven",
+      "fact": "Covered heavy pot that traps steam to bake crusty bread."
+    }
+  ]
+}

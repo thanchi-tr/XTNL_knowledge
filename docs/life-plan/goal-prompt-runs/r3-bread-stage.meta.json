@@ -1,0 +1,22 @@
+{
+ "usd": 0.00624,
+ "spentUsd": 0.1312,
+ "capUsd": 1.8,
+ "model": "gemini-3.5-flash-lite",
+ "finishReason": "STOP",
+ "usage": {
+  "promptTokenCount": 2434,
+  "candidatesTokenCount": 2202,
+  "totalTokenCount": 4636,
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 2434
+   }
+  ],
+  "serviceTier": "standard"
+ },
+ "ms": 6875,
+ "replyWords": 1437,
+ "replyLines": 44
+}

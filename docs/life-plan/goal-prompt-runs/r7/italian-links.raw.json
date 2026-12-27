@@ -1,0 +1,226 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Using Buongiorno and Ciao",
+      "needs": [],
+      "missing": "none"
+    },
+    {
+      "id": "T2",
+      "thinks": "Using io, tu, and Lei",
+      "needs": [],
+      "missing": "none"
+    },
+    {
+      "id": "T3",
+      "thinks": "Using Sono and Sei with pronouns",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Io / Tu / Lei"
+        }
+      ],
+      "missing": "Verb essere conjugation"
+    },
+    {
+      "id": "T4",
+      "thinks": "Using Italiano and Inglese",
+      "needs": [],
+      "missing": "none"
+    },
+    {
+      "id": "T5",
+      "thinks": "Using preposition di and Sono",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Sono / Sei / È"
+        }
+      ],
+      "missing": "Preposition di"
+    },
+    {
+      "id": "T6",
+      "thinks": "Using Ho and Hai",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Io / Tu / Lei"
+        }
+      ],
+      "missing": "Present tense of avere"
+    },
+    {
+      "id": "T7",
+      "thinks": "Using Studente and Insegnante",
+      "needs": [],
+      "missing": "none"
+    },
+    {
+      "id": "T8",
+      "thinks": "Using Uno and Due",
+      "needs": [],
+      "missing": "none"
+    },
+    {
+      "id": "T9",
+      "thinks": "Using Ho with numbers",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Ho / Hai / Ha"
+        },
+        {
+          "topic": "T8",
+          "item": "Uno / Due / Tre / Quattro / Cinque / Sette / Otto / Nove / Dieci / Undici / Dodici / Tredici / Quattordici / Quindici"
+        }
+      ],
+      "missing": "Age expression structure"
+    },
+    {
+      "id": "T10",
+      "thinks": "Dropping io and using verb endings",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Io / Tu / Lei"
+        },
+        {
+          "topic": "T3",
+          "item": "Sono / Sei / È"
+        }
+      ],
+      "missing": "Pronoun drop rule"
+    },
+    {
+      "id": "T11",
+      "thinks": "Using Parlare and Abitare with io",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Io / Tu / Lei"
+        }
+      ],
+      "missing": "Regular are verb conjugation"
+    },
+    {
+      "id": "T12",
+      "thinks": "Using Vivere and Scrivere",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Io / Tu / Lei"
+        }
+      ],
+      "missing": "Regular ere verb conjugation"
+    },
+    {
+      "id": "T13",
+      "thinks": "Using Finire and Capire",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Io / Tu / Lei"
+        }
+      ],
+      "missing": "Regular ire verb conjugation"
+    },
+    {
+      "id": "T14",
+      "thinks": "Using preposition in with cities",
+      "needs": [],
+      "missing": "Preposition in"
+    },
+    {
+      "id": "T15",
+      "thinks": "Using conjunction e and ma",
+      "needs": [],
+      "missing": "Basic conjunctions"
+    },
+    {
+      "id": "T16",
+      "thinks": "Using non before sono and ho",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Sono / Sei / È"
+        },
+        {
+          "topic": "T6",
+          "item": "Ho / Hai / Ha"
+        }
+      ],
+      "missing": "Negation placement rule"
+    },
+    {
+      "id": "T17",
+      "thinks": "Using Padre and Madre",
+      "needs": [],
+      "missing": "Family vocabulary"
+    },
+    {
+      "id": "T18",
+      "thinks": "Using masculine and feminine adjectives",
+      "needs": [],
+      "missing": "Adjective agreement rules"
+    },
+    {
+      "id": "T19",
+      "thinks": "Using mio and tuo with article",
+      "needs": [],
+      "missing": "Possessive adjectives"
+    },
+    {
+      "id": "T20",
+      "thinks": "Using Dove and Come",
+      "needs": [],
+      "missing": "Question words"
+    },
+    {
+      "id": "T21",
+      "thinks": "Merging Buongiorno with Sono",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Buongiorno / Buonasera / Ciao / Salve / Arrivederci"
+        },
+        {
+          "topic": "T5",
+          "item": "Preposition di / Contracted forms / City attachment / Country attachment"
+        }
+      ],
+      "missing": "none"
+    },
+    {
+      "id": "T22",
+      "thinks": "Integrating Ho with Studente",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": "Studente / Insegnante / Medico / Ingegnere / Avvocato / Cuoco / Artista / Musicista / Giornalista / Segretario"
+        },
+        {
+          "topic": "T9",
+          "item": "Ho anni structure / Number placement / Question Quanti anni hai"
+        }
+      ],
+      "missing": "none"
+    },
+    {
+      "id": "T23",
+      "thinks": "Structuring paragraph with punctuation check",
+      "needs": [
+        {
+          "topic": "T10",
+          "item": "Dropping io / Dropping tu / Dropping Lei / Verb ending inference"
+        },
+        {
+          "topic": "T21",
+          "item": "Sequence opening / Transition to origin / Closing formal statement"
+        }
+      ],
+      "missing": "none"
+    }
+  ]
+}

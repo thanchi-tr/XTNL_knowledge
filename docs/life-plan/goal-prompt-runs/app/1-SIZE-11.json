@@ -1,0 +1,31 @@
+{
+ "ok": true,
+ "raw": {
+  "status": "OK",
+  "lines": [],
+  "theme": "Health and body",
+  "family": "PERFORM",
+  "executionWhy": "Physical strength and motor control require progressive bodily conditioning.",
+  "execution": true,
+  "mustDo": [
+   "Engage scapular retractors and depressors from a dead hang position",
+   "Perform controlled eccentric lowers from over the bar",
+   "Complete bodyweight horizontal rows with full range of motion",
+   "Execute full pull-ups from a dead hang until chin clears the bar without kipping",
+   "Pace consecutive repetitions to manage forearm and lat fatigue across a set"
+  ],
+  "assumed": [
+   "Pronated (overhand) shoulder-width grip is used",
+   "Access to a sturdy pull-up bar is available"
+  ],
+  "finishTask": "Complete a single continuous set of strict overhand pull-ups on a fixed bar without touching the floor or resting more than two seconds between repetitions.",
+  "finishPass": {
+   "countWhat": "consecutive strict pull-up repetitions",
+   "outOf": 10,
+   "needed": 10,
+   "eachWithin": "starting from full elbow extension and ending with chin clearly above the bar with zero kipping"
+  },
+  "sizeHours": 45
+ },
+ "usd": 0.001728
+}

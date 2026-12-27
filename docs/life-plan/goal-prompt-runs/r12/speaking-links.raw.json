@@ -1,0 +1,163 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "takesIn": []
+    },
+    {
+      "id": "T2",
+      "takesIn": [
+        {
+          "thing": "Progressive muscle release",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 4,
+          "without": "Shoulder and neck tension locks the upper body, pulling posture out of alignment."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "takesIn": [
+        {
+          "thing": "Full diaphragm engagement",
+          "topic": "T1",
+          "item": 4,
+          "usedBy": 2,
+          "without": "Voice relies on shallow breath support, causing vocal strain instead of resonant projection."
+        },
+        {
+          "thing": "Stable alignment",
+          "topic": "T2",
+          "item": 4,
+          "usedBy": 2,
+          "without": "A collapsed chest or misaligned neck constricts the airway and muffles acoustic resonance."
+        },
+        {
+          "thing": "Progressive muscle release",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 4,
+          "without": "Unreleased facial and jaw tension rushes speech into reflex vocal fillers."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "takesIn": []
+    },
+    {
+      "id": "T5",
+      "takesIn": [
+        {
+          "thing": "Message narrowing",
+          "topic": "T4",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Cue cards get crowded with secondary project details instead of three core bullets."
+        },
+        {
+          "thing": "Time allocation per section",
+          "topic": "T4",
+          "item": 6,
+          "usedBy": 2,
+          "without": "Cards lack planned milestone time markers to verify section pacing."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "takesIn": [
+        {
+          "thing": "Platform stance",
+          "topic": "T2",
+          "item": 1,
+          "usedBy": 1,
+          "without": "The body sways or shifts balance erratically while scanning across audience sectors."
+        },
+        {
+          "thing": "Cue card formatting",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 3,
+          "without": "Dense blocks of text cannot be absorbed in a quick silent downward glance."
+        },
+        {
+          "thing": "Strategic silence",
+          "topic": "T3",
+          "item": 4,
+          "usedBy": 3,
+          "without": "Looking down while talking occurs because silent pauses are not used for visual referencing."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "takesIn": [
+        {
+          "thing": "Time allocation per section",
+          "topic": "T4",
+          "item": 6,
+          "usedBy": 1,
+          "without": "Checking the stopwatch does not inform you whether you are ahead or behind schedule."
+        },
+        {
+          "thing": "Hook selection",
+          "topic": "T4",
+          "item": 4,
+          "usedBy": 4,
+          "without": "The opening lack a planned dramatic hook to deliver from memory."
+        },
+        {
+          "thing": "Glance-and-deliver technique",
+          "topic": "T6",
+          "item": 3,
+          "usedBy": 5,
+          "without": "You read notes directly rather than looking up to deliver extemporaneous sentences."
+        },
+        {
+          "thing": "Call to action framing",
+          "topic": "T4",
+          "item": 5,
+          "usedBy": 6,
+          "without": "The conclusion lacks an explicit next step to deliver to the audience."
+        },
+        {
+          "thing": "Pitch inflection",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 7,
+          "without": "Concluding sentences rise with an uncertain upward pitch rather than a definitive downward tone."
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "takesIn": [
+        {
+          "thing": "Strategic silence",
+          "topic": "T3",
+          "item": 4,
+          "usedBy": 1,
+          "without": "Reflexive interruptions occur immediately when an audience member stops or pauses speaking."
+        },
+        {
+          "thing": "Progressive muscle release",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 4,
+          "without": "Defensive tension triggers defensive verbal reactions and vocal strain."
+        },
+        {
+          "thing": "Pacing regulation",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 3,
+          "without": "Answers become hurried, rambling justifications without concise boundaries."
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "wrongFacts": []
+}

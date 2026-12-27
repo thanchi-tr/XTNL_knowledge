@@ -1,0 +1,102 @@
+GOAL master 3d math for making games
+LEVEL High school algebra, rusty. I can write simple code.
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Maths and science",
+ "family": "BUILD",
+ "execution": true,
+ "executionWhy": "Applying math formulas correctly in game code requires hands-on practice.",
+ "mustDo": [
+  "Review vector operations and coordinate systems in two and three dimensions",
+  "Calculate dot and cross products to determine angles and surface orientations",
+  "Apply matrix transformations for rotation scaling and translation",
+  "Implement basic collision detection using bounding boxes and spheres",
+  "Calculate vectors for camera positioning and simple lighting effects"
+ ],
+ "assumed": [
+  "Using standard cartesian coordinate systems common in game engines",
+  "Using a basic programming language like python or javascript for math scripts"
+ ],
+ "finishTask": "Write a program that simulates a 3D camera moving around a rotating object with dynamic lighting and collision detection.",
+ "finishPass": "8 of 10 calculations in the simulation script; produces the correct visual output or numerical coordinate without error",
+ "sizeHours": 60
+}
+TIME {"weeks":10,"verdict":"FITS","hoursNeeded":null}
+STAGES (1)
+S1 [60 h] master 3d math for making games | uses none
+
+OUTLINE of stage 1's topics: Cartesian coordinate system / Vector components / Position vectors / Translation matrix / Scaling matrix / Rotation matrix / Matrix multiplication / Vector transformation / Cross product / Surface normals / Dot product / Diffuse lighting / Camera vector / Bounding boxes / Bounding spheres / Distance formula / Collision detection / Coordinate verification
+
+STAGE 1 budget {"milestones":4,"hours":15,"practice":6,"topics":5,"methods":2} skipped Algebra fundamentals
+
+M1 [15 h, 31 cards] Calculate coordinate positions and apply translation and scaling matrices. | builds on nothing
+  T1 Cartesian coordinate system (TERM, 1.5 h, 4 cards): Origin point = The exact center where all coordinate axes intersect at zero. / Axis orientation = The right-handed system places the positive z-axis pointing outward. / Coordinate units = Distances are measured in uniform abstract units across all axes. | needs none
+  T2 Vector components (TERM, 1.5 h, 4 cards): Scalar values = Individual numerical values representing magnitude along specific axes. / Vector notation = Expressed as ordered triplets of numbers inside square brackets. / Magnitude calculation = Computed using the square root of the sum of squared components. | needs T1 Coordinate units
+  T3 Position vectors (METHOD, 2 h, 7 cards): Vector creation = Subtracting starting point coordinates from ending point coordinates. / Zero vector result = Indicates identical start and end points with zero magnitude. / Reversed direction fault = Occurs when subtraction order is accidentally inverted. | needs T2 Vector notation
+  T4 Translation matrix (METHOD, 2 h, 8 cards): Matrix setup = An identity matrix with translation offsets placed in the final column. / Point addition = Multiplying the matrix by a homogeneous coordinate vector shifts position. / Stationary result = Zero offset values leave the target coordinates completely unchanged. / Dimension mismatch fault = Happens when mixing three-element vectors with four-element matrices. | needs T1 Axis orientation
+  T5 Scaling matrix (METHOD, 2 h, 8 cards): Diagonal setup = Scale factors are placed along the main diagonal of the matrix. / Coordinate multiplication = Multiplies each axis component by its corresponding scale factor. / Inverted scale result = Negative scale factors mirror the object across the origin point. / Zero scale distortion = Flattens the entire object geometry into a single point. | needs T2 Scalar values
+  PRACTICE 6 h: Write a python script to translate and scale 3D points using custom matrix functions five times. CHECK: Output coordinates match expected mathematical values without error.
+  TEST: Calculate coordinate transformations for five distinct points using translation and scaling. PASS: 4 of 5 transformed points; within 0.01 units of the expected coordinate
+
+M2 [15 h, 38 cards] Rotate objects and compute surface orientations using matrix operations. | builds on T4 Translation matrix, T3 Position vectors, T2 Vector components
+  T6 Rotation matrix (METHOD, 2 h, 9 cards): Trigonometric sine and cosine = Trigonometry functions calculate rotation angles and coordinate offsets. / Angle insertion = Trigonometric sine and cosine functions are placed in specific matrix slots. / Axis selection = Separate matrices exist for rotations around the x, y, and z axes. / Full rotation result = Orients the point around the chosen axis by the specified angle. / Gimbal lock fault = Loss of a rotational degree of freedom due to axis alignment. | needs T4 Matrix setup
+  T7 Matrix multiplication (METHOD, 2 h, 7 cards): Row column dot product = Multiply rows of the first matrix by columns of the second matrix. / Combined transformation result = Merges multiple translation, scaling, and rotation steps into one matrix. / Order mismatch fault = Occurs because matrix multiplication is not commutative. | needs T6 Trigonometric sine and cosine
+  T8 Vector transformation (METHOD, 2 h, 7 cards): Homogeneous conversion = Appends a value of one to the coordinate vector for multiplication. / Transformed vector result = Produces the final rotated and translated spatial coordinate. / Perspective distortion fault = Caused by failing to normalize the homogeneous w coordinate. | needs T3 Vector creation
+  T9 Cross product (METHOD, 1.5 h, 7 cards): Component cross multiplication = Multiplies mismatched vector components and subtracts the resulting products. / Perpendicular result = Produces a new vector perpendicular to both input vectors. / Parallel vector fault = Yields a zero vector when input vectors point in identical directions. | needs T2 Vector notation
+  T10 Surface normals (METHOD, 1.5 h, 8 cards): Edge vector extraction = Compute two edge vectors from three points of a triangle. / Normal calculation = Compute the cross product of the two triangle edge vectors. / Normalized result = Scales the normal vector to a unit length of one. / Inverted normal fault = Points inward instead of outward due to incorrect vertex winding order. | needs T9 Perpendicular result
+  PRACTICE 6 h: Write a python script to rotate a 3D triangle and compute its surface normal five times. CHECK: Normal vector is strictly orthogonal to the surface triangle.
+  TEST: Compute rotation and surface normals for three distinct triangles. PASS: 3 of 3 normal calculations; within 0.01 of correct normal vector values
+
+M3 [15 h, 30 cards] Position cameras and calculate lighting effects using dot products. | builds on T2 Vector components, T3 Position vectors, T1 Cartesian coordinate system
+  T11 Dot product (METHOD, 2 h, 7 cards): Component multiplication = Multiply matching vector components together and sum the results. / Scalar angle result = Produces a single number representing the alignment of two vectors. / Orthogonal zero result = Yields zero when the two input vectors are perfectly perpendicular. | needs T2 Scalar values
+  T12 Diffuse lighting (METHOD, 2 h, 8 cards): Light alignment check = Calculate the dot product between the surface normal and light direction vector. / Brightness calculation = Clamps the dot product result between zero and one for intensity. / Total darkness result = Occurs when the surface faces directly away from the light source. / Unnormalized vector fault = Produces erratic brightness values when input vectors lack unit length. | needs T11 Scalar angle result
+  T13 Camera vector (METHOD, 2 h, 7 cards): View direction setup = Subtract camera position from target position to find view direction. / Vector normalization = Divide vector components by its magnitude to ensure unit length. / Zero distance fault = Division by zero occurs when camera and target share identical coordinates. | needs T3 Vector creation
+  T14 Bounding boxes (TERM, 1.5 h, 4 cards): Min max bounds = Defined by the lowest and highest x, y, and z coordinate values. / Axis alignment = Box edges remain parallel to the standard coordinate axes. / Spatial enclosure = Encloses the entire irregular object within a simple rectangular prism. | needs T1 Origin point
+  T15 Bounding spheres (TERM, 1.5 h, 4 cards): Center point = Calculated as the average of all extreme object vertices. / Radius distance = Distance from the center point to the furthest vertex. / Rotation invariance = Maintains identical collision bounds regardless of object rotation. | needs T1 Origin point
+  PRACTICE 6 h: Write a python script calculating camera vectors and diffuse lighting intensity for three objects. CHECK: Lighting values vary smoothly based on the light source angle.
+  TEST: Calculate lighting intensity and camera vectors for three surface points. PASS: 3 of 3 lighting calculations; within 0.05 of target intensity value
+
+M4 [15 h, 21 cards] Simulate a complete 3D camera moving around a scene. | builds on T1 Cartesian coordinate system, T15 Bounding spheres
+  T16 Distance formula (METHOD, 3 h, 7 cards): Coordinate differences = Square the differences between corresponding points on each axis. / Square root execution = Take the square root of the summed squared coordinate differences. / Zero distance result = Indicates both checked points occupy the exact same spatial location. | needs T1 Coordinate units
+  T17 Collision detection (METHOD, 3 h, 7 cards): Sphere distance check = Compare the distance between sphere centers against sum of radii. / Collision response result = Triggers a boolean flag indicating an active spatial intersection. / Tunneling fault = Occurs when fast-moving objects pass through each other between frames. | needs T15 Radius distance
+  T18 Coordinate verification (METHOD, 3 h, 7 cards): Range validation = Check that all simulation output coordinates fall within expected bounds. / Valid state result = Confirms the simulation produces numbers without logical NaN errors. / Overflow fault = Produces infinite numerical values due to unconstrained matrix growth. | needs T1 Coordinate units
+  PRACTICE 6 h: Write the complete program simulating a camera moving around a rotating, lighted, colliding object five times. CHECK: Program runs smoothly and detects collisions correctly without errors.
+  TEST: Run the complete simulation script and verify final output states and calculations. PASS: 8 of 10 simulation checks; produces the correct visual output or numerical coordinate without error
+
+CARD SPREAD 1.81
+
+CARDS for M3 (30 of 30 planned)
+  1. T11 FACT [Component multiplication] Q: What operation combines matching components of two vectors and sums them? A: Multiply x1 by x2, y1 by y2, and z1 by z2, then add the three products together.
+  2. T11 FACT [Scalar angle result] Q: What single numerical value does the dot product produce regarding two vectors? A: A scalar representing their relative alignment and angle.
+  3. T11 FACT [Orthogonal zero result] Q: What dot product result indicates that two vectors are perfectly perpendicular? A: Exactly zero.
+  4. T11 WHEN Q: Two vectors point in different directions and you need to find their relative angular alignment without trigonometric functions. What tool do you use and why? A: Use the dot product because it outputs a scalar directly proportional to the cosine of the angle between them.
+  5. T11 TRAP Q: To find the dot product of vectors [1, 2, 3] and [4, 5, 6], you multiply 1 by 4, then add 2 plus 5 and 3 plus 6, yielding 21. What is the error? A: Matching components must be multiplied individually before summing, not added before multiplying. The correct result is 4 plus 10 plus 18, which is 32.
+  6. T11 WORKED Q: Calculate the dot product of vector [2, 3, 4] and vector [1, -2, 5]. A: Multiply 2 by 1 to get 2, multiply 3 by negative 2 to get negative 6, and multiply 4 by 5 to get 20. Sum them up: 2 minus 6 plus 20 equals 16.
+  7. T11 WORKED Q: Find the dot product of [0, 5, 0] and [2, 0, 3]. A: Multiply 0 by 2 to get 0, 5 by 0 to get 0, and 0 by 3 to get 0. Sum them to get 0, showing they are perpendicular.
+  8. T12 FACT [Light alignment check] Q: How do you check the alignment between a surface and a light source? A: Calculate the dot product of the surface normal vector and the light direction vector.
+  9. T12 FACT [Brightness calculation] Q: How do you determine final surface brightness from a dot product result? A: Clamp the dot product value so it never drops below zero or exceeds one.
+  10. T12 FACT [Total darkness result] Q: When does a surface receive zero illumination from a light source? A: When the surface faces directly away from the light source, yielding a negative dot product clamped to zero.
+  11. T12 FACT [Unnormalized vector fault] Q: What happens if input vectors lack unit length during lighting calculations? A: It produces erratic brightness values that exceed standard intensity limits.
+  12. T12 WHEN Q: A game engine needs to shade a polygon based on the angle of incoming light. Which technique applies here? A: Diffuse lighting calculations using vector dot products to measure light alignment.
+  13. T12 TRAP Q: A surface normal vector [2, 0, 0] and light vector [1, 0, 0] are dotted to get 2, which is used directly as brightness. What is wrong? A: The brightness exceeds one because the vectors were not normalized to unit length. You must normalize them first.
+  14. T12 WORKED Q: A normalized surface normal is [0, 1, 0] and normalized light direction is [0, 1, 0]. Calculate the diffuse brightness. A: Multiply matching components: 0 times 0 plus 1 times 1 plus 0 times 0 equals 1. Clamp between zero and one, resulting in maximum brightness of 1.
+  15. T12 WORKED Q: A normalized surface normal is [0, 1, 0] and normalized light direction is [0, -1, 0]. What is the resulting brightness? A: Multiply components to get minus 1. Clamp this negative value to zero, resulting in total darkness with a brightness of 0.
+  16. T13 FACT [View direction setup] Q: How do you establish the initial view direction vector toward a target? A: Subtract the camera position coordinates from the target position coordinates.
+  17. T13 FACT [Vector normalization] Q: How do you ensure a view direction vector has a length of one? A: Divide each of its components by the vector's total magnitude.
+  18. T13 FACT [Zero distance fault] Q: What mathematical error occurs if the camera and target occupy the exact same spatial coordinates? A: Division by zero occurs when calculating the vector magnitude for normalization.
+  19. T13 WHEN Q: You need to orient a virtual lens to point precisely at a moving player character in a 3D scene. What sequence of math steps is required? A: Camera vector calculation, where you subtract positions and normalize the resulting direction vector.
+  20. T13 TRAP Q: To find the view direction from camera [0, 0, 0] to target [0, 5, 0], you subtract target from camera to get [0, -5, 0] and normalize it to [0, -1, 0]. What is the error? A: You must subtract the camera position from the target position, not the target from the camera. The correct view vector is [0, 5, 0] normalized to [0, 1, 0].
+  21. T13 WORKED Q: Camera is at [0, 0, 0] and target is at [3, 4, 0]. Calculate the normalized view vector. A: Subtract camera from target to get [3, 4, 0]. Magnitude is the square root of 9 plus 16, which is 5. Divide components by 5 to get [0.6, 0.8, 0].
+  22. T13 WORKED Q: Camera is at [1, 2, 2] and target is at [1, 6, 2]. What is the normalized view vector? A: Subtract camera from target to get [0, 4, 0]. Magnitude is 4. Divide components by 4 to get [0, 1, 0].
+  23. T14 FACT [Min max bounds] Q: What values define the extents of a bounding box? A: The lowest and highest x, y, and z coordinate values of the enclosed object.
+  24. T14 FACT [Axis alignment] Q: What is the spatial orientation of a standard bounding box relative to coordinate systems? A: Its edges remain strictly parallel to the standard coordinate axes.
+  25. T14 FACT [Spatial enclosure] Q: How does a bounding box simplify complex geometric shapes for calculations? A: It encloses the entire irregular object within a simple rectangular prism.
+  26. T14 WHY Q: Why must bounding box edges remain parallel to the standard coordinate axes? A: Because axis alignment makes overlap tests mathematically trivial by comparing only single-axis min and max scalar intervals.
+  27. T15 FACT [Center point] Q: How is the center point of a bounding sphere calculated from object geometry? A: By taking the average of all extreme object vertices.
+  28. T15 FACT [Radius distance] Q: What defines the size of a bounding sphere after finding its center? A: The scalar distance from the center point to the furthest vertex.
+  29. T15 FACT [Rotation invariance] Q: What property does a bounding sphere maintain when the enclosed object spins? A: Rotation invariance, keeping identical collision bounds regardless of orientation.
+  30. T15 WHEN Q: You need a collision volume for a rolling asteroid that maintains identical performance and size no matter how it spins. Which bounding shape do you choose? A: A bounding sphere, because its radius and center remain completely unchanged by rotation.
+
+WHAT CODE CHANGED
+links: Rotation matrix: "Trigonometric sine and cosine" is used and was taught nowhere, so this topic now teaches it first.

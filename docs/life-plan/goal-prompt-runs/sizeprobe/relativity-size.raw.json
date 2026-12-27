@@ -1,0 +1,26 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Maths and science",
+  "family": "KNOW",
+  "executionWhy": "Applying Lorentz transformations requires active problem-solving skills beyond recall.",
+  "execution": true,
+  "mustDo": [
+    "State the two postulates of special relativity and their physical consequences",
+    "Derive the Lorentz transformation equations from synchronization principles",
+    "Calculate time dilation and length contraction in moving reference frames",
+    "Analyze relativistic momentum and energy in collision problems"
+  ],
+  "assumed": [
+    "Focus on standard academic special relativity without general relativity",
+    "Use standard undergraduate physics textbook problems for assessment"
+  ],
+  "finishTask": "Solve a comprehensive problem set covering time dilation, length contraction, velocity addition, and relativistic energy",
+  "finishPass": {
+    "countWhat": "physics problems solved correctly",
+    "outOf": 10,
+    "needed": 8,
+    "eachWithin": "numerical answer is within two percent of the correct value with clear steps shown"
+  },
+  "sizeHours": 60
+}

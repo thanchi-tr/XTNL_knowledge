@@ -1,0 +1,325 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Understanding basic balance sheet structure and asset liquidity ranking.",
+      "needs": []
+    },
+    {
+      "id": "T2",
+      "thinks": "Categorizing short term assets listed on company balance sheets.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Current assets definition"
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "thinks": "Identifying long term holdings and capital assets.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Noncurrent assets definition"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "thinks": "Finding financial statements and verifying asset totals.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Liquidity ordering"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "thinks": "Spotting asset deductions and accumulated depreciation accounts.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": "Identify contra asset accounts"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "thinks": "Defining company obligations and solvency rules.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "Book value concept"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "thinks": "Listing short term debts and current payables.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Current liabilities definition"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "thinks": "Recording long term borrowings and pension obligations.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Long term liabilities definition"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "thinks": "Examining equity shares and retained earnings.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Solvency concept"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "thinks": "Summing liabilities and equity to match assets.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": "Accounts payable"
+        },
+        {
+          "topic": "T8",
+          "item": "Bonds payable"
+        },
+        {
+          "topic": "T9",
+          "item": "Common stock par value"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "thinks": "Understanding top line revenue recognition rules.",
+      "needs": [
+        {
+          "topic": "T10",
+          "item": "Verify equality with total assets"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "thinks": "Calculating direct production and material costs.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": "Gross versus net revenue"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "thinks": "Subtracting cost of goods sold from total revenue.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": "Top line definition"
+        },
+        {
+          "topic": "T12",
+          "item": "Direct material costs"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "thinks": "Categorizing selling, administrative, and research expenses.",
+      "needs": [
+        {
+          "topic": "T13",
+          "item": "Gross margin percentage"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "thinks": "Deriving operating income from gross profit minus expenses.",
+      "needs": [
+        {
+          "topic": "T13",
+          "item": "Locate total revenue"
+        },
+        {
+          "topic": "T14",
+          "item": "Selling expenses"
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "thinks": "Accounting for interest and foreign exchange impacts.",
+      "needs": [
+        {
+          "topic": "T15",
+          "item": "Confirm operating income subtotal"
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "thinks": "Calculating the effective income tax rate.",
+      "needs": [
+        {
+          "topic": "T16",
+          "item": "Interest expense definition"
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "thinks": "Computing bottom line net income from operating profit.",
+      "needs": [
+        {
+          "topic": "T15",
+          "item": "Confirm operating income subtotal"
+        },
+        {
+          "topic": "T16",
+          "item": "Gain on asset sale"
+        },
+        {
+          "topic": "T17",
+          "item": "Locate income tax expense line"
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "thinks": "Dividing net income by basic and diluted share counts.",
+      "needs": [
+        {
+          "topic": "T18",
+          "item": "Verify bottom line net income"
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "thinks": "Analyzing permanent and temporary tax differences.",
+      "needs": [
+        {
+          "topic": "T17",
+          "item": "Record effective tax rate"
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "thinks": "Reviewing sales commissions and administrative overhead.",
+      "needs": [
+        {
+          "topic": "T14",
+          "item": "General and administrative expenses"
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "thinks": "Evaluating research and development cost capitalization.",
+      "needs": [
+        {
+          "topic": "T14",
+          "item": "Research and development costs"
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "thinks": "Checking straight line depreciation and asset useful lives.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": "Scan for accumulated depreciation"
+        }
+      ]
+    },
+    {
+      "id": "T24",
+      "thinks": "Identifying accounting policy changes and restatements.",
+      "needs": [
+        {
+          "topic": "T18",
+          "item": "Start with operating income"
+        }
+      ]
+    },
+    {
+      "id": "T25",
+      "thinks": "Computing working capital, return on assets, and leverage ratios.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Cash and cash equivalents"
+        },
+        {
+          "topic": "T6",
+          "item": "Solvency concept"
+        },
+        {
+          "topic": "T18",
+          "item": "Verify bottom line net income"
+        }
+      ]
+    },
+    {
+      "id": "T26",
+      "thinks": "Comparing multi year filing data and calculating growth rates.",
+      "needs": [
+        {
+          "topic": "T4",
+          "item": "Locate balance sheet in filing"
+        },
+        {
+          "topic": "T11",
+          "item": "Top line definition"
+        }
+      ]
+    },
+    {
+      "id": "T27",
+      "thinks": "Extracting lease commitments and off balance sheet debt.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": "Capital lease obligations"
+        }
+      ]
+    },
+    {
+      "id": "T28",
+      "thinks": "Cross checking balance sheet and income statement items.",
+      "needs": [
+        {
+          "topic": "T10",
+          "item": "Verify equality with total assets"
+        },
+        {
+          "topic": "T18",
+          "item": "Verify bottom line net income"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T19",
+      "item": "Weighted average share formula"
+    }
+  ]
+}

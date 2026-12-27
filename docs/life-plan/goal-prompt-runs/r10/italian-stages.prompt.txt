@@ -1,0 +1,20 @@
+Cut this learning goal into exactly 4 stages, in the order I should learn them.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+Must be able to: 1. Build a vocabulary of common everyday terms 2. Form sentences using present and past tenses 3. Listen to spoken Italian at normal conversational speed 4. Sustain dialogue on familiar personal topics
+Assumed: Standard European Italian dialect / Everyday informal and polite registers
+Final task: Sustain a ten-minute unscripted conversation in Italian about daily life, hobbies, and past events.
+Hours: 300 in all, about 75 for each stage
+>>>
+
+First fill foundations: the maths, tools and background the goal leans on that I do not have yet, by standard name. Each one is in the teaches of an early stage.
+Then the stages:
+- name: 6 to 14 words, a verb and the thing I can then produce or decide, from what (Value a company by discounted cash flow from its annual report). It could be set as a test. A verb in front of a subject (Understand accounting, Analyze economics) is wrong.
+- Each stage is about 75 hours of work, as much as one full university course, so a stage must hold that much that is new. Never give one form, one ratio or one step a stage of its own: join small things into one capability. A capability bigger than that takes two stages, each a narrower one. Two stages never teach the same thing.
+- teaches: the 4 to 6 biggest new topics of this stage, by the name a textbook index prints. No topic is in two stages.
+- reaches: the numbers of the must-be-able-to items this stage finishes teaching. Every item is reached by some stage, and they are shared out: no stage holds more than its share, and an easy opening is joined with the next harder skill.
+- Every stage is on the straight road to the final task. Leave out neighbouring jobs and specialities.
+- uses: the earlier stages whose result this one really works with, and what it takes from each. Leave it empty when I could do this stage without them. Most stages after the second use one or two.
+- The last stage teaches its own new topics and ends in the final task.

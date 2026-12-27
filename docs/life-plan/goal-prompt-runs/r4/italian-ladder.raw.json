@@ -1,0 +1,562 @@
+{
+  "covers": [
+    "Italian alphabet pronunciation",
+    "Subject pronouns",
+    "Present tense of regular verbs ending in are",
+    "Present tense of regular verbs ending in ere and ire",
+    "Common Italian greetings",
+    "Formal and informal address",
+    "Personal introduction phrases",
+    "Nationalities and countries",
+    "Professions and occupations",
+    "Numbers zero to twenty",
+    "Family relationship terms",
+    "Simple greeting dialogue pattern",
+    "Self introduction conversation pattern",
+    "Polite conversational filler phrases",
+    "Basic farewell expressions"
+  ],
+  "skipped": [
+    "Alphabet and vowel sounds",
+    "Cognates and loanwords"
+  ],
+  "milestones": [
+    {
+      "name": "Speak basic greetings and address new acquaintances correctly",
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Italian alphabet pronunciation",
+          "kind": "TERM",
+          "items": [
+            "Vowel sounds",
+            "Hard and soft c",
+            "Hard and soft g",
+            "Silent h",
+            "Double consonant stress"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Common Italian greetings",
+          "kind": "SET",
+          "items": [
+            "Buongiorno",
+            "Buon pomeriggio",
+            "Buonasera",
+            "Ciao",
+            "Salve",
+            "Come va",
+            "Tutto bene",
+            "Buongiorno a tutti"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t3",
+          "name": "Formal and informal address",
+          "kind": "TERM",
+          "items": [
+            "Tu pronoun usage",
+            "Lei pronoun usage",
+            "Signore title",
+            "Signora title",
+            "Signorina title"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t4",
+          "name": "Simple greeting dialogue pattern",
+          "kind": "METHOD",
+          "items": [
+            "Initiating contact with time of day",
+            "Responding to how are you",
+            "Returning the greeting",
+            "Closing the exchange politely"
+          ],
+          "needs": [
+            {
+              "topic": "Common Italian greetings",
+              "item": "Buongiorno"
+            },
+            {
+              "topic": "Formal and informal address",
+              "item": "Tu pronoun usage"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Basic farewell expressions",
+          "kind": "SET",
+          "items": [
+            "Arrivederci",
+            "ArrivederLa",
+            "Ciao",
+            "A presto",
+            "A domani",
+            "Buona notte",
+            "Buona giornata",
+            "Ci vediamo"
+          ],
+          "needs": []
+        }
+      ],
+      "practice": {
+        "task": "Speak aloud a standard greeting dialogue pattern using self made audio recordings fifty times",
+        "check": "Verify that pronunciation matches the targeted vowel sounds and consonant rules on every replay"
+      },
+      "test": {
+        "task": "Perform a spoken greeting exchange switching between formal and informal address",
+        "pass": "Deliver four correct greeting turns without hesitation or pronunciation errors"
+      }
+    },
+    {
+      "name": "State personal identity numbers and origins in simple sentences",
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Subject pronouns",
+          "kind": "TERM",
+          "items": [
+            "Io",
+            "Tu",
+            "Lui",
+            "Lei",
+            "Noi",
+            "Voi",
+            "Loro"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t7",
+          "name": "Numbers zero to twenty",
+          "kind": "SET",
+          "items": [
+            "Zero",
+            "Uno",
+            "Due",
+            "Tre",
+            "Quattro",
+            "Cinque",
+            "Sei",
+            "Sette",
+            "Otto",
+            "Nove",
+            "Dieci",
+            "Undici",
+            "Dodici",
+            "Tredici",
+            "Quattordici"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t8",
+          "name": "Nationalities and countries",
+          "kind": "SET",
+          "items": [
+            "Italia",
+            "Italiano",
+            "Inghilterra",
+            "Inglese",
+            "Stati Uniti",
+            "Americano",
+            "Francia",
+            "Francese",
+            "Germania",
+            "Tedesco",
+            "Spagna",
+            "Spagnolo"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t9",
+          "name": "Personal introduction phrases",
+          "kind": "METHOD",
+          "items": [
+            "Stating name with io sono",
+            "Stating age with ho and numbers",
+            "Stating origin with vengo da",
+            "Stating nationality with sono"
+          ],
+          "needs": [
+            {
+              "topic": "Subject pronouns",
+              "item": "Io"
+            },
+            {
+              "topic": "Numbers zero to twenty",
+              "item": "Dieci"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Polite conversational filler phrases",
+          "kind": "SET",
+          "items": [
+            "Per favore",
+            "Grazie",
+            "Prego",
+            "Mi scusi",
+            "Scusa",
+            "Piacere",
+            "Anche per me",
+            "Non c'è problema"
+          ],
+          "needs": []
+        }
+      ],
+      "practice": {
+        "task": "Write and speak aloud self introduction sentences combining name origin and age forty times",
+        "check": "Confirm that subject pronouns match verb forms and numbers are spelled correctly in every sentence"
+      },
+      "test": {
+        "task": "Recite a complete personal introduction including name age and nationality",
+        "pass": "Speak five complete introduction sentences without grammar or word order errors"
+      }
+    },
+    {
+      "name": "Describe professions and family relationships using present tense verbs",
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Present tense of regular verbs ending in are",
+          "kind": "TERM",
+          "items": [
+            "Abitare conjugation",
+            "Lavorare conjugation",
+            "Parlare conjugation",
+            "Studiare conjugation",
+            "Incontrare conjugation"
+          ],
+          "needs": [
+            {
+              "topic": "Subject pronouns",
+              "item": "Tu"
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Professions and occupations",
+          "kind": "SET",
+          "items": [
+            "Studente",
+            "Insegnante",
+            "Medico",
+            "Ingegnere",
+            "Avvocato",
+            "Cuoco",
+            "Impiegato",
+            "Commerciante",
+            "Artista",
+            "Giornalista"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t13",
+          "name": "Family relationship terms",
+          "kind": "SET",
+          "items": [
+            "Madre",
+            "Padre",
+            "Fratello",
+            "Sorella",
+            "Figlio",
+            "Figlia",
+            "Marito",
+            "Moglie",
+            "Nonno",
+            "Nonna"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t14",
+          "name": "Self introduction conversation pattern",
+          "kind": "METHOD",
+          "items": [
+            "Asking name with come ti chiami",
+            "Answering with mi chiamo",
+            "Asking origin with di dove sei",
+            "Answering with sono di"
+          ],
+          "needs": [
+            {
+              "topic": "Present tense of regular verbs ending in are",
+              "item": "Parlare conjugation"
+            },
+            {
+              "topic": "Nationalities and countries",
+              "item": "Italiano"
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Present tense of regular verbs ending in ere and ire",
+          "kind": "TERM",
+          "items": [
+            "Vivere conjugation",
+            "Scrivere conjugation",
+            "Sentire conjugation",
+            "Dormire conjugation",
+            "Capire conjugation"
+          ],
+          "needs": [
+            {
+              "topic": "Subject pronouns",
+              "item": "Noi"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Create spoken sentences about family members and professions using regular verb conjugations sixty times",
+        "check": "Verify that verb endings match the subject pronoun in every constructed sentence"
+      },
+      "test": {
+        "task": "Describe three family members stating their names professions and living places",
+        "pass": "Produce six grammatically correct sentences using at least three different regular verbs"
+      }
+    },
+    {
+      "name": "Sustain a basic introductory dialogue exchanging personal details",
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Asking about occupation pattern",
+          "kind": "METHOD",
+          "items": [
+            "Asking what work someone does",
+            "Stating current profession",
+            "Expressing study focus",
+            "Confirming mutual workplace"
+          ],
+          "needs": [
+            {
+              "topic": "Present tense of regular verbs ending in are",
+              "item": "Lavorare conjugation"
+            },
+            {
+              "topic": "Professions and occupations",
+              "item": "Insegnante"
+            }
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Asking about family pattern",
+          "kind": "METHOD",
+          "items": [
+            "Asking about siblings",
+            "Stating family size",
+            "Describing parents residence",
+            "Mentioning marital status"
+          ],
+          "needs": [
+            {
+              "topic": "Family relationship terms",
+              "item": "Fratello"
+            },
+            {
+              "topic": "Present tense of regular verbs ending in ere and ire",
+              "item": "Vivere conjugation"
+            }
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Expressing pleasure of meeting",
+          "kind": "METHOD",
+          "items": [
+            "Saying nice to meet you",
+            "Responding with the same sentiment",
+            "Asking how someone is settling in",
+            "Offering polite assistance"
+          ],
+          "needs": [
+            {
+              "topic": "Polite conversational filler phrases",
+              "item": "Piacere"
+            },
+            {
+              "topic": "Common Italian greetings",
+              "item": "Come va"
+            }
+          ]
+        },
+        {
+          "id": "t19",
+          "name": "Exchanging contact details pattern",
+          "kind": "METHOD",
+          "items": [
+            "Asking for phone number",
+            "Reading numbers aloud",
+            "Confirming number digits",
+            "Saying goodbye until next time"
+          ],
+          "needs": [
+            {
+              "topic": "Numbers zero to twenty",
+              "item": "Uno"
+            },
+            {
+              "topic": "Basic farewell expressions",
+              "item": "A presto"
+            }
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Clarification request phrases",
+          "kind": "SET",
+          "items": [
+            "Non ho capito",
+            "Può ripetere",
+            "Più lentamente",
+            "Come si dice",
+            "Cosa significa",
+            "Parla inglese",
+            "Sì",
+            "No"
+          ],
+          "needs": []
+        }
+      ],
+      "practice": {
+        "task": "Simulate two sided conversation turns asking and answering about jobs and family forty times",
+        "check": "Ensure each response logically follows the preceding question without using notes"
+      },
+      "test": {
+        "task": "Roleplay a structured conversation exchanging occupation and family details with requests for repetition",
+        "pass": "Complete eight conversational turns smoothly using clarification phrases when needed"
+      }
+    },
+    {
+      "name": "Greet strangers and introduce yourself fluently in an unscripted roleplay",
+      "topics": [
+        {
+          "id": "t21",
+          "name": "Comprehensive greeting integration",
+          "kind": "METHOD",
+          "items": [
+            "Selecting correct time greeting",
+            "Transitioning to formal address",
+            "Using polite filler expressions",
+            "Establishing friendly tone"
+          ],
+          "needs": [
+            {
+              "topic": "Common Italian greetings",
+              "item": "Buonasera"
+            },
+            {
+              "topic": "Formal and informal address",
+              "item": "Lei pronoun usage"
+            }
+          ]
+        },
+        {
+          "id": "t22",
+          "name": "Complete personal profile presentation",
+          "kind": "METHOD",
+          "items": [
+            "Combining name and age",
+            "Stating country of origin",
+            "Describing current occupation",
+            "Mentioning family members"
+          ],
+          "needs": [
+            {
+              "topic": "Personal introduction phrases",
+              "item": "Stating name with io sono"
+            },
+            {
+              "topic": "Professions and occupations",
+              "item": "Studente"
+            }
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Interactive dialogue management",
+          "kind": "METHOD",
+          "items": [
+            "Returning questions to speaker",
+            "Managing conversational turns",
+            "Acknowledging shared details",
+            "Expressing mutual interests"
+          ],
+          "needs": [
+            {
+              "topic": "Self introduction conversation pattern",
+              "item": "Asking name with come ti chiami"
+            },
+            {
+              "topic": "Expressing pleasure of meeting",
+              "item": "Saying nice to meet you"
+            }
+          ]
+        },
+        {
+          "id": "t24",
+          "name": "Troubleshooting communication breakdowns",
+          "kind": "METHOD",
+          "items": [
+            "Requesting slower speech",
+            "Asking for spelling clarification",
+            "Confirming understanding",
+            "Apologizing for mistakes"
+          ],
+          "needs": [
+            {
+              "topic": "Clarification request phrases",
+              "item": "Non ho capito"
+            },
+            {
+              "topic": "Polite conversational filler phrases",
+              "item": "Mi scusi"
+            }
+          ]
+        },
+        {
+          "id": "t25",
+          "name": "Polite conversation closure",
+          "kind": "METHOD",
+          "items": [
+            "Indicating departure time",
+            "Expressing enjoyment of meeting",
+            "Exchanging farewell wishes",
+            "Final parting wave"
+          ],
+          "needs": [
+            {
+              "topic": "Basic farewell expressions",
+              "item": "Arrivederci"
+            },
+            {
+              "topic": "Expressing pleasure of meeting",
+              "item": "Saying nice to meet you"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Perform end to end introductory dialogues incorporating greetings profile details and farewells thirty times",
+        "check": "Verify that all conversation stages flow continuously from initial greeting to final farewell without stopping"
+      },
+      "test": {
+        "task": "Execute a continuous unscripted meeting roleplay starting from a cold greeting and concluding with a polite farewell",
+        "pass": "Maintain a natural dialogue for two minutes with zero conversational freezes and correct usage of introductory forms"
+      }
+    }
+  ]
+}

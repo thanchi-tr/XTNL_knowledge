@@ -1,0 +1,278 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "How do you say 'I speak' in Italian using the verb parlare?",
+          "a": "io parlo",
+          "tag": "First person speak"
+        },
+        {
+          "q": "How do you say 'you speak' informally in Italian using the verb parlare?",
+          "a": "tu parli",
+          "tag": "Informal singular speak"
+        },
+        {
+          "q": "How do you say 'he speaks' in Italian using the verb parlare?",
+          "a": "lui parla",
+          "tag": "Third person speak"
+        },
+        {
+          "q": "How do you say 'we speak' in Italian using the verb parlare?",
+          "a": "noi parliamo",
+          "tag": "First plural speak"
+        },
+        {
+          "q": "How do you say 'you all speak' in Italian using the verb parlare?",
+          "a": "voi parlate",
+          "tag": "Second plural speak"
+        },
+        {
+          "q": "How do you say 'they speak' in Italian using the verb parlare?",
+          "a": "loro parlano",
+          "tag": "Third plural speak"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "Tell Marco informally that you speak Italian every day.",
+          "a": "Parlo italiano tutti i giorni.",
+          "tag": "Speaking Italian daily"
+        },
+        {
+          "kind": "SAY",
+          "q": "Tell Anna informally that we speak with the teacher.",
+          "a": "Parliamo con il professore.",
+          "tag": "Speaking with teacher"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence with the correct form of cantare: Marco e Luca ___ molto bene. [sing]",
+          "a": "cantano",
+          "tag": "Conjugating third plural"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence with the correct form of ascoltare: Tu ___ la musica rock. [listen to]",
+          "a": "ascolti",
+          "tag": "Conjugating informal singular"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "How do you say 'I take' in Italian using the verb prendere?",
+          "a": "io prendo",
+          "tag": "First person take"
+        },
+        {
+          "q": "How do you say 'you take' informally in Italian using the verb prendere?",
+          "a": "tu prendi",
+          "tag": "Informal singular take"
+        },
+        {
+          "q": "How do you say 'she takes' in Italian using the verb prendere?",
+          "a": "lei prende",
+          "tag": "Third person take"
+        },
+        {
+          "q": "How do you say 'we take' in Italian using the verb prendere?",
+          "a": "noi prendiamo",
+          "tag": "First plural take"
+        },
+        {
+          "q": "How do you say 'you all take' in Italian using the verb prendere?",
+          "a": "voi prendete",
+          "tag": "Second plural take"
+        },
+        {
+          "q": "How do you say 'they take' in Italian using the verb prendere?",
+          "a": "loro prendono",
+          "tag": "Third plural take"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "SAY",
+          "q": "Tell a waiter politely that you take an espresso.",
+          "a": "Prendo un caffè.",
+          "tag": "Ordering an espresso"
+        },
+        {
+          "kind": "SAY",
+          "q": "Tell a friend that we are taking the train now.",
+          "a": "Prendiamo il treno adesso.",
+          "tag": "Taking train now"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence with the correct form of scrivere: Lei ___ una lettera. [writes]",
+          "a": "scrive",
+          "tag": "Conjugating regular write"
+        },
+        {
+          "kind": "GAP",
+          "q": "Complete the sentence with the correct form of vedere: Voi ___ la casa. [see]",
+          "a": "vedete",
+          "tag": "Conjugating plural see"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "How do you say 'I sleep' in Italian using the verb dormire?",
+          "a": "io dormo",
+          "tag": "First person sleep"
+        },
+        {
+          "q": "How do you say 'you sleep' informally in Italian using the verb dormire?",
+          "a": "tu dormi",
+          "tag": "Informal singular sleep"
+        },
+        {
+          "q": "How do you say 'he sleeps' in Italian using the verb dormire?",
+          "a": "lui dorme",
+          "tag": "Third person sleep"
+        },
+        {
+          "q": "How do you say 'we sleep' in Italian using the verb dormire?",
+          "a": "noi dormiamo",
+          "tag": "First plural sleep"
+        },
+        {
+          "q": "How do you say 'you all sleep' in Italian using the verb dormire?",
+          "a": "voi dormite",
+          "tag": "Second plural sleep"
+        },
+        {
+          "q": "How do you say 'they sleep' in Italian using the verb dormire?",
+          "a": "loro dormono",
+          "tag": "Third plural sleep"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "You want to say that the children are resting in bed right now. Which form of dormire fits?",
+          "a": "dormono",
+          "tag": "Children sleeping situation"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "How do you say 'I understand' in Italian using the verb capire?",
+          "a": "io capisco",
+          "tag": "First person understand"
+        },
+        {
+          "q": "How do you say 'you understand' informally in Italian using the verb capire?",
+          "a": "tu capisci",
+          "tag": "Informal singular understand"
+        },
+        {
+          "q": "How do you say 'she understands' in Italian using the verb capire?",
+          "a": "lei capisce",
+          "tag": "Third person understand"
+        },
+        {
+          "q": "How do you say 'we understand' in Italian using the verb capire?",
+          "a": "noi capiamo",
+          "tag": "First plural understand"
+        },
+        {
+          "q": "How do you say 'you all understand' in Italian using the verb capire?",
+          "a": "voi capite",
+          "tag": "Second plural understand"
+        },
+        {
+          "q": "How do you say 'they understand' in Italian using the verb capire?",
+          "a": "loro capiscono",
+          "tag": "Third plural understand"
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why do the noi and voi forms of capire lack the -isc- suffix?",
+          "a": "The stress moves to the endings -iamo and -ite, and -isc- is only inserted when the stem syllable would otherwise carry stress.",
+          "tag": "Omission of isc"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "How do you say 'I go' in Italian using the verb andare?",
+          "a": "io vado",
+          "tag": "First person go"
+        },
+        {
+          "q": "How do you say 'you go' informally in Italian using the verb andare?",
+          "a": "tu vai",
+          "tag": "Informal singular go"
+        },
+        {
+          "q": "How do you say 'he goes' in Italian using the verb andare?",
+          "a": "lui va",
+          "tag": "Third person go"
+        },
+        {
+          "q": "How do you say 'we go' in Italian using the verb andare?",
+          "a": "noi andiamo",
+          "tag": "First plural go"
+        },
+        {
+          "q": "How do you say 'you all go' in Italian using the verb andare?",
+          "a": "voi andate",
+          "tag": "Second plural go"
+        },
+        {
+          "q": "How do you say 'they go' in Italian using the verb andare?",
+          "a": "loro vanno",
+          "tag": "Third plural go"
+        },
+        {
+          "q": "How do you say 'I make' or 'I do' in Italian using the verb fare?",
+          "a": "io faccio",
+          "tag": "First person do"
+        },
+        {
+          "q": "How do you say 'you make' or 'you do' informally in Italian using the verb fare?",
+          "a": "tu fai",
+          "tag": "Informal singular do"
+        },
+        {
+          "q": "How do you say 'she makes' or 'she does' in Italian using the verb fare?",
+          "a": "lei fa",
+          "tag": "Third person do"
+        },
+        {
+          "q": "How do you say 'we make' or 'we do' in Italian using the verb fare?",
+          "a": "noi facciamo",
+          "tag": "First plural do"
+        },
+        {
+          "q": "How do you say 'you all make' or 'you all do' in Italian using the verb fare?",
+          "a": "voi fate",
+          "tag": "Second plural do"
+        },
+        {
+          "q": "How do you say 'they make' or 'they do' in Italian using the verb fare?",
+          "a": "loro fanno",
+          "tag": "Third plural do"
+        }
+      ],
+      "extraCards": []
+    }
+  ]
+}

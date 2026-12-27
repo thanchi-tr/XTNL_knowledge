@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Practical skills",
+  "family": "BUILD",
+  "executionWhy": "Baking sourdough requires physical touch and practical timing.",
+  "execution": true,
+  "mustDo": [
+    "Mix flour, water, salt, and active starter into a cohesive dough",
+    "Perform stretch and fold techniques to build gluten structure during bulk fermentation",
+    "Shape the fermented dough into a tight loaf ready for proofing",
+    "Score the proofed loaf properly for optimal oven spring",
+    "Bake the shaped loaf using a Dutch oven with correct temperature and steam control"
+  ],
+  "assumed": [
+    "Use standard unbleached wheat flour and water",
+    "Bake using a standard home kitchen oven with a cast-iron Dutch oven",
+    "Maintain a live sourdough starter at room temperature"
+  ],
+  "finishTask": "Bake one complete loaf of sourdough bread from mixing to slicing",
+  "finishPass": {
+    "countWhat": "loaves baked",
+    "outOf": 3,
+    "needed": 2,
+    "eachWithin": "has an open crumb structure, a crisp blistered crust, and a pleasant sour aroma without a gummy center"
+  },
+  "sizeHours": 25
+}

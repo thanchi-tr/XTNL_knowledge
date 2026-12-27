@@ -1,0 +1,207 @@
+{
+  "topics": [
+    {
+      "id": "T11",
+      "itemCards": [
+        {
+          "q": "How are the X components processed in a dot product?",
+          "a": "The X coordinate of the first vector is multiplied by the X coordinate of the second vector."
+        },
+        {
+          "q": "How are the Y components processed in a dot product?",
+          "a": "The Y coordinate of the first vector is multiplied by the Y coordinate of the second vector."
+        },
+        {
+          "q": "How are the Z components processed in a dot product?",
+          "a": "The Z coordinate of the first vector is multiplied by the Z coordinate of the second vector."
+        },
+        {
+          "q": "How are the three individual coordinate products combined?",
+          "a": "The product of the X components, the product of the Y components, and the product of the Z components are added together."
+        },
+        {
+          "q": "What type of value does the final sum of the dot product produce?",
+          "a": "A single scalar numeric value representing the combined alignment of the two vectors."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When should you use the dot product method to find how much one vector points along another?",
+          "a": "Use the dot product formula because multiplying corresponding components and summing them reveals the directional alignment between two vectors."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To find the dot product of vector A (1, 2, 3) and vector B (4, 5, 6), a programmer calculates (1 times 4) plus (2 times 5) plus 6, getting 20. What is wrong?",
+          "a": "The Z component was not multiplied properly. Vector B has a Z of 6, so 3 times 6 is 18, and the correct total is 4 plus 10 plus 18 equals 32."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Calculate the dot product step by step for vector A (2, 3, 1) and vector B (4, 1, 5).",
+          "a": "First, multiply X components: 2 times 4 equals 8. Second, multiply Y: 3 times 1 equals 3. Third, multiply Z: 1 times 5 equals 5. Sum the products: 8 plus 3 plus 5 equals 16."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Calculate the dot product step by step for vector A (1, -2, 3) and vector B (2, 2, 1).",
+          "a": "First, multiply X: 1 times 2 equals 2. Second, multiply Y: -2 times 2 equals -4. Third, multiply Z: 3 times 1 equals 3. Sum the products: 2 minus 4 plus 3 equals 1."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "itemCards": [
+        {
+          "q": "What is the first step when projecting a target vector onto an axis?",
+          "a": "Calculate the dot product of the target vector and the axis vector."
+        },
+        {
+          "q": "What is done to the axis magnitude during the projection process?",
+          "a": "The length of the axis vector is squared to prepare for division."
+        },
+        {
+          "q": "How is the final projected vector scaled?",
+          "a": "The scalar result of the dot product divided by the squared magnitude is multiplied across the axis vector."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When do you need to find vector projection along a specific axis?",
+          "a": "Use the vector projection method because it isolates the portion of a target vector running parallel to a given axis."
+        },
+        {
+          "kind": "TRAP",
+          "q": "When projecting target (3, 4, 0) onto axis (1, 0, 0), the dot product is 3 and the axis magnitude squared is 1, but the programmer scales the axis by 1 over 3. What is wrong?",
+          "a": "The scalar multiplier must be dot product divided by squared magnitude, which is 3 over 1, not 1 over 3. The correct projection vector is (3, 0, 0)."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Project target vector (2, 4, 0) onto the unit axis vector (1, 0, 0) step by step.",
+          "a": "First, dot product of (2, 4, 0) and (1, 0, 0) is 2. Second, square axis magnitude: 1 squared is 1. Third, divide dot product by squared magnitude: 2 divided by 1 is 2. Scale axis: 2 times (1, 0, 0) equals (2, 0, 0)."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Project target vector (3, 3, 0) onto axis vector (1, 1, 0) step by step.",
+          "a": "First, dot product is 3 times 1 plus 3 times 1 equals 6. Second, axis magnitude squared is 1 squared plus 1 squared equals 2. Third, scale factor is 6 divided by 2 equals 3. Result is 3 times (1, 1, 0) equals (3, 3, 0)."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "itemCards": [
+        {
+          "q": "What vectors must be provided before calculating the angle between them?",
+          "a": "Two vectors that have both been normalized to unit length."
+        },
+        {
+          "q": "What mathematical function is applied to the dot product of normalized vectors?",
+          "a": "The inverse cosine function is used to extract the angle from the dot product."
+        },
+        {
+          "q": "How is the angle measurement converted for human readability?",
+          "a": "The angle in radians is multiplied by 180 and divided by pi to convert into degrees."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When should you use the angle between vectors method to check rotation?",
+          "a": "Use the angle between vectors method because normalizing vectors and applying inverse cosine accurately measures the separation angle in degrees."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To find the angle between two normalized vectors with a dot product of 0.5, a programmer takes the inverse cosine, getting 1.047 radians, and multiplies by pi over 180. What is wrong?",
+          "a": "The programmer multiplied by the radians-to-degrees conversion factor upside down. To convert radians to degrees, multiply by 180 and divide by pi, yielding 60 degrees."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Find the angle between two identical normalized vectors step by step.",
+          "a": "First, dot product of normalized vectors (1, 0, 0) and (1, 0, 0) is 1. Second, inverse cosine of 1 is 0 radians. Third, convert to degrees by multiplying 0 by 180 over pi, resulting in 0 degrees."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Find the angle between perpendicular normalized vectors step by step.",
+          "a": "First, dot product of (1, 0, 0) and (0, 1, 0) is 0. Second, inverse cosine of 0 is 1.5708 radians. Third, convert by multiplying by 180 and dividing by pi, resulting in 90 degrees."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "itemCards": [
+        {
+          "q": "What value is checked against a tolerance limit to test parallel alignment?",
+          "a": "A small numerical epsilon threshold used to account for floating-point inaccuracies."
+        },
+        {
+          "q": "What property of the dot product indicates whether vectors face the same way?",
+          "a": "The arithmetic sign of the dot product, distinguishing between positive and negative results."
+        },
+        {
+          "q": "What final conclusion is made during a parallel alignment check?",
+          "a": "A boolean decision stating whether the vectors are collinear based on the threshold and sign."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When should you use the parallel alignment check method?",
+          "a": "Use the parallel alignment check method because comparing dot product signs and thresholds determines if two vectors point in the same direction."
+        },
+        {
+          "kind": "TRAP",
+          "q": "Testing two opposite vectors with a dot product of -1 against a threshold of 0.001, a programmer concludes they are parallel in the same direction because the absolute value is near 1. What is wrong?",
+          "a": "The sign check failed. While the magnitude is 1, the negative sign indicates they point in opposite directions, so they are not parallel in the same direction."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Check parallel alignment for two vectors with a dot product of 0.999 and a threshold of 0.001 step by step.",
+          "a": "First, verify threshold: 0.999 is close to 1. Second, check sign: the dot product is positive. Third, make decision: conclude the vectors are parallel and facing the same direction."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Check parallel alignment for two vectors with a dot product of -0.999 and a threshold of 0.001 step by step.",
+          "a": "First, verify threshold: absolute value is 0.999. Second, check sign: the dot product is negative. Third, make decision: conclude the vectors are parallel but facing opposite directions."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "itemCards": [
+        {
+          "q": "What vector represents the center axis of a character's view?",
+          "a": "A normalized forward vector indicating the direction the character is facing."
+        },
+        {
+          "q": "How is the enemy position converted for a field of view check?",
+          "a": "The vector from the character to the enemy is normalized into a unit direction vector."
+        },
+        {
+          "q": "What value is compared against the dot product to test the field of view?",
+          "a": "The precalculated cosine of half the field of view angle."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When should you use the field of view test method?",
+          "a": "Use the field of view test method because comparing normalized forward and target vectors against a cosine threshold efficiently checks if an enemy is inside a cone."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To test if an enemy is in a 90-degree field of view, a programmer uses a forward vector of (0, 0, 1), normalizes the enemy vector to (0, 0, 1), gets a dot product of 1, and compares it to 90 degrees. What is wrong?",
+          "a": "The dot product is a scalar cosine value, not an angle in degrees. The programmer must compare the dot product of 1 against the cosine of half the field of view, which is the cosine of 45 degrees."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Determine if an enemy at relative position (0, 0, 5) is in a forward (0, 0, 1) view cone with a threshold cosine of 0.707 step by step.",
+          "a": "First, forward vector is (0, 0, 1). Second, normalize enemy vector to get (0, 0, 1). Third, dot product is 1, which is greater than 0.707, so the enemy is inside the cone."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Determine if an enemy at relative position (5, 0, 0) is in a forward (0, 0, 1) view cone with a threshold cosine of 0.707 step by step.",
+          "a": "First, forward vector is (0, 0, 1). Second, normalize enemy vector to get (1, 0, 0). Third, dot product is 0, which is less than 0.707, so the enemy is outside the cone."
+        }
+      ]
+    }
+  ]
+}

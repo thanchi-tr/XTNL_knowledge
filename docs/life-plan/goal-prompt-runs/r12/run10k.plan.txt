@@ -1,0 +1,97 @@
+GOAL run 10 km without stopping
+LEVEL I can jog for five minutes
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Sport and games",
+ "family": "PERFORM",
+ "execution": true,
+ "executionWhy": "Physical endurance and pacing require bodily conditioning, not mere knowledge.",
+ "mustDo": [
+  "Warm up dynamically and set an easy aerobic target pace",
+  "Run continuously using a conversational breathing rhythm",
+  "Pace the effort to maintain consistent kilometre split times",
+  "Hydrate and manage exertion across a multi-week progressive training volume",
+  "Cool down and stretch key lower-body muscle groups"
+ ],
+ "assumed": [
+  "Running on flat outdoor pavement or track",
+  "No current musculoskeletal injuries preventing impact exercise",
+  "Training frequency of three to four sessions per week",
+  "No specific target finish time beyond continuous running"
+ ],
+ "finishTask": "Run a continuous 10-kilometre course outdoors without taking any walking breaks or stopping.",
+ "finishPass": "10 of 10 Consecutive single kilometres run without stopping; Continuous running forward motion with zero walking or pause",
+ "sizeHours": 45
+}
+TIME {"weeks":12,"verdict":"FITS","hoursNeeded":null}
+STAGES (1)
+S1 [45 h] run 10 km without stopping | uses none
+
+OUTLINE of stage 1's topics: Running Footwear and Gear / Pre-Run Nutrition and Hydration / Dynamic Warm-Up Drills / Running Posture and Arm Mechanics / Cadence and Footstrike / Aerobic Energy Systems / Rhythmic Breathing / Rate of Perceived Exertion / Split Time Pacing / Progressive Overload and Volume / Fatigue Coping Strategies / Post-Run Static Stretching / Injury Warning Signs
+
+STAGE 1 budget {"milestones":3,"hours":15,"practice":9,"topics":5,"methods":2} skipped 
+
+M1 [15 h, 37 cards] Establish running biomechanics and complete dynamic movement preparation | builds on nothing
+  T1 Running Footwear and Gear (SET, 1 h, 3 cards): Running shoe fit assessment = Leave one thumb width of space between longest toe and shoe tip. / Apparel moisture regulation = Wear technical polyester fabrics instead of water-absorbing cotton textiles. / Chafing prevention = Apply anti-friction petroleum jelly or stick balm along skin contact seams. | needs none
+  T2 Pre-Run Nutrition and Hydration (METHOD, 1.5 h, 8 cards): Pre-run hydration timing = Drink 500 millilitres of plain water two hours prior to running. / Digestible carbohydrate selection = Ingest 30 grams of low-fiber simple carbohydrates one hour before running. / Gastric emptying rate = Fluid volumes between 200 and 400 millilitres clear the stomach rapidly. / Sloshing stomach fault = Excessive fluid intake right before departure produces audible abdominal sloshing. | needs none
+  T3 Dynamic Warm-Up Drills (METHOD, 1.5 h, 9 cards): Leg swings = Perform 10 forward and backward pendulum swings per leg across full range. / Walking lunges = Step forward 10 times per leg lowering back knee towards the ground. / High knees = Drive knees alternately to hip height for 30 seconds while moving forward. / Ankle mobility drills = Rotate each ankle through 10 full outer and inner circles before impact. / Overextended lumbar spine = Arched lower back during lunges reveals weak core bracing during warm-up. | needs none
+  T4 Running Posture and Arm Mechanics (METHOD, 1 h, 8 cards): Upright torso alignment = Maintain a slight whole-body lean forward starting from ankles without bending waist. / Arm swing mechanics = Swing elbows backward bent at 90 degrees without hands crossing torso midline. / Shoulder tension release = Drop shoulders downward away from earlobes on every tenth breath cycle. / Excessive torso rotation = Arm cross swings past center line cause trunk rotation and energy waste. | needs none
+  T5 Cadence and Footstrike (METHOD, 1 h, 9 cards): Run-walk interval transitions = Transition between run intervals and walk recoveries smoothly without abrupt stopping. / Step cadence adjustment = Maintain a stepping rate between 170 and 180 total steps per minute. / Midfoot strike pattern = Land with center of foot directly below hips rather than outstretched heel. / Stride length regulation = Shorten ground contact forward reach to eliminate braking forces upon contact. / Overstriding heel strike = Straight forward knee at impact confirms overstriding heel impact braking fault. | needs T4 Upright torso alignment
+  PRACTICE 9 h: Perform the dynamic warm-up drills, then complete 3 sets of 4 minutes running and 1 minute walking on flat pavement at 170 to 180 steps per minute cadence, across 3 sessions per week with at least one rest day between runs. Increase total running time by no more than 10 percent weekly. CHECK: Count arm swings against a 60-second timer to confirm cadence stays at 170 to 180 steps per minute, verify that thumbs do not cross the torso midline, and ensure knees feel zero sharp joint pain.
+  TEST: Execute the full dynamic warm-up sequence and run 2 continuous single kilometres outdoors at midfoot landing without pausing. PASS: 2 of 2 Consecutive single kilometres run continuously; Continuous running with no walking stops and cadence between 170 and 180 steps per minute
+
+M2 [15 h, 30 cards] Regulate aerobic pacing across progressive multi-kilometre continuous training | builds on T5 Cadence and Footstrike
+  T6 Aerobic Energy Systems (TERM, 1 h, 4 cards): Aerobic threshold pace setting = Effort level where fuel derives predominantly from cellular oxidation of fats. / Conversational talk test = Ability to recite full unbroken sentences out loud without gasping for breath. / Blood lactate accumulation mark = Exceeding aerobic threshold increases blood lactate above 2.0 millimoles per litre. | needs none
+  T7 Rhythmic Breathing (METHOD, 1.5 h, 7 cards): Rhythmic breathing ratios = Inhale for three footstrikes and exhale for two footstrikes across stride cycle. / Belly breathing = Expand abdomen on inhalation while keeping upper ribcage and chest relaxed. / Shallow chest breathing fault = Elevated rapid chest expansion signifies hyperventilation and poor oxygen exchange. | needs T6 Conversational talk test; T5 Run-walk interval transitions
+  T8 Rate of Perceived Exertion (METHOD, 1.5 h, 7 cards): Perceived exertion monitoring = Maintain running effort strictly at 4 to 5 on 10-point Borg scale. / Heart rate drift marker = Gradual heart rate increase beyond 10 beats over steady pace indicates strain. / Anaerobic overshoot symptom = Rating of perceived exertion rising to 7 indicates premature anaerobic glycogen burning. | needs T6 Aerobic threshold pace setting
+  T9 Split Time Pacing (METHOD, 1 h, 9 cards): Target split pace calculation = Target split equals planned total run completion time divided by course distance. / Route distance measurement = Map out precise one-kilometre milestones prior to departure via satellite mapping tool. / Kilometre split tracking = Record split time elapsed at each kilometre marker using a stopwatch. / Pacing adjustment = Pacing adjustment requires shortening stride length or push-off force rather than altering optimal cadence. / Positive split deceleration = Running successive kilometres more than 30 seconds slower reveals excessive early speed. | needs T5 Run-walk interval transitions; T8 Perceived exertion monitoring
+  T10 Progressive Overload and Volume (SET, 1 h, 3 cards): Ten percent volume rule = Total weekly running distance must not increase by more than 10 percent. / Easy run weekly proportion = At least 80 percent of weekly running volume occurs at conversational pace. / Recovery week reduction = Reduce total weekly volume by 25 percent every fourth consecutive training week. | needs T6 Conversational talk test; T9 Target split pace calculation
+  PRACTICE 9 h: Run 3 sessions per week with at least one rest day between sessions: two 4-kilometre runs and one long run starting at 5 kilometres, increasing the long run distance by 500 metres each week up to 6 kilometres, verifying conversational pace and tracking each kilometre split. CHECK: Recite two complete spoken sentences out loud at every kilometre mark without gasping, and verify on stopwatch that each kilometre split stays within 15 seconds of the target pace.
+  TEST: Run 6 continuous single kilometres outdoors along a measured course without taking any walking breaks or stopping. PASS: 6 of 6 Consecutive single kilometres run continuously; Kilometre completed continuously with split time within 15 seconds of baseline and conversational talk test passed
+
+M3 [15 h, 22 cards] Run a continuous 10-kilometre course outdoors without taking breaks | builds on T4 Running Posture and Arm Mechanics, T5 Cadence and Footstrike, T7 Rhythmic Breathing, T9 Split Time Pacing, T8 Rate of Perceived Exertion
+  T11 Fatigue Coping Strategies (METHOD, 2.5 h, 10 cards): Posture reset under fatigue = Roll shoulders back and engage abdominal brace when hip drop occurs. / Mental compartmentalization = Focus attention entirely on reaching next individual kilometre marker post. / Aerobic effort endurance = Sustain rhythmic breathing cycle through uncomfortable leg heaviness without stopping. / Cadence maintenance = Keep foot turnover at 170 steps per minute despite fatigue-induced stride shortening. / Continual forward momentum = Maintain non-zero running flight phase continuously without converting into walking gait. / Collapsing hip drop fault = Lateral pelvis tilting during late kilometres indicates gluteal fatigue requiring posture reset. | needs T4 Shoulder tension release; T5 Run-walk interval transitions; T7 Rhythmic breathing ratios; T9 Route distance measurement
+  T12 Post-Run Static Stretching (METHOD, 2 h, 9 cards): Active deceleration walking = Walk slowly for 3 to 5 minutes immediately after running cessation. / Quadriceps static stretch = Hold heel to buttock with pelvis tucked forward for 30 seconds. / Hamstring static stretch = Extend leg forward on heel and hinge torso for 30 seconds. / Calf static stretch = Press rear straight heel flat to ground against wall for 30 seconds. / Ballistic bouncing error = Jerky bouncing during static holds triggers muscle spindle contractions and strain. | needs none
+  T13 Injury Warning Signs (SET, 1.5 h, 3 cards): Localized sharp pain threshold = Sharp pain rating 3 or higher on 10-point scale demands immediate cessation. / Asymmetrical gait limping marker = Altering foot landing mechanics to protect painful side requires terminating running immediately. / Persistent localized joint effusion = Visible swelling around knee or ankle joint mandates stopping running until resolved. | needs T5 Step cadence adjustment; T8 Perceived exertion monitoring
+  PRACTICE 9 h: Run 3 outdoor sessions per week with at least one rest day between runs: session one is 6 km easy, session two is 7 km easy, session three is a progressive long run moving from 8 km to 9 km and finally 10 km over consecutive weeks, applying posture resets whenever fatigue appears and finishing each with the post-run cool down sequence. CHECK: Verify on sports watch that forward running motion never drops to zero or walking speed, that no sharp pain exceeds rating 2, and that all post-run stretches are held statically for 30 seconds.
+  TEST: Run a continuous 10-kilometre course outdoors without taking any walking breaks or stopping. PASS: 10 of 10 Consecutive single kilometres run continuously; Continuous running forward motion with zero walking or pause
+
+CARD SPREAD 1.68
+
+CARDS for M2 (30 of 30 planned)
+  1. T6 FACT [Aerobic threshold pace setting] Q: What fuel source supplies the majority of energy when running at or below the aerobic threshold? A: Cellular oxidation of stored fats supplies the majority of energy.
+  2. T6 FACT [Conversational talk test] Q: What verbal benchmark confirms that a running pace remains strictly within the aerobic zone? A: Speaking full, unbroken sentences out loud without gasping for air.
+  3. T6 FACT [Blood lactate accumulation mark] Q: What blood lactate concentration signifies crossing above the aerobic threshold? A: A concentration rising above 2.0 millimoles per litre.
+  4. T6 WHY Q: Why does keeping blood lactate under 2.0 mmol/L allow someone to run continuously for an hour? A: Fat oxidation spares limited glycogen stores and prevents metabolic byproducts from forcing premature muscle fatigue.
+  5. T7 FACT [Rhythmic breathing ratios] Q: Across how many footstrikes should an inhalation and exhalation cycle be distributed for stable pacing? A: Inhale across three footstrikes and exhale across two footstrikes.
+  6. T7 FACT [Belly breathing] Q: How should the torso move during proper belly breathing while running? A: The abdomen expands on inhalation while the upper ribcage and chest remain relaxed.
+  7. T7 FACT [Shallow chest breathing fault] Q: What physical motion indicates shallow chest breathing while running? A: Rapid, elevated expansion of the upper chest, indicating hyperventilation and poor gas exchange.
+  8. T7 WHEN Q: Your shoulders feel tense, your chest is heaving, and side stitches start after two continuous kilometres. What action should you take? A: Switch to an odd-count belly breathing pattern, expanding the abdomen over three steps and emptying over two to relieve diaphragm tension.
+  9. T7 TRAP Q: A runner notices their breathing is labored and tries to fix it by rapidly pumping their upper chest on every footstrike. What is wrong, and what is the correction? A: Rapid upper-chest movement causes shallow hyperventilation and elevated tension. The runner must relax the upper chest and push the abdomen outward during a slower, three-step inhalation.
+  10. T7 WORKED Q: You step right, left, right, left, right. How do you map a 3:2 breathing cycle onto these five footstrikes? A: Inhale continuously across the first three footstrikes (right, left, right). Then exhale completely across the next two footstrikes (left, right). The cycle then alternates sides on the following step.
+  11. T7 WORKED Q: Midway through kilometre four, you feel breathless. How do you shift from a rapid 2:2 chest breath into a functional recovery pattern? A: Slow the breathing rate down across five steps: inhale deeply by extending the belly for three consecutive footstrikes, then exhale fully for two footstrikes.
+  12. T8 FACT [Perceived exertion monitoring] Q: What numerical range on a 10-point Borg scale corresponds to an easy, sustainable aerobic run? A: A rating of 4 to 5.
+  13. T8 FACT [Heart rate drift marker] Q: How large a gradual rise in heart rate at a steady pace indicates cardiovascular drift? A: An increase exceeding 10 beats per minute over baseline steady pace.
+  14. T8 FACT [Anaerobic overshoot symptom] Q: What metabolic shift is happening if a runner's Borg scale rating climbs to 7 during a continuous distance run? A: Premature anaerobic glycogen burning due to exceeding the aerobic threshold.
+  15. T8 WHEN Q: You run at an unvarying pace, but your baseline heart rate climbs from 145 to 158 bpm and breathing feels labored. What action should you take? A: Slow down immediately because a drift of over 10 beats per minute signals excessive cardiovascular strain.
+  16. T8 TRAP Q: A runner on an easy distance day aims for a Borg rating of 4, but feels strong at kilometre 3, pushes to a rating of 7, and decides to maintain it. What is wrong, and what is the correction? A: Rating 7 shifts metabolism into premature anaerobic glycogen burning, causing early exhaustion. The runner must reduce effort back to Borg 4 to 5 immediately.
+  17. T8 WORKED Q: Your initial steady heart rate at kilometre one is 142 bpm. At kilometre four, it reads 155 bpm at the same pace. Assess your exertion and state the required action. A: 155 minus 142 is 13 beats per minute. Because 13 exceeds the 10 bpm drift threshold, reduce running effort to bring exertion back within safe aerobic limits.
+  18. T8 WORKED Q: At kilometre five of a long run, you assess your effort on the 10-point scale: you can only speak two words at a time and rate effort as 7. What is your assessment and immediate action? A: Rating 7 indicates an anaerobic overshoot. Immediately reduce running speed until sentences can be spoken and the perceived exertion drops to between 4 and 5.
+  19. T9 FACT [Target split pace calculation] Q: How is a target split pace calculated from total planned time and distance? A: Divide planned total run time by total course distance.
+  20. T9 FACT [Route distance measurement] Q: How should course distance intervals be verified before running outdoors without a calibrated track? A: Map out precise one-kilometre milestones prior to departure using a satellite mapping tool.
+  21. T9 FACT [Kilometre split tracking] Q: What tool and metric track pacing consistency at every measured kilometre marker? A: A stopwatch recording elapsed split time.
+  22. T9 FACT [Pacing adjustment] Q: When adjusting pace during a run, what mechanical element should be altered instead of cadence? A: Shorten or lengthen stride length and push-off force.
+  23. T9 FACT [Positive split deceleration] Q: How much deceleration between consecutive kilometres indicates an excessively fast start? A: Slowing down by more than 30 seconds on successive kilometres.
+  24. T9 WHEN Q: You hit kilometre two 25 seconds faster than planned and notice your breathing rate spiking. What physical adjustment should you make? A: Reduce push-off force and shorten stride length while maintaining footstrike cadence to bring split times back to target.
+  25. T9 TRAP Q: To slow down after running a kilometre 20 seconds too fast, a runner deliberately cuts cadence from 170 steps per minute down to 145. What is wrong, and what is the correction? A: Dropping cadence causes overstriding and heavy joint impact. The runner must maintain their normal cadence and reduce speed by shortening stride length and push-off force.
+  26. T9 WORKED Q: You plan to run a 6 km course in 42 minutes flat. What is your required target kilometre split time? A: Divide total time by distance: 42 minutes divided by 6 kilometres equals 7 minutes per kilometre. The target split is 7:00 per kilometre.
+  27. T9 WORKED Q: Your split for kilometre 1 is 6:10. Your split for kilometre 2 is 6:45. Diagnose the pacing error and state the adjustment. A: 6:45 minus 6:10 is a 35-second deceleration. Because deceleration exceeds 30 seconds, early pace was too fast; immediately shorten stride to settle into an even, sustainable pace.
+  28. T10 FACT [Ten percent volume rule] Q: What is the maximum permissible percentage increase for total running distance from one week to the next? A: Ten percent.
+  29. T10 FACT [Easy run weekly proportion] Q: What minimum percentage of total weekly running distance must be completed at a conversational pace? A: Eighty percent.
+  30. T10 FACT [Recovery week reduction] Q: By what percentage should total weekly mileage be reduced during a scheduled recovery week? A: Twenty-five percent.
+
+WHAT CODE CHANGED
+links: Cadence and Footstrike: "Run-walk interval transitions" is used and was taught nowhere, so this topic now teaches it first.
+links: Split Time Pacing: "Target split pace calculation" is used and was taught nowhere, so this topic now teaches it first.
+links: Split Time Pacing, Pacing adjustment: "Slow stride cadence if elapsed split is 15 seconds faster than target." was corrected to "Pacing adjustment requires shortening stride length or push-off force rather than altering optimal cadence.".

@@ -1,0 +1,36 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+>>>
+<<<
+Milestone 1: Select songs and master open chords and strumming
+T1 Song selection: (1) Folk songs (2) Pop songs
+T2 Guitar anatomy: (1) Headstock (2) Fretboard (3) Soundhole
+T3 Open chords: (1) E minor (2) A minor (3) D major
+T4 Strumming patterns: (1) Downstroke motion (2) Upstroke motion (3) Rhythmic flow (4) Stiff wrist
+T5 Metronome usage: (1) Tempo setting (2) Click alignment (3) Drifting tempo
+Practice: Practice strumming open chords along with a metronome for ten minutes daily using self-generated downstrokes
+Test: Perform open chords using strumming patterns for the first three selected songs
+Milestone 2: Execute smooth chord transitions and memorize vocal parts
+T6 Chord transitions: (1) Finger pivoting (2) Air changing (3) Delayed landing
+T7 Lyric memorization: (1) Verse lines (2) Chorus hooks
+T8 Vocal pitch accuracy: (1) Note matching (2) Interval stepping (3) Sharp intonation
+T9 Breath support: (1) Diaphragmatic expansion (2) Controlled exhaling (3) Chest tension
+T10 Guitar accompaniment: (1) Dynamic control (2) Bass emphasis (3) Overpowering chords
+Practice: Practice transitioning between chord pairs while singing memorized lyrics using proper breath support for ten minutes daily
+Test: Perform chord transitions and sing memorized lyrics for the next four songs in the set
+Milestone 3: Coordinate simultaneous performance and execute live set
+T11 Vocal performance: (1) Phrasing delivery (2) Tone rounding (3) Nasality
+T12 Simultaneous performance: (1) Limb independence (2) Pulse locking (3) Rhythm collapse
+T13 Live performance execution: (1) Set pacing (2) Stage composure (3) Rushing tempo
+Practice: Perform the final three songs while coordinating guitar playing and singing simultaneously using self-directed pacing
+Test: Perform the full set of ten songs while playing and singing live for an audience
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a piece of knowledge with a short name (Present tense of avere, Cosine of an angle), never equipment, material or the task itself, and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.

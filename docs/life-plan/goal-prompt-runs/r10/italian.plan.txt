@@ -1,0 +1,123 @@
+GOAL hold an everyday conversation in Italian
+LEVEL beginner
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Languages",
+ "family": "LANGUAGE",
+ "execution": true,
+ "executionWhy": "Spoken interaction requires real-time response and pronunciation practice.",
+ "mustDo": [
+  "Build a vocabulary of common everyday terms",
+  "Form sentences using present and past tenses",
+  "Listen to spoken Italian at normal conversational speed",
+  "Sustain dialogue on familiar personal topics"
+ ],
+ "assumed": [
+  "Standard European Italian dialect",
+  "Everyday informal and polite registers"
+ ],
+ "finishTask": "Sustain a ten-minute unscripted conversation in Italian about daily life, hobbies, and past events.",
+ "finishPass": "16 of 20 spoken exchanges; responds relevantly and intelligibly within five seconds",
+ "sizeHours": 300
+}
+TIME {"weeks":60,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (4)
+S1 [75 h] Build a robust vocabulary of common everyday terms for daily situations | uses none | teaches Italian phonology, Basic morphological structures, High-frequency noun roots, Common verb conjugations, Everyday adjectives and adverbs
+S2 [75 h] Construct grammatically correct sentences using present and past verb tenses | uses S1 Common everyday terms to build complex sentence structures | teaches Elementary syntax rules, Present indicative tense, Passato prossimo formation, Imperfect past tense, Auxiliary verb selection
+S3 [75 h] Comprehend spoken Italian delivered at normal conversational speed in various contexts | uses S1 Core vocabulary for auditory recognition; S2 Grammar structures for predictive listening | teaches Connected speech processes, Conversational phonetics, Acoustic discrimination of words, Auditory context parsing, Spoken rhythm and intonation
+S4 [75 h] Sustain unscripted dialogue on familiar personal topics and daily life events | uses S2 Past and present tenses for personal recounts; S3 Listening skills for real-time dialogue maintenance | teaches Personal narrative structures, Discourse management strategies, Conversational repair tactics, Hobby and leisure vocabulary, Daily routine articulation
+
+OUTLINE of stage 1's topics: Italian vowel sounds / Consonant pronunciation rules / Syllable stress patterns / Food noun roots / Clothing noun roots / Household object roots / Gender inflection rules / Singular noun endings / Plural noun endings / Regular verb roots / Common irregular verbs / Auxiliary verb conjugations / Descriptive adjectives / Color adjectives / Emotional state adjectives / Adverbs of time / Adverbs of place / Frequency adverbs / Transportation vocabulary / Shopping terms / Formal greetings / Informal greetings / Polite request formulas
+
+STAGE 1 budget {"milestones":5,"hours":15,"practice":4.5,"topics":5,"methods":2} skipped 
+
+M1 [15 h, 39 cards] Pronounce basic sounds and name simple physical objects | builds on nothing
+  T1 Italian vowel sounds (TERM, 2 h, 6 cards): a = Open central unrounded vowel pronounced like father. / e = Mid-front unrounded vowel pronounced like bed. / i = Close front unrounded vowel pronounced like machine. / o = Mid-back rounded vowel pronounced like core. / u = Close back rounded vowel pronounced like flute. | needs none
+  T2 Consonant pronunciation rules (METHOD, 2.5 h, 8 cards): c before e or i = Pronounced as ch in cheese in standard speech. / g before e or i = Pronounced as j in jam in standard speech. / sc before e or i = Pronounced as sh in shoe in standard speech. / gl before i = Pronounced as lli in million in standard speech. | needs none
+  T3 Syllable stress patterns (METHOD, 2.5 h, 8 cards): Penult stress rule = Stress falls on the second to last syllable mostly. / Antepenult stress = Stress falls on the third to last syllable occasionally. / Final syllable stress = Stress falls on the last syllable when marked with accent. / Diphthong stress = Stress shifts to the strong vowel in vowel clusters. | needs none
+  T4 Food noun roots (SET, 2 h, 8 cards): mela = Meaning apple, used for common red or green fruit. / pane = Meaning bread, used for baked wheat staple food. / latte = Meaning milk, used for white dairy beverage. / acqua = Meaning water, used for clear drinkable liquid. / pasta = Meaning pasta, used for wheat dough dishes. / carne = Meaning meat, used for animal protein food. / pesce = Meaning fish, used for aquatic seafood dishes. / riso = Meaning rice, used for grain food dishes. | needs none
+  T5 Clothing noun roots (SET, 1.5 h, 9 cards): Audio recording device = Electronic tool required to record and review spoken pronunciation. / scarpa = Meaning shoe, used for footwear worn on feet. / camicia = Meaning shirt, used for buttoned upper body garment. / pantaloni = Meaning pants, used for lower body leg garments. / giacca = Meaning jacket, used for outer warm upper garment. / cappello = Meaning hat, used for head covering wear. / calzini = Meaning socks, used for foot covering under shoes. / cintura = Meaning belt, used for waist tightening strap. / abito = Meaning dress or suit, used for full body wear. | needs none
+  PRACTICE 4.5 h: Speak aloud and record yourself pronouncing vowel sounds, consonant rules, and naming food and clothing items twenty times using self-made flashcards. CHECK: Verify correct vowel purity and consonant sound matching native phonetic standards without external keys.
+  TEST: Pronounce and identify a series of Italian phonemes, food nouns, and clothing items aloud. PASS: 18 of 20 items pronounced and named; correct phoneme articulation and accurate vocabulary identification without hesitation
+
+M2 [15 h, 31 cards] Apply gender rules and build basic household vocabulary | builds on T3 Syllable stress patterns, T4 Food noun roots, T1 Italian vowel sounds
+  T6 Household object roots (SET, 2 h, 8 cards): tavolo = Meaning table, used for surface for eating or working. / sedia = Meaning chair, used for single person seating furniture. / porta = Meaning door, used for room entrance and exit barrier. / finestra = Meaning window, used for wall opening for light and air. / letto = Meaning bed, used for sleeping furniture in bedrooms. / lampada = Meaning lamp, used for artificial light source appliance. / chiave = Meaning key, used for locking and unlocking doors. / specchio = Meaning mirror, used for reflecting visual images. | needs T3 Penult stress rule
+  T7 Gender inflection rules (TERM, 2 h, 5 cards): Masculine o ending = Nouns ending in o are typically masculine gender. / Feminine a ending = Nouns ending in a are typically feminine gender. / Neuter e ending masculine = Nouns ending in e can be masculine or feminine. / Consonant borrowing = Foreign nouns ending in consonants are usually masculine. | needs T4 mela
+  T8 Singular noun endings (TERM, 1.5 h, 4 cards): Singular masculine o = Standard singular ending for masculine nouns. / Singular feminine a = Standard singular ending for feminine nouns. / Singular neutral e = Standard singular ending for mixed gender nouns. | needs T7 Masculine o ending
+  T9 Plural noun endings (METHOD, 2.5 h, 7 cards): o to i shift = Transform masculine singular o nouns into plural i. / a to e shift = Transform feminine singular a nouns into plural e. / e to i shift = Transform singular e nouns into plural i. | needs T8 Singular masculine o
+  T10 Regular verb roots (METHOD, 2.5 h, 7 cards): are conjugation pattern = Conjugate first group regular verbs using base endings. / ere conjugation pattern = Conjugate second group regular verbs using base endings. / ire conjugation pattern = Conjugate third group regular verbs using base endings. | needs T1 a
+  PRACTICE 4.5 h: Speak aloud and record yourself inflecting household nouns for gender and pluralization and conjugating regular verbs fifteen times. CHECK: Confirm correct ending transformations and verb matches using self-created rules.
+  TEST: Transform household object nouns between singular and plural and conjugate regular verbs aloud. PASS: 18 of 20 noun shifts and verb forms; correct grammatical ending transformation and proper verb conjugation without written prompts
+
+M3 [15 h, 39 cards] Conjugate irregular verbs and describe people and states | builds on T10 Regular verb roots, T7 Gender inflection rules
+  T11 Common irregular verbs (SET, 1.5 h, 8 cards): essere = Meaning to be, used for identity and states. / avere = Meaning to have, used for possession and age. / andare = Meaning to go, used for movement toward places. / venire = Meaning to come, used for movement toward speaker. / fare = Meaning to do or make, used for actions. / dire = Meaning to say or tell, used for speech. / potere = Meaning to be able to, used for ability. / volere = Meaning to want, used for desires. | needs T10 are conjugation pattern
+  T12 Auxiliary verb conjugations (METHOD, 2.5 h, 7 cards): avere auxiliary usage = Deploy avere for transitive action verb compound structures. / essere auxiliary usage = Deploy essere for movement and reflexive compound structures. / auxiliary agreement rule = Match past participle gender and number with essere auxiliary. | needs T11 essere
+  T13 Descriptive adjectives (SET, 1.5 h, 8 cards): grande = Meaning big, used for large physical size. / piccolo = Meaning small, used for tiny physical size. / bello = Meaning beautiful, used for attractive appearance. / brutto = Meaning ugly, used for unattractive appearance. / buono = Meaning good, used for positive quality. / cattivo = Meaning bad, used for negative quality. / nuovo = Meaning new, used for recent items. / vecchio = Meaning old, used for aged items. | needs T7 Masculine o ending
+  T14 Color adjectives (METHOD, 2.5 h, 8 cards): rosso agreement rule = Inflect red adjective ending to match noun gender. / bianco agreement rule = Inflect white adjective ending to match noun pluralization. / nero agreement rule = Inflect black adjective ending for standard noun pairs. / blu invariable rule = Keep foreign origin color adjectives invariable across nouns. | needs T13 grande
+  T15 Emotional state adjectives (METHOD, 2.5 h, 8 cards): felice agreement pattern = Match e-ending emotion adjectives for singular subjects. / triste agreement pattern = Match sad emotion adjective forms with plural subjects. / stanco agreement pattern = Inflect tired adjective endings for masculine and feminine. / arrabbiato agreement pattern = Inflect angry adjective endings for gender and number. | needs T13 grande
+  PRACTICE 4.5 h: Speak aloud and record yourself conjugating irregular and auxiliary verbs and matching adjectives to nouns fifteen times. CHECK: Check correct irregular verb forms and adjective agreement rules using self-made notes.
+  TEST: Conjugate irregular and auxiliary verbs and apply descriptive, color, and emotional adjectives aloud. PASS: 18 of 20 verb forms and adjective agreements; correct irregular conjugation and precise adjective agreement with modified nouns
+
+M4 [15 h, 40 cards] Navigate transportation and shopping using adverbs and vocabulary | builds on T11 Common irregular verbs
+  T16 Adverbs of time (SET, 2 h, 8 cards): oggi = Meaning today, used for the current day. / ieri = Meaning yesterday, used for the past day. / domani = Meaning tomorrow, used for the future day. / adesso = Meaning now, used for the present moment. / sempre = Meaning always, used for continuous time. / mai = Meaning never, used for zero frequency. / presto = Meaning early or soon, used for near future. / tardi = Meaning late, used for delayed timing. | needs none
+  T17 Adverbs of place (SET, 2 h, 8 cards): qui = Meaning here, used for location near speaker. / lì = Meaning there, used for location away from speaker. / vicino = Meaning nearby, used for short distance. / lontano = Meaning far, used for long distance. / sopra = Meaning above, used for upper vertical position. / sotto = Meaning under, used for lower vertical position. / dentro = Meaning inside, used for internal containment. / fuori = Meaning outside, used for external position. | needs none
+  T18 Frequency adverbs (METHOD, 2.5 h, 8 cards): Placement before verb = Position frequency adverbs right before conjugated main verbs. / Placement after essere = Position frequency adverbs after conjugated forms of essere. / Spesso usage pattern = Deploy spesso to indicate habitual frequent actions. / Raramente usage pattern = Deploy raramente to indicate infrequent action frequency. | needs T11 essere
+  T19 Transportation vocabulary (SET, 1.5 h, 8 cards): treno = Meaning train, used for rail transport vehicles. / autobus = Meaning bus, used for urban road transit. / macchina = Meaning car, used for personal road vehicles. / stazione = Meaning station, used for transit terminals. / biglietto = Meaning ticket, used for travel fare proof. / aeroporto = Meaning airport, used for flight hubs. / volo = Meaning flight, used for air travel journeys. / nave = Meaning ship, used for water transport vessels. | needs none
+  T20 Shopping terms (METHOD, 2.5 h, 8 cards): Quanto costa formula = Ask for item price using standard inquiry phrase. / Vorrei purchase pattern = Express buying desire using polite modal construction. / Prendo selection phrase = Confirm item selection using first person verb. / Pagamento method inquiry = Ask about cash or card payment options. | needs T11 essere
+  PRACTICE 4.5 h: Speak aloud and record yourself using time and place adverbs, frequency rules, transportation terms, and shopping phrases fifteen times. CHECK: Confirm proper adverb placement and accurate transport/shopping vocabulary recall without external keys.
+  TEST: Produce sentences using adverbs, transportation nouns, and shopping dialogue phrases aloud. PASS: 18 of 20 adverb usages and shopping expressions; correct adverb syntax and appropriate commercial interaction vocabulary
+
+M5 [15 h, 24 cards] Execute formal and informal greetings and polite requests | builds on T11 Common irregular verbs
+  T21 Formal greetings (METHOD, 3 h, 8 cards): Buongiorno formula = Greet superiors or strangers politely during morning hours. / Buonasera formula = Greet authorities respectfully during evening hours. / Come sta greeting = Inquire about well-being using polite third person. / Arrivederci farewell = Say goodbye in formal and polite settings. | needs none
+  T22 Informal greetings (METHOD, 3 h, 8 cards): Ciao greeting = Say hello or goodbye to friends and peers. / Come stai greeting = Ask how a friend is doing informally. / Tutto bene response = Answer casual well-being inquiries positively. / Ci vediamo farewell = Say see you later to close friends. | needs none
+  T23 Polite request formulas (METHOD, 3 h, 8 cards): Per favore phrase = Add please to requests for courteous tone. / Mi scusi formula = Excuse yourself politely to catch someone's attention. / Potrebbe formula = Ask for assistance using conditional polite modal. / Grazie mille expression = Express deep gratitude after receiving help. | needs T11 andare
+  PRACTICE 6 h: Perform simulated everyday conversational exchanges involving formal greetings, informal greetings, and polite requests aloud and record yourself twenty times. CHECK: Verify appropriate register selection and accurate polite request execution without reference sheets.
+  TEST: Execute a complete conversational interaction combining greetings, vocabulary, and polite requests, concluding with a successful everyday social exchange decision. PASS: 9 of 10 conversational exchange steps; flawless register choice, correct vocabulary deployment, and natural conversational flow ending in a successful interaction
+
+CARD SPREAD 1.67
+
+CARDS for M3 (39 of 39 planned)
+  1. T11 FACT [essere] Q: What is the Italian verb for to be, used for identity and states? A: essere
+  2. T11 FACT [avere] Q: What is the Italian verb for to have, used for possession and age? A: avere
+  3. T11 FACT [andare] Q: What is the Italian verb for to go, used for movement toward places? A: andare
+  4. T11 FACT [venire] Q: What is the Italian verb for to come, used for movement toward speaker? A: venire
+  5. T11 FACT [fare] Q: What is the Italian verb for to do or make, used for actions? A: fare
+  6. T11 FACT [dire] Q: What is the Italian verb for to say or tell, used for speech? A: dire
+  7. T11 FACT [potere] Q: What is the Italian verb for to be able to, used for ability? A: potere
+  8. T11 FACT [volere] Q: What is the Italian verb for to want, used for desires? A: volere
+  9. T12 FACT [avere auxiliary usage] Q: Which auxiliary verb is deployed for transitive action verb compound structures in Italian? A: avere
+  10. T12 FACT [essere auxiliary usage] Q: Which auxiliary verb is deployed for movement and reflexive compound structures in Italian? A: essere
+  11. T12 FACT [auxiliary agreement rule] Q: What must the past participle gender and number match with when using the essere auxiliary? A: essere
+  12. T12 SAY Q: How do you say I have eaten an apple in Italian using the correct auxiliary? A: Ho mangiato una mela.
+  13. T12 SAY Q: How do you say She has gone home in Italian using the correct auxiliary? A: Lei è andata a casa.
+  14. T12 GAP Q: Complete the sentence with the correct auxiliary: Marco ___ arrivato ieri [Marco has arrived yesterday]. A: è
+  15. T12 GAP Q: Complete the sentence with the correct auxiliary: Noi ___ comprato il pane [We have bought the bread]. A: abbiamo
+  16. T13 FACT [grande] Q: What is the Italian adjective for big, used for large physical size? A: grande
+  17. T13 FACT [piccolo] Q: What is the Italian adjective for small, used for tiny physical size? A: piccolo
+  18. T13 FACT [bello] Q: What is the Italian adjective for beautiful, used for attractive appearance? A: bello
+  19. T13 FACT [brutto] Q: What is the Italian adjective for ugly, used for unattractive appearance? A: brutto
+  20. T13 FACT [buono] Q: What is the Italian adjective for good, used for positive quality? A: buono
+  21. T13 FACT [cattivo] Q: What is the Italian adjective for bad, used for negative quality? A: cattivo
+  22. T13 FACT [nuovo] Q: What is the Italian adjective for new, used for recent items? A: nuovo
+  23. T13 FACT [vecchio] Q: What is the Italian adjective for old, used for aged items? A: vecchio
+  24. T14 FACT [rosso agreement rule] Q: How do you inflect the red adjective ending to match noun gender in Italian? A: match noun gender
+  25. T14 FACT [bianco agreement rule] Q: How do you inflect the white adjective ending to match noun pluralization in Italian? A: match noun pluralization
+  26. T14 FACT [nero agreement rule] Q: How do you inflect the black adjective ending for standard noun pairs in Italian? A: match gender and number
+  27. T14 FACT [blu invariable rule] Q: How do you treat foreign origin color adjectives across nouns in Italian? A: keep invariable
+  28. T14 SAY Q: How do you say The red car in Italian? A: La macchina rossa.
+  29. T14 SAY Q: How do you say The blue shoes in Italian? A: Le scarpe blu.
+  30. T14 GAP Q: Complete the phrase with the correct color adjective form: Una penna ___ [A black pen]. A: nera
+  31. T14 GAP Q: Complete the phrase with the correct color adjective form: I fiori ___ [The white flowers]. A: bianchi
+  32. T15 FACT [felice agreement pattern] Q: What is the agreement pattern for e-ending emotion adjectives with singular subjects in Italian? A: match e-ending for singular subjects
+  33. T15 FACT [triste agreement pattern] Q: What is the agreement pattern for sad emotion adjective forms with plural subjects in Italian? A: use invariable plural form
+  34. T15 FACT [stanco agreement pattern] Q: How do you inflect tired adjective endings for masculine and feminine in Italian? A: inflect endings for masculine and feminine
+  35. T15 FACT [arrabbiato agreement pattern] Q: How do you inflect angry adjective endings for gender and number in Italian? A: inflect for gender and number
+  36. T15 SAY Q: How do you say The boy is happy in Italian? A: Il ragazzo è felice.
+  37. T15 SAY Q: How do you say The tired women in Italian? A: Le donne stanche.
+  38. T15 GAP Q: Complete the sentence with the correct adjective form: Maria è ___ [Maria is tired]. A: stanca
+  39. T15 GAP Q: Complete the sentence with the correct adjective form: I bambini sono ___ [The children are angry]. A: arrabbiati
+
+WHAT CODE CHANGED
+links seed 11 refused: milestone 2 builds on nothing
+links: Clothing noun roots: "Audio recording device" is used and was taught nowhere, so this topic now teaches it first.

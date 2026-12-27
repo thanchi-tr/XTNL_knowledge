@@ -1,0 +1,126 @@
+{
+  "topics": [
+    {
+      "id": "T4",
+      "itemCards": [
+        {
+          "q": "Which finger places on the second string first fret for an open C chord?",
+          "a": "Index finger."
+        },
+        {
+          "q": "Which finger places on the fourth string second fret for an open C chord?",
+          "a": "Middle finger."
+        },
+        {
+          "q": "Which finger places on the fifth string third fret for an open C chord?",
+          "a": "Ring finger."
+        },
+        {
+          "q": "From which string down do you strum when playing an open C chord?",
+          "a": "Fifth string down."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why does placing the ring finger on the fifth string third fret matter for an open C chord?",
+          "a": "It provides the root note of the chord, anchoring the overall harmony."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "What vocal skill is required to keep notes steady while playing guitar accompaniment?",
+          "a": "Vocal pitch matching."
+        },
+        {
+          "q": "What must be identified to ensure chord changes happen precisely when singing specific words?",
+          "a": "Chord changes that align with specific words."
+        },
+        {
+          "q": "What exercise involves speaking lyrics over muted guitar strums to master timing?",
+          "a": "Speaking lyrics over muted guitar strums."
+        },
+        {
+          "q": "What vocal technique is practiced while executing active guitar strumming patterns?",
+          "a": "Singing sustained notes over active strumming."
+        },
+        {
+          "q": "What timing alignment ensures the voice starts simultaneously with the guitar accompaniment?",
+          "a": "Matching vocal entry to the downbeat."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When lyrics and guitar strums constantly fall out of sync, which technique fits best to fix the rhythm?",
+          "a": "Speak the lyrics over muted guitar strums to isolate and lock in the timing without worrying about chords."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A singer matches vocal entry to the downbeat by waiting until after the first strum ends. What is wrong and what is the right version?",
+          "a": "Waiting until after the strum is wrong because it delays the entry. The right version is starting the vocal note exactly on the same millisecond as the first downbeat strum."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You need to synchronize a song section where a chord change lands on the word 'time'. Step through the synchronization process.",
+          "a": "First, find the exact beat for the word 'time'. Second, mute the guitar strings and speak the lyric to test alignment. Third, play the chord on the exact downbeat of 'time' while singing the note."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your voice wavers in pitch while trying to sustain a long note over active guitar strumming. Step through the correction process.",
+          "a": "First, reduce the strumming volume slightly to hear your vocal pitch clearly. Second, focus breath support from the diaphragm. Third, match your vocal pitch to a steady hum before adding the lyric back in."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "What physical technique supports volume management during vocal performance?",
+          "a": "Breath control technique."
+        },
+        {
+          "q": "How should strumming intensity be adjusted for verse sections to create dynamics?",
+          "a": "Softening strumming intensity for verse sections."
+        },
+        {
+          "q": "How should picking force be adjusted for chorus sections to create dynamics?",
+          "a": "Increasing picking force for chorus sections."
+        },
+        {
+          "q": "What support mechanism must be controlled while playing dynamic guitar passages?",
+          "a": "Controlling breath support while playing."
+        },
+        {
+          "q": "What acoustic balance must be monitored between vocals and guitar?",
+          "a": "Balancing voice and guitar volume levels."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When the guitar drowns out your singing during a chorus, which technique fits best to fix the mix?",
+          "a": "Increase picking force while simultaneously applying deeper breath control to project your vocals above the instrument."
+        },
+        {
+          "kind": "TRAP",
+          "q": "To make a verse quieter, a player whispers the lyrics while strumming with maximum force. What is wrong and what is the right version?",
+          "a": "Whispering is wrong because it ruins vocal tone, and maximum strumming force defeats the quiet verse. The right version is using breath control for a soft, clear vocal while softening the strumming intensity."
+        },
+        {
+          "kind": "WORKED",
+          "q": "You are transitioning from a quiet verse to a loud chorus. Step through the dynamic volume control process.",
+          "a": "First, soften your strumming intensity and breath support for the verse. Second, identify the first word of the chorus. Third, increase your breath support and increase your picking force simultaneously as you strike the chorus chord."
+        },
+        {
+          "kind": "WORKED",
+          "q": "Your guitar volume is overpowering your voice during a practice session. Step through the balance adjustment process.",
+          "a": "First, check that your breath control is supporting a strong vocal projection. Second, reduce your right-hand strumming intensity for the guitar. Third, test a spoken line to ensure the voice sits comfortably above the instrument level."
+        }
+      ]
+    }
+  ]
+}

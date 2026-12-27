@@ -1184,8 +1184,8 @@ console.log("— migration");
   // scripts/places-check.ts pins that it touches none of these), so this one is the migration right after mind_checks.
   const at = newest.indexOf(MIGRATION);
   check(
-    "it follows mind_checks directly, and only place_checkins (Places' own two tables) comes after it",
-    at > 0 && newest[at - 1] === "20270103000000_mind_checks" && JSON.stringify(newest.slice(at + 1)) === JSON.stringify(["20270105000000_place_checkins"]),
+    "it follows mind_checks directly, and only place_checkins and goal_plans (Places' and Goals' own tables) come after it",
+    at > 0 && newest[at - 1] === "20270103000000_mind_checks" && JSON.stringify(newest.slice(at + 1)) === JSON.stringify(["20270105000000_place_checkins", "20270106000000_goal_plans"]),
     newest.slice(-3).join(", ")
   );
   const header = SQL.split("\n").filter((l) => l.startsWith("--")).join("\n");

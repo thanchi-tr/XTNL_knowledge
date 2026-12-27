@@ -1,0 +1,18 @@
+Cut this learning goal into exactly 4 stages, in the order I should learn them.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+Must be able to: Greet people and introduce yourself / Ask and answer questions about daily routines / Describe past events and future plans / Express preferences and opinions on familiar topics
+Assumed: Learning standard European Italian / Focusing on spoken communication rather than formal writing
+Final task: Hold a ten minute casual conversation with a native speaker on everyday topics.
+Hours: 300 in all, about 75 for each stage
+>>>
+
+First fill foundations: the maths, tools and background the goal leans on that I do not have yet. Each one is taught by an early stage.
+Then the stages:
+- name: 6 to 14 words, a verb and the thing I can then produce or decide, from what (Value a company by discounted cash flow from its annual report). It could be set as a test. A verb in front of a subject (Understand accounting, Analyze economics) is wrong.
+- Each stage is about the same amount of work. A big capability takes two or more stages, each a narrower capability of its own. Two stages never teach the same thing.
+- Every stage is on the straight road to the final task. Leave out neighbouring jobs and specialities.
+- uses: the earlier stages whose result this one really works with, and what it takes from each. Leave it empty when I could do this stage without them. Most stages after the second use one or two.
+- Every "must be able to" item is reached by some stage. The last stage is the final task itself.

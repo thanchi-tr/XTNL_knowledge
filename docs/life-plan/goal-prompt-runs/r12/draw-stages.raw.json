@@ -1,0 +1,53 @@
+{
+  "parts": [
+    "Reference photo analysis",
+    "Comparative sighting and angle measurement",
+    "Cranial proportions and planes",
+    "Facial feature alignment",
+    "Eye construction and anatomy",
+    "Nose construction and anatomy",
+    "Mouth construction and anatomy",
+    "Value scale calibration",
+    "Shadow mapping and terminal edges",
+    "Graphite pencil blending and layering",
+    "Edge control and soft transitions",
+    "Skin and hair texture rendering"
+  ],
+  "foundations": [
+    "Comparative measurement",
+    "Basic planar geometry",
+    "Value scale theory",
+    "Graphite grade selection"
+  ],
+  "stages": [
+    {
+      "name": "Construct an accurate proportional block-in and feature layout from a reference photo",
+      "teaches": [
+        "Comparative sighting and angle measurement",
+        "Cranial proportions and facial planes",
+        "Reference photo lighting and pose evaluation",
+        "Structural anatomy of eyes, nose, and mouth",
+        "Contour mapping and placement verification"
+      ],
+      "reaches": [1, 2, 3],
+      "uses": []
+    },
+    {
+      "name": "Render a fully shaded portrait with realistic textures and edges from an accurate line construction",
+      "teaches": [
+        "Graphite gradation and value compression",
+        "Light source analysis and shadow shapes",
+        "Hard, firm, soft, and lost edge management",
+        "Subsurface skin texture and pore rendering",
+        "Hair massing, flow, and specular highlights"
+      ],
+      "reaches": [4, 5],
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Accurate proportional linear drawing with mapped feature boundaries and shadow shapes"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+List what I have to learn for one stage of my learning, by walking through its task.
+
+<<<
+Goal: master 3d math for making games
+What I already know: High school algebra, rusty. I can write simple code.
+This stage: Build 3D vector and 4x4 matrix transformation pipelines from scalar math and geometry
+I must then be able to: Review foundational trigonometry, coordinate frames, and scalar equations. / Implement 3D vector arithmetic, dot products, cross products, and projections. / Construct and multiply 4x4 affine transformation matrices for translation, rotation, and scaling.
+It teaches at least: Trigonometric functions and radian measures / 3D vector arithmetic and vector projections / Cross product and dot product operations / Homogeneous coordinates and affine transformation matrices / Matrix multiplication and matrix inversion
+Assumed: Using standard Cartesian right-handed coordinate systems as the default reference. / Targeting implementation via code from scratch without a commercial game engine. / Using C++, C#, or similar language matching simple programming experience.
+Left to later stages, do not teach here: Implement camera projections, quaternion rotations, and geometric collision tests from transformation pipelines (Perspective and orthographic camera projection matrices, Quaternion algebra and spherical linear interpolation, Ray-plane and ray-triangle intersection algorithms, Axis-aligned bounding box and bounding sphere collision detection, Floating-point unit testing with numerical epsilon)
+>>>
+
+steps: do this stage's task in your head on one real case, the way an expert does it, from choosing and preparing to the finished result: 8 to 14 steps. For each step, uses: every separate thing I must know or be able to do for it, by its standard name, down to school maths, word forms, materials, settings and signs to look for. Skip only what "What I already know" says in so many words.
+topics: now turn everything in uses into exactly 23 topics, in learning order, so that whatever a topic needs comes before it.
+- A topic's name is the 1 to 5 word name a textbook index prints (Barre chord, Return on equity), one clear page each. Never an activity you made up, never a word like method, analysis, synthesis, skills or basics, never a quality such as flow, stamina or confidence.
+- Things too small for a page of their own join the topic they belong to. If one topic would hold several named things that each have their own page, split it.
+- Checking, testing, performing or finishing is never a topic: it belongs in a milestone's practice. Two topics that would share items are one topic. When the steps are used up before the count is reached, take the next most useful things a good course teaches for this goal.
+- Read the finished list from the top: if a topic uses a later one, move the later one up.
+- Only what the final task really uses: the easiest set that is enough comes first (the chords of easy songs, not every chord).
+- Everything the steps use is in some topic. What breaks most beginners' attempts gets a topic of its own. A tool is an item inside a topic, never a topic.
+- School-level background I need again takes at most 2 topics.
+- Follow the making from raw material to finished piece: every phase has its topic, waiting and testing included, and so does whatever must be prepared days before.
+covers: one row for every thing I must then be able to do and one for the final task: the numbers of the topics that together are enough to do it, and missing, what is still not taught, or none. Put anything missing into the topics before you answer, in place of the least needed one.

@@ -1,0 +1,34 @@
+{
+ "ok": true,
+ "raw": {
+  "status": "OK",
+  "lines": [],
+  "theme": "Languages",
+  "subject": "Italian",
+  "family": "LANGUAGE",
+  "executionWhy": "Real-time speech requires spontaneous recall and listening comprehension under pressure.",
+  "execution": true,
+  "mustDo": [
+   "Pronounce standard Italian sounds accurately including double consonants and vowels",
+   "Conjugate common regular and irregular verbs in the present, past, and future tenses",
+   "Formulate questions and answers about personal details, routines, travel, and food",
+   "Understand unscripted Italian spoken at normal conversational speed by a native speaker",
+   "Maintain a fluid dialogue using repair strategies when vocabulary is missing"
+  ],
+  "assumed": [
+   "Standard contemporary Italian rather than a regional dialect",
+   "Beginner means knowing basic greetings and numbers only",
+   "Target proficiency aligns with CEFR A2/B1 conversational fluency",
+   "Interaction takes place orally, either in person or via voice call"
+  ],
+  "finishTask": "Have an unscripted 15-minute spoken conversation in Italian with a native speaker covering daily life, hobbies, and past events without switching to another language.",
+  "finishPass": {
+   "countWhat": "conversational turns of at least one full sentence spoken appropriately",
+   "outOf": 20,
+   "needed": 16,
+   "eachWithin": "replied to within 5 seconds without resorting to English"
+  },
+  "sizeHours": 250
+ },
+ "usd": 0.0019095
+}

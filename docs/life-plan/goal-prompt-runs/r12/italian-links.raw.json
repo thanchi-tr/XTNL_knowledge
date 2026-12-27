@@ -1,0 +1,754 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "takesIn": []
+    },
+    {
+      "id": "T2",
+      "takesIn": [
+        {
+          "thing": "pure vowels a, e, i, o, u",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot produce the correct conditioning vowel context to keep c and g hard."
+        },
+        {
+          "thing": "pure vowels a, e, i, o, u",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You mispronounce the front vowels e and i that trigger soft affricate pronunciation."
+        },
+        {
+          "thing": "silent h pronunciation",
+          "topic": "T1",
+          "item": 4,
+          "usedBy": 3,
+          "without": "You try to pronounce an audible h sound instead of treating ch and gh as hard stops."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "takesIn": [
+        {
+          "thing": "vowel pronunciation",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 4,
+          "without": "You cannot correctly stress or vocalize the terminal graphic accented vowel."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "takesIn": []
+    },
+    {
+      "id": "T5",
+      "takesIn": [
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot map the first person singular form sono to the pronoun io."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You cannot map sei to the informal second-person singular tu."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You cannot match è with third-person subjects lui, lei, or formal Lei."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 6,
+          "usedBy": 4,
+          "without": "You cannot match siamo with the first-person plural subject noi."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 7,
+          "usedBy": 5,
+          "without": "You cannot match siete with the second-person plural subject voi."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 8,
+          "usedBy": 6,
+          "without": "You cannot distinguish plural sono for loro from singular sono for io."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "takesIn": [
+        {
+          "thing": "silent h rule",
+          "topic": "T1",
+          "item": 4,
+          "usedBy": 1,
+          "without": "You incorrectly pronounce an audible English h at the beginning of ho."
+        },
+        {
+          "thing": "silent h rule",
+          "topic": "T1",
+          "item": 4,
+          "usedBy": 2,
+          "without": "You mispronounce hai with an aspirated h."
+        },
+        {
+          "thing": "silent h rule",
+          "topic": "T1",
+          "item": 4,
+          "usedBy": 3,
+          "without": "You mispronounce ha with an aspirated h."
+        },
+        {
+          "thing": "double consonants",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 4,
+          "without": "You fail to lengthen the closure phase of the double b in abbiamo."
+        },
+        {
+          "thing": "silent h and double consonants",
+          "topic": "T1",
+          "item": 4,
+          "usedBy": 6,
+          "without": "You aspirate initial h and fail to hold the double n in hanno."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "takesIn": [
+        {
+          "thing": "vowel pronunciation",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You will misidentify and mispronounce terminal -o noun endings."
+        },
+        {
+          "thing": "vowel pronunciation",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You will misidentify and mispronounce terminal -a noun endings."
+        },
+        {
+          "thing": "accento grafico finale",
+          "topic": "T3",
+          "item": 4,
+          "usedBy": 4,
+          "without": "You cannot recognize accented terminal vowels that signal invariable nouns."
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "takesIn": [
+        {
+          "thing": "masculine noun endings",
+          "topic": "T7",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You do not know which singular masculine endings must change to -i."
+        },
+        {
+          "thing": "feminine noun endings",
+          "topic": "T7",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You do not know which singular feminine endings must change to -e."
+        },
+        {
+          "thing": "nouns ending in -e",
+          "topic": "T7",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You cannot identify singular nouns ending in -e to convert them to plural -i."
+        },
+        {
+          "thing": "hard consonant spelling with h",
+          "topic": "T2",
+          "item": 3,
+          "usedBy": 4,
+          "without": "You do not know to insert h before e or i to preserve hard c and g sounds."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "takesIn": [
+        {
+          "thing": "noun gender classification",
+          "topic": "T7",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You will apply feminine articles to masculine nouns."
+        },
+        {
+          "thing": "pronunciation of z, gn, and s-clusters",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You fail to recognize the phonetic onset environments requiring lo."
+        },
+        {
+          "thing": "noun gender classification",
+          "topic": "T7",
+          "item": 2,
+          "usedBy": 4,
+          "without": "You cannot select la because you do not know the noun is feminine."
+        },
+        {
+          "thing": "masculine plural noun inflection",
+          "topic": "T8",
+          "item": 1,
+          "usedBy": 5,
+          "without": "You cannot align the plural article i with masculine plural nouns."
+        },
+        {
+          "thing": "pronunciation of gli, z, and clusters",
+          "topic": "T2",
+          "item": 6,
+          "usedBy": 6,
+          "without": "You cannot pronounce the article gli or determine when masculine plurals take it."
+        },
+        {
+          "thing": "feminine plural noun inflection",
+          "topic": "T8",
+          "item": 2,
+          "usedBy": 7,
+          "without": "You cannot match le to feminine plural nouns."
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "takesIn": [
+        {
+          "thing": "masculine gender assignment",
+          "topic": "T7",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot select un because you cannot recognize masculine nouns."
+        },
+        {
+          "thing": "pronunciation of z and consonant clusters",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You do not identify the phonetic triggers requiring uno over un."
+        },
+        {
+          "thing": "feminine gender assignment",
+          "topic": "T7",
+          "item": 2,
+          "usedBy": 3,
+          "without": "You cannot choose una because you do not know the noun is feminine."
+        },
+        {
+          "thing": "vowel pronunciation and elision triggers",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 4,
+          "without": "You will use un or una without apostrophe before vowel-initial feminine nouns."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "takesIn": [
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot map the -o suffix to first person singular io."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 2,
+          "usedBy": 2,
+          "without": "You cannot map the -i suffix to second person singular tu."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You cannot map the -a suffix to third person singular lui."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 6,
+          "usedBy": 4,
+          "without": "You cannot map -iamo to first person plural noi."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 7,
+          "usedBy": 5,
+          "without": "You cannot map -ate to second person plural voi."
+        },
+        {
+          "thing": "antepenultimate word stress",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 6,
+          "without": "You will misplace stress on the ending -ano rather than on the stem."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "takesIn": [
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 4,
+          "usedBy": 3,
+          "without": "You cannot map the -e suffix to third person singular lei."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 6,
+          "usedBy": 4,
+          "without": "You cannot map -iamo to first person plural noi."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 7,
+          "usedBy": 5,
+          "without": "You cannot map -ete to second person plural voi."
+        },
+        {
+          "thing": "antepenultimate word stress",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 6,
+          "without": "You will incorrectly place stress on the ending -ono instead of the verb stem."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "takesIn": [
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You cannot map the -e ending to third person singular lui."
+        },
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 7,
+          "usedBy": 5,
+          "without": "You cannot map -ite to second person plural voi."
+        },
+        {
+          "thing": "antepenultimate word stress",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 6,
+          "without": "You will stress the suffix -ono rather than the root syllable."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "takesIn": [
+        {
+          "thing": "hard c before o",
+          "topic": "T2",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You will mispronounce the suffix -isco with a soft sound."
+        },
+        {
+          "thing": "soft sc sound before i and e",
+          "topic": "T2",
+          "item": 5,
+          "usedBy": 2,
+          "without": "You will mispronounce -isci as a hard sk sound."
+        },
+        {
+          "thing": "soft sc sound before i and e",
+          "topic": "T2",
+          "item": 5,
+          "usedBy": 3,
+          "without": "You will mispronounce -isce as a hard sk sound."
+        },
+        {
+          "thing": "regular -ire plural endings",
+          "topic": "T13",
+          "item": 4,
+          "usedBy": 4,
+          "without": "You will mistakenly insert -isc- into the first-person plural."
+        },
+        {
+          "thing": "regular -ire plural endings",
+          "topic": "T13",
+          "item": 5,
+          "usedBy": 5,
+          "without": "You will mistakenly insert -isc- into the second-person plural."
+        },
+        {
+          "thing": "hard c before o",
+          "topic": "T2",
+          "item": 1,
+          "usedBy": 6,
+          "without": "You will fail to pronounce -iscono with a hard k sound."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "takesIn": [
+        {
+          "thing": "subject pronouns",
+          "topic": "T4",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot connect vado to first person subject io."
+        },
+        {
+          "thing": "double consonants",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 6,
+          "without": "You will articulate vanno with a short single n."
+        },
+        {
+          "thing": "soft c affricate and double consonants",
+          "topic": "T2",
+          "item": 4,
+          "usedBy": 7,
+          "without": "You will fail to double the soft affricate ch sound in faccio."
+        },
+        {
+          "thing": "soft c affricate and double consonants",
+          "topic": "T2",
+          "item": 4,
+          "usedBy": 10,
+          "without": "You will fail to pronounce the lengthened soft affricate in facciamo."
+        },
+        {
+          "thing": "double consonants",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 12,
+          "without": "You will articulate fanno with a short single n."
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "takesIn": [
+        {
+          "thing": "accento grafico finale",
+          "topic": "T3",
+          "item": 4,
+          "usedBy": 1,
+          "without": "You will not place primary stress on the final accented vowel of lunedì, martedì, and mercoledì."
+        },
+        {
+          "thing": "accento grafico finale",
+          "topic": "T3",
+          "item": 4,
+          "usedBy": 2,
+          "without": "You will not place primary stress on the final accented vowel of giovedì and venerdì."
+        },
+        {
+          "thing": "z sorda e sonora",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 4,
+          "without": "You will mispronounce the voiceless affricate z in marzo."
+        },
+        {
+          "thing": "soft g affricate",
+          "topic": "T2",
+          "item": 4,
+          "usedBy": 5,
+          "without": "You will mispronounce the soft g affricate in giugno and maggio."
+        },
+        {
+          "thing": "palatal lateral gli",
+          "topic": "T2",
+          "item": 6,
+          "usedBy": 6,
+          "without": "You will fail to produce the palatal lateral gli in luglio."
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "takesIn": [
+        {
+          "thing": "present indicative of essere (è)",
+          "topic": "T5",
+          "item": 3,
+          "usedBy": 1,
+          "without": "You cannot ask Che ora è? without the singular third-person form of essere."
+        },
+        {
+          "thing": "present indicative of essere (sono)",
+          "topic": "T5",
+          "item": 6,
+          "usedBy": 1,
+          "without": "You cannot ask Che ore sono? without the plural third-person form of essere."
+        },
+        {
+          "thing": "present indicative of essere (è) and article l'",
+          "topic": "T5",
+          "item": 3,
+          "usedBy": 2,
+          "without": "You cannot state singular time clauses like È l'una."
+        },
+        {
+          "thing": "present indicative of essere (sono) and article le",
+          "topic": "T5",
+          "item": 6,
+          "usedBy": 3,
+          "without": "You cannot form standard plural time sentences like Sono le due."
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "takesIn": [
+        {
+          "thing": "definite article la",
+          "topic": "T9",
+          "item": 4,
+          "usedBy": 1,
+          "without": "You cannot form the feminine time-of-day expression la mattina."
+        },
+        {
+          "thing": "definite article il",
+          "topic": "T9",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You cannot form the masculine time-of-day expression il pomeriggio."
+        },
+        {
+          "thing": "definite article la",
+          "topic": "T9",
+          "item": 4,
+          "usedBy": 3,
+          "without": "You cannot form the feminine time-of-day expression la sera."
+        },
+        {
+          "thing": "definite article la",
+          "topic": "T9",
+          "item": 4,
+          "usedBy": 4,
+          "without": "You cannot form the feminine time-of-day expression la notte."
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "takesIn": [
+        {
+          "thing": "regular -are conjugation",
+          "topic": "T11",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot position the adverb correctly without an inflected finite verb."
+        },
+        {
+          "thing": "masculine plural article i",
+          "topic": "T9",
+          "item": 5,
+          "usedBy": 7,
+          "without": "You cannot formulate the idiomatic noun phrase tutti i giorni."
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "takesIn": [
+        {
+          "thing": "masculine definite article il",
+          "topic": "T9",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You cannot apply the habitual definite article before masculine weekdays."
+        },
+        {
+          "thing": "weekday names",
+          "topic": "T16",
+          "item": 1,
+          "usedBy": 2,
+          "without": "You do not know the weekday vocabulary to schedule habitual events."
+        },
+        {
+          "thing": "present indicative verb forms",
+          "topic": "T11",
+          "item": 3,
+          "usedBy": 2,
+          "without": "You cannot construct the scheduled statement without a conjugated verb."
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "takesIn": [
+        {
+          "thing": "present conjugation of fare",
+          "topic": "T15",
+          "item": 7,
+          "usedBy": 5,
+          "without": "You cannot conjugate fare colazione across persons."
+        },
+        {
+          "thing": "regular -are verb inflections",
+          "topic": "T11",
+          "item": 1,
+          "usedBy": 7,
+          "without": "You cannot inflect lavorare to express working."
+        },
+        {
+          "thing": "regular -are verb inflections",
+          "topic": "T11",
+          "item": 1,
+          "usedBy": 8,
+          "without": "You cannot inflect studiare to express studying."
+        },
+        {
+          "thing": "regular -are verb inflections",
+          "topic": "T11",
+          "item": 1,
+          "usedBy": 11,
+          "without": "You cannot conjugate cenare to state having dinner."
+        },
+        {
+          "thing": "present conjugation of andare",
+          "topic": "T15",
+          "item": 1,
+          "usedBy": 12,
+          "without": "You cannot conjugate andare a letto across different subjects."
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "takesIn": [
+        {
+          "thing": "definite article il and -are conjugations",
+          "topic": "T9",
+          "item": 1,
+          "usedBy": 1,
+          "without": "You cannot form il pranzo or conjugate pranzare."
+        },
+        {
+          "thing": "definite article la and irregular fare",
+          "topic": "T9",
+          "item": 4,
+          "usedBy": 2,
+          "without": "You cannot form la colazione or conjugate fare colazione."
+        },
+        {
+          "thing": "definite article la and -are conjugations",
+          "topic": "T9",
+          "item": 4,
+          "usedBy": 3,
+          "without": "You cannot form la cena or conjugate cenare."
+        },
+        {
+          "thing": "regular -ere conjugation and definite articles",
+          "topic": "T12",
+          "item": 1,
+          "usedBy": 6,
+          "without": "You cannot conjugate prendere or attach the proper definite article to vehicles."
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "takesIn": [
+        {
+          "thing": "relative temporal adverbs prima e dopo",
+          "topic": "T18",
+          "item": 8,
+          "usedBy": 1,
+          "without": "You lack the sequence words needed to connect narrative events chronologically."
+        },
+        {
+          "thing": "daily routine verb vocabulary",
+          "topic": "T21",
+          "item": 7,
+          "usedBy": 2,
+          "without": "You lack the routine actions required to maintain a daily monologue."
+        },
+        {
+          "thing": "clock time telling",
+          "topic": "T17",
+          "item": 3,
+          "usedBy": 3,
+          "without": "You cannot ground routine actions in specific scheduled hours."
+        },
+        {
+          "thing": "adverbs of frequency",
+          "topic": "T19",
+          "item": 1,
+          "usedBy": 3,
+          "without": "You cannot express how routinely each daily action occurs."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "T17",
+      "item": "Italian cardinal numbers",
+      "fact": "Express hours and minutes using cardinal numbers uno, due, tre up to sessanta."
+    },
+    {
+      "topic": "T21",
+      "item": "Reflexive pronouns and conjugation",
+      "fact": "Conjugate reflexive verbs by placing pronouns mi, ti, si, ci, vi before finite verbs."
+    },
+    {
+      "topic": "T21",
+      "item": "Present tense of uscire",
+      "fact": "Conjugate irregular uscire as esco, esci, esce, usciamo, uscite, escono in the present tense."
+    },
+    {
+      "topic": "T20",
+      "item": "Articulated prepositions",
+      "fact": "Combine preposition a or da with definite articles to form alle, al, dalle."
+    },
+    {
+      "topic": "T19",
+      "item": "Negative particle non",
+      "fact": "Place particle non directly before the inflected verb to negate an action."
+    }
+  ],
+  "wrongFacts": []
+}

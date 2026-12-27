@@ -1,0 +1,48 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: learn to be a hedge fund manager
+What I already know: I know what shares and index funds are. No finance degree. Good with spreadsheets.
+>>>
+<<<
+Milestone 1: Classify all categories of balance sheet assets
+T1 Balance sheet assets: Current assets definition / Noncurrent assets definition / Liquidity ordering / Book value concept
+T2 Current assets breakdown: Cash and cash equivalents / Short term marketable securities / Accounts receivable net / Inventories / Prepaid expenses / Other current assets
+T3 Noncurrent assets breakdown: Property plant and equipment net / Goodwill / Intangible assets net / Long term investments / Deferred tax assets / Other noncurrent assets
+T4 Asset classification method: Locate balance sheet in filing / Verify total assets sum / Separate current from noncurrent / Identify contra asset accounts / Confirm presentation currency
+T5 Contra asset identification: Scan for allowance for doubtful accounts / Scan for accumulated depreciation / Deduct contra balances from gross accounts / Verify net asset totals
+Milestone 2: Determine liabilities and stockholders equity components
+T6 Balance sheet liabilities: Current liabilities definition / Long term liabilities definition / Obligation priority / Solvency concept
+T7 Current liabilities breakdown: Accounts payable / Accrued expenses / Short term debt / Current portion of long term debt / Deferred revenue / Income taxes payable
+T8 Long term debt obligations: Bonds payable / Notes payable long term / Capital lease obligations / Pension liabilities / Deferred tax liabilities
+T9 Stockholders equity components: Common stock par value / Preferred stock / Additional paid in capital / Retained earnings / Accumulated other comprehensive income / Treasury stock
+T10 Liability parsing method: Sum current liabilities items / Sum long term liabilities items / Sum stockholders equity items / Add total liabilities and total equity / Verify equality with total assets
+Milestone 3: Calculate operating and gross profit metrics
+T11 Income statement revenue recognition: Top line definition / Gross versus net revenue / Product versus service revenue / Timing of recognition
+T12 Cost of goods sold components: Direct material costs / Direct labor costs / Manufacturing overhead / Shipping and fulfillment costs
+T13 Gross profit calculation: Locate total revenue / Locate cost of goods sold / Subtract cost of goods sold from revenue / Compute gross margin percentage
+T14 Operating expenses classification: Selling expenses / General and administrative expenses / Research and development costs / Depreciation and amortization operating / Restructuring charges
+T15 Operating income derivation: Take gross profit figure / List all operating expense items / Sum operating expenses / Subtract operating expenses from gross profit / Confirm operating income subtotal
+Milestone 4: Compute net income and earnings per share
+T16 Interest expense and other income: Interest expense definition / Interest income definition / Gain on asset sale / Foreign exchange effects
+T17 Provision for income taxes: Locate income before tax subtotal / Locate income tax expense line / Divide tax expense by pre tax income / Record effective tax rate
+T18 Net income calculation: Start with operating income / Add interest and other income / Subtract interest expense / Subtract income tax provision / Verify bottom line net income
+T19 Earnings per share computation: Locate net income available to common / Locate weighted average basic shares / Divide net income by basic shares / Locate weighted average diluted shares / Divide net income by diluted shares
+T20 Effective tax rate analysis: Statutory tax rate / Permanent tax differences / Temporary tax differences / Valuation allowance impact
+Milestone 5: Evaluate expense details and nonrecurring adjustments
+T21 Selling general and administrative expenses: Sales commission costs / Administrative salaries / Office rent and utilities / Advertising expenses
+T22 Research and development expense: Expense capitalization rules / Personnel costs for R and D / Contracted research services / Materials consumed in testing
+T23 Depreciation and amortization methods: Identify straight line depreciation inputs / Locate asset useful life estimates / Locate salvage value estimates / Verify amortization of intangibles
+T24 Income statement restatements: Compare prior year figures in current filing / Identify restatement disclosure notes / Isolate accounting policy changes / Adjust baseline growth calculations
+T25 Balance sheet ratio adjustments: Calculate working capital ratio / Calculate debt to equity ratio / Compute return on assets / Compute return on equity
+Milestone 6: Deconstruct a complete corporate balance sheet and income statement
+T26 Multi period filing comparison: Align three years of balance sheet data / Align three years of income statement data / Calculate year over year asset growth rates / Calculate year over year revenue growth rates
+T27 Footnote disclosure extraction: Locate inventory valuation footnote / Locate debt maturity schedule footnote / Locate lease commitment footnote / Extract off balance sheet obligations
+T28 Financial statement synthesis: Cross check balance sheet totals with income statement items / Identify deferred items affecting both statements / Flag accounting policy anomalies / Summarize financial health findings
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: under 15 words, what I actually use while doing this topic.
+- needs: for each thing in thinks that a topic above teaches, that topic's T number and the exact item, copied. Look through every earlier milestone, not only the lines just above. The topic directly above counts only if I really use one of its items. Most topics need 1 to 3; the first few need none. Every milestone after the first uses something from an earlier milestone.
+- missing: one thing in thinks that no topic above teaches, that I do not already know and that this topic does not teach either, as a short name I could learn as one item (Present tense of avere, Percentage change formula). Otherwise none.

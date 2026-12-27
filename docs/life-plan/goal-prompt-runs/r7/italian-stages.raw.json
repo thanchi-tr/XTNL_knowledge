@@ -1,0 +1,42 @@
+{
+  "foundations": [
+    "Present tense conjugation of common regular and irregular verbs",
+    "Basic Italian phonetic rules and vowel sounds",
+    "Fundamental vocabulary for daily objects and places",
+    "Core interrogative pronouns for forming simple questions",
+    "Standard polite forms for social interaction"
+  ],
+  "stages": [
+    {
+      "name": "Greet people and introduce yourself clearly using basic present tense verbs",
+      "uses": []
+    },
+    {
+      "name": "Describe daily routines and personal habits using habitual present tense phrases",
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Basic personal introduction and standard greeting vocabulary"
+        }
+      ]
+    },
+    {
+      "name": "Ask and answer simple travel questions and express opinions on food and weather",
+      "uses": [
+        {
+          "stage": 2,
+          "what": "Daily routine vocabulary and present tense sentence structure"
+        }
+      ]
+    },
+    {
+      "name": "Hold an unscripted five-minute conversation in Italian with a native speaker about daily topics",
+      "uses": [
+        {
+          "stage": 3,
+          "what": "Travel inquiry structures and opinion expression phrases"
+        }
+      ]
+    }
+  ]
+}

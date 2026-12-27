@@ -1,0 +1,28 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Arts and music",
+  "family": "PERFORM",
+  "executionWhy": "Hand-eye coordination and observational judgment require physical practice.",
+  "execution": true,
+  "mustDo": [
+    "Select and analyse a reference photo for clear lighting and head angle",
+    "Block in head proportions and facial feature placements using sighting techniques",
+    "Construct accurate contours of the eyes, nose, mouth, and hairline",
+    "Establish the full tonal range from deepest shadow to brightest highlight",
+    "Render realistic skin textures, edge transitions, and hair forms using graphite pencils"
+  ],
+  "assumed": [
+    "Medium is graphite pencil on drawing paper",
+    "Subject is an adult human face with three-quarter or frontal lighting",
+    "Work is done freehand without grid transfer or tracing"
+  ],
+  "finishTask": "Draw a finished realistic portrait in graphite from an unfamiliar reference photo of a person within six hours",
+  "finishPass": {
+    "countWhat": "evaluator checks on facial proportion accuracy, correct value scale, and edge hardness matching the reference photo",
+    "outOf": 5,
+    "needed": 4,
+    "eachWithin": "rated correct by an independent drawing assessor with facial feature alignment within 3 millimetres of scaled reference points"
+  },
+  "sizeHours": 140
+}

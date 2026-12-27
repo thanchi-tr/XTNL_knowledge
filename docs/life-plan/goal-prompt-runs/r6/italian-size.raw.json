@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Languages",
+  "family": "LANGUAGE",
+  "executionWhy": "Fluency requires real-time spontaneous speaking reflexes.",
+  "execution": true,
+  "mustDo": [
+    "Greet people and introduce myself clearly",
+    "Describe daily routines and personal habits",
+    "Ask and answer simple travel questions",
+    "Express opinions on food and weather"
+  ],
+  "assumed": [
+    "Standard Italian used in common daily life",
+    "Familiarity with basic present tense verbs",
+    "Latin alphabet only"
+  ],
+  "finishTask": "Hold an unscripted five-minute conversation in Italian with a native speaker about daily topics",
+  "finishPass": {
+    "countWhat": "exchanges",
+    "outOf": 10,
+    "needed": 8,
+    "eachWithin": "understood without asking for repetition within five seconds"
+  },
+  "sizeHours": 300
+}

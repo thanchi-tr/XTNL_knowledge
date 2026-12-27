@@ -1,0 +1,129 @@
+GOAL hold an everyday conversation in Italian
+LEVEL beginner
+{
+ "status": "OK",
+ "lines": [],
+ "theme": "Languages",
+ "family": "LANGUAGE",
+ "execution": true,
+ "executionWhy": "Fluency requires real-time spontaneous speaking reflexes.",
+ "mustDo": [
+  "Greet people and introduce myself clearly",
+  "Describe daily routines and personal habits",
+  "Ask and answer simple travel questions",
+  "Express opinions on food and weather"
+ ],
+ "assumed": [
+  "Standard Italian used in common daily life",
+  "Familiarity with basic present tense verbs",
+  "Latin alphabet only"
+ ],
+ "finishTask": "Hold an unscripted five-minute conversation in Italian with a native speaker about daily topics",
+ "finishPass": "8 of 10 exchanges; understood without asking for repetition within five seconds",
+ "sizeHours": 300
+}
+TIME {"weeks":60,"verdict":"NO_DEADLINE","hoursNeeded":null}
+STAGES (4)
+S1 [75 h] Greet people and introduce yourself clearly using basic present tense verbs | uses none
+S2 [75 h] Describe daily routines and personal habits using habitual present tense phrases | uses S1 Basic personal introduction and standard greeting vocabulary
+S3 [75 h] Ask and answer simple travel questions and express opinions on food and weather | uses S2 Daily routine vocabulary and present tense sentence structure
+S4 [75 h] Hold an unscripted five-minute conversation in Italian with a native speaker about daily topics | uses S3 Travel inquiry structures and opinion expression phrases
+
+STAGE 1 budget {"milestones":5,"hours":15,"practice":4.5,"topics":5,"methods":2} skipped Habitual present tense phrases / Daily routines vocabulary / Travel questions / Food and weather opinions
+
+M1 [15 h, 38 cards] Greet people and use basic verbs to state your identity | builds on nothing
+  T1 Formal and informal greetings (METHOD, 2.5 h, 9 cards): Buongiorno / Buonasera / Ciao / Salve / Arrivederci | needs none
+  T2 Pronouns io, tu, Lei (TERM, 1.5 h, 4 cards): Io / Tu / Lei | needs none
+  T3 Verb essere conjugation (METHOD, 2.5 h, 7 cards): Sono / Sei / È | needs T2 Io
+  T4 Nationalities vocabulary (SET, 1.5 h, 10 cards): Italiano / Inglese / Francese / Spagnolo / Americano / Tedesco / Canadese / Messicano / Giapponese / Cinese | needs none
+  T5 Expressing origin with di (METHOD, 2.5 h, 8 cards): Preposition di / Contracted forms / City attachment / Country attachment | needs T3 Sono
+  PRACTICE 4.5 h: Write out five greeting exchanges using self-made fictional profiles, repeating the set ten times. CHECK: Verify that every pronoun matches the verb form and the greeting level is consistent.
+  TEST: Write a short self-introduction including name, nationality, and origin. PASS: 4 of 4 sentences; the verb agrees with the pronoun and origin preposition is used correctly
+
+M2 [15 h, 49 cards] State your profession and express numbers using auxiliary verbs | builds on T2 Pronouns io, tu, Lei, T3 Verb essere conjugation
+  T6 Verb avere conjugation (METHOD, 2.5 h, 8 cards): Present tense of avere / Ho / Hai / Ha | needs T2 Io
+  T7 Professions vocabulary (SET, 1.5 h, 10 cards): Studente / Insegnante / Medico / Ingegnere / Avvocato / Cuoco / Artista / Musicista / Giornalista / Segretario | needs none
+  T8 Numbers one through twenty (SET, 1.5 h, 14 cards): Uno / Due / Tre / Quattro / Cinque / Sette / Otto / Nove / Dieci / Undici / Dodici / Tredici / Quattordici / Quindici | needs none
+  T9 Age expression with avere (METHOD, 2.5 h, 8 cards): Age expression structure / Ho anni structure / Number placement / Question Quanti anni hai | needs T6 Ho; T8 Uno
+  T10 Subject pronoun drop (METHOD, 2.5 h, 9 cards): Pronoun drop rule / Dropping io / Dropping tu / Dropping Lei / Verb ending inference | needs T2 Io; T3 Sono
+  PRACTICE 4.5 h: Write out ten sentences stating age and profession using self-made figures, repeating the task five times. CHECK: Verify that avere is used for age and pronouns are omitted correctly.
+  TEST: Write a profile stating age and profession for three different people without using subject pronouns. PASS: 3 of 3 profiles; age uses avere correctly and profession matches the number and gender
+
+M3 [15 h, 34 cards] Form regular verb sentences and express location clearly | builds on T2 Pronouns io, tu, Lei
+  T11 Regular are verbs (TERM, 2 h, 6 cards): Regular are verb conjugation / Parlare / Abitare / Lavorare / Studiare | needs T2 Io
+  T12 Regular ere verbs (TERM, 2 h, 6 cards): Regular ere verb conjugation / Vivere / Scrivere / Leggere / Prendere | needs T2 Io
+  T13 Regular ire verbs (TERM, 1.5 h, 6 cards): Regular ire verb conjugation / Finire / Capire / Partire / Dormire | needs T2 Io
+  T14 Expressing location with in (METHOD, 2.5 h, 8 cards): Preposition in / Country usage / Region usage / City usage | needs none
+  T15 Basic conjunctions e ma (METHOD, 2.5 h, 8 cards): Basic conjunctions / Conjunction e / Conjunction ma / Clause joining rule | needs none
+  PRACTICE 4.5 h: Construct twelve sentences combining regular verb conjugations and location statements, repeating three times. CHECK: Verify that verb endings match the infinitive group and location uses the correct preposition.
+  TEST: Write six compound sentences about where people live and what languages they speak. PASS: 6 of 6 sentences; conjunctions join clauses properly and verb endings match the implied subject
+
+M4 [15 h, 44 cards] Build negative statements and describe family relationships | builds on T3 Verb essere conjugation, T6 Verb avere conjugation
+  T16 Negative sentences with non (METHOD, 2.5 h, 9 cards): Negation placement rule / Placement before verb / Non sono / Non ho / Non parlo | needs T3 Sono; T6 Ho
+  T17 Family members vocabulary (SET, 2 h, 11 cards): Family vocabulary / Padre / Madre / Fratello / Sorella / Figlio / Figlia / Marito / Moglie / Nonno / Nonna | needs none
+  T18 Descriptive adjectives agreement (METHOD, 2.5 h, 9 cards): Adjective agreement rules / Masculine singular ending / Feminine singular ending / Plural adjustment / Position after noun | needs none
+  T19 Possessive adjectives basic (TERM, 2 h, 6 cards): Possessive adjectives / Mio / Tuo / Suo / Article agreement | needs none
+  T20 Polite question words (SET, 1.5 h, 9 cards): Question words / Chi / Che cosa / Dove / Come / Quando / Perché / Quanto / Quale | needs none
+  PRACTICE 4.5 h: Draft eight negative sentences and family descriptions using self-made examples, repeating five times. CHECK: Verify that non precedes the conjugated verb and adjectives agree in gender and number.
+  TEST: Write a paragraph introducing family members, stating negative traits or facts, and asking questions. PASS: 5 of 5 sentences; negative particle placement is correct and adjectives match the family nouns
+
+M5 [15 h, 21 cards] Synthesize a complete self-introduction and personal profile document | builds on T1 Formal and informal greetings, T5 Expressing origin with di, T7 Professions vocabulary, T9 Age expression with avere, T10 Subject pronoun drop
+  T21 Merging greeting and origin (METHOD, 3 h, 7 cards): Sequence opening / Transition to origin / Closing formal statement | needs T1 Buongiorno; T5 Preposition di
+  T22 Integrating age and profession (METHOD, 3 h, 7 cards): Avere transition / Profession article rule / Combined statement flow | needs T7 Studente; T9 Ho anni structure
+  T23 Final profile compilation (METHOD, 3 h, 7 cards): Paragraph structuring / Punctuation check / Pronoun consistency review | needs T10 Dropping io; T21 Sequence opening
+  PRACTICE 6 h: Assemble three complete biographical sketches using all learned elements, repeating four times. CHECK: Verify that all sentences flow logically from greeting to background without repetition.
+  TEST: Produce a complete self-introduction text combining greetings, personal details, family, and location. PASS: 1 of 1 paragraphs; all grammar rules from the stage are applied without contradiction and the text forms a coherent introduction
+
+CARD SPREAD 2.33
+
+CARDS for M3 (33 of 34 planned)
+  1. T11 FACT [Regular are verb conjugation] Q: What is the rule for regular are verb conjugation in the present tense? A: Drop are and add o, i, a, iamo, ate, ano.
+  2. T11 FACT [Parlare] Q: How do you translate to speak in Italian? A: Parlare [pahr-LAH-reh].
+  3. T11 FACT [Abitare] Q: How do you translate to live in Italian? A: Abitare [ah-bee-TAH-reh].
+  4. T11 FACT [Lavorare] Q: How do you translate to work in Italian? A: Lavorare [lah-voh-RAH-reh].
+  5. T11 FACT [Studiare] Q: How do you translate to study in Italian? A: Studiare [stoo-DYAH-reh].
+  6. T11 WHY Q: Why do regular are verb endings change based on the pronoun? A: They change to show clearly who is performing the action without needing to repeat the pronoun.
+  7. T12 FACT [Regular ere verb conjugation] Q: What is the rule for regular ere verb conjugation in the present tense? A: Drop ere and add o, i, e, iamo, ete, ono.
+  8. T12 FACT [Scrivere] Q: How do you translate to write in Italian? A: Scrivere [SKREE-veh-reh].
+  9. T12 FACT [Leggere] Q: How do you translate to read in Italian? A: Leggere [LED-jeh-reh].
+  10. T12 FACT [Prendere] Q: How do you translate to take in Italian? A: Prendere [PREN-deh-reh].
+  11. T12 WHY Q: Why is knowing ere verb endings essential for daily conversation? A: Many common actions in everyday life use these specific verb endings.
+  12. T13 FACT [Regular ire verb conjugation] Q: What is the rule for regular ire verb conjugation in the present tense? A: Drop ire and add o, i, e, iamo, ite, ono.
+  13. T13 FACT [Finire] Q: How do you translate to finish in Italian? A: Finire [fee-NEE-reh].
+  14. T13 FACT [Capire] Q: How do you translate to understand in Italian? A: Capire [kah-PEE-reh].
+  15. T13 FACT [Partire] Q: How do you translate to leave in Italian? A: Partire [pahr-TEE-reh].
+  16. T13 FACT [Dormire] Q: How do you translate to sleep in Italian? A: Dormire [dor-MEE-reh].
+  17. T13 WHY Q: Why do some ire verbs require an extra syllable in the present tense? A: They insert isc before the ending for singular forms and the third person plural.
+  18. T14 FACT [Preposition in] Q: Which preposition expresses being in a place in Italian? A: In [een].
+  19. T14 FACT [Country usage] Q: How do you say in plus a country name in Italian? A: Use the preposition in directly before the country name.
+  20. T14 FACT [Region usage] Q: How do you say in plus a region name in Italian? A: Use the preposition in directly before the region name.
+  21. T14 FACT [City usage] Q: How do you say in plus a city name in Italian? A: Use the preposition a before the city name.
+  22. T14 SAY Q: How do you say I live in Italy? A: Io abito in Italia.
+  23. T14 SAY Q: How do you say she lives in Rome? A: Lei abita a Roma.
+  24. T14 GAP Q: Fill in the missing preposition: Io abito _____ Francia. (I live in France.) A: in
+  25. T14 GAP Q: Fill in the missing preposition: Tu abiti _____ Milano. (You live in Milan.) A: a
+  26. T15 FACT [Basic conjunctions] Q: What are the basic conjunctions used to connect clauses in Italian? A: E and ma.
+  27. T15 FACT [Conjunction e] Q: How do you translate and in Italian? A: E [eh].
+  28. T15 FACT [Conjunction ma] Q: How do you translate but in Italian? A: Ma [mah].
+  29. T15 FACT [Clause joining rule] Q: What is the basic rule for joining clauses with conjunctions in Italian? A: Place the conjunction directly between two complete or partial sentences.
+  30. T15 SAY Q: How do you say I speak Italian and I study Spanish? A: Parlo italiano e studio spagnolo.
+  31. T15 SAY Q: How do you say I live in Rome but I work in Milan? A: Abito a Roma ma lavorò a Milano.
+  32. T15 GAP Q: Fill in the missing conjunction: Studio inglese _____ non parlo bene. (I study English but I do not speak well.) A: ma
+  33. T15 GAP Q: Fill in the missing conjunction: Parlo francese _____ vivo in Francia. (I speak French and I live in France.) A: e
+
+WHAT CODE CHANGED
+ladder seed 11 refused: lopsided: the fullest milestone has 2.4 times the cards of the thinnest
+ladder: "Sei" is already in Verb essere conjugation; dropped from Numbers one through twenty.
+links: Verb avere conjugation: "Present tense of avere" is needed and was taught nowhere, so this topic now teaches it first.
+links: Age expression with avere: "Age expression structure" is needed and was taught nowhere, so this topic now teaches it first.
+links: Subject pronoun drop: "Pronoun drop rule" is needed and was taught nowhere, so this topic now teaches it first.
+links: Regular are verbs: "Regular are verb conjugation" is needed and was taught nowhere, so this topic now teaches it first.
+links: Regular ere verbs: "Regular ere verb conjugation" is needed and was taught nowhere, so this topic now teaches it first.
+links: Regular ire verbs: "Regular ire verb conjugation" is needed and was taught nowhere, so this topic now teaches it first.
+links: Basic conjunctions e ma: "Basic conjunctions" is needed and was taught nowhere, so this topic now teaches it first.
+links: Negative sentences with non: "Negation placement rule" is needed and was taught nowhere, so this topic now teaches it first.
+links: Family members vocabulary: "Family vocabulary" is needed and was taught nowhere, so this topic now teaches it first.
+links: Descriptive adjectives agreement: "Adjective agreement rules" is needed and was taught nowhere, so this topic now teaches it first.
+links: Possessive adjectives basic: "Possessive adjectives" is needed and was taught nowhere, so this topic now teaches it first.
+links: Polite question words: "Question words" is needed and was taught nowhere, so this topic now teaches it first.
+cards: T12: a repeated question was dropped.

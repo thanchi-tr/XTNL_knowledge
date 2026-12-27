@@ -1,0 +1,53 @@
+PLANNING: S1; Introduce myself and exchange basic pleasantries from absolute beginner knowledge; 60 h; 4 milestones; each 12 h of rows + a 3 h DRILL; a TERM or SET row 2 h, a METHOD row 3 h
+SKIPPED: none
+COVERS: Italian alphabet and pronunciation / Subject pronouns / Present tense of essere and avere / Regular ARE verbs / Regular ERE and IRE verbs / Numbers zero to one hundred / Days of the week and months / Basic greetings and farewells / Polite formulas / Nationalities and countries / Common professions / Family members and relationships
+LADDER
+M1: Greet people and introduce myself using basic verbs
+M2: State numbers and tell time for simple interactions
+M3: Describe daily routines with regular verbs
+M4: Exchange pleasantries and personal details in basic dialogue
+MILESTONE M1; builds on none; rows 3 TERM or SET x 2 h + 2 METHOD x 3 h = 12 h
+T1: Italian alphabet; SET; 2 h, so far 2 of 12; A / B / C / D / E / F / G / H / I / L / M / N / O / P / Q / R / S / T / U / V / Z; 21 items + 0 = 21 cards; needs none
+T2: Basic phonetics; METHOD; 3 h, so far 5 of 12; C and G hard and soft sounds / Sc and sci sounds / Gli and gn digraphs / Double consonants / H silent rule; 5 items + 4 = 9 cards; needs T1 Italian alphabet
+T3: Subject pronouns; TERM; 2 h, so far 7 of 12; Io / Tu / Lui / Lei / Noi / Voi / Loro; 7 items + 1 = 8 cards; needs none
+T4: Essere conjugation; TERM; 2 h, so far 9 of 12; Sono / Sei / È / Siamo / Siete / Sono; 6 items + 1 = 7 cards; needs T3 Subject pronouns
+T5: Basic greetings; METHOD; 3 h, so far 12 of 12; Ciao formal and informal / Buongiorno usage / Buonasera usage / Arrivederci parting / Come stai response; 5 items + 4 = 9 cards; needs T4 Essere conjugation
+T6: Greeting drill; DRILL; 3 h, so far 15 of 15; Read 20 written greetings aloud and check pronunciation against a self-recorded audio clip of a native speaker; 0 cards; needs T2 Basic phonetics / T5 Basic greetings
+HOURS: 12 h; METHOD and DRILL 3 + 3 + 3 = 9 h
+CARDS: 21 + 9 + 8 + 7 + 9 + 0 = 54
+TEST: Greet an interlocutor and state name and nationality; in a quiet room using basic vocabulary; passes at 3 of 3 polite formulas used correctly
+MILESTONE M2; builds on T1 Italian alphabet / T3 Subject pronouns; rows 3 TERM or SET x 2 h + 2 METHOD x 3 h = 12 h
+T7: Numbers zero to twenty; SET; 2 h, so far 2 of 12; Zero / Uno / Due / Tre / Quattro / Cinque / Sei / Sette / Otto / Nove / Dieci / Undici / Dodici / Tredici / Quattordici / Quindici / Sedici / Diciassette / Diciotto / Diciannove / Venti; 21 items + 0 = 21 cards; needs T1 Italian alphabet
+T8: Numbers up to one hundred; SET; 2 h, so far 4 of 12; Trenta / Quaranta / Cinquanta / Sessanta / Settanta / Ottanta / Novanta / Cento; 8 items + 0 = 8 cards; needs T7 Numbers zero to twenty
+T9: Days and months; SET; 2 h, so far 6 of 12; Lunedì / Martedì / Mercoledì / Giovedì / Venerdì / Sabato / Domenica / Gennaio / Febbraio / Marzo / Aprile / Maggio / Giugno / Luglio / Agosto / Settembre / Ottobre / Novembre / Dicembre; 19 items + 0 = 19 cards; needs T1 Italian alphabet
+T10: Telling time; METHOD; 3 h, so far 9 of 12; Che ora è formula / È l'una / Sono le due / E un quarto / Meno un quarto; 5 items + 4 = 9 cards; needs T8 Numbers up to one hundred
+T11: Price asking; METHOD; 3 h, so far 12 of 12; Quanto costa structure / Quanto costano structure / Euro currency term / Centesimo term / Troppo caro phrase; 5 items + 4 = 9 cards; needs T8 Numbers up to one hundred
+T12: Number and time drill; DRILL; 3 h, so far 15 of 15; Read 20 written prices and times aloud and check against a written transcript key; 0 cards; needs T10 Telling time / T11 Price asking
+HOURS: 12 h; METHOD and DRILL 3 + 3 + 3 = 9 h
+CARDS: 21 + 8 + 19 + 9 + 9 + 0 = 66
+TEST: State time and ask price of three items; in a quiet room using basic vocabulary; passes at 3 of 3 numbers pronounced without hesitation
+MILESTONE M3; builds on T3 Subject pronouns; rows 3 TERM or SET x 2 h + 2 METHOD x 3 h = 12 h
+T13: Avere conjugation; TERM; 2 h, so far 2 of 12; Ho / Hai / Ha / Abbiamo / Avete / Hanno; 6 items + 1 = 7 cards; needs T3 Subject pronouns
+T14: Regular ARE verbs; TERM; 2 h, so far 4 of 12; Parlare root / Parlo ending / Parli ending / Parla ending / Parliamo ending / Parlate ending / Parlano ending; 7 items + 1 = 8 cards; needs T3 Subject pronouns
+T15: Regular ERE verbs; TERM; 2 h, so far 6 of 12; Vivere root / Vivo ending / Vivi ending / Vive ending / Viviamo ending / Vivete ending / Vivono ending; 7 items + 1 = 8 cards; needs T3 Subject pronouns
+T16: Regular IRE verbs; TERM; 2 h, so far 8 of 12; Partire root / Parto ending / Parti ending / Parte ending / Partiamo ending / Partite ending / Partono ending; 7 items + 1 = 8 cards; needs T3 Subject pronouns
+T17: Daily routine description; METHOD; 3 h, so far 11 of 12; Wake up verb structure / Breakfast noun use / Work verb use / Lunch noun use / Evening routine verb use; 5 items + 4 = 9 cards; needs T14 Regular ARE verbs / T15 Regular ERE verbs
+T18: Routine action check; METHOD; 3 h, so far 14 of 12; Time adverb placement / Negative non placement / Conjunction e use / Conjunction ma use / Preposition a use; 5 items + 4 = 9 cards; needs T17 Daily routine description
+T19: Routine drill; DRILL; 3 h, so far 15 of 15; Describe daily routine in 10 spoken sentences and check against a self-recorded audio transcript; 0 cards; needs T17 Daily routine description / T18 Routine action check
+HOURS: 12 h; METHOD and DRILL 3 + 3 + 3 = 9 h
+CARDS: 7 + 8 + 8 + 8 + 9 + 9 + 0 = 49
+TEST: Describe daily routine in five sentences; in a quiet room using basic vocabulary; passes at 5 of 5 present tense verbs conjugated correctly
+MILESTONE M4; builds on T5 Basic greetings / T10 Telling time / T17 Daily routine description; rows 3 TERM or SET x 2 h + 2 METHOD x 3 h = 12 h
+T20: Nationalities list; SET; 2 h, so far 2 of 12; Italiano / Inglese / Francese / Tedesco / Spagnolo / Americano / Canadese / Australiano; 8 items + 0 = 8 cards; needs none
+T21: Professions list; SET; 2 h, so far 4 of 12; Studente / Professore / Medico / Avvocato / Ingegnere / Cuoco / Commerciante / Impiegato; 8 items + 0 = 8 cards; needs none
+T22: Family members; SET; 2 h, so far 6 of 12; Padre / Madre / Fratello / Sorella / Figlio / Figlia / Marito / Moglie; 8 items + 0 = 8 cards; needs none
+T23: Polite formulas; METHOD; 3 h, so far 9 of 12; Per favore request / Grazie response / Prego response / Mi scusi formula / Scusa informal formula; 5 items + 4 = 9 cards; needs T5 Basic greetings
+T24: Casual chat repair; METHOD; 3 h, so far 12 of 12; Non ho capito phrase / Può ripetere request / Più lentamente request / Come si dice phrase / Significa phrase; 5 items + 4 = 9 cards; needs T5 Basic greetings
+T25: Casual chat drill; DRILL; 3 h, so far 15 of 15; Simulate a 2-minute self-introduction and pleasantry exchange, repeating 5 times and checking turn-taking and repair phrases against a checklist; 0 cards; needs T23 Polite formulas / T24 Casual chat repair
+HOURS: 12 h; METHOD and DRILL 3 + 3 + 3 = 9 h
+CARDS: 8 + 8 + 8 + 9 + 9 + 0 = 42
+TEST: Exchange basic pleasantries and introduce myself in a 2-minute dialogue; in a quiet room using basic vocabulary; an observer can tick that I kept the turn-taking, used present tense correctly, and repaired breakdowns; passes at 3 of 3 checklist items ticked
+STAGE HOURS: 15 + 15 + 15 + 15 = 60; stage 60 h
+STAGE CARDS: 54 + 66 + 49 + 42 = 211; largest milestone 66, smallest milestone 42; EVEN
+NOT IN THIS STAGE: Subjunctive mood / Past historic tense / Conditional structures / Relative pronouns / Passive voice / Indirect pronouns / Hypothetical clauses / Idiomatic expressions
+NEXT: run the CARDS prompt on one milestone, or this prompt on the next stage with these row names added to Earlier rows.

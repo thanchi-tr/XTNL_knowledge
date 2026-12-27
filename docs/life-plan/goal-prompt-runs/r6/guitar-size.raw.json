@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Arts and music",
+  "family": "PERFORM",
+  "executionWhy": "Finger dexterity and timing take physical practice.",
+  "execution": true,
+  "mustDo": [
+    "Switch cleanly between open chords",
+    "Maintain a steady strumming rhythm",
+    "Sing in tune while playing guitar",
+    "Memorize lyrics and chord progressions for ten songs"
+  ],
+  "assumed": [
+    "Using standard western tuning",
+    "Playing with steel strings",
+    "Using standard open chord shapes"
+  ],
+  "finishTask": "Perform ten songs with vocals and guitar in one continuous session",
+  "finishPass": {
+    "countWhat": "songs performed",
+    "outOf": 10,
+    "needed": 10,
+    "eachWithin": "performed with steady rhythm and matched pitch throughout"
+  },
+  "sizeHours": 35
+}

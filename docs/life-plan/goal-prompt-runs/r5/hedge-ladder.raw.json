@@ -1,0 +1,568 @@
+{
+  "covers": [
+    "Balance sheet layout",
+    "Current assets",
+    "Non-current assets",
+    "Current liabilities",
+    "Non-current liabilities",
+    "Shareholders equity",
+    "Income statement layout",
+    "Revenue recognition",
+    "Cost of goods sold",
+    "Operating expenses",
+    "Depreciation and amortization",
+    "Interest and tax expense",
+    "Earnings per share",
+    "Common size financial statements",
+    "Gross margin analysis",
+    "Operating margin analysis",
+    "Return on equity",
+    "Filing search methods"
+  ],
+  "skipped": [
+    "Shares",
+    "Index funds"
+  ],
+  "milestones": [
+    {
+      "name": "Navigate SEC filings to structure balance sheet accounts",
+      "topics": [
+        {
+          "id": "t1",
+          "name": "Filing search methods",
+          "kind": "METHOD",
+          "items": [
+            "Input company ticker symbol",
+            "Select annual report form ten-k",
+            "Locate financial statement section",
+            "Download tabular data into spreadsheet"
+          ],
+          "needs": []
+        },
+        {
+          "id": "t2",
+          "name": "Balance sheet layout",
+          "kind": "TERM",
+          "items": [
+            "Assets section header",
+            "Liabilities section header",
+            "Equity section header",
+            "Accounting equation balance check"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Locate financial statement section"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "name": "Current assets",
+          "kind": "SET",
+          "items": [
+            "Cash and cash equivalents",
+            "Marketable securities",
+            "Accounts receivable",
+            "Inventory",
+            "Prepaid expenses",
+            "Other current assets"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Assets section header"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "name": "Non-current assets",
+          "kind": "SET",
+          "items": [
+            "Property plant and equipment",
+            "Goodwill",
+            "Intangible assets",
+            "Long-term investments",
+            "Other non-current assets"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "Other current assets"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "name": "Current liabilities",
+          "kind": "SET",
+          "items": [
+            "Accounts payable",
+            "Accrued liabilities",
+            "Short-term debt",
+            "Current portion of long-term debt",
+            "Deferred revenue",
+            "Other current liabilities"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Liabilities section header"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Extract asset and liability line items from raw company filings into a spreadsheet five times using self-sourced public reports",
+        "check": "The sum of all listed assets equals the sum of total liabilities plus shareholders equity on the spreadsheet"
+      },
+      "test": {
+        "task": "Compile the complete asset and liability schedule for a randomly chosen public company filing",
+        "pass": {
+          "countWhat": "financial line items extracted",
+          "outOf": 11,
+          "needed": 11,
+          "eachWithin": "the numerical value matches the official report exactly to the dollar"
+        }
+      }
+    },
+    {
+      "name": "Extract complete balance sheet debt and equity components",
+      "topics": [
+        {
+          "id": "t6",
+          "name": "Non-current liabilities",
+          "kind": "SET",
+          "items": [
+            "Long-term debt",
+            "Deferred tax liabilities",
+            "Pension obligations",
+            "Other long-term liabilities"
+          ],
+          "needs": [
+            {
+              "topic": "t5",
+              "item": "Other current liabilities"
+            }
+          ]
+        },
+        {
+          "id": "t7",
+          "name": "Shareholders equity",
+          "kind": "SET",
+          "items": [
+            "Common stock par value",
+            "Additional paid-in capital",
+            "Retained earnings",
+            "Treasury stock",
+            "Accumulated other comprehensive income"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Equity section header"
+            }
+          ]
+        },
+        {
+          "id": "t8",
+          "name": "Income statement layout",
+          "kind": "TERM",
+          "items": [
+            "Operating revenue line",
+            "Operating costs line",
+            "Operating income line",
+            "Net income line"
+          ],
+          "needs": [
+            {
+              "topic": "t1",
+              "item": "Select annual report form ten-k"
+            }
+          ]
+        },
+        {
+          "id": "t9",
+          "name": "Revenue recognition",
+          "kind": "METHOD",
+          "items": [
+            "Identify customer contract",
+            "Identify performance obligations",
+            "Determine transaction price",
+            "Allocate transaction price",
+            "Recognize revenue when obligation is satisfied"
+          ],
+          "needs": [
+            {
+              "topic": "t8",
+              "item": "Operating revenue line"
+            }
+          ]
+        },
+        {
+          "id": "t10",
+          "name": "Cost of goods sold",
+          "kind": "METHOD",
+          "items": [
+            "Identify direct material costs",
+            "Identify direct labor costs",
+            "Identify manufacturing overhead",
+            "Calculate cost of goods sold total"
+          ],
+          "needs": [
+            {
+              "topic": "t8",
+              "item": "Operating costs line"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Map debt, equity, and top income statement sections from ten company filings into a spreadsheet",
+        "check": "Retained earnings change matches prior year ending balance plus current net income minus dividends"
+      },
+      "test": {
+        "task": "Extract non-current liabilities, equity items, and top income statement lines from a new filing",
+        "pass": {
+          "countWhat": "statement line items",
+          "outOf": 13,
+          "needed": 12,
+          "eachWithin": "the value matches the primary filing table within one dollar"
+        }
+      }
+    },
+    {
+      "name": "Calculate operating expenses and non-cash depreciation items",
+      "topics": [
+        {
+          "id": "t11",
+          "name": "Operating expenses",
+          "kind": "SET",
+          "items": [
+            "Research and development expense",
+            "Selling general and administrative expense",
+            "Marketing expense",
+            "Restructuring charges"
+          ],
+          "needs": [
+            {
+              "topic": "t8",
+              "item": "Operating costs line"
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "name": "Depreciation and amortization",
+          "kind": "METHOD",
+          "items": [
+            "Identify tangible asset depreciation schedule",
+            "Identify intangible asset amortization schedule",
+            "Locate depreciation in operating expense footnotes",
+            "Locate amortization in operating expense footnotes"
+          ],
+          "needs": [
+            {
+              "topic": "t4",
+              "item": "Property plant and equipment"
+            },
+            {
+              "topic": "t11",
+              "item": "Selling general and administrative expense"
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "name": "Interest and tax expense",
+          "kind": "METHOD",
+          "items": [
+            "Extract interest expense from income statement",
+            "Extract interest income from income statement",
+            "Calculate income before tax",
+            "Extract provision for income taxes",
+            "Calculate effective tax rate"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "Long-term debt"
+            },
+            {
+              "topic": "t8",
+              "item": "Net income line"
+            }
+          ]
+        },
+        {
+          "id": "t14",
+          "name": "Earnings per share",
+          "kind": "METHOD",
+          "items": [
+            "Identify net income available to common shareholders",
+            "Calculate basic weighted average shares outstanding",
+            "Calculate basic earnings per share",
+            "Calculate diluted weighted average shares outstanding",
+            "Calculate diluted earnings per share"
+          ],
+          "needs": [
+            {
+              "topic": "t7",
+              "item": "Common stock par value"
+            },
+            {
+              "topic": "t8",
+              "item": "Net income line"
+            }
+          ]
+        },
+        {
+          "id": "t15",
+          "name": "Common size financial statements",
+          "kind": "METHOD",
+          "items": [
+            "Select income statement base metric as total revenue",
+            "Divide each income statement item by total revenue",
+            "Select balance sheet base metric as total assets",
+            "Divide each balance sheet item by total assets"
+          ],
+          "needs": [
+            {
+              "topic": "t2",
+              "item": "Assets section header"
+            },
+            {
+              "topic": "t8",
+              "item": "Operating revenue line"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Compute common size percentages for all income statement and balance sheet lines across five self-selected filings",
+        "check": "Every common size percentage is between zero and one hundred inclusive and sums appropriately by section"
+      },
+      "test": {
+        "task": "Calculate operating expenses, taxes, per share metrics, and common size values for a test company",
+        "pass": {
+          "countWhat": "calculated financial metrics",
+          "outOf": 10,
+          "needed": 9,
+          "eachWithin": "the calculated percentage or per-share value is within one percent of the official figure"
+        }
+      }
+    },
+    {
+      "name": "Analyze margins and returns using financial statement ratios",
+      "topics": [
+        {
+          "id": "t16",
+          "name": "Gross margin analysis",
+          "kind": "METHOD",
+          "items": [
+            "Subtract cost of goods sold from total revenue",
+            "Divide gross profit by total revenue",
+            "Compare gross margin across consecutive reporting periods"
+          ],
+          "needs": [
+            {
+              "topic": "t9",
+              "item": "Recognize revenue when obligation is satisfied"
+            },
+            {
+              "topic": "t10",
+              "item": "Calculate cost of goods sold total"
+            }
+          ]
+        },
+        {
+          "id": "t17",
+          "name": "Operating margin analysis",
+          "kind": "METHOD",
+          "items": [
+            "Subtract total operating expenses from gross profit",
+            "Divide operating income by total revenue",
+            "Compare operating margin across consecutive reporting periods"
+          ],
+          "needs": [
+            {
+              "topic": "t11",
+              "item": "Research and development expense"
+            },
+            {
+              "topic": "t16",
+              "item": "Divide gross profit by total revenue"
+            }
+          ]
+        },
+        {
+          "id": "t18",
+          "name": "Return on equity",
+          "kind": "METHOD",
+          "items": [
+            "Identify net income from income statement",
+            "Identify total average shareholders equity from balance sheet",
+            "Divide net income by average shareholders equity",
+            "Deconstruct return into profit margin and asset turnover components"
+          ],
+          "needs": [
+            {
+              "topic": "t7",
+              "item": "Retained earnings"
+            },
+            {
+              "topic": "t8",
+              "item": "Net income line"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Calculate gross margin, operating margin, and return on equity for eight different companies using public filings",
+        "check": "Spreadsheet formulas reference the exact corresponding cells from the income statement and balance sheet without hardcoding"
+      },
+      "test": {
+        "task": "Compute margin and return ratios for a designated company across a three-year period",
+        "pass": {
+          "countWhat": "calculated ratio outputs",
+          "outOf": 9,
+          "needed": 8,
+          "eachWithin": "the computed ratio matches independent recalculation within two basis points"
+        }
+      }
+    },
+    {
+      "name": "Audit balance sheet asset quality and liability risks",
+      "topics": [
+        {
+          "id": "t19",
+          "name": "Working capital items",
+          "kind": "SET",
+          "items": [
+            "Accounts receivable aging schedule",
+            "Inventory turnover metrics",
+            "Accounts payable payment periods"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "Accounts receivable"
+            },
+            {
+              "topic": "t5",
+              "item": "Accounts payable"
+            }
+          ]
+        },
+        {
+          "id": "t20",
+          "name": "Asset valuation reserves",
+          "kind": "METHOD",
+          "items": [
+            "Locate allowance for doubtful accounts in footnotes",
+            "Locate inventory obsolescence reserve in footnotes",
+            "Calculate net realizable value for current assets"
+          ],
+          "needs": [
+            {
+              "topic": "t3",
+              "item": "Inventory"
+            },
+            {
+              "topic": "t19",
+              "item": "Accounts receivable aging schedule"
+            }
+          ]
+        },
+        {
+          "id": "t21",
+          "name": "Off-balance sheet obligations",
+          "kind": "METHOD",
+          "items": [
+            "Locate operating lease commitments in footnotes",
+            "Locate purchase obligations in footnotes",
+            "Sum total off-balance sheet contractual commitments"
+          ],
+          "needs": [
+            {
+              "topic": "t6",
+              "item": "Other long-term liabilities"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Review asset reserves and lease commitments from footnotes for six different companies",
+        "check": "Footnote figures reconcile directly to the summary adjustments noted in the primary statements"
+      },
+      "test": {
+        "task": "Perform an asset quality and liability risk audit on a target company filing",
+        "pass": {
+          "countWhat": "audited footnote items",
+          "outOf": 8,
+          "needed": 7,
+          "eachWithin": "the extracted reserve and commitment totals match the footnote tables exactly"
+        }
+      }
+    },
+    {
+      "name": "Produce a complete long-short equity fundamental filing deconstruction report",
+      "topics": [
+        {
+          "id": "t22",
+          "name": "Long short screening criteria",
+          "kind": "TERM",
+          "items": [
+            "High gross margin threshold",
+            "Low debt-to-equity threshold",
+            "Positive earnings trend threshold"
+          ],
+          "needs": [
+            {
+              "topic": "t16",
+              "item": "Divide gross profit by total revenue"
+            },
+            {
+              "topic": "t18",
+              "item": "Divide net income by average shareholders equity"
+            }
+          ]
+        },
+        {
+          "id": "t23",
+          "name": "Financial statement synthesis",
+          "kind": "METHOD",
+          "items": [
+            "Assemble multi-year balance sheet spreadsheet model",
+            "Assemble multi-year income statement spreadsheet model",
+            "Calculate core profitability and solvency ratios across all years"
+          ],
+          "needs": [
+            {
+              "topic": "t15",
+              "item": "Divide each balance sheet item by total assets"
+            },
+            {
+              "topic": "t22",
+              "item": "Positive earnings trend threshold"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Deconstruct balance sheets and income statements for a pair of competing public companies in a spreadsheet five separate times",
+        "check": "All balance sheets balance and all income statement subtotals sum correctly across every modeled year"
+      },
+      "test": {
+        "task": "Produce a comprehensive deconstruction report and investment recommendation for a simulated long-short equity fund case",
+        "pass": {
+          "countWhat": "required report sections including balance sheet extraction, income breakdown, ratio analysis, and final long or short decision",
+          "outOf": 5,
+          "needed": 5,
+          "eachWithin": "each section contains fully verified spreadsheet data and a logically justified investment decision supported by the extracted figures"
+        }
+      }
+    }
+  ]
+}

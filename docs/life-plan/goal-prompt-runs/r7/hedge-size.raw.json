@@ -1,0 +1,27 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Money",
+  "family": "KNOW",
+  "executionWhy": "Practical fund management requires handling real capital under risk and pressure.",
+  "execution": true,
+  "mustDo": [
+    "Analyze financial statements to value businesses",
+    "Construct a diversified equity portfolio using spreadsheets",
+    "Build a risk management framework to limit drawdowns",
+    "Pitch an investment thesis with valuation models"
+  ],
+  "assumed": [
+    "Jurisdiction is the United States",
+    "Focus is long-short equity strategy",
+    "Managing a simulated fund rather than raising actual capital"
+  ],
+  "finishTask": "Present a complete investment portfolio strategy and risk report for a simulated hedge fund.",
+  "finishPass": {
+    "countWhat": "sections of the investment report",
+    "outOf": 5,
+    "needed": 4,
+    "eachWithin": "meets professional standards for data accuracy and logical consistency"
+  },
+  "sizeHours": 2100
+}

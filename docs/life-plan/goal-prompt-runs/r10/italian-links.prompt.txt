@@ -1,0 +1,54 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+>>>
+<<<
+Milestone 1: Pronounce basic sounds and name simple physical objects
+T1 Italian vowel sounds: (1) a (2) e (3) i (4) o (5) u
+T2 Consonant pronunciation rules: (1) c before e or i (2) g before e or i (3) sc before e or i (4) gl before i
+T3 Syllable stress patterns: (1) Penult stress rule (2) Antepenult stress (3) Final syllable stress (4) Diphthong stress
+T4 Food noun roots: (1) mela (2) pane (3) latte (4) acqua (5) pasta (6) carne (7) pesce (8) riso
+T5 Clothing noun roots: (1) scarpa (2) camicia (3) pantaloni (4) giacca (5) cappello (6) calzini (7) cintura (8) abito
+Practice: Speak aloud and record yourself pronouncing vowel sounds, consonant rules, and naming food and clothing items twenty times using self-made flashcards.
+Test: Pronounce and identify a series of Italian phonemes, food nouns, and clothing items aloud.
+Milestone 2: Apply gender rules and build basic household vocabulary
+T6 Household object roots: (1) tavolo (2) sedia (3) porta (4) finestra (5) letto (6) lampada (7) chiave (8) specchio
+T7 Gender inflection rules: (1) Masculine o ending (2) Feminine a ending (3) Neuter e ending masculine (4) Consonant borrowing
+T8 Singular noun endings: (1) Singular masculine o (2) Singular feminine a (3) Singular neutral e
+T9 Plural noun endings: (1) o to i shift (2) a to e shift (3) e to i shift
+T10 Regular verb roots: (1) are conjugation pattern (2) ere conjugation pattern (3) ire conjugation pattern
+Practice: Speak aloud and record yourself inflecting household nouns for gender and pluralization and conjugating regular verbs fifteen times.
+Test: Transform household object nouns between singular and plural and conjugate regular verbs aloud.
+Milestone 3: Conjugate irregular verbs and describe people and states
+T11 Common irregular verbs: (1) essere (2) avere (3) andare (4) venire (5) fare (6) dire (7) potere (8) volere
+T12 Auxiliary verb conjugations: (1) avere auxiliary usage (2) essere auxiliary usage (3) auxiliary agreement rule
+T13 Descriptive adjectives: (1) grande (2) piccolo (3) bello (4) brutto (5) buono (6) cattivo (7) nuovo (8) vecchio
+T14 Color adjectives: (1) rosso agreement rule (2) bianco agreement rule (3) nero agreement rule (4) blu invariable rule
+T15 Emotional state adjectives: (1) felice agreement pattern (2) triste agreement pattern (3) stanco agreement pattern (4) arrabbiato agreement pattern
+Practice: Speak aloud and record yourself conjugating irregular and auxiliary verbs and matching adjectives to nouns fifteen times.
+Test: Conjugate irregular and auxiliary verbs and apply descriptive, color, and emotional adjectives aloud.
+Milestone 4: Navigate transportation and shopping using adverbs and vocabulary
+T16 Adverbs of time: (1) oggi (2) ieri (3) domani (4) adesso (5) sempre (6) mai (7) presto (8) tardi
+T17 Adverbs of place: (1) qui (2) lì (3) vicino (4) lontano (5) sopra (6) sotto (7) dentro (8) fuori
+T18 Frequency adverbs: (1) Placement before verb (2) Placement after essere (3) Spesso usage pattern (4) Raramente usage pattern
+T19 Transportation vocabulary: (1) treno (2) autobus (3) macchina (4) stazione (5) biglietto (6) aeroporto (7) volo (8) nave
+T20 Shopping terms: (1) Quanto costa formula (2) Vorrei purchase pattern (3) Prendo selection phrase (4) Pagamento method inquiry
+Practice: Speak aloud and record yourself using time and place adverbs, frequency rules, transportation terms, and shopping phrases fifteen times.
+Test: Produce sentences using adverbs, transportation nouns, and shopping dialogue phrases aloud.
+Milestone 5: Execute formal and informal greetings and polite requests
+T21 Formal greetings: (1) Buongiorno formula (2) Buonasera formula (3) Come sta greeting (4) Arrivederci farewell
+T22 Informal greetings: (1) Ciao greeting (2) Come stai greeting (3) Tutto bene response (4) Ci vediamo farewell
+T23 Polite request formulas: (1) Per favore phrase (2) Mi scusi formula (3) Potrebbe formula (4) Grazie mille expression
+Practice: Perform simulated everyday conversational exchanges involving formal greetings, informal greetings, and polite requests aloud and record yourself twenty times.
+Test: Execute a complete conversational interaction combining greetings, vocabulary, and polite requests, concluding with a successful everyday social exchange decision.
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: go through its items: what each one takes in that this topic does not teach itself, under 20 words.
+- needs: for each thing in thinks that a topic above teaches: that topic's T number, the number of the exact item, and in without what goes wrong in this topic if I never learned that item. If the honest answer is nothing, or only that it comes earlier or is on the same subject, leave the need out. Look through every earlier milestone, not only the lines just above, and give every real one. A topic that opens a new subject, and most word lists, need none. But each milestone after the first really uses something from an earlier milestone somewhere: find it.
+Then gaps. Do each milestone's practice and test in your head, step by step. Every word form, calculation, material, movement or decision it uses must be an item at or above that milestone, or something I said I know. Give each one that is not, with the T number of the topic where I first need it: a short name learned as one item (Present tense of avere, Cosine of an angle), and its fact in 3 to 15 words. At most 5, the most important first; none if there are none. Never a topic's own subject in other words.
+
+Your last answer was refused: milestone 2 builds on nothing. Answer again in full and put that right.

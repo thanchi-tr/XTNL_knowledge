@@ -1,0 +1,467 @@
+{
+  "parts": [
+    "Financial Statement Analysis and Accounting",
+    "Corporate Valuation and Financial Modeling",
+    "Competitive Strategy and Equity Research",
+    "Short Selling Mechanics and Securities Lending",
+    "Equity Derivatives and Hedging Instruments",
+    "Portfolio Construction and Sizing",
+    "Risk Management and Drawdown Control",
+    "Hedge Fund Operations, Mandates, and US Regulations",
+    "Investment Memo and Pitch Deck Preparation"
+  ],
+  "foundations": [
+    "Financial Accounting Principles",
+    "Corporate Finance Theory",
+    "Probability and Applied Financial Statistics",
+    "Fixed Income and Money Market Basics",
+    "Derivative Contract Fundamentals"
+  ],
+  "stages": [
+    {
+      "name": "Reconstruct historical financial statements from SEC filings and notes",
+      "teaches": [
+        "Income statement revenue recognition",
+        "Balance sheet working capital mechanics",
+        "Cash flow statement indirect method",
+        "Footnote disclosures and lease capitalization",
+        "Non-GAAP reconciliations"
+      ],
+      "reaches": [],
+      "uses": []
+    },
+    {
+      "name": "Audit accounting quality and adjust earnings for non-recurring distortions",
+      "teaches": [
+        "Accrual anomaly and Beneish M-Score",
+        "Off-balance-sheet liabilities",
+        "Stock-based compensation adjustments",
+        "Goodwill impairment and purchase accounting",
+        "Deferred taxes and valuation allowances"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Cleaned three-statement financial historical statements"
+        }
+      ]
+    },
+    {
+      "name": "Build a dynamic three-statement integrated operating financial model",
+      "teaches": [
+        "Revenue driver build schedules",
+        "Operating expense leverage mechanics",
+        "Depreciation and fixed asset roll-forwards",
+        "Working capital projection cycles",
+        "Debt schedules and circular interest loops"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 1,
+          "what": "Standardized three-statement balance sheet and cash flow links"
+        }
+      ]
+    },
+    {
+      "name": "Project unlevered free cash flows and estimate terminal enterprise value",
+      "teaches": [
+        "Unlevered free cash flow definition",
+        "Weighted average cost of capital computation",
+        "Terminal value perpetual growth method",
+        "Exit multiple approach",
+        "Enterprise value to equity value bridge"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 3,
+          "what": "Integrated multi-year balance sheet and cash flow projections"
+        }
+      ]
+    },
+    {
+      "name": "Value a company by discounted cash flow from its annual report",
+      "teaches": [
+        "Two-stage discounted cash flow model",
+        "Monte Carlo enterprise value simulation",
+        "Sensitivity analysis data tables",
+        "Mid-year discounting conventions",
+        "Minority interest and associate adjustments"
+      ],
+      "reaches": [1],
+      "uses": [
+        {
+          "stage": 2,
+          "what": "Adjusted historical operating metrics and earnings baselines"
+        },
+        {
+          "stage": 4,
+          "what": "Weighted average cost of capital and terminal value bridges"
+        }
+      ]
+    },
+    {
+      "name": "Perform public comparable and precedent transaction valuation across peer sets",
+      "teaches": [
+        "Trading multiple normalization",
+        "Peer group selection criteria",
+        "Precedent transaction control premiums",
+        "Sum-of-the-parts valuation technique",
+        "Football field valuation synthesis"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 2,
+          "what": "Normalized enterprise earnings and EBITDA figures"
+        }
+      ]
+    },
+    {
+      "name": "Evaluate industry market structure and assess corporate competitive moats",
+      "teaches": [
+        "Porter's five forces industry framework",
+        "Unit economics and customer lifetime value",
+        "Pricing power and gross margin sustainability",
+        "Capital allocation return on invested capital",
+        "Disruption risks and substitute dynamics"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 5,
+          "what": "Intrinsic valuation cash flow assumptions and margin trajectories"
+        }
+      ]
+    },
+    {
+      "name": "Identify short sale candidates through forensic accounting and deteriorating fundamentals",
+      "teaches": [
+        "Channel stuffing and inventory bloat",
+        "Capital expenditure underinvestment markers",
+        "Aggressive revenue capitalization practices",
+        "Executive turnover and auditor change signals",
+        "Refinancing and liquidity maturity cliffs"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 2,
+          "what": "Forensic accounting screening checks and earnings quality adjustments"
+        },
+        {
+          "stage": 7,
+          "what": "Moat erosion and pricing power degradation patterns"
+        }
+      ]
+    },
+    {
+      "name": "Formulate equity investment theses incorporating catalyst calendars and variant perceptions",
+      "teaches": [
+        "Variant perception framework",
+        "Catalyst calendar construction",
+        "Earnings surprise estimation",
+        "Mosaic theory research processes",
+        "Primary channel checking methodologies"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 5,
+          "what": "Discounted cash flow base, bull, and bear projections"
+        },
+        {
+          "stage": 7,
+          "what": "Competitive moat strengths and industry structure analysis"
+        }
+      ]
+    },
+    {
+      "name": "Model debt capital structures and evaluate credit distress scenarios",
+      "teaches": [
+        "Debt seniority and subordination priority",
+        "Debt covenant compliance schedules",
+        "Maturity profile refinancing risk",
+        "Credit rating downgrade triggers",
+        "Liquidation waterfall recovery calculations"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 3,
+          "what": "Debt schedule projections and interest payment calculations"
+        }
+      ]
+    },
+    {
+      "name": "Construct multi-asset valuation models and scenario analyses using dynamic spreadsheets",
+      "teaches": [
+        "Dynamic scenario toggle switches",
+        "Cross-asset correlation matrix modeling",
+        "Credit spread yield curve inputs",
+        "Foreign exchange sensitivity translation",
+        "Probability-weighted expected return engines"
+      ],
+      "reaches": [2],
+      "uses": [
+        {
+          "stage": 5,
+          "what": "Standalone corporate discounted cash flow models"
+        },
+        {
+          "stage": 10,
+          "what": "Capital structure distress metrics and debt schedules"
+        }
+      ]
+    },
+    {
+      "name": "Execute short sale mechanics through prime brokerage borrowing channels",
+      "teaches": [
+        "Locate requirements and Reg SHO",
+        "Securities lending markets and borrow fees",
+        "Hard-to-borrow risk and mandatory buy-ins",
+        "Short squeeze mechanics and cost of carry",
+        "Prime broker margin requirements"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 8,
+          "what": "Target list of identified short equity candidates"
+        }
+      ]
+    },
+    {
+      "name": "Price equity derivatives and evaluate vanilla option sensitivities",
+      "teaches": [
+        "Black-Scholes-Merton option pricing formula",
+        "Option Greeks calculation and interpretation",
+        "Implied volatility surface and smiles",
+        "Put-call parity arbitrage relationships",
+        "Time decay and gamma expansion risks"
+      ],
+      "reaches": [],
+      "uses": []
+    },
+    {
+      "name": "Hedge single-stock equity exposures using customized option structures",
+      "teaches": [
+        "Collar structures and downside put protection",
+        "Call overwriting and yield enhancement",
+        "Option spread trade construction",
+        "Delta-neutral dynamic rebalancing",
+        "Volatility skew exploitation strategies"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 13,
+          "what": "Option Greeks sensitivities and pricing mechanics"
+        }
+      ]
+    },
+    {
+      "name": "Design macro equity index hedges using futures and index derivatives",
+      "teaches": [
+        "E-mini equity index futures mechanics",
+        "Index basis risk calculation",
+        "Beta hedging target ratio derivation",
+        "Synthetic cash management via futures",
+        "Roll yield and contango-backwardation management"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 13,
+          "what": "Option implied volatility and contract specification rules"
+        }
+      ]
+    },
+    {
+      "name": "Design portfolio hedging strategies using options, futures, and short equity positions",
+      "teaches": [
+        "Portfolio market beta neutralizer design",
+        "Tail-risk out-of-the-money put programs",
+        "Pair trade spread hedging design",
+        "Cross-hedging factor exposures",
+        "Convexity management during market crashes"
+      ],
+      "reaches": [4],
+      "uses": [
+        {
+          "stage": 12,
+          "what": "Securities lending borrowing mechanics and short position carrying costs"
+        },
+        {
+          "stage": 14,
+          "what": "Single-stock option spread and collar hedging mechanics"
+        },
+        {
+          "stage": 15,
+          "what": "Index futures beta hedge calculations"
+        }
+      ]
+    },
+    {
+      "name": "Determine optimal individual position sizes using systematic conviction models",
+      "teaches": [
+        "Kelly criterion and fractional sizing",
+        "Asymmetric risk-reward sizing matrices",
+        "Liquidity-adjusted maximum position sizing",
+        "Stop-loss and take-profit disciplines",
+        "Entry and exit execution tranche scheduling"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 9,
+          "what": "Investment theses, variant perceptions, and target price ranges"
+        }
+      ]
+    },
+    {
+      "name": "Decompose multi-position portfolio risk across fundamental factor exposures",
+      "teaches": [
+        "Fama-French multi-factor risk decomposition",
+        "Barra style factor risk attribution",
+        "Gross and net exposure calculations",
+        "Sector and industry concentration thresholds",
+        "Portfolio pairwise correlation breakdown"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 11,
+          "what": "Dynamic multi-asset spreadsheet models and valuation matrices"
+        },
+        {
+          "stage": 17,
+          "what": "Position sizing rules and target weights"
+        }
+      ]
+    },
+    {
+      "name": "Stress-test portfolio resilience against historical market crises and liquidity shocks",
+      "teaches": [
+        "Value at Risk historical simulation",
+        "Conditional Value at Risk calculations",
+        "Historical scenario replay stress testing",
+        "Hypothetical stagflation shock scenarios",
+        "Portfolio liquidation horizon stress analysis"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 16,
+          "what": "Hedging mechanics with options, futures, and short positions"
+        },
+        {
+          "stage": 18,
+          "what": "Factor exposures and gross-net portfolio exposures"
+        }
+      ]
+    },
+    {
+      "name": "Manage portfolio drawdowns, leverage, and liquidity constraints under historical stress conditions",
+      "teaches": [
+        "Drawdown mitigation protocol enforcement",
+        "Prime broker margin call calculations",
+        "Unencumbered cash reserve optimization",
+        "Forced deleveraging execution protocols",
+        "Dynamic volatility-targeted exposure scaling"
+      ],
+      "reaches": [5],
+      "uses": [
+        {
+          "stage": 12,
+          "what": "Prime broker borrowing requirements and margin covenants"
+        },
+        {
+          "stage": 19,
+          "what": "Stress-testing loss projections and liquidity horizon simulations"
+        }
+      ]
+    },
+    {
+      "name": "Structure US hedge fund legal entities and regulatory compliance systems",
+      "teaches": [
+        "Delaware LP and master-feeder structures",
+        "Investment Advisers Act of 1940 compliance",
+        "SEC Form ADV disclosure requirements",
+        "Insider trading policy and MNPI boundaries",
+        "Qualified purchaser and accredited investor rules"
+      ],
+      "reaches": [],
+      "uses": []
+    },
+    {
+      "name": "Formulate an investment mandate specifying strategy, asset classes, and risk limits",
+      "teaches": [
+        "Investment philosophy statement drafting",
+        "Permissible asset class definitions",
+        "Gross, net, and single-name exposure caps",
+        "Leverage and drawdown restriction governance",
+        "Liquidity terms and redemption gate policies"
+      ],
+      "reaches": [3],
+      "uses": [
+        {
+          "stage": 20,
+          "what": "Drawdown limits and leverage control protocols"
+        },
+        {
+          "stage": 21,
+          "what": "US regulatory constraints and entity governance frameworks"
+        }
+      ]
+    },
+    {
+      "name": "Write institutional investment memoranda for long and short equity recommendations",
+      "teaches": [
+        "Investment memorandum standard anatomy",
+        "Bear case rebuttal structuring",
+        "Key performance indicator tracking frameworks",
+        "Downside risk quantification presentation",
+        "Executive summary investment synthesis"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 9,
+          "what": "Catalyst schedules and variant perception theses"
+        },
+        {
+          "stage": 11,
+          "what": "Multi-scenario financial outputs and valuation results"
+        }
+      ]
+    },
+    {
+      "name": "Present a comprehensive hedge fund pitch deck and investment memorandum for a 10-position long-short portfolio",
+      "teaches": [
+        "Institutional pitch deck narrative architecture",
+        "Portfolio construction deck visualization",
+        "Risk-adjusted attribution communication",
+        "LP due diligence operational review defense",
+        "Portfolio stress-test result presentation"
+      ],
+      "reaches": [],
+      "uses": [
+        {
+          "stage": 16,
+          "what": "Comprehensive portfolio hedging implementation"
+        },
+        {
+          "stage": 20,
+          "what": "Stress-tested drawdown, leverage, and liquidity management plan"
+        },
+        {
+          "stage": 22,
+          "what": "Finalized investment mandate and risk guidelines"
+        }
+      ]
+    }
+  ]
+}

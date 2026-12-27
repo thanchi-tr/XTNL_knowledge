@@ -1,0 +1,26 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Humanities",
+  "family": "KNOW",
+  "executionWhy": "Knowing history requires recalling facts rather than performing a physical action.",
+  "execution": false,
+  "mustDo": [
+    "Outline the transition from the Roman Republic to the early Empire",
+    "Identify the major emperors and their key reforms",
+    "Trace the economic and military factors leading to the decline",
+    "Analyze the cultural and political impact of Rome on Europe"
+  ],
+  "assumed": [
+    "Focus on the Western Roman Empire until its fall in 476 AD",
+    "Study using general historical literature and timelines"
+  ],
+  "finishTask": "Write a comprehensive essay explaining the rise and fall of the Roman Empire covering political, economic, and social factors.",
+  "finishPass": {
+    "countWhat": "historical claims made in the essay",
+    "outOf": 20,
+    "needed": 18,
+    "eachWithin": "historically accurate according to standard scholarly consensus"
+  },
+  "sizeHours": 60
+}

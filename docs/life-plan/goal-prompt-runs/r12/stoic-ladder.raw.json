@@ -1,0 +1,599 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Classify foundational Stoic history, tripartite divisions, and physical cosmology",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "early-stoa-and-zeno",
+          "name": "Early Stoa and Zeno",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Zeno of Citium",
+              "fact": "Founded the Stoa around 300 BCE at the Stoa Poikile in Athens."
+            },
+            {
+              "name": "Cleanthes of Assos",
+              "fact": "Second head of the Stoa, author of the Hymn to Zeus emphasizing cosmic order."
+            },
+            {
+              "name": "Chrysippus of Soli",
+              "fact": "Systematized core Stoic propositional logic and physics as the third scholarch."
+            },
+            {
+              "name": "Stoa Poikile",
+              "fact": "The painted porch in Athens where early Stoics met and taught publicly."
+            },
+            {
+              "name": "Cynic inheritance",
+              "fact": "Provided Zeno with the foundational premise that virtue alone suffices for happiness."
+            },
+            {
+              "name": "Early Scholarch succession",
+              "fact": "Passed leadership linearly from Zeno to Cleanthes, then directly to Chrysippus."
+            },
+            {
+              "name": "Early doctrinal unification",
+              "fact": "Standardized all doctrines into three interdependent branches without elevating one over others."
+            },
+            {
+              "name": "Athenian academy break",
+              "fact": "Rejected Academic skepticism to defend the real grasp of knowable external truths."
+            }
+          ]
+        },
+        {
+          "id": "middle-stoa-and-roman-transition",
+          "name": "Middle Stoa and Roman transition",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Panaetius of Rhodes",
+              "fact": "Introduced Stoicism to the Roman Scipionic Circle with humanistic adaptations."
+            },
+            {
+              "name": "Posidonius of Apamea",
+              "fact": "Expanded Stoic inquiry into empirical natural sciences, geography, and human psychology."
+            },
+            {
+              "name": "Scipionic Circle",
+              "fact": "Roman aristocratic group that adopted Stoic concepts of duty and statecraft."
+            },
+            {
+              "name": "Anti-dogmatic flexibility",
+              "fact": "Softened earlier rigid paradoxes to accommodate traditional Roman social duties."
+            },
+            {
+              "name": "Ciceronian transmission",
+              "fact": "Preserved Middle Stoic treatises in Latin dialogues like De Officiis."
+            },
+            {
+              "name": "Roman civic adaptation",
+              "fact": "Synthesized abstract philosophical ideals with traditional aristocratic Roman public service expectations."
+            },
+            {
+              "name": "Psychological monism adjustment",
+              "fact": "Allowed irrational soul movements, modifying early orthodox pure intellectualist models."
+            },
+            {
+              "name": "Geographic shift to Rome",
+              "fact": "Relocated the philosophical power center from democratic Athens to republican Rome."
+            }
+          ]
+        },
+        {
+          "id": "imperial-stoa-and-late-roman-thinkers",
+          "name": "Imperial Stoa and late Roman thinkers",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Lucius Annaeus Seneca",
+              "fact": "Wrote moral epistles and treatises emphasizing practical ethics and emotional tranquility."
+            },
+            {
+              "name": "Gaius Musonius Rufus",
+              "fact": "Taught philosophy as active training for daily life and universal moral capacity."
+            },
+            {
+              "name": "Epictetus",
+              "fact": "Former slave whose Discourses framed freedom around volition and internal agency."
+            },
+            {
+              "name": "Marcus Aurelius",
+              "fact": "Roman emperor whose personal Meditations reflected on imperial duty and mortality."
+            },
+            {
+              "name": "Enchiridion compilation",
+              "fact": "A short practical handbook of Epictetus's lectures compiled by his student Arrian."
+            },
+            {
+              "name": "Social breadth of late Stoa",
+              "fact": "Spanned from an enslaved person like Epictetus to an emperor like Aurelius."
+            },
+            {
+              "name": "Latin philosophical vocabulary",
+              "fact": "Standardized Latin terms like voluntas, constantia, and tranquillitas for Greek concepts."
+            },
+            {
+              "name": "Late practical inward turn",
+              "fact": "Prioritized direct ethical conduct over formal scholastic debates in theoretical logic."
+            }
+          ]
+        },
+        {
+          "id": "stoic-tripartite-division",
+          "name": "Stoic tripartite division",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Orchard analogy",
+              "fact": "Compares logic to the protective fence, physics to trees, ethics to fruit."
+            },
+            {
+              "name": "Egg analogy",
+              "fact": "Compares logic to the outer shell, physics to white, ethics to yolk."
+            },
+            {
+              "name": "Living body analogy",
+              "fact": "Compares logic to bones and sinews, physics to blood, ethics to soul."
+            },
+            {
+              "name": "Philosophia unity",
+              "fact": "Holds that the three branches form one organic, fully integrated philosophical life."
+            }
+          ]
+        },
+        {
+          "id": "stoic-physics-and-logos",
+          "name": "Stoic physics and logos",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Distinguish active and passive principles",
+              "fact": "Isolate the passive unformed matter from the active shaping rational divine breath."
+            },
+            {
+              "name": "Identify pneuma tension",
+              "fact": "Map dynamic breath pervading all physical bodies to establish cohesion and qualities."
+            },
+            {
+              "name": "Trace universal logos",
+              "fact": "Attribute rational cosmic organization and order to the immanent governing providential principle."
+            },
+            {
+              "name": "Corporealist validation",
+              "fact": "Verify that everything acting or being acted upon is fully physical matter."
+            },
+            {
+              "name": "Incorporeal category error",
+              "fact": "Improperly treating the four incorporeals—void, place, time, sayables—as acting physical bodies."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Take 3 self-written historical scenarios of thinkers across early, middle, and imperial periods. For each, produce a structured 200-word written analysis identifying the period, the school's central historical figure, and applying the tripartite orchard analogy to describe its cosmological premises.",
+        "check": "Confirm the text names the correct chronological period, cites its major thinker, uses the active and passive principles accurately, and categorizes physics, logic, and ethics according to the orchard model."
+      },
+      "test": {
+        "task": "Write comprehensive analytical responses to 5 self-drafted theoretical prompts covering the historical evolution of the three Stoa eras, the tripartite division analogies, and Stoic corporeal physics.",
+        "pass": {
+          "countWhat": "analytical responses",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "identifies the historical era, references the tripartite division, and applies active and passive principles correctly"
+        }
+      }
+    },
+    {
+      "name": "Analyze epistemology, compatibilism, logic, and the mechanics of passion",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "fate-determinism-compatibilism",
+          "name": "Fate determinism and compatibilism",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Distinguish antecedent and proximate causes",
+              "fact": "Separate external environmental triggers from internal character dispositions of the agent's mind."
+            },
+            {
+              "name": "Rolling cylinder analogy",
+              "fact": "Attribute forward motion to an external push but rolling trajectory to cylinder shape."
+            },
+            {
+              "name": "Idle argument refutation",
+              "fact": "Demonstrate that outcomes are co-fated with human actions rather than fatalistically predetermined."
+            },
+            {
+              "name": "Compatibilist moral responsibility",
+              "fact": "Establish that an agent remains morally culpable because action proceeds from internal assent."
+            },
+            {
+              "name": "Fatalist conflation fault",
+              "fact": "Confusing Stoic causal co-fate with inactive fatalism where human decisions alter nothing."
+            }
+          ]
+        },
+        {
+          "id": "stoic-logic-and-criteria-of-truth",
+          "name": "Stoic logic and criteria of truth",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Katalepsis",
+              "fact": "The clear cognitive mental grasp or comprehension of an objective real fact."
+            },
+            {
+              "name": "Kataleptic impression",
+              "fact": "A self-authenticating presentation arising from a real object that accurately represents that object."
+            },
+            {
+              "name": "Lekton",
+              "fact": "The incorporeal sayable or propositional content conveyed by meaningful grammatical statements."
+            },
+            {
+              "name": "Dialectic",
+              "fact": "The formal science of rightly discerning true, false, and neither true nor false propositions."
+            },
+            {
+              "name": "Criterion of truth",
+              "fact": "The kataleptic impression serving as the definitive standard for assessing objective reality."
+            }
+          ]
+        },
+        {
+          "id": "impressions-assent-and-representation",
+          "name": "Impressions assent and representation",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Receive initial phantasia",
+              "fact": "Isolate the involuntary appearance or sensory mental impression presented to the mind."
+            },
+            {
+              "name": "Identify proto-passion",
+              "fact": "Recognize the involuntary bodily reaction or pre-emotion occurring before conscious rational reflection."
+            },
+            {
+              "name": "Evaluate epistemic warrant",
+              "fact": "Interrogate whether the proposition conveyed by the mental impression is true and warranted."
+            },
+            {
+              "name": "Execute volitional assent",
+              "fact": "Consciously affirm, reject, or withhold judgment regarding the presented mental appearance."
+            },
+            {
+              "name": "Premature assent fault",
+              "fact": "Granting assent to an unexamined or false impression, precipitating cognitive error."
+            }
+          ]
+        },
+        {
+          "id": "cognitive-theory-of-passions",
+          "name": "Cognitive theory of passions",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Pathos definition",
+              "fact": "An irrational and unnatural soul movement, or excessive impulse contrary to reason."
+            },
+            {
+              "name": "Four primary passions",
+              "fact": "Consist of pleasure, appetite, distress, and fear, rooted in mistaken evaluative judgments."
+            },
+            {
+              "name": "Eupatheiai",
+              "fact": "The three rational good feelings experienced by sages: joy, caution, and wishing."
+            },
+            {
+              "name": "Apatheia",
+              "fact": "The psychological condition of freedom from destructive, irrational, reason-defying emotional passions."
+            },
+            {
+              "name": "Psychological monism",
+              "fact": "The doctrine that passions reside within the rational commanding faculty itself, not appetites."
+            }
+          ]
+        },
+        {
+          "id": "prohairesis-and-volition",
+          "name": "Prohairesis and volition",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Prohairesis definition",
+              "fact": "The rational capacity of deliberate moral choice, self-determination, and faculty of volition."
+            },
+            {
+              "name": "Hegemonikon",
+              "fact": "The commanding faculty or ruling center of the soul located in heart."
+            },
+            {
+              "name": "Inviolability of prohairesis",
+              "fact": "The condition wherein external force cannot compel internal assent or deliberate volition."
+            },
+            {
+              "name": "Correct use of impressions",
+              "fact": "The exclusive domain where human prohairesis exercises total autonomous rational authority."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Take 3 self-constructed ethical disturbance vignettes. For each, write a 250-word philosophical deconstruction separating the impression, proto-passion, rolling cylinder causality, and the assent of prohairesis.",
+        "check": "Verify that antecedent triggers are kept distinct from proximate internal assent, kataleptic criteria are applied, and passions are analyzed as cognitive value judgments rather than independent irrational faculties."
+      },
+      "test": {
+        "task": "Write comprehensive analytical responses to 5 self-drafted theoretical prompts assessing compatibilist causality, Chrysippean logic criteria, and the cognitive mechanism transforming raw impressions into emotional passions.",
+        "pass": {
+          "countWhat": "analytical responses",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "identifies proximate versus antecedent causes, explains the impression-assent sequence, and cites the four primary passions accurately"
+        }
+      }
+    },
+    {
+      "name": "Evaluate core ethics, indifferents, control, and moral duty",
+      "topicPlan": 5,
+      "topics": [
+        {
+          "id": "the-dichotomy-of-control",
+          "name": "The dichotomy of control",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Categorize internal items",
+              "fact": "Designate opinions, impulses, desires, and aversions as things fully up to us."
+            },
+            {
+              "name": "Categorize external items",
+              "fact": "Designate body, property, reputation, and public offices as things not up to us."
+            },
+            {
+              "name": "Epictetan rule of attribution",
+              "fact": "Classify any disruption of peace as an error of treating externals as internals."
+            },
+            {
+              "name": "Apply detachment to externals",
+              "fact": "Relinquish emotional entitlement over matters governed by causal factors outside human agency."
+            },
+            {
+              "name": "Category inversion fault",
+              "fact": "Treating external contingent outcomes as goods within our sovereign rational control."
+            }
+          ]
+        },
+        {
+          "id": "virtue-as-sole-good",
+          "name": "Virtue as the sole good",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Arete sufficiency",
+              "fact": "Moral excellence constitutes the only genuine good and suffices completely for eudaimonia."
+            },
+            {
+              "name": "Vice as sole evil",
+              "fact": "Moral badness or kakia is the only true evil harming the soul."
+            },
+            {
+              "name": "All-or-nothing thesis",
+              "fact": "One is either virtuous or vicious, like being drowned under an inch or fathom."
+            },
+            {
+              "name": "Mutual entailment of virtues",
+              "fact": "Possessing one cardinal virtue necessarily entails possessing all four other cardinal virtues."
+            }
+          ]
+        },
+        {
+          "id": "the-four-cardinal-virtues",
+          "name": "The four cardinal virtues",
+          "kind": "SET",
+          "items": [
+            {
+              "name": "Phronesis",
+              "fact": "Practical wisdom: knowledge of what is good, what is bad, and what is indifferent."
+            },
+            {
+              "name": "Andreia",
+              "fact": "Courage: knowledge of what is to be endured, what not, and what is neither."
+            },
+            {
+              "name": "Dikaiosyne",
+              "fact": "Justice: knowledge of distributing to each person according to their proper moral desert."
+            },
+            {
+              "name": "Sophrosyne",
+              "fact": "Temperance: knowledge of what is to be chosen, what avoided, and what neither."
+            },
+            {
+              "name": "Subordinate wisdom virtues",
+              "fact": "Includes good deliberation, calculating ability, resourcefulness, and keen sense of discretion."
+            },
+            {
+              "name": "Subordinate courage virtues",
+              "fact": "Includes endurance, confidence, great-heartedness, stout-heartedness, and steady industriousness."
+            },
+            {
+              "name": "Subordinate justice virtues",
+              "fact": "Includes piety, kindness, fair fellowship, and honesty in common interpersonal dealing."
+            },
+            {
+              "name": "Subordinate temperance virtues",
+              "fact": "Includes organization, orderliness, modesty, self-restraint, and disciplined behavioral moderation."
+            }
+          ]
+        },
+        {
+          "id": "indifferents-preferred-and-dispreferred",
+          "name": "Indifferents preferred and dispreferred",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Adiaphora",
+              "fact": "Matters of indifference that neither contribute directly to nor detract from moral virtue."
+            },
+            {
+              "name": "Proegmena",
+              "fact": "Preferred indifferents possessing positive natural value, such as health, wealth, and physical safety."
+            },
+            {
+              "name": "Apoproegmena",
+              "fact": "Dispreferred indifferents possessing negative natural value, such as sickness, poverty, and physical pain."
+            },
+            {
+              "name": "Absolute adiaphora",
+              "fact": "Matters having zero natural value or disvalue, such as odd versus even hairs."
+            },
+            {
+              "name": "Axia",
+              "fact": "The selective natural value of preferred indifferents guiding rational choices without moral merit."
+            }
+          ]
+        },
+        {
+          "id": "kathekon-and-appropriate-action",
+          "name": "Kathekon and appropriate action",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Assess appropriate role",
+              "fact": "Identify social and familial relationships grounding specific duties to parents, friends, and city."
+            },
+            {
+              "name": "Select kathekon action",
+              "fact": "Perform actions having a reasonable justification aligned with natural human physical and social survival."
+            },
+            {
+              "name": "Examine agent disposition",
+              "fact": "Check whether action is done purely as an external duty or from complete virtuous wisdom."
+            },
+            {
+              "name": "Differentiate katorthoma",
+              "fact": "Recognize a fully perfected virtuous action executed only by the wise Stoic sage."
+            },
+            {
+              "name": "Legalistic duty fault",
+              "fact": "Mistaking an externally performed kathekon for a fully virtuous inner katorthoma."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Take 3 self-constructed modern dilemma cases (such as personal illness, financial loss, or career demotion). For each, write a 250-word ethical appraisal applying the dichotomy of control, classifying preferred indifferents, and selecting kathekon actions.",
+        "check": "Verify that the response explicitly labels internal versus external categories, assigns health or wealth to adiaphora rather than true goods, and correctly explains the distinction between kathekon and katorthoma."
+      },
+      "test": {
+        "task": "Write comprehensive analytical responses to 5 self-drafted theoretical prompts analyzing the sufficiency of virtue, the four cardinal virtues, the taxonomy of adiaphora, and the dichotomy of control boundaries.",
+        "pass": {
+          "countWhat": "analytical responses",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "identifies arete as sole good, names the four cardinal virtues correctly, and classifies externals as preferred or dispreferred indifferents"
+        }
+      }
+    },
+    {
+      "name": "Write analytical responses to unseen case studies using Stoic philosophy",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "oikeiosis-and-human-development",
+          "name": "Oikeiosis and human development",
+          "kind": "TERM",
+          "items": [
+            {
+              "name": "Oikeiosis definition",
+              "fact": "The natural process of animal and human self-preservation, appropriation, and progressive moral orientation."
+            },
+            {
+              "name": "Primary impulse",
+              "fact": "The initial non-reflective animal orientation toward self-preservation and protecting one's own constitution."
+            },
+            {
+              "name": "Rational maturation",
+              "fact": "The transitional developmental shift where reason recognizes virtue itself as humanity's true nature."
+            },
+            {
+              "name": "Hierocles' circles",
+              "fact": "Concentric ethical circles expanding inward from self to immediate family, neighbors, and humanity."
+            }
+          ]
+        },
+        {
+          "id": "cosmopolitanism-and-moral-fellowship",
+          "name": "Cosmopolitanism and moral fellowship",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Trace universal reason",
+              "fact": "Establish shared human possession of divine logos as common universal moral citizenship."
+            },
+            {
+              "name": "Draw Hierocles' outer ring",
+              "fact": "Actively mentally assimilate distant foreign strangers into closer familial social circles."
+            },
+            {
+              "name": "Resolve parochial conflicts",
+              "fact": "Prioritize loyalty to the universal cosmopolis above narrow local or national state interests."
+            },
+            {
+              "name": "Confirm moral egalitarianism",
+              "fact": "Recognize that moral capacity and human dignity are equal regardless of social status."
+            },
+            {
+              "name": "Parochialism bias fault",
+              "fact": "Denying ethical fellowship to non-citizens, violating universal cosmopolis fellowship."
+            }
+          ]
+        },
+        {
+          "id": "living-in-accordance-with-nature",
+          "name": "Living in accordance with nature",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Define homologoumenos te physei zen",
+              "fact": "Live in rational harmony with both human rational nature and cosmic universal nature."
+            },
+            {
+              "name": "Integrate fate and virtue",
+              "fact": "Accept external providential cosmic events while maintaining complete internal moral excellence."
+            },
+            {
+              "name": "Construct philosophical counterargument resolution",
+              "fact": "Refute Academic or Epicurean objections by defending virtue sufficiency against external contingencies."
+            },
+            {
+              "name": "Formulate unified Stoic thesis",
+              "fact": "Synthesize physics, logic, and ethics to justify human flourishing within a deterministic cosmos."
+            },
+            {
+              "name": "Disconnection fault",
+              "fact": "Divorcing ethical prescriptions from the deterministic logos structure established in Stoic physics."
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Work through 5 unseen complex case studies and theoretical prompts covering classical Stoic topics. For each prompt, write a comprehensive 350-word analytical essay deploying precise classical terminology, analyzing the dichotomy of control, evaluating preferred indifferents, applying oikeiosis and cosmopolitanism, and resolving counterarguments.",
+        "check": "Verify that every essay uses accurate Greek and Latin concepts (prohairesis, adiaphora, oikeiosis, logos), avoids confusing fatalism with compatibilism, and maintains that virtue is the sole true good."
+      },
+      "test": {
+        "task": "Write comprehensive analytical responses to 5 unseen case studies and theoretical essay prompts covering the core branches and historical ideas of Stoic philosophy.",
+        "pass": {
+          "countWhat": "case study and theoretical responses graded for accurate terminology and coherent philosophical reasoning",
+          "outOf": 5,
+          "needed": 4,
+          "eachWithin": "identifies the relevant Stoic concepts correctly without misrepresenting core doctrines like the dichotomy of control or virtue ethics"
+        }
+      }
+    }
+  ]
+}

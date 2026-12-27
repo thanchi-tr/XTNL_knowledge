@@ -1,0 +1,290 @@
+{
+  "skipped": [],
+  "milestones": [
+    {
+      "name": "Stabilize posture, breathing, and pacing for speaking runs",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "diaphragmatic-breathing",
+          "name": "Diaphragmatic breathing",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Inhalation posture",
+              "fact": "Inhale silently through the nose while expanding the lower abdomen rather than the upper chest"
+            },
+            {
+              "name": "Progressive muscle release",
+              "fact": "Drop shoulders and unclench jaw during exhalation to eliminate upper body tension"
+            },
+            {
+              "name": "Shallow clavicular breathing",
+              "fact": "Visible lifting of shoulders and rapid breath rate during speech onset"
+            },
+            {
+              "name": "Full diaphragm engagement",
+              "fact": "Abdomen expands at least one inch outward during calm restive inhalation"
+            }
+          ]
+        },
+        {
+          "id": "neutral-physical-stance",
+          "name": "Neutral physical stance",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Platform stance",
+              "fact": "Feet placed directly under hips with body weight balanced evenly on both soles"
+            },
+            {
+              "name": "Arm grounding",
+              "fact": "Arms rest loose at sides rather than crossed, pocketed, or clasped behind back"
+            },
+            {
+              "name": "Swaying fault",
+              "fact": "Rhythmic shifting of body weight from one hip to the other while speaking"
+            },
+            {
+              "name": "Stable alignment",
+              "fact": "Spine vertically straight with head level and ears centered over shoulders"
+            }
+          ]
+        },
+        {
+          "id": "speech-pausing",
+          "name": "Speech pausing",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Pacing regulation",
+              "fact": "Maintain spoken delivery between one hundred thirty and one hundred sixty words per minute"
+            },
+            {
+              "name": "Vocal projection",
+              "fact": "Project sound from resonant chest voice to reach the back row without straining"
+            },
+            {
+              "name": "Pitch inflection",
+              "fact": "Drop pitch at sentence endings instead of rising up into questioning tones"
+            },
+            {
+              "name": "Strategic silence",
+              "fact": "Insert deliberate two-second pauses at clause boundaries instead of vocalized fillers"
+            },
+            {
+              "name": "Filler insertion fault",
+              "fact": "Vocalizing sounds like um or ah during thinking intervals between sentences"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Stand in platform stance and record yourself reading a two-minute work update script aloud three times using deliberate breaths and two-second sentence pauses.",
+        "check": "Listen to the recording to confirm zero shoulder lifts on breath intake, zero filler words during pauses, and a delivery rate between 130 and 160 words per minute."
+      },
+      "test": {
+        "task": "Deliver a 3-minute project summary from memory while standing in place in front of a recording camera.",
+        "pass": {
+          "countWhat": "recorded 30-second speech intervals meeting all delivery criteria",
+          "outOf": 6,
+          "needed": 5,
+          "eachWithin": "zero hip sway, no filler utterances, and pacing between 65 and 80 words per interval"
+        }
+      }
+    },
+    {
+      "name": "Construct structured talk notes with slides and eye delivery",
+      "topicPlan": 3,
+      "topics": [
+        {
+          "id": "three-part-speech-structure",
+          "name": "Three-part speech structure",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Audience analysis",
+              "fact": "Define primary stakeholder interest and baseline familiarity level prior to outlining content"
+            },
+            {
+              "name": "Objective setting",
+              "fact": "State the single intended organizational outcome of the talk in one declarative sentence"
+            },
+            {
+              "name": "Message narrowing",
+              "fact": "Select exactly three core supporting points and exclude secondary project details"
+            },
+            {
+              "name": "Hook selection",
+              "fact": "Open within the first thirty seconds with a stark metric, question, or scenario"
+            },
+            {
+              "name": "Call to action framing",
+              "fact": "State one explicit next action requested from the audience before concluding"
+            },
+            {
+              "name": "Time allocation per section",
+              "fact": "Assign one minute to hook, eight minutes to body points, and one minute to close"
+            }
+          ]
+        },
+        {
+          "id": "trigger-words",
+          "name": "Trigger words",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Cue card formatting",
+              "fact": "Limit each card or slide note area to three spaced bullet points"
+            },
+            {
+              "name": "Time stamps",
+              "fact": "Write running cumulative target minutes at the top right of each card"
+            },
+            {
+              "name": "Visual hierarchy",
+              "fact": "Print headings in bold twenty-point text and keywords in fourteen-point plain text"
+            },
+            {
+              "name": "Slide text reduction",
+              "fact": "Keep slide text under six words per bullet and six bullets per slide"
+            },
+            {
+              "name": "Graphic alignment",
+              "fact": "Position diagrams to directly substantiate the single active trigger point"
+            },
+            {
+              "name": "Verbatim script fault",
+              "fact": "Writing continuous sentences on notes that tempt looking down and reading directly"
+            }
+          ]
+        },
+        {
+          "id": "visual-anchoring",
+          "name": "Visual anchoring",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Quadrant eye sweep",
+              "fact": "Divide audience into four spatial sectors and shift focus across them sequentially"
+            },
+            {
+              "name": "Opening eye contact",
+              "fact": "Look directly at audience members for three seconds before speaking the opening line"
+            },
+            {
+              "name": "Glance-and-deliver technique",
+              "fact": "Glance down silently at notes, lift head fully, and then speak the thought"
+            },
+            {
+              "name": "Video self-review",
+              "fact": "Play back rehearsal video with muted audio to check gaze duration and drift"
+            },
+            {
+              "name": "Floor staring fault",
+              "fact": "Directing eyes downward toward carpet or cards while articulating speech sounds"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Draft a three-part outline with trigger-word cue cards for a 6-minute presentation, then rehearse delivering it to a camera four times using the glance-and-deliver technique across room quadrants.",
+        "check": "Review the video recording to verify that every spoken sentence is delivered with eyes facing the camera and that cue cards contain no full sentences."
+      },
+      "test": {
+        "task": "Deliver a 6-minute presentation from trigger-word notes to a recorded camera using slide visual prompts.",
+        "pass": {
+          "countWhat": "2-minute talk segments meeting glance-and-deliver and structure constraints",
+          "outOf": 3,
+          "needed": 3,
+          "eachWithin": "eyes lifted off notes during all vocalization and completed within 15 seconds of target time"
+        }
+      }
+    },
+    {
+      "name": "Deliver continuous ten-minute work presentation and handle questions",
+      "topicPlan": 2,
+      "topics": [
+        {
+          "id": "live-time-management",
+          "name": "Live time management",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Stopwatch pacing",
+              "fact": "Place an unobstructed digital display showing elapsed minutes directly within the forward sightline"
+            },
+            {
+              "name": "Verbal transitions",
+              "fact": "Connect sections using deliberate signpost phrases that announce the upcoming core topic"
+            },
+            {
+              "name": "Room scanning",
+              "fact": "Maintain steady eye gaze across all listeners without lingering on friendly faces"
+            },
+            {
+              "name": "Scriptless hook delivery",
+              "fact": "Deliver the entire first sixty-second hook without touching or viewing cue notes"
+            },
+            {
+              "name": "Bullet point expansion",
+              "fact": "Formulate explanatory prose extemporaneously from the single cue word on display"
+            },
+            {
+              "name": "Call to action delivery",
+              "fact": "State the concluding decision point clearly before checking elapsed presentation time"
+            },
+            {
+              "name": "Definitive conclusion signals",
+              "fact": "Close with final concluding sentence rather than trailing off or saying that is all"
+            },
+            {
+              "name": "Final timing verification",
+              "fact": "Conclude total speaking time between nine minutes zero seconds and eleven minutes zero seconds"
+            }
+          ]
+        },
+        {
+          "id": "non-defensive-bridging",
+          "name": "Non-defensive bridging",
+          "kind": "METHOD",
+          "items": [
+            {
+              "name": "Spoken feedback incorporation",
+              "fact": "Acknowledge audience comments by nodding without speaking until the asker finishes"
+            },
+            {
+              "name": "Clarifying questions",
+              "fact": "Paraphrase ambiguous attendee queries into one concrete sentence before answering"
+            },
+            {
+              "name": "Brief answer structuring",
+              "fact": "Provide the direct answer in one sentence followed by one supporting evidence point"
+            },
+            {
+              "name": "Non-defensive bridging",
+              "fact": "Redirect confrontational queries to core project facts using neutral transitional language"
+            },
+            {
+              "name": "Defensive argumentation fault",
+              "fact": "Interrupting questioners or offering rapid justifications before understanding the query intent"
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "task": "Deliver your complete 10-minute work presentation followed by three simulated audience questions in front of a recording camera three separate times.",
+        "check": "Verify elapsed speaking time is between 9 and 11 minutes, no verbatim reading occurs, and each question response begins with a paraphrase and lasts under 45 seconds."
+      },
+      "test": {
+        "task": "Deliver a continuous 10-minute work presentation to an audience of three or more colleagues, followed by a short question segment, without reading word-for-word from notes.",
+        "pass": {
+          "countWhat": "presentation elements delivered successfully conforming fully to the specified standard",
+          "outOf": 4,
+          "needed": 4,
+          "eachWithin": "conforming fully to the specified standard during the live session"
+        }
+      }
+    }
+  ]
+}

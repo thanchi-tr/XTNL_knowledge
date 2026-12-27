@@ -1,0 +1,25 @@
+Plan one stage of my learning as exactly 3 milestones of 15 hours each.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+This stage: Perform the set of ten songs while playing and singing live.
+I must then be able to: Learn essential open chords and strumming patterns / Practice smooth chord transitions at a steady tempo / Memorize lyrics and vocal melodies for ten songs / Coordinate guitar playing and singing simultaneously / Perform the full set of ten songs for an audience
+Assumed: Standard tuning for the acoustic guitar / Simple folk and pop songs appropriate for beginners / The three known chords are G, C, and D
+Left to later stages, do not teach here: none
+Final task: Perform the set of ten songs while playing and singing live. Passed when: 10 of 10 songs performed; played with steady rhythm and sung in tune without stopping
+Topics to teach, in learning order: 1. Song selection 2. Guitar anatomy 3. Open chords 4. Strumming patterns 5. Metronome usage 6. Chord transitions 7. Lyric memorization 8. Vocal pitch accuracy 9. Breath support 10. Guitar accompaniment 11. Vocal performance 12. Simultaneous performance 13. Live performance execution
+>>>
+
+Place every topic of that list, keeping its order unless one needs another placed after it. Add or swap a topic only when something is missing. skipped: only things "What I already know" says I know; when it says beginner or nothing, skipped is empty.
+
+Each milestone:
+- name: 4 to 10 words, a verb and what I can then produce or decide. The first starts from what I know. The last is this stage's own capability, done whole on a real case.
+- topicPlan and topics: Milestone 1: 5 topics, 2 or more of them METHOD. Milestone 2: 5 topics, 2 or more of them METHOD. Milestone 3: 3 topics, 2 or more of them METHOD. Write that count in topicPlan first, then exactly that many topics. The late milestones are as full as the early ones. Every topic is new: never a topic that repeats, combines, reviews or sums up earlier ones. In the last milestone too, each topic is a named, searchable thing the whole case still lacks (the final proof, the capo), never a quality of the performance. TERM is things to know. SET is items learned one by one. METHOD is a technique I carry out with my body or instrument.
+- A topic's name is 1 to 5 words that an expert would search for and find one clear page about (Straight line depreciation, Barre chord). Never a whole field (Accounting), and never Basics, Introduction or Overview.
+- items: what the topic teaches, in the order I learn it. Each has a name (the term, formula, step or movement: Current ratio, Subtract total liabilities; a fault by what it is (Buzzing string), never a label such as Success metric or Common error) and in fact what it says, in 3 to 15 words: the formula, the rule, the figure with its unit, where it is found, or what is seen or heard when it is right (risen by 50 to 75 percent, not risen enough). The fact must add something the name does not say. If a flashcard could not ask it and have one definite answer (balancing volume, managing fatigue, aroma), it is not an item. Give as many as the topic truly has: 3 to 8, or 8 to 12 for a SET. A closed set (the days, the numbers to twenty, all six forms of a verb) is given whole.
+- The same action on each part (x, y and z; each line; each song) is one item. Never number blanks such as Song one: teach how to choose or make the thing. Beside its steps, a METHOD says what one result means and how one common fault shows, each named by itself (Dot product of zero; Dense crumb), never by a label (Result meaning, Calculation error, Failure sign).
+- No item and no topic appears twice in the stage.
+- Learning order: before a topic uses something, an earlier topic has taught it.
+- practice: one task I repeat, done the way the final task is done (played or done in full with the body, smaller but whole), using only what has been taught so far and material I can get or make myself (say which kind), how many times, and in check how I can tell on my own that each try was right. Never use an answer key or data someone must prepare for me. The last milestone's practice is the whole task, done several times before the test.
+- test: one task using this milestone's topics and what it builds on, and nothing that is not taught by then. If the final task counts something (10 songs, 3 loaves), spread it over the milestones' tests. pass: how a stranger could mark it: what is counted, how many there are, how many must be right, and in eachWithin what "right" means for one of them (within 2 percent, at 60 beats a minute, the ending matches the subject). The last milestone's test ends in a decision or a finished piece.

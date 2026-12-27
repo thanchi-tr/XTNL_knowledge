@@ -1,0 +1,482 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "takesIn": []
+    },
+    {
+      "id": "T2",
+      "takesIn": [
+        {
+          "thing": "radian angle measure",
+          "topic": "T1",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Angles cannot be mapped onto the unit circle circumference."
+        },
+        {
+          "thing": "full circle radian value",
+          "topic": "T1",
+          "item": 4,
+          "usedBy": 3,
+          "without": "You cannot determine the natural repetition period of the wave functions."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "takesIn": []
+    },
+    {
+      "id": "T4",
+      "takesIn": [
+        {
+          "thing": "coordinate axes definition",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Cannot align basis vectors with perpendicular reference axes."
+        },
+        {
+          "thing": "Cartesian coordinates",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 2,
+          "without": "Cannot interpret vector components as scalar coordinates along axes."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "takesIn": [
+        {
+          "thing": "Cartesian coordinates",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Cannot identify separate X, Y, and Z components to sum."
+        },
+        {
+          "thing": "Cartesian coordinates",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 2,
+          "without": "Cannot match components between minuend and subtrahend."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "takesIn": [
+        {
+          "thing": "Cartesian coordinates",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Cannot identify individual spatial coordinates to multiply."
+        },
+        {
+          "thing": "component-wise addition",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 4,
+          "without": "Cannot establish the vector sum being distributed over."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "takesIn": [
+        {
+          "thing": "Cartesian coordinates",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 2,
+          "without": "Cannot determine the three component values to square."
+        },
+        {
+          "thing": "component-wise addition",
+          "topic": "T5",
+          "item": 1,
+          "usedBy": 4,
+          "without": "Cannot evaluate the vector sum whose norm is bounded."
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "takesIn": [
+        {
+          "thing": "length computation step",
+          "topic": "T7",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Cannot compute the scalar divisor required to normalize."
+        },
+        {
+          "thing": "zero norm outcome",
+          "topic": "T7",
+          "item": 5,
+          "usedBy": 3,
+          "without": "Cannot identify which vectors have zero length and cause division errors."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "takesIn": [
+        {
+          "thing": "unit circle definition",
+          "topic": "T2",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Cannot evaluate the cosine of the included angle."
+        },
+        {
+          "thing": "length computation step",
+          "topic": "T7",
+          "item": 3,
+          "usedBy": 2,
+          "without": "Cannot compute the magnitudes of the two input vectors."
+        },
+        {
+          "thing": "sum of squared components",
+          "topic": "T7",
+          "item": 2,
+          "usedBy": 5,
+          "without": "Cannot relate self-multiplication to squared Euclidean norm."
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "takesIn": [
+        {
+          "thing": "component scaling calculation",
+          "topic": "T6",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Cannot scale the target unit vector by the scalar projection."
+        },
+        {
+          "thing": "length computation step",
+          "topic": "T7",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Cannot compute the divisor length of the target vector."
+        },
+        {
+          "thing": "vector normalization step",
+          "topic": "T8",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Cannot produce the target unit vector to scale."
+        },
+        {
+          "thing": "algebraic dot calculation",
+          "topic": "T9",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Cannot evaluate the numerator dot product."
+        },
+        {
+          "thing": "component-wise subtraction",
+          "topic": "T5",
+          "item": 2,
+          "usedBy": 3,
+          "without": "Cannot subtract the parallel projection from the original vector."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "takesIn": []
+    },
+    {
+      "id": "T12",
+      "takesIn": [
+        {
+          "thing": "right-hand rule",
+          "topic": "T3",
+          "item": 2,
+          "usedBy": 5,
+          "without": "Cannot determine the positive physical direction of the orthogonal result."
+        },
+        {
+          "thing": "determinant calculation",
+          "topic": "T11",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Cannot calculate 2x2 sub-determinants for components."
+        },
+        {
+          "thing": "dot product of zero",
+          "topic": "T9",
+          "item": 3,
+          "usedBy": 3,
+          "without": "Cannot test or verify mutual perpendicularity of the output."
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "takesIn": [
+        {
+          "thing": "Cartesian coordinates",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 4,
+          "without": "Cannot map vector components into a 3x1 column matrix."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "takesIn": [
+        {
+          "thing": "row and column dimensions",
+          "topic": "T13",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Cannot position diagonal entries across matching row and column indices."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "takesIn": [
+        {
+          "thing": "row and column dimensions",
+          "topic": "T13",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Cannot compare left column count with right row count."
+        },
+        {
+          "thing": "element indexing convention",
+          "topic": "T13",
+          "item": 3,
+          "usedBy": 3,
+          "without": "Cannot place accumulated scalar products into row and column cells."
+        },
+        {
+          "thing": "algebraic dot calculation",
+          "topic": "T9",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Cannot compute sum of products between row and column sequences."
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "takesIn": [
+        {
+          "thing": "Cartesian coordinates",
+          "topic": "T3",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Cannot identify the original three coordinates to extend with W."
+        },
+        {
+          "thing": "geometric displacement meaning",
+          "topic": "T5",
+          "item": 3,
+          "usedBy": 4,
+          "without": "Cannot distinguish displacement vectors from spatial location points."
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "takesIn": [
+        {
+          "thing": "identity matrix",
+          "topic": "T14",
+          "item": 3,
+          "usedBy": 1,
+          "without": "Cannot initialize the unshifted base matrix layout."
+        },
+        {
+          "thing": "point representation",
+          "topic": "T16",
+          "item": 3,
+          "usedBy": 4,
+          "without": "Fourth component is not one, preventing offset accumulation."
+        },
+        {
+          "thing": "direction vector representation",
+          "topic": "T16",
+          "item": 4,
+          "usedBy": 3,
+          "without": "Cannot verify that fourth component zero nullifies translation."
+        },
+        {
+          "thing": "row-column dot product",
+          "topic": "T15",
+          "item": 2,
+          "usedBy": 4,
+          "without": "Cannot multiply the 4x4 translation matrix with the 4x1 coordinate vector."
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "takesIn": [
+        {
+          "thing": "diagonal element values",
+          "topic": "T14",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Cannot locate diagonal entries for coordinate scale factors."
+        },
+        {
+          "thing": "component scaling calculation",
+          "topic": "T6",
+          "item": 1,
+          "usedBy": 3,
+          "without": "Cannot interpret individual axis scaling effects."
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "takesIn": [
+        {
+          "thing": "degrees to radians formula",
+          "topic": "T1",
+          "item": 2,
+          "usedBy": 2,
+          "without": "Cannot supply radian angles required by trigonometric functions."
+        },
+        {
+          "thing": "unit circle definition",
+          "topic": "T2",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Cannot compute sine and cosine rotation factors."
+        },
+        {
+          "thing": "coordinate axes definition",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Cannot choose which perpendicular spatial axis to hold fixed."
+        },
+        {
+          "thing": "length computation step",
+          "topic": "T7",
+          "item": 3,
+          "usedBy": 4,
+          "without": "Cannot measure and verify preserved vector lengths."
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "takesIn": [
+        {
+          "thing": "column vector convention",
+          "topic": "T13",
+          "item": 4,
+          "usedBy": 1,
+          "without": "Cannot determine that vectors multiply on the right side."
+        },
+        {
+          "thing": "non-commutative property",
+          "topic": "T15",
+          "item": 4,
+          "usedBy": 3,
+          "without": "Cannot anticipate why reversing transformation order changes output."
+        },
+        {
+          "thing": "accumulation into target cell",
+          "topic": "T15",
+          "item": 3,
+          "usedBy": 2,
+          "without": "Cannot multiply multiple 4x4 matrices into a composite matrix."
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "takesIn": [
+        {
+          "thing": "coordinate axes definition",
+          "topic": "T3",
+          "item": 1,
+          "usedBy": 1,
+          "without": "Cannot construct independent origins and coordinate frames."
+        },
+        {
+          "thing": "matrix composition",
+          "topic": "T20",
+          "item": 2,
+          "usedBy": 4,
+          "without": "Cannot combine scale, rotation, and translation into world transform."
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "takesIn": [
+        {
+          "thing": "element indexing convention",
+          "topic": "T13",
+          "item": 3,
+          "usedBy": 2,
+          "without": "Cannot locate row I and column J indices to exchange."
+        },
+        {
+          "thing": "non-commutative property",
+          "topic": "T15",
+          "item": 4,
+          "usedBy": 4,
+          "without": "Cannot understand why transposing a product reverses matrix order."
+        },
+        {
+          "thing": "axis matrix assignment",
+          "topic": "T19",
+          "item": 3,
+          "usedBy": 3,
+          "without": "Cannot identify rotation matrix structure to verify inverse by transpose."
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "takesIn": [
+        {
+          "thing": "matrix multiplication order",
+          "topic": "T20",
+          "item": 1,
+          "usedBy": 2,
+          "without": "Cannot reverse sequence of transformations in inverse order."
+        },
+        {
+          "thing": "rotation transpose property",
+          "topic": "T22",
+          "item": 3,
+          "usedBy": 3,
+          "without": "Cannot invert the upper 3x3 rotational component using transpose."
+        },
+        {
+          "thing": "row-column dot product",
+          "topic": "T15",
+          "item": 2,
+          "usedBy": 4,
+          "without": "Cannot multiply the inverted 3x3 block by the translation vector."
+        },
+        {
+          "thing": "direction inversion condition",
+          "topic": "T6",
+          "item": 2,
+          "usedBy": 4,
+          "without": "Cannot negate translation vector coordinates."
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "wrongFacts": []
+}

@@ -1,0 +1,25 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: bake a good sourdough loaf at home
+What I already know: I cook but have never baked bread
+Assumed: Use standard unbleached wheat flour and water / Bake using a standard home kitchen oven with a cast-iron Dutch oven / Maintain a live sourdough starter at room temperature
+Milestone: Ferment, shape, and basket proof sourdough dough
+Its test: Ferment, shape, and proof fermented dough into a tight loaf ready for baking Pass: 2 of 3 shaped proofed loaves; maintains structural tension in the basket without flattening out
+>>>
+The topics and their numbered items, each with what it says:
+<<<
+T5 Bulk fermentation (METHOD): 1. Container monitoring = Place dough in a straight-sided clear container to track volume expansion accurately | 2. Jiggle test = Gently shake the container to see the dough wobble like gelatin | 3. Gas bubble observation = Large air pockets appear beneath the translucent surface of the dough | 4. Fermentation completion sign = Volume has increased by fifty to seventy-five percent with a domed top surface
+T6 Dough shaping (METHOD): 1. Pre-shaping round = Round the relaxed dough into a loose sphere on an un-floured countertop using a bench scraper | 2. Bench rest interval = Allow the round to rest uncovered for twenty minutes to relax the gluten network | 3. Final tight shaping = Pull and roll the dough into a tight cylinder or boule creating surface tension | 4. Seam sealing = Pinch the bottom edges together so the shaped loaf holds its form | 5. Shaping failure sign = Dough spreads flat immediately on the counter instead of standing tall
+T7 Proofing baskets (TERM): 1. Proofing basket = A woven vessel used to support dough during final rising. | 2. Rice flour dusting = Coat the inner surface of the basket thoroughly with rice flour to prevent sticking | 3. Inverting the loaf = Place the shaped dough seam side up into the lined proofing basket | 4. Basket moisture absorption = Wicker or cane material wicks surface moisture away from the dough skin
+T8 Cold retardation (METHOD): 1. Refrigerator placement = Transfer the basketed dough into a refrigerator set between three and four degrees Celsius | 2. Covering the basket = Enclose the basket in a plastic bag to prevent the dough surface from drying out | 3. Poke test evaluation = An indented finger leaves a slow-returning impression that partly fills back in | 4. Over-proofed sign = Indentation remains completely sunken and the dough smells strongly of vinegar
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content, not the name: the figure, the formula in words, the position, the cause, or what right and wrong look or sound like. An answer that only repeats words of the question or the item's name is worthless (Q: How is volume adjusted? A: By adjusting volume). For a step, put me in the situation with its figures and ask what I do or get (Pre-tax income is 80 and tax 20: what is net income?), never which step is first, next or last. If a fact is wrong, write the card with the right one. Two cards never have the same answer.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works, one you could defend from the definition) or WHEN (a concrete situation; which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a concrete case with something I want, that never names the method or its words: An enemy stands somewhere near a guard; can the guard see it? The answer names the method and the clue that points to it), one TRAP (a short piece of work with one mistake in it that every expert calls a mistake, not a matter of style; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Figures sit clearly on one side of any limit. Do not write a card you are not sure is true: choose a safer question on the same item.

@@ -1,0 +1,38 @@
+PLANNING: S1; Calculate vector and matrix operations for 3D translation and scaling using basic algebra; 60 h; 4 milestones; each 12 h of rows + a 3 h DRILL; a TERM or SET row 3 h, a METHOD row 3 h
+SKIPPED: High school algebra fundamentals
+COVERS: Vector representation / Dot product / Cross product / Matrix representation / Matrix addition / Scalar multiplication / Matrix multiplication / Identity matrix / Inverse matrix / 3D Translation matrix / 3D Scaling matrix / Basis vectors / Coordinate spaces / Homogeneous coordinates
+LADDER
+M1: Represent 3D points and vectors as arrays and compute scalar and vector arithmetic
+M2: Compute dot and cross products to find vector angles and perpendicular normals
+M3: Multiply 4x4 matrices and apply translation and scaling transformations to 3D vectors
+M4: Combine translation and scaling into homogeneous coordinate transformation pipelines
+MILESTONE M1; builds on none; rows 1 TERM or SET x 3 h + 3 METHOD x 3 h = 12 h
+T1: Vector representation; TERM; 3 h, so far 3 of 12; Ordered triplet / Position vector / Direction vector / Magnitude formula / Unit vector conversion; 5 items + 1 = 6 cards; needs none
+T2: Vector addition; METHOD; 3 h, so far 6 of 12; Component-wise addition / Geometric parallelogram rule / Zero vector / Negative vector; 4 items + 4 = 8 cards; needs T1 Ordered triplet
+T3: Scalar multiplication; METHOD; 3 h, so far 9 of 12; Scalar scaling / Direction preservation / Vector reversal / Fractional scaling; 4 items + 4 = 8 cards; needs T1 Magnitude formula
+T4: Vector magnitude calculation; METHOD; 3 h, so far 12 of 12; Sum of squares / Square root step / Distance between points / Normalization step; 4 items + 4 = 8 cards; needs T1 Unit vector conversion
+T5: Vector Arithmetic Calculation; DRILL; 3 h, so far 15 of 15; Calculate vector addition and magnitude for 20 random 3D vector pairs, checking results by re-adding components and verifying unit vector lengths equal one; 0 cards; needs T2 Component-wise addition / T3 Scalar scaling / T4 Sum of squares
+MILESTONE M2; builds on T1 Vector representation, T4 Magnitude formula; rows 1 TERM or SET x 3 h + 3 METHOD x 3 h = 12 h
+T6: Dot product definition; TERM; 3 h, so far 3 of 12; Algebraic dot product / Geometric dot product / Orthogonal vectors / Parallel vectors / Positive and negative sign; 5 items + 1 = 6 cards; needs T1 Position vector
+T7: Angle calculation; METHOD; 3 h, so far 6 of 12; Dot product division / Magnitude product / Arccos function / Degree conversion; 4 items + 4 = 8 cards; needs T6 Algebraic dot product / T4 Magnitude formula
+T8: Cross product definition; TERM; 3 h, so far 9 of 12; Determinant formula / Right hand rule / Perpendicular output / Anticommutative property; 4 items + 1 = 5 cards; needs T1 Direction vector
+T9: Surface normal calculation; METHOD; 3 h, so far 12 of 12; Triangle edge vectors / Cross product cross-check / Normal vector normalization / Front face determination; 4 items + 4 = 8 cards; needs T8 Determinant formula / T4 Unit vector conversion
+T10: Vector Products Calculation; DRILL; 3 h, so far 15 of 15; Compute dot product, angle, and cross product for 15 vector pairs, checking perpendicularity via zero dot product and cross product via vector perpendicularity checks; 0 cards; needs T7 Dot product division / T9 Triangle edge vectors
+MILESTONE M3; builds on T1 Vector representation; rows 1 TERM or SET x 3 h + 3 METHOD x 3 h = 12 h
+T11: Matrix representation; TERM; 3 h, so far 3 of 12; Dimensions of a matrix / Row and column indices / Square matrix / Zero matrix / Identity matrix; 5 items + 1 = 6 cards; needs T1 Ordered triplet
+T12: Matrix addition and scalar multiplication; METHOD; 3 h, so far 6 of 12; Element-wise addition / Scalar factor distribution / Matrix subtraction / Commutative property; 4 items + 4 = 8 cards; needs T11 Square matrix
+T13: Matrix multiplication; METHOD; 3 h, so far 9 of 12; Row by column dot product / Inner dimension matching / Non-commutative property / Resulting dimension rule; 4 items + 4 = 8 cards; needs T11 Row and column indices / T6 Algebraic dot product
+T14: 3D scaling matrix; METHOD; 3 h, so far 12 of 12; Diagonal scaling factors / Uniform scaling / Non-uniform scaling / Matrix vector multiplication; 4 items + 4 = 8 cards; needs T13 Row by column dot product / T11 Identity matrix
+T15: Matrix Multiplication Execution; DRILL; 3 h, so far 15 of 15; Multiply 15 pairs of 4x4 matrices and apply scaling matrices to vectors, checking results by independent row-column recalculation and dimensional sanity checks; 0 cards; needs T13 Row by column dot product / T14 Diagonal scaling factors
+MILESTONE M4; builds on T13 Matrix multiplication, T14 3D scaling matrix; rows 1 TERM or SET x 3 h + 3 METHOD x 3 h = 12 h
+T16: Homogeneous coordinates; TERM; 3 h, so far 3 of 12; 4D vector extension / W coordinate value / Point versus vector flag / Perspective readiness; 4 items + 1 = 5 cards; needs T1 Ordered triplet
+T17: 3D translation matrix; METHOD; 3 h, so far 6 of 12; Translation components in matrix / Fourth column placement / Point shifting / Vector invariance; 4 items + 4 = 8 cards; needs T16 W coordinate value / T13 Row by column dot product
+T18: Transformation matrix composition; METHOD; 3 h, so far 15 of 15; Matrix concatenation / Order of operations / Combined translation and scaling / Inverse transformation matrix; 4 items + 4 = 8 cards; needs T17 Translation components in matrix / T14 Diagonal scaling factors
+T19: Transformation Pipeline Calculation; DRILL; 3 h, so far 15 of 15; Multiply a combined translation and scaling matrix by 10 homogeneous 3D points, checking final coordinates by applying individual transformations sequentially; 0 cards; needs T17 Translation components in matrix / T18 Matrix concatenation
+HOURS: 15 h; METHOD and DRILL 3 + 3 + 3 + 3 = 12 h
+CARDS: 6 + 8 + 8 + 8 + 6 + 8 + 5 + 8 + 6 + 8 + 8 + 8 + 5 + 8 + 8 + 5 + 8 + 8 = 121 cards
+TEST: Calculate vector dot product, cross product, and apply a combined 4x4 translation and scaling matrix to a 3D point; given 2 random vectors and 1 translation-scaling matrix; passes at 3 of 3 calculated vector and matrix results matching manual step-by-step arithmetic within 0.001 tolerance.
+STAGE HOURS: 15 + 15 + 15 + 15 = 60; stage 60 h
+STAGE CARDS: 30 + 35 + 30 + 29 = 124 cards; largest milestone 35, smallest milestone 29; EVEN
+NOT IN THIS STAGE: Quaternions / Euler angles / Perspective projection matrix / Camera view matrix / Barycentric coordinates / Ray-plane intersections / Skeletal matrices / Compute shaders
+NEXT: run the CARDS prompt on one milestone, or this prompt on the next stage with these row names added to Earlier rows.

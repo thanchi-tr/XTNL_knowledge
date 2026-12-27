@@ -1,0 +1,18 @@
+Cut this learning goal into exactly 2 stages, in the order I should learn them.
+
+<<<
+Goal: master 3d math for making games
+What I already know: High school algebra, rusty. I can write simple code.
+Must be able to: Calculate vector lengths and dot and cross products / Transform points using matrices and quaternions / Compute collisions between basic geometric shapes / Implement projection and camera view matrices / Apply linear algebra to solve game movement problems
+Assumed: Focus on game engine vector and matrix math / Use standard Cartesian coordinate systems / Assume use of a common programming language for implementation
+Final task: Write a complete 3D collision resolution and camera projection simulation from scratch using raw vector and matrix math
+Hours: 120 in all, about 60 for each stage
+>>>
+
+First fill foundations: the maths, tools and background the goal leans on that I do not have yet. Each one is taught by an early stage.
+Then the stages:
+- name: 6 to 14 words, a verb and the thing I can then produce or decide, from what (Value a company by discounted cash flow from its annual report). It could be set as a test. A verb in front of a subject (Understand accounting, Analyze economics) is wrong.
+- Each stage is about 60 hours of work, so a stage must hold that much that is new. Never give one form, one ratio or one step a stage of its own: join small things into one capability. A capability bigger than that takes two stages, each a narrower one. Two stages never teach the same thing.
+- Every stage is on the straight road to the final task. Leave out neighbouring jobs and specialities.
+- uses: the earlier stages whose result this one really works with, and what it takes from each. Leave it empty when I could do this stage without them. Most stages after the second use one or two.
+- Every "must be able to" item is reached by some stage. The last stage is the final task itself.

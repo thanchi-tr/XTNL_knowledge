@@ -1,0 +1,22 @@
+{
+  "status": "OK",
+  "lines": [],
+  "theme": "Practical skills",
+  "family": "BUILD",
+  "executionWhy": "Practical physical technique and environmental factors affect bread baking.",
+  "execution": true,
+  "mustDo": [
+    "Maintain a healthy sourdough starter",
+    "Mix and knead dough to develop gluten",
+    "Shape dough for optimal oven spring",
+    "Bake bread using a Dutch oven"
+  ],
+  "assumed": [
+    "Standard domestic kitchen equipment",
+    "Basic white wheat flour and water",
+    "Room temperature fermentation"
+  ],
+  "finishTask": "Bake a single loaf of sourdough bread from scratch and present it for evaluation",
+  "finishPass": "The loaf has an ear, an open crumb structure, and a crisp crust",
+  "sizeHours": 30
+}

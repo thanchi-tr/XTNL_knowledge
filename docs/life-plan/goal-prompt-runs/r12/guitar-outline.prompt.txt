@@ -1,0 +1,22 @@
+List what I have to learn for one stage of my learning, by walking through its task.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+This stage: Play rhythmic open chord progressions in steady meter from standard lead sheets
+I must then be able to: Tune the guitar accurately using an electronic tuner or reference pitch / Form and transition smoothly between basic open major, minor, and seventh chords / Maintain consistent strumming patterns in common time signatures while keeping steady tempo
+It teaches at least: Chromatic electronic tuning / Open minor and seventh chords / Fret-hand economy of motion / Down-up strumming patterns / Metronome division practice
+Assumed: Genre focused on popular folk, pop, or rock acoustic songs / Current three chords known are G, C, and D major / Vocal delivery is untutored casual singing rather than classical vocal training
+Left to later stages, do not teach here: Perform complete acoustic vocal arrangements of full songs smoothly from memory (Vocal-instrument independence, Vocal pitch coordination, Verse-chorus dynamic transitions, Lead sheet chord charting, Performance error recovery)
+>>>
+
+steps: do this stage's task in your head on one real case, the way an expert does it, from choosing and preparing to the finished result: 8 to 14 steps. For each step, uses: every separate thing I must know or be able to do for it, by its standard name, down to school maths, word forms, materials, settings and signs to look for. Skip only what "What I already know" says in so many words.
+topics: now turn everything in uses into exactly 23 topics, in learning order, so that whatever a topic needs comes before it.
+- A topic's name is the 1 to 5 word name a textbook index prints (Barre chord, Return on equity), one clear page each. Never an activity you made up, never a word like method, analysis, synthesis, skills or basics, never a quality such as flow, stamina or confidence.
+- Things too small for a page of their own join the topic they belong to. If one topic would hold several named things that each have their own page, split it.
+- Checking, testing, performing or finishing is never a topic: it belongs in a milestone's practice. Two topics that would share items are one topic. When the steps are used up before the count is reached, take the next most useful things a good course teaches for this goal.
+- Read the finished list from the top: if a topic uses a later one, move the later one up.
+- Everything the steps use is in some topic. What breaks most beginners' attempts gets a topic of its own. A tool is an item inside a topic, never a topic.
+- School-level background I need again takes at most 2 topics.
+- Most topics are what the body or voice does, each shape or movement set by name and from easy to hard; choosing and planning take at most 2. Doing two things at once is taught after each of them alone. A daily practice also needs a topic on keeping it up and one on what to do when it goes badly.
+covers: one row for every thing I must then be able to do and one for the final task: the numbers of the topics that together are enough to do it, and missing, what is still not taught, or none. Put anything missing into the topics before you answer, in place of the least needed one.

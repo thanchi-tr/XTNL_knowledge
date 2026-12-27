@@ -1,0 +1,229 @@
+{
+  "topics": [
+    {
+      "id": "T1",
+      "thinks": "Using origin points and the right hand rule for spatial axes.",
+      "needs": [],
+      "missing": "Right hand rule"
+    },
+    {
+      "id": "T2",
+      "thinks": "Writing component tuples for vector axes.",
+      "needs": [
+        {
+          "topic": "T1",
+          "item": "X axis / Y axis / Z axis"
+        }
+      ],
+      "missing": "Component tuple representation"
+    },
+    {
+      "id": "T3",
+      "thinks": "Distinguishing points from directions and combining them.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "Component tuple representation"
+        }
+      ],
+      "missing": "Affine combination rules"
+    },
+    {
+      "id": "T4",
+      "thinks": "Adding vector components geometrically head to tail.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "X component / Y component / Z component"
+        }
+      ],
+      "missing": "Geometric head to tail rule"
+    },
+    {
+      "id": "T5",
+      "thinks": "Subtracting vectors to find displacement from point A to B.",
+      "needs": [
+        {
+          "topic": "T3",
+          "item": "Point semantics"
+        },
+        {
+          "topic": "T4",
+          "item": "Component pairing"
+        }
+      ],
+      "missing": "none"
+    },
+    {
+      "id": "T6",
+      "thinks": "Multiplying vector components by a scalar factor.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "X component / Y component / Z component"
+        }
+      ],
+      "missing": "Number scaling factor"
+    },
+    {
+      "id": "T7",
+      "thinks": "Summing squared components and taking the square root.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "X component / Y component / Z component"
+        }
+      ],
+      "missing": "Square root operation"
+    },
+    {
+      "id": "T8",
+      "thinks": "Dividing components by magnitude to normalize.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": "Square root operation"
+        }
+      ],
+      "missing": "Checking for zero length"
+    },
+    {
+      "id": "T9",
+      "thinks": "Subtracting points and finding magnitude for distance.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": "Direction from point A to point B"
+        },
+        {
+          "topic": "T7",
+          "item": "Square root operation"
+        }
+      ],
+      "missing": "none"
+    },
+    {
+      "id": "T10",
+      "thinks": "Normalizing direction and scaling by speed and time.",
+      "needs": [
+        {
+          "topic": "T6",
+          "item": "Number scaling factor"
+        },
+        {
+          "topic": "T8",
+          "item": "Dividing X by magnitude"
+        }
+      ],
+      "missing": "Time step multiplication"
+    },
+    {
+      "id": "T11",
+      "thinks": "Multiplying components and summing products for a scalar.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "X component / Y component / Z component"
+        }
+      ],
+      "missing": "Returning scalar result"
+    },
+    {
+      "id": "T12",
+      "thinks": "Using dot products and axis magnitude to project vectors.",
+      "needs": [
+        {
+          "topic": "T7",
+          "item": "Squaring X component"
+        },
+        {
+          "topic": "T11",
+          "item": "Returning scalar result"
+        }
+      ],
+      "missing": "none"
+    },
+    {
+      "id": "T13",
+      "thinks": "Using inverse cosine on normalized vectors to find angles.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": "Dividing X by magnitude"
+        },
+        {
+          "topic": "T11",
+          "item": "Returning scalar result"
+        }
+      ],
+      "missing": "Inverse cosine function"
+    },
+    {
+      "id": "T14",
+      "thinks": "Checking dot product signs and thresholds for parallel alignment.",
+      "needs": [
+        {
+          "topic": "T11",
+          "item": "Returning scalar result"
+        }
+      ],
+      "missing": "Threshold comparison"
+    },
+    {
+      "id": "T15",
+      "thinks": "Normalizing target vectors and comparing with cosine thresholds.",
+      "needs": [
+        {
+          "topic": "T8",
+          "item": "Dividing X by magnitude"
+        },
+        {
+          "topic": "T14",
+          "item": "Threshold comparison"
+        }
+      ],
+      "missing": "Forward vector definition"
+    },
+    {
+      "id": "T16",
+      "thinks": "Multiplying cross components to assemble orthogonal vectors.",
+      "needs": [
+        {
+          "topic": "T2",
+          "item": "X component / Y component / Z component"
+        }
+      ],
+      "missing": "Assembling orthogonal vector"
+    },
+    {
+      "id": "T17",
+      "thinks": "Subtracting triangle edges and taking cross products for normals.",
+      "needs": [
+        {
+          "topic": "T5",
+          "item": "Direction from point A to point B"
+        },
+        {
+          "topic": "T8",
+          "item": "Dividing X by magnitude"
+        },
+        {
+          "topic": "T16",
+          "item": "Assembling orthogonal vector"
+        }
+      ],
+      "missing": "Triangle edge subtraction"
+    },
+    {
+      "id": "T18",
+      "thinks": "Using up vector cross products and vertical component signs for turns.",
+      "needs": [
+        {
+          "topic": "T16",
+          "item": "Assembling orthogonal vector"
+        }
+      ],
+      "missing": "Up vector cross product"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+Below is a study plan in learning order. For each topic say what I must already have from the topics above it.
+
+<<<
+Goal: hold an everyday conversation in Italian
+What I already know: beginner
+>>>
+<<<
+Milestone 1: Greet people and introduce yourself using basic subject pronouns
+T1 Subject pronouns: Io / Tu / Lui / Lei / Noi / Voi / Loro
+T2 Formal and informal address: Tu usage rules / Lei usage rules / Capitalization of Lei
+T3 Common greetings: Buongiorno / Buon pomeriggio / Buonasera / Salve / Ciao / Benvenuto / Come va / Tutto bene
+T4 Personal introduction sentence pattern: Subject pronoun placement / Verb agreement / Name attachment / Direct address order
+T5 Expressing basic well-being: State current condition / Return the question / Acknowledge the reply
+Milestone 2: State origins and nationalities using regular are verbs
+T6 Regular are verbs: Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation
+T7 Farewell phrases: Arrivederci / Arrivederla / Ciao / A presto / A domani / Buonanotte / Ci vediamo / Buona giornata
+T8 Nationalities and origins: Italiano / Inglese / Americano / Francese / Spagnolo / Tedesco / Canadese / Australiano
+T9 Stating place of residence: Choose correct verb / Add preposition / Attach city name
+T10 Asking someone else name: Formulate direct question / Select correct address level / Incorporate polite closing
+Milestone 3: Describe professions and family using regular ere verbs
+T11 Regular ere verbs: Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation
+T12 Courtesy expressions: Per favore / Grazie / Prego / Scusa / Scusi / Mi dispiace / Permesso / Buon appetito
+T13 Professions and occupations: Studente / Insegnante / Medico / Avvocato / Ingegnere / Cuoco / Artista / Commerciante
+T14 Family relationships: Madre / Padre / Fratello / Sorella / Figlio / Figlia / Marito / Moglie
+T15 Clarifying misunderstood words: Signal lack of understanding / Ask for repetition / Request slower speech
+Milestone 4: Count and share personal details using regular ire verbs
+T16 Regular ire verbs: Infinitive ending / Io conjugation / Tu conjugation / Lui and lei conjugation / Noi conjugation / Voi conjugation / Loro conjugation
+T17 Numbers zero to twenty: Zero / Uno / Due / Tre / Quattro / Cinque / Sei / Sette / Otto / Nove / Dieci / Undici
+T18 Numbers eleven to twenty continuation: Dodici / Tredici / Quattordici / Quindici / Sedici / Diciassette / Diciotto / Diciannove / Venti
+T19 Making simple polite requests: Select polite modal structure / Attach infinitive verb / Append courtesy phrase
+T20 Stating age and counting items: Select auxiliary verb for age / Attach correct number / Match noun gender to number
+Milestone 5: Execute a complete clear self-introduction and greeting interaction
+T21 Connecting conversation turns: Link greeting to introduction / Transition from name to origin / Bridge statement to closing farewell
+T22 Managing conversational flow: Acknowledge partner input / Prompt for reciprocal details / Signal conversation end
+T23 Self-correction techniques: Identify grammatical mismatch / Apply immediate repair phrase / Restate corrected sentence
+>>>
+
+Answer once for every topic with a T number under a milestone, in order:
+- id: its T number.
+- thinks: under 15 words, what I actually use while doing this topic.
+- needs: for each thing in thinks that a topic above teaches, that topic's T number and the exact item, copied. Look through every earlier milestone, not only the lines just above. The topic directly above counts only if I really use one of its items. Most topics need 1 to 3; the first few need none. Every milestone after the first uses something from an earlier milestone.
+After the topics, gaps: things a topic uses that no topic teaches anywhere in the plan and that I do not already know, each as a short name learned as one item (Present tense of avere, Percentage change formula) with the T number of the first topic that uses it. Most plans have none; give at most 3, and never a topic's own subject in other words.

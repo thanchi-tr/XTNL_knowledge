@@ -1,0 +1,26 @@
+Write flashcards for one milestone of my learning.
+
+<<<
+Goal: master 3d math for making games
+What I already know: High school algebra, rusty. I can write simple code.
+Assumed: Focus on game engine vector and matrix math / Use standard Cartesian coordinate systems / Assume use of a common programming language for implementation
+Milestone: Calculate dot products and angles for field of view
+Its test: Determine if ten enemy position vectors fall within a forward facing cone using dot products Pass: 10 of 10 correct inside or outside decisions; the boolean decision matches manual angle calculation
+>>>
+The topics and their numbered items:
+<<<
+T11 Dot product formula (METHOD): 1. Multiplying X components 2. Multiplying Y components 3. Multiplying Z components 4. Summing products 5. Returning scalar result
+T12 Vector projection (METHOD): 1. Dot product of target and axis 2. Squaring axis magnitude 3. Scaling axis vector
+T13 Angle between vectors (METHOD): 1. Dot product of normalized vectors 2. Inverse cosine function 3. Radians to degrees conversion
+T14 Parallel alignment check (METHOD): 1. Threshold comparison 2. Sign check of dot product 3. Collinearity decision
+T15 Field of view test (METHOD): 1. Forward vector definition 2. Target vector normalization 3. Cosine threshold comparison
+>>>
+
+For every topic, in order:
+- itemCards: one card for each item, in the same order, as many cards as items. The answer gives the content itself: for a formula, the formula in words; for a term, what it is, exactly enough to tell it from its neighbours; for a step, what is done to which figure or part. Never ask what is first, second or next, and never answer with only a name the question already gave.
+- extraCards: for a TERM, exactly 1: WHY (the reason it works or matters) or WHEN (a situation, and which item fits). For a SET, none. For a METHOD, exactly 4: one WHEN (a situation; the answer is the method that fits and why), one TRAP (a short piece of work with one mistake in it; the answer says what is wrong and gives the right version) and two WORKED (a small problem with every figure given; the answer goes step by step to the result). The first WORKED carries out the whole method. When the method has no numbers, a WORKED card describes a concrete case and asks for the one right next action or decision.
+
+Every card:
+- One question, one right answer. It makes sense on its own, without the topic's name beside it. Never two questions joined, never yes or no, never "list" or "describe".
+- Answers are at most 25 words, or 60 for WORKED and TRAP.
+- Work out every number twice before you write it. In a TRAP the mistake must really change the result. Do not write a card you are not sure is true: choose a safer question on the same item.

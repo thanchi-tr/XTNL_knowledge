@@ -1,0 +1,17 @@
+List what I have to learn for one stage of my learning, by walking through its task.
+
+<<<
+Goal: play and sing 10 songs on acoustic guitar for friends
+What I already know: I own a guitar and know three chords
+This stage: Play and sing all ten songs consecutively from memory for a listener
+I must then be able to: Select ten acoustic songs with simple chord progressions / Practice smooth chord transitions at a steady tempo / Master basic strumming patterns for different rhythms / Coordinate singing melodies while maintaining guitar rhythm / Perform the full set of ten songs from start to finish
+Assumed: The three known chords are major open chords like G, C, and D / The songs require standard open tuning and basic major and minor chords / Friends will listen in an informal setting
+Left to later stages, do not teach here: none
+Final task: Play and sing all ten songs consecutively from memory for a listener Passed when: 10 of 10 songs played and sung; performed without stopping and with steady rhythm and pitch
+>>>
+
+steps: do this stage's task in your head on one real case, the way an expert does it, from choosing and preparing to the finished result: 8 to 14 steps. For each step, uses: every separate thing I must know or be able to do for it, by its standard name, down to school maths, word forms, materials, settings and signs to look for. Skip only what "What I already know" says in so many words.
+topics: now turn everything in uses into exactly 13 topics, in learning order, so that whatever a topic needs comes before it.
+- A topic's name is the 1 to 5 word name a textbook index prints (Barre chord, Return on equity), one clear page each. Never an activity you made up, never a word like method, analysis, synthesis, skills or basics, never a quality such as flow, stamina or confidence.
+- Things too small for a page of their own join the topic they belong to. If one topic would hold several named things that each have their own page, split it.
+- Everything the steps use is in some topic. What breaks most beginners' attempts gets a topic of its own.

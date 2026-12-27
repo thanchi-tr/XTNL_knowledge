@@ -1,0 +1,118 @@
+{
+  "topics": [
+    {
+      "id": "T4",
+      "itemCards": [
+        {
+          "q": "Where does the index finger go when playing an open C chord?",
+          "a": "On the second string at the first fret."
+        },
+        {
+          "q": "Where does the middle finger go when playing an open C chord?",
+          "a": "On the fourth string at the second fret."
+        },
+        {
+          "q": "Where does the ring finger go when playing an open C chord?",
+          "a": "On the fifth string at the third fret."
+        },
+        {
+          "q": "Which strings are strummed for an open C chord?",
+          "a": "Strumming starts from the fifth string down."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHY",
+          "q": "Why is the open C chord played starting from the fifth string instead of the sixth?",
+          "a": "Because the sixth string is not part of the C major triad and would sound dissonant."
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "itemCards": [
+        {
+          "q": "What corresponds to specific words in song lyrics during synchronization?",
+          "a": "Chord changes that align with specific words."
+        },
+        {
+          "q": "What exercise helps practice timing lyrics before adding full chords?",
+          "a": "Speaking lyrics over muted guitar strums."
+        },
+        {
+          "q": "What vocal technique is practiced over active strumming?",
+          "a": "Singing sustained notes over active strumming."
+        },
+        {
+          "q": "What beat should the vocal entry match?",
+          "a": "Matching vocal entry to the downbeat."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When lyrics and guitar strums constantly fall out of time, which method step should be used?",
+          "a": "Use speaking lyrics over muted guitar strums to isolate the rhythm without worrying about chord fingerings."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A guitarist tries to match the vocal entry to the upbeat while strumming on the downbeat. What is wrong?",
+          "a": "The vocal entry must match the downbeat, not the upbeat. Fix it by starting the vocal on the downbeat."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A singer needs to synchronize a verse where the chord changes on the word home. What is the full process?",
+          "a": "Identify the chord change on home, speak the lyrics over muted strums, practice sustained notes over active strumming, and match the vocal entry to the downbeat."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A beginner starts singing before the downbeat and loses the rhythm. What is the one right next action?",
+          "a": "Pause singing and match the vocal entry precisely to the downbeat."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "itemCards": [
+        {
+          "q": "How is strumming intensity adjusted for verse sections?",
+          "a": "Softening strumming intensity for verse sections."
+        },
+        {
+          "q": "How is picking force adjusted for chorus sections?",
+          "a": "Increasing picking force for chorus sections."
+        },
+        {
+          "q": "What must be controlled during guitar performance for stable vocals?",
+          "a": "Controlling breath support while playing."
+        },
+        {
+          "q": "What needs to be balanced for a good mix?",
+          "a": "Balancing voice and guitar volume levels."
+        }
+      ],
+      "extraCards": [
+        {
+          "kind": "WHEN",
+          "q": "When the guitar drowns out the vocals during the chorus, which method step fixes it?",
+          "a": "Balance voice and guitar volume levels by reducing strumming force or singing with more projection."
+        },
+        {
+          "kind": "TRAP",
+          "q": "A player increases picking force during a soft verse and softens strumming during a loud chorus. What is wrong?",
+          "a": "Dynamics are reversed; soft sections need softer strumming and chorus sections need increased picking force. Fix it by swapping dynamics."
+        },
+        {
+          "kind": "WORKED",
+          "q": "A performer needs to transition from a quiet verse to a loud chorus. What is the complete sequence?",
+          "a": "Soften strumming intensity for the verse, increase picking force for the chorus, control breath support while playing, and balance voice and guitar volume levels."
+        },
+        {
+          "kind": "WORKED",
+          "q": "The guitar is too loud and masks the vocal melody during the verse. What is the one right next decision?",
+          "a": "Soften the strumming intensity for the verse section."
+        }
+      ]
+    }
+  ]
+}
