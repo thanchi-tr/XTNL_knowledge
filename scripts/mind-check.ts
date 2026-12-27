@@ -2145,7 +2145,7 @@ function chainChecks() {
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
   check(
     "life:check runs this check right after weight-capture-check, before exercise-style-check; npm run mind:check runs it alone",
-    pkg.scripts["life:check"].includes("tsx scripts/weight-capture-check.ts && tsx scripts/mind-check.ts && tsx scripts/exercise-style-check.ts") && pkg.scripts["mind:check"] === "tsx scripts/mind-check.ts"
+    pkg.scripts["life:suite"].includes("tsx scripts/weight-capture-check.ts && tsx scripts/mind-check.ts && tsx scripts/exercise-style-check.ts") && pkg.scripts["mind:check"] === "tsx scripts/mind-check.ts"
   );
 }
 

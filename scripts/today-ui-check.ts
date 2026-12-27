@@ -940,7 +940,12 @@ asyncChecks.push(
 // ── Source guards: markup and CSS rules no function holds ─────────────────
 
 const ROOT = join(__dirname, "..");
-const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
+// Line endings are normalised on the way in. Git checks this repo out with CRLF
+// (core.autocrlf), while every pattern below is written with \n — so a selector
+// list or any multi-line match silently found nothing and the check reported a
+// false negative against correct source. That is how 'an 'Added here' row
+// >= 44px' failed while capture.css plainly set min-height: 44px.
+const read = (p: string) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const exists = (p: string) => {
   try {
     readFileSync(join(ROOT, p));

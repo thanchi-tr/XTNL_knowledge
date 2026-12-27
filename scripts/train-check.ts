@@ -361,8 +361,8 @@ const CSS = CSS_RAW.replace(/\/\*[\s\S]*?\*\//g, "");
   const audit = read("scripts/ui-audit.mjs");
   check("audit: /train and /dev/style/train are audited", /"\/train"/.test(audit) && /"\/dev\/style\/train"/.test(audit));
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  check("package: train-check runs in ui:check", /tsx scripts\/train-check\.ts/.test(pkg.scripts["ui:check"]));
-  check("package: weight-check and weight-capture-check run in life:check", /scripts\/weight-check\.ts/.test(pkg.scripts["life:check"]) && /scripts\/weight-capture-check\.ts/.test(pkg.scripts["life:check"]));
+  check("package: train-check runs in ui:check", /tsx scripts\/train-check\.ts/.test(pkg.scripts["ui:suite"]));
+  check("package: weight-check and weight-capture-check run in life:check", /scripts\/weight-check\.ts/.test(pkg.scripts["life:suite"]) && /scripts\/weight-capture-check\.ts/.test(pkg.scripts["life:suite"]));
 }
 
 // ── :313 / :314 (momentum.md §G.3): what a train card may say about pay ─────

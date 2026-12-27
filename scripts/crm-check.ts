@@ -1014,8 +1014,8 @@ function wiring() {
 
   // package.json.
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  const ui = pkg.scripts["ui:check"].split("&&").map((s) => s.trim());
-  check("package.json: crm:check runs it alone; ui:check runs it after push-check, still ending with roadmap-ui-check", pkg.scripts["crm:check"] === "tsx scripts/crm-check.ts" && ui[ui.indexOf("tsx scripts/push-check.ts") + 1] === "tsx scripts/crm-check.ts" && pkg.scripts["ui:check"].endsWith(" && tsx scripts/roadmap-ui-check.ts"));
+  const ui = pkg.scripts["ui:suite"].split("&&").map((s) => s.trim());
+  check("package.json: crm:check runs it alone; ui:check runs it after push-check, still ending with roadmap-ui-check", pkg.scripts["crm:check"] === "tsx scripts/crm-check.ts" && ui[ui.indexOf("tsx scripts/push-check.ts") + 1] === "tsx scripts/crm-check.ts" && pkg.scripts["ui:suite"].endsWith(" && tsx scripts/roadmap-ui-check.ts"));
 }
 
 // ── 7. The UI pins ─────────────────────────────────────────────────────────

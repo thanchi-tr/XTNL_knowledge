@@ -681,7 +681,7 @@ function rest(LoadoutStrip: typeof import("../src/components/skills/LoadoutStrip
   // Re-pinned for blueprint P32: the calibration card (only while the server sends one) may sit between the two.
   check("the phone: the Condition card on both displays (after the Week card in each)", (kt.match(/week\(data\.week\)\s*(?:calibration\(data\.calibration\)\s*)?condition\(data\.skills\)/g) ?? []).length === 2);
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  const chain = pkg.scripts["life:check"].split("&&").map((x) => x.trim());
+  const chain = pkg.scripts["life:suite"].split("&&").map((x) => x.trim());
   check(
     "package.json: life:check runs this check right after audit-decay-check; skill-decay:check runs it alone",
     chain[chain.indexOf("tsx scripts/audit-decay-check.ts") + 1] === "tsx scripts/skill-decay-check.ts" && pkg.scripts["skill-decay:check"] === "tsx scripts/skill-decay-check.ts"

@@ -2292,7 +2292,7 @@ function chainChecks() {
   // Re-pinned for the lift logger (phase 4): lift-check runs right after this one.
   check(
     "life:check runs this check right after exercise-style-check, then lift-check, before subtasks-check; npm run training:check runs it alone",
-    pkg.scripts["life:check"].includes("tsx scripts/exercise-style-check.ts && tsx scripts/training-check.ts && tsx scripts/lift-check.ts && tsx scripts/subtasks-check.ts") && pkg.scripts["training:check"] === "tsx scripts/training-check.ts"
+    pkg.scripts["life:suite"].includes("tsx scripts/exercise-style-check.ts && tsx scripts/training-check.ts && tsx scripts/lift-check.ts && tsx scripts/subtasks-check.ts") && pkg.scripts["training:check"] === "tsx scripts/training-check.ts"
   );
 }
 

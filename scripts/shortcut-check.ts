@@ -606,7 +606,7 @@ function readmeBlock(): string {
   const sizes = [...css.matchAll(/(?:font-size:\s*|font:\s*\d+\s+)(\d+)px/g)].map((m) => Number(m[1]));
   check("shortcuts.css: no text under 12 px", sizes.length > 0 && sizes.every((px) => px >= 12), sizes.join(", "));
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  check("package.json: ui:check runs shortcut-check", pkg.scripts["ui:check"].includes("tsx scripts/shortcut-check.ts") && pkg.scripts["shortcut:check"] === "tsx scripts/shortcut-check.ts");
+  check("package.json: ui:check runs shortcut-check", pkg.scripts["ui:suite"].includes("tsx scripts/shortcut-check.ts") && pkg.scripts["shortcut:check"] === "tsx scripts/shortcut-check.ts");
 }
 
 // ── (g) M2: 'y' opens Record yesterday ─────────────────────────────────────

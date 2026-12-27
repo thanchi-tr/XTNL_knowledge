@@ -373,7 +373,7 @@ function wiring() {
   check("today.css: the lane link and Track record › are 44 px targets", /\.today-lane \.lane-link \{[^}]*min-height: 44px;/.test(today) && /\.today-drawer \.td-record \{[^}]*min-height: 44px;/.test(today));
 
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  const ui = pkg.scripts["ui:check"].split("&&").map((s) => s.trim());
+  const ui = pkg.scripts["ui:suite"].split("&&").map((s) => s.trim());
   // scheduled-tasks-check (2026-10-20) runs between this check and push-check.
   check("package.json: ui:check runs this check after word-model-check, then scheduled-tasks-check, then push-check; habit-history:check runs it alone", ui[ui.indexOf("tsx scripts/habit-history-check.ts") + 1] === "tsx scripts/scheduled-tasks-check.ts" && ui[ui.indexOf("tsx scripts/habit-history-check.ts") + 2] === "tsx scripts/push-check.ts" && ui[ui.indexOf("tsx scripts/habit-history-check.ts") - 1] === "tsx scripts/word-model-check.ts" && pkg.scripts["habit-history:check"] === "tsx scripts/habit-history-check.ts");
 }

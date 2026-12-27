@@ -166,7 +166,7 @@ function quickCheck(): void {
     /android:shortcutId="quick_check"[\s\S]*?android:data="xtnl:\/\/app\/check"/.test(xml) && /path == "\/" \|\| path == "\/check"[^\n]*-> \{\s*tab = Tab\.CHECK/.test(nav) && /android:name="android\.app\.shortcuts"/.test(manifest)
   );
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  check("package.json: ui:check runs ingest-budget-check", pkg.scripts["ui:check"].includes("tsx scripts/ingest-budget-check.ts") && pkg.scripts["ingest-budget:check"] === "tsx scripts/ingest-budget-check.ts");
+  check("package.json: ui:check runs ingest-budget-check", pkg.scripts["ui:suite"].includes("tsx scripts/ingest-budget-check.ts") && pkg.scripts["ingest-budget:check"] === "tsx scripts/ingest-budget-check.ts");
 }
 
 // ── 4. A widget tick is 1 tap (P8) ──────────────────────────────────────────

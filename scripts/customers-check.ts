@@ -785,7 +785,7 @@ function wiring() {
 
   // package.json and the shell.
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  check("package.json: life:check runs customers-check right after work-boards-check; customers:check runs it alone", pkg.scripts["life:check"].includes("tsx scripts/work-boards-check.ts && tsx scripts/customers-check.ts && ") && pkg.scripts["customers:check"] === "tsx scripts/customers-check.ts");
+  check("package.json: life:check runs customers-check right after work-boards-check; customers:check runs it alone", pkg.scripts["life:suite"].includes("tsx scripts/work-boards-check.ts && tsx scripts/customers-check.ts && ") && pkg.scripts["customers:check"] === "tsx scripts/customers-check.ts");
   check("nav: the work tab's path match covers its customer pages (workBoardIdOf, no section of its own)", /const work = workBoardIdOf\(pathname\);\s*if \(work\) return workBoardHref\(work\);/.test(code("src/components/shell/nav.ts")) && /const crm = customersPathOf\(path\);/.test(code("src/components/shell/nav.ts")));
 }
 

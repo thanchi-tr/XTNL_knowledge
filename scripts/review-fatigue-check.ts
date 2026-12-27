@@ -402,7 +402,7 @@ void (async () => {
     /const FATIGUE_ON = fatigueLaunchDay\(\) != null;/.test(bh) && /levelsBlock\(\) \+ \(FATIGUE_ON \? fatigueBlock\(total, perDay\) : 0\);/.test(bh) && /F3\. the MP horizon only lengthens/.test(bh)
   );
   const pkg = JSON.parse(src("package.json")) as { scripts: Record<string, string> };
-  check("life:check runs this check right after streak-mult-check; npm run fatigue:check runs it alone", /tsx scripts\/streak-mult-check\.ts && tsx scripts\/review-fatigue-check\.ts && /.test(pkg.scripts["life:check"]) && pkg.scripts["fatigue:check"] === "tsx scripts/review-fatigue-check.ts");
+  check("life:check runs this check right after streak-mult-check; npm run fatigue:check runs it alone", /tsx scripts\/streak-mult-check\.ts && tsx scripts\/review-fatigue-check\.ts && /.test(pkg.scripts["life:suite"]) && pkg.scripts["fatigue:check"] === "tsx scripts/review-fatigue-check.ts");
 
   console.log(`\nreview-fatigue-check: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

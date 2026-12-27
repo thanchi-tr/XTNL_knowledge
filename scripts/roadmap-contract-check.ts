@@ -1119,7 +1119,7 @@ console.log("— integration —");
   // roadmap.md Acceptance: life:check with these appended, in this order; ui:check with roadmap-ui-check.
   // Revision 4 (roadmap-rev4.md Acceptance): roadmap-invite and roadmap-hostile after rev 3's seven; goals-close after character (the fix round's lane L check).
   const LIFE = ["roadmap-contract", "roadmap-measures", "throughput", "roadmap-realism", "roadmap-model", "roadmap-server", "roadmap-quests", "roadmap-invite", "roadmap-hostile"];
-  const life = scripts["life:check"] ?? "";
+  const life = scripts["life:suite"] ?? "";
   const tail = LIFE.map((n) => `tsx scripts/${n}-check.ts`).join(" && ");
   // Fix round 2 (§16.6): at integration the lead runs this check with --strict inside life:check; either form passes here.
   const strictTail = tail.replace("tsx scripts/roadmap-contract-check.ts", "tsx scripts/roadmap-contract-check.ts --strict");
@@ -1130,7 +1130,7 @@ console.log("— integration —");
   );
   check("roadmap-hostile:ablate runs scripts/roadmap-hostile-ablate.ts (a report, not a gate)", scripts["roadmap-hostile:ablate"] === "tsx scripts/roadmap-hostile-ablate.ts" && existsSync(join(ROOT, "scripts/roadmap-hostile-ablate.ts")));
   check("roadmap-contract:strict runs this check with --strict (the lead's integration gate: every fix-round PENDING must have landed)", scripts["roadmap-contract:strict"] === "tsx scripts/roadmap-contract-check.ts --strict");
-  check("ui:check ends with roadmap-ui-check", (scripts["ui:check"] ?? "").endsWith(" && tsx scripts/roadmap-ui-check.ts"), (scripts["ui:check"] ?? "").slice(-120));
+  check("ui:check ends with roadmap-ui-check", (scripts["ui:suite"] ?? "").endsWith(" && tsx scripts/roadmap-ui-check.ts"), (scripts["ui:suite"] ?? "").slice(-120));
   const missing = [...LIFE, "roadmap-ui"].filter((n) => !existsSync(join(ROOT, `scripts/${n}-check.ts`)) || scripts[`${n}:check`] !== `tsx scripts/${n}-check.ts`);
   check("each roadmap check exists and its own :check script runs it alone", missing.length === 0, missing.join(", "));
   const lifeDay = read("scripts/life-day-check.ts");
@@ -5482,7 +5482,7 @@ console.log("— revision 5: the later lanes' handoffs (§22.18; --lane=<n> fail
     handoff(`revision 5, lane ${n}: ${title}`, open.length === 0, `lane ${n}`, open.length ? `open: ${open.join("; ")}` : "");
   };
   const server = srcOf("src/lib/roadmap-server.ts");
-  const life = (JSON.parse(read("package.json")) as { scripts: Record<string, string> }).scripts["life:check"] ?? "";
+  const life = (JSON.parse(read("package.json")) as { scripts: Record<string, string> }).scripts["life:suite"] ?? "";
   const serverCheck = srcOf("scripts/roadmap-server-check.ts");
   /** The server-check goldens §22.14 and §23 name exactly; a lane's line stays open until each is a case there. */
   const goldens = (names: readonly string[]): [string, boolean][] => names.map((n) => [`roadmap-server-check holds the golden "${n}"`, serverCheck.includes(n)]);

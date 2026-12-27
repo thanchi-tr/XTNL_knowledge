@@ -326,7 +326,7 @@ for (const tz of [SYD, BNE]) {
   const baseOf = (n: string) => n.replace(/:.*$/, "");
   const fileOf = (n: string) => `scripts/${baseOf(n)}${PLAIN_LIFE_SCRIPTS.has(baseOf(n)) ? "" : "-check"}.ts`;
   const all = names.map(fileOf);
-  const lifeCheck = scripts["life:check"] ?? "";
+  const lifeCheck = scripts["life:suite"] ?? "";
   check(
     "package.json life:check chains every life check with &&, and each exists",
     lifeCheck === names.map((n) => `tsx ${fileOf(n)}${STRICT_LIFE_CHECKS.has(n) ? " --strict" : ""}${ARGS_OF[n] ?? ""}`).join(" && ") && all.every((f) => existsSync(resolve(ROOT, f))),

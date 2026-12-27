@@ -445,7 +445,7 @@ check(
     /audit=\{audit\} today=\{today\} \/>\}/.test(page)
 );
 const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-const life = pkg.scripts["life:check"].split("&&").map((s) => s.trim());
+const life = pkg.scripts["life:suite"].split("&&").map((s) => s.trim());
 check(
   "package.json: life:check runs this check right after daily-quests-check; week-audit:check runs it alone",
   life[life.indexOf("tsx scripts/daily-quests-check.ts") + 1] === "tsx scripts/week-audit-check.ts" && pkg.scripts["week-audit:check"] === "tsx scripts/week-audit-check.ts"

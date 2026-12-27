@@ -701,7 +701,7 @@ function wiring() {
   const week = code("src/app/today/week/page.tsx");
   check("weekly review: 'Deferred n · Aborted m' from this week's decisions (Monday to today)", /readWeekDecisions\(userId, decisionsFrom, today\)/.test(week) && week.includes("<WeekDecisions view={decisions}"));
   const scripts = (JSON.parse(read("package.json")) as { scripts: Record<string, string> }).scripts;
-  check("life:check runs this check right after subtasks-check", (scripts["life:check"] ?? "").includes("tsx scripts/subtasks-check.ts && tsx scripts/task-decisions-check.ts && tsx scripts/work-boards-check.ts"));
+  check("life:check runs this check right after subtasks-check", (scripts["life:suite"] ?? "").includes("tsx scripts/subtasks-check.ts && tsx scripts/task-decisions-check.ts && tsx scripts/work-boards-check.ts"));
 
   const css = read("src/components/today/decisions.css");
   const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");

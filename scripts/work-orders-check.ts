@@ -616,7 +616,7 @@ function wiring() {
 
   // package.json.
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  check("package.json: life:check runs work-orders-check right after customers-check; work-orders:check runs it alone", pkg.scripts["life:check"].includes("tsx scripts/customers-check.ts && tsx scripts/work-orders-check.ts && ") && pkg.scripts["work-orders:check"] === "tsx scripts/work-orders-check.ts");
+  check("package.json: life:check runs work-orders-check right after customers-check; work-orders:check runs it alone", pkg.scripts["life:suite"].includes("tsx scripts/customers-check.ts && tsx scripts/work-orders-check.ts && ") && pkg.scripts["work-orders:check"] === "tsx scripts/work-orders-check.ts");
 }
 
 // ── 4. The render ──────────────────────────────────────────────────────────

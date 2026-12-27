@@ -270,7 +270,7 @@ function wiring() {
   check("nothing writes CallBack or CustomerTask any more (the backfill read them), and nothing in the app reads them", writers.length === 0 && readers.length === 0, [...writers, ...readers].join(", "));
 
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  const ui = pkg.scripts["ui:check"].split("&&").map((s) => s.trim());
+  const ui = pkg.scripts["ui:suite"].split("&&").map((s) => s.trim());
   const at = ui.indexOf("tsx scripts/callbacks-check.ts");
   // word-model-check (2026-10-13), habit-history-check (2026-10-15) and scheduled-tasks-check (2026-10-20) run between
   // this check and push-check.
@@ -281,7 +281,7 @@ function wiring() {
       ui[at + 2] === "tsx scripts/habit-history-check.ts" &&
       ui[at + 3] === "tsx scripts/scheduled-tasks-check.ts" &&
       ui[at + 4] === "tsx scripts/push-check.ts" &&
-      pkg.scripts["ui:check"].endsWith(" && tsx scripts/roadmap-ui-check.ts")
+      pkg.scripts["ui:suite"].endsWith(" && tsx scripts/roadmap-ui-check.ts")
   );
   check("package.json: callbacks:check runs it alone", pkg.scripts["callbacks:check"] === "tsx scripts/callbacks-check.ts");
 }

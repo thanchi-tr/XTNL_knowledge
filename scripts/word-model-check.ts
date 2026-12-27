@@ -553,7 +553,7 @@ function wiringChecks() {
   check("capture: task lines get their words with the background refresh (no words counts as stale), never ahead of a save", /\|\| !v\?\.words,\n/.test(qc) && /o\.refreshed = true;\s*loadVocab\(!v\?\.words\);/.test(qc));
 
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  const ui = pkg.scripts["ui:check"].split("&&").map((s) => s.trim());
+  const ui = pkg.scripts["ui:suite"].split("&&").map((s) => s.trim());
   // habit-history-check (2026-10-15) and scheduled-tasks-check (2026-10-20) run between this check and push-check.
   check(
     "package.json: ui:check runs this check just before habit-history-check, then scheduled-tasks-check, then push-check; word-model:check runs it alone",

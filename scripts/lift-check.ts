@@ -2426,7 +2426,7 @@ function chainChecks() {
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
   check(
     "life:check runs this check right after training-check, before subtasks-check; npm run lift:check runs it alone",
-    pkg.scripts["life:check"].includes("tsx scripts/training-check.ts && tsx scripts/lift-check.ts && tsx scripts/subtasks-check.ts") && pkg.scripts["lift:check"] === "tsx scripts/lift-check.ts"
+    pkg.scripts["life:suite"].includes("tsx scripts/training-check.ts && tsx scripts/lift-check.ts && tsx scripts/subtasks-check.ts") && pkg.scripts["lift:check"] === "tsx scripts/lift-check.ts"
   );
 }
 

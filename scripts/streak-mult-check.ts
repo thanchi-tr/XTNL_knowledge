@@ -569,7 +569,7 @@ function section9() {
   );
   check("…in plain, never-shaming words", !/(fail|lost|shame|penalt|punish)/i.test(lines.join(" ")));
   const pkg = JSON.parse(src("package.json")) as { scripts: Record<string, string> };
-  const chain = pkg.scripts["life:check"].split("&&").map((x) => x.trim());
+  const chain = pkg.scripts["life:suite"].split("&&").map((x) => x.trim());
   check(
     "package.json: life:check runs this check right after skill-decay-check; streak-mult:check runs it alone",
     chain[chain.indexOf("tsx scripts/skill-decay-check.ts") + 1] === "tsx scripts/streak-mult-check.ts" && pkg.scripts["streak-mult:check"] === "tsx scripts/streak-mult-check.ts"

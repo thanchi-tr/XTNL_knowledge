@@ -4894,8 +4894,8 @@ function docs() {
 
   section("the package");
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  const ui = pkg.scripts["ui:check"].split("&&").map((s) => s.trim());
-  check("mobile-api:check runs this check alone; ui:check runs it right after crm-check, still ending with roadmap-ui-check", pkg.scripts["mobile-api:check"] === "tsx scripts/mobile-api-check.ts" && ui[ui.indexOf("tsx scripts/crm-check.ts") + 1] === "tsx scripts/mobile-api-check.ts" && pkg.scripts["ui:check"].endsWith(" && tsx scripts/roadmap-ui-check.ts"));
+  const ui = pkg.scripts["ui:suite"].split("&&").map((s) => s.trim());
+  check("mobile-api:check runs this check alone; ui:check runs it right after crm-check, still ending with roadmap-ui-check", pkg.scripts["mobile-api:check"] === "tsx scripts/mobile-api-check.ts" && ui[ui.indexOf("tsx scripts/crm-check.ts") + 1] === "tsx scripts/mobile-api-check.ts" && pkg.scripts["ui:suite"].endsWith(" && tsx scripts/roadmap-ui-check.ts"));
   check("no migration for it: the replay cache is in memory", !readdirSync(join(ROOT, "prisma/migrations")).some((d) => /mobile/i.test(d)));
 }
 

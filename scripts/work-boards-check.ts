@@ -532,7 +532,7 @@ function ui(board: ReturnType<typeof scoping>) {
   check("Settings: the page reads the archived tabs and the open count (fails soft: no section)", /listArchivedWorkBoards\(userId\), listOpenWorkBoards\(userId\)/.test(code("src/app/settings/page.tsx")) && /\{data\.workTabs && <WorkTabsSection data=\{data\.workTabs\} \/>\}/.test(code("src/components/settings/SettingsView.tsx")));
 
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  check("package.json: life:check runs work-boards-check, and work-boards:check runs it alone", pkg.scripts["life:check"].includes("tsx scripts/work-boards-check.ts") && pkg.scripts["work-boards:check"] === "tsx scripts/work-boards-check.ts");
+  check("package.json: life:check runs work-boards-check, and work-boards:check runs it alone", pkg.scripts["life:suite"].includes("tsx scripts/work-boards-check.ts") && pkg.scripts["work-boards:check"] === "tsx scripts/work-boards-check.ts");
 }
 
 async function main() {

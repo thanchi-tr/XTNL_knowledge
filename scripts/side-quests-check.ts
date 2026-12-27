@@ -717,7 +717,7 @@ const sideTpl = (id: string, expires: DayKey, over: Partial<BoardTemplate> = {})
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
   check(
     "life:check runs this check right after review-fatigue-check; npm run side-quests:check runs it alone",
-    /tsx scripts\/review-fatigue-check\.ts && tsx scripts\/side-quests-check\.ts && /.test(pkg.scripts["life:check"]) && pkg.scripts["side-quests:check"] === "tsx scripts/side-quests-check.ts"
+    /tsx scripts\/review-fatigue-check\.ts && tsx scripts\/side-quests-check\.ts && /.test(pkg.scripts["life:suite"]) && pkg.scripts["side-quests:check"] === "tsx scripts/side-quests-check.ts"
   );
 
   console.log(`\nside-quests-check: ${passed} passed, ${failed} failed`);

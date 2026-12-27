@@ -359,7 +359,7 @@ check(
     /graph\.settings\.setNotifyAsked\(\)\s*notifyAsk\.launch\(Manifest\.permission\.POST_NOTIFICATIONS\)/.test(read("android/app/src/main/java/com/xtnl/app/ui/AppRoot.kt"))
 );
 const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-const chain = pkg.scripts["life:check"].split("&&").map((s) => s.trim());
+const chain = pkg.scripts["life:suite"].split("&&").map((s) => s.trim());
 check(
   "package.json: life:check runs this check right after week-audit-check; audit-decay:check runs it alone",
   chain[chain.indexOf("tsx scripts/week-audit-check.ts") + 1] === "tsx scripts/audit-decay-check.ts" && pkg.scripts["audit-decay:check"] === "tsx scripts/audit-decay-check.ts"

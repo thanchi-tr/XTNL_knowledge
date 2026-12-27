@@ -478,7 +478,7 @@ void (async () => {
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
   check(
     "life:check runs this check right after side-quests-check; npm run calibration:check runs it alone",
-    /tsx scripts\/side-quests-check\.ts && tsx scripts\/calibration-check\.ts && /.test(pkg.scripts["life:check"]) && pkg.scripts["calibration:check"] === "tsx scripts/calibration-check.ts"
+    /tsx scripts\/side-quests-check\.ts && tsx scripts\/calibration-check\.ts && /.test(pkg.scripts["life:suite"]) && pkg.scripts["calibration:check"] === "tsx scripts/calibration-check.ts"
   );
 
   console.log(`\ncalibration-check: ${passed} passed, ${failed} failed`);

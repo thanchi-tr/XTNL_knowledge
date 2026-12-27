@@ -433,7 +433,7 @@ console.log("— §4 the writes —");
     // streak-mult-check right after it; for P30: review-fatigue-check right after that; for P31: side-quests-check; and
     // for P32: calibration-check right after it.
     "package.json: life:check runs this check right after duty-actions-check, then week-audit-check, audit-decay-check, skill-decay-check, streak-mult-check, review-fatigue-check, side-quests-check and calibration-check; daily-quests:check runs it alone",
-    pkg.scripts["life:check"].includes("tsx scripts/duty-actions-check.ts && tsx scripts/daily-quests-check.ts && tsx scripts/week-audit-check.ts && tsx scripts/audit-decay-check.ts && tsx scripts/skill-decay-check.ts && tsx scripts/streak-mult-check.ts && tsx scripts/review-fatigue-check.ts && tsx scripts/side-quests-check.ts && tsx scripts/calibration-check.ts && tsx scripts/rituals-check.ts") &&
+    pkg.scripts["life:suite"].includes("tsx scripts/duty-actions-check.ts && tsx scripts/daily-quests-check.ts && tsx scripts/week-audit-check.ts && tsx scripts/audit-decay-check.ts && tsx scripts/skill-decay-check.ts && tsx scripts/streak-mult-check.ts && tsx scripts/review-fatigue-check.ts && tsx scripts/side-quests-check.ts && tsx scripts/calibration-check.ts && tsx scripts/rituals-check.ts") &&
       pkg.scripts["daily-quests:check"] === "tsx scripts/daily-quests-check.ts"
   );
 }

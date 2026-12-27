@@ -1122,8 +1122,8 @@ eq("receipt: base × factors to one decimal", receiptTotal(20, [1, 1.1, 1, 1]), 
   const pkg = JSON.parse(read("package.json")) as { scripts?: Record<string, string>; dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
   const scripts = pkg.scripts ?? {};
   eq("ui-motion package.json: ui:glyph and ui:shader", [scripts["ui:glyph"], scripts["ui:shader"]], ["tsx scripts/glyph-check.ts", "tsx scripts/shader-check.ts"]);
-  const chain = (scripts["ui:check"] ?? "").split("&&").map((s) => s.trim());
-  check("ui-motion package.json: ui:check runs glyph-check and shader-check", chain.includes("tsx scripts/glyph-check.ts") && chain.includes("tsx scripts/shader-check.ts"), scripts["ui:check"]);
+  const chain = (scripts["ui:suite"] ?? "").split("&&").map((s) => s.trim());
+  check("ui-motion package.json: ui:check runs glyph-check and shader-check", chain.includes("tsx scripts/glyph-check.ts") && chain.includes("tsx scripts/shader-check.ts"), scripts["ui:suite"]);
 
   // the two sheets (§5.7, §6.6)
   const ORDER = "@layer theme, base, components, art, effects, utilities;";
