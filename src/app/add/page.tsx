@@ -9,6 +9,8 @@ import { getCurrentUserId } from "@/lib/user";
 import { todayKey } from "@/lib/life-day";
 import { ideaDraftContent, validDraftId } from "@/lib/idea-filing";
 import { AddIdeaForm, type AddFormField } from "@/components/AddIdeaForm";
+import { AddModes } from "@/components/AddModes";
+import { SplitIdea } from "@/components/SplitIdea";
 import { addPreselectOf } from "@/components/roadmap/roadmap-links";
 
 export const dynamic = "force-dynamic";
@@ -66,7 +68,9 @@ async function loadFocus() {
 }
 
 /**
- * Study › New idea: Question, Answer, Create; the rest sits under "More"
+ * Study › New idea, two ways (AddModes). First: type the idea, and rules break
+ * it into cards to check and save (SplitIdea; no language model). Or write one
+ * card by hand: Question, Answer, Create; the rest sits under "More"
  * (AddIdeaForm). A quick-capture draft (?draft=<id>) fills the default Short
  * fields (or the unfinished card this device kept for it), and creating the idea
  * clears it from the Inbox (the form passes its id; the server archives it). Without a draft, the form fills itself from the
@@ -91,6 +95,9 @@ export default async function AddIdeaPage({
     loadFocus(),
   ]);
 
+  // Text this device kept for a note is shown even when the note itself was filed since.
+  const keptId = (typeof draftParam === "string" && validDraftId(draftParam)) || undefined;
+
   const fields: AddFormField[] = rows.map((f) => ({ id: f.id, name: f.name, domains: f.domains }));
 
   // ?field=&domain= (roadmap F21: "Add a card here" and the ADD week quest): a manual
@@ -100,17 +107,38 @@ export default async function AddIdeaPage({
 
   return (
     <div className="page narrow add-page">
-      {draft && <p className="t-meta cf-from">Creating this card files your note.</p>}
-      <AddIdeaForm
-        fields={fields}
-        vocabulary={vocabulary}
-        initialQuestion={draft?.question ?? ""}
-        initialAnswer={draft?.answer ?? ""}
+      <AddModes
         draftId={draft?.id}
-        focus={focus}
-        initialFieldId={preselect.fieldId}
-        initialDomainId={preselect.domainId}
-        day={todayKey()}
+        keptId={keptId}
+        split={
+          <SplitIdea
+            fields={fields}
+            vocabulary={vocabulary}
+            noteText={draft ? [draft.question, draft.answer].filter(Boolean).join(" :: ") : ""}
+            draftId={draft?.id}
+            keptId={keptId}
+            focus={focus}
+            initialFieldId={preselect.fieldId}
+            initialDomainId={preselect.domainId}
+            day={todayKey()}
+          />
+        }
+        hand={
+          <>
+            {draft && <p className="t-meta cf-from">Creating this card files your note.</p>}
+            <AddIdeaForm
+              fields={fields}
+              vocabulary={vocabulary}
+              initialQuestion={draft?.question ?? ""}
+              initialAnswer={draft?.answer ?? ""}
+              draftId={draft?.id}
+              focus={focus}
+              initialFieldId={preselect.fieldId}
+              initialDomainId={preselect.domainId}
+              day={todayKey()}
+            />
+          </>
+        }
       />
     </div>
   );

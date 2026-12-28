@@ -142,14 +142,16 @@ export async function createNoveltyDomain(fieldId: string, fieldName: string, co
     () => fallbackDomainName(fieldName, tags, contentText),
     "domain-discovery: naming"
   );
-  const name = cleanModelDomainName(raw) || cleanModelDomainName(fallbackDomainName(fieldName, tags, contentText)) || "Notes";
+  return (await namedDomain(fieldId, cleanModelDomainName(raw) || cleanModelDomainName(fallbackDomainName(fieldName, tags, contentText)) || "Notes")).domain;
+}
 
-  const existing = await prisma.domain.findFirst({
-    where: { fieldId, name: { equals: name, mode: "insensitive" } },
-  });
-  if (existing) {
-    return existing;
-  }
+/** A Domain name whatever its capitals. The query compiles to ILIKE, where % and _ stand for anything: "50%" would match "50/30/20 budget". */
+export const sameDomainName = (name: string) => ({ equals: name.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" as const });
+
+/** The Field's Domain of that name (cleaned already), made when there is none. No model call. */
+export async function namedDomain(fieldId: string, name: string) {
+  const existing = await prisma.domain.findFirst({ where: { fieldId, name: sameDomainName(name) } });
+  if (existing) return { domain: existing, made: false };
 
   // Level 0 until it holds points: an empty Domain never counts toward its Field (leveling.ts).
   const domain = await prisma.domain.create({ data: { name, fieldId, level: domainLevel(0, []) } });
@@ -160,5 +162,5 @@ export async function createNoveltyDomain(fieldId: string, fieldName: string, co
   // touches the substrate the skill gates read from.
   await assignDomainComposition(domain.id, name, await fieldComposition(fieldId));
 
-  return domain;
+  return { domain, made: true };
 }

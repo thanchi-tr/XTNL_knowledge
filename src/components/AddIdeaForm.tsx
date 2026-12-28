@@ -185,7 +185,7 @@ type RowList = "LIST" | "ORDER" | "MULTI" | "WORDING";
  * The on-screen keyboard's height, from visualViewport (as QuickCapture's
  * useKeyboardInset): the sticky Create bar sits on it rather than under it.
  */
-function useKeyboardInset(): number {
+export function useKeyboardInset(): number {
   const [inset, setInset] = useState(0);
   useEffect(() => {
     const vv = window.visualViewport;

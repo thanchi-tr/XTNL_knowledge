@@ -173,7 +173,7 @@ is("recap: a card goes by its label, else its question", [cardTitle(card("Early 
   const page = read("src/app/review/page.tsx");
   const recap = read("src/components/workspace/SessionComplete.tsx");
   check("prompt: both synthesis calls ask for 2 to 4 words, never the answer, in the text and the schema", (gemini.match(/- \$\{LABEL_RULE\}/g) ?? []).length === 2 && (gemini.match(/title: LABEL_SCHEMA/g) ?? []).length === 2 && /2 to 4 words/.test(gemini) && /never the answer/i.test(gemini) && !/under 8 words/.test(gemini));
-  check("write: every new title goes through labelFor", (actions.match(/labelFor\(\[/g) ?? []).length === 3 && !/title: (?:node\??|made)\.title/.test(actions.replace(/node = made && \{ title: made\.title[^}]*\}/, "")));
+  check("write: every new title goes through labelFor", (actions.match(/labelFor\(\[/g) ?? []).length === 4 && !/title: (?:node\??|made)\.title/.test(actions.replace(/node = made && \{ title: made\.title[^}]*\}/, "")));
   check("write: a quick log's card is not synthesized twice", /written \?\? \(await modelOr\(\(\) => synthesizeNodeData/.test(read("src/lib/dedup.ts")) && /subject\?\.node \?\? \(await modelOr\(/.test(actions));
   check("edit: the server checks a typed label, and a rewording keeps the one it was sent", /labelProblem\(input\.label\)/.test(actions) && actions.indexOf("title: null, corePremise: null") < actions.indexOf("...(label ? { title: label } : {})"));
   check("review: a label that leaks never leaves the server", /label: idea \? cueOf\(\{ \.\.\.idea, prompt: idea\.atomicPrompt \}, card\.question\) : null/.test(page));

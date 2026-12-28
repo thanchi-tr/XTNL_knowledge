@@ -4,14 +4,16 @@ import { after } from "next/server";
 import { cleanVariants, promptOfQuestion, variantsAllowed } from "@/lib/idea-variants";
 import { joinVariantsCore, readVariants, saveVariantsCore, type StoredCard } from "@/lib/idea-variants-server";
 import { caseSensitiveAfterEdit, cleanEditContent, isEditFormat } from "@/lib/idea-edit";
-import type { CollectionLabel, Idea, Prisma, QuestionType } from "@prisma/client";
+import { displayAnswer } from "@/lib/idea-display";
+import { Prisma, type CollectionLabel, type Idea, type QuestionType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { embedText, synthesizeNodeData, synthesizeSubjectCard, generateDistractors } from "@/lib/gemini";
-import { routeFromNearest, createNoveltyDomain, countSimilarInDomain } from "@/lib/domain-discovery";
+import { cleanModelDomainName, embedText, synthesizeNodeData, synthesizeSubjectCard, generateDistractors } from "@/lib/gemini";
+import { routeFromNearest, createNoveltyDomain, namedDomain, sameDomainName, countSimilarInDomain } from "@/lib/domain-discovery";
 import { pickField, type FieldChoice } from "@/lib/field-routing";
 import { topicDomainForIdea, type TopicDomainCandidate } from "@/lib/topic-idea-routing";
 import {
   analyzeCandidate,
+  findNearestNodes,
   previewCandidate,
   mergeIntoNode,
   enrichNode,
@@ -24,11 +26,12 @@ import { encodeIdeaContent, type IdeaContent } from "@/lib/idea-payload";
 import { escapeShortAnswer } from "@/lib/short-answer";
 import { cardTextFromStored, normalise, type Relation } from "@/lib/novelty";
 import { cardFrontOf, subjectCardOf, type NotePlan } from "@/lib/note-card";
-import { cleanLabel, labelFor, labelProblem } from "@/lib/idea-label";
+import { cleanLabel, labelFor, labelOf, labelProblem } from "@/lib/idea-label";
 import { estimateDifficulty } from "@/lib/difficulty";
 import { embeddingTextFromStored } from "@/lib/embedding-text";
 import { toVectorLiteral } from "@/lib/vector";
-import { XP_BASE, yieldXp, graceEndsAt, SIMILARITY_MERGE_MIN } from "@/lib/xp";
+import { XP_BASE, yieldXp, graceEndsAt, SIMILARITY_MERGE_MIN, SIMILARITY_N_SIMILAR_MIN } from "@/lib/xp";
+import { SPLIT_MAX_CARDS } from "@/lib/idea-split";
 import { loadDailyFocus } from "@/lib/daily-focus";
 import { loadModifiers, loadProgression } from "@/lib/skill-effects";
 import { assignIdeaAttribution } from "@/lib/attribute-assignment";
@@ -44,8 +47,10 @@ import {
   NO_CARD,
   SYNTH_FAILED,
   embedOrError,
+  fallbackDomainName,
   filingArchivesDraft,
   modelOr,
+  repairEmbeddings,
   validDraftId,
   type IdeaActionError,
 } from "@/lib/idea-filing";
@@ -640,6 +645,258 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
     domainName: domain.name,
     ...(variants ? { variants } : {}),
   };
+}
+
+// ============================================================================
+// One idea, several cards (idea-split.ts)
+// ============================================================================
+
+export interface SaveIdeaCardsInput {
+  /** `id` is made by the browser and becomes the idea's: sent again after a lost reply, nothing is saved twice. */
+  cards: { id: string; content: IdeaContent; anyway?: boolean }[];
+  /** Omit to have the Field chosen from the words. The set stays together: one Field, one Domain. */
+  fieldId?: string;
+  domainId?: string;
+  /** The note the text came from. The first card saved files it. */
+  draftId?: string;
+  /** What the text is about (splitIdea's topic): a new Domain's name. */
+  topic?: string | null;
+  collectionLabel: CollectionLabel;
+}
+
+export type SavedIdeaCard =
+  | { id: string; status: "saved"; ideaId: string }
+  /** You have it already: nothing was written. Sent again with `anyway`, it is saved beside its match and linked to it. */
+  | { id: string; status: "owned"; ideaId: string; label: string; relation: Relation; answer: string }
+  | { id: string; status: "invalid"; message: string };
+
+export type SaveIdeaCardsResult =
+  | {
+      status: "done";
+      cards: SavedIdeaCard[];
+      /** Points credited to the Domain by this save. */
+      points: number;
+      focus: { fieldName: string; multiplier: number } | null;
+      /** Where they went; null when nothing was saved. */
+      place: { fieldId: string; fieldName: string; domainId: string; domainName: string; made: boolean } | null;
+    }
+  | IdeaActionError;
+
+const cosineOf = (a: readonly number[], b: readonly number[]) => {
+  let dot = 0;
+  let aa = 0;
+  let bb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    aa += a[i] * a[i];
+    bb += b[i] * b[i];
+  }
+  return aa && bb ? dot / Math.sqrt(aa * bb) : 0;
+};
+
+/**
+ * Saves the cards an idea was split into. No language model is called: the
+ * browser's rules wrote the cards (idea-split.ts), the labels are cut from
+ * their questions, and a new Domain takes the text's own subject for a name.
+ * Each card costs one embedding, for the duplicate check and routing. When
+ * that service is down the cards are saved all the same: an exact repeat is
+ * still caught, the words choose the place, and the embeddings are filled in
+ * later (repairEmbeddings).
+ *
+ * Cards of one idea read alike, so each is compared only with what was there
+ * before them, never with each other.
+ */
+export async function saveIdeaCards(input: SaveIdeaCardsInput): Promise<SaveIdeaCardsResult> {
+  const userId = getCurrentUserId();
+  try {
+    return await saveIdeaCardsCore(userId, input);
+  } catch (err) {
+    // The same save, twice at once: the other one has written them by now, and this one finds them.
+    if (!isDuplicateActivity(err)) throw err;
+    return saveIdeaCardsCore(userId, input);
+  }
+}
+
+async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Promise<SaveIdeaCardsResult> {
+  const sent = Array.isArray(input?.cards) ? input.cards.slice(0, SPLIT_MAX_CARDS) : [];
+  if (sent.length === 0) return { status: "error", message: "There is no card to save." };
+  const noteId = validDraftId(input.draftId);
+  const label = (COLLECTION_LABELS as readonly string[]).includes(input.collectionLabel) ? input.collectionLabel : "BOOK";
+
+  const results = new Map<string, SavedIdeaCard>();
+  const cards: { id: string; anyway: boolean; type: QuestionType; question: string; answer: string; caseSensitive: boolean; text: string }[] = [];
+  for (const c of sent) {
+    const id = validDraftId(c?.id);
+    if (!id || results.has(id) || cards.some((x) => x.id === id)) continue;
+    const clean = cleanEditContent(c.content);
+    if (!clean.ok) {
+      results.set(id, { id, status: "invalid", message: clean.error });
+      continue;
+    }
+    const e = encodeIdeaContent(clean.content);
+    cards.push({ id, anyway: c.anyway === true, type: e.questionType, question: e.question, answer: e.answer, caseSensitive: e.answerCaseSensitive === true, text: embeddingTextFromStored(e.questionType, e.question, e.answer) });
+  }
+  const answer = (rest: Omit<Extract<SaveIdeaCardsResult, { status: "done" }>, "status" | "cards">): SaveIdeaCardsResult => ({
+    status: "done",
+    cards: sent.flatMap((c) => results.get(c?.id) ?? []),
+    ...rest,
+  });
+
+  // Saved by an earlier try whose answer was lost, or the same words saved before (with a full stop or without).
+  const bare = (s: string) => s.replace(/\.$/, "");
+  const before = await prisma.idea.findMany({
+    where: { OR: [{ id: { in: [...cards.map((c) => c.id), ...(noteId ? [noteId] : [])] } }, ...cards.map((c) => ({ questionType: c.type, question: { in: [bare(c.question), `${bare(c.question)}.`] }, answer: { in: [bare(c.answer), `${bare(c.answer)}.`] }, isArchived: false }))] },
+    select: { id: true, questionType: true, question: true, answer: true, title: true, corePremise: true, atomicPrompt: true, yieldPoints: true, domain: { select: { id: true, name: true, field: { select: { id: true, name: true } } } } },
+  });
+  const wordsOf = (x: { question: string; answer: string }, type: QuestionType) => JSON.stringify([type, x.question, x.answer]);
+  const earlier: (typeof before)[number][] = [];
+  const matches = new Map<string, { ideaId: string; label: string; relation: Relation; answer: string }>();
+  const taken = new Set<string>();
+  for (const c of cards) {
+    const written = noteId ? before.find((b) => b.id === noteId && wordsOf(b, b.questionType) === wordsOf(c, c.type)) : undefined;
+    // The note's id may have gone to another card of the set than the one that asked for it.
+    const own = written ?? before.find((b) => b.id === c.id);
+    if (own && wordsOf(own, own.questionType) === wordsOf(c, c.type)) {
+      earlier.push(own);
+      results.set(c.id, { id: c.id, status: "saved", ideaId: own.id });
+      continue;
+    }
+    // That id is another card's: this one gets its own from the database.
+    if (own) taken.add(c.id);
+    const same = before.find((b) => b.questionType === c.type && bare(b.question) === bare(c.question) && bare(b.answer) === bare(c.answer));
+    if (same) matches.set(c.id, { ideaId: same.id, label: labelOf({ ...same, prompt: same.atomicPrompt }), relation: "IDENTICAL", answer: displayAnswer(same.questionType, same.answer) });
+  }
+  const open = cards.filter((c) => !results.has(c.id));
+  const was = earlier[0]?.domain;
+  /** What the earlier try wrote, when this one writes nothing. */
+  const already = { points: earlier.reduce((n, x) => n + x.yieldPoints, 0), focus: null, place: was ? { fieldId: was.field.id, fieldName: was.field.name, domainId: was.id, domainName: was.name, made: false } : null };
+  if (open.length === 0) return answer(already);
+
+  const [progression, vectors] = await Promise.all([
+    loadProgression(userId),
+    Promise.all(open.map(async (c) => {
+      const v = await embedOrError(() => embedText(c.text), "saveIdeaCards: embedding");
+      return Array.isArray(v) ? v : null;
+    })),
+  ]);
+  const modifiers = progression.modifiers;
+  const vectorOf = new Map(open.map((c, i) => [c.id, vectors[i]]));
+  const known = vectors.filter((v) => v !== null);
+  /** Where the set as a whole points. */
+  const middle = known.length > 0 ? known[0].map((_, i) => known.reduce((n, v) => n + v[i], 0) / known.length) : null;
+  const allText = open.map((c) => c.text).join("\n");
+
+  const fieldId = input.fieldId ?? (await pickField(middle, allText))?.fieldId;
+  const field = fieldId ? await prisma.field.findUnique({ where: { id: fieldId }, select: { id: true, name: true } }) : null;
+  if (!field) return { status: "error", message: input.fieldId ? "That Field is gone. Choose another one." : "Create a Field first. There is nowhere to put this yet." };
+
+  await Promise.all(
+    open.map(async (c) => {
+      const v = vectorOf.get(c.id);
+      if (!v || matches.has(c.id)) return;
+      const seen = await previewCandidate(field.id, cardTextFromStored(c.type, c.question, c.answer), c.text, SIMILARITY_MERGE_MIN + modifiers.dedupThresholdDelta, v);
+      if (seen.action === "CREATE_NEW_NODE" || !seen.verdict.match) return;
+      const m = await prisma.idea.findUnique({ where: { id: seen.verdict.match.id }, select: { id: true, title: true, questionType: true, question: true, answer: true, corePremise: true, atomicPrompt: true } });
+      if (m) matches.set(c.id, { ideaId: m.id, label: labelOf({ ...m, prompt: m.atomicPrompt }), relation: seen.verdict.relation, answer: displayAnswer(m.questionType, m.answer) });
+    })
+  );
+  // A card that matches itself was written just now, by the same save sent before: that one's answer is this one's.
+  if (open.some((c) => matches.get(c.id)?.ideaId === c.id && !taken.has(c.id))) return saveIdeaCardsCore(userId, input);
+  for (const c of open) {
+    const m = matches.get(c.id);
+    if (m && !c.anyway) results.set(c.id, { id: c.id, status: "owned", ...m });
+  }
+  const fresh = open.filter((c) => !results.has(c.id));
+  if (fresh.length === 0) return answer(already);
+
+  // One place for the set: the Domain chosen, else the one named like the text's subject, else the nearest cards', else
+  // a topic of an open goal, else a new one.
+  const topic = cleanModelDomainName(input.topic ?? "");
+  let domain: { id: string; name: string } | null = null;
+  let made = false;
+  if (input.domainId) {
+    domain = await prisma.domain.findFirst({ where: { id: input.domainId, fieldId: field.id }, select: { id: true, name: true } });
+    if (!domain) return { status: "error", message: "That Topic is gone. Choose another one." };
+  }
+  if (!domain && topic) domain = await prisma.domain.findFirst({ where: { fieldId: field.id, name: sameDomainName(topic) }, select: { id: true, name: true } });
+  if (!domain && middle) {
+    const route = await routeFromNearest(middle, (await findNearestNodes(field.id, middle, 1))[0] ?? null, true);
+    if (route.classification === "EXPANSION") domain = await prisma.domain.findUnique({ where: { id: route.domainId }, select: { id: true, name: true } });
+  }
+  if (!domain) {
+    const goal = topicDomainForIdea(allText, await goalTopicDomainsOf(userId, field.id));
+    if (goal) domain = { id: goal.domainId, name: goal.name };
+  }
+  if (!domain) {
+    ({ domain, made } = await namedDomain(field.id, topic || cleanModelDomainName(fallbackDomainName(field.name, [], allText)) || "Notes"));
+  }
+  const domainId = domain.id;
+
+  const focus = await loadDailyFocus(userId, progression.activeSkills);
+  const pays = focus && focus.fieldId === field.id ? focus.multiplier : 1;
+  // Each card is worth what it would be alone, after the ones before it in the set.
+  const crowd = await Promise.all(fresh.map((c) => { const v = vectorOf.get(c.id); return v ? countSimilarInDomain(domainId, v) : 0; }));
+  const now = new Date();
+  const rows = fresh.map((c, i) => {
+    const v = vectorOf.get(c.id);
+    const siblings = v ? fresh.slice(0, i).filter((x) => { const w = vectorOf.get(x.id); return w && cosineOf(v, w) >= SIMILARITY_N_SIMILAR_MIN; }).length : 0;
+    const base = XP_BASE[c.type];
+    const match = matches.get(c.id);
+    const row: Prisma.IdeaCreateManyInput & { yieldPoints: number } = {
+      ...(taken.has(c.id) ? {} : { id: c.id }),
+      domainId,
+      collectionLabel: label,
+      level: 1,
+      basePoints: base,
+      yieldPoints: yieldXp(base, crowd[i] + siblings, modifiers.lambda, modifiers.yieldFloorFraction) * pays,
+      question: c.question,
+      questionType: c.type,
+      answer: c.answer,
+      answerCaseSensitive: c.caseSensitive,
+      // A millisecond apart, so they list in the order they were written.
+      createdAt: new Date(now.getTime() + i),
+      dueDate: now,
+      graceEndsAt: graceEndsAt(now, 1, modifiers.graceExtraDays),
+      difficulty: estimateDifficulty(c.type, c.question, c.answer).score,
+      title: labelFor([], { questionType: c.type, question: c.question, answer: c.answer, prompt: null }),
+      tags: [],
+      linkedIdeaIds: match ? [match.ideaId] : [],
+    };
+    return row;
+  });
+  const points = rows.reduce((n, r) => n + r.yieldPoints, 0);
+
+  const ids = await prisma.$transaction(async (tx) => {
+    // The note becomes a card: the one that asked for its id, else the first. Undo and the note's link look for it there.
+    if (noteId && (await claimNote(tx, userId, noteId)) && !rows.some((r) => r.id === noteId)) rows[0].id = noteId;
+    const written = await tx.idea.createManyAndReturn({ data: rows, select: { id: true } });
+    const embedded = written.flatMap((w, i) => { const v = vectorOf.get(fresh[i].id); return v ? [Prisma.sql`(${w.id}, ${toVectorLiteral(v)})`] : []; });
+    if (embedded.length > 0) await tx.$executeRaw`UPDATE "Idea" AS i SET embedding = v.e::vector FROM (VALUES ${Prisma.join(embedded)}) AS v(id, e) WHERE i.id = v.id`;
+    await tx.domain.update({ where: { id: domainId }, data: { totalPoints: { increment: points } } });
+    return written.map((w) => w.id);
+  }, WRITE_LIMITS).catch(async (err) => {
+    // The Topic made for these cards goes with them, unless something is in it by now.
+    if (made) await prisma.domain.deleteMany({ where: { id: domainId, ideas: { none: {} } } }).catch(() => undefined);
+    throw err;
+  });
+  fresh.forEach((c, i) => results.set(c.id, { id: c.id, status: "saved", ideaId: ids[i] }));
+  invalidate("ideas", "fields", ...(noteId ? (["life", "activity"] as const) : []));
+
+  after(async () => {
+    // One after another: each blends into the Domain's own split.
+    for (const [i, c] of fresh.entries()) await assignIdeaAttribution(ids[i], domainId, c.text, c.type).catch((err) => console.error("saveIdeaCards: attribute", err));
+  });
+  after(async () => {
+    for (const [i, r] of rows.entries()) await recordIdeaCreated(userId, ids[i], r.yieldPoints, now).catch((err) => console.error("saveIdeaCards: ledger", err));
+  });
+  if (known.length < open.length) after(() => repairEmbeddings(SPLIT_MAX_CARDS));
+  await levelAfterWrite(domainId);
+
+  return answer({
+    points: points + earlier.reduce((n, x) => n + x.yieldPoints, 0),
+    focus: pays > 1 && focus ? { fieldName: focus.fieldName, multiplier: pays } : null,
+    place: { fieldId: field.id, fieldName: field.name, domainId, domainName: domain.name, made },
+  });
 }
 
 export interface PreviewIdeaInput {

@@ -172,16 +172,17 @@ async function fieldProfiles(): Promise<{ id: string; name: string; composition:
  * double the only external API call on the write path.
  *
  * Returns `null` only when the account has no Fields at all — there is
- * nothing to choose, and the caller must ask.
+ * nothing to choose, and the caller must ask. With no vector (the embedding
+ * service is down and the caller files anyway) the words alone decide.
  */
-export async function pickField(embedding: number[], contentText: string): Promise<FieldChoice | null> {
+export async function pickField(embedding: number[] | null, contentText: string): Promise<FieldChoice | null> {
   const profiles = await fieldProfiles();
   if (profiles.length === 0) return null;
   if (profiles.length === 1) {
     return { fieldId: profiles[0].id, fieldName: profiles[0].name, basis: "ONLY", confidence: 1 };
   }
 
-  const nearest = await nearestAcrossFields(embedding);
+  const nearest = embedding && (await nearestAcrossFields(embedding));
   if (nearest && nearest.similarity >= SEMANTIC_MIN) {
     const hit = profiles.find((p) => p.id === nearest.fieldId);
     if (hit) {
