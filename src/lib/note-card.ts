@@ -1,19 +1,22 @@
 import { normTitleOf } from "./life-lexicon";
 
 /**
- * A note (an open IDEA_DRAFT row) and the review card it becomes.
+ * A note (an open IDEA_DRAFT row) and what becomes of it.
  *
- * The back of a note's card is the user's own words. Only the front
- * is made here: the user's own question when the note holds one, else a
- * plain cue built from the first words, which the model's question may
- * replace (cardFrontOf) unless it gives the answer away. The one exception is
- * the quick log: a note of 2 to 4 words is a subject, not an answer, so the
- * filing call writes both sides of its card (subjectCardOf). A bare question,
- * a bare link and a single word wait: they stay searchable and are never
- * answered for the user or drilled.
+ * No language model reads a note (the user, 2026-12-28: "switch captured
+ * notes to the free rules too"). The cards are cut from its words by the
+ * rules of "Split an idea" (note-split.ts). This is the plan before that:
+ * which notes wait, and the one plain card a note gets when the rules can't
+ * place all of it: the user's own question when it holds one, else a cue
+ * from its first words, with everything they wrote on the back.
  *
- * Pure and client-safe: the Library draws a note's state line from the same
- * plan the server files with (idea-filing.ts).
+ * A bare question, a bare link and a single word wait: they stay searchable
+ * and are never answered for the user or drilled. A few words ('words') are a
+ * card when they say something ("rates up, bonds down"), and wait for the
+ * user's answer when they only name it ("compound interest").
+ *
+ * Pure and client-safe, and light: every page's capture sheet draws a note's
+ * state line from it.
  */
 
 /** Notes turn into cards by themselves. The user's yes, 2026-12-27; false stops the sweep and keeps [Make a card]. */
@@ -30,11 +33,14 @@ export interface NoteRow {
   note: string | null;
   rawText: string | null;
 }
-export type NoteWait = "question" | "link" | "short";
+/** `answer`: a few words that only name something (note-split.ts decides). */
+export type NoteWait = "question" | "link" | "short" | "answer";
 export type NotePlan =
-  /** `subject`: a few words that only name something. `front` and `back` stand in until the filing call writes the card. */
-  | { kind: "card"; front: string; back: string; exactFront: boolean; subject?: true }
-  | { kind: "wait"; why: NoteWait };
+  /** `exactFront`: the user's own question. */
+  | { kind: "card"; front: string; back: string; exactFront: boolean }
+  /** 2 to 4 words: a card when they say something, else they wait for an answer. */
+  | { kind: "words" }
+  | { kind: "wait"; why: Exclude<NoteWait, "answer"> };
 type CardPlan = Extract<NotePlan, { kind: "card" }>;
 
 // ── The note's text ──────────────────────────────────────────────────────
@@ -102,6 +108,8 @@ const wordsIn = (s: string) => oneLine(s).split(" ").filter((w) => /[\p{L}\p{N}]
 
 const ABBREVIATION = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|cf|approx|dr|mr|mrs|ms|prof|st|no|fig)\.$/i;
 
+const ASKS_WHAT = /^(?:why|how|what|who|where|when|which|whose|is|are|was|were|do|does|did|can|could|should|would|will|has|have)\b/i;
+
 /** The first sentence and what follows it. A line break ends one; a full stop does only before a new start. */
 function firstSentence(text: string): { first: string; rest: string } {
   const re = /[.!?…]+["'”’)\]]*(?=\s)|\n/g;
@@ -111,7 +119,9 @@ function firstSentence(text: string): { first: string; rest: string } {
     const rest = text.slice(end).trim();
     if (!first || !rest) continue;
     // Mid-sentence: 'e.g. bonds', 'wait… what', 'he asked "why?" and left'.
-    if (/^[.…]|["'”’)\]]$/.test(m[0]) && /^\p{Ll}/u.test(rest)) continue;
+    // Not 'who said "veni vidi vici?" julius caesar': a question, and its answer in small letters.
+    const answered = /^\?["'”’)\]]+$/.test(m[0]) && ASKS_WHAT.test(first) && wordsIn(rest).length > 1 && !/^(?:means?|in|on|at|to|and|or|of|from|by|is|are|was|were)\b/.test(rest);
+    if (/^[.…]|["'”’)\]]$/.test(m[0]) && /^\p{Ll}/u.test(rest) && !answered) continue;
     if (m[0] !== "\n" && ABBREVIATION.test(first)) continue;
     return { first, rest };
   }
@@ -180,12 +190,35 @@ const STATES = /\S\s+(?:is|are|was|were|means|because|has|have|can|cannot|isn['�
 /** A question typed without its mark ("what is inflation"). Narrow on purpose: "May Fourth Movement" and "Will to power" are subjects. */
 const SHORT_ASKS = /^(?:(?:why|how|what|who|where|when|which|whose)(?:['’]?s)?(?=\s)|(?:is|are|was|were|do|does|did)\s+\S+\s+\S)/i;
 
-/** The question a subject's card asks when the model's own can't be used. */
-const subjectCue = (words: string) => cutFront(`What is the key fact about ${oneLine(words).replace(/[.!…]+$/, "")}?`);
+/** A longer one: "should i sell gold when the fed cuts", "how does the fed set rates". Not "do not add to losers", "what a trade needs is a stop". */
+const LONG_ASKS =
+  /^(?:(?:so|and|but|ok|okay)\s+)?(?:(?:why|how|what|who|where|when|which)(?:['’]?s|\s+(?:is|are|was|were|do|does|did|can|could|should|would|will|has|have|am))\s+\S|(?:how\s+(?:to|much|many|long|often|far)|when\s+to|why)\s+\S|(?:is|are|was|were|am|does|did|can|could|should|would|will|has)\s+(?:i|we|you|it|they|he|she|this|that|these|those|there|the|a|an|my|any)\s+\S|(?:do|have)\s+(?:i|we|you|they|these|those)\s+\S)/i;
+/** "What is important is consistency" says something. */
+const ANSWERS_ITSELF = /^(?:what|how|why|where|when|who)\s.*\S\s(?:is|are|was|were|means|matters)\s\S/i;
+const asksLong = (s: string) => !/[.:=,;\n]/.test(s) && LONG_ASKS.test(s) && !(ANSWERS_ITSELF.test(s.replace(/^(\S+)(?:['’]?s|\s+(?:is|are|was|were))\s/i, "$1 ")) && !/\s(?:when|if|that|which|who|while|because)\s/i.test(s));
 
-/** What a note becomes: a card (front, and the user's words as its back), or a note that waits, and why. */
+/** "how many bones in the body", "whats a derivative", "what year did vietnam unify": a question, when its answer follows. */
+const ASKS_FIRST = /^(?:what['’]?s\s|what\s+(?:year|day|month|age|kind|type|colou?r|number|time|percent(?:age)?)\s|how\s+to\s|how\s+(?:many|much|long|often|far|fast|old|tall|big)\s+(?!(?:you|we|i|they|he|she|it)\s))\s*\S/i;
+const asksFirst = (s: string) => !/[.?!:=,;]/.test(s) && wordsIn(s).length > 1 && (ASKS_FIRST.test(s) || LONG_ASKS.test(s)) && !(ANSWERS_ITSELF.test(s.replace(/^(\S+)(?:['’]?s|\s+(?:is|are|was|were))\s/i, "$1 ")));
+/** "why do i feel tired⏎even when i sleep": still the question. */
+const GOES_ON = /^(?:without|with|or|and|but|even|if|when|while|unless|until|than|as|that|which|who|instead|given|compared|versus|vs)\b/i;
+/**
+ * A question typed without its mark, with its answer on the next line or after a dash, gets the mark: "how many bones in
+ * the body⏎206", "what is alpha - return above the market". Any other text is returned as it is.
+ */
+export function marked(text: string): string {
+  const lines = text.split("\n").filter((l) => l.trim());
+  const [ask, reply] = lines.length === 2 ? lines : lines.length === 1 ? (/^(.+?)\s+[-–—]\s+(\S.*)$/.exec(lines[0].trim()) ?? []).slice(1) : [];
+  if (!ask || !reply || !asksFirst(ask.trim()) || /^\s*(?:[-*•#]|\d+[.)])\s/.test(reply) || asks(reply.trim()) || asksFirst(reply.trim())) return text;
+  // "who was us president 1861 - 1865", "the difference between npv - irr": the dash is inside the question.
+  if (lines.length === 1 && ((/\d$/.test(ask) && /^\d/.test(reply)) || /\bbetween\s+(?:(?!\sand\s).)+$/i.test(ask))) return text;
+  if (lines.length === 2 && GOES_ON.test(reply.trim())) return `${ask.trim()} ${reply.trim()}`;
+  return `${ask.trim()}?\n${reply.trim()}`;
+}
+
+/** What a note becomes: a card (front, and the user's words as its back), a few words to be read first, or a note that waits, and why. */
 export function planNote(text: string): NotePlan {
-  const whole = (typeof text === "string" ? text : "").trim();
+  const whole = marked((typeof text === "string" ? text : "").trim());
   const split = splitNote(whole);
   if (split) return ownCard(split.left, split.right, whole);
   const tokens = whole.split(/\s+/).filter(Boolean);
@@ -199,61 +232,16 @@ export function planNote(text: string): NotePlan {
   if (words <= SUBJECT_MAX_WORDS && !STATES.test(whole)) {
     // An address among a few words is a bookmark, not a subject.
     if (tokens.some((t) => LINK.test(t))) return { kind: "wait", why: "link" };
-    return { kind: "card", front: subjectCue(whole), back: whole, exactFront: false, subject: true };
+    return { kind: "words" };
   }
+  if (words > SUBJECT_MAX_WORDS && asksLong(whole)) return { kind: "wait", why: "question" };
   return { kind: "card", front: cutFront(cueFor(whole)), back: whole, exactFront: false };
-}
-
-// ── The model's front ────────────────────────────────────────────────────
-
-const LIGHT_WORDS = new Set(
-  "a an the of in on at to for from by with and or but is are was were be been being am do does did has have had what which who whom whose when where why how that this these those it its as into than then there their they so if can could will would should may might must not".split(" ")
-);
-
-/** Content words, accents off and plural 's' dropped: only for measuring overlap. */
-function contentWords(s: string): Set<string> {
-  const words = s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-  return new Set(words.filter((w) => !LIGHT_WORDS.has(w)).map((w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w)));
-}
-
-/** A question holding this share of the back's words gives the answer away. */
-const GIVES_AWAY = 0.7;
-
-/**
- * The card's front: the user's own question always; else the model's, when
- * it is one short question that does not repeat the back; else the plan's.
- */
-export function cardFrontOf(modelPrompt: string | null | undefined, plan: CardPlan): string {
-  if (plan.exactFront || typeof modelPrompt !== "string") return plan.front;
-  const prompt = oneLine(modelPrompt);
-  if (!prompt.endsWith("?") || prompt.length > NOTE_FRONT_MAX) return plan.front;
-  const back = contentWords(plan.back);
-  const asked = contentWords(prompt);
-  const held = [...back].filter((w) => asked.has(w)).length;
-  return back.size > 0 && held / back.size >= GIVES_AWAY ? plan.front : prompt;
-}
-
-/** The longest answer a subject's card gets: it is recalled in one go. */
-const SUBJECT_BACK_MAX = 400;
-
-/**
- * Both sides of a quick log's card, from what the filing call wrote. Words
- * that turn out to state a fact ("rates up, bonds down") stay the answer, as
- * any note's do. Null without an answer: nothing is filed and the note stays.
- */
-export function subjectCardOf(made: { question: string; answer: string; isFact: boolean }, words: string): { front: string; back: string } | null {
-  const whole = words.trim();
-  const written = oneLine(made.answer);
-  const back = made.isFact ? whole : written.length > SUBJECT_BACK_MAX ? "" : written;
-  if (!back) return null;
-  const cue = made.isFact ? cutFront(cueFor(whole)) : subjectCue(whole);
-  return { front: cardFrontOf(made.question, { kind: "card", front: cue, back, exactFront: false }), back };
 }
 
 /** One line under a note: what happens to it next. */
 export function noteStateLine(text: string, live: boolean = NOTE_FILING_LIVE): string {
   const plan = planNote(text);
-  if (plan.kind === "card") return !live ? "Kept. Make a card when you like" : plan.subject ? "Becomes a question and answer by itself" : "Becomes a card by itself";
+  if (plan.kind !== "wait") return !live ? "Kept. Make a card when you like" : plan.kind === "words" ? "Becomes a card, or asks you for the answer" : "Becomes a card by itself";
   if (plan.why === "question") return "Open question · needs your answer";
   return plan.why === "link" ? "A link · kept, not reviewed" : "Kept, not reviewed";
 }

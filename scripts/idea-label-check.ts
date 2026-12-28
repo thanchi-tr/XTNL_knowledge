@@ -148,12 +148,12 @@ check("row: the label leads, the question under it", row.includes("<b>Early savi
 is("row: nothing is said twice", [ideaHeadline(idea({ title: null, question: "Limit order" })), askLine(idea({ title: null, question: "Limit order" }))], ["Limit order", null]);
 is("search: the label finds it", bestMatches([idea({}), idea({ id: "i2", title: "Bond prices", question: "Why do they fall?", answer: "Rates" })], { ...EMPTY_FILTERS, q: "bond pri" }, NOW).map((i) => i.id), ["i2"]);
 {
-  const notes = [{ id: "n1", text: "compound interest", createdAt: NOW - 5_000 }, { id: "n2", text: "Interest compounds every month so start early", createdAt: NOW - 9_000 }];
+  const notes = [{ id: "n1", text: "compound interest", createdAt: NOW - 5_000, needsAnswer: true }, { id: "n2", text: "Interest compounds every month so start early", createdAt: NOW - 9_000 }];
   const home = renderToStaticMarkup(createElement(Recent, { notes, ideas: [idea({})], now: NOW, onAllNotes: () => {} }));
-  check("home: a quick log is there at once, by its own words, waiting", home.includes('<span class="br-t">compound interest</span><span class="t-meta">Waiting to become a card, just now</span>'), home);
+  check("home: a quick log is there at once, by its own words, with the answer it needs one tap away", home.includes('<span class="br-t">compound interest</span><span class="t-meta">Note, just now</span>') && home.includes("Add an answer"), home);
   check("home: a card and a longer note lead with a label, their words under it", home.includes(`<span class="br-t">Early saving</span><span class="br-ask">${ask}</span>`) && home.includes(`<span class="br-t">Interest compounds</span><span class="br-ask">${notes[1].text}</span>`), home);
   const list = renderToStaticMarkup(createElement(NoteList, { notes, now: NOW }));
-  check("notes: the same, and what a few words become", list.includes('<span class="br-t">Interest compounds</span>') && list.includes("Becomes a question and answer by itself"), list);
+  check("notes: the same, and what a few words need", list.includes('<span class="br-t">Interest compounds</span>') && list.includes("Needs your answer"), list);
 }
 const hub = renderToStaticMarkup(createElement(RecentIdeas, { ideas: [{ id: "i1", title: "Early saving", ask, domainName: "Money", nextLabel: "next tomorrow", level: 3, mastered: false }] }));
 check("hub: Recent leads with the label too", hub.indexOf(">Early saving<") > 0 && hub.indexOf(">Early saving<") < hub.indexOf(`>${ask}<`), hub);
@@ -172,10 +172,9 @@ is("recap: a card goes by its label, else its question", [cardTitle(card("Early 
   const actions = read("src/app/actions/ideas.ts");
   const page = read("src/app/review/page.tsx");
   const recap = read("src/components/workspace/SessionComplete.tsx");
-  check("prompt: both synthesis calls ask for 2 to 4 words, never the answer, in the text and the schema", (gemini.match(/- \$\{LABEL_RULE\}/g) ?? []).length === 2 && (gemini.match(/title: LABEL_SCHEMA/g) ?? []).length === 2 && /2 to 4 words/.test(gemini) && /never the answer/i.test(gemini) && !/under 8 words/.test(gemini));
-  check("write: every new title goes through labelFor", (actions.match(/labelFor\(\[/g) ?? []).length === 4 && !/title: (?:node\??|made)\.title/.test(actions.replace(/node = made && \{ title: made\.title[^}]*\}/, "")));
-  check("write: a quick log's card is not synthesized twice", /written \?\? \(await modelOr\(\(\) => synthesizeNodeData/.test(read("src/lib/dedup.ts")) && /subject\?\.node \?\? \(await modelOr\(/.test(actions));
-  check("edit: the server checks a typed label, and a rewording keeps the one it was sent", /labelProblem\(input\.label\)/.test(actions) && actions.indexOf("title: null, corePremise: null") < actions.indexOf("...(label ? { title: label } : {})"));
+  check("prompt: the synthesis call asks for 2 to 4 words, never the answer, in the text and the schema", (gemini.match(/- \$\{LABEL_RULE\}/g) ?? []).length === 1 && (gemini.match(/title: LABEL_SCHEMA/g) ?? []).length === 1 && /2 to 4 words/.test(gemini) && /never the answer/i.test(gemini) && !/under 8 words/.test(gemini));
+  check("write: every new title goes through labelFor", (actions.match(/labelFor\(\[/g) ?? []).length === 5 && !/title: (?:node\??|made)\.title/.test(actions));
+  check("edit: the server checks a typed label, and a rewording keeps the one it was sent", /labelProblem\(input\.label\)/.test(actions) && actions.indexOf("title: ruled ?") > 0 && actions.indexOf("title: ruled ?") < actions.indexOf("...(label ? { title: label } : {})"));
   check("review: a label that leaks never leaves the server", /label: idea \? cueOf\(\{ \.\.\.idea, prompt: idea\.atomicPrompt \}, card\.question\) : null/.test(page));
   check("recap: its three lists carry the question under the label", (recap.match(/className="rv-ask"/g) ?? []).length === 3);
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };

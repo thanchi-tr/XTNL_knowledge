@@ -1,13 +1,14 @@
 "use server";
 
 import { after } from "next/server";
+import { escapeShortAnswer } from "@/lib/short-answer";
 import { cleanVariants, promptOfQuestion, variantsAllowed } from "@/lib/idea-variants";
 import { joinVariantsCore, readVariants, saveVariantsCore, type StoredCard } from "@/lib/idea-variants-server";
-import { caseSensitiveAfterEdit, cleanEditContent, isEditFormat } from "@/lib/idea-edit";
+import { EDIT_TEXT_MAX, caseSensitiveAfterEdit, cleanEditContent, isEditFormat } from "@/lib/idea-edit";
 import { displayAnswer } from "@/lib/idea-display";
 import { Prisma, type CollectionLabel, type Idea, type QuestionType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { cleanModelDomainName, embedText, synthesizeNodeData, synthesizeSubjectCard, generateDistractors } from "@/lib/gemini";
+import { cleanModelDomainName, embedText, synthesizeNodeData, generateDistractors } from "@/lib/gemini";
 import { routeFromNearest, createNoveltyDomain, namedDomain, sameDomainName, countSimilarInDomain } from "@/lib/domain-discovery";
 import { pickField, type FieldChoice } from "@/lib/field-routing";
 import { topicDomainForIdea, type TopicDomainCandidate } from "@/lib/topic-idea-routing";
@@ -19,13 +20,10 @@ import {
   enrichNode,
   type CandidatePreview,
   type DedupDecision,
-  type DedupNodeData,
   type EnrichResult,
 } from "@/lib/dedup";
 import { encodeIdeaContent, type IdeaContent } from "@/lib/idea-payload";
-import { escapeShortAnswer } from "@/lib/short-answer";
-import { cardTextFromStored, normalise, type Relation } from "@/lib/novelty";
-import { cardFrontOf, subjectCardOf, type NotePlan } from "@/lib/note-card";
+import { cardTextFromStored, normalise, saysAlready, type Relation } from "@/lib/novelty";
 import { cleanLabel, labelFor, labelOf, labelProblem } from "@/lib/idea-label";
 import { estimateDifficulty } from "@/lib/difficulty";
 import { embeddingTextFromStored } from "@/lib/embedding-text";
@@ -42,10 +40,10 @@ import { isDuplicateActivity, recordActivity } from "@/lib/activity";
 import { dayKeyOf } from "@/lib/life-day";
 import { COLLECTION_LABELS, type HistoryRow } from "@/components/library/library-model";
 import {
+  EMBED_FAILED,
   IDEA_SYNTH_TIMEOUT_MS,
   NOTE_GONE,
-  NO_CARD,
-  SYNTH_FAILED,
+  NO_FIELD_MESSAGE,
   embedOrError,
   fallbackDomainName,
   filingArchivesDraft,
@@ -54,8 +52,6 @@ import {
   validDraftId,
   type IdeaActionError,
 } from "@/lib/idea-filing";
-
-type CardPlan = Extract<NotePlan, { kind: "card" }>;
 
 /** Same discriminated-result shape the taxonomy and skill actions use. */
 export type SkillFreeResult<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -85,8 +81,7 @@ export interface SubmitIdeaInput {
    */
   domainId?: string;
   /**
-   * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>, or
-   * fileNote). On created, merged, linked or enriched the server
+   * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>). On created, merged, linked or enriched the server
    * archives it (updateMany where id, userId, kind IDEA_DRAFT, archivedAt
    * null), so the Inbox empties itself; a missing draft is ignored and a
    * saturated result keeps it. Validated, at most 64 characters.
@@ -98,18 +93,6 @@ export interface SubmitIdeaInput {
    * idea (never read by dedup, the embedding or difficulty), or with the card it merges into (keepWordings).
    */
   variants?: string[];
-  /**
-   * A note being filed (idea-filing.ts; server callers only), with its id as
-   * `draftId`. `text` is the user's words and always the card's answer;
-   * `front` the cue it stands under until a model question replaces it, or
-   * the user's own question (`exactFront`), which nothing replaces. The card
-   * takes the note's id and date, and archives the note in the same
-   * transaction. A near-duplicate is attached to the card it matches
-   * ('merged'); any other close match is linked. Never 'saturated'.
-   * `subject`: a quick log, 2 to 4 words that name a subject. One model call
-   * writes its question and answer first, and that card is what is filed.
-   */
-  note?: { text: string; front: string; exactFront: boolean; createdAt: Date; subject?: boolean };
 }
 
 /** What became of the other wordings sent: how many are kept, or why they aren't (the card stands either way). */
@@ -210,27 +193,7 @@ async function claimNote(tx: Prisma.TransactionClient, userId: string, noteId: s
 }
 
 /** What a near-duplicate note is to its match when its words simply join that card. */
-const ATTACHES: ReadonlySet<Relation> = new Set<Relation>(["IDENTICAL", "REWORDED", "COVERED"]);
-
-/** The user's exact words under the card they repeat: one row keyed by the note, so it is attached once. */
-async function attachNote(userId: string, noteId: string, note: NonNullable<SubmitIdeaInput["note"]>, targetId: string, similarity: number): Promise<boolean> {
-  const payload = note.exactFront && !note.front.endsWith("…") ? `${note.front} — ${note.text}` : note.text;
-  try {
-    const done = await prisma.$transaction(async (tx) => {
-      if (!(await claimNote(tx, userId, noteId))) return false;
-      await tx.ideaEnrichment.create({ data: { id: noteId, ideaId: targetId, payload, sourceText: note.text, similarity } });
-      await tx.idea.update({ where: { id: targetId }, data: { endorsements: { increment: 1 } } });
-      return true;
-    }, WRITE_LIMITS);
-    if (done) invalidate("ideas", "life", "activity");
-    return done;
-  } catch (err) {
-    if (!isDuplicateActivity(err)) throw err;
-    // Attached before: only the note is left to clear.
-    await archiveIdeaDraft(userId, noteId);
-    return false;
-  }
-}
+const ATTACHES: ReadonlySet<Relation> = new Set<Relation>(["IDENTICAL", "REWORDED", "COVERED", "REFORMATTED"]);
 
 /**
  * A merge keeps the existing card's wording. When the new wording says
@@ -284,16 +247,6 @@ async function archiveIdeaDraft(userId: string, draftId: string | undefined): Pr
   }
 }
 
-/** A quick log's card, written before it is embedded or compared: a few words alone say too little to do either. An error: the note waits. */
-async function writeSubjectCard(words: string) {
-  const fields = await prisma.field.findMany({ select: { name: true } });
-  if (fields.length === 0) throw new Error("Create a Field before adding ideas. There is nowhere to file this yet.");
-  const made = await modelOr(() => synthesizeSubjectCard(fields.map((f) => f.name), words), IDEA_SYNTH_TIMEOUT_MS, () => null, "submitIdea: subject card");
-  const sides = made && subjectCardOf({ question: made.atomicPrompt, answer: made.answer, isFact: made.isFact }, words);
-  if (!made) return SYNTH_FAILED;
-  return sides ? { ...sides, node: made } : NO_CARD;
-}
-
 /**
  * Write first, enrich later: when synthesis failed at submit time (or was
  * skipped, or an edit made it stale) the Idea has no title, premise, prompt
@@ -301,8 +254,7 @@ async function writeSubjectCard(words: string) {
  * still without a title and still reading as it did, so nothing written
  * since is overwritten; a second failure leaves the Idea exactly as filed.
  *
- * `fromNote`: a note's card gets no premise (the back is already the user's
- * words). `label`: the label the edit kept or set; it stays, and the rest is
+ * `label`: the label the edit kept or set; it stays, and the rest is
  * filled around it.
  */
 function refillNodeDataLater(
@@ -310,14 +262,14 @@ function refillNodeDataLater(
   fieldName: string,
   contentText: string,
   stored: { questionType: QuestionType; question: string; answer: string },
-  opts: { fromNote?: boolean; label?: string } = {}
+  opts: { label?: string } = {}
 ): void {
   after(async () => {
     const node = await modelOr(() => synthesizeNodeData(fieldName, contentText), IDEA_SYNTH_TIMEOUT_MS, () => null, "ideas: node synthesis retry");
     if (!node) return;
     const unchanged = { id: ideaId, title: opts.label ?? null, atomicPrompt: null, question: stored.question, answer: stored.answer };
     const title = opts.label ?? labelFor([node.title], { ...stored, prompt: node.atomicPrompt });
-    const data = { title, corePremise: opts.fromNote ? null : node.corePremise, atomicPrompt: node.atomicPrompt, tags: node.tags };
+    const data = { title, corePremise: node.corePremise, atomicPrompt: node.atomicPrompt, tags: node.tags };
     try {
       const { count } = await prisma.idea.updateMany({ where: unchanged, data });
       if (count > 0) invalidate("ideas");
@@ -378,9 +330,7 @@ async function goalTopicDomainsOf(userId: string, fieldId: string): Promise<Topi
  * have stand-ins (dedup.ts, domain-discovery.ts), so the Idea is filed
  * anyway.
  *
- * A note (`input.note`) is filed by the same path with nobody watching, so
- * it never stops to ask (see SubmitIdeaInput.note), and it waits for its
- * synthesis: a failed one writes nothing and the note stays (SYNTH_FAILED).
+ * A note filed by itself does not come this way: saveIdeaCards.
  */
 export async function submitIdea(input: SubmitIdeaInput): Promise<SubmitIdeaResult> {
   const userId = getCurrentUserId();
@@ -393,25 +343,15 @@ export async function submitIdea(input: SubmitIdeaInput): Promise<SubmitIdeaResu
 
 /**
  * The submission for one user: the body of `submitIdea`, which the browser
- * calls and one-box filing reaches (idea-filing.ts). Not exported: every
+ * calls. Not exported: every
  * export of a "use server" module is a browser-callable action, and this
  * one takes a userId.
  */
 async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<SubmitIdeaResult> {
-  const typed = input.note;
   const noteId = validDraftId(input.draftId);
-  if (typed && !noteId) return NOTE_GONE;
-  // A quick log becomes a whole card first; from here on it is filed as a note with its own question.
-  const subject = typed?.subject ? await writeSubjectCard(typed.text) : null;
-  if (subject && "status" in subject) return subject;
-  const note = typed && subject ? { ...typed, text: subject.back, front: subject.front, exactFront: true } : typed;
-  const { question, answer, questionType, answerCaseSensitive } = encodeIdeaContent(
-    subject ? { type: "SHORT", question: subject.front, answer: escapeShortAnswer(subject.back) } : input.content
-  );
-  // A note is read as the user's words alone: a cue the app made up is not part of what it says.
-  const own = note && !note.exactFront ? "" : question;
-  const contentText = note ? [own, note.text].filter(Boolean).join("\n") : embeddingTextFromStored(questionType, question, answer);
-  const card = note ? { type: questionType, prompt: own, answer: note.text } : cardTextFromStored(questionType, question, answer);
+  const { question, answer, questionType, answerCaseSensitive } = encodeIdeaContent(input.content);
+  const contentText = embeddingTextFromStored(questionType, question, answer);
+  const card = cardTextFromStored(questionType, question, answer);
 
   // Progression rather than modifiers alone: the daily focus draw is skewed
   // by which rare emblems are actually equipped, so it needs the loadout.
@@ -450,17 +390,10 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
     contentText,
     card,
     mergeThreshold,
-    embedded,
-    subject?.node
+    embedded
   );
 
   const similarity = decision.verdict.match?.similarity ?? decision.confidence_score;
-
-  // A note that repeats a card: its exact words go under that card.
-  if (typed && noteId && decision.target_node_id && ATTACHES.has(decision.relation)) {
-    if (!(await attachNote(userId, noteId, typed, decision.target_node_id, similarity))) return NOTE_GONE;
-    return { status: "merged", targetIdeaId: decision.target_node_id, similarity: decision.confidence_score, decision };
-  }
 
   if (decision.action === "MERGE_EXACT" && decision.target_node_id) {
     const kept = neighbours.find((n) => n.id === decision.target_node_id);
@@ -481,7 +414,7 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
 
   // The card that stopped the submission is not always the nearest: a
   // conflicting answer third in line outranks a loose paraphrase first.
-  if (!note && decision.action === "SATURATION" && decision.target_node_id && targetDomainId) {
+  if (decision.action === "SATURATION" && decision.target_node_id && targetDomainId) {
     return {
       status: "saturated",
       matchedIdeaId: decision.target_node_id,
@@ -495,24 +428,9 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
   let domain;
   let classification: "NOVELTY" | "EXPANSION" | "MANUAL";
   let nSimilar: number;
-  // A note close to a card without repeating it (more detail, a conflict, the opposite) becomes its own card, beside
-  // the match and linked to it.
-  const linkTo = note && decision.action === "SATURATION" && targetDomainId ? decision.target_node_id : null;
+  const node = decision.node_data;
 
-  // Nobody is watching a note being filed, and its question is the model's to write: without it the note waits, whole,
-  // and nothing (no Domain either) is written. dedup.ts asks for a new card only, so a linked one is asked for here.
-  let node: Pick<DedupNodeData, "title" | "core_premise" | "atomic_prompt" | "tags"> | null = decision.node_data;
-  if (linkTo && !node) {
-    const made = subject?.node ?? (await modelOr(() => synthesizeNodeData(field.name, contentText), IDEA_SYNTH_TIMEOUT_MS, () => null, "submitIdea: node synthesis"));
-    node = made && { title: made.title, core_premise: made.corePremise, atomic_prompt: made.atomicPrompt, tags: made.tags };
-  }
-  if (note && !node) return SYNTH_FAILED;
-
-  if (linkTo && targetDomainId) {
-    domain = await prisma.domain.findUniqueOrThrow({ where: { id: targetDomainId } });
-    classification = "EXPANSION";
-    nSimilar = await countSimilarInDomain(domain.id, embedding);
-  } else if (input.domainId) {
+  if (input.domainId) {
     domain = await prisma.domain.findFirstOrThrow({
       where: { id: input.domainId, fieldId },
     });
@@ -558,19 +476,14 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
     yieldXp(base, nSimilar, modifiers.lambda, modifiers.yieldFloorFraction) * focusMultiplier;
   const dueDate = new Date();
   const level = 1;
-  const plan: CardPlan | null = note ? { kind: "card", front: question, back: note.text, exactFront: note.exactFront } : null;
-  const front = plan ? cardFrontOf(node?.atomic_prompt, plan) : question;
 
   const data: Prisma.IdeaUncheckedCreateInput = {
-    // A note's card is the note: same id (so it is filed once and its link keeps working), same date.
-    ...(note && noteId ? { id: noteId, createdAt: note.createdAt } : {}),
-    ...(linkTo ? { linkedIdeaIds: [linkTo] } : {}),
     domainId: domain.id,
     collectionLabel: input.collectionLabel,
     level,
     basePoints: base,
     yieldPoints,
-    question: front,
+    question,
     questionType,
     answer,
     answerCaseSensitive: answerCaseSensitive === true,
@@ -578,34 +491,21 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
     graceEndsAt: graceEndsAt(dueDate, level, modifiers.graceExtraDays),
     // Scored from the stored form, so the same function serves creation and
     // backfill and neither can drift from the other.
-    difficulty: estimateDifficulty(questionType, front, answer).score,
+    difficulty: estimateDifficulty(questionType, question, answer).score,
     // Null when synthesis failed or timed out (dedup.ts): filed anyway,
-    // and refilled after the response below. A note never gets a premise
-    // (unless its answer was written for it), and is never filed without the rest.
-    // The label (idea-label.ts): a quick log's own words first, else the model's, never one that gives the answer away.
-    title: node && labelFor([subject && !subject.node.isFact ? typed?.text : null, node.title], { questionType, question: front, answer, prompt: node.atomic_prompt }),
-    corePremise: note && !subject ? null : node?.core_premise,
+    // and refilled after the response below.
+    // The label (idea-label.ts): the model's, never one that gives the answer away.
+    title: node && labelFor([node.title], { questionType, question, answer, prompt: node.atomic_prompt }),
+    corePremise: node?.core_premise,
     atomicPrompt: node?.atomic_prompt,
     tags: node?.tags ?? [],
   };
 
-  let idea: Idea | null;
-  try {
-    idea = await prisma.$transaction(async (tx) => {
-      const claimed = noteId ? await claimNote(tx, userId, noteId) : false;
-      if (note && !claimed) return null;
-      // A note finished on /add is its card too: same id, so its link keeps working and Undo can tell.
-      if (claimed && noteId) data.id = noteId;
-      return writeIdea(tx, data, embedding, yieldPoints);
-    }, WRITE_LIMITS);
-  } catch (err) {
-    // The note's card already stands: nothing was written twice, and the note leaves the Inbox.
-    if (!note || !isDuplicateActivity(err)) throw err;
-    await archiveIdeaDraft(userId, input.draftId);
-    idea = null;
-  }
-  // Another tab filed the note, or it was dropped meanwhile; runIdeaFiling looks up which.
-  if (!idea) return NOTE_GONE;
+  const idea = await prisma.$transaction(async (tx) => {
+    // A note finished on /add is its card too: same id, so its link keeps working and Undo can tell.
+    if (noteId && (await claimNote(tx, userId, noteId))) data.id = noteId;
+    return writeIdea(tx, data, embedding, yieldPoints);
+  }, WRITE_LIMITS);
   if (noteId) invalidate("life", "activity");
 
   // Attribution is derived data: it must never be able to lose a submission
@@ -617,10 +517,8 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
   // The life ledger's record of it: sink DOMAIN, because the yield was just
   // credited to the Domain above and must never be paid again as life XP.
   // A separate after() so a failed attribution cannot drop the streak row.
-  // A note is recorded when it is filed; one from an earlier day keeps no day.
   after(async () => {
-    const at = note ? dueDate : idea.createdAt;
-    await recordIdeaCreated(userId, idea.id, yieldPoints, at, !note || dayKeyOf(note.createdAt) === dayKeyOf(at));
+    await recordIdeaCreated(userId, idea.id, yieldPoints, idea.createdAt);
   });
   if (!node) refillNodeDataLater(idea.id, field.name, contentText, { questionType, question, answer });
   await levelAfterWrite(domain.id);
@@ -662,11 +560,19 @@ export interface SaveIdeaCardsInput {
   /** What the text is about (splitIdea's topic): a new Domain's name. */
   topic?: string | null;
   collectionLabel: CollectionLabel;
+  /**
+   * A note filing itself (idea-filing.ts; server callers only), its id as `draftId`: nobody is there to ask. A card that
+   * repeats one you have goes under it in the note's own words ('owned'); any other close match is linked. The cards
+   * take the note's date, and the note is archived with them or nothing is written: not while the embedding service is
+   * down, and not once the note is gone. `sources` and `cues` go with `cards`: the words each was made from, and
+   * whether its question is only a cue. `left`: words on no card, kept under the first.
+   */
+  note?: { createdAt: Date; sources: string[]; cues: boolean[]; left: string[] };
 }
 
 export type SavedIdeaCard =
   | { id: string; status: "saved"; ideaId: string }
-  /** You have it already: nothing was written. Sent again with `anyway`, it is saved beside its match and linked to it. */
+  /** You have it already: no card was written. Sent again with `anyway`, it is saved beside its match and linked to it. */
   | { id: string; status: "owned"; ideaId: string; label: string; relation: Relation; answer: string }
   | { id: string; status: "invalid"; message: string };
 
@@ -713,7 +619,14 @@ export async function saveIdeaCards(input: SaveIdeaCardsInput): Promise<SaveIdea
   } catch (err) {
     // The same save, twice at once: the other one has written them by now, and this one finds them.
     if (!isDuplicateActivity(err)) throw err;
-    return saveIdeaCardsCore(userId, input);
+    try {
+      return await saveIdeaCardsCore(userId, input);
+    } catch (again) {
+      // The note's id is on a card or an added note already, whose words have changed since: only the note is left to clear.
+      if (!input.note || !isDuplicateActivity(again)) throw again;
+      await archiveIdeaDraft(userId, input.draftId);
+      return NOTE_GONE;
+    }
   }
 }
 
@@ -722,19 +635,25 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
   if (sent.length === 0) return { status: "error", message: "There is no card to save." };
   const noteId = validDraftId(input.draftId);
   const label = (COLLECTION_LABELS as readonly string[]).includes(input.collectionLabel) ? input.collectionLabel : "BOOK";
+  const note = input.note;
+  if (note && !noteId) return NOTE_GONE;
 
   const results = new Map<string, SavedIdeaCard>();
-  const cards: { id: string; anyway: boolean; type: QuestionType; question: string; answer: string; caseSensitive: boolean; text: string }[] = [];
-  for (const c of sent) {
+  /** `words`: a note's, for this card. `text` is what is embedded: those alone when the question is only a cue. */
+  const cards: { id: string; anyway: boolean; type: QuestionType; question: string; answer: string; caseSensitive: boolean; text: string; words: string; cue: boolean }[] = [];
+  for (const [at, c] of sent.entries()) {
     const id = validDraftId(c?.id);
     if (!id || results.has(id) || cards.some((x) => x.id === id)) continue;
-    const clean = cleanEditContent(c.content);
+    // A whole note on one card, its bars escaped, can be twice as long as one typed.
+    const clean = cleanEditContent(c.content, note ? 2 * EDIT_TEXT_MAX : undefined);
     if (!clean.ok) {
       results.set(id, { id, status: "invalid", message: clean.error });
       continue;
     }
     const e = encodeIdeaContent(clean.content);
-    cards.push({ id, anyway: c.anyway === true, type: e.questionType, question: e.question, answer: e.answer, caseSensitive: e.answerCaseSensitive === true, text: embeddingTextFromStored(e.questionType, e.question, e.answer) });
+    const words = note?.sources[at] ?? "";
+    const cue = Boolean(words) && note?.cues[at] === true;
+    cards.push({ id, anyway: c.anyway === true, type: e.questionType, question: e.question, answer: e.answer, caseSensitive: e.answerCaseSensitive === true, text: cue ? words : embeddingTextFromStored(e.questionType, e.question, e.answer), words, cue });
   }
   const answer = (rest: Omit<Extract<SaveIdeaCardsResult, { status: "done" }>, "status" | "cards">): SaveIdeaCardsResult => ({
     status: "done",
@@ -744,13 +663,18 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
 
   // Saved by an earlier try whose answer was lost, or the same words saved before (with a full stop or without).
   const bare = (s: string) => s.replace(/\.$/, "");
+  /** A note's words as the answer of a plain card: how a note was filed before the rules cut it up. */
+  const asWhole = (c: { words: string }) => (c.words ? bare(escapeShortAnswer(c.words)) : null);
   const before = await prisma.idea.findMany({
-    where: { OR: [{ id: { in: [...cards.map((c) => c.id), ...(noteId ? [noteId] : [])] } }, ...cards.map((c) => ({ questionType: c.type, question: { in: [bare(c.question), `${bare(c.question)}.`] }, answer: { in: [bare(c.answer), `${bare(c.answer)}.`] }, isArchived: false }))] },
+    where: { OR: [{ id: { in: [...cards.map((c) => c.id), ...(noteId ? [noteId] : [])] } }, ...cards.map((c) => ({ questionType: c.type, question: { in: [bare(c.question), `${bare(c.question)}.`] }, answer: { in: [bare(c.answer), `${bare(c.answer)}.`] }, isArchived: false })), ...cards.flatMap((c) => { const w = asWhole(c); return w ? [{ questionType: "SHORT" as const, answer: { in: [w, `${w}.`] }, isArchived: false }] : []; })] },
     select: { id: true, questionType: true, question: true, answer: true, title: true, corePremise: true, atomicPrompt: true, yieldPoints: true, domain: { select: { id: true, name: true, field: { select: { id: true, name: true } } } } },
   });
   const wordsOf = (x: { question: string; answer: string }, type: QuestionType) => JSON.stringify([type, x.question, x.answer]);
   const earlier: (typeof before)[number][] = [];
   const matches = new Map<string, { ideaId: string; label: string; relation: Relation; answer: string }>();
+  /** A note's cards whose every word their match already says. */
+  const held = new Set<string>();
+  const closeness = new Map<string, number>();
   const taken = new Set<string>();
   for (const c of cards) {
     const written = noteId ? before.find((b) => b.id === noteId && wordsOf(b, b.questionType) === wordsOf(c, c.type)) : undefined;
@@ -763,14 +687,19 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
     }
     // That id is another card's: this one gets its own from the database.
     if (own) taken.add(c.id);
-    const same = before.find((b) => b.questionType === c.type && bare(b.question) === bare(c.question) && bare(b.answer) === bare(c.answer));
+    const same = before.find((b) => b.questionType === c.type && bare(b.question) === bare(c.question) && bare(b.answer) === bare(c.answer)) ?? before.find((b) => b.questionType === "SHORT" && b.id !== c.id && asWhole(c) !== null && bare(b.answer) === asWhole(c));
+    if (same) held.add(c.id);
     if (same) matches.set(c.id, { ideaId: same.id, label: labelOf({ ...same, prompt: same.atomicPrompt }), relation: "IDENTICAL", answer: displayAnswer(same.questionType, same.answer) });
   }
   const open = cards.filter((c) => !results.has(c.id));
   const was = earlier[0]?.domain;
   /** What the earlier try wrote, when this one writes nothing. */
   const already = { points: earlier.reduce((n, x) => n + x.yieldPoints, 0), focus: null, place: was ? { fieldId: was.field.id, fieldName: was.field.name, domainId: was.id, domainName: was.name, made: false } : null };
-  if (open.length === 0) return answer(already);
+  if (open.length === 0) {
+    // All of it was written before: a note opened again since then only has to leave the Inbox.
+    if (note) await archiveIdeaDraft(userId, input.draftId);
+    return answer(already);
+  }
 
   const [progression, vectors] = await Promise.all([
     loadProgression(userId),
@@ -782,32 +711,56 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
   const modifiers = progression.modifiers;
   const vectorOf = new Map(open.map((c, i) => [c.id, vectors[i]]));
   const known = vectors.filter((v) => v !== null);
+  // Nobody is waiting for a note, so it is filed when it can be compared.
+  if (note && known.length < open.length) return EMBED_FAILED;
   /** Where the set as a whole points. */
   const middle = known.length > 0 ? known[0].map((_, i) => known.reduce((n, v) => n + v[i], 0) / known.length) : null;
   const allText = open.map((c) => c.text).join("\n");
 
   const fieldId = input.fieldId ?? (await pickField(middle, allText))?.fieldId;
   const field = fieldId ? await prisma.field.findUnique({ where: { id: fieldId }, select: { id: true, name: true } }) : null;
-  if (!field) return { status: "error", message: input.fieldId ? "That Field is gone. Choose another one." : "Create a Field first. There is nowhere to put this yet." };
+  if (!field) return { status: "error", message: input.fieldId ? "That Field is gone. Choose another one." : `${NO_FIELD_MESSAGE}. There is nowhere to put this yet.` };
 
   await Promise.all(
     open.map(async (c) => {
       const v = vectorOf.get(c.id);
       if (!v || matches.has(c.id)) return;
-      const seen = await previewCandidate(field.id, cardTextFromStored(c.type, c.question, c.answer), c.text, SIMILARITY_MERGE_MIN + modifiers.dedupThresholdDelta, v);
+      const seen = await previewCandidate(field.id, c.cue ? { type: c.type, prompt: "", answer: c.words } : cardTextFromStored(c.type, c.question, c.answer), c.text, SIMILARITY_MERGE_MIN + modifiers.dedupThresholdDelta, v);
       if (seen.action === "CREATE_NEW_NODE" || !seen.verdict.match) return;
       const m = await prisma.idea.findUnique({ where: { id: seen.verdict.match.id }, select: { id: true, title: true, questionType: true, question: true, answer: true, corePremise: true, atomicPrompt: true } });
       if (m) matches.set(c.id, { ideaId: m.id, label: labelOf({ ...m, prompt: m.atomicPrompt }), relation: seen.verdict.relation, answer: displayAnswer(m.questionType, m.answer) });
+      if (m && ATTACHES.has(seen.verdict.relation) && saysAlready(c.words, m.questionType, m.question, m.answer)) held.add(c.id);
+      closeness.set(c.id, seen.verdict.match.similarity);
     })
   );
   // A card that matches itself was written just now, by the same save sent before: that one's answer is this one's.
   if (open.some((c) => matches.get(c.id)?.ideaId === c.id && !taken.has(c.id))) return saveIdeaCardsCore(userId, input);
   for (const c of open) {
     const m = matches.get(c.id);
-    if (m && !c.anyway) results.set(c.id, { id: c.id, status: "owned", ...m });
+    if (m && !c.anyway && (!note || held.has(c.id))) results.set(c.id, { id: c.id, status: "owned", ...m });
   }
   const fresh = open.filter((c) => !results.has(c.id));
-  if (fresh.length === 0) return answer(already);
+  /** The note's words that repeat a card, for that card. */
+  const repeats = note ? open.flatMap((c) => { const m = matches.get(c.id); return m && results.has(c.id) && c.words ? [{ ideaId: m.ideaId, payload: c.words, sourceText: c.words, similarity: closeness.get(c.id) ?? 1 }] : []; }) : [];
+  const attach = async (tx: Prisma.TransactionClient, rows: Prisma.IdeaEnrichmentCreateManyInput[]) => {
+    if (rows.length > 0) await tx.ideaEnrichment.createMany({ data: rows });
+    for (const r of repeats) await tx.idea.update({ where: { id: r.ideaId }, data: { endorsements: { increment: 1 } } });
+  };
+  const leftOver = note?.left.join("\n").trim() ?? "";
+  const underFirst = (ideaId: string) => (leftOver ? [{ ideaId, payload: leftOver, sourceText: leftOver, similarity: 1 }] : []);
+  if (fresh.length === 0) {
+    if (note && noteId && repeats.length > 0) {
+      // Every word of it is on a card already. The first row takes the note's id: it is attached once, and its link finds the card.
+      const done = await prisma.$transaction(async (tx) => {
+        if (!(await claimNote(tx, userId, noteId))) return false;
+        await attach(tx, [{ id: noteId, ...repeats[0] }, ...repeats.slice(1), ...underFirst(repeats[0].ideaId)]);
+        return true;
+      }, WRITE_LIMITS);
+      if (!done) return NOTE_GONE;
+      invalidate("ideas", "life", "activity");
+    }
+    return answer(already);
+  }
 
   // One place for the set: the Domain chosen, else the one named like the text's subject, else the nearest cards', else
   // a topic of an open goal, else a new one.
@@ -854,31 +807,43 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
       answer: c.answer,
       answerCaseSensitive: c.caseSensitive,
       // A millisecond apart, so they list in the order they were written.
-      createdAt: new Date(now.getTime() + i),
+      createdAt: new Date((note?.createdAt ?? now).getTime() + i),
       dueDate: now,
       graceEndsAt: graceEndsAt(now, 1, modifiers.graceExtraDays),
       difficulty: estimateDifficulty(c.type, c.question, c.answer).score,
-      title: labelFor([], { questionType: c.type, question: c.question, answer: c.answer, prompt: null }),
+      // Never empty: a card without one is taken for a card still waiting for a model's words (editIdea).
+      title: labelFor([], { questionType: c.type, question: c.question, answer: c.answer, prompt: null }) ?? labelOf({ title: null, questionType: c.type, question: c.question, prompt: null }),
       tags: [],
       linkedIdeaIds: match ? [match.ideaId] : [],
     };
     return row;
   });
   const points = rows.reduce((n, r) => n + r.yieldPoints, 0);
+  /** The Topic made for these cards goes with them, unless something is in it by now. */
+  const unmake = async () => {
+    if (made) await prisma.domain.deleteMany({ where: { id: domainId, ideas: { none: {} } } }).catch(() => undefined);
+  };
 
   const ids = await prisma.$transaction(async (tx) => {
     // The note becomes a card: the one that asked for its id, else the first. Undo and the note's link look for it there.
-    if (noteId && (await claimNote(tx, userId, noteId)) && !rows.some((r) => r.id === noteId)) rows[0].id = noteId;
+    const claimed = noteId !== null && (await claimNote(tx, userId, noteId));
+    if (note && !claimed) return null;
+    if (claimed && !rows.some((r) => r.id === noteId)) rows[0].id = noteId;
     const written = await tx.idea.createManyAndReturn({ data: rows, select: { id: true } });
     const embedded = written.flatMap((w, i) => { const v = vectorOf.get(fresh[i].id); return v ? [Prisma.sql`(${w.id}, ${toVectorLiteral(v)})`] : []; });
     if (embedded.length > 0) await tx.$executeRaw`UPDATE "Idea" AS i SET embedding = v.e::vector FROM (VALUES ${Prisma.join(embedded)}) AS v(id, e) WHERE i.id = v.id`;
     await tx.domain.update({ where: { id: domainId }, data: { totalPoints: { increment: points } } });
+    await attach(tx, [...repeats, ...underFirst(written[0].id)]);
     return written.map((w) => w.id);
   }, WRITE_LIMITS).catch(async (err) => {
-    // The Topic made for these cards goes with them, unless something is in it by now.
-    if (made) await prisma.domain.deleteMany({ where: { id: domainId, ideas: { none: {} } } }).catch(() => undefined);
+    await unmake();
     throw err;
   });
+  // Another tab filed the note, or it was dropped meanwhile; runIdeaFiling looks up which.
+  if (!ids) {
+    await unmake();
+    return NOTE_GONE;
+  }
   fresh.forEach((c, i) => results.set(c.id, { id: c.id, status: "saved", ideaId: ids[i] }));
   invalidate("ideas", "fields", ...(noteId ? (["life", "activity"] as const) : []));
 
@@ -886,8 +851,10 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
     // One after another: each blends into the Domain's own split.
     for (const [i, c] of fresh.entries()) await assignIdeaAttribution(ids[i], domainId, c.text, c.type).catch((err) => console.error("saveIdeaCards: attribute", err));
   });
+  // A note from an earlier day keeps no day: nothing was done today.
+  const sameDay = !note || dayKeyOf(note.createdAt) === dayKeyOf(now);
   after(async () => {
-    for (const [i, r] of rows.entries()) await recordIdeaCreated(userId, ids[i], r.yieldPoints, now).catch((err) => console.error("saveIdeaCards: ledger", err));
+    for (const [i, r] of rows.entries()) await recordIdeaCreated(userId, ids[i], r.yieldPoints, now, sameDay).catch((err) => console.error("saveIdeaCards: ledger", err));
   });
   if (known.length < open.length) after(() => repairEmbeddings(SPLIT_MAX_CARDS));
   await levelAfterWrite(domainId);
@@ -984,8 +951,7 @@ export interface EnrichIdeaInput {
   /** Other wordings of the question (SubmitIdeaInput.variants): kept with that card once it is enriched. */
   variants?: string[];
   /**
-   * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>, or
-   * fileNote). On created, merged, linked or enriched the server
+   * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>). On created, merged, linked or enriched the server
    * archives it (updateMany where id, userId, kind IDEA_DRAFT, archivedAt
    * null), so the Inbox empties itself; a missing draft is ignored and a
    * saturated result keeps it. Validated, at most 64 characters.
@@ -1029,8 +995,7 @@ export interface LinkIdeaInput {
   /** Other wordings of the question, kept as submitIdea keeps them (SubmitIdeaInput.variants). */
   variants?: string[];
   /**
-   * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>, or
-   * fileNote). On created, merged, linked or enriched the server
+   * The quick-capture IDEA_DRAFT this idea finishes (/add?draft=<id>). On created, merged, linked or enriched the server
    * archives it (updateMany where id, userId, kind IDEA_DRAFT, archivedAt
    * null), so the Inbox empties itself; a missing draft is ignored and a
    * saturated result keeps it. Validated, at most 64 characters.
@@ -1283,7 +1248,7 @@ export async function editIdea(input: EditIdeaInput): Promise<SkillFreeResult<Ed
   if (typeof input?.ideaId !== "string" || input.ideaId.length === 0 || input.ideaId.length > 64) return { ok: false, error: "That idea no longer exists." };
   const existing = await prisma.idea.findUnique({
     where: { id: input.ideaId },
-    select: { id: true, questionType: true, answerCaseSensitive: true, question: true, answer: true, corePremise: true, domain: { select: { field: { select: { name: true } } } } },
+    select: { id: true, questionType: true, answerCaseSensitive: true, question: true, answer: true, title: true, corePremise: true, atomicPrompt: true, tags: true, domain: { select: { field: { select: { name: true } } } } },
   });
   if (!existing) return { ok: false, error: "That idea no longer exists." };
   if (!isEditFormat(existing.questionType)) {
@@ -1299,6 +1264,8 @@ export async function editIdea(input: EditIdeaInput): Promise<SkillFreeResult<Ed
   const { question, answer, questionType } = encodeIdeaContent(cleaned.content);
   const collectionLabel = COLLECTION_LABELS.find((c) => c === input.collectionLabel);
   const reworded = question !== existing.question || answer !== existing.answer;
+  // A card the rules made (saveIdeaCards) never had a model's words, and an edit does not buy it any: its label is cut from the new ones.
+  const ruled = existing.title !== null && existing.corePremise === null && existing.atomicPrompt === null && existing.tags.length === 0;
   const write = prisma.idea.update({
     where: { id: existing.id },
     // Only what the card asks: level, dueDate, graceEndsAt, failedAttempts and the points are never written here.
@@ -1309,7 +1276,7 @@ export async function editIdea(input: EditIdeaInput): Promise<SkillFreeResult<Ed
       answerCaseSensitive: caseSensitiveAfterEdit(existing, cleaned.content),
       ...(collectionLabel ? { collectionLabel } : {}),
       difficulty: estimateDifficulty(questionType, question, answer).score,
-      ...(reworded ? { title: null, corePremise: null, atomicPrompt: null } : {}),
+      ...(reworded ? { title: ruled ? (labelFor([], { questionType, question, answer, prompt: null }) ?? labelOf({ title: null, questionType, question, prompt: null })) : null, corePremise: null, atomicPrompt: null } : {}),
       ...(label ? { title: label } : {}),
     },
   });
@@ -1337,11 +1304,7 @@ export async function editIdea(input: EditIdeaInput): Promise<SkillFreeResult<Ed
         console.error("editIdea: re-embed failed (the edit is saved):", err);
       }
     });
-    after(async () => {
-      // A note's card shares its note's id; filed by itself it never gets a premise. One finished on /add has one, and keeps getting it.
-      const fromNote = existing.corePremise ? 0 : await prisma.taskTemplate.count({ where: { id: existing.id, kind: "IDEA_DRAFT" } }).catch(() => 0);
-      refillNodeDataLater(existing.id, existing.domain.field.name, contentText, { questionType, question, answer }, { fromNote: fromNote > 0, label });
-    });
+    if (!ruled) refillNodeDataLater(existing.id, existing.domain.field.name, contentText, { questionType, question, answer }, { label });
   }
 
   return { ok: true, value: { ideaId: existing.id, ...(variants ? { variants } : {}) } };

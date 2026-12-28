@@ -74,7 +74,7 @@ const COPULAS = set("is are was were");
 const HELPERS = set("is are was were be been being am has have had do does did can could will would shall should may might must cannot can't won't don't doesn't didn't isn't aren't wasn't weren't");
 
 const VERB_BASES =
-  "move lower raise increase decrease reduce cause produce make create form build break carry store hold keep contain include need require use take give get show prove help let allow prevent stop block start begin end lead depend rely consist come go run work act affect change turn convert transform absorb release emit send receive transport connect link join separate divide split measure describe define explain represent express equal exceed follow precede become remain stay grow shrink fall rise drop gain lose win beat pay cost buy sell earn save spend invest borrow lend own control manage govern rule found invent discover write paint compose design develop introduce publish sign declare live kill attack defend protect support improve worsen strengthen weaken slow speed boost cut double triple halve multiply add subtract occur happen appear exist belong refer mean stand name know believe say tell see find hear feel learn teach train practise practice remember forget recall boil melt freeze burn dissolve evaporate condense react attract repel rotate orbit spin flow pump filter digest secrete bind activate inhibit regulate stimulate trigger encode decode copy replicate translate transcribe mutate evolve adapt inherit cover reach cross pass open close enter leave return arrive travel drive eat drink hit strike push pull lift throw catch press supply provide deliver generate trap capture collect lie sit sink float expand contract heat cool warm dry fix remove replace restore repair avoid ignore treat cure infect spread transmit detect fight breathe exchange trade tax fund finance insure hedge discount compound predict estimate test prefer choose decide balance offset last begin contribute result differ vary apply assume imply ensure maintain promote destroy damage harm surround border elect appoint pass ban abolish limit chase eat bite sting thin thicken dilute stretch bend twist fold pour mix stir chop bake cook roast fry preheat plant harvest water feed breed hunt gather mine extract refine manufacture assemble deploy install update delete insert select filter sort merge commit cache index query parse compile execute load store fetch render schedule plan track review score rank rate grade mark note list count check confirm reject accept approve deny request respond reply ask answer discuss debate argue agree disagree negotiate persuade motivate reward punish focus concentrate distract stress relax calm sleep wake walk jump climb swim ride park land launch orbit explode collapse crash recover heal hurt bleed swell itch age peak bottom reverse break bounce trend consolidate correct rally diversify rebalance allocate leverage liquidate default inflate deflate stagnate boom employ hire fire promote resign retire target aim set";
+  "move lower raise increase decrease reduce cause produce make create form build break carry store hold keep contain include need require use take give get show prove help let allow prevent stop block start begin end lead depend rely consist come go run work act affect change turn convert transform absorb release emit send receive transport connect link join separate divide split measure describe define explain represent express equal exceed follow precede become remain stay grow shrink fall rise drop gain lose win beat pay cost buy sell earn save spend invest borrow lend own control manage govern rule found invent discover write paint compose design develop introduce publish sign declare live kill attack defend protect support improve worsen strengthen weaken slow speed boost cut double triple halve multiply add subtract occur happen appear exist belong refer mean stand name know believe say tell see find hear feel learn teach train practise practice remember forget recall boil melt freeze burn dissolve evaporate condense react attract repel rotate orbit spin flow pump filter digest secrete bind activate inhibit regulate stimulate trigger encode decode copy replicate translate transcribe mutate evolve adapt inherit cover reach cross pass open close enter leave return arrive travel drive eat drink hit strike push pull lift throw catch press supply provide deliver generate trap capture collect lie sit sink float expand contract heat cool warm dry fix remove replace restore repair avoid ignore treat cure infect spread transmit detect fight breathe exchange trade tax fund finance insure hedge discount compound predict estimate test prefer choose decide balance offset last begin contribute result differ vary apply assume imply ensure maintain promote destroy damage harm surround border elect appoint pass ban abolish limit chase eat bite sting thin thicken dilute stretch bend twist fold pour mix stir chop bake cook roast fry preheat plant harvest water feed breed hunt gather mine extract refine manufacture assemble deploy install update delete insert select filter sort merge commit cache index query parse compile execute load store fetch render schedule plan track review score rank rate grade mark note list count check confirm reject accept approve deny request respond reply ask answer discuss debate argue agree disagree negotiate persuade motivate reward punish focus concentrate distract stress relax calm sleep wake walk jump climb swim ride park land launch orbit explode collapse crash recover heal hurt bleed swell itch age peak bottom reverse break bounce trend consolidate correct rally diversify rebalance allocate leverage liquidate default inflate deflate stagnate boom employ hire fire promote resign retire target aim set seek suffer invert";
 const IRREGULAR =
   "made broke carried held kept took gave got shown let led began begun came went ran became grew shrank fell rose lost won paid cost bought sold spent lent wrote written known knew said told saw seen found heard felt learnt taught forgot froze frozen burnt bound cut hit struck threw caught sank lay lain drove ate drank fought chose left meant stood split spun flew spread sent built";
 const VERBS = (() => {
@@ -87,6 +87,11 @@ const VERBS = (() => {
   for (const w of ["thinned", "planned", "stopped", "dropped", "occurred", "travelled", "referred", "controlled", "trapped", "preferred"]) out.add(w);
   return out;
 })();
+
+/** A word that can only be a verb doing something here: "compounds", "beat", never "rate", "rule" or "returns", which are names as often. */
+const BARE_VERBS = set(VERB_BASES);
+const NAMES_TOO = set("rates returns runs attacks trades forecasts reports tests cuts gains drops rises falls orders plans costs funds taxes scores ranks moves changes marks notes lists counts checks results supplies designs stages controls limits plants stops starts ends breaks prices signs shows claims reviews sorts filters loads stores records models covers crosses passes shares sets sinks waters feeds lifts drives drinks strikes pushes pulls exchanges hedges discounts estimates measures separates divides works acts affects needs uses helps holds keeps bonds stresses sleeps walks jumps burns hurts peaks bottoms trends rallies defaults targets aims spreads");
+export const isActing = (w: string): boolean => VERBS.has(low(w)) && !BARE_VERBS.has(low(w)) && !NAMES_TOO.has(low(w));
 
 /** A verb as it is asked about: "rises" → does … rise, "fall" → do … fall, "caused" → did … cause. */
 const ASKED = (() => {
@@ -134,12 +139,19 @@ const OPENERS =
 const PEOPLE = set("author founder president king queen inventor ceo leader father mother director writer discoverer painter composer emperor chancellor minister physicist chemist biologist scientist mathematician philosopher economist engineer artist poet novelist explorer psychologist astronomer politician general singer actor musician architect statesman");
 
 /** A lone "It", "They"… that stands for what the last sentence was about. */
-const STANDS_IN = /^(it|they|he|she|its|their|these|this)\b/i;
+const STANDS_IN = /^(it|they|he|she|its|their|these|this|that|those|his|her)\b/i;
+/** "Vitamin K reverses it", "Only the first one is paid for": short, and about something said before. */
+const POINTS_BACK = /^(?!.*\b(?:unless|if|when|until|because|once|before|after|while)\b).*\s(?:it|them|him|her)[.!]*$|^(?:only\s+)?the\s+(?:first|second|former|latter|other)\s+(?:(?:one|two)\s+)?(?:is|are|was|were)\b/i;
+/** Of two things: the sentence above alone holds only the second. */
+const POINTS_FAR = /^(?:only\s+)?the\s+(?:first|former)\b/i;
+/** Its full stop put back, so the sentence shown after it starts anew. */
+const stopped = (s: string) => (/[.!?…:;]["'”’)\]]*$/.test(s) ? s : `${s}.`);
 
 // ── Small text tools ─────────────────────────────────────────────────────
 
-/** Its first letter raised, unless the word has its own capitals (mRNA, pH). */
-const raise = (s: string) => (/^\p{Ll}\S*\p{Lu}/u.test(s) ? s : s.charAt(0).toLocaleUpperCase() + s.slice(1));
+/** Its first letter raised, unless the word has its own capitals (mRNA, pH) or is no word (hunter22, useState(0), npm run). */
+const AS_TYPED = /^\p{Ll}\S*[\p{Lu}\d_(\\@]|^(?:npm|npx|git|docker|sudo|pip|cd|const|let|var|def|import|select)\s|&&/u;
+const raise = (s: string) => (AS_TYPED.test(s) ? s : s.charAt(0).toLocaleUpperCase() + s.slice(1));
 const unstop = (s: string) => s.trim().replace(/[\s.,;:…]+$/u, "").trim();
 const isLink = (s: string) => /^(?:https?:\/\/|www\.)\S+$/i.test(s.trim());
 
@@ -161,6 +173,10 @@ function inside(phrase: string, plural = false): string {
 
 const ABBREVIATION = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|cf|approx|dr|mr|mrs|ms|prof|st|no|fig|inc|ltd|co|jr|sr|\p{L})\.$/iu;
 
+/** 'who said "veni vidi vici?" julius caesar': a question that ends in a quotation, and its answer in small letters. */
+const answersQuoted = (stop: string, sentence: string, next: string) =>
+  /^\?["'”’)\]]+$/.test(stop) && ASKS.test(sentence) && wordsIn(next).length > 1 && !/^(?:means?|in|on|at|to|and|or|of|from|by|is|are|was|were)\b/.test(next);
+
 /** One line as its sentences. */
 function sentencesOf(line: string): string[] {
   const out: string[] = [];
@@ -173,7 +189,8 @@ function sentencesOf(line: string): string[] {
     if (!sentence || !next) continue;
     // "vitamin C. The body" and "etc. The rest" do end; "Dr. Smith said" doesn't.
     if (m[0] === "." && ABBREVIATION.test(sentence) && !(/(?:\betc|(?:^|\s)\p{L})\.$/iu.test(sentence) && /^\p{Lu}\p{Ll}+\s+\p{Ll}/u.test(next))) continue;
-    if (/^(?:…|\.{2,})/.test(m[0]) && /^\p{Ll}/u.test(next)) continue;
+    // 'wait… what', 'he asked "why?" and left': the sentence goes on. 'who said "veni vidi vici?" julius caesar' and '(made there.) glucagon …' end.
+    if (/^(?:…|\.{2,})|["'”’)\]]$/.test(m[0]) && /^\p{Ll}/u.test(next) && m[0] !== ".)" && !answersQuoted(m[0], sentence, next)) continue;
     out.push(sentence);
     from = end;
   }
@@ -665,7 +682,7 @@ const PLACES_IT = /^(?:in|on|at|by|for|from|with|without|during|under|after|befo
 /** Nothing before a definition's verb can be a clause, a list or a stand-in. */
 const isSubject = (s: string, max = 8) => {
   const w = wordsIn(s);
-  return w.length >= 1 && w.length <= max && !(w.length === 1 && DETERMINERS.has(lower(w[0]))) && !/[,;:?!]/.test(s) && !PRONOUNS.has(lower(w[0])) && !/^(?:when|if|because|although|while|as|since|not)$/i.test(w[0]) && !PLACES_IT.test(s) && verbAt(w) < 0;
+  return w.length >= 1 && w.length <= max && !(w.length === 1 && DETERMINERS.has(lower(w[0]))) && !/[,;:?!]/.test(s) && (s.match(/["“”]/g) ?? []).length % 2 === 0 && !PRONOUNS.has(lower(w[0])) && !/^(?:when|if|because|although|while|as|since|not)$/i.test(w[0]) && !PLACES_IT.test(s) && verbAt(w) < 0;
 };
 
 /** "21,000 km long", "85 years old": asked as "How long is …?". */
@@ -675,11 +692,15 @@ function figureCard(subject: string, be: string, f: Figure): AddContentState {
   return numeric(Q(`What ${be} ${inside(subject, be === "are" || be === "were")}`), f);
 }
 
+const VERDICT = /^(?:true|false|myth|wrong|right|correct|incorrect)$/i;
+
 function definitionCard(s: string): Read | null {
   // "Term: what it is", "Term - what it is".
   const term = /^(.{1,60}?)(?::|\s[–—-])\s+(\S.*)$/.exec(s);
   if (term && (isSubject(term[1], 6) || (wordsIn(term[1]).length > 1 && isSubject(term[1].replace(/\s\S+$/, ""), 5))) && !/^\d/.test(term[1])) {
     const [, left, right] = term;
+    // "FALSE: the great wall is visible from space" is a verdict on it, not the name of it.
+    if (VERDICT.test(left) && (!/^an?\s/i.test(right) || verbAt(wordsIn(right)) >= 0)) return { state: cloze(clozeOf(s) ?? s), subject: null };
     const figure = figureOf(right);
     // "Resting heart rate: 60-100 bpm": a range is no single number, and asking for it whole reads best as a blank.
     if (!figure && /^[~<>≈$£€]?\d/.test(right)) return { state: cloze(raise(clozeOf(s) ?? s)), subject: left };
@@ -690,14 +711,19 @@ function definitionCard(s: string): Read | null {
     // "Rome: founded in 753 BC" says something about it, not what it is.
     const says = wordsIn(right);
     const v = verbAt(says, 0);
-    const statement = !items && wordsIn(left).length === 1 && (/^\p{Ll}+(?:ed|es)$/u.test(says[0] ?? "") && v === 0 || v === 0 && !/ing$/.test(says[0]) || (v > 0 && !says.slice(0, v).some((x) => /^(?:how|when|what|where|why|who|a|an|the|to|that|which)$/i.test(x))));
+    // "Seneca: we suffer more in imagination …" is what they said.
+    // "Overfitting: if a model memorises …", "Abstinence: never drinking" say what it is: those end as names of things do.
+    const thing = COMMON_NOUN.test(low(left));
+    const speaks = !thing && (/^(?:we|you|i|he|she|they|if|never|always|don['’]?t)$/i.test(says[0] ?? "") || /^(?:what|how(?:\s+much)?)\s+(?:i|you|we)\s|^it['’]?s\s+not\s/i.test(right));
+    const statement = !items && (wordsIn(left).length === 1 || /^(?:dr|mr|mrs|ms|prof)\.?\s/i.test(left)) && !(thing && /^(?:you|if|never|always)$/i.test(says[0] ?? "")) && (speaks || /^\p{Ll}+(?:ed|es)$/u.test(says[0] ?? "") && v === 0 || v === 0 && !/ing$/.test(says[0]) || (v > 0 && !says.slice(0, v).some((x) => /^(?:how|when|what|where|why|who|a|an|the|to|that|which)$/i.test(x))));
     if (statement) return { state: cloze(raise(clozeOf(s) ?? s)), subject: left };
     // "EBITDA: earnings before interest, taxes and …" is one phrase; "Macros: protein, fat, carbs" is a list.
     const phrase = items && !inSequence(left) && !isPlural(left.split(/\s(?:of|for|in|to|that|which)\s/)[0]) && !/^(?:the|my|our|its|\d+|two|three|four|five|six|seven|eight|nine|ten)\s/i.test(left) && (wordsIn(items[0]).length >= 3 || /\sor\s/i.test(right));
     if (items && !phrase) return { state: inSequence(left) ? order(`Put in order: ${inside(left, true)}`, items) : list(namePrompt(left), items), subject: left };
     // "What is bull market?" wants an article nobody can guess; "Define" doesn't.
     const ask = wordsIn(left).length === 1 || DETERMINERS.has(lower(left.split(" ")[0])) || plural ? Q(`What ${plural ? "are" : "is"} ${inside(left, plural)}`) : `Define: ${left}`;
-    return { state: short(ask, raise(unstop(right))), subject: left };
+    // "wifi password: hunter", "type in ts: string": one word is kept as it was typed.
+    return { state: short(ask, wordsIn(right).length === 1 ? unstop(right) : raise(unstop(right))), subject: left };
   }
 
   const called = /^(.+?)\s+(is|are)\s+(?:called|known as|termed|named)\s+(.+)$/i.exec(s);
@@ -705,7 +731,9 @@ function definitionCard(s: string): Read | null {
     return { state: short(Q(`What ${called[2].toLowerCase()} ${inside(called[1], called[2].toLowerCase() === "are")} called`), raise(unstop(called[3]).replace(/^(?:a|an|the)\s+/i, ""))), subject: unstop(called[3]) };
   }
   const says = /^(.+?)\s+(means?|refers? to|stands? for)\s+(.+)$/i.exec(s);
-  if (says && isSubject(says[1], 6)) {
+  // "regression to the mean is common": a noun here.
+  const noun = says?.[2].toLowerCase() === "mean" && (HELPERS.has(lower(says[3].split(" ")[0])) || /\b(?:the|an?)$/i.test(says[1]) || !wordsIn(says[1]).some((w) => isPlural(w) || /^(?:people|children|men|women|and)$/i.test(w)));
+  if (says && !noun && isSubject(says[1], 6)) {
     const verb = says[2].toLowerCase();
     const one = /^(?:means|refers|stands)/.test(verb);
     return { state: short(Q(`What ${one ? "does" : "do"} ${inside(says[1], !one)} ${verb.replace(/^(mean|refer|stand)s/, "$1")}`), raise(unstop(says[3]))), subject: says[1] };
@@ -848,8 +876,35 @@ function pairOf(line: string): [string, string] | null {
 }
 
 /** Pasted text: citation marks, odd spaces and hard-wrapped lines undone. */
+/** What is counted, not done: "1 kg pork / 2 packs noodles / 3 limes" keeps its figures. */
+const COUNTED = /^(?:kg|mg|mcg|ml|cl|dl|cm|mm|km|lb|oz|tbsp|tsp|cup|point|hour|day|week|month|year|min|minute|percent|million|billion|person|people)$/;
+/** "1 boil water / 2 add salt / 3 add pasta": the stop after each number, so they read as the steps they are. */
+export function numberSteps(lines: readonly string[]): string[] {
+  const out = [...lines];
+  for (let i = 0; i < out.length; i++) {
+    let n = 0;
+    while (new RegExp(`^\\s*${n + 1}\\s+\\p{L}{2,}`, "u").test(out[i + n] ?? "")) n++;
+    if (n < 3) continue;
+    const firsts = out.slice(i, i + n).map((l) => low(/^\s*\d+\s+(\S+)/.exec(l)?.[1] ?? "").replace(/[^\p{L}']/gu, ""));
+    const counts = firsts.some((w, k) => (k > 0 && /[^s]s$/.test(w)) || COUNTED.test(w));
+    if (counts || !(firsts.some((w) => BARE_VERBS.has(w)) || /\b(?:steps?|how to)\b/i.test(out[i - 1] ?? ""))) {
+      i += n - 1;
+      continue;
+    }
+    for (let k = 0; k < n; k++) out[i + k] = out[i + k].replace(/^(\s*\d+)/, "$1.");
+    i += n - 1;
+  }
+  return out;
+}
+
+/** How many verbs a line has: "if vix is over 40" one, "when rates rise bonds fall" two, so that one says all of it. */
+export const verbsIn = (line: string): number => {
+  const w = wordsIn(line).map((x) => low(x).replace(/[^\p{L}']/gu, ""));
+  return w.filter((x, i) => (HELPERS.has(x) || (VERBS.has(x) && !NAMES_TOO.has(x))) && !DETERMINERS.has(w[i - 1] ?? "") && !PREPOSITIONS.has(w[i - 1] ?? "")).length;
+};
+
 function linesOf(text: string): string[] {
-  const raw = text
+  const raw = numberSteps(text
     .slice(0, SPLIT_MAX_CHARS)
     .replace(/\r\n?/g, "\n")
     .replace(/[\u00a0\u202f\t]/g, " ")
@@ -859,7 +914,7 @@ function linesOf(text: string): string[] {
     // "What is osmosis?Water moves": the space was forgotten, except inside a link.
     .replace(/\S*\?\p{Lu}\S*/gu, (w) => (/:\/\/|^www\./i.test(w) ? w : w.replace(/\?(?=\p{Lu}\p{Ll}|\p{Lu}$)/gu, "? ")))
     .split("\n")
-    .map((l) => l.trimEnd());
+    .map((l) => l.trimEnd()));
   // "Q. Who painted it?" over "A. Rembrandt" reads as "Q:" and "A:"; "a. whale" over "b. shark" is a choice.
   raw.forEach((l, i) => {
     if (/^\s*q(?:uestion)?\.\s+\S/i.test(l) || (/^\s*a(?:nswer)?\.\s+\S/i.test(l) && QA_Q.test((raw[i - 1] ?? "").trim()) && !/^\s*b[.)]\s/i.test(raw[i + 1] ?? ""))) raw[i] = l.replace(".", ":");
@@ -875,12 +930,12 @@ function linesOf(text: string): string[] {
 }
 
 /** "why is the sky blue", "who discovered penicillin": a question typed without its mark. */
-function isAsking(line: string): boolean {
+export function isAsking(line: string): boolean {
   const l = line.replace(BULLET, "").trim();
   if (/[.?!:=,;]/.test(l)) return false;
   const who = /^who\s+(\S+)\s+\S/i.exec(l);
   // "Who dares wins" is a saying.
-  if (who && VERBS.has(low(who[1])) && wordsIn(l).slice(2).every((w) => !HELPERS.has(low(w)))) return true;
+  if (who && VERBS.has(low(who[1])) && wordsIn(l).slice(2).every((w) => !HELPERS.has(low(w))) && !wordsIn(l).slice(3, -1).some((w) => ASKED.get(low(w))?.helper === "does")) return true;
   const w = wordsIn(l).map(low);
   const helps = (from: number) => w.slice(from).some((x) => HELPERS.has(x));
   const does = (x: string | undefined) => ASKED.get(x ?? "")?.helper === "does";
@@ -892,7 +947,7 @@ function isAsking(line: string): boolean {
   if (w[0] === "what" && w.length > 2 && does(w[1]) && !helps(2) && !w.slice(2).some(does) && !second(2)) return true;
   if (w[0] === "which" && w.length > 3 && !carriesOn(w[1]) && !second(3) && !VERBS.has(w[1]) && !HELPERS.has(w[1]) && (VERBS.has(w[2]) || HELPERS.has(w[2])) && !helps(3)) return true;
   if (!second(4) && /^how\s+(?:(?:much|many)\s+(?!(?:you|we|i|they|he|she|it)\s)\p{L}+|often|much|many|long|far|fast|soon)\s+(?:is|are|was|were|do|does|did|can|should|will|would)\s+\S/iu.test(l)) return true;
-  if (!/^(?:(?:why|how|what|who|where|when)\s+(?:is|are|was|were|do|does|did|can|could|should|would|will|has|have)|how\s+\p{L}+\s+(?:is|are|was|were|do|does|did|can)|how\s+many\s+\p{L}+\s+(?:is|are|do|does|did))\s+\S/iu.test(l)) return false;
+  if (!/^(?:(?:why|how|what|who|where|when)\s+(?:is|are|was|were|do|does|did|can|could|should|would|will|has|have)|how\s+(?!(?:you|we|i|they|he|she|it)\s)\p{L}+\s+(?:is|are|was|were|do|does|did|can)|how\s+many\s+\p{L}+\s+(?:is|are|do|does|did))\s+\S/iu.test(l)) return false;
   // "What is important is consistency" says something.
   return !/^what\s+(?:is|are|was|were)\s.*\s(?:is|are|was|were)\s/i.test(l);
 }
@@ -998,6 +1053,8 @@ export function splitIdea(text: string, { closed = [] }: SplitOptions = {}): Spl
   /** What a sentence with an unclear "It" is shown after. */
   let before = "";
   let last = "";
+  /** All that stood before the last one. */
+  let prior = "";
   /** The heading over the lines being read: with no card under it, it is left over, never lost. */
   let open: { text: string; cards: number; left: number } | null = null;
   const under = (text: string | null) => {
@@ -1037,20 +1094,25 @@ export function splitIdea(text: string, { closed = [] }: SplitOptions = {}): Spl
   /** "It lowers blood sugar" says nothing alone: named again, or with the sentence before it. */
   const inContext = (sentence: string): { text: string; after?: string; named?: boolean } => {
     const m = STANDS_IN.exec(sentence);
-    if (!m) return { text: sentence };
+    const withLast = () => {
+      const far = POINTS_FAR.test(sentence) && !/\b(?:and|or|both|two)\b/i.test(before);
+      const after = (far ? [prior && `${prior} ${last}`] : [before, last]).find((x) => x && x.length + sentence.length <= 240);
+      return after ? { text: sentence, after } : { text: sentence };
+    };
+    if (!m) return wordsIn(sentence).length <= 8 && POINTS_BACK.test(sentence) ? withLast() : { text: sentence };
     const word = m[1].toLowerCase();
     const rest = sentence.slice(m[1].length);
     const next = lower(rest.trim().split(" ")[0] ?? "");
     const verbNext = HELPERS.has(next) || VERBS.has(next);
-    if ((word === "this" || word === "these") && !verbNext) return { text: sentence };
+    if (/^th(?:is|ese|at|ose)$/.test(word) && !verbNext) return { text: sentence };
+    if (/^(?:that|those|his|her)$/.test(word)) return withLast();
     const name = subject && wordsIn(subject).length <= 5 ? subject : null;
     const many = name ? isPlural(name) : false;
     if (name && clear && (!last || (word !== "he" && word !== "she")) && word !== "this" && word !== "these" && (word === "they" || word === "their" ? many || /\sand\s/.test(name) : !many)) {
       const owner = word === "its" || word === "their" ? (/s$/i.test(name) ? `${name}'` : `${name}'s`) : name;
       return { text: `${raise(owner)}${rest}`, named: true };
     }
-    const after = [before, last].find((x) => x && x.length + sentence.length <= 240);
-    return after ? { text: sentence, after } : { text: sentence };
+    return withLast();
   };
 
   const read = (sentence: string, lead: string | null) => {
@@ -1059,15 +1121,23 @@ export function splitIdea(text: string, { closed = [] }: SplitOptions = {}): Spl
     const whole = inContext(sentence.replace(LABELS, "").replace(OPENERS, ""));
     // With the sentence before it on show, only its own words are asked for.
     const hidden = whole.after ? clozeOf(whole.text, known) : null;
-    const got: Read | null = hidden ? { state: cloze(`${whole.after} ${raise(hidden)}`), subject: null } : readSentence(whole.text, lead, known);
+    // "His works include …" is a list still, asked with the sentence before it.
+    const own = whole.after && /^(?:his|her)\s/i.test(whole.text) ? readSentence(whole.text, lead, known) : null;
+    const got: Read | null =
+      own && (own.state.type === "LIST" || own.state.type === "SHORT") && !/^define:/i.test(own.state[PROMPT[own.state.type]])
+        ? { state: { ...own.state, [PROMPT[own.state.type]]: `${stopped(whole.after!)} ${own.state[PROMPT[own.state.type]]}` }, subject: null }
+        : hidden
+          ? { state: cloze(`${stopped(whole.after!)} ${raise(hidden)}`), subject: null }
+          : readSentence(whole.text, lead, known);
     const wasClear = clear;
     push(sentence, got?.state ?? null, got?.subject ?? null);
     if (got?.aside) left.push(got.aside);
     const w = wordsIn(whole.text);
     if (whole.named) clear = wasClear;
     else clear = !STANDS_IN.test(whole.text) && Boolean(got?.subject) && COPULAS.has(lower(w[verbAt(w)] ?? "")) && !/\sby\s/i.test(whole.text);
+    prior = [prior, last && stopped(last)].filter(Boolean).join(" ");
     last = raise(oneLine(whole.named ? whole.text : sentence));
-    before = whole.after ? `${whole.after} ${last}` : last;
+    before = whole.after ? `${stopped(whole.after)} ${last}` : last;
   };
 
   /** One line of prose, sentence by sentence. */
@@ -1109,7 +1179,7 @@ export function splitIdea(text: string, { closed = [] }: SplitOptions = {}): Spl
     if (!line) {
       // Bullets with a gap between them are still one section.
       if (!BULLET.test(lines.slice(i + 1).find((l) => l.trim()) ?? "")) ends();
-      before = last = "";
+      before = last = prior = "";
       continue;
     }
     // A run of bullets, with what stands over it.
@@ -1186,7 +1256,7 @@ export function splitIdea(text: string, { closed = [] }: SplitOptions = {}): Spl
     if (/^#+\s/.test(line) || isHeading(head, lines[i - 1]?.trim() ?? "", lines.slice(i + 1).find((l) => l.trim())?.trim())) {
       under(line);
       clear = true;
-      before = last = "";
+      before = last = prior = "";
       heading = head.replace(/[\s:]+$/, "");
       stands = { text: heading, marked: line.startsWith("#"), cards: cards.length };
       topic ??= heading;

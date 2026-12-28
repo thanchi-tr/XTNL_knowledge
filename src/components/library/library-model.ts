@@ -92,8 +92,8 @@ export interface BrainNote {
   text: string;
   /** Epoch ms. */
   createdAt: number;
-  /** The model found no fact for its words: it no longer files itself. */
-  stuck?: boolean;
+  /** A few words that only name something: it waits for the user's answer (note-split.ts, read on the server). */
+  needsAnswer?: boolean;
 }
 
 export interface LibraryField {

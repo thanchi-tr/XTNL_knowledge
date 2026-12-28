@@ -47,8 +47,8 @@ export function NotePage({ note, now }: { note: BrainNote; now: number }) {
       </p>
       <div className="idea-acts">
         <NoteAction note={note} variant="primary" />
-        {/* A question's own action already opens the card form. */}
-        {!(plan.kind === "wait" && plan.why === "question") && (
+        {/* Adding an answer already opens the card form. */}
+        {!note.needsAnswer && !(plan.kind === "wait" && plan.why === "question") && (
           <Button variant="secondary" href={`/add?draft=${encodeURIComponent(note.id)}`}>
             Edit as a card
           </Button>

@@ -6,8 +6,8 @@
  * every one.
  *
  *   NoteAction    [Make a card] (makeCardFromNote) or [Add an answer] (/add?draft=<id>); nothing for a link or a single word
- *   noteStanding  what happens to it next: note-card's words, or that it stopped and needs your answer
- *   needsYou      whether a note waits for that tap: a question always, a statement only when it hasn't filed itself
+ *   noteStanding  what happens to it next: note-card's words, or that its few words need your answer
+ *   needsYou      whether a note waits for that tap: a question or a bare subject always, a statement only when it hasn't filed itself
  */
 import { useState, useTransition } from "react";
 import Link from "next/link";
@@ -21,32 +21,34 @@ import { Snippet } from "./Snippet";
 import { focusFirstNew, useFocusNext } from "./focus";
 import { whenWords, type BrainNote } from "./library-model";
 
-/** Past this, a statement that is still a note did not file itself (no model, or it stopped): offer the tap. */
+/** Past this, a statement that is still a note did not file itself (the embedding service was down): offer the tap. */
 const FILES_WITHIN_MS = 24 * 3_600_000;
 
 export function needsYou(note: BrainNote, now: number): boolean {
   const plan = planNote(note.text);
-  if (plan.kind === "card") return !NOTE_FILING_LIVE || note.stuck === true || now - note.createdAt > FILES_WITHIN_MS;
+  if (note.needsAnswer) return true;
+  if (plan.kind !== "wait") return !NOTE_FILING_LIVE || now - note.createdAt > FILES_WITHIN_MS;
   return plan.why === "question";
 }
 
 /** What a note is in a mixed list: on its way to a card, or just kept. */
 export function noteKindWords(note: BrainNote): string {
-  return NOTE_FILING_LIVE && !note.stuck && planNote(note.text).kind === "card" ? "Waiting to become a card" : "Note";
+  return NOTE_FILING_LIVE && !note.needsAnswer && planNote(note.text).kind !== "wait" ? "Waiting to become a card" : "Note";
 }
 
-/** What a note's row and its page say happens next. One that stopped filing itself waits for you, whatever its words look like. */
+/** What a note's row and its page say happens next. The server has read a few words already, so they are one or the other. */
 export function noteStanding(note: BrainNote): string {
-  return note.stuck ? "Needs your answer" : noteStateLine(note.text);
+  if (note.needsAnswer) return "Needs your answer";
+  return NOTE_FILING_LIVE && planNote(note.text).kind === "words" ? "Becomes a card by itself" : noteStateLine(note.text);
 }
 
-type Made = { kind: "card" | "attached"; ideaId: string };
+type Made = { kind: "card" | "attached"; ideaId: string; cards?: number };
 
 /** What a finished tap says. */
-export const MADE_COPY: Readonly<Record<Made["kind"], string>> = {
-  card: "Card made. Due now.",
-  attached: "Added to a card you already have.",
-};
+export function madeLine(made: Pick<Made, "kind" | "cards">): string {
+  if (made.kind === "attached") return "Added to a card you already have.";
+  return (made.cards ?? 1) > 1 ? `${made.cards} cards made. Due now.` : "Card made. Due now.";
+}
 
 export function NoteAction({ note, variant = "quiet" }: { note: BrainNote; variant?: "quiet" | "primary" }) {
   const [made, setMade] = useState<Made | null>(null);
@@ -73,15 +75,15 @@ export function NoteAction({ note, variant = "quiet" }: { note: BrainNote; varia
   if (made) {
     return (
       <p className="br-made" role="status" tabIndex={-1} data-focus={`made-${note.id}`}>
-        {MADE_COPY[made.kind]}{" "}
+        {madeLine(made)}{" "}
         <Link className="link" href={`/library/${made.ideaId}`}>
-          Open
+          {(made.cards ?? 1) > 1 ? "Open the first" : "Open"}
         </Link>
       </p>
     );
   }
-  if (plan.kind === "wait" || note.stuck) {
-    return note.stuck || (plan.kind === "wait" && plan.why === "question") ? (
+  if (plan.kind === "wait" || note.needsAnswer) {
+    return note.needsAnswer || (plan.kind === "wait" && plan.why === "question") ? (
       <Button variant={variant} href={`/add?draft=${encodeURIComponent(note.id)}`}>
         Add an answer
       </Button>

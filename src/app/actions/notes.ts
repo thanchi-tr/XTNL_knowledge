@@ -9,23 +9,25 @@ const NEEDS: Record<NoteWait, string> = {
   question: "Add your answer first.",
   link: "A link alone has nothing to recall. Add a line about it.",
   short: "Add a word or two first.",
+  answer: "These words only name something. Add your answer first.",
 };
 
 /**
  * [Make a card] on a note: files it now, whatever NOTE_FILING_LIVE says (the
  * tap is the consent). A second tap, or a second tab, finds the card the
- * first one made. Never throws.
+ * first one made. No language model is asked. Never throws.
  */
 export async function makeCardFromNote(
   noteId: string
-): Promise<{ ok: true; value: { kind: "card" | "attached"; ideaId: string } } | { ok: false; error: string }> {
+): Promise<{ ok: true; value: { kind: "card" | "attached"; ideaId: string; cards?: number } } | { ok: false; error: string }> {
   const id = validDraftId(noteId);
   if (!id) return { ok: false, error: NOTE_GONE.message };
   const res = await fileNote(getCurrentUserId(), id);
   switch (res.status) {
     case "card":
+      return { ok: true, value: { kind: "card", ideaId: res.ideaId, ...(res.cards ? { cards: res.cards } : {}) } };
     case "attached":
-      return { ok: true, value: { kind: res.status, ideaId: res.ideaId } };
+      return { ok: true, value: { kind: "attached", ideaId: res.ideaId } };
     case "waiting":
       return { ok: false, error: NEEDS[res.why] };
     case "error":

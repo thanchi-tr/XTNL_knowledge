@@ -758,13 +758,13 @@ async function rendered() {
   {
     const { NoteList } = await import("../src/components/library/NoteList");
     const { NotePage } = await import("../src/components/library/NotePage");
-    const stuck: BrainNote = { id: "n-x", text: "Bonds fall when rates rise", createdAt: NOW - 60_000, stuck: true };
-    const row = text(R(createElement(NoteList, { notes: [stuck], now: NOW })));
-    const page = text(R(createElement(NotePage, { note: stuck, now: NOW })));
-    const calm = text(R(createElement(NoteList, { notes: [{ ...stuck, stuck: false }], now: NOW })));
+    const bare: BrainNote = { id: "n-x", text: "compound interest", createdAt: NOW - 60_000, needsAnswer: true };
+    const row = text(R(createElement(NoteList, { notes: [bare], now: NOW })));
+    const page = text(R(createElement(NotePage, { note: bare, now: NOW })));
+    const calm = text(R(createElement(NoteList, { notes: [{ ...bare, text: "rates up, bonds down", needsAnswer: undefined }], now: NOW })));
     check(
-      "note: one that stopped filing itself says 'Needs your answer' in the list and on its page; one still going does not",
-      [row, page].every((t) => t.includes("Needs your answer") && t.includes("Add an answer")) && !calm.includes("Needs your answer"),
+      "note: a few words that only name something say 'Needs your answer' in the list and on the page; ones that say something become a card",
+      [row, page].every((t) => t.includes("Needs your answer") && t.includes("Add an answer") && !t.includes("Edit as a card")) && calm.includes("Becomes a card by itself"),
       `${row} | ${page} | ${calm}`
     );
   }

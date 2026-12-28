@@ -256,14 +256,14 @@ const rowsOf = (v: unknown): string[] | null =>
 export type CleanEdit = { ok: true; content: IdeaContent } | { ok: false; error: string };
 
 /** What the browser sent, checked as the server must: any shape, any format; trimmed, or why it can't be saved. */
-export function cleanEditContent(raw: unknown): CleanEdit {
+export function cleanEditContent(raw: unknown, longest = EDIT_TEXT_MAX): CleanEdit {
   if (!raw || typeof raw !== "object") return { ok: false, error: "Nothing to save." };
   const c = raw as Record<string, unknown>;
   const type = c.type;
   if (typeof type !== "string" || !isEditFormat(type)) return { ok: false, error: "That format can't be edited here." };
   switch (type) {
     case "SHORT": {
-      if (!isText(c.question) || !isText(c.answer)) return { ok: false, error: "That's too long to save." };
+      if (!isText(c.question) || typeof c.answer !== "string" || c.answer.length > longest) return { ok: false, error: "That's too long to save." };
       const question = c.question.trim();
       const answer = c.answer.trim();
       if (!question || !answer) return { ok: false, error: "Both the question and the answer are needed." };

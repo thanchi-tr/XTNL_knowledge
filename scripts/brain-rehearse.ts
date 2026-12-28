@@ -27,6 +27,7 @@ function vectorOf(text: string): number[] {
   return v.map((x) => x / n);
 }
 let modelDown = false;
+let modelCalls = 0;
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url: string | URL | Request, init?: RequestInit) => {
   const to = String(url instanceof Request ? url.url : url);
@@ -34,6 +35,7 @@ globalThis.fetch = async (url: string | URL | Request, init?: RequestInit) => {
   if (modelDown) return Response.json({ error: { code: 400, message: "down", status: "UNAVAILABLE" } }, { status: 400 });
   const body = JSON.parse(String(init?.body ?? "{}"));
   if (/embed/i.test(to)) return Response.json({ embeddings: (body.requests ?? [body]).map((r: { content?: { parts?: { text: string }[] } }) => ({ values: vectorOf(r.content?.parts?.map((p) => p.text).join(" ") ?? "") })) });
+  modelCalls++;
   const text = /responseSchema/i.test(String(init?.body)) ? JSON.stringify({ title: "Rehearsal card", corePremise: "x", atomicPrompt: "What does this note say?", tags: ["rehearsal"] }) : "Rehearsal Topic";
   return Response.json({ candidates: [{ content: { role: "model", parts: [{ text }] } }] });
 };
@@ -89,7 +91,7 @@ async function main() {
   const swept = await inRequest(() => sweepNotes(userId, { max: 3 }));
   const c1 = await card(n1);
   const t1 = await prisma.taskTemplate.findUnique({ where: { id: n1 } });
-  check("the sweep files a statement and leaves the question", swept.filed === 1 && c1?.question === "What does this note say?" && t1?.archivedAt != null && (await card(q1)) === null, { swept, c1 });
+  check("the sweep files a statement by the rules, for no language-model call, and leaves the question", swept.filed === 1 && modelCalls === 0 && c1?.questionType === "CLOZE" && c1.createdAt.getTime() === old.getTime() && t1?.archivedAt != null && (await card(q1)) === null, { swept, c1 });
   const [{ d }] = await prisma.$queryRaw<{ d: number }[]>`SELECT vector_dims(embedding) AS d FROM "Idea" WHERE id = ${n1}`;
   check("its embedding is stored in the same write", d === 1536, d);
   check("one ledger row records it", (await prisma.activityEvent.count({ where: { userId, source: "IDEA_CREATE", sourceId: n1 } })) === 1);
@@ -101,6 +103,35 @@ async function main() {
   const n3 = await note(`walrus${tag} tusks${tag} help it climb onto ice${tag}`);
   const again = await inRequest(() => fileNote(userId, n3));
   check("a repeat goes under the card it repeats", again.status === "attached" && (await card(n2))?.enrichments.length === 1, again);
+
+  const many = await note(`Narwhals${tag} grow a spiral tusk${tag}. Belugas${tag} sing under the ice${tag}. https://example.com/${tag}`);
+  const three = await Promise.all([inRequest(() => fileNote(userId, many)), inRequest(() => fileNote(userId, many))]);
+  const parts = await prisma.idea.findMany({ where: { id: { startsWith: many } }, include: { enrichments: true }, orderBy: { createdAt: "asc" } });
+  check("two facts and a link, filed twice at once: two cards in one Topic, each paid once, the link kept under the first", three.every((r) => r.status === "card") && parts.map((p) => p.id).join() === `${many},${many}-1` && parts[0].domainId === parts[1].domainId && parts[0].enrichments.map((e) => e.payload).join() === `https://example.com/${tag}` && parts[1].enrichments.length === 0 && (await prisma.activityEvent.count({ where: { userId, source: "IDEA_CREATE", sourceId: { startsWith: many } } })) === 2, { three, parts: parts.map((p) => [p.id, p.question, p.enrichments.length]) });
+  const half = await note(`Narwhals${tag} grow a spiral tusk${tag}. Puffins${tag} dig burrows${tag} with their beaks.`);
+  const joined = await inRequest(() => fileNote(userId, half));
+  const [firstNow, newOne] = [await card(many), await card(half)];
+  check("half of a note is a card already: that half goes under it, the other half is the note's card", joined.status === "card" && newOne?.question.includes("Puffins") === true && firstNow?.enrichments.length === 2, { joined, q: newOne?.question, n: firstNow?.enrichments.length });
+  const leftLobe = await note(`The left lobe${tag} of the walrus brain${tag} moves the right flipper${tag}`);
+  await inRequest(() => fileNote(userId, leftLobe));
+  const right = await note(`The right lobe${tag} of the walrus brain${tag} moves the left flipper${tag}`);
+  const opposite = await inRequest(() => fileNote(userId, right));
+  check("the opposite of a card is a card of its own, not a note under it", opposite.status === "card" && (await card(right)) !== null && (await card(leftLobe))?.enrichments.length === 0, opposite);
+  // Dropped and undone from an old list after it was filed: open again, and nothing new to write.
+  await prisma.taskTemplate.update({ where: { id: right }, data: { archivedAt: null } });
+  const reopened = await inRequest(() => fileNote(userId, right));
+  check("a filed note opened again is only cleared: no second card", (await prisma.taskTemplate.findUnique({ where: { id: right } }))?.archivedAt !== null && (await prisma.idea.count({ where: { id: { startsWith: right } } })) === 1, reopened);
+  await prisma.taskTemplate.update({ where: { id: half }, data: { archivedAt: null } });
+  await prisma.idea.update({ where: { id: half }, data: { question: `Something else${tag} [1]` } });
+  const changed = await inRequest(() => fileNote(userId, half));
+  check("… also when its card was reworded since", (await prisma.taskTemplate.findUnique({ where: { id: half } }))?.archivedAt !== null && (await card(half))?.question.startsWith("Something else") === true, changed);
+  const bareName = await note(`gravity${tag} wells${tag}`);
+  const waits = await inRequest(() => fileNote(userId, bareName));
+  check("a name alone waits for its answer", waits.status === "waiting" && (await prisma.taskTemplate.findUnique({ where: { id: bareName } }))?.archivedAt === null, waits);
+  await prisma.taskTemplate.update({ where: { id: bareName }, data: { archivedAt: new Date() } });
+  const { editIdea } = await import("../src/app/actions/ideas");
+  const edited = await inRequest(() => editIdea({ ideaId: half, content: { type: "SHORT", question: `What do puffins${tag} dig?`, answer: `Burrows${tag}` } } as never));
+  check("editing such a card asks no language model and labels it again", edited.ok && modelCalls === 0 && Boolean((await card(half))?.title), { edited, modelCalls, title: (await card(half))?.title });
 
   modelDown = true;
   const n4 = await note(`pelican${tag} pouch${tag} holds three times its belly${tag}`);
@@ -184,7 +215,9 @@ async function main() {
   const T = await import("../src/app/actions/taxonomy");
   const total = async () => (await prisma.domain.aggregate({ _sum: { totalPoints: true } }))._sum.totalPoints ?? 0;
   const home = (await card(n1))!.domainId;
-  const away = await prisma.domain.findFirstOrThrow({ where: { id: { not: home } } });
+  // Of the same Field: two Topics of different ones are never merged.
+  const { fieldId } = await prisma.domain.findUniqueOrThrow({ where: { id: home } });
+  const away = (await prisma.domain.findFirst({ where: { id: { not: home }, fieldId } })) ?? (await prisma.domain.create({ data: { name: `Elsewhere ${tag}`, fieldId } }));
   const t0 = await total();
   const mv = await inRequest(() => T.moveIdea(n1, away.id));
   check("moving an idea keeps its level and the points of both Topics together", mv.ok && (await card(n1))!.domainId === away.id && Math.abs((await total()) - t0) < 1e-6, mv);

@@ -205,6 +205,35 @@ function read(text: string): Reading {
   return { norm, terms, seq, numbers, negations };
 }
 
+/** A text letter for letter, but for capitals, the full stops, commas and marks around its words, and how its quotes are drawn. Signs stay: "> 10" is not "< 10". */
+const verbatim = (text: string): string =>
+  text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
+    .replace(/[’‘`]/g, "'")
+    .replace(/::/g, " ")
+    .replace(/(?<!\d)[.,:]|[.,:](?!\d)|[;!?"“”()[\]{}]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * Does a stored card already say these words? Asked before a note is put under a card with nobody watching, where
+ * relate() is not enough: of a cloze it compares only the blanked word, and "The right side of the brain controls the
+ * left side" holds the same blank as its opposite. So the card is read whole, blanks filled, and has to say the same,
+ * word for word. Anything looser let a dose, a "not", "vitamin A" for "vitamin D" or "it is a myth that …" through. A
+ * true rewording fails too, and becomes a card linked to this one: a spare card costs less than a lost fact.
+ */
+export function saysAlready(words: string, type: QuestionType, question: string, answer: string): boolean {
+  const stored = cardTextFromStored(type, question, answer);
+  const blanks = type === "CLOZE" ? decodeStringArray(answer) : [];
+  const said = type === "CLOZE" ? question.replace(/\[(\d+)\]/g, (_, n) => blanks[Number(n) - 1] ?? "") : stored.answer;
+  // Of a choice, only the right option is something the card says.
+  const whole = type === "CLOZE" || type === "MULTI" ? [said] : [said, `${stored.prompt} ${stored.answer}`];
+  const mine = verbatim(words);
+  return mine !== "" && whole.some((t) => verbatim(t) === mine);
+}
+
 const jaccard = (a: Set<string>, b: Set<string>) => {
   if (!a.size && !b.size) return 1;
   let n = 0;

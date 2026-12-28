@@ -13,32 +13,31 @@
  *    idea-capture-check.ts, which is why this module's static imports stay
  *    free of the database client.
  *
- * 2. Notes become cards. A note is an open IDEA_DRAFT row; saving one never
- *    calls a model. Later, once it is NOTE_SETTLE_MS old (so the capture
- *    toast's Undo and Edit always act on a plain note), sweepNotes files it:
- *    planNote (note-card.ts) picks the front, the user's words are the back
- *    (a note of 2 to 4 words is a subject: the same call writes both sides),
- *    and ideas.ts writes the card under the note's own id, archiving the note
- *    in the same transaction. So filing twice, or from two tabs, makes one
- *    card. A near-duplicate is attached to the card it matches. A bare
- *    question, link or single word waits. A failed model call writes
- *    nothing: the note stays, and the sweep stops and tries it last next time. [Make a card] files one note at
- *    once, switch or no switch: the tap is the consent.
+ * 2. Notes become cards. A note is an open IDEA_DRAFT row. Once it is
+ *    NOTE_SETTLE_MS old (so the capture toast's Undo and Edit always act on a
+ *    plain note), sweepNotes files it: rules cut its words into cards
+ *    (note-split.ts, no language model) and ideas.ts saveIdeaCards writes
+ *    them, the first under the note's own id, archiving the note in the same
+ *    transaction. So filing twice, or from two tabs, files once. What repeats
+ *    a card is attached to it. A bare question, a link, a single word, and a
+ *    few words that only name something wait. When the embedding service is
+ *    down nothing is written: the note stays, and the sweep stops and tries
+ *    it last next time. [Make a card] files one note at once, switch or no
+ *    switch: the tap is the consent.
  *
  * Server-only. Never a "use server" module: these take a userId, so they must
  * not be callable from the browser. Nothing here throws; it logs.
  *
- * The submission goes through ideas.ts's `submitIdea`: the creation code (the
+ * The cards go through ideas.ts's `saveIdeaCards`: the creation code (the
  * yield, the IDEA_CREATE row) stays there, where study-side-check pins it.
  * ideas.ts and the database client are loaded on call, which also keeps the
  * import graph free of a cycle (ideas.ts imports this module).
  */
 import type { QuestionType } from "@prisma/client";
-import type { IdeaContent } from "./idea-payload";
-import type { SubmitIdeaInput, SubmitIdeaResult } from "@/app/actions/ideas";
+import type { SaveIdeaCardsInput, SaveIdeaCardsResult, SubmitIdeaResult } from "@/app/actions/ideas";
 import { embedText, withModelTimeout } from "./gemini";
-import { NOTE_FILING_LIVE, NOTE_SETTLE_MS, noteTextOf, planNote, splitNote, type NoteRow, type NoteWait } from "./note-card";
-import { escapeShortAnswer } from "./short-answer";
+import { NOTE_FILING_LIVE, NOTE_SETTLE_MS, noteTextOf, splitNote, type NoteRow, type NoteWait } from "./note-card";
+import { cardsOfNote } from "./note-split";
 import { embeddingTextFromStored } from "./embedding-text";
 import { toVectorLiteral } from "./vector";
 
@@ -46,7 +45,7 @@ import { toVectorLiteral } from "./vector";
 
 /** The embedding a submission cannot do without: dedup and routing both read it. */
 export const IDEA_EMBED_TIMEOUT_MS = 10_000;
-/** Node synthesis (title, premise, prompt, tags): optional for a form, the Idea is filed without it; a note waits for it. */
+/** Node synthesis (title, premise, prompt, tags): optional, the Idea is filed without it. */
 export const IDEA_SYNTH_TIMEOUT_MS = 12_000;
 /** Naming a new Domain: optional, fallbackDomainName stands in. */
 export const IDEA_NAMING_TIMEOUT_MS = 8_000;
@@ -62,20 +61,6 @@ export const EMBED_FAILED: IdeaActionError = {
   status: "error",
   message: "Couldn't reach the embedding service. Your idea is still here. Try again in a minute.",
 };
-
-/** A note's question could not be written: nothing was, and the note stays. A form is filed without it (dedup.ts). */
-export const SYNTH_FAILED: IdeaActionError = {
-  status: "error",
-  message: "Couldn't reach the service that writes the question. Your note is still here. Try again in a minute.",
-};
-
-/** The model answered, but with no usable fact for these few words. */
-export const NO_CARD: IdeaActionError = {
-  status: "error",
-  message: "No single fact fits these words. Add a few more, or write the answer yourself.",
-};
-/** After this many such replies a note is left to its owner, so its words are never paid for again and again. */
-export const NO_CARD_TRIES = 2;
 
 /** Enrich's synthesis failed: nothing was folded in. */
 export const ENRICH_FAILED: IdeaActionError = {
@@ -109,7 +94,7 @@ export async function embedOrError(call: () => Promise<number[]>, label: string,
   return v ?? EMBED_FAILED;
 }
 
-/** The account has no Field, so there is nowhere to file. The start of the message ideas.ts throws. */
+/** The account has no Field, so there is nowhere to file. The start of what ideas.ts says. */
 export const NO_FIELD_MESSAGE = "Create a Field before adding ideas";
 
 /** The note was dropped, or turned into something else, before its card was written. */
@@ -208,7 +193,8 @@ export function ideaDraftContent(row: IdeaDraftRow): { question: string; answer:
 
 /** What one attempt to file a note came to. */
 export type NoteFiling =
-  | { status: "card"; ideaId: string }
+  /** `cards`: how many it became, when it was filed just now. */
+  | { status: "card"; ideaId: string; cards?: number }
   | { status: "attached"; ideaId: string }
   | { status: "waiting"; why: NoteWait }
   | { status: "error"; message: string };
@@ -218,7 +204,7 @@ export interface OpenNote extends NoteRow {
   createdAt: Date;
 }
 
-const isModelFailure = (res: NoteFiling) => res.status === "error" && (res.message === EMBED_FAILED.message || res.message === SYNTH_FAILED.message);
+const isModelFailure = (res: NoteFiling) => res.status === "error" && res.message === EMBED_FAILED.message;
 
 const messageOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
@@ -228,36 +214,40 @@ export interface FilingDeps {
   loadDraft(noteId: string): Promise<OpenNote | null>;
   /** What an earlier attempt already made of this note, or null. */
   filedAs(noteId: string): Promise<NoteFiling | null>;
-  /** The submission: the only step that calls a model. Archives the note itself. */
-  submit(content: IdeaContent, noteId: string, note: NonNullable<SubmitIdeaInput["note"]>): Promise<SubmitIdeaResult>;
+  /** Writes the cards and archives the note. The only step that leaves the app: one embedding for each card. */
+  save(input: SaveIdeaCardsInput): Promise<SaveIdeaCardsResult>;
   log(message: string): void;
 }
 
 /**
  * Files one note. The order is the guarantee: the row is read back first and
- * the model is reached only through `submit`, after it; a note that waits
- * never reaches it. Every failure, thrown or returned, is an 'error', which
+ * anything is written only through `save`, after it; a note that waits never
+ * reaches it. The cards' ids come from the note's, so a save sent again finds
+ * what the first one wrote. Every failure, thrown or returned, is an 'error', which
  * keeps the note; one thrown after the card was written is that card.
  */
 export async function runIdeaFiling(deps: FilingDeps, noteId: string): Promise<NoteFiling> {
   try {
     const row = await deps.loadDraft(noteId);
     if (!row) return (await deps.filedAs(noteId)) ?? NOTE_GONE;
-    const plan = planNote(noteTextOf(row));
-    if (plan.kind === "wait") return { status: "waiting", why: plan.why };
-    const res = await deps.submit({ type: "SHORT", question: plan.front, answer: escapeShortAnswer(plan.back) }, noteId, {
-      text: plan.back,
-      front: plan.front,
-      exactFront: plan.exactFront,
-      createdAt: row.createdAt,
-      ...(plan.subject ? { subject: true } : {}),
+    const made = cardsOfNote(noteTextOf(row));
+    if (made.kind === "wait") return { status: "waiting", why: made.why };
+    const res = await deps.save({
+      cards: made.cards.map((c, i) => ({ id: i === 0 ? noteId : `${noteId}-${i}`, content: c.content })),
+      draftId: noteId,
+      topic: made.topic,
+      collectionLabel: "BOOK",
+      note: { createdAt: row.createdAt, sources: made.cards.map((c) => c.source), cues: made.cards.map((c) => c.cue === true), left: made.left },
     });
-    if (res.status === "created") return { status: "card", ideaId: res.ideaId };
-    if (res.status === "merged") return { status: "attached", ideaId: res.targetIdeaId };
-    // 'saturated' never comes back for a note (ideas.ts attaches or links it); were it to, the note stays.
+    if (res.status === "done") {
+      const saved = res.cards.filter((c) => c.status === "saved");
+      if (saved.length > 0) return { status: "card", ideaId: saved[0].ideaId, cards: saved.length };
+      const held = res.cards.find((c) => c.status === "owned");
+      if (held) return { status: "attached", ideaId: held.ideaId };
+    }
     // Gone while it was being filed: another tab made the card, or the note was dropped.
     if (res.status === "error" && res.message === NOTE_GONE.message) return (await deps.filedAs(noteId)) ?? NOTE_GONE;
-    const message = res.status === "error" ? res.message : "it was stopped as a near duplicate";
+    const message = res.status === "error" ? res.message : "none of its cards could be saved";
     deps.log(`note ${noteId} was not filed: ${message}`);
     return { status: "error", message };
   } catch (err) {
@@ -276,10 +266,10 @@ export async function filedNote(noteId: string): Promise<Extract<NoteFiling, { s
   return added ? { status: "attached", ideaId: added.ideaId } : null;
 }
 
-/** The real dependencies: this user's open notes, and ideas.ts's submission. */
+/** The real dependencies: this user's open notes, and ideas.ts's save. */
 async function filingDeps(userId: string, log: (message: string) => void): Promise<FilingDeps> {
-  const [{ prisma }, { submitIdea }, { getCurrentUserId }] = await Promise.all([import("./prisma"), import("@/app/actions/ideas"), import("./user")]);
-  // submitIdea files for the instance's user (single tenant, user.ts): refuse rather than file one user's note into
+  const [{ prisma }, { saveIdeaCards }, { getCurrentUserId }] = await Promise.all([import("./prisma"), import("@/app/actions/ideas"), import("./user")]);
+  // saveIdeaCards files for the instance's user (single tenant, user.ts): refuse rather than file one user's note into
   // another's library.
   if (getCurrentUserId() !== userId) throw new Error("these notes belong to another user");
   return {
@@ -289,7 +279,7 @@ async function filingDeps(userId: string, log: (message: string) => void): Promi
         select: { title: true, normTitle: true, note: true, rawText: true, createdAt: true },
       }),
     filedAs: filedNote,
-    submit: (content, id, note) => submitIdea({ content, collectionLabel: "BOOK", draftId: id, note }),
+    save: saveIdeaCards,
     log,
   };
 }
@@ -357,13 +347,13 @@ async function notesToFile(userId: string, max: number, now: Date): Promise<stri
   while (ids.length < max) {
     const page: (NoteRow & { id: string })[] = await prisma.taskTemplate.findMany({
       // updatedAt too: a note renamed a minute ago is still being written.
-      where: { userId, kind: "IDEA_DRAFT", archivedAt: null, createdAt: settled, updatedAt: settled, gradeAttempts: { lt: NO_CARD_TRIES } },
+      where: { userId, kind: "IDEA_DRAFT", archivedAt: null, createdAt: settled, updatedAt: settled },
       orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
       take: SWEEP_PAGE,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       select: { id: true, title: true, normTitle: true, note: true, rawText: true },
     });
-    for (const row of page) if (ids.length < max && planNote(noteTextOf(row)).kind === "card") ids.push(row.id);
+    for (const row of page) if (ids.length < max && cardsOfNote(noteTextOf(row)).kind === "cards") ids.push(row.id);
     if (page.length < SWEEP_PAGE) break;
     cursor = page[page.length - 1].id;
   }
@@ -371,15 +361,12 @@ async function notesToFile(userId: string, max: number, now: Date): Promise<stri
 }
 
 /**
- * Sends a note a model call failed on to the back of the queue (its
- * updatedAt is its place). A sweep stops at the first such failure, so a
- * note the model can never read would otherwise hold up every note after it.
- * `counted`: the model answered with nothing usable (a note is never graded,
- * so its gradeAttempts holds that count).
+ * Sends a note that failed to the back of the queue (its updatedAt is its
+ * place), so one that can never be filed doesn't hold up every note after it.
  */
-async function tryLast(userId: string, noteId: string, counted = false): Promise<void> {
+async function tryLast(userId: string, noteId: string): Promise<void> {
   const { prisma } = await import("./prisma");
-  await prisma.taskTemplate.updateMany({ where: { id: noteId, userId, kind: "IDEA_DRAFT", archivedAt: null }, data: { updatedAt: new Date(), ...(counted ? { gradeAttempts: { increment: 1 } } : {}) } });
+  await prisma.taskTemplate.updateMany({ where: { id: noteId, userId, kind: "IDEA_DRAFT", archivedAt: null }, data: { updatedAt: new Date() } });
 }
 
 /**
@@ -400,8 +387,7 @@ export async function sweepNotes(userId: string, opts: { max: number }): Promise
     const deps = await filingDeps(userId, log);
     const file = async (id: string) => {
       const res = await runIdeaFiling(deps, id);
-      const none = res.status === "error" && res.message === NO_CARD.message;
-      if (none || isModelFailure(res)) await tryLast(userId, id, none).catch((err) => log(`note ${id} keeps its place: ${messageOf(err)}`));
+      if (res.status === "error") await tryLast(userId, id).catch((err) => log(`note ${id} keeps its place: ${messageOf(err)}`));
       return res;
     };
     return await runNoteSweep(ids, file, opts.max, log);

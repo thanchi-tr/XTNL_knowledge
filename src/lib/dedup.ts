@@ -295,9 +295,7 @@ export async function analyzeCandidate(
    * API call on the write path — doing it twice doubles the cost of every
    * submission to answer two questions about the same text.
    */
-  precomputed?: number[],
-  /** Node data the caller already has (a quick log's card is written before it is compared): no second call for it. */
-  written?: SynthesizedNodeData
+  precomputed?: number[]
 ): Promise<AnalysisResult> {
   const embedding = precomputed ?? (await embedText(contentText));
   const { neighbours, elsewhere } = await neighbourhood(fieldId, embedding);
@@ -315,7 +313,7 @@ export async function analyzeCandidate(
     // The branch is already decided, so synthesis only writes prose: when it
     // fails or runs past its deadline the node is filed without it (the
     // Idea's title, premise and prompt are nullable) rather than lost.
-    const node = written ?? (await modelOr(() => synthesizeNodeData(fieldName, contentText), IDEA_SYNTH_TIMEOUT_MS, () => null, "dedup: node synthesis"));
+    const node = await modelOr(() => synthesizeNodeData(fieldName, contentText), IDEA_SYNTH_TIMEOUT_MS, () => null, "dedup: node synthesis");
     return {
       embedding,
       neighbours,

@@ -223,7 +223,7 @@ check("auto-correct: seperated becomes separated (it lost its tense)", correctWo
   check(
     "write: changed words clear the title, the premise and the embedding with the edit; the same words clear nothing",
     /const reworded = question !== existing\.question \|\| answer !== existing\.answer;/.test(edit) &&
-      /\.\.\.\(reworded \? \{ title: null, corePremise: null, atomicPrompt: null \} : \{\}\)/.test(data) &&
+      /\.\.\.\(reworded \? \{ title: ruled \? \(labelFor\(\[\], [^)]*\) \?\? labelOf\([^)]*\)\) : null, corePremise: null, atomicPrompt: null \} : \{\}\)/.test(data) &&
       /if \(reworded\) await prisma\.\$transaction\(\[write, prisma\.\$executeRaw`UPDATE "Idea" SET embedding = NULL WHERE id = \$\{existing\.id\}`\]\);/.test(edit)
   );
   check(
@@ -232,17 +232,15 @@ check("auto-correct: seperated becomes separated (it lost its tense)", correctWo
       /const unchanged = \{ id: ideaId, title: opts\.label \?\? null, atomicPrompt: null, question: stored\.question, answer: stored\.answer \};/.test(actions)
   );
   check(
-    "write: a note's card is titled again without a premise, and its question is never replaced",
-    /const fromNote = existing\.corePremise \? 0 : await prisma\.taskTemplate\.count/.test(edit) &&
-      /refillNodeDataLater\(existing\.id, existing\.domain\.field\.name, contentText, \{ questionType, question, answer \}, \{ fromNote: fromNote > 0, label \}\);/.test(edit) &&
-      /corePremise: opts\.fromNote \? null : node\.corePremise,/.test(actions) &&
-      !/cardFrontOf/.test(actions.slice(actions.indexOf("function refillNodeDataLater"), actions.indexOf("async function goalTopicDomainsOf")))
+    "write: editing a card the rules made (a note's, a split idea's) asks no language model; its label is cut from the new words",
+    /const ruled = existing\.title !== null && existing\.corePremise === null && existing\.atomicPrompt === null && existing\.tags\.length === 0;/.test(edit) &&
+      /if \(!ruled\) refillNodeDataLater\(existing\.id, existing\.domain\.field\.name, contentText, \{ questionType, question, answer \}, \{ label \}\);/.test(edit)
   );
   check(
     "write: a typed label is 2 to 4 words or nothing is written, and one that is sent outlives new words",
     /const wrongLabel = typeof input\.label === "string" \? labelProblem\(input\.label\) : null;/.test(edit) &&
       edit.indexOf("wrongLabel") < edit.indexOf("prisma.idea.update(") &&
-      edit.indexOf("title: null") > 0 && edit.indexOf("title: null") < edit.indexOf("...(label ? { title: label } : {})") &&
+      edit.indexOf("title: ruled") > 0 && edit.indexOf("title: ruled") < edit.indexOf("...(label ? { title: label } : {})") &&
       /const title = opts\.label \?\? labelFor\(/.test(actions)
   );
   check("write: no points, no ledger row, no dedup", !/recordActivity|recordIdeaCreated|totalPoints|analyzeCandidate|recalculateLeveling/.test(edit));
