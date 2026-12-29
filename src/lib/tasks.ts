@@ -3231,27 +3231,27 @@ export const MOVE_UNDO_CHANGED = "That task has changed since, so it stays where
  * shed a deadline. Every day it puts back is today or earlier, since the
  * task was on today's board.
  */
-export function planUndoMove(row: MoveStood, was: MoveStood, today: DayKey): { ok: true; data: MoveStood } | { ok: false; error: string } {
+export function planUndoMove(row: MoveStood, was: MoveStood, today: DayKey, to: DayKey = addDays(today, 1)): { ok: true; data: MoveStood } | { ok: false; error: string } {
   const refuse = { ok: false as const, error: MOVE_UNDO_CHANGED };
-  const tomorrow = addDays(today, 1);
+  if (to <= today) return refuse;
   const shown = (d: DayKey | null): DayKey | null => (d && KEY_RE.test(d) && d <= today ? d : null);
   if (row.dueKind === "DEADLINE" && row.dueDay) {
-    if (row.planDay !== tomorrow || was.dueKind !== "DEADLINE" || was.dueDay !== row.dueDay) return refuse;
+    if (row.planDay !== to || was.dueKind !== "DEADLINE" || was.dueDay !== row.dueDay) return refuse;
     return { ok: true, data: { dueDay: row.dueDay, dueKind: "DEADLINE", planDay: shown(was.planDay) } };
   }
-  if (row.dueDay !== tomorrow || row.planDay || was.dueKind === "DEADLINE") return refuse;
+  if (row.dueDay !== to || row.planDay || was.dueKind === "DEADLINE") return refuse;
   if (was.dueDay && !shown(was.dueDay)) return refuse;
   return { ok: true, data: { dueDay: was.dueDay, dueKind: was.dueDay ? "PLANNED" : null, planDay: shown(was.planDay) } };
 }
 
-/** The Undo of 'Tomorrow' on a one-off (planUndoMove), compare-and-set on the days it read. */
-export async function undoMoveCore(userId: string, templateId: string, was: MoveStood, now: Date = new Date()): Promise<LifeResult<null>> {
+/** The Undo of 'Tomorrow', or of another day (`to`), on a one-off (planUndoMove), compare-and-set on the days it read. */
+export async function undoMoveCore(userId: string, templateId: string, was: MoveStood, now: Date = new Date(), to?: DayKey): Promise<LifeResult<null>> {
   const row = await prisma.taskTemplate.findFirst({
     where: { id: templateId, userId, archivedAt: null, completedAt: null, recurrence: null, inbox: false },
     select: { dueDay: true, dueKind: true, planDay: true },
   });
   if (!row) return fail(MOVE_UNDO_CHANGED);
-  const plan = planUndoMove({ dueDay: keyOrNull(row.dueDay), dueKind: (row.dueKind as DueKind | null) ?? null, planDay: keyOrNull(row.planDay) }, was, todayKey(now));
+  const plan = planUndoMove({ dueDay: keyOrNull(row.dueDay), dueKind: (row.dueKind as DueKind | null) ?? null, planDay: keyOrNull(row.planDay) }, was, todayKey(now), to);
   if (!plan.ok) return fail(plan.error);
   const { dueDay, dueKind, planDay } = plan.data;
   const res = await prisma.taskTemplate.updateMany({

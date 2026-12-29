@@ -420,6 +420,8 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
   const onTrain = pathname === "/train";
   /** The Brain page lists the newest notes: one kept (or undone) there refreshes it. */
   const onLibrary = pathname === "/library";
+  /** The opening screen holds today's list: an unsent line that lands there joins it. */
+  const onNow = pathname === "/now";
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const [open, setOpen] = useState(false);
@@ -493,6 +495,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
   const workBoardRef = useRef<string | null>(workBoard);
   const onTrainRef = useRef(onTrain);
   const onLibraryRef = useRef(onLibrary);
+  const onNowRef = useRef(onNow);
   const insetRef = useRef(0);
   /** The toast this sheet has in the dock, and the state key it shows. */
   const dockRef = useRef<{ id: number; key: number } | null>(null);
@@ -587,6 +590,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     workBoardRef.current = workBoard;
     onTrainRef.current = onTrain;
     onLibraryRef.current = onLibrary;
+    onNowRef.current = onNow;
     insetRef.current = inset;
     unsentRef.current = unsent;
     addedRef.current = added;
@@ -960,7 +964,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     if (oldId) setSendingEdits((m) => new Map(m).set(line.nonce, oldId));
     if (origin === "user") showToast({ kind: "working", key: ++seq.current, message: line.replaces ? "Saving the change…" : "Saving…" });
     // Today refreshes for every line; Train only for a weigh-in (its weight card).
-    const refreshPage = onTodayRef.current || (onTrainRef.current && mayBeWeighIn(line.text, line.reverted, todayKey())) || onLibraryRef.current;
+    const refreshPage = onTodayRef.current || (onTrainRef.current && mayBeWeighIn(line.text, line.reverted, todayKey())) || onLibraryRef.current || onNowRef.current;
     // The unit this sheet reads a bare weigh-in number in: the server refuses a line it showed as a weigh-in that the user's unit puts out of range.
     const weightUnit: WeightUnit = vocabRef.current?.weightUnit ?? "kg";
     startTransition(async () => {
@@ -999,7 +1003,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     showToast({ kind: "working", key: ++seq.current, message: `Saving ${lines.length} lines…` });
     // As sendLine: Today refreshes for every list; Train when a line is a weigh-in (its weight card).
     const today = todayKey();
-    const refreshPage = onTodayRef.current || (onTrainRef.current && lines.some((l) => mayBeWeighIn(l.text, l.reverted, today))) || onLibraryRef.current;
+    const refreshPage = onTodayRef.current || (onTrainRef.current && lines.some((l) => mayBeWeighIn(l.text, l.reverted, today))) || onLibraryRef.current || onNowRef.current;
     const weightUnit: WeightUnit = vocabRef.current?.weightUnit ?? "kg";
     startTransition(async () => {
       let res: CaptureManyResult | null;

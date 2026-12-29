@@ -341,6 +341,8 @@ export function titleFor(pathname: string | null | undefined, dayKey?: string): 
     for (const p of DEV_STYLE_PAGES) if (under(path, p.href) && (!best || p.href.length > best.href.length)) best = p;
     return { eyebrow: "Dev · Style", title: best?.label ?? "Style" };
   }
+  // The opening screen has no top bar: the name is for the history and the tab.
+  if (path === "/now") return { eyebrow: null, title: "Now" };
   if (path === "/today" && dayKey) return { eyebrow: "Today", title: longDate(dayKey) };
   // The Brain landing is the section itself: one word, not "Brain · Brain".
   if (path === "/library") return { eyebrow: null, title: "Brain" };

@@ -6,13 +6,14 @@ import type { NextConfig } from "next";
  * page's redirect can stream as a meta refresh instead of a status code).
  * Config redirects run before the filesystem and keep the query string.
  *
- *   /           → /today      307 (temporary). The root lands on Today: the
- *                 board carries the day's todos, habits and duties, with the
- *                 review queue as its first card. A redirect rather than
- *                 rendering the board here, so Today keeps one canonical URL
- *                 to link, bookmark and put on a home screen (the TWA's
- *                 start_url is "/"). Temporary, so moving the front door is
- *                 this one line and no browser has cached the old answer.
+ *   /           → /now        307 (temporary). The root lands on the
+ *                 opening screen: one thing at a time, from today's board,
+ *                 cards and check-ins. The full board stays at /today. A
+ *                 redirect rather than rendering it here, so each keeps one
+ *                 canonical URL to link, bookmark and put on a home screen
+ *                 (the TWA's start_url is "/"). Temporary, so moving the
+ *                 front door is this one line and no browser has cached the
+ *                 old answer.
  *   /workspace  → /review     308. The review screen's URL before it was named
  *                 for what it does; old shortcuts, history and bookmarks still
  *                 point here.
@@ -24,7 +25,7 @@ import type { NextConfig } from "next";
  * this list.
  */
 const LEGACY_REDIRECTS = [
-  { source: "/", destination: "/today", permanent: false },
+  { source: "/", destination: "/now", permanent: false },
   { source: "/workspace", destination: "/review", permanent: true },
   { source: "/taxonomy", destination: "/structure", permanent: true },
 ] as const;

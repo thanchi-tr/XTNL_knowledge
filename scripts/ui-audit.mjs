@@ -140,6 +140,7 @@ const IS_REHEARSAL = REHEARSAL_BASES.includes(BASE);
 
 /** The app's own pages (they read the user's rows). */
 const REAL_ROUTES = [
+  "/now",
   "/today",
   "/today?capture=task",
   "/today/rules",
@@ -243,7 +244,7 @@ const FIXTURE_ROUTES = [
   "/dev/style/fx?program=weave",
 ];
 /** Their render may write (the life chain in after(), a week quest freeze): rehearsal server only (F23). */
-const REHEARSAL_ONLY = ["/today", "/today/week", "/you", "/you/roadmap", "/you/roadmap/new"];
+const REHEARSAL_ONLY = ["/now", "/today", "/today/week", "/you", "/you/roadmap", "/you/roadmap/new"];
 /** A route's page path, normalised so a query, a fragment, a trailing or doubled slash, case or %-encoding can't slip past the guard. */
 const pathOf = (route) => {
   let p = route.split(/[?#]/)[0];
@@ -296,7 +297,7 @@ const MOTION = (() => {
 /** --no-gl: Chrome with --disable-gpu (no WebGL); the probes that need a context are skipped. */
 const GL = !args.includes("--no-gl");
 /** /today and /review, and their fixture pages: no shader, no loop, at rest (D10, §6.1). */
-const AT_REST_PATHS = ["/today", "/review", "/dev/style/today", "/dev/style/review"];
+const AT_REST_PATHS = ["/now", "/today", "/review", "/dev/style/today", "/dev/style/review"];
 const DEV_MOTION_ROUTES = ["/dev/style/fx", "/dev/style/fx?program=weave", "/dev/style/glyphs"];
 /** Real pages the motion probes visit: only on the rehearsal server, and only when the run includes them. */
 const REAL_MOTION_ROUTES = IS_REHEARSAL ? ["/you", "/you/roadmap"].filter((r) => ROUTES.includes(r)) : [];
@@ -462,7 +463,7 @@ if (args.includes("--gate")) {
 }
 const JSON_OUT = opt("json", null);
 const CHROME = opt("chrome", process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe");
-const AT_REST_ROUTES = ["/today", "/review"];
+const AT_REST_ROUTES = ["/now", "/today", "/review"];
 /** The reduced-motion gate's page: /today on the rehearsal server, else a fixture page (same root layout). */
 const MOTION_ROUTE = IS_REHEARSAL ? "/today" : "/dev/style";
 

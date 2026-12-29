@@ -1416,7 +1416,7 @@ async function redirectChecks() {
   const config = (await import("../next.config")).default;
   const list = (await config.redirects?.()) ?? [];
   const find = (source: string) => list.find((r) => r.source === source);
-  eq("redirect: / → /today, temporary (307)", [find("/")?.destination, find("/")?.permanent], ["/today", false]);
+  eq("redirect: / → /now, temporary (307)", [find("/")?.destination, find("/")?.permanent], ["/now", false]);
   eq("redirect: /workspace → /review, permanent (308)", [find("/workspace")?.destination, find("/workspace")?.permanent], ["/review", true]);
   eq("redirect: /taxonomy → /structure, permanent (308)", [find("/taxonomy")?.destination, find("/taxonomy")?.permanent], ["/structure", true]);
   const stubs = ["src/app/page.tsx", "src/app/workspace/page.tsx", "src/app/taxonomy/page.tsx"].filter((p) => existsSync(join(ROOT, p)) && /\bredirect\(/.test(read(p)));

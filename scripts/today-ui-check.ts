@@ -5856,10 +5856,10 @@ asyncChecks.push(
     html.includes('<h2 id="nw-today-h"') &&
       html.includes(">This week<") &&
       html.includes('<span class="aside">Week of 26 Oct</span>') &&
-      html.includes('<p class="nw-sizes">Move 10 min · Finish any 2 tasks</p>') &&
+      html.includes('<p class="nxw-sizes">Move 10 min · Finish any 2 tasks</p>') &&
       (html.match(/>Accept<\/button>/g) ?? []).length === 2 &&
       (html.match(/>Keep<\/button>/g) ?? []).length === 2 &&
-      html.includes('<span class="nw-state" role="status">Not a must from Mon 2 Nov.</span>'),
+      html.includes('<span class="nxw-state" role="status">Not a must from Mon 2 Nov.</span>'),
     html.slice(0, 900)
   );
   check("P32 card on Today: no rate, no target, no '%' (D17: the audit's alone)", !/%|\b85\b/.test(html.replace(/Week of 26 Oct/, "")));

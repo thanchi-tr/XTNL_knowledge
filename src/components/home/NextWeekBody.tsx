@@ -39,29 +39,29 @@ export interface NextWeekBodyProps {
 
 export function NextWeekBody({ view, title, headingId, busy, error, done, kept, onAccept, onKeep, onUnkeep }: NextWeekBodyProps) {
   return (
-    <section aria-labelledby={headingId} className="nw">
+    <section aria-labelledby={headingId} className="nxw">
       <SectionHeader id={headingId} title={title} aside={view.label} />
       <div className="card">
-        <div className="nw-top">
+        <div className="nxw-top">
           <p className="t-eyebrow">Today&apos;s three</p>
-          <p className="nw-sizes">{view.sizes.line}</p>
-          <p className="t-meta nw-line">{view.sizes.basis}</p>
-          <p className="t-meta nw-line">{CALIBRATION_AUTO_NOTE}</p>
-          {view.capacityNote && <p className="t-meta nw-line">{view.capacityNote}</p>}
+          <p className="nxw-sizes">{view.sizes.line}</p>
+          <p className="t-meta nxw-line">{view.sizes.basis}</p>
+          <p className="t-meta nxw-line">{CALIBRATION_AUTO_NOTE}</p>
+          {view.capacityNote && <p className="t-meta nxw-line">{view.capacityNote}</p>}
         </div>
         {view.items.length > 0 && (
-          <ul className="nw-items" aria-label="Suggestions for the week">
+          <ul className="nxw-items" aria-label="Suggestions for the week">
             {view.items.map((item) => {
               const line = itemLineOf(item, done, kept);
               // A Keep (and only a Keep: an Accept or the board's state stands) can be taken back on this device.
               const unkeep = line === KEPT_LINE && item.state === "open" && !done[item.id] ? onUnkeep : undefined;
               return (
-                <li key={item.id} className="nw-item" data-kind={item.kind}>
-                  <b className="nw-title">{item.title}</b>
-                  <span className="nw-basis">{item.basis}</span>
+                <li key={item.id} className="nxw-item" data-kind={item.kind}>
+                  <b className="nxw-title">{item.title}</b>
+                  <span className="nxw-basis">{item.basis}</span>
                   {line && unkeep ? (
-                    <div className="nw-kept">
-                      <span className="nw-state" role="status">
+                    <div className="nxw-kept">
+                      <span className="nxw-state" role="status">
                         {line}
                       </span>
                       <Button variant="quiet" disabled={busy} onClick={() => unkeep(item)}>
@@ -69,11 +69,11 @@ export function NextWeekBody({ view, title, headingId, busy, error, done, kept, 
                       </Button>
                     </div>
                   ) : line ? (
-                    <span className="nw-state" role="status">
+                    <span className="nxw-state" role="status">
                       {line}
                     </span>
                   ) : (
-                    <div className="nw-acts">
+                    <div className="nxw-acts">
                       <Button variant="secondary" disabled={busy} onClick={() => onAccept(item)}>
                         {CALIBRATION_ACCEPT_WORD}
                       </Button>
@@ -87,7 +87,7 @@ export function NextWeekBody({ view, title, headingId, busy, error, done, kept, 
             })}
           </ul>
         )}
-        {error && <ActionError className="nw-err">{error}</ActionError>}
+        {error && <ActionError className="nxw-err">{error}</ActionError>}
       </div>
     </section>
   );

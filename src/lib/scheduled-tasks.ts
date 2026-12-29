@@ -79,6 +79,7 @@ export const SCHEDULED_CUSTOMER_ARCHIVED = "That customer is archived. Restore t
 export const SCHEDULED_CRM_OFF = "This tab keeps no customer list. Turn it on in the tab's menu.";
 export const SCHEDULED_LOG_NO_CUSTOMER = "Only a task for a customer can be logged to their history.";
 export const SCHEDULED_SNOOZE_BAD = "Pick when to be reminded again.";
+export const SCHEDULED_SNOOZE_MOVED = "It was changed since, so there's nothing to undo.";
 /** A task's collection (Phase 2, 2026-10-20; crm.ts): one of its own customer's, on the same tab, open to new tasks. */
 export const SCHEDULED_COLLECTION_BAD = "That collection can't be linked here.";
 export const SCHEDULED_COLLECTION_NO_CUSTOMER = "A collection holds one customer's tasks: pick the customer first.";

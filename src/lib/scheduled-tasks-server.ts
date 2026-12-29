@@ -56,6 +56,7 @@ import {
   SCHEDULED_GONE,
   SCHEDULED_LOG_NO_CUSTOMER,
   SCHEDULED_SNOOZE_BAD,
+  SCHEDULED_SNOOZE_MOVED,
   channelOf,
   cleanScheduledInput,
   focusParamOf,
@@ -461,6 +462,18 @@ export async function snoozeScheduledCore(userId: string, id: string, presetRaw:
   return ok({ id, dueAt: at.toISOString() });
 }
 
+/** Snooze's Undo: back to when it was due, only while it still stands where that snooze put it. A time gone by has had its reminder: it never pushes twice. */
+export async function unsnoozeScheduledCore(userId: string, id: string, raw: { from?: unknown; dueAt?: unknown; allDay?: unknown } | null | undefined, db: ScheduledDb = prismaScheduledDb, now: Date = new Date()): Promise<ScheduledResult<{ id: string }>> {
+  const row = await openTask(db, userId, id);
+  if (!row.ok) return fail(row.error);
+  const at = typeof raw?.dueAt === "string" ? new Date(raw.dueAt) : null;
+  if (!at || Number.isNaN(at.getTime()) || typeof raw?.allDay !== "boolean" || row.value.doneAt || row.value.dueAt.toISOString() !== raw.from) return fail(SCHEDULED_SNOOZE_MOVED);
+  const n = await db.patch(userId, id, { open: true, notDone: true }, { dueAt: at, allDay: raw.allDay, remindSentAt: at.getTime() <= now.getTime() ? now : null });
+  if (n === 0) return fail(SCHEDULED_ARCHIVED);
+  changed();
+  return ok({ id });
+}
+
 /** Archives a task (it leaves every list, its reminder goes quiet). Again: ok. */
 export async function archiveScheduledCore(userId: string, id: string, now: Date = new Date(), db: ScheduledDb = prismaScheduledDb): Promise<ScheduledResult<{ id: string }>> {
   const row = await openTask(db, userId, id, true);
@@ -734,4 +747,12 @@ export function loadDueWorkTasks(userId: string, now: Date): Promise<(ScheduledV
     });
     return rows.map((r) => ({ ...scheduledViewOf(r), boardName: r.board.name }));
   });
+}
+
+/** The jobs finished this life day, by when: the opening screen counts them as done. */
+export async function loadWorkDoneToday(userId: string, now: Date): Promise<{ id: string; title: string }[]> {
+  const day = todayKey(now);
+  return cached(`workDone:${userId}:${day}`, ["work", "life"], () =>
+    prisma.scheduledTask.findMany({ where: { userId, archivedAt: null, doneAt: { gte: dayStartOf(day), lt: dayEndOf(day) } }, orderBy: { doneAt: "asc" }, take: WORK_DUE_READ, select: { id: true, title: true } })
+  );
 }

@@ -868,6 +868,10 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     ...MIND_MODULES,
     "src/app/train/mind/page.tsx",
     "src/app/today/page.tsx",
+    // The opening screen asks the same check-in, and its box logs "feeling tired" (no model, no reward for it).
+    "src/app/now/page.tsx",
+    "src/components/now/NowScreen.tsx",
+    "src/components/now/now-saves.ts",
     "src/app/dev/style/train/page.tsx",
     "src/app/dev/style/train/TrainFixtures.tsx",
     "src/components/train/fixtures.ts",
@@ -880,7 +884,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   })).map(rel);
   const stray = importers.filter((f) => !ALLOWED.includes(f));
   check(
-    "only Mind's own files, its page, Today's slot, the fixtures and, on the phone, the check-in's shape and binding import a Mind module (no economy, push or Gemini file, no other mobile file)",
+    "only Mind's own files, its page, Today's slot, the opening screen, the fixtures and, on the phone, the check-in's shape and binding import a Mind module (no economy, push or Gemini file, no other mobile file)",
     stray.length === 0 && importers.includes("src/app/today/page.tsx") && importers.includes("src/lib/mind-mobile.ts") && importers.includes("src/lib/mind-mobile-cores.ts"),
     stray.join(", ")
   );

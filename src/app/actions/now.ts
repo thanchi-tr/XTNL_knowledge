@@ -1,0 +1,99 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { getCurrentUserId } from "@/lib/user";
+import { addEntryCore, entryOfSetCore, finishLiftCore, logSetCore, startLiftCore } from "@/lib/training-server";
+import { loadFieldInsights } from "@/lib/field-insight";
+import { loadNotes, loadSearchExtras } from "@/lib/brain-server";
+import { matchesWords, wordsOf } from "@/lib/brain-search";
+import { foldText } from "@/lib/fold-text";
+import { displayAnswer, displayQuestion } from "@/lib/idea-display";
+import { EMPTY_FILTERS, bestMatches } from "@/components/library/library-model";
+import { searchElsewhere } from "./brain";
+
+/**
+ * The two things the opening screen's box needs that no other action does in one go. Neither asks a model.
+ *   quickLift      "squat 3x8 60kg": a lift, its movement, its sets, finished, in one call
+ *   findAnything   "find bond": cards, notes, tasks, goals and places together (reads only)
+ */
+
+export interface QuickLiftInput {
+  key: string;
+  sets: number;
+  reps: number;
+  kg: number | null;
+  clientId: string;
+}
+/** `sessionId`: a lift of its own, to delete on Undo. `entryId`: it was added to the lift already open, so only that comes out. */
+export type QuickLiftResult = { ok: true; value: { sessionId: string; entryId: string | null } } | { ok: false; error: string };
+
+const UNSAVED = "Couldn't save that. Try again.";
+const isKey = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_-]{8,48}$/.test(v);
+const whole = (v: unknown, max: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= max;
+
+/** Sent again with the same clientId it finds what the first try saved: the start, the movement's place and each set carry keys of their own. */
+export async function quickLift(input: QuickLiftInput): Promise<QuickLiftResult> {
+  const i = input && typeof input === "object" ? input : null;
+  if (!i || !isKey(i.clientId) || typeof i.key !== "string" || !whole(i.sets, 12) || !whole(i.reps, 100)) return { ok: false, error: UNSAVED };
+  if (i.kg !== null && (typeof i.kg !== "number" || !Number.isFinite(i.kg))) return { ok: false, error: UNSAVED };
+  const userId = getCurrentUserId();
+  try {
+    const started = await startLiftCore(userId, { clientId: i.clientId });
+    if (!started.ok) return started;
+    const { session, already } = started.value;
+    if (started.value.replay && session.endedAt) return { ok: true, value: { sessionId: session.id, entryId: null } };
+    // A lift of its own has one movement, so its place is fixed; one added to the lift under way goes after the rest, unless a first try got that far.
+    let entryId = already ? await entryOfSetCore(userId, `${i.clientId}-1`) : null;
+    if (!entryId) {
+      const entry = await addEntryCore(userId, { sessionId: session.id, movementKey: i.key, ...(already ? {} : { ord: 1 }) });
+      if (!entry.ok) return entry;
+      entryId = entry.value.entry.id;
+    }
+    for (let n = 1; n <= i.sets; n++) {
+      const set = await logSetCore(userId, { sessionId: session.id, entryId, clientId: `${i.clientId}-${n}`, ord: n, kind: "WORKING", reps: i.reps, ...(i.kg !== null ? { weightKg: i.kg } : {}) });
+      if (!set.ok) return set;
+    }
+    if (!already) {
+      const done = await finishLiftCore(userId, { sessionId: session.id });
+      if (!done.ok) return done;
+    }
+    refresh();
+    return { ok: true, value: { sessionId: session.id, entryId: already ? entryId : null } };
+  } catch (err) {
+    console.error("quickLift failed:", err);
+    return { ok: false, error: UNSAVED };
+  }
+}
+
+export interface Found {
+  kind: "card" | "note" | "task" | "goal" | "place";
+  id: string;
+  title: string;
+  more: string | null;
+  href: string | null;
+}
+const CARDS_SHOWN = 8;
+const NOTES_SHOWN = 4;
+
+export async function findAnything(q: string): Promise<{ ok: true; found: Found[]; more: number } | { ok: false }> {
+  const query = typeof q === "string" ? q.trim().slice(0, 200) : "";
+  if (query.length < 2) return { ok: true, found: [], more: 0 };
+  const userId = getCurrentUserId();
+  try {
+    const [insight, extras, notes, elsewhere] = await Promise.all([loadFieldInsights(userId, new Date()), loadSearchExtras(), loadNotes(userId), searchElsewhere(query)]);
+    const words = wordsOf(query);
+    // As the Brain searches: the words added to a card later, and its other wordings, count too.
+    const ideas = insight.ideas.map((i) => (extras.has(i.id) ? { ...i, extra: extras.get(i.id) } : i));
+    const all = bestMatches(ideas, { ...EMPTY_FILTERS, q: query }, Date.now());
+    const kept = notes.filter((n) => matchesWords(foldText(n.text), words));
+    const found: Found[] = [
+      ...all.slice(0, CARDS_SHOWN).map((c): Found => ({ kind: "card", id: c.id, title: displayQuestion(c.questionType, c.question), more: displayAnswer(c.questionType, c.answer), href: `/library/${c.id}` })),
+      ...kept.slice(0, NOTES_SHOWN).map((n): Found => ({ kind: "note", id: n.id, title: n.text.slice(0, 200), more: null, href: `/library/${n.id}` })),
+      ...elsewhere.map((h): Found => ({ kind: h.kind, id: h.id, title: h.title, more: h.done ? "Done" : h.snippet, href: h.href })),
+    ];
+    return { ok: true, found, more: Math.max(0, all.length - CARDS_SHOWN) + Math.max(0, kept.length - NOTES_SHOWN) };
+  } catch (err) {
+    console.error("findAnything failed:", err);
+    return { ok: false };
+  }
+}

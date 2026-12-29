@@ -362,12 +362,12 @@ const dayOrNull = (x: unknown): DayKey | null => (typeof x === "string" && DAY_K
  * The Undo of 'Tomorrow' on a one-off: back to the day it stood on (`was`, the row the board showed before the tap),
  * only while it still stands where that tap left it. It never sets, moves or drops a deadline's own day.
  */
-export async function undoMoveTask(templateId: string, was: MoveStood, opts?: TaskActionOptions): Promise<TaskActionResult<null>> {
+export async function undoMoveTask(templateId: string, was: MoveStood, opts?: TaskActionOptions, to?: DayKey): Promise<TaskActionResult<null>> {
   if (!isId(templateId)) return noId();
   if (!was || typeof was !== "object") return { ok: false, error: "Nothing to undo." };
   const dueKind = was.dueKind === "DEADLINE" || was.dueKind === "PLANNED" ? was.dueKind : null;
   const stood: MoveStood = { dueDay: dayOrNull(was.dueDay), dueKind, planDay: dayOrNull(was.planDay) };
-  return run("undoMoveTask", opts, (userId) => undoMoveCore(userId, templateId, stood));
+  return run("undoMoveTask", opts, (userId) => undoMoveCore(userId, templateId, stood, new Date(), dayOrNull(to) ?? undefined));
 }
 
 /**

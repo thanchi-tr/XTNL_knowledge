@@ -389,17 +389,17 @@ void (async () => {
     "the card: 'Next week · Week of 26 Oct', Today's three and why, then each suggestion with its basis and Accept / Keep (secondary and quiet, 44 px), a Keep reading 'Kept as it is.'",
     html.includes('<h2 id="nw-h"') &&
       html.includes('<span class="aside">Week of 26 Oct</span>') &&
-      html.includes('<p class="nw-sizes">Move 10 min · Finish any 2 tasks</p>') &&
+      html.includes('<p class="nxw-sizes">Move 10 min · Finish any 2 tasks</p>') &&
       html.includes(CALIBRATION_AUTO_NOTE.replace(/'/g, "&#x27;")) &&
-      /<li class="nw-item" data-kind="capacity"><b class="nw-title">Plan \d+ min a day<\/b><span class="nw-basis">A median of [^<]+<\/span><div class="nw-acts"><button[^>]*class="btn btn-secondary"[^>]*>Accept<\/button><button[^>]*class="btn btn-quiet"[^>]*>Keep<\/button><\/div><\/li>/.test(html) &&
-      /<li class="nw-item" data-kind="ease"><b class="nw-title">Gym: not a must<\/b><span class="nw-basis">[^<]+<\/span><span class="nw-state" role="status">Kept as it is\.<\/span><\/li>/.test(html),
+      /<li class="nxw-item" data-kind="capacity"><b class="nxw-title">Plan \d+ min a day<\/b><span class="nxw-basis">A median of [^<]+<\/span><div class="nxw-acts"><button[^>]*class="btn btn-secondary"[^>]*>Accept<\/button><button[^>]*class="btn btn-quiet"[^>]*>Keep<\/button><\/div><\/li>/.test(html) &&
+      /<li class="nxw-item" data-kind="ease"><b class="nxw-title">Gym: not a must<\/b><span class="nxw-basis">[^<]+<\/span><span class="nxw-state" role="status">Kept as it is\.<\/span><\/li>/.test(html),
     html.slice(0, 900)
   );
   check("…no '%' in the rendered card either", !/%/.test(html));
   const undoHtml = renderToStaticMarkup(createElement(NextWeekBody, { view, title: "Next week", headingId: "nw-h", busy: false, error: null, done: {}, kept: new Set(["ease:gym"]), onAccept: () => {}, onKeep: () => {}, onUnkeep: () => {} }));
   check(
     "a Keep can be taken back: 'Kept as it is.' with a quiet 44 px Undo beside it (a mis-tap never hides the offer for the week); an Accept's line has none",
-    /<li class="nw-item" data-kind="ease"><b class="nw-title">Gym: not a must<\/b><span class="nw-basis">[^<]+<\/span><div class="nw-kept"><span class="nw-state" role="status">Kept as it is\.<\/span><button[^>]*class="btn btn-quiet"[^>]*>Undo<\/button><\/div><\/li>/.test(undoHtml) &&
+    /<li class="nxw-item" data-kind="ease"><b class="nxw-title">Gym: not a must<\/b><span class="nxw-basis">[^<]+<\/span><div class="nxw-kept"><span class="nxw-state" role="status">Kept as it is\.<\/span><button[^>]*class="btn btn-quiet"[^>]*>Undo<\/button><\/div><\/li>/.test(undoHtml) &&
       CALIBRATION_UNKEEP_WORD === "Undo" &&
       !/>Undo</.test(renderToStaticMarkup(createElement(NextWeekBody, { view, title: "Next week", headingId: "nw-h", busy: false, error: null, done: { "ease:gym": "Gym is not a must." }, kept: new Set(["ease:gym"]), onAccept: () => {}, onKeep: () => {}, onUnkeep: () => {} }))),
     undoHtml.slice(0, 1400)
@@ -424,7 +424,7 @@ void (async () => {
       /: phase === "announced" && dutyLaunch\s*\? `\$\{stakesFromLine\(dutyLaunch\)\}\.`\s*: null;/.test(csrv)
   );
   const css = read("src/components/home/next-week.css");
-  check("its CSS: tokens only (no hex, no rgb), every line free to wrap, the buttons wrap under the words", !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(css) && /\.nw-acts \{ display: flex; flex-wrap: wrap;/.test(css) && (css.match(/overflow-wrap: anywhere/g) ?? []).length >= 5);
+  check("its CSS: tokens only (no hex, no rgb), every line free to wrap, the buttons wrap under the words", !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(css) && /\.nxw-acts \{ display: flex; flex-wrap: wrap;/.test(css) && (css.match(/overflow-wrap: anywhere/g) ?? []).length >= 5);
   const phone = checkCalibrationOf(view);
   check("the phone's `calibration` is the card's view, with no rate or target", same(phone?.changes.map((c) => c.id), view.items.map((i) => i.id)) && !/"rate"|"target"|%/.test(JSON.stringify(phone)) && checkCalibrationOf(null) === null);
 

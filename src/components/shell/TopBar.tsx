@@ -11,6 +11,7 @@
  * The MiniLedger docks here (absolute, fades in) once the page's ledger scrolls away.
  * Titles come from nav.titleFor(); a page overrides with <ShellTitle/>.
  */
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { todayKey } from "@/lib/life-day";
@@ -59,6 +60,10 @@ export function TopBar() {
       </div>
       {group && <TabLinks className="tb-tabs" items={subsOf(group, tasks ? work?.tabs : null)} current={sub} label={`${sectionById(group).label} pages`} after={add} />}
       <div className="tb-end">
+        {/* The way back to the opening screen (/now), one thing at a time. */}
+        <Link href="/now" className="tb-now" prefetch={false}>
+          Now
+        </Link>
         <MiniLedger />
         <AsksBell />
       </div>

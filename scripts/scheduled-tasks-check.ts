@@ -127,6 +127,7 @@ import {
   resolveTaskParam,
   restoreScheduledCore,
   snoozeScheduledCore,
+  unsnoozeScheduledCore,
   type DoneLog,
   type PatchWhere,
   type ScheduledBoardRow,
@@ -568,6 +569,15 @@ async function cores() {
   const sn = await snoozeScheduledCore(U, id, "tomorrow", NOW, db);
   check("snooze: to the preset's time, timed, armed again", sn.ok && row.dueAt.toISOString() === syd("2026-10-21T09:00").toISOString() && !row.allDay && row.remindSentAt === null);
   eq("snooze: an unknown preset, or a done task, is refused", [await snoozeScheduledCore(U, id, "someday", NOW, db)], [{ ok: false, error: SCHEDULED_SNOOZE_BAD }]);
+
+  // Snooze's Undo: only from where that snooze left it, and a time gone by never pushes twice.
+  const left = row.dueAt.toISOString();
+  const past = new Date(NOW.getTime() - 20 * 60_000).toISOString();
+  const toCome = new Date(NOW.getTime() + 20 * 60_000).toISOString();
+  check("undo a snooze moved since: refused", !(await unsnoozeScheduledCore(U, id, { from: past, dueAt: past, allDay: false }, db, NOW)).ok && row.dueAt.toISOString() === left);
+  check("undo a snooze, back to a time gone by: its reminder counts as sent", (await unsnoozeScheduledCore(U, id, { from: left, dueAt: past, allDay: false }, db, NOW)).ok && row.dueAt.toISOString() === past && row.remindSentAt?.getTime() === NOW.getTime());
+  check("…to a time still to come: armed again", (await unsnoozeScheduledCore(U, id, { from: past, dueAt: toCome, allDay: false }, db, NOW)).ok && row.dueAt.toISOString() === toCome && row.remindSentAt === null);
+  await snoozeScheduledCore(U, id, "tomorrow", NOW, db);
 
   // Archive and restore.
   check("archive: off every list (and again: ok)", (await archiveScheduledCore(U, id, NOW, db)).ok && (await archiveScheduledCore(U, id, NOW, db)).ok && row.archivedAt != null);

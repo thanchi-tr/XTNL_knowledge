@@ -12,6 +12,7 @@ import {
   restoreScheduledCore,
   searchWorkCore,
   snoozeScheduledCore,
+  unsnoozeScheduledCore,
   type ScheduledResult,
 } from "@/lib/scheduled-tasks-server";
 import type { CustomerMatch, TaskMatch } from "@/lib/customer-search";
@@ -77,6 +78,12 @@ export async function reopenScheduledTask(id: string, interactionId?: string | n
 export async function snoozeScheduledTask(id: string, preset: string, opts?: ScheduledActionOptions): Promise<ScheduledResult<{ id: string; dueAt: string }>> {
   if (!isId(id)) return GONE;
   return run("snoozeScheduledTask", opts, (userId) => snoozeScheduledCore(userId, id, preset));
+}
+
+/** A snooze's Undo: `from` is the time it put the task at, `dueAt` and `allDay` what they were. */
+export async function unsnoozeScheduledTask(id: string, was: { from: string; dueAt: string; allDay: boolean }, opts?: ScheduledActionOptions): Promise<ScheduledResult<{ id: string }>> {
+  if (!isId(id)) return GONE;
+  return run("unsnoozeScheduledTask", opts, (userId) => unsnoozeScheduledCore(userId, id, was));
 }
 
 /** Archives a scheduled task (the toast offers Undo). */

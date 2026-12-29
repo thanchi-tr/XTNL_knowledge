@@ -1358,7 +1358,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     const r = resolveSpec(f, s.spec);
     return r !== null && PLACES_SET.has(r);
   })).map(rel);
-  check("only Places' own files import a Places module, but for Brain's search, which lists the visits that match (the shell links /places by its path; no other page, route or job reads a visit)", importers.join() === "src/app/actions/brain.ts", importers.join(", "));
+  check("only Places' own files import a Places module, but for Brain's search, which lists the visits that match, and the opening screen's box, which saves one (now-saves.ts) (the shell links /places by its path; no other page, route or job reads a visit)", importers.join() === "src/app/actions/brain.ts,src/components/now/now-saves.ts", importers.join(", "));
   // The other way: Places imports nothing from the economy, directly or through anything it reaches.
   const ECON_IMPORT = new RegExp(`from\\s+["'](?:\\./|@/lib/)(?:${ECONOMY.join("|")})["']`);
   const direct = PLACES_CODE.filter((f) => ECON_IMPORT.test(read(f)));

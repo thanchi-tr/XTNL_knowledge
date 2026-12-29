@@ -94,11 +94,11 @@
   /* Controls: tonal pills. */
   :is(.crm-kb, .crm-chip, .crm-tag-x, .crm-tag-sug, .crm-coll-act, .mind-stress-btn, .st-chip, .st-act, .st-chan, .wk-dec-restore,
     .dec-chip, .dec-undo, .mo-flame, .mo-chest, .mo-pip, .mo-skin, .lt-seg, .wrm-act, .pchip, .rm-r4-adds, .rm-dchip, .rm-goal-pill,
-    .rm-ml-next, .tsk-trig, .rm-step .icon-btn, .mg-hcb > .mg-hc):not([aria-pressed="true"], [aria-checked="true"], [aria-current], :has(input:checked)) {
+    .rm-ml-next, .tsk-trig, .rm-step .icon-btn, .mg-hcb > .mg-hc):not(.wrm-done, [aria-pressed="true"], [aria-checked="true"], [aria-current], :has(input:checked)) {
     background-color: var(--tonal); border-color: transparent;
   }
   :is(.crm-kb, .crm-chip, .crm-coll-act, .st-chip, .st-act, .dec-chip, .dec-undo, .wk-dec-restore, .wrm-act, .pchip, .rm-r4-adds, .rm-ml-next,
-    .mo-flame, .mo-chest, .mo-pip, .lt-seg, .tsk-trig):hover:not(:disabled, [aria-pressed="true"], [aria-current]) { background-color: var(--tonal-hi); }
+    .mo-flame, .mo-chest, .mo-pip, .lt-seg, .tsk-trig):hover:not(.wrm-done, :disabled, [aria-pressed="true"], [aria-current]) { background-color: var(--tonal-hi); }
   .pchip[aria-current="page"], .lt-seg[aria-pressed="true"] { background-color: var(--ink-0); border-color: transparent; color: var(--page); }
 
   /* Two columns side by side need air between them, now that no box edge separates them. */

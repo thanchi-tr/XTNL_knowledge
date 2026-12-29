@@ -2067,3 +2067,16 @@ export async function archiveMovementCore(userId: string, id: unknown, now: Date
     return writeError("a movement wasn't archived", err);
   }
 }
+
+// ── The opening screen's box (src/components/now) ─────────────────────────
+
+/** The user's own movements by name, so "zercher squat 3x8 60kg" is read as training. Reads only (loadLiftView also tidies old lifts). */
+export async function loadOwnMovements(userId: string): Promise<{ key: string; name: string; load: LoadKind }[]> {
+  const rows = await prisma.userMovement.findMany({ where: { userId, archivedAt: null }, orderBy: { createdAt: "asc" }, take: MOVEMENTS_MAX, select: { id: true, name: true, load: true } });
+  return rows.flatMap((r) => ((LOAD_KINDS as readonly string[]).includes(r.load) ? [{ key: userMovementKey(r.id), name: r.name, load: r.load as LoadKind }] : []));
+}
+
+/** The movement a set saved under this client id belongs to: a line sent again adds to it instead of starting another. */
+export async function entryOfSetCore(userId: string, clientId: string): Promise<string | null> {
+  return (await prisma.exerciseSet.findFirst({ where: { userId, clientId }, select: { entryId: true } }))?.entryId ?? null;
+}
