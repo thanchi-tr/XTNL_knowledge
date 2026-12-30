@@ -7,6 +7,8 @@ import com.xtnl.app.core.LogPreview
 import com.xtnl.app.core.LogSection
 import com.xtnl.app.core.MallLine
 import com.xtnl.app.core.OwedLine
+import com.xtnl.app.core.PlaceKind
+import com.xtnl.app.core.PlaceLine
 import com.xtnl.app.core.ProofLine
 import com.xtnl.app.core.ReviewSession
 import com.xtnl.app.core.SideLine
@@ -23,6 +25,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
@@ -780,6 +783,111 @@ class DemoApi(
                 Outcome.Ok(UndoBuyResult(p.id, CreditsChange(p.price, wallet().balance), duplicate = false, line = MallLine.undoneLine(p.title, p.price)))
             }
         }
+    }
+
+    // ── Places ──────────────────────────────────────────────────────────────
+
+    private class DemoVisit(val visit: PlaceVisit, val photos: List<PlacePhoto>)
+
+    private val placeImages = mutableMapOf<String, ByteArray>()
+    private val placeVisits: MutableList<DemoVisit> by lazy {
+        val today = TimeLabels.lifeDay(clock())
+        fun seed(id: String, name: String, back: Long, time: String, kind: String, ratings: Map<String, Int?>, tags: List<String>, favourite: Boolean, address: String?, summary: String?, photos: Int): DemoVisit {
+            val day = today.minusDays(back)
+            val local = "${day}T$time"
+            val at = PlaceLine.parseWall(local)!!.atZone(TimeLabels.SYDNEY).toInstant().toString()
+            val shots = (0 until photos).map { PlacePhoto(it, PlaceImage("demo-$id-$it", 480, 360), PlaceImage("demo-$id-$it", 480, 360)) }
+            return DemoVisit(
+                PlaceVisit(id, name, PlaceLine.fold(name), address, if (kind == "scenery") PlaceSpot(-33.56, 151.31, 12) else null, at, local, day.toString(), kind, ratings,
+                    PlaceLine.overall(ratings.mapNotNull { (k, n) -> n?.let { k to it } }.toMap()), tags, favourite, summary, photos, shots.firstOrNull()?.thumb),
+                shots,
+            )
+        }
+        mutableListOf(
+            seed("pv-1", "Café Lumen", 1, "09:40", "restaurant", mapOf("service" to 5, "food" to 4, "premises" to 4, "parking" to 3), listOf("coffee", "window seats"), true, "12 Harbour St", "Flat white was spot on.\nAsk for the corner table.", 2),
+            seed("pv-2", "Bald Rock Lookout", 5, "06:10", "scenery", mapOf("view" to 5, "calm" to 4, "access" to 3, "worth" to 5), listOf("sunrise", "dogs welcome"), false, "End of Ridge Road", "Be there half an hour before the sun.", 3),
+            seed("pv-3", "Café Lumen", 16, "08:15", "restaurant", mapOf("service" to 4, "food" to 4), listOf("coffee", "quiet before 10"), true, "12 Harbour St", null, 0),
+            seed("pv-4", "Phở Hưng", 31, "19:05", "restaurant", mapOf("service" to 3, "food" to 5, "premises" to 3, "parking" to 2), listOf("cheap"), false, null, "The rare beef.", 1),
+            seed("pv-5", "Central Library", 44, "14:30", "other", emptyMap(), emptyList(), false, null, null, 0),
+        )
+    }
+
+    private val visitGone = Outcome.Err("That visit isn't here.", code = "gone", status = 404)
+
+    override suspend fun places(): Outcome<PlacesData> {
+        pause(220)
+        return lock.withLock { Outcome.Ok(PlacesData(TimeLabels.lifeDay(clock()).toString(), PlaceLine.nowWall(clock()), placeVisits.map { it.visit }.sortedByDescending { it.visitedAt })) }
+    }
+
+    override suspend fun placeVisit(id: String): Outcome<PlaceVisitPage> {
+        pause(160)
+        return lock.withLock { placeVisits.firstOrNull { it.visit.id == id }?.let { Outcome.Ok(PlaceVisitPage(it.visit, it.photos)) } ?: visitGone }
+    }
+
+    /** The save, on the server's rules: a name, a time not in the future, the kind's stars only; one visit per clientId. */
+    override suspend fun placeSave(body: JsonObject, clientId: String): Outcome<PlaceSaved> {
+        pause(300)
+        return lock.withLock {
+            val text = { k: String -> (body[k] as? JsonPrimitive)?.contentOrNull }
+            val name = text("placeName").orEmpty()
+            val local = text("visitedLocal").orEmpty()
+            val at = PlaceLine.parseWall(local)?.atZone(TimeLabels.SYDNEY)?.toInstant()
+            val conflict = { line: String -> Outcome.Err(line, code = "conflict", status = 409) }
+            if (name.isBlank()) return@withLock conflict(PlaceLine.NAME_NEEDED)
+            if (at == null) return@withLock conflict("Pick when you were there.")
+            if (at.isAfter(clock().plusSeconds(600))) return@withLock conflict("That time is later than now. Pick when you were there.")
+            val id = text("id") ?: "pv-$clientId"
+            val was = placeVisits.firstOrNull { it.visit.id == id }
+            if (was == null && text("id") != null) return@withLock visitGone
+            val kind = PlaceKind.of(text("kind"))
+            val ratings = (body["ratings"] as? JsonObject).orEmpty().mapNotNull { (k, v) -> (v as? JsonPrimitive)?.intOrNull?.let { k to it } }.toMap().filterKeys { it in kind.ratings }
+            val gone = (body["remove"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.toSet()
+            val photos = was?.photos.orEmpty().filter { it.full.id !in gone }.mapIndexed { i, p -> p.copy(ord = i) }
+            val spot = body["location"]?.let { runCatching { Net.json.decodeFromJsonElement(PlaceSpot.serializer(), it) }.getOrNull() }
+            val key = PlaceLine.fold(name)
+            val visit = PlaceVisit(
+                id, name, key, text("address"), spot, at.toString(), local, TimeLabels.lifeDay(at).toString(), kind.key, PlaceKind.entries.flatMap { it.ratings }.distinct().associateWith { ratings[it] },
+                PlaceLine.overall(ratings), (body["tags"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
+                favourite = placeVisits.any { it.visit.placeKey == key && it.visit.favourite }, summary = text("summary"), photoCount = photos.size, thumb = photos.firstOrNull()?.thumb,
+            )
+            placeVisits.removeAll { it.visit.id == id }
+            placeVisits += DemoVisit(visit, photos)
+            Outcome.Ok(PlaceSaved(id, replay = was != null && text("id") == null, photoCount = photos.size))
+        }
+    }
+
+    override suspend fun placeFavourite(id: String, on: Boolean, clientId: String): Outcome<PlaceFavourite> {
+        pause(160)
+        return lock.withLock {
+            val key = placeVisits.firstOrNull { it.visit.id == id }?.visit?.placeKey ?: return@withLock visitGone
+            placeVisits.replaceAll { if (it.visit.placeKey == key) DemoVisit(it.visit.copy(favourite = on), it.photos) else it }
+            Outcome.Ok(PlaceFavourite(on))
+        }
+    }
+
+    override suspend fun placeDelete(id: String, clientId: String): Outcome<PlaceDeleted> {
+        pause(220)
+        return lock.withLock { Outcome.Ok(PlaceDeleted(if (placeVisits.removeAll { it.visit.id == id }) 1 else 0)) }
+    }
+
+    override suspend fun placePhoto(visitId: String, ord: Int, full: ByteArray, thumb: ByteArray): Outcome<PlacePhotoSaved> {
+        pause(300)
+        return lock.withLock {
+            val at = placeVisits.indexOfFirst { it.visit.id == visitId }
+            if (at < 0) return@withLock visitGone
+            val key = "demo-${UUID.randomUUID()}"
+            placeImages["$key-f"] = full
+            placeImages["$key-t"] = thumb
+            val was = placeVisits[at]
+            val photos = (was.photos.filter { it.ord != ord } + PlacePhoto(ord, PlaceImage("$key-f", 4, 3), PlaceImage("$key-t", 4, 3))).sortedBy { it.ord }
+            placeVisits[at] = DemoVisit(was.visit.copy(photoCount = photos.size, thumb = photos.first().thumb), photos)
+            Outcome.Ok(PlacePhotoSaved(ord))
+        }
+    }
+
+    override suspend fun placeImage(id: String): Outcome<ByteArray> {
+        pause(60)
+        return lock.withLock { Outcome.Ok(placeImages[id] ?: DemoPicture.bmp(id.hashCode())) }
     }
 
     /** Health Connect's records already here (P27): a walk lands once per record, as the server's 'ingest:hc:<id>' row. */

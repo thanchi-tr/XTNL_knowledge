@@ -93,6 +93,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.xtnl.app.AppGraph
 import com.xtnl.app.core.CheckinLine
@@ -131,6 +132,8 @@ import com.xtnl.app.ui.review.ReviewSpots
 import com.xtnl.app.ui.review.ReviewViewModel
 import com.xtnl.app.ui.mall.MallScreen
 import com.xtnl.app.ui.mall.MallViewModel
+import com.xtnl.app.ui.places.PlacesScreen
+import com.xtnl.app.ui.places.PlacesViewModel
 import com.xtnl.app.ui.status.StatusScreen
 import com.xtnl.app.ui.status.StatusViewModel
 import com.xtnl.app.ui.theme.X
@@ -425,8 +428,13 @@ private fun Destinations(
                 "more:STATUS" -> StatusScreen(viewModel { StatusViewModel(graph) }, onBack = { nav.more = MoreRoute.ROOT })
                 // Blueprint P18: the Mall's catalog; its view model is made on the first visit, then kept with the activity.
                 "more:MALL" -> MallScreen(viewModel { MallViewModel(graph) }, onBack = { nav.more = MoreRoute.ROOT })
+                "more:PLACES" -> {
+                    val app = LocalContext.current.applicationContext
+                    PlacesScreen(viewModel { PlacesViewModel(graph, app, createSavedStateHandle()) }, onBack = { nav.more = MoreRoute.ROOT })
+                }
                 else -> MoreScreen(
                     graph,
+                    onPlaces = { nav.more = MoreRoute.PLACES },
                     onSettings = { nav.more = MoreRoute.SETTINGS },
                     onFullApp = { nav.webPath = "/"; nav.more = MoreRoute.WEB },
                     onStatus = { nav.more = MoreRoute.STATUS },

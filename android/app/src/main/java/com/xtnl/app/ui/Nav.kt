@@ -21,8 +21,8 @@ enum class Tab(val label: String, val icon: ImageVector, val key: String) {
     MORE("More", Glyphs.More, "more"),
 }
 
-/** More's places: its list, Settings, the full app, Status (the five attributes; blueprint P1) and the Mall (P18). */
-enum class MoreRoute { ROOT, SETTINGS, WEB, STATUS, MALL }
+/** More's pages: its list, Settings, the full app, Status (the five attributes; blueprint P1), the Mall (P18) and Places. */
+enum class MoreRoute { ROOT, SETTINGS, WEB, STATUS, MALL, PLACES }
 
 enum class LogMode { QUICK, IDEA }
 
@@ -88,6 +88,7 @@ class Nav(tab: Tab = Tab.NOW, more: MoreRoute = MoreRoute.ROOT, logMode: LogMode
      *   /settings                More › Settings
      *   /status                  More › Attributes (the five attributes, their targets and skills, Capital's reading; P1's Status screen)
      *   /mall                    More › Mall (the rewards you price in credits; P18)
+     *   /places                  More › Places (the visits, a check-in)
      *   /week                    the full app at the week audit (/today/week; the Sunday reminder opens it)
      *   anything else            the full app at that path
      */
@@ -128,6 +129,10 @@ class Nav(tab: Tab = Tab.NOW, more: MoreRoute = MoreRoute.ROOT, logMode: LogMode
             path == "/mall" -> {
                 tab = Tab.MORE
                 more = MoreRoute.MALL
+            }
+            path == "/places" -> {
+                tab = Tab.MORE
+                more = MoreRoute.PLACES
             }
             path == "/week" -> {
                 tab = Tab.MORE

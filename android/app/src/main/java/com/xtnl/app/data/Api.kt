@@ -101,4 +101,18 @@ interface XtnlApi {
      * is required and keys the set: a resend lands once. Keep, Fix and Finish stay on the web.
      */
     suspend fun liftSet(body: LiftSetBody, clientId: String): Outcome<LiftSetResult>
+
+    /** Places: every visit, newest first. A record, never a reward. */
+    suspend fun places(): Outcome<PlacesData>
+    suspend fun placeVisit(id: String): Outcome<PlaceVisitPage>
+    /** A check-in, or an edit when [body] has an `id` (core/PlaceLine.body). [clientId] keys the visit: a resend lands once. */
+    suspend fun placeSave(body: JsonObject, clientId: String): Outcome<PlaceSaved>
+    /** The whole place, every visit to it. */
+    suspend fun placeFavourite(id: String, on: Boolean, clientId: String): Outcome<PlaceFavourite>
+    /** The visit and its photos, for good: the screen asks first. */
+    suspend fun placeDelete(id: String, clientId: String): Outcome<PlaceDeleted>
+    /** One photo and its thumbnail (JPEG) into the visit's place [ord]: a resend replaces it. */
+    suspend fun placePhoto(visitId: String, ord: Int, full: ByteArray, thumb: ByteArray): Outcome<PlacePhotoSaved>
+    /** One stored image's bytes. */
+    suspend fun placeImage(id: String): Outcome<ByteArray>
 }

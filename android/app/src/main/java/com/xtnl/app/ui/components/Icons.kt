@@ -98,6 +98,13 @@ object Glyphs {
     val Care = line("M12 20s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.2a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z")
     /** Knowledge (Intellect): an open book. */
     val Know = line("M12 6.5C9.5 4.8 6.5 4.5 3.5 5.2v13c3-.7 6-.4 8.5 1.3 2.5-1.7 5.5-2 8.5-1.3v-13c-3-.7-6-.4-8.5 1.3z", "M12 6.5v13")
+    /** Places: a rating's star (empty and given), a favourite's heart, the search, the camera and a photo. */
+    val Star = line("M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z", width = 1.5f)
+    val StarOn = line("M12 3l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L2.9 9.6l6.3-.9z", filled = setOf(0))
+    val HeartOn = line("M12 20s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.2a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z", filled = setOf(0))
+    val Search = line("M11 4.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13", "M16 16l4 4")
+    val Camera = line("M4.5 8h3l1.5-2.5h6L16.5 8h3a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8z", "M12 10a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4")
+    val Photo = line("M5.5 5h13a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5z", "M4.5 16.5l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5", "M15.5 8.5h.01")
     /** Capital (a reading): the web's task icon "money", a coin with a dollar. */
     val Money = line(
         "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17",

@@ -66,6 +66,7 @@ import com.xtnl.app.BuildConfig
 import com.xtnl.app.core.AuditAlarm
 import com.xtnl.app.core.HealthLine
 import com.xtnl.app.core.MallLine
+import com.xtnl.app.core.PlaceLine
 import com.xtnl.app.core.ServerAddress
 import com.xtnl.app.core.StatusLine
 import com.xtnl.app.data.MotionChoice
@@ -88,7 +89,7 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 
 @Composable
-fun MoreScreen(graph: AppGraph, onSettings: () -> Unit, onFullApp: () -> Unit, onStatus: () -> Unit, onMall: () -> Unit) {
+fun MoreScreen(graph: AppGraph, onPlaces: () -> Unit, onSettings: () -> Unit, onFullApp: () -> Unit, onStatus: () -> Unit, onMall: () -> Unit) {
     val c = X.c
     val prefs by graph.settings.state.collectAsStateWithLifecycle()
     val top = WindowInsets.safeDrawing.only(WindowInsetsSides.Top).asPaddingValues().calculateTopPadding()
@@ -97,6 +98,7 @@ fun MoreScreen(graph: AppGraph, onSettings: () -> Unit, onFullApp: () -> Unit, o
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text("More", style = MaterialTheme.typography.headlineMedium, color = c.ink0, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+        MoreRow(Glyphs.Pin, PlaceLine.TITLE, PlaceLine.MORE_SUB, onPlaces)
         MoreRow(Glyphs.Status, StatusLine.TITLE, StatusLine.MORE_SUB, onStatus)
         // Blueprint P18: the rewards the user prices in credits (bought later, P19; edited and archived on the web).
         MoreRow(Glyphs.Mall, MallLine.TITLE, MallLine.MORE_SUB, onMall)

@@ -79,13 +79,22 @@ class WidgetManifestTest {
         assertTrue(ids.indexOf("check_in") < 2)
     }
 
-    /** Health phase 2 adds no permission: the manifest asks for exactly what it asked before (Health Connect's widening is a later phase). */
+    /** Places: the camera app is handed one file at a time, in the cache's camera folder, and nothing else. */
+    @Test fun theCameraWritesOnlyItsOwnFile() {
+        val p = manifest.elements("provider").single { it.attr("name") == "androidx.core.content.FileProvider" }
+        assertEquals(listOf("false", "true", "\${applicationId}.photos"), listOf(p.attr("exported"), p.attr("grantUriPermissions"), p.attr("authorities")))
+        val paths = parse("res/xml/photo_paths.xml").documentElement.getElementsByTagName("*").let { n -> (0 until n.length).map { n.item(it) as Element } }
+        assertEquals(listOf("cache-path:camera/"), paths.map { it.tagName + ":" + it.getAttribute("path") })
+    }
+
+    /** The manifest asks for exactly these. Places added the location, asked for only at "Use my location"; the camera and the photos need none. */
     @Test fun noNewPermission() {
         val declared = manifest.elements("uses-permission").map { it.attr("name") }.toSet()
         assertEquals(
             setOf(
                 "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.VIBRATE",
                 "android.permission.POST_NOTIFICATIONS", "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.SCHEDULE_EXACT_ALARM",
+                "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION",
                 "android.permission.health.READ_EXERCISE", "android.permission.health.READ_DISTANCE", "android.permission.health.READ_ELEVATION_GAINED",
                 "android.permission.health.READ_WEIGHT", "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
             ),
@@ -99,6 +108,7 @@ class WidgetManifestTest {
         for (part in listOf("cloud-backup", "device-transfer")) {
             val excluded = rules.elements(part).single().children("exclude").map { it.getAttribute("domain") + ":" + it.getAttribute("path") }
             assertTrue("$part: $excluded", "file:send-queue.json" in excluded)
+            assertTrue("$part: a check-in not saved yet", "file:places/" in excluded)
         }
     }
 }

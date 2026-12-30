@@ -664,6 +664,94 @@ abstract class ScreensKit {
      * reads the queue again, whose `fatigued` the runner says under its bar; that run ended before an answer, the Review
      * tab's Start panel says it with its note, from /check's review.fatigued.
      */
+    protected fun places(name: String, theme: ThemeChoice = ThemeChoice.NIGHT) {
+        val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
+        graph.settings.setDemo(true)
+        graph.settings.setTheme(theme)
+        graph.settings.setMotion(MotionChoice.STILL)
+        val links = MutableStateFlow<Uri?>(Uri.parse("xtnl://app/places"))
+        rule.runOnUiThread { rule.activity.actionBar?.hide() }
+        rule.setContent { AppRoot(graph, MutableStateFlow(WindowFacts()), links, { links.value = null }, WebHolder(), {}) }
+        settle()
+        fun has(m: SemanticsMatcher) = rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+        fun press(m: SemanticsMatcher) { rule.onAllNodes(m).onFirst().performSemanticsAction(SemanticsActions.OnClick); settle(1_500) }
+        fun field(label: String) = rule.onAllNodes(hasSetTextAction().and(hasContentDescription(label))).onFirst()
+        rule.onAllNodes(hasContentDescription("Bald Rock Lookout", substring = true)).onFirst().assertExists()
+        snap("$name-places-1-list")
+        press(hasText("Scenery"))
+        check(!has(hasContentDescription("Café Lumen", substring = true))) { "the Scenery filter still lists a restaurant" }
+        snap("$name-places-2-scenery")
+        press(hasContentDescription("Bald Rock Lookout", substring = true))
+        rule.onAllNodes(hasContentDescription("View: Excellent, 5 of 5")).onFirst().assertExists()
+        snap("$name-places-3-visit")
+        press(hasContentDescription("Make it a favourite"))
+        rule.onAllNodes(hasContentDescription("Favourite. Tap to take it off")).onFirst().assertExists()
+        press(hasText("Edit"))
+        rule.onAllNodes(hasText("Edit visit")).onFirst().assertExists()
+        field("Comment").performTextReplacement("Cold before the sun. Bring gloves.")
+        settle(400)
+        // Back on a changed edit asks; the changes are saved instead.
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        settle(800)
+        press(hasText("Keep editing"))
+        if (has(hasContentDescription("Bald Rock Lookout", substring = true))) {
+            // The list is beside the form: another place asks too, and nothing is lost.
+            press(hasText("Scenery"))
+            press(hasContentDescription("Café Lumen", substring = true))
+            press(hasText("Keep editing"))
+            press(hasText("Scenery"))
+        }
+        press(hasText("Save changes"))
+        rule.onAllNodes(hasText("Cold before the sun. Bring gloves.")).onFirst().assertExists()
+        press(hasText("Delete"))
+        snap("$name-places-4-delete")
+        press(hasText("Keep it"))
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        press(hasText("Scenery"))
+        press(hasText(com.xtnl.app.core.PlaceLine.CHECK_IN))
+        snap("$name-places-5-form")
+        // Save with no name says so and goes nowhere.
+        press(hasText("Save check-in"))
+        rule.onAllNodes(hasText(com.xtnl.app.core.PlaceLine.NAME_NEEDED)).onFirst().assertExists()
+        // A known place brings its kind; its stars, a tag still in its line, then Back: all of it is there next time.
+        field("Place").performTextReplacement("bald rock")
+        settle(400)
+        press(hasText("Bald Rock Lookout").and(androidx.compose.ui.test.hasClickAction()))
+        press(hasContentDescription("View: 5 of 5, Excellent"))
+        press(hasContentDescription("Getting there: 2 of 5, Fair"))
+        field("Add a tag").performTextReplacement("windy")
+        settle(400)
+        snap("$name-places-6-filled")
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        press(hasText(com.xtnl.app.core.PlaceLine.CHECK_IN))
+        rule.onAllNodes(hasText(com.xtnl.app.core.PlaceLine.DRAFT_BACK)).onFirst().assertExists()
+        rule.onAllNodes(hasText("Save check-in")).onFirst().performScrollTo()
+        settle(400)
+        snap("$name-places-7-back-again")
+        // A photo of an earlier visit waits on the phone: the list and the visit say so, and Back keeps it.
+        val app = ApplicationProvider.getApplicationContext<XtnlApp>()
+        val waiting = com.xtnl.app.data.PlaceDraft(clientId = "w", id = "pv-2", placeName = "Bald Rock Lookout", visitedLocal = "2026-10-17T06:10", savedId = "pv-2", base = 3, photos = listOf(com.xtnl.app.data.DraftPhoto("w1", ord = 3)))
+        java.io.File(app.filesDir, "places").apply { mkdirs() }.resolve("sent-" + Integer.toHexString(graph.source.hashCode()) + "-pv-2.json")
+            .writeText("{\"draft\":" + com.xtnl.app.data.Net.json.encodeToString(com.xtnl.app.data.PlaceDraft.serializer(), waiting) + "}")
+        press(hasText("Save check-in"))
+        rule.onAllNodes(hasText("#windy")).onFirst().assertExists()
+        rule.onAllNodes(hasContentDescription("Getting there: Fair, 2 of 5")).onFirst().assertExists()
+        rule.onAllNodes(hasText("Other visits")).onFirst().assertExists()
+        snap("$name-places-8-saved")
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        rule.onAllNodes(hasContentDescription("2 visits", substring = true)).onFirst().assertExists()
+        snap("$name-places-9-list")
+        press(hasText("Send it"))
+        rule.onAllNodes(hasText("Send it again")).onFirst().assertExists()
+        snap("$name-places-10-waiting")
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        rule.onAllNodes(hasText(com.xtnl.app.core.PlaceLine.waiting(1), substring = true)).onFirst().assertExists()
+    }
+
     protected fun fatigue(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
@@ -1288,6 +1376,54 @@ class ScreensMoreTest : ScreensKit() {
     /** P18: More › Mall in the main display's two panes (the wallet and the rewards; the Add form and the note). */
     @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
     fun mallMain() = mall("main")
+
+    /** More › Places: the list and its filters, a visit, an edit, a check-in left and come back to, on each display. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun placesFront() = places("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun placesMain() = places("main")
+
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun placesDay() = places("day", ThemeChoice.VELLUM)
+
+    /** More › Places, folded and unfolded mid-form: what is typed, what is open over it and how far it is scrolled stay. */
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun placesFolds() {
+        val app = ApplicationProvider.getApplicationContext<XtnlApp>()
+        app.graph.settings.setDemo(true)
+        val open = androidx.compose.runtime.mutableStateOf(false)
+        val vm = com.xtnl.app.ui.places.PlacesViewModel(app.graph, app, androidx.lifecycle.SavedStateHandle())
+        rule.runOnUiThread { rule.activity.actionBar?.hide() }
+        rule.setContent {
+            XtnlTheme(resolveColors(ThemeChoice.NIGHT)) {
+                CompositionLocalProvider(
+                    LocalWindowLayout provides WindowLayout(if (open.value) com.xtnl.app.core.Layouts.of(704f, 932f, null) else com.xtnl.app.core.Layouts.of(475f, 751f, null), null),
+                    com.xtnl.app.ui.motion.LocalMotion provides com.xtnl.app.ui.motion.MotionLevel.STILL,
+                ) { com.xtnl.app.ui.places.PlacesScreen(vm, onBack = {}) }
+            }
+        }
+        settle()
+        fun has(m: SemanticsMatcher) = rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+        fun fold(to: Boolean) { rule.runOnUiThread { open.value = to }; settle(1_000) }
+        rule.runOnUiThread { vm.checkIn() }
+        settle(600)
+        rule.onAllNodes(hasSetTextAction().and(hasContentDescription("Comment"))).onFirst().performTextReplacement("Windy")
+        rule.onAllNodes(hasText("Use my location")).onFirst().performScrollTo()
+        rule.onAllNodes(hasContentDescription("Time: ", substring = true)).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        settle(600)
+        check(has(hasText("Set"))) { "the time picker didn't open" }
+        fold(true)
+        check(has(hasText("Set"))) { "unfolding closed the time picker" }
+        rule.onAllNodes(hasText("Cancel")).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        settle(600)
+        rule.onAllNodes(hasText("Windy")).onFirst().assertExists()
+        fold(false)
+        rule.onAllNodes(hasText("Use my location")).onFirst().assertIsDisplayed()
+        rule.onAllNodes(hasText("Windy")).onFirst().assertExists()
+        rule.runOnUiThread { vm.leaveForm() }
+        settle(600)
+    }
 
     /** P27: Settings › Health Connect on the front display (off, then the rationale the toggle shows before asking). */
     @Test @Config(qualifiers = "w475dp-h751dp-420dpi")

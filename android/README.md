@@ -67,7 +67,15 @@ the main one:
   ("A lower combo ceiling for now. Answers still pay, and it lifts by itself.",
   from `/check`); no line while it is off or none is in effect.
 
-**More** holds **Attributes** (the web's /you Status card, titled Attributes: the five attributes,
+**More** opens with **Places** (restaurants and views you have been to: up to four
+photos, stars, tags and a few words, by your own kinds, favourites and tags; a
+record that pays no XP; also at `xtnl://app/places`). A check-in needs only a
+name; a place you have been to fills in its kind, tags and address. Photos come
+from the system's picker or camera (no permission), are resized on the phone and
+lose where they were taken; "Use my location" asks Android first, reads once and
+uses no Google Play services. A check-in not saved yet stays on the phone, never
+in a backup, and is there next time; a save that got no answer keeps its key, so
+sending it again never makes a second visit. Then **Attributes** (the web's /you Status card, titled Attributes: the five attributes,
 Vitality, Intellect, Craft, Duty and Care, each its Body, Knowledge or track
 row's own level, pips, meter and line, each with its avatar targets under it
 ("Weight 82.4 → 75 kg · 38% of the way · on pace", set on the web) and its
@@ -91,7 +99,7 @@ panes on the main one, also at `xtnl://app/mall`). Then Settings and
 WebView, for everything else.
 
 The app talks to the server's mobile API, `<server>/api/mobile/v1` (see
-`docs/mobile-api.md`). Package `com.xtnl.app`, version 3.0 (versionCode 34), so
+`docs/mobile-api.md`). Package `com.xtnl.app`, version 3.1 (versionCode 35), so
 it installs over the v1 WebView shell in place.
 
 On **Check**, a long press on any open task opens its **minutes sheet** (blueprint
@@ -340,6 +348,10 @@ is set in `gradle.properties` and is `https://xtnl-knowledge-xpis.vercel.app`.
   once, an undo inside its ten minutes only, once, a lost purchase's clientId
   kept only until a read lists that purchase (a new Buy is then a new one),
   and an undone purchase's price struck through, never shown as "+";
+- Places (`PlaceLineTest`, `DemoPlacesTest`): how visits group, search and
+  filter, what a known place fills in, tags, the save's body, when a resend is
+  the same visit, where each photo goes, and Back from More › Places; on
+  screen, a visit, an edit, and a check-in left and come back to;
 - the minutes sheet and proof of work (P7, P23): the web drawer's chips and
   clamp (an estimate of 30 reported as 90 counts 60), what a tap does (a chore
   ticks in one tap; a proof row ticks with its timer once it has run, else

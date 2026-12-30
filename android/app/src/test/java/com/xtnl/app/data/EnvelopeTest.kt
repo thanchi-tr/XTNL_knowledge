@@ -310,6 +310,24 @@ class EnvelopeTest {
         assertEquals(listOf(Choice("BOOK", "Book"), Choice("PROPOSAL", "Proposal")), collectionChoices(meta))
     }
 
+    /** GET /places, /places/visit and POST /places/save as the doc lists them. */
+    @Test fun thePlacesShapesDecode() {
+        val visit = """{"id":"v1","placeName":"Echo Point","placeKey":"echo point","address":null,"location":{"lat":-33.7,"lng":150.3,"accuracyM":12},"visitedAt":"2026-12-30T20:10:00.000Z",
+            "visitedLocal":"2026-12-31T07:10","day":"2026-12-31","kind":"scenery","ratings":{"service":null,"food":null,"premises":null,"parking":null,"view":5,"calm":4,"access":null,"worth":null},
+            "overall":4.5,"tags":["sunrise"],"favourite":true,"summary":"Go early","photoCount":1,"thumb":{"id":"t1","width":480,"height":360}}"""
+        val list = (HttpApi.parse(200, """{"ok":true,"data":{"today":"2026-12-31","nowLocal":"2026-12-31T09:00","visits":[$visit]}}""", PlacesData.serializer()) as Outcome.Ok).value
+        val v = list.visits.single()
+        assertEquals(mapOf("view" to 5, "calm" to 4), v.ratings.filterValues { it != null })
+        assertEquals(PlaceSpot(-33.7, 150.3, 12), v.location)
+        assertEquals(PlaceImage("t1", 480, 360), v.thumb)
+        val page = (HttpApi.parse(200, """{"ok":true,"data":{"visit":$visit,"photos":[{"ord":0,"full":{"id":"f1","width":1600,"height":1200},"thumb":null}]}}""", PlaceVisitPage.serializer()) as Outcome.Ok).value
+        assertEquals(PlacePhoto(0, PlaceImage("f1", 1600, 1200)), page.photos.single())
+        assertEquals(PlaceSaved("v1", true, 2), (HttpApi.parse(200, """{"ok":true,"data":{"id":"v1","replay":true,"photoCount":2}}""", PlaceSaved.serializer()) as Outcome.Ok).value)
+        // The form as it is kept on the phone comes back the same.
+        val d = PlaceDraft(clientId = "k", visitedLocal = "2026-12-31T09:00", ratings = mapOf("view" to 5), kindSet = true, photos = listOf(DraftPhoto("p", ord = 1)))
+        assertEquals(d, Net.json.decodeFromString(PlaceDraft.serializer(), Net.json.encodeToString(PlaceDraft.serializer(), d)))
+    }
+
     /** P18: GET /mall as the doc lists it; credits null while they are off, no good day while the hints calibrate. */
     @Test fun theMallShapeDecodes() {
         val off = (HttpApi.parse(200, """{"ok":true,"data":{"now":"2026-10-24T00:12:00.000Z","day":"2026-10-24","credits":null,

@@ -39,6 +39,15 @@ class NavTest {
         assertFalse(nav.back())
     }
 
+    /** More › Places: Back goes to More's list, then to the opening screen. */
+    @Test fun backFromPlacesGoesToMore() {
+        val nav = Nav(Tab.MORE, MoreRoute.PLACES)
+        assertTrue(nav.back())
+        assertTrue(nav.tab == Tab.MORE && nav.more == MoreRoute.ROOT)
+        assertTrue(nav.back())
+        assertTrue(nav.tab == Tab.NOW)
+    }
+
     /** Health phase 2: the check-in sheet's tick (the tile, the widget, the shortcut, Check's row) is acted on once. */
     @Test fun aCheckinTickIsTakenOnce() {
         val nav = Nav()

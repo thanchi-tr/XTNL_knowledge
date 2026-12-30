@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Places: the camera writes its photo here (ui/places/PhotoPrep.kt); it is resized, kept with the form, then deleted. -->
+<paths>
+    <cache-path name="camera" path="camera/" />
+</paths>

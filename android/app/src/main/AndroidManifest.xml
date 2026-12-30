@@ -22,6 +22,13 @@
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
+    <!-- Places: where a visit was, read once and only when "Use my location" is tapped (Android asks first; the user may
+         give an approximate one). Photos need no permission: the system's own picker and camera hand over what is chosen. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
     <!-- Tap-to-call and text open the dialer / messages app (no call permission needed). -->
     <queries>
         <!-- Health Connect's app on Android 13 and below (from 14 it is part of the system). -->
@@ -51,6 +58,17 @@
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.Xtnl.Starting">
+
+        <!-- Places: the one file the camera app may write a photo into (res/xml/photo_paths.xml), only while it takes it. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.photos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/photo_paths" />
+        </provider>
 
         <!-- One activity holds the whole app. It handles every size change itself
              (Fold open/close, rotation, a hardware keyboard), so the screens, what

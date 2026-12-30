@@ -18,8 +18,10 @@ import kotlinx.serialization.json.putJsonObject
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
@@ -55,6 +57,7 @@ object Net {
     }
 
     val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
+    val JPEG_TYPE = "image/jpeg".toMediaType()
 }
 
 /**
@@ -69,7 +72,9 @@ class HttpApi(
     private fun url(path: String) = server().trimEnd('/') + "/api/mobile/v1" + path
 
     /** A finished exchange: the status and body, or the IOException that stopped it. */
-    private class Raw(val status: Int, val text: String?, val failure: IOException?)
+    private class Raw(val status: Int, val bytes: ByteArray?, val failure: IOException?, val image: Boolean = false) {
+        val text: String? get() = bytes?.toString(Charsets.UTF_8)
+    }
 
     private suspend fun execute(client: OkHttpClient, request: Request): Raw = suspendCancellableCoroutine { cont ->
         val call = client.newCall(request)
@@ -82,7 +87,7 @@ class HttpApi(
             override fun onResponse(call: Call, response: Response) {
                 val raw = response.use { r ->
                     try {
-                        Raw(r.code, r.body?.string().orEmpty(), null)
+                        Raw(r.code, r.body?.bytes() ?: ByteArray(0), null, image = r.body?.contentType()?.type == "image")
                     } catch (e: IOException) {
                         Raw(r.code, null, e)
                     }
@@ -92,28 +97,35 @@ class HttpApi(
         })
     }
 
-    private fun request(path: String, body: JsonObject?): Request {
+    private fun request(path: String, body: JsonObject?): Request =
+        requestOf(path, body?.let { Net.json.encodeToString(JsonObject.serializer(), it).toRequestBody(Net.JSON_TYPE) })
+
+    private fun requestOf(path: String, body: RequestBody?): Request {
         val b = Request.Builder()
             .url(url(path))
             .header("Accept", "application/json")
             .header("User-Agent", "XTNLAndroid/${BuildConfig.VERSION_NAME}")
         token()?.takeIf { it.isNotBlank() }?.let { b.header("Authorization", "Bearer $it") }
-        if (body != null) b.post(Net.json.encodeToString(JsonObject.serializer(), body).toRequestBody(Net.JSON_TYPE)) else b.get()
+        if (body != null) b.post(body) else b.get()
         return b.build()
     }
 
-    private suspend fun <T> call(path: String, body: JsonObject?, ser: KSerializer<T>, slow: Boolean = false): Outcome<T> {
+    private suspend fun <T> call(path: String, body: JsonObject?, ser: KSerializer<T>, slow: Boolean = false): Outcome<T> =
+        exchange(slow, { request(path, body) }) { raw, text -> parse(raw.status, text, ser) }
+
+    private suspend fun <T> exchange(slow: Boolean, build: () -> Request, read: (Raw, String) -> Outcome<T>): Outcome<T> {
         // The request is built off the main thread too: its token may first have to be opened by the Keystore.
         val raw = withContext(Dispatchers.IO) {
             val req = try {
-                request(path, body)
+                build()
             } catch (e: IllegalArgumentException) {
                 return@withContext null
             }
             execute(if (slow) Net.slowClient else Net.client, req)
         } ?: return Outcome.Err("The server address isn't valid. Check it in Settings.", code = "bad")
+        if (raw.image && raw.bytes != null) return read(raw, "")
         val text = raw.text ?: return Outcome.Err(offlineLine(raw.failure), offline = true)
-        return parse(raw.status, text, ser)
+        return read(raw, text)
     }
 
     private fun offlineLine(e: IOException?): String {
@@ -283,6 +295,46 @@ class HttpApi(
     // Health phase 2: a set of the open lift, the figures in kilograms; never `ord` (the server takes the next place).
     override suspend fun liftSet(body: LiftSetBody, clientId: String) =
         call("/lift/set", liftSetJson(body, clientId), LiftSetResult.serializer())
+
+    override suspend fun places() = call("/places", null, PlacesData.serializer())
+
+    override suspend fun placeVisit(id: String) = call("/places/visit?id=$id", null, PlaceVisitPage.serializer())
+
+    override suspend fun placeSave(body: JsonObject, clientId: String) =
+        call("/places/save", JsonObject(body + ("clientId" to JsonPrimitive(clientId))), PlaceSaved.serializer())
+
+    override suspend fun placeFavourite(id: String, on: Boolean, clientId: String) =
+        call("/places/favourite", buildJsonObject { put("id", id); put("on", on); put("clientId", clientId) }, PlaceFavourite.serializer())
+
+    override suspend fun placeDelete(id: String, clientId: String) =
+        call("/places/delete", buildJsonObject { put("id", id); put("clientId", clientId) }, PlaceDeleted.serializer())
+
+    // The one body that isn't JSON, given the time a photo needs on a slow connection.
+    override suspend fun placePhoto(visitId: String, ord: Int, full: ByteArray, thumb: ByteArray): Outcome<PlacePhotoSaved> = exchange(
+        slow = true,
+        build = {
+            requestOf(
+                "/places/photo",
+                MultipartBody.Builder().setType(MultipartBody.FORM)
+                    .addFormDataPart("visitId", visitId)
+                    .addFormDataPart("ord", ord.toString())
+                    .addFormDataPart("full", "full.jpg", full.toRequestBody(Net.JPEG_TYPE))
+                    .addFormDataPart("thumb", "thumb.jpg", thumb.toRequestBody(Net.JPEG_TYPE))
+                    .build(),
+            )
+        },
+        read = { raw, text -> parse(raw.status, text, PlacePhotoSaved.serializer()) },
+    )
+
+    // The one answer that isn't JSON; a refusal is, and is read as every other.
+    override suspend fun placeImage(id: String): Outcome<ByteArray> = exchange(false, { request("/places/image?id=$id", null) }) { raw, text ->
+        val bytes = raw.bytes
+        if (raw.image && raw.status in 200..299 && bytes != null) Outcome.Ok(bytes)
+        else when (val r = parse(raw.status, text, JsonObject.serializer())) {
+            is Outcome.Err -> r
+            is Outcome.Ok -> Outcome.Err("The server sent something unexpected (${raw.status}).", status = raw.status)
+        }
+    }
 }
 
 /** POST /checkin's body: the fields the route takes, a skipped stress or an unmeasured time left out (never sent as null). */
