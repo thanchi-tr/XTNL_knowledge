@@ -4,9 +4,9 @@
  * stored sizes (a photo 1600 × 1200, its thumbnail 480 × 360), so nothing is fetched.
  *
  *   PLACES_FIXTURE_STATES   the ?state= names (each drawn alone; no state draws them all), so the audit measures
- *                           every state at 344: the list (empty, grouped, a group opened, no match, not ready,
- *                           failed), the form (empty, filled, not ready, its photo tiles preparing, refused and not
- *                           sent, the unsent footer, the location refused) and a visit (four photos, two ratings, the
+ *                           every state at 344: the list (empty, grouped, a group opened, no match, a filter on, not
+ *                           ready, failed), the form (empty, filled, scenery, not ready, its photo tiles preparing, refused and not
+ *                           sent, the unsent footer, the location refused) and a visit (four photos, two ratings, scenery, the
  *                           Delete confirm open, not ready, gone)
  *   PLACES_FIXTURE_NOW      the fixtures' instant (Sunday 1 November 2026, 12:30 in Sydney)
  *   PHOTO_STATE_PICKS · UNSENT_PICKS   the form's new-photo tiles for those states (a fixture's only)
@@ -18,9 +18,12 @@ import {
   PHOTO_TOO_BIG,
   emptyPlacesView,
   emptyVisitDetail,
+  kindOf,
   overallOf,
   placeKeyOf,
   type PhotoImage,
+  type PlaceKind,
+  type PlacesFilter,
   type PlacesView,
   type Ratings,
   type VisitDetail,
@@ -34,16 +37,19 @@ export const PLACES_FIXTURE_STATES = [
   "list-grouped",
   "list-group-open",
   "list-no-match",
+  "list-filtered",
   "list-not-ready",
   "list-failed",
   "form-empty",
   "form-filled",
+  "form-scenery",
   "form-not-ready",
   "form-photo-states",
   "form-unsent",
   "form-location-off",
   "visit-four-photos",
   "visit-two-ratings",
+  "visit-scenery",
   "visit-delete-armed",
   "visit-not-ready",
   "visit-gone",
@@ -89,6 +95,9 @@ function visit(o: {
   placeName: string;
   at: string;
   ratings?: Partial<Ratings>;
+  kind?: PlaceKind;
+  tags?: string[];
+  favourite?: boolean;
   summary?: string | null;
   address?: string | null;
   photos?: number;
@@ -105,7 +114,10 @@ function visit(o: {
     location: o.location ?? null,
     visitedAt: at.toISOString(),
     day: dayKeyOf(at),
+    kind: kindOf(o.kind, ratings),
     ratings,
+    tags: o.tags ?? [],
+    favourite: o.favourite ?? false,
     overall: overallOf(ratings),
     summary: o.summary ?? null,
     photoCount: photos,
@@ -121,11 +133,13 @@ export const LUMEN_LATEST = visit({
   ratings: { service: 5, food: 4, premises: 4, parking: null },
   summary: "Flat white was spot on and the window seats get the morning sun.\nBusy after 10, so go early.",
   address: "12 Harbour Lane, Balmain NSW",
+  tags: ["coffee", "window seats", "quiet before 10"],
+  favourite: true,
   photos: 4,
   location: { lat: -33.8588, lng: 151.1801, accuracyM: 12 },
 });
-const LUMEN_2 = visit({ id: "fx-lumen-2", placeName: "cafe lumen", at: "2026-10-20T22:40:00.000Z", ratings: { service: 4, food: 4, premises: 4 }, summary: "Good again. The banana bread is worth it.", photos: 1 });
-const LUMEN_1 = visit({ id: "fx-lumen-1", placeName: "CAFE  Lumen", at: "2026-09-27T23:15:00.000Z", ratings: { service: 3, food: 4, premises: 3, parking: 2 }, summary: "First time. Parking was hard to find." });
+const LUMEN_2 = visit({ id: "fx-lumen-2", placeName: "cafe lumen", at: "2026-10-20T22:40:00.000Z", ratings: { service: 4, food: 4, premises: 4 }, summary: "Good again. The banana bread is worth it.", tags: ["coffee"], favourite: true, photos: 1 });
+const LUMEN_1 = visit({ id: "fx-lumen-1", placeName: "CAFE  Lumen", at: "2026-09-27T23:15:00.000Z", ratings: { service: 3, food: 4, premises: 3, parking: 2 }, summary: "First time. Parking was hard to find.", favourite: true });
 /** Two ratings only (no premises, no parking): the overall is their mean. */
 export const FISH_BAR = visit({
   id: "fx-fish",
@@ -133,6 +147,7 @@ export const FISH_BAR = visit({
   at: "2026-10-29T08:20:00.000Z",
   ratings: { service: 3, food: 5 },
   summary: "Best chips in a while.\nThe queue moves fast.",
+  tags: ["cheap", "by the water"],
   photos: 2,
 });
 const POOL = visit({ id: "fx-pool", placeName: "Northside Pool", at: "2026-10-25T21:00:00.000Z", summary: "Lanes were quiet before 8." });
@@ -145,16 +160,33 @@ const DINER = visit({
   photos: 1,
 });
 
-export const FIXTURE_VISITS: readonly VisitView[] = [LUMEN_LATEST, FISH_BAR, POOL, LUMEN_2, LUMEN_1, DINER];
+/** A lookout, rated as scenery. */
+export const LOOKOUT = visit({
+  id: "fx-lookout",
+  placeName: "Bald Rock Lookout",
+  at: "2026-10-30T19:10:00.000Z",
+  ratings: { view: 5, calm: 4, access: 3, worth: 5 },
+  kind: "scenery",
+  tags: ["sunrise", "dogs welcome", "by the water"],
+  summary: "Be there half an hour before the sun. The last 200 m are steep.",
+  address: "End of Ridge Road",
+  photos: 3,
+});
+
+/** The list narrowed to scenery by the water. */
+export const LIST_FILTER: PlacesFilter = { kind: "scenery", favourites: false, tag: "by the water" };
+
+export const FIXTURE_VISITS: readonly VisitView[] = [LUMEN_LATEST, LOOKOUT, FISH_BAR, POOL, LUMEN_2, LUMEN_1, DINER];
 
 const GROUPED: PlacesView = { ready: true, failed: false, today: PLACES_FIXTURE_TODAY, visits: [...FIXTURE_VISITS] };
 
 /** The list's states. A group opened and no match are the grouped list drawn with a fixture's opening (PlacesList's initiallyOpen, initialQuery). */
-export const LIST_FIXTURES: Readonly<Record<"list-empty" | "list-grouped" | "list-group-open" | "list-no-match" | "list-not-ready" | "list-failed", PlacesView>> = {
+export const LIST_FIXTURES: Readonly<Record<"list-empty" | "list-grouped" | "list-group-open" | "list-no-match" | "list-filtered" | "list-not-ready" | "list-failed", PlacesView>> = {
   "list-empty": { ...emptyPlacesView(PLACES_FIXTURE_TODAY, { ready: true }) },
   "list-grouped": GROUPED,
   "list-group-open": GROUPED,
   "list-no-match": GROUPED,
+  "list-filtered": GROUPED,
   "list-not-ready": emptyPlacesView(PLACES_FIXTURE_TODAY, { ready: false }),
   "list-failed": emptyPlacesView(PLACES_FIXTURE_TODAY, { ready: false, failed: true }),
 };
@@ -165,9 +197,10 @@ export const NO_MATCH_QUERY = "zzz";
 const TWO_RATINGS: VisitDetail = { ready: true, failed: false, today: PLACES_FIXTURE_TODAY, visit: FISH_BAR, photos: fixturePhotos(FISH_BAR.id, 2), others: [] };
 
 /** A visit's states. The Delete confirm open is the two-ratings visit drawn with VisitDetail's initiallyArmed. */
-export const DETAIL_FIXTURES: Readonly<Record<"visit-four-photos" | "visit-two-ratings" | "visit-delete-armed" | "visit-not-ready" | "visit-gone", VisitDetail>> = {
+export const DETAIL_FIXTURES: Readonly<Record<"visit-four-photos" | "visit-two-ratings" | "visit-scenery" | "visit-delete-armed" | "visit-not-ready" | "visit-gone", VisitDetail>> = {
   "visit-four-photos": { ready: true, failed: false, today: PLACES_FIXTURE_TODAY, visit: LUMEN_LATEST, photos: fixturePhotos(LUMEN_LATEST.id, 4), others: [LUMEN_2, LUMEN_1] },
   "visit-two-ratings": TWO_RATINGS,
+  "visit-scenery": { ready: true, failed: false, today: PLACES_FIXTURE_TODAY, visit: LOOKOUT, photos: fixturePhotos(LOOKOUT.id, 3), others: [] },
   "visit-delete-armed": TWO_RATINGS,
   "visit-not-ready": emptyVisitDetail(PLACES_FIXTURE_TODAY, { ready: false }),
   "visit-gone": emptyVisitDetail(PLACES_FIXTURE_TODAY, { ready: true }),

@@ -244,11 +244,22 @@ import {
   handleCheckinUndo,
   handleQuote,
   handleLiftSet,
+  handlePlaces,
+  handlePlacesDelete,
+  handlePlacesFavourite,
+  handlePlacesImage,
+  handlePlacesPhoto,
+  handlePlacesSave,
+  handlePlacesVisit,
   type MobileDeps,
   type MobileLiftDeps,
   type MobileMallDeps,
   type MobileMindDeps,
+  type MobilePlacesDeps,
 } from "../src/lib/mobile-api-server";
+import { PLACE_SAVE_KEYS, PLACE_VISIT_GONE, type MobileVisit } from "../src/lib/places-mobile";
+import { realPlacesDeps } from "../src/lib/places-mobile-cores";
+import { KIND_RATINGS, PLACES_NOT_READY, RATING_KEYS, SAVE_FAILED, VISIT_GONE } from "../src/lib/places";
 
 let passed = 0;
 let failed = 0;
@@ -3667,6 +3678,77 @@ async function healthRoutes() {
     check("…a refusal is the core's; behind the token", isFail(await got(handleQuote(post("/quote", { key: "b:x-1", deed: "keep" }), mindFakes({ markQuote: async () => ({ ok: false, error: "That quote isn't here any more." }) }).deps)), "conflict") && isFail(await got(handleQuote(post("/quote", { key: "b:x-1", deed: "keep" }), mindFakes({ token: () => TOKEN }).deps)), "auth"));
   }
 
+  section("Places on the phone");
+  {
+    const image = { id: "ph_t", width: 480, height: 360 };
+    const visit: MobileVisit = {
+      id: "ck_1", placeName: "Bald Rock", placeKey: "bald rock", address: null, location: { lat: -33.1, lng: 151.2, accuracyM: 12 }, visitedAt: "2026-10-30T19:10:00.000Z", visitedLocal: "2026-10-31T06:10",
+      day: "2026-10-31", kind: "scenery", ratings: Object.fromEntries(RATING_KEYS.map((k) => [k, k === "view" ? 5 : null])), overall: 5, tags: ["sunrise"], favourite: true, summary: "Early.", photoCount: 1, thumb: image,
+    };
+    const placesFakes = (over: Partial<MobilePlacesDeps> = {}) =>
+      spied<MobilePlacesDeps>(
+        {
+          token: () => undefined,
+          userId: () => "u1",
+          now: () => NOW,
+          loadPlaces: async () => ({ ok: true, value: { today: TODAY, nowLocal: "2026-10-21T11:12", visits: [visit] } }),
+          loadVisit: async () => ({ ok: true, value: { visit, photos: [{ ord: 0, full: { id: "ph_f", width: 1600, height: 1200 }, thumb: image }] } }),
+          saveVisit: async (_u, id) => ({ ok: true, value: { id: id ?? "ck_new", replay: false, photoCount: 0 } }),
+          setFavourite: async (_u, _id, on) => ({ ok: true, value: { favourite: on } }),
+          deleteVisit: async () => ({ ok: true, value: { deleted: 1 } }),
+          savePhoto: async () => ({ ok: true, value: { ord: 2 } }),
+          loadImage: async () => new Response(new Uint8Array([1, 2, 3]), { headers: { "content-type": "image/webp", "cache-control": "private, max-age=31536000, immutable" } }),
+        },
+        over
+      );
+    const f = placesFakes();
+    const list = await got(handlePlaces(get("/places"), f.deps));
+    const one = await got(handlePlacesVisit(get("/places/visit?id=ck_1"), f.deps));
+    collectKeys(list.json.data);
+    collectKeys(one.json.data);
+    eq("/places answers the visits, the life day and the clock a new check-in starts at; /places/visit one with its photos", [(data(list).visits as unknown[]).length, data(list).nowLocal, (data(one).photos as unknown[]).length, f.calls.loadVisit[0]], [1, "2026-10-21T11:12", 1, ["u1", "ck_1", NOW]]);
+    check("/places/visit needs an id, and one deleted since is gone", isFail(await got(handlePlacesVisit(get("/places/visit"), f.deps)), "bad") && isFail(await got(handlePlacesVisit(get("/places/visit?id=ck_1"), placesFakes({ loadVisit: async () => ({ ok: false, error: VISIT_GONE }) }).deps)), "gone"));
+    check("a failed read is server (tried again); before the migration it is conflict, in Places' own words", isFail(await got(handlePlaces(get("/places"), placesFakes({ loadPlaces: async () => ({ ok: false, error: "x", code: "unavailable" }) }).deps)), "server") && isFail(await got(handlePlaces(get("/places"), placesFakes({ loadPlaces: async () => ({ ok: false, error: PLACES_NOT_READY }) }).deps)), "conflict"));
+
+    const body = { placeName: "Bald Rock", visitedLocal: "2026-10-21T10:00", kind: "scenery", ratings: { view: 5 }, tags: ["sunrise"], clientId: UUID };
+    const saved = await got(handlePlacesSave(post("/places/save", body), f.deps));
+    collectKeys(saved.json.data);
+    const { clientId: _c, ...rest } = body;
+    void _c;
+    eq("/places/save: a new check-in is the web's save (no id), the fields and the clientId handed on whole", [data(saved).id, f.calls.saveVisit[0]], ["ck_new", ["u1", null, { ...rest, clientId: UUID }, undefined, NOW]]);
+    const edited = await got(handlePlacesSave(post("/places/save", { ...body, id: "ck_1", remove: ["ph_f"], ratings: { view: 4 } }), f.deps));
+    eq("…with an id it is the web's edit, its photos to remove apart; the same clientId with another body still reaches the core (never the replay cache: the row is keyed by it)", [data(edited).id, f.calls.saveVisit[1]?.[1], f.calls.saveVisit[1]?.[3], "id" in (f.calls.saveVisit[1]?.[2] as object)], ["ck_1", "ck_1", ["ph_f"], false]);
+    check("…its clientId is required, and a field it doesn't take is bad", isFail(await got(handlePlacesSave(post("/places/save", { ...rest }), f.deps)), "bad") && isFail(await got(handlePlacesSave(post("/places/save", { ...body, overall: 5 }), f.deps)), "bad") && f.calls.saveVisit.length === 2);
+    const real = await got(handlePlacesSave(post("/places/save", { ...body, ratings: { view: 9 } }), realPlacesDeps));
+    check("…a wrong value is refused by Places' own rules, before anything is written", isFail(real, "conflict"), real.raw);
+
+    const fav = await got(handlePlacesFavourite(post("/places/favourite", { id: "ck_1", on: true, clientId: randomUUID() }), f.deps));
+    const del = await got(handlePlacesDelete(post("/places/delete", { id: "ck_1", clientId: randomUUID() }), f.deps));
+    collectKeys(fav.json.data);
+    collectKeys(del.json.data);
+    eq("/places/favourite and /places/delete are the web's own", [data(fav), data(del), f.calls.setFavourite[0], f.calls.deleteVisit[0]], [{ favourite: true }, { deleted: 1 }, ["u1", "ck_1", true], ["u1", "ck_1"]]);
+    check("…`on` is true or false", isFail(await got(handlePlacesFavourite(post("/places/favourite", { id: "ck_1", on: "yes" }), f.deps)), "bad"));
+
+    const form = () => new Request(`${URL_BASE}/places/photo`, { method: "POST", body: new FormData() });
+    const photo = await got(handlePlacesPhoto(form(), f.deps));
+    eq("/places/photo hands the request on and answers its place", data(photo), { ord: 2 });
+    check("…a photo refused is conflict, a failed save server, a visit deleted gone", isFail(await got(handlePlacesPhoto(form(), placesFakes({ savePhoto: async () => ({ ok: false, error: "That photo is too large." }) }).deps)), "conflict") && isFail(await got(handlePlacesPhoto(form(), placesFakes({ savePhoto: async () => ({ ok: false, error: SAVE_FAILED, code: "unavailable" }) }).deps)), "server") && isFail(await got(handlePlacesPhoto(form(), placesFakes({ savePhoto: async () => ({ ok: false, error: VISIT_GONE }) }).deps)), "gone"));
+
+    const img = await handlePlacesImage(get("/places/image?id=ph_t"), f.deps);
+    check("/places/image is the bytes with the web's own type and cache", img.status === 200 && img.headers.get("content-type") === "image/webp" && /immutable/.test(img.headers.get("cache-control") ?? "") && (await img.arrayBuffer()).byteLength === 3);
+    check("…one that isn't there is gone, a failure server, both JSON", isFail(await got(handlePlacesImage(get("/places/image?id=ph_t"), placesFakes({ loadImage: async () => new Response(null, { status: 404 }) }).deps)), "gone") && isFail(await got(handlePlacesImage(get("/places/image?id=ph_t"), placesFakes({ loadImage: async () => new Response(null, { status: 500 }) }).deps)), "server"));
+
+    const locked = placesFakes({ token: () => TOKEN });
+    const refused = [
+      await got(handlePlaces(get("/places"), locked.deps)), await got(handlePlacesVisit(get("/places/visit?id=ck_1"), locked.deps)), await got(handlePlacesSave(post("/places/save", body), locked.deps)),
+      await got(handlePlacesFavourite(post("/places/favourite", { id: "ck_1", on: true }), locked.deps)), await got(handlePlacesDelete(post("/places/delete", { id: "ck_1" }), locked.deps)),
+      await got(handlePlacesPhoto(form(), locked.deps)), await got(handlePlacesImage(get("/places/image?id=ph_t"), locked.deps)),
+    ];
+    check("all seven are behind the token, a photo's bytes too: nothing is read or written", refused.every((r) => isFail(r, "auth")) && Object.keys(locked.calls).every((k) => ["token", "userId", "now"].includes(k)), Object.keys(locked.calls).join(","));
+    check("the gone line is Places' own", PLACE_VISIT_GONE === VISIT_GONE && GONE_LINES.has(VISIT_GONE));
+    check("the save takes every field the web's does", ["placeName", "address", "location", "visitedLocal", "kind", "ratings", "tags", "summary"].every((k) => (PLACE_SAVE_KEYS as readonly string[]).includes(k)) && Object.keys(KIND_RATINGS).length === 3);
+  }
+
   section("POST /checkin/undo (health phase 2; D8)");
   {
     const { deps, calls } = mindFakes();
@@ -3924,6 +4006,13 @@ const HANDLER_OF: Record<string, string> = {
   "POST /checkin/undo": "handleCheckinUndo",
   "POST /quote": "handleQuote",
   "POST /lift/set": "handleLiftSet",
+  "GET /places": "handlePlaces",
+  "GET /places/visit": "handlePlacesVisit",
+  "POST /places/save": "handlePlacesSave",
+  "POST /places/favourite": "handlePlacesFavourite",
+  "POST /places/delete": "handlePlacesDelete",
+  "POST /places/photo": "handlePlacesPhoto",
+  "GET /places/image": "handlePlacesImage",
 };
 
 /**
@@ -3938,6 +4027,8 @@ const DEPS_OF = (key: string): { name: string; from: string } =>
       ? { name: "realMindDeps", from: "@/lib/mind-mobile-cores" }
       : key.includes(" /lift/")
         ? { name: "realLiftDeps", from: "@/lib/lift-mobile-cores" }
+        : key.includes(" /places")
+          ? { name: "realPlacesDeps", from: "@/lib/places-mobile-cores" }
         : { name: "realMobileDeps", from: "@/lib/mobile-api-cores" };
 
 function wiring() {
@@ -4099,7 +4190,7 @@ function wiring() {
   eq("every dep the handlers use is bound in mobile-api-cores, and nothing else", bound, depNames);
 
   section("the pure modules stay pure");
-  for (const f of ["src/lib/mobile-api.ts", "src/lib/mobile-api-server.ts", "src/lib/mind-mobile.ts"]) {
+  for (const f of ["src/lib/mobile-api.ts", "src/lib/mobile-api-server.ts", "src/lib/mind-mobile.ts", "src/lib/places-mobile.ts"]) {
     const src = read(f);
     const valueImports = [...src.matchAll(/^import (?!type )[^;]*? from "([^"]+)";/gm)].map((m) => m[1]);
     const bad = valueImports.filter((m) => /prisma|\/actions\/|mobile-api-cores|^next\/|gemini|scheduled-tasks-server|\.\/tasks$|review-data|^@\//.test(m));
@@ -4119,13 +4210,13 @@ function wiring() {
   })();
   const leaks = clients.filter((p) => /MOBILE_API_TOKEN|mobile-api/.test(readFileSync(join(ROOT, p), "utf8")));
   check("no client module reads the token or imports the mobile API", leaks.length === 0 && clients.length > 10, leaks.join(", "));
-  const tokenReaders = ["src/lib/mobile-api.ts", "src/lib/mobile-api-server.ts", "src/lib/mind-mobile.ts", "src/lib/mobile-api-cores.ts", "src/lib/mall-mobile-cores.ts", "src/lib/mind-mobile-cores.ts", "src/lib/lift-mobile-cores.ts"].filter((f) => /process\.env/.test(code(f)));
+  const tokenReaders = ["src/lib/mobile-api.ts", "src/lib/mobile-api-server.ts", "src/lib/mind-mobile.ts", "src/lib/mobile-api-cores.ts", "src/lib/mall-mobile-cores.ts", "src/lib/mind-mobile-cores.ts", "src/lib/lift-mobile-cores.ts", "src/lib/places-mobile.ts", "src/lib/places-mobile-cores.ts"].filter((f) => /process\.env/.test(code(f)));
   // Re-pinned for P18: the Mall's own cores read the token too (the same env name). Re-pinned for health phase 2: so do
   // the check-in's and the set's.
   eq(
     "only the cores (mobile-api-cores, and the Mall's, the check-in's and the set's own) read process.env",
     tokenReaders,
-    ["src/lib/mobile-api-cores.ts", "src/lib/mall-mobile-cores.ts", "src/lib/mind-mobile-cores.ts", "src/lib/lift-mobile-cores.ts"]
+    ["src/lib/mobile-api-cores.ts", "src/lib/mall-mobile-cores.ts", "src/lib/mind-mobile-cores.ts", "src/lib/lift-mobile-cores.ts", "src/lib/places-mobile-cores.ts"]
   );
 
   section("the web formulas the app mirrors");
@@ -4333,6 +4424,8 @@ function wiring() {
     "the check-in's and the set's route files never import mobile-api-cores (no paying core reaches them)",
     ["src/app/api/mobile/v1/checkin/route.ts", "src/app/api/mobile/v1/checkin/undo/route.ts", "src/app/api/mobile/v1/quote/route.ts", "src/app/api/mobile/v1/lift/set/route.ts"].every((f) => !/mobile-api-cores|realMobileDeps/.test(code(f)))
   );
+  const placesCores = code("src/lib/places-mobile-cores.ts");
+  eq("Places' cores import values from the user, Places and the token's name only; every dep is bound; the seven route files alone import them; the shapes import nothing", [valueImportsOf(placesCores), keysOfDeps(placesCores, "realPlacesDeps"), importersOf("places-mobile-cores"), /^import/m.test(code("src/lib/places-mobile.ts"))], [["./mobile-api", "./places", "./places-server", "./user"], depsIn("MobilePlacesDeps"), ["delete", "favourite", "image", "photo", "save", "visit"].map((d) => `src/app/api/mobile/v1/places/${d}/route.ts`).concat("src/app/api/mobile/v1/places/route.ts").sort(), false]);
   const mindMobile = code("src/lib/mind-mobile.ts");
   eq("mind-mobile.ts (the body's shape) imports Mind's and the quotes' rules and the life day only: pure, no economy, no server module", valueImportsOf(mindMobile), ["./life-day", "./mind", "./quotes"]);
   const apiServerSrc = code("src/lib/mobile-api-server.ts");
@@ -4666,7 +4759,7 @@ function docs() {
   check("the base path and the token's env name", doc.includes(`<server>${MOBILE_API_BASE}`) && doc.includes("MOBILE_API_TOKEN") && doc.includes("Cache-Control: no-store"));
   const undocumented = [...replyKeys].filter((k) => !doc.includes(`"${k}"`) && !doc.includes(`\`${k}\``)).sort();
   check("every key a reply carries is in the doc", undocumented.length === 0 && replyKeys.size > 40, undocumented.join(", "));
-  check("the request fields are in the doc", ["templateId", "instanceId", "ideaId", "answer", "combo", "sessionMisses", "text", "section", "clientId", "options", "listItems", "orderItems", "tolerance", "caseSensitive", "variants", "collection", "draftId", "minutes", "sessionId", "proof", "qty"].every((k) => doc.includes(`"${k}"`) || doc.includes(`\`${k}\``)));
+  check("the request fields are in the doc", ["templateId", "instanceId", "ideaId", "answer", "combo", "sessionMisses", "text", "section", "clientId", ...PLACE_SAVE_KEYS, "options", "listItems", "orderItems", "tolerance", "caseSensitive", "variants", "collection", "draftId", "minutes", "sessionId", "proof", "qty"].every((k) => doc.includes(`"${k}"`) || doc.includes(`\`${k}\``)));
   check("the retry rule says at most 3 misses (SESSION_RETURNS_MAX)", SESSION_RETURNS_MAX === 3 && /are at most 3/.test(doc));
   check(
     "the one Rest Token bank (P21; D19) is in the doc: streak.restTokens (null while not live), the momentum freezes under one name, at most one a day, a must missed excused once Duty is live, rest days spend none, and freezes the same number",

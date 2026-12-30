@@ -2,12 +2,12 @@
 
 import { refresh } from "next/cache";
 import { getCurrentUserId } from "@/lib/user";
-import { cleanPhotoIds, isVisitId, type PlaceLocation, type RatingKey } from "@/lib/places";
-import { deleteVisitCore, placesErrorTag, saveVisitCore, updateVisitCore, type PlacesResult, type SavedVisit } from "@/lib/places-server";
+import { RATING_KEYS, cleanPhotoIds, isVisitId, type PlaceKind, type PlaceLocation, type RatingKey } from "@/lib/places";
+import { deleteVisitCore, placesErrorTag, saveVisitCore, setFavouriteCore, updateVisitCore, type PlacesResult, type SavedVisit } from "@/lib/places-server";
 
 /**
- * Places' actions: save a check-in, edit one (its fields, and which stored photos it removes), and delete one with its
- * photos. The photos themselves go to POST /places/photo (a route handler: one photo a request, under its own cap, so
+ * Places' actions: save a check-in, edit one (its fields, and which stored photos it removes), make its place a
+ * favourite, and delete one with its photos. The photos themselves go to POST /places/photo (a route handler: one photo a request, under its own cap, so
  * no Server Action's body limit is raised). A record, never a reward: none of these pays anything, ticks a streak,
  * keeps a quest or returns a moment, whatever the ratings.
  *
@@ -32,6 +32,9 @@ export interface SaveVisitInput {
   visitedLocal: string;
   /** 1..5 each, or null / 0 / omitted for Not rated. */
   ratings?: Partial<Record<RatingKey, number | null>>;
+  /** Omitted (the box behind +): read from the ratings. */
+  kind?: PlaceKind | null;
+  tags?: string[];
   summary?: string | null;
   /** A UUID the form makes once per check-in and sends on every retry. */
   clientId: string;
@@ -51,12 +54,12 @@ async function run<T>(label: string, opts: PlacesActionOptions | undefined, fn: 
 /**
  * The input copied by name: nothing else the browser sent reaches the core. The ratings are copied key by key only
  * when they are a plain object; anything else (an array, a string, a number) goes through as it came, so the core's
- * cleanRatings refuses it (RATING_BAD) rather than reading it as four Not rated.
+ * cleanRatings refuses it (RATING_BAD) rather than reading it as Not rated.
  */
 function copyOf(input: SaveVisitInput) {
   const raw = input.ratings as unknown;
   const r = raw as Record<string, unknown>;
-  const ratings = raw && typeof raw === "object" && !Array.isArray(raw) ? { service: r.service, food: r.food, premises: r.premises, parking: r.parking } : raw;
+  const ratings = raw && typeof raw === "object" && !Array.isArray(raw) ? Object.fromEntries(RATING_KEYS.map((k) => [k, r[k]])) : raw;
   const loc = input.location && typeof input.location === "object" ? { lat: input.location.lat, lng: input.location.lng, accuracyM: input.location.accuracyM } : input.location;
   return {
     placeName: input.placeName,
@@ -64,6 +67,8 @@ function copyOf(input: SaveVisitInput) {
     location: loc,
     visitedLocal: input.visitedLocal,
     ratings,
+    kind: input.kind,
+    tags: input.tags,
     summary: input.summary,
     clientId: input.clientId,
   };
@@ -87,6 +92,11 @@ export async function updateVisit(id: string, input: SaveVisitInput, remove: str
     if (!input || typeof input !== "object") return { ok: false, error: "Nothing to save." };
     return updateVisitCore(userId, id, copyOf(input), cleanPhotoIds(remove), new Date());
   });
+}
+
+/** Makes a visit's place a favourite, or not (every visit to it at once). */
+export async function setFavourite(id: string, on: boolean, opts?: PlacesActionOptions): Promise<PlacesResult<{ favourite: boolean }>> {
+  return run("setFavourite", opts, async (userId) => setFavouriteCore(userId, id, on));
 }
 
 /** Deletes one visit and its photos. It can't be undone (the page asks first). One already gone answers deleted: 0. */

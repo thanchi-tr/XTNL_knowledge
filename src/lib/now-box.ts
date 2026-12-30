@@ -18,6 +18,7 @@ import { SPLIT_MAX_CARDS, SPLIT_MAX_CHARS, missingOf, savedState, splitIdea } fr
 import { contentOfAddState } from "./idea-edit";
 import type { AddContentState } from "./idea-handoff";
 import type { IdeaContent } from "./idea-payload";
+import { KIND_RATINGS, RATING_LABELS, type RatingKey, type Ratings } from "./places";
 import { cleanSessionInput, sessionRefusalLineOf, sessionRefusalOf, type RawSessionInput } from "./exercise";
 import { SET_LIMITS, libraryNameClash, normNameOf, type LoadKind } from "./training-library";
 
@@ -90,7 +91,7 @@ export type Reading = Base &
     | { kind: "lift"; lift: Lift | null; tick: TickRow | null }
     | { kind: "walk"; session: RawSessionInput; tick: TickRow | null }
     /** `ago`: days back, 0 for today. */
-    | { kind: "place"; name: string; day: DayKey; ago: number; ratings: Partial<Record<"service" | "food" | "premises" | "parking", number>> }
+    | { kind: "place"; name: string; day: DayKey; ago: number; ratings: Partial<Ratings> }
     | { kind: "tick"; row: TickRow | null; minutes: number | null }
     /** `rest`: what one save can't take, kept in the box after it. */
     | { kind: "task"; /** `asNew`: a new task, whatever row the server would find for its words. */ lines: { text: string; reverted: CaptureSpan[]; asNew?: true }[]; parsed: ParsedCapture[]; rest: string }
@@ -153,6 +154,24 @@ const AT = /^(?:at|went to|ate at)\s+(?=[\p{L}\d])/iu;
 const RATED = /\b(food|service|premises|parking)\s*:?\s*([1-5])(?:\s*\/\s*5\b)?(?![\d/]|[.,]\d)/gi;
 /** A rating RATED can't take: "food 4.5", "food 8/10". */
 const RATED_ELSE = /\b(?:food|service|premises|parking)\s*:?\s*\d/i;
+/**
+ * A view's ratings, by the names the form gives them. Only as the last thing on the line: "view" and "access" are in the
+ * names of places ("Harbour View 2") and in plain talk ("went to view 3 houses").
+ */
+const SCENE_WORD = "getting there|worth the trip|view|calm|access|worth";
+const SCENE_END = new RegExp(`(?:(?:^|[\\s,;]+)(?:and\\s+)?(?:${SCENE_WORD})\\s*:?\\s*[1-5](?:\\s*/\\s*5)?)+\\s*(?:today)?[.!]*$`, "i");
+const SCENE = new RegExp(`(${SCENE_WORD})\\s*:?\\s*([1-5])`, "gi");
+/** One it can't take there: "view 4.5", "view 8/10". */
+const SCENE_ELSE = new RegExp(`[\\s,;](?:${SCENE_WORD})\\s*:?\\s*\\d+(?:[.,]\\d+|\\s*/\\s*\\d+)\\s*[.!]*$`, "i");
+const SCENE_KEY: Readonly<Record<string, RatingKey>> = { "getting there": "access", "worth the trip": "worth" };
+
+/** "Bald Rock view 5, calm 4" → the name, and the ratings after it. */
+function sceneOf(t: string): { name: string; ratings: Partial<Ratings> } {
+  const end = SCENE_END.exec(t);
+  const name = end ? t.slice(0, end.index).trim() : t;
+  if (!end || !name) return { name: t, ratings: {} };
+  return { name, ratings: Object.fromEntries([...end[0].matchAll(SCENE)].map(([, w, n]) => [SCENE_KEY[w.toLowerCase()] ?? w.toLowerCase(), Number(n)])) };
+}
 const SENTENCES = /[.?!]\s+\S/;
 const SAYS = /\b(is|are|was|were|means)\b/i;
 
@@ -327,6 +346,11 @@ export function kindOf(text: string, ctx: BoxContext): BoxKind {
   if (wentOf(t)) return "walk";
   RATED.lastIndex = 0;
   if (AT.test(t) && (RATED_ELSE.test(t) || RATED.test(t))) return "place";
+  if (AT.test(t)) {
+    const rest = (pastIn(t, ctx.today)?.rest ?? t).replace(AT, "").trim();
+    const scene = sceneOf(rest);
+    if (Object.keys(scene.ratings).length > 0 ? !CLOCK.test(scene.name) : SCENE_ELSE.test(rest) && !CLOCK.test(rest)) return "place";
+  }
   const lines = linesOf(t);
   if (lines.length > 1) return lines.every((x) => VERB.test(splitPastedLines(x).lines[0] ?? x)) || (lines.every((x) => /^(?:[-*•]|\[ ?\])\s/.test(x)) && lines.every((x) => x.length <= 80 && !SAYS.test(x))) ? "task" : "card";
   if (ticksOf(t)) return rowFor(t.replace(DID, ""), ctx.rows) ? "tick" : "task";
@@ -494,12 +518,13 @@ export function readBox(text: string, kind: BoxKind, ctx: BoxContext, edits: Box
       return { kind, session, tick, tone: "kept", will: past ? `Logs it for ${pastWord(past.day, ctx.today)}` : tick ? `Logs it and ticks off ${tick.title}` : "Logs your training", title: as.noun, more };
     }
     case "place": {
-      const ratings: Partial<Record<"service" | "food" | "premises" | "parking", number>> = {};
+      const ratings: Partial<Ratings> = {};
       const past = pastIn(t, ctx.today);
       const day = past?.day ?? ctx.today;
       const ago = daysBetween(day, ctx.today);
-      const name = (past?.rest ?? t)
-        .replace(AT, "")
+      const scene = sceneOf((past?.rest ?? t).replace(AT, "").trim());
+      Object.assign(ratings, scene.ratings);
+      const name = scene.name
         .replace(RATED, (_, k: string, n: string) => {
           ratings[k.toLowerCase() as keyof typeof ratings] = Number(n);
           return "";
@@ -507,8 +532,10 @@ export function readBox(text: string, kind: BoxKind, ctx: BoxContext, edits: Box
         .replace(/(?:^|\s)and(?=\s*$)/i, "")
         .replace(/[\s,;]+/g, " ")
         .trim();
-      const more = capital(Object.entries(ratings).map(([k, n]) => `${k} ${n}`).join(", "));
-      if (RATED_ELSE.test(name)) return { kind, name, day, ago, ratings, tone: "plain", will: "Rate with a whole number from 1 to 5", bad: true };
+      const more = capital(Object.entries(ratings).map(([k, n]) => `${RATING_LABELS[k as RatingKey].toLowerCase()} ${n}`).join(", "));
+      const said = Object.keys(ratings) as RatingKey[];
+      if (said.some((k) => KIND_RATINGS.scenery.includes(k)) && said.some((k) => !KIND_RATINGS.scenery.includes(k))) return { kind, name, day, ago, ratings, tone: "plain", will: "Rate it as a restaurant or as scenery, not both", bad: true };
+      if (SCENE_ELSE.test(name) || RATED_ELSE.test(name)) return { kind, name, day, ago, ratings, tone: "plain", will: "Rate with a whole number from 1 to 5", bad: true };
       if (!name || name.length > 80) return { kind, name, day, ago, ratings, tone: "plain", will: name ? "Keep the name under 80 characters" : "Name the place", bad: true };
       return { kind, name: capital(name), day, ago, ratings, tone: "plain", will: `Saves a visit${past ? ` for ${pastWord(day, ctx.today)}` : ""}`, title: capital(name), more };
     }

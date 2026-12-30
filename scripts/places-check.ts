@@ -73,6 +73,20 @@ import {
   RATING_BAD,
   RATING_KEYS,
   RATING_MAX,
+  TAG_MAX,
+  TAG_TOO_LONG,
+  TAGS_FULL,
+  TAGS_MAX,
+  KIND_RATINGS,
+  NO_FILTER,
+  PLACE_KINDS,
+  addTags,
+  cleanTags,
+  filterOf,
+  kindOf,
+  placeFactsOf,
+  tagsOf,
+  type PlacesFilter,
   SAVE_FAILED,
   SUMMARY_MAX,
   SUMMARY_TOO_LONG,
@@ -133,6 +147,7 @@ import {
   loadVisitDetail,
   placesErrorTag,
   saveVisitCore,
+  setFavouriteCore,
   savePhotoCore,
   updateVisitCore,
 } from "../src/lib/places-server";
@@ -149,7 +164,7 @@ import { DELETE_CONFIRM, VisitDetail } from "../src/components/places/VisitDetai
 import { PlacesFixtures } from "../src/app/dev/style/places/PlacesFixtures";
 import { overflowLineOf } from "../src/components/places/PhotoPicker";
 import { elementWhere, mountHooks, onDevice } from "./_hooks";
-import type { DeleteVisit, VisitFormActions } from "../src/components/places/types";
+import type { DeleteVisit, SetFavourite, VisitFormActions } from "../src/components/places/types";
 
 const ROOT = resolve(__dirname, "..");
 /** A file as text, line endings as LF (a Windows checkout may hold CRLF). */
@@ -187,7 +202,7 @@ console.log("— the input");
   const ok = cleanVisitInput(base({ address: "  12  Harbour Lane ", ratings: { service: 5, food: 4, premises: 0, parking: null }, summary: "Good.\r\nGo early." }), NOW);
   check(
     "a whole check-in: the name kept as typed, its key folded, the address tidied, the ratings (0 and null are Not rated), the summary's CRLF as LF",
-    ok.ok && ok.value.placeName === "Café Lumen" && ok.value.placeKey === "cafe lumen" && ok.value.address === "12 Harbour Lane" && same(ok.value.ratings, { service: 5, food: 4, premises: null, parking: null }) && ok.value.summary === "Good.\nGo early.",
+    ok.ok && ok.value.placeName === "Café Lumen" && ok.value.placeKey === "cafe lumen" && ok.value.address === "12 Harbour Lane" && same(ok.value.ratings, { ...NO_RATINGS, service: 5, food: 4 }) && ok.value.summary === "Good.\nGo early.",
     JSON.stringify(ok)
   );
   check("…its instant is the life zone's wall clock (12:00 in Sydney is 01:00 UTC in November), its life day that day", ok.ok && ok.value.visitedAt.toISOString() === "2026-11-01T01:00:00.000Z" && ok.value.day === "2026-11-01");
@@ -249,7 +264,7 @@ console.log("— the input");
       err(cleanRatings("5")),
     ],
     [
-      { ok: true, value: { service: 1, food: 5, premises: null, parking: null } },
+      { ok: true, value: { ...NO_RATINGS, service: 1, food: 5 } },
       { ok: true, value: NO_RATINGS },
       RATING_BAD,
       RATING_BAD,
@@ -364,7 +379,7 @@ console.log("— the place key");
 // ── §3 The overall ────────────────────────────────────────────────────────
 console.log("— the overall");
 {
-  const r = (s: number | null, f: number | null, p: number | null, k: number | null): Ratings => ({ service: s, food: f, premises: p, parking: k });
+  const r = (s: number | null, f: number | null, p: number | null, k: number | null): Ratings => ({ ...NO_RATINGS, service: s, food: f, premises: p, parking: k });
   eq(
     "the overall: the mean of the given ratings to one decimal, half up; none given is null",
     [overallOf(r(null, null, null, null)), overallOf(r(5, null, null, null)), overallOf(r(5, 4, 4, null)), overallOf(r(5, 4, null, null)), overallOf(r(4, 5, 5, 5)), overallOf(r(3, 4, 4, 4)), overallOf(r(1, 2, 2, 2)), overallOf(r(2, 2, 3, null)), overallOf(r(5, 5, 4, null)), overallOf(r(1, 1, 1, 1))],
@@ -399,7 +414,7 @@ console.log("— the list");
   eq(
     "the fixtures group: Café Lumen (typed three ways) is one entry of 3 visits; the rest are their own visit; newest first",
     entries.map((e) => (e.kind === "place" ? ["place", e.placeName, e.count, e.visits.map((x) => x.id)] : ["visit", e.visit.id])),
-    [["place", "Café Lumen", 3, ["fx-lumen-3", "fx-lumen-2", "fx-lumen-1"]], ["visit", "fx-fish"], ["visit", "fx-pool"], ["visit", "fx-diner"]]
+    [["place", "Café Lumen", 3, ["fx-lumen-3", "fx-lumen-2", "fx-lumen-1"]], ["visit", "fx-lookout"], ["visit", "fx-fish"], ["visit", "fx-pool"], ["visit", "fx-diner"]]
   );
   const lumen = entries[0];
   check("…named by its newest visit, with the average of its visits", lumen.kind === "place" && lumen.latest.id === "fx-lumen-3" && lumen.average === averageOf(lumen.visits) && lumen.average !== null);
@@ -448,7 +463,7 @@ console.log("— the list");
     );
     check("…for every query, each place's count, average and newest visit are the unfiltered list's", moved.length === 0, moved.join(", "));
   }
-  eq("the suggestions: each place once, by its newest name, newest first", knownPlacesOf(FIXTURE_VISITS).slice(0, 3), ["Café Lumen", "Harbour Fish Bar", "Northside Pool"]);
+  eq("the suggestions: each place once, by its newest name, newest first", knownPlacesOf(FIXTURE_VISITS).slice(0, 3), ["Café Lumen", "Bald Rock Lookout", "Harbour Fish Bar"]);
   eq(
     "the day words: Today, Yesterday, a day this year, a day another year",
     [dayWordsOf("2026-11-01", "2026-11-01"), dayWordsOf("2026-10-31", "2026-11-01"), dayWordsOf("2026-10-29", "2026-11-01"), dayWordsOf("2025-12-14", "2026-11-01"), dayWordsOf("2026-12-31", "2027-01-01")],
@@ -464,7 +479,46 @@ console.log("— the list");
   eq("the summary's first line (the card's)", [firstLineOf("\n  First  \nsecond"), firstLineOf(null), firstLineOf("   ")], ["First", null, null]);
   const d = draftOfVisit(LUMEN_LATEST, [...fixturePhotos(LUMEN_LATEST.id, 4)].reverse());
   check("Edit starts from the visit: its fields, its time on the wall clock, its photos in order", d.placeName === LUMEN_LATEST.placeName && d.visitedLocal === "2026-10-31T13:05" && same(d.photos.map((p) => p.ord), [0, 1, 2, 3]) && same(d.ratings, LUMEN_LATEST.ratings));
-  eq("a new check-in starts now (the life zone's clock), blank", blankDraft(NOW), { placeName: "", address: "", location: null, visitedLocal: "2026-11-01T12:30", ratings: NO_RATINGS, summary: "", photos: [] });
+  eq("a new check-in starts now (the life zone's clock), blank", blankDraft(NOW), { placeName: "", address: "", location: null, visitedLocal: "2026-11-01T12:30", kind: "restaurant", ratings: NO_RATINGS, tags: [], summary: "", photos: [] });
+}
+
+// ── §4b Kinds, tags and favourites ────────────────────────────────────────
+console.log("— kinds, tags and favourites");
+{
+  const r = (o: Partial<Ratings>): Ratings => ({ ...NO_RATINGS, ...o });
+  eq("the kinds and each one's four ratings: a view has its own, never food or parking", [PLACE_KINDS, KIND_RATINGS.restaurant, KIND_RATINGS.scenery, KIND_RATINGS.other], [["restaurant", "scenery", "other"], ["service", "food", "premises", "parking"], ["view", "calm", "access", "worth"], ["service", "food", "premises", "parking"]]);
+  eq(
+    "a visit saved before kinds is read from its ratings: food says a restaurant, a view's say scenery, neither says other; a saved kind always wins",
+    [kindOf(null, r({ food: 3 })), kindOf(null, r({ view: 3 })), kindOf(null, r({ service: 3 })), kindOf(null, NO_RATINGS), kindOf("other", r({ food: 3 })), kindOf("pub", r({ food: 3 }))],
+    ["restaurant", "scenery", "other", "other", "other", "restaurant"]
+  );
+  const saved = (o: Record<string, unknown>) => {
+    const c = cleanVisitInput(base(o), NOW);
+    return c.ok ? [c.value.kind, c.value.ratings, c.value.tags] : c.error;
+  };
+  eq("a save keeps only its kind's ratings, so an overall never mixes a view with a table", saved({ kind: "scenery", ratings: { food: 5, view: 4, calm: 2 } }), ["scenery", r({ view: 4, calm: 2 }), []]);
+  eq("…a save that names no kind stays unsaid, its ratings read by what they are; a kind that isn't one is refused", [saved({ ratings: { view: 5 } }), saved({ ratings: { food: 5 } }), saved({ kind: "pub" })], [[null, r({ view: 5 }), []], [null, r({ food: 5 }), []], SAVE_FAILED]);
+  eq(
+    "tags: tidied, a leading # dropped, each once whatever its case or accents, in the order typed",
+    [cleanTags(["  #Coffee ", "coffee", "CAFÉ", "cafe", "", "  dogs   welcome "]), cleanTags(undefined), cleanTags("coffee"), cleanTags(["x".repeat(TAG_MAX + 1)]), cleanTags([7])],
+    [{ ok: true, value: ["Coffee", "CAFÉ", "dogs welcome"] }, { ok: true, value: [] }, { ok: false, error: SAVE_FAILED }, { ok: false, error: TAG_TOO_LONG }, { ok: false, error: SAVE_FAILED }]
+  );
+  const eight = Array.from({ length: TAGS_MAX }, (_, i) => `t${i}`);
+  eq("…at most eight: a ninth is refused, never dropped in silence; one already there is not a ninth", [cleanTags([...eight, "t8"]), cleanTags([...eight, "T0"])], [{ ok: false, error: TAGS_FULL }, { ok: true, value: eight }]);
+  eq("…a comma or a line break ends one", addTags(["coffee"], "quiet, sunrise\ncoffee,"), { ok: true, value: ["coffee", "quiet", "sunrise"] });
+  eq("the user's tags, the most used first", tagsOf(FIXTURE_VISITS).slice(0, 3).map((t) => [t.tag, t.count]), [["by the water", 2], ["coffee", 2], ["cheap", 1]]);
+  const ids = (f: Partial<PlacesFilter>) => placesListOf(FIXTURE_VISITS).filter(filterOf({ ...NO_FILTER, ...f })).map((e) => (e.kind === "visit" ? e.visit.id : e.latest.id));
+  eq(
+    "the filters: a kind, favourites, a tag on any visit to the place, and together",
+    [ids({}).length, ids({ kind: "scenery" }), ids({ kind: "other" }), ids({ favourites: true }), ids({ tag: "coffee" }), ids({ tag: "by the water" }), ids({ kind: "restaurant", tag: "by the water" }), ids({ favourites: true, kind: "scenery" })],
+    [5, ["fx-lookout"], ["fx-pool"], ["fx-lumen-3"], ["fx-lumen-3"], ["fx-lookout", "fx-fish"], ["fx-fish"], []]
+  );
+  eq("the search reads tags too", filterVisits(FIXTURE_VISITS, "dogs").map((v) => v.id), ["fx-lookout"]);
+  const facts = placeFactsOf(FIXTURE_VISITS).find((p) => p.key === "cafe lumen");
+  eq("what a known place brings to a new check-in: its kind, its newest visit's tags, its address", facts, { key: "cafe lumen", kind: "restaurant", tags: ["coffee", "window seats", "quiet before 10"], address: "12 Harbour Lane, Balmain NSW" });
+  const lumens = FIXTURE_VISITS.filter((v) => v.placeKey === "cafe lumen");
+  const newest = { ...lumens[0], id: "fx-new", visitedAt: "2099-01-01T00:00:00.000Z", kind: "other" as const, kindGuessed: true as const, tags: [], address: null };
+  eq("…each from the newest visit that has it: a kind that was only guessed, and no tags, say nothing", [placeFactsOf([newest, ...lumens])[0], placeFactsOf([newest])[0]], [facts, { key: "cafe lumen", kind: null, tags: [], address: null }]);
 }
 
 // ── §5 Photos ─────────────────────────────────────────────────────────────
@@ -776,22 +830,30 @@ interface Row {
   food: number | null;
   premises: number | null;
   parking: number | null;
+  view: number | null;
+  calm: number | null;
+  access: number | null;
+  worth: number | null;
+  kind: string | null;
+  tags: string[];
+  favourite: boolean;
   summary: string | null;
+  editedAt?: Date | null;
 }
 function row(o: Partial<Row> = {}): Row {
   const at = o.visitedAt ?? new Date("2026-11-01T01:00:00.000Z");
-  return { id: "ck_row", placeName: "Café Lumen", placeKey: "cafe lumen", address: null, lat: null, lng: null, accuracyM: null, visitedAt: at, day: dateColumn(dayKeyOf(at)), service: 5, food: 4, premises: 4, parking: null, summary: "Good.", ...o };
+  return { id: "ck_row", placeName: "Café Lumen", placeKey: "cafe lumen", address: null, lat: null, lng: null, accuracyM: null, visitedAt: at, day: dateColumn(dayKeyOf(at)), service: 5, food: 4, premises: 4, parking: null, view: null, calm: null, access: null, worth: null, kind: null, tags: [], favourite: false, summary: "Good.", ...o };
 }
 const thumbRow = (checkinId: string, ord: number, id = `th_${checkinId}_${ord}`) => ({ id, checkinId, ord, kind: "thumb", width: 480, height: 360 });
 const fullRow = (checkinId: string, ord: number, id = `ph_${checkinId}_${ord}`) => ({ id, checkinId, ord, kind: "full", width: 1600, height: 1200 });
-const VISIT_SELECT = { id: true, placeName: true, placeKey: true, address: true, lat: true, lng: true, accuracyM: true, visitedAt: true, day: true, service: true, food: true, premises: true, parking: true, summary: true };
+const VISIT_SELECT = { id: true, placeName: true, placeKey: true, address: true, lat: true, lng: true, accuracyM: true, visitedAt: true, day: true, service: true, food: true, premises: true, parking: true, view: true, calm: true, access: true, worth: true, kind: true, tags: true, favourite: true, summary: true };
 const META = { id: true, checkinId: true, ord: true, kind: true, width: true, height: true };
 
 async function serverChecks(logged: string[]) {
   console.log("— server (stubbed client)");
   check(
-    "isMissingPlacesTable: P2021, Postgres 42P01, or 'relation …LocationCheckin/LocationPhoto… does not exist'; nothing else",
-    isMissingPlacesTable(known("P2021")) && !isMissingPlacesTable(known("P2002")) && isMissingPlacesTable(new Error('relation "public.LocationCheckin" does not exist')) && isMissingPlacesTable(new Error('relation "LocationPhoto" does not exist')) && isMissingPlacesTable(new Error("ERROR: 42P01")) && !isMissingPlacesTable(new Error('relation "public.MoodCheck" does not exist')) && !isMissingPlacesTable(new Error("timeout")) && !isMissingPlacesTable(null)
+    "isMissingPlacesTable: P2021, Postgres 42P01, a column a later migration adds (P2022, 42703), or 'relation …LocationCheckin/LocationPhoto… does not exist'; nothing else",
+    isMissingPlacesTable(known("P2021")) && isMissingPlacesTable(known("P2022")) && isMissingPlacesTable(new Error("ERROR: 42703")) && !isMissingPlacesTable(known("P2002")) && isMissingPlacesTable(new Error('relation "public.LocationCheckin" does not exist')) && isMissingPlacesTable(new Error('relation "LocationPhoto" does not exist')) && isMissingPlacesTable(new Error("ERROR: 42P01")) && !isMissingPlacesTable(new Error('relation "public.MoodCheck" does not exist')) && !isMissingPlacesTable(new Error("timeout")) && !isMissingPlacesTable(null)
   );
   eq("placesErrorTag: a Prisma code or a class name, never the message", [placesErrorTag(known("P2000", "value too long: Sentinelvalue")), placesErrorTag(new TypeError("Sentinelvalue")), placesErrorTag("Sentinelvalue"), placesErrorTag(undefined)], ["P2000", "TypeError", "string", "undefined"]);
 
@@ -880,15 +942,15 @@ async function serverChecks(logged: string[]) {
   eq("a save checks its input again before any call", [refused, calls.length], [{ ok: false, error: NAME_NEEDED }, 0]);
   answer({ "locationCheckin.findMany": () => [], "locationPhoto.findMany": () => [] });
   await run("prime", () => loadPlacesView("u-w", NOW));
-  answer({ "locationCheckin.findUnique": () => null, "locationCheckin.create": () => ({ id: "ck_new" }) });
+  answer({ "locationCheckin.findUnique": () => null, "locationCheckin.findFirst": () => null, "locationCheckin.create": () => ({ id: "ck_new" }) });
   const s = await run("save", () => saveVisitCore("u-w", base({ ratings: { service: 4 }, location: { lat: -33.8, lng: 151.2, accuracyM: 20 }, summary: "Nice." }), NOW));
   const data = (argsOf["locationCheckin.create"]?.[0] as { data?: Record<string, unknown> } | undefined)?.data ?? {};
-  check("a new check-in: the clientId read first, then one row, its id back (no replay, no photos yet)", !!s && same(s, { ok: true, value: { id: "ck_new", replay: false, photoCount: 0 } }) && same(calls, ["locationCheckin.findUnique", "locationCheckin.create"]), JSON.stringify(s));
+  check("a new check-in: the place's kind (none was said), the clientId, whether the place is a favourite, then one row, its id back (no replay, no photos yet)", !!s && same(s, { ok: true, value: { id: "ck_new", replay: false, photoCount: 0 } }) && same(calls, ["locationCheckin.findFirst", "locationCheckin.findUnique", "locationCheckin.findFirst", "locationCheckin.create"]), JSON.stringify(s));
   check(
-    "…the row: the user's, its clientId, the name and its key, the location's three columns, the instant and its life day (DATE), the four ratings, the summary; no overall stored",
+    "…the row: the user's, its clientId, the name and its key, the location's three columns, the instant and its life day (DATE), the kind (null: not said), the tags, the ratings, the summary; no overall stored",
     data.userId === "u-w" && data.clientId === CID && data.placeName === "Café Lumen" && data.placeKey === "cafe lumen" && data.lat === -33.8 && data.lng === 151.2 && data.accuracyM === 20 &&
-      (data.visitedAt as Date).toISOString() === "2026-11-01T01:00:00.000Z" && (data.day as Date).toISOString() === "2026-11-01T00:00:00.000Z" && data.service === 4 && data.food === null && data.summary === "Nice." && !("overall" in data) &&
-      Object.keys(data).length === 15,
+      (data.visitedAt as Date).toISOString() === "2026-11-01T01:00:00.000Z" && (data.day as Date).toISOString() === "2026-11-01T00:00:00.000Z" && data.service === 4 && data.food === null && data.summary === "Nice." && data.kind === null && same(data.tags, []) && data.view === null && data.favourite === false && !("overall" in data) &&
+      Object.keys(data).length === 22,
     JSON.stringify(data)
   );
   answer({ "locationCheckin.findMany": () => [row({ id: "ck_new" })], "locationPhoto.findMany": () => [] });
@@ -896,37 +958,42 @@ async function serverChecks(logged: string[]) {
   check("…and the 'places' tag is cleared: the next list reads again", !!after && after.visits.length === 1 && calls.includes("locationCheckin.findMany"));
 
   const stored = row({ id: "ck_known", placeName: "Café Lumen", visitedAt: new Date("2026-11-01T01:00:00.000Z"), service: 5, food: 4, premises: 4, parking: null, summary: "Good." });
-  answer({ "locationCheckin.findUnique": () => stored, "locationPhoto.count": () => 2 });
+  answer({ "locationCheckin.findFirst": () => null, "locationCheckin.findUnique": () => stored, "locationPhoto.count": () => 2 });
   const replay = await run("replay", () => saveVisitCore("u-w", base({ ratings: { service: 5, food: 4, premises: 4 }, summary: "Good." }), NOW));
   check("clientId replay: a resend with the same values answers the row the first send wrote (replay: true, its photos counted), and writes nothing", !!replay && same(replay, { ok: true, value: { id: "ck_known", replay: true, photoCount: 2 } }) && !calls.includes("locationCheckin.create") && !calls.includes("locationCheckin.updateMany"), calls.join(","));
-  eq("…the key is the user's and the clientId", argsOf["locationCheckin.findUnique"]?.[0], { where: { userId_clientId: { userId: "u-w", clientId: CID } }, select: VISIT_SELECT });
-  answer({ "locationCheckin.findUnique": () => stored, "locationPhoto.count": () => 0, "locationCheckin.updateMany": () => ({ count: 1 }) });
+  eq("…the key is the user's and the clientId", argsOf["locationCheckin.findUnique"]?.[0], { where: { userId_clientId: { userId: "u-w", clientId: CID } }, select: { ...VISIT_SELECT, editedAt: true } });
+  answer({ "locationCheckin.findFirst": () => null, "locationCheckin.findUnique": () => stored, "locationPhoto.count": () => 0, "locationCheckin.updateMany": () => ({ count: 1 }) });
   const changed = await run("changed", () => saveVisitCore("u-w", base({ ratings: { service: 2, food: 4, premises: 4 }, summary: "Good." }), NOW));
   check(
     "…a resend with changed values (the first answer was lost and the form changed) updates that one row, scoped to the user, and answers it",
     !!changed && same(changed, { ok: true, value: { id: "ck_known", replay: false, photoCount: 0 } }) && same((argsOf["locationCheckin.updateMany"]?.[0] as { where?: unknown })?.where, { id: "ck_known", userId: "u-w" }) && !calls.includes("locationCheckin.create")
   );
+  answer({ "locationCheckin.findFirst": () => null, "locationCheckin.findUnique": () => ({ ...stored, editedAt: NOW }), "locationPhoto.count": () => 1 });
+  const since = await run("edited since", () => saveVisitCore("u-w", base({ ratings: { service: 2 }, summary: "Old words." }), NOW));
+  check("…but never over an edit made since: the visit stays as it is, and is answered", !!since && same(since, { ok: true, value: { id: "ck_known", replay: true, photoCount: 1 } }) && !calls.includes("locationCheckin.updateMany"), calls.join(","));
   let lookups = 0;
   answer({
     "locationCheckin.findUnique": () => (lookups++ === 0 ? null : stored),
+    "locationCheckin.findFirst": () => null,
     "locationCheckin.create": () => Promise.reject(known("P2002")),
     "locationPhoto.count": () => 0,
   });
   const race = await run("race", () => saveVisitCore("u-w", base({ ratings: { service: 5, food: 4, premises: 4 }, summary: "Good." }), NOW));
   check("…two sends racing on the unique (userId, clientId) end the same way: the loser answers the winner's row", !!race && race.ok && race.value.id === "ck_known" && race.value.replay);
-  answer({ "locationCheckin.findUnique": () => null, "locationCheckin.create": () => Promise.reject(known("P2021")) });
+  answer({ "locationCheckin.findUnique": () => null, "locationCheckin.findFirst": () => null, "locationCheckin.create": () => Promise.reject(known("P2021")) });
   const sm = await run("save missing", () => saveVisitCore("u-w", base(), NOW));
-  answer({ "locationCheckin.findUnique": () => null, "locationCheckin.create": () => Promise.reject(known("P2000", "value too long: Sentinelvalue")) });
+  answer({ "locationCheckin.findUnique": () => null, "locationCheckin.findFirst": () => null, "locationCheckin.create": () => Promise.reject(known("P2000", "value too long: Sentinelvalue")) });
   const sd = await run("save down", () => saveVisitCore("u-w", base(), NOW));
   eq("a failed save answers { ok: false } in one plain line (the not-ready line before the migration), never a throw", [sm, sd], [{ ok: false, error: PLACES_NOT_READY }, { ok: false, error: SAVE_FAILED }]);
 
   // Edit.
   answer({});
   eq("an edit of an id that can't be one, or of bad input, is refused before any call", [await run("upd bad id", () => updateVisitCore("u-w", "a b", base(), [], NOW)), await run("upd bad", () => updateVisitCore("u-w", "ck_e", base({ summary: "x".repeat(281) }), [], NOW)), calls.length], [{ ok: false, error: VISIT_GONE }, { ok: false, error: SUMMARY_TOO_LONG }, 0]);
-  answer({ "locationCheckin.updateMany": () => ({ count: 0 }) });
+  answer({ "locationCheckin.findFirst": () => null, "locationCheckin.updateMany": () => ({ count: 0 }) });
   const ug = await run("upd gone", () => updateVisitCore("u-w", "ck_e", base(), ["ph_0"], NOW));
-  eq("…of a visit that isn't there (the fields' update finds no row), VISIT_GONE, and no photo is read or touched", [ug, calls], [{ ok: false, error: VISIT_GONE }, ["$transaction", "locationCheckin.updateMany"]]);
+  eq("…of a visit that isn't there (the fields' update finds no row), VISIT_GONE, and no photo is read or touched", [ug, calls], [{ ok: false, error: VISIT_GONE }, ["$transaction", "locationCheckin.findFirst", "locationCheckin.updateMany"]]);
   answer({
+    "locationCheckin.findFirst": () => ({ placeKey: "cafe lumen", favourite: true }),
     "locationCheckin.updateMany": () => ({ count: 1 }),
     "locationPhoto.findMany": () => [0, 1, 2, 3].map((o) => ({ id: `ph_${o}`, ord: o })),
     "locationPhoto.deleteMany": () => ({ count: 4 }),
@@ -934,9 +1001,9 @@ async function serverChecks(logged: string[]) {
   });
   const u = await run("upd", () => updateVisitCore("u-w", "ck_e", base({ placeName: "Cafe Lumen", ratings: { food: 3 } }), ["ph_2", "ph_0"], NOW));
   check(
-    "an edit: one transaction: the fields first (their row lock), then the stored photos read, the ones named by id removed (both sizes) and the rest closed up in order; its photo count says where new ones go",
+    "an edit: one transaction: its place read, the fields first (their row lock), then the stored photos read, the ones named by id removed (both sizes) and the rest closed up in order; its photo count says where new ones go",
     !!u && same(u, { ok: true, value: { id: "ck_e", replay: false, photoCount: 2 } }) &&
-      same(calls, ["$transaction", "locationCheckin.updateMany", "locationPhoto.findMany", "locationPhoto.deleteMany", "locationPhoto.updateMany", "locationPhoto.updateMany"]) &&
+      same(calls, ["$transaction", "locationCheckin.findFirst", "locationCheckin.updateMany", "locationPhoto.findMany", "locationPhoto.deleteMany", "locationPhoto.updateMany", "locationPhoto.updateMany"]) &&
       same(argsOf["locationPhoto.deleteMany"]?.[0], { where: { userId: "u-w", checkinId: "ck_e", ord: { in: [0, 2] } } }) &&
       same(argsOf["locationPhoto.updateMany"], [{ where: { userId: "u-w", checkinId: "ck_e", ord: 1 }, data: { ord: 0 } }, { where: { userId: "u-w", checkinId: "ck_e", ord: 3 }, data: { ord: 1 } }]) &&
       same((argsOf["locationCheckin.updateMany"]?.[0] as { where?: unknown })?.where, { id: "ck_e", userId: "u-w" }) &&
@@ -944,7 +1011,7 @@ async function serverChecks(logged: string[]) {
     calls.join(",")
   );
   const ud = (argsOf["locationCheckin.updateMany"]?.[0] as { data?: Record<string, unknown> } | undefined)?.data ?? {};
-  check("…the edit writes the fields only (never the clientId, never the user)", ud.placeName === "Cafe Lumen" && ud.food === 3 && ud.service === null && !("clientId" in ud) && !("userId" in ud), JSON.stringify(ud));
+  check("…the edit writes the fields only (never the clientId, never the user, never the favourite of a place that kept its name)", ud.placeName === "Cafe Lumen" && ud.food === 3 && ud.service === null && ud.editedAt === NOW && !("clientId" in ud) && !("userId" in ud) && !("favourite" in ud), JSON.stringify(ud));
 
   {
     // A retried or stale Edit, on a store that keeps what each commit did. Photos are named by id, so a replay after a
@@ -961,6 +1028,7 @@ async function serverChecks(logged: string[]) {
     const pairsOk = () => photos.filter((x) => x.kind === "full").every((f) => photos.some((t) => t.kind === "thumb" && t.id === `${f.id}_t` && t.ord === f.ord));
     answer({});
     const store = {
+      "locationCheckin.findFirst": () => ({ placeKey: "cafe lumen", favourite: false }),
       "locationCheckin.updateMany": () => ({ count: 1 }),
       "locationPhoto.findMany": () => photos.filter((x) => x.kind === "full").map((x) => ({ id: x.id, ord: x.ord })),
       "locationPhoto.deleteMany": (a: unknown) => {
@@ -1005,6 +1073,62 @@ async function serverChecks(logged: string[]) {
     seed(["A", "B"]);
     const unknown = await edit(["X", "Y"]);
     check("…an id the visit doesn't hold removes nothing (never read as a place)", same(held(), ["A@0", "B@1"]) && unknown.writes === 0 && unknown.r?.ok === true && unknown.r.value.photoCount === 2);
+  }
+
+  {
+    // Favourites: a place's answer, the same on every visit to it.
+    answer({ "locationCheckin.findFirst": () => ({ placeKey: "cafe lumen" }), "locationCheckin.updateMany": () => ({ count: 3 }) });
+    const on = await run("fav", () => setFavouriteCore("u-w", "ck_e", true));
+    check(
+      "Favourite: the visit's place read (the user's own), then every visit to it set at once",
+      !!on && same(on, { ok: true, value: { favourite: true } }) && same(argsOf["locationCheckin.findFirst"]?.[0], { where: { id: "ck_e", userId: "u-w" }, select: { placeKey: true } }) && same(argsOf["locationCheckin.updateMany"], [{ where: { userId: "u-w", placeKey: "cafe lumen" }, data: { favourite: true } }]),
+      JSON.stringify([on, argsOf["locationCheckin.updateMany"]])
+    );
+    answer({ "locationCheckin.findFirst": () => null });
+    const none = await run("fav gone", () => setFavouriteCore("u-w", "ck_e", true));
+    answer({});
+    const bad = [await run("fav id", () => setFavouriteCore("u-w", "x y", true)), await run("fav value", () => setFavouriteCore("u-w", "ck_e", "yes" as never))];
+    eq("…a visit that isn't there, an id that can't be one, and an answer that isn't yes or no change nothing", [none, bad, calls.length], [{ ok: false, error: VISIT_GONE }, [{ ok: false, error: VISIT_GONE }, { ok: false, error: SAVE_FAILED }], 0]);
+    answer({ "locationCheckin.findFirst": () => Promise.reject(known("P2022")) });
+    eq("…before its column is there it says so", await run("fav missing", () => setFavouriteCore("u-w", "ck_e", false)), { ok: false, error: PLACES_NOT_READY });
+    // The box behind + names no kind: the place's own, unless a star given is another kind's; a resend finds the same.
+    const quick = async (last: Record<string, unknown>, ratings: Record<string, number>, known: unknown = null) => {
+      answer({ "locationCheckin.findFirst": () => row({ id: "ck_old", kind: "restaurant", ...last }), "locationCheckin.findUnique": () => known, "locationPhoto.count": () => 0, "locationCheckin.create": () => ({ id: "ck_q" }) });
+      const res = await run("quick", () => saveVisitCore("u-w", base({ ratings }), NOW));
+      return known ? [res?.ok && res.value.replay, calls.includes("locationCheckin.updateMany")] : (argsOf["locationCheckin.create"]?.[0] as { data: { kind: unknown } }).data.kind;
+    };
+    eq(
+      "a save that names no kind takes the place's, never one its stars don't fit; its resend is still the same save",
+      [await quick({}, {}), await quick({}, { service: 4 }), await quick({ kind: "scenery" }, {}), await quick({ kind: "scenery" }, { parking: 4 }), await quick({}, { view: 5 }), await quick({}, { service: 4 }, row({ id: "ck_known", kind: "restaurant", visitedAt: new Date("2026-11-01T01:00:00.000Z"), service: 4, food: null, premises: null, parking: null, summary: null }))],
+      ["restaurant", "restaurant", "scenery", null, null, [true, false]]
+    );
+    eq("…nor one nothing ever said: an old visit with no kind and no telling star is no reason to write Other", [await quick({ kind: null, food: null }, { food: 5 }), await quick({ kind: null, food: 4 }, {})], [null, "restaurant"]);
+    answer({ "locationCheckin.findUnique": () => null, "locationCheckin.findFirst": () => row({ id: "ck_old" }), "locationCheckin.create": () => ({ id: "ck_new" }) });
+    await run("fav new", () => saveVisitCore("u-w", base(), NOW));
+    check(
+      "a new visit to a favourite place is a favourite too",
+      (argsOf["locationCheckin.create"]?.[0] as { data?: { favourite?: unknown } } | undefined)?.data?.favourite === true && same(argsOf["locationCheckin.findFirst"]?.[1], { where: { userId: "u-w", placeKey: "cafe lumen", favourite: true }, select: { id: true } })
+    );
+    // A visit renamed: `was` is its row, `others` the keys of the places with another favourite visit.
+    const renamed = async (was: { placeKey: string; favourite: boolean }, others: string[]) => {
+      answer({
+        "locationCheckin.findFirst": (a) => {
+          const w = (a as { where: { id?: string; placeKey?: string } }).where;
+          return w.placeKey === undefined ? was : others.includes(w.placeKey) ? { id: "ck_other" } : null;
+        },
+        "locationCheckin.updateMany": () => ({ count: 1 }),
+        "locationPhoto.findMany": () => [],
+      });
+      await run("fav renamed", () => updateVisitCore("u-w", "ck_e", base(), [], NOW));
+      return (argsOf["locationCheckin.updateMany"]?.[0] as { data?: { favourite?: unknown } } | undefined)?.data?.favourite;
+    };
+    eq(
+      "a visit renamed: a favourite with its name put right stays one; one of several visits moved to another place takes that place's answer; moved to a favourite, it is one",
+      [await renamed({ placeKey: "cafe lumin", favourite: true }, []), await renamed({ placeKey: "harbour bar", favourite: true }, ["harbour bar"]), await renamed({ placeKey: "harbour bar", favourite: false }, ["cafe lumen"]), await renamed({ placeKey: "harbour bar", favourite: false }, [])],
+      [true, false, true, false]
+    );
+    await renamed({ placeKey: "cafe lumin", favourite: true }, []);
+    eq("…and the visits already under the new name take the heart too", argsOf["locationCheckin.updateMany"]?.[1], { where: { userId: "u-w", placeKey: "cafe lumen" }, data: { favourite: true } });
   }
 
   // Delete: the cascade.
@@ -1219,7 +1343,7 @@ async function serverChecks(logged: string[]) {
   await actionChecks();
   uninstall();
   const leaks = logged.filter((l) => /Sentinelvalue|Café|cafe lumen|-33\.8|DEFAULT_USER_ID/.test(l));
-  const shapes = logged.filter((l) => !/^(loadPlacesView|loadVisitDetail|saveVisitCore|updateVisitCore|deleteVisitCore|savePhotoCore|loadPhotoCore|handlePhotoUpload|handlePhotoGet|saveVisit|updateVisit|deleteVisit)(?: failed: [\w]+|: the places tables are missing \(migration 20270105000000_place_checkins not applied\); showing no visits\.)$/.test(l));
+  const shapes = logged.filter((l) => !/^(loadPlacesView|loadVisitDetail|saveVisitCore|updateVisitCore|deleteVisitCore|savePhotoCore|loadPhotoCore|setFavouriteCore|handlePhotoUpload|handlePhotoGet|saveVisit|updateVisit|deleteVisit)(?: failed: [\w]+|: the places tables are missing \(migration 20270105000000_place_checkins or 20270109000000_place_kinds not applied\); showing no visits\.)$/.test(l));
   check(`the log lines (${logged.length}) say a label and a code or class name only: no value, no message`, logged.length >= 4 && leaks.length === 0 && shapes.length === 0, [...leaks, ...shapes].slice(0, 4).join(" | "));
   check("a missing table is said once per process, not on every read", logged.filter((l) => /the places tables are missing/.test(l)).length === 1);
 }
@@ -1237,15 +1361,15 @@ async function actionChecks() {
       [await A.saveVisit(null as never), await A.updateVisit("a b", base() as never, []), await A.deleteVisit("x y"), calls.length],
       [{ ok: false, error: "Nothing to save." }, { ok: false, error: "That visit isn't here." }, { ok: false, error: "That visit isn't here." }, 0]
     );
-    answer({ "locationCheckin.findUnique": () => null, "locationCheckin.create": () => ({ id: "ck_act" }) });
+    answer({ "locationCheckin.findUnique": () => null, "locationCheckin.findFirst": () => null, "locationCheckin.create": () => ({ id: "ck_act" }) });
     const res = await A.saveVisit({ ...base(), ratings: { food: 3, extra: 9 }, userId: "someone-else", overall: 5, xp: 50, day: "2020-01-01" } as never);
     const data = (argsOf["locationCheckin.create"]?.[0] as { data?: Record<string, unknown> } | undefined)?.data ?? {};
     check(
       "the input is copied by name: a sent userId, overall, day or anything else is dropped; the user is the server's",
-      res.ok && data.userId === "u-act" && !("xp" in data) && !("overall" in data) && !("extra" in data) && (data.day as Date).toISOString() === "2026-11-01T00:00:00.000Z" && Object.keys(data).length === 15,
+      res.ok && data.userId === "u-act" && !("xp" in data) && !("overall" in data) && !("extra" in data) && (data.day as Date).toISOString() === "2026-11-01T00:00:00.000Z" && Object.keys(data).length === 22,
       JSON.stringify(data)
     );
-    answer({ "locationPhoto.findMany": () => [{ id: "ph_a", ord: 0 }, { id: "ph_b", ord: 1 }], "locationCheckin.updateMany": () => ({ count: 1 }), "locationPhoto.deleteMany": () => ({ count: 2 }), "locationPhoto.updateMany": () => ({ count: 2 }) });
+    answer({ "locationCheckin.findFirst": () => ({ placeKey: "cafe lumen", favourite: false }), "locationPhoto.findMany": () => [{ id: "ph_a", ord: 0 }, { id: "ph_b", ord: 1 }], "locationCheckin.updateMany": () => ({ count: 1 }), "locationPhoto.deleteMany": () => ({ count: 2 }), "locationPhoto.updateMany": () => ({ count: 2 }) });
     const up = await A.updateVisit("ck_e", base() as never, ["ph_a", 7 as never, "not an id!", "ph_a"]);
     check(
       "Edit removes only the stored photos it names by id (a number, or a string that can't be an id, is dropped before the core); the rest close up",
@@ -1255,7 +1379,7 @@ async function actionChecks() {
     const shapes = await Promise.all([[5, 4], "5", 5, true].map((r) => A.saveVisit({ ...base(), ratings: r } as never)));
     eq("the action's copy never turns malformed ratings into Not rated: an array, a string, a number or a boolean answers RATING_BAD, before any call", [shapes, calls.length], [[{ ok: false, error: RATING_BAD }, { ok: false, error: RATING_BAD }, { ok: false, error: RATING_BAD }, { ok: false, error: RATING_BAD }], 0]);
     for (const r of [null, undefined]) {
-      answer({ "locationCheckin.findUnique": () => null, "locationCheckin.create": () => ({ id: "ck_nr" }) });
+      answer({ "locationCheckin.findUnique": () => null, "locationCheckin.findFirst": () => null, "locationCheckin.create": () => ({ id: "ck_nr" }) });
       const res = await A.saveVisit({ ...base(), ...(r === undefined ? {} : { ratings: r }) } as never);
       const d = (argsOf["locationCheckin.create"]?.[0] as { data?: Record<string, unknown> } | undefined)?.data ?? {};
       check(`…ratings ${r === null ? "null" : "omitted"} still saves, all four Not rated`, res.ok && d.service === null && d.food === null && d.premises === null && d.parking === null, JSON.stringify(res));
@@ -1273,7 +1397,7 @@ async function actionChecks() {
   const src = read("src/app/actions/places.ts");
   check(
     "the actions: 'use server', each through run() (the user from getCurrentUserId, refresh() only when asked, a throw as one plain line)",
-    src.startsWith('"use server";') && /const res = await fn\(getCurrentUserId\(\)\);\s*if \(res\.ok && opts\?\.refresh === true\) refresh\(\);/.test(src) && (code(src).match(/return run\("/g) ?? []).length === 3
+    src.startsWith('"use server";') && /const res = await fn\(getCurrentUserId\(\)\);\s*if \(res\.ok && opts\?\.refresh === true\) refresh\(\);/.test(src) && (code(src).match(/return run\("/g) ?? []).length === 4
   );
 }
 
@@ -1358,7 +1482,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     const r = resolveSpec(f, s.spec);
     return r !== null && PLACES_SET.has(r);
   })).map(rel);
-  check("only Places' own files import a Places module, but for Brain's search, which lists the visits that match, and the opening screen's box, which saves one (now-saves.ts) (the shell links /places by its path; no other page, route or job reads a visit)", importers.join() === "src/app/actions/brain.ts,src/components/now/now-saves.ts", importers.join(", "));
+  check("only Places' own files import a Places module, but for Brain's search, which lists the visits that match, and the opening screen's box, which reads and saves one (now-box.ts, now-saves.ts), the export, which names its ratings (brain-export.ts), and the phone's routes (places-mobile-cores.ts) (the shell links /places by its path; no other page, route or job reads a visit)", importers.join() === "src/app/actions/brain.ts,src/components/now/now-saves.ts,src/lib/brain-export.ts,src/lib/now-box.ts,src/lib/places-mobile-cores.ts", importers.join(", "));
   // The other way: Places imports nothing from the economy, directly or through anything it reaches.
   const ECON_IMPORT = new RegExp(`from\\s+["'](?:\\./|@/lib/)(?:${ECONOMY.join("|")})["']`);
   const direct = PLACES_CODE.filter((f) => ECON_IMPORT.test(read(f)));
@@ -1385,7 +1509,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   const ph = fnBody(server, "savePhotoCore");
   check(
     "by source: an edit names its removed photos by id (cleanPhotoIds), locks the visit with the fields' update first and reads the photos inside that transaction; a delete deletes the visit before its photos; an upload checks the visit inside its write's transaction",
-    /const removeIds = new Set\(cleanPhotoIds\(remove\)\);/.test(upd) && /prisma\.\$transaction\(async \(tx\) => \{\s*const updated = await tx\.locationCheckin\.updateMany\(/.test(upd) && /const stored = await tx\.locationPhoto\.findMany\(\{ where: \{ userId, checkinId: id, kind: "full" \}, select: \{ id: true, ord: true \} \}\);/.test(upd) &&
+    /const removeIds = new Set\(cleanPhotoIds\(remove\)\);/.test(upd) && /prisma\.\$transaction\(async \(tx\) => \{\s*const was = await tx\.locationCheckin\.findFirst\(/.test(upd) && upd.indexOf("tx.locationCheckin.updateMany(") < upd.indexOf("tx.locationPhoto.findMany(") && /const stored = await tx\.locationPhoto\.findMany\(\{ where: \{ userId, checkinId: id, kind: "full" \}, select: \{ id: true, ord: true \} \}\);/.test(upd) &&
       /\[\s*prisma\.locationCheckin\.deleteMany\(\{ where: \{ userId, id \} \}\),\s*prisma\.locationPhoto\.deleteMany\(\{ where: \{ userId, checkinId: id \} \}\),\s*\]/.test(del) &&
       /prisma\.\$transaction\(async \(tx\) => \{\s*const locked = await tx\.\$queryRaw/.test(ph) && !/locationCheckin\.findFirst/.test(ph) && !/cleanKeepOrds|keepOrds/.test(server)
   );
@@ -1427,16 +1551,16 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   const cache = read("src/lib/cache.ts");
   check("'places' is a cache tag, not one of the shell's (nothing in the shell reads a visit)", /\| "places";/.test(cache) && !(ALL_TAGS as string[]).includes("places"));
   const server = code(read("src/lib/places-server.ts"));
-  const writes = ["saveVisitCore", "answerKnown", "updateVisitCore", "deleteVisitCore", "savePhotoCore"];
+  const writes = ["saveVisitCore", "answerKnown", "updateVisitCore", "deleteVisitCore", "savePhotoCore", "setFavouriteCore"];
   check(
     "the two page reads are cached under 'places' (the list one key a user, a visit one a visit) and every write clears it",
-    (server.match(/cached\(`placesView:\$\{userId\}`, \["places"\]/g) ?? []).length === 1 && (server.match(/cached\(`placesVisit:\$\{userId\}:\$\{id\}`, \["places"\]/g) ?? []).length === 1 && writes.every((n) => /invalidate\("places"\)/.test(fnBody(server, n))) && (server.match(/invalidate\("places"\)/g) ?? []).length === 5
+    (server.match(/cached\(`placesView:\$\{userId\}`, \["places"\]/g) ?? []).length === 1 && (server.match(/cached\(`placesVisit:\$\{userId\}:\$\{id\}`, \["places"\]/g) ?? []).length === 1 && writes.every((n) => /invalidate\("places"\)/.test(fnBody(server, n))) && (server.match(/invalidate\("places"\)/g) ?? []).length === 6
   );
   check("Math.random appears in no Places file", PLACES_CODE.every((f) => !/Math\.random/.test(code(read(f)))));
   const save = fnBody(server, "saveVisitCore");
   check(
     "clientId replay, by source: the input checked again, the key read before the create, a hit answered by answerKnown, a lost race read again",
-    /const clean = cleanVisitInput\(raw, now\);/.test(save) && /const existing = await findByClientId\(userId, v\.clientId\);\s*if \(existing\) return await answerKnown\(userId, existing, v\);\s*const row = await prisma\.locationCheckin\.create\(/.test(save) && /err\.code === "P2002"/.test(save) && /const again = await findByClientId\(userId, v\.clientId\);/.test(save)
+    /const clean = cleanVisitInput\(raw, now\);/.test(save) && /const existing = await findByClientId\(userId, v\.clientId\);\s*if \(existing\) return await answerKnown\(userId, existing, v\);\s*const favourite = await favouriteAt\(prisma, userId, v\.placeKey\);\s*const row = await prisma\.locationCheckin\.create\(/.test(save) && /err\.code === "P2002"/.test(save) && /const again = await findByClientId\(userId, v\.clientId\);/.test(save)
   );
   const consoles = [read("src/lib/places-server.ts"), read("src/app/actions/places.ts")].flatMap((s) => [...code(s).matchAll(/console\.(?:log|info|warn|error|debug)\((`[^`]*`|[^)]*)\)/g)].map((m) => m[1]));
   const loose = consoles.filter((a) => {
@@ -1480,7 +1604,7 @@ console.log("— migration");
     LocationCheckin_lng_check: `"lng" IS NULL OR "lng" BETWEEN -180 AND 180`,
     LocationCheckin_accuracyM_check: `"accuracyM" IS NULL OR "accuracyM" BETWEEN 0 AND ${ACCURACY_MAX}`,
     LocationCheckin_location_check: `(("lat" IS NULL) = ("lng" IS NULL)) AND ("accuracyM" IS NULL OR "lat" IS NOT NULL)`,
-    ...Object.fromEntries(RATING_KEYS.map((k) => [`LocationCheckin_${k}_check`, `"${k}" IS NULL OR "${k}" BETWEEN 1 AND ${RATING_MAX}`])),
+    ...Object.fromEntries(KIND_RATINGS.restaurant.map((k) => [`LocationCheckin_${k}_check`, `"${k}" IS NULL OR "${k}" BETWEEN 1 AND ${RATING_MAX}`])),
     LocationCheckin_summary_check: `"summary" IS NULL OR char_length("summary") BETWEEN 1 AND ${SUMMARY_MAX}`,
     LocationCheckin_clientId_check: `char_length("clientId") BETWEEN 1 AND 64`,
     LocationPhoto_ord_check: `"ord" BETWEEN 0 AND ${PHOTOS_MAX - 1}`,
@@ -1498,22 +1622,46 @@ console.log("— migration");
   check(
     "the columns: cuid TEXT ids, a life day DATE, timestamptz(3) instants, SMALLINT ratings and places, DOUBLE PRECISION coordinates, BYTEA bytes, clientId NOT NULL",
     /"id" TEXT NOT NULL/.test(body) && /"day" DATE NOT NULL/.test(body) && /"visitedAt" TIMESTAMPTZ\(3\) NOT NULL/.test(body) && /"createdAt" TIMESTAMPTZ\(3\) NOT NULL DEFAULT CURRENT_TIMESTAMP/.test(body) && /"updatedAt" TIMESTAMPTZ\(3\) NOT NULL/.test(body) &&
-      RATING_KEYS.every((k) => new RegExp(`"${k}" SMALLINT,`).test(body)) && /"lat" DOUBLE PRECISION,/.test(body) && /"lng" DOUBLE PRECISION,/.test(body) && /"bytes" BYTEA NOT NULL/.test(body) && /"ord" SMALLINT NOT NULL/.test(body) && /"clientId" TEXT NOT NULL/.test(body) && !/TIMESTAMP\(3\)|TIMESTAMP NOT|"\w+" TIMESTAMP,/.test(body)
+      KIND_RATINGS.restaurant.every((k) => new RegExp(`"${k}" SMALLINT,`).test(body)) && /"lat" DOUBLE PRECISION,/.test(body) && /"lng" DOUBLE PRECISION,/.test(body) && /"bytes" BYTEA NOT NULL/.test(body) && /"ord" SMALLINT NOT NULL/.test(body) && /"clientId" TEXT NOT NULL/.test(body) && !/TIMESTAMP\(3\)|TIMESTAMP NOT|"\w+" TIMESTAMP,/.test(body)
   );
   check(
     "the replay key is unique (userId, clientId); one photo of each size in each place (checkinId, ord, kind); the reads indexed",
     /CREATE UNIQUE INDEX "LocationCheckin_userId_clientId_key" ON "public"\."LocationCheckin"\("userId", "clientId"\)/.test(body) && /CREATE UNIQUE INDEX "LocationPhoto_checkinId_ord_kind_key" ON "public"\."LocationPhoto"\("checkinId", "ord", "kind"\)/.test(body) &&
       /CREATE INDEX "LocationCheckin_userId_visitedAt_idx" ON "public"\."LocationCheckin"\("userId", "visitedAt"\)/.test(body) && /CREATE INDEX "LocationCheckin_userId_placeKey_idx" ON "public"\."LocationCheckin"\("userId", "placeKey"\)/.test(body) && /CREATE INDEX "LocationPhoto_userId_kind_idx" ON "public"\."LocationPhoto"\("userId", "kind"\)/.test(body)
   );
-  const others = readdirSync(join(ROOT, "prisma/migrations")).filter((d) => d !== NAME && existsSync(join(ROOT, "prisma/migrations", d, "migration.sql")));
+  const KINDS = "20270109000000_place_kinds";
+  {
+    const file = `prisma/migrations/${KINDS}/migration.sql`;
+    const text = read(file);
+    const head = text.split("\n").filter((l) => l.startsWith("--")).join("\n");
+    const code = text.split("\n").filter((l) => !l.startsWith("--")).join("\n");
+    const parts = code.split(";").map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const allowed = [/^BEGIN$/, /^COMMIT$/, /^ALTER TABLE "public"\."LocationCheckin" ADD COLUMN "(kind|tags|favourite|view|calm|access|worth|editedAt)" /, /^ALTER TABLE "public"\."LocationCheckin" ADD CONSTRAINT "LocationCheckin_(kind|tags|view|calm|access|worth)_check" CHECK \(/];
+    check(
+      "place_kinds: one transaction that only adds columns and their named CHECKs (no CR; nothing dropped, changed or filled in), for this project only",
+      !readFileSync(resolve(ROOT, file), "utf8").includes("\r") && parts[0] === "BEGIN" && parts[parts.length - 1] === "COMMIT" && parts.every((x) => allowed.some((re) => re.test(x))) && !/\b(DROP|TRUNCATE|DELETE|UPDATE|RENAME|INSERT|ALTER COLUMN)\b/.test(code) &&
+        /xvlkujmtdcpaoxdftgpl/.test(head) && /never XTNL_thesis/.test(head) && /Additive only/.test(head) && /A record, never a reward/.test(head),
+      parts.filter((x) => !allowed.some((re) => re.test(x))).join(" | ")
+    );
+    eq(
+      "…its CHECKs are the rules places.ts holds (the kinds, the most tags, a scenery's ratings)",
+      Object.fromEntries([...code.matchAll(/ADD CONSTRAINT "(\w+)" CHECK \((.*)\);/g)].map((m) => [m[1], m[2]])),
+      {
+        LocationCheckin_kind_check: `"kind" IS NULL OR "kind" IN (${q(PLACE_KINDS)})`,
+        LocationCheckin_tags_check: `cardinality("tags") <= ${TAGS_MAX}`,
+        ...Object.fromEntries(KIND_RATINGS.scenery.map((k) => [`LocationCheckin_${k}_check`, `"${k}" IS NULL OR "${k}" BETWEEN 1 AND ${RATING_MAX}`])),
+      }
+    );
+  }
+  const others = readdirSync(join(ROOT, "prisma/migrations")).filter((d) => d !== NAME && d !== KINDS && existsSync(join(ROOT, "prisma/migrations", d, "migration.sql")));
   const touching = others.filter((d) => /"LocationCheckin"|"LocationPhoto"/.test(read(`prisma/migrations/${d}/migration.sql`)));
-  check(`no other migration touches the two tables (${others.length} others read)`, touching.length === 0 && others.length > 30, touching.join(", "));
+  check(`no migration but those two touches the two tables (${others.length} others read)`, touching.length === 0 && others.length > 30, touching.join(", "));
   const schema = read("prisma/schema.prisma");
   const model = (n: string) => new RegExp(`\\nmodel ${n} \\{([\\s\\S]*?)\\n\\}`).exec(schema)?.[1] ?? "";
   const fieldsOf = (b: string) => b.split("\n").map((l) => /^\s+(\w+)\s+\S/.exec(l)?.[1]).filter((x): x is string => !!x && !x.startsWith("@@"));
   const ck = model("LocationCheckin");
   const ph = model("LocationPhoto");
-  eq("schema: LocationCheckin's columns, as the migration makes them", fieldsOf(ck), ["id", "userId", "placeName", "placeKey", "address", "lat", "lng", "accuracyM", "visitedAt", "day", "service", "food", "premises", "parking", "summary", "clientId", "createdAt", "updatedAt"]);
+  eq("schema: LocationCheckin's columns, as the two migrations make them", fieldsOf(ck), ["id", "userId", "placeName", "placeKey", "address", "lat", "lng", "accuracyM", "visitedAt", "day", "service", "food", "premises", "parking", "view", "calm", "access", "worth", "kind", "tags", "favourite", "summary", "editedAt", "clientId", "createdAt", "updatedAt"]);
   eq("schema: LocationPhoto's columns", fieldsOf(ph), ["id", "userId", "checkinId", "ord", "kind", "mime", "width", "height", "bytes", "sizeBytes", "createdAt"]);
   check(
     "schema: the types (cuid ids, Timestamptz(3), Date, SmallInt ratings, Float coordinates, Bytes), the unique keys and indexes, no relation, the public schema",
@@ -1539,6 +1687,7 @@ const FAKE: VisitFormActions = {
   },
 };
 const noop = () => {};
+const FAKE_FAVOURITE: SetFavourite = async (_id, on) => ({ ok: true, value: { favourite: on } });
 const FAKE_DELETE: DeleteVisit = async () => ({ ok: true, value: { deleted: 1 } });
 const html = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el);
 const textOf = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
@@ -1646,9 +1795,9 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const empty = html(createElement(PlaceForm, { mode: "new", draft: blankDraft(PLACES_FIXTURE_NOW), actions: FAKE, onDone: noop, cancelHref: "/places", knownPlaces: ["Café Lumen"] }));
   const field = (name: string) => new RegExp(`<(?:input|textarea)[^>]*name="${name}"[^>]*>`).exec(empty)?.[0] ?? "";
   check(
-    "the empty form: Place (required, at most 80), Address (optional, 160), When (a date and time, now), Summary (280, its count), the four ratings, Use my location, the photo inputs, Save",
+    "the empty form: Place (required, at most 80), Address (optional, 160), When (a date and time, now), Comment (280, its count), the kind of place and its four ratings, Use my location, the photo inputs, Save",
     /required=""/.test(field("placeName")) && /maxLength="80"/.test(field("placeName")) && /maxLength="160"/.test(field("placeAddress")) && /type="datetime-local"[^>]*value="2026-11-01T12:30"/.test(field("visitedLocal")) && /maxLength="280"/.test(field("summary")) &&
-      (empty.match(/role="radiogroup"/g) ?? []).length === 4 && ["Service", "Food", "Premises", "Parking"].every((l) => empty.includes(`${l}<span`)) && textOf(empty).includes("Use my location") && (empty.match(/type="file"/g) ?? []).length === 2 && textOf(empty).includes("Save check-in") && textOf(empty).includes("0/280"),
+      (empty.match(/role="radiogroup"/g) ?? []).length === 5 && /name="placeTag"/.test(empty) && ["Service", "Food", "Premises", "Parking"].every((l) => empty.includes(`${l}<span`)) && textOf(empty).includes("Use my location") && (empty.match(/type="file"/g) ?? []).length === 2 && textOf(empty).includes("Save check-in") && textOf(empty).includes("0/280"),
     textOf(empty).slice(0, 400)
   );
   check("…the user's places offered as the name is typed (a datalist), no location until the tap, Overall not rated yet", /<datalist id="[^"]+"><option value="Café Lumen"><\/option><\/datalist>/.test(empty) && !/within \d+ m/.test(empty) && textOf(empty).includes(`Overall ${NOT_RATED}`));
@@ -1664,7 +1813,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     );
     check(
       "…the form's submit only cancels (an implicit submit never calls save); Save is a type=\"button\" whose click saves; no submit button anywhere",
-      /<form className="pl-form" onSubmit=\{\(e\) => e\.preventDefault\(\)\}/.test(src) && /<Button type="button" variant="primary" size="lg" onClick=\{\(\) => void save\(\)\} disabled=\{locked\}>/.test(src) && !/type="submit"/.test(src) && !/onSubmit=\{save\}/.test(src) && /async function save\(\) \{/.test(src) && !/type="submit"/.test(empty)
+      /<form className="pl-form" onSubmit=\{\(e\) => e\.preventDefault\(\)\}/.test(src) && /<Button type="button" variant="primary" size="lg" onMouseDown=\{stay\} onClick=\{\(\) => void save\(\)\} disabled=\{locked\}>/.test(src) && !/type="submit"/.test(src) && !/onSubmit=\{save\}/.test(src) && /async function save\(\) \{/.test(src) && !/type="submit"/.test(empty)
     );
     check("…the client's own 'Name the place' test removes the invisible characters first, as the server's does", /if \(!stripInvisible\(placeName\)\.trim\(\)\) \{/.test(src));
     check(
@@ -1675,7 +1824,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const filled = html(createElement(PlaceForm, { mode: "edit", visitId: LUMEN_LATEST.id, draft: draftOfVisit(LUMEN_LATEST, fixturePhotos(LUMEN_LATEST.id, 4)), actions: FAKE, onDone: noop, cancelHref: "/places/x" }));
   check(
     "the filled form (Edit): the visit's fields, its location line with Remove location, the ratings checked, the overall, four stored photos each with Remove, the inputs closed at four",
-    /value="Café Lumen"/.test(filled) && /-33\.858800, 151\.180100 · within 12 m/.test(filled) && textOf(filled).includes("Remove location") && (filled.match(/checked=""/g) ?? []).length === 4 && textOf(filled).includes("Overall") && textOf(filled).includes("4.3") &&
+    /value="Café Lumen"/.test(filled) && /-33\.858800, 151\.180100 · within 12 m/.test(filled) && textOf(filled).includes("Remove location") && (filled.match(/checked=""/g) ?? []).length === 5 && filled.includes('aria-label="Remove the tag coffee"') && textOf(filled).includes("Overall") && textOf(filled).includes("4.3") &&
       [1, 2, 3, 4].every((n) => filled.includes(`aria-label="Remove photo ${n}"`)) && (filled.match(/<input type="file"[^>]*disabled=""/g) ?? []).length === 2 && textOf(filled).includes("Save changes"),
     textOf(filled).slice(0, 300)
   );
@@ -1705,8 +1854,8 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   check(
     "a failed read has a Try again to tap (the list, a visit, Edit); one not ready yet has none",
     listAt("list-failed").includes("<button>Try again</button>") && !listAt("list-not-ready").includes("<button>") &&
-      html(createElement(VisitDetail, { detail: failedVisit, deleteVisit: FAKE_DELETE, onDeleted: noop, retry })).includes("<button>Try again</button>") &&
-      !html(createElement(VisitDetail, { detail: DETAIL_FIXTURES["visit-not-ready"], deleteVisit: FAKE_DELETE, onDeleted: noop, retry })).includes("<button>") &&
+      html(createElement(VisitDetail, { detail: failedVisit, deleteVisit: FAKE_DELETE, setFavourite: FAKE_FAVOURITE, onDeleted: noop, retry })).includes("<button>Try again</button>") &&
+      !html(createElement(VisitDetail, { detail: DETAIL_FIXTURES["visit-not-ready"], deleteVisit: FAKE_DELETE, setFavourite: FAKE_FAVOURITE, onDeleted: noop, retry })).includes("<button>") &&
       /\{!detail\.ready && detail\.failed && <RetryLoad \/>\}/.test(read("src/app/places/[id]/edit/page.tsx")) && (routes.match(/retry=\{<RetryLoad \/>\}/g) ?? []).length === 2
   );
 }
@@ -1718,7 +1867,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const realWindow = g.window;
   g.window = { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } };
   const KEY = "11111111-2222-4333-8444-555555555555";
-  const typed: FormDraft = { placeName: "Café Lumen", address: "", ratings: { service: 4, food: null, premises: null, parking: null }, summary: "Busy after 10", visitedLocal: null, location: { lat: -33.8, lng: 151.2, accuracyM: 12 }, sentName: null, sentLocal: null, clientId: KEY };
+  const typed: FormDraft = { placeName: "Café Lumen", address: "", kind: "restaurant", touched: { kind: false, tags: true, address: false }, ratings: { ...NO_RATINGS, service: 4 }, tags: ["coffee"], tagTyped: "sun", summary: "Busy after 10", visitedLocal: null, location: { lat: -33.8, lng: 151.2, accuracyM: 12 }, sentName: null, sentLocal: null, clientId: KEY };
   const sent: FormDraft = { ...typed, visitedLocal: "2026-11-01T12:30", sentName: "Café Lumen", sentLocal: "2026-11-01T12:30" };
   try {
     writeDraft(typed);
@@ -1732,15 +1881,17 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     clearDraftOf(KEY);
     check("…and once saved it is gone from the device", !store.has(PLACE_DRAFT_KEY) && readDraft() === null);
     writeDraft(typed);
-    writeDraft({ ...typed, placeName: " ", summary: "", ratings: { ...typed.ratings, service: null } });
+    writeDraft({ ...typed, placeName: " ", summary: "", tags: [], tagTyped: "", ratings: { ...typed.ratings, service: null } });
     check("a form with nothing typed keeps nothing", store.size === 0);
+    const lookout = { ...typed, kind: "scenery" as const, ratings: { ...NO_RATINGS, view: 5 } };
+    eq("a kind a known place filled in comes back as shown, and as filled in; an older draft without it reads the stars", [draftFrom(lookout)?.kind, draftFrom(lookout)?.touched.kind, draftFrom({ ...lookout, kind: null, touched: undefined })?.kind], ["scenery", false, "scenery"]);
     const T0 = Date.UTC(2026, 10, 1);
     writeDraft(typed, T0);
     const inTime = readDraft(T0 + PLACE_DRAFT_KEEP_MS)?.placeName;
     check("a draft carries its date: back for a week, then gone from the device, as one with no date is", inTime === "Café Lumen" && readDraft(T0 + PLACE_DRAFT_KEEP_MS + 1) === null && store.size === 0 && (store.set(PLACE_DRAFT_KEY, JSON.stringify(typed)), readDraft(T0) === null && store.size === 0));
     store.set(PLACE_DRAFT_KEY, "{not json");
     check("storage that can't be read is no draft, never an error", readDraft() === null && draftFrom([]) === null && draftFrom({ placeName: 3 }) === null);
-    eq("a stored draft is checked field by field (a bad time, rating or location is dropped, a long name cut to its limit)", draftFrom({ placeName: "x".repeat(200), ratings: { service: 9 }, visitedLocal: "soon", location: { lat: 500, lng: 0 }, sentName: "x", clientId: KEY }), { placeName: "x".repeat(80), address: "", ratings: { service: null, food: null, premises: null, parking: null }, summary: "", visitedLocal: null, location: null, sentName: "x", sentLocal: null, clientId: KEY });
+    eq("a stored draft is checked field by field (a bad time, rating or location is dropped, a long name cut to its limit)", draftFrom({ placeName: "x".repeat(200), kind: "pub", ratings: { service: 9 }, tags: "coffee", visitedLocal: "soon", location: { lat: 500, lng: 0 }, sentName: "x", clientId: KEY }), { placeName: "x".repeat(80), address: "", kind: null, touched: { kind: false, tags: false, address: false }, ratings: NO_RATINGS, tags: [], tagTyped: "", summary: "", visitedLocal: null, location: null, sentName: "x", sentLocal: null, clientId: KEY });
   } finally {
     if (hadWindow) g.window = realWindow;
     else delete g.window;
@@ -1753,6 +1904,12 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
       saveFn.indexOf("writeDraft(") > 0 && saveFn.indexOf("writeDraft(") < saveFn.indexOf("actions.saveVisit(") && saveFn.indexOf("if (!res.ok)") < saveFn.indexOf("clearDraftOf(key)") && saveFn.indexOf("clearDraftOf(key)") < saveFn.indexOf("await send(") &&
       /if \(sent\?\.earlier && !isSameVisit\(sent, placeName, visitedLocal\)\) \{\s*clientId\.current = null;/.test(saveFn)
   );
+  check(
+    "Save counts what is still being typed: the known place's own facts and the tag in its line, which is then the user's, so a save sent again keeps it",
+    /const now = factsNow\(\);\s*const allTags = addTags\(now\.tags, tagTyped\);/.test(saveFn) && /allTags\.value\.length !== now\.tags\.length \? \{ \.\.\.touched, tags: true \} : touched/.test(saveFn) && /setTouched\(nowTouched\)/.test(saveFn) && /writeDraft\(\{ \.\.\.typed, touched: nowTouched,/.test(saveFn)
+  );
+  check("…and with the places unread, nothing is filled in or taken back", /mode !== "new" \|\| placeFacts === null/.test(src) && /placeFacts=\{view\.ready \? placeFactsOf\(view\.visits\) : null\}/.test(read("src/app/places/new/page.tsx")));
+  check("a filter on a tag no visit has any more is let go, on every draw", /const filter = useMemo\(\(\) => stillThere\(picked, view\), \[picked, view\]\)/.test(read("src/components/places/PlacesList.tsx")));
   const was = { name: "Café Lumen", local: "2026-11-02T12:30" };
   eq(
     "a check-in sent before is the same visit only at the same place on the same life day (04:00 to 04:00): its time put right is, the next day there is not, nor another place",
@@ -1777,7 +1934,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     DRAFT_AGAIN === "It's back." && /setKept\(\{ is: was\.sentName === null \? "again" : "sent" \}\);/.test(src) && /kept\.is === "cleared" \? clearedLineOf\(newPhotos\) : kept\.is === "sent" \? DRAFT_SENT : kept\.is === "again" \? DRAFT_AGAIN : DRAFT_BACK/.test(src) && /lookNo\.current\+\+;\s*setLocLine\(null\);/.test(fnBody(src, "PlaceForm"))
   );
   check("Save waits for a location still being found, and the look can be stopped", /if \(looking\) \{\s*setError\(STILL_LOCATING\);\s*return;/.test(saveFn) && /onClick=\{stopLooking\}/.test(src) && /if \(no !== lookNo\.current\) return;/.test(src));
-  check("'Name the place.' is drawn under its input, which names it, and not again by Save; typing clears it", /aria-describedby=\{nameMissing \? `\$\{id\}-name-error` : undefined\}/.test(src) && /<p id=\{`\$\{id\}-name-error`\} className="t-error" role="alert">/.test(src) && /\{error && !nameMissing && \(/.test(src) && /setPlaceName\(e\.target\.value\);\s*setError\(/.test(src));
+  check("'Name the place.' is drawn under its input, which names it, and not again by Save; typing clears it", /aria-describedby=\{nameMissing \? `\$\{id\}-name-error` : undefined\}/.test(src) && /<p id=\{`\$\{id\}-name-error`\} className="t-error" role="alert">/.test(src) && /\{error && !nameMissing && error !== tagError && \(/.test(src) && /setPlaceName\(e\.target\.value\);\s*setError\(/.test(src));
   const blankForm = html(createElement(PlaceForm, { mode: "new", draft: blankDraft(PLACES_FIXTURE_NOW), actions: FAKE, onDone: noop, cancelHref: "/places" }));
   check("the location's line is a status region that stays mounted (empty, out of the flow), so 'Location added.' is heard", /<p class="t-meta pl-note pl-loc-said" role="status"><\/p>/.test(blankForm) && /position:\s*absolute/.test(bodyOf(".pl-loc-said:empty")) && /doneLooking\(LOCATION_ADDED\)/.test(src));
   const picker = code(read("src/components/places/PhotoPicker.tsx"));
@@ -1813,7 +1970,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
 }
 {
   // A visit.
-  const d = (k: keyof typeof DETAIL_FIXTURES) => html(createElement(VisitDetail, { detail: DETAIL_FIXTURES[k], deleteVisit: FAKE_DELETE, onDeleted: noop }));
+  const d = (k: keyof typeof DETAIL_FIXTURES) => html(createElement(VisitDetail, { detail: DETAIL_FIXTURES[k], deleteVisit: FAKE_DELETE, setFavourite: FAKE_FAVOURITE, onDeleted: noop }));
   const four = d("visit-four-photos");
   const two = d("visit-two-ratings");
   const fulls = [...four.matchAll(/<img [^>]*class="pl-full"[^>]*>/g)].map((m) => m[0]);
@@ -1842,9 +1999,9 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const fx = read("src/app/dev/style/places/page.tsx");
   check("the fixtures page reads ?state= as one of PLACES_FIXTURE_STATES (a fixed name, never a value), gated like every /dev/style page", /if \(!devStyleEnabled\(\)\) notFound\(\);/.test(fx) && /const state = isPlacesFixtureState\(raw\) \? raw : null;/.test(fx));
   eq(
-    "the fixture states: the list (empty, grouped, a group opened, no match, not ready, failed), the form (empty, filled, not ready, its photo tiles, the unsent footer, the location refused), a visit (four photos, two ratings, the Delete confirm open, not ready, gone)",
+    "the fixture states: the list (empty, grouped, a group opened, no match, a filter on, not ready, failed), the form (empty, filled, scenery, not ready, its photo tiles, the unsent footer, the location refused), a visit (four photos, two ratings, scenery, the Delete confirm open, not ready, gone)",
     [...PLACES_FIXTURE_STATES],
-    ["list-empty", "list-grouped", "list-group-open", "list-no-match", "list-not-ready", "list-failed", "form-empty", "form-filled", "form-not-ready", "form-photo-states", "form-unsent", "form-location-off", "visit-four-photos", "visit-two-ratings", "visit-delete-armed", "visit-not-ready", "visit-gone"]
+    ["list-empty", "list-grouped", "list-group-open", "list-no-match", "list-filtered", "list-not-ready", "list-failed", "form-empty", "form-filled", "form-scenery", "form-not-ready", "form-photo-states", "form-unsent", "form-location-off", "visit-four-photos", "visit-two-ratings", "visit-scenery", "visit-delete-armed", "visit-not-ready", "visit-gone"]
   );
   {
     // Each new state draws what the 344 audit should measure (the fixtures page itself, its fake actions).
@@ -1859,6 +2016,16 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     const unsent = fx("form-unsent");
     check("form-unsent: the visit saved, its one photo not sent: the line, Send them again and Go on without them (and no Save)", textOf(unsent).includes("1 photo didn't send. The visit is saved.") && textOf(unsent).includes("Send them again") && textOf(unsent).includes("Go on without them") && !textOf(unsent).includes("Save check-in") && textOf(unsent).includes("Not sent yet"));
     check("form-location-off: the browser's refusal said in its line, Use my location still there; form-not-ready: the one-time update line over the form", textOf(fx("form-location-off")).includes(LOCATION_OFF) && textOf(fx("form-location-off")).includes("Use my location") && textOf(fx("form-not-ready")).includes(PLACES_NOT_READY));
+    const filtered = fx("list-filtered");
+    check(
+      "list-filtered: Scenery and one tag on (aria-pressed), only the lookout left; the kinds there are, Favourites and the tags offered",
+      (filtered.match(/class="pl-chip" aria-pressed="true"/g) ?? []).length === 2 && filtered.includes('href="/places/fx-lookout"') && !filtered.includes('href="/places/fx-fish"') && ["Restaurants", "Scenery", "Other", "Favourites", "coffee"].every((w) => textOf(filtered).includes(w)),
+      textOf(filtered).slice(0, 300)
+    );
+    const view = fx("visit-scenery");
+    check("visit-scenery: its own four ratings, its tags, its kind; no Food or Parking", ["View", "Calm", "Getting there", "Worth the trip", "sunrise", "dogs welcome"].every((w) => textOf(view).includes(w)) && textOf(view).includes("Scenery · ") && !/Food|Parking|Premises/.test(textOf(view)) && /aria-pressed="false"[^>]*>[\s\S]{0,200}Favourite/.test(view));
+    const sceneryForm = fx("form-scenery");
+    check("form-scenery: Scenery picked, its four star groups, three tags to take off", /value="scenery"[^>]*checked=""|checked=""[^>]*value="scenery"/.test(sceneryForm) && ["view", "calm", "access", "worth"].every((k) => sceneryForm.includes(`data-rating="${k}"`)) && !sceneryForm.includes('data-rating="food"') && (sceneryForm.match(/aria-label="Remove the tag /g) ?? []).length === 3);
     const armed = fx("visit-delete-armed");
     check("visit-delete-armed: the confirm open (its question, Delete visit and Keep it), Edit gone", textOf(armed).includes(DELETE_CONFIRM) && textOf(armed).includes("Delete visit") && textOf(armed).includes("Keep it") && !/href="\/places\/fx-fish\/edit"/.test(armed));
     const open = fx("list-group-open");
@@ -1917,7 +2084,7 @@ async function tailwindCollisions() {
   }
   const drawn = [
     html(createElement(PlacesList, { view: LIST_FIXTURES["list-grouped"] })),
-    html(createElement(VisitDetail, { detail: DETAIL_FIXTURES["visit-four-photos"], deleteVisit: FAKE_DELETE, onDeleted: noop })),
+    html(createElement(VisitDetail, { detail: DETAIL_FIXTURES["visit-four-photos"], deleteVisit: FAKE_DELETE, setFavourite: FAKE_FAVOURITE, onDeleted: noop })),
     html(createElement(PlaceForm, { mode: "new", draft: blankDraft(NOW), actions: FAKE, onDone: noop, cancelHref: "/places" })),
   ];
   const names = new Set<string>();

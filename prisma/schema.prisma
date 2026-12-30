@@ -2400,6 +2400,9 @@ model TaskSession {
 /// neither; an accuracy only with them), CHECK "LocationCheckin_service_check", "LocationCheckin_food_check",
 /// "LocationCheckin_premises_check" and "LocationCheckin_parking_check" (each null or 1..5), CHECK
 /// "LocationCheckin_summary_check" (null or 1..280 characters) and CHECK "LocationCheckin_clientId_check" (1..64).
+/// Since 20270109000000_place_kinds: "tags" NOT NULL, CHECK "LocationCheckin_kind_check" (null or one of the three),
+/// CHECK "LocationCheckin_tags_check" (at most 8), and "LocationCheckin_view_check", "LocationCheckin_calm_check",
+/// "LocationCheckin_access_check" and "LocationCheckin_worth_check" (each null or 1..5).
 model LocationCheckin {
   id        String   @id @default(cuid())
   userId    String
@@ -2421,8 +2424,21 @@ model LocationCheckin {
   food      Int?     @db.SmallInt
   premises  Int?     @db.SmallInt
   parking   Int?     @db.SmallInt
+  /// A scenery's own ratings, as the four above.
+  view      Int?     @db.SmallInt
+  calm      Int?     @db.SmallInt
+  access    Int?     @db.SmallInt
+  worth     Int?     @db.SmallInt
+  /// 'restaurant', 'scenery' or 'other'; null on a visit saved before kinds (places.ts kindOf).
+  kind      String?
+  /// Up to 8 (places.ts TAGS_MAX), as typed.
+  tags      String[] @default([])
+  /// The place is a favourite: every visit to it carries the same answer.
+  favourite Boolean  @default(false)
   /// Plain text, at most 280 characters (places.ts SUMMARY_MAX).
   summary   String?
+  /// When it was last changed by Edit; null: never. A check-in sent again never writes over an edit.
+  editedAt  DateTime? @db.Timestamptz(3)
   clientId  String
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)

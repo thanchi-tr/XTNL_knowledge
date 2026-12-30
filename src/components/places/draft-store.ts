@@ -3,7 +3,8 @@
  * typed. Check in only: Edit starts from its visit. Browser only, and every read and write is in a try/catch (storage
  * may be off, full or blocked; the form works without it). Never in a URL and never sent anywhere.
  *
- * What is kept: the name, the address, the ratings and the summary; the date and time only once the user has changed
+ * What is kept: the name, the address, the kind, the ratings, the tags (and one still being typed) and the comment, and
+ * which of the kind, tags and address the user set rather than a known place filling them in; the date and time only once the user has changed
  * it (or sent it), so a draft opened later never records the moment it was started as the moment of the visit. Photos
  * are never kept. A draft that was sent and not answered (`sentName`) also keeps its key (clientId), its time and its
  * location, exactly as sent: the visit may already be saved, and sending the same again answers that one visit.
@@ -18,7 +19,7 @@
  *   isSameVisit(sent, …)      whether what the form says now is still the visit that was sent
  */
 import { dayKeyOf } from "@/lib/life-day";
-import { ADDRESS_MAX, NAME_MAX, SUMMARY_MAX, cleanLocation, cleanRatings, givenRatings, instantOfWallInput, isClientId, placeKeyOf, type PlaceLocation, type Ratings } from "@/lib/places";
+import { ADDRESS_MAX, NAME_MAX, SUMMARY_MAX, TAG_MAX, NO_RATINGS, cleanLocation, cleanRatings, cleanTags, givenRatings, instantOfWallInput, isClientId, isPlaceKind, kindOf, placeKeyOf, type PlaceKind, type PlaceLocation, type Ratings } from "@/lib/places";
 
 export const PLACE_DRAFT_KEY = "xtnl:places:checkin";
 /** As long as a work sheet's draft (work-draft.ts). */
@@ -27,7 +28,14 @@ export const PLACE_DRAFT_KEEP_MS = 7 * 86_400_000;
 export interface FormDraft {
   placeName: string;
   address: string;
+  /** The kind on screen; null in a draft kept before it was (the stars then say). */
+  kind: PlaceKind | null;
+  /** Set by the user, so a known place's own never replaces it. */
+  touched: { kind: boolean; tags: boolean; address: boolean };
   ratings: Ratings;
+  tags: string[];
+  /** A tag still in its line. */
+  tagTyped: string;
   summary: string;
   /** A datetime-local value the user chose or sent; null: the form's own now. */
   visitedLocal: string | null;
@@ -41,8 +49,8 @@ export interface FormDraft {
 }
 
 /** Something typed or rated: what makes a draft worth keeping. */
-export function hasWords(d: Pick<FormDraft, "placeName" | "address" | "summary" | "ratings">): boolean {
-  return `${d.placeName}${d.address}${d.summary}`.trim().length > 0 || givenRatings(d.ratings).length > 0;
+export function hasWords(d: Pick<FormDraft, "placeName" | "address" | "summary" | "ratings" | "tags" | "tagTyped">): boolean {
+  return `${d.placeName}${d.address}${d.summary}${d.tags.join("")}${d.tagTyped}`.trim().length > 0 || givenRatings(d.ratings).length > 0;
 }
 
 /**
@@ -62,12 +70,23 @@ export function draftFrom(raw: unknown): FormDraft | null {
   const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
   const time = (v: unknown) => (typeof v === "string" && instantOfWallInput(v) ? v : null);
   const ratings = cleanRatings(r.ratings);
+  const tags = cleanTags(r.tags);
   const sent = typeof r.sentName === "string" && isClientId(r.clientId);
   const location = sent ? cleanLocation(r.location) : null;
+  const set = (r.touched && typeof r.touched === "object" ? r.touched : null) as Record<string, unknown> | null;
+  const stars = ratings.ok ? ratings.value : { ...NO_RATINGS };
+  const kind = isPlaceKind(r.kind) ? r.kind : givenRatings(stars).length > 0 ? kindOf(null, stars) : null;
   const out: FormDraft = {
     placeName: text(r.placeName, NAME_MAX),
     address: text(r.address, ADDRESS_MAX),
-    ratings: ratings.ok ? ratings.value : { service: null, food: null, premises: null, parking: null },
+    kind,
+    // A draft kept before the flags were: what it holds counts as the user's.
+    touched: set
+      ? { kind: set.kind === true, tags: set.tags === true, address: set.address === true }
+      : { kind: kind !== null, tags: tags.ok && tags.value.length > 0, address: text(r.address, ADDRESS_MAX) !== "" },
+    ratings: stars,
+    tags: tags.ok ? tags.value : [],
+    tagTyped: text(r.tagTyped, TAG_MAX + 2),
     summary: text(r.summary, SUMMARY_MAX),
     visitedLocal: time(r.visitedLocal),
     location: location?.ok ? location.value : null,

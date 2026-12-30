@@ -1,10 +1,12 @@
 "use client";
 
 /**
- * Places › Check in, and a visit's Edit: the place (required), an optional address, an optional location (only when
+ * Places › Check in, and a visit's Edit: what sort of place (a restaurant, scenery or something else, which picks the
+ * four ratings), the place (required), an optional address, an optional location (only when
  * "Use my location" is tapped: the browser asks, and nothing is read before the tap or after it), when (now by
  * default, a date and a time to change), the four ratings (each 1 to 5 stars or Not rated, the overall their mean),
- * up to four photos, and a short summary. A record, never a reward: Save keeps it and says nothing about points.
+ * up to four photos, tags, and a short comment. A place visited before fills in its kind, its tags and its address once
+ * its name is typed, unless the user has set them. A record, never a reward: Save keeps it and says nothing about points.
  *
  * Save sends the fields first (actions.saveVisit, or updateVisit with the stored photos removed, named by their full
  * image's id so a retry after a lost answer removes nothing more), then each new photo in turn to its own place
@@ -36,18 +38,25 @@ import {
   ACCURACY_MAX,
   ADDRESS_MAX,
   NAME_MAX,
+  KIND_LABELS,
+  KIND_RATINGS,
   NAME_NEEDED,
-  RATING_KEYS,
+  NO_RATINGS,
+  PLACE_KINDS,
   RATING_LABELS,
   SAVE_FAILED,
   SUMMARY_MAX,
+  addTags,
   instantOfWallInput,
   locationLineOf,
   overallOf,
   placeKeyOf,
+  ratingsFor,
   stripInvisible,
   wallInputOf,
+  type KnownPlace,
   type PlaceDraft,
+  type PlaceKind,
   type PlaceLocation,
   type RatingKey,
   type Ratings,
@@ -57,6 +66,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PhotoPicker, usePickedPhotos, type NewPick, type PickedPhoto } from "./PhotoPicker";
 import { StarInput } from "./StarInput";
 import { Stars } from "./Stars";
+import { TagInput } from "./TagInput";
 import { clearDraftOf, dropDraft, hasWords, isSameVisit, readDraft, writeDraft, type FormDraft } from "./draft-store";
 import { encodePhoto } from "./photo-encode";
 import { uploadPhoto } from "./upload";
@@ -116,6 +126,16 @@ function focusIsLostOr(box: HTMLElement | null): boolean {
 
 export type FormPhase = "edit" | "saving" | "sending" | "unsent";
 
+/**
+ * Save is pressed with the cursor still in a field: the cursor stays there. Leaving a field can add a row of tags above
+ * Save, which would move Save from under the finger before the tap counts.
+ */
+function stay(e: React.MouseEvent) {
+  e.preventDefault();
+}
+
+const UNTOUCHED = { kind: false, tags: false, address: false };
+
 /** Enter in a one-line field moves on to the field `nextId` names (never a submit; an IME's Enter is its own). */
 function enterMovesTo(nextId: string) {
   return (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -131,6 +151,8 @@ export function PlaceForm({
   draft,
   actions,
   knownPlaces = [],
+  placeFacts = [],
+  knownTags = [],
   notice = null,
   onDone,
   onUnsent,
@@ -151,6 +173,10 @@ export function PlaceForm({
   actions: VisitFormActions;
   /** The user's places, newest first, offered as the name is typed. */
   knownPlaces?: readonly string[];
+  /** What those places are known to be (places.ts placeFactsOf); null: they couldn't be read, so nothing is filled in or taken back. */
+  placeFacts?: readonly KnownPlace[] | null;
+  /** The user's tags, the most used first. */
+  knownTags?: readonly string[];
   /** One plain line over the form (the tables not ready). */
   notice?: string | null;
   onDone: (id: string) => void;
@@ -177,7 +203,13 @@ export function PlaceForm({
   const [location, setLocation] = useState<PlaceLocation | null>(draft.location);
   const [locLine, setLocLine] = useState<string | null>(initialLocLine);
   const [visitedLocal, setVisitedLocal] = useState(draft.visitedLocal);
+  const [kind, setKind] = useState<PlaceKind>(draft.kind);
   const [ratings, setRatings] = useState<Ratings>({ ...draft.ratings });
+  const [tags, setTags] = useState<string[]>(draft.tags);
+  const [tagTyped, setTagTyped] = useState("");
+  const [tagError, setTagError] = useState<string | null>(null);
+  /** Set by the user, so a known place's own never replaces it. An Edit's are all the visit's. */
+  const [touched, setTouched] = useState({ kind: mode === "edit", tags: mode === "edit", address: mode === "edit" });
   const [summary, setSummary] = useState(draft.summary);
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<FormPhase>(initialPhase);
@@ -185,10 +217,14 @@ export function PlaceForm({
   const photos = usePickedPhotos(draft.photos, encode, initialPhotos);
   const clientId = useRef<string | null>(null);
   const nameRef = useRef<HTMLInputElement | null>(null);
+  const tagRef = useRef<HTMLInputElement | null>(null);
   const locRef = useRef<HTMLDivElement | null>(null);
   const footRef = useRef<HTMLDivElement | null>(null);
   const locked = phase !== "edit";
-  const overall = overallOf(ratings);
+  const shown = ratingsFor(kind, ratings);
+  const overall = overallOf(shown);
+  /** Stars given under another kind: saving leaves them out. */
+  const hiddenStars = Object.values(ratings).filter((v) => v !== null).length > Object.values(shown).filter((v) => v !== null).length;
   const looking = locLine === LOCATING;
   const nameMissing = error === NAME_NEEDED;
 
@@ -201,15 +237,20 @@ export function PlaceForm({
   /** The line over the form: a draft came back, or it was just cleared (and can be put back), or put back. */
   const [kept, setKept] = useState<{ is: "typed" | "sent" | "again" } | { is: "cleared"; was: FormDraft } | null>(null);
   const typed = useMemo<Omit<FormDraft, "clientId">>(
-    () => ({ placeName, address, ratings, summary, visitedLocal: whenPicked ? visitedLocal : null, location, sentName: sent?.name ?? null, sentLocal: sent?.local ?? null }),
-    [placeName, address, ratings, summary, whenPicked, visitedLocal, location, sent]
+    () => ({ placeName, address, kind, touched, ratings, tags, tagTyped, summary, visitedLocal: whenPicked ? visitedLocal : null, location, sentName: sent?.name ?? null, sentLocal: sent?.local ?? null }),
+    [placeName, address, touched, kind, ratings, tags, tagTyped, summary, whenPicked, visitedLocal, location, sent]
   );
   const words = hasWords(typed);
 
   function fill(d: FormDraft) {
     setPlaceName(d.placeName);
     setAddress(d.address);
+    setKind(d.kind ?? draft.kind);
     setRatings({ ...d.ratings });
+    setTags(d.tags);
+    setTagTyped(d.tagTyped);
+    setTagError(null);
+    setTouched(d.touched);
     setSummary(d.summary);
     setLocation(d.location);
     if (d.visitedLocal !== null) setVisitedLocal(d.visitedLocal);
@@ -239,6 +280,8 @@ export function PlaceForm({
     }
     if (!d || d.visitedLocal === null) setVisitedLocal(formNow(draft.visitedLocal));
     setLoaded(true);
+    // `fill` is made again on every render and only sets state; this runs once (`restored`).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keepDraft, draft.visitedLocal]);
 
   useEffect(() => {
@@ -258,7 +301,7 @@ export function PlaceForm({
 
   function clearTyped() {
     setKept({ is: "cleared", was: { ...typed, clientId: clientId.current } });
-    fill({ placeName: "", address: "", ratings: { service: null, food: null, premises: null, parking: null }, summary: "", visitedLocal: null, location: null, sentName: null, sentLocal: null, clientId: null });
+    fill({ placeName: "", address: "", kind: null, touched: UNTOUCHED, ratings: { ...NO_RATINGS }, tags: [], tagTyped: "", summary: "", visitedLocal: null, location: null, sentName: null, sentLocal: null, clientId: null });
     setVisitedLocal(formNow(draft.visitedLocal));
     lookNo.current++; // a location still being found is not added after the clear
     setLocLine(null);
@@ -289,6 +332,26 @@ export function PlaceForm({
   }, [phase, nameMissing]);
 
   const lookNo = useRef(0);
+
+  /** The name as typed: a place visited before brings its kind, tags and address, and another name takes them back. */
+  function factsNow(): { kind: PlaceKind; tags: string[]; address: string } {
+    if (mode !== "new" || placeFacts === null) return { kind, tags, address };
+    const key = placeKeyOf(placeName);
+    const known = placeName.trim() ? placeFacts.find((p) => p.key === key) : undefined;
+    return {
+      kind: touched.kind ? kind : (known?.kind ?? draft.kind),
+      tags: touched.tags ? tags : (known?.tags ?? []),
+      address: touched.address ? address : (known?.address ?? ""),
+    };
+  }
+
+  function nameDone() {
+    if (mode !== "new" || locked) return;
+    const now = factsNow();
+    setKind(now.kind);
+    setTags(now.tags);
+    setAddress(now.address);
+  }
 
   /** "Use my location": the one place the browser is asked, and only on this tap. */
   function locate() {
@@ -333,6 +396,8 @@ export function PlaceForm({
 
   function setRating(k: RatingKey, v: number | null) {
     setRatings((cur) => ({ ...cur, [k]: v }));
+    // A star answers what sort of place it is: the name no longer changes the kind under it.
+    if (v !== null) setTouched((t) => ({ ...t, kind: true }));
   }
 
   /** Sends each new photo not sent yet, in order, each to its own place; answers how many didn't send. */
@@ -381,6 +446,23 @@ export function PlaceForm({
       setError(STILL_LOCATING);
       return;
     }
+    // Save can be pressed with the cursor still in the name or a tag still in its line: both count.
+    const now = factsNow();
+    const allTags = addTags(now.tags, tagTyped);
+    if (!allTags.ok) {
+      setTagError(allTags.error);
+      setError(allTags.error);
+      tagRef.current?.focus();
+      return;
+    }
+    // The tag still in its line is the user's: a save sent again keeps it, whatever the place is known for.
+    const nowTouched = allTags.value.length !== now.tags.length ? { ...touched, tags: true } : touched;
+    setTouched(nowTouched);
+    const saveRatings = ratingsFor(now.kind, ratings);
+    setKind(now.kind);
+    setAddress(now.address);
+    setTags(allTags.value);
+    setTagTyped("");
     setError(null);
     setPhase("saving");
     // A draft sent before this form was opened keeps its key only while it is the same visit: another place, or another
@@ -391,8 +473,8 @@ export function PlaceForm({
     }
     clientId.current ??= newClientId();
     const key = clientId.current;
-    if (keepDraft) writeDraft({ ...typed, visitedLocal, location, sentName: placeName, sentLocal: visitedLocal, clientId: key });
-    const input: SaveVisitInput = { placeName, address, location, visitedLocal, ratings, summary, clientId: key };
+    if (keepDraft) writeDraft({ ...typed, touched: nowTouched, kind: now.kind, address: now.address, tags: allTags.value, tagTyped: "", visitedLocal, location, sentName: placeName, sentLocal: visitedLocal, clientId: key });
+    const input: SaveVisitInput = { placeName, address: now.address, location, visitedLocal, kind: now.kind, ratings: saveRatings, tags: allTags.value, summary, clientId: key };
     // The stored photos removed in this form, by their full image's id: a retry sends the same ids, which the server
     // no longer holds, so it removes nothing more; a photo this page never drew is never named.
     const kept = new Set(photos.items.flatMap((it) => (it.kind === "stored" ? [it.fullId] : [])));
@@ -459,6 +541,25 @@ export function PlaceForm({
         <h2 id={`${id}-where`} className="pl-sec-h">
           Where
         </h2>
+        <div className="pl-kinds" role="radiogroup" aria-label="What sort of place">
+          {PLACE_KINDS.map((k) => (
+            <label key={k} className="pl-kind">
+              <input
+                type="radio"
+                className="sr-only"
+                name={`${id}-kind`}
+                value={k}
+                checked={kind === k}
+                disabled={locked}
+                onChange={() => {
+                  setKind(k);
+                  setTouched((t) => ({ ...t, kind: true }));
+                }}
+              />
+              {KIND_LABELS[k]}
+            </label>
+          ))}
+        </div>
         <div className="pl-field">
           <label className="pl-label" htmlFor={`${id}-name`}>
             Place
@@ -477,6 +578,7 @@ export function PlaceForm({
             required
             autoComplete="off"
             enterKeyHint="next"
+            onBlur={nameDone}
             onKeyDown={enterMovesTo(`${id}-address`)}
             list={knownPlaces.length > 0 ? `${id}-known` : undefined}
             disabled={locked}
@@ -505,7 +607,10 @@ export function PlaceForm({
             className="pl-input"
             name="placeAddress"
             value={address}
-            onChange={(e) => setAddress(e.target.value)}
+            onChange={(e) => {
+              setAddress(e.target.value);
+              setTouched((t) => ({ ...t, address: true }));
+            }}
             maxLength={ADDRESS_MAX}
             autoComplete="off"
             enterKeyHint="next"
@@ -563,23 +668,47 @@ export function PlaceForm({
           Ratings
         </h2>
         <div className="pl-rates">
-          {RATING_KEYS.map((k) => (
+          {KIND_RATINGS[kind].map((k) => (
             <StarInput key={k} name={k} label={RATING_LABELS[k]} value={ratings[k]} onChange={(v) => setRating(k, v)} disabled={locked} />
           ))}
         </div>
         <p className="pl-overall" aria-live="polite">
           Overall <Stars score={overall} />
         </p>
+        {hiddenStars && <p className="t-meta pl-note">Stars you gave as another kind of place aren&apos;t saved.</p>}
       </section>
 
       <section className="card pl-sec" aria-label="Photos">
         <PhotoPicker items={photos.items} onAdd={(files) => void photos.add(files)} onRemove={photos.remove} disabled={locked} note={photos.note} />
       </section>
 
+      <section className="card pl-sec" aria-labelledby={`${id}-tags`}>
+        <h2 id={`${id}-tags`} className="pl-sec-h">
+          Tags <span className="pl-opt">(optional)</span>
+        </h2>
+        <TagInput
+          tags={tags}
+          onChange={(next) => {
+            setTags(next);
+            setTouched((t) => ({ ...t, tags: true }));
+          }}
+          typed={tagTyped}
+          onTyped={setTagTyped}
+          error={tagError}
+          onError={(line) => {
+            setTagError(line);
+            setError((cur) => (cur !== null && cur === tagError ? null : cur));
+          }}
+          known={knownTags}
+          field={tagRef}
+          disabled={locked}
+        />
+      </section>
+
       <section className="card pl-sec" aria-labelledby={`${id}-sum`}>
         <h2 className="pl-sec-h" id={`${id}-sum`}>
           <label htmlFor={`${id}-summary`}>
-            Summary <span className="pl-opt">(optional)</span>
+            Comment <span className="pl-opt">(optional)</span>
           </label>
         </h2>
         <textarea id={`${id}-summary`} className="pl-input" name="summary" value={summary} onChange={(e) => setSummary(e.target.value)} maxLength={SUMMARY_MAX} rows={4} disabled={locked} aria-describedby={`${id}-count`} />
@@ -588,7 +717,7 @@ export function PlaceForm({
         </p>
       </section>
 
-      {error && !nameMissing && (
+      {error && !nameMissing && error !== tagError && (
         <p className="t-error" role="alert">
           {error}
         </p>
@@ -613,7 +742,7 @@ export function PlaceForm({
         </div>
       ) : (
         <div className="pl-foot" ref={footRef}>
-          <Button type="button" variant="primary" size="lg" onClick={() => void save()} disabled={locked}>
+          <Button type="button" variant="primary" size="lg" onMouseDown={stay} onClick={() => void save()} disabled={locked}>
             {phase === "saving" ? "Saving…" : phase === "sending" ? "Sending photos…" : mode === "edit" ? "Save changes" : "Save check-in"}
           </Button>
           {!locked && (

@@ -8,6 +8,11 @@
  *                                      through (the server checks again whatever the form checked)
  *   placeKeyOf(name) · foldText(s)   the name folded for grouping and search: case, spacing, accents (and the curly
  *                                      quotes and dashes a phone keyboard types)
+ *   kindOf(kind, ratings)            what sort of place a visit was (restaurant, scenery, other); a visit saved before
+ *                                      kinds is read from its ratings
+ *   KIND_RATINGS                     the four ratings each kind has: a scenery has its own (view, calm, access, worth)
+ *   cleanTags(raw) · addTags(…)      up to TAGS_MAX short tags, each once whatever its case or accents
+ *   filterOf · tagsOf                the list's filters: a kind, favourites, a tag
  *   overallOf(ratings)               the mean of the given ratings to one decimal; null when none is given. Derived on
  *                                      read, never stored
  *   averageOf(visits)                a place's average: the mean of its visits' overalls, to one decimal
@@ -65,16 +70,38 @@ export const ACCURACY_MAX = 100_000;
 export const VISITED_FLOOR_YEAR = 2000;
 export const VISITED_SKEW_MS = 10 * 60_000;
 
-export const RATING_KEYS = ["service", "food", "premises", "parking"] as const;
+/** At most this many tags a visit, each this long. */
+export const TAGS_MAX = 8;
+export const TAG_MAX = 24;
+
+export const RATING_KEYS = ["service", "food", "premises", "parking", "view", "calm", "access", "worth"] as const;
 export type RatingKey = (typeof RATING_KEYS)[number];
 export type Ratings = Record<RatingKey, number | null>;
-export const RATING_LABELS: Readonly<Record<RatingKey, string>> = { service: "Service", food: "Food", premises: "Premises", parking: "Parking" };
+export const RATING_LABELS: Readonly<Record<RatingKey, string>> = {
+  service: "Service",
+  food: "Food",
+  premises: "Premises",
+  parking: "Parking",
+  view: "View",
+  calm: "Calm",
+  access: "Getting there",
+  worth: "Worth the trip",
+};
+
+export const PLACE_KINDS = ["restaurant", "scenery", "other"] as const;
+export type PlaceKind = (typeof PLACE_KINDS)[number];
+export const KIND_LABELS: Readonly<Record<PlaceKind, string>> = { restaurant: "Restaurant", scenery: "Scenery", other: "Other" };
+/** What each kind is called over a list of them. */
+export const KIND_PLURALS: Readonly<Record<PlaceKind, string>> = { restaurant: "Restaurants", scenery: "Scenery", other: "Other" };
+const TABLE_RATINGS: readonly RatingKey[] = ["service", "food", "premises", "parking"];
+/** The four ratings a kind has, in the order the form and the page show them. */
+export const KIND_RATINGS: Readonly<Record<PlaceKind, readonly RatingKey[]>> = { restaurant: TABLE_RATINGS, scenery: ["view", "calm", "access", "worth"], other: TABLE_RATINGS };
 export const RATING_MIN = 1;
 export const RATING_MAX = 5;
 /** What a number of stars says, beside the stars (never on its own). */
 export const RATING_WORDS: Readonly<Record<number, string>> = { 1: "Poor", 2: "Fair", 3: "Good", 4: "Very good", 5: "Excellent" };
 export const NOT_RATED = "Not rated";
-export const NO_RATINGS: Ratings = { service: null, food: null, premises: null, parking: null };
+export const NO_RATINGS: Ratings = { service: null, food: null, premises: null, parking: null, view: null, calm: null, access: null, worth: null };
 
 export const PHOTOS_MAX = 4;
 export const PHOTO_KINDS = ["full", "thumb"] as const;
@@ -97,13 +124,15 @@ export const UPLOAD_MAX_BYTES = FULL_MAX_BYTES + THUMB_MAX_BYTES + 65_536;
 
 export const PLACES_NOT_READY = "Places need a one-time database update first.";
 export const PLACES_LOAD_FAILED = "Couldn't load your places. Try again.";
-export const PLACES_EMPTY = "No visits yet. Check in at a place to keep its photos, ratings and a few words.";
+export const PLACES_EMPTY = "No visits yet. Check in at a restaurant or a view to keep its photos, stars and a few words.";
 export const SAVE_FAILED = "Couldn't save that. Try again.";
 export const VISIT_GONE = "That visit isn't here.";
 export const NAME_NEEDED = "Name the place.";
 export const NAME_TOO_LONG = `Keep the name to ${NAME_MAX} characters.`;
 export const ADDRESS_TOO_LONG = `Keep the address to ${ADDRESS_MAX} characters.`;
-export const SUMMARY_TOO_LONG = `Keep the summary to ${SUMMARY_MAX} characters.`;
+export const SUMMARY_TOO_LONG = `Keep the comment to ${SUMMARY_MAX} characters.`;
+export const TAG_TOO_LONG = `Keep each tag to ${TAG_MAX} characters.`;
+export const TAGS_FULL = `Up to ${TAGS_MAX} tags.`;
 export const RATING_BAD = `Pick 1 to ${RATING_MAX} stars, or ${NOT_RATED}.`;
 export const LOCATION_BAD = "That location couldn't be read. Tap Use my location again.";
 export const WHEN_NEEDED = "Pick when you were there.";
@@ -188,7 +217,7 @@ export function cleanRating(v: unknown): number | null | undefined {
   return v;
 }
 
-/** The four ratings, each cleaned; one that isn't a rating is an error (never read as Not rated). */
+/** The ratings, each cleaned; one that isn't a rating is an error (never read as Not rated). */
 export function cleanRatings(raw: unknown): PlacesResult<Ratings> {
   if (raw === null || raw === undefined) return { ok: true, value: { ...NO_RATINGS } };
   if (typeof raw !== "object" || Array.isArray(raw)) return { ok: false, error: RATING_BAD };
@@ -200,6 +229,24 @@ export function cleanRatings(raw: unknown): PlacesResult<Ratings> {
     out[k] = v;
   }
   return { ok: true, value: out };
+}
+
+export function isPlaceKind(v: unknown): v is PlaceKind {
+  return typeof v === "string" && (PLACE_KINDS as readonly string[]).includes(v);
+}
+
+/** What sort of place it was: as saved, or, on a visit saved before kinds, what its ratings say. */
+export function kindOf(kind: string | null | undefined, r: Ratings): PlaceKind {
+  if (isPlaceKind(kind)) return kind;
+  if (KIND_RATINGS.scenery.some((k) => r[k] !== null)) return "scenery";
+  return r.food !== null ? "restaurant" : "other";
+}
+
+/** Only the kind's own ratings: the others are Not rated. */
+export function ratingsFor(kind: PlaceKind, r: Ratings): Ratings {
+  const out: Ratings = { ...NO_RATINGS };
+  for (const k of KIND_RATINGS[kind]) out[k] = r[k];
+  return out;
 }
 
 /** The ratings given (never Not rated), in RATING_KEYS order. */
@@ -251,6 +298,52 @@ export function visitsLineOf(count: number, average: number | null): string {
 export function visitsInAllLineOf(count: number, average: number | null): string {
   const visits = count === 1 ? "1 visit in all" : `${count} visits in all`;
   return average === null ? visits : `${visits} · average ${scoreText(average)}`;
+}
+
+// ── Tags ────────────────────────────────────────────────────────────────
+
+/** The tags, each one line with no leading #, each once (its case, spacing and accents aside), in the order given. */
+export function cleanTags(raw: unknown): PlacesResult<string[]> {
+  if (raw === null || raw === undefined) return { ok: true, value: [] };
+  if (!Array.isArray(raw)) return { ok: false, error: SAVE_FAILED };
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const v of raw) {
+    const t = cleanLine(typeof v === "string" ? v.replace(/^[\s#]+/, "") : v, TAG_MAX, TAG_TOO_LONG);
+    if (!t.ok) return t;
+    if (t.value === null) continue;
+    const key = placeKeyOf(t.value);
+    if (seen.has(key)) continue;
+    if (out.length === TAGS_MAX) return { ok: false, error: TAGS_FULL };
+    seen.add(key);
+    out.push(t.value);
+  }
+  return { ok: true, value: out };
+}
+
+/** The tags with what was typed added: a comma or a line break ends one. */
+export function addTags(tags: readonly string[], typed: string): PlacesResult<string[]> {
+  return cleanTags([...tags, ...typed.split(/[,\n]/)]);
+}
+
+export interface TagCount {
+  tag: string;
+  key: string;
+  count: number;
+}
+
+/** The user's tags, the most used first (then by name), each as it was typed last. */
+export function tagsOf(visits: readonly VisitView[]): TagCount[] {
+  const by = new Map<string, TagCount>();
+  for (const v of [...visits].sort(byNewest)) {
+    for (const tag of v.tags) {
+      const key = placeKeyOf(tag);
+      const have = by.get(key);
+      if (have) have.count += 1;
+      else by.set(key, { tag, key, count: 1 });
+    }
+  }
+  return [...by.values()].sort((a, b) => b.count - a.count || (a.key < b.key ? -1 : 1));
 }
 
 // ── Location ────────────────────────────────────────────────────────────
@@ -412,7 +505,11 @@ export interface VisitInput {
   visitedAt: Date;
   /** The life day of visitedAt (life-day.ts dayKeyOf). */
   day: DayKey;
+  /** Null when the save didn't say (the box behind +). */
+  kind: PlaceKind | null;
+  /** The kind's own only. */
   ratings: Ratings;
+  tags: string[];
   summary: string | null;
   clientId: string;
 }
@@ -421,7 +518,7 @@ export interface VisitInput {
  * Every save's gate. `raw` is untrusted: placeName (required, 1..NAME_MAX), address (optional, ≤ ADDRESS_MAX), location
  * (optional), visitedLocal (a datetime-local value on the life zone's clock: from the year 2000 on that clock, to now
  * plus VISITED_SKEW_MS; of the two instants a fall-back hour names, the later one that isn't in the future), ratings
- * (each 1..5 or Not rated), summary (optional, ≤ SUMMARY_MAX) and clientId. The life day is the server's own reading
+ * (each 1..5 or Not rated; only the kind's own are kept), kind (optional), tags (optional, ≤ TAGS_MAX), summary (optional, ≤ SUMMARY_MAX) and clientId. The life day is the server's own reading
  * of visitedAt. No error line repeats what was typed.
  */
 export function cleanVisitInput(raw: unknown, now: Date = new Date(), tz: string = LIFE_TZ): PlacesResult<VisitInput> {
@@ -443,6 +540,10 @@ export function cleanVisitInput(raw: unknown, now: Date = new Date(), tz: string
   if (visitedAt.getTime() < zonedToInstant(VISITED_FLOOR_YEAR, 1, 1, 0, tz).getTime()) return { ok: false, error: WHEN_EARLY };
   const ratings = cleanRatings(r.ratings);
   if (!ratings.ok) return ratings;
+  if (r.kind !== null && r.kind !== undefined && !isPlaceKind(r.kind)) return { ok: false, error: SAVE_FAILED };
+  const kind = isPlaceKind(r.kind) ? r.kind : null;
+  const tags = cleanTags(r.tags);
+  if (!tags.ok) return tags;
   const summary = cleanSummary(r.summary);
   if (!summary.ok) return summary;
   return {
@@ -454,7 +555,9 @@ export function cleanVisitInput(raw: unknown, now: Date = new Date(), tz: string
       location: location.value,
       visitedAt,
       day: dayKeyOf(visitedAt, tz),
-      ratings: ratings.value,
+      kind,
+      ratings: ratingsFor(kindOf(kind, ratings.value), ratings.value),
+      tags: tags.value,
       summary: summary.value,
       clientId: r.clientId,
     },
@@ -488,7 +591,14 @@ export interface VisitView {
   /** ISO instant. */
   visitedAt: string;
   day: DayKey;
+  /** kindOf: never null. */
+  kind: PlaceKind;
+  /** Nothing said what it was (no kind kept, and no star that tells): `kind` is only "other" by default. */
+  kindGuessed?: true;
   ratings: Ratings;
+  tags: string[];
+  /** The place is a favourite. */
+  favourite: boolean;
   /** overallOf(ratings): derived, never stored. */
   overall: number | null;
   summary: string | null;
@@ -558,12 +668,47 @@ export function placesListOf(visits: readonly VisitView[]): ListEntry[] {
   return out;
 }
 
-/** The search box: every folded word must be in the visit's folded name, address or summary. An empty query is all. */
+/** What the list is narrowed to, besides the search. */
+export interface PlacesFilter {
+  kind: PlaceKind | null;
+  favourites: boolean;
+  /** A tag's key (tagsOf). */
+  tag: string | null;
+}
+export const NO_FILTER: PlacesFilter = { kind: null, favourites: false, tag: null };
+
+/** An entry's visits, newest first (a place visited once has one). */
+export function visitsOf(e: ListEntry): readonly VisitView[] {
+  return e.kind === "visit" ? [e.visit] : e.visits;
+}
+
+/** A place is a favourite when any visit to it says so. */
+export function isFavourite(visits: readonly VisitView[]): boolean {
+  return visits.some((v) => v.favourite);
+}
+
+/** A place's tags: every visit's, the newest visit's first, each once. */
+export function placeTagsOf(visits: readonly VisitView[]): string[] {
+  const seen = new Set<string>();
+  return visits.flatMap((v) => v.tags).filter((t) => !seen.has(placeKeyOf(t)) && !!seen.add(placeKeyOf(t)));
+}
+
+/** Whether a place passes the filter: its newest visit's kind, a favourite, and the tag on any visit to it. */
+export function filterOf(f: PlacesFilter): (e: ListEntry) => boolean {
+  return (e) => {
+    const visits = visitsOf(e);
+    if (f.kind && visits[0].kind !== f.kind) return false;
+    if (f.favourites && !isFavourite(visits)) return false;
+    return !f.tag || visits.some((v) => v.tags.some((t) => placeKeyOf(t) === f.tag));
+  };
+}
+
+/** The search box: every folded word must be in the visit's folded name, address, tags or comment. An empty query is all. */
 export function filterVisits(visits: readonly VisitView[], query: string): VisitView[] {
   const words = foldText(query).split(" ").filter((w) => w.length > 0);
   if (words.length === 0) return [...visits];
   return visits.filter((v) => {
-    const hay = foldText([v.placeName, v.address ?? "", v.summary ?? ""].join(" \n "));
+    const hay = foldText([v.placeName, v.address ?? "", v.tags.join(" "), v.summary ?? ""].join(" \n "));
     return words.every((w) => hay.includes(w));
   });
 }
@@ -591,6 +736,29 @@ export function knownPlacesOf(visits: readonly VisitView[], max = 50): string[] 
   return out;
 }
 
+/** What a place already visited is known to be: the form fills these in once its name is typed. */
+export interface KnownPlace {
+  key: string;
+  /** Null: no visit to it says. */
+  kind: PlaceKind | null;
+  tags: string[];
+  address: string | null;
+}
+
+/** The known places, as each one's newest visit has it (the kind, the tags and the address, each from the newest visit that has it). */
+export function placeFactsOf(visits: readonly VisitView[], max = 200): KnownPlace[] {
+  const out = new Map<string, KnownPlace>();
+  for (const v of [...visits].sort(byNewest)) {
+    const have = out.get(v.placeKey);
+    if (have) {
+      have.kind ??= v.kindGuessed ? null : v.kind;
+      have.address ??= v.address;
+      if (have.tags.length === 0) have.tags = v.tags;
+    } else if (out.size < max) out.set(v.placeKey, { key: v.placeKey, kind: v.kindGuessed ? null : v.kind, tags: v.tags, address: v.address });
+  }
+  return [...out.values()];
+}
+
 // ── The form's draft ────────────────────────────────────────────────────
 
 /** What the form starts from: blank (a new check-in, its time now) or a visit (Edit). */
@@ -599,14 +767,16 @@ export interface PlaceDraft {
   address: string;
   location: PlaceLocation | null;
   visitedLocal: string;
+  kind: PlaceKind;
   ratings: Ratings;
+  tags: string[];
   summary: string;
   /** The visit's stored photos (Edit). */
   photos: VisitPhoto[];
 }
 
 export function blankDraft(now: Date, tz: string = LIFE_TZ): PlaceDraft {
-  return { placeName: "", address: "", location: null, visitedLocal: wallInputOf(now, tz), ratings: { ...NO_RATINGS }, summary: "", photos: [] };
+  return { placeName: "", address: "", location: null, visitedLocal: wallInputOf(now, tz), kind: "restaurant", ratings: { ...NO_RATINGS }, tags: [], summary: "", photos: [] };
 }
 
 export function draftOfVisit(visit: VisitView, photos: readonly VisitPhoto[], tz: string = LIFE_TZ): PlaceDraft {
@@ -615,7 +785,9 @@ export function draftOfVisit(visit: VisitView, photos: readonly VisitPhoto[], tz
     address: visit.address ?? "",
     location: visit.location,
     visitedLocal: wallInputOf(new Date(visit.visitedAt), tz),
+    kind: visit.kind,
     ratings: { ...visit.ratings },
+    tags: [...visit.tags],
     summary: visit.summary ?? "",
     photos: [...photos].sort((a, b) => a.ord - b.ord),
   };

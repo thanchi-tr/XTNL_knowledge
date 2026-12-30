@@ -13,6 +13,9 @@ export interface VisitFormActions {
   updateVisit: (id: string, input: SaveVisitInput, remove: string[], opts?: PlacesActionOptions) => Promise<PlacesResult<SavedVisit>>;
 }
 
+/** Makes a visit's place a favourite, or not. */
+export type SetFavourite = (id: string, on: boolean, opts?: PlacesActionOptions) => Promise<PlacesResult<{ favourite: boolean }>>;
+
 export type DeleteVisit = (id: string, opts?: PlacesActionOptions) => Promise<PlacesResult<{ deleted: number }>>;
 
 /** One image the browser drew and re-encoded: its JPEG and its pixels. */

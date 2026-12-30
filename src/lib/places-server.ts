@@ -15,6 +15,7 @@
  *   updateVisitCore(userId, id, raw, remove, now?) → { ok, value: SavedVisit } (Edit: the fields, and the photos named
  *                                                  in `remove` by id removed, the rest closed up from 0; photoCount
  *                                                  says where new ones go; a retry removes nothing more)
+ *   setFavouriteCore(userId, id, on)             → { ok, value: { favourite } } (every visit to that visit's place)
  *   deleteVisitCore(userId, id)                  → { ok, value: { deleted } } (the visit, then every photo of it, in
  *                                                  one transaction; a visit already gone is not an error)
  *   savePhotoCore(userId, input)                 → { ok, value: VisitPhoto } (one photo and its thumbnail into one of
@@ -40,6 +41,8 @@ import { cached, invalidate } from "./cache";
 import { dateColumn, keyOfDateColumn, todayKey } from "./life-day";
 import { getCurrentUserId } from "./user";
 import {
+  KIND_RATINGS,
+  RATING_KEYS,
   PHOTO_SLOT_BAD,
   PLACES_NOT_READY,
   SAVE_FAILED,
@@ -51,6 +54,7 @@ import {
   emptyPlacesView,
   emptyVisitDetail,
   isVisitId,
+  kindOf,
   overallOf,
   photoOf,
   photoOrdOf,
@@ -81,11 +85,11 @@ const READ_MAX = 1000;
 /** The other visits a visit's page lists. */
 const OTHERS_MAX = 50;
 
-/** The tables are not there yet (the migration has not reached this database). */
+/** The tables, or a column added since, are not there yet (a migration has not reached this database). */
 export function isMissingPlacesTable(err: unknown): boolean {
-  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2021") return true;
+  if (err instanceof Prisma.PrismaClientKnownRequestError && (err.code === "P2021" || err.code === "P2022")) return true;
   const message = err instanceof Error ? err.message : String(err ?? "");
-  return /\b(P2021|42P01)\b|(relation|table) [`"][^`"]*(LocationCheckin|LocationPhoto)[`"]? does not exist/i.test(message);
+  return /\b(P2021|P2022|42P01|42703)\b|(relation|table) [`"][^`"]*(LocationCheckin|LocationPhoto)[`"]? does not exist/i.test(message);
 }
 
 /** What a log line may say about an error: its Prisma code or its class name, never its message. */
@@ -101,7 +105,7 @@ function logFailure(label: string, err: unknown): void {
   if (isMissingPlacesTable(err)) {
     if (!warnedMissing) {
       warnedMissing = true;
-      console.warn(`${label}: the places tables are missing (migration 20270105000000_place_checkins not applied); showing no visits.`);
+      console.warn(`${label}: the places tables are missing (migration 20270105000000_place_checkins or 20270109000000_place_kinds not applied); showing no visits.`);
     }
     return;
   }
@@ -127,6 +131,13 @@ const VISIT_SELECT = {
   food: true,
   premises: true,
   parking: true,
+  view: true,
+  calm: true,
+  access: true,
+  worth: true,
+  kind: true,
+  tags: true,
+  favourite: true,
   summary: true,
 } as const;
 
@@ -144,6 +155,13 @@ type VisitRow = {
   food: number | null;
   premises: number | null;
   parking: number | null;
+  view: number | null;
+  calm: number | null;
+  access: number | null;
+  worth: number | null;
+  kind: string | null;
+  tags: string[];
+  favourite: boolean;
   summary: string | null;
 };
 
@@ -154,8 +172,11 @@ type PhotoMetaRow = { id: string; checkinId: string; ord: number; kind: string; 
 const imageOf = (r: { id: string; width: number; height: number }): PhotoImage => ({ id: r.id, src: photoSrcOf(r.id), width: r.width, height: r.height });
 
 function ratingsOf(r: VisitRow): Ratings {
-  return { service: r.service, food: r.food, premises: r.premises, parking: r.parking };
+  return { service: r.service, food: r.food, premises: r.premises, parking: r.parking, view: r.view, calm: r.calm, access: r.access, worth: r.worth };
 }
+
+/** No kind was kept, and no star tells: "other" is only kindOf's default. */
+const isKindGuess = (r: VisitRow): boolean => r.kind === null && kindOf(null, ratingsOf(r)) === "other";
 
 /** A stored row as the views hold it. */
 function viewOfRow(r: VisitRow, photos: { count: number; thumb: PhotoImage | null }): VisitView {
@@ -168,7 +189,11 @@ function viewOfRow(r: VisitRow, photos: { count: number; thumb: PhotoImage | nul
     location: r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng, accuracyM: r.accuracyM } : null,
     visitedAt: r.visitedAt.toISOString(),
     day: keyOfDateColumn(r.day),
+    kind: kindOf(r.kind, ratings),
+    ...(isKindGuess(r) ? { kindGuessed: true as const } : {}),
     ratings,
+    tags: r.tags,
+    favourite: r.favourite,
     overall: overallOf(ratings),
     summary: r.summary,
     photoCount: photos.count,
@@ -280,10 +305,9 @@ function dataOf(v: VisitInput) {
     accuracyM: v.location?.accuracyM ?? null,
     visitedAt: v.visitedAt,
     day: dateColumn(v.day),
-    service: v.ratings.service,
-    food: v.ratings.food,
-    premises: v.ratings.premises,
-    parking: v.ratings.parking,
+    kind: v.kind,
+    tags: v.tags,
+    ...v.ratings,
     summary: v.summary,
   };
 }
@@ -302,12 +326,39 @@ function sameValues(r: VisitRow, v: VisitInput): boolean {
     r.food === d.food &&
     r.premises === d.premises &&
     r.parking === d.parking &&
+    r.view === d.view &&
+    r.calm === d.calm &&
+    r.access === d.access &&
+    r.worth === d.worth &&
+    r.kind === d.kind &&
+    r.tags.length === d.tags.length &&
+    r.tags.every((t, i) => t === d.tags[i]) &&
     r.summary === d.summary
   );
 }
 
-async function findByClientId(userId: string, clientId: string): Promise<VisitRow | null> {
-  return prisma.locationCheckin.findUnique({ where: { userId_clientId: { userId, clientId } }, select: VISIT_SELECT });
+async function findByClientId(userId: string, clientId: string): Promise<(VisitRow & { editedAt: Date | null }) | null> {
+  return prisma.locationCheckin.findUnique({ where: { userId_clientId: { userId, clientId } }, select: { ...VISIT_SELECT, editedAt: true } });
+}
+
+type VisitReads = Pick<Prisma.TransactionClient, "locationCheckin">;
+
+/** The place is a favourite already (a visit other than `except` says so): a new visit to it is one too. */
+async function favouriteAt(db: VisitReads, userId: string, placeKey: string, except?: string): Promise<boolean> {
+  const row = await db.locationCheckin.findFirst({ where: { userId, placeKey, favourite: true, ...(except ? { NOT: { id: except } } : {}) }, select: { id: true } });
+  return row !== null;
+}
+
+/**
+ * A save that names no kind (the box behind +) takes the place's own, from its newest other visit, unless a star given
+ * belongs to another kind. Settled before a resend is compared with the row it wrote, so a plain retry changes nothing.
+ */
+async function settleKind(userId: string, v: VisitInput): Promise<VisitInput> {
+  if (v.kind !== null) return v;
+  const last = await prisma.locationCheckin.findFirst({ where: { userId, placeKey: v.placeKey, NOT: { clientId: v.clientId } }, orderBy: [{ visitedAt: "desc" }, { id: "desc" }], select: VISIT_SELECT });
+  if (!last || isKindGuess(last)) return v;
+  const kind = kindOf(last.kind, last);
+  return RATING_KEYS.every((k) => v.ratings[k] === null || KIND_RATINGS[kind].includes(k)) ? { ...v, kind } : v;
 }
 
 /** How many photos a visit keeps (its full images). */
@@ -318,12 +369,14 @@ function photoCountOf(userId: string, id: string): Promise<number> {
 /**
  * A clientId already saved: the same values answer that row (replay: true) and write nothing (a retried request, a
  * second tap); changed values (the first send landed, its answer was lost, and the user changed the form before Save
- * again) update that one row, keeping its key, and answer it.
+ * again) update that one row, keeping its key, and answer it. A visit edited since is newer than the form that was
+ * sent: it stays as it is, and is answered.
  */
-async function answerKnown(userId: string, existing: VisitRow, v: VisitInput): Promise<PlacesResult<SavedVisit>> {
+async function answerKnown(userId: string, existing: VisitRow & { editedAt: Date | null }, v: VisitInput): Promise<PlacesResult<SavedVisit>> {
   const photoCount = await photoCountOf(userId, existing.id);
-  if (sameValues(existing, v)) return { ok: true, value: { id: existing.id, replay: true, photoCount } };
-  await prisma.locationCheckin.updateMany({ where: { id: existing.id, userId }, data: dataOf(v) });
+  if (existing.editedAt || sameValues(existing, v)) return { ok: true, value: { id: existing.id, replay: true, photoCount } };
+  const moved = existing.placeKey === v.placeKey ? {} : { favourite: await favouriteAt(prisma, userId, v.placeKey, existing.id) };
+  await prisma.locationCheckin.updateMany({ where: { id: existing.id, userId }, data: { ...dataOf(v), ...moved } });
   invalidate("places");
   return { ok: true, value: { id: existing.id, replay: false, photoCount } };
 }
@@ -335,11 +388,13 @@ async function answerKnown(userId: string, existing: VisitRow, v: VisitInput): P
 export async function saveVisitCore(userId: string, raw: unknown, now: Date = new Date()): Promise<PlacesResult<SavedVisit>> {
   const clean = cleanVisitInput(raw, now);
   if (!clean.ok) return clean;
-  const v = clean.value;
+  let v = clean.value;
   try {
+    v = await settleKind(userId, v);
     const existing = await findByClientId(userId, v.clientId);
     if (existing) return await answerKnown(userId, existing, v);
-    const row = await prisma.locationCheckin.create({ data: { userId, clientId: v.clientId, ...dataOf(v) }, select: { id: true } });
+    const favourite = await favouriteAt(prisma, userId, v.placeKey);
+    const row = await prisma.locationCheckin.create({ data: { userId, clientId: v.clientId, ...dataOf(v), favourite }, select: { id: true } });
     invalidate("places");
     return { ok: true, value: { id: row.id, replay: false, photoCount: 0 } };
   } catch (err) {
@@ -361,7 +416,8 @@ export async function saveVisitCore(userId: string, raw: unknown, now: Date = ne
  * image's id, places.ts cleanPhotoIds) are removed, with their thumbnails, and the rest close up from 0 (photoPlanOf),
  * all in one transaction. The fields' update comes first and locks the visit's row, so an upload or a delete in flight
  * finishes first, and the photos are read inside the transaction after it. Ids never change when places close up, so
- * a retried edit (its answer lost) removes nothing more, and a photo this edit never saw is kept. The clientId of an
+ * a retried edit (its answer lost) removes nothing more, and a photo this edit never saw is kept. A visit renamed out
+ * of a favourite place that has other visits takes its new place's answer; a favourite renamed whole stays one. The clientId of an
  * edit is the form's and is not stored (the visit keeps the key it was saved with).
  */
 export async function updateVisitCore(userId: string, id: string, raw: unknown, remove: unknown, now: Date = new Date()): Promise<PlacesResult<SavedVisit>> {
@@ -371,8 +427,15 @@ export async function updateVisitCore(userId: string, id: string, raw: unknown, 
   const removeIds = new Set(cleanPhotoIds(remove));
   try {
     const count = await prisma.$transaction(async (tx) => {
-      const updated = await tx.locationCheckin.updateMany({ where: { id, userId }, data: dataOf(clean.value) });
+      const was = await tx.locationCheckin.findFirst({ where: { id, userId }, select: { placeKey: true, favourite: true } });
+      const key = clean.value.placeKey;
+      const moved = !!was && was.placeKey !== key;
+      const leaves = moved && was.favourite && (await favouriteAt(tx, userId, was.placeKey, id));
+      const favourite = !moved ? undefined : was.favourite && !leaves ? true : await favouriteAt(tx, userId, key, id);
+      const updated = await tx.locationCheckin.updateMany({ where: { id, userId }, data: { ...dataOf(clean.value), editedAt: now, ...(favourite === undefined ? {} : { favourite }) } });
       if (updated.count === 0) return null;
+      // Every visit to a place holds the same answer: the ones already under the new name take the heart too.
+      if (moved && favourite) await tx.locationCheckin.updateMany({ where: { userId, placeKey: key }, data: { favourite: true } });
       const stored = await tx.locationPhoto.findMany({ where: { userId, checkinId: id, kind: "full" }, select: { id: true, ord: true } });
       const plan = photoPlanOf(
         stored.map((s) => s.ord),
@@ -387,6 +450,21 @@ export async function updateVisitCore(userId: string, id: string, raw: unknown, 
     return { ok: true, value: { id, replay: false, photoCount: count } };
   } catch (err) {
     return writeError("updateVisitCore", err);
+  }
+}
+
+/** Makes a visit's place a favourite, or not: every visit to the place carries the same answer. */
+export async function setFavouriteCore(userId: string, id: string, on: boolean): Promise<PlacesResult<{ favourite: boolean }>> {
+  if (!isVisitId(id)) return { ok: false, error: VISIT_GONE };
+  if (typeof on !== "boolean") return { ok: false, error: SAVE_FAILED };
+  try {
+    const row = await prisma.locationCheckin.findFirst({ where: { id, userId }, select: { placeKey: true } });
+    if (!row) return { ok: false, error: VISIT_GONE };
+    await prisma.locationCheckin.updateMany({ where: { userId, placeKey: row.placeKey }, data: { favourite: on } });
+    invalidate("places");
+    return { ok: true, value: { favourite: on } };
+  } catch (err) {
+    return writeError("setFavouriteCore", err);
   }
 }
 

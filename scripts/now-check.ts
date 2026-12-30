@@ -178,6 +178,22 @@ const pho = (line: string) => {
   return r.kind === "place" ? [r.name, r.ratings.food ?? null, r.ratings.service ?? null, r.bad ?? false] : r.kind;
 };
 same("ratings out of five leave the name clean", pho("at Pho Hung food 4/5 service 3/5"), ["Pho Hung", 4, 3, false]);
+const seen = (t: string) => {
+  const r = readAs(t);
+  return r.kind === "place" ? [r.name, r.ratings, r.bad ?? false] : [r.kind];
+};
+same("a view's stars come last on the line, by the names the form gives them", ["at Bald Rock view 5 calm 4 access 3 worth 5", "went to Echo Point view 5, getting there 4 and worth the trip 5", "at Bald Rock view 5/5 yesterday"].map(seen), [
+  ["Bald Rock", { view: 5, calm: 4, access: 3, worth: 5 }, false],
+  ["Echo Point", { view: 5, access: 4, worth: 5 }, false],
+  ["Bald Rock", { view: 5 }, false],
+]);
+same("a name that holds View or Access keeps it, and plain talk is no visit", [...["at Harbour View 2 food 4", "at Sea View 12 Smith St food 4"].map(seen), ...["went to view 3 houses today", "At 10am view 2 apartments", "went to view 2nd house", "went to Ocean View 3 times", "went to view 3"].map((t) => readAs(t).kind === "place")], [
+  ["Harbour View 2", { food: 4 }, false],
+  ["Sea View 12 Smith St", { food: 4 }, false],
+  false, false, false, false, false,
+]);
+check("stars of both sorts on one line are refused, never half kept", ["ate at Skyline food 5 service 4 view 5", "at Harbour Grill food 4 view 5"].every((t) => readAs(t).kind === "place" && readAs(t).bad === true && /not both/.test(readAs(t).will)), readAs("ate at Skyline food 5 service 4 view 5"));
+check("a view's stars are whole too", readAs("at Bald Rock view 4.5").kind === "place" && readAs("at Bald Rock view 4.5").bad === true);
 for (const line of ["at Pho Hung food 4.5", "at Pho Hung food 8/10", "at Pho Hung food 9"]) check(`"${line}" asks for 1 to 5`, readAs(line).kind === "place" && readAs(line).bad === true && /whole number/.test(readAs(line).will), readAs(line));
 const lines26 = Array.from({ length: 26 }, (_, i) => `- buy item ${i}`).join("\n");
 const pasted = readBox(lines26, kindOf(lines26, ctx), ctx);

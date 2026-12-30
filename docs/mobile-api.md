@@ -10,7 +10,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
     in any case). A missing or wrong token gets `401 {ok:false, code:"auth"}`. The comparison is constant-time.
   - With no token set (or a blank one), the routes are open, the same as the web app (single user, `DEFAULT_USER_ID`).
 - **Responses:**
-  - Always `application/json`, never cached (`Cache-Control: no-store`).
+  - Always `application/json`, never cached (`Cache-Control: no-store`), but for `GET /places/image`'s bytes.
   - Success is `{ "ok": true, "data": … }`. Failure is `{ "ok": false, "error": "<a line the app can show as is>", "code": "auth" | "bad" | "gone" | "conflict" | "recorded" | "server" }`, with status 401 / 400 / 404 / 409 / 409 / 500.
   - `bad` (400): the request itself is wrong (a missing or mistyped field, an unknown field, a bad id). `gone` (404):
     the row no longer exists. `conflict` (409): a rule of the core refused it (too late to undo, not due, archived,
@@ -98,6 +98,13 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 | POST | /quote | `markQuoteCore` (quotes-server.ts), a check-up's quote kept, let go or shown (actions/quotes.ts `markQuote`'s core) |
 | POST | /checkin/undo | `deleteCheckCore` (mind-server.ts), the receipt's Undo (actions/mind.ts `deleteCheck`'s core) |
 | POST | /lift/set | `logSetCore` (training-server.ts), the lift logger's "Set done" (actions/training.ts `logLiftSet`'s core) |
+| GET | /places | `loadPlacesView` (places-server.ts), every visit, newest first |
+| GET | /places/visit | `loadVisitDetail` (places-server.ts), one visit and its photos |
+| POST | /places/save | `saveVisitCore`, or `updateVisitCore` with an `id` (places-server.ts) |
+| POST | /places/favourite | `setFavouriteCore` (places-server.ts) |
+| POST | /places/delete | `deleteVisitCore` (places-server.ts), the visit and its photos |
+| POST | /places/photo | `handlePhotoUpload` (places-server.ts), one photo and its thumbnail |
+| GET | /places/image | `handlePhotoGet` (places-server.ts), one image's bytes |
 
 ## GET /check: the quick check (the app's home)
 
@@ -1255,6 +1262,64 @@ cover widget's sheet, the "Check in" tile and launcher shortcut, or a prompt (ph
   app offers Undo only until `undoUntil`. An id that isn't one is `bad`. No value is sent or answered. Every check-in
   stays deletable on the web (Body › Mind: each one's Delete, and "Delete all check-ins").
 - An undo never waits in the queue: with no answer the app says so and leaves the check-in for Body › Mind.
+
+## Places: the visits, a check-in and its photos
+
+The web's Places (a record, never a reward: nothing here pays). A visit's `kind` is `restaurant`, `scenery` or `other`,
+and says which ratings are asked: `service`, `food`, `premises`, `parking`, or for scenery `view`, `calm`, `access`,
+`worth`. Each is 1 to 5 or null (not rated); `overall` is the mean of those given. `favourite` belongs to the place: every
+visit with the same `placeKey` carries it.
+
+### GET /places
+
+```json
+{ "ok": true, "data": { "today": "2026-11-01", "nowLocal": "2026-11-01T13:05", "visits": [
+  { "id": "…", "placeName": "Bald Rock", "placeKey": "bald rock", "address": "…" | null,
+    "location": { "lat": -33.1, "lng": 151.2, "accuracyM": 12 | null } | null,
+    "visitedAt": "2026-10-30T19:10:00.000Z", "visitedLocal": "2026-10-31T06:10", "day": "2026-10-31",
+    "kind": "scenery", "ratings": { "service": null, "food": null, "premises": null, "parking": null,
+      "view": 5, "calm": 4, "access": null, "worth": null }, "overall": 4.5, "tags": ["sunrise"], "favourite": true,
+    "summary": "…" | null, "photoCount": 2, "thumb": { "id": "…", "width": 480, "height": 360 } | null } ] } }
+```
+
+`"kindGuessed": true` is there only when nothing said what the place was: `kind` is then `other` by default, and a new
+check-in there doesn't take it over.
+
+- `visitedLocal` and `nowLocal` are wall clocks in Australia/Sydney; `nowLocal` is what a new check-in starts at.
+
+### GET /places/visit
+
+`?id=` a visit's id. Answers `{ "visit": {…as above}, "photos": [ { "ord": 0, "full": {id, width, height}, "thumb": … | null } ] }`,
+in order. One deleted since is `gone`.
+
+### POST /places/save
+
+- Body: `{ "id"?, "placeName", "address"?, "location"?, "visitedLocal", "kind"?, "ratings"?, "tags"?, "summary"?, "remove"?, "clientId" }`.
+  No `id` is a new check-in; with one, that visit is edited: every field is written, so send them all, and `remove` names the
+  stored photos to take away (each by its `full` image's id). The clientId is **required**.
+- Answers `{ "id", "replay", "photoCount" }`: `photoCount` is how many photos it keeps, so the next goes at that `ord`.
+- This write skips the replay cache. A new visit's row is keyed by the clientId: a resend answers the visit it wrote
+  (`replay`), and one whose fields changed since updates it, unless the visit was edited meanwhile: the edit stays, and
+  the visit is answered (`replay`). A wrong value is `conflict` in Places' own words.
+
+### POST /places/favourite
+
+Body `{ "id", "on": true | false, "clientId"? }`. Answers `{ "favourite" }`, set on every visit to that place.
+
+### POST /places/delete
+
+Body `{ "id", "clientId"? }`. The visit and its photos, for good: the app asks first. Answers `{ "deleted": 1 | 0 }`.
+
+### POST /places/photo
+
+`multipart/form-data`, the one body that isn't JSON: `visitId`, `ord` (0 to 3), `full` (JPEG or WebP, at most 1600 px and
+1.5 MB) and `thumb` (at most 480 px and 256 KB). The visit is saved first. Answers `{ "ord" }`. A resend into the same
+`ord` replaces what is there.
+
+### GET /places/image
+
+`?id=` an image's id. The one reply that isn't JSON: the bytes with their own type, cached for good (an id is never
+reused). A failure is the usual JSON.
 
 ## POST /lift/set: one set of the open lift
 

@@ -2,7 +2,8 @@
 
 /**
  * One visit (/places/<id>): its photos large (the full images, the first loaded at once, the rest as they scroll in),
- * the four ratings (Not rated said in words) and the overall, the summary, where (the address, and the location when
+ * its kind and tags, Favourite (the whole place, every visit to it), its kind's four ratings (Not rated said in words)
+ * and the overall, the comment, where (the address, and the location when
  * one was added, with a geo: link for a maps app), Edit, Delete behind a confirm (the visit and its photos go
  * together; it can't be undone), and the other visits to the same place with their count and average.
  *
@@ -12,25 +13,28 @@
  */
 import { Fragment, useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import {
+  KIND_LABELS,
+  KIND_RATINGS,
   PLACES_LOAD_FAILED,
   PLACES_NOT_READY,
   PLACES_PATH,
-  RATING_KEYS,
   RATING_LABELS,
   VISIT_GONE,
   averageOf,
   editHref,
   geoHrefOf,
+  isFavourite,
   locationLineOf,
   visitsInAllLineOf,
   whenLineOf,
   type VisitDetail as VisitDetailView,
 } from "@/lib/places";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { Photo } from "./Photo";
 import { Stars } from "./Stars";
 import { VisitCard } from "./VisitCard";
-import type { DeleteVisit } from "./types";
+import type { DeleteVisit, SetFavourite } from "./types";
 
 export const DELETE_CONFIRM = "Delete this visit and its photos? It can't be undone.";
 const UNREACHABLE = "Couldn't reach the server. Try again.";
@@ -43,7 +47,7 @@ function Back() {
   );
 }
 
-export function VisitDetail({ detail, deleteVisit, onDeleted, retry, initiallyArmed = false }: { detail: VisitDetailView; deleteVisit: DeleteVisit; onDeleted: () => void; retry?: ReactNode; initiallyArmed?: boolean }) {
+export function VisitDetail({ detail, deleteVisit, setFavourite, onDeleted, retry, initiallyArmed = false }: { detail: VisitDetailView; deleteVisit: DeleteVisit; setFavourite: SetFavourite; onDeleted: () => void; retry?: ReactNode; initiallyArmed?: boolean }) {
   const { visit } = detail;
   if (!detail.ready || !visit) {
     const line = !detail.ready ? (detail.failed ? PLACES_LOAD_FAILED : PLACES_NOT_READY) : VISIT_GONE;
@@ -63,7 +67,10 @@ export function VisitDetail({ detail, deleteVisit, onDeleted, retry, initiallyAr
     <article className="pl-page" data-visit={visit.id}>
       <header className="pl-body">
         <h2 className="t-display-m pl-note pl-title">{name}</h2>
-        <p className="t-meta pl-note">{whenLineOf(visit.visitedAt)}</p>
+        <p className="t-meta pl-note">
+          {KIND_LABELS[visit.kind]} · {whenLineOf(visit.visitedAt)}
+        </p>
+        <FavouriteButton key={visit.id} id={visit.id} favourite={isFavourite(all)} setFavourite={setFavourite} />
       </header>
 
       {detail.photos.length > 0 && (
@@ -81,7 +88,7 @@ export function VisitDetail({ detail, deleteVisit, onDeleted, retry, initiallyAr
           Ratings
         </h2>
         <dl className="pl-ratings">
-          {RATING_KEYS.map((k) => (
+          {KIND_RATINGS[visit.kind].map((k) => (
             <Fragment key={k}>
               <dt>{RATING_LABELS[k]}</dt>
               <dd>
@@ -96,9 +103,18 @@ export function VisitDetail({ detail, deleteVisit, onDeleted, retry, initiallyAr
         </dl>
       </section>
 
-      {visit.summary && (
-        <section className="card pad-l" aria-label="Summary">
-          <p className="t-body pl-summary">{visit.summary}</p>
+      {(visit.summary || visit.tags.length > 0) && (
+        <section className="card pad-l pl-said" aria-label="Comment and tags">
+          {visit.summary && <p className="t-body pl-summary">{visit.summary}</p>}
+          {visit.tags.length > 0 && (
+            <ul className="pl-chips" aria-label="Tags">
+              {visit.tags.map((t) => (
+                <li key={t} className="pl-tag">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 
@@ -134,6 +150,64 @@ export function VisitDetail({ detail, deleteVisit, onDeleted, retry, initiallyAr
         </section>
       )}
     </article>
+  );
+}
+
+/**
+ * Favourite: the place's own answer, on every visit to it. It shows the tap at once, and takes it back if it didn't save.
+ * A tap while one is still being saved counts too: the last answer is sent once the first is in.
+ */
+function FavouriteButton({ id, favourite, setFavourite }: { id: string; favourite: boolean; setFavourite: SetFavourite }) {
+  const [on, setOn] = useState(favourite);
+  const [seen, setSeen] = useState(favourite);
+  const [error, setError] = useState<string | null>(null);
+  // The page drawn again with another answer (another tab, a refresh) is the answer.
+  if (seen !== favourite) {
+    setSeen(favourite);
+    setOn(favourite);
+  }
+  const wanted = useRef(favourite);
+  const sending = useRef(false);
+  function tap() {
+    const next = !on;
+    wanted.current = next;
+    setOn(next);
+    setError(null);
+    if (sending.current) return;
+    sending.current = true;
+    void (async () => {
+      let saved = !next;
+      while (saved !== wanted.current) {
+        const send = wanted.current;
+        let line: string | null = null;
+        try {
+          const res = await setFavourite(id, send, { refresh: true });
+          if (!res.ok) line = res.error;
+        } catch {
+          line = UNREACHABLE;
+        }
+        if (line !== null) {
+          setOn(saved);
+          setError(line);
+          break;
+        }
+        saved = send;
+      }
+      sending.current = false;
+    })();
+  }
+  return (
+    <div className="pl-favs">
+      <button type="button" className="pl-chip pl-favbtn" aria-pressed={on} onClick={tap}>
+        <Icon name="heart" size={16} className={on ? "pl-fav" : undefined} />
+        Favourite
+      </button>
+      {error && (
+        <p className="t-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

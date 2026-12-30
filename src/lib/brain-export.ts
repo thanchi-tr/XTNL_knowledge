@@ -10,6 +10,7 @@
 import type { QuestionType } from "@prisma/client";
 import { displayAnswer, displayQuestion } from "./idea-display";
 import { noteTextOf } from "./note-card";
+import { RATING_KEYS, RATING_LABELS } from "./places";
 
 export const EXPORT_SCHEMA_VERSION = 1;
 
@@ -56,7 +57,7 @@ export const EXPORT_FIELDS = {
     "checkpointKind", "outOf", "bar", "addToToday", "templateId", "notes", "createdAt",
   ],
   topic: ["id", "version", "key", "layer", "name", "nameOrigin", "scope", "decision", "chosen", "role", "domainId", "heldDay", "skippedDay", "notes", "createdAt"],
-  place: ["id", "placeName", "address", "lat", "lng", "visitedAt", "day", "service", "food", "premises", "parking", "summary", "createdAt", "updatedAt"],
+  place: ["id", "placeName", "address", "lat", "lng", "visitedAt", "day", "kind", "tags", "favourite", "service", "food", "premises", "parking", "view", "calm", "access", "worth", "summary", "createdAt", "updatedAt"],
 } as const satisfies Record<string, readonly string[]>;
 
 /** What the files leave out, in the file's own words. */
@@ -113,8 +114,9 @@ function taskLine(t: ExportRow): string {
 }
 
 function placeLines(p: ExportRow): string {
-  const stars = (["service", "food", "premises", "parking"] as const).filter((k) => typeof p[k] === "number").map((k) => `${k} ${String(p[k])}/5`);
-  return [`- ${day(p.day)}: ${oneLine(str(p.placeName))}`, ...[str(p.address), stars.join(", "), str(p.summary)].filter(Boolean).map((l) => `  ${under(l)}`)].join("\n");
+  const stars = RATING_KEYS.filter((k) => typeof p[k] === "number").map((k) => `${RATING_LABELS[k].toLowerCase()} ${String(p[k])}/5`);
+  const tags = Array.isArray(p.tags) ? p.tags.map((t) => `#${str(t)}`).join(" ") : "";
+  return [`- ${day(p.day)}: ${oneLine(str(p.placeName))}`, ...[str(p.address), [str(p.kind), p.favourite === true && "favourite"].filter(Boolean).join(", "), stars.join(", "), tags, str(p.summary)].filter(Boolean).map((l) => `  ${under(l)}`)].join("\n");
 }
 
 export function exportMarkdown(data: ExportData, at: Date): string {

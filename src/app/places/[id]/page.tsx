@@ -4,7 +4,7 @@ import "@/components/places/places.css";
 import { getCurrentUserId } from "@/lib/user";
 import { isVisitId } from "@/lib/places";
 import { loadVisitDetail } from "@/lib/places-server";
-import { deleteVisit } from "@/app/actions/places";
+import { deleteVisit, setFavourite } from "@/app/actions/places";
 import { VisitDetailRoute } from "@/components/places/PlacesRoutes";
 
 // One visit of the user's own: never statically cache it.
@@ -23,7 +23,7 @@ export default async function VisitPage({ params }: { params: Promise<{ id: stri
   const detail = await loadVisitDetail(getCurrentUserId(), id, new Date());
   return (
     <div className="page narrow">
-      <VisitDetailRoute detail={detail} deleteVisit={deleteVisit} />
+      <VisitDetailRoute detail={detail} deleteVisit={deleteVisit} setFavourite={setFavourite} />
     </div>
   );
 }

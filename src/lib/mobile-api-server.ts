@@ -29,18 +29,27 @@
  *   POST /checkin          handleCheckin        mind-server logCheckCore (the 5-second check-in; health phase 2)
  *   POST /checkin/undo     handleCheckinUndo    mind-server deleteCheckCore (the receipt's Undo, the check-in's Delete)
  *   POST /lift/set         handleLiftSet        training-server logSetCore (the lift logger's "Set done"; health phase 2)
+ *   GET  /places           handlePlaces         places-server loadPlacesView (every visit, newest first)
+ *   GET  /places/visit     handlePlacesVisit    places-server loadVisitDetail (one visit and its photos)
+ *   POST /places/save      handlePlacesSave     places-server saveVisitCore, or updateVisitCore with an id
+ *   POST /places/favourite handlePlacesFavourite places-server setFavouriteCore
+ *   POST /places/delete    handlePlacesDelete   places-server deleteVisitCore
+ *   POST /places/photo     handlePlacesPhoto    places-server handlePhotoUpload (one photo, multipart)
+ *   GET  /places/image     handlePlacesImage    places-server handlePhotoGet (one image's bytes: the one reply that isn't JSON)
  *
  * The four Mall routes run on MobileMallDeps alone (mall-mobile-cores.ts binds them): the token, the user, the clock,
  * the Mall's read, its add, its buy and its undo. They never hold a paying core (a purchase spends credits only), so a
  * mall* file reaches nothing that pays XP, MP or a point (scripts/credits-check.ts). The same holds for the check-in's
  * two routes (MobileMindDeps, mind-mobile-cores.ts: Mind's write and delete, never the ledger) and the set's
- * (MobileLiftDeps, lift-mobile-cores.ts: the set's write and the logger's read; Finish stays on the web).
+ * (MobileLiftDeps, lift-mobile-cores.ts: the set's write and the logger's read; Finish stays on the web), and for
+ * Places' (MobilePlacesDeps, places-mobile-cores.ts), whose shapes come from places-mobile.ts so no file here imports it.
  *
  * Every reply is JSON with Cache-Control: no-store; a thrown error is logged and answers the generic server line,
  * never its message or stack. Writes replay their first successful result for a clientId (mobile-api.ts ReplayCache);
  * a review answer also lands once per clientId on any instance (its ledger row is keyed by it: handleReviewAnswer).
  */
 import type { CheckAnswer, CheckUp } from "./quotes";
+import { PLACE_SAVE_KEYS, type MobilePlaces, type MobileSavedVisit, type MobileVisitPage, type PlacesAnswer } from "./places-mobile";
 import { todayKey, type DayKey } from "./life-day";
 import { buildBoard, unrecordedStudyTasks, type BoardData } from "./today-board";
 import { pickCardWording } from "./idea-variants";
@@ -380,6 +389,23 @@ export interface MobileLiftDeps {
   logSet: (userId: string, input: RawLogSetInput, now: Date) => Promise<TrainingResult<LoggedSet>>;
   /** training-server loadLiftView: the lift after the set (its next set), as /check reads it. */
   loadLift: (userId: string, now: Date) => Promise<LiftView>;
+}
+
+/** What Places' routes run on (places-mobile-cores.ts binds them): the frame's token and user, the clock, and Places' own reads and writes. */
+export interface MobilePlacesDeps {
+  token: () => string | undefined;
+  userId: () => string;
+  now: () => Date;
+  loadPlaces: (userId: string, now: Date) => Promise<PlacesAnswer<MobilePlaces>>;
+  loadVisit: (userId: string, id: string, now: Date) => Promise<PlacesAnswer<MobileVisitPage>>;
+  /** A new check-in (`id` null), or an edit that also removes the stored photos named in `remove`. */
+  saveVisit: (userId: string, id: string | null, input: Record<string, unknown>, remove: unknown, now: Date) => Promise<PlacesAnswer<MobileSavedVisit>>;
+  setFavourite: (userId: string, id: string, on: boolean) => Promise<PlacesAnswer<{ favourite: boolean }>>;
+  deleteVisit: (userId: string, id: string) => Promise<PlacesAnswer<{ deleted: number }>>;
+  /** The web's own upload, its answer read back: the multipart body, its caps and the photo's checks are all its own. */
+  savePhoto: (request: Request) => Promise<PlacesAnswer<{ ord: number }>>;
+  /** The web's own image response. */
+  loadImage: (request: Request, id: string) => Promise<Response>;
 }
 
 /**
@@ -995,6 +1021,65 @@ export async function handleCheckinUndo(request: Request, deps: MobileMindDeps):
     if (!res.ok) return refusalReply(res.error);
     return okReply(checkinUndoReplyOf(id, res.value.deleted));
   });
+}
+
+// ── Places ──────────────────────────────────────────────────────────────────
+
+const placesReply = (res: PlacesAnswer<unknown>): Reply => (res.ok ? okReply(res.value) : refusalReply(res.error, res.code));
+
+export async function handlePlaces(request: Request, deps: MobilePlacesDeps): Promise<Response> {
+  return read("places", request, deps, [], async () => placesReply(await deps.loadPlaces(deps.userId(), deps.now())));
+}
+
+export async function handlePlacesVisit(request: Request, deps: MobilePlacesDeps): Promise<Response> {
+  return read("places/visit", request, deps, ["id"], async (url) => placesReply(await deps.loadVisit(deps.userId(), idOf(url.searchParams.get("id"), "id"), deps.now())));
+}
+
+/**
+ * A check-in, or an edit of the visit `id` names. The clientId is required. It never goes through the replay cache: the
+ * row itself is keyed by it, so a resend answers the visit it wrote, and one changed since (the answer was lost and the
+ * form went on) updates that visit, where the cache would refuse it.
+ */
+export async function handlePlacesSave(request: Request, deps: MobilePlacesDeps): Promise<Response> {
+  return framed("places/save", request, deps, async () => {
+    const body = await jsonBodyOf(request);
+    onlyKeys(body, [...PLACE_SAVE_KEYS, "clientId"]);
+    const clientId = clientIdOf(body.clientId);
+    if (!clientId) bad("clientId is required here (a UUID): it keeps a resend from saving a visit twice.");
+    const id = optionalIdOf(body.id, "id") ?? null;
+    const { remove, id: _id, ...fields } = body;
+    void _id;
+    return placesReply(await deps.saveVisit(deps.userId(), id, { ...fields, clientId }, remove, deps.now()));
+  });
+}
+
+export async function handlePlacesFavourite(request: Request, deps: MobilePlacesDeps): Promise<Response> {
+  return write("places/favourite", request, deps, ["id", "on"], async (body) => {
+    const id = idOf(body.id, "id");
+    if (typeof body.on !== "boolean") bad("on must be true or false.");
+    return placesReply(await deps.setFavourite(deps.userId(), id, body.on as boolean));
+  });
+}
+
+/** The visit and its photos, for good (the app asks first). One already gone answers `deleted` 0. */
+export async function handlePlacesDelete(request: Request, deps: MobilePlacesDeps): Promise<Response> {
+  return write("places/delete", request, deps, ["id"], async (body) => placesReply(await deps.deleteVisit(deps.userId(), idOf(body.id, "id"))));
+}
+
+/** One photo and its thumbnail (multipart: visitId, ord, full, thumb). A resend into the same place replaces it. */
+export async function handlePlacesPhoto(request: Request, deps: MobilePlacesDeps): Promise<Response> {
+  return framed("places/photo", request, deps, async () => placesReply(await deps.savePhoto(request)));
+}
+
+/** One image's bytes, cached for good by the app (an id is never reused); a failure is JSON, as everywhere. */
+export async function handlePlacesImage(request: Request, deps: MobilePlacesDeps): Promise<Response> {
+  const got: { image?: Response } = {};
+  const reply = await read("places/image", request, deps, ["id"], async (url) => {
+    const image = await deps.loadImage(request, idOf(url.searchParams.get("id"), "id"));
+    if (image.ok) got.image = image;
+    return image.ok ? okReply(null) : image.status === 404 ? failReply("gone", "That photo isn't here.") : failReply("server", SERVER_LINE);
+  });
+  return got.image ?? reply;
 }
 
 // ── POST /lift/set (health phase 2; D12, D14-D19) ───────────────────────────

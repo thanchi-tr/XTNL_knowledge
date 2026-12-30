@@ -47,6 +47,30 @@
   .pl-meta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
   .pl-line { margin: 0; font: 400 15px/21px var(--font-ui); color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  .pl-tagline { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pl-fav { display: inline-block; vertical-align: -2px; fill: currentColor; color: var(--ink-0); }
+
+  /* ---------- filters and tags: 44 px chips, the one that is on in ink ---------- */
+  .pl-filters { display: flex; flex-direction: column; gap: 8px; margin-top: -8px; }
+  .pl-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  /* One line that slides under the thumb, out to the screen's edge, so the filters never push the list down. */
+  .pl-slide { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -3px calc(-1 * var(--pl-edge, 24px)) -3px -3px; padding: 3px var(--pl-edge, 24px) 3px 3px; }
+  .pl-slide > * { flex: none; }
+  .pl-chip, .pl-tag {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pill);
+    background: var(--tonal); color: var(--ink-0); font: 500 15px/21px var(--font-ui); overflow-wrap: anywhere; text-align: left;
+  }
+  .pl-chip { cursor: pointer; }
+  .pl-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .pl-chip:disabled { opacity: .6; cursor: not-allowed; }
+  .pl-chip[aria-pressed="true"] { background: var(--ink-0); color: var(--page); }
+  .pl-chip[aria-pressed="true"] .pl-fav { color: inherit; }
+  .pl-chip-offer { background: transparent; color: var(--ink-1); box-shadow: inset 0 0 0 1px var(--line-ctl); }
+  @media (hover: hover) { .pl-chip:not([aria-pressed="true"]):hover { background: var(--tonal-hi); } }
+  .pl-tag { min-height: 32px; padding: 0 12px; font-size: 14px; }
+  .pl-said { display: flex; flex-direction: column; gap: 14px; }
+  .pl-favs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+
   /* ---------- stars, read only ---------- */
   .pl-stars { display: inline-flex; align-items: center; gap: 1px; color: var(--ink-0); }
   .pl-stars svg.i { width: 15px; height: 15px; stroke-width: 1.6; color: var(--ink-2); }
@@ -77,6 +101,13 @@
   .pl-form { display: flex; flex-direction: column; gap: 32px; }
   .pl-sec { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
   .pl-sec-h { margin: 0; font: 350 22px/28px var(--font-ui); color: var(--ink-0); }
+  .pl-sec-h .pl-opt { font: 400 15px/21px var(--font-ui); color: var(--ink-2); }
+  /* What sort of place: three across, the chosen one in ink. */
+  .pl-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .pl-kind { position: relative; display: grid; place-items: center; min-height: 48px; padding: 0 6px; border-radius: var(--r-pill); background: var(--tonal); color: var(--ink-0); font: 500 15px/21px var(--font-ui); cursor: pointer; }
+  .pl-kind:has(input:checked) { background: var(--ink-0); color: var(--page); }
+  .pl-kind:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .pl-kind:has(input:disabled) { opacity: .6; cursor: not-allowed; }
   .pl-loc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .pl-loc .btn { min-height: 44px; }
   /* The line that says what the location is doing stays mounted, so a screen reader hears each change; with nothing to

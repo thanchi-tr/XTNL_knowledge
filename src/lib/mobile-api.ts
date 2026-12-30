@@ -48,6 +48,7 @@ import { CAPTURE_MODE_START } from "../components/capture/events";
 import { cleanWeightUndo, mayBeWeighIn } from "../components/capture/weight-capture";
 import { aimCaptureOf } from "../components/capture/aim-capture";
 import { MAX_CAPTURE_CHARS, parseCapture } from "./capture-parse";
+import { PLACE_VISIT_GONE } from "./places-mobile";
 import type { CelebrationEvent } from "./celebration-types";
 import type { Completion } from "./tasks";
 import type { ReviewOutcome } from "./srs";
@@ -151,6 +152,13 @@ export const MOBILE_ENDPOINTS: readonly { method: MobileMethod; path: string }[]
   { method: "POST", path: "/checkin/undo" },
   { method: "POST", path: "/quote" },
   { method: "POST", path: "/lift/set" },
+  { method: "GET", path: "/places" },
+  { method: "GET", path: "/places/visit" },
+  { method: "POST", path: "/places/save" },
+  { method: "POST", path: "/places/favourite" },
+  { method: "POST", path: "/places/delete" },
+  { method: "POST", path: "/places/photo" },
+  { method: "GET", path: "/places/image" },
 ];
 
 // ── The token ───────────────────────────────────────────────────────────────
@@ -246,6 +254,8 @@ export const GONE_LINES: ReadonlySet<string> = new Set([
   // Health phase 2: a set sent for a lift or a movement that isn't there (training-server logSetCore).
   LIFT_GONE,
   LIFT_ENTRY_GONE,
+  // Places: a visit deleted since (places-server).
+  PLACE_VISIT_GONE,
 ]);
 
 export const SERVER_LINES: ReadonlySet<string> = new Set([

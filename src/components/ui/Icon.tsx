@@ -17,7 +17,7 @@ import { cx } from "./cx";
 
 export type IconName =
   | "today" | "study" | "train" | "plus" | "bell" | "moon" | "chev" | "back" | "x" | "inbox" | "check" | "clock"
-  | "undo" | "gear" | "lock" | "replay" | "sheet" | "grid" | "star" | "chart" | "search" | "library" | "tree"
+  | "undo" | "gear" | "lock" | "replay" | "sheet" | "grid" | "star" | "heart" | "chart" | "search" | "library" | "tree"
   | "flag" | "sword" | "share" | "dot3" | "flame" | "side" | "brain" | "tasks" | "pin" | "bag";
 
 export type TrackSigil = "body" | "duty" | "craft" | "care" | "know";
@@ -42,6 +42,7 @@ const SPRITE = `<defs>
 <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4.5v4h4"/><path d="M10.5 9.5l4 2.5-4 2.5z"/></symbol>
 <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M12 2.8l7.5 4.3v9.8L12 21.2l-7.5-4.3V7.1z"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-7"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
