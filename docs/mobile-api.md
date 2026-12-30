@@ -152,6 +152,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
   "streak": { "days": 12, "keptToday": true, "freezes": 2, "restTokens": 2 | null,
     "multiplier"?: { "value": 1.16, "fullDays": 3, "floor": false, "line": "Streak ×1.16 · day 3" } } | null,
   "checkin": { "live": true, "lastAt": "2026-10-21T03:32:00.000Z" | null, "todayCount": 2, "paused": false },
+  "weigh": { "ask": true, "done": false, "unit": "kg" | "lb", "lastKg": 73.4 | null, "startKg": 73.4 | null } | null,
   "lift"?: { "sessionId": "…", "label": "Push day" | null, "startedAt": "2026-10-21T07:58:00.000Z" | null,
     "next": { "entryId": "…", "movementKey": "bench_press", "name": "Bench press", "ord": 3,
       "kind": "WARMUP" | "WORKING" | "DROP" | "MINI", "weightKg": 60 | null, "reps": 8 | null, "durationSec": null,
@@ -371,6 +372,10 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
     full tick pays (one-offs included; never the minimum version, #play, a study task, a walk's pay, a make-up, a review
     or MP), so each row's `xpHint` already carries it. `line` is Today's chip in its words: "Streak ×1.16 · day 3", or
     "Streak ×1.00" before the first Full day. It is a separate count from `days` (the daily streak, any activity).
+- `weigh`: the opening screen's weigh-in, always sent; null when the weight couldn't be read (nothing is asked then).
+  `ask` is the web's own rule: no weigh-in today, and either a history or a goal weight. `done`: one was logged today.
+  `lastKg` is the last reading and `startKg` what the figure starts at (the last reading, else the goal), both in
+  kilograms; `unit` is the one to show and to send. The app saves it with `POST /log`, `section` `weight`.
 - `checkin` (health phase 2; decisions D1, D2, D9): the 5-second check-in's switch and counts, always sent. **It
   carries no value**: never a valence, an energy, a stress level, a word or a tag, because a cached `/check` can move
   between phones (the app's backup and device-transfer rules) and the widget draws from it. The server reads Mind's own
@@ -578,7 +583,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 
 ## GET /review/queue: the cards due now
 
-- Query: `?limit=20` (1–50; 20 when left out).
+- Query: `?limit=20` (1–50; 20 when left out), and `?backs=1` for each card's answer (any other value is refused, 400).
 - It returns the same queue and order the web Review starts with over All fields (the hub can also start one Field,
   or a roadmap topic, alone): every card due now, in sessions of 15 (up to 12 of the highest levels, then the longest
   overdue, with up to 3 level-1 cards), each session shuffled for the life day; the first `limit` of
@@ -589,8 +594,16 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
   { "ideaId": "…", "type": "SHORT" | "CLOZE" | "NUMERIC" | "MCQ" | "LIST" | "ORDER" | "FORMULA",
     "prompt": "What does …?", "promptHasMath": false,
     "options": ["…"] | null, "listCount": 4 | null, "orderItems": ["…"] | null, "blanks": 2 | null,
-    "unit": "kg" | null, "level": 3, "field": "Chemistry" | null, "domain": "Science" | null } ] } }
+    "unit": "kg" | null, "level": 3, "field": "Chemistry" | null, "domain": "Science" | null,
+    "back"?: { "lines": ["…"], "list": "none" | "bullets" | "numbered", "hasMath": false, "why": "…" | null,
+      "notes": ["…"] } | null } ] } }
 ```
+
+- `back`: only with `?backs=1`: the answer as the web shows it on a tap, for the reader to rate themself (`self` below).
+  `lines` is one line, or one per item or step (`list` says which); `hasMath` marks lines with `\( … \)` or `\[ … \]`
+  spans; `why` is the card's explanation; `notes` are what was noted on the card since, newest first, at most three.
+  Null for an MCQ, which the server checks, and for a card deleted meanwhile. Without `backs=1` no answer leaves the
+  server. If the answers can't be read the queue fails: a card nobody can turn over is no card.
 
 - `dueTotal` counts every due card. A DIAGRAM card (an image to label; the web form can't make one) keeps its place
   in the order but is left out of `cards`: review it on the web.
@@ -611,7 +624,13 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 
 ### POST /review/answer
 
-- Body: `{ "ideaId": "…", "answer": "…" | ["…"], "combo"?: 3, "sessionMisses"?: 0, "clientId"?: "…" }`.
+- Body: `{ "ideaId": "…", "answer"?: "…" | ["…"], "self"?: "got" | "not-yet", "at"?: "2026-12-30T01:02:03.000Z",
+  "combo"?: 3, "sessionMisses"?: 0, "clientId"?: "…" }`: `answer` or `self`, never both.
+- `self`: the reader's own rating after seeing `back`, as the web's Got it and Not yet. It is paid and moves the card as
+  a checked answer does, at combo ×1.00. It needs its `clientId` (400 without), whose key on the ledger is
+  `self:<clientId>`. An MCQ can't be self-rated (400).
+- `at`: when the answer was given (ISO), for one that waited on the phone: it is judged at that moment, held to the last
+  week and never in the future. Left out, it is now.
 - `answer` takes the shape `submitReview` already accepts per type:
   - SHORT, NUMERIC, FORMULA and MCQ: a string (an MCQ's option exactly as given in `options`);
   - LIST and ORDER: a string array (ORDER: the `orderItems` in the order chosen);

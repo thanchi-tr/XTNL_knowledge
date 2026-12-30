@@ -96,7 +96,8 @@ import { calibrationOf, nextWeekViewOf, type CalibrationWeek, type NextWeekView 
 import type { Receipt } from "../src/lib/life-types";
 import type { CelebrationEvent } from "../src/lib/celebration-types";
 import type { Completion } from "../src/lib/tasks";
-import type { SubmitReviewResult } from "../src/app/actions/review";
+import type { CardBack, SubmitReviewResult } from "../src/app/actions/review";
+import type { WeightView } from "../src/lib/weight";
 import type { CapturedItem, CapturedWeight } from "../src/app/actions/capture";
 import type { SubmitIdeaResult } from "../src/app/actions/ideas";
 import type { AimCardView, WeekQuestsView, WeekQuestRow } from "../src/lib/roadmap-types";
@@ -175,6 +176,7 @@ import {
   isDayKey,
   mathPromptOf,
   mobileAuthorized,
+  mobileBackOf,
   okReply,
   refusalReply,
   responseOf,
@@ -841,6 +843,8 @@ function fakes(over: Partial<MobileDeps> = {}): { deps: MobileDeps; calls: Calls
     doneScheduled: async (id) => ({ ok: true, value: { id, doneAt: NOW.toISOString(), interactionId: null } }),
     reopenScheduled: async (id) => ({ ok: true, value: { id } }),
     loadVariants: async () => new Map(),
+    loadBacks: async (ids) => ({ ok: true, backs: ids.map((id) => cardBack(id)) }),
+    loadWeight: async () => weightView(),
     submitReview: async () => reviewResult(),
     ideaLevel: async () => 3,
     reviewRecorded: async () => false,
@@ -892,6 +896,16 @@ const isFail = (g: Got, code: keyof typeof CODE_STATUS) => g.status === CODE_STA
 
 /** Every key a reply carries, collected for the doc check. */
 const replyKeys = new Set<string>();
+/** A card's answer side as actions/review loadBacks answers it. */
+function cardBack(ideaId: string, over: Partial<CardBack> = {}): CardBack {
+  return { ideaId, label: "Label", lines: ["The answer"], list: "none", math: false, why: null, notes: [], gotDay: null, gotAbout: null, againDay: null, from: { day: TODAY, note: false }, ...over };
+}
+
+/** Train's weight view with nothing logged (weight-server loadWeightView). */
+function weightView(over: Partial<WeightView> = {}): WeightView {
+  return { unit: "kg", latest: null, loggedToday: false, goal: { targetKg: null }, ...over } as unknown as WeightView;
+}
+
 function collectKeys(v: unknown) {
   if (Array.isArray(v)) v.forEach(collectKeys);
   else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) {
@@ -1044,7 +1058,7 @@ async function routes() {
     // decay is off, so the keys are HEAD's (its own pin below, with the read in force). Re-pinned for P7: the Yesterday
     // lane (`yesterday`), always sent.
     // Re-pinned for health phase 2: the check-in's counts (`checkin`), always sent; `lift` is absent with no lift open.
-    eq("the documented keys", keysOf(d), ["auditOn", "checkin", "credits", "daily", "day", "dayLabel", "dutyOn", "fading", "level", "now", "owed", "review", "streak", "tasks", "tasksSummary", "week", "work", "yesterday"]);
+    eq("the documented keys", keysOf(d), ["auditOn", "checkin", "credits", "daily", "day", "dayLabel", "dutyOn", "fading", "level", "now", "owed", "review", "streak", "tasks", "tasksSummary", "week", "weigh", "work", "yesterday"]);
     check("now is the server's clock; day the life day; dayLabel 'Wed 21 Oct'", d.now === NOW.toISOString() && d.day === TODAY && d.dayLabel === "Wed 21 Oct");
     check(
       "one wave: the board (personal: three arguments), the tree, the day's counts, streak, shell, work, the grace extension, the week audit and the credits wallet (P16), read once each",
@@ -1060,6 +1074,19 @@ async function routes() {
         same(calls.loadWeekAudit, [["u1", NOW]]) &&
         same(calls.loadWallet, [["u1", NOW]])
     );
+
+    // The opening screen: the weigh-in is asked for by the web's own rule.
+    {
+      const weigh = async (over: Partial<WeightView> | "fails") =>
+        data(await got(handleCheck(get("/check"), fakes({ loadWeight: async () => (over === "fails" ? Promise.reject(new Error("weight exploded")) : weightView(over)) }).deps))).weigh;
+      const latest = { day: "2026-10-20", kg: 73.4 } as WeightView["latest"];
+      collectKeys(await weigh({ latest }));
+      eq("weigh: with a history and none today it is asked, starting at the last reading", await weigh({ latest }), { ask: true, done: false, unit: "kg", lastKg: 73.4, startKg: 73.4 });
+      eq("weigh: today's is in, so it isn't asked", await weigh({ latest, loggedToday: true }), { ask: false, done: true, unit: "kg", lastKg: 73.4, startKg: 73.4 });
+      eq("weigh: no history and no goal is never asked", await weigh({}), { ask: false, done: false, unit: "kg", lastKg: null, startKg: null });
+      check("weigh: a failed read is null (nothing asked) and the check still answers", (await weigh("fails")) === null && (await weigh({ latest, failed: true })) === null);
+      check("weigh: read once, at the route's clock", same(calls.loadWeight, [["u1", NOW]]));
+    }
 
     // Blueprint P16 (4.1, 4.2; D27 to D29): the credits wallet. Off as shipped: the wallet answers {live: false} and the
     // phone hides its chip.
@@ -2236,6 +2263,28 @@ async function routes() {
     eq("?limit takes the first n of the same order", (data(lim).cards as Record<string, unknown>[]).map((x) => x.ideaId), shownIds.slice(0, 3));
     const badLimits = await Promise.all(["0", "51", "abc", "2.5", "-1"].map(async (v) => got(handleReviewQueue(get(`/review/queue?limit=${v}`), fakes().deps))));
     check("?limit outside 1–50 (or not a whole number) is bad; so is another parameter", badLimits.every((b) => isFail(b, "bad")) && isFail(await got(handleReviewQueue(get("/review/queue?field=x"), fakes().deps)), "bad"));
+    // The answers: only when asked for, never a multiple choice's.
+    {
+      check("without ?backs=1 no answer leaves the server, and none is read", !cards.some((x) => "back" in x) && !calls.loadBacks);
+      const f = fakes();
+      const bq = data(await got(handleReviewQueue(get("/review/queue?backs=1"), f.deps)));
+      collectKeys(bq);
+      const bc = bq.cards as Record<string, unknown>[];
+      const asked = shownIds.slice(0, 20).filter((id) => ideaById(id).questionType !== "MULTI");
+      eq("?backs=1: the same cards in the same order", bc.map((x) => x.ideaId), shownIds.slice(0, 20));
+      check("?backs=1: the answers of the cards shown are read once, a multiple choice's never", same(f.calls.loadBacks, [[asked]]) && asked.length < bc.length);
+      check("?backs=1: a multiple choice's back is null, every other card carries its own", bc.every((x) => (x.type === "MCQ") === (x.back === null)));
+      eq("a back's documented keys", keysOf(bc.find((x) => x.back !== null)!.back as Record<string, unknown>), ["hasMath", "lines", "list", "notes", "why"]);
+      eq(
+        "a back: its lines (math as the prompt's), its why, and at most three notes",
+        mobileBackOf(cardBack("idea6", { lines: ["$E = mc^2$"], math: true, why: "Rest energy.", notes: ["a", "b", "c", "d"].map((text) => ({ text, at: NOW.toISOString() }) as unknown as CardBack["notes"][number]) })),
+        { lines: ["\\(E = mc^2\\)"], list: "none", hasMath: true, why: "Rest energy.", notes: ["a", "b", "c"] }
+      );
+      check("a back without math is sent as it is, dollar signs and all", same(mobileBackOf(cardBack("idea1", { lines: ["$5 to $10"] })).lines, ["$5 to $10"]));
+      const leak = data(await got(handleReviewQueue(get("/review/queue?backs=1"), fakes({ loadBacks: async () => ({ ok: true, backs: [] }) }).deps)));
+      check("?backs=1: a card deleted meanwhile has a null back", (leak.cards as Record<string, unknown>[]).every((x) => x.back === null));
+      check("?backs=1: answers that couldn't be read fail the queue; any other value is bad", isFail(await got(handleReviewQueue(get("/review/queue?backs=1"), fakes({ loadBacks: async () => ({ ok: false }) }).deps)), "server") && isFail(await got(handleReviewQueue(get("/review/queue?backs=yes"), fakes().deps)), "bad"));
+    }
     // Blueprint P30 (D26): the fatigue in effect beside the queue; absent while FATIGUE_LAUNCH_DAY is off (the keys above).
     check("fatigued (P30): the queue reads the fatigue once, beside the tree (undefined as shipped: no key)", same(calls.loadFatigue, [["u1", NOW]]) && !("fatigued" in d));
     const until = fatigueUntilOf(new Date(NOW.getTime() - 3_600_000));
@@ -2339,6 +2388,24 @@ async function routes() {
     check("with no clientId nothing is read and nothing is refused", (await answer({ answer: "x" }, unkeyed)).status === 200 && !unkeyed.calls.reviewRecorded);
     const readFails = fakes({ submitReview: async () => reviewResult({ correct: false, outcome: retryOutcome }), reviewRecorded: async () => Promise.reject(new Error("x")) });
     check("a failed key read reads as not recorded (a retry changes nothing either way)", (await answer({ answer: "x", clientId: randomUUID() }, readFails)).status === 200);
+
+    // The reader's own rating, after the answer was shown.
+    const s1 = randomUUID();
+    const rated = fakes();
+    const rr = await answer({ self: "got", combo: 3, clientId: s1 }, rated);
+    check("self: 'got' goes to submitReview as the web's own rating, its key 'self:<clientId>'", rr.status === 200 && same(rated.calls.submitReview, [[{ ideaId: "idea1", userAnswer: "", combo: 3, guardDue: true, answerKey: `self:${s1}`, self: "got" }]]));
+    const waited = fakes();
+    const at = new Date(NOW.getTime() - 3_600_000).toISOString();
+    await answer({ self: "not-yet", at, clientId: randomUUID() }, waited);
+    check("at: the moment it was given, for one that waited on the phone", (waited.calls.submitReview[0][0] as { at?: number }).at === Date.parse(at));
+    const s2 = randomUUID();
+    const twice = fakes({ submitReview: async () => Promise.reject(duplicateKey()), reviewRecorded: async () => true });
+    check("a rating resent after a lost reply → 409 'recorded', read by its own key", isFail(await answer({ self: "got", clientId: s2 }, twice), "recorded") && same(twice.calls.reviewRecorded, [["u1", `self:${s2}`]]));
+    const mcq = fakes({ submitReview: async () => Promise.reject(new Error("Choose an option.")) });
+    check("a multiple choice can't be self-rated → 400", isFail(await answer({ self: "got", clientId: randomUUID() }, mcq), "bad"));
+    const never = fakes();
+    const selfBads = await Promise.all([{ self: "yes", clientId: randomUUID() }, { self: "got", answer: "x", clientId: randomUUID() }, { self: "got" }, { self: "got", at: "yesterday", clientId: randomUUID() }, { answer: "x", at: 5 }].map((b) => answer(b, never)));
+    check("self: another word, an answer beside it, no clientId, or a bad `at` → 400, never recorded", selfBads.every((b) => isFail(b, "bad")) && !never.calls.submitReview);
   }
 
   section("POST /log and /log/undo");
@@ -3932,7 +3999,7 @@ function wiring() {
       /if \(!lifeWritesEnabled\(deps\.env\)\) return \{ ok: false, error: HC_WRITES_OFF \};/.test(code("src/lib/health-ingest-server.ts"))
   );
   bind("work: doneScheduledTask(id, null) (no log), reopenScheduledTask(id, null)", /doneScheduled: \(id\) => doneScheduledTask\(id, null\),\s*reopenScheduled: \(id\) => reopenScheduledTask\(id, null\),/);
-  bind("review: loadVariants, submitReview, and a level read of the one idea", /loadVariants: \(ideaIds\) => loadVariants\(ideaIds\),\s*submitReview: \(input\) => submitReview\(input\),\s*ideaLevel: async \(ideaId\) => \(await prisma\.idea\.findUnique\(\{ where: \{ id: ideaId \}, select: \{ level: true \} \}\)\)\?\.level \?\? null,/);
+  bind("review: loadVariants, submitReview, and a level read of the one idea", /loadVariants: \(ideaIds\) => loadVariants\(ideaIds\),\s*submitReview: \(input\) => submitReview\(input\),\s*loadBacks: \(ideaIds\) => loadBacks\(ideaIds\),\s*ideaLevel: async \(ideaId\) => \(await prisma\.idea\.findUnique\(\{ where: \{ id: ideaId \}, select: \{ level: true \} \}\)\)\?\.level \?\? null,/);
   bind("review: an answer's key is read on the ledger's unique (userId, dedupeKey), as srs.ts reviewDedupeKey writes it", /reviewRecorded: async \(userId, answerKey\) =>\s*\(await prisma\.activityEvent\.findUnique\(\{ where: \{ userId_dedupeKey: \{ userId, dedupeKey: reviewDedupeKey\(answerKey\) \} \}, select: \{ id: true \} \}\)\) !== null,/);
   bind("log: createFromCapture(text, [], { captureKey }) — no refresh; undoCapture; undoWeightCapture", /createFromCapture: \(text, captureKey\) => createFromCapture\(text, \[\], captureKey \? \{ captureKey \} : undefined\),\s*undoCapture: \(templateId\) => undoCapture\(templateId\),\s*undoWeightCapture: \(weight\) => undoWeightCapture\(weight\),/);
   bind("ideas: submitIdea", /submitIdea: \(input\) => submitIdea\(input\),/);
@@ -3975,7 +4042,7 @@ function wiring() {
     ["acceptLoss, doMinimum, makeUp, undoMakeUp", "../app/actions/duty"],
     ["dutyLaunchDay", "./duty-economy"],
     ["doneScheduledTask, reopenScheduledTask", "../app/actions/scheduled-tasks"],
-    ["submitReview", "../app/actions/review"],
+    ["loadBacks, submitReview", "../app/actions/review"],
     ["createFromCapture, undoWeightCapture", "../app/actions/capture"],
     ["submitIdea", "../app/actions/ideas"],
     ["autoCompleteStudyTasks, loadTodayBoard, recordDayOpen", "./tasks"],

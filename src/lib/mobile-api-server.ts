@@ -58,6 +58,10 @@ import {
   SESSION_MISSES_MAX,
   UNDO_KINDS,
   answerOf,
+  answeredAtOf,
+  checkWeighOf,
+  mobileBackOf,
+  selfOf,
   bad,
   boardAllDoneOf,
   boolOf,
@@ -160,7 +164,8 @@ import type { Completion } from "./tasks";
 import type { ReviewDay } from "../app/review/review-data";
 import type { TaskActionResult, WithCelebrations } from "../app/actions/tasks";
 import type { ScheduledResult } from "./scheduled-tasks-server";
-import type { SubmitReviewInput, SubmitReviewResult } from "../app/actions/review";
+import type { CardBack, SubmitReviewInput, SubmitReviewResult } from "../app/actions/review";
+import type { WeightView } from "./weight";
 import type { CaptureResult, CapturedItem, CapturedWeight } from "../app/actions/capture";
 import type { SubmitIdeaInput, SubmitIdeaResult } from "../app/actions/ideas";
 import { isAuditLaunched, type WeekAudit } from "./week-audit";
@@ -282,6 +287,8 @@ export interface MobileDeps {
 
   // Review
   loadVariants: (ideaIds: readonly string[]) => Promise<Map<string, string[]>>;
+  /** The answer side of the cards shown (actions/review loadBacks, the web's own; never a multiple choice's): /review/queue?backs=1. */
+  loadBacks: (ideaIds: string[]) => Promise<{ ok: true; backs: readonly CardBack[] } | { ok: false }>;
   submitReview: (input: SubmitReviewInput) => Promise<SubmitReviewResult>;
   /** The card's level now (one indexed read beside the answer: a strike reports no level). */
   ideaLevel: (ideaId: string) => Promise<number | null>;
@@ -337,6 +344,8 @@ export interface MobileDeps {
   loadCheckin: (userId: string, now: Date) => Promise<MobileCheckinRead>;
   /** Train › Exercise's own read (training-server loadLiftView: the open lift, its ghosts). /check's `lift`, while one is open. */
   loadLift: (userId: string, now: Date) => Promise<LiftView>;
+  /** Train's own weight read (weight-server loadWeightView). /check's `weigh`. */
+  loadWeight: (userId: string, now: Date) => Promise<WeightView>;
 }
 
 /**
@@ -529,7 +538,7 @@ export async function handleCheck(request: Request, deps: MobileDeps): Promise<R
     // P29: with the streak multiplier in force, Duty's lazy settle too (as on Today), so the rows' xpHint read the d
     // (counted back from the settlement cursor) their ticks pay. At once while it is off; a failure reads on.
     await deps.settleForStreak(userId, now).catch(soft("the settle before the streak", null));
-    const [data, fields, reviewDay, streak, shell, work, graceExtra, audit, wallet, conditions, fatigue, calibration, checkinRead, liftView] = await Promise.all([
+    const [data, fields, reviewDay, streak, shell, work, graceExtra, audit, wallet, conditions, fatigue, calibration, checkinRead, liftView, weight] = await Promise.all([
       deps.loadBoard(userId, day, now),
       deps.loadFieldTree(),
       deps.loadReviewDay(userId, day),
@@ -548,6 +557,7 @@ export async function handleCheck(request: Request, deps: MobileDeps): Promise<R
       // Health phase 2: the check-in's counts (none on a failure) and the open lift (none on a failure).
       deps.loadCheckin(userId, now).catch(soft<MobileCheckinRead | null>("the check-in", null)),
       deps.loadLift(userId, now).catch(soft<LiftView | null>("the lift", null)),
+      deps.loadWeight(userId, now).catch(soft<WeightView | null>("the weigh-in", null)),
     ]);
     const board = buildBoard(data, [], now.getTime());
     const lift = checkLiftOf(liftView);
@@ -584,6 +594,8 @@ export async function handleCheck(request: Request, deps: MobileDeps): Promise<R
       streak: streakOf(streak, board.streak),
       // Health phase 2: the check-in's counts, always (no value); the open lift, only while one is open.
       checkin: checkCheckinOf(checkinRead),
+      // The opening screen's weigh-in, by the web's own rule (due-elsewhere weighInDueOf).
+      weigh: checkWeighOf(weight),
       ...(lift ? { lift } : {}),
     });
   });
@@ -1018,6 +1030,16 @@ export function limitOf(url: URL): number {
   return intOf(Number(raw), "limit", 1, QUEUE_LIMIT_MAX, QUEUE_LIMIT_DEFAULT);
 }
 
+/** What submitReview throws for a self-rated multiple choice. */
+const SELF_NEEDS_OPTION = "Choose an option.";
+
+/** ?backs=1: the cards' answers too. Anything else is bad. */
+function backsOf(url: URL): boolean {
+  const raw = url.searchParams.get("backs");
+  if (raw !== null && raw !== "1") bad("backs must be 1, or left out.");
+  return raw === "1";
+}
+
 /**
  * The cards due now, as the web Review starts its run: the hub's due cards (isDue, the Field tree's order), the
  * runner's session order for the life day and "All fields" (WorkspaceView newRun), then the first `limit` of them, each
@@ -1025,16 +1047,26 @@ export function limitOf(url: URL): number {
  * card (seeded only; the form can't make one) keeps its place in the order and counts in dueTotal, but is left out of
  * `cards`: the app can't draw it. P30: `fatigued`, the fatigue in effect (fatiguedKeyOf), read beside the tree and present
  * only while FATIGUE_LAUNCH_DAY is in force (null when the read fails), so the app's runner can say it.
+ * `?backs=1` adds each card's `back` (its answer as the web shows it on a tap; null for a multiple choice, which the
+ * server checks, and for a card deleted meanwhile): the app reveals it and the reader rates themself. Without it no
+ * answer leaves the server, as before. A failed read of them fails the queue: a card nobody can turn over is no card.
  */
 export async function handleReviewQueue(request: Request, deps: MobileDeps): Promise<Response> {
-  return read("review/queue", request, deps, ["limit"], async (url) => {
+  return read("review/queue", request, deps, ["limit", "backs"], async (url) => {
     const limit = limitOf(url);
+    const wantsBacks = backsOf(url);
     const now = deps.now();
     const [fields, fatigue] = await Promise.all([deps.loadFieldTree(), deps.loadFatigue(deps.userId(), now).catch(soft<FatigueRead>("the review fatigue", null, "review/queue"))]);
     const due = dueCardsOf(fields, now);
     const shown = runOrderOf(due, todayKey(now)).filter(isAppCard).slice(0, limit);
-    const variants = await deps.loadVariants(shown.map((c) => c.id));
-    const cards = shown.map((c) => mobileCardOf(pickCardWording(c, variants.get(c.id), displayQuestion, deps.random)));
+    const asked = shown.filter((c) => c.questionType !== "MULTI").map((c) => c.id);
+    const [variants, backs] = await Promise.all([deps.loadVariants(shown.map((c) => c.id)), wantsBacks ? deps.loadBacks(asked) : null]);
+    if (backs && !backs.ok) throw new Error("the cards' answers couldn't be read");
+    const backById = new Map(backs?.backs.map((b) => [b.ideaId, mobileBackOf(b)]));
+    const cards = shown.map((c) => ({
+      ...mobileCardOf(pickCardWording(c, variants.get(c.id), displayQuestion, deps.random)),
+      ...(backs ? { back: backById.get(c.id) ?? null } : {}),
+    }));
     return okReply({ now: now.toISOString(), dueTotal: due.length, ...fatiguedKeyOf(fatigue), cards });
   });
 }
@@ -1049,19 +1081,26 @@ export async function handleReviewQueue(request: Request, deps: MobileDeps): Pro
  * (P2002), which takes its points back with it; and so does a repeated miss; submitReview refuses a key already on the ledger the same way.
  * Either way, once the key's row is read as there, the repeat answers 409 `recorded`. P16: the credits wallet, read
  * before the answer and after it (`credits`; an answer that completes the review quest earns its 10; null while off).
+ *
+ * `self` ("got" or "not-yet") is the reader's own rating after seeing the answer, as the web's Got it and Not yet: the
+ * same pay, level and due date, at combo ×1.00, and `answer` is left out. Its key is "self:<clientId>", as the web runner
+ * keys it (actions/review reviewCard). `at` is when it was given, for one that waited on the phone: judged at that moment.
  */
 export async function handleReviewAnswer(request: Request, deps: MobileDeps): Promise<Response> {
   return write(
     "review/answer",
     request,
     deps,
-    ["ideaId", "answer", "combo", "sessionMisses"],
+    ["ideaId", "answer", "self", "at", "combo", "sessionMisses"],
     async (body) => {
       const ideaId = idOf(body.ideaId, "ideaId");
-      const userAnswer = answerOf(body.answer);
+      const self = selfOf(body);
+      const userAnswer = self ? "" : answerOf(body.answer);
+      const at = answeredAtOf(body.at);
       const combo = intOf(body.combo, "combo", 0, COMBO_MAX, 0);
       const sessionMisses = intOf(body.sessionMisses, "sessionMisses", 0, SESSION_MISSES_MAX, 0);
-      const answerKey = clientIdOf(body.clientId);
+      const clientId = clientIdOf(body.clientId);
+      const answerKey = clientId && self ? `self:${clientId}` : clientId;
       const before = await walletBefore(deps, "review/answer");
       // Read only on a repeat's two signs, never on a plain answer; a failed read reads as not recorded.
       const keyOnLedger = async () => answerKey !== null && (await deps.reviewRecorded(deps.userId(), answerKey).catch(soft("the answer's key", false)));
@@ -1069,11 +1108,12 @@ export async function handleReviewAnswer(request: Request, deps: MobileDeps): Pr
       let levelNow: number | null;
       try {
         [result, levelNow] = await Promise.all([
-          deps.submitReview({ ideaId, userAnswer, combo, guardDue: true, ...(answerKey ? { answerKey } : {}) }),
+          deps.submitReview({ ideaId, userAnswer, combo, guardDue: true, ...(answerKey ? { answerKey } : {}), ...(self ? { self } : {}), ...(at === undefined ? {} : { at }) }),
           deps.ideaLevel(ideaId).catch(soft("the card's level", null)),
         ]);
       } catch (err) {
         if (isUniqueViolation(err) && (await keyOnLedger())) return failReply("recorded", REVIEW_RECORDED_LINE);
+        if (self && err instanceof Error && err.message === SELF_NEEDS_OPTION) bad("A multiple choice is checked by the server: send the option as answer.");
         // Not due: it was answered on another screen since the app loaded it. The app moves on, as after a resend.
         if ((err as { code?: unknown } | null)?.code === "NOT_DUE") return failReply("recorded", REVIEW_RECORDED_LINE);
         throw err;

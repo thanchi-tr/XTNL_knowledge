@@ -23,6 +23,9 @@ import { auditWeekLabel, type WeekAudit } from "./week-audit";
 import type { NextWeekView } from "./week-calibration";
 import { DECAY_TOP, type AuditDecaying } from "./audit-decay";
 import { fmtXp } from "../components/today/format";
+import { weighInDueOf } from "../components/today/due-elsewhere";
+import type { WeightView } from "./weight";
+import type { CardBack } from "../app/actions/review";
 import { KNEE_CAP, KNEE_CAP_AT_RAW, KNEE_FULL_RATE, KNEE_SCALE, TIMING_FACTOR, TRACK_LABEL } from "./life-grade";
 import { questTargetOf } from "./review-facts";
 import { daysUntilDue, isDue } from "./due";
@@ -1569,6 +1572,17 @@ export function checkCheckinOf(r: MobileCheckinRead | null) {
   return { live: true, lastAt: typeof r.lastAt === "string" ? r.lastAt : null, todayCount: Math.max(0, Math.floor(r.todayCount) || 0), paused: r.paused === true };
 }
 
+/**
+ * /check's `weigh` (always sent): whether today's weigh-in is asked for, by the web's own rule (weighInDueOf: none today,
+ * with a history or a goal), the unit it is shown in, the last reading and what the figure starts at. Null when it
+ * couldn't be read: nothing is asked.
+ */
+export function checkWeighOf(v: WeightView | null) {
+  if (!v || v.failed) return null;
+  const last = v.latest?.kg ?? null;
+  return { ask: weighInDueOf(v), done: v.loggedToday, unit: v.unit, lastKg: last, startKg: last ?? v.goal.targetKg ?? null };
+}
+
 // ── /check's lift and POST /lift/set (health phase 2; D12, D14-D19) ─────────
 
 /** Where the lift's Keep, Fix and Finish live: Train › Exercise on the web (Lift mode). */
@@ -1980,6 +1994,30 @@ export function mobileCardOf(c: AppCard): MobileCard {
   }
 }
 
+/** A card's answer as the app shows it on a tap. */
+export interface MobileBack {
+  /** The answer: one line, or a line per item or step. */
+  lines: string[];
+  list: "none" | "bullets" | "numbered";
+  /** The lines hold math, as \\( … \\) and \\[ … \\]. */
+  hasMath: boolean;
+  why: string | null;
+  /** What was noted on the card since, newest first, at most three. */
+  notes: string[];
+}
+
+/** The web's own answer side (actions/review loadBacks), less what only the web's card page needs. */
+export function mobileBackOf(b: CardBack): MobileBack {
+  const lines = b.math ? b.lines.map(mathPromptOf) : null;
+  return {
+    lines: lines ? lines.map((l) => l.prompt) : [...b.lines],
+    list: b.list,
+    hasMath: lines?.some((l) => l.hasMath) ?? false,
+    why: b.why,
+    notes: b.notes.slice(0, 3).map((n) => n.text),
+  };
+}
+
 /** A card the app can show: every format but DIAGRAM. */
 export type AppCard = QueueCard & { questionType: Exclude<QuestionType, "DIAGRAM"> };
 
@@ -2009,6 +2047,25 @@ export function answerOf(v: unknown): string | string[] {
     return v.map((x, i) => textOf(x, `answer[${i}]`, ANSWER_MAX_CHARS));
   }
   return bad("answer must be a string, or an array of strings for a list, an order or a cloze.");
+}
+
+export const SELF_NEEDS_CLIENT_ID = "clientId is required with self (a UUID): it is the rating's key, so a resend counts once.";
+
+/** The reader's own rating, or undefined for an answer to check. Never both, and never without its key. */
+export function selfOf(body: Record<string, unknown>): "got" | "not-yet" | undefined {
+  if (absent(body.self)) return undefined;
+  if (body.self !== "got" && body.self !== "not-yet") bad("self must be 'got' or 'not-yet', or left out.");
+  if (!absent(body.answer)) bad("Send answer or self, not both.");
+  if (absent(body.clientId)) bad(SELF_NEEDS_CLIENT_ID);
+  return body.self as "got" | "not-yet";
+}
+
+/** When an answer was given (ISO), as epoch ms; undefined when it was given now. submitReview holds it to the last week. */
+export function answeredAtOf(v: unknown): number | undefined {
+  if (absent(v)) return undefined;
+  const ms = typeof v === "string" && v.length <= 40 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) ? Date.parse(v) : NaN;
+  if (!Number.isFinite(ms)) bad("at must be an ISO instant: when the answer was given.");
+  return ms;
 }
 
 /**

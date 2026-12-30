@@ -30,13 +30,14 @@ import { loadFatigue } from "./review-fatigue-server";
 import { ingestHealthCore } from "./health-ingest-server";
 import { loadCheckinRead } from "./mind-mobile-cores";
 import { loadLiftView } from "./training-server";
+import { loadWeightView } from "./weight-server";
 import { reviewDedupeKey } from "./srs";
 import { loadReviewDay } from "../app/review/review-data";
 import { completeTask, startTaskTimer, stopTaskTimer, undoCapture, undoCompletion } from "../app/actions/tasks";
 import { acceptLoss, doMinimum, makeUp, undoMakeUp } from "../app/actions/duty";
 import { dutyLaunchDay } from "./duty-economy";
 import { doneScheduledTask, reopenScheduledTask } from "../app/actions/scheduled-tasks";
-import { submitReview } from "../app/actions/review";
+import { loadBacks, submitReview } from "../app/actions/review";
 import { createFromCapture, undoWeightCapture } from "../app/actions/capture";
 import { submitIdea } from "../app/actions/ideas";
 import { MOBILE_TOKEN_ENV } from "./mobile-api";
@@ -102,6 +103,8 @@ export const realMobileDeps: MobileDeps = {
   // The review runner's answer (actions/review.ts) and the hub's variants; an answer's key read on the ledger's unique index.
   loadVariants: (ideaIds) => loadVariants(ideaIds),
   submitReview: (input) => submitReview(input),
+  // The answers of the cards shown, for the app to turn over: the web runner's own read.
+  loadBacks: (ideaIds) => loadBacks(ideaIds),
   ideaLevel: async (ideaId) => (await prisma.idea.findUnique({ where: { id: ideaId }, select: { level: true } }))?.level ?? null,
   reviewRecorded: async (userId, answerKey) =>
     (await prisma.activityEvent.findUnique({ where: { userId_dedupeKey: { userId, dedupeKey: reviewDedupeKey(answerKey) } }, select: { id: true } })) !== null,
@@ -139,4 +142,6 @@ export const realMobileDeps: MobileDeps = {
   // and Train › Exercise's own lift read (training-server loadLiftView), for the open lift's next set.
   loadCheckin: (userId, now) => loadCheckinRead(userId, now),
   loadLift: (userId, now) => loadLiftView(userId, now),
+  // The opening screen's weigh-in: Train's own weight read.
+  loadWeight: (userId, now) => loadWeightView(userId, now),
 };

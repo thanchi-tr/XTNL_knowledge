@@ -659,6 +659,7 @@ html[data-motion="calm"] .today-clear[data-fresh="1"] { animation: today-fade 20
 .today-notice li b { color: var(--ink-0); font-weight: 600; }
 .today-notice .acts { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .today-notice .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.today-notice .chips .chip { max-width: 100%; min-height: 28px; height: auto; padding-block: 5px; border-radius: 14px; white-space: normal; line-height: 1.35; }
 .today-notice .t-meta { margin-top: 10px; }
 
 /* ── M2 on Today (lane D): Duty wired to the board ─────────────────────── */
