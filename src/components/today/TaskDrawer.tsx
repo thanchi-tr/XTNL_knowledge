@@ -6,6 +6,8 @@ import { BANDS, completesItself, type Band, type Receipt } from "@/lib/life-type
 import { MINUTE_CHIPS, partDone, ruleOf, type BoardRow } from "@/lib/today-board";
 import { SIZING_MAX_ATTEMPTS, effBand } from "@/lib/life-grade";
 import { gradeChipOf, planBornBasisOf } from "@/lib/life-lexicon";
+import { goalTaskOf, isGoalTaskKey, practiceNow } from "@/lib/goal-day";
+import { goalHref } from "@/lib/goal-view";
 import { isRoadmapCaptureKey } from "@/lib/roadmap-types";
 import type { DayKey } from "@/lib/life-day";
 import { formatExpiry } from "@/lib/format-date";
@@ -144,7 +146,8 @@ export function TaskDrawer(props: Props) {
   const resizing = working?.kind === "resize";
   // A plan-born task (roadmap Start, 'rm:…'; decision 50): no model sizes or explains it. No Resize (the server refuses
   // it too), and its "Why" is code's words from its own columns, never the stored basis.
-  const planBorn = isRoadmapCaptureKey(t.captureKey);
+  const planBorn = isRoadmapCaptureKey(t.captureKey) || isGoalTaskKey(t.captureKey);
+  const goal = goalTaskOf(t.captureKey);
   const canResize = !planBorn && !t.gradeFrozen && t.gradeAttempts < SIZING_MAX_ATTEMPTS && !t.sizing;
   const why = planBorn ? planBornBasisOf(t) : t.gradeBasis;
   const rating = ratingGate(t, props.now);
@@ -280,6 +283,16 @@ export function TaskDrawer(props: Props) {
           {row.side && (
             <p className="today-drawer-note" data-side="1">
               {t.note ?? SIDE_DRAWER_NOTE}
+            </p>
+          )}
+          {/* The main goal's own task (goal-day.ts): what to do, and the way to the goal. */}
+          {goal && (
+            <p className="today-drawer-note" style={{ whiteSpace: "pre-line" }}>
+              {practiceNow(t.note ?? "", t.startDay, props.today)}
+              {"\n"}
+              <Link className="link" href={goalHref(goal.goalId)}>
+                Open the goal
+              </Link>
             </p>
           )}
         </>

@@ -2,7 +2,7 @@
  * The opening screen's list, as pure rules (scripts/now-check.ts runs them): what is asked today, one thing at a time.
  *
  *   itemsOf(input)            everything today still asks for, in order: a work job whose time has come, the check-in,
- *                             the weigh-in, the cards, what is late, then the rest as the board has it (musts, planned, work, habits)
+ *                             the weigh-in, the cards, what is late, the main goal, then the rest as the board has it (musts, planned, work, habits)
  *   queueOf(items, put)       the same without what was put off or skipped, and what was put off, kept apart
  *   progressOf(…)             the bar: done today against everything today asked for, the same after a reload
  *   parsePut / putText        what was put off or skipped today, as one short cookie (nothing about it is stored elsewhere)
@@ -13,6 +13,7 @@ import type { Board, BoardRow } from "@/lib/today-board";
 import type { ScheduledView } from "@/lib/scheduled-tasks";
 import { addDays, dayKeyOf, daysBetween, type DayKey } from "@/lib/life-day";
 import { rowAccentOf, splitTodayLane } from "@/components/today/board-ui";
+import { isGoalTaskKey } from "@/lib/goal-day";
 import { dateOf, dayOf, many, spanOf } from "@/lib/now-box";
 
 export type DueWork = ScheduledView & { boardName: string };
@@ -38,7 +39,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The quiet line over a task: what kind it is, how long, and why today. */
 export function noteOf(row: BoardRow, today: DayKey): string {
   const accent = rowAccentOf(row);
-  const parts = [accent === "must" ? "Must" : accent === "habit" ? "Habit" : "Task", spanOf(row.estMinutes)];
+  const parts = [isGoalTaskKey(row.template.captureKey) ? "Your goal" : accent === "must" ? "Must" : accent === "habit" ? "Habit" : "Task", spanOf(row.estMinutes)];
   if (row.lane === "yesterday") parts.push("from yesterday");
   else if (row.late && row.template.dueDay) {
     const n = daysBetween(row.template.dueDay, today);
@@ -94,7 +95,9 @@ export function itemsOf({ board, askMood, askWeigh, cards, work, picked, nowMs }
   // A call set for 10:00 is why the reminder rang: it can't wait behind the cards.
   const rang = jobs.filter((i) => i.kind === "work" && !i.work.allDay && i.tone === "late" && dayKeyOf(new Date(i.work.dueAt)) === board.today);
   const late = rest.filter((i) => i.tone === "late" && !rang.includes(i));
-  return [...picked.filter((r) => r.state === "open").map(row), ...rang, ...first, ...late, ...rest.filter((i) => i.tone !== "late"), ...ideas];
+  // The main goal comes before the other tasks: it is what the day is for.
+  const [goal, others] = [true, false].map((g) => rest.filter((i) => i.tone !== "late" && (i.kind === "task" && isGoalTaskKey(i.row.template.captureKey)) === g));
+  return [...picked.filter((r) => r.state === "open").map(row), ...rang, ...first, ...late, ...goal, ...others, ...ideas];
 }
 
 // ── Put off, and skipped ──────────────────────────────────────────────────

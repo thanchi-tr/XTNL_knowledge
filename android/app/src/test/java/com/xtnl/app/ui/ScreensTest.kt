@@ -142,6 +142,7 @@ abstract class ScreensKit {
                 has(hasText("Open it")) -> { once("open-it"); press(hasText("Later")) }
                 has(hasText("The rest is for later")) -> { once("waiting"); press(hasText("Not today")) }
                 has(hasText("That's the list.").or(hasText("That's today."))) -> break
+                has(hasText("Open the goal")) && "goal" !in seen -> once("goal")
                 has(hasText("Done")) -> { once("task"); press(hasText("Done")); once("done") }
                 else -> { snap("$name-now-lost"); error("nothing to press on the opening screen") }
             }

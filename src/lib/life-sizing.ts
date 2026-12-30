@@ -6,6 +6,7 @@ import { SIZING_PROMPT_VERSION, TASK_SIZING_MODEL, sizeLifeTask } from "./gemini
 import { SIZING_DAILY_CAP } from "./life-grade";
 import { describeRule } from "./recurrence";
 import { gradeFromCopy, gradeFromModel, pickCopySource, planBornGradeOf, sizingSkipReason, type GradeUpdate } from "./life-lexicon";
+import { isGoalTaskKey } from "./goal-day";
 import { isRoadmapCaptureKey } from "./roadmap-types";
 
 /**
@@ -112,7 +113,7 @@ export async function applySizing(templateId: string, opts: { force?: boolean; n
     // A plan-born task (contracts §15.6, §16.4): whoever calls this — Start
     // defers nothing and Resize is refused first — no copy, cap slot or model
     // call is spent, and its "Why" is code's words from its own columns.
-    if (isRoadmapCaptureKey(t.captureKey)) {
+    if (isRoadmapCaptureKey(t.captureKey) || isGoalTaskKey(t.captureKey)) {
       const update = planBornGradeOf(t);
       if (update) await write(t.id, update);
       return "done";

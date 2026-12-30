@@ -1,5 +1,6 @@
 "use server";
 
+import { afterGoalTick } from "@/lib/goal-day-server";
 import { refresh } from "next/cache";
 import { getCurrentUserId } from "@/lib/user";
 import {
@@ -192,10 +193,13 @@ export interface FinishLiftInput {
 }
 
 export async function finishLift(input: FinishLiftInput): Promise<TrainingResult<FinishedLift & { celebrations?: CelebrationEvent[] }>> {
-  return run("finishLift", (userId) => {
+  return run("finishLift", async (userId) => {
     const i: Record<string, unknown> = isObject(input) ? input : {};
     const countsAs = typeof i.countsAs === "string" && i.countsAs.length > 0 && i.countsAs.length <= 64 ? i.countsAs : null;
-    return finishLiftMomentsCore(userId, { sessionId: i.sessionId, label: i.label, sessionRpe: i.sessionRpe, reportedMin: i.reportedMin, answers: i.answers }, new Date(), { countsAs });
+    const res = await finishLiftMomentsCore(userId, { sessionId: i.sessionId, label: i.label, sessionRpe: i.sessionRpe, reportedMin: i.reportedMin, answers: i.answers }, new Date(), { countsAs });
+    // It may have ticked the main goal's practice (goal-day-server.ts).
+    if (res.ok && countsAs) await afterGoalTick(userId, countsAs);
+    return res;
   });
 }
 

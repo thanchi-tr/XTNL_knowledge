@@ -1,4 +1,5 @@
 import { sameSite } from "@/lib/same-site";
+import { syncGoalDaySafely } from "@/lib/goal-day-server";
 import { addCardsStep, runGoalStep } from "@/lib/goal-plan-server";
 import { getCurrentUserId } from "@/lib/user";
 
@@ -22,5 +23,9 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (!body || typeof body.goalId !== "string") return json({ ok: false, error: "Not a request" }, 400);
   const userId = getCurrentUserId();
-  return json(await (body.cards === undefined ? runGoalStep(userId, body.goalId) : addCardsStep(userId, body.goalId, body.cards)));
+  if (body.cards !== undefined) return json(await addCardsStep(userId, body.goalId, body.cards));
+  const step = await runGoalStep(userId, body.goalId);
+  // The main goal's next stage is planned: its first practice goes on Today.
+  if (step.ok && !step.more) await syncGoalDaySafely(userId, { restore: false });
+  return json(step);
 }

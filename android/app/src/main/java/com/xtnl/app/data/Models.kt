@@ -112,6 +112,8 @@ data class TaskItem(
      */
     val side: Boolean = false,
     val expiresDay: String? = null,
+    /** The main goal's own task; null on every other row, and from an older server. */
+    val goal: GoalPart? = null,
 ) {
     /** Can be ticked (a LOCKED study task completes itself from the day's reviews). */
     val open: Boolean get() = status == "OPEN"
@@ -124,6 +126,10 @@ data class TaskItem(
      */
     val countsForBoard: Boolean get() = status != "HELD" && status != "SKIPPED" && !(side && !kept)
 }
+
+/** A main goal's task: [kind] "practice", "test" (a tick passes the milestone) or "plan" (done on the web); [note] says what to do; [path] is the goal's web page. */
+@Serializable
+data class GoalPart(val kind: String = "practice", val note: String = "", val path: String = "")
 
 @Serializable
 data class TasksSummary(val open: Int = 0, val done: Int = 0, val allDone: Boolean = false)

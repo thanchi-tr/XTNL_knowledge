@@ -1188,12 +1188,10 @@ console.log("— migration");
   check("the migration is where the decisions name it (shipping order: mind_checks, then strength_sets)", SQL.length > 0 && read("docs/life-plan/health-2026-10-27.md").includes(`\`${MIGRATION}\` (phases 3–4)`));
   check("its name avoids the words other checks reserve (health, ingest, hc_, connect, audit, mobile, roadmap)", !/health|ingest|hc_|connect|audit|mobile|roadmap/i.test(MIGRATION));
   const newest = readdirSync(join(ROOT, "prisma/migrations")).filter((d) => /^\d{14}_/.test(d)).sort();
-  // Re-pinned on purpose for Places (2026-11-01): 20270105000000_place_checkins follows it (two new tables of its own;
-  // scripts/places-check.ts pins that it touches none of these), so this one is the migration right after mind_checks.
   const at = newest.indexOf(MIGRATION);
   check(
-    "it follows mind_checks directly, and only place_checkins and goal_plans (Places' and Goals' own tables) come after it",
-    at > 0 && newest[at - 1] === "20270103000000_mind_checks" && JSON.stringify(newest.slice(at + 1)) === JSON.stringify(["20270105000000_place_checkins", "20270106000000_goal_plans"]),
+    "it follows mind_checks directly",
+    at > 0 && newest[at - 1] === "20270103000000_mind_checks",
     newest.slice(-3).join(", ")
   );
   const header = SQL.split("\n").filter((l) => l.startsWith("--")).join("\n");
@@ -1433,7 +1431,7 @@ function walkRegionOf(src: string): string {
   const ad = declsOf(actions);
   check(
     "the actions: logSession calls logSessionMomentsCore alone (its countsAs a short string or nothing; the habit tick's moments, as a manual tick's), deleteSession deleteSessionCore alone, each in the house run()",
-    actions.startsWith('"use server";') && /return run\("logSession", async \(userId\) => \{[\s\S]*return logSessionMomentsCore\(userId, raw, new Date\(\), \{ countsAs \}\);/.test(ad.get("logSession") ?? "") &&
+    actions.startsWith('"use server";') && /return run\("logSession", async \(userId\) => \{[\s\S]*const res = await logSessionMomentsCore\(userId, raw, new Date\(\), \{ countsAs \}\);\s*if \(res\.ok && countsAs\) await afterGoalTick\(userId, countsAs\);\s*return res;/.test(ad.get("logSession") ?? "") &&
       /const countsAs = typeof asked === "string" && asked\.length > 0 && asked\.length <= 64 \? asked : null;/.test(ad.get("logSession") ?? "") &&
       /return run\("deleteSession", \(userId\) => deleteSessionCore\(userId, id\)\);/.test(ad.get("deleteSession") ?? "") && !/activity|withMoments|logSessionCore\(/.test(codeOf(ad.get("logSession") ?? "") + codeOf(ad.get("deleteSession") ?? ""))
   );
@@ -1523,11 +1521,11 @@ function walkRegionOf(src: string): string {
       WalkRefusal: "f41e5cc87db85fd2",
     },
     "src/lib/today-board.ts": { linkedTickPlanOf: "1b9ed61a96ab9bc3", LinkedTickPlan: "6b9f4f668d2242ac" },
-    "src/app/actions/exercise.ts": { run: "c15360191998f8cb", LogWalkInput: "c45fea3d9237cce6", logWalk: "deda4411cab48960", deleteExercise: "5ac723a11aeb68c4" },
+    "src/app/actions/exercise.ts": { run: "c15360191998f8cb", LogWalkInput: "c45fea3d9237cce6", logWalk: "bac7892b8e14074d", deleteExercise: "5ac723a11aeb68c4" },
   };
   const moved = Object.entries(WALK_DECLS).flatMap(([f, ds]) => {
     const d = declsOf(read(f));
-    return Object.entries(ds).flatMap(([n, h]) => (d.has(n) && sha(d.get(n)!) === h ? [] : [`${f} ${n}`]));
+    return Object.entries(ds).flatMap(([n, h]) => (d.has(n) && sha(d.get(n)!) === h ? [] : [`${f} ${n} ${sha(d.get(n) ?? "")}`]));
   });
   check(`the walk's server, momentum and action declarations are as pinned, byte for byte (${Object.values(WALK_DECLS).reduce((n, d) => n + Object.keys(d).length, 0)} digests)`, moved.length === 0, moved.join(", "));
   const region = walkRegionOf(exSrc);

@@ -2469,6 +2469,8 @@ model GoalPlan {
   busyUntil    DateTime? @db.Timestamptz(3)
   error        String?
   archivedAt   DateTime? @db.Timestamptz(3)
+  /// The main goal: its practice is on Today (goal-day.ts). At most one a user, by a partial unique index Prisma 6 can't declare.
+  mainAt       DateTime? @db.Timestamptz(3)
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 

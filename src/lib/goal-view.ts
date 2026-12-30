@@ -72,6 +72,7 @@ export interface GoalRow {
   busyUntil: Date | null;
   error: string | null;
   archivedAt: Date | null;
+  mainAt: Date | null;
 }
 
 const rec = <T>(v: unknown): T => (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as T;
@@ -121,6 +122,8 @@ export interface GoalView {
   busy: boolean;
   error: string | null;
   archived: boolean;
+  /** The one goal whose practice is on Today (goal-day.ts). */
+  main: boolean;
   fieldName: string;
   fieldId: string | null;
   size: SizeReply | null;
@@ -210,6 +213,7 @@ export function goalViewOf(row: GoalRow, levels: ReadonlyMap<string, number>, no
     busy: row.busyUntil !== null && row.busyUntil.getTime() > now.getTime(),
     error: row.error,
     archived: row.archivedAt !== null,
+    main: row.mainAt != null && row.archivedAt === null,
     fieldName: row.fieldName ?? fieldNameOf(row.goal),
     fieldId: row.fieldId,
     size: plan.size ?? null,

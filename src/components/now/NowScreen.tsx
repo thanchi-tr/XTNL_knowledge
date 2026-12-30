@@ -42,6 +42,8 @@ import { CardAsk, SessionCard, lengthOf, multiOptionsOf } from "@/components/wor
 import { ResultPanel } from "@/components/workspace/ResultPanel";
 import { missLineOf, optionsShown } from "@/components/workspace/review-model";
 import { useRefresh, useStaleRefresh } from "@/components/workspace/use-refresh";
+import { goalTaskOf, practiceNow } from "@/lib/goal-day";
+import { goalHref } from "@/lib/goal-view";
 import { NowAll, type AllRow, type AllSection } from "./NowAll";
 import { NO_DRAFT, NowBox, readDraft, type Draft } from "./NowBox";
 import type { Logged, Saved } from "./now-saves";
@@ -1004,12 +1006,14 @@ function Task({
   const elsewhere = row.proof ? "It asks for its minutes, on the board" : row.pages ? "It asks for its pages, on the board" : null;
   const steps = row.steps && row.steps.items.length > 0 && !elsewhere ? row.steps.items : null;
   const done = tasks.stepsDone(row);
+  const goal = goalTaskOf(t.captureKey);
+  const note = goal && t.note ? practiceNow(t.note, t.startDay, today) : t.note;
   return (
     <Item
       {...common}
       body={
         <>
-          {t.note && <p className="nw-sub">{t.note}</p>}
+          {note && <p className="nw-sub">{note}</p>}
           {elsewhere && <p className="nw-sub">{elsewhere}</p>}
           {steps && (
             <ul className="nw-steps">
@@ -1027,23 +1031,28 @@ function Task({
       }
       extra={
         <>
+          {goal && goal.kind !== "n" && (
+            <Link className="nw-text" href={goalHref(goal.goalId)} prefetch={false}>
+              Open the goal
+            </Link>
+          )}
           {canMove && <TextButton onClick={onDay}>Another day</TextButton>}
           {moves && t.recurrence && !t.compulsory && !row.steps?.partial && <TextButton onClick={onSkip}>Skip today</TextButton>}
           {t.mvv && row.lane !== "yesterday" && !elsewhere && !partDone(row) && <TextButton onClick={() => onDone({ mvv: true })}>Just the minimum</TextButton>}
         </>
       }
     >
-      {elsewhere ? (
+      {elsewhere || goal?.kind === "n" ? (
         <div className="nw-pair">
           <button type="button" className="nw-act" onClick={onLater}>
             Later
           </button>
-          <Link className="nw-act yes" href={`/today#t-${t.id}`}>
+          <Link className="nw-act yes" href={goal?.kind === "n" ? goalHref(goal.goalId) : `/today#t-${t.id}`}>
             Open it
           </Link>
         </div>
       ) : (
-        <Pair no="Later" yes="Done" onNo={onLater} onYes={() => onDone()} />
+        <Pair no="Later" yes={goal?.kind === "t" ? "I passed" : "Done"} onNo={onLater} onYes={() => onDone()} />
       )}
     </Item>
   );

@@ -38,6 +38,7 @@ import type { CelebrationEvent } from "@/lib/celebration-types";
 import { withMoments } from "@/lib/today-board";
 import { lifeWritesEnabled } from "@/lib/life-economy";
 import { recordPracticeForTemplate } from "@/lib/roadmap-readings";
+import { afterGoalTick } from "@/lib/goal-day-server";
 import { applySizing } from "@/lib/life-sizing";
 import { saveFailureOf } from "@/lib/db-unavailable";
 import { EMPTY_WORD_MODEL, loadWordModel } from "@/lib/vocabulary";
@@ -311,7 +312,10 @@ async function saveLine(
   opts: { captureKey: string | null; boardId: string | null; asNew: boolean }
 ): Promise<CaptureResult<CreatedTask>> {
   const ticked = await tickNamedRowCore(userId, line.parsed, { captureKey: opts.captureKey, boardId: opts.boardId, asNew: opts.asNew, around: momentsAround(userId) });
-  if (ticked) return ticked;
+  if (ticked) {
+    if (ticked.ok && ticked.value.ticked) await afterGoalTick(userId, ticked.value.id);
+    return ticked;
+  }
   const created = await createTemplateCore(userId, line.parsed, { rawText: line.text, captureSource: "quick", captureKey: opts.captureKey, boardId: opts.boardId, reverted: line.reverted });
   return { ok: true, value: created };
 }

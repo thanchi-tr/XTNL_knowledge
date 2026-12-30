@@ -36,6 +36,8 @@ import { VARIANTS_MAX, VARIANT_MAX_CHARS, promptOfQuestion, variantsAllowed } fr
 import { segmentMath } from "./latex";
 import { returnsAfterMiss, sessionOrder, type Answered } from "../components/workspace/review-model";
 import { SCHEDULED_GONE, agendaOf, type ScheduledView } from "./scheduled-tasks";
+import { goalTaskOf, practiceNow } from "./goal-day";
+import { goalHref } from "./goal-view";
 import { isRowId } from "./customers";
 import { WORK_BOARD_GONE } from "./work-boards";
 import { XP_BASE } from "./xp";
@@ -518,6 +520,11 @@ export interface MobileTask {
    */
   side?: true;
   expiresDay?: DayKey;
+  /**
+   * The main goal's own task (goal-day.ts): its practice, its milestone's test, or its next stage to plan (on the web).
+   * `note` says what to do, a practice written week by week cut to the week that has come; `path` is the goal's page. Absent on every other row.
+   */
+  goal?: { kind: "practice" | "test" | "plan"; note: string; path: string };
 }
 
 /**
@@ -567,8 +574,14 @@ export function taskStatusOf(r: Pick<BoardRow, "state" | "minimum" | "heldToday"
 
 const isDone = (s: MobileTaskStatus) => s === "DONE" || s === "DONE_MVV";
 
+const GOAL_KINDS = { p: "practice", t: "test", n: "plan" } as const;
+function goalPartOf(t: BoardRow["template"], today: DayKey): Pick<MobileTask, "goal"> {
+  const ref = goalTaskOf(t.captureKey);
+  return ref ? { goal: { kind: GOAL_KINDS[ref.kind], note: practiceNow(t.note ?? "", t.startDay, today), path: goalHref(ref.goalId) } } : {};
+}
+
 /** One board row as the app reads it, in `lane`: Today's (checkTasksOf) and the Yesterday lane's (checkYesterdayOf, P7). */
-function mobileTaskOf(r: BoardRow, lane: MobileLane, data: Pick<BoardData, "styles">): MobileTask {
+function mobileTaskOf(r: BoardRow, lane: MobileLane, data: Pick<BoardData, "styles" | "today">): MobileTask {
   const status = taskStatusOf(r);
   return {
     templateId: r.template.id,
@@ -586,6 +599,7 @@ function mobileTaskOf(r: BoardRow, lane: MobileLane, data: Pick<BoardData, "styl
     pages: r.pages ? { target: r.pages.target } : null,
     // Side quests (P31): only on a side quest's row.
     ...(r.side ? { side: true as const, expiresDay: r.side.expiresDay } : {}),
+    ...goalPartOf(r.template, data.today),
   };
 }
 
@@ -595,7 +609,7 @@ function mobileTaskOf(r: BoardRow, lane: MobileLane, data: Pick<BoardData, "styl
  * ones (the web's Done today). The summary is the board's own: `open` its counts (musts + due: open or locked, not
  * held), `done` the rows done today in those lanes, `allDone` board-ui boardClearOf (clear, with one done).
  */
-export function checkTasksOf(board: Pick<Board, "must" | "todayRows" | "clear" | "counts">, data: Pick<BoardData, "styles">): {
+export function checkTasksOf(board: Pick<Board, "must" | "todayRows" | "clear" | "counts">, data: Pick<BoardData, "styles" | "today">): {
   tasks: MobileTask[];
   tasksSummary: { open: number; done: number; allDone: boolean };
 } {

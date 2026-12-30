@@ -83,7 +83,7 @@ class DemoApi(
         // P24: a reading task, as a server with proof of work switched on sends it: its full tick takes its pages (at least
         // the day's 30, the sheet's chips); its minimum still ticks in one tap.
         DemoTask(TaskItem("t-novel", "Read the novel", "HABIT", "OPEN", minutes = 40, mvv = "1 page", icon = "book", xpHint = 5.2, pages = TaskPages(target = 30))),
-        DemoTask(TaskItem("t-stretch", "Stretch", "HABIT", "OPEN", minutes = 10, mvv = "1 stretch", xpHint = 2.2)),
+        DemoTask(TaskItem("t-stretch", "Stretch", "HABIT", "OPEN", minutes = 10, mvv = "1 stretch", xpHint = 2.2, goal = GoalPart("practice", "Reach for your toes, 3 times 30 seconds.\nRight when: your knees stay straight.", "/library/goals/demo"))),
         DemoTask(TaskItem("t-run", "Run 5 km", "HABIT", "HELD", minutes = 35, icon = "run")),
         DemoTask(TaskItem("t-meds", "Morning meds", "HABIT", "DONE", minutes = 2, icon = "pill", xpHint = 3.6), "i-meds"),
     )

@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { getCurrentUserId } from "@/lib/user";
+import { afterGoalTick } from "@/lib/goal-day-server";
 import { deleteExerciseCore, deleteSessionCore, logSessionMomentsCore, logWalkMomentsCore, type ExerciseResult, type LoggedSession, type LoggedWalk } from "@/lib/exercise-server";
 import type { WalkDeleteOutcome } from "@/lib/exercise";
 import type { CelebrationEvent } from "@/lib/celebration-types";
@@ -51,7 +52,10 @@ export async function logWalk(input: LogWalkInput): Promise<ExerciseResult<Logge
     if (!input || typeof input !== "object") return { ok: false, error: "Nothing to log." };
     const countsAs = typeof input.countsAs === "string" && input.countsAs.length > 0 && input.countsAs.length <= 64 ? input.countsAs : null;
     const clientId = typeof input.clientId === "string" && input.clientId !== "" ? input.clientId : null;
-    return logWalkMomentsCore(userId, input, new Date(), { countsAs, clientId });
+    const res = await logWalkMomentsCore(userId, input, new Date(), { countsAs, clientId });
+    // It may have ticked the main goal's practice (goal-day-server.ts); any other habit is one read.
+    if (res.ok && countsAs) await afterGoalTick(userId, countsAs);
+    return res;
   });
 }
 
@@ -90,7 +94,9 @@ export async function logSession(input: LogSessionInput): Promise<ExerciseResult
     if (!input || typeof input !== "object") return { ok: false, error: "Nothing to log." };
     const { countsAs: asked, ...raw } = input;
     const countsAs = typeof asked === "string" && asked.length > 0 && asked.length <= 64 ? asked : null;
-    return logSessionMomentsCore(userId, raw, new Date(), { countsAs });
+    const res = await logSessionMomentsCore(userId, raw, new Date(), { countsAs });
+    if (res.ok && countsAs) await afterGoalTick(userId, countsAs);
+    return res;
   });
 }
 

@@ -498,7 +498,7 @@ const run = (f: Fake, batch: Partial<HcBatch>, env: Record<string, string> = LIV
   const action = code("src/app/actions/exercise.ts");
   check(
     "Train › Exercise passes only countsAs and its save key (never ingest or recordOnly): a walk typed by hand writes and pays exactly as before, unless Health Connect already brought it in",
-    /return logWalkMomentsCore\(userId, input, new Date\(\), \{ countsAs, clientId \}\);/.test(action) && !/ingest|recordOnly/.test(action)
+    /const res = await logWalkMomentsCore\(userId, input, new Date\(\), \{ countsAs, clientId \}\);/.test(action) && !/ingest|recordOnly/.test(action)
   );
   const srv = code("src/lib/health-ingest-server.ts");
   check(

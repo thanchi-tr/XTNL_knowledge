@@ -13,6 +13,7 @@ import { closeGoalCore, prepareRoadmapGoalClose, rescheduleGoalCore } from "@/li
 import { closeDecision, type GoalPayout } from "@/lib/goals";
 import { lifeWritesEnabled } from "@/lib/life-economy";
 import { recordPracticeForTemplate } from "@/lib/roadmap-readings";
+import { afterGoalTick } from "@/lib/goal-day-server";
 import { createFromCapture, type CapturedItem } from "./capture";
 import {
   againCore,
@@ -77,6 +78,9 @@ import { TIMER_CLIENT_ID, cleanTickProof, isSessionSource, type SessionSource, t
  * hands its template to the roadmap's practice writer in after()
  * (recordPracticeAfter), so a started milestone's practice and step ticks
  * reach its readings, Proficiency and week quests at once.
+ *
+ * Goals (goal-day-server.ts): a tick or Undo of the main goal's own task moves the goal before the response, so the
+ * page that comes back already has what is next. One indexed read for any other task.
  */
 
 export type TaskActionResult<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -217,7 +221,10 @@ export async function completeTask(
         }),
       (v) => !v.duplicate
     );
-    if (res.ok) recordPracticeAfter(userId, templateId);
+    if (res.ok) {
+      recordPracticeAfter(userId, templateId);
+      await afterGoalTick(userId, templateId);
+    }
     return res;
   });
 }
@@ -241,7 +248,10 @@ export async function tickStep(
       () => stepTickCore(userId, templateId, { stepId, done: done === true }),
       (v) => v.delta !== 0
     );
-    if (res.ok) recordPracticeAfter(userId, templateId);
+    if (res.ok) {
+      recordPracticeAfter(userId, templateId);
+      await afterGoalTick(userId, templateId);
+    }
     return res;
   });
 }
@@ -257,6 +267,7 @@ export async function undoCompletion(instanceId: string, opts?: TaskActionOption
     const res = await undoCompletionCore(userId, instanceId);
     if (res.ok) {
       recordPracticeAfter(userId, res.value.templateId);
+      await afterGoalTick(userId, res.value.templateId);
       return { ok: true as const, value: { instanceId: res.value.instanceId, xp: res.value.xp } };
     }
     if (res.error !== MAKE_UP_UNDO_ELSEWHERE) return res;
@@ -304,7 +315,10 @@ export async function againTask(
         }),
       (v) => !v.duplicate
     );
-    if (res.ok) recordPracticeAfter(userId, templateId);
+    if (res.ok) {
+      recordPracticeAfter(userId, templateId);
+      await afterGoalTick(userId, templateId);
+    }
     return res;
   });
 }

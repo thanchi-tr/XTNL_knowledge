@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
  * The opening screen's list, as pure rules: what is asked today, one thing at a time (the web's now-model.ts).
  *
  *   itemsOf     everything today still asks for, in order: what was picked by hand, a work job whose time has come, the
- *               check-in, the weigh-in, the cards, what is late, then the rest (musts, tasks, work, habits)
+ *               check-in, the weigh-in, the cards, what is late, the main goal, then the rest (musts, tasks, work, habits)
  *   queueOf     the same without what was put off or skipped, and what was put off, kept apart
  *   progressOf  the bar: done today against everything today asked for
  *   Put         what was put off or skipped today, one short line kept on the phone, for one life day
@@ -56,7 +56,7 @@ object NowLine {
 
     /** The quiet line over a task: what kind it is, how long, and why today. */
     fun noteOf(t: TaskItem, yesterday: Boolean): String = listOfNotNull(
-        when (t.lane) { "MUST" -> "Must"; "HABIT" -> "Habit"; else -> "Task" },
+        if (t.goal != null) "Your goal" else when (t.lane) { "MUST" -> "Must"; "HABIT" -> "Habit"; else -> "Task" },
         spanOf((t.minutes ?: TASK_MIN).toDouble()),
         if (yesterday) "from yesterday" else t.dueLabel?.takeIf { it.isNotBlank() }?.let { d -> LATE.find(d)?.let { Fmt.plural(it.groupValues[1].toInt(), "day") + " late" } ?: d },
     ).joinToString(", ")
@@ -124,7 +124,9 @@ object NowLine {
         val every = i.yesterday.filter { it.open }.map { taskItem(it, yesterday = true) } + i.tasks.filter { it.open }.map { taskItem(it) }
         val picked = i.picked.mapNotNull { id -> every.firstOrNull { it.id == id } }
         val late = rest.filter { it.tone == Tone.LATE && it !in rang }
-        return (picked + rang + first + late + rest.filter { it.tone != Tone.LATE }).distinctBy { it.id }
+        // The main goal comes before the other tasks: it is what the day is for.
+        val (goal, others) = rest.filter { it.tone != Tone.LATE }.partition { it.task?.goal != null }
+        return (picked + rang + first + late + goal + others).distinctBy { it.id }
     }
 
     // ── Put off, and skipped ────────────────────────────────────────────────

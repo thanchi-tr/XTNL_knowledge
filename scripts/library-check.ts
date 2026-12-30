@@ -787,7 +787,7 @@ async function rendered() {
     {
       const { GoalPage } = await import("../src/components/goals/GoalPage");
       const away = (hasCards: boolean) =>
-        text(R(createElement(GoalPage, { usd: 0, goal: { id: "g1", goal: "Learn Rust", archived: true, phase: "READY", stages: [{ milestones: [{ key: "0.0", state: "now", hasCards }] }] } as never })));
+        text(R(createElement(GoalPage, { usd: 0, day: null, main: null, goal: { id: "g1", goal: "Learn Rust", archived: true, phase: "READY", stages: [{ milestones: [{ key: "0.0", state: "now", hasCards }] }] } as never })));
       check(
         "goals: a goal put away says its cards are still in your reviews only when it has some",
         away(true).includes("This goal is put away. Its cards are still in your reviews.") && away(false).includes("This goal is put away.") && !away(false).includes("Its cards"),

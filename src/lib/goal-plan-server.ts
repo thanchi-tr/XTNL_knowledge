@@ -112,7 +112,7 @@ export async function callGemini(r: GoalRequest): Promise<GoalReply> {
 export function isMissingGoalTable(err: unknown): boolean {
   return err instanceof Prisma.PrismaClientKnownRequestError && (err.code === "P2021" || err.code === "P2022");
 }
-function failed(what: string, err: unknown): { ok: false; error: string } {
+export function goalSaveFailed(what: string, err: unknown): { ok: false; error: string } {
   if (isMissingGoalTable(err)) return { ok: false, error: GOALS_NOT_READY };
   console.error(`goal plan: ${what} failed.`, err);
   return { ok: false, error: SAVE_FAILED };
@@ -125,7 +125,7 @@ const json = (v: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(v)
 
 // ── Reads ───────────────────────────────────────────────────────────────────
 
-async function levelsOf(rows: readonly { marks: unknown }[]): Promise<Map<string, number>> {
+export async function levelsOf(rows: readonly { marks: unknown }[]): Promise<Map<string, number>> {
   const ids = rows.flatMap((r) => Object.values(marksOf(r)).flatMap((m) => m.cards ?? []));
   if (ids.length === 0) return new Map();
   const ideas = await prisma.idea.findMany({ where: { id: { in: ids } }, select: { id: true, level: true } });
@@ -140,7 +140,7 @@ export async function loadGoals(userId: string, now = new Date()): Promise<Goals
     const rows = await prisma.goalPlan.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 100 });
     const levels = await levelsOf(rows);
     const goals = rows.map((r) => goalViewOf(r, levels, now));
-    return { state: "ready", goals: [...goals.filter((g) => !g.archived), ...goals.filter((g) => g.archived)] };
+    return { state: "ready", goals: [...goals.filter((g) => g.main), ...goals.filter((g) => !g.archived && !g.main), ...goals.filter((g) => g.archived)] };
   } catch (err) {
     if (isMissingGoalTable(err)) return { state: "missing" };
     console.error("goal plan: the list failed to load.", err);
@@ -174,7 +174,7 @@ export async function createGoalCore(userId: string, raw: unknown): Promise<Goal
     const row = await prisma.goalPlan.create({ data: { userId, ...input.value, fieldName: fieldNameOf(input.value.goal) }, select: { id: true } });
     return { ok: true, value: row };
   } catch (err) {
-    return failed("a new goal", err);
+    return goalSaveFailed("a new goal", err);
   }
 }
 
@@ -206,7 +206,7 @@ export async function reviseGoalCore(userId: string, id: string, raw: unknown, a
     });
     return count ? { ok: true, value: null } : { ok: false, error: GOAL_GONE };
   } catch (err) {
-    return failed("a changed goal", err);
+    return goalSaveFailed("a changed goal", err);
   }
 }
 
@@ -226,7 +226,7 @@ export async function pickGoalCore(userId: string, id: string, index: unknown): 
       return { ok: true, value: null };
     });
   } catch (err) {
-    return failed("a picked goal", err);
+    return goalSaveFailed("a picked goal", err);
   }
 }
 
@@ -247,7 +247,7 @@ export async function confirmGoalCore(userId: string, id: string, fieldName: unk
     await prisma.goalPlan.updateMany({ where: { id, userId, phase: "CONFIRM" }, data: { fieldName: name, plan: json(next), phase: one ? "OUTLINE" : "STAGES", stage: 0, error: null } });
     return { ok: true, value: null };
   } catch (err) {
-    return failed("a confirmed goal", err);
+    return goalSaveFailed("a confirmed goal", err);
   }
 }
 
@@ -262,7 +262,7 @@ export async function openStageCore(userId: string, id: string): Promise<GoalRes
     await prisma.goalPlan.updateMany({ where: { id, userId, phase: "READY" }, data: { phase: "OUTLINE", stage: next, error: null } });
     return { ok: true, value: null };
   } catch (err) {
-    return failed("the next stage", err);
+    return goalSaveFailed("the next stage", err);
   }
 }
 
@@ -302,7 +302,7 @@ export async function markMilestoneCore(userId: string, id: string, key: unknown
       })
     );
   } catch (err) {
-    return failed("a milestone's mark", err);
+    return goalSaveFailed("a milestone's mark", err);
   }
 }
 
@@ -310,10 +310,10 @@ export async function markMilestoneCore(userId: string, id: string, key: unknown
 export async function archiveGoalCore(userId: string, id: string, archived: boolean, now = new Date()): Promise<GoalResult> {
   if (!isId(id)) return { ok: false, error: GOAL_GONE };
   try {
-    const { count } = await prisma.goalPlan.updateMany({ where: { id, userId }, data: { archivedAt: archived ? now : null } });
+    const { count } = await prisma.goalPlan.updateMany({ where: { id, userId }, data: { archivedAt: archived ? now : null, ...(archived ? { mainAt: null } : {}) } });
     return count ? { ok: true, value: null } : { ok: false, error: GOAL_GONE };
   } catch (err) {
-    return failed("archiving a goal", err);
+    return goalSaveFailed("archiving a goal", err);
   }
 }
 
@@ -457,7 +457,7 @@ export async function runGoalStep(userId: string, id: string, deps: GoalDeps = {
       (v) => ({ plan: { ...base, ladders: [...ladders.slice(0, stage), v] }, phase: "READY" })
     );
   } catch (err) {
-    return failed("a planning step", err);
+    return goalSaveFailed("a planning step", err);
   } finally {
     await release(held);
   }
@@ -521,7 +521,7 @@ export async function addCardsStep(userId: string, id: string, key: unknown, dep
     });
     return { ok: true, more: false, added: ideas.length };
   } catch (err) {
-    return failed("adding cards", err);
+    return goalSaveFailed("adding cards", err);
   } finally {
     await release(held);
   }

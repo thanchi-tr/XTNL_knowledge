@@ -203,7 +203,7 @@ fun NowScreen(
                         Stage(current.id) { Thing(current) }
                         Acts { CalmPair("Later", "Done", { armed { vm.later(current) } }, { armed { feel?.press(); vm.workDone(current) } }) }
                     }
-                    else -> Task(current, b, vm, armed, clock, onSheet = { sheetFor = current.id })
+                    else -> Task(current, b, vm, armed, clock, onSheet = { sheetFor = current.id }, onWeb = onWeb)
                 }
                 // Read out as a new thing comes up: the buttons stay where they were, and would act on it unheard.
                 val up = if (current?.kind == NowLine.Kind.CARDS) (if (answeredShowing) null else r.card?.prompt) else current?.title
@@ -360,7 +360,7 @@ private fun Foot(canUndo: Boolean, what: String?, onUndo: () -> Unit, onAdd: () 
 // ── A task ──────────────────────────────────────────────────────────────────
 
 @Composable
-private fun ColumnScope.Task(i: NowLine.Item, b: CheckViewModel.Ui, vm: NowViewModel, armed: (() -> Unit) -> Unit, clock: Instant, onSheet: () -> Unit) {
+private fun ColumnScope.Task(i: NowLine.Item, b: CheckViewModel.Ui, vm: NowViewModel, armed: (() -> Unit) -> Unit, clock: Instant, onSheet: () -> Unit, onWeb: (String) -> Unit) {
     val c = X.c
     val feel = LocalFeel.current
     val t = i.task ?: return
@@ -369,6 +369,7 @@ private fun ColumnScope.Task(i: NowLine.Item, b: CheckViewModel.Ui, vm: NowViewM
     val sheet = tap == ProofLine.Tap.SHEET
     Stage(i.id) {
         Thing(i)
+        t.goal?.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = Calm.body, color = c.ink1) }
         if (sheet) Text(if (t.pages != null) "It asks how many pages you read" else "It asks for its minutes", style = Calm.body, color = c.ink1)
         t.timer?.takeIf { it.running }?.let { timer -> Text("Timer on, ${ProofLine.timerMinutes(timer, clock)} min", style = Calm.body, color = c.ink1) }
     }
@@ -376,10 +377,14 @@ private fun ColumnScope.Task(i: NowLine.Item, b: CheckViewModel.Ui, vm: NowViewM
         feel?.tick("now:${i.id}:${SystemClock.uptimeMillis()}", motes = false)
         vm.done(i, mvv = mvv, sessionId = if (!mvv && tap == ProofLine.Tap.TIMER) t.timer?.sessionId else null)
     }
+    // The next stage is planned on the web: there is nothing to tick.
+    val goal = t.goal
+    if (goal?.kind == "plan") return Acts { CalmPair("Later", "Open it", { armed { vm.later(i) } }, { armed { onWeb(goal.path) } }) }
     Acts(extra = {
+        if (goal != null) CalmText("Open the goal", { armed { onWeb(goal.path) } })
         if (t.mvv != null && !i.yesterday && !sheet) CalmText("Just the minimum: ${t.mvv}", { done(true) })
     }) {
-        CalmPair("Later", if (sheet) "Open it" else "Done", { armed { vm.later(i) } }, { if (sheet) armed(onSheet) else done(false) })
+        CalmPair("Later", if (sheet) "Open it" else if (goal?.kind == "test") "I passed" else "Done", { armed { vm.later(i) } }, { if (sheet) armed(onSheet) else done(false) })
     }
 }
 

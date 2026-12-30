@@ -5,6 +5,7 @@
  * steps are POST /api/goals/run. Each that changes the open page refreshes it in the same response.
  */
 import { refresh } from "next/cache";
+import { setMainGoalCore, syncGoalDaySafely } from "@/lib/goal-day-server";
 import { archiveGoalCore, confirmGoalCore, createGoalCore, markMilestoneCore, openStageCore, pickGoalCore, reviseGoalCore, type GoalResult } from "@/lib/goal-plan-server";
 import { getCurrentUserId } from "@/lib/user";
 
@@ -29,8 +30,18 @@ export async function openStage(id: string): Promise<GoalResult> {
   return shown(await openStageCore(getCurrentUserId(), id));
 }
 export async function markMilestone(id: string, key: string, what: "passed" | "known" | "undo"): Promise<GoalResult> {
-  return shown(await markMilestoneCore(getCurrentUserId(), id, key, what === "undo" || what === "known" ? what : "passed"));
+  const userId = getCurrentUserId();
+  const r = await markMilestoneCore(userId, id, key, what === "undo" || what === "known" ? what : "passed");
+  if (r.ok) await syncGoalDaySafely(userId, { restore: true });
+  return shown(r);
+}
+/** The one goal whose practice is on Today, or no longer that. */
+export async function setMainGoal(id: string, on: boolean): Promise<GoalResult> {
+  return shown(await setMainGoalCore(getCurrentUserId(), id, on === true));
 }
 export async function archiveGoal(id: string, archived: boolean): Promise<GoalResult> {
-  return shown(await archiveGoalCore(getCurrentUserId(), id, archived === true));
+  const userId = getCurrentUserId();
+  const r = await archiveGoalCore(userId, id, archived === true);
+  if (r.ok) await syncGoalDaySafely(userId, { restore: false });
+  return shown(r);
 }

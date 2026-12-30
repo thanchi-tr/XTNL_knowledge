@@ -271,7 +271,7 @@ const sideTpl = (id: string, expires: DayKey, over: Partial<BoardTemplate> = {})
     /const sideAsked = !!parsed\.side && !boardId && !opts\.trigger;/.test(ins) &&
       /if \(opts\.trigger\) captureKey = opts\.trigger\.key;\s*else if \(sideAsked\) \{\s*const earlier = lineKey \? await prisma\.taskTemplate\.findFirst\(\{ where: \{ userId, captureKey: \{ in: sideSendKeysOf\(lineKey\) \} \}, select: \{ captureKey: true \} \}\) : null;\s*const store = sideStoreOf\(lineKey, earlier\?\.captureKey \?\? null, earlier \? 0 : await countOpenSideQuests\(userId, today, opts\.replacing\)\);/.test(ins) &&
       /\} else captureKey = storedCaptureKeyOf\(lineKey, false\);/.test(ins) &&
-      /sizeLexically\(opts\.trigger\?\.sizeAs \?\? title,/.test(ins) &&
+      /sizeLexically\(opts\.trigger\?\.sizeAs \?\? opts\.link\?\.sizeAs \?\? title,/.test(ins) &&
       /sideNote: duplicate \|\| !sideCapped \? null : \{ capped: true, line: SIDE_CAP_LINE \}/.test(ins) &&
       /captureKey: \{ in: \[captureKey, sideTagKeyOf\(captureKey\)\] \}/.test(ins)
   );
@@ -641,7 +641,7 @@ const sideTpl = (id: string, expires: DayKey, over: Partial<BoardTemplate> = {})
   // ══ §9 published ═══════════════════════════════════════════════════════════
 
   console.log("— §9 published —");
-  const phone = checkTasksOf(b1, {});
+  const phone = checkTasksOf(b1, { today: b1.today });
   const pw = phone.tasks.find((t) => t.templateId === "walk");
   const pc = phone.tasks.find((t) => t.templateId === "chore");
   eq("the phone's row: side true and expiresDay on a side quest only; its dueLabel the board's", [pw?.side, pw?.expiresDay, pw?.dueLabel, pw?.lane, pc && "side" in pc, pc && "expiresDay" in pc], [true, FRI, "Side quest · expires Fri", "TASK", false, false]);

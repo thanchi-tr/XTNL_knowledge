@@ -91,6 +91,7 @@ import { loadRoadmapGoalSeries } from "./roadmap-readings";
 import { loadTaskStyles } from "./task-style-server";
 import { isMissingSubtaskTable, loadSubtasks } from "./subtasks-server";
 import { STEPS_NOT_READY, isPartPaid, nextTicks, paidByStepsOf, paidShareOf, partPaidRefusal, restShareOf, stepPayOf, stepsAllowed, wholeTickReceipt } from "./subtasks";
+import { GOAL_TASK_PREFIX, goalTaskOf, isGoalTaskKey } from "./goal-day";
 import { isMissingRoadmapTable, isRoadmapCaptureKey, isSupersededRow, type PositionRow } from "./roadmap-types";
 import { PERSONAL_BOARD, WORK_CLARIFY_REFUSAL, WORK_NO_SIZE, workClarifyAllowed, workKindRefusalOf, type BoardScope } from "./work-boards";
 import { templateDecisionsOf, untilLabelOf, type TemplateDecisions } from "./task-decisions";
@@ -362,6 +363,7 @@ export function toBoardTemplate(r: TemplateRow, now: Date): BoardTemplate {
       r.boardId == null &&
       r.gradeSource === "LEXICAL" &&
       !isRoadmapCaptureKey(r.captureKey) &&
+      !isGoalTaskKey(r.captureKey) &&
       // Nor a side quest a detector wrote (P31: 'side:<detector>:…'); a '#side' line is sized like any capture.
       !isSideDetectorKey(r.captureKey) &&
       !gradeFrozen &&
@@ -770,7 +772,7 @@ async function readBoardCore(userId: string, today: DayKey, now: Date): Promise<
     }),
   ]);
 
-  const templates = templateRows.map((r) => toBoardTemplate(r, now));
+  const templates = [...templateRows, ...(await goalPracticesDone(userId, today, templateRows, instanceRows))].map((r) => toBoardTemplate(r, now));
   const instances = instanceRows.map(toBoardInstance);
   const byTpl = new Map<string, BoardInstance[]>();
   for (const i of instances) {
@@ -1302,6 +1304,10 @@ export async function createTemplateCore(
 export interface CaptureLink {
   parentId?: string;
   goal?: { krMetric: KrMetric; krTarget: number | null; krUnit: string | null; goalMp: number };
+  /** A goal plan's task (goal-day-server.ts): its note as given, the plain words it is sized as (its title names a milestone), and the first day it asks for. */
+  note?: string;
+  sizeAs?: string;
+  startDay?: DayKey;
 }
 
 /**
@@ -1512,12 +1518,13 @@ async function insertCapture(
   const shaped: ParsedCapture = parsed.side && !(sideAsked && !sideCapped) ? { ...parsed, side: false } : parsed;
 
   const typed = typeof parsed.estMinutes === "number" && Number.isFinite(parsed.estMinutes) ? parsed.estMinutes : null;
-  const sizing = sizeLexically(opts.trigger?.sizeAs ?? title, { tagTrack: parsed.track, minutes: typed });
+  const sizing = sizeLexically(opts.trigger?.sizeAs ?? opts.link?.sizeAs ?? title, { tagTrack: parsed.track, minutes: typed });
   const machineMinutes = Math.max(1, Math.round(sizing.machineMinutes));
   const estMinutes = typed != null ? Math.max(1, Math.min(EST_MINUTES_MAX, Math.round(typed))) : machineMinutes;
 
-  const { kind, recurrence, startDay, dueDay, dueKind, compulsory: asMust, inbox, note: shapeNote } = captureShapeOf(shaped, today);
-  const note = opts.trigger ? opts.trigger.note.slice(0, RAW_MAX) : shapeNote;
+  const { kind, recurrence, startDay: shapeStart, dueDay, dueKind, compulsory: asMust, inbox, note: shapeNote } = captureShapeOf(shaped, today);
+  const startDay = opts.link?.startDay ?? shapeStart;
+  const note = opts.trigger ? opts.trigger.note.slice(0, RAW_MAX) : (opts.link?.note ?? shapeNote);
   const workRefusal = boardId ? workKindRefusalOf(kind) : null;
   if (workRefusal) throw new Error(workRefusal);
 
@@ -2479,10 +2486,25 @@ async function settleCompletion(
   }
 }
 
+/**
+ * A main goal's practice leaves the board when its test is passed. One done today stays in what was done until the day
+ * turns, read as a one-off that is finished. Asked only when a done row's task is not on the board.
+ */
+async function goalPracticesDone(userId: string, today: DayKey, onBoard: readonly { id: string }[], rows: readonly { templateId: string; day: Date; status: string }[]): Promise<TemplateRow[]> {
+  const here = new Set(onBoard.map((t) => t.id));
+  const ids = rows.filter((i) => isDoneStatus(i.status) && !here.has(i.templateId) && keyOfDateColumn(i.day) === today).map((i) => i.templateId);
+  if (ids.length === 0) return [];
+  const gone = await prisma.taskTemplate.findMany({ where: { userId, id: { in: ids }, captureKey: { startsWith: GOAL_TASK_PREFIX }, archivedAt: { not: null } }, select: TEMPLATE_SELECT });
+  return gone.map((r) => ({ ...r, recurrence: null, dueDay: dateColumn(today), planDay: null, completedAt: r.archivedAt }));
+}
+
+/** A main goal's "Plan stage N" (goal-day.ts) is done by planning the stage, which takes it off the board. */
+const GOAL_PLAN_FIRST = "Open the goal and plan the stage. That takes this off your day.";
 function completableReason(t: BoardTemplate, row: TemplateRow): string | null {
   if (row.archivedAt) return "That task is archived.";
   if (t.kind === "GOAL") return "Goals move through their steps, not a tick.";
   if (t.kind === "IDEA_DRAFT") return "An idea draft is finished on the Add page.";
+  if (goalTaskOf(row.captureKey)?.kind === "n") return GOAL_PLAN_FIRST;
   return null;
 }
 
@@ -4308,7 +4330,7 @@ export async function resizableCore(userId: string, templateId: string, now: Dat
   if (!row) return fail("That task no longer exists.");
   if (row.boardId) return fail(WORK_NO_SIZE);
   if (row.kind === "GOAL" || row.kind === "IDEA_DRAFT") return fail("Goals and idea drafts aren't sized; only tasks are.");
-  if (isRoadmapCaptureKey(row.captureKey)) return fail(PLAN_BORN_RESIZE_REFUSAL);
+  if (isRoadmapCaptureKey(row.captureKey) || isGoalTaskKey(row.captureKey)) return fail(PLAN_BORN_RESIZE_REFUSAL);
   if (isGradeFrozen(row, now)) {
     return fail("The size is frozen: it was completed, or captured over a day ago. Self-rate it instead.");
   }

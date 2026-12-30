@@ -1,5 +1,6 @@
 package com.xtnl.app.core
 
+import com.xtnl.app.data.GoalPart
 import com.xtnl.app.data.TaskItem
 import com.xtnl.app.data.WorkItem
 import org.junit.Assert.assertEquals
@@ -43,6 +44,13 @@ class NowLineTest {
         assertEquals("Habit, 5 min, from yesterday", got.first().note)
         assertEquals("1 card to review", got[1].title)
         assertEquals("yesterday is only asked when it was picked", listOf("t:m"), ids(NowLine.Input(listOf(must), yesterday = listOf(habit), now = now)))
+    }
+
+    @Test fun theMainGoalComesBeforeTheOtherTasksAndSaysSo() {
+        val goal = task("g", "HABIT", minutes = 20).copy(goal = GoalPart("practice", "Swap chords.", "/library/goals/x"))
+        val got = NowLine.itemsOf(NowLine.Input(listOf(must, plan, late, habit, goal), cards = 1, now = now))
+        assertEquals(listOf("cards", "t:l", "t:g", "t:m", "t:p", "t:h"), got.map { it.id })
+        assertEquals("Your goal, 20 min", got[2].note)
     }
 
     @Test fun theNotesSayWhatHowLongAndWhy() {

@@ -1162,7 +1162,7 @@ async function doneNowTickChecks(): Promise<void> {
   );
   check(
     "roadmap seam 6: completeTask and againTask hand their template to the hook on success",
-    ["completeTask", "againTask"].every((n) => /if \(res\.ok\) recordPracticeAfter\(userId, templateId\);/.test(fn(n)))
+    ["completeTask", "againTask"].every((n) => /if \(res\.ok\) \{\s*recordPracticeAfter\(userId, templateId\);\s*await afterGoalTick\(userId, templateId\);\s*\}/.test(fn(n)))
   );
   const undo = fn("undoCompletion");
   check(

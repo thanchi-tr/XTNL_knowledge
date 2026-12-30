@@ -39,7 +39,10 @@ export function GoalsHome({ goals, canPlan }: { goals: GoalView[]; canPlan: bool
         <li key={g.id}>
           <Link className="gl-row" href={goalHref(g.id)} prefetch={false}>
             <b>{g.goal}</b>
-            <span className="gl-meta">{standingOf(g)}</span>
+            <span className="gl-meta">
+              {g.main && "Main goal. "}
+              {standingOf(g)}
+            </span>
           </Link>
         </li>
       ))}

@@ -145,7 +145,7 @@ async function doneNowLine(): Promise<void> {
   const capture = read("src/app/actions/capture.ts");
   check(
     "save path: the sheet's and the phone's save ask tickNamedRowCore first, and write a template only when it answers null",
-    /const ticked = await tickNamedRowCore\(userId, line\.parsed, \{ captureKey: opts\.captureKey, boardId: opts\.boardId, asNew: opts\.asNew, around: momentsAround\(userId\) \}\);\s*if \(ticked\) return ticked;\s*const created = await createTemplateCore\(/.test(capture) &&
+    /const ticked = await tickNamedRowCore\(userId, line\.parsed, \{ captureKey: opts\.captureKey, boardId: opts\.boardId, asNew: opts\.asNew, around: momentsAround\(userId\) \}\);\s*if \(ticked\) \{\s*if \(ticked\.ok && ticked\.value\.ticked\) await afterGoalTick\(userId, ticked\.value\.id\);\s*return ticked;\s*\}\s*const created = await createTemplateCore\(/.test(capture) &&
       (capture.match(/await saveLine\(userId, /g) ?? []).length === 2
   );
   const log = read("android/app/src/main/java/com/xtnl/app/ui/log/LogScreen.kt");
@@ -166,7 +166,7 @@ function quickCheck(): void {
   const rowTicks = /onClick = onTick,/.test(read("android/app/src/main/java/com/xtnl/app/ui/check/CheckScreen.kt"));
   const nowScreen = read("android/app/src/main/java/com/xtnl/app/ui/now/NowScreen.kt");
   const nowVm = read("android/app/src/main/java/com/xtnl/app/ui/now/NowViewModel.kt");
-  const doneTicks = /if \(sheet\) "Open it" else "Done"/.test(nowScreen) && /if \(sheet\) armed\(onSheet\) else done\(false\)/.test(nowScreen) && /vm\.done\(i, mvv = mvv,/.test(nowScreen) && /check\.complete\(task,/.test(nowVm);
+  const doneTicks = /if \(sheet\) "Open it" else if \(goal\?\.kind == "test"\) "I passed" else "Done"/.test(nowScreen) && /if \(sheet\) armed\(onSheet\) else done\(false\)/.test(nowScreen) && /vm\.done\(i, mvv = mvv,/.test(nowScreen) && /check\.complete\(task,/.test(nowVm);
   check(`phone (wiring): the icon opens on Now, whose Done is the tick of the thing it shows: ${QUICK_CHECK_TAPS} taps`, opensOnNow && doneTicks, JSON.stringify([opensOnNow, doneTicks]));
   const seeAll = /onSeeAll = \{ nav\.go\(Tab\.CHECK\) \},/.test(read("android/app/src/main/java/com/xtnl/app/ui/AppRoot.kt")) && /CalmText\("See all", onSeeAll,/.test(nowScreen);
   check(`phone (wiring): any other row of the board is ${BOARD_ROW_TAPS} taps: the icon, See all, and the row, whose tap is its tick`, opensOnNow && seeAll && rowTicks, JSON.stringify([opensOnNow, seeAll, rowTicks]));

@@ -147,6 +147,7 @@ import {
 } from "./tasks";
 import { captureSnapshot, detectCelebrations } from "./celebrations";
 import { LINKED_KIND_REFUSAL, LINKED_NOT_EXERCISE, LINKED_NOT_LIVE, LINKED_WORK_REFUSAL, isDoneStatus, withMoments } from "./today-board";
+import { goalTaskOf } from "./goal-day";
 import type { SnapshotPart } from "./celebration-detect";
 import type { CelebrationEvent } from "./celebration-types";
 import type { Receipt, Track } from "./life-types";
@@ -396,7 +397,7 @@ async function loadWalkMomentum(userId: string, today: DayKey, sessions: readonl
             autoMetric: null,
             OR: [{ deferUntil: null }, { deferUntil: { lte: new Date() } }],
           },
-          select: { id: true, title: true, recurrence: true, startDay: true, dueDay: true, planDay: true, completedAt: true, compulsory: true, sortOrder: true },
+          select: { id: true, title: true, recurrence: true, startDay: true, dueDay: true, planDay: true, completedAt: true, compulsory: true, sortOrder: true, captureKey: true },
         }),
       ]);
       const reversed = new Set(rows.filter((r) => r.dedupeKey?.startsWith("undo:")).map((r) => r.dedupeKey!.slice(5)));
@@ -415,7 +416,8 @@ async function loadWalkMomentum(userId: string, today: DayKey, sessions: readonl
           })
         : [];
       const link = linkCandidateOf(
-        templates.map((t) => ({
+        // A goal's test is passed or not: a walk never stands in for it (goal-day.ts).
+        templates.filter((t) => (goalTaskOf(t.captureKey)?.kind ?? "p") === "p").map((t) => ({
           id: t.id,
           title: t.title,
           recurrence: t.recurrence,

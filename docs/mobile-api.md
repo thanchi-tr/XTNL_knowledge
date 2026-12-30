@@ -110,7 +110,8 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
       "dueLabel": "by Fri" | "late 2d" | "from Tue" | null, "xpHint": 8.3 | null,
       "proof": false, "timer": { "sessionId": "…", "templateId": "…", "day": "2026-10-21", "startedAt": "…",
         "endedAt": "…" | null, "running": true, "priorMinutes": 0 } | null, "pages": { "target": 30 } | null,
-      "side"?: true, "expiresDay"?: "2026-10-23" }
+      "side"?: true, "expiresDay"?: "2026-10-23",
+      "goal"?: { "kind": "practice" | "test" | "plan", "note": "…", "path": "/library/goals/…" } }
   ],
   "tasksSummary": { "open": 3, "done": 2, "allDone": false },
   "yesterday": { "day": "2026-10-20", "dayLabel": "Tue 20 Oct",
@@ -198,6 +199,11 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
     come from a `#side` line (`POST /log` reads it as the web does: a third open one is saved as an ordinary task) and,
     once `SIDE_QUESTS_LAUNCH_DAY` is in force (null until the user's go), from the server's own detectors. Both keys are
     absent on every other row.
+  - `goal` (step 1 of the 2026-12-31 vision): the row is the main goal's own task (`src/lib/goal-day.ts`), an ordinary
+    task in every other way: its price, tick and Undo are the board's. `kind` is `practice` (a habit), `test` (ticking
+    it passes the milestone, its Undo takes that back; the app's button says "I passed") or `plan` (the next stage waits
+    to be planned, which the web does: the app opens `path`). `note` is what to do, a practice written week by week cut
+    to the week that has come. Absent on every other row.
 - `tasksSummary`: the board's own counts: `open` the Must and Today rows still open or locked (a held row and a side
   quest are not open), `done` the rows above done today, `allDone` the web's "Board clear" (nothing open, at least one
   done).

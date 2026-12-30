@@ -2067,7 +2067,7 @@ const serverDecls = declsOf(serverSrc);
   });
   check(
     "the actions: 'use server', each in the house run() calling its one core (finishLift the moments wrapper), confirmLiftSet and readLift re-rendering nothing; nothing else imported that pays",
-    actions.startsWith('"use server";') && off.length === 0 && /\{ refresh: false \}/.test(ad.get("confirmLiftSet") ?? "") && /\{ refresh: false \}/.test(ad.get("readLift") ?? "") && json(importsOf(codeOf(actions), "src/app/actions/training.ts").filter((i) => i.names.length > 0).map((i) => i.spec)) === json(["next/cache", "@/lib/user", "@/lib/training-server"]),
+    actions.startsWith('"use server";') && off.length === 0 && /\{ refresh: false \}/.test(ad.get("confirmLiftSet") ?? "") && /\{ refresh: false \}/.test(ad.get("readLift") ?? "") && json(importsOf(codeOf(actions), "src/app/actions/training.ts").filter((i) => i.names.length > 0).map((i) => i.spec)) === json(["@/lib/goal-day-server", "next/cache", "@/lib/user", "@/lib/training-server"]),
     off.map(([a]) => a).join(", ")
   );
   const client = LIFT_FILES.filter((f) => f.startsWith("src/components/"));
@@ -2098,7 +2098,7 @@ const serverDecls = declsOf(serverSrc);
       createIngested: "5d43c33c0cebcd6e",
     },
     "src/lib/momentum.ts": { sessionWeights: "62c6bc9cacb5f386", exerciseDayRaw: "bc8ac67bfd826b29", sessionRaw: "9af1852e6162ca62", walkSessionRaw: "33e91027a427abe0", walkPaysOn: "92cf372b002fd4dc" },
-    "src/app/actions/exercise.ts": { logWalk: "deda4411cab48960", deleteExercise: "5ac723a11aeb68c4" },
+    "src/app/actions/exercise.ts": { logWalk: "bac7892b8e14074d", deleteExercise: "5ac723a11aeb68c4" },
   };
   const moved = Object.entries(WALK).flatMap(([f, ds]) => {
     const d = declsOf(read(f));

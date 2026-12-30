@@ -575,7 +575,8 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
                     )
                     if (cleared) _events.tryEmit(Event.BoardClear(key))
                     // No level in the answer (an older server): /check brings it, and with it any level up.
-                    if (r.value.level == null) graph.changes.tryEmit("task")
+                    // A main goal's own task: passing its test changes what is on today.
+                    if (r.value.level == null || task.goal != null) graph.changes.tryEmit("task")
                     // P7: a tick for yesterday can change today's board too (a deadline due yesterday leaves today's lane).
                     if (yesterday) graph.changes.tryEmit("task-yesterday")
                     // The Quest card's counts follow a tick that moves them (a sprint row's task, a Today's three quest).
