@@ -40,6 +40,7 @@
  * never its message or stack. Writes replay their first successful result for a clientId (mobile-api.ts ReplayCache);
  * a review answer also lands once per clientId on any instance (its ledger row is keyed by it: handleReviewAnswer).
  */
+import type { CheckAnswer, CheckUp } from "./quotes";
 import { todayKey, type DayKey } from "./life-day";
 import { buildBoard, unrecordedStudyTasks, type BoardData } from "./today-board";
 import { pickCardWording } from "./idea-variants";
@@ -361,6 +362,10 @@ export interface MobileMindDeps {
   logCheck: (userId: string, body: CheckinBody, now: Date) => Promise<{ ok: true; value: LoggedCheckin } | { ok: false; error: string }>;
   /** mind-server deleteCheckCore (the receipt's Undo and each row's Delete): one already gone is deleted 0, never an error. */
   deleteCheck: (userId: string, id: string) => Promise<{ ok: true; value: { deleted: number } } | { ok: false; error: string }>;
+  /** quotes-server answerCheck: what comes back for the check-up just logged. Never throws; null when nothing fits. */
+  answerCheck: (userId: string, check: CheckUp, now: Date) => Promise<CheckAnswer | null>;
+  /** quotes-server markQuoteCore: a quote kept, let go, or shown. */
+  markQuote: (userId: string, key: string, deed: string, now: Date) => Promise<{ ok: true; value: null } | { ok: false; error: string }>;
 }
 
 /**
@@ -961,7 +966,20 @@ export async function handleCheckin(request: Request, deps: MobileMindDeps): Pro
     const now = deps.now();
     const res = await deps.logCheck(deps.userId(), parsed.value, now);
     if (!res.ok) return refusalReply(res.error);
-    return okReply(checkinReplyOf(res.value, parsed.value, now));
+    // One that waited on the phone past its own life day gets no quote: that moment has gone.
+    const answer = res.value.day === todayKey(now) ? await deps.answerCheck(deps.userId(), parsed.value, now) : null;
+    return okReply(checkinReplyOf(res.value, parsed.value, now, answer));
+  });
+}
+
+/** POST /quote: "Keep it" and "Another" on a check-up's quote (quotes-server markQuoteCore). A record: it pays nothing. */
+export async function handleQuote(request: Request, deps: MobileMindDeps): Promise<Response> {
+  return write("quote", request, deps, ["key", "deed"], async (body) => {
+    if (typeof body.key !== "string" || body.key.length > 64) bad("key must be a quote's key.");
+    if (body.deed !== "keep" && body.deed !== "unkeep" && body.deed !== "seen") bad("deed must be 'keep', 'unkeep' or 'seen'.");
+    const res = await deps.markQuote(deps.userId(), body.key as string, body.deed as string, deps.now());
+    if (!res.ok) return refusalReply(res.error);
+    return okReply({ key: body.key, deed: body.deed });
   });
 }
 

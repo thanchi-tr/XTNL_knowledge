@@ -40,6 +40,9 @@ export interface LogCheckInput {
   energy: number;
   /** 0..4, or null / omitted when skipped. */
   stress?: number | null;
+  /** The daily check-up's "How is life right now?" and "How do you feel about your goal?" (quotes.ts): 0..4 or none. */
+  life?: number | null;
+  goal?: number | null;
   word?: string | null;
   tags?: string[];
   /** self (the default) or close; prompted once prompts exist. */
@@ -78,6 +81,8 @@ export async function logCheck(input: LogCheckInput, opts?: MindActionOptions): 
       valence: input.valence,
       energy: input.energy,
       stress: input.stress,
+      life: input.life,
+      goal: input.goal,
       word: input.word,
       tags: input.tags,
       trigger: input.trigger,

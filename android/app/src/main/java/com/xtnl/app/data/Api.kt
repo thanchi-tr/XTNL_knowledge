@@ -92,6 +92,8 @@ interface XtnlApi {
      * logged once. Its values travel only in this body; the answer's line is the time alone.
      */
     suspend fun checkin(body: CheckinBody, clientId: String): Outcome<CheckinResult>
+    /** A check-up's quote kept, let go or shown ([deed]: keep, unkeep, seen). It pays nothing and never waits. */
+    suspend fun quote(key: String, deed: String, clientId: String): Outcome<QuoteResult>
     /** The receipt's Undo: the check-in's own Delete (harmless twice: one already gone answers deleted 0). Never queued. */
     suspend fun checkinUndo(id: String, clientId: String): Outcome<CheckinUndoResult>
     /**

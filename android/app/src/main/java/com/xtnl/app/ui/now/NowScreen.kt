@@ -1,5 +1,8 @@
 package com.xtnl.app.ui.now
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.SystemClock
 import android.text.format.DateFormat
 import androidx.compose.animation.core.Animatable
@@ -70,6 +73,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -180,12 +184,14 @@ fun NowScreen(
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
                     .padding(start = SIDE, end = SIDE, top = if (short) 8.dp else 20.dp, bottom = if (short) 4.dp else 10.dp),
             ) {
-                val session = r.session?.takeIf { r.running && current?.kind == NowLine.Kind.CARDS }
+                val session = r.session?.takeIf { r.running && n.reply == null && current?.kind == NowLine.Kind.CARDS }
                 val answeredShowing = r.phase == ReviewViewModel.Phase.FEEDBACK
                 if (!(short && typing)) Top(view, session?.let { s -> "Card ${(if (answeredShowing) s.done else s.done + 1).coerceAtMost(s.total)} of ${s.total}" })
-                val fresh = freshKey(current, r, view)
+                val reply = n.reply
+                val fresh = if (reply != null) "reply:${reply.quote?.key ?: (reply.answer != null)}" else freshKey(current, r, view) + if (current?.kind == NowLine.Kind.MOOD) ":${n.step}" else ""
                 val armed = rememberArmed(fresh, Calm.SETTLE_MS)
                 when {
+                    reply != null -> ReplyStage(reply, vm, armed)
                     b.data == null && b.loading -> Stage("loading") { Text("Reading your day", style = Calm.body, color = c.ink2) }
                     b.data == null -> {
                         Stage("error") {
@@ -206,7 +212,7 @@ fun NowScreen(
                     else -> Task(current, b, vm, armed, clock, onSheet = { sheetFor = current.id }, onWeb = onWeb)
                 }
                 // Read out as a new thing comes up: the buttons stay where they were, and would act on it unheard.
-                val up = if (current?.kind == NowLine.Kind.CARDS) (if (answeredShowing) null else r.card?.prompt) else current?.title
+                val up = if (reply != null) reply.quote?.text ?: reply.answer?.support?.title else if (current?.kind == NowLine.Kind.CARDS) (if (answeredShowing) null else r.card?.prompt) else current?.title
                 if (!typing) Said(n, b, up)
                 if (!typing) Foot(canUndo = n.undo != null || r.held != null, what = n.undo?.what ?: r.held?.let { "your rating" }, onUndo = vm::undo, onAdd = onAdd, onSeeAll = onSeeAll)
             }
@@ -390,14 +396,28 @@ private fun ColumnScope.Task(i: NowLine.Item, b: CheckViewModel.Ui, vm: NowViewM
 
 // ── The check-in and the weigh-in ───────────────────────────────────────────
 
+/** The daily check-up: the grid with stress, then life, then the goal, one tap each. Save keeps what was answered so far. */
 @Composable
 private fun ColumnScope.Mood(i: NowLine.Item, n: NowViewModel.Ui, vm: NowViewModel, armed: (() -> Unit) -> Unit) {
     val c = X.c
     val feel = LocalFeel.current
     val openedAt = rememberSaveable { SystemClock.elapsedRealtime() }
-    fun save(stress: Int?) = armed {
+    fun save(goal: Int?) = armed {
         feel?.checkIn("checkin:now")
-        vm.mood(stress, CheckinLine.tookMs(openedAt, SystemClock.elapsedRealtime()))
+        vm.mood(goal, CheckinLine.tookMs(openedAt, SystemClock.elapsedRealtime()))
+    }
+    if (n.step > 0) {
+        val life = n.step == 1
+        Stage("${i.id}:${n.step}") {
+            Text("Check-up", style = Calm.note, color = c.ink2)
+            Text(if (life) CheckinLine.LIFE_QUESTION else CheckinLine.GOAL_QUESTION, style = Calm.title(100), color = c.ink0, modifier = Modifier.semantics { heading() })
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                (if (life) CheckinLine.LIFE_LEVELS else CheckinLine.GOAL_LEVELS).withIndex().reversed().forEach { (level, label) ->
+                    Pill(label, picked = life && n.life == level) { if (life) armed { feel?.select(); vm.life(level) } else save(level) }
+                }
+            }
+        }
+        return Acts(extra = { LifelineLine() }) { CalmPair("Back", "Save", { armed(vm::stepBack) }, { save(null) }) }
     }
     val tall = LocalConfiguration.current.screenHeightDp
     Stage(i.id) {
@@ -408,16 +428,71 @@ private fun ColumnScope.Mood(i: NowLine.Item, n: NowViewModel.Ui, vm: NowViewMod
             Text(CheckinLine.STRESS_QUESTION, style = Calm.body, color = c.ink1)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 CheckinLine.STRESS_LEVELS.forEachIndexed { level, label ->
+                    val picked = n.stress == level
                     Box(
-                        Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(18.dp)).background(c.tonal)
-                            .clickable(role = Role.Button, onClickLabel = "Save with this") { save(level) }.padding(4.dp),
+                        Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(18.dp)).background(if (picked) c.ink0 else c.tonal)
+                            .clickable(role = Role.Button) { armed { feel?.select(); vm.stress(level) } }.semantics { selected = picked }.padding(4.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text(label, color = c.ink0, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.Center) }
+                    ) { Text(label, color = if (picked) c.page else c.ink0, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.Center) }
                 }
             }
         }
     }
     Acts(extra = { LifelineLine() }) { CalmPair("Skip", "Save", { armed { vm.skip(i) } }, { save(null) }, yesOn = n.cell != null) }
+}
+
+/** One answer or one contact, the width of the page. */
+@Composable
+private fun Pill(label: String, picked: Boolean = false, onClick: () -> Unit) {
+    val c = X.c
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(if (picked) c.ink0 else c.tonal)
+            .clickable(role = Role.Button, onClick = onClick).semantics { selected = picked }.padding(horizontal = 20.dp, vertical = 8.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) { Text(label, style = Calm.body, color = if (picked) c.page else c.ink0) }
+}
+
+/** What comes back for a check-up: a quote that fits, or people to talk to when the last days have been low. */
+@Composable
+private fun ColumnScope.ReplyStage(r: NowViewModel.Reply, vm: NowViewModel, armed: (() -> Unit) -> Unit) {
+    val c = X.c
+    val ctx = LocalContext.current
+    val support = r.answer?.support
+    val q = r.quote
+    when {
+        support != null -> {
+            Stage("support") {
+                Text("Check-up saved", style = Calm.note, color = c.ink2)
+                Text(support.title, style = Calm.title(100), color = c.ink0, modifier = Modifier.semantics { heading() })
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    support.contacts.forEach { p ->
+                        Pill(p.label) {
+                            // The dialer or the messages app opens with the number filled in: the user presses call or send.
+                            val open = Intent(if (p.uri.startsWith("sms:")) Intent.ACTION_SENDTO else Intent.ACTION_DIAL, Uri.parse(p.uri))
+                            try { ctx.startActivity(open) } catch (_: ActivityNotFoundException) { }
+                        }
+                    }
+                }
+                Text(support.note, style = Calm.body, color = c.ink1)
+            }
+            Acts { CalmButton("Next", { armed(vm::replyDone) }, Modifier.fillMaxWidth(), primary = true) }
+        }
+        q != null -> {
+            Stage("quote:${q.key}") {
+                Text(q.moment, style = Calm.note, color = c.ink2)
+                Text(q.text, style = Calm.title(q.text.length), color = c.ink0, modifier = Modifier.semantics { heading() })
+                listOfNotNull(q.author, q.source).joinToString("\n").takeIf { it.isNotEmpty() }?.let { Text(it, style = Calm.body, color = c.ink1) }
+            }
+            Acts(extra = { if (!q.own) CalmText(if (r.isKept(q)) "Kept" else "Keep it", { vm.keep(q) }) }) {
+                if ((r.answer?.quotes?.size ?: 0) > 1) CalmPair("Another", "Next", { armed(vm::another) }, { armed(vm::replyDone) })
+                else CalmButton("Next", { armed(vm::replyDone) }, Modifier.fillMaxWidth(), primary = true)
+            }
+        }
+        else -> {
+            Stage("saved") { Text("Saved", style = Calm.title(0), color = c.ink0, modifier = Modifier.semantics { heading() }) }
+            Acts { CalmButton("Next", { armed(vm::replyDone) }, Modifier.fillMaxWidth(), primary = true) }
+        }
+    }
 }
 
 @Composable

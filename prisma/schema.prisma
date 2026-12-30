@@ -1232,6 +1232,10 @@ model MoodCheck {
   energy     Int       @db.SmallInt
   /// 0..4 (mind.ts STRESS_LEVELS); null when skipped.
   stress     Int?      @db.SmallInt
+  /// "How is life right now?" 0..4 (quotes.ts LIFE_LEVELS); null when not answered. CHECK "MoodCheck_life_check".
+  life       Int?      @db.SmallInt
+  /// "How do you feel about your goal?" 0..4 (quotes.ts GOAL_LEVELS); null when not answered. CHECK "MoodCheck_goal_check".
+  goal       Int?      @db.SmallInt
   /// An optional feeling word, at most 24 characters (mind.ts WORD_MAX).
   word       String?
   /// Up to 8 context tags (mind.ts TAGS_MAX, DEFAULT_TAGS).
@@ -1252,6 +1256,25 @@ model MoodCheck {
   @@index([userId, day])
   /// The latest check-in's read.
   @@index([userId, at])
+  @@schema("public")
+}
+
+/// What the user did with a quote: kept, hidden, shown, or added (src/lib/quotes.ts; migration 20270108000000_check_up).
+model Quote {
+  id        String    @id @default(cuid())
+  userId    String
+  /// "b:…" one of the app's own (quotes-library.ts), or "own:<uuid>".
+  key       String
+  /// Only on an own one, as are author and needs.
+  text      String?
+  author    String?
+  needs     String[]  @default([])
+  kept      Boolean   @default(false)
+  hiddenAt  DateTime? @db.Timestamptz(3)
+  seenAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@unique([userId, key])
   @@schema("public")
 }
 

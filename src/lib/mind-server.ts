@@ -140,6 +140,8 @@ const ROW_SELECT = {
   valence: true,
   energy: true,
   stress: true,
+  life: true,
+  goal: true,
   word: true,
   tags: true,
   trigger: true,
@@ -153,6 +155,8 @@ type Row = {
   valence: number;
   energy: number;
   stress: number | null;
+  life: number | null;
+  goal: number | null;
   word: string | null;
   tags: string[] | null;
   trigger: string;
@@ -168,6 +172,8 @@ function viewOfRow(r: Row): MoodCheckView {
     valence: r.valence,
     energy: r.energy,
     stress: r.stress,
+    life: r.life,
+    goal: r.goal,
     word: r.word,
     tags: Array.isArray(r.tags) ? r.tags : [],
     trigger: (CHECK_TRIGGERS as readonly string[]).includes(r.trigger) ? (r.trigger as CheckTrigger) : "self",
@@ -272,7 +278,7 @@ async function findByClientId(userId: string, clientId: string): Promise<Row | n
 /** The stored row already holds what this send says: the pick, stress, the word and the tags in their order. */
 function sameValues(r: Row, c: CheckInput): boolean {
   const tags = Array.isArray(r.tags) ? r.tags : [];
-  return r.valence === c.valence && r.energy === c.energy && r.stress === c.stress && r.word === c.word && tags.length === c.tags.length && tags.every((t, i) => t === c.tags[i]);
+  return r.valence === c.valence && r.energy === c.energy && r.stress === c.stress && r.life === c.life && r.goal === c.goal && r.word === c.word && tags.length === c.tags.length && tags.every((t, i) => t === c.tags[i]);
 }
 
 /**
@@ -284,7 +290,7 @@ async function answerKnown(userId: string, existing: Row, c: CheckInput): Promis
   if (sameValues(existing, c)) return { ok: true, value: loggedOf(existing, true) };
   const row = await prisma.moodCheck.update({
     where: { userId_clientId: { userId, clientId: c.clientId } },
-    data: { valence: c.valence, energy: c.energy, stress: c.stress, word: c.word, tags: c.tags, tookMs: c.tookMs },
+    data: { valence: c.valence, energy: c.energy, stress: c.stress, life: c.life, goal: c.goal, word: c.word, tags: c.tags, tookMs: c.tookMs },
     select: ROW_SELECT,
   });
   invalidate("mind");
@@ -312,6 +318,8 @@ export async function logCheckCore(userId: string, raw: unknown, now: Date = new
         valence: c.valence,
         energy: c.energy,
         stress: c.stress,
+        life: c.life,
+        goal: c.goal,
         word: c.word,
         tags: c.tags,
         trigger: c.trigger,

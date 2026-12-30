@@ -33,7 +33,7 @@
   .nw-note { font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
   .nw-note[data-tone="late"], .nw-row-s[data-tone="late"], .nw-note[data-tone="must"], .nw-row-s[data-tone="must"], .nw-will[data-tone="must"] { color: var(--must); }
   .nw-note[data-tone="habit"], .nw-row-s[data-tone="habit"], .nw-will[data-tone="habit"] { color: var(--habit); }
-  .nw-item h1:not(.sr-only) { font: 300 32px/41px var(--font-ui); letter-spacing: -.018em; text-wrap: pretty; overflow-wrap: anywhere; }
+  .nw-item h1:not(.sr-only) { font: 300 32px/41px var(--font-ui); letter-spacing: -.018em; text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
   .nw-item h1[data-len="m"] { font-size: 26px; line-height: 34px; }
   .nw-item h1[data-len="l"] { font-size: 20px; line-height: 29px; font-weight: 400; letter-spacing: -.006em; }
   .nw-sub { font: 400 16px/24px var(--font-ui); color: var(--ink-1); white-space: pre-line; overflow-wrap: anywhere; }
@@ -81,7 +81,11 @@
   .nw-stress p { font: 400 16px/24px var(--font-ui); color: var(--ink-1); }
   .nw-stress div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .nw-stress button { min-height: 52px; padding: 4px; border: 0; border-radius: 18px; background: var(--tonal); color: var(--ink-0); font: 400 13px/17px var(--font-ui); text-align: center; cursor: pointer; }
-  .nw-stress button:hover { background: var(--tonal-hi); }
+  /* Only where there is a pointer: on a touch screen the last tap would leave an answer looking picked. */
+  @media (hover: hover) { .nw-stress button:hover, .nw-levels button:hover { background: var(--tonal-hi); } }
+  .nw-stress button[aria-pressed="true"], .nw-levels button[aria-pressed="true"] { background: var(--ink-0); color: var(--page); }
+  .nw-levels { display: flex; flex-direction: column; gap: 6px; }
+  .nw-levels button { min-height: 52px; padding: 8px 20px; border: 0; border-radius: 26px; background: var(--tonal); color: var(--ink-0); font: 400 16px/24px var(--font-ui); text-align: left; cursor: pointer; }
 
   /* ── the weigh-in ── */
   .nw-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }

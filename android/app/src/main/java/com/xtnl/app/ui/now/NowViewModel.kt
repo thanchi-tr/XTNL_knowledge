@@ -8,6 +8,8 @@ import com.xtnl.app.core.Fmt
 import com.xtnl.app.core.NowLine
 import com.xtnl.app.core.SendLine
 import com.xtnl.app.core.YesterdayLine
+import com.xtnl.app.data.CheckAnswer
+import com.xtnl.app.data.CheckQuote
 import com.xtnl.app.data.Landed
 import com.xtnl.app.data.Outcome
 import com.xtnl.app.data.QueuedWrite
@@ -61,8 +63,20 @@ class NowViewModel(private val graph: AppGraph, private val check: CheckViewMode
         /** The check-in's pick and the weigh-in's figure, kept across a fold. Null: the last weigh-in's. */
         val cell: CheckinLine.Cell? = null,
         val figure: String? = null,
+        /** The check-up's questions: 0 the grid with stress, 1 life, 2 the goal; and what they were answered so far. */
+        val step: Int = 0,
+        val stress: Int? = null,
+        val life: Int? = null,
+        /** What came back for the check-up, up until Next. */
+        val reply: Reply? = null,
         val figureError: String? = null,
     )
+
+    /** [answer] null: still on its way. [at]: the quote on screen; [kept]: the ones kept or let go here. */
+    data class Reply(val answer: CheckAnswer? = null, val at: Int = 0, val kept: Map<String, Boolean> = emptyMap()) {
+        val quote: CheckQuote? get() = answer?.quotes?.getOrNull(at)
+        fun isKept(q: CheckQuote) = kept[q.key] ?: q.kept
+    }
 
     private val _ui = MutableStateFlow(Ui())
     val ui: StateFlow<Ui> = _ui.asStateFlow()
@@ -198,7 +212,7 @@ class NowViewModel(private val graph: AppGraph, private val check: CheckViewMode
     /** Brings a thing up now, wherever it was: put off, further down the list, or not asked today. */
     fun bring(id: String) {
         putIt { it.again(id) }
-        _ui.update { it.copy(current = id, picked = if (id.startsWith("y:") && id !in it.picked) it.picked + id else it.picked, said = "") }
+        _ui.update { it.copy(current = id, picked = if (id.startsWith("y:") && id !in it.picked) it.picked + id else it.picked, said = "", reply = null) }
     }
 
     fun later(item: NowLine.Item) {
@@ -252,17 +266,46 @@ class NowViewModel(private val graph: AppGraph, private val check: CheckViewMode
 
     fun pick(cell: CheckinLine.Cell) = _ui.update { it.copy(cell = cell) }
 
-    fun mood(stress: Int?, tookMs: Long?) {
+    fun stress(level: Int) = _ui.update { it.copy(stress = level, step = 1) }
+    fun life(level: Int) = _ui.update { it.copy(life = level, step = 2) }
+    fun stepBack() = _ui.update { it.copy(step = (it.step - 1).coerceAtLeast(0)) }
+
+    /** The check-up is saved with what has been answered; [goal] is its last answer. */
+    fun mood(goal: Int?, tookMs: Long?) {
+        val (stress, life) = _ui.value.run { stress to life }
         val cell = _ui.value.cell ?: return
         val id = UUID.randomUUID().toString()
-        _ui.update { it.copy(moodDone = true, cell = null) }
+        _ui.update { it.copy(moodDone = true, cell = null, step = 0, stress = null, life = null, reply = Reply()) }
         logged(Done(NowLine.MOOD, "Checked in"))
         // Its Undo comes with the server's answer, which names what to take back.
         did(null)
         checkin = id
         mine = id
         undoing -= MOOD_UNDO
-        check.checkin(cell, stress, "check", tookMs, id)
+        check.checkin(cell, stress, "check", tookMs, id, life, goal)
+    }
+
+    /** Next: the day goes on. */
+    fun replyDone() = _ui.update { it.copy(reply = null, said = "") }
+
+    fun another() {
+        val r = _ui.value.reply ?: return
+        val n = r.answer?.quotes?.size ?: return
+        val to = r.copy(at = (r.at + 1) % n)
+        _ui.update { it.copy(reply = to, said = "") }
+        // Shown, so it waits its turn next time. Nothing to say when that didn't reach the server.
+        to.quote?.let { q -> viewModelScope.launch { graph.api.quote(q.key, "seen", UUID.randomUUID().toString()) } }
+    }
+
+    fun keep(q: CheckQuote) {
+        val r = _ui.value.reply ?: return
+        val keep = !r.isKept(q)
+        fun set(v: Boolean, line: String) = _ui.update { u -> u.copy(reply = u.reply?.let { it.copy(kept = it.kept + (q.key to v)) }, said = line) }
+        set(keep, "")
+        viewModelScope.launch {
+            val res = graph.api.quote(q.key, if (keep) "keep" else "unkeep", UUID.randomUUID().toString())
+            if (res is Outcome.Err && _ui.value.reply != null) set(!keep, if (res.offline) "No connection. It wasn't changed" else res.message)
+        }
     }
 
     /** The check-in sent from here that the server hasn't answered yet. */
@@ -272,7 +315,7 @@ class NowViewModel(private val graph: AppGraph, private val check: CheckViewMode
     private var mine: String? = null
 
     private fun moodBack() {
-        _ui.update { it.copy(moodDone = false, log = it.log.filter { l -> l.id != NowLine.MOOD }) }
+        _ui.update { it.copy(moodDone = false, reply = null, log = it.log.filter { l -> l.id != NowLine.MOOD }) }
     }
 
     fun figure(text: String) = _ui.update { it.copy(figure = text.take(8), figureError = null) }
@@ -422,6 +465,8 @@ class NowViewModel(private val graph: AppGraph, private val check: CheckViewMode
             }
             is CheckViewModel.Event.CheckinLogged -> if (checkin == e.clientId) {
                 checkin = null
+                // Next may have been tapped already: then nothing comes up over what is on screen.
+                _ui.update { u -> if (u.reply == null || u.reply.answer != null) u else u.copy(reply = e.answer?.takeIf { it.support != null || it.quotes.isNotEmpty() }?.let { Reply(it) }) }
                 offerMood(e.undoMs) { check.undoCheckin(e.id); true }
             }
             // One that waited has landed: from now on the server's own undo takes it back, for as long as it allows.
@@ -431,7 +476,7 @@ class NowViewModel(private val graph: AppGraph, private val check: CheckViewMode
             }
             is CheckViewModel.Event.CheckinQueued -> if (checkin == e.clientId) {
                 checkin = null
-                _ui.update { it.copy(said = "No connection. It sends by itself") }
+                _ui.update { it.copy(said = "No connection. It sends by itself", reply = null) }
                 offerMood(TASK_UNDO_MS) { check.cancelCheckin(e.clientId) }
             }
             // Its Retry is the snackbar's, and so is what is said about it from here on.

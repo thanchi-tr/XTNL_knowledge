@@ -242,6 +242,7 @@ import {
   handleWorkReopen,
   handleCheckin,
   handleCheckinUndo,
+  handleQuote,
   handleLiftSet,
   type MobileDeps,
   type MobileLiftDeps,
@@ -3295,6 +3296,8 @@ function mindFakes(over: Partial<MobileMindDeps> = {}) {
       now: () => NOW_MIND,
       logCheck: async (_userId, body) => ({ ok: true, value: { id: "ck_1", day: MIND_DAY, at: body.at, replay: false } }),
       deleteCheck: async () => ({ ok: true, value: { deleted: 1 } }),
+      answerCheck: async () => null,
+      markQuote: async () => ({ ok: true, value: null }),
     },
     over
   );
@@ -3571,11 +3574,11 @@ async function healthRoutes() {
     const g = await got(handleCheckin(post("/checkin", checkinBody({ clientId: UUID.toUpperCase() })), deps));
     const d = data(g);
     collectKeys(d);
-    eq("200, ok, no-store, the documented keys", [g.status, g.noStore, keysOf(d)], [200, true, ["day", "duplicate", "id", "line", "undoUntil", "words"]]);
+    eq("200, ok, no-store, the documented keys", [g.status, g.noStore, keysOf(d)], [200, true, ["answer", "day", "duplicate", "id", "line", "undoUntil", "words"]]);
     eq(
       "the core gets the body as sent, its clientId lowercased, at the route's clock (the phone's own `at`, its surface and trigger)",
       calls.logCheck,
-      [["u1", { at: "2026-10-28T03:11:58.000Z", valence: 2, energy: -1, stress: 1, word: "Sentinelword", tags: ["Work"], trigger: "self", via: "widget", promptedAt: null, tookMs: 4200, clientId: UUID }, NOW_MIND]]
+      [["u1", { at: "2026-10-28T03:11:58.000Z", valence: 2, energy: -1, stress: 1, life: null, goal: null, word: "Sentinelword", tags: ["Work"], trigger: "self", via: "widget", promptedAt: null, tookMs: 4200, clientId: UUID }, NOW_MIND]]
     );
     const receipt = receiptLineOf({ at: "2026-10-28T03:11:58.000Z", valence: 2, energy: -1 });
     eq(
@@ -3584,7 +3587,7 @@ async function healthRoutes() {
       ["ck_1", MIND_DAY, "Logged 14:11", cellWordsOf(2, -1), receipt, new Date(NOW_MIND.getTime() + UNDO_MS).toISOString(), false]
     );
     check("the answer names no value: no figure, no word or tag the user sent (the words are the grid's, never theirs)", !/Sentinelword|"Work"|valence|energy|stress/.test(g.raw), g.raw);
-    eq("CHECKIN_KEYS are the body's fields (with clientId); the phone's surfaces are check, widget, tile and notify", [CHECKIN_KEYS, PHONE_VIAS], [["at", "valence", "energy", "stress", "word", "tags", "trigger", "via", "promptedAt", "tookMs"], ["check", "widget", "tile", "notify"]]);
+    eq("CHECKIN_KEYS are the body's fields (with clientId); the phone's surfaces are check, widget, tile and notify", [CHECKIN_KEYS, PHONE_VIAS], [["at", "valence", "energy", "stress", "life", "goal", "word", "tags", "trigger", "via", "promptedAt", "tookMs"], ["check", "widget", "tile", "notify"]]);
     // Each with its own clientId (the replay cache would answer a used one with conflict before the shape is read).
     const badOf = async (body: Record<string, unknown>) => got(handleCheckin(post("/checkin", "clientId" in body ? { ...body, clientId: randomUUID() } : body), mindFakes().deps));
     const noKey = without(checkinBody(), "clientId");
@@ -3601,6 +3604,9 @@ async function healthRoutes() {
         checkinBody({ valence: "2" }),
         checkinBody({ stress: 5 }),
         checkinBody({ stress: -1 }),
+        checkinBody({ life: 5 }),
+        checkinBody({ goal: 1.5 }),
+        checkinBody({ goal: "2" }),
         checkinBody({ word: 7 }),
         checkinBody({ word: "x".repeat(CHECKIN_TEXT_MAX + 1) }),
         checkinBody({ tags: "Work" }),
@@ -3639,6 +3645,26 @@ async function healthRoutes() {
     const changed = await got(handleCheckin(post("/checkin", checkinBody({ clientId: k, valence: -2 })), r.deps));
     check("a resend with the same clientId and body replays here (the core runs once); the same clientId with another body is conflict", first.raw === again.raw && r.calls.logCheck.length === 1 && isFail(changed, "conflict"));
     check("behind the token like every route", isFail(await got(handleCheckin(post("/checkin", checkinBody()), mindFakes({ token: () => TOKEN }).deps)), "auth"));
+  }
+
+  section("POST /checkin's answer, and POST /quote (the daily check-up)");
+  {
+    const quote = { key: "b:x-1", text: "A line.", author: "A. Writer", source: "A book", when: "For a low or tired day", own: false, kept: false };
+    const { deps, calls } = mindFakes({ answerCheck: async () => ({ kind: "quotes", quotes: [quote] }) });
+    const g = data(await got(handleCheckin(post("/checkin", checkinBody({ clientId: randomUUID(), life: 1, goal: 3 })), deps)));
+    eq("a check-up's two more answers reach the core and the rules; the quotes come back whole, with no support", [(calls.logCheck[0][1] as Record<string, unknown>).life, (calls.answerCheck[0][1] as Record<string, unknown>).goal, g.answer], [1, 3, { quotes: [quote], support: null }]);
+    const heavy = data(await got(handleCheckin(post("/checkin", checkinBody({ clientId: randomUUID() })), mindFakes({ answerCheck: async () => ({ kind: "support" }) }).deps))).answer as { quotes: unknown[]; support: { title: string; contacts: { label: string; uri: string }[] } };
+    check("a heavy week answers the people to talk to, each a tel: or sms: number, and no quote", heavy.quotes.length === 0 && heavy.support.title.length > 0 && heavy.support.contacts.length >= 2 && heavy.support.contacts.every((c) => c.label !== "" && /^(?:tel|sms):\d+$/.test(c.uri)));
+    const late = mindFakes({ logCheck: async (_u, b) => ({ ok: true, value: { id: "ck_1", day: "2026-10-27", at: b.at, replay: false } }) });
+    const l = data(await got(handleCheckin(post("/checkin", checkinBody({ clientId: randomUUID() })), late.deps)));
+    check("one that waited on the phone past its own day is logged with no quote, and none is counted as shown", l.answer === null && (late.calls.answerCheck ?? []).length === 0);
+
+    const q = mindFakes();
+    const kept = await got(handleQuote(post("/quote", { key: "b:x-1", deed: "keep", clientId: randomUUID() }), q.deps));
+    eq("/quote keeps one: the key and the deed, at the route's clock", [data(kept), q.calls.markQuote], [{ key: "b:x-1", deed: "keep" }, [["u1", "b:x-1", "keep", NOW_MIND]]]);
+    const bads = await Promise.all([{}, { key: "b:x-1" }, { key: 4, deed: "keep" }, { key: "b:x-1", deed: "hide" }, { key: "x".repeat(65), deed: "keep" }].map((b) => got(handleQuote(post("/quote", b), mindFakes().deps))));
+    check("/quote: a missing or odd key or deed is bad", bads.every((b) => isFail(b, "bad")));
+    check("…a refusal is the core's; behind the token", isFail(await got(handleQuote(post("/quote", { key: "b:x-1", deed: "keep" }), mindFakes({ markQuote: async () => ({ ok: false, error: "That quote isn't here any more." }) }).deps)), "conflict") && isFail(await got(handleQuote(post("/quote", { key: "b:x-1", deed: "keep" }), mindFakes({ token: () => TOKEN }).deps)), "auth"));
   }
 
   section("POST /checkin/undo (health phase 2; D8)");
@@ -3896,6 +3922,7 @@ const HANDLER_OF: Record<string, string> = {
   // Health phase 2: the check-in, its undo and the set.
   "POST /checkin": "handleCheckin",
   "POST /checkin/undo": "handleCheckinUndo",
+  "POST /quote": "handleQuote",
   "POST /lift/set": "handleLiftSet",
 };
 
@@ -3907,7 +3934,7 @@ const HANDLER_OF: Record<string, string> = {
 const DEPS_OF = (key: string): { name: string; from: string } =>
   key.endsWith(" /mall") || key.includes(" /mall/")
     ? { name: "realMallDeps", from: "@/lib/mall-mobile-cores" }
-    : key.endsWith(" /checkin") || key.includes(" /checkin/")
+    : key.endsWith(" /checkin") || key.includes(" /checkin/") || key.endsWith(" /quote")
       ? { name: "realMindDeps", from: "@/lib/mind-mobile-cores" }
       : key.includes(" /lift/")
         ? { name: "realLiftDeps", from: "@/lib/lift-mobile-cores" }
@@ -4264,9 +4291,9 @@ function wiring() {
   );
   const valueImportsOf = (src: string) => [...src.matchAll(/^import (?!type )[^;]*? from "([^"]+)";/gm)].map((m) => m[1]).sort();
   eq(
-    "the check-in's and the set's cores import values from the user, their own core and the token's name only (never mobile-api-cores, an action or the ledger)",
+    "the check-in's and the set's cores import values from the user, their own core, the check-up's answer (quotes-server) and the token's name only (never mobile-api-cores, an action or the ledger)",
     [valueImportsOf(mindCores), valueImportsOf(liftCores)],
-    [["./mind-server", "./mobile-api", "./user"], ["./mobile-api", "./training-server", "./user"]]
+    [["./mind-server", "./mobile-api", "./quotes-server", "./user"], ["./mobile-api", "./training-server", "./user"]]
   );
   const keysOfDeps = (src: string, name: string) => {
     const at = src.indexOf(`export const ${name}`);
@@ -4283,7 +4310,7 @@ function wiring() {
   );
   check(
     "MobileMindDeps and MobileLiftDeps hold no paying core (no completeTask, submitReview, makeUp, finish, link or ledger)",
-    [...depsIn("MobileMindDeps"), ...depsIn("MobileLiftDeps")].every((k) => ["token", "userId", "now", "logCheck", "deleteCheck", "logSet", "loadLift"].includes(k))
+    [...depsIn("MobileMindDeps"), ...depsIn("MobileLiftDeps")].every((k) => ["token", "userId", "now", "logCheck", "deleteCheck", "answerCheck", "markQuote", "logSet", "loadLift"].includes(k))
   );
   const importersOf = (mod: string) => {
     const out: string[] = [];
@@ -4298,23 +4325,24 @@ function wiring() {
     return out.sort();
   };
   eq(
-    "who imports them: the check-in's two route files and mobile-api-cores (its /check read) import mind-mobile-cores; the set's route file alone lift-mobile-cores",
+    "who imports them: the check-in's three route files and mobile-api-cores (its /check read) import mind-mobile-cores; the set's route file alone lift-mobile-cores",
     [importersOf("mind-mobile-cores"), importersOf("lift-mobile-cores")],
-    [["src/app/api/mobile/v1/checkin/route.ts", "src/app/api/mobile/v1/checkin/undo/route.ts", "src/lib/mobile-api-cores.ts"], ["src/app/api/mobile/v1/lift/set/route.ts"]]
+    [["src/app/api/mobile/v1/checkin/route.ts", "src/app/api/mobile/v1/checkin/undo/route.ts", "src/app/api/mobile/v1/quote/route.ts", "src/lib/mobile-api-cores.ts"], ["src/app/api/mobile/v1/lift/set/route.ts"]]
   );
   check(
     "the check-in's and the set's route files never import mobile-api-cores (no paying core reaches them)",
-    ["src/app/api/mobile/v1/checkin/route.ts", "src/app/api/mobile/v1/checkin/undo/route.ts", "src/app/api/mobile/v1/lift/set/route.ts"].every((f) => !/mobile-api-cores|realMobileDeps/.test(code(f)))
+    ["src/app/api/mobile/v1/checkin/route.ts", "src/app/api/mobile/v1/checkin/undo/route.ts", "src/app/api/mobile/v1/quote/route.ts", "src/app/api/mobile/v1/lift/set/route.ts"].every((f) => !/mobile-api-cores|realMobileDeps/.test(code(f)))
   );
   const mindMobile = code("src/lib/mind-mobile.ts");
-  eq("mind-mobile.ts (the body's shape) imports Mind's rules and the life day only: pure, no economy, no server module", valueImportsOf(mindMobile), ["./life-day", "./mind"]);
+  eq("mind-mobile.ts (the body's shape) imports Mind's and the quotes' rules and the life day only: pure, no economy, no server module", valueImportsOf(mindMobile), ["./life-day", "./mind", "./quotes"]);
   const apiServerSrc = code("src/lib/mobile-api-server.ts");
   const checkinSrc = apiServerSrc.slice(apiServerSrc.indexOf("export async function handleCheckin("), apiServerSrc.indexOf("export async function handleCheckinUndo("));
   check(
-    "handleCheckin hands the body to the core alone (deps.logCheck), and its answer names no value but the grid's words",
+    "handleCheckin hands the body to the core and, once it is saved, to the quote's rules, and its answer names no value but the grid's words",
     /const parsed = checkinBodyOf\(body, clientIdOf\(body\.clientId\)\);\s*if \(!parsed\.ok\) bad\(parsed\.error\);/.test(checkinSrc) &&
       /const res = await deps\.logCheck\(deps\.userId\(\), parsed\.value, now\);/.test(checkinSrc) &&
-      /return okReply\(checkinReplyOf\(res\.value, parsed\.value, now\)\);/.test(checkinSrc) &&
+      /return okReply\(checkinReplyOf\(res\.value, parsed\.value, now, answer\)\);/.test(checkinSrc) &&
+      /if \(!res\.ok\) return refusalReply\(res\.error\);\s*const answer = res\.value\.day === todayKey\(now\) \? await deps\.answerCheck\(deps\.userId\(\), parsed\.value, now\) : null;/.test(checkinSrc) &&
       !/console\.|soft\(/.test(checkinSrc)
   );
   check(

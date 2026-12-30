@@ -16,6 +16,7 @@ import com.xtnl.app.core.TimeLabels
 import com.xtnl.app.core.WalletLine
 import com.xtnl.app.core.YesterdayLine
 import com.xtnl.app.data.CheckData
+import com.xtnl.app.data.CheckAnswer
 import com.xtnl.app.data.CheckinBody
 import com.xtnl.app.data.CheckinState
 import com.xtnl.app.data.DailyQuests
@@ -219,7 +220,7 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
          * Health phase 2: a check-in landed: the receipt's [line] (the time alone, safe anywhere) and the pick's [words]
          * (the main display's receipt only), with Undo for [undoMs].
          */
-        data class CheckinLogged(val id: String, val line: String, val words: String?, val undoMs: Long, val clientId: String) : Event
+        data class CheckinLogged(val id: String, val line: String, val words: String?, val undoMs: Long, val clientId: String, val answer: CheckAnswer? = null) : Event
         /** One the queue landed later: its line alone (never the words), with Undo while its window is still open. */
         data class CheckinSent(val id: String, val line: String, val undoMs: Long, val clientId: String) : Event
         /** A check-in with no answer waits on the phone; its Undo takes it off the phone. */
@@ -840,9 +841,9 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
      * every try, so a Retry and the queue's replay are the same request and it is logged once. One that gets no answer at
      * all waits on the phone (CHECKIN) and is booked when it was made. A record (D5): its answer moves only the counts.
      */
-    fun checkin(cell: CheckinLine.Cell, stress: Int?, via: String, tookMs: Long?, clientId: String = UUID.randomUUID().toString()) {
+    fun checkin(cell: CheckinLine.Cell, stress: Int?, via: String, tookMs: Long?, clientId: String = UUID.randomUUID().toString(), life: Int? = null, goal: Int? = null) {
         val at = SendLine.serverNow(System.currentTimeMillis(), offsetMs())
-        sendCheckin(CheckinLine.bodyOf(cell, stress, via, at, tookMs), clientId)
+        sendCheckin(CheckinLine.bodyOf(cell, stress, via, at, tookMs, life, goal), clientId)
     }
 
     private fun sendCheckin(body: CheckinBody, clientId: String) {
@@ -854,7 +855,7 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
                 is Outcome.Ok -> {
                     countCheckin(r.value.day, body.at)
                     val serverNow = SendLine.serverNow(System.currentTimeMillis(), offsetMs()).toEpochMilli()
-                    _events.tryEmit(Event.CheckinLogged(r.value.id, r.value.line, r.value.words, CheckinLine.undoMs(r.value.undoUntil, serverNow), clientId))
+                    _events.tryEmit(Event.CheckinLogged(r.value.id, r.value.line, r.value.words, CheckinLine.undoMs(r.value.undoUntil, serverNow), clientId, r.value.answer))
                 }
                 is Outcome.Err -> {
                     // No answer at all: it waits on the phone with the same clientId and body. Demo data never gets here.

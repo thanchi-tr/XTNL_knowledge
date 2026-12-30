@@ -89,7 +89,7 @@ export function itemsOf({ board, askMood, askWeigh, cards, work, picked, nowMs }
     .filter((r) => r.state === "locked" && r.template.autoMetric === "IDEAS")
     .map((r): NowItem => ({ id: taskId(r), kind: "ideas", title: r.template.title, minutes: 2, tone: rowAccentOf(r) ?? "plain", note: r.progress ? cap(r.progress.label) : "Completes itself", row: r }));
   const first: NowItem[] = [];
-  if (askMood) first.push({ id: "mood", kind: "mood", title: "How do you feel right now?", minutes: MOOD_MIN, tone: "plain", note: "Check in, 5 seconds" });
+  if (askMood) first.push({ id: "mood", kind: "mood", title: "How do you feel right now?", minutes: MOOD_MIN, tone: "plain", note: "Check-up, four taps" });
   if (askWeigh) first.push({ id: "weigh", kind: "weigh", title: "What do you weigh today?", minutes: WEIGH_MIN, tone: "plain", note: "Weigh-in" });
   if (cards > 0) first.push({ id: "cards", kind: "cards", title: `${many(cards, "card")} to review`, minutes: cards * CARD_MIN, tone: "plain", note: spanOf(cards * CARD_MIN) });
   // A call set for 10:00 is why the reminder rang: it can't wait behind the cards.

@@ -11,14 +11,16 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
-import { deleteCheck, logCheck } from "@/app/actions/mind";
+import { deleteCheck, dismissLowPattern } from "@/app/actions/mind";
+import { checkUp, markQuote } from "@/app/actions/quotes";
 import { deleteWeight, logWeight } from "@/app/actions/weight";
 import { announce } from "@/lib/celebrate";
 import { autoAdvances } from "@/lib/celebration-types";
 import type { CardBack } from "@/app/actions/review";
 import { isCaptureHotkey } from "@/lib/capture-parse";
 import { addDays, dayEndOf } from "@/lib/life-day";
-import { STRESS_LEVELS, STRESS_QUESTION, cellWordsOf } from "@/lib/mind";
+import { LOW_CARD_GP, LOW_CARD_HIDE, LOW_CARD_TITLE, STRESS_LEVELS, STRESS_QUESTION, cellWordsOf } from "@/lib/mind";
+import { GOAL_LEVELS, GOAL_QUESTION, LIFE_LEVELS, LIFE_QUESTION, type CheckAnswer, type CheckUp } from "@/lib/quotes";
 import { MODAL_OPEN_SELECTOR } from "@/lib/shortcuts";
 import type { NowCards } from "@/lib/now-server";
 import { dayOf, many, spanOf, type BoxContext, type OwnMovement, type Reading } from "@/lib/now-box";
@@ -29,6 +31,7 @@ import { reach } from "@/lib/reach";
 import { CAPTURE_EVENT, CAPTURE_MODE_START, type CaptureRequest } from "@/components/capture/events";
 import { refreshPending } from "@/components/celebrate/stage";
 import { MathText } from "@/components/math/MathText";
+import { Contacts } from "@/components/mind/Contacts";
 import { SafetyLine, newClientId } from "@/components/mind/CheckInSheet";
 import { MindGrid, useOpenClock, type GridCell } from "@/components/mind/MindGrid";
 import type { ShellAsk } from "@/components/shell/shell-types";
@@ -81,7 +84,8 @@ export interface NowData {
   cardsFailed: boolean;
   /** The daily streak, in days. */
   streak: number;
-  mood: { ask: boolean; done: boolean };
+  /** `goal`: the main goal in the user's words, or null. */
+  mood: { ask: boolean; done: boolean; goal: string | null };
   weight: { ask: boolean; done: boolean; unit: WeightUnit; kg: number | null; startKg: number | null };
   work: DueWork[];
   /** Work jobs finished today. */
@@ -130,6 +134,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   const [moodDone, setMoodDone] = useState<boolean | null>(null);
   const [weighDone, setWeighDone] = useState<number | boolean | null>(null);
   const [cell, setCell] = useState<GridCell | null>(null);
+  /** The check-up's other answers, held here so a save that fails is one tap to send again. */
+  const [told, setTold] = useState<Told>(NOTHING_TOLD);
+  /** What came back for the check-up, on screen until Next; "wait" while it is on its way. */
+  const [reply, setReply] = useState<CheckAnswer | "wait" | null>(null);
   const [figure, setFigure] = useState(() => (data.weight.startKg === null ? "" : fromKg(data.weight.startKg, data.weight.unit).toFixed(1)));
   const [said, setSaid] = useState("");
   const [undos, setUndos] = useState<readonly Undoable[]>([]);
@@ -210,7 +218,9 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   // screen since then has been seen, and needs none over it.
   const [met, setMet] = useState<readonly string[]>([]);
   const dueKey = (i: NowItem | null) => (i?.kind === "work" && new Date(i.work.dueAt).getTime() <= clock + CLOCK_MS ? `${i.work.id}@${i.work.dueAt}` : null);
-  const onScreen = dueKey(current);
+  // A quote over it: it is up next, not up.
+  const visible = reply === null ? current : null;
+  const onScreen = dueKey(visible);
   if (onScreen !== null && !met.includes(onScreen)) setMet([...met, onScreen]);
   const rings = onScreen === null && queue.some((i) => {
     const key = dueKey(i);
@@ -230,6 +240,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   /** Bring one thing to the front, wherever it waits. */
   const bring = (id: string) => {
     setPut((p) => askedAgain(p, [id]));
+    setReply(null);
     setCurrentId(id);
     setFront(null);
     setOpen(null);
@@ -273,14 +284,18 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
 
   // ── The check-in and the weigh-in ──────────────────────────────────────
   const checkId = useRef<string | null>(null);
-  function saveMood(stress: number | null, tookMs: number | null) {
+  function saveMood({ stress, life, goal }: Told, tookMs: number | null) {
     if (!cell || stale()) return;
     checkId.current ??= newClientId();
     const clientId = checkId.current;
     setMoodDone(true);
-    say("Check-in saved");
-    const landed = reach(() => logCheck({ ...cell, ...(stress === null ? {} : { stress }), trigger: "self", via: "today", clientId, ...(tookMs === null ? {} : { tookMs }) }, REFRESH)).then((res) => {
+    setReply("wait");
+    say("Check-up saved");
+    const landed = reach(() => checkUp({ ...cell, stress, life, goal, trigger: "self", via: "today", clientId, ...(tookMs === null ? {} : { tookMs }) }, REFRESH)).then((res) => {
+      // Next may have been tapped already: then nothing comes up over what is on screen.
+      setReply((was) => (was === "wait" && res.ok ? res.value.answer : null));
       if (res.ok) {
+        setTold(NOTHING_TOLD);
         setLogged((l) => [...l, { id: clientId, name: "Check-in", what: cellWordsOf(cell.valence, cell.energy), href: "/train/mind" }]);
         return res.value.id;
       }
@@ -299,8 +314,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
         const res = await reach(() => deleteCheck(id, REFRESH));
         if (!res.ok) return res.error;
         checkId.current = null;
+        setTold(NOTHING_TOLD);
         setLogged((l) => l.filter((x) => x.id !== clientId));
         setMoodDone(false);
+        setReply(null);
         setPut((p) => askedAgain(p, ["mood"]));
         setCurrentId("mood");
         return null;
@@ -560,6 +577,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
         { id: "board", name: "Tasks", sub: "The full board, habits and rules", href: "/today" },
         { id: "work", name: "Work", sub: "Customers, deals and orders", href: "/work" },
         { id: "body", name: "Body", sub: data.weight.kg === null ? "Weight, training and mood" : `${formatWeight(typeof weighDone === "number" ? weighDone : data.weight.kg, data.weight.unit)}, training and mood`, href: "/train" },
+        { id: "quotes", name: "Quotes", sub: "Kept, your own and all of them", href: "/train/mind/quotes" },
         { id: "places", name: "Places", sub: "Where you've been", href: "/places" },
         { id: "you", name: "You", sub: "Level, skills and settings", href: "/you" },
       ],
@@ -568,7 +586,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   ];
 
   // ── Focus, and the double tap ──────────────────────────────────────────
-  const shownKey = current ? (current.kind === "cards" && cards.card ? `cards:${cards.at}:${cards.card.id}` : current.id) : waiting.length > 0 ? "waiting" : "end";
+  const shownKey = reply !== null ? (reply === "wait" ? "reply:wait" : "reply") : current ? (current.kind === "cards" && cards.card ? `cards:${cards.at}:${cards.card.id}` : current.id) : waiting.length > 0 ? "waiting" : "end";
   const stage = useRef<HTMLDivElement | null>(null);
   const shownAt = useRef(0);
   const first = useRef(true);
@@ -604,7 +622,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
           <Bar progress={progress} />
           <p>
             <span>{lineLeft}</span>
-            {current?.kind === "cards" && cards.of > 1 && (
+            {visible?.kind === "cards" && cards.of > 1 && (
               <span>
                 Card {cards.at} of {cards.of}
               </span>
@@ -612,89 +630,95 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
           </p>
         </header>
 
-        {current?.kind === "mood" && <Mood key="mood" {...frame} cell={cell} onCell={setCell} onSave={saveMood} onSkip={() => armed(() => skip(current))} armed={armed} />}
-        {current?.kind === "weigh" && <Weigh key="weigh" {...frame} weight={data.weight} figure={figure} onFigure={setFigure} onSave={saveWeight} onSkip={() => armed(() => skip(current))} armed={armed} />}
-        {current?.kind === "cards" && cards.card && (
-          <Card key={shownKey} {...frame} cards={cards} today={today} onShow={() => say("")} onRate={rate} onPick={pickOption} onLater={() => armed(() => later(current))} armed={armed} onTyping={setTyping} sheetOpen={open !== null} />
-        )}
-        {(current?.kind === "task" || current?.kind === "ideas") && (
-          <Task key={current.id} {...frame} item={current} tasks={tasks} onDone={(opts) => armed(() => tick(current.row, opts))} onStep={(id, on) => !stale() && tasks.step(current.row, id, on)} onLater={() => armed(() => later(current))} onDay={() => setOpen("day")} onSkip={() => armed(() => !stale() && tasks.skip(current.row))} onBox={() => openBox()} today={today} />
-        )}
-        {current?.kind === "work" && (
-          <Item key={current.id} {...frame} note={current.note} tone={current.tone} title={current.title} extra={<TextButton onClick={() => setOpen("day")}>Another day</TextButton>}>
-            <Pair no="Later" yes="Done" onNo={() => armed(() => later(current))} onYes={() => armed(() => !stale() && tasks.workDone(current.work))} />
-          </Item>
-        )}
+        {reply !== null ? (
+          <Reply {...frame} reply={reply} onNext={() => armed(() => setReply(null))} say={say} />
+        ) : (
+          <>
+            {current?.kind === "mood" && <Mood key="mood" {...frame} cell={cell} onCell={setCell} told={told} onTold={setTold} goal={data.mood.goal} onSave={saveMood} onSkip={() => armed(() => skip(current))} armed={armed} />}
+            {current?.kind === "weigh" && <Weigh key="weigh" {...frame} weight={data.weight} figure={figure} onFigure={setFigure} onSave={saveWeight} onSkip={() => armed(() => skip(current))} armed={armed} />}
+            {current?.kind === "cards" && cards.card && (
+              <Card key={shownKey} {...frame} cards={cards} today={today} onShow={() => say("")} onRate={rate} onPick={pickOption} onLater={() => armed(() => later(current))} armed={armed} onTyping={setTyping} sheetOpen={open !== null} />
+            )}
+            {(current?.kind === "task" || current?.kind === "ideas") && (
+              <Task key={current.id} {...frame} item={current} tasks={tasks} onDone={(opts) => armed(() => tick(current.row, opts))} onStep={(id, on) => !stale() && tasks.step(current.row, id, on)} onLater={() => armed(() => later(current))} onDay={() => setOpen("day")} onSkip={() => armed(() => !stale() && tasks.skip(current.row))} onBox={() => openBox()} today={today} />
+            )}
+            {current?.kind === "work" && (
+              <Item key={current.id} {...frame} note={current.note} tone={current.tone} title={current.title} extra={<TextButton onClick={() => setOpen("day")}>Another day</TextButton>}>
+                <Pair no="Later" yes="Done" onNo={() => armed(() => later(current))} onYes={() => armed(() => !stale() && tasks.workDone(current.work))} />
+              </Item>
+            )}
 
-        {!current && waiting.length > 0 && (
-          <div className="nw-scroll" key="waiting">
-            <div className="nw-item" ref={stage} tabIndex={-1}>
-              <h1 data-len="s">The rest is for later</h1>
-              <ul className="nw-waits">
-                {waiting.map((i) => (
-                  <li key={i.id}>
-                    <button type="button" className="nw-row" onClick={() => bring(i.id)}>
-                      <span className="nw-row-w">
-                        <span className="nw-row-t">{i.title}</span>
-                        <span className="nw-row-s" data-tone={i.tone}>
-                          {i.note}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-        {!current && waiting.length > 0 && (
-          <div className="nw-acts">
-            <div className="nw-pair">
-              <button type="button" className="nw-act" onClick={() => armed(allTomorrow)}>
-                Tomorrow
-              </button>
-              <button
-                type="button"
-                className="nw-act yes"
-                onClick={() => armed(() => {
-                  setPut((p) => ({ ...p, later: [] }));
-                  say("");
-                })}
-              >
-                {waiting.length === 1 ? "Do it now" : "Do them now"}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {!current && waiting.length === 0 && (
-          <div className="nw-scroll" key="end">
-            <div className="nw-item nw-end" ref={stage} tabIndex={-1}>
-              <div>
-                <h1>{data.cardsFailed ? "Your cards didn't load." : yesterday.length > 0 || cardsMore > 0 ? "That's the list." : "That's today."}</h1>
-                {(earned > 0 || data.streak > 0) && <p className="nw-earned">{[earned > 0 && `+${fmtXp(earned)} XP`, data.streak > 0 && `${data.streak}-day streak`].filter(Boolean).join(", ")}</p>}
+            {!current && waiting.length > 0 && (
+              <div className="nw-scroll" key="waiting">
+                <div className="nw-item" ref={stage} tabIndex={-1}>
+                  <h1 data-len="s">The rest is for later</h1>
+                  <ul className="nw-waits">
+                    {waiting.map((i) => (
+                      <li key={i.id}>
+                        <button type="button" className="nw-row" onClick={() => bring(i.id)}>
+                          <span className="nw-row-w">
+                            <span className="nw-row-t">{i.title}</span>
+                            <span className="nw-row-s" data-tone={i.tone}>
+                              {i.note}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-              {log.length > 0 && (
-                <ul className="nw-log" aria-label="Done today">
-                  {log.map((l) => (
-                    <li key={l.id}>
-                      <span>{l.name}</span>
-                      <span>{l.end}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {nextDay && <p className="nw-next">Tomorrow: {nextDay}</p>}
-            </div>
-          </div>
-        )}
-        {!current && waiting.length === 0 && (
-          <div className="nw-acts">
-            {data.cardsFailed && <Offer lead="Check the connection" name={loading ? "Loading" : "Try again"} onClick={refresh} />}
-            {yesterday[0] && <Offer lead="From yesterday. Did you do it?" name={yesterday[0].template.title} onClick={() => armed(() => pick(yesterday[0]))} />}
-            {cardsMore > 0 && <Offer lead={`${many(cardsMore, "more card")} to review`} name={loading ? "Loading" : "Keep going"} onClick={() => armed(moreCards)} />}
-            {spare && !yesterday[0] && cardsMore === 0 && !data.cardsFailed && <Offer lead="Time for one more?" name={spare.template.title} onClick={() => armed(() => pick(spare))} />}
-          </div>
+            )}
+            {!current && waiting.length > 0 && (
+              <div className="nw-acts">
+                <div className="nw-pair">
+                  <button type="button" className="nw-act" onClick={() => armed(allTomorrow)}>
+                    Tomorrow
+                  </button>
+                  <button
+                    type="button"
+                    className="nw-act yes"
+                    onClick={() => armed(() => {
+                      setPut((p) => ({ ...p, later: [] }));
+                      say("");
+                    })}
+                  >
+                    {waiting.length === 1 ? "Do it now" : "Do them now"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {!current && waiting.length === 0 && (
+              <div className="nw-scroll" key="end">
+                <div className="nw-item nw-end" ref={stage} tabIndex={-1}>
+                  <div>
+                    <h1>{data.cardsFailed ? "Your cards didn't load." : yesterday.length > 0 || cardsMore > 0 ? "That's the list." : "That's today."}</h1>
+                    {(earned > 0 || data.streak > 0) && <p className="nw-earned">{[earned > 0 && `+${fmtXp(earned)} XP`, data.streak > 0 && `${data.streak}-day streak`].filter(Boolean).join(", ")}</p>}
+                  </div>
+                  {log.length > 0 && (
+                    <ul className="nw-log" aria-label="Done today">
+                      {log.map((l) => (
+                        <li key={l.id}>
+                          <span>{l.name}</span>
+                          <span>{l.end}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {nextDay && <p className="nw-next">Tomorrow: {nextDay}</p>}
+                </div>
+              </div>
+            )}
+            {!current && waiting.length === 0 && (
+              <div className="nw-acts">
+                {data.cardsFailed && <Offer lead="Check the connection" name={loading ? "Loading" : "Try again"} onClick={refresh} />}
+                {yesterday[0] && <Offer lead="From yesterday. Did you do it?" name={yesterday[0].template.title} onClick={() => armed(() => pick(yesterday[0]))} />}
+                {cardsMore > 0 && <Offer lead={`${many(cardsMore, "more card")} to review`} name={loading ? "Loading" : "Keep going"} onClick={() => armed(moreCards)} />}
+                {spare && !yesterday[0] && cardsMore === 0 && !data.cardsFailed && <Offer lead="Time for one more?" name={spare.template.title} onClick={() => armed(() => pick(spare))} />}
+              </div>
+            )}
+          </>
         )}
 
         <p className="nw-said" role="status">
@@ -874,25 +898,92 @@ function Offer({ lead, name, onClick }: { lead: string; name: string; onClick: (
 
 type Armed = (fn: () => void) => void;
 
-function Mood({ cell, onCell, onSave, onSkip, armed, ...frame }: FrameProps & { cell: GridCell | null; onCell: (c: GridCell) => void; onSave: (stress: number | null, tookMs: number | null) => void; onSkip: () => void; armed: Armed }) {
+/** The check-up's answers after the grid, and the question that is up. */
+type Told = Pick<CheckUp, "stress" | "life" | "goal"> & { step: "mood" | "life" | "goal" };
+const NOTHING_TOLD: Told = { step: "mood", stress: null, life: null, goal: null };
+
+type MoodProps = FrameProps & {
+  cell: GridCell | null;
+  onCell: (c: GridCell) => void;
+  told: Told;
+  onTold: (t: Told) => void;
+  goal: string | null;
+  onSave: (t: Told, tookMs: number | null) => void;
+  onSkip: () => void;
+  armed: Armed;
+};
+
+/** The daily check-up: the grid with stress, then life, then the goal, one tap each. Save keeps what has been said so far. */
+function Mood({ cell, onCell, told, onTold, goal, onSave, onSkip, armed, ...frame }: MoodProps) {
   const took = useOpenClock(true);
-  const stress = useRef<HTMLDivElement | null>(null);
+  const stressRow = useRef<HTMLDivElement | null>(null);
+  const { step } = told;
+  const save = (t: Told) => {
+    onTold(t);
+    onSave(t, took());
+  };
+  // A question answered brings up the next one in the same place: a double tap must not answer that too.
+  const since = useRef(0);
+  const once = (fn: () => void) => armed(() => performance.now() - since.current >= SETTLE_MS && fn());
+  const { stage } = frame;
+  const was = useRef(step);
+  useEffect(() => {
+    since.current = performance.now();
+    if (was.current !== step) stage.current?.focus({ preventScroll: true });
+    was.current = step;
+  }, [step, stage]);
+
+  if (step !== "mood") {
+    const atLife = step === "life";
+    const levels = atLife ? LIFE_LEVELS : GOAL_LEVELS;
+    const answer = (n: number) => (atLife ? onTold({ ...told, life: n, step: "goal" }) : save({ ...told, goal: n }));
+    return (
+      <Item
+        key={step}
+        {...frame}
+        note="Check-up"
+        tone="plain"
+        title={atLife ? LIFE_QUESTION : GOAL_QUESTION}
+        len="m"
+        body={
+          <>
+            {!atLife && goal && <p className="nw-sub">{goal}</p>}
+            <div className="nw-levels" role="group" aria-label={atLife ? LIFE_QUESTION : GOAL_QUESTION}>
+              {levels.map((label, n) => ({ label, n })).reverse().map(({ label, n }) => (
+                <button key={n} type="button" aria-pressed={(atLife ? told.life : told.goal) === n} onClick={() => once(() => answer(n))}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </>
+        }
+        extra={<SafetyLine />}
+      >
+        <Pair no="Back" yes="Save" onNo={() => once(() => onTold({ ...told, step: atLife ? "mood" : "life" }))} onYes={() => once(() => save(told))} />
+      </Item>
+    );
+  }
   return (
     <Item
       {...frame}
-      note="Check in, 5 seconds"
+      note="Check-up, four taps"
       tone="plain"
       title="How do you feel right now?"
       len="m"
       body={
         <>
-          <MindGrid value={cell} onChange={onCell} onConfirm={() => requestAnimationFrame(() => stress.current?.querySelector("button")?.focus())} />
+          <MindGrid value={cell} onChange={onCell} onConfirm={() => requestAnimationFrame(() => stressRow.current?.querySelector("button")?.focus())} />
           {cell && (
-            <div className="nw-stress" ref={stress} role="group" aria-label={STRESS_QUESTION}>
+            <div className="nw-stress" ref={stressRow} role="group" aria-label={STRESS_QUESTION}>
               <p>{STRESS_QUESTION}</p>
               <div>
                 {STRESS_LEVELS.map((s) => (
-                  <button key={s.value} type="button" onClick={() => armed(() => onSave(s.value, took()))}>
+                  <button
+                    key={s.value}
+                    type="button"
+                    aria-pressed={told.stress === s.value}
+                    onClick={() => once(() => onTold({ ...told, stress: s.value, step: "life" }))}
+                  >
                     {s.label}
                   </button>
                 ))}
@@ -903,7 +994,107 @@ function Mood({ cell, onCell, onSave, onSkip, armed, ...frame }: FrameProps & { 
       }
       extra={<SafetyLine />}
     >
-      <Pair no="Skip" yes="Save" onNo={onSkip} onYes={() => armed(() => onSave(null, took()))} off={!cell} />
+      <Pair no="Skip" yes="Save" onNo={() => once(onSkip)} onYes={() => once(() => save(told))} off={!cell} />
+    </Item>
+  );
+}
+
+/** What comes back for a check-up: a quote that fits, or people to talk to when the week has been heavy. */
+function Reply({ reply, onNext, say, ...frame }: FrameProps & { reply: CheckAnswer | "wait"; onNext: () => void; say: (line: string) => void }) {
+  const [at, setAt] = useState(0);
+  const [kept, setKept] = useState<Readonly<Record<string, boolean>>>({});
+  // "Another" draws a new quote with new buttons: the focus goes to it, so it is read out.
+  const { stage } = frame;
+  const was = useRef(at);
+  useEffect(() => {
+    if (was.current !== at) stage.current?.focus({ preventScroll: true });
+    was.current = at;
+  }, [at, stage]);
+  const next = (
+    <button type="button" className="nw-act yes" onClick={onNext}>
+      Next
+    </button>
+  );
+  if (reply === "wait") return <Item {...frame} note="Check-up" tone="plain" title="Saved" len="m">{next}</Item>;
+  if (reply.kind === "support") {
+    return (
+      <Item
+        {...frame}
+        note="Check-up saved"
+        tone="plain"
+        title={LOW_CARD_TITLE}
+        len="m"
+        body={
+          <>
+            <Contacts />
+            <p className="nw-sub">{LOW_CARD_GP}</p>
+          </>
+        }
+        extra={
+          <TextButton
+            onClick={() => {
+              void reach(() => dismissLowPattern()).then((r) => !r.ok && say(r.error));
+              onNext();
+            }}
+          >
+            {LOW_CARD_HIDE}
+          </TextButton>
+        }
+      >
+        {next}
+      </Item>
+    );
+  }
+  const q = reply.quotes[at];
+  const isKept = kept[q.key] ?? q.kept;
+  const mark = async (deed: "seen" | "keep" | "unkeep", key: string) => {
+    const r = await reach(() => markQuote(key, deed));
+    if (r.ok || deed === "seen") return;
+    setKept((k) => ({ ...k, [key]: deed !== "keep" }));
+    say(r.error);
+  };
+  return (
+    <Item
+      key={q.key}
+      {...frame}
+      note={q.when}
+      tone="plain"
+      title={q.text}
+      body={<p className="nw-sub">{[q.author, q.source].filter(Boolean).join("\n")}</p>}
+      extra={
+        <>
+          {!q.own && (
+            <TextButton
+              onClick={() => {
+                setKept((k) => ({ ...k, [q.key]: !isKept }));
+                say(isKept ? "Not kept" : "Kept");
+                void mark(isKept ? "unkeep" : "keep", q.key);
+              }}
+            >
+              {isKept ? "Kept" : "Keep it"}
+            </TextButton>
+          )}
+          <Link className="nw-text" href="/train/mind/quotes" prefetch={false}>
+            Your quotes
+          </Link>
+        </>
+      }
+    >
+      {reply.quotes.length > 1 ? (
+        <Pair
+          no="Another"
+          yes="Next"
+          onNo={() => {
+            const to = (at + 1) % reply.quotes.length;
+            setAt(to);
+            say("");
+            void mark("seen", reply.quotes[to].key);
+          }}
+          onYes={onNext}
+        />
+      ) : (
+        next
+      )}
     </Item>
   );
 }

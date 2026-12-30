@@ -20,10 +20,11 @@
  * colour judgement, no praise or shame, nothing about how it compares.
  */
 import { LIFE_TZ, type DayKey } from "./life-day";
-import { GRID_MAX, GRID_MIN, STRESS_LEVELS, TAGS_MAX, UNDO_MS, cellWordsOf, isGridValue, type CheckTrigger, type CheckVia, type RawCheckInput } from "./mind";
+import { isLevel, type CheckAnswer } from "./quotes";
+import { GRID_MAX, GRID_MIN, LOW_CARD_CONTACTS, LOW_CARD_GP, LOW_CARD_TITLE, STRESS_LEVELS, TAGS_MAX, UNDO_MS, cellWordsOf, isGridValue, type CheckTrigger, type CheckVia, type RawCheckInput } from "./mind";
 
 /** POST /checkin's fields (and clientId, which the write frame adds). */
-export const CHECKIN_KEYS = ["at", "valence", "energy", "stress", "word", "tags", "trigger", "via", "promptedAt", "tookMs"] as const;
+export const CHECKIN_KEYS = ["at", "valence", "energy", "stress", "life", "goal", "word", "tags", "trigger", "via", "promptedAt", "tookMs"] as const;
 
 /** The phone's surfaces (MoodCheck_via_check's phone values): the Check screen's row, the cover widget, the tile, a prompt. */
 export const PHONE_VIAS = ["check", "widget", "tile", "notify"] as const satisfies readonly CheckVia[];
@@ -45,6 +46,8 @@ export interface CheckinBody extends RawCheckInput {
   valence: number;
   energy: number;
   stress: number | null;
+  life: number | null;
+  goal: number | null;
   word: string | null;
   tags: string[];
   trigger: PhoneTrigger;
@@ -80,6 +83,9 @@ export function checkinBodyOf(body: Record<string, unknown>, clientId: string | 
   if (!isGridValue(body.energy)) return fail(`energy must be ${steps}.`);
   const stress = body.stress;
   if (!absent(stress) && (typeof stress !== "number" || !Number.isInteger(stress) || stress < 0 || stress > STRESS_MAX)) return fail(`stress must be a whole number from 0 to ${STRESS_MAX}, or left out.`);
+  for (const [name, v] of [["life", body.life], ["goal", body.goal]] as const) {
+    if (!absent(v) && !isLevel(v)) return fail(`${name} must be a whole number from 0 to 4, or left out.`);
+  }
   const word = body.word;
   if (!absent(word) && (typeof word !== "string" || word.length > CHECKIN_TEXT_MAX)) return fail(`word must be text of at most ${CHECKIN_TEXT_MAX} characters, or left out.`);
   const tags = body.tags;
@@ -101,6 +107,8 @@ export function checkinBodyOf(body: Record<string, unknown>, clientId: string | 
       valence: body.valence,
       energy: body.energy,
       stress: absent(stress) ? null : (stress as number),
+      life: absent(body.life) ? null : (body.life as number),
+      goal: absent(body.goal) ? null : (body.goal as number),
       word: absent(word) ? null : (word as string),
       tags: absent(tags) ? [] : [...(tags as string[])],
       trigger: trigger as PhoneTrigger,
@@ -138,7 +146,7 @@ function clockOf(at: string): string {
  * `undoUntil` when the receipt stops offering Undo (UNDO_MS from this answer, the web receipt's); `duplicate` for a
  * resend the core had already logged with the same values (nothing was written).
  */
-export function checkinReplyOf(logged: LoggedCheckin, body: Pick<CheckinBody, "valence" | "energy">, now: Date) {
+export function checkinReplyOf(logged: LoggedCheckin, body: Pick<CheckinBody, "valence" | "energy">, now: Date, answer: CheckAnswer | null = null) {
   return {
     id: logged.id,
     day: logged.day,
@@ -146,6 +154,20 @@ export function checkinReplyOf(logged: LoggedCheckin, body: Pick<CheckinBody, "v
     words: cellWordsOf(body.valence, body.energy),
     undoUntil: new Date(now.getTime() + UNDO_MS).toISOString(),
     duplicate: logged.replay,
+    answer: answerReplyOf(answer),
+  };
+}
+
+/**
+ * What comes back for a check-up (quotes.ts answerOf), for the app's own screen only, never a widget or a notification:
+ * the quotes that fit, best first, or people to talk to (mind.ts SAFETY) when the week has been heavy. Null: nothing.
+ */
+function answerReplyOf(answer: CheckAnswer | null) {
+  if (answer === null) return null;
+  if (answer.kind === "quotes") return { quotes: answer.quotes, support: null };
+  return {
+    quotes: [],
+    support: { title: LOW_CARD_TITLE, note: LOW_CARD_GP, contacts: LOW_CARD_CONTACTS.map((c) => ({ label: c.label, uri: `${c.text ? "sms" : "tel"}:${c.contact.tel}` })) },
   };
 }
 

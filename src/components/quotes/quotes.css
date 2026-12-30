@@ -1,0 +1,24 @@
+@layer theme, base, components, art, effects, utilities;
+/* =====================================================================
+   QUOTES: the user's kept, own and all quotes (src/components/quotes). Imported by its page, over goals.css's form
+   pieces (.gl-*). Namespaced qt-. Laid out at 344 first. Tokens only.
+   ===================================================================== */
+@layer components {
+  .qt-page { display: flex; flex-direction: column; gap: 40px; padding-top: 12px; }
+  .qt-page h2 { margin: 0 0 8px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .qt-list { list-style: none; margin: 0; padding: 0; }
+  .qt-list li { padding: 14px 0 6px; }
+  .qt-list li + li { border-top: 1px solid var(--line-1); }
+  .qt-text { margin: 0; font: 400 18px/27px var(--font-ui); color: var(--ink-0); white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
+  .qt-by { margin: 4px 0 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
+  .qt-acts { display: flex; flex-wrap: wrap; margin-left: -12px; }
+  .qt-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; font: 400 16px/24px var(--font-ui); color: var(--ink-0); }
+  .qt-more summary::-webkit-details-marker { display: none; }
+  .qt-more summary span { color: var(--ink-2); font-size: 14px; }
+  .qt-more summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
+  .qt-more + .qt-more { border-top: 1px solid var(--line-1); }
+  .qt-area { width: 100%; min-height: 104px; padding: 14px 16px; border: 0; border-radius: 20px; background: var(--tonal); color: var(--ink-0); font: 400 16px/24px var(--font-ui); resize: vertical; }
+  .qt-line { width: 100%; min-height: 52px; padding: 8px 16px; border: 0; border-radius: 20px; background: var(--tonal); color: var(--ink-0); font: 400 16px/24px var(--font-ui); }
+  .qt-area::placeholder, .qt-line::placeholder { color: var(--ink-2); }
+  .qt-area:focus-visible, .qt-line:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+}

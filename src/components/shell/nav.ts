@@ -353,6 +353,8 @@ export function titleFor(pathname: string | null | undefined, dayKey?: string): 
   if (under(path, "/library") && path !== "/library") return { eyebrow: "Brain", title: "Idea" };
   // The intake form sits under the Roadmap tab, which would title it "Roadmap".
   if (under(path, "/you/roadmap/new")) return { eyebrow: "Brain", title: "Set an aim" };
+  // The quotes a check-up answers with, under Body › Mind.
+  if (under(path, "/train/mind/quotes")) return { eyebrow: "Mind", title: "Quotes" };
   if (under(path, "/today/rules")) return { eyebrow: "Tasks", title: "How a day is judged" };
   // The Life tree lights the Emblems tab (activeSub /skills) but is titled by its own name since D6: 'You · Life perks'.
   if (under(path, LIFE_PERKS_PATH)) return { eyebrow: "You", title: LIFE_PERKS_TITLE };

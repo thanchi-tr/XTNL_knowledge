@@ -112,7 +112,7 @@ object NowLine {
         val habits = open.filter { it.task?.lane == "HABIT" }
         val rest = musts + (open - musts.toSet() - habits.toSet()) + jobs + habits
         val first = buildList {
-            if (i.askMood) add(Item(MOOD, Kind.MOOD, "How do you feel right now?", MOOD_MIN, Tone.PLAIN, "Check in, 5 seconds"))
+            if (i.askMood) add(Item(MOOD, Kind.MOOD, "How do you feel right now?", MOOD_MIN, Tone.PLAIN, "Check-up, four taps"))
             if (i.askWeigh) add(Item(WEIGH, Kind.WEIGH, "What do you weigh today?", WEIGH_MIN, Tone.PLAIN, "Weigh-in" + (i.lastWeight?.let { ", last time $it" } ?: "")))
             if (i.cards > 0) add(Item(CARDS, Kind.CARDS, Fmt.plural(i.cards, "card") + " to review", i.cards * CARD_MIN, Tone.PLAIN, spanOf(i.cards * CARD_MIN)))
         }

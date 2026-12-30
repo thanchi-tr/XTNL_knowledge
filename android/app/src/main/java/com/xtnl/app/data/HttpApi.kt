@@ -271,6 +271,9 @@ class HttpApi(
         call("/exercise", JsonObject(healthBody(batch) + ("clientId" to JsonPrimitive(clientId))), HealthSyncResult.serializer(), slow = true)
 
     // Health phase 2: a check-in, its values in the body only (never a URL), the same body and clientId on every try.
+    override suspend fun quote(key: String, deed: String, clientId: String) =
+        call("/quote", buildJsonObject { put("key", key); put("deed", deed); put("clientId", clientId) }, QuoteResult.serializer())
+
     override suspend fun checkin(body: CheckinBody, clientId: String) =
         call("/checkin", checkinJson(body, clientId), CheckinResult.serializer())
 
@@ -288,6 +291,8 @@ internal fun checkinJson(body: CheckinBody, clientId: String): JsonObject = buil
     put("valence", body.valence)
     put("energy", body.energy)
     body.stress?.let { put("stress", it) }
+    body.life?.let { put("life", it) }
+    body.goal?.let { put("goal", it) }
     put("trigger", body.trigger)
     put("via", body.via)
     body.tookMs?.let { put("tookMs", it) }

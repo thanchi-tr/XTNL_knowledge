@@ -866,6 +866,7 @@ class DemoApi(
                 if (!CheckinLine.isValue(body.valence)) return@once bad("valence must be $steps.")
                 if (!CheckinLine.isValue(body.energy)) return@once bad("energy must be $steps.")
                 if (body.stress != null && body.stress !in CheckinLine.STRESS_LEVELS.indices) return@once bad("stress must be a whole number from 0 to 4, or left out.")
+                if ((body.life ?: 0) !in 0..4 || (body.goal ?: 0) !in 0..4) return@once bad("life and goal must be whole numbers from 0 to 4, or left out.")
                 if (body.trigger != "self" && body.trigger != "prompted") return@once bad("trigger must be 'self' or 'prompted'.")
                 if (body.via !in CheckinLine.VIAS) return@once bad("via must be 'check', 'widget', 'tile' or 'notify'.")
                 if (body.tookMs != null && body.tookMs < 0) return@once bad("tookMs must be a whole number of milliseconds, or left out.")
@@ -882,9 +883,22 @@ class DemoApi(
                         id = id, day = day.toString(), line = "Logged ${TimeLabels.clock(booked, h24 = true)}",
                         words = CheckinLine.wordsOf(body.valence, body.energy),
                         undoUntil = now.plusMillis(CheckinLine.UNDO_MS).toString(), duplicate = false,
+                        answer = CheckAnswer(DEMO_QUOTES.filter { (it.moment == TIRED) == (body.valence < 0) }.map { it.copy(kept = it.key in keptQuotes) }),
                     )
                 )
             }
+        }
+    }
+
+    private val keptQuotes = mutableSetOf<String>()
+
+    /** POST /quote: kept while the demo runs. */
+    override suspend fun quote(key: String, deed: String, clientId: String): Outcome<QuoteResult> {
+        pause(120)
+        return lock.withLock {
+            if (DEMO_QUOTES.none { it.key == key }) return@withLock Outcome.Err("That quote is no longer here.", code = "conflict", status = 409)
+            if (deed == "keep") keptQuotes += key else if (deed == "unkeep") keptQuotes -= key
+            Outcome.Ok(QuoteResult(key, deed))
         }
     }
 
@@ -1492,6 +1506,15 @@ class DemoApi(
     }
 
     private companion object {
+        const val TIRED = "For a low or tired day"
+        /** A few of the app's own (src/lib/quotes-library.ts). */
+        val DEMO_QUOTES = listOf(
+            CheckQuote("b:emerson-1", "You have done what you could; some blunders and absurdities no doubt crept in; forget them as soon as you can. To-morrow is a new day.", "Ralph Waldo Emerson", "Letter to his daughter, in J. E. Cabot, A Memoir of Ralph Waldo Emerson, vol. 2 (1887)", TIRED),
+            CheckQuote("b:burroughs-1", "I go to Nature to be soothed and healed, and to have my senses put in tune once more.", "John Burroughs", "Time and Change (1912)", TIRED),
+            CheckQuote("b:trollope-1", "It’s dogged as does it. It ain’t thinking about it.", "Anthony Trollope", "The Last Chronicle of Barset (1867), ch. 61", "For when you're stuck"),
+            CheckQuote("b:douglass-1", "If there is no struggle there is no progress.", "Frederick Douglass", "West India Emancipation speech, 3 August 1857", "For when you're stuck"),
+        )
+
         val LEVEL_TITLES = mapOf(7 to "Adept", 8 to "Expert", 9 to "Master", 10 to "Sage")
         /** The server's cap on daily quests (duty-economy MUSTS_PER_DAY_MAX). */
         const val MUSTS_PER_DAY_MAX = 5

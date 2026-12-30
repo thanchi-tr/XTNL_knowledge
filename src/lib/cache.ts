@@ -54,6 +54,8 @@ export type CacheTag =
   | "exercise"
   /** Check-ins and their prefs: the pause and the low-pattern card's last hide (MoodCheck, MindPrefs; src/lib/mind-server.ts). */
   | "mind"
+  /** What the user kept, hid, was shown or added of the quotes (Quote; src/lib/quotes-server.ts). */
+  | "quotes"
   /**
    * The lift logger's movements and sets (ExerciseEntry, ExerciseSet, UserMovement; src/lib/training-server.ts). A set,
    * a movement or an edit clears it alone; a start, a Finish, a discard, a lazy close or a delete clears 'exercise' too

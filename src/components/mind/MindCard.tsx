@@ -32,7 +32,6 @@ import { addDays, type DayKey } from "@/lib/life-day";
 import {
   DELETE_ALL_CONFIRM,
   DELETE_ALL_LABEL,
-  LOW_CARD_CONTACTS,
   LOW_CARD_GP,
   LOW_CARD_HIDE,
   LOW_CARD_PRIVATE,
@@ -53,8 +52,11 @@ import {
   type MoodCheckView,
   type PauseLength,
 } from "@/lib/mind";
+import Link from "next/link";
+import { GOAL_LEVELS, LIFE_LEVELS } from "@/lib/quotes";
 import { Button } from "@/components/ui/Button";
 import { CheckInReceipt, CheckInSheet, SafetyLine, clockOf, type CheckInDraft } from "./CheckInSheet";
+import { Contacts } from "./Contacts";
 import { MindStrip, MindWeeks } from "./MindTrend";
 import { REFRESH, type LoggedCheck, type MindActions } from "./types";
 
@@ -288,6 +290,9 @@ export function MindCard({
         <p className="sr-only" role="status">
           {said}
         </p>
+        <Link className="mind-quotes" href="/train/mind/quotes">
+          Quotes, kept and your own
+        </Link>
         <SafetyLine />
 
         {showLow && <LowCard onHide={hideLow} pending={pending} />}
@@ -354,19 +359,7 @@ function LowCard({ onHide, pending }: { onHide: () => void; pending: boolean }) 
       <h3 id={`${id}-h`} className="mind-low-h">
         {LOW_CARD_TITLE}
       </h3>
-      <ul className="mind-contacts">
-        {LOW_CARD_CONTACTS.map((c) => (
-          <li key={c.label}>
-            <a
-              className="mind-tel"
-              href={`${c.text ? "sms" : "tel"}:${c.contact.tel}`}
-              aria-label={c.text ? `Text ${c.contact.name.replace(/ text$/, "")} on ${c.contact.number}` : `Call ${c.contact.name} on ${c.contact.number}`}
-            >
-              {c.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Contacts />
       <p className="t-meta mind-low-p">{LOW_CARD_GP}</p>
       <p className="t-meta mind-low-p">{LOW_CARD_PRIVATE}</p>
       <div>
@@ -382,7 +375,7 @@ function LowCard({ onHide, pending }: { onHide: () => void; pending: boolean }) 
 function detailOf(c: MoodCheckView): { head: string; sub: string } {
   const head = [cellWordsOf(c.valence, c.energy), c.word].filter(Boolean).join(" · ");
   const stress = stressLabelOf(c.stress);
-  const sub = [`Pleasantness ${signedStep(c.valence)}, energy ${signedStep(c.energy)}`, stress ? `Stress: ${stress}` : null, c.tags.length > 0 ? c.tags.join(", ") : null]
+  const sub = [`Pleasantness ${signedStep(c.valence)}, energy ${signedStep(c.energy)}`, stress ? `Stress: ${stress}` : null, c.life != null ? `Life: ${LIFE_LEVELS[c.life]}` : null, c.goal != null ? `Goal: ${GOAL_LEVELS[c.goal]}` : null, c.tags.length > 0 ? c.tags.join(", ") : null]
     .filter(Boolean)
     .join(" · ");
   return { head, sub };

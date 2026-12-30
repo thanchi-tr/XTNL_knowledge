@@ -149,6 +149,7 @@ export const MOBILE_ENDPOINTS: readonly { method: MobileMethod; path: string }[]
   { method: "POST", path: "/exercise" },
   { method: "POST", path: "/checkin" },
   { method: "POST", path: "/checkin/undo" },
+  { method: "POST", path: "/quote" },
   { method: "POST", path: "/lift/set" },
 ];
 

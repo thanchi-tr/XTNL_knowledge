@@ -11,6 +11,8 @@ import com.xtnl.app.core.TimeLabels
 import com.xtnl.app.data.AnswerResult
 import com.xtnl.app.data.CardBack
 import com.xtnl.app.data.CheckData
+import com.xtnl.app.data.CheckAnswer
+import com.xtnl.app.data.CheckQuote
 import com.xtnl.app.data.CheckinBody
 import com.xtnl.app.data.CheckinResult
 import com.xtnl.app.data.CheckinState
@@ -21,6 +23,7 @@ import com.xtnl.app.data.LogResult
 import com.xtnl.app.data.Outcome
 import com.xtnl.app.data.QuestsData
 import com.xtnl.app.data.ReviewCard
+import com.xtnl.app.data.QuoteResult
 import com.xtnl.app.data.ReviewQueue
 import com.xtnl.app.data.ReviewSummary
 import com.xtnl.app.data.TaskItem
@@ -69,6 +72,9 @@ class NowFlowTest {
         var mood: CheckinState? = null
         var weigh: WeighState? = null
         val moods = mutableListOf<String>()
+        val said = mutableListOf<CheckinBody>()
+        var answer: CheckAnswer? = null
+        val quotes = mutableListOf<String>()
         val weights = mutableListOf<String>()
         var due = emptyList<String>()
         val rated = mutableListOf<Pair<String, Boolean>>()
@@ -104,7 +110,8 @@ class NowFlowTest {
         override suspend fun workDone(id: String, clientId: String): Outcome<WorkResult> = write { closed += id; WorkResult(id) }
         override suspend fun workReopen(id: String, clientId: String): Outcome<WorkResult> = write { closed -= id; WorkResult(id) }
         override suspend fun checkin(body: CheckinBody, clientId: String): Outcome<CheckinResult> =
-            write { moods += clientId; CheckinResult("c-$clientId", TimeLabels.lifeDay(Instant.now()).toString(), "Logged", undoUntil = Instant.now().plusSeconds(60).toString()) }
+            write { moods += clientId; said += body; CheckinResult("c-$clientId", TimeLabels.lifeDay(Instant.now()).toString(), "Logged", undoUntil = Instant.now().plusSeconds(60).toString(), answer = answer) }
+        override suspend fun quote(key: String, deed: String, clientId: String): Outcome<QuoteResult> = write { quotes += "$deed $key"; QuoteResult(key, deed) }
         override suspend fun checkinUndo(id: String, clientId: String): Outcome<CheckinUndoResult> = write { moods -= id.drop(2); CheckinUndoResult(id, 1, "Taken back") }
         override suspend fun log(text: String, section: String, clientId: String): Outcome<LogResult> =
             write { weights += text; LogResult("weight", "w", text, "Saved", undo = JsonObject(mapOf("w" to JsonPrimitive(text)))) }
@@ -242,6 +249,53 @@ class NowFlowTest {
         p.settle("the server has let it go") { s.weights.isEmpty() }
         p.reread()
         assertEquals("it is asked again", "weigh", p.current()?.id)
+    }
+
+    @Test fun aCheckUpIsFourTapsSavedOnceAndItsQuoteStaysUpUntilNext() {
+        val s = Server().apply { mood = CheckinState(live = true); answer = CheckAnswer(listOf(CheckQuote("b:a-1", "One."), CheckQuote("b:b-1", "Two."))) }
+        val p = Phone(s)
+        p.now.pick(warm)
+        p.now.stress(1)
+        p.now.life(2)
+        p.now.stepBack()
+        assertEquals("back keeps what was said", 2, p.now.ui.value.life)
+        p.now.life(3)
+        assertEquals("nothing is sent before the last answer", 0, s.said.size)
+        p.now.mood(0, null)
+        p.settle("the quote is up") { p.now.ui.value.reply?.quote?.text == "One." }
+        assertEquals(listOf(1, 3, 0), s.said.single().run { listOf(stress, life, goal) })
+        assertEquals("the next one starts clean", listOf(0, null, null), p.now.ui.value.run { listOf(step, stress, life) })
+        p.now.another()
+        assertEquals("Two.", p.now.ui.value.reply?.quote?.text)
+        p.now.keep(p.now.ui.value.reply!!.quote!!)
+        p.settle("both reach the server") { s.quotes == listOf("seen b:b-1", "keep b:b-1") }
+        assertTrue(p.now.ui.value.reply!!.run { isKept(quote!!) })
+        s.up = false
+        p.now.keep(p.now.ui.value.reply!!.quote!!)
+        p.settle("one that didn't reach it is kept after all") { p.now.ui.value.said.startsWith("No connection") && p.now.ui.value.reply!!.run { isKept(quote!!) } }
+        p.now.replyDone()
+        assertNull(p.now.ui.value.reply)
+    }
+
+    @Test fun nextBeforeTheAnswerLandsKeepsTheQuoteAwayAndUndoTakesItOff() {
+        val s = Server().apply { mood = CheckinState(live = true); answer = CheckAnswer(listOf(CheckQuote("b:a-1", "One."))); gate = CompletableDeferred() }
+        val p = Phone(s)
+        p.now.pick(warm)
+        p.now.mood(null, null)
+        assertNull("saved, and on its way", p.now.ui.value.reply!!.answer)
+        p.now.replyDone()
+        s.gate!!.complete(Unit)
+        p.settle("it landed") { p.now.ui.value.undo?.id == "mood" }
+        assertNull(p.now.ui.value.reply)
+        p.now.undo()
+        p.settle("taken back") { s.moods.isEmpty() }
+        p.reread()
+        p.now.pick(warm)
+        p.now.mood(null, null)
+        p.settle("the quote is up") { p.now.ui.value.reply?.quote != null }
+        p.now.undo()
+        assertNull("an Undo takes the quote off with it", p.now.ui.value.reply)
+        assertEquals("mood", p.now.ui.value.current)
     }
 
     @Test fun aCheckInThatWaitedIsTakenBackOffTheServerOnceItHasLanded() {

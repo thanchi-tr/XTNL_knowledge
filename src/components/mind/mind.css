@@ -209,4 +209,5 @@
   .mind-strip-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--r-card); }
   .mind-strip .mind-receipt { border-top: 1px solid var(--line-1); padding: 0 4px 0 14px; }
   .mind-strip-msg { padding: 0 14px 10px; }
+  .mind-quotes { display: inline-flex; align-items: center; min-height: 44px; font: 400 15px/22px var(--font-ui); color: var(--ink-1); text-decoration: underline; text-underline-offset: 3px; }
 }

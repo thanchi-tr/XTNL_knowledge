@@ -1015,6 +1015,9 @@ data class CheckinBody(
     val via: String = "check",
     val tookMs: Long? = null,
     val trigger: String = "self",
+    /** The daily check-up's two more questions (CheckinLine.LIFE_LEVELS, GOAL_LEVELS), 0..4 or none. */
+    val life: Int? = null,
+    val goal: Int? = null,
 )
 
 /**
@@ -1029,7 +1032,31 @@ data class CheckinResult(
     val words: String? = null,
     val undoUntil: String? = null,
     val duplicate: Boolean = false,
+    /** What comes back for it, for the opening screen only: never a widget, a notification or the lock screen. */
+    val answer: CheckAnswer? = null,
 )
+
+/** The quotes that fit a check-up, best first; or, when the last days have been low, [support] in their place. */
+@Serializable
+data class CheckAnswer(val quotes: List<CheckQuote> = emptyList(), val support: CheckSupport? = null)
+
+/** [moment] is its quiet line ("For a tired day"). One of the user's [own] is always kept. */
+@Serializable
+data class CheckQuote(
+    val key: String = "", val text: String = "", val author: String? = null, val source: String? = null,
+    @SerialName("when") val moment: String = "", val own: Boolean = false, val kept: Boolean = false,
+)
+
+/** People to talk to: each contact's [CheckContact.uri] is a tel: or an sms: number. */
+@Serializable
+data class CheckSupport(val title: String = "", val note: String = "", val contacts: List<CheckContact> = emptyList())
+
+@Serializable
+data class CheckContact(val label: String = "", val uri: String = "")
+
+/** POST /quote's answer. */
+@Serializable
+data class QuoteResult(val key: String = "", val deed: String = "")
 
 /** POST /checkin/undo's answer: [deleted] 1, or 0 for one already gone, and the server's line. */
 @Serializable

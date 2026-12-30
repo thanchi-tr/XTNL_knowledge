@@ -95,6 +95,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 | POST | /mall/undo | `undoBuy` (actions/mall.ts), a purchase's Undo |
 | POST | /exercise | `ingestHealthCore` (health-ingest-server.ts): Health Connect's walks, hikes, workouts and weigh-ins, through `logWalkCore`, `importSessionCore` (a workout, a record) and `logWeightCore` |
 | POST | /checkin | `logCheckCore` (mind-server.ts), the 5-second check-in (actions/mind.ts `logCheck`'s core) |
+| POST | /quote | `markQuoteCore` (quotes-server.ts), a check-up's quote kept, let go or shown (actions/quotes.ts `markQuote`'s core) |
 | POST | /checkin/undo | `deleteCheckCore` (mind-server.ts), the receipt's Undo (actions/mind.ts `deleteCheck`'s core) |
 | POST | /lift/set | `logSetCore` (training-server.ts), the lift logger's "Set done" (actions/training.ts `logLiftSet`'s core) |
 
@@ -1182,11 +1183,15 @@ tap 2 the optional stress row; a feeling word and up to 8 tags are optional. It 
 cover widget's sheet, the "Check in" tile and launcher shortcut, or a prompt (phase 6).
 
 ```json
-{ "at": "2026-10-28T03:12:05.000Z", "valence": 2, "energy": -1, "stress"?: 1 | null, "word"?: "Calm" | null,
+{ "at": "2026-10-28T03:12:05.000Z", "valence": 2, "energy": -1, "stress"?: 1 | null, "life"?: 2 | null, "goal"?: 3 | null, "word"?: "Calm" | null,
   "tags"?: ["Work"] | null, "trigger": "self" | "prompted", "via": "check" | "widget" | "tile" | "notify",
   "promptedAt"?: "2026-10-28T03:00:00.000Z" | null, "tookMs"?: 4200 | null, "clientId": "…" }
 → { "ok": true, "data": { "id": "…", "day": "2026-10-28", "line": "Logged 14:12", "words": "Calm, content",
-    "undoUntil": "2026-10-28T03:12:10.000Z", "duplicate": false } }
+    "undoUntil": "2026-10-28T03:12:10.000Z", "duplicate": false,
+    "answer": { "quotes": [{ "key": "b:…", "text": "…", "author": "…" | null, "source": "…" | null, "when": "For a low or tired day",
+                             "own": false, "kept": false }], "support": null }
+            | { "quotes": [], "support": { "title": "…", "note": "…", "contacts": [{ "label": "…", "uri": "tel:…" | "sms:…" }] } }
+            | null } }
 ```
 
 - The shape is checked here (a wrong one is `bad`, 400; no error line repeats a value):
@@ -1197,6 +1202,8 @@ cover widget's sheet, the "Check in" tile and launcher shortcut, or a prompt (ph
   - `valence` and `energy` (required): whole steps from −4 to 4. `stress`: 0 (Not at all) to 4 (Very much), or left out
     (skipped). `word`: text, or left out; `tags`: at most 8 texts, or left out. The core cleans them as the web sheet's
     are (each cut to 24 characters, a known word in its own spelling, repeats kept once).
+  - `life` ("How is life right now?") and `goal` ("How do you feel about your goal?"), the daily check-up's two more
+    questions: 0 (the lowest) to 4 (the highest), or left out.
   - `trigger` (required): `self` (the user's own tap) or `prompted` (a prompt's; then `promptedAt`, when the prompt was
     shown, kept only within 24 hours before `at`). `via` (required): the phone's surface, `check`, `widget`, `tile` or
     `notify`. `tookMs`: opening the sheet to saving it, in milliseconds (the 5-second claim is measured; over ten
@@ -1216,6 +1223,11 @@ cover widget's sheet, the "Check in" tile and launcher shortcut, or a prompt (ph
   low energy"), for the main screen's sheet only, beside the line ("Logged 14:12 · Calm, content", the web sheet's
   receipt); never on the cover, the tile, a notification or the lock screen. `undoUntil` is when the receipt stops
   offering Undo (5 seconds from this answer, the web receipt's); `duplicate` marks a resend the core had already logged.
+- `answer` is what comes back for the check-up (quotes-server.ts `answerCheck`: fixed rules over a stored library and the
+  user's own quotes, never a model). `quotes`: up to 12 that fit, best first; the first is counted as shown. `support`
+  comes in their place when the last days have been low (Mind's own low-days rule, unless hidden for the week). It is
+  for the app's own opening screen only, never a widget, a notification, the lock screen or a log. Null when there is nothing to show,
+  and for a check-in that waited on the phone past its own life day.
 - A record, never a reward (D5): no ledger row, no XP, MP or credit, no streak, quest or celebration, whatever the
   values. The app plays the same neutral haptic (`Scores.checkIn`) for every value and shows no colour judgement and no
   praise or shame.
@@ -1223,6 +1235,11 @@ cover widget's sheet, the "Check in" tile and launcher shortcut, or a prompt (ph
   `words`. They are never in `/check`, the widget, the tile, a notification, the lock screen, a push payload or a log
   line, and never reach Gemini. The check-in sheet on the phone always shows "Need to talk? Lifeline 13 11 14" as a
   tap-to-call that opens the dialer with the number filled in (the user presses call; the app asks for no permission).
+
+### POST /quote
+
+- Body: `{ "key": "b:…", "deed": "keep" | "unkeep" | "seen", "clientId"?: "…" }`. "Keep it" and its undoing, and "Another"
+  (`seen`: the next one is on screen, so it waits its turn next time). Answers `{ "key", "deed" }`. It pays nothing.
 
 ### POST /checkin/undo
 

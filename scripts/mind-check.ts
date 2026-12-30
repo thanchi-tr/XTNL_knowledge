@@ -497,7 +497,15 @@ eq(
   }),
   [3200, 3201, 0, TOOK_MS_MAX, null, null, null, null, null]
 );
-eq("the clean check-in holds exactly the stored fields", Object.keys(ok(valid()) ?? {}), ["at", "day", "valence", "energy", "stress", "word", "tags", "trigger", "via", "promptedAt", "tookMs", "clientId"]);
+eq("the clean check-in holds exactly the stored fields", Object.keys(ok(valid()) ?? {}), ["at", "day", "valence", "energy", "stress", "life", "goal", "word", "tags", "trigger", "via", "promptedAt", "tookMs", "clientId"]);
+eq(
+  "life and goal (the daily check-up's two questions): 0..4 kept, left out or null is none, anything else refused in words that repeat nothing",
+  [valid({ life: 0, goal: 4 }), valid({ life: null }), valid({ life: 5 }), valid({ goal: -1 }), valid({ goal: 1.5 }), valid({ life: "2" })].map((v) => {
+    const r = cleanCheckInput(v, NOW);
+    return r.ok ? [r.value.life, r.value.goal] : r.error;
+  }),
+  [[0, 4], [null, null], "Pick one of the five answers, or leave it out.", "Pick one of the five answers, or leave it out.", "Pick one of the five answers, or leave it out.", "Pick one of the five answers, or leave it out."]
+);
 {
   const sentinel = [
     valid({ valence: 7777 }),
@@ -872,6 +880,10 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     "src/app/now/page.tsx",
     "src/components/now/NowScreen.tsx",
     "src/components/now/now-saves.ts",
+    // The check-up's answer: a quote by fixed rules (scripts/quotes-check.ts; no model, no reward).
+    "src/app/actions/quotes.ts",
+    "src/lib/quotes-server.ts",
+    "src/components/quotes/QuotesPage.tsx",
     "src/app/dev/style/train/page.tsx",
     "src/app/dev/style/train/TrainFixtures.tsx",
     "src/components/train/fixtures.ts",
@@ -911,7 +923,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   eq("mind.ts imports only ./life-day (pure, client-safe)", specsOf(mindSrc).map((s) => s.spec), ["./life-day"]);
   eq("mind-server.ts imports Prisma, the client, the cache, life-day and mind only", specsOf(serverSrc).map((s) => s.spec), ["@prisma/client", "./prisma", "./cache", "./life-day", "./mind"]);
   eq("the actions import refresh, the user, life-day, mind and mind-server only", specsOf(actionsSrc).map((s) => s.spec), ["next/cache", "@/lib/user", "@/lib/life-day", "@/lib/mind", "@/lib/mind-server"]);
-  const ALLOWED_SPECS = /^(react|@\/lib\/mind|@\/lib\/life-day|@\/components\/ui\/[\w-]+|\.\/[\w.-]+|@\/app\/actions\/mind)$/;
+  const ALLOWED_SPECS = /^(react|next\/link|@\/lib\/mind|@\/lib\/quotes|@\/lib\/life-day|@\/components\/ui\/[\w-]+|\.\/[\w.-]+|@\/app\/actions\/mind)$/;
   const stray: string[] = [];
   for (const f of MIND_COMPONENTS.filter((n) => /\.tsx?$/.test(n))) {
     for (const s of specsOf(componentSrc(f))) {
@@ -919,7 +931,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
       if (!ALLOWED_SPECS.test(s.spec) || (s.spec === "@/app/actions/mind" && !s.typeOnly && f !== "CheckInSlot.tsx")) stray.push(`${f}: ${s.spec}${s.typeOnly ? " (type)" : ""}`);
     }
   }
-  check("the components import React, mind, life-day, the ui kit and each other; the server only as types; the actions only in CheckInSlot", stray.length === 0, stray.join(", "));
+  check("the components import React, the link, mind, the check-up's words, life-day, the ui kit and each other; the server only as types; the actions only in CheckInSlot", stray.length === 0, stray.join(", "));
 }
 {
   // No value in a URL, a push payload, /check or a log line.
@@ -928,8 +940,8 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   check("no Mind component touches a URL (no router, search params, location or fetch)", urls.length === 0, urls.join(", "));
   const hrefs = comps.reduce((n, f) => n + (code(componentSrc(f)).match(/\bhref=/g) ?? []).length, 0);
   check(
-    "the only links Mind writes are the safety numbers: tel: for the footer, tel: or sms: on the low card",
-    hrefs === 2 && componentSrc("CheckInSheet.tsx").includes("href={`tel:${SAFETY.lifeline.tel}`}") && componentSrc("MindCard.tsx").includes('href={`${c.text ? "sms" : "tel"}:${c.contact.tel}`}'),
+    "the only links Mind writes are the safety numbers (tel: for the footer, tel: or sms: on the low card) and the quotes page",
+    hrefs === 3 && componentSrc("MindCard.tsx").includes('href="/train/mind/quotes"') && componentSrc("CheckInSheet.tsx").includes("href={`tel:${SAFETY.lifeline.tel}`}") && componentSrc("Contacts.tsx").includes('href={`${c.text ? "sms" : "tel"}:${c.contact.tel}`}'),
     String(hrefs)
   );
   const dev = read("src/app/dev/style/train/page.tsx");
@@ -940,7 +952,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   // Re-pinned for phase 2: the check-in's two route files hand a request to its handler with its binding (they name
   // the binding's module, nothing else; pinned just below), so they leave this sweep. Every other route, the mobile
   // API's shared modules (its shapes, its handlers, its cores) and every push file still name no value and no Mind module.
-  const CHECKIN_ROUTES = ["src/app/api/mobile/v1/checkin/route.ts", "src/app/api/mobile/v1/checkin/undo/route.ts"];
+  const CHECKIN_ROUTES = ["src/app/api/mobile/v1/checkin/route.ts", "src/app/api/mobile/v1/checkin/undo/route.ts", "src/app/api/mobile/v1/quote/route.ts"];
   const PUSHY = ["src/lib/push-server.ts", "src/lib/push-client.ts", "src/lib/reminders-server.ts", "public/sw.js", "src/lib/mobile-api.ts", "src/lib/mobile-api-server.ts", "src/lib/mobile-api-cores.ts", ...filesUnder(join(ROOT, "src/app/api")).map(rel).filter((f) => !CHECKIN_ROUTES.includes(f))];
   const MOODY = /\bvalence\b|\bmood\b|moodCheck|MoodCheck|mindPrefs|MindPrefs|lib\/mind\b|lib\/mind-server/i;
   const pushy = PUSHY.filter((f) => existsSync(resolve(ROOT, f)) && MOODY.test(code(read(f))));
@@ -956,16 +968,16 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     );
   };
   check(
-    "the check-in's two route files hand the request to handleCheckin and handleCheckinUndo with realMindDeps and nothing else (no value, no query, no log)",
-    existsSync(resolve(ROOT, CHECKIN_ROUTES[0])) && existsSync(resolve(ROOT, CHECKIN_ROUTES[1])) && routeOk(CHECKIN_ROUTES[0], "handleCheckin") && routeOk(CHECKIN_ROUTES[1], "handleCheckinUndo")
+    "the check-in's three route files hand the request to handleCheckin, handleCheckinUndo and handleQuote with realMindDeps and nothing else (no value, no query, no log)",
+    existsSync(resolve(ROOT, CHECKIN_ROUTES[0])) && existsSync(resolve(ROOT, CHECKIN_ROUTES[1])) && routeOk(CHECKIN_ROUTES[0], "handleCheckin") && routeOk(CHECKIN_ROUTES[1], "handleCheckinUndo") && routeOk(CHECKIN_ROUTES[2], "handleQuote")
   );
   {
     // The phone's binding: Mind's write and delete and one narrowed read, nothing that pays and nothing that logs.
     const binding = read("src/lib/mind-mobile-cores.ts");
     const shape = read("src/lib/mind-mobile.ts");
     const values = (src: string) => specsOf(src).filter((x) => !x.typeOnly).map((x) => x.spec).sort();
-    eq("mind-mobile-cores.ts imports values from the user, mind-server and the mobile token's name only", values(binding), ["./mind-server", "./mobile-api", "./user"]);
-    eq("mind-mobile.ts (the check-in's shape on the phone) imports the life day and mind.ts only: pure, client-safe", values(shape), ["./life-day", "./mind"]);
+    eq("mind-mobile-cores.ts imports values from the user, mind-server, the check-up's answer and the mobile token's name only", values(binding), ["./mind-server", "./mobile-api", "./quotes-server", "./user"]);
+    eq("mind-mobile.ts (the check-in's shape on the phone) imports the life day, mind.ts and quotes.ts only: pure, client-safe", values(shape), ["./life-day", "./mind", "./quotes"]);
     check(
       "the binding narrows every answer: a logged check-in comes back as its id, day, instant and replay; /check's read as live, ready, paused, todayCount and lastAt (no value, no spread, no log line)",
       /value: \{ id: res\.value\.id, day: res\.value\.day, at: res\.value\.at, replay: res\.value\.replay \}/.test(code(binding)) &&
@@ -975,9 +987,9 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     const importersOf = (target: string) =>
       SRC_FILES.filter((f) => specsOf(readFileSync(f, "utf8")).some((x) => resolveSpec(f, x.spec) === resolve(ROOT, target))).map(rel).sort();
     eq(
-      "on the phone's path, mind-mobile.ts is read by the mobile handlers alone, and mind-mobile-cores.ts by the check-in's two routes and the mobile cores' /check read",
+      "on the phone's path, mind-mobile.ts is read by the mobile handlers alone, and mind-mobile-cores.ts by the check-in's three routes and the mobile cores' /check read",
       [importersOf("src/lib/mind-mobile.ts"), importersOf("src/lib/mind-mobile-cores.ts")],
-      [["src/lib/mobile-api-server.ts"], ["src/app/api/mobile/v1/checkin/route.ts", "src/app/api/mobile/v1/checkin/undo/route.ts", "src/lib/mobile-api-cores.ts"]]
+      [["src/lib/mobile-api-server.ts"], ["src/app/api/mobile/v1/checkin/route.ts", "src/app/api/mobile/v1/checkin/undo/route.ts", "src/app/api/mobile/v1/quote/route.ts", "src/lib/mobile-api-cores.ts"]]
     );
     const checkBlock = (() => {
       const api = code(read("src/lib/mobile-api.ts"));
@@ -1029,9 +1041,9 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   check(
     "answerKnown: the same values are a replay that writes nothing; a changed pick updates that one row by (userId, clientId), its values and tookMs only (never its instant, day or key)",
     /if \(sameValues\(existing, c\)\) return \{ ok: true, value: loggedOf\(existing, true\) \};/.test(known) &&
-      /prisma\.moodCheck\.update\(\{\s*where: \{ userId_clientId: \{ userId, clientId: c\.clientId \} \},\s*data: \{ valence: c\.valence, energy: c\.energy, stress: c\.stress, word: c\.word, tags: c\.tags, tookMs: c\.tookMs \},/.test(known) &&
+      /prisma\.moodCheck\.update\(\{\s*where: \{ userId_clientId: \{ userId, clientId: c\.clientId \} \},\s*data: \{ valence: c\.valence, energy: c\.energy, stress: c\.stress, life: c\.life, goal: c\.goal, word: c\.word, tags: c\.tags, tookMs: c\.tookMs \},/.test(known) &&
       /return \{ ok: true, value: loggedOf\(row, false\) \};/.test(known) &&
-      /r\.valence === c\.valence && r\.energy === c\.energy && r\.stress === c\.stress && r\.word === c\.word && tags\.length === c\.tags\.length && tags\.every\(\(t, i\) => t === c\.tags\[i\]\)/.test(fnBody(serverSrc, "sameValues"))
+      /r\.valence === c\.valence && r\.energy === c\.energy && r\.stress === c\.stress && r\.life === c\.life && r\.goal === c\.goal && r\.word === c\.word && tags\.length === c\.tags\.length && tags\.every\(\(t, i\) => t === c\.tags\[i\]\)/.test(fnBody(serverSrc, "sameValues"))
   );
   check("the key is (userId, clientId)", /where: \{ userId_clientId: \{ userId, clientId \} \}/.test(fnBody(serverSrc, "findByClientId")));
   const sheet = code(componentSrc("CheckInSheet.tsx"));
@@ -1057,7 +1069,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   const log = code(fnBody(actionsSrc, "logCheck"));
   check(
     "logCheck copies the input field by field (anything else dropped, `at` included: a web check-in is felt when the server gets it) and the core checks it again",
-    /const raw = \{\s*valence: input\.valence,\s*energy: input\.energy,\s*stress: input\.stress,\s*word: input\.word,\s*tags: input\.tags,\s*trigger: input\.trigger,\s*via: input\.via,\s*promptedAt: input\.promptedAt,\s*tookMs: input\.tookMs,\s*clientId: input\.clientId,\s*\};\s*return logCheckCore\(userId, raw, new Date\(\)\);/.test(log) &&
+    /const raw = \{\s*valence: input\.valence,\s*energy: input\.energy,\s*stress: input\.stress,\s*life: input\.life,\s*goal: input\.goal,\s*word: input\.word,\s*tags: input\.tags,\s*trigger: input\.trigger,\s*via: input\.via,\s*promptedAt: input\.promptedAt,\s*tookMs: input\.tookMs,\s*clientId: input\.clientId,\s*\};\s*return logCheckCore\(userId, raw, new Date\(\)\);/.test(log) &&
       !/\bat:/.test(log)
   );
   check("pauseChecks asks for a length only; the server picks the day from its own clock", /Object\.prototype\.hasOwnProperty\.call\(PAUSE_LENGTHS, length\)/.test(actionsSrc) && /pauseCore\(userId, length === null \? null : pauseUntilOf\(length, todayKey\(now\)\), now\)/.test(actionsSrc));
@@ -1132,7 +1144,14 @@ console.log("— migration");
   );
   const others = readdirSync(join(ROOT, "prisma/migrations")).filter((d) => d !== NAME && existsSync(join(ROOT, "prisma/migrations", d, "migration.sql")));
   const touching = others.filter((d) => /"MoodCheck"|"MindPrefs"/.test(read(`prisma/migrations/${d}/migration.sql`)));
-  check(`no other migration touches MoodCheck or MindPrefs (${others.length} others read)`, touching.length === 0 && others.length > 30, touching.join(", "));
+  eq(`one other migration touches MoodCheck or MindPrefs: the daily check-up's two columns (${others.length} others read)`, touching, ["20270108000000_check_up"]);
+  {
+    const up = read("prisma/migrations/20270108000000_check_up/migration.sql").replace(/--.*$/gm, "");
+    check(
+      "…which only adds: two nullable SMALLINTs held to 0..4, nothing dropped, renamed, rewritten or deleted",
+      /ADD COLUMN "life" SMALLINT/.test(up) && /ADD COLUMN "goal" SMALLINT/.test(up) && !/\b(DROP|DELETE|UPDATE|TRUNCATE|RENAME|SET NOT NULL|ALTER COLUMN)\b/i.test(up) && !up.includes("\r")
+    );
+  }
 
   const schema = read("prisma/schema.prisma");
   const model = (n: string) => new RegExp(`\\nmodel ${n} \\{([\\s\\S]*?)\\n\\}`).exec(schema)?.[1] ?? "";
@@ -1203,7 +1222,7 @@ const ALL_HTML = [...Object.values(SHEET), ...Object.values(CARDS), ...Object.va
 check("rendering every state called no action", FAKE_CALLS.length === 0, FAKE_CALLS.join(", "));
 {
   const links = ALL_HTML.flatMap((h) => [...h.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]));
-  check(`every link drawn in any state is a safety number (${links.length} links: tel: or sms:, never a URL with a value)`, links.length > 10 && links.every((l) => /^(?:tel|sms):\d+$/.test(l)), links.filter((l) => !/^(?:tel|sms):\d+$/.test(l)).join(", "));
+  check(`every link drawn in any state is a safety number or the quotes page (${links.length} links: never a URL with a value)`, links.length > 10 && links.every((l) => /^(?:tel|sms):\d+$|^\/train\/mind\/quotes$/.test(l)), links.filter((l) => !/^(?:tel|sms):\d+$|^\/train\/mind\/quotes$/.test(l)).join(", "));
 }
 
 interface El {
@@ -1736,6 +1755,8 @@ interface DbRow {
   valence: number;
   energy: number;
   stress: number | null;
+  life: number | null;
+  goal: number | null;
   word: string | null;
   tags: string[] | null;
   trigger: string;
@@ -1743,11 +1764,11 @@ interface DbRow {
 }
 function dbRow(o: Partial<Omit<DbRow, "day">> & { day?: DayKey } = {}): DbRow {
   const { day = T, ...rest } = o;
-  return { id: "ck_row", day: dateColumn(day), at: atOf(day, 9), valence: 1, energy: 1, stress: null, word: null, tags: [], trigger: "self", via: "web", ...rest };
+  return { id: "ck_row", day: dateColumn(day), at: atOf(day, 9), valence: 1, energy: 1, stress: null, life: null, goal: null, word: null, tags: [], trigger: "self", via: "web", ...rest };
 }
 const created = (a: unknown): DbRow => {
   const d = (a as { data: Record<string, unknown> }).data;
-  return { id: "ck_new", day: d.day as Date, at: d.at as Date, valence: d.valence as number, energy: d.energy as number, stress: d.stress as number | null, word: d.word as string | null, tags: d.tags as string[], trigger: d.trigger as string, via: d.via as string };
+  return { id: "ck_new", day: d.day as Date, at: d.at as Date, valence: d.valence as number, energy: d.energy as number, stress: d.stress as number | null, life: d.life as number | null, goal: d.goal as number | null, word: d.word as string | null, tags: d.tags as string[], trigger: d.trigger as string, via: d.via as string };
 };
 const known = (c: string, message = "x") => new Prisma.PrismaClientKnownRequestError(message, { code: c, clientVersion: "6" });
 const finds = () => calls.filter((c) => c === "moodCheck.findMany").length;
@@ -1822,7 +1843,7 @@ async function serverChecks(logged: string[]) {
         where: { userId: "u-read", day: { gte: dateColumn(historyStartOf(T)), lte: dateColumn(T) } },
         orderBy: { at: "desc" },
         take: 2000,
-        select: { id: true, day: true, at: true, valence: true, energy: true, stress: true, word: true, tags: true, trigger: true, via: true },
+        select: { id: true, day: true, at: true, valence: true, energy: true, stress: true, life: true, goal: true, word: true, tags: true, trigger: true, via: true },
       }
     );
     eq("the prefs read is the user's row, two columns", argsOf["mindPrefs.findUnique"]?.[0], { where: { userId: "u-read" }, select: { pausedUntil: true, lowSeenAt: true } });
@@ -1883,7 +1904,7 @@ async function serverChecks(logged: string[]) {
     const w = await run("log", () => logCheckCore("u-w", valid({ stress: 1, word: " relaxed ", tags: ["work", "Work", "Own"], tookMs: 2400.4, clientId: CID.toUpperCase(), via: "today" }), NOW, ON));
     check("a check-in is logged: the receipt is receiptLineOf's, not a replay", !!w && w.ok && !w.value.replay && w.value.line === receiptLineOf({ at: NOW, valence: 2, energy: -1 }) && w.value.id === "ck_new", JSON.stringify(w));
     const data = (argsOf["moodCheck.create"]?.[0] as { data?: Record<string, unknown> } | undefined)?.data ?? {};
-    eq("create writes exactly the check-in's columns (no XP, no ledger, nothing else)", Object.keys(data), ["userId", "day", "at", "valence", "energy", "stress", "word", "tags", "trigger", "via", "promptedAt", "tookMs", "clientId"]);
+    eq("create writes exactly the check-in's columns (no XP, no ledger, nothing else)", Object.keys(data), ["userId", "day", "at", "valence", "energy", "stress", "life", "goal", "word", "tags", "trigger", "via", "promptedAt", "tookMs", "clientId"]);
     eq("…cleaned again in the core: the life day, now, the word's own spelling, the tags once, tookMs rounded, the clientId lower case", data, {
       userId: "u-w",
       day: dateColumn(T),
@@ -1891,6 +1912,8 @@ async function serverChecks(logged: string[]) {
       valence: 2,
       energy: -1,
       stress: 1,
+      life: null,
+      goal: null,
       word: "Relaxed",
       tags: ["Work", "Own"],
       trigger: "self",
@@ -1938,7 +1961,7 @@ async function serverChecks(logged: string[]) {
       eq(
         "…by (userId, clientId), its values and measured time only: its instant, day, trigger, via and key are kept",
         [upd?.where, upd?.data],
-        [{ userId_clientId: { userId: "u-w", clientId: CID } }, { valence: -2, energy: 3, stress: 4, word: "Anxious", tags: ["Work"], tookMs: 6100 }]
+        [{ userId_clientId: { userId: "u-w", clientId: CID } }, { valence: -2, energy: 3, stress: 4, life: null, goal: null, word: "Anxious", tags: ["Work"], tookMs: 6100 }]
       );
       const after = rows.get(CID);
       check("…the stored row keeps when it was felt", !!after && after.at.getTime() === atOf(T, 11).getTime() && after.day.getTime() === dateColumn(T).getTime());
@@ -1989,7 +2012,7 @@ async function serverChecks(logged: string[]) {
           where: { userId: "u-old", day: { lt: dateColumn(olderFromOf(T)) } },
           orderBy: [{ at: "desc" }, { id: "desc" }],
           take: OLDER_PAGE + 1,
-          select: { id: true, day: true, at: true, valence: true, energy: true, stress: true, word: true, tags: true, trigger: true, via: true },
+          select: { id: true, day: true, at: true, valence: true, energy: true, stress: true, life: true, goal: true, word: true, tags: true, trigger: true, via: true },
         }
       );
       const cursorAt = atOf(addDays(T, -39), 9);
@@ -2117,7 +2140,7 @@ async function actionChecks(logged: string[]) {
     const at = data.at instanceof Date ? data.at.getTime() : 0;
     check(
       "a web check-in is felt when the server gets it: a sent `at`, `day`, `userId` or anything else is dropped",
-      res.ok && at >= t0 && at <= t1 && data.userId === "u-act" && !("xp" in data) && Object.keys(data).length === 13,
+      res.ok && at >= t0 && at <= t1 && data.userId === "u-act" && !("xp" in data) && Object.keys(data).length === 15,
       JSON.stringify(data)
     );
     const today = todayKey(new Date());

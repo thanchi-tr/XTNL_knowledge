@@ -108,6 +108,10 @@ class CheckinLineTest {
         // A skipped stress and an unmeasured time are left out, never sent as null; a stray surface is Check's.
         val bare = checkinJson(CheckinLine.bodyOf(CheckinLine.Cell(0, 0), null, "lock screen", at, null), "c-2")
         assertEquals(setOf("at", "valence", "energy", "trigger", "via", "clientId"), bare.keys)
+        // The daily check-up's two more answers, only when they were given.
+        val up = checkinJson(CheckinLine.bodyOf(CheckinLine.Cell(0, 0), null, "check", at, null, life = 0, goal = 9), "c-3")
+        assertEquals("0", up["life"].toString())
+        assertFalse("a goal answer out of range is none", "goal" in up.keys)
         assertEquals("check", bare["via"].toString().trim('"'))
         assertEquals("a stress level out of range is none", null, CheckinLine.bodyOf(CheckinLine.Cell(0, 0), 7, "check", at, null).stress)
         assertEquals(listOf("check", "widget", "tile", "notify"), CheckinLine.VIAS)

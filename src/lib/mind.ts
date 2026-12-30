@@ -350,6 +350,9 @@ export interface RawCheckInput {
   valence?: unknown;
   energy?: unknown;
   stress?: unknown;
+  /** The daily check-up's two more questions (quotes.ts LIFE_LEVELS, GOAL_LEVELS): 0..4 or none. */
+  life?: unknown;
+  goal?: unknown;
   word?: unknown;
   tags?: unknown;
   trigger?: unknown;
@@ -367,6 +370,8 @@ export interface CheckInput {
   valence: number;
   energy: number;
   stress: number | null;
+  life: number | null;
+  goal: number | null;
   word: string | null;
   tags: string[];
   trigger: CheckTrigger;
@@ -427,6 +432,10 @@ export function cleanCheckInput(raw: unknown, now: Date): { ok: true; value: Che
     }
     stress = r.stress;
   }
+  const level = (v: unknown) => (v === undefined || v === null ? null : typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4 ? v : undefined);
+  const life = level(r.life);
+  const goal = level(r.goal);
+  if (life === undefined || goal === undefined) return { ok: false, error: "Pick one of the five answers, or leave it out." };
 
   if (r.word !== undefined && r.word !== null && typeof r.word !== "string") return { ok: false, error: "A feeling word is text." };
   const word = cleanWord(r.word);
@@ -470,6 +479,8 @@ export function cleanCheckInput(raw: unknown, now: Date): { ok: true; value: Che
       valence: r.valence,
       energy: r.energy,
       stress,
+      life,
+      goal,
       word,
       tags: tags.value,
       trigger: trigger as CheckTrigger,
@@ -519,6 +530,9 @@ export interface MoodCheckView {
   valence: number;
   energy: number;
   stress: number | null;
+  /** 0..4 from the daily check-up; absent or null when not answered. */
+  life?: number | null;
+  goal?: number | null;
   word: string | null;
   tags: string[];
   trigger: CheckTrigger;

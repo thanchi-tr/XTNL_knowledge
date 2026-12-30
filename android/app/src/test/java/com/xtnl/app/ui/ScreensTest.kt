@@ -127,8 +127,17 @@ abstract class ScreensKit {
                     rule.onAllNodes(hasContentDescription(com.xtnl.app.core.CheckinLine.GRID_LABEL)).onFirst().performTouchInput { click(androidx.compose.ui.geometry.Offset(width * 0.7f, height * 0.3f)) }
                     settle(600)
                     once("mood-picked")
-                    press(hasText("Save"))
-                    check(!has(up("How do you feel right now?"))) { "the check-in is still up after Save" }
+                    press(hasText("A little"))
+                    once("mood-life")
+                    press(hasText("Okay"))
+                    once("mood-goal")
+                    press(hasText("Stuck"))
+                    check(!has(up("How do you feel right now?"))) { "the check-up is still up after its last answer" }
+                    once("quote")
+                    press(hasText("Another"))
+                    press(hasText("Keep it"))
+                    once("quote-kept")
+                    press(hasText("Next"))
                 }
                 has(up("What do you weigh today?")) -> {
                     press(hasContentDescription("Lower by 0.1"))

@@ -37,6 +37,11 @@ object CheckinLine {
     const val STRESS_QUESTION = "How stressed are you right now?"
     /** Elo, Leppänen & Jahkola's five labelled levels, stored 0..4 (mind.ts STRESS_LEVELS). */
     val STRESS_LEVELS = listOf("Not at all", "A little", "Some", "Quite a lot", "Very much")
+    /** The daily check-up's two more questions, on the opening screen only (quotes.ts), stored 0..4. */
+    const val LIFE_QUESTION = "How is life right now?"
+    val LIFE_LEVELS = listOf("Really hard", "Hard", "Okay", "Good", "Really good")
+    const val GOAL_QUESTION = "How do you feel about your goal?"
+    val GOAL_LEVELS = listOf("Stuck", "Unsure", "Steady", "Moving", "Fired up")
     const val UNPLEASANT = "Unpleasant"
     const val PLEASANT = "Pleasant"
     const val LOW_ENERGY = "Low energy"
@@ -143,7 +148,7 @@ object CheckinLine {
     fun viaOf(raw: String?): String = raw?.takeIf { it in VIAS } ?: "check"
 
     /** The request for a pick saved at [at] (the server's clock as best known), from [via], after [tookMs]. The user's own tap. */
-    fun bodyOf(cell: Cell, stress: Int?, via: String, at: Instant, tookMs: Long?): CheckinBody =
+    fun bodyOf(cell: Cell, stress: Int?, via: String, at: Instant, tookMs: Long?, life: Int? = null, goal: Int? = null): CheckinBody =
         CheckinBody(
             at = at.toString(),
             valence = cell.valence.coerceIn(MIN, MAX),
@@ -151,6 +156,8 @@ object CheckinLine {
             stress = stress?.takeIf { it in STRESS_LEVELS.indices },
             via = viaOf(via),
             tookMs = tookMs,
+            life = life?.takeIf { it in LIFE_LEVELS.indices },
+            goal = goal?.takeIf { it in GOAL_LEVELS.indices },
         )
 
     // ── What /check says (counts only) ──────────────────────────────────────

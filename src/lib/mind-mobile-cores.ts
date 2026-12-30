@@ -16,6 +16,7 @@
  */
 import { getCurrentUserId } from "./user";
 import { deleteCheckCore, loadMindView, logCheckCore } from "./mind-server";
+import { answerCheck, markQuoteCore } from "./quotes-server";
 import { MOBILE_TOKEN_ENV, type MobileCheckinRead } from "./mobile-api";
 import type { MobileMindDeps } from "./mobile-api-server";
 
@@ -30,6 +31,9 @@ export const realMindDeps: MobileMindDeps = {
   },
   // The receipt's Undo is the check-in's Delete (Body › Mind's), which never waits for the switch.
   deleteCheck: (userId, id) => deleteCheckCore(userId, id),
+  // The quote that answers it (quotes-server.ts: fixed rules, no model).
+  answerCheck: (userId, check, now) => answerCheck(userId, check, now),
+  markQuote: (userId, key, deed, now) => markQuoteCore(userId, key, deed, now),
 };
 
 /** /check's check-in read: Mind's own view (cached under 'mind'; nothing read before MIND_LAUNCH_DAY), its counts alone. */

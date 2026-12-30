@@ -18,6 +18,7 @@ import { loadDueWorkTasks, loadWorkDoneToday } from "@/lib/scheduled-tasks-serve
 import { loadNowCards } from "@/lib/now-server";
 import { loadOwnMovements } from "@/lib/training-server";
 import { asksFromNotices } from "@/components/shell/shell-types";
+import { mainGoalName } from "@/lib/goal-day-server";
 import { FocusMode } from "@/components/shell/FocusMode";
 import { weighInDueOf } from "@/components/today/due-elsewhere";
 import { PUT_COOKIE, parsePut } from "@/components/now/now-model";
@@ -42,7 +43,7 @@ export default async function NowPage() {
   const settled = await settleMomentum(userId, day, { now });
   await settleForStreak(userId, now);
 
-  const [board, cards, streak, feed, weight, mind, work, workDone, moves] = await Promise.all([
+  const [board, cards, streak, feed, weight, mind, work, workDone, moves, goal] = await Promise.all([
     loadTodayBoard(userId, day, now),
     // No cards is better than no day: the rest of the screen still works, and says so.
     loadNowCards(userId, now).catch(() => null),
@@ -53,6 +54,7 @@ export default async function NowPage() {
     loadDueWorkTasks(userId, now).catch(() => []),
     loadWorkDoneToday(userId, now).catch(() => []),
     loadOwnMovements(userId).catch(() => []),
+    mainGoalName(userId),
   ]);
 
   const needsDayOpen = board.ledger.today.dayOpenQty === null;
@@ -71,7 +73,7 @@ export default async function NowPage() {
     cards: cards ?? { due: [], retries: [], dueTotal: 0, tomorrow: 0 },
     cardsFailed: cards === null,
     streak: streak.current,
-    mood: { ask: mindOpen && mind.todayCount === 0, done: mindOpen && mind.todayCount > 0 },
+    mood: { ask: mindOpen && mind.todayCount === 0, done: mindOpen && mind.todayCount > 0, goal },
     weight: {
       ask: weighInDueOf(weight),
       done: weight?.loggedToday ?? false,

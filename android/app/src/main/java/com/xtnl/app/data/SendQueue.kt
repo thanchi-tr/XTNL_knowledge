@@ -57,6 +57,8 @@ data class QueuedWrite(
     val valence: Int? = null,
     val energy: Int? = null,
     val stress: Int? = null,
+    val life: Int? = null,
+    val goal: Int? = null,
     val via: String? = null,
     val tookMs: Long? = null,
     val trigger: String? = null,
@@ -98,7 +100,7 @@ data class QueuedWrite(
             QueuedWrite(
                 clientId, SendLine.Kind.CHECKIN, source, dayOf(body.at, atMs), atMs, CheckinLine.queueLabel(body.at),
                 at = body.at, valence = body.valence, energy = body.energy, stress = body.stress, via = body.via, tookMs = body.tookMs,
-                trigger = body.trigger,
+                trigger = body.trigger, life = body.life, goal = body.goal,
             )
 
         /** A set that got no answer: the first try's body, its day the day of its own `doneAt`. */
@@ -118,7 +120,7 @@ data class QueuedWrite(
     }
 
     /** A check-in's request as its first try sent it (POST /checkin). */
-    fun checkinBody(): CheckinBody = CheckinBody(at.orEmpty(), valence ?: 0, energy ?: 0, stress, via ?: "check", tookMs, trigger ?: "self")
+    fun checkinBody(): CheckinBody = CheckinBody(at.orEmpty(), valence ?: 0, energy ?: 0, stress, via ?: "check", tookMs, trigger ?: "self", life, goal)
 
     /** A set's request as its first try sent it (POST /lift/set). */
     fun setBody(): LiftSetBody = LiftSetBody(liftId.orEmpty(), entryId.orEmpty(), at.orEmpty(), setKind, weightKg, reps, durationSec, distanceM, amrap)
