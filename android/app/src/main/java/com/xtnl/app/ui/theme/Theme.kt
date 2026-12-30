@@ -26,6 +26,8 @@ import com.xtnl.app.data.ThemeChoice
  *   currency  life XP (xp) · review points (pts) · mastery (mp): glyphs; the figure beside is ink
  *   work      the work tab's accent
  *   light     earned, and only for now
+ * The Calm look: cards and controls stand on their fill, never an outline ([XtnlColors.line1] is clear); a line that
+ * separates is line2.
  */
 @Immutable
 data class XtnlColors(
@@ -45,6 +47,10 @@ data class XtnlColors(
 ) {
     /** A signal's own wash behind a row or chip (14%, as the web's chip washes). */
     fun wash(c: Color, alpha: Float = if (dark) 0.14f else 0.12f) = c.copy(alpha = alpha)
+
+    /** The Calm look's fill for a quiet button, a field, a track: ink at 9%, 15% while it is on. */
+    val tonal: Color get() = ink0.copy(alpha = 0.09f)
+    val tonalHi: Color get() = ink0.copy(alpha = 0.15f)
 }
 
 val Night = XtnlColors(
@@ -53,7 +59,7 @@ val Night = XtnlColors(
     raised = Color(0xFF171C26), overlay = Color(0xFF1D2330), bar = Color(0xFF0C0F15),
     scrim = Color(0xA8030407), face = Color(0xFF0D1017),
     ink0 = Color(0xFFF1F3F8), ink1 = Color(0xFFC3CAD8), ink2 = Color(0xFF9AA3B5), inkMute = Color(0xFF6F788C),
-    line1 = Color(0x11FFFFFF), line2 = Color(0x1CFFFFFF), lineCtl = Color(0xFF76819A),
+    line1 = Color.Transparent, line2 = Color(0x1CFFFFFF), lineCtl = Color(0xFF76819A),
     kept = Color(0xFF5FD38D), onKept = Color(0xFF0B1A12), owed = Color(0xFFE07A95), onOwed = Color(0xFF26060E),
     held = Color(0xFF72D2EC), onHeld = Color(0xFF06161C),
     must = Color(0xFFF06410), habit = Color(0xFF8C7AFF),
@@ -70,7 +76,7 @@ val Vellum = XtnlColors(
     raised = Color(0xFFFAF6EE), overlay = Color(0xFFFFFFFF), bar = Color(0xFFF3EFE6),
     scrim = Color(0x611E1A12), face = Color(0xFF0D1017),
     ink0 = Color(0xFF17191F), ink1 = Color(0xFF3A404D), ink2 = Color(0xFF595F6E), inkMute = Color(0xFF777D8A),
-    line1 = Color(0x14282010), line2 = Color(0x24282010), lineCtl = Color(0xFF7F7868),
+    line1 = Color.Transparent, line2 = Color(0x24282010), lineCtl = Color(0xFF7F7868),
     kept = Color(0xFF155F36), onKept = Color(0xFFFFFFFF), owed = Color(0xFF9C2F6B), onOwed = Color(0xFFFFFFFF),
     held = Color(0xFF0C5A73), onHeld = Color(0xFFFFFFFF),
     must = Color(0xFF6B1804), habit = Color(0xFF691594),
@@ -114,14 +120,15 @@ private fun schemeOf(c: XtnlColors): ColorScheme = if (c.dark) {
 /** Figures line up: tabular numbers everywhere a number is shown. */
 const val TNUM = "tnum"
 
-val Display = FontFamily.Serif
+/** Headings are the same sans as the rest, lighter as they grow (the web's Calm look). */
+val Display = FontFamily.SansSerif
 
 private val typography = Typography().let { t ->
     t.copy(
-        displaySmall = t.displaySmall.copy(fontFamily = Display, fontWeight = FontWeight.Medium),
-        headlineLarge = t.headlineLarge.copy(fontFamily = Display, fontWeight = FontWeight.Medium),
-        headlineMedium = t.headlineMedium.copy(fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 28.sp),
-        headlineSmall = t.headlineSmall.copy(fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 24.sp),
+        displaySmall = t.displaySmall.copy(fontFamily = Display, fontWeight = FontWeight.Light),
+        headlineLarge = t.headlineLarge.copy(fontFamily = Display, fontWeight = FontWeight.Light),
+        headlineMedium = t.headlineMedium.copy(fontFamily = Display, fontWeight = FontWeight.Light, fontSize = 28.sp),
+        headlineSmall = t.headlineSmall.copy(fontFamily = Display, fontWeight = FontWeight.Normal, fontSize = 24.sp),
         titleLarge = t.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 20.sp),
         titleMedium = t.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
         titleSmall = t.titleSmall.copy(fontWeight = FontWeight.SemiBold),

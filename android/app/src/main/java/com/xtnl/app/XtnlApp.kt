@@ -44,7 +44,8 @@ class XtnlApp : Application() {
     }
 }
 
-class AppGraph(app: Application) {
+/** [server]: a stand-in for the server's API, for tests (null: the real one, [HttpApi]). */
+class AppGraph(app: Application, server: XtnlApi? = null) {
     /** The app's own background work: the offline queue's follow-ups and the widget's refresh (P8). */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val settings = AppSettings(app)
@@ -55,7 +56,7 @@ class AppGraph(app: Application) {
     /** The week audit's Sunday 19:00 (Sydney) reminder (D37): a local alarm and notification, no server push. */
     val auditReminder = AuditReminder(app, settings)
 
-    private val http = HttpApi(server = { settings.state.value.server }, token = { settings.token() })
+    private val http: XtnlApi = server ?: HttpApi(server = { settings.state.value.server }, token = { settings.token() })
     private val demo by lazy { DemoApi() }
 
     val api: XtnlApi get() = if (settings.state.value.demo) demo else http

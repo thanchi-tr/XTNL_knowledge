@@ -371,7 +371,7 @@ async function surfaces(): Promise<void> {
   );
   // Re-pinned by blueprint P22: the build that brought the chip (22, 2.10) or a later one (P22's make-up cards are 23, 2.11).
   const versionCode = Number(/versionCode (\d+)\b/.exec(gradle)?.[1] ?? 0);
-  check("Android: versionCode 22 (2.10) or later", versionCode >= 22 && /versionName "2\.\d+"/.test(gradle), String(versionCode));
+  check("Android: versionCode 22 (2.10) or later", versionCode >= 22 && /versionName "(?:2\.\d+|[3-9]\.\d+)"/.test(gradle), String(versionCode));
 }
 
 void (async () => {

@@ -124,6 +124,8 @@ import com.xtnl.app.ui.motion.LocalMotion
 import com.xtnl.app.ui.motion.MotionLevel
 import com.xtnl.app.ui.motion.Spr
 import com.xtnl.app.ui.motion.rememberBump
+import com.xtnl.app.ui.now.NowScreen
+import com.xtnl.app.ui.now.NowViewModel
 import com.xtnl.app.ui.review.ReviewScreen
 import com.xtnl.app.ui.review.ReviewSpots
 import com.xtnl.app.ui.review.ReviewViewModel
@@ -184,6 +186,7 @@ fun AppRoot(
     val checkVm: CheckViewModel = viewModel { CheckViewModel(graph) }
     val logVm: LogViewModel = viewModel { LogViewModel(graph) }
     val reviewVm: ReviewViewModel = viewModel { ReviewViewModel(graph) }
+    val nowVm: NowViewModel = viewModel { NowViewModel(graph, checkVm, reviewVm) }
     val checkList = rememberLazyListState()
     val checkSpots = remember { CheckSpots() }
     // Review's moments' parts and what they have played: kept here, so coming back to Review shows them at rest.
@@ -219,8 +222,10 @@ fun AppRoot(
             LocalFx provides fx,
             LocalSnacks provides snacks,
         ) {
-            // Check's snacks and moments, on whichever tab the user is on when the server answers.
-            CheckEvents(checkVm, checkSpots)
+            // Check's snacks and moments, on whichever tab the user is on when the server answers. The opening screen has its
+            // own Undo and its own line for what was done on it, so that says nothing twice there.
+            CheckEvents(checkVm, checkSpots, quiet = { nav.tab == Tab.NOW && nowVm.says(it) })
+            LaunchedEffect(nav.tab) { if (nav.tab == Tab.NOW) nowVm.entered() else nowVm.left() }
             // Health phase 2: the check-in sheet, over whichever screen is up. The tile, the cover widget's button and the
             // launcher shortcut open it by its deep link (Nav.checkin), Check's row the same way. A server that said its
             // check-in isn't live gets a line instead; one not yet read (a cold start) opens it, and the server decides.
@@ -283,10 +288,13 @@ fun AppRoot(
                 }
                 val rail = mode.nav == NavStyle.RAIL
                 val imeUp = WindowInsets.isImeVisible
-                val showBar = !rail && !(imeUp && (nav.tab == Tab.LOG || nav.tab == Tab.REVIEW || (nav.tab == Tab.MORE && nav.more != MoreRoute.ROOT)))
+                val now = nav.tab == Tab.NOW
+                val showBar = !rail && !now && !(imeUp && (nav.tab == Tab.LOG || nav.tab == Tab.REVIEW || (nav.tab == Tab.MORE && nav.more != MoreRoute.ROOT)))
                 val reviewSummary = checkVm.ui.collectAsStateWithLifecycle().value.data?.review
                 val reviewDue = reviewSummary?.due
                 val fullScreen = nav.tab == Tab.MORE && nav.more == MoreRoute.WEB
+                // One thing at a time has no bar and no rail: See all leads to the rest.
+                val bare = fullScreen || now
 
                 BackHandler(enabled = nav.canGoBack || (nav.tab == Tab.LOG && nav.logMode == LogMode.IDEA)) { nav.back() }
 
@@ -296,7 +304,7 @@ fun AppRoot(
                 CompositionLocalProvider(LocalWindowLayout provides WindowLayout(mode, window.hinge), LocalUnfold provides unfold, LocalPaneOrigin provides area) {
                     Row(Modifier.fillMaxSize()) {
                         // The rail and the bar come and go with their display, never expanding or shrinking.
-                        if (rail && !fullScreen) {
+                        if (rail && !bare) {
                             Box(Modifier.graphicsLayer { alpha = reveal.value; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
                                 NavRail(nav, fx, reviewDue, checkList)
                             }
@@ -311,14 +319,14 @@ fun AppRoot(
                                         compositingStrategy = CompositingStrategy.ModulateAlpha
                                     }
                                     .then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else Modifier)
-                                    .windowInsetsPadding(WindowInsets.safeDrawing.only(if (rail) WindowInsetsSides.End else WindowInsetsSides.Horizontal))
+                                    .windowInsetsPadding(WindowInsets.safeDrawing.only(if (rail && !now) WindowInsetsSides.End else WindowInsetsSides.Horizontal))
                                     .onGloballyPositioned {
                                         val p = it.positionInWindow()
                                         val at = IntOffset(p.x.roundToInt(), p.y.roundToInt())
                                         if (at != area) area = at
                                     }
                             ) {
-                                Destinations(graph, nav, checkVm, checkSpots, logVm, reviewVm, reviewSpots, checkList, webHolder, window.systemAnimScale == 0f, reviewSummary, rail)
+                                Destinations(graph, nav, nowVm, checkVm, checkSpots, logVm, reviewVm, reviewSpots, checkList, webHolder, window.systemAnimScale == 0f, reviewSummary, rail)
                             }
                             if (showBar && !fullScreen) BottomBar(nav, fx, reviewDue, checkList)
                         }
@@ -329,8 +337,8 @@ fun AppRoot(
                     Modifier
                         .align(Alignment.BottomCenter)
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                        .padding(bottom = if (showBar) 76.dp else if (nav.tab == Tab.LOG || nav.tab == Tab.REVIEW) 150.dp else 8.dp)
-                        .padding(start = if (rail) Layouts.RAIL_DP.dp else 0.dp),
+                        .padding(bottom = if (showBar) 76.dp else if (now) 164.dp else if (nav.tab == Tab.LOG || nav.tab == Tab.REVIEW) 150.dp else 8.dp)
+                        .padding(start = if (rail && !now) Layouts.RAIL_DP.dp else 0.dp),
                 )
                 FxLayer(fx, motion, colors.dark, window.systemAnimScale)
             }
@@ -338,8 +346,9 @@ fun AppRoot(
     }
 }
 
-/** Where a destination sits along the tabs (Check, Log, Review, More, then More's own pages deeper in). */
+/** Where a destination sits along the tabs (Now, Check, Log, Review, More, then More's own pages deeper in). */
 private fun depthOf(key: String): Float = when (key) {
+    "now" -> -1f
     "check" -> 0f
     "log" -> 1f
     "review" -> 2f
@@ -349,7 +358,7 @@ private fun depthOf(key: String): Float = when (key) {
 
 @Composable
 private fun Destinations(
-    graph: AppGraph, nav: Nav, checkVm: CheckViewModel, checkSpots: CheckSpots, logVm: LogViewModel, reviewVm: ReviewViewModel, reviewSpots: ReviewSpots,
+    graph: AppGraph, nav: Nav, nowVm: NowViewModel, checkVm: CheckViewModel, checkSpots: CheckSpots, logVm: LogViewModel, reviewVm: ReviewViewModel, reviewSpots: ReviewSpots,
     checkList: LazyListState, webHolder: WebHolder, systemStill: Boolean, reviewSummary: ReviewSummary?, rail: Boolean,
 ) {
     val holder = rememberSaveableStateHolder()
@@ -393,6 +402,13 @@ private fun Destinations(
     ) { k ->
         holder.SaveableStateProvider(k) {
             when (k) {
+                "now" -> NowScreen(
+                    nowVm, checkVm, reviewVm,
+                    onAdd = { nav.logMode = LogMode.QUICK; nav.go(Tab.LOG); nav.focusLog++ },
+                    onSeeAll = { nav.go(Tab.CHECK) },
+                    onSettings = { nav.more = MoreRoute.SETTINGS; nav.go(Tab.MORE) },
+                    onWeb = { path -> nav.webPath = path; nav.more = MoreRoute.WEB; nav.go(Tab.MORE) },
+                )
                 "check" -> CheckScreen(
                     checkVm, checkSpots, checkList,
                     onStartReview = { nav.go(Tab.REVIEW); nav.startReview++ },

@@ -2,6 +2,7 @@ package com.xtnl.app.core
 
 import com.xtnl.app.data.Outcome
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -76,5 +77,15 @@ class SendLineTest {
         assertEquals("Sent: Gym legs", SendLine.sentTick("Gym legs", null))
         assertEquals("“buy milk”", SendLine.labelOf(SendLine.Kind.LOG, "buy milk"))
         assertEquals("Gym legs", SendLine.labelOf(SendLine.Kind.TICK, "Gym legs"))
+    }
+
+    @Test fun aRatingGoesWhateverTheDayAndOneAlreadyRecordedIsDone() {
+        assertEquals(SendLine.Plan.Send, SendLine.plan(SendLine.Kind.RATING, "2026-10-20", "Q", "2026-10-25"))
+        val recorded = Outcome.Err("Already recorded.", code = "recorded", status = 409)
+        val gone = Outcome.Err("That idea no longer exists.", code = "gone", status = 404)
+        assertTrue(SendLine.settled(SendLine.Kind.RATING, recorded))
+        assertTrue(SendLine.settled(SendLine.Kind.RATING, gone))
+        assertFalse("a tick on a task that is gone is still told", SendLine.settled(SendLine.Kind.TICK, gone))
+        assertFalse(SendLine.settled(SendLine.Kind.RATING, Outcome.Err("fault", code = "server", status = 500)))
     }
 }

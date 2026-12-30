@@ -633,4 +633,23 @@ class DemoBoardTest {
         assertEquals(HealthWalkCounts(), again.walks)
         assertEquals("Health Connect: 4 skipped", again.line)
     }
+
+    /** Tap to reveal and the weigh-in, as the server sends them: a multiple choice has no answer side. */
+    @Test fun theDemosCardsHaveTheirAnswersAndItsWeighInStopsOnceLogged() = runTest {
+        val api = DemoApi()
+        val q = (api.reviewQueue(20) as Outcome.Ok).value
+        assertTrue(q.cards.isNotEmpty())
+        for (c in q.cards) assertEquals(c.ideaId, c.type != "MCQ", c.back != null)
+        assertEquals("numbered", q.cards.first { it.type == "ORDER" }.back!!.list)
+        assertEquals(4, q.cards.first { it.type == "LIST" }.back!!.lines.size)
+        val r = (api.rate(q.cards.first().ideaId, got = true, at = Instant.now().toString(), sessionMisses = 0, clientId = "r-1") as Outcome.Ok).value
+        assertTrue(r.correct && r.xp > 0)
+        assertEquals(q.dueTotal - 1, (api.reviewQueue(20) as Outcome.Ok).value.dueTotal)
+
+        assertTrue((api.check() as Outcome.Ok).value.weigh!!.ask)
+        val w = (api.log("82.1 kg", "weight", "w-1") as Outcome.Ok).value
+        assertTrue((api.check() as Outcome.Ok).value.weigh!!.done)
+        assertTrue(api.logUndo(w.undo!!, "w-2") is Outcome.Ok)
+        assertTrue((api.check() as Outcome.Ok).value.weigh!!.ask)
+    }
 }

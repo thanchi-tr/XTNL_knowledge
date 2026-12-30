@@ -162,7 +162,7 @@ class CheckinLineTest {
         assertEquals("Taken back on the phone. If the first try got through, delete it on the web, in Body › Mind.", CheckinLine.TAKEN_BACK)
         for (line in listOf(CheckinLine.QUEUED, CheckinLine.TAKEN_BACK)) assertFalse(line, line.contains("hadn't left") || line.startsWith("No connection"))
         val vm = (File("src/main/java/com/xtnl/app/ui/check/CheckViewModel.kt").takeIf { it.exists() } ?: File("app/src/main/java/com/xtnl/app/ui/check/CheckViewModel.kt")).readText()
-        val cancel = Regex("""fun cancelCheckin\(clientId: String\) \{[\s\S]*?\n    \}\n""").find(vm)?.value.orEmpty()
+        val cancel = Regex("""fun cancelCheckin\(clientId: String\): Boolean \{[\s\S]*?\n    \}\n""").find(vm)?.value.orEmpty()
         assertTrue(cancel, cancel.contains("CheckinLine.TAKEN_BACK") && !cancel.contains("SendLine.TAKEN_BACK"))
     }
 

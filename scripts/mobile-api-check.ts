@@ -251,6 +251,12 @@ import {
 
 let passed = 0;
 let failed = 0;
+/** The app's versionName as one figure: "2.21" → 221, "3.0" → 300. */
+function version(gradle: string): number {
+  const m = /versionName "(\d+)\.(\d+)"/.exec(gradle);
+  return m ? Number(m[1]) * 100 + Number(m[2]) : 0;
+}
+
 function check(name: string, ok: boolean, detail = "") {
   if (ok) passed++;
   else {
@@ -4484,7 +4490,7 @@ function wiring() {
   // Re-pinned in P8 (2.18): "or later" for the name too.
   check(
     "Android: versionCode 29 (2.17) or later for the Yesterday section and the knee note",
-    Number(/versionCode (\d+)\b/.exec(gradle)?.[1] ?? 0) >= 29 && Number(/versionName "2\.(\d+)"/.exec(gradle)?.[1] ?? 0) >= 17
+    Number(/versionCode (\d+)\b/.exec(gradle)?.[1] ?? 0) >= 29 && version(gradle) >= 217
   );
 
   section("the Android app (P8: the offline queue and the widget's tick)");
@@ -4492,20 +4498,21 @@ function wiring() {
   const queue = read("android/app/src/main/java/com/xtnl/app/data/SendQueue.kt");
   const widgetTick = read("android/app/src/main/java/com/xtnl/app/widget/WidgetTick.kt");
   // Re-pinned on purpose for health phase 2: the check-in (CHECKIN) and the set (SET) wait too, each with its own clientId
-  // and its own instant; a review answer still never does.
-  const kinds = [...sendLine.matchAll(/^\s+(?:TICK|LOG|WORK_DONE|CHECKIN|SET)\("(\/[\w/]+)"\)/gm)].map((m) => m[1]);
+  // and its own instant. Android 3.0: so does a card's own rating (RATING); an answer the server checks still never does.
+  const kinds = [...sendLine.matchAll(/^\s+(?:TICK|LOG|WORK_DONE|CHECKIN|SET|RATING)\("(\/[\w/]+)"\)/gm)].map((m) => m[1]);
   const kindNames = [...sendLine.matchAll(/^\s+([A-Z_]+)\("\/[\w/]+"\)[,;]/gm)].map((m) => m[1]);
   check(
-    "the queue's kinds are exactly TICK, LOG, WORK_DONE, CHECKIN and SET (health phase 2; the Android stage adds the last two)",
-    JSON.stringify(kindNames) === JSON.stringify(["TICK", "LOG", "WORK_DONE", "CHECKIN", "SET"]),
+    "the queue's kinds are exactly TICK, LOG, WORK_DONE, CHECKIN, SET and RATING (a card's own rating: tap to reveal, then Got it or Not yet)",
+    JSON.stringify(kindNames) === JSON.stringify(["TICK", "LOG", "WORK_DONE", "CHECKIN", "SET", "RATING"]),
     JSON.stringify(kindNames)
   );
   check(
-    "the queue replays exactly POST /tasks/complete, /log, /work/done, /checkin and /lift/set, each a MOBILE_ENDPOINTS write; POST /review/answer never waits",
-    JSON.stringify(kinds) === JSON.stringify(["/tasks/complete", "/log", "/work/done", "/checkin", "/lift/set"]) &&
+    "the queue replays exactly POST /tasks/complete, /log, /work/done, /checkin, /lift/set and /review/answer, each a MOBILE_ENDPOINTS write; of the answers only a card's own rating waits (sent through api.rate, with its instant and its key), never one the server checks",
+    JSON.stringify(kinds) === JSON.stringify(["/tasks/complete", "/log", "/work/done", "/checkin", "/lift/set", "/review/answer"]) &&
       kinds.every((k) => MOBILE_ENDPOINTS.some((e) => e.method === "POST" && e.path === k)) &&
-      MOBILE_ENDPOINTS.some((e) => e.method === "POST" && e.path === "/review/answer") && !kinds.includes("/review/answer") &&
-      !/sendQueue|QueuedWrite/.test(read("android/app/src/main/java/com/xtnl/app/ui/review/ReviewViewModel.kt")),
+      /SendLine\.Kind\.RATING -> api\.rate\(item\.ideaId\.orEmpty\(\), item\.got == true, item\.at\.orEmpty\(\), item\.misses, item\.clientId\)/.test(queue) &&
+      !/api\.answer\(/.test(queue) &&
+      (read("android/app/src/main/java/com/xtnl/app/ui/review/ReviewViewModel.kt").match(/QueuedWrite\.\w+\(/g) ?? []).join() === "QueuedWrite.rating(",
     JSON.stringify(kinds)
   );
   check(
@@ -4527,7 +4534,7 @@ function wiring() {
   check(
     "P8 review: a line's day is fixed at the tap, before the send (a send that times out across 04:00 keeps the day it was typed on), and so is a Done's",
     /val day = graph\.sendQueue\.today\(\)\s*when \(val r = graph\.api\.log\(text, u\.section\.wire, clientId\)\)/.test(read("android/app/src/main/java/com/xtnl/app/ui/log/LogViewModel.kt")) &&
-      /val day = SendLine\.dayKey\(SendLine\.serverNow\(System\.currentTimeMillis\(\), offsetMs\(\)\)\)\s*viewModelScope\.launch \{\s*when \(val r = graph\.api\.workDone\(item\.id, clientId\)\)/.test(checkVm)
+      /val day = SendLine\.dayKey\(SendLine\.serverNow\(System\.currentTimeMillis\(\), offsetMs\(\)\)\)\s*viewModelScope\.launch \{\s*val r = graph\.api\.workDone\(item\.id, clientId\)/.test(checkVm)
   );
   check(
     "P8 review: a /check with no answer holds only the lines (the server's day is unknown); the ticks and Dones behind them still go, and the pass ends RETRY",
@@ -4558,15 +4565,15 @@ function wiring() {
   );
   const flatDoc = read("docs/mobile-api.md").replace(/\s+/g, " ");
   check(
-    "the doc says what the app's queue leans on: the same clientId and body on a replay, only the three writes, a tick's own day key from its first try, a line kept back rather than saved on a new day",
+    "the doc says what the app's queue leans on: the same clientId and body on a replay, which writes wait (a card's own rating among them, never an answer the server checks), a tick's own day key from its first try, a line kept back rather than saved on a new day",
     /The app's offline queue \(blueprint P8, decision D34\)/.test(flatDoc) && /the same clientId and the same body as its first try/.test(flatDoc) &&
-      /a review answer never does/.test(flatDoc) && /one made before 04:00 books on that day when it lands after/.test(flatDoc) &&
+      /the queue's kinds TICK, LOG, WORK_DONE, CHECKIN, SET and RATING\); an `answer` the server checks never does/.test(flatDoc) && /one made before 04:00 books on that day when it lands after/.test(flatDoc) &&
       /never saved on the new day/.test(flatDoc) &&
       // P8 review: the tick's day is its board's, and a kept-back line may already be saved.
       /the `day` of the `\/check` the row was shown on/.test(flatDoc) && /the app says the line may already be saved before the user sends it/.test(flatDoc)
   );
   check("Android: versionCode 30 (2.18) or later for the widget, the tile and the offline queue", Number(/versionCode (\d+)\b/.exec(gradle)?.[1] ?? 0) >= 30);
-  check("Android: versionCode 31 (2.19) or later for the P8 review (the board's day on a tick, the cache followed after a tick, the queue's lines alone wait on /check)", Number(/versionCode (\d+)\b/.exec(gradle)?.[1] ?? 0) >= 31 && Number(/versionName "2\.(\d+)"/.exec(gradle)?.[1] ?? 0) >= 19);
+  check("Android: versionCode 31 (2.19) or later for the P8 review (the board's day on a tick, the cache followed after a tick, the queue's lines alone wait on /check)", Number(/versionCode (\d+)\b/.exec(gradle)?.[1] ?? 0) >= 31 && version(gradle) >= 219);
   // Health phase 2 (the Android stage): demo data answers every new route, as the server does, and the app's queue
   // replays a check-in and a set with their own instant; nothing on the phone shows a check-in's value off its sheet.
   const demoApi = read("android/app/src/main/java/com/xtnl/app/data/DemoApi.kt");
@@ -4605,13 +4612,13 @@ function wiring() {
   // Health phase 2: the check-in on the Check screen, the cover widget, the tile and the shortcut; SET in the queue.
   check(
     "Android: versionCode 32 (2.20) or later for the check-in and the set (health phase 2: CHECKIN and SET in the queue, /check's checkin and lift)",
-    Number(/versionCode (\d+)\b/.exec(gradle)?.[1] ?? 0) >= 32 && Number(/versionName "2\.(\d+)"/.exec(gradle)?.[1] ?? 0) >= 20,
+    Number(/versionCode (\d+)\b/.exec(gradle)?.[1] ?? 0) >= 32 && version(gradle) >= 220,
     `${/versionCode (\d+)\b/.exec(gradle)?.[1]} / ${/versionName "([^"]+)"/.exec(gradle)?.[1]}`
   );
   // Health D21: Health Connect's workouts (every record kind, by the SDK's named constants), no new permission.
   check(
-    "Android: versionCode 33 (2.21) for Health Connect's workouts (D21: HealthLine.KINDS by named constants, a session's variant and name on the wire, the workouts' counts in the reply)",
-    /versionCode 33\b/.test(gradle) && /versionName "2\.21"/.test(gradle) &&
+    "Android: versionCode 33 (2.21) or later for Health Connect's workouts (D21: HealthLine.KINDS by named constants, a session's variant and name on the wire, the workouts' counts in the reply)",
+    Number(/versionCode (\d+)\b/.exec(gradle)?.[1] ?? 0) >= 33 && version(gradle) >= 221 &&
       /val KINDS: Map<Int, Kind> = mapOf\(/.test(read("android/app/src/main/java/com/xtnl/app/core/HealthLine.kt")) &&
       /val variant: String\? = null,\s*val label: String\? = null,/.test(read("android/app/src/main/java/com/xtnl/app/data/Models.kt")) &&
       /val sessions: HealthSessionCounts = HealthSessionCounts\(\),/.test(read("android/app/src/main/java/com/xtnl/app/data/Models.kt")),
@@ -4927,8 +4934,8 @@ function docs() {
     const flat = doc.replace(/\s+/g, " ");
     check("the check-in's and the set's request fields are in the doc", [...CHECKIN_KEYS, ...LIFT_SET_KEYS, "id"].every((k) => doc.includes(`"${k}"`) || doc.includes(`\`${k}\``)));
     check(
-      "the doc says the queue's five kinds (TICK, LOG, WORK_DONE, CHECKIN, SET) and that a check-in and a set carry their own instant",
-      /Only `POST \/tasks\/complete`, `POST \/log`, `POST \/work\/done`, `POST \/checkin` and `POST \/lift\/set` ever wait \(the queue's kinds TICK, LOG, WORK_DONE, CHECKIN and SET\); a review answer never does\./.test(flat) &&
+      "the doc says the queue's six kinds (TICK, LOG, WORK_DONE, CHECKIN, SET, RATING) and that a check-in and a set carry their own instant",
+      /Only `POST \/tasks\/complete`, `POST \/log`, `POST \/work\/done`, `POST \/checkin`, `POST \/lift\/set` and a card's own rating \(`POST \/review\/answer` with `self`\) ever wait \(the queue's kinds TICK, LOG, WORK_DONE, CHECKIN, SET and RATING\); an `answer` the server checks never does\./.test(flat) &&
         /A check-in carries its own instant `at` and a set its own `doneAt`, each fixed at the tap/.test(flat)
     );
     check(

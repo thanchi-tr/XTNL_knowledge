@@ -55,7 +55,13 @@ interface XtnlApi {
     suspend fun workDone(id: String, clientId: String): Outcome<WorkResult>
     suspend fun workReopen(id: String, clientId: String): Outcome<WorkResult>
     suspend fun reviewQueue(limit: Int): Outcome<ReviewQueue>
+    /** A multiple choice's option, checked by the server. */
     suspend fun answer(ideaId: String, answer: JsonElement, combo: Int, sessionMisses: Int, clientId: String): Outcome<AnswerResult>
+    /**
+     * The reader's own rating after seeing the answer: [got], or not yet. [at] is the instant of the tap (ISO), sent as is
+     * on every try, so one that waited on the phone is judged when it was given; [clientId] is its key: it counts once.
+     */
+    suspend fun rate(ideaId: String, got: Boolean, at: String, sessionMisses: Int, clientId: String): Outcome<AnswerResult>
     suspend fun log(text: String, section: String, clientId: String): Outcome<LogResult>
     suspend fun logUndo(undo: JsonObject, clientId: String): Outcome<Unit>
     suspend fun ideasMeta(): Outcome<IdeasMeta>

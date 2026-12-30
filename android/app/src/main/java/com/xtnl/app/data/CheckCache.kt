@@ -80,6 +80,8 @@ class CheckCache(context: Context, private val onWrite: () -> Unit = {}) {
                 is Landed.Log -> data
                 // Health phase 2: a check-in moves only the counts (never a value; the next /check brings them).
                 is Landed.Checkin -> data
+                // A rating: one card fewer due, until the next /check.
+                is Landed.Rating -> data.copy(review = data.review?.let { r -> r.copy(due = (r.due - 1).coerceAtLeast(0)) })
                 // A set: the lift after it, as the answer reads it (null: closed, or not read: the next /check says).
                 is Landed.Lift -> landed.result.lift?.let { l -> if (data.lift?.sessionId == l.sessionId) data.copy(lift = l) else data } ?: data
             }

@@ -46,8 +46,10 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
   - The app's offline queue (blueprint P8, decision D34) leans on these rules. A tick, a quick line or a work item's
     Done that gets no answer at all, and every tick on the cover-screen widget, waits on the phone and is sent again
     with the same clientId and the same body as its first try, so it lands once. Only `POST /tasks/complete`, `POST
-    /log`, `POST /work/done`, `POST /checkin` and `POST /lift/set` ever wait (the queue's kinds TICK, LOG, WORK_DONE,
-    CHECKIN and SET); a review answer never does. A check-in carries its own instant `at` and a set its own `doneAt`,
+    /log`, `POST /work/done`, `POST /checkin`, `POST /lift/set` and a card's own rating (`POST /review/answer` with
+    `self`) ever wait (the queue's kinds TICK, LOG, WORK_DONE, CHECKIN, SET and RATING); an `answer` the server checks
+    never does. A rating always goes through the queue, 4 seconds after it is given (its Undo), with its own `at`; a
+    server fault never drops one, and one card's ratings keep their order. A check-in carries its own instant `at` and a set its own `doneAt`,
     each fixed at the tap, so one sent late is booked when it was made (see `POST /checkin` and `POST /lift/set`). A
     tick carries its row's own life day as `day`
     (`"YYYY-MM-DD"`: the `day` of the `/check` the row was shown on, its `yesterday.day` for a Yesterday row, the
@@ -637,7 +639,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
   - CLOZE: an array of the blanks in order.
   - Like the runner, nothing empty: a blank string, or an empty item, is refused (400).
 - `combo` (0 when left out): the session's combo so far, which the app keeps exactly as the web runner does: 0 at the
-  start of a session, then `comboNext` from every answer.
+  start of a session, then `comboNext` from every `answer` (a `self` rating changes nothing).
 - `sessionMisses` (0 when left out): how many times this card was already missed earlier in this session.
 - Grading is entirely server side.
 
@@ -664,7 +666,9 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 - `retry` is the web runner's rule: true when this answer is a miss and this card's misses this session, this one
   included (`sessionMisses` + 1), are at most 3. Then the app asks the card again at the end of its session, at
   `levelTo`. So the app keeps, for one session: the queue, `combo`, and each card's miss count (sent as
-  `sessionMisses`).
+  `sessionMisses`). After a `self` rating the app has moved on before the reply, so it decides the return itself: the
+  card comes back in the run when at least 4 others are left, at the end by choice when fewer are, and tomorrow after 3
+  misses. A rating leaves `combo` as it was.
 - An `ideaId` that doesn't exist is `404 gone`.
 - `clientId`: send a new one for every answer, and the same one only when resending that answer (the same card and
   the same answer). It keys the answer's row on the server's ledger, so the answer lands once on any server instance,

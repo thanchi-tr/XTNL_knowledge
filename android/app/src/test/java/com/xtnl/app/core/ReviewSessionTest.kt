@@ -107,4 +107,53 @@ class ReviewSessionTest {
         assertEquals(listOf("a", "b", "c"), s.queue.map { it.ideaId })
         assertEquals(3, s.startCount)
     }
+
+    // ── Rated by the reader (tap to reveal) ─────────────────────────────────
+
+    @Test fun gotItLeavesAndItsPointsJoinWhenTheServerAnswers() {
+        var s = ReviewSession(cards("a", "b")).rate(got = true)
+        assertEquals(listOf("b"), s.queue.map { it.ideaId })
+        assertEquals(0.0, s.points, 1e-9)
+        assertEquals(1, s.firstTry)
+        s = s.paid("a", 4.2, 4)
+        assertEquals(4.2, s.points, 1e-9)
+        assertEquals("a rating builds no combo", 0, s.bestCombo)
+    }
+
+    @Test fun aMissComesBackBehindFourOthersAtItsNewLevel() {
+        var s = ReviewSession(cards("a", "b", "c", "d", "e"))
+        assertEquals(Comeback.AGAIN, s.comeback())
+        s = s.rate(got = false)
+        assertEquals(listOf("b", "c", "d", "e", "a"), s.queue.map { it.ideaId })
+        assertEquals(1, s.sessionMisses("a"))
+        assertEquals(2, s.paid("a", 0.0, 2).queue.last().level)
+    }
+
+    @Test fun aMissWithTooFewBehindWaitsForAnotherTryByChoice() {
+        var s = ReviewSession(cards("a", "b"))
+        assertEquals(Comeback.LATER, s.comeback())
+        s = s.rate(got = false).rate(got = true)
+        assertTrue(s.finished)
+        assertEquals(listOf("a"), s.waiting.map { it.ideaId })
+        s = s.again()
+        assertEquals("a", s.current?.ideaId)
+        assertTrue(s.isAgain("a"))
+        assertTrue(s.waiting.isEmpty())
+        assertEquals("got after a miss is not a first try", 1, s.rate(got = true).firstTry)
+        assertEquals(2, s.rate(got = true).cardsAnswered)
+    }
+
+    @Test fun afterThreeMissesACardIsLeftForTomorrow() {
+        var s = ReviewSession(cards("a"))
+        repeat(ReviewSession.MAX_RETURNS) { s = s.rate(got = false).again() }
+        assertEquals(Comeback.TOMORROW, s.comeback())
+        s = s.rate(got = false)
+        assertTrue(s.finished && s.waiting.isEmpty())
+    }
+
+    @Test fun aRatingLeavesTheComboAsItWas() {
+        val s = ReviewSession(cards("a", "b", "c")).answer(correct = true, retry = false, points = 1.0, comboNext = 3)
+        assertEquals(3, s.rate(false).combo)
+        assertEquals(3, s.rate(true).combo)
+    }
 }

@@ -12,6 +12,13 @@ data class Answered(
     val again: Boolean,
 )
 
+/** Where a card rated Not yet goes: again in this run, at its end by choice (too few cards left to space it), or tomorrow. */
+enum class Comeback(val line: String) {
+    AGAIN("It comes back in a few cards"),
+    LATER("You can try it again at the end"),
+    TOMORROW("It comes back tomorrow"),
+}
+
 /**
  * A review run, immutable: every answer returns the next session. What the
  * contract asks the app to keep for one session: the queue, the combo, and
@@ -38,6 +45,8 @@ data class ReviewSession(
     val points: Double = 0.0,
     /** The cards the session started with. */
     val startCount: Int = queue.size,
+    /** Rated Not yet with too few cards left to space them: another try once the run is over, by choice ([again]). */
+    val waiting: List<ReviewCard> = emptyList(),
 ) {
     val current: ReviewCard? get() = queue.firstOrNull()
     val finished: Boolean get() = queue.isEmpty()
@@ -75,6 +84,44 @@ data class ReviewSession(
         )
     }
 
+    /** Where the current card goes if it is rated Not yet now (the web's comebackOf). */
+    fun comeback(): Comeback {
+        val card = current ?: return Comeback.TOMORROW
+        return when {
+            sessionMisses(card.ideaId) >= MAX_RETURNS -> Comeback.TOMORROW
+            queue.size - 1 >= RETRY_GAP -> Comeback.AGAIN
+            else -> Comeback.LATER
+        }
+    }
+
+    /**
+     * The reader's own rating of the current card, after seeing its answer. The run moves on at once: the points and the
+     * level come with the server's answer ([paid]). It pays at combo x1.00 and leaves the combo as it was: only answers the
+     * server checks build or break one.
+     */
+    fun rate(got: Boolean): ReviewSession {
+        val card = current ?: return this
+        val id = card.ideaId
+        val rest = queue.drop(1)
+        val to = if (got) null else comeback()
+        return copy(
+            queue = if (to == Comeback.AGAIN) rest + card else rest,
+            waiting = if (to == Comeback.LATER) waiting + card else waiting,
+            answered = answered + Answered(id, got, 0.0, isAgain(id)),
+            misses = if (got) misses else misses + (id to sessionMisses(id) + 1),
+            returns = if (to == Comeback.AGAIN) returns + (id to (returns[id] ?: 0) + 1) else returns,
+        )
+    }
+
+    /** The server's answer to a rating: its points, and the card's level where it is still to come. */
+    fun paid(ideaId: String, points: Double, levelTo: Int?): ReviewSession {
+        fun at(c: ReviewCard) = if (levelTo != null && c.ideaId == ideaId) c.copy(level = levelTo) else c
+        return copy(points = this.points + points, queue = queue.map(::at), waiting = waiting.map(::at))
+    }
+
+    /** The cards left for another try, asked now. */
+    fun again(): ReviewSession = copy(queue = queue + waiting, waiting = emptyList())
+
     /** The cards answered at least once: each has left today's due cards, whatever the answer. */
     val cardsAnswered: Int get() = answered.map { it.ideaId }.distinct().size
 
@@ -91,5 +138,8 @@ data class ReviewSession(
     companion object {
         /** The web runner's SESSION_RETURNS_MAX: a card comes back after at most 3 misses a session. */
         const val MAX_RETURNS = 3
+
+        /** Other cards between a miss and its next try, so the answer just read isn't what is recalled (the web's RETRY_GAP). */
+        const val RETRY_GAP = 4
     }
 }

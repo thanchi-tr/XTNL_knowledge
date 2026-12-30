@@ -254,7 +254,7 @@ private fun tickId(templateId: String, clientId: String) = "tick:$templateId:$cl
  * clear) run here, in a scope that outlives the screen.
  */
 @Composable
-fun CheckEvents(vm: CheckViewModel, spots: CheckSpots) {
+fun CheckEvents(vm: CheckViewModel, spots: CheckSpots, quiet: (CheckViewModel.Event) -> Boolean = { false }) {
     // It collects for the whole run: the theme and the motion setting are read as they are now, not as they were.
     val c by rememberUpdatedState(X.c)
     val motion by rememberUpdatedState(LocalMotion.current)
@@ -266,6 +266,7 @@ fun CheckEvents(vm: CheckViewModel, spots: CheckSpots) {
     SideEffect { spots.scope = scope }
     LaunchedEffect(vm) {
         vm.events.collect { e ->
+            if (quiet(e)) return@collect
             when (e) {
                 is CheckViewModel.Event.TaskKept -> {
                     val run = spots.runs[e.templateId]
@@ -310,7 +311,7 @@ fun CheckEvents(vm: CheckViewModel, spots: CheckSpots) {
                 // Work never climbed the ladder, so its undo takes no rung back.
                 is CheckViewModel.Event.WorkDone -> snacks.show("Done · ${e.item.title}", "Undo", SnackTone.KEPT) { feel?.untick(ladder = false); vm.workReopen(e.item) }
                 is CheckViewModel.Event.WorkFailed -> {
-                    if (e.id != null) { feel?.failed("work:${e.id}"); spots.nod("w:${e.id}") } else feel?.error()
+                    if (!e.reopen) { feel?.failed("work:${e.id}"); spots.nod("w:${e.id}") } else feel?.error()
                     snacks.error(e.message, e.retry)
                 }
                 is CheckViewModel.Event.Note -> snacks.show(e.message)
@@ -1056,7 +1057,7 @@ private fun Header(data: CheckData, ui: CheckViewModel.Ui, vm: CheckViewModel, s
                 }
             }
             // P8: what waits on the phone to send ("2 waiting to send"); a tap sends it now (the job also does, online).
-            SendLine.waitingLine(ui.queue.items.size)?.let { line ->
+            SendLine.waitingLine(ui.queue.waiting)?.let { line ->
                 Spacer(Modifier.height(2.dp))
                 Row(
                     Modifier

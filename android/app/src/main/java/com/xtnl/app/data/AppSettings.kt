@@ -172,6 +172,11 @@ class AppSettings(context: Context) {
     fun setAuditLive(on: Boolean) { prefs.edit().putBoolean(K_AUDIT_LIVE, on).apply(); _state.update { it.copy(auditLive = on) } }
     fun setNotifyAsked() { prefs.edit().putBoolean(K_NOTIFY_ASKED, true).apply(); _state.update { it.copy(notifyAsked = true) } }
 
+    /** What the opening screen put off or skipped, for the life day it names (core/NowLine.Put); "" with nothing. */
+    var nowPut: String
+        get() = prefs.getString(K_NOW_PUT, null).orEmpty()
+        set(v) = prefs.edit().putString(K_NOW_PUT, v).apply()
+
     /** The token for the address in use, or null. It may wait on the Keystore: call it off the main thread. */
     fun token(): String? {
         val origin = _state.value.server
@@ -222,6 +227,7 @@ class AppSettings(context: Context) {
         /** Where the one token lived before each address had its own. */
         const val K_TOKEN_OLD = "token.sealed"
         const val K_THEME = "theme"
+        const val K_NOW_PUT = "now.put"
         const val K_MOTION = "motion"
         const val K_SOUND = "sound"
         const val K_HAPTICS = "haptics"

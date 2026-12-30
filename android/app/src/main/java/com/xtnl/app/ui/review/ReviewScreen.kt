@@ -124,6 +124,11 @@ import com.xtnl.app.ui.Nav
 import com.xtnl.app.ui.Tab
 import com.xtnl.app.ui.TwoPane
 import com.xtnl.app.ui.components.ButtonKind
+import com.xtnl.app.ui.components.Calm
+import com.xtnl.app.ui.components.CalmButton
+import com.xtnl.app.ui.components.CalmText
+import com.xtnl.app.ui.components.rememberArmed
+import com.xtnl.app.ui.now.CardRating
 import com.xtnl.app.ui.components.CardShape
 import com.xtnl.app.ui.components.CheckCircle
 import com.xtnl.app.ui.components.ComboX
@@ -395,8 +400,8 @@ fun ReviewScreen(vm: ReviewViewModel, nav: Nav, summary: ReviewSummary?, spots: 
             Spacer(Modifier.height(16.dp))
             XButton("Retry", start, icon = Glyphs.Refresh)
         }
-        ReviewViewModel.Phase.SUMMARY -> Summary(ui, top, spots, onMore = start, onDone = { vm.reset(); onBackToCheck() })
-        else -> Runner(ui, vm, top, spots, twoPane = wl.mode.twoPane, tabletop = wl.mode.panes == Panes.TOP_BOTTOM)
+        ReviewViewModel.Phase.SUMMARY -> Summary(ui, top, spots, onMore = start, onAgain = vm::again, onUndo = { vm.undoRating() }, onDone = { vm.reset(); onBackToCheck() })
+        else -> Runner(ui, vm, top, spots, twoPane = wl.mode.twoPane, tabletop = wl.mode.panes == Panes.TOP_BOTTOM, onWeb = { path -> nav.webPath = path; nav.more = MoreRoute.WEB; nav.go(Tab.MORE) })
     }
 }
 
@@ -438,7 +443,7 @@ private fun StartPanel(due: Int?, top: Dp, fatigued: Fatigue?, onStart: () -> Un
             Icon(Glyphs.Review, null, tint = c.pts, modifier = Modifier.size(44.dp))
             Spacer(Modifier.height(12.dp))
             Text(if (due != null && due > 0) "$due due" else "Ready when you are", style = MaterialTheme.typography.headlineSmall, color = c.ink0)
-            Text("Answers are graded on the server, the same as the web.", style = MaterialTheme.typography.bodyMedium, color = c.ink2, textAlign = TextAlign.Center)
+            Text("Look at the answer, then say if you had it.", style = MaterialTheme.typography.bodyMedium, color = c.ink2, textAlign = TextAlign.Center)
             // P30: /check's review.fatigued (the phone's clock stands in for the server's here: /check's `now` is not passed in).
             FatigueNote(fatigued, null, Modifier.padding(top = 16.dp), center = true)
         }
@@ -467,7 +472,7 @@ private data class Showing(
 private data class Shown(val card: ReviewCard, val result: AnswerResult, val key: String)
 
 @Composable
-private fun Runner(ui: ReviewViewModel.Ui, vm: ReviewViewModel, top: Dp, spots: ReviewSpots, twoPane: Boolean, tabletop: Boolean) {
+private fun Runner(ui: ReviewViewModel.Ui, vm: ReviewViewModel, top: Dp, spots: ReviewSpots, twoPane: Boolean, tabletop: Boolean, onWeb: (String) -> Unit) {
     val c = X.c
     val motion = LocalMotion.current
     val density = LocalDensity.current
@@ -524,7 +529,13 @@ private fun Runner(ui: ReviewViewModel.Ui, vm: ReviewViewModel, top: Dp, spots: 
     val input: @Composable () -> Unit = {
         // On the main display a text card's field stays (read only) under its feedback, so the keyboard never drops between cards.
         val keep = main && feedback && CardKind.of(shown.type).let { it == CardKind.SHORT || it == CardKind.NUMERIC || it == CardKind.FORMULA }
-        if (!feedback || keep) {
+        if (vm.reveals(shown) && !feedback) {
+            // Rated by the reader: nothing to type, unless they want to before they look.
+            Column(Modifier.graphicsLayer { alpha = inputAlpha() }) {
+                ui.note?.let { Text(it, color = c.ink2, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)) }
+                ui.typed?.takeIf { ui.phase == ReviewViewModel.Phase.ANSWERING }?.let { TypedAnswer(it, vm::type, onDone = vm::show) }
+            }
+        } else if (!feedback || keep) {
             Column(Modifier.graphicsLayer { alpha = inputAlpha() }) {
                 if (!feedback) ui.note?.let { Text(it, color = c.ink2, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)) }
                 AnswerInput(
@@ -535,7 +546,10 @@ private fun Runner(ui: ReviewViewModel.Ui, vm: ReviewViewModel, top: Dp, spots: 
         }
     }
     val fb = result?.let { r -> Shown(shown, r, if (r.correct) "c${ui.correctKey}" else "m${ui.missKey}") }
+    val revealed = ui.phase == ReviewViewModel.Phase.REVEALED
     val feedbackPanel: @Composable () -> Unit = {
+        // The reveal: the answer's own side, under the card or beside it.
+        shown.back?.takeIf { revealed }?.let { CardAnswer(it, ui.typed) }
         // The feedback fades out (90 ms) with the card it answers, instead of leaving the old prompt alone on an empty
         // screen; it comes in by its own moment.
         AnimatedContent(
@@ -548,7 +562,7 @@ private fun Runner(ui: ReviewViewModel.Ui, vm: ReviewViewModel, top: Dp, spots: 
         }
     }
     val action: @Composable (Modifier) -> Unit = { m ->
-        BottomAction(ui, vm, m)
+        BottomAction(ui, vm, cardKey = showing.key, onWeb = onWeb, m)
     }
 
     if (!twoPane) {
@@ -606,7 +620,7 @@ private fun Runner(ui: ReviewViewModel.Ui, vm: ReviewViewModel, top: Dp, spots: 
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 6.dp, end = 20.dp, top = top + 16.dp, bottom = 16.dp)) {
                     // As in one column: the feedback fades out in place, the waiting note comes up with the next input.
                     Box {
-                        if (!feedback) Box(Modifier.graphicsLayer { alpha = inputAlpha() }) { WaitingSide(ui) }
+                        if (!feedback && !revealed) Box(Modifier.graphicsLayer { alpha = inputAlpha() }) { WaitingSide(ui) }
                         feedbackPanel()
                     }
                     Spacer(Modifier.height(16.dp))
@@ -790,14 +804,12 @@ private fun PromptCard(sh: Showing, ui: ReviewViewModel.Ui, spots: ReviewSpots, 
             .onGloballyPositioned { if (current) spots.card = it }
             .graphicsLayer {
                 if (first) translationY = enter.value * 16.dp.toPx() else translationX = enter.value * enterPxF
-                // The shadow lives in the layer: no recomposition as it grows.
-                shadowElevation = shadow.value * 6.dp.toPx()
+                shadowElevation = 0f
                 shape = CardShape
                 clip = false
             }
             .clip(CardShape)
             .background(c.card)
-            .border(1.dp, c.line2, CardShape)
             .drawWithCache {
                 val outline = CardShape.createOutline(size, layoutDirection, this)
                 val path = Path().apply { addOutline(outline) }
@@ -808,7 +820,7 @@ private fun PromptCard(sh: Showing, ui: ReviewViewModel.Ui, spots: ReviewSpots, 
                     if (rimHeld.value > 0f) drawPath(path, held, alpha = rimHeld.value, style = stroke)
                 }
             }
-            .padding(18.dp)
+            .padding(22.dp)
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -838,11 +850,15 @@ private fun PromptCard(sh: Showing, ui: ReviewViewModel.Ui, spots: ReviewSpots, 
                 }
             }
             Spacer(Modifier.height(14.dp))
+            if (card.back != null && CardKind.of(card.type) != CardKind.MCQ) {
+                CardQuestion(card)
+                return@Column
+            }
             if (CardKind.of(card.type) == CardKind.CLOZE) {
-                ClozePrompt(card.prompt, sh.blanks)
+                ClozePrompt(card.prompt, sh.blanks, Calm.title(card.prompt.length))
             } else {
                 // Math only where the server says so (FORMULA prompts, \( … \) and \[ … \]); any other prompt is plain text.
-                MathText(card.prompt, hasMath = card.promptHasMath, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default))
+                MathText(card.prompt, hasMath = card.promptHasMath, style = Calm.title(card.prompt.length))
             }
             card.unit?.takeIf { CardKind.of(card.type) == CardKind.NUMERIC }?.let {
                 Spacer(Modifier.height(6.dp))
@@ -852,7 +868,7 @@ private fun PromptCard(sh: Showing, ui: ReviewViewModel.Ui, spots: ReviewSpots, 
     }
 }
 
-private fun kindWord(card: ReviewCard) = when (CardKind.of(card.type)) {
+internal fun kindWord(card: ReviewCard) = when (CardKind.of(card.type)) {
     CardKind.SHORT -> "Short answer"
     CardKind.NUMERIC -> "A number"
     CardKind.FORMULA -> "A formula"
@@ -868,7 +884,7 @@ private fun kindWord(card: ReviewCard) = when (CardKind.of(card.type)) {
  * then what was typed, so the sentence reads back as you go.
  */
 @Composable
-private fun ClozePrompt(prompt: String, blanks: List<String>) {
+internal fun ClozePrompt(prompt: String, blanks: List<String>, style: androidx.compose.ui.text.TextStyle) {
     val c = X.c
     val text = remember(prompt, blanks, c) {
         androidx.compose.ui.text.buildAnnotatedString {
@@ -892,7 +908,7 @@ private fun ClozePrompt(prompt: String, blanks: List<String>) {
             append(prompt.substring(last))
         }
     }
-    Text(text, style = MaterialTheme.typography.titleLarge, color = c.ink0)
+    Text(text, style = style, color = c.ink0)
 }
 
 // ── Inputs per type ─────────────────────────────────────────────────────────
@@ -999,26 +1015,21 @@ private fun OptionButton(text: String, selected: Boolean, enabled: Boolean, modi
     val c = X.c
     val motion = LocalMotion.current
     val sel by animateFloatAsState(if (selected) 1f else 0f, motion.spr(Spr.fx), label = "opt")
-    val raised = c.raised
-    val chosen = c.wash(c.ink0, 0.16f).compositeOver(c.raised)
+    val rest = c.tonal
+    val chosen = c.tonalHi
     Box(
         modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .clip(CtlShape)
-            .drawBehind { drawRect(androidx.compose.ui.graphics.lerp(raised, chosen, sel)) }
-            .border(if (selected) 1.5.dp else 1.dp, if (selected) c.ink1 else c.line2, CtlShape)
+            .drawBehind { drawRect(androidx.compose.ui.graphics.lerp(rest, chosen, sel)) }
+            .then(if (selected) Modifier.border(1.5.dp, c.ink1, CtlShape) else Modifier)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(text, style = MaterialTheme.typography.titleMedium, color = c.ink0)
     }
-}
-
-private fun Color.compositeOver(bg: Color): Color {
-    val a = alpha
-    return Color(red * a + bg.red * (1 - a), green * a + bg.green * (1 - a), blue * a + bg.blue * (1 - a), 1f)
 }
 
 /**
@@ -1389,13 +1400,16 @@ private fun CountStat(label: String, value: Double, key: Int, atMs: Int, play: B
 }
 
 @Composable
-private fun BottomAction(ui: ReviewViewModel.Ui, vm: ReviewViewModel, modifier: Modifier = Modifier) {
+private fun BottomAction(ui: ReviewViewModel.Ui, vm: ReviewViewModel, cardKey: String, onWeb: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = X.c
     val card = ui.card
+    val settled = rememberArmed(cardKey, Calm.SETTLE_MS)
+    val seen = rememberArmed(ui.phase == ReviewViewModel.Phase.REVEALED, Calm.ARM_MS)
+    // Where the card just rated went, for as long as it can be taken back.
+    var said by remember { mutableStateOf("") }
     Box(
         modifier
             .fillMaxWidth()
-            .background(c.bar)
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
@@ -1405,7 +1419,22 @@ private fun BottomAction(ui: ReviewViewModel.Ui, vm: ReviewViewModel, modifier: 
                 XButton(if (last) "See the summary" else "Next card", vm::next, Modifier.fillMaxWidth(), icon = if (last) Glyphs.Tick else Glyphs.Chevron)
             }
             else -> {
-                if (card != null && CardKind.of(card.type) == CardKind.MCQ) {
+                if (card != null && vm.reveals(card)) {
+                    val revealed = ui.phase == ReviewViewModel.Phase.REVEALED
+                    Column {
+                        if (ui.held != null && !revealed) Text(
+                            if (ui.held.got) "Got it" else said, Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                            style = Calm.note, color = c.ink1, textAlign = TextAlign.Center,
+                        )
+                        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.Center) {
+                            if (ui.held != null) CalmText("Undo", { vm.undoRating() })
+                            if (revealed) CalmText("Fix this card", { onWeb("/library/${card.ideaId}") })
+                            else if (ui.typed == null) CalmText("Type my answer", { vm.type("") })
+                        }
+                        if (revealed) CardRating(vm, seen) { _, line -> said = line }
+                        else CalmButton("Show the answer", { settled(vm::show) }, Modifier.fillMaxWidth(), primary = true)
+                    }
+                } else if (card != null && CardKind.of(card.type) == CardKind.MCQ) {
                     Text("Tap an option to answer", style = MaterialTheme.typography.labelLarge, color = c.ink2, modifier = Modifier.align(Alignment.Center).padding(vertical = 16.dp))
                 } else {
                     XButton(
@@ -1428,7 +1457,7 @@ private fun BottomAction(ui: ReviewViewModel.Ui, vm: ReviewViewModel, modifier: 
  * fold), it is shown at rest.
  */
 @Composable
-private fun Summary(ui: ReviewViewModel.Ui, top: Dp, spots: ReviewSpots, onMore: () -> Unit, onDone: () -> Unit) {
+private fun Summary(ui: ReviewViewModel.Ui, top: Dp, spots: ReviewSpots, onMore: () -> Unit, onAgain: () -> Unit, onUndo: () -> Unit, onDone: () -> Unit) {
     val c = X.c
     val motion = LocalMotion.current
     val fx = LocalFx.current
@@ -1540,7 +1569,9 @@ private fun Summary(ui: ReviewViewModel.Ui, top: Dp, spots: ReviewSpots, onMore:
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth()) {
                         CountStat("Review pts", s.points, ui.summaryKey, if (calm) 0 else 460, play, Modifier.weight(1f)) { "+" + Fmt.figure(it) }
-                        CountStat("Best combo", s.bestCombo.toDouble(), ui.summaryKey, if (calm) 0 else 540, play, Modifier.weight(1f)) { "×${it.toInt()}" }
+                        // Rated cards build no combo: a run of them has none to show.
+                        if (s.bestCombo > 0) CountStat("Best combo", s.bestCombo.toDouble(), ui.summaryKey, if (calm) 0 else 540, play, Modifier.weight(1f)) { "×${it.toInt()}" }
+                        else CountStat("First try", s.firstTry.toDouble(), ui.summaryKey, if (calm) 0 else 540, play, Modifier.weight(1f)) { "${it.toInt()}" }
                     }
                     val lines = buildList {
                         ui.quest?.let { add("Today's quest ${it.done}" + (it.target?.let { t -> " / $t" } ?: "")) }
@@ -1572,11 +1603,16 @@ private fun Summary(ui: ReviewViewModel.Ui, top: Dp, spots: ReviewSpots, onMore:
         }
         Spacer(Modifier.height(20.dp))
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().graphicsLayer { alpha = buttons.value }) {
+            if (ui.held != null) CalmText("Undo the last one", onUndo, Modifier.align(Alignment.CenterHorizontally))
+            if (s.waiting.isNotEmpty()) {
+                XButton("Try ${Fmt.plural(s.waiting.size, "card")} again", onAgain, Modifier.fillMaxWidth(), icon = Glyphs.Refresh)
+                Spacer(Modifier.height(10.dp))
+            }
             if (ui.moreDue) {
                 XButton("Review more", onMore, Modifier.fillMaxWidth(), icon = Glyphs.Review)
                 Spacer(Modifier.height(10.dp))
             }
-            XButton("Back to Check", onDone, Modifier.fillMaxWidth(), kind = if (ui.moreDue) ButtonKind.QUIET else ButtonKind.PRIMARY, icon = Glyphs.Check)
+            XButton("Back to Check", onDone, Modifier.fillMaxWidth(), kind = if (ui.moreDue || s.waiting.isNotEmpty()) ButtonKind.QUIET else ButtonKind.PRIMARY, icon = Glyphs.Check)
         }
     }
 }

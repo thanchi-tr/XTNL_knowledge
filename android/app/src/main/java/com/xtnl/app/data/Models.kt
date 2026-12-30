@@ -74,6 +74,8 @@ data class CheckData(
      * between phones carries none. Null from an older server: no Check in row, no widget button.
      */
     val checkin: CheckinState? = null,
+    /** The opening screen's weigh-in: whether it is asked for today, by the web's own rule. Null when it couldn't be read, and from an older server. */
+    val weigh: WeighState? = null,
     /** The open lift and the set to do next (health phase 2; D12): present only while a lift is open; null otherwise and from an older server. */
     val lift: OpenLift? = null,
 )
@@ -869,7 +871,17 @@ data class ReviewCard(
     val level: Int? = null,
     val field: String? = null,
     val domain: String? = null,
+    /** The answer, shown on a tap for the reader to rate themself; null for a multiple choice, which the server checks. */
+    val back: CardBack? = null,
 )
+
+/** A card's answer side: its [lines] ([list]: "none", "bullets" or "numbered"), why, and what was noted on it since. */
+@Serializable
+data class CardBack(val lines: List<String> = emptyList(), val list: String = "none", val hasMath: Boolean = false, val why: String? = null, val notes: List<String> = emptyList())
+
+/** /check's `weigh`: [ask] today's weigh-in is wanted, [done] one was logged; [lastKg] and [startKg] in kilograms, shown in [unit]. */
+@Serializable
+data class WeighState(val ask: Boolean = false, val done: Boolean = false, val unit: String = "kg", val lastKg: Double? = null, val startKg: Double? = null)
 
 /** The meaning check's call on a short answer whose wording missed. */
 @Serializable

@@ -6,7 +6,16 @@ Galaxy Z Fold 8: the front display (about 475 × 751 dp) and the main display
 It does three things fast, one-handed on the front display and in two panes on
 the main one:
 
-- **Check** (home): today's board with big ticks, the daily quests (the musts,
+- **Now** (home): one thing at a time on the bare page, in the web's order: a
+  work job whose time has come, the check-in, the weigh-in, the cards, what is
+  late, then the rest. A bar with a piece per thing, the thing in big words, and
+  its two buttons where the thumb is (Later and Done). Under them **Undo** (only
+  ever the last thing done here), **+** (the quick line) and **See all** (Check).
+  What is up stays up whatever lands around it; Later keeps a thing for the end
+  of the day, or for its own time if that is still to come. On the main display
+  the day's list stands beside it. It has no bar or rail, and Back from any
+  other screen returns to it.
+- **Check**: today's board with big ticks, the daily quests (the musts,
   "Daily quests 3 of 4" with a 1/0 strip), the review card with its "Fading"
   line (the ideas past their grace, which opens Review), the Week card (the
   weekly audit, once it is switched on: "86% · 26 of 30 kept", provisional,
@@ -49,8 +58,10 @@ the main one:
   are due, with call and text buttons.
 - **Log**: a quick line (Task · Weigh-in · Idea) with a live reading of the
   line, and the full **New idea** form in all seven formats.
-- **Review**: a session runner for every card type, with feedback after each
-  answer and a summary at the end. Once the server's review fatigue is
+- **Review**: tap to reveal, then **Not yet** or **Got it**, with an Undo for 4
+  seconds; a multiple choice is still checked by the server. A missed card comes
+  back in the run when at least four others are left, or at the end if you want
+  it. A summary at the end. Once the server's review fatigue is
   switched on, a long day of answers says so: "Fatigued until 4:00 pm" under
   the runner's bar (from `/review/queue`) and on the Start panel with its note
   ("A lower combo ceiling for now. Answers still pay, and it lifts by itself.",
@@ -80,7 +91,7 @@ panes on the main one, also at `xtnl://app/mall`). Then Settings and
 WebView, for everything else.
 
 The app talks to the server's mobile API, `<server>/api/mobile/v1` (see
-`docs/mobile-api.md`). Package `com.xtnl.app`, version 2.21 (versionCode 33), so
+`docs/mobile-api.md`). Package `com.xtnl.app`, version 3.0 (versionCode 34), so
 it installs over the v1 WebView shell in place.
 
 On **Check**, a long press on any open task opens its **minutes sheet** (blueprint
@@ -227,9 +238,11 @@ Blueprint P8 (decision D34) takes a tick off the app's own screens:
   send", and Check's header, the Log field and the widget say "2 waiting to
   send". It is sent by a pass: at once when it can, when the app opens or reads
   `/check` again, on a pull to refresh or a tap on the waiting line, and by a
-  WorkManager job once the phone is online (30 s, then doubling). Only those
-  three writes ever wait; review answers, make-ups, Mall purchases and undos
-  never do (they show their error with Retry, as before). Demo data never waits.
+  WorkManager job once the phone is online (30 s, then doubling). Check-ins,
+  sets of the open lift and card ratings wait the same way, each with the moment
+  it was made (a rating is never dropped over a server fault). Answers the
+  server checks (a multiple choice), make-ups, Mall purchases and undos never
+  wait: they show their error. Demo data never waits.
   - **Each item keeps its own life day**, fixed at the tap (never "today"). A
     tick's is the day of the board its row was shown on (a Yesterday row's, its
     lane's), as the web board sends its row's day; a line's and a Done's are the
@@ -385,8 +398,9 @@ is set in `gradle.properties` and is `https://xtnl-knowledge-xpis.vercel.app`.
   the knee with its note);
 - the widget, the tile and the offline queue (P8: SendQueueTest, a tick queued
   offline at 03:30 and sent at 04:30 booking on its own day, the demo booking a
-  day key as the server does, a replay with the same clientId writing once, review
-  answers never queued, a line from an earlier day kept back and sent for today
+  day key as the server does, a replay with the same clientId writing once, card
+  ratings held for their Undo and never dropped, answers the server checks never
+  queued, a line from an earlier day kept back and sent for today
   once, a tick too old set aside unsent, the server's no set aside and its token
   holding everything, a server fault tried 8 times, a Done sent whatever the day,
   another address's items waiting, Undo taking a waiting tick off the phone but
@@ -418,7 +432,7 @@ display upright and sideways, tabletop), walks the three flows, and records
 the animations frame by frame:
 
 ```powershell
-.\gradlew.bat testDebugUnitTest "-Pxtnl.shots=true" --tests com.xtnl.app.ui.ScreensTest
+.\gradlew.bat testDebugUnitTest "-Pxtnl.shots=true" --tests "com.xtnl.app.ui.Screens*"
 ```
 
 The PNGs are written to `app/build/screens/`. The moments (a tick, board
@@ -536,9 +550,10 @@ Go to **More › Settings › Data › Demo data**, or tap **Try demo data** on 
   typed and a review session all survive, and the layout animates to its new
   shape.
 - **Layouts**:
-  - Front display: a bottom bar (Check · Log · Review · More) with the main
+  - Front display, on every screen but Now: a bottom bar (Now · Check · Log ·
+    Review · More) with the main
     actions at the bottom, and 56 dp targets.
-  - Main display: a navigation rail and two panes.
+  - Main display: a navigation rail (not on Now) and two panes.
   - Half-open like a book: the two panes split at the hinge.
   - Half-open like a laptop (tabletop): content on the top half and controls
     on the bottom half.

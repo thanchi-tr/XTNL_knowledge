@@ -16,8 +16,8 @@ android {
         applicationId "com.xtnl.app"
         minSdk 26
         targetSdk 35
-        versionCode 33
-        versionName "2.21"
+        versionCode 34
+        versionName "3.0"
         buildConfigField "String", "DEFAULT_SERVER", "\"${defaultServer}\""
     }
 
@@ -50,6 +50,8 @@ android {
             systemProperty "xtnl.shots", (project.findProperty("xtnl.shots") ?: "false").toString()
             systemProperty "xtnl.shots.dir", file("build/screens").absolutePath
             maxHeapSize = "2g"
+            // The renders are four classes: they run side by side (the rest of the suite is quick in one).
+            if (project.findProperty("xtnl.shots") == "true") maxParallelForks = 4
         }
     }
 

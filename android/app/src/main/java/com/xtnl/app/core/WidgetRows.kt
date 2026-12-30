@@ -90,7 +90,7 @@ object WidgetRows {
      * clock as best known): a row whose tick waits shows so. [demo]: the rows are demo data's.
      */
     fun of(data: CheckData?, queue: QueueState, now: Instant, demo: Boolean = false, offline: Boolean = false): View {
-        val waitingLine = SendLine.waitingLine(queue.items.size)?.let { if (queue.held != null) "$it · ${SendLine.HELD}" else it }
+        val waitingLine = SendLine.waitingLine(queue.waiting)?.let { if (queue.held != null) "$it · ${SendLine.HELD}" else it }
         val notSent = queue.notSent.size.takeIf { it > 0 }?.let { "$it not sent" }
         val note = listOfNotNull(notSent, waitingLine).joinToString(" · ").ifEmpty { null }
         if (data == null) return View("Today", "", emptyList(), note, NO_BOARD)

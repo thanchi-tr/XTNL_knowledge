@@ -69,6 +69,12 @@ data class QueuedWrite(
     val durationSec: Int? = null,
     val distanceM: Double? = null,
     val amrap: Boolean = false,
+    // A card's own rating (POST /review/answer): the card, Got it or Not yet, and its misses before it this session.
+    val ideaId: String? = null,
+    val got: Boolean? = null,
+    val misses: Int = 0,
+    /** Kept back until then (wall clock), so its Undo has its seconds: written down at the tap, a pass goes past it. */
+    val holdUntilMs: Long = 0L,
     /** Server faults so far (a 5xx); set aside at SendLine.SERVER_TRIES. No answer at all is never counted. */
     val tries: Int = 0,
 ) {
@@ -103,6 +109,10 @@ data class QueuedWrite(
                 reps = body.reps, durationSec = body.durationSec, distanceM = body.distanceM, amrap = body.amrap,
             )
 
+        /** A card's own rating, always sent from here: in the order given, and it waits when there is no answer. */
+        fun rating(clientId: String, source: String, at: String, card: String, ideaId: String, got: Boolean, misses: Int, holdMs: Long = 0L, atMs: Long = System.currentTimeMillis()) =
+            QueuedWrite(clientId, SendLine.Kind.RATING, source, dayOf(at, atMs), atMs, card.take(80), at = at, ideaId = ideaId, got = got, misses = misses, holdUntilMs = if (holdMs > 0) atMs + holdMs else 0L)
+
         private fun dayOf(at: String, fallbackMs: Long): String =
             SendLine.dayKey(TimeLabels.parseInstant(at) ?: java.time.Instant.ofEpochMilli(fallbackMs))
     }
@@ -133,6 +143,9 @@ data class QueueState(
 ) {
     /** Only [source]'s: what another server's items wait for is that server. */
     fun of(source: String): QueueState = copy(items = items.filter { it.source == source }, notSent = notSent.filter { it.item.source == source })
+
+    /** How many wait to send. A rating inside its Undo seconds is not waiting on anything yet. */
+    val waiting: Int get() = items.count { it.holdUntilMs == 0L }
 
     /** A tick waiting for a row (today's lane, or the Yesterday lane's with [yesterday]). */
     fun tickFor(templateId: String, yesterday: Boolean): QueuedWrite? =
@@ -177,11 +190,12 @@ sealed interface Landed {
     /** Health phase 2: a check-in (its answer's line is the time alone) and a set of the open lift. */
     data class Checkin(override val item: QueuedWrite, val result: CheckinResult) : Landed
     data class Lift(override val item: QueuedWrite, val result: LiftSetResult) : Landed
+    data class Rating(override val item: QueuedWrite, val result: AnswerResult) : Landed
 }
 
 /**
  * The offline queue (blueprint 5.1b, P8; decision D34). A write that gets no answer at all (Check's tick, Log's line, a
- * work item's Done, a check-in, a set of the open lift) and every widget tick waits here, on disk, keyed by its
+ * work item's Done, a check-in, a set of the open lift), every card's own rating and every widget tick waits here, on disk, keyed by its
  * clientId, until a pass sends it: the job (data/SendWorker, online only, with backoff), the app opening or reading
  * /check again, or the widget's tick itself.
  * One pass at a time, oldest first, only the source in use ([source]); demo data never waits (it answers on the phone).
@@ -273,6 +287,14 @@ class SendQueue(
         return gone
     }
 
+    /** A held item's Undo time is over (or something was done after it): the next pass takes it. */
+    fun release(clientId: String) {
+        update { s -> s.copy(items = s.items.map { if (it.clientId == clientId && it.holdUntilMs > 0L) it.copy(holdUntilMs = 0L) else it }) }
+    }
+
+    /** Still inside its Undo time. A hold further off than any Undo is a clock that was moved: not one. */
+    private fun holding(item: QueuedWrite): Boolean = item.holdUntilMs - clock() in 1..HOLD_MAX_MS
+
     /** A not-sent note read (or a kept-back line discarded): it goes. */
     fun dismiss(clientId: String) {
         update { s -> s.copy(notSent = s.notSent.filter { it.item.clientId != clientId }) }
@@ -332,12 +354,17 @@ class SendQueue(
             }
         }
         val tried = HashSet<String>()
+        // Cards whose rating the server can't take yet: a later rating of the same card waits behind it.
+        val stuck = HashSet<String>()
+        var held = false
         while (true) {
             // Settings moved to another source meanwhile: the rest wait for theirs.
             if (source() != src) return@withLock Pass.DONE
             val item = _state.value.items.firstOrNull { it.source == src && it.clientId !in tried } ?: break
             tried += item.clientId
             if (linesWait && item.kind == SendLine.Kind.LOG) continue
+            if (holding(item)) { held = true; continue }
+            if (item.kind == SendLine.Kind.RATING && item.ideaId.orEmpty() in stuck) continue
             when (val p = SendLine.plan(item.kind, item.day, item.label, serverDay)) {
                 is SendLine.Plan.KeepBack -> { putAside(item, p.line, keptBack = true); continue }
                 is SendLine.Plan.SetAside -> { putAside(item, p.line); continue }
@@ -354,7 +381,11 @@ class SendQueue(
                     update { s -> s.copy(items = s.items.filter { it.clientId != item.clientId }, held = null) }
                     _landed.tryEmit(r.value)
                 }
-                is Outcome.Err -> when (SendLine.after(r, item.tries)) {
+                is Outcome.Err -> if (SendLine.settled(item.kind, r)) {
+                    update { s -> s.copy(items = s.items.filter { it.clientId != item.clientId }, held = null) }
+                } else if (SendLine.stepsPast(item.kind, r, item.tries)) {
+                    stuck += item.ideaId.orEmpty()
+                } else when (SendLine.after(r, item.tries)) {
                     SendLine.After.RETRY -> {
                         if (!r.offline) update { s -> s.copy(items = s.items.map { if (it.clientId == item.clientId) it.copy(tries = it.tries + 1) else it }) }
                         return@withLock Pass.RETRY
@@ -368,6 +399,7 @@ class SendQueue(
             }
         }
         update { it.copy(held = null) }
+        if (held || stuck.isNotEmpty()) return@withLock Pass.RETRY
         if (linesWait) Pass.RETRY else Pass.DONE
     }
 
@@ -380,6 +412,7 @@ class SendQueue(
         SendLine.Kind.WORK_DONE -> api.workDone(item.workId.orEmpty(), item.clientId).map { Landed.Work(item, it) }
         SendLine.Kind.CHECKIN -> api.checkin(item.checkinBody(), item.clientId).map { Landed.Checkin(item, it) }
         SendLine.Kind.SET -> api.liftSet(item.setBody(), item.clientId).map { Landed.Lift(item, it) }
+        SendLine.Kind.RATING -> api.rate(item.ideaId.orEmpty(), item.got == true, item.at.orEmpty(), item.misses, item.clientId).map { Landed.Rating(item, it) }
     }
 
     private fun putAside(item: QueuedWrite, line: String, keptBack: Boolean = false) {
@@ -395,5 +428,6 @@ class SendQueue(
 
     companion object {
         const val DEMO = "demo"
+        private const val HOLD_MAX_MS = 60_000L
     }
 }

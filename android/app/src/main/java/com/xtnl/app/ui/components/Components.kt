@@ -67,9 +67,9 @@ import com.xtnl.app.ui.motion.Spr
 import com.xtnl.app.ui.motion.spr
 import com.xtnl.app.ui.theme.X
 
-val CardShape = RoundedCornerShape(16.dp)
-val CtlShape = RoundedCornerShape(12.dp)
-val ChipShape = RoundedCornerShape(8.dp)
+val CardShape = RoundedCornerShape(24.dp)
+val CtlShape = RoundedCornerShape(22.dp)
+val ChipShape = RoundedCornerShape(14.dp)
 val PillShape = RoundedCornerShape(999.dp)
 
 /** A press that gives: a 3% sink on Full, at most 2% on Calm (none in Still), on the press spring. */
@@ -82,7 +82,7 @@ fun rememberPressScale(source: MutableInteractionSource, amount: Float = 0.97f):
     return s
 }
 
-/** A surface card: the web's --card on --page, a hairline rim. */
+/** A surface card: the web's --card on --page, standing on its fill. */
 @Composable
 fun XCard(
     modifier: Modifier = Modifier,
@@ -146,7 +146,7 @@ fun XButton(
     }
     val (bg, fg, rim) = when (kind) {
         ButtonKind.PRIMARY -> Triple(c.ink0, c.page, Color.Transparent)
-        ButtonKind.QUIET -> Triple(c.raised, c.ink0, c.line2)
+        ButtonKind.QUIET -> Triple(c.tonal, c.ink0, Color.Transparent)
         ButtonKind.KEPT -> Triple(c.kept, c.onKept, Color.Transparent)
         ButtonKind.WORK -> Triple(c.work, c.onWork, Color.Transparent)
     }
@@ -253,10 +253,10 @@ fun XChip(
             .height(height)
             .clip(PillShape)
             .drawBehind {
-                drawRect(c.raised)
+                drawRect(c.tonal)
                 if (sel > 0f) drawRect(accent.copy(alpha = 0.16f * sel))
             }
-            .border(BorderStroke(1.dp, if (selected) accent.copy(alpha = 0.9f) else c.line2), PillShape)
+            .border(BorderStroke(1.dp, if (selected) accent.copy(alpha = 0.9f) else Color.Transparent), PillShape)
             .then(
                 if (toggle) Modifier.toggleable(selected, source, androidx.compose.material3.ripple(), role = Role.Checkbox) { feel?.select(); onClick() }
                 else Modifier.selectable(selected, source, androidx.compose.material3.ripple(), role = Role.RadioButton) {
@@ -279,10 +279,10 @@ fun XChip(
     }
 }
 
-/** A small label in caps above a group. */
+/** A small quiet label above a group. */
 @Composable
 fun Eyebrow(text: String, modifier: Modifier = Modifier, color: Color = X.c.ink2) {
-    Text(text.uppercase(), modifier, color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
+    Text(text, modifier, color = color, fontSize = 14.sp, lineHeight = 20.sp)
 }
 
 /** A segmented control for Settings (Theme, Motion, Data). */

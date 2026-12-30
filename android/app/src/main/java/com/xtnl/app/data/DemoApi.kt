@@ -250,6 +250,8 @@ class DemoApi(
     )
     private val cardLevels = mutableMapOf<String, Int>()
     private val answeredToday = mutableSetOf<String>()
+    /** A weigh-in logged here today: the opening screen stops asking. */
+    private var weighed = false
 
     private data class PastGrace(val ideaId: String, val domain: String, val forgetting: Boolean = false)
 
@@ -447,6 +449,8 @@ class DemoApi(
                         live = true, lastAt = checks.maxByOrNull { it.at }?.at?.toString(),
                         todayCount = checks.count { TimeLabels.lifeDay(it.at) == day }, paused = false,
                     ),
+                    // The opening screen's weigh-in: asked until one is logged today.
+                    weigh = WeighState(ask = !weighed, done = weighed, unit = "kg", lastKg = 82.4, startKg = 82.4),
                     // As a server with a lift under way sends it: the open lift and its next set.
                     lift = liftNow(),
                 )
@@ -1262,7 +1266,7 @@ class DemoApi(
         pause(380)
         if (limit !in 1..50) return bad("limit must be 1 to 50.")
         return lock.withLock {
-            val due = cards.filter { it.card.ideaId !in answeredToday }.map { c -> c.card.copy(level = cardLevels[c.card.ideaId] ?: c.card.level) }
+            val due = cards.filter { it.card.ideaId !in answeredToday }.map { c -> c.card.copy(level = cardLevels[c.card.ideaId] ?: c.card.level, back = backOf(c)) }
             val now = clock()
             Outcome.Ok(ReviewQueue(now.toString(), due.size, due.take(limit), fatigued = fatigueNow(now)))
         }
@@ -1273,11 +1277,35 @@ class DemoApi(
         val parts = (answer as? JsonArray)?.map { (it as? JsonPrimitive)?.contentOrNull } ?: listOf((answer as? JsonPrimitive)?.contentOrNull)
         if (parts.isEmpty() || parts.any { it.isNullOrBlank() }) return bad("Nothing empty: fill every part of the answer.")
         val body = buildJsonObject { put("ideaId", ideaId); put("answer", answer); put("combo", combo); put("sessionMisses", sessionMisses) }
-        return lock.withLock {
+        return graded(ideaId, clientId, body, combo, sessionMisses, parts.firstOrNull().orEmpty()) { c -> runCatching { c.accept(answer) }.getOrDefault(false) }
+    }
+
+    /** The reader's own rating, as a server takes it: the same pay and level, at combo x1.00. */
+    override suspend fun rate(ideaId: String, got: Boolean, at: String, sessionMisses: Int, clientId: String): Outcome<AnswerResult> {
+        pause(200)
+        val body = buildJsonObject { put("ideaId", ideaId); put("self", if (got) "got" else "not-yet"); put("at", at); put("sessionMisses", sessionMisses) }
+        return graded(ideaId, "self:$clientId", body, 0, sessionMisses, "") { got }
+    }
+
+    /** What a tap shows, as /review/queue?backs=1 sends it: none for a multiple choice. */
+    private fun backOf(c: DemoCard): CardBack? {
+        val parts = when (c.card.type) {
+            "MCQ" -> return null
+            "LIST" -> c.expected.split(", ")
+            "ORDER" -> c.expected.split(" → ")
+            else -> listOf(c.expected)
+        }
+        val list = when (c.card.type) { "LIST" -> "bullets"; "ORDER" -> "numbered"; else -> "none" }
+        val math = c.card.type == "FORMULA"
+        return CardBack(if (math) parts.map { "\\( " + it.replace(Regex("sqrt\\((.+)\\)"), "\\\\sqrt{$1}") + " \\)" } else parts, list, math, c.explanation, if (c.card.ideaId == "d-atp") listOf("Mixed this up with ADP last week.") else emptyList())
+    }
+
+    private suspend fun graded(ideaId: String, clientId: String, body: JsonObject, combo: Int, sessionMisses: Int, words: String, judge: (DemoCard) -> Boolean): Outcome<AnswerResult> =
+        lock.withLock {
             once(clientId, body) {
                 val c = cards.firstOrNull { it.card.ideaId == ideaId } ?: return@once Outcome.Err("That card is gone.", code = "gone", status = 404)
                 val walletBefore = wallet()
-                val correct = runCatching { c.accept(answer) }.getOrDefault(false)
+                val correct = judge(c)
                 // The web runner's rule: a miss comes back while this card's misses this session are at most 3.
                 val retry = !correct && sessionMisses + 1 <= ReviewSession.MAX_RETURNS
                 val today = TimeLabels.lifeDay(Instant.now())
@@ -1298,7 +1326,6 @@ class DemoApi(
                 val secured = correct && !streak.keptToday
                 if (secured) streak = streak.copy(keptToday = true, days = streak.days + 1)
                 val nextDue = today.plusDays(if (correct) (1L shl levelTo.coerceAtMost(6)) else 1L)
-                val words = parts.firstOrNull().orEmpty()
                 Outcome.Ok(
                     AnswerResult(
                         correct = correct,
@@ -1321,7 +1348,6 @@ class DemoApi(
                 )
             }
         }
-    }
 
     /** P30: the fatigue in effect at [now], as the server sends it: its end, or null with none. */
     private fun fatigueNow(now: Instant): Fatigue? = fatigueUntil?.takeIf { it.isAfter(now) }?.let { Fatigue(it.toString()) }
@@ -1378,7 +1404,8 @@ class DemoApi(
                         Outcome.Ok(LogResult("task", id, reading.title, "$head. ${reading.title} → Today · ≈ $xp$note", buildJsonObject { put("kind", "task"); put("id", undoId) }, creditsSince(walletBefore)))
                     }
                     LogSection.WEIGHT -> {
-                        logged[undoId] = ""
+                        logged[undoId] = WEIGHED
+                        weighed = true
                         val w = reading.tokens.first().text
                         Outcome.Ok(LogResult("weight", "weight:${TimeLabels.lifeDay(Instant.now())}", "Weigh-in", "Weight logged. $w → Body", buildJsonObject { put("kind", "weight"); put("id", undoId) }, creditsSince(walletBefore)))
                     }
@@ -1398,7 +1425,8 @@ class DemoApi(
             once(clientId, undo) {
                 val id = (undo["id"] as? JsonPrimitive)?.contentOrNull
                 val task = id?.let { logged.remove(it) } ?: return@once Outcome.Ok(Unit)
-                if (task.isNotEmpty()) tasks.removeAll { it.item.templateId == task }
+                if (task == WEIGHED) weighed = false
+                else if (task.isNotEmpty()) tasks.removeAll { it.item.templateId == task }
                 Outcome.Ok(Unit)
             }
         }
@@ -1467,6 +1495,8 @@ class DemoApi(
         val LEVEL_TITLES = mapOf(7 to "Adept", 8 to "Expert", 9 to "Master", 10 to "Sage")
         /** The server's cap on daily quests (duty-economy MUSTS_PER_DAY_MAX). */
         const val MUSTS_PER_DAY_MAX = 5
+        /** What a weigh-in's undo names in [logged]. */
+        const val WEIGHED = "weigh"
         /** P31: the week's side quests, as the server sends them beside the rate (one of two done). */
         val DEMO_SIDE_WEEK = WeekSide(done = 1, offered = 2)
         /** The week's "Decaying this week" (audit-decay.ts): four things fell, the first three listed, as the server sends it. */

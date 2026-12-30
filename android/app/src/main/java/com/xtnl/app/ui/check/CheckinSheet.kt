@@ -293,8 +293,8 @@ internal fun MoodGrid(cell: CheckinLine.Cell?, onPick: (CheckinLine.Cell) -> Uni
         // The cells, hairlines; the two axes through the middle, a little stronger.
         val hair = 1.dp.toPx()
         for (i in 1 until CheckinLine.STEPS) {
-            drawLine(c.line1, Offset(i * cw, 0f), Offset(i * cw, h), hair)
-            drawLine(c.line1, Offset(0f, i * ch), Offset(w, i * ch), hair)
+            drawLine(c.line2.copy(alpha = 0.06f), Offset(i * cw, 0f), Offset(i * cw, h), hair)
+            drawLine(c.line2.copy(alpha = 0.06f), Offset(0f, i * ch), Offset(w, i * ch), hair)
         }
         drawLine(c.line2, Offset(w / 2, 0f), Offset(w / 2, h), 1.5.dp.toPx())
         drawLine(c.line2, Offset(0f, h / 2), Offset(w, h / 2), 1.5.dp.toPx())

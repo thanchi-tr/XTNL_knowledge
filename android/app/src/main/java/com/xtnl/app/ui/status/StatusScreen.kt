@@ -179,7 +179,7 @@ private fun LazyListScope.attributes(data: StatusPanel) {
         XCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
             Column {
                 data.attributes.forEachIndexed { i, a ->
-                    if (i > 0) HorizontalDivider(color = X.c.line1)
+                    if (i > 0) HorizontalDivider(color = X.c.line2)
                     AttributeRow(a, StatusLine.targetsFor(data, a.key))
                 }
             }
@@ -226,10 +226,10 @@ private fun LazyListScope.skills(data: StatusPanel) {
                 }
                 if (skills.isEmpty()) Text(StatusLine.SKILLS_NONE, style = MaterialTheme.typography.bodyMedium, color = c.ink1, modifier = Modifier.padding(vertical = 8.dp))
                 for (s in skills) {
-                    HorizontalDivider(color = c.line1)
+                    HorizontalDivider(color = c.line2)
                     SkillRow(s)
                 }
-                HorizontalDivider(color = c.line1)
+                HorizontalDivider(color = c.line2)
                 Text(StatusLine.SKILLS_NOTE, style = meta, color = c.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 12.dp))
             }
         }
@@ -347,7 +347,7 @@ private fun TargetLines(targets: List<StatusTarget>, named: Boolean = false) {
     val c = X.c
     val meta = MaterialTheme.typography.labelMedium
     Spacer(Modifier.height(8.dp))
-    HorizontalDivider(color = c.line1)
+    HorizontalDivider(color = c.line2)
     Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (t in targets) {
             Row(verticalAlignment = Alignment.Top) {

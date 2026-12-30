@@ -52,4 +52,11 @@ class ReviewUiTest {
         assertFalse(ReviewViewModel.alreadyRecorded(Outcome.Err("That clientId was already used for a different request.", code = "conflict", status = 409)))
         assertFalse(ReviewViewModel.alreadyRecorded(Outcome.Err("That idea no longer exists.", code = "gone", status = 404)))
     }
+
+    @Test fun aRatedMissIsCountedOnceTowardsTheCardsLeft() {
+        val s = ReviewSession(cards(3)).rate(got = false).rate(got = true).rate(got = true)
+        assertTrue(s.finished)
+        assertFalse(ReviewViewModel.Ui(session = s, dueTotal = 3).moreDue)
+        assertTrue(ReviewViewModel.Ui(session = s, dueTotal = 4).moreDue)
+    }
 }

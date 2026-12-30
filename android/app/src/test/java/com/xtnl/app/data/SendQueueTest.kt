@@ -108,19 +108,19 @@ class SendQueueTest {
         assertEquals(1, q.state.value.items.size)
     }
 
-    @Test fun reviewAnswersAreNeverQueued() {
-        // Re-pinned on purpose for health phase 2: the check-in (CHECKIN) and the set (SET) wait too; a review answer still never does.
-        assertEquals(listOf("/tasks/complete", "/log", "/work/done", "/checkin", "/lift/set"), SendLine.Kind.entries.map { it.path })
-        assertEquals(listOf("TICK", "LOG", "WORK_DONE", "CHECKIN", "SET"), SendLine.Kind.entries.map { it.name })
+    @Test fun onlyACardsOwnRatingWaitsNeverAnAnswerTheServerChecks() {
+        // Re-pinned on purpose for tap to reveal: Got it or Not yet (RATING) waits too; an option the server checks still never does.
+        assertEquals(listOf("/tasks/complete", "/log", "/work/done", "/checkin", "/lift/set", "/review/answer"), SendLine.Kind.entries.map { it.path })
+        assertEquals(listOf("TICK", "LOG", "WORK_DONE", "CHECKIN", "SET", "RATING"), SendLine.Kind.entries.map { it.name })
         for (path in listOf("/checkin/undo")) assertNull("$path never waits", SendLine.Kind.ofPath(path))
-        for (path in listOf("/review/answer", "/review/queue", "/tasks/undo", "/tasks/makeup", "/mall/buy", "/log/undo", "/ideas")) {
+        for (path in listOf("/review/queue", "/tasks/undo", "/tasks/makeup", "/mall/buy", "/log/undo", "/ideas")) {
             assertNull("$path never waits", SendLine.Kind.ofPath(path))
         }
-        // Review's answers go straight to the server: its ViewModel never touches the queue.
+        // An option goes straight to the server; the one thing Review puts in the queue is a rating.
         val f = File("src/main/java/com/xtnl/app/ui/review/ReviewViewModel.kt").takeIf { it.exists() } ?: File("app/src/main/java/com/xtnl/app/ui/review/ReviewViewModel.kt")
         val review = f.readText()
         assertTrue(review.contains("graph.api.answer("))
-        for (word in listOf("sendQueue", "QueuedWrite", "SendQueue")) assertFalse("$word in ReviewViewModel", review.contains(word))
+        assertEquals(listOf("QueuedWrite.rating("), Regex("""QueuedWrite\.\w+\(""").findAll(review).map { it.value }.toList())
     }
 
     @Test fun aLineFromAnEarlierDayIsKeptBackNeverSavedOnTheNewDay() = runTest {
@@ -313,6 +313,75 @@ class SendQueueTest {
         assertEquals(1, server.ticks.size)
     }
 
+    private fun rating(id: String, card: String, got: Boolean, holdMs: Long = 0L, misses: Int = 0) =
+        QueuedWrite.rating(id, src, afterFour.toString(), "Q $card", card, got, misses, holdMs, atMs = afterFour.toEpochMilli())
+
+    @Test fun aHeldRatingWaitsForItsUndoThenGoes() = runTest {
+        val server = FakeServer(afterFour)
+        val q = queue(server)
+        q.enqueue(rating("r-1", "a", got = true, holdMs = 4_000))
+        assertEquals("nothing is waiting on the connection yet", 0, q.state.value.waiting)
+        assertEquals("a pass goes past it", SendQueue.Pass.RETRY, q.pass())
+        assertTrue(server.ratings.isEmpty())
+        q.release("r-1")
+        assertEquals(1, q.state.value.waiting)
+        assertEquals(SendQueue.Pass.DONE, q.pass())
+        assertEquals(listOf(listOf<Any?>("a", true, afterFour.toString(), 0)), server.ratings)
+
+        // Undone inside its time: never sent.
+        q.enqueue(rating("r-2", "b", got = false, holdMs = 4_000))
+        assertTrue(q.cancel("r-2"))
+        q.pass()
+        assertEquals(1, server.ratings.size)
+
+        // The app was closed on it: its time runs out by the clock alone.
+        q.enqueue(rating("r-3", "c", got = false, holdMs = 4_000, misses = 1))
+        server.now = afterFour.plusSeconds(5)
+        assertEquals(SendQueue.Pass.DONE, q.pass())
+        assertEquals(listOf<Any?>("c", false, afterFour.toString(), 1), server.ratings.last())
+    }
+
+    @Test fun ratingsGivenOfflineLandOnceInTheirOrder() = runTest {
+        val server = FakeServer(afterFour).apply { reachable = false }
+        val q = queue(server)
+        q.enqueue(rating("r-1", "a", got = false))
+        q.enqueue(rating("r-2", "b", got = true))
+        q.enqueue(rating("r-3", "a", got = true, misses = 1))
+        assertEquals(SendQueue.Pass.RETRY, q.pass())
+        assertEquals(3, q.state.value.waiting)
+        server.reachable = true
+        server.loseNextAnswer = true
+        assertEquals("the first one's answer was lost", SendQueue.Pass.RETRY, q.pass())
+        assertEquals("its resend is answered as recorded, and nothing is said about it", SendQueue.Pass.DONE, q.pass())
+        assertEquals(listOf("a", "b", "a"), server.ratings.map { it[0] })
+        assertTrue(q.state.value.items.isEmpty() && q.state.value.notSent.isEmpty())
+    }
+
+    @Test fun aRatingIsNeverDroppedOverAServerFault() = runTest {
+        val server = FakeServer(afterFour).apply { refuse = Outcome.Err("The server had a problem.", code = "server", status = 500) }
+        val q = queue(server)
+        q.enqueue(rating("r-1", "a", got = false))
+        q.enqueue(rating("r-2", "a", got = true, misses = 1))
+        q.enqueue(rating("r-3", "b", got = true))
+        repeat(SendLine.SERVER_TRIES * 3) { assertEquals(SendQueue.Pass.RETRY, q.pass()) }
+        assertTrue(q.state.value.notSent.isEmpty())
+        assertEquals(3, q.state.value.waiting)
+        server.refuse = null
+        assertEquals(SendQueue.Pass.DONE, q.pass())
+        assertEquals("a card's own ratings keep their order", listOf(false, true), server.ratings.filter { it[0] == "a" }.map { it[1] })
+        assertEquals(3, server.ratings.size)
+    }
+
+    @Test fun aRatingSurvivesARestart() = runTest {
+        val dir = Files.createTempDirectory("xtnl-rating").toFile()
+        val file = File(dir, "send-queue.json")
+        val server = FakeServer(afterFour).apply { reachable = false }
+        val first = queue(server, FileQueueStore(file))
+        first.enqueue(rating("r-1", "a", got = false, holdMs = 4_000, misses = 2))
+        assertEquals(first.state.value.items, queue(server, FileQueueStore(file)).state.value.items)
+        dir.deleteRecursively()
+    }
+
     @Test fun demoDataNeverWaits() {
         val q = queue(FakeServer(afterFour))
         assertFalse(q.enqueue(QueuedWrite.tick("d-1", SendQueue.DEMO, "2026-10-25", "Gym legs", "t-gym")))
@@ -409,6 +478,8 @@ internal class FakeServer(var now: Instant, demo: DemoApi = DemoApi()) : XtnlApi
     val setCalls = mutableListOf<LiftSetBody>()
     /** Each tick request as it arrived: its fields, the day last. */
     val calls = mutableListOf<List<Any?>>()
+    /** The ratings written: card, Got it or Not yet, when, and its misses before it. */
+    val ratings = mutableListOf<List<Any?>>()
     private val replies = HashMap<String, Pair<List<Any?>, Outcome<*>>>()
 
     private val offline = Outcome.Err("Can't reach xtnl.example. Check the connection.", offline = true)
@@ -457,6 +528,17 @@ internal class FakeServer(var now: Instant, demo: DemoApi = DemoApi()) : XtnlApi
         return answer(clientId, listOf(text, section)) {
             lines += text
             Outcome.Ok(LogResult("task", "t-${lines.size}", text, "Added. $text → Today"))
+        }
+    }
+
+    /** POST /review/answer with `self`: a key it has already recorded answers 409 `recorded`, as the server's does. */
+    override suspend fun rate(ideaId: String, got: Boolean, at: String, sessionMisses: Int, clientId: String): Outcome<AnswerResult> {
+        if (!reachable) return offline
+        refuse?.let { return it }
+        if (replies.containsKey(clientId)) return Outcome.Err("Already recorded.", code = "recorded", status = 409)
+        return answer(clientId, listOf(ideaId, got, at, sessionMisses)) {
+            ratings += listOf(ideaId, got, at, sessionMisses)
+            Outcome.Ok(AnswerResult(correct = got, xp = if (got) 4.2 else 0.0, levelTo = 2))
         }
     }
 

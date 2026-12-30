@@ -200,10 +200,11 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
         /** P8: a work item's Done that got no answer waits on the phone; its row stays off the list. */
         data class WorkQueued(val item: WorkItem, val message: String) : Event
         data class TaskUndone(val templateId: String, val xp: Double) : Event
-        data class UndoFailed(val message: String) : Event
+        /** An undo that didn't happen: the thing stays as it was. [key]: the row's, or [CHECKIN_KEY]. */
+        data class UndoFailed(val message: String, val key: String) : Event
         data class WorkDone(val item: WorkItem) : Event
-        /** [id]: the item whose Done the server refused (its row nods back in), or null (a reopen). */
-        data class WorkFailed(val message: String, val id: String? = null, val retry: () -> Unit) : Event
+        /** [id]: the item whose Done the server refused (its row nods back in); [reopen]: taking the Done back failed instead. */
+        data class WorkFailed(val message: String, val id: String, val reopen: Boolean = false, val retry: () -> Unit) : Event
         data class Note(val message: String) : Event
         /** A tick here ([templateId]) just cleared the board: the moment (the roll call, the banner's stamp, the chime). */
         data class BoardClear(val templateId: String) : Event
@@ -218,9 +219,9 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
          * Health phase 2: a check-in landed: the receipt's [line] (the time alone, safe anywhere) and the pick's [words]
          * (the main display's receipt only), with Undo for [undoMs].
          */
-        data class CheckinLogged(val id: String, val line: String, val words: String?, val undoMs: Long) : Event
+        data class CheckinLogged(val id: String, val line: String, val words: String?, val undoMs: Long, val clientId: String) : Event
         /** One the queue landed later: its line alone (never the words), with Undo while its window is still open. */
-        data class CheckinSent(val id: String, val line: String, val undoMs: Long) : Event
+        data class CheckinSent(val id: String, val line: String, val undoMs: Long, val clientId: String) : Event
         /** A check-in with no answer waits on the phone; its Undo takes it off the phone. */
         data class CheckinQueued(val clientId: String) : Event
         /** The server refused it, in its own words; [retry] (a fault, no answer) sends the same body with the same clientId. */
@@ -241,6 +242,8 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
     val events: SharedFlow<Event> = _events.asSharedFlow()
 
     companion object {
+        /** The check-in's key in [Event.UndoFailed]. */
+        const val CHECKIN_KEY = "mood"
         /** A work item's row stays this long after Done: its check, then (from 260 ms) its slide out. */
         const val WORK_HOLD_MS = 420L
         /** A level up waits this long for the header seal to come on screen. */
@@ -283,6 +286,9 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
     private var levelUps = 0
     /** Undo pressed before the server answered the tick: undo as soon as it does. */
     private val undoWhenKept = mutableSetOf<String>()
+    /** Work items whose Done is out, and those of them taken back before its answer. */
+    private val workOut = mutableSetOf<String>()
+    private val workUndone = mutableSetOf<String>()
     /** P16: ticks that were out at the same time as another tick here (their answers' credits change is shared). */
     private val overlapped = mutableSetOf<String>()
     /** P7: the knee notes already said (TickNote.kneeKey: once each a life day and stage). */
@@ -298,6 +304,8 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
                 refreshJob?.cancel()
                 questsJob?.cancel()
                 overlapped.clear()
+                workOut.clear()
+                workUndone.clear()
                 kneeSaid.clear()
                 _ui.value = Ui(queue = graph.sendQueue.state.value.of(graph.source))
                 start()
@@ -328,7 +336,7 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
                     }
                     SendLine.Kind.LOG -> Unit
                     // Health phase 2: a check-in's label is its time, a set's its movement and figures: never a value.
-                    SendLine.Kind.CHECKIN, SendLine.Kind.SET -> _events.tryEmit(Event.Note(SendLine.NOT_SENT_TITLE + ": " + n.item.label + ". " + n.line))
+                    SendLine.Kind.CHECKIN, SendLine.Kind.SET, SendLine.Kind.RATING -> _events.tryEmit(Event.Note(SendLine.NOT_SENT_TITLE + ": " + n.item.label + ". " + n.line))
                 }
             }
         }
@@ -346,7 +354,7 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
         if (l is Landed.Checkin) {
             countCheckin(l.result.day, l.item.at.orEmpty())
             val serverNow = SendLine.serverNow(System.currentTimeMillis(), offsetMs()).toEpochMilli()
-            _events.tryEmit(Event.CheckinSent(l.result.id, CheckinLine.sent(l.result.line), CheckinLine.undoMs(l.result.undoUntil, serverNow)))
+            _events.tryEmit(Event.CheckinSent(l.result.id, CheckinLine.sent(l.result.line), CheckinLine.undoMs(l.result.undoUntil, serverNow), l.item.clientId))
             return
         }
         // A set the queue landed: the lift after it (its next set), no rest timer (it was done a while ago).
@@ -587,7 +595,7 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
                         _events.tryEmit(Event.TaskQueued(key, SendLine.queuedTick(task.title, tickDay)))
                         return@launch
                     }
-                    undoWhenKept.remove(key)
+                    val undone = undoWhenKept.remove(key)
                     // P23: a named timer the server no longer has (another device's tick counted it, or it was discarded):
                     // the row drops it here and /check is read again, so the next tap opens the sheet. A retry of the same
                     // timer can only fail the same way, so none is offered.
@@ -599,7 +607,8 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
                         )
                     }
                     if (timerGone) graph.changes.tryEmit("timer")
-                    _events.tryEmit(Event.TaskFailed(key, r.message, if (timerGone) null else ({ complete(task, mvv, clientId, minutes, sessionId, pages, yesterday, tickDay) })))
+                    // Taken back before its answer: that it didn't land is what was asked for.
+                    if (!undone) _events.tryEmit(Event.TaskFailed(key, r.message, if (timerGone) null else ({ complete(task, mvv, clientId, minutes, sessionId, pages, yesterday, tickDay) })))
                 }
             }
         }
@@ -718,9 +727,9 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
     /**
      * An undo of a tick made here, by its row key ([key]: a template id, or a Yesterday row's YesterdayLine.key, P7). P8: a
      * tick still waiting on the phone (made here or on the widget) is taken off it, and nothing is sent; one on its way
-     * waits for its answer.
+     * waits for its answer. False when nothing could be taken back.
      */
-    fun undo(key: String) {
+    fun undo(key: String): Boolean {
         val u = _ui.value
         val waiting = u.queue.items.firstOrNull { rowKeyOf(it) == key }
         if (waiting != null && u.kept[key]?.instanceId == null && key !in u.pending) {
@@ -728,12 +737,12 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
                 touchedAt = System.currentTimeMillis()
                 _ui.update { it.copy(kept = it.kept - key, allDone = false) }
                 _events.tryEmit(Event.Note(SendLine.TAKEN_BACK))
-            } else {
-                _events.tryEmit(Event.Note(SendLine.SENDING_NOW))
+                return true
             }
-            return
+            _events.tryEmit(Event.Note(SendLine.SENDING_NOW))
+            return false
         }
-        val k = u.kept[key] ?: return
+        val k = u.kept[key] ?: return false
         val templateId = YesterdayLine.templateOf(key)
         val yesterday = YesterdayLine.isKey(key)
         touchedAt = System.currentTimeMillis()
@@ -741,7 +750,7 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
         if (key in u.pending || k.instanceId == null) {
             undoWhenKept += key
             _ui.update { it.copy(kept = it.kept - key, allDone = false) }
-            return
+            return true
         }
         _ui.update { it.copy(kept = it.kept - key, allDone = false) }
         val clientId = UUID.randomUUID().toString()
@@ -760,10 +769,11 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
                 }
                 is Outcome.Err -> {
                     _ui.update { it.copy(kept = it.kept + (key to k), allDone = it.allDone || u.allDone) }
-                    _events.tryEmit(Event.UndoFailed(r.message))
+                    _events.tryEmit(Event.UndoFailed(r.message, key))
                 }
             }
         }
+        return true
     }
 
     /**
@@ -773,16 +783,28 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
      */
     fun workDone(item: WorkItem, clientId: String = UUID.randomUUID().toString(), holdMs: Long = WORK_HOLD_MS) {
         if (item.id in _ui.value.workClosing) return
+        // Its first Done is still out: done again after an undo, that one counts after all.
+        val out = item.id in workOut
+        if (out && !workUndone.remove(item.id)) return
         _ui.update { if (holdMs <= 0) it.copy(workHidden = it.workHidden + item.id) else it.copy(workClosing = it.workClosing + item.id) }
         if (holdMs > 0) viewModelScope.launch {
             delay(holdMs)
             _ui.update { if (item.id in it.workClosing) it.copy(workClosing = it.workClosing - item.id, workHidden = it.workHidden + item.id) else it }
         }
+        if (out) return
+        workOut += item.id
         val source = graph.source
         // P8: its key's day is the tap's (it only dates the item: a Done goes whatever the day), read before the send.
         val day = SendLine.dayKey(SendLine.serverNow(System.currentTimeMillis(), offsetMs()))
         viewModelScope.launch {
-            when (val r = graph.api.workDone(item.id, clientId)) {
+            val r = graph.api.workDone(item.id, clientId)
+            if (source == graph.source) workOut -= item.id
+            if (source == graph.source && workUndone.remove(item.id)) {
+                // Taken back while it was out: what landed is reopened, and what didn't is never sent again.
+                if (r is Outcome.Ok) workReopen(item) else graph.changes.tryEmit("work-reopen")
+                return@launch
+            }
+            when (r) {
                 is Outcome.Ok -> _events.tryEmit(Event.WorkDone(item))
                 is Outcome.Err -> {
                     // P8: no answer at all: the Done waits on the phone (it marks the item, whatever the day it lands).
@@ -798,14 +820,15 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     /** P8: Undo on a Done still waiting: taken off the phone, and its row is back; one on its way waits for its answer. */
-    fun cancelWorkDone(item: WorkItem) {
-        val waiting = _ui.value.queue.items.firstOrNull { it.kind == SendLine.Kind.WORK_DONE && it.workId == item.id } ?: return
+    fun cancelWorkDone(item: WorkItem): Boolean {
+        val waiting = _ui.value.queue.items.firstOrNull { it.kind == SendLine.Kind.WORK_DONE && it.workId == item.id } ?: return false
         if (graph.sendQueue.cancel(waiting.clientId)) {
             _ui.update { it.copy(workHidden = it.workHidden - item.id, workClosing = it.workClosing - item.id) }
             _events.tryEmit(Event.Note(SendLine.TAKEN_BACK))
-        } else {
-            _events.tryEmit(Event.Note(SendLine.SENDING_NOW))
+            return true
         }
+        _events.tryEmit(Event.Note(SendLine.SENDING_NOW))
+        return false
     }
 
     // ── The check-in (health phase 2; D1, D2, D5, D9) ──────────────────────────
@@ -830,7 +853,7 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
                 is Outcome.Ok -> {
                     countCheckin(r.value.day, body.at)
                     val serverNow = SendLine.serverNow(System.currentTimeMillis(), offsetMs()).toEpochMilli()
-                    _events.tryEmit(Event.CheckinLogged(r.value.id, r.value.line, r.value.words, CheckinLine.undoMs(r.value.undoUntil, serverNow)))
+                    _events.tryEmit(Event.CheckinLogged(r.value.id, r.value.line, r.value.words, CheckinLine.undoMs(r.value.undoUntil, serverNow), clientId))
                 }
                 is Outcome.Err -> {
                     // No answer at all: it waits on the phone with the same clientId and body. Demo data never gets here.
@@ -867,7 +890,7 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
                     _events.tryEmit(Event.CheckinUndone(r.value.line))
                     graph.changes.tryEmit("checkin-undo")
                 }
-                is Outcome.Err -> _events.tryEmit(Event.Note(if (r.offline) CheckinLine.UNDO_OFFLINE else r.message))
+                is Outcome.Err -> _events.tryEmit(Event.UndoFailed(if (r.offline) CheckinLine.UNDO_OFFLINE else r.message, CHECKIN_KEY))
             }
         }
     }
@@ -876,8 +899,10 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
      * Undo on a check-in still waiting on the phone: taken off it; one on its way waits for its answer. It waits only
      * because its first try got no answer, which may have landed, so the line says where to delete one that did.
      */
-    fun cancelCheckin(clientId: String) {
-        _events.tryEmit(Event.Note(if (graph.sendQueue.cancel(clientId)) CheckinLine.TAKEN_BACK else SendLine.SENDING_NOW))
+    fun cancelCheckin(clientId: String): Boolean {
+        val back = graph.sendQueue.cancel(clientId)
+        _events.tryEmit(Event.Note(if (back) CheckinLine.TAKEN_BACK else SendLine.SENDING_NOW))
+        return back
     }
 
     // ── The open lift's ✓ (health phase 2; D12) ────────────────────────────────
@@ -959,14 +984,25 @@ class CheckViewModel(private val graph: AppGraph) : ViewModel() {
         }
     }
 
+    /**
+     * A Done taken back: its row is back at once (put in again when a read since then dropped it), and the board is read
+     * again once the server has it open. While the Done itself is still out, its answer decides what is left to send.
+     */
     fun workReopen(item: WorkItem) {
-        _ui.update { it.copy(workHidden = it.workHidden - item.id) }
+        _ui.update { u ->
+            u.copy(workHidden = u.workHidden - item.id, workClosing = u.workClosing - item.id, data = u.data?.let { d -> if (d.work.any { it.id == item.id }) d else d.copy(work = d.work + item) })
+        }
+        if (item.id in workOut) { workUndone += item.id; return }
         viewModelScope.launch {
             when (val r = graph.api.workReopen(item.id, UUID.randomUUID().toString())) {
-                is Outcome.Ok -> Unit
+                is Outcome.Ok -> {
+                    // A read that left before this landed would take the row away again.
+                    dropRefreshInFlight()
+                    graph.changes.tryEmit("work-reopen")
+                }
                 is Outcome.Err -> {
                     _ui.update { it.copy(workHidden = it.workHidden + item.id) }
-                    _events.tryEmit(Event.WorkFailed(r.message, null) { workReopen(item) })
+                    _events.tryEmit(Event.WorkFailed(r.message, item.id, reopen = true) { workReopen(item) })
                 }
             }
         }

@@ -72,7 +72,9 @@ import java.time.Duration
  * Renders the app with demo data at the Galaxy Z Fold 8's sizes (density 420)
  * and walks the three flows, saving a PNG per step. Opt-in, as it is slow:
  *
- *   gradlew test -Pxtnl.shots=true --tests com.xtnl.app.ui.ScreensTest
+ *   gradlew testDebugUnitTest -Pxtnl.shots=true --tests "com.xtnl.app.ui.Screens*"
+ *
+ * Four classes, so four run at the same time (build.gradle): what they share is here, in ScreensKit.
  *
  * The PNGs land in app/build/screens/. Motion is Still so every state is at rest.
  */
@@ -80,7 +82,7 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = XtnlApp::class)
-class ScreensTest {
+abstract class ScreensKit {
     /** Outermost, so nothing (not even the host activity) starts unless asked; debug only (its manifest has the host). */
     @get:Rule(order = 0)
     val onlyWhenAsked = TestRule { base, _ ->
@@ -94,220 +96,68 @@ class ScreensTest {
 
     @get:Rule(order = 1) val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private val dir = File(System.getProperty("xtnl.shots.dir") ?: "build/screens").apply { mkdirs() }
+    protected val dir = File(System.getProperty("xtnl.shots.dir") ?: "build/screens").apply { mkdirs() }
 
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun frontDisplay() = walk("front")
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun mainUpright() = walk("main")
-
-    @Test @Config(qualifiers = "w932dp-h704dp-420dpi")
-    fun mainSideways() = walk("sideways", reviewToo = false)
-
-    /** P15: the Quest card (the main quest, this week's sprint, Today's three) on the front display's one column. */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun questCardFront() = questCard("front")
-
-    /** P15: the Quest card in the main display's second pane. */
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun questCardMain() = questCard("main")
-
-    /** P31: the demo's side quest row (its glyph and "Side quest · expires …" in ink) on the cover screen and the main display. */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun sideRowFront() = sideRow("front")
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun sideRowMain() = sideRow("main")
-
-    /** P7: the Yesterday section (Morning meds and the power bill) on the cover screen and the main display, before and after a tick for yesterday. */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun yesterdayFront() = yesterdaySection("front")
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun yesterdayMain() = yesterdaySection("main")
-
-    /** P32: the demo's calibration card (this week's sizes, the capacity on offer, Floss eased) on the cover screen and the main display. */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun calibrationFront() = calibrationCard("front")
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun calibrationMain() = calibrationCard("main")
-
-    /** P22: the Owed card (Make up, Do minimum, Accept the loss) on the front display's one column, before and after a make-up. */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun owedCardFront() = owedCard("front")
-
-    /** P22: the Owed card at the end of the main display's first pane. */
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun owedCardMain() = owedCard("main")
-
-    /** P1: More › Status (the five attributes, then Capital and the note) on the front display's one column. */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun statusFront() = status("front")
-
-    /** P1: More › Status in the main display's two panes (the attributes, then Capital and the note). */
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun statusMain() = status("main")
-
-    /** P1: More › Status on the main display sideways. */
-    @Test @Config(qualifiers = "w932dp-h704dp-420dpi")
-    fun statusSideways() = status("sideways")
-
-    /** P18: More › Mall on the front display's one column (the wallet, the rewards, the Add form, the note). */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun mallFront() = mall("front")
-
-    /** P18: More › Mall in the main display's two panes (the wallet and the rewards; the Add form and the note). */
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun mallMain() = mall("main")
-
-    /** P27: Settings › Health Connect on the front display (off, then the rationale the toggle shows before asking). */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun healthFront() = health("front")
-
-    /** P27: the same on the main display. */
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun healthMain() = health("main")
-
-    /** P27: the rationale screen Health Connect opens (HealthRationaleActivity's content: one column, at most 560 dp). */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun healthRationaleFront() = healthRationale("front")
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun healthRationaleMain() = healthRationale("main")
-
-    /** Half open and sideways: the hinge across the middle (1848 px tall window, hinge at 924 px). */
-    @Test @Config(qualifiers = "w932dp-h704dp-420dpi")
-    fun tabletop() = walk("tabletop", hinge = Hinge(vertical = false, startPx = 924, endPx = 924, halfOpen = true))
-
-    /** P30: the review screen's fatigue line (the demo's 200th answer of the day applies Fatigued) on the front display. */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun fatigueFront() = fatigue("front")
-
-    /** P30: the same on the main display (the runner's bar over the card, then the Start panel). */
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun fatigueMain() = fatigue("main")
-
-    /**
-     * P8: the offline queue on Check, the cover screen and the main display: the demo's board as the last /check, read
-     * offline (an address that refuses at once: nothing leaves the PC), a tick and a line waiting ("2 waiting to send",
-     * Gym legs ticked "waiting to send"), and the Not sent card (a line kept back, a refused tick).
-     */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun offlineQueueFront() = offlineQueue("front")
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun offlineQueueMain() = offlineQueue("main")
-
-    /** P8: the cover-screen widget (4 × 2 cells there, and taller), drawn from its RemoteViews with the demo's board. */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun widgetFront() = widget("front")
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun widgetMain() = widget("main")
-
-    /**
-     * Health phase 2: the Check in row under the header, then the check-in sheet opened by its deep link (the tile's,
-     * the widget's, the shortcut's), a pick on the grid, a stress tap that saves (the receipt: the time alone on the
-     * cover screen, with the grid's words on the main display) and its Undo. The cover screen, the main display upright
-     * and sideways (the grid beside the stress levels).
-     */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun checkinFront() = checkin("front", cover = true)
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun checkinMain() = checkin("main", cover = false)
-
-    @Test @Config(qualifiers = "w932dp-h704dp-420dpi")
-    fun checkinSideways() = checkin("sideways", cover = false)
-
-    /**
-     * D2 and §Safety: the cover screen turned sideways (751 × 475 dp; its short side, sw475, is still the cover's) shows
-     * the receipt's time alone, and the stacked sheet keeps "Need to talk? Lifeline 13 11 14" on screen with no
-     * scrolling (pinned under the scroll; its grid is the 40 dp cells' floor there).
-     */
-    @Test @Config(qualifiers = "sw475dp-w751dp-h475dp-land-420dpi")
-    fun checkinFrontSideways() = checkin("front-sideways", cover = true, minCellDp = 40f)
-
-    /** A short window on the main display (a split screen, 704 × 460 dp): it stacks, Lifeline on screen; under 600 on its short side, no words. */
-    @Test @Config(qualifiers = "sw460dp-w704dp-h460dp-land-420dpi")
-    fun checkinMainShort() = checkin("main-short", cover = true, minCellDp = 40f)
-
-    /**
-     * D2: a receipt with its words, shown on the main display, drops them the moment the phone folds to the cover screen
-     * (the snackbar picks its wording as it draws), keeping the same snackbar and its Undo; unfolded, they are back.
-     */
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun receiptFolds() {
-        val folded = androidx.compose.runtime.mutableStateOf(false)
-        var snacks: Snacks? = null
+    protected fun now(name: String, theme: ThemeChoice = ThemeChoice.NIGHT, whole: Boolean = true) {
+        val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
+        graph.settings.setDemo(true)
+        graph.settings.setTheme(theme)
+        graph.settings.setMotion(MotionChoice.STILL)
+        val links = MutableStateFlow<Uri?>(null)
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
-        rule.setContent {
-            val base = androidx.compose.ui.platform.LocalConfiguration.current
-            val config = if (!folded.value) base else android.content.res.Configuration(base).apply { screenWidthDp = 475; screenHeightDp = 751; smallestScreenWidthDp = 475 }
-            XtnlTheme(resolveColors(ThemeChoice.NIGHT)) {
-                CompositionLocalProvider(
-                    androidx.compose.ui.platform.LocalConfiguration provides config,
-                    com.xtnl.app.ui.motion.LocalMotion provides com.xtnl.app.ui.motion.MotionLevel.STILL,
-                ) {
-                    val host = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
-                    val scope = androidx.compose.runtime.rememberCoroutineScope()
-                    snacks = androidx.compose.runtime.remember { Snacks(host, scope) }
-                    Box(Modifier.fillMaxSize().background(X.c.page)) { XSnackHost(host, Modifier.align(Alignment.BottomCenter)) }
+        rule.setContent { AppRoot(graph, MutableStateFlow(WindowFacts()), links, { links.value = null }, WebHolder(), {}) }
+        settle()
+        fun has(m: SemanticsMatcher) = rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+        fun press(m: SemanticsMatcher) { settle(600); rule.onAllNodes(m).onFirst().performClick(); settle(1_000) }
+        // The thing on screen is a heading; the list beside it names it too.
+        fun up(t: String) = hasText(t).and(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Heading))
+        var shots = 0
+        val seen = mutableSetOf<String>()
+        fun once(what: String) { if (seen.add(what)) snap("$name-now-${++shots}-$what") }
+        // The first thing put off, then brought back by Undo: the same thing is up again.
+        once("first")
+        press(hasText("Skip").or(hasText("Later")))
+        rule.onAllNodes(hasText("Skipped today").or(hasText("Later today"))).onFirst().assertExists()
+        press(hasText("Undo"))
+        var steps = 0
+        while (steps++ < 120) {
+            when {
+                has(up("How do you feel right now?")) -> {
+                    once("mood")
+                    rule.onAllNodes(hasContentDescription(com.xtnl.app.core.CheckinLine.GRID_LABEL)).onFirst().performTouchInput { click(androidx.compose.ui.geometry.Offset(width * 0.7f, height * 0.3f)) }
+                    settle(600)
+                    once("mood-picked")
+                    press(hasText("Save"))
+                    check(!has(up("How do you feel right now?"))) { "the check-in is still up after Save" }
                 }
+                has(up("What do you weigh today?")) -> {
+                    press(hasContentDescription("Lower by 0.1"))
+                    once("weigh")
+                    press(hasText("Save"))
+                }
+                has(hasText("Not yet")) -> { once("card-answer"); if (!whole) return; press(hasText(if (seen.add("a miss")) "Not yet" else "Got it")) }
+                has(hasText("Show the answer")) -> { once("card"); press(hasText("Show the answer")) }
+                has(hasText("Jupiter")) && !has(hasText("Next")) -> { once("choice"); press(hasText(if (seen.add("a wrong option")) "Mercury" else "Jupiter")); once("choice-wrong") }
+                has(hasText("Next")) -> press(hasText("Next"))
+                has(hasText("Open it")) -> { once("open-it"); press(hasText("Later")) }
+                has(hasText("The rest is for later")) -> { once("waiting"); press(hasText("Not today")) }
+                has(hasText("That's the list.").or(hasText("That's today."))) -> break
+                has(hasText("Done")) -> { once("task"); press(hasText("Done")); once("done") }
+                else -> { snap("$name-now-lost"); error("nothing to press on the opening screen") }
             }
         }
-        settle(400)
-        val line = "Logged 14:12"
-        rule.runOnUiThread { snacks!!.show(com.xtnl.app.core.CheckinLine.receipt(line, "Calm, content", cover = false), "Undo", forMs = 5_000, coverMessage = line) {} }
-        settle(800)
-        rule.onAllNodes(hasText("$line · Calm, content")).onFirst().assertIsDisplayed()
-        snap("main-receipt-1-open")
-        rule.runOnUiThread { folded.value = true }
-        settle(400)
-        val words = rule.onAllNodes(hasText("Calm, content", substring = true)).fetchSemanticsNodes().size
-        check(words == 0) { "the receipt's words on the cover after a fold: $words" }
-        rule.onAllNodes(hasText(line)).onFirst().assertIsDisplayed()
-        rule.onAllNodes(hasText("Undo")).onFirst().assertIsDisplayed()
-        snap("main-receipt-2-folded")
-        rule.runOnUiThread { folded.value = false }
-        settle(400)
-        rule.onAllNodes(hasText("$line · Calm, content")).onFirst().assertIsDisplayed()
+        rule.onAllNodes(hasText("That's the list.").or(hasText("That's today."))).onFirst().assertExists()
+        once("end")
+        press(hasText("See all"))
+        rule.onAllNodes(hasContentDescription("Review")).onFirst().assertExists()
+        snap("$name-now-${++shots}-see-all")
     }
 
-    /** Health phase 2: the open lift's card on Check (the demo's Push day), a ✓ and its rest, then the big jump the web answers. */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun liftCardFront() = liftCard("front")
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun liftCardMain() = liftCard("main")
-
-    /** The minutes sheet (P7, P23, P24) on the cover screen and the main display, with demo data. */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun minutesSheetFront() = minutesSheet("front")
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun minutesSheetMain() = minutesSheet("main")
-
-    /**
-     * Full motion, frame by frame (the test clock driven by hand), for a critic to judge the moments from PNGs:
-     * a tick and its motes, consecutive ticks and a character level up, an undo, a work item's Done, a review's
-     * card enter, right answers with a combo and a card level, a miss with its retry, session complete, board
-     * clear, the new idea's filing, its seal's flight, a merge and a duplicate, and a tab switch.
-     * PNGs: <size>-m<moment>-<name>-<ms after the tap>ms.png.
-     */
-    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
-    fun frontMoments() = moments("front")
-
-    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
-    fun mainMoments() = moments("main")
-
-    private fun moments(name: String) {
+    protected fun moments(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.FULL)
-        val links = MutableStateFlow<Uri?>(null)
+        val links = MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check"))
         rule.mainClock.autoAdvance = false
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
@@ -352,33 +202,18 @@ class ScreensTest {
         links.value = Uri.parse("xtnl://app/review")
         film("$name-m3-first-card", 200, 600, 900, 1_100, 1_400)
         frames(600)
-        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("ATP")
-        frames(100)
-        tap(hasText("Check answer"))
-        frames(360)
-        // The card's level up runs on from the answer (L = 300): its forge, the close at 600, the numeral's roll.
-        film("$name-m4-m6a-correct-level", 16, 48, 64, 96, 160, 240, 320, 360, 400, 460, 520, 600, 640, 700, 800, 1_000)
-        frames(800)
-        tap(hasText("Next card"))
+        tap(hasText("Show the answer"))
+        film("$name-m4-reveal", 16, 64, 160, 320)
+        frames(400)
+        tap(hasText("Got it"))
         film("$name-m3-next-card", 16, 60, 100, 140, 200, 280, 400)
         frames(600)
-        val blanks = rule.onAllNodes(hasSetTextAction())
-        blanks[0].performTextInput("Canberra")
-        blanks[1].performTextInput("Sydney")
-        frames(100)
-        tap(hasText("Check answer"))
-        frames(360)
-        film("$name-m4-combo2", 16, 64, 160, 240, 300, 400, 520, 620)
-        frames(1_200)
-        tap(hasText("Next card"))
-        frames(800)
-        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("9.81")
-        frames(100)
-        tap(hasText("Check answer"))
-        frames(360)
-        film("$name-m4-combo3", 64, 240, 400, 620)
-        frames(1_200)
-        tap(hasText("Next card"))
+        repeat(2) {
+            tap(hasText("Show the answer"))
+            frames(600)
+            tap(hasText("Got it"))
+            if (it == 0) frames(800)
+        }
         film("$name-m3-mcq-enter", 60, 130, 200, 300)
         frames(600)
         tap(hasText("Mercury"))
@@ -449,7 +284,7 @@ class ScreensTest {
     }
 
     /** Types an idea into the Short form's question and answer, then puts the keyboard away (as Create does on a device). */
-    private fun typeIdea(q: String, a: String) {
+    protected fun typeIdea(q: String, a: String) {
         val fields = rule.onAllNodes(hasSetTextAction())
         fields[0].performTextClearance()
         fields[0].performTextInput(q)
@@ -463,7 +298,7 @@ class ScreensTest {
      * Robolectric reports the IME as up once a field has had focus: dispatch insets with no IME, as a device does when
      * Create puts the keyboard away, so the bar (the seal's landing place) shows.
      */
-    private fun hideKeyboard() {
+    protected fun hideKeyboard() {
         rule.runOnUiThread {
             val insets = androidx.core.view.WindowInsetsCompat.Builder()
                 .setVisible(androidx.core.view.WindowInsetsCompat.Type.ime(), false)
@@ -476,7 +311,7 @@ class ScreensTest {
     }
 
     /** Advances frame by frame until a node matches [m] (at most [maxMs]). */
-    private fun until(m: SemanticsMatcher, maxMs: Long = 8_000) {
+    protected fun until(m: SemanticsMatcher, maxMs: Long = 8_000) {
         var waited = 0L
         while (waited < maxMs && rule.onAllNodes(m).fetchSemanticsNodes().isEmpty()) {
             frames(16)
@@ -485,13 +320,13 @@ class ScreensTest {
     }
 
     /** A scroll needs its frames to land: the clock runs on its own for it, then is held again. */
-    private fun scrolling(block: () -> Unit) {
+    protected fun scrolling(block: () -> Unit) {
         rule.mainClock.autoAdvance = true
         try { block() } finally { rule.mainClock.autoAdvance = false }
     }
 
     /** A tap on the first node matching [m], at the current frame. */
-    private fun tap(m: SemanticsMatcher) {
+    protected fun tap(m: SemanticsMatcher) {
         rule.onAllNodes(m).onFirst().performClick()
     }
 
@@ -500,7 +335,7 @@ class ScreensTest {
      * tabletop's top half, the main display's second pane) is scrolled into view first, in whichever list holds it; a
      * row in view doesn't move. The clock is left as it was (running, or held for a film).
      */
-    private fun reveal(m: SemanticsMatcher) {
+    protected fun reveal(m: SemanticsMatcher) {
         val auto = rule.mainClock.autoAdvance
         rule.mainClock.autoAdvance = true
         try {
@@ -514,13 +349,13 @@ class ScreensTest {
     }
 
     /** A row's tap, once it is in view ([reveal]). */
-    private fun tapRow(m: SemanticsMatcher) {
+    protected fun tapRow(m: SemanticsMatcher) {
         reveal(m)
         tap(m)
     }
 
     /** Snaps the moment at each time (ms after the tap), advancing the clocks between them. */
-    private fun film(prefix: String, vararg at: Int) {
+    protected fun film(prefix: String, vararg at: Int) {
         var now = 0
         for (t in at) {
             frames((t - now).toLong().coerceAtLeast(1))
@@ -531,7 +366,7 @@ class ScreensTest {
     }
 
     /** Advances both clocks: the demo's delays (main looper) and Compose's frames (the test clock), 16 ms at a time. */
-    private fun frames(ms: Long) {
+    protected fun frames(ms: Long) {
         var left = ms
         while (left > 0) {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
@@ -543,13 +378,13 @@ class ScreensTest {
     }
 
     /** Check with demo data, scrolled until the Quest card is in view (whichever list holds it), then one PNG. */
-    private fun questCard(name: String) {
+    protected fun questCard(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
-            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(null), {}, WebHolder(), {})
+            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check")), {}, WebHolder(), {})
         }
         settle()
         val title = hasText("Trade for a living", substring = true)
@@ -562,13 +397,13 @@ class ScreensTest {
     }
 
     /** Check with demo data, scrolled until the side quest's row is in view (whichever list holds it), then one PNG. */
-    private fun sideRow(name: String) {
+    protected fun sideRow(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
-            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(null), {}, WebHolder(), {})
+            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check")), {}, WebHolder(), {})
         }
         settle()
         val row = hasContentDescription("20-minute walk, Side quest · expires", substring = true)
@@ -587,13 +422,13 @@ class ScreensTest {
      * the main display's first pane), one PNG; a tap ticks it for yesterday (its line ends "· yesterday", with its Undo),
      * and a second PNG; Morning meds stays open there while today's is kept: one template, two rows.
      */
-    private fun yesterdaySection(name: String) {
+    protected fun yesterdaySection(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
-            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(null), {}, WebHolder(), {})
+            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check")), {}, WebHolder(), {})
         }
         settle()
         val bill = hasContentDescription("Pay the power bill")
@@ -614,13 +449,13 @@ class ScreensTest {
     }
 
     /** Check with demo data, scrolled until the calibration card is in view (whichever list holds it), then one PNG. */
-    private fun calibrationCard(name: String) {
+    protected fun calibrationCard(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
-            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(null), {}, WebHolder(), {})
+            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check")), {}, WebHolder(), {})
         }
         settle()
         val card = hasContentDescription("This week, Week of", substring = true)
@@ -641,13 +476,13 @@ class ScreensTest {
      * yesterday's Stretch (the card leaves, the line is said), and a second PNG with the debt left and its Accept the loss.
      * P22 review: the make-up's line carries its Undo; tapping it brings Stretch's card back (a last PNG).
      */
-    private fun owedCard(name: String) {
+    protected fun owedCard(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
-            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(null), {}, WebHolder(), {})
+            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check")), {}, WebHolder(), {})
         }
         settle()
         val head = hasText(OwedLine.header(listOf(OwedItem("a", debt = 3.0), OwedItem("b", debt = 4.2))).removePrefix("${OwedLine.TITLE}: "))
@@ -681,7 +516,7 @@ class ScreensTest {
     }
 
     /** More › Attributes (P1's Status screen; titled so since P2) with demo data, opened by its deep link: one PNG at the top, one scrolled to its end (one column), then More's list after Back. */
-    private fun status(name: String) {
+    protected fun status(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
@@ -729,7 +564,7 @@ class ScreensTest {
      * words. One PNG empty, one with the rewards in view, one with the refusal. P19: then Film night bought (Buy, then
      * Confirm · 60 cr), the purchase listed with its Undo, and one PNG of it.
      */
-    private fun mall(name: String) {
+    protected fun mall(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
@@ -819,12 +654,12 @@ class ScreensTest {
      * reads the queue again, whose `fatigued` the runner says under its bar; that run ended before an answer, the Review
      * tab's Start panel says it with its note, from /check's review.fatigued.
      */
-    private fun fatigue(name: String) {
+    protected fun fatigue(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
         (graph.api as com.xtnl.app.data.DemoApi).seedAnswersToday(com.xtnl.app.data.DEMO_FATIGUE_ANSWERS - 1)
-        val links = MutableStateFlow<Uri?>(null)
+        val links = MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check"))
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
             AppRoot(graph, MutableStateFlow(WindowFacts()), links, { links.value = null }, WebHolder(), {})
@@ -833,9 +668,11 @@ class ScreensTest {
         links.value = Uri.parse("xtnl://app/review")
         settle()
         rule.onAllNodes(hasContentDescription("Fatigued until", substring = true)).assertCountEquals(0)
-        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("ATP")
-        tap(hasText("Check answer"))
-        settle()
+        tap(hasText("Show the answer"))
+        settle(600)
+        tap(hasText("Got it"))
+        // Past its Undo time: the demo has it.
+        settle(6_000)
         tap(hasContentDescription("End session"))
         settle()
         tap(hasText("Review more"))
@@ -850,11 +687,11 @@ class ScreensTest {
         snap("$name-fatigue-2-start")
     }
 
-    private fun walk(name: String, hinge: Hinge? = null, reviewToo: Boolean = true) {
+    protected fun walk(name: String, hinge: Hinge? = null, reviewToo: Boolean = true) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
-        val links = MutableStateFlow<Uri?>(null)
+        val links = MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check"))
         // The test host has an action bar; the app's window doesn't.
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
@@ -886,15 +723,26 @@ class ScreensTest {
             links.value = Uri.parse("xtnl://app/review")
             settle()
             snap("$name-5-review-card")
-            rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("ATP")
-            rule.onAllNodes(hasText("Check answer")).onFirst().performClick()
-            settle()
-            snap("$name-6-review-feedback")
-            rule.onAllNodes(hasText("Next card")).onFirst().performClick()
+            rule.onAllNodes(hasText("Show the answer")).onFirst().performClick()
             settle(800)
-            rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("Canberra")
+            rule.onAllNodes(hasText("ATP", substring = true)).onFirst().assertExists()
+            snap("$name-6-review-answer")
+            rule.onAllNodes(hasText("Got it")).onFirst().performClick()
+            settle(800)
+            snap("$name-6b-review-next")
+            // Undo brings the card back with its answer up.
+            rule.onAllNodes(hasText("Undo")).onFirst().performClick()
+            settle(600)
+            rule.onAllNodes(hasText("Not yet")).onFirst().performClick()
+            settle(800)
+            rule.onAllNodes(hasText("Type my answer")).onFirst().performClick()
             settle(400)
-            snap("$name-6b-review-cloze")
+            rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("Canberra, Sydney")
+            settle(400)
+            snap("$name-6c-review-typed")
+            rule.onAllNodes(hasText("Show the answer")).onFirst().performClick()
+            settle(600)
+            rule.onAllNodes(hasText("You typed: Canberra, Sydney")).onFirst().assertExists()
         }
 
         links.value = Uri.parse("xtnl://app/settings")
@@ -910,7 +758,7 @@ class ScreensTest {
      * Settings › Health Connect (P27) with demo data: the section off (its line says nothing is read), then the toggle
      * flipped, which shows the rationale before Health Connect is asked (the sync stays off until it allows the reads).
      */
-    private fun health(name: String) {
+    protected fun health(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
@@ -951,11 +799,11 @@ class ScreensTest {
      * timer started, its 90 picked over the timer, then the reading task (page chips, the target picked: "Done · 30
      * pages"). Each sheet is ticked with its Done, which closes it. The sheet is its own window: [snapAll] draws it.
      */
-    private fun minutesSheet(name: String) {
+    protected fun minutesSheet(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
-        val links = MutableStateFlow<Uri?>(null)
+        val links = MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check"))
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
             AppRoot(graph, MutableStateFlow(WindowFacts()), links, { links.value = null }, WebHolder(), {})
@@ -1000,11 +848,11 @@ class ScreensTest {
         snap("$name-sheet-6-board")
     }
 
-    private fun checkin(name: String, cover: Boolean, minCellDp: Float = 49f) {
+    protected fun checkin(name: String, cover: Boolean, minCellDp: Float = 49f) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
-        val links = MutableStateFlow<Uri?>(null)
+        val links = MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check"))
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
             AppRoot(graph, MutableStateFlow(WindowFacts()), links, { links.value = null }, WebHolder(), {})
@@ -1057,13 +905,13 @@ class ScreensTest {
         snap("$name-checkin-4-undone")
     }
 
-    private fun liftCard(name: String) {
+    protected fun liftCard(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         graph.settings.setDemo(true)
         graph.settings.setMotion(MotionChoice.STILL)
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
-            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(null), {}, WebHolder(), {})
+            AppRoot(graph, MutableStateFlow(WindowFacts()), MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check")), {}, WebHolder(), {})
         }
         settle()
         val first = hasContentDescription("Done: Bench press 60 kg × 8")
@@ -1105,7 +953,7 @@ class ScreensTest {
      * Every window on screen, bottom first (the activity, then a sheet or a dialog over it), drawn into one PNG: a
      * ModalBottomSheet is its own window, which [snap] (the activity's view tree alone) would leave out.
      */
-    private fun offlineQueue(name: String) {
+    protected fun offlineQueue(name: String) {
         val graph = ApplicationProvider.getApplicationContext<XtnlApp>().graph
         // Never a real server: a local port that refuses at once, so every read and send here is offline.
         val server = "http://localhost:9"
@@ -1128,14 +976,14 @@ class ScreensTest {
                 ),
             ),
         )
-        val links = MutableStateFlow<Uri?>(null)
+        val links = MutableStateFlow<Uri?>(Uri.parse("xtnl://app/check"))
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
             AppRoot(graph, MutableStateFlow(WindowFacts()), links, { links.value = null }, WebHolder(), {})
         }
         settle()
         rule.onAllNodes(hasText("2 waiting to send")).onFirst().assertExists()
-        rule.onAllNodes(hasText(com.xtnl.app.core.SendLine.NOT_SENT_TITLE.uppercase())).onFirst().assertExists()
+        rule.onAllNodes(hasText(com.xtnl.app.core.SendLine.NOT_SENT_TITLE)).onFirst().assertExists()
         rule.onAllNodes(hasText(com.xtnl.app.core.SendLine.SEND_FOR_TODAY)).onFirst().assertExists()
         snap("$name-offline-queue")
         // The rows below: Gym legs ticked, "Waiting to send" on its own line.
@@ -1160,7 +1008,7 @@ class ScreensTest {
     }
 
     @OptIn(androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi::class)
-    private fun widget(name: String) {
+    protected fun widget(name: String) {
         val ctx = ApplicationProvider.getApplicationContext<XtnlApp>()
         val data = kotlinx.coroutines.runBlocking { (com.xtnl.app.data.DemoApi().check() as com.xtnl.app.data.Outcome.Ok).value }
         val now = java.time.Instant.now()
@@ -1207,7 +1055,7 @@ class ScreensTest {
         }
     }
 
-    private fun snapAll(name: String) {
+    protected fun snapAll(name: String) {
         rule.waitForIdle()
         val decor = rule.activity.window.decorView.rootView
         val views: List<android.view.View> = runCatching {
@@ -1239,7 +1087,7 @@ class ScreensTest {
         FileOutputStream(File(dir, "$name.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun healthRationale(name: String) {
+    protected fun healthRationale(name: String) {
         rule.runOnUiThread { rule.activity.actionBar?.hide() }
         rule.setContent {
             XtnlTheme(resolveColors(ThemeChoice.NIGHT)) {
@@ -1254,7 +1102,7 @@ class ScreensTest {
     }
 
     /** Lets the demo's delays, the cache's IO thread and recomposition all run. */
-    private fun settle(ms: Long = 3_200) {
+    protected fun settle(ms: Long = 3_200) {
         var left = ms
         while (left > 0) {
             Thread.sleep(20)
@@ -1269,7 +1117,7 @@ class ScreensTest {
      * or out draws through a RenderNode, which a software canvas refuses (and Robolectric can't render): that frame
      * is taken a few frames later instead, once the fade has gone.
      */
-    private fun snap(name: String, idle: Boolean = true) {
+    protected fun snap(name: String, idle: Boolean = true) {
         if (idle) rule.waitForIdle()
         val v = rule.activity.window.decorView.rootView
         var bmp: Bitmap? = null
@@ -1283,5 +1131,249 @@ class ScreensTest {
             }
         }
         FileOutputStream(File(dir, "$name.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = XtnlApp::class)
+class ScreensTest : ScreensKit() {
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun frontDisplay() = walk("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun mainUpright() = walk("main")
+
+    @Test @Config(qualifiers = "w932dp-h704dp-420dpi")
+    fun mainSideways() = walk("sideways", reviewToo = false)
+
+    /** P15: the Quest card (the main quest, this week's sprint, Today's three) on the front display's one column. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun questCardFront() = questCard("front")
+
+    /** P15: the Quest card in the main display's second pane. */
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun questCardMain() = questCard("main")
+
+    /** P31: the demo's side quest row (its glyph and "Side quest · expires …" in ink) on the cover screen and the main display. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun sideRowFront() = sideRow("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun sideRowMain() = sideRow("main")
+
+    /** P7: the Yesterday section (Morning meds and the power bill) on the cover screen and the main display, before and after a tick for yesterday. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun yesterdayFront() = yesterdaySection("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun yesterdayMain() = yesterdaySection("main")
+
+    /** P32: the demo's calibration card (this week's sizes, the capacity on offer, Floss eased) on the cover screen and the main display. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun calibrationFront() = calibrationCard("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun calibrationMain() = calibrationCard("main")
+
+    /** P22: the Owed card (Make up, Do minimum, Accept the loss) on the front display's one column, before and after a make-up. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun owedCardFront() = owedCard("front")
+
+    /** P22: the Owed card at the end of the main display's first pane. */
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun owedCardMain() = owedCard("main")
+
+    /** Half open and sideways: the hinge across the middle (1848 px tall window, hinge at 924 px). */
+    @Test @Config(qualifiers = "w932dp-h704dp-420dpi")
+    fun tabletop() = walk("tabletop", hinge = Hinge(vertical = false, startPx = 924, endPx = 924, halfOpen = true))
+
+    /** P30: the review screen's fatigue line (the demo's 200th answer of the day applies Fatigued) on the front display. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun fatigueFront() = fatigue("front")
+
+    /** P30: the same on the main display (the runner's bar over the card, then the Start panel). */
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun fatigueMain() = fatigue("main")
+
+    /**
+     * P8: the offline queue on Check, the cover screen and the main display: the demo's board as the last /check, read
+     * offline (an address that refuses at once: nothing leaves the PC), a tick and a line waiting ("2 waiting to send",
+     * Gym legs ticked "waiting to send"), and the Not sent card (a line kept back, a refused tick).
+     */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun offlineQueueFront() = offlineQueue("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun offlineQueueMain() = offlineQueue("main")
+
+    /** Health phase 2: the open lift's card on Check (the demo's Push day), a ✓ and its rest, then the big jump the web answers. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun liftCardFront() = liftCard("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun liftCardMain() = liftCard("main")
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = XtnlApp::class)
+class ScreensNowTest : ScreensKit() {
+    /** The opening screen, one thing at a time: every kind of thing, Later, Undo and the end, on each display. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun nowFront() = now("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun nowMain() = now("main")
+
+    @Test @Config(qualifiers = "w932dp-h704dp-420dpi")
+    fun nowSideways() = now("sideways")
+
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun nowDay() = now("day", theme = ThemeChoice.VELLUM, whole = false)
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = XtnlApp::class)
+class ScreensMomentsTest : ScreensKit() {
+    /**
+     * Full motion, frame by frame (the test clock driven by hand), for a critic to judge the moments from PNGs:
+     * a tick and its motes, consecutive ticks and a character level up, an undo, a work item's Done, a review's
+     * card enter, right answers with a combo and a card level, a miss with its retry, session complete, board
+     * clear, the new idea's filing, its seal's flight, a merge and a duplicate, and a tab switch.
+     * PNGs: <size>-m<moment>-<name>-<ms after the tap>ms.png.
+     */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun frontMoments() = moments("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun mainMoments() = moments("main")
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = XtnlApp::class)
+class ScreensMoreTest : ScreensKit() {
+    /** P1: More › Status (the five attributes, then Capital and the note) on the front display's one column. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun statusFront() = status("front")
+
+    /** P1: More › Status in the main display's two panes (the attributes, then Capital and the note). */
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun statusMain() = status("main")
+
+    /** P1: More › Status on the main display sideways. */
+    @Test @Config(qualifiers = "w932dp-h704dp-420dpi")
+    fun statusSideways() = status("sideways")
+
+    /** P18: More › Mall on the front display's one column (the wallet, the rewards, the Add form, the note). */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun mallFront() = mall("front")
+
+    /** P18: More › Mall in the main display's two panes (the wallet and the rewards; the Add form and the note). */
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun mallMain() = mall("main")
+
+    /** P27: Settings › Health Connect on the front display (off, then the rationale the toggle shows before asking). */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun healthFront() = health("front")
+
+    /** P27: the same on the main display. */
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun healthMain() = health("main")
+
+    /** P27: the rationale screen Health Connect opens (HealthRationaleActivity's content: one column, at most 560 dp). */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun healthRationaleFront() = healthRationale("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun healthRationaleMain() = healthRationale("main")
+
+    /** P8: the cover-screen widget (4 × 2 cells there, and taller), drawn from its RemoteViews with the demo's board. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun widgetFront() = widget("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun widgetMain() = widget("main")
+
+    /**
+     * Health phase 2: the Check in row under the header, then the check-in sheet opened by its deep link (the tile's,
+     * the widget's, the shortcut's), a pick on the grid, a stress tap that saves (the receipt: the time alone on the
+     * cover screen, with the grid's words on the main display) and its Undo. The cover screen, the main display upright
+     * and sideways (the grid beside the stress levels).
+     */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun checkinFront() = checkin("front", cover = true)
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun checkinMain() = checkin("main", cover = false)
+
+    @Test @Config(qualifiers = "w932dp-h704dp-420dpi")
+    fun checkinSideways() = checkin("sideways", cover = false)
+
+    /**
+     * D2 and §Safety: the cover screen turned sideways (751 × 475 dp; its short side, sw475, is still the cover's) shows
+     * the receipt's time alone, and the stacked sheet keeps "Need to talk? Lifeline 13 11 14" on screen with no
+     * scrolling (pinned under the scroll; its grid is the 40 dp cells' floor there).
+     */
+    @Test @Config(qualifiers = "sw475dp-w751dp-h475dp-land-420dpi")
+    fun checkinFrontSideways() = checkin("front-sideways", cover = true, minCellDp = 40f)
+
+    /** A short window on the main display (a split screen, 704 × 460 dp): it stacks, Lifeline on screen; under 600 on its short side, no words. */
+    @Test @Config(qualifiers = "sw460dp-w704dp-h460dp-land-420dpi")
+    fun checkinMainShort() = checkin("main-short", cover = true, minCellDp = 40f)
+
+    /** The minutes sheet (P7, P23, P24) on the cover screen and the main display, with demo data. */
+    @Test @Config(qualifiers = "w475dp-h751dp-420dpi")
+    fun minutesSheetFront() = minutesSheet("front")
+
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun minutesSheetMain() = minutesSheet("main")
+
+    /**
+     * D2: a receipt with its words, shown on the main display, drops them the moment the phone folds to the cover screen
+     * (the snackbar picks its wording as it draws), keeping the same snackbar and its Undo; unfolded, they are back.
+     */
+    @Test @Config(qualifiers = "w704dp-h932dp-420dpi")
+    fun receiptFolds() {
+        val folded = androidx.compose.runtime.mutableStateOf(false)
+        var snacks: Snacks? = null
+        rule.runOnUiThread { rule.activity.actionBar?.hide() }
+        rule.setContent {
+            val base = androidx.compose.ui.platform.LocalConfiguration.current
+            val config = if (!folded.value) base else android.content.res.Configuration(base).apply { screenWidthDp = 475; screenHeightDp = 751; smallestScreenWidthDp = 475 }
+            XtnlTheme(resolveColors(ThemeChoice.NIGHT)) {
+                CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalConfiguration provides config,
+                    com.xtnl.app.ui.motion.LocalMotion provides com.xtnl.app.ui.motion.MotionLevel.STILL,
+                ) {
+                    val host = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
+                    val scope = androidx.compose.runtime.rememberCoroutineScope()
+                    snacks = androidx.compose.runtime.remember { Snacks(host, scope) }
+                    Box(Modifier.fillMaxSize().background(X.c.page)) { XSnackHost(host, Modifier.align(Alignment.BottomCenter)) }
+                }
+            }
+        }
+        settle(400)
+        val line = "Logged 14:12"
+        rule.runOnUiThread { snacks!!.show(com.xtnl.app.core.CheckinLine.receipt(line, "Calm, content", cover = false), "Undo", forMs = 5_000, coverMessage = line) {} }
+        settle(800)
+        rule.onAllNodes(hasText("$line · Calm, content")).onFirst().assertIsDisplayed()
+        snap("main-receipt-1-open")
+        rule.runOnUiThread { folded.value = true }
+        settle(400)
+        val words = rule.onAllNodes(hasText("Calm, content", substring = true)).fetchSemanticsNodes().size
+        check(words == 0) { "the receipt's words on the cover after a fold: $words" }
+        rule.onAllNodes(hasText(line)).onFirst().assertIsDisplayed()
+        rule.onAllNodes(hasText("Undo")).onFirst().assertIsDisplayed()
+        snap("main-receipt-2-folded")
+        rule.runOnUiThread { folded.value = false }
+        settle(400)
+        rule.onAllNodes(hasText("$line · Calm, content")).onFirst().assertIsDisplayed()
     }
 }

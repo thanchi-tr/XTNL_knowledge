@@ -204,13 +204,22 @@ class HttpApi(
         call("/work/reopen", buildJsonObject { put("id", id); put("clientId", clientId) }, WorkResult.serializer())
 
     override suspend fun reviewQueue(limit: Int) =
-        call("/review/queue?limit=${limit.coerceIn(1, 50)}", null, ReviewQueue.serializer())
+        call("/review/queue?limit=${limit.coerceIn(1, 50)}&backs=1", null, ReviewQueue.serializer())
 
     override suspend fun answer(ideaId: String, answer: JsonElement, combo: Int, sessionMisses: Int, clientId: String) =
         call("/review/answer", buildJsonObject {
             put("ideaId", ideaId)
             put("answer", answer)
             put("combo", combo)
+            put("sessionMisses", sessionMisses)
+            put("clientId", clientId)
+        }, AnswerResult.serializer())
+
+    override suspend fun rate(ideaId: String, got: Boolean, at: String, sessionMisses: Int, clientId: String) =
+        call("/review/answer", buildJsonObject {
+            put("ideaId", ideaId)
+            put("self", if (got) "got" else "not-yet")
+            put("at", at)
             put("sessionMisses", sessionMisses)
             put("clientId", clientId)
         }, AnswerResult.serializer())

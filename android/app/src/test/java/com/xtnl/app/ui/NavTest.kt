@@ -17,25 +17,25 @@ class NavTest {
         assertTrue(nav.takeStartReview())
     }
 
-    /** More › Status (P1): Back goes to More's list, then to Check. */
+    /** More › Status (P1): Back goes to More's list, then to the opening screen. */
     @Test fun backFromStatusGoesToMore() {
         val nav = Nav(Tab.MORE, MoreRoute.STATUS)
         assertTrue(nav.canGoBack)
         assertTrue(nav.back())
         assertTrue(nav.tab == Tab.MORE && nav.more == MoreRoute.ROOT)
         assertTrue(nav.back())
-        assertTrue(nav.tab == Tab.CHECK)
+        assertTrue(nav.tab == Tab.NOW)
         assertFalse(nav.back())
     }
 
-    /** More › Mall (P18): Back goes to More's list, then to Check. */
+    /** More › Mall (P18): Back goes to More's list, then to the opening screen. */
     @Test fun backFromMallGoesToMore() {
         val nav = Nav(Tab.MORE, MoreRoute.MALL)
         assertTrue(nav.canGoBack)
         assertTrue(nav.back())
         assertTrue(nav.tab == Tab.MORE && nav.more == MoreRoute.ROOT)
         assertTrue(nav.back())
-        assertTrue(nav.tab == Tab.CHECK)
+        assertTrue(nav.tab == Tab.NOW)
         assertFalse(nav.back())
     }
 
@@ -56,5 +56,16 @@ class NavTest {
         nav.focusLog++
         assertTrue(nav.takeFocusLog())
         assertFalse(nav.takeFocusLog())
+    }
+
+    /** The app opens on Now; the board is one Back away from it. */
+    @Test fun theAppOpensOnNowAndBackFromTheBoardReturnsToIt() {
+        val nav = Nav()
+        assertTrue(nav.tab == Tab.NOW)
+        assertFalse(nav.canGoBack)
+        nav.go(Tab.CHECK)
+        assertTrue(nav.canGoBack)
+        assertTrue(nav.back())
+        assertTrue(nav.tab == Tab.NOW)
     }
 }

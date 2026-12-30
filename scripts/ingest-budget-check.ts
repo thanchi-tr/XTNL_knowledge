@@ -14,8 +14,9 @@
  *      save is one tick of the row the line names with no template written (tickNamedRowCore through stubs), or the
  *      one-off as before when no row is named; the sheet's save path asks tickNamedRowCore first. On the phone the
  *      launcher's Quick task shortcut opens the line focused and the keyboard's send key is the press.
- *   3. The Android quick check is at most 2 taps from the launcher: the app opens on Check (Nav's first tab; the
- *      Quick check shortcut's xtnl://app/check lands there too), and a row's tap is its tick.
+ *   3. The Android quick check: the app opens on Now (Nav's first tab), one thing at a time, and Done on the thing it
+ *      shows is 2 taps from the launcher. Any other row of the board is 3 (icon, See all, the row), or 2 from the
+ *      launcher's Quick check shortcut, whose xtnl://app/check lands on the board.
  *   4. P8 (D34): a widget tick is 1 tap. The cover-screen widget's row tick runs WidgetTick, which queues the tick on
  *      the phone and sends it (no dialog, no screen opened); every row but a proof or reading one ticks (Check's own
  *      rule). The quick-settings tile opens the quick line at its task section, as the Quick task shortcut does.
@@ -53,6 +54,8 @@ import type { DayKey } from "../src/lib/life-day";
 const TICK_BUDGET = 1;
 const DONE_NOW_BUDGET = 3;
 const QUICK_CHECK_TAPS = 2;
+/** A row of the board that Now isn't showing. */
+const BOARD_ROW_TAPS = 3;
 /** The check-in: one tap opens the sheet, then two (the grid, and a stress level or Save). */
 const CHECK_IN_OPEN_TAPS = 1;
 const CHECK_IN_TAPS = 2;
@@ -156,14 +159,20 @@ function quickCheck(): void {
   const xml = read("android/app/src/main/res/xml/shortcuts.xml");
   const nav = read("android/app/src/main/java/com/xtnl/app/ui/Nav.kt");
   const manifest = read("android/app/src/main/AndroidManifest.xml");
-  // Wiring: the icon (MAIN/LAUNCHER) opens on Check, its first tab, with nothing in between; the row's tap is its tick
-  // (part 1's onClick = onTick). So the quick check is the icon and the row: QUICK_CHECK_TAPS.
-  const opensOnCheck = /<action android:name="android\.intent\.action\.MAIN" \/>\s*<category android:name="android\.intent\.category\.LAUNCHER" \/>/.test(manifest) && /class Nav\(tab: Tab = Tab\.CHECK,/.test(nav);
+  // Wiring: the icon (MAIN/LAUNCHER) opens on Now, one thing at a time, with nothing in between; its Done is that thing's
+  // tick (the board's own complete). So the quick check is the icon and Done: QUICK_CHECK_TAPS. Any other row is on the
+  // board behind See all, where a row's tap is its tick (part 1's onClick = onTick): BOARD_ROW_TAPS.
+  const opensOnNow = /<action android:name="android\.intent\.action\.MAIN" \/>\s*<category android:name="android\.intent\.category\.LAUNCHER" \/>/.test(manifest) && /class Nav\(tab: Tab = Tab\.NOW,/.test(nav);
   const rowTicks = /onClick = onTick,/.test(read("android/app/src/main/java/com/xtnl/app/ui/check/CheckScreen.kt"));
-  check(`phone (wiring): the icon opens on Check and a row's tap is its tick, so the quick check fits its ${QUICK_CHECK_TAPS} taps`, opensOnCheck && rowTicks, JSON.stringify([opensOnCheck, rowTicks]));
+  const nowScreen = read("android/app/src/main/java/com/xtnl/app/ui/now/NowScreen.kt");
+  const nowVm = read("android/app/src/main/java/com/xtnl/app/ui/now/NowViewModel.kt");
+  const doneTicks = /if \(sheet\) "Open it" else "Done"/.test(nowScreen) && /if \(sheet\) armed\(onSheet\) else done\(false\)/.test(nowScreen) && /vm\.done\(i, mvv = mvv,/.test(nowScreen) && /check\.complete\(task,/.test(nowVm);
+  check(`phone (wiring): the icon opens on Now, whose Done is the tick of the thing it shows: ${QUICK_CHECK_TAPS} taps`, opensOnNow && doneTicks, JSON.stringify([opensOnNow, doneTicks]));
+  const seeAll = /onSeeAll = \{ nav\.go\(Tab\.CHECK\) \},/.test(read("android/app/src/main/java/com/xtnl/app/ui/AppRoot.kt")) && /CalmText\("See all", onSeeAll,/.test(nowScreen);
+  check(`phone (wiring): any other row of the board is ${BOARD_ROW_TAPS} taps: the icon, See all, and the row, whose tap is its tick`, opensOnNow && seeAll && rowTicks, JSON.stringify([opensOnNow, seeAll, rowTicks]));
   check(
     "phone: the Quick check launcher shortcut opens xtnl://app/check, which Nav lands on Check",
-    /android:shortcutId="quick_check"[\s\S]*?android:data="xtnl:\/\/app\/check"/.test(xml) && /path == "\/" \|\| path == "\/check"[^\n]*-> \{\s*tab = Tab\.CHECK/.test(nav) && /android:name="android\.app\.shortcuts"/.test(manifest)
+    /android:shortcutId="quick_check"[\s\S]*?android:data="xtnl:\/\/app\/check"/.test(xml) && /^\s*path == "\/check"[^\n]*-> \{\s*tab = Tab\.CHECK/m.test(nav) && /path == "\/" \|\| path == "\/now" -> tab = Tab\.NOW/.test(nav) && /android:name="android\.app\.shortcuts"/.test(manifest)
   );
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
   check("package.json: ui:check runs ingest-budget-check", pkg.scripts["ui:suite"].includes("tsx scripts/ingest-budget-check.ts") && pkg.scripts["ingest-budget:check"] === "tsx scripts/ingest-budget-check.ts");

@@ -319,7 +319,7 @@ private fun LazyListScope.rewards(data: MallData, ui: MallViewModel.Ui, buys: Bu
                         Text(MallLine.count(list.size), style = MaterialTheme.typography.labelMedium, color = c.ink2)
                     }
                     for (r in list) {
-                        HorizontalDivider(color = c.line1)
+                        HorizontalDivider(color = c.line2)
                         RewardRow(r)
                         if (MallLine.showsBuy(data, r)) BuyRow(r, ui, buys)
                     }
@@ -387,7 +387,7 @@ private fun LazyListScope.purchases(data: MallData, ui: MallViewModel.Ui, now: I
                     Text("undo within ${data.limits.undoMinutes} min", style = MaterialTheme.typography.labelMedium, color = c.ink2)
                 }
                 for (p in data.purchases) {
-                    HorizontalDivider(color = c.line1)
+                    HorizontalDivider(color = c.line2)
                     PurchaseRow(p, ui, open = data.writesOn && MallLine.undoOpen(p, now), onUndo)
                 }
             }
@@ -499,7 +499,7 @@ private fun LazyListScope.archived(data: MallData) {
                     Text(MallLine.count(data.archived.size) + " · kept", style = MaterialTheme.typography.labelMedium, color = c.ink2)
                 }
                 for (r in data.archived) {
-                    HorizontalDivider(color = c.line1)
+                    HorizontalDivider(color = c.line2)
                     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {}) {
                         Text(r.title, style = MaterialTheme.typography.bodyMedium, color = c.ink1)
                         Text(MallLine.archivedLine(r), style = MaterialTheme.typography.labelMedium, color = c.ink2)

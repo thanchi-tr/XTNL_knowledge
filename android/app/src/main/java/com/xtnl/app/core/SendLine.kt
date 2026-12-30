@@ -9,11 +9,12 @@ import java.util.Locale
  * The offline queue's rules and words (blueprint 5.1b, P8; decision D34). Pure: data/SendQueue keeps what waits and
  * sends it; this says what may wait, which day each item is for, what an answer means, and what the lines read.
  *
- *  - Only five writes ever wait on the phone: a tick (POST /tasks/complete), a quick line (POST /log), a work item's
- *    Done (POST /work/done), a check-in (POST /checkin) and a set of the open lift (POST /lift/set; health phase 2).
- *    Review answers never do ([Kind.ofPath] knows no other route): an answer is graded against the card as it is now,
- *    and the runner moves on only once it is recorded. A check-in and a set are records keyed by their own clientId,
- *    never graded, so they are safe to wait.
+ *  - Only six writes ever wait on the phone: a tick (POST /tasks/complete), a quick line (POST /log), a work item's
+ *    Done (POST /work/done), a check-in (POST /checkin), a set of the open lift (POST /lift/set; health phase 2) and a
+ *    card's own rating (POST /review/answer with `self`). A rating is the reader's call after seeing the answer, with
+ *    its instant and its own key, so it is judged when it was given and counts once. A multiple choice is checked by
+ *    the server, so it never waits: its card stays until the server has answered. A check-in and a set are records
+ *    keyed by their own clientId, never graded, so they are safe to wait.
  *  - Each item carries its own life day, fixed at the tap, never "today". A tick's is the day of the board its row was
  *    shown on ([tickDayOf]: the web board's own rule, so a board read before 04:00 books its rows on its own day, and
  *    one too old for the server is refused, never booked a day off); a line's and a Done's are the server's clock as
@@ -36,10 +37,11 @@ object SendLine {
         LOG("/log"),
         WORK_DONE("/work/done"),
         CHECKIN("/checkin"),
-        SET("/lift/set");
+        SET("/lift/set"),
+        RATING("/review/answer");
 
         companion object {
-            /** The kind that replays [path], or null: every other route (a review answer above all) never waits. */
+            /** The kind that replays [path], or null: every other route never waits. */
             fun ofPath(path: String): Kind? = entries.firstOrNull { it.path == path }
         }
     }
@@ -108,6 +110,8 @@ object SendLine {
             Kind.CHECKIN -> if (d != null && d.isBefore(s.minusDays(CheckinLine.MAX_AGE_DAYS))) Plan.SetAside(CheckinLine.tooOld(day)) else Plan.Send
             // A set is booked at its own instant inside its lift: the server keeps it there, or says why not.
             Kind.SET -> Plan.Send
+            // A rating carries its own instant, which the server judges it at (held to the last week).
+            Kind.RATING -> Plan.Send
         }
     }
 
@@ -129,6 +133,16 @@ object SendLine {
         err.status in 500..599 || err.code == "server" -> if (tries + 1 >= SERVER_TRIES) After.SET_ASIDE else After.RETRY
         else -> After.SET_ASIDE
     }
+
+    /**
+     * A rating is never dropped over a server's trouble: after as many tries as another write gets, it stays where it is
+     * and what is behind it goes past.
+     */
+    fun stepsPast(kind: Kind, err: Outcome.Err, tries: Int): Boolean =
+        kind == Kind.RATING && (err.status in 500..599 || err.code == "server") && after(err, tries) == After.SET_ASIDE
+
+    /** A rating the server already has, or whose card is gone: nothing is left to send, and nothing to tell the user. */
+    fun settled(kind: Kind, err: Outcome.Err): Boolean = kind == Kind.RATING && (err.code == "recorded" || err.code == "gone")
 
     // ── Words ───────────────────────────────────────────────────────────────
 

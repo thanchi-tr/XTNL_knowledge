@@ -14,6 +14,7 @@ import com.xtnl.app.core.LogSection
 import com.xtnl.app.ui.components.Glyphs
 
 enum class Tab(val label: String, val icon: ImageVector, val key: String) {
+    NOW("Now", Glyphs.Now, "now"),
     CHECK("Check", Glyphs.Check, "check"),
     LOG("Log", Glyphs.Log, "log"),
     REVIEW("Review", Glyphs.Review, "review"),
@@ -31,7 +32,7 @@ enum class LogMode { QUICK, IDEA }
  * SaveableStateHolder, so switching tabs, folding or unfolding loses nothing.
  */
 @Stable
-class Nav(tab: Tab = Tab.CHECK, more: MoreRoute = MoreRoute.ROOT, logMode: LogMode = LogMode.QUICK, section: LogSection = LogSection.TASK) {
+class Nav(tab: Tab = Tab.NOW, more: MoreRoute = MoreRoute.ROOT, logMode: LogMode = LogMode.QUICK, section: LogSection = LogSection.TASK) {
     var tab by mutableStateOf(tab)
     var more by mutableStateOf(more)
     var logMode by mutableStateOf(logMode)
@@ -65,19 +66,20 @@ class Nav(tab: Tab = Tab.CHECK, more: MoreRoute = MoreRoute.ROOT, logMode: LogMo
         tab = t
     }
 
-    /** Back inside the app: More's sub-pages to More, other tabs to Check. False = leave the app. */
+    /** Back inside the app: More's sub-pages to More, other tabs to the opening screen. False = leave the app. */
     fun back(): Boolean = when {
         tab == Tab.MORE && more != MoreRoute.ROOT -> { more = MoreRoute.ROOT; true }
         tab == Tab.LOG && logMode == LogMode.IDEA -> { logMode = LogMode.QUICK; true }
-        tab != Tab.CHECK -> { tab = Tab.CHECK; true }
+        tab != Tab.NOW -> { tab = Tab.NOW; true }
         else -> false
     }
 
-    val canGoBack: Boolean get() = tab != Tab.CHECK || (tab == Tab.MORE && more != MoreRoute.ROOT)
+    val canGoBack: Boolean get() = tab != Tab.NOW || (tab == Tab.MORE && more != MoreRoute.ROOT)
 
     /**
      * xtnl://app/<path>, from the launcher shortcuts and the v1 shell's links:
-     *   /check, /today           Quick check
+     *   /, /now                  the opening screen: one thing at a time
+     *   /check, /today           Quick check, the whole board
      *   /checkin?via=tile|widget  Quick check, the check-in sheet open over it (health phase 2: the tile, the cover
      *                            widget's button, the launcher shortcut); `via` names the surface, Check's by default
      *   /log?section=task|weight|idea, /today?capture=task   the quick line, focused
@@ -92,7 +94,8 @@ class Nav(tab: Tab = Tab.CHECK, more: MoreRoute = MoreRoute.ROOT, logMode: LogMo
     fun open(uri: Uri) {
         val path = uri.path?.trimEnd('/')?.ifEmpty { "/" } ?: "/"
         when {
-            path == "/" || path == "/check" || (path == "/today" && uri.getQueryParameter("capture") == null) -> {
+            path == "/" || path == "/now" -> tab = Tab.NOW
+            path == "/check" || (path == "/today" && uri.getQueryParameter("capture") == null) -> {
                 tab = Tab.CHECK
             }
             path == "/checkin" -> {

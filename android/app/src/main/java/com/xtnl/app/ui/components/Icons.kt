@@ -28,6 +28,8 @@ object Glyphs {
         return b.build()
     }
 
+    /** The opening screen: one thing in the middle of a ring. */
+    val Now = line("M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18", "M12 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6", filled = setOf(1))
     /** Quick check: a ring with a tick. */
     val Check = line("M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18", "M8 12.3l2.7 2.7L16.2 9.4")
     /** Log: a line with a plus. */
