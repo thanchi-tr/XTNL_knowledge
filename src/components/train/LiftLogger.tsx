@@ -37,6 +37,8 @@ import { startTransition, useEffect, useId, useMemo, useRef, useState } from "re
 import type { DayKey } from "@/lib/life-day";
 import type { WeightUnit } from "@/lib/weight";
 import { announce } from "@/lib/celebrate";
+import { useKeptDraft } from "@/components/home/useKeptDraft";
+import { KeptLine } from "./KeptLine";
 import { Button } from "@/components/ui/Button";
 import { ChipButton } from "@/components/ui/Chip";
 import { REST_SEC, SET_LIMITS } from "@/lib/training-library";
@@ -67,6 +69,7 @@ import type { CreateMovementInput, EditLiftSetInput } from "@/app/actions/traini
 import {
   EMPTY_OVERLAY,
   LIFT_COPY,
+  NO_KEPT_LIFT,
   bookWith,
   clockOf,
   dayShortOf,
@@ -78,6 +81,8 @@ import {
   fixDraftOf,
   fixValuesOf,
   initialDraftsOf,
+  isKeptLift,
+  keptLiftOf,
   kindGhostOf,
   lastSetMsOf,
   liftResolverOf,
@@ -93,6 +98,8 @@ import {
   rowFieldsOf,
   rowWordOf,
   rowsOf,
+  typedRowsOf,
+  withoutTyped,
   type DraftRow,
   type FieldKey,
   type FixDraft,
@@ -446,6 +453,8 @@ export function LiftLogger({
   actions,
   initial,
   onStale,
+  onFinished,
+  keepRowsHere = false,
 }: {
   view: LiftView;
   today: DayKey;
@@ -455,6 +464,10 @@ export function LiftLogger({
   initial?: LiftLoggerInitial;
   /** The lift on the page is over on the server: the page asks for itself again. */
   onStale?: () => void;
+  /** A lift was finished and counts: what it was, for the card's word about the day. */
+  onFinished?: (s: { day: DayKey; durationMin: number }) => void;
+  /** Keep the rows typed and not logged on this device (the page's own logger). */
+  keepRowsHere?: boolean;
 }) {
   const id = useId();
   const unit = view.unit;
@@ -493,6 +506,33 @@ export function LiftLogger({
   const resolve = useMemo(() => liftResolverOf(movements), [movements]);
   const serverOpen = view.open && !closedIds.includes(view.open.id) ? view.open : null;
   const lift = mergeLift(serverOpen ?? (started && !closedIds.includes(started.id) ? started : null), ov);
+
+  // The rows typed and not logged survive a reload: read once for the lift that is open, then written as they change.
+  const { value: keptRows, set: keepRows, clear: dropRows, kept: rowsKept } = useKeptDraft("lift", NO_KEPT_LIFT, isKeptLift, keepRowsHere);
+  const openId = lift?.id ?? null;
+  const [rowsBack, setRowsBack] = useState(false);
+  /** The rows that came back with something typed and are still here: not logged, not emptied. */
+  const [backRows, setBackRows] = useState<readonly string[]>([]);
+  if (rowsKept && !rowsBack && openId !== null) {
+    // Adjusted while rendering, once: the rows are drawn as they were left.
+    setRowsBack(true);
+    if (keptRows.sessionId === openId) {
+      setDrafts((d) => ({ ...keptRows.drafts, ...d }));
+      setBackRows(typedRowsOf(keptRows.drafts));
+    }
+  } else if (backRows.length > 0) {
+    // A row logged or emptied is no longer from before: what is typed after it is new.
+    const typed = typedRowsOf(drafts);
+    const still = backRows.filter((k) => typed.includes(k));
+    if (still.length < backRows.length) setBackRows(still);
+  }
+  useEffect(() => {
+    if (!keepRowsHere || openId === null) return;
+    const now = keptLiftOf(openId, drafts);
+    // Nothing typed yet on this visit: what is stored is left until it was read.
+    if (now === NO_KEPT_LIFT && Object.keys(drafts).length === 0) return;
+    keepRows(now);
+  }, [keepRowsHere, openId, drafts, keepRows]);
 
   // The rest timer counts on its own clock (endsAt), so a phone that slept reads the right figure when it wakes.
   const running = timer != null && timer.remainingSec > 0;
@@ -544,6 +584,7 @@ export function LiftLogger({
   }
 
   function resetFor(session: LiftSessionView | null) {
+    dropRows();
     setOv(session ? { ...EMPTY_OVERLAY, sessionId: session.id } : EMPTY_OVERLAY);
     setDrafts({});
     setBook({ jumps: {}, answers: {} });
@@ -952,6 +993,7 @@ export function LiftLogger({
       setBook((b) => ({ jumps: b.jumps, answers }));
       setFinished(res.value);
       announce(res.value.line);
+      if (!res.value.refusal) onFinished?.({ day: res.value.session.day, durationMin: res.value.session.durationMin });
     });
   }
 
@@ -1103,6 +1145,16 @@ export function LiftLogger({
         </p>
       </div>
       {message && <p className="t-meta wt-lift-msg">{message}</p>}
+      {backRows.length > 0 && !saving && (
+        <KeptLine
+          onClear={() => {
+            // What is stored goes; what was typed since is still in the rows, so it is written again.
+            dropRows();
+            setDrafts((d) => withoutTyped(d, backRows));
+            setBackRows([]);
+          }}
+        />
+      )}
       {lift.entries.length === 0 && <p className="t-meta wt-lift-msg">No movements yet. Add one to log its sets.</p>}
       {lift.entries.map((e) => {
         const m = resolve(e.movementKey);

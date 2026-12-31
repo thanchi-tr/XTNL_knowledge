@@ -10,34 +10,49 @@
  * is paid for a weigh-in. A dropped connection is said inline too, with the
  * figure kept. "Yesterday" on a page whose day is over (`dayOver`) is not
  * sent: which day it means has changed, so the form asks for a look first.
+ * With `keep` (the page's form) what is typed is kept on this device until it
+ * is saved. A figure stays the day's it was typed for: typed yesterday and not
+ * saved, it is yesterday's; one older than that can't be saved here, so it goes.
  */
-import { useId, useState, useTransition, type FormEvent } from "react";
-import type { DayKey } from "@/lib/life-day";
+import { useEffect, useId, useState, useTransition, type FormEvent } from "react";
+import { todayKey, type DayKey } from "@/lib/life-day";
 import type { WeightUnit, WeightView } from "@/lib/weight";
 import { announce } from "@/lib/celebrate";
 import { reach } from "@/lib/reach";
 import { Button } from "@/components/ui/Button";
+import { isFormOf, useKeptDraft } from "@/components/home/useKeptDraft";
 import { saveWeightUnit } from "@/components/capture/capture-store";
 import { ChipButton } from "@/components/ui/Chip";
 import { logLabel, parseFigure, yesterdayOf } from "./weight-copy";
 import { REFRESH, wasReplaced, type WeightActions } from "./types";
 import { DAY_MOVED_ON } from "./DayTurn";
+import { KeptLine } from "./KeptLine";
+
+/** What is kept: the figure, the unit it is in and the day it is for. */
+const NO_WEIGHT = { text: "", unit: "", day: "" };
+const isWeight = isFormOf(NO_WEIGHT);
 
 export function WeightForm({
   view,
   today,
   actions,
   dayOver,
+  keep = false,
+  clock = todayKey,
 }: {
   view: WeightView;
   today: DayKey;
   actions: WeightActions;
   /** True when the page's day is over (the card then asks for the page again). */
   dayOver?: () => boolean;
+  /** Keep what is typed on this device until it is saved. */
+  keep?: boolean;
+  /** The day it is while typing: a page left open overnight still says yesterday's. */
+  clock?: () => DayKey;
 }) {
   const id = useId();
-  const [text, setText] = useState("");
-  const [yesterday, setYesterday] = useState(false);
+  const draft = useKeptDraft("weight", NO_WEIGHT, isWeight, keep);
+  const [picked, setPicked] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [unit, setUnit] = useState<WeightUnit>(view.unit);
@@ -52,6 +67,31 @@ export function WeightForm({
   }
 
   const yKey = yesterdayOf(today);
+  const typedDay = draft.value.day;
+  /** Typed for a day this form can no longer save. */
+  const stale = draft.value.text !== "" && typedDay < yKey;
+  const text = stale ? "" : draft.value.text;
+  const { clear } = draft;
+  useEffect(() => {
+    if (stale) clear(NO_WEIGHT);
+  }, [stale, clear]);
+  // With a figure in the field its own day says it, so a page that moves on to the next day never moves the figure.
+  const yesterday = text !== "" ? typedDay === yKey : (picked ?? false);
+  function type(next: string, asked?: DayKey) {
+    const now = keep ? clock() : today;
+    const day = asked ?? (text !== "" ? (typedDay as DayKey) : yesterday ? yesterdayOf(now) : now);
+    if (next !== "") return draft.set({ text: next, unit, day });
+    // Emptied by hand: what is typed next is new, for the same day.
+    draft.clear(NO_WEIGHT);
+    setPicked(yesterday);
+  }
+  // A figure kept in the other unit is still that figure in its own: the form shows it so, and it is saved so.
+  const keptUnit = !stale && draft.kept && (draft.value.unit === "kg" || draft.value.unit === "lb") ? draft.value.unit : null;
+  useEffect(() => {
+    // Read once, when the kept figure comes back from the device's storage.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (keptUnit) setUnit(keptUnit);
+  }, [keptUnit]);
   const loggedYesterday = view.series.some((p) => p.day === yKey && p.kg != null);
   const label = logLabel(view.loggedToday, yesterday, loggedYesterday);
 
@@ -79,14 +119,15 @@ export function WeightForm({
       const said = `${wasReplaced(res.value) ? `Updated ${when} to` : "Logged"} ${parsed.value.toFixed(1)} ${unit}${wasReplaced(res.value) ? "" : ` for ${when}`}.`;
       setSaved(said);
       announce(said);
-      setText("");
-      setYesterday(false);
+      draft.clear(NO_WEIGHT);
+      setPicked(null);
     });
   }
 
   function switchUnit() {
     const next: WeightUnit = unit === "kg" ? "lb" : "kg";
     setUnit(next);
+    if (text !== "") draft.set({ ...draft.value, unit: next });
     setError(null);
     startUnit(async () => {
       const res = await reach(() => actions.setWeightGoal({ unit: next }, REFRESH));
@@ -117,7 +158,7 @@ export function WeightForm({
           placeholder={unit === "kg" ? "72.4" : "159.6"}
           value={text}
           onChange={(e) => {
-            setText(e.target.value);
+            type(e.target.value);
             if (error) setError(null);
           }}
           aria-invalid={error ? true : undefined}
@@ -135,13 +176,20 @@ export function WeightForm({
         </button>
       </div>
       <div className="wt-row">
-        <ChipButton pressed={yesterday} onClick={() => setYesterday((v) => !v)} disabled={pending}>
+        <ChipButton pressed={yesterday} onClick={() => {
+            setPicked(!yesterday);
+            if (text !== "") type(text, yesterday ? today : yKey);
+          }} disabled={pending}>
           Yesterday
         </ChipButton>
         <Button type="submit" variant="primary" className="wt-log" disabled={pending}>
           {pending ? "Saving…" : label}
         </Button>
       </div>
+      {draft.kept && text !== "" && <KeptLine onClear={() => {
+            draft.clear(NO_WEIGHT);
+            setPicked(null);
+          }} />}
       {error && (
         <p id={`${id}-e`} role="alert" className="t-error wt-msg">
           {error}

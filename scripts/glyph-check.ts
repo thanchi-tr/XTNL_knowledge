@@ -600,13 +600,14 @@ async function main() {
   check("distinct: no glyph copies a kit path (kit symbols are reused through <use>; flame.unlit allowlisted by spec)", kitPaths.size > 30 && dup.length === 0, dup.join("; "));
   // Re-pinned for blueprint P18 (D30): the profile menu's Mall row draws the kit's new bag. Every icon the nav names (the
   // sections and the profile rows) must be a kit symbol, so a row never draws an empty <use>; the bag is one of them.
-  const { SECTIONS, PROFILE } = await import("../src/components/shell/nav");
+  // Round 3: the Mall's row is there only while credits count, so the rows are read with it.
+  const { SECTIONS, PROFILE, profileSubs } = await import("../src/components/shell/nav");
   const symbolIds = new Set([...iconSrc.matchAll(/<symbol id="([\w-]+)"/g)].map((m) => m[1]));
-  const navIcons = [...SECTIONS.map((s) => s.icon), PROFILE.icon, ...PROFILE.subs.flatMap((s) => (s.icon ? [s.icon] : []))];
+  const navIcons = [...SECTIONS.map((s) => s.icon), PROFILE.icon, ...profileSubs(true).flatMap((s) => (s.icon ? [s.icon] : []))];
   const missingIcons = navIcons.filter((n) => !symbolIds.has(`i-${n}`));
   check(
     "kit icons: every section's and profile row's icon is a symbol in the sprite (P18: Mall's i-bag among them, a path no glyph copies)",
-    missingIcons.length === 0 && symbolIds.has("i-bag") && PROFILE.subs.some((s) => s.href === "/you/mall" && s.icon === "bag"),
+    missingIcons.length === 0 && symbolIds.has("i-bag") && profileSubs(true).some((s) => s.href === "/you/mall" && s.icon === "bag"),
     missingIcons.join(", ")
   );
   const suggest = flatParts(glyphParts("pv.suggest", "idle"));

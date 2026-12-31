@@ -974,12 +974,13 @@ async function p18(): Promise<void> {
   );
 
   console.log("— P18: the Mall on the web —");
-  const { PROFILE, MALL_PATH, titleFor } = await import("../src/components/shell/nav");
-  const rows = PROFILE.subs.map((s) => s.label);
-  const mallSub = PROFILE.subs.find((s) => s.href === "/you/mall");
+  const { MALL_PATH, activeSub, profileSubs, titleFor } = await import("../src/components/shell/nav");
+  // Re-pinned for round 3 (2027-01-01): the Mall is a tab only while credits count; its address works either way.
+  const rows = profileSubs(true).map((s) => s.label);
+  const mallSub = profileSubs(true).find((s) => s.href === "/you/mall");
   check(
-    "the profile menu has Mall (/you/mall) right after Loadout, with the bag, titled You · Mall from the path",
-    MALL_PATH === "/you/mall" && mallSub?.label === "Mall" && mallSub.icon === "bag" && rows.indexOf("Mall") === rows.indexOf("Loadout") + 1 && JSON.stringify(titleFor("/you/mall")) === JSON.stringify({ eyebrow: "You", title: "Mall" })
+    "while credits count the profile menu has Mall (/you/mall) right after Emblems, with the bag, titled You · Mall from the path; while they don't it has no Mall and the page lights Character",
+    MALL_PATH === "/you/mall" && mallSub?.label === "Mall" && mallSub.icon === "bag" && rows.indexOf("Mall") === rows.indexOf("Emblems") + 1 && !profileSubs(false).some((s) => s.href === MALL_PATH) && activeSub(MALL_PATH, true) === MALL_PATH && activeSub(MALL_PATH) === "/you" && /mall: creditsOn\(todayKey\(\)\)/.test(code("src/components/shell/ShellDataSlot.tsx")) && JSON.stringify(titleFor("/you/mall")) === JSON.stringify({ eyebrow: "You", title: "Mall" })
   );
   const iconSrc = read("src/components/ui/Icon.tsx");
   check("the bag is a new kit icon: 'bag' in IconName and its own i-bag symbol", /\| "bag";/.test(iconSrc) && /<symbol id="i-bag" viewBox="0 0 24 24"><path d="[^"]+"\/><\/symbol>/.test(iconSrc));
@@ -1037,6 +1038,11 @@ async function p18(): Promise<void> {
   check(
     "the rules page says the Mall prices only what the user lists, none is listed for them, and play, rest days and sleep are never priced; (re-pinned for P19) a purchase is permission now, on honour",
     /The Mall prices only the rewards you list \(You › Mall\), and none is listed for you\. Play, rest days and sleep are never priced/.test(rulesFlat) && /A purchase is permission now: Buy, then Confirm, burns exactly the price/.test(rulesFlat) && /Like the rest of the Mall, it runs on honour/.test(rulesFlat)
+  );
+
+  check(
+    "the rules page sends no one to You › Mall while the Mall is no tab: that line shows only once credits count",
+    /\{creditsCount && \( <li> The Mall prices only the rewards you list \(You › Mall\)/.test(rulesFlat) && (rulesFlat.match(/You › Mall/g) ?? []).length === 2 && rulesFlat.lastIndexOf("You › Mall") > rulesFlat.indexOf("function CreditsRules")
   );
 
   console.log("— P18: no mall* file reaches a paying core —");

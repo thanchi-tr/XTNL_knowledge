@@ -8,7 +8,8 @@
  * WORK_BOARD_CAP open): with all three in use the button is off and the row
  * says why. Restore refreshes the route, so the Tasks strip shows the tab at once,
  * and its row (with the button just tapped) leaves the list: the focus moves to
- * 'Open it' on the line that says the tab is back.
+ * 'Open it' on the line that says the tab is back. With no work tab open, the
+ * first one is added here (the Tasks strip shows its '+' only once there is one).
  */
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
@@ -17,6 +18,7 @@ import { WORK_BOARD_CAP, workBoardHref, type ArchivedWorkBoard } from "@/lib/wor
 import { formatExpiry } from "@/lib/format-date";
 import { Button } from "@/components/ui/Button";
 import { SectionHeader } from "@/components/ui/Tabs";
+import { AddWorkTab } from "@/components/shell/AddWorkTab";
 
 export interface WorkTabsData {
   archived: ArchivedWorkBoard[];
@@ -24,6 +26,8 @@ export interface WorkTabsData {
   open: number;
 }
 
+/** The first work tab's row, while none is open. */
+export const WORK_TABS_FIRST = { name: "A board for work", note: "Its own tab in Tasks, with its own tasks and habits." } as const;
 /** The section's empty line, and the one under a full set of tabs. */
 export const WORK_TABS_EMPTY = "No archived work tabs. Archive one from its ⋯ menu; it comes back here.";
 export const WORK_TABS_FULL = `All ${WORK_BOARD_CAP} work tabs are in use. Archive one to restore another.`;
@@ -76,7 +80,16 @@ export function WorkTabsSection({ data }: { data: WorkTabsData }) {
             </Link>
           </div>
         )}
-        {data.archived.length === 0 ? (
+        {data.open === 0 && (
+          <div className="set-row">
+            <div className="n">
+              <b>{WORK_TABS_FIRST.name}</b>
+              <span>{WORK_TABS_FIRST.note}</span>
+            </div>
+            <AddWorkTab variant="button" />
+          </div>
+        )}
+        {data.archived.length === 0 && data.open === 0 ? null : data.archived.length === 0 ? (
           <div className="set-row">
             <div className="n">
               <span>{WORK_TABS_EMPTY}</span>

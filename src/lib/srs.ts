@@ -26,6 +26,7 @@ import {
 } from "./xp";
 import { recalculateLeveling } from "./leveling";
 import { loadProgressionFresh, tryConsumeWardCharge, type ProgressionState } from "./skill-effects";
+import { runKept } from "./skill-gates";
 import { recordFieldActivity } from "./field-streaks";
 import {
   mintIdeaMasteryOp,
@@ -758,7 +759,7 @@ export async function applyReviewResult(
   const strikeLimit = STRIKE_LIMIT + modifiers.extraStrikes;
   const kind = missKindOf(idea, now, strikeLimit, runs ?? [], modifiers.graceExtraDays);
   // COMBO_ANCHOR: a wrong answer no longer necessarily zeroes the run.
-  const nextCombo = Math.floor(combo * modifiers.comboRetained);
+  const nextCombo = runKept(combo, modifiers.comboRetained);
 
   if (kind === "retry") {
     // The day's lapse is already counted: a re-attempt changes nothing (no strike, no ease, no due date). Its row

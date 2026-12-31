@@ -63,6 +63,7 @@ import {
 } from "./life-economy";
 import { addDays, daysBetween, weekStartKeyOf, type DayKey } from "./life-day";
 import type { Track } from "./life-types";
+import { needsPeople } from "./mind-support";
 
 // ════════════════════════════════════════════════════════════════════════════
 // The launch gate
@@ -211,8 +212,12 @@ export const EX_SESSION_MIN_MINUTES = 5;
 export const EX_PAY_BACK_DAYS = 1;
 /** A T2 momentum-run Seal at each, once ever per threshold ('momentum:<n>'). */
 export const RUN_MILESTONES: readonly number[] = [7, 30, 100, 365];
-/** §E.7, §F: the bell from 18:00 life-local, the push in [20:00, 22:00) Australia/Sydney, only for a run of 2+. */
-export const MOMENTUM_NUDGE = { BELL_FROM_HOUR: 18, PUSH_FROM_HOUR: 20, PUSH_UNTIL_HOUR: 22, MIN_RUN: 2 } as const;
+/**
+ * The evening's one reminder: in the bell from 18:00 life-local, as a push in [20:00, 22:00) Australia/Sydney, on a day
+ * with nothing done and no check-up. STOP_AFTER pushes with neither since, and it stays quiet until there is one.
+ * MIN_RUN is RunView.atRisk's alone.
+ */
+export const MOMENTUM_NUDGE = { BELL_FROM_HOUR: 18, PUSH_FROM_HOUR: 20, PUSH_UNTIL_HOUR: 22, STOP_AFTER: 3, MIN_RUN: 2 } as const;
 
 /** Today's three (§A.1). */
 export const QUEST = {
@@ -1174,6 +1179,21 @@ export function bodyMoveMinutes(weekEffortMinutes: number, size: number = QUEST.
 /** UserPrefs.nudge: 'on' | 'off'; null (or anything else) is on. */
 export function nudgeOn(pref: string | null | undefined): boolean {
   return pref !== "off";
+}
+
+export const NUDGE_ANY = "One small thing";
+export const NUDGE_BODY = "5 minutes is enough today.";
+/** What a lock is about, when that is something of the user's own: its name, without the words the three put before it. */
+export function ownNameOf(q: Quest): string | null {
+  return q.kind === "TEMPLATE" ? q.title.replace(/^Plan (?:practice|step) · /, "").trim() || null : null;
+}
+/**
+ * The reminder's title: the main goal's practice, else the first of the user's own things still open, else no name at
+ * all. A line for people to talk to is never shown on a lock.
+ */
+export function nudgeTitleOf(q: Quest | null): string {
+  const own = q && ownNameOf(q);
+  return own && !needsPeople(own) ? own : NUDGE_ANY;
 }
 
 /** Is a life-local hour inside the push window [20:00, 22:00)? After 22:00 nothing is sent, even late. */

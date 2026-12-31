@@ -4,8 +4,9 @@
  * The Tasks strip's '+' (work tabs, 2026-10-12): "Add a work tab". Drawn right
  * after the last work tab (or Board) in each of the three strips — the phone
  * strip (SubTabs SectionTabs), the top bar's tabs and the sidebar's Tasks
- * list — only while a slot is free (ShellData.work.canAdd; at most
- * WORK_BOARD_CAP open). A 44 px target with a small ink '+'.
+ * list — only once there is one, and while a slot is free (ShellData.work.canAdd;
+ * at most WORK_BOARD_CAP open). A 44 px target with a small ink '+'. The first one is
+ * added from Settings › Work tabs, where it is a plain button (variant "button").
  *
  * A tap opens a tiny name prompt (the kit Sheet: a bottom sheet on a phone):
  * one field, 1..24 characters (work-boards.ts cleanWorkBoardName, checked
@@ -29,13 +30,18 @@ import "./work-tabs.css";
 /** The '+''s accessible name. */
 export const ADD_WORK_TAB_LABEL = "Add a work tab";
 
-export function AddWorkTab({ variant = "strip" }: { variant?: "strip" | "side" }) {
+export function AddWorkTab({ variant = "strip" }: { variant?: "strip" | "side" | "button" }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   useCloseOnRoute(() => setOpen(false));
+
+  function show() {
+    setError(null);
+    setOpen(true);
+  }
 
   function submit() {
     const clean = cleanWorkBoardName(name);
@@ -63,29 +69,32 @@ export function AddWorkTab({ variant = "strip" }: { variant?: "strip" | "side" }
 
   return (
     <>
-      <button
-        type="button"
-        className={cx("work-add", variant === "side" && "work-add-side")}
-        aria-label={ADD_WORK_TAB_LABEL}
-        aria-haspopup="dialog"
-        title={ADD_WORK_TAB_LABEL}
-        onClick={() => {
-          setError(null);
-          setOpen(true);
-        }}
-      >
-        <span className="work-add-ring" aria-hidden="true">
-          <Icon name="plus" size={16} />
-        </span>
-        {variant === "side" && <span className="work-add-word">Work tab</span>}
-      </button>
+      {variant === "button" ? (
+        <Button variant="secondary" aria-haspopup="dialog" onClick={show}>
+          {ADD_WORK_TAB_LABEL}
+        </Button>
+      ) : (
+        <button
+          type="button"
+          className={cx("work-add", variant === "side" && "work-add-side")}
+          aria-label={ADD_WORK_TAB_LABEL}
+          aria-haspopup="dialog"
+          title={ADD_WORK_TAB_LABEL}
+          onClick={show}
+        >
+          <span className="work-add-ring" aria-hidden="true">
+            <Icon name="plus" size={16} />
+          </span>
+          {variant === "side" && <span className="work-add-word">Work tab</span>}
+        </button>
+      )}
       <Sheet
         open={open}
         onClose={() => {
           if (!pending) setOpen(false);
         }}
         title={ADD_WORK_TAB_LABEL}
-        description="A board of its own for work: tasks, habits and musts. It pays no XP and never touches your streak or your week."
+        description="A board of its own for work: tasks, habits and musts. It pays no XP and never touches your days or your week."
       >
         <form
           className="work-name-form"

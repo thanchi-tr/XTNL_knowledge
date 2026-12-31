@@ -48,12 +48,12 @@
  *       a task's own control has focus. Truth tables (decideBoardKey) and
  *       the board's wiring.
  */
-import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { isAltDeadKeyInField, isCaptureHotkey, isTypingTarget, type TargetLike } from "../src/lib/capture-parse";
 import { isUndoCaptureKey } from "../src/components/capture/capture-ui";
 import { undoKeyRefusalOf, undoneByKeyLine } from "../src/components/today/board-ui";
-import { PROFILE, sectionById } from "../src/components/shell/nav";
+import { HOW_IT_WORKS_HREF, PROFILE, sectionById } from "../src/components/shell/nav";
 import { ADD_FORMATS } from "../src/lib/idea-handoff";
 import {
   BOARD_ARROWS,
@@ -240,8 +240,9 @@ console.log("\n── (c) Every shortcut handled; no old binding left");
   check("Shortcuts.tsx: one window keydown listener running decideShortcut", (shell.match(/addEventListener\("keydown"/g) ?? []).length === 1 && /decideShortcut\(e, seq\.current/.test(shell));
   check("Shortcuts.tsx: reads dialogs (shortcuts.ts MODAL_OPEN_SELECTOR) and review sessions from the DOM", MODAL_OPEN_SELECTOR === '[aria-modal="true"], .sheet.show, [data-capture-sheet]' && /modalOpen: document\.querySelector\(MODAL_OPEN_SELECTOR\) !== null/.test(shell) && !/MODAL_OPEN_SELECTOR =/.test(shell) && shell.includes('"[data-review-session]"'));
   check("Shortcuts.tsx: '?' opens the help sheet; '/' focuses the library search; hrefs navigate with router.push", /s\.id === "help"\)\s*\{\s*setHelpOpen\(true\)/.test(shell) && /s\.id === "search"/.test(shell) && /LIBRARY_SEARCH_EVENT/.test(shell) && /router\.push\(LIBRARY_SEARCH_HREF\)/.test(shell) && /if \(s\.href\) router\.push\(s\.href\)/.test(shell));
-  check("Shortcuts.tsx: the help sheet is the kit Sheet, with the tour button and the browsers' promise", /<Sheet\b/.test(shell) && /Take the tour/.test(shell) && /description=\{BROWSER_NOTE\}/.test(shell) && /STANDARD_KEYS\.map/.test(shell) && /keyParts\(k\)/.test(shell));
-  check("Shortcuts.tsx: 'Take the tour' closes the sheet first and starts the tour a tick later (its focus returns to what had it before '?')", /onClose\(\);\s*window\.setTimeout\(startTour, 0\);/.test(shell) && !/startTour\(\);\s*onClose\(\)/.test(shell));
+  // Re-pinned for round 3 (2027-01-01): the tour is gone; the sheet leads to How it works instead.
+  check("Shortcuts.tsx: the help sheet is the kit Sheet, with 'How it works' and the browsers' promise", /<Sheet\b/.test(shell) && /<Button variant="secondary" href=\{HOW_IT_WORKS_HREF\} onClick=\{onClose\}>\s*How it works\s*<\/Button>/.test(shell) && /description=\{BROWSER_NOTE\}/.test(shell) && /STANDARD_KEYS\.map/.test(shell) && /keyParts\(k\)/.test(shell));
+  check("no tour is left anywhere: no component, no contract, no button that starts one", !existsSync(join(ROOT, "src/components/tour")) && !existsSync(join(ROOT, "src/lib/tour-contract.ts")) && !/startTour|<Tour\b|[Tt]he tour\b/.test(shell + read("src/app/layout.tsx") + read("src/components/settings/SettingsView.tsx")));
   check("Shortcuts.tsx: openShortcutHelp's event opens the sheet", /addEventListener\(SHORTCUT_HELP_EVENT, onHelp\)/.test(shell));
   check("Shortcuts.tsx: the 'g…' hint is portalled and announced politely", /createPortal\(<SequenceHint/.test(shell) && /announce\(`Go to: /.test(shell));
   check("Shortcuts.tsx: imports its own css", /import "\.\/shortcuts\.css";/.test(read("src/components/shell/Shortcuts.tsx")));
@@ -311,7 +312,7 @@ console.log("\n── (c) Every shortcut handled; no old binding left");
   check("LibrarySearch: '/' focuses the search box (by event, or ?focus=search on arrival)", /addEventListener\(LIBRARY_SEARCH_EVENT, focus\)/.test(lib) && /params\.get\(LIBRARY_SEARCH_PARAM\) === "search"/.test(lib) && /ref=\{searchRef\}/.test(lib) && /searchParams\.delete\(LIBRARY_SEARCH_PARAM\)/.test(lib));
 
   const settings = code(read("src/components/settings/SettingsView.tsx"));
-  check("Settings: a 'Keyboard shortcuts' section with the shared list and 'Replay the tour'", /title="Keyboard shortcuts"/.test(settings) && /<ShortcutList\b/.test(settings) && /onClick=\{\(\) => startTour\(\)\}/.test(settings) && /Replay the tour/.test(settings));
+  check("Settings: a 'Keyboard shortcuts' section with the shared list, folded behind a button on a touch device only, and one 'How it works' link to what a day earns", /title="Keyboard shortcuts"/.test(settings) && /<ShortcutList\b/.test(settings) && /className="set-fold" aria-expanded=\{open\} aria-controls="set-keys-list"/.test(settings) && /\.set-fold \{ display: none;/.test(read("src/components/settings/settings.css")) && /@media \(pointer: coarse\) \{\s*\.set-fold \{ display: flex; \}\s*\.set-keys:not\(\[data-open\]\) \{ display: none; \}/.test(read("src/components/settings/settings.css").replace(/\r\n/g, "\n")) && (settings.match(/HOW_IT_WORKS_HREF\}/g) ?? []).length === 1 && HOW_IT_WORKS_HREF === "/today/rules#rewards" && /id="rewards"/.test(read("src/app/today/rules/page.tsx")));
 
   // No old binding anywhere in src.
   const files: string[] = [];
@@ -675,7 +676,7 @@ console.log("\n── (h) The three sections");
   check("g s is Review, as Brain names it", go("go-study").href === "/review" && go("go-study").label === sectionById("ideas").subs.find((x) => x.href === "/review")?.label);
   check("g w is Body: the label and the href are the nav's", go("go-train").label === sectionById("body").label && go("go-train").href === sectionById("body").href);
   check("g y is the Character, the profile menu's first row", go("go-you").label === PROFILE.subs[0].label && go("go-you").href === PROFILE.subs[0].href);
-  check("g k is the Weekly review, as Tasks names it", go("go-week").label === sectionById("tasks").subs.find((x) => x.href === go("go-week").href)?.label);
+  check("g k is Your week, as Tasks names it", go("go-week").label === sectionById("tasks").subs.find((x) => x.href === go("go-week").href)?.label);
   check("g l is Brain (/library), as the nav names it", go("go-library").label === sectionById("ideas").subs.find((x) => x.href === go("go-library").href)?.label);
   check("',' is Settings, the profile menu's last row", go("settings").label === PROFILE.subs[PROFILE.subs.length - 1].label && go("settings").href === PROFILE.subs[PROFILE.subs.length - 1].href);
   check("c says it captures by section (an idea, a task or a weigh-in)", /\bidea\b/.test(go("capture").label) && /\btask\b/.test(go("capture").label) && /weigh-in/.test(go("capture").label) && /section/.test(go("capture").label));
@@ -745,7 +746,7 @@ console.log("\n── (i) Ctrl+C opens New idea; Alt+1–7 pick the format (2026
       !isCaptureHotkey(ctrlC(), area, false) &&
       dec(ev("c", { code: "KeyC" })).run === null
   );
-  check("new-idea: the label says Ctrl+C works when nothing is selected, so copying still works; 'i' stays its first key (the tour reads keys[0])", /Ctrl\+C works when nothing is selected, so copying still works/.test(shortcutOf("new-idea").label) && shortcutOf("new-idea").keys[0] === "i");
+  check("new-idea: the label says Ctrl+C works when nothing is selected, so copying still works; 'i' stays its first key (a bare letter, for one hand)", /Ctrl\+C works when nothing is selected, so copying still works/.test(shortcutOf("new-idea").label) && shortcutOf("new-idea").keys[0] === "i");
   check("BROWSER_NOTE: still none of Chrome's or Edge's, and says Ctrl+C gives way to copy", /^None of these are Chrome or Edge shortcuts\b/.test(BROWSER_NOTE) && /Ctrl\+C still copies whenever something is selected/.test(BROWSER_NOTE), BROWSER_NOTE);
 
   // Ctrl+1–9 and Cmd+1–9: never bound, anywhere.
@@ -968,7 +969,7 @@ console.log("\n── (j) The board keys (P6): j/k or ↓/↑, x, m, u");
   check("board: 'g' runs nothing and is never prevented here (the global handler owns it), but the board waits for its second key", g.run === null && !g.consume && g.seq.prefix === "g");
   const gk = decideBoardKey(letter("k"), g.seq, env({ now: 1200 }));
   const gkGlobal = decideShortcut(letter("k"), decideShortcut(letter("g"), SEQUENCE_IDLE, { target: button, modalOpen: false, reviewSession: false, hasSelection: false, path: "/today", now: 1000 }).seq, { target: button, modalOpen: false, reviewSession: false, hasSelection: false, path: "/today", now: 1200 });
-  check("board: 'g k' is the Weekly review (the global handler runs it) and never a move up on the board", gk.run === null && gk.seq.prefix === null && gkGlobal.run?.id === "go-week");
+  check("board: 'g k' is Your week (the global handler runs it) and never a move up on the board", gk.run === null && gk.seq.prefix === null && gkGlobal.run?.id === "go-week");
   const gPrevented = decideBoardKey(letter("g", { defaultPrevented: true }), SEQUENCE_IDLE, env({ now: 1000 }));
   check("board: a 'g' the global handler already prevented still starts the board's wait (so 'g k' is never 'k')", gPrevented.seq.prefix === "g" && decideBoardKey(letter("k"), gPrevented.seq, env({ now: 1100 })).run === null);
   d("'g' then 'j' (the sequence ate it, as 'g r' never starts a review)", decideBoardKey(letter("j"), g.seq, env({ now: 1100 })).run, null);

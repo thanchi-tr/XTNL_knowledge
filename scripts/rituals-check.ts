@@ -20,7 +20,7 @@
  *   §4 capture: the Must chip's stake ('≈ −' + debtFor live, 'stakes from
  *      Mon 12 Oct' before) and the '?' + '!' note.
  *   §5 copy: the pre-launch notice, the lag line, step 5's days and the rest
- *      cap, the tour's Today step once Duty is live, and source guards on
+ *      cap, and source guards on
  *      the pages and actions this lane wires.
  *   §6 blueprint P10 (decision D13): the review runs without Duty. The plan
  *      (four steps before DUTY_LAUNCH_DAY, Owed and rest days hidden, step
@@ -48,7 +48,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { addDays, todayKey, zonedToInstant, type DayKey } from "../src/lib/life-day";
 import {
-  MAKEUP_RESTORE_DAYS,
   REST_PER_WEEK,
   WEEK_REVIEW_DETAIL,
   isDutyLaunched,
@@ -118,7 +117,6 @@ import {
   type Sprint,
 } from "../src/lib/main-quest";
 import { isQuestWeekFinal } from "../src/lib/roadmap-types";
-import { TODAY_COPY, TODAY_DUTY_COPY, copyText, tourSteps } from "../src/components/tour/tour-steps";
 
 const ROOT = join(__dirname, "..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
@@ -372,7 +370,8 @@ console.log("\n── §2 The week as far as it is settled");
   check(
     "no verdict: the run ends on the week card only when the judge has written every track of that week",
     /ledger && life\.judgedWeeks\.includes\(review\.weekKey\) \? weekCardOf\(ledger, review\) : null/.test(page) &&
-      /end=\{card \? \{ kind: "card", card \} : \{ kind: "pending", text: isLaunched\(today\) \? reviewPendingText\(review\) : REVIEW_BEFORE_LIFE_TEXT \}\}/.test(page)
+      // Before Duty no judge rules on a week: the run's end is its own (round 3).
+      /end=\{own \? \{ kind: "own" \} : card \? \{ kind: "card", card \} : \{ kind: "pending", text: isLaunched\(today\) \? reviewPendingText\(review\) : REVIEW_BEFORE_LIFE_TEXT \}\}/.test(page)
   );
   check("settled-through labelling: step 1's eyebrow is the facts' label", /The week of \{dayMonthLabel\(w\.monday\)\} · \{facts\.label\}/.test(stepOne));
   check("week card: a held track is passed through as held (weekMarkOf), never dropped", /kept: r\.kept, held: r\.held \}/.test(page));
@@ -419,7 +418,8 @@ console.log("\n── §3 Reflection");
     "actions: setDebtWriteOff only delegates to lane C's one action (actions/duty.ts; its core spreads newLifeSettingsData) and writes nothing itself",
     /import \{ setDebtWriteOff as setDebtWriteOffAction[^}]*\} from "\.\/duty";/.test(body) &&
       /export async function setDebtWriteOff\(on: boolean, opts\?: DutyActionOptions\): Promise<DutyActionResult<\{ debtWriteOff: boolean \}>> \{\s*return setDebtWriteOffAction\(on, opts\);\s*\}/.test(body) &&
-      !/prisma\./.test(body)
+      // The one table written here is the week's note (saveWeekNote, round 3); week-check.ts holds that row.
+      !/prisma\.(?!activityEvent\.(upsert|deleteMany)\()/.test(body)
   );
   const dutyActions = code(read("src/app/actions/duty.ts"));
   check("actions: the one writer is actions/duty.ts setDebtWriteOff → setDebtWriteOffCore", /export async function setDebtWriteOff\(on: boolean[\s\S]*?setDebtWriteOffCore\(userId, on\)/.test(dutyActions));
@@ -482,13 +482,6 @@ console.log("\n── §5 Copy and wiring");
   check("rest cap: re-declaring a day already rest is not counted against itself, and another week's rest does not count", restRefusalOf("2026-10-19", new Map([["2026-10-19", "REST"], ["2026-10-13", "REST"], ["2026-10-14", "REST"]])) === null);
   check("rest cap: vacation days are not REST", restRefusalOf("2026-10-26", new Map([["2026-10-27", "VACATION"], ["2026-10-28", "VACATION"]])) === null);
 
-  // The tour's Today step once Duty is live (F15): within the 160-character budget, the stake and the way back.
-  const liveToday = copyText(tourSteps({ keyboard: true, dutyLive: true }).find((s) => s.id === "tasks")!.body);
-  check("tour: live Tasks step ≤ 160 characters and says what a miss costs and how it comes back", liveToday.length <= 160 && liveToday === TODAY_DUTY_COPY && /A must you miss is owed; make it up within two days and its streak comes back\./.test(liveToday), `${liveToday.length}: ${liveToday}`);
-  check("tour: 'two days' is MAKEUP_RESTORE_DAYS", MAKEUP_RESTORE_DAYS === 2);
-  check("tour: before Duty the Tasks step (the board's) is unchanged", copyText(tourSteps({ keyboard: true }).find((s) => s.id === "tasks")!.body) === TODAY_COPY && TODAY_COPY.startsWith("Must, Planned and Habits. Ticking a task pays life XP"));
-  check("tour: still seven steps either way", tourSteps({ keyboard: true, dutyLive: true }).length === 7 && tourSteps({ keyboard: false, dutyLive: true }).length === 7);
-
   const rules = code(read("src/app/today/rules/page.tsx"));
   // Re-pinned for blueprint P29: the Duty cards also take whether the streak multiplier is in force (the missed-must line names it).
   check("rules: Duty's cards only once live; the old 'Not yet in force' card before", /\{dutyLive \? \(\s*<DutyRules edge=\{edge\} streakLive=\{streakLive\} \/>\s*\) : \(\s*<Card title="Not yet in force"/.test(rules));
@@ -517,7 +510,7 @@ console.log("\n── §5 Copy and wiring");
   const week = code(read("src/app/today/week/page.tsx"));
   check("week: after() runs the one maintenance chain (settle, then judge)", /after\(async \(\) => \{\s*await maybeMaintainLife\(userId\);/.test(week) && !/maybeJudgeWeeks/.test(week));
   // P10 re-pins (decision D13): the run and its card no longer wait for Duty; the placeholder is gone.
-  check("week: the runner whenever a week is under review, at ?view=run, with or without Duty", /const review = reviewedWeek\(today\);/.test(week) && /if \(review && \(await searchParams\)\.view === "run"\)/.test(week) && !/dutyLive \? reviewedWeek/.test(week));
+  check("week: the runner whenever a week is under review, at ?view=run, with or without Duty", /const review = reviewedWeek\(today\);/.test(week) && /const running = asked\.view === "run" && reviewedWeek\(today\) !== null;/.test(week) && /if \(review && running\)/.test(week) && !/dutyLive \? reviewedWeek/.test(week));
   // Re-pinned for the P15 review: the card also names the Sprint step, on the same `sprint` as the step list.
   check("week: the review card with or without Duty; no 'arrives with daily settlement' placeholder", /<ReviewCard week=\{review\} marked=\{marked\} dutyLive=\{dutyLive\} sprint=\{sprint != null\} \/>/.test(week) && !/arrives with daily settlement/.test(week) && !/weekReviewPromise/.test(week));
   check("week: RestDay is read with a fallback (the table ships with Duty's migration)", /Promise\.resolve\(\)\s*\.then\(\(\) =>\s*prisma\.restDay\.findMany\([\s\S]*?\.catch\(\(\) => \[\]\)/.test(week));
@@ -586,7 +579,7 @@ async function withoutDuty() {
   const fifth = runner(5, before.steps);
   check("runner, before Duty: Next week is '4 of 4' and its button is Finish", fifth.includes(">4 of 4<") && fifth.includes('aria-label="Step 4 of 4: Next week"') && />Finish</.test(fifth));
   const end = runner(6, before.steps);
-  check("runner, before Duty: the end reads Done, with no Skip", end.includes(">Done<") && end.includes('aria-label="Weekly review done"') && !/>Skip</.test(end));
+  check("runner, before Duty: the end reads Done, with no Skip", end.includes(">Done<") && end.includes('aria-label="Your week, done"') && !/>Skip</.test(end));
   const owed = runner(4);
   check("runner, default (every step, /dev/style): Owed is '4 of 6', six segments", owed.includes(">4 of 6<") && owed.includes('aria-label="Step 4 of 6: Owed"') && segsOf(owed) === 6);
   check("runner, Duty live: Finish only on Next week", />Next</.test(runner(4, live.steps)) && />Finish</.test(runner(5, live.steps)));
@@ -779,7 +772,7 @@ function sprintStep() {
       /const past = readsPastSprints\(quest\) \? await loadPastWeeks\(userId, quest\.roadmapId, today\)\.catch\(\(\) => \[\]\) : \[\];/.test(page) &&
       /return sprintStepOf\(quest, review\?\.monday \?\? weekStartKeyOf\(today\), today, past\);/.test(page) &&
       // Re-pinned for blueprint P32: the run's wave also reads next week's calibration (step 5's Next week card).
-      /const \[read, markedBefore, data, audit, sprint(?:, calibrated)?\] = await Promise\.all\(\[/.test(page) &&
+      /const \[read, markedBefore, data, audit, sprint(?:, calibrated)?(?:, own)?\] = await Promise\.all\(\[/.test(page) &&
       /const \[marked, decisionRows, audit, sprint\] = await Promise\.all\(\[/.test(page) &&
       /sprint=\{sprint\}/.test(page) &&
       /<StepsList live=\{dutyLive\} sprint=\{sprint != null\} \/>/.test(page) &&

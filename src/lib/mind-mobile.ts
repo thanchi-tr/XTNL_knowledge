@@ -171,7 +171,7 @@ function answerReplyOf(answer: CheckAnswer | null) {
   };
 }
 
-/** POST /checkin/undo's answer, in the Today strip's words: "Check-in taken back." (or "Already deleted." for one gone). */
+/** POST /checkin/undo's answer, in the phone app's words: "Check-in taken back." (or "Already deleted." for one gone). */
 export function checkinUndoReplyOf(id: string, deleted: number) {
   return { id, deleted: deleted > 0 ? 1 : 0, line: deleted > 0 ? "Check-in taken back." : "Already deleted." };
 }

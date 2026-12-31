@@ -40,6 +40,7 @@ export function WeekRunner({
   onSkip,
   exitHref = "/today",
   focus = true,
+  doneLabel = "Back to Today",
   children,
 }: {
   /** A step's fixed number (1..6); past the last that runs is the week card. */
@@ -51,6 +52,8 @@ export function WeekRunner({
   exitHref?: string;
   /** Render <FocusMode/> (the chrome steps aside). Off inside /dev/style. */
   focus?: boolean;
+  /** The one button at the end. */
+  doneLabel?: string;
   children: ReactNode;
 }) {
   const segs: Segment[] = steps.map((s) => (s.n < step ? "on" : s.n === step ? "cur" : "off"));
@@ -62,13 +65,13 @@ export function WeekRunner({
       {focus && <FocusMode />}
       <div className="wr-top">
         {exitHref ? (
-          <Link href={exitHref} className="icon-btn" aria-label="Leave the weekly review; progress is kept">
+          <Link href={exitHref} className="icon-btn" aria-label="Leave this look back. Where you are is kept">
             <Icon name="x" />
           </Link>
         ) : (
-          <IconButton icon="x" label="Leave the weekly review; progress is kept" />
+          <IconButton icon="x" label="Leave this look back. Where you are is kept" />
         )}
-        <SegmentStrip segs={segs} tall label={done ? "Weekly review done" : `Step ${at + 1} of ${steps.length}: ${steps[at]?.name ?? ""}`} />
+        <SegmentStrip segs={segs} tall label={done ? "Your week, done" : `Step ${at + 1} of ${steps.length}: ${steps[at]?.name ?? ""}`} />
         <span className="t-meta num">{done ? "Done" : `${at + 1} of ${steps.length}`}</span>
       </div>
       <section className="wr-step">{children}</section>
@@ -81,11 +84,11 @@ export function WeekRunner({
         )}
         {done && exitHref ? (
           <Button variant="primary" size="lg" className="wr-grow" href={exitHref}>
-            Back to Today
+            {doneLabel}
           </Button>
         ) : (
           <Button variant="primary" size="lg" className="wr-grow" onClick={onNext}>
-            {done ? "Back to Today" : step === last ? "Finish" : "Next"}
+            {done ? doneLabel : step === last ? "Finish" : "Next"}
           </Button>
         )}
       </div>

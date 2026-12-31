@@ -1,47 +1,36 @@
 "use client";
 
 /**
- * Train › Exercise: a walk, and (once the strength_sets migration is applied, view.kindsReady) every other kind as a
- * record (health-2026-10-27.md D10-D13, D23). Before MOMENTUM_LAUNCH_DAY a walk is a record, never a reward (no XP,
- * MP, streak or celebration), and the card is exactly that.
+ * Body › Exercise: log a session in seconds, then this week and the list. Every kind but a lift goes through the one
+ * form (SessionForm); a walk alone pays XP, and any other kind counts as a day done.
  *
- *   week     walking only: this week's walks, distance, time and climb. Every kind: the sessions, the time, the WHO
- *            effort minutes and strength days, and the kinds logged (ExerciseWeek.tsx), a record of the week
- *   kinds    a chip per kind (44 px); the walk form is the one it always was, LIFT is the set logger (LiftLogger:
- *            a record, D12, D14) once the lift tables are there (lift.ready; before them it says the logger is next,
- *            and a failed read says so), and every other kind takes SessionForm (a record: it pays nothing, and says
- *            so). An open lift opens the card on Lift; the logger stays mounted (hidden) while another kind is
- *            picked, so its rest timer, rows and Keep answers survive the switch. An "Again" chip fills the
- *            last session of the kind on today's date; a walk faster than a walk offers "Log it as a run?" (its
- *            angle goes over as the run's incline, and a run's incline back as the walk's angle)
- *   log      the incline angle in degrees (with quick chips and its treadmill grade), the distance, the duration and
- *            the day; a live line reads the speed, the pace and the climb before you save
+ *   kinds    the last used and the most used, four in all, then "More kinds" (44 px chips). LIFT is "Gym": the set logger
+ *            (LiftLogger) once the lift tables are there (lift.ready; before them it says the logger is next, and a
+ *            failed read says so). An open lift opens the card on it; the logger stays mounted (hidden) while another
+ *            kind is picked, so its rest timer, rows and Keep answers survive the switch
+ *   fields   held here for every kind and kept on this device until they are saved (useKeptDraft): another kind keeps the
+ *            minutes, the distance and the day. "Kept from before" says they came back, with Clear
+ *   saved    what the server returned, under Log, then what it did for the day, read from the day itself once the page has
+ *            it ("Body is done today.", "That makes today Day 12."): never a promise
+ *   week     what was done this week in a line, and the active minutes (ExerciseWeek.tsx)
  *   history  the last 90 days, newest first, each kind with its name and figures (and "from Health Connect" on a
  *            record it brought in, D21: a lift from there is its minutes alone); Delete asks twice (a walk's takes
- *            its pay back the day it was logged; a record's paid nothing, and a habit it counted as stays ticked:
- *            its Sure? step and its delete line say so, from view.counted), a Sure? left alone goes back to Delete,
- *            and what the delete did (or why it failed) is said where the row was, not up at the form. "Fix sets" on
- *            a finished lift opens its sets to correct or delete one (LiftFix), so a wrong figure never costs the lift
- *   day      a form shows today until a day is picked, so it moves on by itself when the page does (`watchDay`: the
- *            page asks for itself again past 04:00). A save tapped before that, meant for today, is not sent: the form
- *            says a new day has started, and what was typed stays
+ *            its pay back the day it was logged; a habit a session counted as stays ticked: its Sure? step and its
+ *            delete line say so, from view.counted), a Sure? left alone goes back to Delete, and what a delete did is
+ *            said at its row; a finished lift's row has "Fix sets" (LiftFix)
  *   failed   a read that failed says so, never "nothing logged yet", with Try again (LoadFailed); a card that had
  *            loaded keeps what it showed, the lift logger and its rows included, and says it may be out of date
  *   lost     a dropped connection is said under the form with everything still typed. Each save has a key (a walk's
  *            once view.kindsReady), so trying again answers what the first try saved, once
  *
- * On a live day (view.live; momentum.md §A.6, §E.4) the card only states what the server decided: the pay line
- * ("Paid +16.6 XP · moderate · 45 effort min", "Logged · walks pay only today or yesterday", "Recorded · faster than
- * a walk"), the paid XP as a T0 mark, and the server-returned Seals (a personal best) — nothing is priced here. The
- * form pre-selects "Counts as: <title>" when the server found an exercise habit due today; each paid walk shows its
- * XP, and Delete says whether it takes the pay back (logged today) or the pay stays.
+ * On a live day the card marks the walk's paid XP (T0) and the server's own Seals (a personal best); nothing is priced
+ * here. A record kind never marks, chimes or enqueues, and neither does the lift logger.
  *
  * `actions` are the server actions (page) or fakes (fixtures); `initial` opens a fixture on a kind, a draft, a saved
  * line, More open or a row's Sure? step (and `initial.lift` the logger on a state). `lift` and `liftActions` are the
- * lift view and its actions (actions/training.ts), or fakes. Only the walk marks its paid XP; a record kind never
- * marks, chimes or enqueues, and neither does the lift logger.
+ * lift view and its actions (actions/training.ts), or fakes. `mark` is today's day number, from the page.
  */
-import { Fragment, useId, useMemo, useState, useTransition, type FormEvent } from "react";
+import { Fragment, useEffect, useId, useMemo, useState, useTransition } from "react";
 import { addDays, todayKey, type DayKey } from "@/lib/life-day";
 import { announce, enqueue, mark } from "@/lib/celebrate";
 import { reach } from "@/lib/reach";
@@ -49,33 +38,33 @@ import type { CelebrationEvent } from "@/lib/celebration-types";
 import { Button } from "@/components/ui/Button";
 import { ChipButton } from "@/components/ui/Chip";
 import { playLevel, playSmall } from "@/components/reward/moments";
+import { useKeptDraft } from "@/components/home/useKeptDraft";
 import {
-  ANGLE_MAX,
   EXERCISE_KINDS,
   EXERCISE_LABEL,
   IMPORTED_FROM,
   KIND_SPECS,
   SESSION_RECORD_COPY,
-  againDraftOf,
   asSessionView,
-  cleanWalkInput,
+  dayWordsAfter,
   distanceLabelOf,
   durationLabel,
   factsPartsOf,
   isImportedSession,
-  kindOfferOf,
   paceLabel,
+  quickKindsOf,
   recordDeleteNote,
   savedFirstLineOf,
   sessionDeleteLineOf,
   sessionDurationLabel,
-  sessionRefusalOf,
+  sessionSavedLineOf,
   variantOptionOf,
   walkDeleteLine,
   walkDeleteNote,
   walkFactsOf,
   walkPayLine,
   xpText,
+  type DayMark,
   type ExerciseKind,
   type ExerciseSessionView,
   type SessionView,
@@ -85,11 +74,13 @@ import {
 import type { ExerciseView } from "@/lib/exercise-server";
 import type { LiftView } from "@/lib/training-server";
 import { SessionWeekSummary } from "./ExerciseWeek";
-import { SessionForm, type FormKind, type LogSessionAction, type SessionDraft } from "./SessionForm";
+import { SessionForm, type FormKind, type LogSessionAction, type SaveWalk } from "./SessionForm";
+import { NO_FIELDS, fieldsOf, hasFields, kindIn, switched, withKept, type ExerciseFields, type SessionDraft } from "./exercise-form";
+import { KeptLine } from "./KeptLine";
 import { LiftLogger, type LiftLoggerInitial } from "./LiftLogger";
 import { LiftFix } from "./LiftFix";
-import { LIFT_COPY, liftResolverOf, newClientId, type LiftActions } from "./lift-model";
-import { DAY_MOVED_ON, DayTurn } from "./DayTurn";
+import { LIFT_COPY, liftResolverOf, type LiftActions } from "./lift-model";
+import { DayTurn } from "./DayTurn";
 import { focusIfLost } from "./focus";
 import { LoadAgain, LoadFailed } from "./LoadAgain";
 import { useLastGood } from "./last-good";
@@ -129,6 +120,8 @@ function withLevel<R extends { ok: true; value: { celebrations?: CelebrationEven
   return res;
 }
 
+const isFields = (v: unknown): v is ExerciseFields => typeof v === "object" && v !== null && Object.keys(NO_FIELDS).every((k) => typeof (v as Record<string, unknown>)[k] === "string");
+
 /** The picker's words: one short word a kind. */
 const KIND_CHIP: Readonly<Record<ExerciseKind, string>> = {
   WALK: "Walk",
@@ -142,14 +135,12 @@ const KIND_CHIP: Readonly<Record<ExerciseKind, string>> = {
   SPORT: "Sport",
   YOGA: "Yoga",
   MOBILITY: "Mobility",
-  LIFT: "Lift",
+  LIFT: "Gym",
 };
 
 export const EXERCISE_NOT_READY_LINE = "Exercise logging needs a one-time database update first. Your entries can't be saved until then.";
-const ANGLE_CHIPS = [0, 2, 5, 8, 12];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const num = (s: string): number => (s.trim() === "" ? Number.NaN : Number(s.replace(",", ".")));
 const km = (v: number): string => `${v.toFixed(v < 10 ? 2 : 1).replace(/\.?0+$/, "")} km`;
 
 /**
@@ -189,6 +180,7 @@ export function ExerciseCard({
   lift: givenLift = null,
   liftActions,
   watchDay = false,
+  mark: dayMark = null,
 }: {
   view: ExerciseView;
   actions: ExerciseActions;
@@ -196,8 +188,10 @@ export function ExerciseCard({
   /** The lift logger's view (training-server loadLiftView); null or absent: Lift says the logger is next. */
   lift?: LiftView | null;
   liftActions?: LiftActions;
-  /** The page's own card: ask for the page again when its day is over. Never a fixture (its day is a fixed one). */
+  /** The page's own card: ask for the page again when its day is over, and keep what is typed. Never a fixture. */
   watchDay?: boolean;
+  /** Today's day number, whether today has a deed and whether its body thing is done; null when it was not read. */
+  mark?: DayMark | null;
 }) {
   const id = useId();
   // A read that failed says nothing about what is logged: what loaded before it stays, for the day it is now.
@@ -211,21 +205,22 @@ export function ExerciseCard({
   // The lift's tables came with the kinds' columns: a lift view that loaded says they are here when this read failed.
   const kinds = view.kindsReady === true || (unread && lift?.ready === true);
   const liftReady = kinds && lift != null && lift.ready && liftActions != null;
-  const walkFirst = !initial?.kind || initial.kind === "WALK";
-  const [kind, setKind] = useState<ExerciseKind>(kinds ? (initial?.kind ?? (liftReady && lift?.open ? "LIFT" : "WALK")) : "WALK");
-  // The record form's draft and a counter that remounts it (a new kind picked, a draft carried over).
-  const [seed, setSeed] = useState<{ n: number; draft?: SessionDraft; saved?: string }>({ n: 0, draft: initial?.draft, saved: initial?.saved });
-  const [angle, setAngle] = useState(walkFirst && initial?.draft?.angle ? initial.draft.angle : "0");
-  const [distance, setDistance] = useState(walkFirst ? (initial?.draft?.distance ?? "") : "");
-  const [duration, setDuration] = useState(walkFirst ? (initial?.draft?.duration ?? "") : "");
-  // The day picked, or null: today, whichever day that is by now (never the day the page was opened on).
-  const [picked, setPicked] = useState<DayKey | null>(null);
-  const day = picked ?? today;
-  const pickDay = (d: DayKey | undefined) => setPicked(d && d !== today ? d : null);
-  const [walkKey, setWalkKey] = useState(newClientId);
-  const [countsAs, setCountsAs] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<string | null>(walkFirst ? (initial?.saved ?? null) : null);
+  const sessions = given.failed ? good.sessions : given.sessions;
+  const listed = useMemo(() => sessions.map(asSessionView), [sessions]);
+  const quick = useMemo(() => quickKindsOf(listed), [listed]);
+  const [blank] = useState<ExerciseFields>(() => fieldsOf(initial?.draft));
+  const draft = useKeptDraft("exercise", blank, isFields, watchDay && !initial);
+  /** The kind tapped here; until then the kept form's, an open lift's, or the last one used. */
+  const [picked, setPicked] = useState<ExerciseKind | null>(initial?.kind ?? null);
+  const kind: ExerciseKind = !kinds ? "WALK" : (picked ?? (liftReady && lift?.open ? "LIFT" : null) ?? (draft.kept ? kindIn(draft.value) : null) ?? quick[0] ?? "RUN");
+  const [allKinds, setAllKinds] = useState(false);
+  const [saved, setSaved] = useState<string | null>(initial?.saved ?? null);
+  /** The last save, with the day as it was before it: what it did is read once the page has the day after it. */
+  const [counted, setCounted] = useState<{ day: DayKey; durationMin: number; before: DayMark | null } | null>(null);
+  const forDay = counted ? dayWordsAfter(counted, counted.before, dayMark) : null;
+  useEffect(() => {
+    if (forDay) announce(forDay);
+  }, [forDay]);
   const [confirm, setConfirm] = useState<string | null>(initial?.confirm ?? null);
   /** What a delete did, or why it failed: said at the row's place in the list. */
   const [listSaid, setListSaid] = useState<{ at: number; text: string; failed: boolean } | null>(null);
@@ -234,25 +229,18 @@ export function ExerciseCard({
   /** Saves refused because the page's day is over: each asks for the page again. */
   const [asks, setAsks] = useState(0);
   const [pending, start] = useTransition();
-  const sessions = given.failed ? good.sessions : given.sessions;
-  const listed = useMemo(() => sessions.map(asSessionView), [sessions]);
+  /** The form's save: the kinds wait for it, so its answer finds the form it came from. */
+  const save = useTransition();
+  const busy = pending || save[0];
   const ownMovements = lift?.movements;
   const resolve = useMemo(() => liftResolverOf(ownMovements ?? []), [ownMovements]);
   const readLift = liftReady ? liftActions?.readLift : undefined;
 
-  const draft = cleanWalkInput({ day, angleDeg: num(angle), distanceKm: num(distance), durationMin: num(duration) }, today);
-  const preview = draft.ok ? walkFactsOf(draft.value) : null;
-  const angleNum = num(angle);
-  const grade = Number.isFinite(angleNum) && angleNum >= 0 && angleNum <= ANGLE_MAX ? walkFactsOf({ angleDeg: angleNum, distanceKm: 1, durationMin: 1 }).gradePct : null;
-  // "Counts as" (live days only): the habit the server found due today, for a walk dated today.
-  const link = view.live && view.link && day === today ? view.link : null;
-  // Every kind: the walk's Again chip, and "Log it as a run?" for a walk faster than a walk (the walk's own refusal).
-  const walkAgain = kinds ? againDraftOf(listed, "WALK", today) : null;
-  const walkOffer = kinds && draft.ok ? kindOfferOf("WALK", sessionRefusalOf({ ...draft.value, kind: "WALK", poolM: null, avgWatts: null, variant: null })) : null;
-
   // A record that counts as a habit ticks it, and that can bring a level: played here, the forms say the rest themselves.
   const logRecord: LogSessionAction = (input) => actions.logSession(input).then(withLevel);
   const liftWrites = useMemo<LiftActions | undefined>(() => liftActions && { ...liftActions, finishLift: (input) => liftActions.finishLift(input).then(withLevel) }, [liftActions]);
+  /** A lift was finished: what it did for the day follows its summary. */
+  const onFinished = (s: { day: DayKey; durationMin: number }) => setCounted({ ...s, before: dayMark });
 
   const askAgain = () => setAsks((n) => n + 1);
   /** True when the page's day is over (the page is asked for again): nothing meant for "today" is sent from it. */
@@ -268,87 +256,48 @@ export function ExerciseCard({
     setListSaid(null);
   }
 
-  /** A kind picked: the walk form, or a fresh record form for it (the kind already picked keeps its form as it is). */
+  /** Another kind: what is typed goes with it. */
   function pick(k: ExerciseKind) {
+    setAllKinds(false);
     if (k === kind) return;
-    setKind(k);
-    setSeed((x) => ({ n: x.n + 1 }));
-    setError(null);
+    if (k !== "LIFT" && hasFields(draft.value)) draft.set({ ...withKept(switched(draft.value, kind === "LIFT" ? (kindIn(draft.value) ?? k) : kind, k), {}, today, draft.kept), kind: k });
+    setPicked(k);
     setSaved(null);
+    setCounted(null);
     leaveList();
   }
 
-  /** "Log it as a run?" / "Log it as a walk?": the same distance, time and day on the other kind's form. */
-  function carry(k: ExerciseKind, d: SessionDraft) {
-    setError(null);
-    setSaved(null);
-    leaveList();
-    if (k === "WALK") {
-      setDistance(d.distance ?? "");
-      setDuration(d.duration ?? "");
-      // A run's incline is the walk's angle (above ANGLE_MAX the walk form says so in its own words).
-      setAngle(d.angle && d.angle.trim() !== "" ? d.angle : "0");
-      pickDay(d.day);
-      setKind("WALK");
-      return;
-    }
-    setKind(k);
-    setSeed((x) => ({ n: x.n + 1, draft: d }));
+  function onSaved(line: string, s: { day: DayKey; durationMin: number }) {
+    draft.clear(NO_FIELDS);
+    setPicked(kind);
+    setSaved(line);
+    setCounted({ ...s, before: dayMark });
   }
 
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setSaved(null);
-    leaveList();
-    if (picked == null && dayOver()) {
-      setError(DAY_MOVED_ON);
-      return;
+  const saveWalk: SaveWalk = async (v, { clientId, countsAs, from }) => {
+    const res = await reach(() =>
+      actions.logWalk({ day: v.day, angleDeg: v.angleDeg, distanceKm: v.distanceKm, durationMin: v.durationMin, ...(countsAs ? { countsAs } : {}), ...(kinds ? { clientId } : {}) })
+    );
+    if (!res.ok) return res;
+    if (res.value.differs) return { ok: true, line: savedFirstLineOf(asSessionView(res.value)), differs: true };
+    const pay = res.value.pay;
+    const line = sessionSavedLineOf(asSessionView(res.value));
+    if (!pay) {
+      announce(line);
+      return { ok: true, line };
     }
-    if (!draft.ok) {
-      setError(draft.error);
-      return;
+    // A live day: say what the server paid, mark the paid XP (T0), then its Seals (a personal best).
+    const said = `${line} ${walkPayLine(pay)}`;
+    if (pay.kind === "PAID" && pay.xp > 0) {
+      void mark({ kind: "tick", id: `walk:${res.value.id}`, text: `Walked ${km(v.distanceKm)} · paid ${xpText(pay.xp)} XP exactly`, amount: { kind: "xp", value: pay.xp }, from, say: false });
     }
-    setError(null);
-    const v = draft.value;
-    const from = e.currentTarget.querySelector(".wt-log");
-    const linked = link && countsAs ? link.templateId : null;
-    start(async () => {
-      const res = await reach(() =>
-        actions.logWalk({ day: v.day, angleDeg: v.angleDeg, distanceKm: v.distanceKm, durationMin: v.durationMin, ...(linked ? { countsAs: linked } : {}), ...(kinds ? { clientId: walkKey } : {}) })
-      );
-      if (!res.ok) {
-        setError(res.error);
-        return;
-      }
-      setWalkKey(newClientId());
-      if (res.value.differs) {
-        // The first try landed with other figures: what is stored is said, and what is typed stays.
-        setError(savedFirstLineOf(asSessionView(res.value)));
-        return;
-      }
-      const pay = res.value.pay;
-      if (pay) {
-        // A live day: say what the server paid, mark the paid XP (T0), then its Seals (a personal best).
-        const line = walkPayLine(pay);
-        setSaved(line);
-        if (pay.kind === "PAID" && pay.xp > 0) {
-          void mark({ kind: "tick", id: `walk:${res.value.id}`, text: `Walked ${km(v.distanceKm)} · paid ${xpText(pay.xp)} XP exactly`, amount: { kind: "xp", value: pay.xp }, from, say: false });
-        }
-        // An ordinary level plays here or nowhere: it is stored as shown. One sentence is read out, so it names the level too.
-        const level = (res.value.celebrations ?? []).filter((ev) => ev.kind === "level-up" && ev.tier === 1);
-        playSmall(level);
-        announce(level.length > 0 ? `${line}. ${level[0].facts.title}.` : line);
-        for (const ev of res.value.celebrations ?? []) if (ev.tier >= 2) enqueue(ev);
-      } else {
-        const said = `Logged a ${km(v.distanceKm)} walk, ${durationLabel(v.durationMin)} at ${v.angleDeg}°.`;
-        setSaved(said);
-        announce(said);
-      }
-      setDistance("");
-      setDuration("");
-      setPicked(null);
-    });
-  }
+    // An ordinary level plays here or nowhere: it is stored as shown. One sentence is read out, so it names the level too.
+    const level = (res.value.celebrations ?? []).filter((ev) => ev.kind === "level-up" && ev.tier === 1);
+    playSmall(level);
+    announce(level.length > 0 ? `${said} ${level[0].facts.title}.` : said);
+    for (const ev of res.value.celebrations ?? []) if (ev.tier >= 2) enqueue(ev);
+    return { ok: true, line: said };
+  };
 
   function remove(s: ExerciseSessionView) {
     setListSaid(null);
@@ -384,167 +333,94 @@ export function ExerciseCard({
       {x.text}
     </p>
   );
-  const w = view.week;
-  const walkForm = (
-    <form className="wt-ex-form" onSubmit={submit} noValidate>
-      {walkAgain && (
-        <div className="wt-ex-opts" role="group" aria-label="Again">
-          <ChipButton
-            onClick={() => {
-              setAngle(String(walkAgain.draft.angleDeg));
-              setDistance(String(walkAgain.draft.distanceKm));
-              setDuration(String(Math.round(walkAgain.draft.durationMin * 10) / 10));
-              setPicked(null);
-              setError(null);
-              setSaved(null);
-            }}
-            disabled={pending}
-          >
-            {walkAgain.line}
-          </ChipButton>
-        </div>
-      )}
-      <div className="wt-ex-grid">
-        <label className="wt-ex-f">
-          <span className="wt-label">Angle (°)</span>
-          <input className="wt-input" inputMode="decimal" value={angle} onChange={(e) => setAngle(e.currentTarget.value)} aria-describedby={`${id}-grade`} disabled={pending} />
-        </label>
-        <label className="wt-ex-f">
-          <span className="wt-label">Distance (km)</span>
-          <input className="wt-input" inputMode="decimal" placeholder="3.5" value={distance} onChange={(e) => setDistance(e.currentTarget.value)} disabled={pending} />
-        </label>
-        <label className="wt-ex-f">
-          <span className="wt-label">Duration (min)</span>
-          <input className="wt-input" inputMode="decimal" placeholder="45" value={duration} onChange={(e) => setDuration(e.currentTarget.value)} disabled={pending} />
-        </label>
-        <label className="wt-ex-f">
-          <span className="wt-label">Day</span>
-          <input className="wt-input" type="date" value={day} max={today} min={addDays(today, -365)} onChange={(e) => pickDay(e.currentTarget.value)} disabled={pending} />
-        </label>
-      </div>
-      <div className="wt-ex-chips" role="group" aria-label="Quick angle">
-        {ANGLE_CHIPS.map((a) => (
-          <ChipButton key={a} pressed={angleNum === a} onClick={() => setAngle(String(a))} disabled={pending}>
-            {a === 0 ? "Flat" : `${a}°`}
-          </ChipButton>
-        ))}
-      </div>
-      <p id={`${id}-grade`} className="t-meta wt-ex-line">
-        {grade != null ? (grade === 0 ? "Flat ground" : `≈ ${grade}% treadmill grade`) : `An angle from 0° to ${ANGLE_MAX}°`}
-        {preview && ` · ${preview.speedKmh} km/h · ${paceLabel(preview.paceMinPerKm)}${preview.climbM > 0 ? ` · climb ${preview.climbM} m` : ""}`}
-      </p>
-      {walkOffer && (
-        <div className="wt-ex-opts" role="group" aria-label="Another kind">
-          <ChipButton onClick={() => carry(walkOffer.kind, { day: picked ?? "", distance, duration, angle: num(angle) > 0 ? angle : "" })} disabled={pending}>
-            {walkOffer.line}
-          </ChipButton>
-        </div>
-      )}
-      {link && (
-        <div className="wt-ex-opts" role="group" aria-label="Counts as">
-          <ChipButton pressed={countsAs} onClick={() => setCountsAs((c) => !c)} disabled={pending}>
-            Counts as: {link.title}
-          </ChipButton>
-        </div>
-      )}
-      <Button type="submit" variant="primary" className="wt-log" disabled={pending}>
-        Log walk
-      </Button>
-      {error && (
-        <p className="t-meta wt-msg" role="alert">
-          {error}
-        </p>
-      )}
-      {saved && <p className="t-meta wt-msg">{saved}</p>}
-    </form>
+  const rest = EXERCISE_KINDS.filter((k) => !quick.includes(k));
+  const chip = (k: ExerciseKind) => (
+    <ChipButton key={k} pressed={kind === k} onClick={() => pick(k)} disabled={busy}>
+      {KIND_CHIP[k]}
+    </ChipButton>
   );
+  const nothing = listed.length === 0;
 
   return (
-    <section className="card pad-l wt-ex-card" aria-labelledby={`${id}-h`}>
-      {watchDay && <DayTurn day={today} ask={asks} />}
-      <h2 id={`${id}-h`} className="t-eyebrow wt-eyebrow">
-        {kinds ? "Exercise" : "Walking"}
-      </h2>
-      {behind && <LoadFailed what="sessions" behind retry={watchDay} />}
-      {unread ? (
-        <LoadFailed what="sessions" retry={watchDay} />
-      ) : kinds ? (
-        <SessionWeekSummary sessions={view.sessions} today={today} />
-      ) : (
-        <>
-          <dl className="wt-ex-week" aria-label="This week">
-            <div>
-              <dt>Walks</dt>
-              <dd>{w.sessions}</dd>
-            </div>
-            <div>
-              <dt>Distance</dt>
-              <dd>{km(w.distanceKm)}</dd>
-            </div>
-            <div>
-              <dt>Time</dt>
-              <dd>{durationLabel(w.durationMin)}</dd>
-            </div>
-            <div>
-              <dt>Climb</dt>
-              <dd>{w.climbM} m</dd>
-            </div>
-          </dl>
-          <p className="t-meta wt-ex-week-l">This week, from Monday.</p>
-        </>
-      )}
-
-      {!view.ready && !unread && <p className="t-meta wt-ex-warn">{EXERCISE_NOT_READY_LINE}</p>}
-
-      {kinds && (
-        <div className="wt-ex-kinds" role="group" aria-label="Kind of exercise">
-          {EXERCISE_KINDS.map((k) => (
-            <ChipButton key={k} pressed={kind === k} onClick={() => pick(k)} disabled={pending}>
-              {KIND_CHIP[k]}
+    <div className="wt-ex-page">
+      <section className="wt-ex-card" aria-labelledby={`${id}-h`}>
+        {watchDay && <DayTurn day={today} ask={asks} />}
+        <h2 id={`${id}-h`} className="sr-only">
+          {kinds ? "Log exercise" : "Log a walk"}
+        </h2>
+        {!view.ready && !unread && <p className="t-meta wt-ex-warn">{EXERCISE_NOT_READY_LINE}</p>}
+        {kinds && (
+          <div className="wt-ex-kinds" role="group" aria-label="Kind of exercise">
+            {quick.map(chip)}
+            {allKinds ? rest.map(chip) : !quick.includes(kind) && chip(kind)}
+            <ChipButton aria-expanded={allKinds} onClick={() => setAllKinds((o) => !o)} disabled={busy}>
+              {allKinds ? "Fewer kinds" : "More kinds"}
             </ChipButton>
-          ))}
-        </div>
-      )}
+          </div>
+        )}
+        {draft.kept && kind !== "LIFT" && hasFields(draft.value) && (
+          <KeptLine
+            onClear={() => {
+              setPicked(kind);
+              draft.clear(NO_FIELDS);
+            }}
+          />
+        )}
 
-      {kind === "WALK" ? (
-        walkForm
-      ) : kind === "LIFT" ? (
-        liftReady ? null : (
-          <>
-            <p className="t-meta wt-ex-note">{lift?.failed ? LIFT_COPY.NOT_LOADED : SESSION_RECORD_COPY.LIFT_NEXT}</p>
-            {lift?.failed && watchDay && <LoadAgain />}
-          </>
-        )
-      ) : (
-        <SessionForm
-          key={`${kind}:${seed.n}`}
-          kind={kind as FormKind}
-          today={today}
-          sessions={listed}
-          link={view.live ? (view.link ?? null) : null}
-          logSession={logRecord}
-          initial={seed.draft}
-          saved={seed.saved ?? null}
-          onOffer={carry}
-          onSend={leaveList}
-          dayOver={dayOver}
-          disabled={pending}
-          more={seed.n === 0 && initial?.more === true}
-        />
-      )}
-      {liftReady && lift && liftWrites && (
-        <div hidden={kind !== "LIFT"}>
-          <LiftLogger view={lift} today={today} link={view.live ? (view.link ?? null) : null} actions={liftWrites} initial={initial?.lift} onStale={watchDay ? askAgain : undefined} />
-        </div>
-      )}
+        {kind !== "LIFT" ? (
+          <SessionForm
+            key={kind}
+            kind={kind as FormKind}
+            today={today}
+            sessions={kinds ? listed : []}
+            link={view.live ? (view.link ?? null) : null}
+            live={view.live === true}
+            logSession={logRecord}
+            saveWalk={saveWalk}
+            fields={draft.value}
+            onFields={(f) => draft.set({ ...f, kind })}
+            kept={draft.kept}
+            saved={saved && forDay ? `${saved} ${forDay}` : saved}
+            onSaved={onSaved}
+            onOffer={kinds ? pick : undefined}
+            onSend={() => {
+              setSaved(null);
+              setCounted(null);
+              leaveList();
+            }}
+            dayOver={dayOver}
+            disabled={pending}
+            transition={save}
+            more={initial?.more === true}
+          />
+        ) : (
+          !liftReady && (
+            <>
+              <p className="t-meta wt-ex-note">{lift?.failed ? LIFT_COPY.NOT_LOADED : SESSION_RECORD_COPY.LIFT_NEXT}</p>
+              {lift?.failed && watchDay && <LoadAgain />}
+            </>
+          )
+        )}
+        {liftReady && lift && liftWrites && (
+          <div hidden={kind !== "LIFT"}>
+            {kind === "LIFT" && forDay && <p className="t-body wt-msg">{forDay}</p>}
+            <LiftLogger view={lift} today={today} link={view.live ? (view.link ?? null) : null} actions={liftWrites} initial={initial?.lift} onStale={watchDay ? askAgain : undefined} onFinished={onFinished} keepRowsHere={watchDay} />
+          </div>
+        )}
+      </section>
 
-      {!unread && (
+      <section className="wt-ex-card" aria-labelledby={`${id}-w`}>
+        <h2 id={`${id}-w`} className="t-eyebrow wt-eyebrow">
+          This week
+        </h2>
+        {behind && <LoadFailed what="sessions" behind retry={watchDay} />}
+        {unread ? <LoadFailed what="sessions" retry={watchDay} /> : <SessionWeekSummary sessions={view.sessions} today={today} />}
+
+      {!unread && nothing && listSaid && said(listSaid)}
+      {!unread && !nothing && (
         <div className="wt-hist">
           <h3 className="t-eyebrow">{kinds ? "Recent sessions" : "Recent walks"}</h3>
-          {listed.length === 0 && listSaid && said(listSaid)}
-          {view.sessions.length === 0 ? (
-            <p className="t-meta wt-empty">{kinds ? "No sessions yet. Log your first one above." : "No walks yet. Log your first one above."}</p>
-          ) : (
+          {(
             <ul className="wt-list">
               {listed.map((s, i) => {
                 // A failure is said under its row; a delete's line stands where the row was (at the end for the last one).
@@ -606,7 +482,8 @@ export function ExerciseCard({
                       <span className="wt-ex-item-day">{dayWords(s.day, today)}</span>
                       <span className="wt-ex-item-main">
                         <span>
-                          <b>{km(s.distanceKm)}</b> · {durationLabel(s.durationMin)} · {s.angleDeg}°
+                          <b>{km(s.distanceKm)}</b> · {durationLabel(s.durationMin)}
+                          {s.angleDeg > 0 ? ` · ${s.angleDeg}°` : ""}
                         </span>
                         <span className="t-meta wt-ex-item-sub">
                           {f.speedKmh} km/h · {paceLabel(f.paceMinPerKm)}
@@ -633,6 +510,7 @@ export function ExerciseCard({
           )}
         </div>
       )}
-    </section>
+      </section>
+    </div>
   );
 }

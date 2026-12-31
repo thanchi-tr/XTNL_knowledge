@@ -17,9 +17,9 @@ const shown = <T>(r: QuoteResult<T>, page: boolean): QuoteResult<T> => {
 export async function checkUp(input: LogCheckInput, opts?: { refresh?: boolean }): Promise<QuoteResult<LoggedCheck & { answer: CheckAnswer | null }>> {
   const saved = await logCheck(input, opts);
   if (!saved.ok) return saved;
-  const { valence, energy, stress, life = null, goal = null } = saved.value;
+  const { valence, energy, stress, life = null, goal = null, word, tags } = saved.value;
   // Saved by now: a fault past this point costs the quote, never the check-in.
-  const answer = await answerCheck(getCurrentUserId(), { valence, energy, stress, life, goal }).catch(() => null);
+  const answer = await answerCheck(getCurrentUserId(), { valence, energy, stress, life, goal, word, tags }).catch(() => null);
   return { ok: true, value: { ...saved.value, answer } };
 }
 

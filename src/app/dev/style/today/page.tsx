@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { devStyleEnabled } from "../gate";
 import { TodayFixtures } from "./TodayFixtures";
+import { WeekFixtures } from "./WeekFixtures";
 
 export const metadata: Metadata = { title: "Style · Today" };
 
@@ -14,5 +15,12 @@ export const metadata: Metadata = { title: "Style · Today" };
 export default function DevStyleTodayPage() {
   if (!devStyleEnabled()) notFound();
   // The top bar's "Dev · Style / Today fixtures" comes from nav.titleFor.
-  return <TodayFixtures />;
+  return (
+    <>
+      <TodayFixtures />
+      <div className="page wk-page cq-main">
+        <WeekFixtures />
+      </div>
+    </>
+  );
 }

@@ -7,29 +7,33 @@
  *   stopped(put, queue)       everything still asked put off at once: "Stop for today"
  *   tomorrowWay(item)         what "Tomorrow" does with one thing put off, and what it is said to do before and after
  *   endOfferOf(…)             the one thing the finished screen may still offer; goalOfferOf(…) its words for a goal
+ *   threeLeft(…)              the last open one of the day's three; threeName(…) what it is called here, threeWay(…) where it starts
  *   doneLineOf(…)             the line under Done: what this tap is about to bring; closesThree(…) whether it is the chest
  *   cardXpOf / cardRoomOf     what the cards answered here added to the level, and how much of that today still takes
  *   chestReady(…)             whether today's chest waits; welcomeDays(…) the days missed, for the first screen after them
  *   sealLines(evs)            what the day brought that waited for its end, a line each
  *   startsOf(…)               what was never begun, offered in place of that on a day with nothing in it
+ *   sinceLine(…)              "Yesterday: low and tired. Today: calm.", and nothing on a hard day
  *   roseLine / cardMovesOf    what the cards rated here did to their levels: one card's line, and the whole of it
  *   progressOf(…)             done today against everything today asked for, the same after a reload
- *   parsePut / putText        what was put off or skipped today, as one short cookie (nothing about it is stored elsewhere)
+ *   parsePut / putText        what was put off or skipped today, as one short cookie (nothing about it is stored elsewhere),
+ *                             with what was put away for a week (putAway, awayUntil), which outlives the day
  *
  * The rows come from the board itself (today-board buildBoard), so this never decides what is due.
  */
 import { moveBlockOf, type Board, type BoardRow } from "@/lib/today-board";
 import type { ScheduledView } from "@/lib/scheduled-tasks";
-import { addDays, dayKeyOf, daysBetween, weekStartKeyOf, type DayKey } from "@/lib/life-day";
+import { addDays, dayKeyOf, daysBetween, type DayKey } from "@/lib/life-day";
 import { rowAccentOf, runKeptOf, splitTodayLane } from "@/components/today/board-ui";
-import { isGoalTaskKey } from "@/lib/goal-day";
+import { goalTaskOf, isGoalTaskKey } from "@/lib/goal-day";
+import { needsPeople } from "@/lib/mind-support";
+import { HARD_CHECK, HARD_DAY } from "@/lib/hard-day";
 import { GOALS_PATH, goalHref, type MainGoalView } from "@/lib/goal-view";
 import { answersWanted, planNote } from "@/lib/note-card";
 import { dateOf, dayOf, many, spanOf } from "@/lib/now-box";
 import { ideaMovesOf, movesLineOf, type CardResult, type IdeaMove } from "@/components/workspace/review-model";
 import type { ChestView, QuestView } from "@/lib/momentum-server";
-import type { DaysView, LevelView } from "@/lib/reward-types";
-import { CARD_DAY_MAX, CARD_SHARE } from "@/lib/level";
+import type { DaysView } from "@/lib/reward-types";
 import type { CelebrationEvent } from "@/lib/celebration-types";
 
 export type DueWork = ScheduledView & { boardName: string };
@@ -138,30 +142,50 @@ export interface Put {
   later: readonly string[];
   /** Left out for today: a check-in, a weigh-in, the cards after a batch, a chest or a choice kept for later. And HARD_DAY. */
   skip: readonly string[];
+  /** Offers put away for some days, each with the day it may come back: "goal@2027-01-08". Absent with none. */
+  away?: readonly string[];
 }
 export const NOTHING_PUT: Put = { later: [], skip: [] };
-export const PUT_COOKIE = "xtnl_put";
-/** Something typed today asked for people to talk to: no light, no chest by itself and nothing to pick until tomorrow. Only that, never the words. */
-export const HARD_DAY = "hard";
+/** Something typed today asked for people to talk to, here or on another page: no light, no chest by itself and nothing to pick until tomorrow. Only that, never the words. */
+export { HARD_CHECK, HARD_DAY, PUT_COOKIE } from "@/lib/hard-day";
+/** The same mark from a check-up: its Undo takes this one back, never one that came from something typed. */
+const HARD: readonly string[] = [HARD_DAY, HARD_CHECK];
+export const isHardDay = (p: Put): boolean => p.skip.some((x) => HARD.includes(x));
+/** The list as it was, for the Undo of "Stop for today": what the day has been marked with since, and what was put away, stay. */
+export const listBack = (was: Put, now: Put): Put => ({ ...now, later: was.later, skip: [...new Set([...was.skip, ...now.skip.filter((x) => HARD.includes(x))])] });
 const PUT_MAX = 60;
-const ID = /^(?:mood|weigh|yesterday|cards|chest|chest-y|welcome|hard|(?:emblem|perk):\d{1,4}|[tyws]:[A-Za-z0-9_-]{1,64})$/;
+const ID = /^(?:mood|weigh|yesterday|cards|chest|chest-y|welcome|hard(?:-c)?|(?:emblem|perk):\d{1,4}|[tyws]:[A-Za-z0-9_-]{1,64})$/;
+/** What the end offers and can put away: a first goal and a first place for AWAY_DAYS, the week to look back at until it closes. */
+const AWAYS = ["goal", "place", "review"] as const;
+export type Away = (typeof AWAYS)[number];
+const AWAY = new RegExp(`^(${AWAYS.join("|")})@(\\d{4}-\\d\\d-\\d\\d)$`);
+export const AWAY_DAYS = 7;
 
 export function putText(day: DayKey, put: Put): string {
-  return [day, put.later.slice(-PUT_MAX).join(","), put.skip.slice(-PUT_MAX).join(",")].join("|");
+  return [day, put.later.slice(-PUT_MAX).join(","), put.skip.slice(-PUT_MAX).join(","), ...(put.away?.length ? [put.away.join(",")] : [])].join("|");
 }
 export function parsePut(raw: string | null | undefined, day: DayKey): Put {
-  const [d, later = "", skip = ""] = (raw ?? "").split("|");
-  if (d !== day) return NOTHING_PUT;
+  const [d, later = "", skip = "", gone = ""] = (raw ?? "").split("|");
+  // Past the day it was written on, only this part still holds.
+  const away = [...new Set(gone.split(","))].filter((x) => (AWAY.exec(x)?.[2] ?? "") > day).slice(0, AWAYS.length);
+  const kept = away.length > 0 ? { away } : {};
+  if (d !== day) return away.length > 0 ? { ...NOTHING_PUT, ...kept } : NOTHING_PUT;
   const ids = (s: string) => [...new Set(s.split(",").filter((x) => ID.test(x)))].slice(0, PUT_MAX);
-  return { later: ids(later), skip: ids(skip) };
+  return { later: ids(later), skip: ids(skip), ...kept };
 }
+/** The day it may come back, while it is put away. */
+export const awayUntil = (p: Put, what: Away): DayKey | null => p.away?.map((x) => AWAY.exec(x)).find((m) => m?.[1] === what)?.[2] ?? null;
+/** Put away until that day, or with null taken back. */
+export const awayTill = (p: Put, what: Away, day: DayKey | null): Put => ({ ...p, away: [...(p.away ?? []).filter((x) => !x.startsWith(`${what}@`)), ...(day === null ? [] : [`${what}@${day}`])] });
+/** Put away from today on, or with `today` null taken back. */
+export const putAway = (p: Put, what: Away, today: DayKey | null): Put => awayTill(p, what, today === null ? null : addDays(today, AWAY_DAYS));
 /** A job's one id, however it was put off. */
 const bareId = (id: string) => id.replace(/^s:/, "w:");
 const without = (ids: readonly string[], gone: readonly string[]) => ids.filter((x) => !gone.some((g) => bareId(g) === bareId(x)));
 export const putOff = (p: Put, id: string): Put => ({ ...p, later: [...without(p.later, [id]), id] });
-export const skipped = (p: Put, id: string): Put => ({ later: without(p.later, [id]), skip: [...without(p.skip, [id]), id] });
+export const skipped = (p: Put, id: string): Put => ({ ...p, later: without(p.later, [id]), skip: [...without(p.skip, [id]), id] });
 /** Asked again: neither put off nor skipped. */
-export const askedAgain = (p: Put, ids: readonly string[]): Put => ({ later: without(p.later, ids), skip: without(p.skip, ids) });
+export const askedAgain = (p: Put, ids: readonly string[]): Put => ({ ...p, later: without(p.later, ids), skip: without(p.skip, ids) });
 /** How a job with a time still to come is put off: until then. */
 export const untilItsTime = (w: { id: string }) => `s:${w.id}`;
 /** How a thing is put off: a call set for 3 pm that is put off in the morning still comes up at 3. */
@@ -229,11 +253,8 @@ export function tomorrowSaid(waiting: readonly NowItem[], today: DayKey): string
 
 // ── What a tap brings ─────────────────────────────────────────────────────
 
-/** What these answers added to the level: a card answered again after a miss pays about a third, another try of it nothing. */
-export const cardXpOf = (results: readonly CardResult[]): number =>
-  results.reduce((sum, { card, result: { correct, outcome } }) => sum + (correct && !card.retry && outcome.outcome === "advanced" ? outcome.pointsAwarded * CARD_SHARE : 0), 0);
-/** How much more cards can add today: `track` is what else the day's level XP is made of. */
-export const cardRoomOf = (level: Pick<LevelView, "today">, track: number): number => Math.max(0, CARD_DAY_MAX - (level.today === undefined ? 0 : Math.max(0, level.today - Math.max(0, track))));
+// The end of a review counts them the same way.
+export { cardRoomOf, cardXpOf } from "@/lib/level";
 
 /** Today's chest is there to be opened. */
 export const chestReady = (chest: Pick<ChestView, "state"> | null | undefined): boolean => chest?.state === "ready";
@@ -297,44 +318,84 @@ export function roseLine(r: CardResult): string | null {
 /** The last card of a batch is rated and other things come next: how it went, on the status line. */
 export const cardsDoneLine = (b: { right: number; of: number }): string => `Cards done, ${b.right} of ${b.of} right`;
 
-/** The week a review covers, as you would call it: on the weekend it is this one, from Monday the one before. */
-export const reviewName = (monday: DayKey, today: DayKey): string => (monday === weekStartKeyOf(today) ? "Look back at your week" : "Look back at last week");
+/** The first day it can't be looked back at any more (rituals.ts reviewedWeek): put away, it stays so until then. */
+export const weekOverOf = (monday: DayKey): DayKey => addDays(monday, 10);
+export const REVIEW_NAME = "Look back at your week";
+export const REVIEW_SUB = "Two minutes";
 
-export type EndOffer = "review" | "goal" | "question" | "learn" | "spare";
+export type EndOffer = "goal" | "question" | "three" | "review" | "learn" | "spare";
 /**
- * After "Try again" and "Keep going", one thing at most: the week's review, a goal that isn't in the day yet, a question
- * that waits for its answer, a card while none was written today, then one more task. That last one is rare by now, on a
- * day with a new card in it; the tasks it would name are under See all on every day.
+ * After "Try again" and "Keep going", one thing at most: a goal to set or to finish setting up, a question that waits for
+ * its answer, the last of the day's three, the week to look back at (days to do it in, and gone once it was opened), a card
+ * while none was written today, then a first place or one more task. That last one is rare by now, on a day with a new card in it; the tasks it would name are under See all
+ * on every day. While something is left over only the week is offered.
  */
-export function endOfferOf(h: { failed: boolean; cardsMore: number; /** Musts put off and still open. */ open: number; review: boolean; goal: boolean; question: boolean; learn: boolean; spare: boolean }): EndOffer | null {
-  if (h.review) return "review";
-  if (h.failed || h.cardsMore > 0 || h.open > 0) return null;
-  return h.goal ? "goal" : h.question ? "question" : h.learn ? "learn" : h.spare ? "spare" : null;
+export function endOfferOf(h: { failed: boolean; cardsMore: number; /** Musts put off and still open. */ open: number; /** People to talk to, or a hard check-up: nothing is offered. */ hard?: boolean; review: boolean; goal: boolean; question: boolean; three: boolean; learn: boolean; spare: boolean }): EndOffer | null {
+  if (h.hard) return null;
+  if (h.failed || h.cardsMore > 0 || h.open > 0) return h.review ? "review" : null;
+  return h.goal ? "goal" : h.question ? "question" : h.three ? "three" : h.review ? "review" : h.learn ? "learn" : h.spare ? "spare" : null;
 }
+
+/** The one thing between the day and its chest; null while two are open, or none. */
+export function threeLeft<T extends Pick<QuestView, "done">>(three: readonly T[]): T | null {
+  const open = three.filter((q) => !q.done);
+  return three.length > 1 && open.length === 1 ? open[0] : null;
+}
+/** Said over it: that one more opens the chest only when one more does. `tasksDone`: as closesThree counts them. */
+export const threeLead = (q: QuestView["quest"], tasksDone: number): string => (q.kind === "ANY" && tasksDone + 1 < q.count ? "The last of your three" : "One more opens the chest");
+/** Where one of them starts from this screen: a page, something in the list, a task from "Anytime", or the box. */
+export type ThreeWay = { href: string } | { bring: string } | { pick: BoardRow } | { open: "cards" | "learn" | "box" };
+/** Every kind has one; null only for a task that is gone from the day. `anytime`: the open ones, the first of them the next to do. */
+export function threeWay(q: QuestView["quest"], day: { asked: readonly NowItem[]; anytime: readonly BoardRow[]; cardsMore: number }): ThreeWay | null {
+  const tasks = day.asked.filter((i): i is Extract<NowItem, { kind: "task" | "ideas" }> => i.kind === "task" || i.kind === "ideas");
+  switch (q.kind) {
+    case "TEMPLATE": {
+      const item = tasks.find((i) => i.row.template.id === q.templateId);
+      const row = day.anytime.find((r) => r.template.id === q.templateId);
+      return item ? { bring: item.id } : row ? { pick: row } : null;
+    }
+    case "REVIEWS":
+      return day.asked.some((i) => i.kind === "cards") ? { bring: "cards" } : day.cardsMore > 0 ? { open: "cards" } : { href: "/review" };
+    case "MOVE":
+      return { href: "/train/exercise" };
+    case "ANY":
+      return tasks.length > 0 ? { bring: tasks[0].id } : day.anytime.length > 0 ? { pick: day.anytime[0] } : { open: "box" };
+    case "CHECKPOINT":
+      return { href: "/library" };
+    case "IDEA":
+    case "ADD":
+      return { open: "learn" };
+  }
+}
+/** What one of the three is called on this screen. The day's own row keeps the title it was stored with. */
+export const threeName = (q: QuestView["quest"]): string => (q.kind === "IDEA" ? "Write down one thing" : q.title);
 
 export interface GoalOffer {
   lead: string;
   name: string;
   href: string;
+  /** There is none at all: it can be put away for a week. */
+  first?: true;
 }
 /**
- * A goal that does nothing for the day yet: the main one is reached, one could be the main one, or one has no steps
- * (`unplanned`, its id). Null while a main goal is under way, with no goal, and when they could not be read.
+ * A goal that does nothing for the day yet: the main one is reached, or was before a next one was taken back, one could be the main one, one has no steps
+ * (`unplanned`, its id), or there is none. Null while a main goal is under way, and when they could not be read.
  */
 export function goalOfferOf(view: MainGoalView | null, unplanned: string | null): GoalOffer | null {
   if (!view || (view.main && !view.main.finished)) return null;
   if (view.main) return { lead: "You reached your goal", name: view.ready > 0 ? "Choose your next goal" : "Set your next goal", href: goalHref(view.main.id) };
   if (view.ready > 0) return { lead: "Its practice joins your day", name: "Choose your main goal", href: GOALS_PATH };
-  return unplanned === null ? null : { lead: "It isn't in your day yet", name: "Finish setting up your goal", href: goalHref(unplanned) };
+  if (unplanned !== null) return { lead: "It isn't in your day yet", name: "Finish setting up your goal", href: goalHref(unplanned) };
+  if (view.reached) return { lead: "You reached your goal", name: "Set your next goal", href: GOALS_PATH };
+  return view.any ? null : { lead: "What is all this for?", name: "Set a goal", href: GOALS_PATH, first: true };
 }
 
 export type Start = "goal" | "habit" | "card" | "place";
-/** As many as fit over the fold of a phone beside the day's quote: a habit alone is four rows. */
-export const STARTS_SHOWN = 3;
 /**
- * The start of an account: what was never begun, in the order it is offered. Each leaves for good once it has been begun,
- * and nothing is offered on a day with something done in it, nor on one that was put away ("Tomorrow", a habit skipped).
- * What could not be read is left out, never said to be missing.
+ * The start of an account: what was never begun, in the order it is offered. "goal" is the question the screen asks, the
+ * others are rows under it. Each leaves for good once it has been begun, and nothing is offered on a day with something
+ * done in it, nor on one that was put away ("Tomorrow", a habit skipped). A place alone makes no start: it is what a good
+ * day offers last (endOfferOf). What could not be read is left out, never said to be missing.
  */
 export function startsOf(h: {
   /** The list ended with nothing over: no more cards, no must still open, no failed read, and no goal to finish setting up. */
@@ -342,16 +403,43 @@ export function startsOf(h: {
   /** Something was done today. A check-in and a weigh-in don't count. */
   did: boolean;
   putAway: boolean;
+  /** No goal is asked for now: it was put away for a week, or the day is hard. The small rows stay. */
+  noGoal?: boolean;
   goals: Pick<MainGoalView, "any"> | null;
-  /** A task of the user's own that repeats. */
+  /** A task of the user's own that repeats; a goal's practice is none. */
   repeats: boolean;
   cards: number;
   /** Null when it could not be read. */
   visited: boolean | null;
 }): Start[] {
   if (!h.clear || h.did || h.putAway) return [];
-  const never: Record<Start, boolean> = { goal: h.goals?.any === false, habit: !h.repeats, card: h.cards === 0, place: h.visited === false };
-  return (Object.keys(never) as Start[]).filter((k) => never[k]).slice(0, STARTS_SHOWN);
+  const never: Record<Start, boolean> = { goal: h.goals?.any === false && !h.noGoal, habit: !h.repeats, card: h.cards === 0, place: h.visited === false };
+  return never.goal || never.habit || never.card ? (Object.keys(never) as Start[]).filter((k) => never[k]) : [];
+}
+
+/** Today after yesterday, for the first line of the start and of the end. */
+export interface FeltDay {
+  day: DayKey;
+  hard: boolean;
+  /** Oldest first. */
+  checks: readonly { valence: number; energy: number; word: string | null }[];
+}
+const AREA_WORD = { tense: "tense", excited: "excited", low: "low", calm: "calm", middle: "okay" } as const;
+/**
+ * "Yesterday: low and tired. Today: calm.": each day's last check-up, by its part of the grid and the word picked for it.
+ * Null with either day hard or without one. `areaOf`: mind.ts's own, handed in (this file takes nothing from Mind).
+ */
+export function sinceLine(month: readonly FeltDay[], today: DayKey, areaOf: (valence: number, energy: number) => keyof typeof AREA_WORD): string | null {
+  const said = (day: DayKey): string | null => {
+    const d = month.find((x) => x.day === day);
+    const last = d?.checks.at(-1);
+    if (!d || d.hard || !last || (last.word && needsPeople(last.word))) return null;
+    const area = AREA_WORD[areaOf(last.valence, last.energy)];
+    const word = last.word?.trim().replace(/^\p{Lu}(?!\p{Lu})/u, (c) => c.toLowerCase());
+    return word && word !== area ? `${area} and ${word}` : area;
+  };
+  const [was, is] = [said(addDays(today, -1)), said(today)];
+  return was && is ? `Yesterday: ${was}. Today: ${is}.` : null;
 }
 
 /** `asks`: it is a question, not a few words that only name something. */
@@ -372,6 +460,11 @@ export function whenAsked(day: DayKey, today: DayKey): string {
   const n = daysBetween(day, today);
   return n <= 0 ? "earlier today" : n === 1 ? "yesterday" : `on ${n < 7 ? weekdayName(day, today) : dateOf(day, today)}`;
 }
+
+/** What is to come first once it is in the list: a goal just begun is named before its practice has an id. */
+export const goalFront = (goalId: string): string => `goal:${goalId}`;
+export const frontOf = (queue: readonly NowItem[], front: string | null): string | null =>
+  (front === null ? undefined : queue.find((i) => i.id === front || (i.kind === "task" && goalFront(goalTaskOf(i.row.template.captureKey)?.goalId ?? "") === front)))?.id ?? null;
 
 /** The thing on screen stays there whatever lands around it, until it is done, moved or put off. */
 export const currentOf = (queue: readonly NowItem[], id: string | null): NowItem | null => queue.find((i) => i.id === id) ?? queue[0] ?? null;

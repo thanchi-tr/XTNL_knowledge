@@ -10,6 +10,8 @@
  * Delete behind a confirm (the visit and its photos go together; it can't be undone), and the other visits to the same
  * place with their count and average.
  *
+ * Over it all, what its save left to say (VisitAfter): saved and which place it is, no pin yet, a photo not sent.
+ *
  * States: not ready (the tables aren't on this database yet), the read failed, and a visit that isn't here, each one
  * plain line with the way back to Visits, and Try again (`retry`, the page's, PlacesRoutes) when the read failed. `deleteVisit` is the server action (page) or a fake (fixtures); onDeleted is
  * the page's navigation (PlacesRoutes) or a fixture's line; `initiallyArmed` is a fixture's (the Delete confirm open).
@@ -40,7 +42,9 @@ import { Icon } from "@/components/ui/Icon";
 import { Photo } from "./Photo";
 import { Stars } from "./Stars";
 import { VisitCard } from "./VisitCard";
-import type { DeleteVisit, SetFavourite } from "./types";
+import { forgetUnsent } from "./photo-store";
+import { VisitAfter } from "./VisitAfter";
+import type { DeleteVisit, SetFavourite, UploadPhoto, VisitFormActions } from "./types";
 
 export const DELETE_CONFIRM = "Delete this visit and its photos? It can't be undone.";
 /** A location that isn't this visit's says whose it is. */
@@ -55,7 +59,7 @@ function Back() {
   );
 }
 
-export function VisitDetail({ detail, deleteVisit, setFavourite, onDeleted, retry, initiallyArmed = false }: { detail: VisitDetailView; deleteVisit: DeleteVisit; setFavourite: SetFavourite; onDeleted: () => void; retry?: ReactNode; initiallyArmed?: boolean }) {
+export function VisitDetail({ detail, deleteVisit, setFavourite, updateVisit, upload, onDeleted, onChanged, retry, initiallyArmed = false }: { detail: VisitDetailView; deleteVisit: DeleteVisit; setFavourite: SetFavourite; updateVisit?: VisitFormActions["updateVisit"]; upload?: UploadPhoto; onDeleted: () => void; onChanged?: () => void; retry?: ReactNode; initiallyArmed?: boolean }) {
   const { visit } = detail;
   if (!detail.ready || !visit) {
     const line = !detail.ready ? (detail.failed ? PLACES_LOAD_FAILED : PLACES_NOT_READY) : VISIT_GONE;
@@ -77,6 +81,7 @@ export function VisitDetail({ detail, deleteVisit, setFavourite, onDeleted, retr
   const many = detail.photos.length > 1;
   return (
     <article className="pl-page" data-visit={visit.id}>
+      <VisitAfter key={visit.id} visit={visit} others={detail.others.length} photos={detail.photos} updateVisit={updateVisit} upload={upload} onChanged={onChanged} />
       {detail.photos.length > 0 ? (
         // A strip can be scrolled with the keyboard too, so it takes the focus; one photo has nothing to scroll.
         <ul className={many ? "pl-hero pl-hero-many" : "pl-hero"} aria-label={`Photos of ${name}`} tabIndex={many ? 0 : undefined}>
@@ -269,6 +274,7 @@ function DeleteBar({ id, deleteVisit, onDeleted, initiallyArmed = false }: { id:
           return;
         }
         setGone(true);
+        void forgetUnsent(id);
         onDeleted();
       } catch {
         setError(UNREACHABLE);

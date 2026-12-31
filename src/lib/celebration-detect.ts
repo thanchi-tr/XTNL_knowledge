@@ -105,6 +105,7 @@ import { PB_TITLE, durationLabel, paceLabel, weekdayWord } from "./exercise";
 import { TRACKS, type Horizon } from "./life-types";
 import { MATERIALS, crestBandStarts, crestMaterial, medallionMaterial, rankMaterial, type Material } from "./materials";
 import { depthOf } from "./skill-form";
+import { emblemGrantOf } from "./modifier-display";
 import { needsTrait } from "./skill-gates";
 import { getSkill, type SkillRank } from "./skill-pool";
 import { TITLE_BANDS, bandForLevel, computeTitle } from "./titles";
@@ -776,10 +777,10 @@ const STREAK_MATERIAL: Record<number, Material> = { 7: "iron", 30: "bronze", 100
 
 function detectStreak(b: StreakPart, a: StreakPart): CelebrationDraft[] {
   const out: CelebrationDraft[] = [];
-  // T1: the first deed of the day ("Day 24 kept"). Unpersisted; a recap can list it.
+  // T1: the first deed of the day. Unpersisted; a recap can list it. No "Day 7": that is the number of every day done.
   if (b.today === a.today && !b.todayActive && a.todayActive) {
     out.push(
-      draft("day-kept", `day:${a.today}`, { eyebrow: "Day kept", title: `Day ${a.current} kept`, numeral: { from: b.current, to: a.current } }, [
+      draft("day-kept", `day:${a.today}`, { eyebrow: "Day kept", title: "Today is kept", numeral: { from: b.current, to: a.current } }, [
         { label: "In a row", value: `${b.current} → ${a.current}` },
       ])
     );
@@ -799,7 +800,8 @@ function detectStreak(b: StreakPart, a: StreakPart): CelebrationDraft[] {
       draft(
         "streak-milestone",
         `streak:${m}`,
-        { eyebrow: "In a row", title: `${m} days in a row`, numeral: { from: m - 1, to: m }, material: STREAK_MATERIAL[m], lines, href: "/today" },
+        // Not "Day 7": the day number counts every day done, and this moment is about days one after another.
+        { eyebrow: "One after another", title: `${m} days`, numeral: { from: m - 1, to: m }, material: STREAK_MATERIAL[m], lines, href: "/today" },
         next ? [{ label: "Next milestone", value: `${next} days` }] : [{ label: "In a row", value: `${a.current} days` }],
         crossed.slice(0, -1).map((c) => `streak:${c}`)
       )
@@ -838,7 +840,8 @@ function detectSkills(b: SkillsPart, a: SkillsPart): CelebrationDraft[] {
           title: skill.name,
           epithet: `${attrs.join(" · ")} path · depth ${depth}`,
           lore: skill.flavour ? skill.flavour.charAt(0).toUpperCase() + skill.flavour.slice(1) : undefined,
-          grants: [skill.effectText],
+          // One emblem alone never gives its full figure: both are said.
+          grants: [emblemGrantOf(skill)],
           cost: `Spent ${fmtInt(paid)} MP · ${fmtInt(a.mp)} left`,
           cause: needsTrait(skill) ? unlockCause(skill.rank, attrs, skill.requiredScore, skill.prerequisites.length) : `Unlocked with ${fmtInt(paid)} MP.`,
           amounts: [{ kind: "mp", value: -paid, label: "MP spent" }],
@@ -1387,8 +1390,9 @@ function detectMomentum(b: MomentumPart, a: MomentumPart): CelebrationDraft[] {
         "momentum-run",
         MOMENT_KEYS.momentumRun(m),
         {
-          eyebrow: "In a row",
-          title: `${m} days in a row`,
+          // As in detectStreak: "Days done" is the name of the total on Now and You, and this is the run.
+          eyebrow: "One after another",
+          title: `${m} days`,
           numeral: { from: m - 1, to: m },
           material: RUN_MATERIAL[m] ?? "gold",
           lines: [

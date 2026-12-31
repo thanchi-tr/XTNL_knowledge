@@ -13,10 +13,11 @@
   /* ---------- the sheet ---------- */
   .mind-body { display: flex; flex-direction: column; gap: 14px; }
   /* The kit's .sheet-f, for a footer that lives in the body: sticky to the sheet's bottom edge, over its padding.
-     Save and the safety line share one 48 px row, so the footer is 77 px (1 + 8 + 48 + the sheet's 20 px pad). */
+     The stress row that saves, then Save and the safety line in one 48 px row: 179 px in all (1 + 8 + 94 + 8 + 48 + the
+     sheet's 20 px pad). */
   .mind-foot {
     position: sticky; bottom: calc(-1 * var(--sheet-pad-b, 0px)); z-index: 1;
-    display: flex; flex-direction: column; gap: 6px; margin-top: 14px;
+    display: flex; flex-direction: column; gap: 8px; margin-top: 14px;
     padding: 8px 0 var(--sheet-pad-b, 0px); margin-bottom: calc(-1 * var(--sheet-pad-b, 0px));
     background: var(--overlay); border-top: 1px solid var(--line-1);
   }
@@ -25,8 +26,9 @@
   /* At 344 the line wraps to two lines (36 px) inside its 44 px target rather than squeezing Save under 120 px. */
   .mind-foot-row > .mind-safety { flex: 0 1 auto; min-width: 0; }
   .mind-label { margin: 0 0 6px; font: 600 13px/18px var(--font-ui); color: var(--ink-1); }
-  .mind-opt { font: 400 12px/16px var(--font-ui); color: var(--ink-2); }
-  /* One line always (the words of a cell are short; the blank line is one short sentence), so the stress row never moves. */
+  .mind-saves { margin: 4px 0 0; font: 400 13px/18px var(--font-ui); color: var(--ink-2); }
+  .mind-opt { font: 400 13px/18px var(--font-ui); color: var(--ink-2); }
+  /* One line always (the words of a cell are short; the blank line is one short sentence), so the rows under it never move. */
   .mind-picked {
     margin: -6px 0 0; min-height: 20px; text-align: center; font: 600 15px/20px var(--font-ui); color: var(--ink-0);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -34,14 +36,14 @@
   .mind-note { margin: 6px 0 0; }
 
   /* ---------- the grid: one square control, four soft quadrants, 81 faint cell marks ---------- */
-  /* The grid sizes itself to the sheet's height so the stress row sits above the sticky footer without a scroll on a
-     short phone (a Fold cover in Chrome, 344 × 740, 475 × 643). 88dvh is the sheet's max height (components.css .sheet);
-     344 px is everything else from the sheet's top to the stress row's bottom (241: the grabber and header 87, the axis
-     rows 40, the picked line and gaps 42, stress 72) plus the footer (77) and an error line in it (26). 240 px is the
-     floor (the bottom axis words fit on one line); 360 the ceiling; the width caps it first on a narrow phone. */
+  /* The grid sizes itself to the sheet's height so the life row shows above the sticky footer on a short phone (a Fold
+     cover, 344 × 740): its question and the top half of its buttons, which says there is more to scroll to. 88dvh is the
+     sheet's max height (components.css .sheet); 410 px is everything else down to there: the grabber and header 87, the
+     axis rows 40, the picked line and gaps 42, the question 38, half a row 24, and the footer 179. 240 px is the floor
+     (the bottom axis words fit on one line); 360 the ceiling; the width caps it first on a narrow phone. */
   .mind-grid-box {
     display: flex; flex-direction: column; gap: 4px; width: 100%; margin: 0 auto;
-    max-width: max(240px, min(360px, calc(88dvh - 344px)));
+    max-width: max(240px, min(360px, calc(88dvh - 410px)));
   }
   .mind-axis { margin: 0; display: flex; justify-content: center; font: 500 12px/16px var(--font-ui); color: var(--ink-2); }
   .mind-axis-bottom { justify-content: space-between; gap: 6px; }
@@ -70,23 +72,23 @@
     left: calc(var(--c) * 100% / 9); top: calc(var(--r) * 100% / 9); width: calc(100% / 9); height: calc(100% / 9);
   }
   .mind-pick::after {
-    content: ""; width: 62%; height: 62%; border-radius: 50%;
+    content: ""; height: 62%; aspect-ratio: 1; border-radius: 50%;
     background: var(--ink-0); box-shadow: 0 0 0 3px var(--sunken), 0 0 0 4px var(--ink-0);
   }
 
-  /* ---------- stress: five labelled buttons in one row (about 59 px each at 344) ---------- */
+  /* ---------- life, the goal and stress: five labelled buttons in one row each (about 59 px each at 344) ---------- */
   .mind-stress-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .mind-stress-btn {
     min-height: 48px; min-width: 0; padding: 4px 2px; border-radius: 10px;
     border: 1px solid var(--line-ctl); background: transparent; color: var(--ink-0);
-    font: 600 12px/15px var(--font-ui); text-align: center; white-space: normal; overflow-wrap: break-word; cursor: pointer;
+    font: 600 13px/16px var(--font-ui); text-align: center; white-space: normal; overflow-wrap: break-word; cursor: pointer;
   }
   .mind-stress-btn:hover { background: var(--raised); }
   .mind-stress-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   .mind-stress-btn[aria-pressed="true"] { background: var(--ink-0); color: var(--page); border-color: var(--ink-0); }
 
-  /* ---------- the word, the tags, and life and the goal under them ---------- */
-  .mind-level { margin-top: 14px; }
+  /* ---------- the word and the tags, under Add context ---------- */
+  .mind-more > div + .mind-words, .mind-more > div + .mind-chips { margin-top: 14px; }
   .mind-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .mind-chips .chip.btn-chip { min-height: 44px; }
   .mind-chips .chip.btn-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -101,6 +103,7 @@
   .mind-more > summary::before { content: "+"; width: 16px; text-align: center; color: var(--ink-2); }
   .mind-more[open] > summary::before { content: "−"; }
   .mind-card > .mind-more { border-top: 0; padding-top: 0; }
+  .mind-card > .mind-more > summary { font: 400 16px/24px var(--font-ui); color: var(--ink-0); }
   .mind-card > .mind-more > .mind-ctl { margin: 4px 0 14px; }
   .mind-more > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: 8px; }
   .mind-tag-add { display: flex; gap: 8px; align-items: stretch; }
@@ -158,34 +161,50 @@
   .mind-contacts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .mind-contacts .mind-tel { font-size: 14px; color: var(--ink-0); }
 
-  .mind-trend { display: flex; flex-direction: column; gap: 10px; }
-  .mind-trend-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .mind-trend-h p { margin: 0; }
-  .mind-strip-fig { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .mind-band { display: flex; flex-direction: column; gap: 2px; }
-  .mind-band-l { margin: 0; font: 500 12px/16px var(--font-ui); color: var(--ink-2); }
-  .mind-band svg { width: 100%; height: auto; display: block; }
-  .mind-strip-axis { display: flex; justify-content: space-between; font: 500 12px/16px var(--font-ui); color: var(--ink-2); }
-
-  .mind-weeks { display: flex; flex-direction: column; gap: 6px; }
-  .mind-weeks p { margin: 0; }
-  .mind-week-list { list-style: none; margin: 0; padding: 0; }
-  .mind-week { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; }
-  .mind-week + .mind-week { border-top: 1px solid var(--line-1); }
-  .mind-week-h { display: flex; justify-content: space-between; gap: 8px; font: 600 13px/18px var(--font-ui); color: var(--ink-1); }
-  /* One row an axis (label · median · range): "Pleasantness" can't fit a third of 278 px at 12 px. */
-  .mind-week-stats {
-    display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 2px 12px;
-    margin: 0; padding: 8px 12px; border-radius: var(--r-ctl); background: var(--sunken);
+  /* ---------- "How you've been": the 30 days' picture, and the picked day in words ---------- */
+  .mind-stack { display: flex; flex-direction: column; padding-top: 4px; }
+  .mind-month-h { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .mind-month-line { margin: 0; font: 400 20px/28px var(--font-ui); color: var(--ink-0); text-wrap: pretty; }
+  .mind-month { display: grid; gap: 14px; min-width: 0; }
+  .mind-month-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  /* 30 columns the width of the picture; --d is a day's column (0 the oldest), each mark centred in its own. */
+  .mind-pic { position: relative; padding: 4px 0 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .mind-pic > * { position: relative; }
+  .mind-pic-w, .mind-pic-axis { margin: 0; font: 500 12px/16px var(--font-ui); color: var(--ink-2); pointer-events: none; }
+  .mind-pic > .mind-pic-day {
+    position: absolute; top: 0; bottom: 0; left: calc(var(--d) * 100% / 30); width: calc(100% / 30); min-width: 10px;
+    border-radius: 6px; background: var(--tonal-hi);
   }
-  .mind-week-stats > div { display: contents; }
-  .mind-week-stats dt { font: 600 12px/20px var(--font-ui); color: var(--ink-2); }
-  .mind-week-stats dd { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; min-width: 0; }
-  .mind-med { font: 600 15px/20px var(--font-ui); color: var(--ink-0); }
-  .mind-iqr { font: 400 12px/16px var(--font-ui); color: var(--ink-2); }
-  .mind-weeks .mind-more { margin-top: 2px; }
-  .mind-changed { display: flex; align-items: baseline; gap: 8px; font: 400 13px/18px var(--font-ui); color: var(--ink-0); }
-  .mind-changed .chip { flex: none; }
+  .mind-pic-band { height: 32px; }
+  .mind-pic-band + .mind-pic-w { margin-top: 10px; }
+  .mind-pic-band.mind-pic-mood { height: 72px; }
+  .mind-pic-mood + .mind-pic-w { margin-top: 0; }
+  .mind-pic-w + .mind-pic-w { margin-top: 10px; }
+  /* The even mood, straight across. */
+  .mind-pic-mood::before { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: var(--line-2); }
+  .mind-pic-cap, .mind-pic-bar { position: absolute; left: calc((var(--d) + 0.5) * 100% / 30 - 3px); width: 6px; border-radius: 3px; background: var(--ink-1); }
+  /* From the day's highest (--t) to its lowest (--b), and never shorter than it is wide: a day of one check-in is a dot. */
+  .mind-pic-cap { top: calc((100% - 6px) * var(--t)); bottom: calc((100% - 6px) * (1 - var(--b))); }
+  .mind-pic-bar { bottom: 0; height: calc(var(--v) * 20%); }
+  .mind-pic-axis { display: flex; justify-content: space-between; margin-top: 6px; }
+
+  .mind-month-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mind-month-nav > .btn { min-height: 44px; }
+  /* Room for a quote of four lines when any day has one, so stepping through the days moves nothing under it. */
+  .mind-day { min-height: 124px; display: flex; flex-direction: column; gap: 8px; }
+  .mind-day[data-quotes] { min-height: 276px; }
+  .mind-day:focus-visible { outline: none; }
+  .mind-day p { margin: 0; }
+  .mind-card .mind-day-h { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .mind-day-check { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .mind-day-said { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mind-day-time { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .mind-day-feel { font: 500 16px/24px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+  .mind-day-rest { font: 400 14px/20px var(--font-ui); color: var(--ink-1); }
+  .mind-day-check > .mind-del { margin-top: -10px; font-weight: 500; color: var(--ink-2); }
+  .mind-day-quote { margin: 4px 0 0; }
+  .mind-day-quote blockquote { margin: 0; font: 400 16px/24px var(--font-ui); color: var(--ink-0); white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
+  .mind-day-quote figcaption { margin-top: 4px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
 
   .mind-hist { display: flex; flex-direction: column; gap: 6px; }
   .mind-hist p { margin: 0; }
@@ -193,9 +212,9 @@
   .mind-item { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 0; }
   .mind-item + .mind-item { border-top: 1px solid var(--line-1); }
   .mind-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-  .mind-item-when { font: 600 12px/16px var(--font-ui); color: var(--ink-2); }
+  .mind-item-when { font: 600 13px/18px var(--font-ui); color: var(--ink-2); }
   .mind-item-what { font: 600 14px/20px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
-  .mind-item-sub { font: 400 12px/16px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
+  .mind-item-sub { font: 400 13px/18px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
   .mind-del {
     flex: none; min-height: 44px; min-width: 64px; padding: 0 10px; border-radius: 10px;
     border: 1px solid transparent; background: transparent; color: var(--ink-1);
@@ -225,4 +244,14 @@
   .mind-strip .mind-receipt { border-top: 1px solid var(--line-1); padding: 0 4px 0 14px; }
   .mind-strip-msg { padding: 0 14px 10px; }
   .mind-quotes { display: inline-flex; align-items: center; min-height: 44px; font: 400 15px/22px var(--font-ui); color: var(--ink-1); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Beside the menu on a wide screen: 976 px, the picture in 600 of them and the picked day beside it. */
+  @container main (min-width: 1000px) {
+    .page.mind-page { max-width: 1072px; margin-inline: 0; }
+    .mind-page .mind-card { max-width: 634px; }
+    .mind-page .mind-card:has(.mind-month) { max-width: none; }
+    .mind-page .mind-month { grid-template-columns: minmax(0, 600px) minmax(0, 320px); justify-content: space-between; column-gap: 24px; align-items: start; }
+    .mind-page .mind-month-side { position: sticky; top: 24px; }
+    .mind-page .mind-pic-band.mind-pic-mood { height: 110px; }
+  }
 }

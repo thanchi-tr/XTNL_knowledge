@@ -1,7 +1,7 @@
 /**
  * The thirteen paths as 40 px chips: the attribute's polygon glyph in its hue
  * (the SkillLogo silhouette), the name, and a gold dot while an emblem on it
- * is ready. Links, so every path has its URL (/skills/<slug>).
+ * is ready. Links, so every path has its URL (/skills/<slug>); #all keeps you at the fold (AllEmblems.tsx).
  *
  * Momentum (momentum.md §B.5): once it is live, "Life" is the first chip
  * (/skills/life, Life perks since D6), the same .pchip with aria-current.
@@ -56,7 +56,7 @@ export function PathChips({ current, summary, life = momentumLive(todayKey()) }:
           return (
             <li key={a}>
               <Link
-                href={`/skills/${attributeSlug(a)}`}
+                href={`/skills/${attributeSlug(a)}#all`}
                 className="pchip"
                 aria-current={a === current ? "page" : undefined}
                 aria-label={`${ATTRIBUTE_META[a].label} path${ready > 0 ? `, ${ready} ready` : ""}`}

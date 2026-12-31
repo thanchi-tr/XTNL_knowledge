@@ -45,7 +45,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Stars } from "./Stars";
 import { PlaceCard } from "./VisitCard";
 
-export const NO_MATCH = "No visits match that.";
+export const NO_MATCH = "Nothing found.";
 /** The most tags offered over the list. */
 const TAGS_SHOWN = 10;
 
@@ -233,13 +233,24 @@ export function PlacesList({ view, retry, initialQuery, initialFilter, initially
           <p className="t-body pl-note" role="status">
             {NO_MATCH}
           </p>
-          {(filter.kind || filter.favourites || filter.tag) && (
-            <div className="pl-acts">
+          <div className="pl-acts">
+            {query.trim() !== "" && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setQuery("");
+                  document.getElementById(`${id}-q`)?.focus();
+                }}
+              >
+                Clear search
+              </Button>
+            )}
+            {(filter.kind || filter.favourites || filter.tag) && (
               <Button variant="secondary" onClick={() => setFilter(NO_FILTER)}>
                 Show every kind
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       ) : (
         <ul className="pl-list pl-shots" aria-label="Visits, newest first">

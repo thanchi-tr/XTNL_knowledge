@@ -12,7 +12,7 @@
  * A medal belongs to its week and is read again each time: nothing is written, so an undo takes back what it gave.
  */
 import { addDays, daysBetween, weekStartKeyOf, type DayKey } from "./life-day";
-import type { DaysView, DotState, Medal } from "./reward-types";
+import type { DaysView, DotState, Medal, WeekDays } from "./reward-types";
 
 /** "I was ill or away" reaches this many days back. */
 export const AWAY_BACK_DAYS = 14;
@@ -60,7 +60,7 @@ function stateOf(p: DaysInput, d: DayKey): DotState {
   return p.held.has(d) || p.declared?.has(d) ? "rest" : "missed";
 }
 
-export function weekAt(p: DaysInput, monday: DayKey): Pick<DaysView, "dots" | "count" | "need" | "medal"> {
+export function weekAt(p: DaysInput, monday: DayKey): WeekDays {
   const first = firstDeed(p);
   const dots = Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map((day) => ({ day, state: stateOf(p, day) }));
   const count = dots.filter((d) => d.state === "done" || d.state === "rest").length;

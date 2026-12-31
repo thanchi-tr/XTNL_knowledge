@@ -61,7 +61,7 @@ import { EffectsCard, FatigueNote, RecentIdeas, hasEffects, type RecentIdea, typ
 import type { FatigueSummary } from "@/lib/review-fatigue";
 import { waitingLine, type SelfGrade } from "./grade-outbox";
 import { TYPED_KEY, setFlag, useFlag } from "./review-prefs";
-import { addSeen, dropSeen, figuresOn, freshest, keepFigures, leaveToRetry, setReturn, useFigures, useReturns, useSeen, useToRetry } from "./seen-today";
+import { addSeen, dropSeen, figuresOn, freshest, keepFigures, leaveToRetry, setReturn, useFigures, useReturns, useSeen, useToRetry, type Figures } from "./seen-today";
 import { gradesLanded, rateCard, releaseGrades, undoGrade, useGradeOutbox } from "./use-grade-outbox";
 import { useLeadOnce } from "./use-lead-once";
 import { useOnline, useRefresh, useStaleRefresh } from "./use-refresh";
@@ -76,7 +76,8 @@ import {
   afterRecorded,
   celebrationRoute,
   comebackOf,
-  dayKeptOf,
+  dayAfterOf,
+  daysWithToday,
   encounterTallyOf,
   leftToRetry,
   leadWith,
@@ -92,13 +93,16 @@ import {
   verdictNoteOf,
   voidMark,
   withoutCards,
+  levelAfter,
   type CardResult,
+  type LevelBefore,
   type Mark,
   type NextDue,
   type RunCard,
   type RunLine,
 } from "./review-model";
 import { recallAfter, type RecallScore } from "@/lib/recall-score";
+import type { DaysView } from "@/lib/reward-types";
 import { RoadmapFocus } from "./RoadmapFocus";
 import { HubMore } from "./HubMore";
 import type { StudyFocus, StudyTopic } from "@/lib/roadmap-study";
@@ -128,9 +132,10 @@ interface Props {
   /** When the server read this page (epoch ms): Back can show an old one again. */
   loadedAt: number;
   today: DayKey;
-  /** The day is already kept (something counted today), and the daily streak. */
-  dayKept: boolean;
-  dayStreak: number;
+  /** "Day 12" and this week, as Now and Today have it (MomentumView.days); null when it couldn't be read. */
+  days: DaysView | null;
+  /** The one level at page load, and the day's XP from everything but cards; null when it couldn't be read. */
+  level: LevelBefore | null;
   /** L4's loadout strip (src/components/skills/LoadoutStrip), rendered by the server page; null before the first emblem. */
   loadoutStrip: ReactNode;
   /** What changes a review right now: the folded modifiers, boons and penalties. */
@@ -166,6 +171,8 @@ interface Run extends RunLine {
   boss: BossRun | null;
   questStart: { done: number; target: number };
   recallStart: RecallScore | null;
+  levelStart: LevelBefore | null;
+  daysStart: DaysView | null;
   startedAt: number;
   endedAt: number | null;
   merged: CelebrationEvent[];
@@ -202,6 +209,8 @@ interface Stock {
   today: DayKey;
   quest: { done: number; target: number };
   recall: RecallScore | null;
+  level: LevelBefore | null;
+  days: DaysView | null;
 }
 
 const isDueStill = (s: Stock) => (c: RunCard) => !s.seen.has(c.id) && !s.toRetry.has(c.id);
@@ -229,6 +238,8 @@ function runOf(s: Stock, scope: string, id: string, line: RunLine): Run {
     boss: null,
     questStart: s.quest,
     recallStart: s.recall,
+    levelStart: s.level,
+    daysStart: s.days,
     startedAt: Date.now(),
     endedAt: null,
     merged: [],
@@ -280,9 +291,9 @@ function caughtUp(r: Run, fields: WorkspaceField[], retries: readonly RunCard[])
 }
 
 /** The day's figures with a run's answers added. */
-function figuresAfter(r: Run): { quest: { done: number; target: number }; recall: RecallScore | null } {
+function figuresAfter(r: Run): Omit<Figures, "page"> {
   const q = questShown(r.questStart, r.results, r.marks);
-  return { quest: { done: q.done, target: q.target }, recall: r.recallStart && recallAfter(r.recallStart, sessionFirstTry(r.marks)) };
+  return { quest: { done: q.done, target: q.target }, recall: r.recallStart && recallAfter(r.recallStart, sessionFirstTry(r.marks)), level: levelAfter(r.levelStart, r.results), days: dayAfterOf(r.results, r.daysStart) ?? r.daysStart };
 }
 
 /** Leaves a run's figures for the page shown next: `page` is the one it was run on, which holds those from before it. */
@@ -308,7 +319,7 @@ function queueMoments(celebrations: readonly CelebrationEvent[]): void {
 }
 
 export function WorkspaceView(props: Props) {
-  const { fields, retries, recall, totalDue, bosses: allBosses, upcoming, scheduledCount, quest, loadedAt, today, dayKept, dayStreak, loadoutStrip, effects, fatigue, recent, focus = null, lead = null } = props;
+  const { fields, retries, recall, totalDue, bosses: allBosses, upcoming, scheduledCount, quest, loadedAt, today, days, level, loadoutStrip, effects, fatigue, recent, focus = null, lead = null } = props;
   // Ruling N14: the roadmap's Field leads (its chip selected while it has cards due, its encounter first).
   const focusField = focus?.fieldName && fields.some((f) => f.name === focus.fieldName && f.cards.length > 0) ? focus.fieldName : null;
   const bosses = focus?.fieldId ? [...allBosses].sort((a, b) => Number(b.fieldId === focus.fieldId) - Number(a.fieldId === focus.fieldId)) : allBosses;
@@ -321,8 +332,8 @@ export function WorkspaceView(props: Props) {
   const toRetryIds = useToRetry(today);
   const returns = useReturns(today);
   /** The day's figures as the last run left them, until a newer page brings its own. */
-  const figures = freshest(useFigures(today), { page: loadedAt, quest, recall });
-  const stock: Stock = { fields, retries, seen: seenIds, toRetry: toRetryIds, today, quest: figures.quest, recall: figures.recall };
+  const figures = freshest(useFigures(today), { page: loadedAt, quest, recall, level, days });
+  const stock: Stock = { fields, retries, seen: seenIds, toRetry: toRetryIds, today, quest: figures.quest, recall: figures.recall, level: figures.level, days: figures.days };
   // Ruling N28: a Domain-scoped run from a link (the roadmap's and Today's "Study <topic>"): its due cards, none → the hub.
   const domainParam = params.get("domain");
   const fieldParam = params.get("field");
@@ -957,7 +968,7 @@ export function WorkspaceView(props: Props) {
                 }
           }
           autoAdvance={autoAdvances(prefs, motion)}
-          dayStreakIfKept={dayKept ? null : dayStreak + 1}
+          dayIfFirst={run.daysStart ? (run.daysStart.todayDone ? 0 : daysWithToday(run.daysStart).total) : null}
           onAnswer={answer}
           onNext={next}
           onRetry={() => setPhase({ kind: "ask" })}
@@ -973,7 +984,7 @@ export function WorkspaceView(props: Props) {
           description={
             run.boss
               ? `The encounter is forfeit: no victory, no defeat, no debuff. ${kept}`
-              : `${kept} The rest stay due; nothing is lost.${
+              : `${kept} The rest stay due.${
                   waiting > 0 ? ` ${waiting} to retry: you can do ${waiting === 1 ? "it" : "them"} later today, or ${waiting === 1 ? "it comes" : "they come"} back tomorrow.` : ""
                 }`
           }
@@ -1039,7 +1050,8 @@ export function WorkspaceView(props: Props) {
         questAfter={questShown(run.questStart, run.results, run.marks)}
         startedAt={run.startedAt}
         endedAt={run.endedAt ?? Date.now()}
-        dayKept={dayKeptOf(run.results, dayKept ? null : dayStreak + 1)}
+        level={run.levelStart}
+        days={dayAfterOf(run.results, run.daysStart)}
         remainingDue={remainingDue}
         upcoming={nextDue}
         fieldsCleared={run.boss ? [] : fieldsCleared}
@@ -1099,7 +1111,6 @@ export function WorkspaceView(props: Props) {
         {hubDue > 0 && (
           <p className="rv-pays">
             Each right answer earns points, and that card waits longer before it comes back.
-            {!dayKept && stock.quest.done === 0 && (dayStreak > 0 ? ` One answer keeps your ${dayStreak} day streak.` : " One answer starts a day streak.")}
           </p>
         )}
       </div>

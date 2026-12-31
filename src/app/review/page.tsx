@@ -13,7 +13,8 @@ import { sweepNotes } from "@/lib/idea-filing";
 import { getCurrentUserId } from "@/lib/user";
 import { todayKey } from "@/lib/life-day";
 import { loadProgression } from "@/lib/skill-effects";
-import { getDailyStreak } from "@/lib/streak";
+import { loadMomentum } from "@/lib/momentum-server";
+import { loadLevel } from "@/lib/level-server";
 import { describeModifiers } from "@/lib/modifier-display";
 import { BOON_META } from "@/lib/boon-meta";
 import { DEBUFF_META } from "@/lib/debuff-meta";
@@ -51,7 +52,7 @@ export const metadata: Metadata = { title: "Review" };
  * One wave of reads, every one cached and shared with the pages that need
  * the same rows: the Field tree, the Boss roster, today's ledger counts (the
  * quest and whether the day is kept), progression (the combo's ceiling, the
- * loadout strip and what is in effect on a review), the daily streak, each
+ * loadout strip and what is in effect on a review), the day number and the level, each
  * Idea's last review, first-try recall over 30 days, and the lead's: this life week's quests (roadmap F17:
  * one cached indexed row once the week is frozen), the aim's step (R4's
  * loadAimStep, at most 4 indexed reads, cached for the life day) and the
@@ -64,12 +65,14 @@ export default async function ReviewPage() {
   const userId = getCurrentUserId();
   const today = todayKey(now);
 
-  const [allFields, bosses, day, progression, streak, lastSeen, focusRows, quests, recall, aimStep, jar] = await Promise.all([
+  const [allFields, bosses, day, progression, momentum, level, lastSeen, focusRows, quests, recall, aimStep, jar] = await Promise.all([
     loadFieldTree(),
     loadBossStates(userId),
     loadReviewDay(userId, today),
     loadProgression(userId),
-    getDailyStreak(userId),
+    // The day number and the level are Now's own. A failed read leaves them out of the recap.
+    loadMomentum(userId, today, { now }).catch(() => null),
+    loadLevel(userId, now).catch(() => null),
     loadLastSeen(userId),
     loadStudyFocusRows(userId),
     loadWeekQuests(userId, now).catch(() => null),
@@ -151,7 +154,9 @@ export default async function ReviewPage() {
   // (roadmap-invite todayAimLineOf over the step, the prompt from aimPromptOf: the Settings switch and the "Not now"
   // cookies; the page never branches on the prompt), else nothing.
   const aimCookie = jar.get(AIM_PROMPT_COOKIE)?.value;
-  const aimLine = todayAimLineOf({
+  // It speaks only to someone who has or had a roadmap: to anyone else it is a word about a thing they never asked for.
+  const hadRoadmap = aimStep !== null && (aimStep.open !== null || aimStep.lastClosedDay !== null || aimStep.lastDoneDay !== null || (aimStep.openCount ?? 0) > 0);
+  const aimLine = !hadRoadmap ? null : todayAimLineOf({
     step: aimStep,
     prompt: aimPromptOf(aimCookie, aimStep?.aimSuggestions ?? null, today),
     cookie: aimCookie,
@@ -248,8 +253,8 @@ export default async function ReviewPage() {
       recall={recall}
       loadedAt={now.getTime()}
       today={today}
-      dayKept={streak.last7Days[streak.last7Days.length - 1] === true}
-      dayStreak={streak.current}
+      days={momentum?.live ? momentum.days : null}
+      level={level && { view: level, track: day.trackXp ?? 0 }}
       loadoutStrip={loadoutStrip}
       effects={effects}
       {...(fatigue ? { fatigue } : {})}

@@ -2,6 +2,7 @@ import { prisma } from "./prisma";
 import { invalidate } from "./cache";
 import { DEBUFF_META, DEBUFF_KINDS, type DebuffKind, type ActiveDebuffRow } from "./debuff-meta";
 import { todayKey } from "./life-day";
+import { DOUBT_ON } from "./field-streaks";
 import { FATIGUE_ID_PREFIX, fatigueDaySuffixOf } from "./review-fatigue";
 
 /**
@@ -40,7 +41,10 @@ export {
   type ActiveDebuffRow,
 } from "./debuff-meta";
 
-/** Writes a debuff. Magnitude defaults to (and is clamped by) the kind's own table entry. */
+/** The kinds in force: DOUBT is off while DOUBT_ON is false, for a new one and for one stored before. */
+const inForce = (kind: string): kind is DebuffKind => (DEBUFF_KINDS as string[]).includes(kind) && (kind !== "DOUBT" || DOUBT_ON);
+
+/** Writes a debuff, unless its kind is off. Magnitude defaults to (and is clamped by) the kind's own table entry. */
 export async function applyDebuff(
   userId: string,
   kind: DebuffKind,
@@ -48,6 +52,7 @@ export async function applyDebuff(
   now: Date = new Date(),
   magnitude?: number
 ): Promise<void> {
+  if (!inForce(kind)) return;
   const meta = DEBUFF_META[kind];
   const clamped = Math.min(meta.maxMagnitude, Math.max(0, magnitude ?? meta.defaultMagnitude));
   const expiresAt = new Date(now.getTime() + meta.durationHours * 3_600_000);
@@ -66,8 +71,8 @@ export async function loadActiveDebuffs(userId: string, now: Date = new Date()):
   });
   // `kind` is a free string column (no DB enum, same reasoning as
   // MasteryLedgerEntry.reason) — drop anything the current pool no longer
-  // recognises rather than letting it fold into a modifier by accident.
-  return rows.filter((r): r is ActiveDebuffRow => (DEBUFF_KINDS as string[]).includes(r.kind));
+  // recognises, and a kind that is off, rather than letting it fold into a modifier by accident.
+  return rows.filter((r): r is ActiveDebuffRow => inForce(r.kind));
 }
 
 /**

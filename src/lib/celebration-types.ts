@@ -47,7 +47,7 @@ export const T0_KINDS = [
 
 /** Tier 1 · Chime: a few a day. In place, < 1 s, seeded burst of 8. */
 export const T1_KINDS = [
-  "day-kept", // first deed of the day: "Day 24 kept"
+  "day-kept", // first deed of the day: "Today is kept"
   "ring-closed", // a promise ring closed: facts.ring says which
   "full-day", // all three Full-day rings (M2 FULL_DAY rule)
   "lane-kept", // every item in a lane kept

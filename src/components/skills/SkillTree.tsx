@@ -14,7 +14,8 @@ import { FROZEN_HINT, FROZEN_WORD } from "@/lib/skill-decay";
 import { cx } from "@/components/ui/cx";
 import { SkillLogo } from "./SkillLogo";
 import { EmblemDetail, EmblemDetailSheet } from "./EmblemDetail";
-import type { LadderContext } from "./ladder";
+import { emblemTruthOf, outdoneBy } from "@/lib/modifier-display";
+import { activeEmblems, type LadderContext } from "./ladder";
 
 /** Blueprint P28 (D24b): frozen is owned, paused by an idle attribute's condition, and thawed by practice (never locked). */
 export type SkillStatus = "active" | "dormant" | "frozen" | "locked";
@@ -340,6 +341,8 @@ export function SkillTree({ attribute, skills, statusOf, blockersOf, ctx, equipp
         {hoveredEntry && (
           <HoverCard
             skill={hoveredEntry.skill}
+            effect={emblemTruthOf(hoveredEntry.skill, activeEmblems(ctx)).now}
+            idle={equippedByCode[hoveredEntry.skill.code] === undefined ? "not in a slot" : outdoneBy(hoveredEntry.skill, activeEmblems(ctx)) ? "a stronger one counts" : null}
             status={statusOf(hoveredEntry.skill.code)}
             eta={estimateEta({ blockers: blockersOf(hoveredEntry.skill), masteryPerDay, scorePerDay })}
             x={hoveredEntry.x}
@@ -389,6 +392,8 @@ export function SkillTree({ attribute, skills, statusOf, blockersOf, ctx, equipp
 
 function HoverCard({
   skill,
+  effect,
+  idle,
   status,
   eta,
   x,
@@ -396,6 +401,10 @@ function HoverCard({
   maxX,
 }: {
   skill: Skill;
+  /** What it does in this loadout. */
+  effect: string;
+  /** Why an owned one has no effect now (on the bench, or a stronger one of its kind is in a slot); null when it has. */
+  idle: string | null;
   status: SkillStatus;
   eta: EtaEstimate;
   x: number;
@@ -427,7 +436,7 @@ function HoverCard({
         <span className={cx("chip", "dt-mat", material)}>{RANK_META[skill.rank].label}</span>
       </div>
       <p className="t-meta ink-1" style={{ marginTop: 4 }}>
-        {skill.effectText}
+        {effect}
       </p>
       <p className="t-meta" style={{ marginTop: 4 }}>
         {skill.flavour}
@@ -436,9 +445,9 @@ function HoverCard({
         style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--line-1)", display: "flex", justifyContent: "space-between", gap: 8 }}
         className="t-meta"
       >
-        <span>{status === "locked" ? "Time to reach" : status === "dormant" ? "Dormant" : status === "frozen" ? FROZEN_WORD : "Active"}</span>
+        <span>{status === "locked" ? "Time to reach" : status === "dormant" ? "Dormant" : status === "frozen" ? FROZEN_WORD : idle ? "Owned" : "Active"}</span>
         <b className="num" style={{ color: status === "locked" ? ETA_TONE[eta.status] : "var(--ink-0)" }}>
-          {status === "locked" ? eta.label : status === "dormant" ? "requirements lapsed" : status === "frozen" ? FROZEN_HINT : "in effect"}
+          {status === "locked" ? eta.label : status === "dormant" ? "requirements lapsed" : status === "frozen" ? FROZEN_HINT : (idle ?? "in effect")}
         </b>
       </div>
       {status === "locked" && eta.bottleneck && (

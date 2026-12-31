@@ -16,10 +16,9 @@ import { Button } from "@/components/ui/Button";
 import { Meter } from "@/components/ui/Meter";
 import { useFocusNext } from "@/components/library/focus";
 import { GoalForm } from "./GoalForm";
-import { OwnGoalForm } from "./OwnGoalForm";
+import { OWN_KEY, OwnGoalForm } from "./OwnGoalForm";
 import { forgetTyped, writeTyped } from "./useTyped";
 
-const OWN_KEY = "xtnl:goal:own";
 const PLAN_KEY = "xtnl:goal:new";
 
 export function GoalsHome({
@@ -161,6 +160,7 @@ function NewGoal({ canPlan, onSaved, onClose }: { canPlan: boolean; onSaved: () 
         <OwnGoalForm
           keep={OWN_KEY}
           large
+          submitLabel="Start"
           onSubmit={async (d) => {
             const r = await createOwnGoal(d);
             if (!r.ok) return r.error;

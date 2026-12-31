@@ -431,8 +431,8 @@ eq("the phone's `week` is the same audit (checkWeekOf); null while inert", [chec
 console.log("— §6 /today/week and the package —");
 const page = code("src/app/today/week/page.tsx");
 check(
-  "/today/week reads the audit beside its other reads (a failed read leaves the card out, never the page) and shows it under the last week",
-  /const auditRead = loadWeekAudit\(userId, now\)\.catch\(\(err: unknown\): WeekAudit \| null => \{/.test(page) &&
+  "/today/week reads the audit beside its other reads, only while Duty is live (round 3: before it the page is 'Your week'), and shows it under the last week; a failed read leaves the card out, never the page",
+  /const auditRead = \(dutyLive \? loadWeekAudit\(userId, now\) : Promise\.resolve\(null\)\)\.catch\(\(err: unknown\): WeekAudit \| null => \{/.test(page) &&
     /\{audit && <WeekAuditCard audit=\{audit\} today=\{today\} \/>\}/.test(page) &&
     page.indexOf("<WeekAuditCard audit={audit} today={today} />") > page.indexOf("<LastWeekCard week={week} today={life.today} />") &&
     page.indexOf("<WeekAuditCard audit={audit} today={today} />") < page.indexOf("<ReviewCard week={review}") &&

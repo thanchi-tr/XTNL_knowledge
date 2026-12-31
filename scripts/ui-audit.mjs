@@ -240,6 +240,8 @@ const FIXTURE_ROUTES = [
     "visit-delete-armed",
     "visit-not-ready",
     "visit-gone",
+    "visit-just-saved",
+    "visit-photo-unsent",
   ].map((s) => `/dev/style/places?state=${s}`),
   ...ROADMAP_FIXTURE_STATES.map((s) => `/dev/style/roadmap?state=${s}`),
   // ui-motion (§9.1): the glyph gallery and the shader slots (the WAIT weave running).

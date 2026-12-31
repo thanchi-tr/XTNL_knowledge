@@ -4,7 +4,7 @@
  * The top bar (56; 60 from 600; 52 when max-height is 760). Opaque, never blurred.
  *   compact: crest button (the profile menu) · eyebrow + display-s title · Asks bell
  *   medium:  title · the section's sub-page tabs (the profile's on a profile page) · Asks bell
- *            (Tasks: Board · <work tabs> · [+] · Weekly review · Habits · Rules; nav.ts subsOf over ShellData.work)
+ *            (Tasks: Board · <work tabs> · [+] · Your week · Habits · How it works; nav.ts subsOf over ShellData.work)
  *   wide:    title · Asks bell (the sidebar carries the sections' sub-pages); on a profile
  *            page the profile's tabs stay (data-group="you", chrome.css), since the
  *            sidebar lists only the sections
@@ -23,7 +23,7 @@ import { cx } from "@/components/ui/cx";
 import { AddWorkTab } from "./AddWorkTab";
 import { AsksBell } from "./AsksSheet";
 import { MiniLedger } from "./MiniLedger";
-import { activeSub, addWorkTabAfter, groupOf, sectionById, shortDateOf, subsOf, titleFor } from "./nav";
+import { activeSub, addWorkTabAfter, groupOf, profileSubs, sectionById, shortDateOf, subsOf, titleFor } from "./nav";
 import { useProfileButton } from "./ProfileMenu";
 import { useShell } from "./shell-store";
 import { crestLabel } from "./shell-types";
@@ -36,6 +36,7 @@ export function TopBar() {
   const override = useShell((s) => s.title);
   const character = useShell((s) => s.data?.character ?? null);
   const work = useShell((s) => s.data?.work ?? null);
+  const mall = useShell((s) => s.data?.mall ?? false);
   const profile = useProfileButton();
   const [scrolled, setScrolled] = useState(false);
 
@@ -51,9 +52,10 @@ export function TopBar() {
   const title = override?.title ?? fallback.title;
   const short = shortDateOf(title);
   const group = groupOf(pathname);
-  const sub = activeSub(pathname);
+  const sub = activeSub(pathname, mall);
   const tasks = group === "tasks";
-  const add = tasks && work?.canAdd ? { href: addWorkTabAfter(work.tabs), node: <AddWorkTab /> } : null;
+  // The '+' is for a second and a third work tab; the first is added in Settings.
+  const add = tasks && work?.canAdd && work.tabs.length > 0 ? { href: addWorkTabAfter(work.tabs), node: <AddWorkTab /> } : null;
 
   return (
     <header className={cx("topbar", scrolled && "scrolled")} data-chrome="" data-group={group ?? undefined}>
@@ -77,7 +79,7 @@ export function TopBar() {
           </h1>
         )}
       </div>
-      {group && sectionById(group).subs.length > 1 && <TabLinks className="tb-tabs" items={subsOf(group, tasks ? work?.tabs : null)} current={sub} label={`${sectionById(group).label} pages`} after={add} />}
+      {group && sectionById(group).subs.length > 1 && <TabLinks className="tb-tabs" items={group === "you" ? profileSubs(mall) : subsOf(group, tasks ? work?.tabs : null)} current={sub} label={`${sectionById(group).label} pages`} after={add} />}
       <div className="tb-end">
         {/* The way back to the opening screen (/now), one thing at a time. */}
         <Link href="/now" className="tb-now" prefetch={false}>

@@ -48,9 +48,9 @@ import {
   type SequenceState,
   type Shortcut,
 } from "@/lib/shortcuts";
-import { startTour } from "@/lib/tour-contract";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
+import { HOW_IT_WORKS_HREF } from "./nav";
 import { useCloseOnRoute } from "./useCloseOnRoute";
 import "./shortcuts.css";
 
@@ -181,7 +181,7 @@ export function ShortcutList({ idPrefix = "sc" }: { idPrefix?: string }) {
   );
 }
 
-/** The '?' help sheet: the list, and the tour one tap away. */
+/** The '?' help sheet: the list, and how the app counts one tap away. */
 export function ShortcutHelpSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Sheet
@@ -191,18 +191,8 @@ export function ShortcutHelpSheet({ open, onClose }: { open: boolean; onClose: (
       title="Keyboard shortcuts"
       description={BROWSER_NOTE}
       footer={
-        <Button
-          variant="secondary"
-          icon="replay"
-          onClick={() => {
-            // Close first: the Sheet hands focus back to what had it before
-            // '?', and the tour, started a tick later, records that as the
-            // place to return focus to when it ends.
-            onClose();
-            window.setTimeout(startTour, 0);
-          }}
-        >
-          Take the tour
+        <Button variant="secondary" href={HOW_IT_WORKS_HREF} onClick={onClose}>
+          How it works
         </Button>
       }
     >

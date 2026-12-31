@@ -21,7 +21,17 @@
   .set-sub { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 
   /* keyboard shortcuts (the list itself is shell/shortcuts.css) */
-  .set-keys { padding: 12px 0 14px; border-top: 1px solid var(--line-1); }
+  .set-keys { padding: 12px 0 14px; }
+  .set-fold { display: none; align-items: center; gap: 8px; width: 100%; min-height: 60px; padding: 0; border: 0; background: none; color: inherit; font: 500 16px/22px var(--font-ui); text-align: left; cursor: pointer; }
+  .set-fold > span { flex: 1; }
+  .set-fold > svg { flex: none; color: var(--ink-2); transform: rotate(90deg); }
+  .set-fold[aria-expanded="true"] > svg { transform: rotate(-90deg); }
+  .set-fold:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-radius: 8px; }
+  @media (pointer: coarse) {
+    .set-fold { display: flex; }
+    .set-keys:not([data-open]) { display: none; }
+  }
+  .set-one { margin: 0; padding: 14px 0; font: 400 16px/24px var(--font-ui); color: var(--ink-1); }
   .set-keys-note { margin: 0 0 12px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
 
   /* capacity sheet */

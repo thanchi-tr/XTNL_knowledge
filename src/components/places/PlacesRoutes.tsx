@@ -22,7 +22,7 @@ import { afterWrite } from "./after-write";
 
 type ListProps = Omit<Parameters<typeof PlacesList>[0], "retry">;
 type FormProps = Omit<Parameters<typeof PlaceForm>[0], "onDone" | "onUnsent" | "onCancel" | "keepDraft" | "encode" | "upload">;
-type DetailProps = Omit<Parameters<typeof VisitDetail>[0], "onDeleted" | "retry">;
+type DetailProps = Omit<Parameters<typeof VisitDetail>[0], "onDeleted" | "onChanged" | "upload" | "retry">;
 
 /** afterWrite with this page's router. If the user has left while a write was sent, they stay where they are. */
 function useAfterWrite(): (to: string | null) => void {
@@ -78,11 +78,11 @@ export function PlacesListRoute(props: ListProps) {
 
 export function PlaceFormRoute(props: FormProps) {
   const after = useAfterWrite();
-  return <PlaceForm {...props} keepDraft={props.mode === "new"} onDone={(id) => after(visitHref(id))} onUnsent={() => after(null)} onCancel={() => after(props.cancelHref)} />;
+  return <PlaceForm {...props} keepDraft onDone={(id) => after(visitHref(id))} onUnsent={() => after(null)} onCancel={() => after(props.cancelHref)} />;
 }
 
 export function VisitDetailRoute(props: DetailProps) {
   const after = useAfterWrite();
   useDayTurn(props.detail.today);
-  return <VisitDetail {...props} onDeleted={() => after(PLACES_PATH)} retry={<RetryLoad />} />;
+  return <VisitDetail {...props} onDeleted={() => after(PLACES_PATH)} onChanged={() => after(null)} retry={<RetryLoad />} />;
 }

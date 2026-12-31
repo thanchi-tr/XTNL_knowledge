@@ -74,7 +74,6 @@ import {
   EXERCISE_KINDS,
   EXERCISE_LABEL,
   KIND_SPECS,
-  LIFT_LOGGER_READY,
   NOTE_MAX,
   RECORD_KINDS,
   SESSION_LIMITS,
@@ -87,9 +86,12 @@ import {
   STRENGTH_KINDS,
   WALK_PAY_COPY,
   WHO_EFFORT_MINUTES,
-  WHO_LIGHT_NOTE,
+  NO_EXERCISE,
+  dayWordsAfter,
+  quickKindsOf,
+  type DayMark,
+  weekLinesOf,
   WHO_STRENGTH_DAYS,
-  WHO_STRENGTH_NOTE,
   againDraftOf,
   againLineOf,
   asSessionView,
@@ -113,7 +115,6 @@ import {
   sessionFactsOf,
   sessionLoggedLineOf,
   sessionMetOf,
-  sessionNounOf,
   sessionPayLaunchDayOf,
   sessionPayOn,
   sessionRecordLineOf,
@@ -194,8 +195,9 @@ import { HC_KINDS, HC_RECORD_KINDS } from "../src/lib/health-ingest";
 import { IMPORTED_FROM } from "../src/lib/exercise";
 import { ExerciseCard, type ExerciseActions } from "../src/components/train/ExerciseCard";
 import { loadWeightView } from "../src/lib/weight-server";
-import { SessionForm, draftOfSession, minutesOf, type FormKind, type LogSessionAction } from "../src/components/train/SessionForm";
-import { SessionWeekSummary, todaySessionsLine } from "../src/components/train/ExerciseWeek";
+import { NO_FIELDS, dayIn, draftOfSession, minutesOf, switched, withKept } from "../src/components/train/exercise-form";
+import { SessionForm, type FormKind, type LogSessionAction } from "../src/components/train/SessionForm";
+import { SessionWeekSummary, lastSessionLine } from "../src/components/train/ExerciseWeek";
 import { EXERCISE_FIXTURES, EXERCISE_FIXTURE_TODAY, type ExerciseFixtureName } from "../src/components/train/fixtures";
 import { LEDGER_WRITES, codeOf, importsOf, readCode, srcFiles, writerModulesOf } from "./_ledger-writers";
 
@@ -812,8 +814,14 @@ const WEEK: SessionView[] = [
     { start: MON, effortMinutes: 169, effortTarget: 150, strengthDays: 2, strengthTarget: 2, lightMinutes: 60 }
   );
   eq("the WHO line", whoLineOf(w), "Effort 169 of 150 min · Strength days 2 of 2");
-  eq("…and its notes", [WHO_LIGHT_NOTE, WHO_STRENGTH_NOTE], ["Light sessions add no effort minutes to the 150.", "Lifting counts as a strength day, not toward the 150."]);
-  COPY.push(whoLineOf(w), WHO_LIGHT_NOTE, WHO_STRENGTH_NOTE);
+  // The page says the week in two lines, and what the minutes leave out only when the week holds some of it.
+  {
+    const said = weekLinesOf(sessionWeekOf(WEEK, T), w);
+    eq("the week in lines: the workouts and their time, the active minutes past the 150, and what is not counted in them", said, { total: "8 workouts, 4 h 56 min", active: "You did 169 active minutes. 150 a week is a good aim.", note: "Easy exercise and lifting are not counted in the active minutes." });
+    const one = [view("z", T, { kind: "RUN", distanceKm: 5, durationMin: 85 })];
+    eq("…under the 150 it says where it stands, an empty week is no figure at all", [weekLinesOf(sessionWeekOf(one, T), { ...whoWeekOf(one, T), effortMinutes: 85 })?.active, weekLinesOf(sessionWeekOf([], T), whoWeekOf([], T))], ["150 active minutes a week is a good aim. You are at 85.", null]);
+    COPY.push(whoLineOf(w), ...Object.values(NO_EXERCISE), said?.total ?? "", said?.active ?? "", said?.note ?? "");
+  }
   const lifts = whoWeekOf(WEEK.filter((s) => s.kind === "LIFT"), T);
   check("lifting minutes never count toward the 150 (D19): three lifts, 125 minutes, 0 effort minutes", lifts.effortMinutes === 0 && lifts.strengthDays === 2);
   eq(
@@ -833,7 +841,7 @@ const WEEK: SessionView[] = [
       ],
     }
   );
-  eq("today's line: 'Today: 1 swim and 1 game.'; nothing logged today is null", [todaySessionsLine(WEEK, T), todaySessionsLine(WEEK, "2026-10-30")], ["Today: 1 swim and 1 game.", null]);
+  eq("the last entry in one line, for Body (newest first, an open lift passed over); nothing logged is null", [lastSessionLine([WEEK[9]], T), lastSessionLine([view("o", T, { kind: "LIFT", durationMin: 0, startedAt: "2026-10-29T08:00:00.000Z", endedAt: null }), WEEK[1]], T), lastSessionLine([], T)], ["Today: swim, 1,500 m in 32 min", "Tue 27 Oct: run, 5 km in 30 min", null]);
   const lifeWeeks = code("src/lib/life-weeks.ts");
   const fromExercise = importsOf(lifeWeeks, "src/lib/life-weeks.ts").filter((i) => i.resolved === "src/lib/exercise.ts").flatMap((i) => i.names);
   check(
@@ -938,13 +946,11 @@ console.log("— words");
   ]);
   COPY.push(...lines);
   eq("the record copy", SESSION_RECORD_COPY, {
-    RECORD: "A record · it pays nothing",
-    LINK_HINT: "Link it to a habit to count it",
-    NO_LINK: "It can count when an exercise habit is due today on Today.",
-    NOTE: "Kept as a record. Only walks pay XP for now.",
-    NOTE_LINKED: "Kept as a record. The habit's tick pays as usual.",
-    NOTE_REFUSED: "Kept as a record. This one won't count as the habit.",
-    LIFT_NEXT: "The lift logger arrives next: movements, sets, rest and records. Until then, tick your gym habit on Today.",
+    // A run counts as a day done, so nothing here calls it a record or says it pays nothing.
+    NOTE: "Walks earn XP. Everything else counts as a day done.",
+    NOTE_LINKED: "This ticks the habit too.",
+    NOTE_REFUSED: "This one won't count as the habit.",
+    LIFT_NEXT: "The lift logger arrives next: movements, sets, rest and bests. Until then, tick your gym habit on Today.",
   });
   COPY.push(...Object.values(SESSION_RECORD_COPY));
   const ride = { kind: "CYCLE" as const, variant: "ROAD", label: null, distanceKm: 18.4, durationMin: 45, angleDeg: 0, avgWatts: null };
@@ -957,17 +963,17 @@ console.log("— words");
     sessionLoggedLineOf(fast, "TOO_FAST", null),
     sessionLoggedLineOf(fast, "TOO_FAST", { kind: "NOT_COUNTED", error: "this session can't count" }),
   ];
-  eq("the saved line: the record's own, then the one thing that followed (counted, ticked already, not counted, refused, or a record)", saved, [
-    "Logged an 18.4 km ride, 45 min. A record · it pays nothing",
-    "Logged an 18.4 km ride, 45 min. Counted as Cardio 30 min.",
-    "Logged an 18.4 km ride, 45 min. Cardio 30 min was ticked already today · this pays nothing more",
-    "Logged an 18.4 km ride, 45 min. A record · not counted as the habit: That task is archived",
-    "Logged a 10 km run, 20 min. Recorded · faster than 25 km/h",
-    "Logged a 10 km run, 20 min. Recorded · faster than 25 km/h · not counted as the habit",
+  eq("the saved line: what was saved, then the one thing that followed (counted, ticked already, not counted, refused, or nothing)", saved, [
+    // What was saved comes first, and a run is never told that it pays nothing.
+    "Ride saved. 18.4 km in 45 min.",
+    "Ride saved. 18.4 km in 45 min. Counted as Cardio 30 min.",
+    "Ride saved. 18.4 km in 45 min. Cardio 30 min was ticked already today.",
+    "Ride saved. 18.4 km in 45 min. Not counted as the habit: That task is archived.",
+    "Run saved. 10 km in 20 min. Recorded · faster than 25 km/h",
+    "Run saved. 10 km in 20 min. Recorded · faster than 25 km/h · not counted as the habit",
   ]);
   COPY.push(...saved, countedAsLineOf("Gym legs"));
   eq("counted as: 'Counted as Gym legs'", countedAsLineOf("Gym legs"), "Counted as Gym legs");
-  eq("the nouns", [sessionNounOf("RUN", 1), sessionNounOf("RUN", 2), sessionNounOf("HIIT", 3), sessionNounOf("SPORT", 2), sessionNounOf("ELLIPTICAL", 1), sessionNounOf("WALK", 2)], ["1 run", "2 runs", "3 HIIT sessions", "2 games", "1 elliptical session", "2 walks"]);
   const deletes = (["RUN", "SPORT", "HIIT", "ELLIPTICAL", "YOGA"] as const).map((k) => sessionDeleteLineOf(k));
   eq("a record's delete: '<Noun> deleted.' (it paid nothing, so nothing comes back)", deletes, ["Run deleted.", "Game deleted.", "HIIT session deleted.", "Elliptical session deleted.", "Yoga session deleted."]);
   const kept = [sessionDeleteLineOf("RUN", "Cardio 30 min"), sessionDeleteLineOf("RUN", null), recordDeleteNote("Cardio 30 min")];
@@ -1436,8 +1442,8 @@ function walkRegionOf(src: string): string {
       /return run\("deleteSession", \(userId\) => deleteSessionCore\(userId, id\)\);/.test(ad.get("deleteSession") ?? "") && !/activity|withMoments|logSessionCore\(/.test(codeOf(ad.get("logSession") ?? "") + codeOf(ad.get("deleteSession") ?? ""))
   );
   check(
-    "LIFT_LOGGER_READY is false while logSessionCore writes no lift (SESSION_CORE_KINDS leaves LIFT out): the week shows no standing 'Strength days 0 of 2'",
-    LIFT_LOGGER_READY === false && /const SESSION_CORE_KINDS: readonly ExerciseKind\[\] = RECORD_KINDS\.filter\(\(k\) => k !== "LIFT"\);/.test(serverSrc)
+    "logSessionCore writes no lift (SESSION_CORE_KINDS leaves LIFT out): that is the lift logger's",
+    /const SESSION_CORE_KINDS: readonly ExerciseKind\[\] = RECORD_KINDS\.filter\(\(k\) => k !== "LIFT"\);/.test(serverSrc)
   );
   const fresh = ["src/lib/exercise.ts", "src/lib/training-library.ts", "src/components/train/SessionForm.tsx", "src/components/train/ExerciseWeek.tsx", "src/components/train/ExerciseCard.tsx", "src/components/train/fixtures.ts"];
   const writers = writerModulesOf(srcFiles(), readCode);
@@ -1529,11 +1535,12 @@ function walkRegionOf(src: string): string {
   });
   check(`the walk's server, momentum and action declarations are as pinned, byte for byte (${Object.values(WALK_DECLS).reduce((n, d) => n + Object.keys(d).length, 0)} digests)`, moved.length === 0, moved.join(", "));
   const region = walkRegionOf(exSrc);
-  check("exercise.ts's walk rules (cleanWalkInput … priceWalk, the receipt, the rows, PBs, reversals, the BODY quest, 'Counts as', the pay copy) are HEAD's byte for byte", sha(region, 64) === "924a29083ae3748a3f29bb25b8ed03476e93ccb7f9fae66b69da57c4cab73283", sha(region, 64));
+  check("exercise.ts's walk rules (cleanWalkInput … priceWalk, the receipt, the rows, PBs, reversals, the BODY quest, 'Counts as', the pay copy) are as pinned byte for byte (re-pinned 2027-01-01: the pay copy's words alone changed, WALK_PAY_COPY and walkPayLine)", sha(region, 64) === "27ba694f1008cd5976f42b9b2e51cfdca5a5c2c5c0fc01684d48ec800ae26cac", sha(region, 64));
   const card = read("src/components/train/ExerciseCard.tsx");
-  const at = card.indexOf("function submit(e: FormEvent<HTMLFormElement>) {");
-  const submit = at < 0 ? "" : card.slice(at, card.indexOf("\n  }\n", at) + 4);
-  check("ExerciseCard's walk submit (logWalk, the pay line, its one mark, a new level, its T2/T3 queue, the record line) is as pinned, byte for byte", sha(submit) === "09c6577c2ce168b0", sha(submit));
+  // One form for every kind now: the walk's save is the card's `saveWalk`, which the form calls.
+  const at = card.indexOf("const saveWalk: SaveWalk = async (");
+  const submit = at < 0 ? "" : card.slice(at, card.indexOf("\n  };\n", at) + 5);
+  check("ExerciseCard's walk submit (logWalk, the pay line, its one mark, a new level, its T2/T3 queue, the record line) is as pinned, byte for byte", sha(submit) === "36a7eea1874fe487", sha(submit));
   // tasks.ts: with the record branch taken out (asTick, its manual refusals, its plain-tick arguments; countedBy), the walk's
   // completeLinkedCore and settleOnce read exactly as on HEAD.
   const tasks = read("src/lib/tasks.ts");
@@ -1562,12 +1569,13 @@ function walkRegionOf(src: string): string {
       json([35, 70, 2, 7.5, 9, 15, 180, 240, 3, 6, { LIGHT: 0.5, MODERATE: 1, VIGOROUS: 2 }, { LIGHT: 0, MODERATE: 1, VIGOROUS: 2 }, 10, 5, 1])
   );
   eq("the walk's pay words stand", WALK_PAY_COPY, {
-    OLD: "Logged · walks pay only today or yesterday",
-    TOO_FAST: "Recorded · faster than a walk",
-    TOO_SHORT: "Recorded · under 5 minutes pays nothing",
-    INVALID: "Recorded · pays nothing",
-    SETTLED: "Logged · that day is settled, so the walk pays nothing",
-    UNPAID: "Logged · the pay couldn't be recorded. Delete it and log it again.",
+    // Said after "Walk saved. …", so each is its own short sentence.
+    OLD: "XP comes only for today or yesterday.",
+    TOO_FAST: "Faster than a walk, so no XP.",
+    TOO_SHORT: "Under 5 minutes, so no XP.",
+    INVALID: "No XP for this one.",
+    SETTLED: "That day is closed, so no XP.",
+    UNPAID: "The XP couldn't be added. Delete it and log it again.",
   });
   eq(
     "…and its lines: paid, topped up, a delete taking the pay back or keeping it",
@@ -1578,7 +1586,7 @@ function walkRegionOf(src: string): string {
       walkDeleteLine({ kind: "KEPT", xp: 16.6, day: "2026-10-27" }),
       walkDeleteNote({ xp: 16.6, day: "2026-10-27", reversible: false }),
     ],
-    ["Paid +16.6 XP · moderate · 45 effort min", "Paid +8 XP · vigorous · 60 effort min · Body spark ×2 · tops up Gym legs (ticked 09:10, 12.3)", "Walk deleted · 16.6 XP taken back", "Walk deleted · Paid Tue · the XP stays", "Paid Tue · the XP stays"]
+    ["+16.6 XP.", "+8 XP, doubled by a Body spark. Gym legs was ticked at 09:10, so this adds the rest.", "Walk deleted · 16.6 XP taken back", "Walk deleted · Paid Tue · the XP stays", "Paid Tue · the XP stays"]
   );
 }
 
@@ -1624,7 +1632,10 @@ console.log("— readers");
                   // so none is read as a walk; a lift still open is left out by its own two columns.
                   : /^\{ where: \{ userId, day \}, select: \{ day: true, kind: true, startedAt: true, endedAt: true \} \}/.test(w)
                     ? "counted by day"
-                    : "OTHER";
+                    // The Mind page's days with exercise beside the days with a check-in: distinct days alone, no kind read.
+                    : /distinct: \["day"\],\s*select: \{ day: true \}/.test(w)
+                      ? "days alone"
+                      : "OTHER";
   const odd = reads.filter((r) => kindOf(r.what) === "OTHER");
   eq(
     "every ExerciseSession read in src is walks only, lifts only, the record kinds only, keyed by id or clientId, Repeat's source, counted by day alone, or the view's own (none reads a run as a walk, nor a lift as one)",
@@ -1641,6 +1652,7 @@ console.log("— readers");
       "src/lib/health-ingest-server.ts: walks",
       "src/lib/health-ingest-server.ts: by clientId",
       "src/lib/health-ingest-server.ts: records",
+      "src/lib/mind-moved.ts: days alone",
       "src/lib/momentum-server.ts: by id",
       "src/lib/training-server.ts: lifts",
       // refusalOf: a stale lift's guard reads it again by id once closeStaleCore closed nothing (another request did).
@@ -1676,8 +1688,9 @@ console.log("— readers");
   );
   const page = code("src/app/train/page.tsx");
   check(
-    "Body › This week: the walks' card reads walks only (today's walks by kind), the every-kind card shows only once the columns are there, and a failed read says so, never a week of zeros",
-    /const walkedToday = walks\.sessions\.filter\(\(s\) => s\.kind === "WALK" && s\.day === today\);/.test(page) && /\{walks\.failed \? \([\s\S]*?<LoadFailed what="sessions" retry \/>[\s\S]*?\) : walks\.kindsReady \? \(/.test(page) && /Log exercise/.test(page) && /Log a walk/.test(page)
+    // Body is one page for exercise and weight now: any kind counts, and a week with nothing in it is a line.
+    "Body: the last entry of any kind and the week in lines, one 'Log exercise', and a failed read says so, never a week of zeros",
+    /const last = lastSessionLine\(done\.sessions, today\);/.test(page) && /\{done\.failed \? \(\s*<LoadFailed what="sessions" retry \/>\s*\) : \(/.test(page) && /<SessionWeekSummary sessions=\{done\.sessions\} today=\{today\} \/>/.test(page) && (page.match(/href="\/train\/exercise"/g) ?? []).length === 1 && /Log exercise/.test(page)
   );
 }
 
@@ -2173,18 +2186,27 @@ function uiChecks() {
   check("the fixture day is the Mind fixtures' Thursday, after MOMENTUM_LAUNCH_DAY (a live view)", EXERCISE_FIXTURE_TODAY === T);
   const kinds = /<div class="wt-ex-kinds" role="group" aria-label="Kind of exercise">([\s\S]*?)<\/div>/.exec(html.kinds)?.[1] ?? "";
   eq(
-    "the picker: one 44 px chip a kind, in order, Walk pressed",
-    [...kinds.matchAll(/<button type="button" class="chip btn-chip" aria-pressed="(true|false)">([^<]+)<\/button>/g)].map((m) => `${m[2]}${m[1] === "true" ? "*" : ""}`),
-    ["Walk*", "Run", "Ride", "Swim", "Row", "Elliptical", "HIIT", "Circuit", "Sport", "Yoga", "Mobility", "Lift"]
+    // Four kinds and a way to the rest: twelve chips pushed the form off the screen.
+    "the picker: the last kind used, then the most used, four of them, and 'More kinds'; Walk pressed",
+    [...kinds.matchAll(/<button[^>]*class="chip btn-chip"([^>]*)>([^<]+)<\/button>/g)].map((m) => `${m[2]}${/aria-pressed="true"/.test(m[1]) ? "*" : ""}`),
+    ["Walk*", "Run", "Swim", "Yoga", "More kinds"]
   );
+  eq("quickKindsOf: nothing logged is Run, Walk, Gym, Ride; the last kind leads, then the most used, then those four", [quickKindsOf([]), quickKindsOf([{ kind: "YOGA", day: T }, { kind: "RUN", day: T }, { kind: "SWIM", day: T }, { kind: "SWIM", day: T }]), quickKindsOf([{ kind: "WALK", day: T }])], [["RUN", "WALK", "LIFT", "CYCLE"], ["YOGA", "SWIM", "RUN", "WALK"], ["WALK", "RUN", "LIFT", "CYCLE"]]);
+  {
+    // After a save: what it did for the day, from the server's own marks before and after, never a guess.
+    const at = (total: number, done: boolean, body: boolean, day: string = T): DayMark => ({ day, total, done, body });
+    const did = (min: number, b: DayMark | null, a: DayMark | null, day: string = T) => dayWordsAfter({ day, durationMin: min }, b, a);
+    eq("the word after a run: at 9 minutes nothing, at 10 and 27 the day it made", [did(9, at(11, false, false), at(12, true, false)), did(10, at(11, false, false), at(12, true, false)), did(27, at(11, false, false), at(12, true, false))], [null, "That makes today Day 12.", "That makes today Day 12."]);
+    eq("…the body thing done says so first; a day already done, another day or no mark says nothing", [did(27, at(12, true, false), at(12, true, true)), did(27, at(12, true, true), at(12, true, true)), did(27, at(11, false, false), at(12, true, true), "2026-10-28"), did(27, null, at(12, true, true)), did(27, at(11, false, false), null)], ["Body is done today.", null, null, null, null]);
+  }
   {
     const all = EXERCISE_FIXTURES.kinds.view.sessions.map(asSessionView);
     const who = whoWeekOf(all, T);
     const week = sessionWeekOf(all, T);
     check(
-      "every kind: 'Exercise', the week (sessions, time, the WHO effort of 150; no 'Strength days' while no lift can be logged) as whoWeekOf and sessionWeekOf say, the kinds logged, the light note",
-      /class="t-eyebrow wt-eyebrow">Exercise<\/h2>/.test(html.kinds) && text("kinds").includes(`Sessions ${week.sessions} Time ${durationLabel(week.durationMin)} Effort (WHO) ${who.effortMinutes} of 150 From Monday`) && !text("kinds").includes("Strength days") && /<dl class="wt-ex-week wt-ex-week-3"/.test(html.kinds) &&
-        text("kinds").includes("From Monday: Walking 1 (3.2 km), Running 1 (5 km), Swimming 1 (1,500 m), Sport 1, Yoga 1.") && text("kinds").includes(WHO_LIGHT_NOTE) && !text("kinds").includes(WHO_STRENGTH_NOTE),
+      // Two sentences, no table of figures.
+      "every kind: the week in two lines, as weekLinesOf says, and what they leave out; the form is named 'Log exercise'",
+      />Log exercise<\/h2>/.test(html.kinds) && text("kinds").includes(`This week ${week.sessions} workouts, ${durationLabel(week.durationMin)} You did ${who.effortMinutes} active minutes. 150 a week is a good aim. Easy exercise is not counted in the active minutes.`) && !/<dl/.test(html.kinds) && !/WHO|Strength days/.test(text("kinds")),
       text("kinds").slice(0, 300)
     );
   }
@@ -2193,29 +2215,29 @@ function uiChecks() {
     text("kinds").includes("Running · 5 km · 27 min") && text("kinds").includes("Road · 5:24 /km · 11.1 km/h · avg HR 152 · max HR 171 · felt 7/10") && text("kinds").includes("Morning flow · 45 min") && text("kinds").includes("Tennis, singles · 1 h 00 min") && /aria-label="Delete this game"/.test(html.kinds) && /aria-label="Delete this walk"/.test(html.kinds) && text("kinds").includes("Recent sessions"),
     text("kinds")
   );
-  check("the walk keeps its own form and its paid XP in the history (+14.2 XP), and an Again chip", text("kinds").includes("Log walk") && text("kinds").includes("+14.2 XP") && text("kinds").includes("Again: 3.2 km · 42 min") && /Angle \(°\)/.test(text("kinds")));
-  check("empty: no sessions yet, nothing logged this week", text("empty").includes("No sessions yet. Log your first one above.") && text("empty").includes("This week, from Monday. Nothing logged yet.") && text("empty").includes("Effort (WHO) 0 of 150"));
+  check("the walk keeps its own form and its paid XP in the history (+14.2 XP), and an Again chip", text("kinds").includes("Log walk") && text("kinds").includes("+14.2 XP") && text("kinds").includes("Again: 3.2 km · 42 min") && /Slope \(°\)/.test(text("kinds")));
+  check("empty: one line, and no figure of 0", text("empty").includes("This week No exercise yet. Ten minutes counts.") && !/\b0 (workouts|of)|Recent sessions/.test(text("empty")));
   check(
     "Run picked: its form, the Again chip (the last run on today's date), 'Counts as' pre-selected with the linked note",
     /<form class="wt-ex-form" novalidate="" aria-label="Log a run">/i.test(html.again) && text("again").includes("Again: 5 km · 27 min") && /aria-pressed="true">Counts as: (<!-- -->)?Cardio 30 min<\/button>/.test(html.again) && text("again").includes(SESSION_RECORD_COPY.NOTE_LINKED) && text("again").includes("Log run")
   );
-  check("a run typed in: its live pace and speed (5 km in 26:30 is 5:18 /km, 11.3 km/h), the surface chips with Road pressed", text("run").includes("5:18 /km · 11.3 km/h") && /aria-pressed="true">Road<\/button>/.test(html.run) && text("run").includes("Surface (optional)"));
+  check("a run typed in: its live pace and speed (5 km in 26:30 is 5:18 /km, 11.3 km/h), the surface chips with Road pressed", text("run").includes("5:18 /km · 11.3 km/h") && /aria-pressed="true">Road<\/button>/.test(html.run) && text("run").includes("Surface Road"));
   check(
     "a swim in a 25 m pool: lengths, not metres, and '= 1,500 m · 2:08 /100 m · 60 lengths'; the pool chips and open water",
-    text("swim").includes("Lengths") && !text("swim").includes("Distance (m)") && text("swim").includes("= 1,500 m · 2:08 /100 m · 60 lengths") && /aria-pressed="true">25(<!-- -->)? m pool<\/button>/.test(html.swim) && text("swim").includes("Open water") && text("swim").includes("Pool (m)")
+    text("swim").includes("Lengths, needed") && !text("swim").includes("Distance (m)") && text("swim").includes("= 1,500 m · 2:08 /100 m · 60 lengths") && /aria-pressed="true">25(<!-- -->)? m pool<\/button>/.test(html.swim) && text("swim").includes("Open water") && text("swim").includes("Pool (m)")
   );
-  check("a game: the sport from a list, across the row, leading the form; Tennis picked", /<label class="wt-ex-f wt-ex-wide"><span class="wt-label">Sport<\/span><select class="wt-input">/.test(html.sport) && /<option value="TENNIS" selected="">Tennis, singles<\/option>/.test(html.sport) && /<option value="">Pick a (<!-- -->)?sport<\/option>/.test(html.sport));
+  check("a game: the sport from a list, leading the form; Tennis picked", /<label class="wt-ex-f"><span class="wt-label">Sport<\/span><select class="wt-input">/.test(html.sport) && /<option value="TENNIS" selected="">Tennis, singles<\/option>/.test(html.sport) && /<option value="">Pick a (<!-- -->)?sport<\/option>/.test(html.sport));
   check("yoga: the style chips (required, so no 'optional'), Vinyasa pressed, no heart rate asked", /aria-pressed="true">Vinyasa<\/button>/.test(html.yoga) && text("yoga").includes("Style Hatha Vinyasa Power Pilates") && !text("yoga").includes("Style (optional)") && !text("yoga").includes("heart rate"));
-  check("a ride saved and counted: the server's line", text("counted").includes("Logged an 18.4 km ride, 45 min. Counted as Cardio 30 min."));
-  check("a refusal: the record's line, then why it can't count and that the habit wasn't counted", text("refused").includes("Logged a 10 km run, 20 min. Recorded · faster than 25 km/h · not counted as the habit"));
+  check("a ride saved and counted: the server's line", text("counted").includes("Ride saved. 18.4 km in 45 min. Counted as Cardio 30 min."));
+  check("a refusal: the record's line, then why it can't count and that the habit wasn't counted", text("refused").includes("Run saved. 10 km in 20 min. Recorded · faster than 25 km/h · not counted as the habit"));
   check(
-    "no habit due: no 'Counts as' chip, the note says when it could count (never to link something there is no control for), and the saved line says it is a record (8:10 to the second)",
-    !/Counts as/.test(html.recordOnly) && text("recordOnly").includes(`${SESSION_RECORD_COPY.NOTE} ${SESSION_RECORD_COPY.NO_LINK}`) && !text("recordOnly").includes(SESSION_RECORD_COPY.LINK_HINT) && text("recordOnly").includes("Logged a 2,000 m row, 8:10. A record · it pays nothing")
+    "no habit due: no 'Counts as' chip and no word of a habit, and the saved line says what was saved (8:10 to the second)",
+    !/Counts as/.test(html.recordOnly) && text("recordOnly").includes(SESSION_RECORD_COPY.NOTE) && !text("recordOnly").includes("habit") && text("recordOnly").includes("Row saved. 2,000 m in 8:10.")
   );
   check(
-    "More open: the name, the incline and both heart rates as typed, the eleven RPE chips with 7 pressed",
-    /<details class="wt-ex-more" open="">/.test(html.more) && /value="152"/.test(html.more) && /value="171"/.test(html.more) && text("more").includes("Incline (°)") && text("more").includes("Name (optional)") &&
-      /<div class="wt-ex-opts wt-ex-rpe" role="group"[^>]*>(?:(?!<\/div>)[\s\S])*aria-pressed="true">7<\/button>/.test(html.more) && !/<details class="wt-ex-more" open/.test(html.run)
+    "More open: the name, the slope and both heart rates as typed, the eleven RPE chips with 7 pressed",
+    /<details class="wt-ex-more" open="">/.test(html.more) && /value="152"/.test(html.more) && /value="171"/.test(html.more) && text("more").includes("Slope (°)") && text("more").includes("Name How hard") &&
+      /<div class="wt-ex-opts wt-ex-rpe" role="group"[^>]*>(?:(?!<\/div>)[\s\S])*aria-pressed="true">7<\/button>/.test(html.more) && !/<details class="wt-ex-more" open/.test(html.again)
   );
   check("a run at a walking pace (3 km in 45 min): 'a walking pace' on the live line and 'Log it as a walk?', with Log run", text("runOffer").includes("4 km/h · a walking pace") && text("runOffer").includes("Log it as a walk?") && text("runOffer").includes("Log run"));
   check(
@@ -2230,9 +2252,9 @@ function uiChecks() {
   check("a walk faster than a walk: 'Log it as a run?' on the walk form", text("walkOffer").includes("Log it as a run?") && text("walkOffer").includes("Log walk"));
   check("Lift: the set logger arrives next, and nothing here saves a lift", text("lift").includes(SESSION_RECORD_COPY.LIFT_NEXT) && !/aria-label="Log a lift"/.test(html.lift) && !text("lift").includes("Log lift") && !/Log walk/.test(html.lift));
   check(
-    "before the migration: the walking card it always was ('Walking', its four totals, 'Recent walks'), with no picker, no every-kind week, no Again, no record row",
-    /class="t-eyebrow wt-eyebrow">Walking<\/h2>/.test(html.walkOnly) && text("walkOnly").includes(`Walks ${EXERCISE_FIXTURES.walkOnly.view.week.sessions} Distance`) && text("walkOnly").includes("Recent walks") &&
-      !/wt-ex-kinds|wt-ex-sum|Recent sessions|Again:|Log it as/.test(html.walkOnly) && !/Running|Swimming/.test(text("walkOnly"))
+    "before the migration: walking alone ('Log a walk', this week, 'Recent walks'), with no picker, no Again, no record row",
+    />Log a walk<\/h2>/.test(html.walkOnly) && text("walkOnly").includes("This week 1 workout, 42 min") && text("walkOnly").includes("Recent walks") &&
+      !/wt-ex-kinds|Recent sessions|Again:|Log it as/.test(html.walkOnly) && !/Running|Swimming/.test(text("walkOnly"))
   );
   // D21: what Health Connect brought in says so on its row; a lift from there is its minutes alone.
   check(
@@ -2249,6 +2271,8 @@ function uiChecks() {
 
   // SessionForm, kind by kind: the fields its spec asks for and no other.
   const FORM_KINDS = RECORD_KINDS.filter((k) => k !== "LIFT") as FormKind[];
+  // What every form asks first, before Log: the time, the distance when it has one, the day. The rest is under More.
+  const first = (h: string) => h.slice(0, h.indexOf('type="submit"'));
   const logSession: LogSessionAction = async () => {
     uiCalls.push("logSession");
     return { ok: false, error: "fixture" };
@@ -2263,26 +2287,31 @@ function uiChecks() {
       ["Distance (km)", s.distance != null && s.distanceUnit === "km"],
       ["Distance (m)", s.distance != null && s.distanceUnit === "m"],
       ["Pool (m)", s.poolLength],
-      ["Avg watts", s.watts != null],
-      ["Avg heart rate", s.heartRate],
-      ["Max heart rate", s.heartRate],
-      ["Incline (°)", s.angleMax != null],
-      ["How hard was it? (0 to 10, a record only)", s.rpe],
-      ["Duration (min)", true],
-      ["Day", true],
+      ["Average watts", s.watts != null],
+      ["Average heart rate", s.heartRate],
+      ["Highest heart rate", s.heartRate],
+      ["Slope (°)", s.angleMax != null],
+      ["How hard was it, 0 to 10", s.rpe],
+      ["Minutes", true],
+      ["Today Yesterday Another day", true],
     ];
     return want.filter(([w, on]) => has(w) !== on).map(([w, on]) => `${k} ${on ? "lacks" : "shows"} ${w}`);
   });
   check(`each record form asks what its kind's spec asks, and nothing else (${FORM_KINDS.length} kinds)`, fieldOff.length === 0, fieldOff.join(", "));
+  check(
+    "minutes and the day stand above Log on every form, and the slope, the heart rates, the seconds and how hard are under More, closed",
+    FORM_KINDS.every((k) => /Minutes[\s\S]*Today Yesterday/.test(textOf(first(forms[k]))) && !/Slope|heart rate|Seconds|How hard/.test(textOf(first(forms[k]))) && /<details class="wt-ex-more"><summary>/.test(forms[k]))
+  );
   check("each record form's button logs its own noun, and its form is named for it", FORM_KINDS.every((k) => new RegExp(`aria-label="Log an? ${KIND_SPECS[k].noun}"`).test(forms[k]) && textOf(forms[k]).includes(`Log ${KIND_SPECS[k].noun}`)));
   check(
-    "the record line on every record form: 'Kept as a record. Only walks pay XP for now.' and when it could count, with no habit due (never a link the page can't make); with one, 'Counts as' pre-selected and the habit's tick named as what pays (no link hint)",
+    "the note: on a live day 'Walks earn XP. Everything else counts as a day done.', before it nothing; with a habit due, 'Counts as' pre-selected and 'This ticks the habit too.'",
     FORM_KINDS.every(
       (k) =>
-        textOf(forms[k]).includes(`${SESSION_RECORD_COPY.NOTE} ${SESSION_RECORD_COPY.NO_LINK}`) && !textOf(forms[k]).includes(SESSION_RECORD_COPY.LINK_HINT) && !/Counts as/.test(forms[k]) && textOf(linked[k]).includes(SESSION_RECORD_COPY.NOTE_LINKED) && !textOf(linked[k]).includes(SESSION_RECORD_COPY.LINK_HINT) &&
+        !textOf(forms[k]).includes(SESSION_RECORD_COPY.NOTE) && !/Counts as|habit/.test(textOf(forms[k])) && textOf(linked[k]).includes(SESSION_RECORD_COPY.NOTE_LINKED) &&
         /aria-pressed="true">Counts as: (<!-- -->)?Cardio 30 min<\/button>/.test(linked[k])
-    ) && text("again").includes(SESSION_RECORD_COPY.NOTE_LINKED) && !text("again").includes(SESSION_RECORD_COPY.LINK_HINT)
+    ) && text("again").includes(`${SESSION_RECORD_COPY.NOTE} ${SESSION_RECORD_COPY.NOTE_LINKED}`)
   );
+  check("no form calls a session a record or says it pays nothing (it counts as a day done)", [...Object.values(html), ...Object.values(forms), ...Object.values(linked)].every((h) => !/a record|pays nothing|only walks/i.test(textOf(h))));
   {
     // A draft the server would refuse never promises the habit's tick: the live line says why, the note that it won't count.
     const draft = (k: FormKind, d: Record<string, unknown>, withLink = true) => textOf(renderToStaticMarkup(createElement(SessionForm, { kind: k, today: T, sessions: [], link: withLink ? { templateId: "t1", title: "Cardio 30 min" } : null, logSession, initial: d })));
@@ -2290,9 +2319,9 @@ function uiChecks() {
     const fast = draft("RUN", { distance: "10", duration: "20" });
     const unlinked = draft("HIIT", { duration: "4" }, false);
     check(
-      "a refused draft (4 min of HIIT, a run at 30 km/h) with Counts as on: the live line says why ('under 5 minutes', 'faster than 25 km/h') and the note says it won't count, never NOTE_LINKED; unlinked, no link hint",
-      short.includes("under 5 minutes") && !short.includes(SESSION_RECORD_COPY.NOTE_LINKED) && short.includes(SESSION_RECORD_COPY.NOTE_REFUSED) && fast.includes("faster than 25 km/h") && fast.includes(SESSION_RECORD_COPY.NOTE_REFUSED) && !fast.includes(SESSION_RECORD_COPY.NOTE_LINKED) &&
-        !/Recorded ·/.test(short + fast) && unlinked.includes(SESSION_RECORD_COPY.NOTE) && !unlinked.includes(SESSION_RECORD_COPY.LINK_HINT) && !unlinked.includes(SESSION_RECORD_COPY.NOTE_REFUSED),
+      "a refused draft (4 min of HIIT, a run at 30 km/h) with Counts as on: the live line says why ('under 5 minutes', 'faster than 25 km/h') and the note says it won't count, never NOTE_LINKED; unlinked, no word of a habit",
+      short.includes("Under 5 minutes") && !short.includes(SESSION_RECORD_COPY.NOTE_LINKED) && short.includes(SESSION_RECORD_COPY.NOTE_REFUSED) && fast.includes("faster than 25 km/h") && fast.includes(SESSION_RECORD_COPY.NOTE_REFUSED) && !fast.includes(SESSION_RECORD_COPY.NOTE_LINKED) &&
+        !/Recorded ·/.test(short + fast) && !unlinked.includes(SESSION_RECORD_COPY.NOTE_REFUSED),
       `${short} | ${fast}`
     );
     // Metres as the app writes them: '1,500' is 1500, '10,000' 10000; '1,5' is still 1.5 (and refused).
@@ -2305,9 +2334,9 @@ function uiChecks() {
     check("a time typed as m:ss is read back on the live line ('1 min 05 s', '26 min 30 s'); a plain number is not", clock.includes("1 min 05 s") && text("run").includes("26 min 30 s · 5:18 /km · 11.3 km/h") && !text("again").includes(" s ·"), clock);
   }
   check("the RPE chips: 0 to 10, eleven of them, none pressed", FORM_KINDS.every((k) => (forms[k].match(/<div class="wt-ex-opts wt-ex-rpe" role="group"[^>]*>([\s\S]*?)<\/div>/)?.[1].match(/<button /g) ?? []).length === 11));
-  check("no record form says anything paid but the record note (no '+n XP', no 'Paid', no streak), no kcal, no praise, no '!'", FORM_KINDS.every((k) => {
+  check("no record form says anything paid before a live day (no '+n XP', no 'Paid', no streak), no kcal, no praise, no '!'", FORM_KINDS.every((k) => {
     const t = textOf(forms[k]) + " " + textOf(linked[k]);
-    return !/\+\s*\d|\bPaid\b|streak|kcal|calori/i.test(t) && !PRAISE.test(t) && !SHAME.test(t) && !t.includes("!") && (t.match(/\bXP\b/g) ?? []).length === 1;
+    return !/\+\s*\d|\bPaid\b|streak|kcal|calori/i.test(t) && !PRAISE.test(t) && !SHAME.test(t) && !t.includes("!") && (t.match(/\bXP\b/g) ?? []).length === 0;
   }));
 
   // 44 px, 16 px, the floor.
@@ -2320,16 +2349,15 @@ function uiChecks() {
       if (!["button", "a", "summary", "input", "select", "textarea"].includes(el.tag)) return;
       targets++;
       const up = (c: string) => stack.slice(0, -1).some((e) => e.classes.includes(c));
-      const recordForm = stack.some((e) => e.tag === "form" && "aria-label" in e.attrs);
       let ok = false;
       if (el.tag === "input" || el.tag === "select" || el.tag === "textarea") ok = el.classes.includes("wt-input");
       else if (el.tag === "summary") ok = stack[stack.length - 2]?.classes.includes("wt-ex-more") ?? false;
       else if (el.classes.includes("btn")) ok = true;
-      else if (el.classes.includes("chip")) ok = up("wt-ex-kinds") || up("wt-ex-opts") || (up("wt-ex-chips") && !recordForm && /^aria-label:Quick angle/.test(`aria-label:${stack[stack.length - 2]?.attrs["aria-label"] ?? ""}`));
+      else if (el.classes.includes("chip")) ok = up("wt-ex-kinds") || up("wt-ex-opts");
       if (!ok) small.push(`<${el.tag} class="${el.classes.join(" ")}">`);
     });
   }
-  check(`44 px targets: every control drawn (${targets}) is a kit button (44), a 48 px wt-input, a 44 px chip group's chip, or the More summary (44); only the walk's own angle chips keep the kit's 40`, targets > 300 && small.length === 0, [...new Set(small)].join(" | "));
+  check(`44 px targets: every control drawn (${targets}) is a kit button (44), a 48 px wt-input, a 44 px chip group's chip, or the More summary (44)`, targets > 300 && small.length === 0, [...new Set(small)].join(" | "));
   const CSS = read("src/components/train/train.css").replace(/\/\*[\s\S]*?\*\//g, "");
   const rule = (sel: string) => new RegExp(`(?:^|\\}|\\s)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`).exec(CSS)?.[1] ?? "";
   const px = (body: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s*:\\s*([\\d.]+)px`).exec(body)?.[1] ?? 0);
@@ -2342,16 +2370,17 @@ function uiChecks() {
   check(`css: the new rules keep the 12 px floor (${sizes.join(", ")}) and move nothing`, block.length > 200 && sizes.every((s) => s >= 12) && !/transition|animation|@keyframes|!important/.test(block));
   check("every input in the record form says how it types (decimal, numeric or text: a phone shows the right keys)", Object.values(forms).every((h) => [...h.matchAll(/<input class="wt-input"([^>]*)\/>/g)].every((m) => /inputmode="(decimal|numeric|text)"|type="date"/i.test(m[1]))));
   check(
-    "…the duration takes a text keyboard (a phone's decimal pad has no ':' for m:ss); the walk's own duration stays decimal",
-    Object.values(forms).every((h) => /<span class="wt-label">Duration \(min\)<\/span><input class="wt-input" inputMode="text"/i.test(h)) && /<span class="wt-label">Duration \(min\)<\/span><input class="wt-input" inputMode="decimal" placeholder="45"/i.test(html.kinds)
+    // Minutes are what almost everyone types: the decimal pad. Seconds have their own field under More, and '27:30' still reads.
+    "…minutes take the decimal pad on every form, and the seconds have a field of their own",
+    Object.values(forms).every((h) => /<span class="wt-label">Minutes<\/span><input class="wt-input" inputMode="decimal"/i.test(h) && /<span class="wt-label">Seconds<\/span><input class="wt-input" inputMode="numeric"/i.test(h))
   );
   // The record chip group's own rule (its selector alone on the line; the 44 px rule above shares it with the kinds).
   const wrapRule = /\n\s*\.wt-ex-opts \.chip\.btn-chip \{([^}]*)\}/.exec(CSS)?.[1] ?? "";
   check(
-    "css: a record chip group's chip wraps inside the row (max-width 100%, white-space normal), the RPE chips stay on one line, the walk's own chips as they were",
-    /max-width:\s*100%/.test(wrapRule) && /white-space:\s*normal/.test(wrapRule) && /overflow-wrap:\s*anywhere/.test(wrapRule) && px(wrapRule, "line-height") >= 12 && /white-space:\s*nowrap/.test(rule(".wt-ex-rpe .chip.btn-chip")) && !/wt-ex-chips/.test(CSS.slice(CSS.indexOf(".wt-ex-sum {")))
+    "css: a record chip group's chip wraps inside the row (max-width 100%, white-space normal), the RPE chips stay on one line",
+    /max-width:\s*100%/.test(wrapRule) && /white-space:\s*normal/.test(wrapRule) && /overflow-wrap:\s*anywhere/.test(wrapRule) && px(wrapRule, "line-height") >= 12 && /white-space:\s*nowrap/.test(rule(".wt-ex-rpe .chip.btn-chip")) && !/wt-ex-chips/.test(CSS)
   );
-  check("css: the three-cell week is three across, and at 344 px two with the third across the row", /grid-template-columns:\s*repeat\(3/.test(rule(".wt-ex-week.wt-ex-week-3")) && /\.wt-ex-week\.wt-ex-week-3 > div:last-child \{ grid-column: 1 \/ -1; \}/.test(CSS));
+  check("css: minutes and distance stand side by side, 52 high, with Log 52 too; Body's two columns are 976 wide", /grid-template-columns:\s*minmax\(0, 2fr\) minmax\(0, 3fr\)/.test(rule(".wt-ex-quick-2")) && px(rule(".wt-ex-quick .wt-input"), "min-height") === 52 && px(rule(".wt-log"), "min-height") === 52 && /max-width:\s*976px/.test(rule(".wt-two, .wt-ex-page")) && /\.wt-ex-page \{ grid-template-columns: 460px minmax\(0, 1fr\); gap: 24px; \}/.test(CSS));
 
   // The client never prices, marks or queues a record.
   const formSrc = codeOf(read("src/components/train/SessionForm.tsx"));
@@ -2364,15 +2393,17 @@ function uiChecks() {
   );
   check("ExerciseCard still marks and queues once each, for the walk (H12)", (cardSrc.match(/\bmark\(/g) ?? []).length === 1 && (cardSrc.match(/\benqueue\(/g) ?? []).length === 1);
   check("the record form states only the server's answer (sessionLoggedLineOf of what came back) and prices nothing", /const line = sessionLoggedLineOf\(res\.value, res\.value\.refusal, res\.value\.link\);/.test(formSrc) && !/sessionMetOf|SESSION_MET|sessionEffortOf|priceWalk|xpText/.test(formSrc));
-  check("each save carries its own clientId and gets a new one once it lands (a retried tap answers the first row)", /const res = await reach\(\(\) => logSession\(\{ \.\.\.raw, clientId, \.\.\.\(countsAsId \? \{ countsAs: countsAsId \} : \{\}\) \}\)\);/.test(formSrc) && /setClientId\(newClientId\(\)\);/.test(formSrc));
-  check("'Counts as' is offered on a record form only for a session dated today, and the card passes the habit only on a live day", /const linked = link && \(f\.day \|\| today\) === today \? link : null;/.test(formSrc) && /link=\{view\.live \? \(view\.link \?\? null\) : null\}/.test(cardSrc));
+  check("each save carries the key kept with what is typed (a retried tap, or one after a reload, answers the first row), and the cleared form has none", /const clientId = f\.key \|\| newClientId\(\);/.test(formSrc) && /if \(f\.key === ""\) put\(\{ \.\.\.f, key: clientId \}\);/.test(formSrc) && /const res = await reach\(\(\) => logSession\(\{ \.\.\.raw, clientId, \.\.\.\(countsAsId \? \{ countsAs: countsAsId \} : \{\}\) \}\)\);/.test(formSrc) && NO_FIELDS.key === "");
+  check("'Counts as' is offered on a record form only for a session dated today, and the card passes the habit only on a live day", /const linked = link && day === today \? link : null;/.test(formSrc) && /link=\{view\.live \? \(view\.link \?\? null\) : null\}/.test(cardSrc));
   check("a record's Delete is deleteSession (nothing to take back); a walk's is deleteExercise (its pay first)", /if \(s\.kind !== "WALK"\) \{\s*const res = await reach\(\(\) => actions\.deleteSession\(s\.id\)\);/.test(cardSrc) && /const res = await reach\(\(\) => actions\.deleteExercise\(s\.id\)\);/.test(cardSrc));
   check("…and a record's delete line names the habit it counted as, which stays ticked (view.counted, live days only)", /else say\(sessionDeleteLineOf\(s\.kind, view\.live \? \(view\.counted\?\.\[s\.id\] \?\? null\) : null\)\);/.test(cardSrc));
-  check(
-    "'Log it as a walk?' carries an m:ss time as minutes (the walk form's own parsing unchanged) and the incline as the angle; 'Log it as a run?' carries the angle back",
-    /const m = minutesOf\(f\.duration\);\s*onOffer\(offer\.kind, \{ day: f\.day, distance: f\.distance, duration: Number\.isFinite\(m\) \? String\(Math\.round\(m \* 10\) \/ 10\) : f\.duration, angle: f\.angle \}\);/.test(formSrc) &&
-      /setAngle\(d\.angle && d\.angle\.trim\(\) !== "" \? d\.angle : "0"\);/.test(cardSrc) && /carry\(walkOffer\.kind, \{ day: picked \?\? "", distance, duration, angle: num\(angle\) > 0 \? angle : "" \}\)/.test(cardSrc)
-  );
+  {
+    // What is typed goes with the kind: 27:30 is 27.5 minutes on a walk (it has no seconds of its own), metres become km, a pool's lengths its metres.
+    const typed = { ...NO_FIELDS, kind: "RUN", key: "k", duration: "27", seconds: "30", distance: "5", angle: "2", variant: "ROAD", day: "2026-10-28" };
+    const w = switched(typed, "RUN", "WALK");
+    eq("another kind keeps the minutes, the distance, the slope and the day; its own list and the save's key are left behind", [w.kind, w.duration, w.seconds, w.distance, w.angle, w.day, w.variant, w.key], ["WALK", "27.5", "", "5", "2", "2026-10-28", "", ""]);
+    eq("…km and metres change over, and a swim's lengths of its pool are its distance", [switched(typed, "RUN", "ROW").distance, switched({ ...NO_FIELDS, distance: "1500" }, "SWIM", "RUN").distance, switched({ ...NO_FIELDS, poolM: "25", lengths: "60" }, "SWIM", "RUN").distance], ["5000", "1.5", "1.5"]);
+  }
   // A lost connection, a day that turned, a slip on Delete (the review's round).
   {
     const TRAIN = ["ExerciseCard", "SessionForm", "WeightForm", "WeightCard", "GoalForm", "LiftFix"].map((f) => `src/components/train/${f}.tsx`);
@@ -2380,18 +2411,21 @@ function uiChecks() {
     const awaited = TRAIN.reduce((n, f) => n + (codeOf(read(f)).match(/await reach\(\(\) =>/g) ?? []).length, 0);
     check(`every server action a Body form or list awaits goes through reach (${awaited} of them): a dropped connection is a sentence under the form, never the error page with the typed figures gone`, bare.length === 0 && awaited === 11, `${awaited} · ${bare.join(", ")}`);
     check(
-      "…a refusal keeps what was typed: the walk's and the record's fields are cleared only after a save that landed as typed",
-      cardSrc.indexOf('setDistance("");') > cardSrc.indexOf("if (res.value.differs) {") && /if \(res\.value\.differs\) \{\s*setError\(savedFirstLineOf\(asSessionView\(res\.value\)\)\);\s*return;/.test(cardSrc) && /setClientId\(newClientId\(\)\);\s*setError\(savedFirstLineOf\(res\.value\)\);\s*return;/.test(formSrc)
+      "…a refusal keeps what was typed: the fields are cleared only after a save that landed as typed (the card's onSaved), a walk's and a record's alike",
+      (cardSrc.match(/draft\.clear\(NO_FIELDS\)/g) ?? []).length === 2 && /function onSaved\(line: string, s: [^)]*\) \{\s*draft\.clear\(NO_FIELDS\);/.test(cardSrc) &&
+        /if \(!res\.ok\) setError\(res\.error\);\s*else if \(res\.differs\) landedFirst\(res\.line\);\s*else landed\(res\.line\);/.test(formSrc) && /if \(res\.value\.differs\) \{\s*landedFirst\(savedFirstLineOf\(res\.value\)\);\s*return;/.test(formSrc) && /if \(res\.value\.differs\) return \{ ok: true, line: savedFirstLineOf\(asSessionView\(res\.value\)\), differs: true \};/.test(cardSrc)
     );
     eq("a resend that differs says what is stored and how to change it", savedFirstLineOf(view("w", T, { kind: "RUN", distanceKm: 5, durationMin: 27 })), `Your first try was saved. ${sessionRecordLineOf(view("w", T, { kind: "RUN", distanceKm: 5, durationMin: 27 }))} To change it, delete it below, then log it again.`);
-    check("the walk's key goes only once the columns are here (view.kindsReady), and a new one follows each save", /\.\.\.\(kinds \? \{ clientId: walkKey \} : \{\}\)/.test(cardSrc) && (cardSrc.match(/setWalkKey\(newClientId\(\)\);/g) ?? []).length === 1);
-    check(
-      "a form's day is today until one is picked, so it moves on with the page: neither form keeps the day it was opened on",
-      /const day = picked \?\? today;/.test(cardSrc) && /useState<DayKey \| null>\(null\)/.test(cardSrc) && !/useState<DayKey>\(today\)/.test(cardSrc) && /value=\{f\.day \|\| today\}/.test(formSrc) && !/day: today/.test(formSrc)
+    check("the walk's key goes only once the columns are here (view.kindsReady)", /\.\.\.\(kinds \? \{ clientId \} : \{\}\)/.test(cardSrc));
+    eq(
+      "a form's day is today until one is picked, so it moves on with the page; what is kept from an earlier day is still for that day",
+      [dayIn({ day: "", on: "" }, T, false), dayIn({ day: "", on: "2026-10-28" }, T, false), dayIn({ day: "", on: "2026-10-28" }, T, true), dayIn({ day: "2026-10-20", on: T }, T, true), withKept({ ...NO_FIELDS, on: "2026-10-28" }, { distance: "5" }, T, true).day],
+      [T, T, "2026-10-28", "2026-10-20", "2026-10-28"]
     );
+    check("what is typed is kept on this device (the page's own card alone), one form for every kind", /useKeptDraft\("exercise", blank, isFields, watchDay && !initial\)/.test(cardSrc) && /useKeptDraft\("weight", NO_WEIGHT, isWeight, keep\)/.test(codeOf(read("src/components/train/WeightForm.tsx"))) && /useKeptDraft\("lift", NO_KEPT_LIFT, isKeptLift, keepRowsHere\)/.test(codeOf(read("src/components/train/LiftLogger.tsx"))));
     check(
       "a save meant for today on a page whose day is over is not sent: the walk's, a record's and a weigh-in's 'Yesterday' say a new day has started and ask for the page again",
-      /if \(picked == null && dayOver\(\)\) \{\s*setError\(DAY_MOVED_ON\);\s*return;/.test(cardSrc) && /if \(f\.day === "" && dayOver\?\.\(\)\) \{\s*setError\(DAY_MOVED_ON\);\s*return;/.test(formSrc) &&
+      /if \(day === today && f\.day === "" && dayOver\?\.\(\)\) \{\s*setError\(DAY_MOVED_ON\);\s*return;/.test(formSrc) &&
         /if \(yesterday && dayOver\?\.\(\)\) \{\s*setError\(DAY_MOVED_ON\);\s*return;/.test(codeOf(read("src/components/train/WeightForm.tsx"))) && /if \(!watchDay \|\| todayKey\(\) === today\) return false;/.test(cardSrc)
     );
     const pageOf = (p: string) => codeOf(read(`src/app/train/${p}`));
@@ -2414,9 +2448,9 @@ function uiChecks() {
       "…and a card on screen keeps its last read, for the day it is now, and the lift logger with it",
       /const good = useLastGood\(given\);/.test(cardSrc) && /given\.failed \? \{ \.\.\.good, today: given\.today \} : given;/.test(cardSrc) && /const lift = useLastGood\(givenLift\);/.test(cardSrc) && /\{behind && <LoadFailed what="sessions" behind retry=\{watchDay\} \/>\}/.test(cardSrc)
     );
-    check("a Sure? left alone goes back to Delete (both Delete buttons), and a kind picked or a Log tapped takes it back too", (cardSrc.match(/onBlur=\{\(\) => setConfirm\(\(c\) => \(c === s\.id \? null : c\)\)\}/g) ?? []).length === 2 && (cardSrc.match(/\bleaveList\(\);/g) ?? []).length === 3 && /onSend=\{leaveList\}/.test(cardSrc));
+    check("a Sure? left alone goes back to Delete (both Delete buttons), and a kind picked or a Log tapped takes it back too", (cardSrc.match(/onBlur=\{\(\) => setConfirm\(\(c\) => \(c === s\.id \? null : c\)\)\}/g) ?? []).length === 2 && (cardSrc.match(/\bleaveList\(\);/g) ?? []).length === 2 && /onSend=\{\(\) => \{[^}]*leaveList\(\);/.test(cardSrc));
     check("what a delete did, or why it failed, is said at its row in the list, never up at the form", /if \(!res\.ok\) say\(res\.error, true\);/.test(cardSrc) && /else say\(walkDeleteLine\(res\.value\)\);/.test(cardSrc) && !/setError\(/.test(cardSrc.slice(cardSrc.indexOf("function remove("), cardSrc.indexOf("\n  }\n", cardSrc.indexOf("function remove(")))));
-    check("the walk's Counts as chip is in a 44 px group that wraps a long habit", /<div className="wt-ex-opts" role="group" aria-label="Counts as">/.test(cardSrc) && !/className="wt-ex-chips" role="group" aria-label="Counts as"/.test(cardSrc));
+    check("the walk's Counts as chip is in a 44 px group that wraps a long habit", /<div className="wt-ex-opts" role="group" aria-label="Counts as">/.test(formSrc) && !/wt-ex-chips/.test(formSrc));
   }
   eq("durations as typed: minutes, a decimal comma, m:ss and h:mm:ss; nonsense is not a number", [minutesOf("27"), minutesOf("27,5"), minutesOf("8:10"), minutesOf("1:05:30"), Number.isNaN(minutesOf("8:60")), Number.isNaN(minutesOf("")), Number.isNaN(minutesOf("abc"))], [27, 27.5, 8 + 10 / 60, 65.5, true, true, true]);
   eq(
@@ -2428,7 +2462,8 @@ function uiChecks() {
     ]
   );
   const week = renderToStaticMarkup(createElement(SessionWeekSummary, { sessions: WEEK, today: T }));
-  check("the week's card shows both WHO notes when a light session and a lift are logged", textOf(week).includes(WHO_LIGHT_NOTE) && textOf(week).includes(WHO_STRENGTH_NOTE) && textOf(week).includes("Effort (WHO) 169 of 150") && textOf(week).includes("Strength days 2 of 2"));
+  check("the week's card says the two lines and the note", textOf(week).trim() === "8 workouts, 4 h 56 min You did 169 active minutes. 150 a week is a good aim. Easy exercise and lifting are not counted in the active minutes.", textOf(week));
+  check("a week with nothing in it is one line: never logged, or nothing since Monday", textOf(renderToStaticMarkup(createElement(SessionWeekSummary, { sessions: [], today: T }))).trim() === NO_EXERCISE.EVER && textOf(renderToStaticMarkup(createElement(SessionWeekSummary, { sessions: [WEEK[6]], today: T }))).trim() === NO_EXERCISE.WEEK);
   const swept = ALL.map(textOf).join(" ");
   check("every state drawn: no praise, no shaming word, no '!', no CJK", !PRAISE.test(swept) && !SHAME.test(swept) && !swept.includes("!") && !CJK.test(swept), (PRAISE.exec(swept) ?? SHAME.exec(swept))?.[0]);
   const files = ["src/components/train/SessionForm.tsx", "src/components/train/ExerciseWeek.tsx", "src/components/train/ExerciseCard.tsx", "src/lib/training-library.ts", "src/lib/exercise.ts", "prisma/migrations/20270104000000_strength_sets/migration.sql"];

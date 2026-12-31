@@ -1,6 +1,6 @@
 /**
  * Every keyboard shortcut the app answers, in one list: the global handler,
- * the '?' help sheet, Settings, the tour and aria-keyshortcuts all read it,
+ * the '?' help sheet, Settings and aria-keyshortcuts all read it,
  * and scripts/shortcut-check.ts holds it against Chrome's and Edge's own
  * shortcuts (BROWSER_RESERVED) so the app never takes a key the browser uses.
  *
@@ -116,7 +116,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: "go-library", keys: ["g l"], label: "Brain", scope: "global", href: "/library", group: "Go to" },
   { id: "go-train", keys: ["g w"], label: "Body", scope: "global", href: "/train", group: "Go to" },
   { id: "go-you", keys: ["g y"], label: "Character", scope: "global", href: "/you", group: "Go to" },
-  { id: "go-week", keys: ["g k"], label: "Weekly review", scope: "global", href: "/today/week", group: "Go to" },
+  { id: "go-week", keys: ["g k"], label: "Your week", scope: "global", href: "/today/week", group: "Go to" },
   { id: "settings", keys: [","], label: "Settings", scope: "global", href: "/settings", group: "Go to" },
   { id: "search", keys: ["/"], label: "Search Brain", scope: "global", href: "/library", group: "Go to" },
 
@@ -549,7 +549,7 @@ export function formatKeyIndex(e: KeyEventLike, env: { modalOpen: boolean; targe
 
 // ── Events other components answer ─────────────────────────────────────────
 
-/** Opens the '?' help sheet from anywhere (Settings, the tour): the global handler listens. */
+/** Opens the '?' help sheet from anywhere: the global handler listens. */
 export const SHORTCUT_HELP_EVENT = "xtnl:shortcuts:help";
 /**
  * 'y' on /today: asks the board to open its Record yesterday sheet in place

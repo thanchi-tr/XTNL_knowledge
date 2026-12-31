@@ -19,6 +19,11 @@
  *                                           without Duty (blueprint decision D13: the review runs
  *                                           before its launch day); refused on Thursday and Friday
  *                                           (no week is under review); idempotent
+ *   markWeekLooked(monday, opts?)           the same marker, for the week under review once "Your week" has been on screen
+ *                                           with it (components/home/WeekLooked.tsx); any other week writes nothing
+ *   saveWeekNote(monday, text, opts?)       "Your week"'s note, this week's or last week's: one row a week, changed by a
+ *                                           later save and taken away by an empty one. The week under review counts
+ *                                           as looked back at with it
  *   setDebtWriteOff(on, opts?)              kept for old imports only: the same action as
  *                                           actions/duty.ts setDebtWriteOff (one writer,
  *                                           lib/duty.ts setDebtWriteOffCore), answering
@@ -29,8 +34,11 @@
  */
 import { refresh } from "next/cache";
 import { getCurrentUserId } from "@/lib/user";
-import { recordActivity } from "@/lib/activity";
-import { todayKey, type DayKey } from "@/lib/life-day";
+import { prisma } from "@/lib/prisma";
+import { activityData, invalidateActivity, recordActivity } from "@/lib/activity";
+import { todayKey, weekKeyOf, type DayKey } from "@/lib/life-day";
+import { needsPeople } from "@/lib/mind-support";
+import { WEEK_NOTE_MAX, noteWeeksOf, weekNoteKey, weekNoteText } from "@/lib/week-view";
 import { setDebtWriteOff as setDebtWriteOffAction, type DutyActionOptions, type DutyActionResult } from "./duty";
 import {
   isMood,
@@ -38,6 +46,7 @@ import {
   reflectionEventInput,
   reflectionNonce,
   reviewedWeek,
+  weekNoteEventInput,
   weekReviewEventInput,
 } from "@/lib/rituals";
 
@@ -98,6 +107,56 @@ export async function markWeekReviewed(opts?: RitualActionOptions): Promise<Ritu
     if (!week) return { ok: false, error: "No week is under review today: the review opens on Saturday." };
     await recordActivity(userId, weekReviewEventInput({ weekKey: week.weekKey, day: today, now }));
     return { ok: true, value: { weekKey: week.weekKey } };
+  });
+}
+
+/**
+ * "Your week" was on screen with the week under review: that is the look back Now and the bell ask for, with or without an
+ * answer to its question. The same marker as the run's, so the first of the two is the one kept. For another week, nothing.
+ */
+export async function markWeekLooked(monday: DayKey, opts?: RitualActionOptions): Promise<RitualActionResult<{ looked: boolean }>> {
+  return run<{ looked: boolean }>("markWeekLooked", opts, async (userId) => {
+    const now = new Date();
+    const today = todayKey(now);
+    const week = reviewedWeek(today);
+    if (week?.monday !== monday) return { ok: true, value: { looked: false } };
+    await recordActivity(userId, weekReviewEventInput({ weekKey: week.weekKey, day: today, now }));
+    return { ok: true, value: { looked: true } };
+  });
+}
+
+/**
+ * The one note of a week, under "Your week". Text for people to talk to is never kept: the page shows them instead, and
+ * this refuses it too. The review's marker comes with a note on the week under review, so Now and the bell stop asking;
+ * a marker that fails leaves the note saved. `refresh`: a page kept by the browser's Back is then read again, or it would
+ * show the week without the note just written.
+ */
+export async function saveWeekNote(monday: DayKey, text: string, opts?: RitualActionOptions): Promise<RitualActionResult<{ text: string }>> {
+  const kept = weekNoteText(text);
+  if (kept === null) return { ok: false, error: "A note is a line of text." };
+  if (text.trim().length > WEEK_NOTE_MAX) return { ok: false, error: `A note holds ${WEEK_NOTE_MAX} letters. Shorten it a little.` };
+  if (needsPeople(kept)) return { ok: false, error: "That isn't saved. Your words stay here." };
+  return run("saveWeekNote", opts, async (userId) => {
+    const now = new Date();
+    const today = todayKey(now);
+    if (!noteWeeksOf(today).includes(monday)) return { ok: false, error: "Only this week and last week can be written about." };
+    const weekKey = weekKeyOf(monday);
+    const key = weekNoteKey(weekKey);
+    const input = weekNoteEventInput({ key, text: kept, day: today, now });
+    try {
+      if (kept === "") await prisma.activityEvent.deleteMany({ where: { userId, dedupeKey: key } });
+      else {
+        const data = activityData(userId, input);
+        await prisma.activityEvent.upsert({ where: { userId_dedupeKey: { userId, dedupeKey: key } }, create: data, update: { detail: data.detail, day: data.day, occurredAt: data.occurredAt } });
+      }
+    } finally {
+      invalidateActivity(input);
+    }
+    const review = reviewedWeek(today);
+    if (kept !== "" && review?.weekKey === weekKey) {
+      await recordActivity(userId, weekReviewEventInput({ weekKey, day: today, now })).catch((err: unknown) => console.error("saveWeekNote: the week's marker failed.", err));
+    }
+    return { ok: true, value: { text: kept } };
   });
 }
 

@@ -3,19 +3,21 @@
 /**
  * The finished screen, which is the day's reward: the sky, what the day came to, the level and the week, then the day's
  * quote and what was done. On an account where something basic was never begun,
- * and nothing was done today, it is a start instead (now-model startsOf): a few rows, each the first of its kind.
+ * and nothing was done today, it is a start instead (now-model startsOf): a goal in one field (GoalStart.tsx), and a few
+ * smaller rows, each the first of its kind.
  * What it still offers under that is the screen's own (NowScreen), handed in as `children`.
  */
-import type { MouseEvent, ReactNode, RefObject } from "react";
+import { useId, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
-import { goalHref, GOALS_PATH } from "@/lib/goal-view";
+import { goalHref } from "@/lib/goal-view";
 import { STARTERS } from "@/lib/starters";
 import { many } from "@/lib/now-box";
 import { Icon } from "@/components/ui/Icon";
+import { GoalStart, type GoalStartProps } from "./GoalStart";
 import { MovesRow, type AllRow } from "./NowAll";
 import type { NowItem, Start } from "./now-model";
 import { EndReward, EndSky, type DayReward } from "./NowRewards";
-import { Waits } from "./pieces";
+import { Waits, settled } from "./pieces";
 
 /** The day's quote as it stays here: its words and who said them. */
 export interface EndQuote {
@@ -33,6 +35,10 @@ export interface NowEndProps {
   quote: EndQuote | null;
   /** Never begun, in order; empty on an ordinary day. */
   starts: readonly Start[];
+  /** What the question for a goal needs, when that is the first of them. */
+  ask?: GoalStartProps & { turn: number };
+  /** How today is after yesterday, in words; null with nothing to set beside it, and on a hard day. */
+  since?: string | null;
   /** Opens the box with a line in it. */
   onLine: (line: string) => void;
   /** Opens the box for a card. */
@@ -48,17 +54,24 @@ export interface NowEndProps {
   children: ReactNode;
 }
 
-export function NowEnd({ stage, title, earned, reward, quote, starts, onLine, onLearn, armed, staying, onPick, log, goal, nextDay, children }: NowEndProps) {
+export function NowEnd({ stage, title, earned, reward, quote, starts, ask, since, onLine, onLearn, armed, staying, onPick, log, goal, nextDay, children }: NowEndProps) {
   const begin = starts.length > 0;
+  const asks = ask !== undefined && starts.includes("goal");
+  const said = since && <p className="nw-since">{since}</p>;
   return (
     <>
       <div className="nw-scroll">
         {reward && !begin && <EndSky level={reward.level} />}
         <div className={begin ? "nw-item nw-start" : "nw-item nw-end"} ref={stage} tabIndex={-1}>
-          <div>
-            <h1>{begin ? "Start with one small thing" : title}</h1>
-            {earned && !begin && <p className="nw-earned">{earned}</p>}
-          </div>
+          {asks ? (
+            said
+          ) : (
+            <div>
+              <h1>{begin ? "Start with one small thing" : title}</h1>
+              {earned && !begin && <p className="nw-earned">{earned}</p>}
+              {said}
+            </div>
+          )}
           {reward && !begin && <EndReward {...reward} />}
           {quote && (
             <figure className="nw-quote">
@@ -66,6 +79,7 @@ export function NowEnd({ stage, title, earned, reward, quote, starts, onLine, on
               {quote.author && <figcaption>{quote.author}</figcaption>}
             </figure>
           )}
+          {asks && ask && <GoalStart key={ask.turn} onStart={ask.onStart} onHard={ask.onHard} people={ask.people} />}
           {begin && <Starts starts={starts} onLine={onLine} onLearn={onLearn} armed={armed} />}
           {staying.length > 0 && (
             <div>
@@ -148,35 +162,30 @@ const words = (name: string, sub: string) => (
   </>
 );
 
+/** What a first habit can be. "Practise" is none of them: what is practised is the goal, asked for over these rows. */
+const HABITS = STARTERS.filter((s) => s.name !== "Practise");
+
 function Starts({ starts, onLine, onLearn, armed }: Pick<NowEndProps, "starts" | "onLine" | "onLearn" | "armed">) {
-  // A link goes by itself: held back only while the tap was meant for the screen before.
-  const settled = (e: MouseEvent) => {
-    let up = false;
-    armed(() => {
-      up = true;
-    });
-    if (!up) e.preventDefault();
-  };
-  const row: Record<Start, ReactNode> = {
-    goal: (
-      <Link className="nw-row" href={GOALS_PATH} prefetch={false} onClick={settled}>
-        {words("Set a goal", "Your own steps, or a plan made for you")}
-      </Link>
-    ),
+  const id = useId();
+  /** The habits themselves, one tap in. */
+  const [habits, setHabits] = useState(false);
+  const row: Record<Exclude<Start, "goal">, ReactNode> = {
     habit: (
       <>
-        <p className="nw-note" id="nw-daily">
-          One thing to do every day
-        </p>
-        <ul aria-labelledby="nw-daily">
-          {STARTERS.map((s) => (
-            <li key={s.name}>
-              <button type="button" className="nw-row" aria-haspopup="dialog" onClick={() => armed(() => onLine(s.line))}>
-                {words(s.name, s.sub)}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <button type="button" className="nw-row nw-turn" aria-expanded={habits} aria-controls={habits ? id : undefined} onClick={() => armed(() => setHabits((on) => !on))}>
+          {words("One small habit", "Walk, read or stretch")}
+        </button>
+        {habits && (
+          <ul className="nw-habits" id={id}>
+            {HABITS.map((s) => (
+              <li key={s.name}>
+                <button type="button" className="nw-row" aria-haspopup="dialog" onClick={() => onLine(s.line)}>
+                  {words(s.name, s.sub)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </>
     ),
     card: (
@@ -185,16 +194,21 @@ function Starts({ starts, onLine, onLearn, armed }: Pick<NowEndProps, "starts" |
       </button>
     ),
     place: (
-      <Link className="nw-row" href="/places/new" prefetch={false} onClick={settled}>
+      <Link className="nw-row" href="/places/new" prefetch={false} onClick={(e) => !settled(armed) && e.preventDefault()}>
         {words("Save a place you like", "Photo, stars, a few words")}
       </Link>
     ),
   };
+  const small = starts.filter((s) => s !== "goal");
+  if (small.length === 0) return null;
   return (
-    <ul className="nw-starts">
-      {starts.map((s) => (
-        <li key={s}>{row[s]}</li>
-      ))}
-    </ul>
+    <div className="nw-small">
+      {starts.includes("goal") && <h2 id={`${id}-h`}>Or start smaller</h2>}
+      <ul className="nw-starts" aria-labelledby={starts.includes("goal") ? `${id}-h` : undefined}>
+        {small.map((s) => (
+          <li key={s}>{row[s]}</li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -14,13 +14,15 @@ import { loadTodayCounts, type TodayCounts } from "./tasks";
 import { PERSONAL_BOARD } from "./work-boards";
 import { DAY_START_HOUR, LIFE_TZ, todayKey } from "./life-day";
 import { isDutyLaunched, weekReviewKey } from "./duty-economy";
-import { dutyNoticesOf, owedFromLine, reviewedWeek, type OwedTotals } from "./rituals";
+import { dutyNoticesOf, owedFromLine, reviewedWeek, type OwedTotals, type ReviewedWeek } from "./rituals";
 import { scheduledNotices } from "./scheduled-tasks";
 import { loadScheduledBellRows } from "./scheduled-tasks-server";
-import { MOMENTUM_NUDGE, chestRowKey, momentumLive } from "./momentum";
+import { MOMENTUM_NUDGE, NUDGE_BODY, chestRowKey, momentumLive, nudgeTitleOf } from "./momentum";
 import { emptyDayFacts, loadNudgeFacts, prismaMomentumStore, questDone, questRowsOf, type MomentumStore } from "./momentum-server";
 import { ideaOutlook } from "./forgetting";
 import { auditReadyNotices } from "./week-audit";
+import { weekWorthLooking } from "./week-view-server";
+import type { Notice, NotificationFeed } from "./notice";
 
 /**
  * From this local hour an open compulsory item turns from a note into a
@@ -61,46 +63,7 @@ function localHour(now: Date): number {
  * stale, need reconciling, or accumulate.
  */
 
-export type NoticeTone = "good" | "warn" | "bad" | "info";
-export type NoticeGroup = "Due" | "Challenges" | "Active effects";
-
-export interface Notice {
-  id: string;
-  group: NoticeGroup;
-  tone: NoticeTone;
-  title: string;
-  detail: string;
-  /** Where acting on it starts. */
-  href?: string;
-  /** The one action an Asks row offers ("Review", "Sort"); the row links to href. */
-  action?: string;
-}
-
-/**
- * The feed (FROZEN shape for the redesign: the Asks bell and sheet, and the
- * Asks cards on Today, all read this). Derived and read-only.
- */
-export interface NotificationFeed {
-  notices: Notice[];
-  /** Items worth interrupting for — drives the Asks bell's ink count. */
-  actionable: number;
-  /** True when anything is actively cutting the player's numbers. */
-  hasPenalty: boolean;
-  /** The counts behind the shell's badges, from the same reads. */
-  counts: {
-    /** Cards due now (the Study badge; agrees with the review queue via dueCutoff). */
-    due: number;
-    /** Cards past grace. */
-    overdue: number;
-    /** Today's open musts, due todos and inbox; null when that read failed. */
-    today: TodayCounts | null;
-    /**
-     * M2 (a compatible extension): open debts and their total, the Sidebar's
-     * owed pill and the bell's 'Owed' row; null when that read failed.
-     */
-    owed?: OwedTotals | null;
-  };
-}
+export type { Notice, NoticeGroup, NoticeTone, NotificationFeed } from "./notice";
 
 /** The life day's open debts: count and Σ debtXp (positive). Null when the read fails: a missing line, never a missing bell. */
 async function loadOwed(userId: string): Promise<OwedTotals | null> {
@@ -114,17 +77,18 @@ async function loadOwed(userId: string): Promise<OwedTotals | null> {
 
 /**
  * Whether the weekly review's marker is missing for the week a review today
- * covers. False when there is no such week, when Duty is not live, or when
- * the read fails (the bell never nags on a guess).
+ * covers, and that week has enough in it to look back at. False when there is
+ * no such week, when Duty is not live, or when the read fails (the bell never
+ * nags on a guess).
  */
-async function loadReviewDue(userId: string, weekKey: string | null): Promise<boolean> {
-  if (!weekKey) return false;
+async function loadReviewDue(userId: string, week: ReviewedWeek | null): Promise<boolean> {
+  if (!week) return false;
   try {
     const marker = await prisma.activityEvent.findUnique({
-      where: { userId_dedupeKey: { userId, dedupeKey: weekReviewKey(weekKey) } },
+      where: { userId_dedupeKey: { userId, dedupeKey: weekReviewKey(week.weekKey) } },
       select: { id: true },
     });
-    return marker === null;
+    return marker === null && (await weekWorthLooking(userId, week.monday));
   } catch {
     return false;
   }
@@ -142,16 +106,14 @@ async function loadWorkReminders(userId: string, now: Date): Promise<Notice[]> {
   }
 }
 
-/** The bell's at-risk notice: the momentum run's id (Today's card is '#momentum'). */
+/** The bell's evening reminder. */
 export const MOMENTUM_NOTICE_ID = "momentum";
 /** The bell's chest-ready notice. */
 export const MOMENTUM_CHEST_NOTICE_ID = "momentum-chest";
 
-const restDayWords = (n: number) => `${n} rest ${n === 1 ? "day" : "days"} in hand`;
-
 /**
- * The run's facts for the bell (momentum-server loadNudgeFacts) with the push's own gates taken
- * out: the bell ignores the evening push's toggle (UserPrefs.nudge) and its claim ('nudge:<day>'),
+ * The evening reminder's facts for the bell (momentum-server loadNudgeFacts) with the push's own gates taken
+ * out: the bell ignores the evening push's toggle (UserPrefs.nudge) and its claims ('nudge:<day>'),
  * so the notice stays from 18:00 until the day turns, push or no push. It never writes (no quest
  * set is frozen from the bell: an unfrozen day is previewed).
  */
@@ -162,9 +124,8 @@ const bellStore: MomentumStore = {
 };
 
 /**
- * Momentum's bell (momentum.md §E.7, §F): from 18:00 until the life day turns, 'Nothing done yet today'
- * while the run is 2+ and nothing that keeps it is done today, naming the days in a row, the rest days
- * in hand and the first undone quest; and, any time, 'Chest ready' while today's three are done and the
+ * Momentum's bell (momentum.md §E.7, §F): from 18:00 until the life day turns, the evening reminder in the push's own
+ * words, on a day with nothing done and no check-up; and, any time, 'Chest ready' while today's three are done and the
  * chest is shut. Nothing before MOMENTUM_LAUNCH_DAY (no read at all). A failed read is a missing
  * line, never a missing bell.
  */
@@ -176,18 +137,7 @@ async function loadMomentumNotices(userId: string, now: Date): Promise<Notice[]>
   if (hour >= MOMENTUM_NUDGE.BELL_FROM_HOUR || hour < DAY_START_HOUR) {
     try {
       const f = await loadNudgeFacts(userId, now, { store: bellStore, write: false });
-      if (f.live && f.run >= MOMENTUM_NUDGE.MIN_RUN && !f.actionDone) {
-        const counts = f.quest ? `${f.quest.title} counts, and so does any task or a 10-minute walk` : "any task or a 10-minute walk counts";
-        out.push({
-          id: MOMENTUM_NOTICE_ID,
-          group: "Due",
-          tone: "warn",
-          title: "Nothing done yet today",
-          detail: `${f.run} days in a row so far · ${restDayWords(f.bank)} · ${counts} until ${DAY_EDGE}.`,
-          href: "/today#momentum",
-          action: "Open Today",
-        });
-      }
+      if (f.due) out.push({ id: MOMENTUM_NOTICE_ID, group: "Due", tone: "info", title: nudgeTitleOf(f.quest), detail: NUDGE_BODY, href: "/now", action: "Open" });
     } catch {
       // No line.
     }
@@ -363,7 +313,7 @@ async function buildFeed(userId: string, now: Date): Promise<NotificationFeed> {
     // missing line, not a missing bubble.
     loadTodayCounts(userId, now).catch((): TodayCounts | null => null),
     loadOwed(userId),
-    loadReviewDue(userId, review?.weekKey ?? null),
+    loadReviewDue(userId, review),
     // Momentum (§E.7): the run at risk from 18:00, a chest ready; [] before MOMENTUM_LAUNCH_DAY.
     loadMomentumNotices(userId, now),
     loadWorkReminders(userId, now),

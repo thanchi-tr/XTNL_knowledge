@@ -40,17 +40,16 @@
  *   Intensity  SESSION_MET (2024 Adult Compendium, for the later pay; pinned) · MetBand · bandMetOf(bands, x) · SessionMet
  *              sessionMetOf(s) · SESSION_REFUSE · SessionRefusal · sessionRefusalOf(s) · SESSION_REFUSAL_COPY
  *              sessionRefusalLineOf(kind, reason) · kindOfferOf(kind, reason)
- *   WHO        WHO_EFFORT_MINUTES · WHO_STRENGTH_DAYS · STRENGTH_KINDS · LIFT_LOGGER_READY · SessionEffort
- *              sessionEffortOf(s) · WhoWeek · whoWeekOf(sessions, day) · whoLineOf(week) · WHO_LIGHT_NOTE · WHO_STRENGTH_NOTE
- *              (LIGHT kinds add 0 effort minutes; LIFT is "Strength days n of 2", never toward the 150: D19; the cell
- *              shows once a lift can be logged, LIFT_LOGGER_READY, or one is there)
+ *   WHO        WHO_EFFORT_MINUTES · WHO_STRENGTH_DAYS · STRENGTH_KINDS · SessionEffort
+ *              sessionEffortOf(s) · WhoWeek · whoWeekOf(sessions, day) · whoLineOf(week) · weekLinesOf(week, who) (the page's two lines)
+ *              (LIGHT kinds add 0 effort minutes; LIFT is "Strength days n of 2", never toward the 150: D19)
  *   Week       KindWeekTotal · SessionWeek · sessionWeekOf(sessions, day)
  *   Again      AgainDraft · againDraftOf(sessions, kind, today) · againLineOf(session) ("Again: 2,000 m · 8:10")
  *   Words      sessionDurationLabel(kind, min) ('8:10' to the second under an hour; a walk's is durationLabel's)
  *              sessionRecordLineOf(session) · SESSION_RECORD_COPY · countedAsLineOf(title) · SessionLinkOutcome
  *              sessionLoggedLineOf(session, refusal, link) (the card's line once a record is saved)
  *              sessionDeleteLineOf(kind, counted?) ('Run deleted.', 'Run deleted · Cardio 30 min stays ticked')
- *              recordDeleteNote(title) (a counted record's Sure? step) · sessionNounOf(kind, n) ('2 runs')
+ *              recordDeleteNote(title) (a counted record's Sure? step)
  *   Imported   IMPORTED_CLIENT_ID_PREFIX · isImportedSession(s) · IMPORTED_FROM · DELETED_IMPORT_KIND (D21: a session
  *              Health Connect brought in is a record of its kind under the key 'hc:<record id>', its row says "from
  *              Health Connect", and once deleted its row is kept as the key alone, so it never comes back)
@@ -688,23 +687,22 @@ export function xpText(xp: number): string {
 }
 
 export const WALK_PAY_COPY = {
-  OLD: "Logged · walks pay only today or yesterday",
-  TOO_FAST: "Recorded · faster than a walk",
-  TOO_SHORT: "Recorded · under 5 minutes pays nothing",
-  INVALID: "Recorded · pays nothing",
-  SETTLED: "Logged · that day is settled, so the walk pays nothing",
-  UNPAID: "Logged · the pay couldn't be recorded. Delete it and log it again.",
+  OLD: "XP comes only for today or yesterday.",
+  TOO_FAST: "Faster than a walk, so no XP.",
+  TOO_SHORT: "Under 5 minutes, so no XP.",
+  INVALID: "No XP for this one.",
+  SETTLED: "That day is closed, so no XP.",
+  UNPAID: "The XP couldn't be added. Delete it and log it again.",
 } as const;
 
-/** The card's pay line (§E.4): 'Paid +16.6 XP · moderate · 45 effort min', 'Logged · walks pay only today or yesterday', … */
+/** What follows 'Walk saved. …': '+16.6 XP.', 'XP comes only for today or yesterday.', … */
 export function walkPayLine(pay: WalkPay): string {
   switch (pay.kind) {
     case "PAID": {
-      const parts = [`Paid +${xpText(pay.xp)} XP`, INTENSITY_WORD[pay.intensity], `${Math.round(pay.effortMinutes)} effort min`];
-      if (pay.crit) parts.push("Body spark ×2");
-      if (pay.topUp) parts.push(`tops up ${pay.topUp.title} (ticked ${pay.topUp.tickedAt}, ${xpText(pay.topUp.tickedRaw)})`);
-      if (pay.linkError) parts.push(`not counted as the habit: ${pay.linkError}`);
-      return parts.join(" · ");
+      const parts = [`+${xpText(pay.xp)} XP${pay.crit ? ", doubled by a Body spark" : ""}.`];
+      if (pay.topUp) parts.push(`${pay.topUp.title} was ticked at ${pay.topUp.tickedAt}, so this adds the rest.`);
+      if (pay.linkError) parts.push(`Not counted as the habit: ${pay.linkError.replace(/\.$/, "")}.`);
+      return parts.join(" ");
     }
     case "OLD":
       return WALK_PAY_COPY.OLD;
@@ -1547,12 +1545,6 @@ export const WHO_EFFORT_MINUTES = 150;
 export const WHO_STRENGTH_DAYS = 2;
 /** The kinds that make a strength day (D19); their minutes never count toward the 150. */
 export const STRENGTH_KINDS: readonly ExerciseKind[] = ["LIFT"];
-/**
- * A strength session can be logged: phase 4 (D24) flips it when the set logger writes LIFT sessions. Until then
- * nothing writes a lift, so the week's "Strength days" cell shows only when one is there (never a standing "0 of 2").
- */
-export const LIFT_LOGGER_READY = false;
-
 export interface SessionEffort {
   /** Null: refused (it counts for nothing). */
   intensity: Intensity | null;
@@ -1582,7 +1574,7 @@ export interface WhoWeek {
   /** Days this week with a strength session. */
   strengthDays: number;
   strengthTarget: number;
-  /** Minutes of LIGHT sessions: they add no effort minutes (WHO), and WHO_LIGHT_NOTE says so. */
+  /** Minutes of LIGHT sessions: they add no effort minutes (WHO), and weekLinesOf says so. */
   lightMinutes: number;
 }
 
@@ -1613,8 +1605,40 @@ export function whoLineOf(w: WhoWeek): string {
   return `Effort ${w.effortMinutes} of ${w.effortTarget} min · Strength days ${w.strengthDays} of ${w.strengthTarget}`;
 }
 
-export const WHO_LIGHT_NOTE = "Light sessions add no effort minutes to the 150.";
-export const WHO_STRENGTH_NOTE = "Lifting counts as a strength day, not toward the 150.";
+/**
+ * The week as two lines: '3 workouts, 1 h 25 min' and '150 active minutes a week is a good aim. You are at 85.' Null with
+ * nothing logged this week. Active minutes are whoWeekOf's: easy exercise and lifting add none, and `note` says so when
+ * the week holds some (the total time and the figure would not agree otherwise). A figure of 0 is never said.
+ */
+export function weekLinesOf(week: SessionWeek, who: WhoWeek): { total: string; active: string; note: string | null } | null {
+  if (week.sessions === 0) return null;
+  const at = who.effortMinutes;
+  const active =
+    at >= who.effortTarget ? `You did ${at} active minutes. ${who.effortTarget} a week is a good aim.` : `${who.effortTarget} active minutes a week is a good aim.${at > 0 ? ` You are at ${at}.` : ""}`;
+  const out = [who.lightMinutes > 0 ? "easy exercise" : null, who.strengthDays > 0 ? "lifting" : null].filter((x): x is string => x !== null).join(" and ");
+  const note = out === "" ? null : `${out.charAt(0).toUpperCase()}${out.slice(1)} ${out.includes(" and ") ? "are" : "is"} not counted in the active minutes.`;
+  return { total: `${week.sessions} ${week.sessions === 1 ? "workout" : "workouts"}, ${durationLabel(week.durationMin)}`, active, note };
+}
+
+/** With nothing logged: this week, or ever. */
+export const NO_EXERCISE = { WEEK: "No exercise yet this week. Ten minutes counts.", EVER: "No exercise yet. Ten minutes counts." } as const;
+
+// ── The picker's first chips ────────────────────────────────────────────────
+
+/** The kinds offered before anything is logged, and what fills the chips after it. */
+const FIRST_KINDS: readonly ExerciseKind[] = ["RUN", "WALK", "LIFT", "CYCLE"];
+
+/** The kinds drawn as chips: the last used, then the most used (the newer first on a tie), four in all. */
+export function quickKindsOf(sessions: readonly Pick<SessionInput, "kind" | "day">[], n: number = FIRST_KINDS.length): ExerciseKind[] {
+  let last: Pick<SessionInput, "kind" | "day"> | null = null;
+  const used = new Map<ExerciseKind, number>();
+  for (const s of sessions) {
+    if (!last || s.day > last.day) last = s;
+    used.set(s.kind, (used.get(s.kind) ?? 0) + 1);
+  }
+  const byUse = [...used].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  return [...new Set([...(last ? [last.kind] : []), ...byUse, ...FIRST_KINDS])].slice(0, n);
+}
 
 // ── The week by kind ────────────────────────────────────────────────────────
 
@@ -1751,20 +1775,14 @@ export function sessionRecordLineOf(s: Pick<SessionInput, "kind" | "variant" | "
 }
 
 export const SESSION_RECORD_COPY = {
-  /** Under a record kind's logged line while SESSION_PAY_LAUNCH_DAY is null. */
-  RECORD: "A record · it pays nothing",
-  /** D12's trade-off, said on the card: a record kind writes nothing to Move, the BODY quest or the run by itself. */
-  LINK_HINT: "Link it to a habit to count it",
-  /** With no habit to offer (no "Counts as" chip is drawn): where one would come from. */
-  NO_LINK: "It can count when an exercise habit is due today on Today.",
-  /** The form's line for a record kind, before it is saved (no "Counts as" habit offered). */
-  NOTE: "Kept as a record. Only walks pay XP for now.",
-  /** The same, with "Counts as" offered: the habit's tick is what pays, at its usual price. */
-  NOTE_LINKED: "Kept as a record. The habit's tick pays as usual.",
+  /** The form's one line, before a save. */
+  NOTE: "Walks earn XP. Everything else counts as a day done.",
+  /** "Counts as" on: the habit's tick is what pays, at its usual price. */
+  NOTE_LINKED: "This ticks the habit too.",
   /** "Counts as" on, for a draft the server would refuse (too short, too fast): no habit tick follows. */
-  NOTE_REFUSED: "Kept as a record. This one won't count as the habit.",
-  /** LIFT in this phase: a placeholder in the picker, nothing saved (D24 phase 4). */
-  LIFT_NEXT: "The lift logger arrives next: movements, sets, rest and records. Until then, tick your gym habit on Today.",
+  NOTE_REFUSED: "This one won't count as the habit.",
+  /** LIFT without its tables: a placeholder in the picker, nothing saved (D24 phase 4). */
+  LIFT_NEXT: "The lift logger arrives next: movements, sets, rest and bests. Until then, tick your gym habit on Today.",
 } as const;
 
 /** After "Counts as" ticked the user's habit (at the habit's own price): 'Counted as Gym legs'. */
@@ -1779,23 +1797,60 @@ export function countedAsLineOf(title: string): string {
  */
 export type SessionLinkOutcome = { kind: "COUNTED"; title: string } | { kind: "ALREADY"; title: string } | { kind: "NOT_COUNTED"; error: string };
 
+/** What was done, without the kind: '5 km in 27 min', '3 km in 40 min at 5°', 'Tennis, singles, 1 h 00 min'. */
+export function sessionWhatOf(s: Pick<SessionInput, "kind" | "variant" | "label" | "distanceKm" | "durationMin" | "angleDeg" | "avgWatts">): string {
+  const time = sessionDurationLabel(s.kind, s.durationMin);
+  const name = s.kind === "LIFT" ? s.label : sessionNameOf(s);
+  const what = s.distanceKm > 0 ? `${s.kind === "WALK" ? `${kmText(s.distanceKm)} km` : distanceLabelOf(s.kind, s.distanceKm)} in ${time}` : [name, time].filter(Boolean).join(", ");
+  const at = s.angleDeg > 0 && (s.kind === "WALK" || s.kind === "RUN") ? ` at ${s.angleDeg}°` : s.kind === "CYCLE" && s.avgWatts != null ? ` at ${s.avgWatts} W` : "";
+  return `${what}${at}`;
+}
+
+/** 'Run saved. 5 km in 27 min.', 'Walk saved. 3 km in 40 min at 5°.', 'Game saved. Tennis, singles, 1 h 00 min.' */
+export function sessionSavedLineOf(s: Pick<SessionInput, "kind" | "variant" | "label" | "distanceKm" | "durationMin" | "angleDeg" | "avgWatts">): string {
+  const noun = KIND_SPECS[s.kind].noun;
+  return `${noun.charAt(0).toUpperCase()}${noun.slice(1)} saved. ${sessionWhatOf(s)}.`;
+}
+
 /**
- * The card's line once a record session is saved: the record's own line, then the one thing that follows, the same
- * words for every value. A refused session: its refusal ('Recorded · under 5 minutes'), and "not counted as the
- * habit" when one was asked for. Else "Counts as": 'Counted as Gym legs.', 'Gym legs was ticked already today · this
- * pays nothing more', or 'A record · not counted as the habit: <why>'. Else 'A record · it pays nothing'.
+ * The card's line once a record session is saved: what was saved, then the one thing that follows, the same words for
+ * every value. A refused session: its refusal ('Recorded · under 5 minutes'), and "not counted as the habit" when one
+ * was asked for. Else "Counts as": 'Counted as Gym legs.', 'Gym legs was ticked already today.', or 'Not counted as the
+ * habit: <why>.'. What it did for the day is said after it, from the day itself (dayWordsAfter).
  */
 export function sessionLoggedLineOf(
   s: Pick<SessionInput, "kind" | "variant" | "label" | "distanceKm" | "durationMin" | "angleDeg" | "avgWatts">,
   refusal: SessionRefusal | null,
   link: SessionLinkOutcome | null
 ): string {
-  const logged = sessionRecordLineOf(s);
-  if (refusal) return `${logged} ${sessionRefusalLineOf(s.kind, refusal)}${link ? " · not counted as the habit" : ""}`;
-  if (link?.kind === "COUNTED") return `${logged} ${countedAsLineOf(link.title)}.`;
-  if (link?.kind === "ALREADY") return `${logged} ${link.title} was ticked already today · this pays nothing more`;
-  if (link?.kind === "NOT_COUNTED") return `${logged} A record · not counted as the habit: ${link.error.replace(/\.$/, "")}`;
-  return `${logged} ${SESSION_RECORD_COPY.RECORD}`;
+  const saved = sessionSavedLineOf(s);
+  if (refusal) return `${saved} ${sessionRefusalLineOf(s.kind, refusal)}${link ? " · not counted as the habit" : ""}`;
+  if (link?.kind === "COUNTED") return `${saved} ${countedAsLineOf(link.title)}.`;
+  if (link?.kind === "ALREADY") return `${saved} ${link.title} was ticked already today.`;
+  if (link?.kind === "NOT_COUNTED") return `${saved} Not counted as the habit: ${link.error.replace(/\.$/, "")}.`;
+  return saved;
+}
+
+/** Today as Exercise reads it: the day number, whether today has a deed, and whether the body's thing of the day is done. */
+export interface DayMark {
+  day: DayKey;
+  total: number;
+  done: boolean;
+  body: boolean;
+}
+
+/** From here a session is a day done (momentum-server's movedDays) and 'Move 10 min' is met. */
+export const DAY_MINUTES = 10;
+
+/**
+ * What a saved session did for today, read from the day before the save and the day after it, so it never promises what
+ * the server did not count: 'Body is done today.', else 'That makes today Day 12.' when it was the day's first deed, else
+ * null. Under ten minutes, and on another day, nothing is said.
+ */
+export function dayWordsAfter(s: { day: DayKey; durationMin: number }, before: DayMark | null, after: DayMark | null): string | null {
+  if (!before || !after || before.day !== after.day || s.day !== after.day || s.durationMin < DAY_MINUTES) return null;
+  if (after.body && !before.body) return "Body is done today.";
+  return after.done && !before.done ? `That makes today Day ${after.total}.` : null;
 }
 
 /**
@@ -1804,12 +1859,6 @@ export function sessionLoggedLineOf(
  */
 export function savedFirstLineOf(s: Parameters<typeof sessionRecordLineOf>[0]): string {
   return `Your first try was saved. ${sessionRecordLineOf(s)} To change it, delete it below, then log it again.`;
-}
-
-/** '1 run', '2 games', '3 HIIT sessions': a count of a kind's sessions, in the kind's own noun. */
-export function sessionNounOf(kind: ExerciseKind, n: number): string {
-  const noun = KIND_SPECS[kind].noun;
-  return `${n} ${n === 1 ? noun : `${noun}s`}`;
 }
 
 /**

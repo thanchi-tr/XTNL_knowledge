@@ -153,12 +153,13 @@ console.log("— the cards —");
   const view = { today: TODAY, sessions, week: exerciseWeekOf(sessions, TODAY), ready: true };
   const html = renderToStaticMarkup(createElement(ExerciseCard, { view, actions }));
   check(
-    "ExerciseCard: the angle, distance, duration and day fields, the quick angles, this week's totals and the walk with its speed, pace and climb",
-    ["Angle (°)", "Distance (km)", "Duration (min)", "Day", "Flat", "12°", "Log walk", "3 km", "45 min", "4 km/h", "15:00 /km", "climb 261 m", "Today"].every((w) => html.includes(w)) && !html.includes(EXERCISE_NOT_READY_LINE),
+    // Minutes first and the slope under More: a quick log is minutes, distance, day, Log.
+    "ExerciseCard: minutes and distance first, the day and Log, the slope under More, this week in a line, and the walk with its speed, pace and climb",
+    ["Minutes", "Distance (km), needed", "Yesterday", "Log walk", "More", "Slope (°)", "Flat", "12°", "3 km", "1 workout, 45 min", "4 km/h", "15:00 /km", "climb 261 m", "Today"].every((w) => html.includes(w)) && !html.includes(EXERCISE_NOT_READY_LINE),
     html.slice(0, 400)
   );
   const notReady = renderToStaticMarkup(createElement(ExerciseCard, { view: { ...view, sessions: [], ready: false }, actions }));
-  check("before the migration the card says saving needs the database update, and shows the empty history", notReady.includes(EXERCISE_NOT_READY_LINE.replace(/'/g, "&#x27;")) && notReady.includes("No walks yet"));
+  check("before the migration the card says saving needs the database update, and shows the empty history", notReady.includes(EXERCISE_NOT_READY_LINE.replace(/'/g, "&#x27;")) && notReady.includes("No exercise yet. Ten minutes counts."));
 
   const month = {
     month: "2026-10",
@@ -231,16 +232,16 @@ console.log("— momentum: what a walk pays (§A.6) —");
     `${a.raw} + ${b.raw}`
   );
   check(
-    "> 9 km/h pays nothing (12 km in 60 min is refused: 'Recorded · faster than a walk'); a walk under 5 minutes pays nothing either",
+    "> 9 km/h pays nothing (12 km in 60 min is refused: 'Faster than a walk, so no XP.'); a walk under 5 minutes pays nothing either",
     price(walk(12, 60)) === null &&
       walkRefusal(walk(12, 60)) === "TOO_FAST" &&
-      walkPayLine({ kind: "REFUSED", reason: "TOO_FAST" }) === "Recorded · faster than a walk" &&
+      walkPayLine({ kind: "REFUSED", reason: "TOO_FAST" }) === "Faster than a walk, so no XP." &&
       price(walk(0.3, 4)) === null &&
       walkRefusal(walk(0.3, 4)) === "TOO_SHORT"
   );
   check(
-    "> 1 day back pays nothing: today and yesterday pay; the day before is a record ('Logged · walks pay only today or yesterday')",
-    walkPaysOn(TODAY, TODAY) && walkPaysOn(addDays(TODAY, -1), TODAY) && !walkPaysOn(addDays(TODAY, -2), TODAY) && walkPayLine({ kind: "OLD" }) === "Logged · walks pay only today or yesterday"
+    "> 1 day back pays nothing: today and yesterday pay; the day before adds none ('XP comes only for today or yesterday.')",
+    walkPaysOn(TODAY, TODAY) && walkPaysOn(addDays(TODAY, -1), TODAY) && !walkPaysOn(addDays(TODAY, -2), TODAY) && walkPayLine({ kind: "OLD" }) === "XP comes only for today or yesterday."
   );
   const kneed = price(walk(3.75, 45), { rawBefore: 95 })!;
   check("through the daily knee: on a day already at 95 raw the walk's 16.6 pays kneePay(95, 16.6)", kneed.raw === 16.6 && Math.abs(kneed.xp - kneePay(95, 16.6)) < 0.001 && kneed.xp < 16.6, String(kneed.xp));
@@ -309,21 +310,22 @@ console.log("— momentum: what a walk pays (§A.6) —");
     topUp: { templateId: "t-walk", title: "Walk", tickedRaw: 11.4, tickedAt: "07:12", tickedEffort: 30 },
   });
   check(
-    "link top-up: raw = max(0, 16.6 − the tick's 11.4) = 5.2 ('tops up Walk (ticked 07:12, 11.4)'); a tick worth more pays 0; BODY's week counts the walk's minutes once (45 − the tick's 30)",
+    "link top-up: raw = max(0, 16.6 − the tick's 11.4) = 5.2 ('Walk was ticked at 07:12, so this adds the rest.'); a tick worth more pays 0; BODY's week counts the walk's minutes once (45 − the tick's 30)",
     top.raw === 5.2 &&
       top.xp === 5.2 &&
       price(walk(3.75, 45), { tickedRaw: 20 })?.raw === 0 &&
       walkCountedEffortOf(topReceipt) === 15 &&
       walkPayLine({ kind: "PAID", xp: 5.2, raw: 5.2, intensity: "MODERATE", effortMinutes: 45, crit: false, prs: 0, topUp: { title: "Walk", tickedAt: "07:12", tickedRaw: 11.4 }, linkError: null }) ===
-        "Paid +5.2 XP · moderate · 45 effort min · tops up Walk (ticked 07:12, 11.4)"
+        "+5.2 XP. Walk was ticked at 07:12, so this adds the rest."
   );
   eq(
-    "the pay line (§E.4): 'Paid +16.6 XP · moderate · 45 effort min', a crit named",
+    // Said in plain words after a save, and the effort minutes stay on the receipt.
+    "the pay line: '+16.6 XP.', a crit named",
     [
       walkPayLine({ kind: "PAID", xp: 16.6, raw: 16.6, intensity: "MODERATE", effortMinutes: 45, crit: false, prs: 0, topUp: null, linkError: null }),
       walkPayLine({ kind: "PAID", xp: 33.2, raw: 33.2, intensity: "MODERATE", effortMinutes: 45, crit: true, prs: 1, topUp: null, linkError: null }),
     ],
-    ["Paid +16.6 XP · moderate · 45 effort min", "Paid +33.2 XP · moderate · 45 effort min · Body spark ×2"]
+    ["+16.6 XP.", "+33.2 XP, doubled by a Body spark."]
   );
 
   // A same-day delete takes the pay back (reversalSourceOf); a later one keeps it.

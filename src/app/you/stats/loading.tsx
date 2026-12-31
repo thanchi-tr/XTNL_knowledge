@@ -1,25 +1,24 @@
-import { SkeletonCard } from "@/components/ui/Tabs";
+import { Skeleton, SkeletonCard } from "@/components/ui/Tabs";
+import { LevelBarFrame } from "@/components/reward/LevelBar";
 
-/** Stats geometry: the tile row, then two columns of cards; no shimmer. */
+/** Stats' geometry: the days, the level and the cards, then a list beside them; no shimmer. */
 export default function Loading() {
   return (
-    <div aria-busy="true">
+    <div className="sts" aria-busy="true">
       <span className="sr-only">Loading your stats</span>
-      <div className="tiles" style={{ marginBottom: 16 }}>
-        {Array.from({ length: 5 }, (_, i) => (
-          <SkeletonCard key={i} lines={1} height={84} />
-        ))}
+      <div className="sts-col">
+        <div>
+          <Skeleton w="30%" h={28} />
+          <Skeleton w="70%" h={34} className="sts-skel" />
+        </div>
+        <LevelBarFrame />
+        <div>
+          <Skeleton w="60%" h={24} />
+          <Skeleton w="100%" h={12} className="sts-skel" />
+        </div>
       </div>
-      <div className="you-grid">
-        <div className="you-stack">
-          <SkeletonCard lines={5} height={260} />
-          <SkeletonCard lines={4} height={200} />
-        </div>
-        <div className="you-stack">
-          <SkeletonCard lines={2} height={110} />
-          <SkeletonCard lines={2} height={90} />
-          <SkeletonCard lines={4} height={200} />
-        </div>
+      <div className="sts-col">
+        <SkeletonCard lines={4} height={200} />
       </div>
     </div>
   );

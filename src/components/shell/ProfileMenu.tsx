@@ -2,14 +2,14 @@
 
 /**
  * The profile menu: the character's game layer and Settings, out of the
- * three tabs (nav.ts PROFILE). Rendered once by AppShell.
+ * tabs (nav.ts profileSubs). Rendered once by AppShell.
  *
  *   useProfileButton()     the props every profile button carries (the top bar's crest
  *                          < 600, the rail's crest 600–1279, the sidebar's character card
  *                          ≥ 1280): aria-haspopup dialog, aria-expanded, aria-controls while
  *                          open, aria-current="true" on a profile page, and the click.
  *   <ProfileMenu/>         the kit Sheet titled "You" (the level caption under it when known):
- *                          Character, Skills, Emblems, Loadout, Mall, Moments, Stats, Settings, each a
+ *                          Character, Emblems, (Mall once credits are live,) Moments, Stats, Settings, each a
  *                          48 px row with its icon; the current page is aria-current.
  *   openProfileMenu() / closeProfileMenu()
  *
@@ -23,7 +23,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { PROFILE, activeSub, isProfilePath } from "./nav";
+import { PROFILE, activeSub, isProfilePath, profileSubs } from "./nav";
 import { useShell } from "./shell-store";
 import { levelCaption } from "./shell-types";
 
@@ -87,7 +87,8 @@ export function ProfileMenu() {
   const pathname = usePathname();
   const open = useProfileMenuOpen();
   const character = useShell((s) => s.data?.character ?? null);
-  const current = isProfilePath(pathname) ? activeSub(pathname) : null;
+  const mall = useShell((s) => s.data?.mall ?? false);
+  const current = isProfilePath(pathname) ? activeSub(pathname, mall) : null;
   const caption = character ? levelCaption(character) : null;
 
   // Back, forward or any other route change closes it.
@@ -99,7 +100,7 @@ export function ProfileMenu() {
     <Sheet open={open} onClose={closeProfileMenu} title={PROFILE.label} description={caption ?? undefined} id={PROFILE_MENU_ID}>
       <nav aria-label={PROFILE.label}>
         <ul className="pm-list">
-          {PROFILE.subs.map((p) => (
+          {profileSubs(mall).map((p) => (
             <li key={p.href}>
               <Link className="pm-row" href={p.href} aria-current={current === p.href ? "page" : undefined} onNavigate={closeProfileMenu}>
                 <Icon name={p.icon ?? PROFILE.icon} />

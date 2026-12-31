@@ -9,7 +9,54 @@
    scrolls inside .hh-scroll (a size container, so it can never widen the page), opened at the current month.
    ===================================================================== */
 @layer components {
-  .hh-page { max-width: 880px; }
+  /* 976 inside the wide page's 48 px margins. */
+  .hh-page { max-width: 1072px; }
+
+  /* ---------- the last five weeks (HabitWeeks.tsx): 28 px squares, 4 px gaps, 220 px across ---------- */
+  .hh-day-line { margin: 0; padding-top: 12px; font: 500 17px/24px var(--font-ui); color: var(--ink-0); }
+  .hh-weeks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 24px; margin-top: 20px; align-items: start; }
+  @container main (min-width: 760px) { .hh-weeks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .hh-week-card { --hh-c: var(--hab-1); min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .hh-week-card[data-hue="2"] { --hh-c: var(--hab-2); }
+  .hh-week-card[data-hue="3"] { --hh-c: var(--hab-3); }
+  .hh-week-card[data-hue="4"] { --hh-c: var(--hab-4); }
+  .hh-week-card[data-hue="5"] { --hh-c: var(--hab-5); }
+  .hh-week-card[data-hue="6"] { --hh-c: var(--hab-6); }
+  .hh-week-card[data-hue="7"] { --hh-c: var(--hab-7); }
+  .hh-week-card[data-hue="8"] { --hh-c: var(--hab-8); }
+  .hh-week-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+  .hh-week-name { margin: 0; font: 500 17px/24px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+  .hh-week-rule { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .hh-week-letters { display: grid; grid-template-columns: repeat(7, 28px); gap: 4px; margin-top: 4px; }
+  .hh-week-letters span { text-align: center; font: 400 12px/16px var(--font-ui); color: var(--ink-2); }
+  .hh-week-grid { display: flex; flex-direction: column; gap: 4px; }
+  .hh-week-row { display: flex; gap: 4px; }
+  .hh-week-sq { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--line-1); cursor: pointer; }
+  .hh-week-sq[data-pad] { visibility: hidden; cursor: default; }
+  .hh-week-sq[data-s="d"] { background: var(--hh-c); }
+  .hh-week-sq[data-s="m"] { background: color-mix(in srgb, var(--hh-c) 55%, var(--card)); }
+  .hh-week-sq[data-s="h"] { background: transparent; box-shadow: inset 0 0 0 1px var(--hh-c); }
+  .hh-week-sq[data-s="x"] { background: color-mix(in srgb, var(--ink-2) 38%, transparent); }
+  .hh-week-sq[data-s="o"] { background: color-mix(in srgb, var(--hh-c) 20%, transparent); }
+  .hh-week-sq[data-s="n"] { background: var(--line-2); }
+  .hh-week-sq[data-today] { box-shadow: 0 0 0 1.5px var(--ink-0); }
+  .hh-week-sq[aria-selected="true"], .hh-week-sq:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .hh-week-day { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+  .hh-week-day p { margin: 0; color: var(--ink-1); }
+  .hh-week-line { margin: 0; font: 400 15px/22px var(--font-ui); color: var(--ink-1); }
+  .hh-week-more { margin: 0; display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .hh-add { min-height: 52px; }
+
+  /* ---------- the whole year, folded ---------- */
+  .hh-whole { margin-top: 32px; }
+  .hh-whole > summary {
+    min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
+    font: 600 14px/20px var(--font-ui); color: var(--ink-1);
+  }
+  .hh-whole > summary::-webkit-details-marker { display: none; }
+  .hh-whole > summary::before { content: "+"; flex: none; width: 16px; text-align: center; color: var(--ink-2); }
+  .hh-whole[open] > summary::before { content: "−"; }
+  .hh-whole > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 
   /* ---------- the year switcher, the summary and the legend ---------- */
   .hh-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding-top: 8px; }
@@ -150,6 +197,7 @@
   }
   .hh-ended > summary::-webkit-details-marker { display: none; }
   .hh-ended > summary::before { content: "›"; display: inline-block; font-size: 16px; transition: transform var(--t-quick) var(--ease-out); }
+  @media (prefers-reduced-motion: reduce) { .hh-ended > summary::before { transition: none; } }
   .hh-ended[open] > summary::before { transform: rotate(90deg); }
   .hh-ended > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
   .hh-ended .hh-list { margin-top: 4px; }

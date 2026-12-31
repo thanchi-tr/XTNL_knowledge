@@ -42,7 +42,8 @@ export function dayLabel(day: DayKey, today: DayKey): string {
   if (ago === 1) return "Yesterday";
   if (ago > 1 && ago < 7) {
     const [y, m, d] = day.split("-").map(Number);
-    return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${shortDay(day, today)}`;
+    // Within the week the year says nothing, across New Year too.
+    return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${shortDay(day)}`;
   }
   return shortDay(day, today);
 }
@@ -69,12 +70,12 @@ export function rateSentence(rate: WeightRate, unit: WeightUnit): string | null 
   return `${v < 0 ? MINUS : "+"}${Math.abs(v).toFixed(2)} ${unit} a week`;
 }
 
-/** 'Calibrating — 3 of 5 weigh-ins in the last 4 weeks' (the rate's window, RATE_WINDOW_DAYS). */
+/** 'A pace needs 5 weigh-ins in the last 4 weeks. You have 3.' (the rate's window, RATE_WINDOW_DAYS). */
 export function calibratingSentence(rate: WeightRate): string | null {
   if (rate.kind !== "calibrating") return null;
   const weeks = RATE_WINDOW_DAYS / 7;
   const span = Number.isInteger(weeks) ? `the last ${weeks} weeks` : `the last ${RATE_WINDOW_DAYS} days`;
-  return `Calibrating — ${rate.readings} of ${rate.need} weigh-ins in ${span}`;
+  return `A pace needs ${rate.need} weigh-ins in ${span}. You have ${rate.readings}.`;
 }
 
 /** A projection past MAX_PROJECTION_WEEKS (104 weeks): the trend moves toward the target, too slowly for an honest date. */
@@ -83,7 +84,7 @@ export const FAR_COPY = "More than two years away at this pace";
 /**
  * The projection, said plainly; null without a target.
  *   date        'At this pace: about 12 Dec (on track for 31 Dec)' / '(later than 31 Dec)'
- *   calibrating 'Calibrating — 3 of 5 weigh-ins in the last 4 weeks'
+ *   calibrating 'A pace needs 5 weigh-ins in the last 4 weeks. You have 3.'
  *   flat        'The trend is flat'
  *   far         'More than two years away at this pace'
  *   away        'The trend is moving away from the target'
@@ -99,7 +100,7 @@ export function projectionSentence(projection: WeightProjection, rate: WeightRat
     case "no-target":
       return null;
     case "calibrating":
-      return calibratingSentence(rate) ?? "Calibrating";
+      return calibratingSentence(rate) ?? "Too few weigh-ins for a pace yet";
     case "flat":
       return "The trend is flat";
     case "far":
@@ -112,15 +113,15 @@ export function projectionSentence(projection: WeightProjection, rate: WeightRat
 }
 
 /**
- * The header's line about the latest weigh-in: 'Today 72.6 · trend 72.4'.
+ * The header's line about the latest weigh-in: 'Today 72.6 kg · trend 72.4', and no trend for a first weigh-in.
  * Stale (no weigh-in for STALE_AFTER_DAYS) it leads instead, and names no
  * trend: 'Last weigh-in 2 Aug · 80.0 kg' (the trend since is only carried).
  */
 export function latestLine(view: WeightView, today: DayKey): string | null {
   if (!view.latest) return null;
   if (view.stale) return `Last weigh-in ${shortDay(view.latest.day, today)} · ${figure(view.latest.kg, view.unit)} ${view.unit}`;
-  const head = `${dayLabel(view.latest.day, today)} ${figure(view.latest.kg, view.unit)}`;
-  return view.trendKg == null ? head : `${head} · trend ${figure(view.trendKg, view.unit)}`;
+  const head = `${dayLabel(view.latest.day, today)} ${figure(view.latest.kg, view.unit)} ${view.unit}`;
+  return view.trendKg == null || recentReadings(view.series, 2).length < 2 ? head : `${head} · trend ${figure(view.trendKg, view.unit)}`;
 }
 
 /** 0..100 for the progress bar, or null. */
@@ -222,8 +223,8 @@ export function parseFigure(text: string, unit: WeightUnit): { ok: true; kg: num
 
 /** The log button: 'Log weight', or 'Update today' / 'Update yesterday' when that day has one. */
 export function logLabel(loggedToday: boolean, yesterday: boolean, loggedYesterday: boolean): string {
-  if (yesterday) return loggedYesterday ? "Update yesterday" : "Log for yesterday";
-  return loggedToday ? "Update today" : "Log weight";
+  if (yesterday) return loggedYesterday ? "Update yesterday" : "Save for yesterday";
+  return loggedToday ? "Update today" : "Save";
 }
 
 // ─── chart geometry ─────────────────────────────────────────────────────────

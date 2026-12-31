@@ -7,7 +7,7 @@
  *   saysOf(code)               what one does, in a sentence
  *   planPick(code, level, rows) what a pick writes, or why it can't: decided from the rows read under the lock
  *
- * Only three kinds, because each is a whole number that works on its own (skill-gates keepWhole), on cards rated by hand
+ * Only three kinds, because each is a whole number that works in full on its own (skill-gates keepWhole), on cards rated by hand
  * too; a percentage alone would be cut to 15%, and a longer run (CRESCENDO) counts only answers the app checks. Two of a kind never add up (the strongest counts), so a kind owned is raised, never doubled.
  */
 import type { Attribute } from "@prisma/client";
@@ -92,6 +92,8 @@ export function saysOf(code: string): string {
   const e = skill?.effect;
   switch (e?.kind) {
     case "DEGRADATION_WARD":
+      // The last one of the line (modifier-display's "Sealed"): no week can use it up.
+      if (e.weeklyCharges >= 99) return "A card never drops a level.";
       return `${capital(times(e.weeklyCharges))} a week, a card about to drop a level keeps it.`;
     case "GRACE_EXTENSION":
       return `Every card waits ${word(e.extraDays)} more ${e.extraDays === 1 ? "day" : "days"} before it fades.`;

@@ -66,7 +66,7 @@ export function CheckInStrip({
           return;
         }
         setLogged((l) => (l && l.id === check.id ? null : l));
-        setSaid(res.value.deleted === 0 ? "Already deleted." : "Check-in taken back.");
+        setSaid(res.value.deleted === 0 ? "Already deleted." : "Check-up taken back.");
         // A sheet opened since is a new check-in: it stays, with the focus where it is.
         if (opening.current !== tappedAt) return;
         setOpen(false);

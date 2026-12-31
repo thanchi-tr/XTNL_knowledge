@@ -103,9 +103,11 @@ import {
   cardTitle,
   celebrationRoute,
   comboView,
-  dayKeptOf,
+  dayAfterOf,
   formulaOf,
-  keptStreakOf,
+  daysWithToday,
+  levelAfter,
+  sessionPayOf,
   levelRowsOf,
   questNow,
   receiptOf,
@@ -131,6 +133,7 @@ import {
   voidMark,
   withoutCards,
   type CardResult,
+  type LevelBefore,
   type Mark,
   type RunCard,
 } from "../src/components/workspace/review-model";
@@ -141,6 +144,8 @@ import { returnsOf, type ReturnIdea } from "../src/app/review/next-return";
 import { degradeDataOf, passPlanOf, strikeDataOf } from "../src/lib/srs";
 import { forgetDedupeKey } from "../src/lib/forgetting";
 import { addDays, dayKeyOf, todayKey } from "../src/lib/life-day";
+import { CARD_DAY_MAX, levelOf } from "../src/lib/level";
+import type { DaysView } from "../src/lib/reward-types";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { elementOf, mountHooks } from "./_hooks";
@@ -635,6 +640,8 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const withFramer = route.filter((f) => /\.(ts|tsx)$/.test(f) && /from "framer-motion"/.test(read(f)));
   check("route: framer-motion is not imported by the review route", withFramer.length === 0, withFramer.join(", "));
   const page = code(read("src/app/review/page.tsx"));
+  check("route: the day number and the level are Now's own, read once in the page's wave, a failed read leaving them out; days in a row are not read", /loadMomentum\(userId, today, \{ now \}\)\.catch\(\(\) => null\),\s*loadLevel\(userId, now\)\.catch\(\(\) => null\),/.test(page) && !/getDailyStreak|dayStreak/.test(page));
+  check("route: the aim line speaks only to someone with a roadmap now or before", /const hadRoadmap = aimStep !== null && \(aimStep\.open !== null \|\| aimStep\.lastClosedDay !== null/.test(page) && /const aimLine = !hadRoadmap \? null : todayAimLineOf\(\{/.test(page));
   const cardMap = page.slice(page.indexOf(".map((idea) => ({"), page.indexOf("overdue: daysUntilDue"));
   check("route: the page never hands an answer to the client (question side only)", cardMap.length > 0 && !/\banswer\b/.test(cardMap) && !/corePremise/.test(page));
   const css = read("src/components/workspace/review.css");
@@ -688,16 +695,31 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   );
   const fx = reviewFixtures();
   const withT1 = (i: number, evs: CelebrationEvent[]): CardResult => ({ ...fx.results[i], result: { ...fx.results[i].result, streakSecured: i === 0, celebrations: evs } });
+  // The day's number is the one Now and Today print (MomentumView.days), never the detector's days in a row.
+  const week = (over: Partial<DaysView> = {}): DaysView => ({ total: 11, todayDone: false, dots: (["done", "missed", "done", "open", "ahead", "ahead", "ahead"] as const).map((state, i) => ({ day: addDays("2026-09-28", i), state })), count: 2, need: { bronze: 3, silver: 5, gold: 6 }, medal: null, missedBefore: [], canSetAside: [], awayToday: false, ...over });
+  const day12 = dayAfterOf([withT1(0, [t1])], week());
   check(
-    "t1: the streak printed is the detector's own figure when its T1 came back, else the hub's",
-    keptStreakOf({ celebrations: [t1] }, 99) === 24 && keptStreakOf({ celebrations: [] }, 7) === 7 && keptStreakOf(null, null) === null
+    "day: the first deed of the day makes Day 11 Day 12, today's dot done and the medal it reaches, whatever the detector counted",
+    day12?.total === 12 && day12.todayDone && day12.count === 3 && day12.medal === "bronze" && day12.dots[3].state === "done" && eq(daysWithToday(week({ todayDone: true })), week({ todayDone: true }))
   );
+  const later = { ...fx.results[1], result: { ...fx.results[1].result, streakSecured: false, celebrations: [] } };
   check(
-    "t1: the recap's Day kept row shows once the session kept the day, with the detector's figure",
-    eq(dayKeptOf([withT1(0, []), withT1(1, [t1])], 5), { streak: 24 }) &&
-      eq(dayKeptOf([withT1(0, [])], 5), { streak: 5 }) &&
-      dayKeptOf([{ ...fx.results[1], result: { ...fx.results[1].result, streakSecured: false, celebrations: [] } }], 5) === null
+    "day: no day on the recap when the day already had a deed (a run can be one), when this session was not the first, or when it couldn't be read",
+    dayAfterOf([withT1(0, [])], week({ todayDone: true })) === null && dayAfterOf([later], week()) === null && dayAfterOf([withT1(0, [])], null) === null
   );
+  // What a session pays: half of each first right answer, as far as the day still takes cards.
+  const won = fx.results.filter((r) => r.result.correct && r.result.outcome.outcome === "advanced");
+  const half = won.reduce((n, r) => n + (r.result.outcome.outcome === "advanced" ? r.result.outcome.pointsAwarded : 0) / 2, 0);
+  const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a - b) < 1e-9;
+  const pay = (cardsToday: number, results: readonly CardResult[] = fx.results) => sessionPayOf(results, { view: levelOf(210, 20 + cardsToday), track: 20 });
+  check("pay: half of the points of right answers, nothing for a miss", half > 0 && near(pay(0)?.xp, half) && pay(0)?.full === false && pay(0, [later].filter((r) => !r.result.correct))?.xp === 0, String(half));
+  check("pay: near the day's 60 it gives only the room left, at 60 nothing, and says so both times", near(pay(CARD_DAY_MAX - half / 2)?.xp, half / 2) && pay(CARD_DAY_MAX - half / 2)?.full === true && pay(CARD_DAY_MAX)?.xp === 0 && pay(CARD_DAY_MAX)?.full === true && sessionPayOf(fx.results, null) === null);
+  // As the server counts it: half of every REVIEW row, one got right after a miss in the same session included.
+  const relearned = { ...fx.results.find((r) => r.result.correct && r.result.outcome.outcome === "advanced")! };
+  relearned.card = { ...relearned.card, retry: true };
+  check("pay: a missed card got right at the end of the session, or in a session of retries alone, counts what it was paid", near(pay(0, [relearned])?.xp, (relearned.result.outcome.outcome === "advanced" ? relearned.result.outcome.pointsAwarded : 0) / 2) && (pay(0, [relearned])?.xp ?? 0) > 0);
+  const afterOne = levelAfter({ view: levelOf(210, 20), track: 20 }, fx.results);
+  check("pay: the next session on the same page starts where this one ended, with less room", near(afterOne?.view.xp, 210 + half) && near(afterOne?.view.today, 20 + half) && afterOne?.track === 20);
 
   // The dock guard: a key aimed at a toast or a Seal in the shared dock never skips a result.
   const runner = code(read("src/components/workspace/ReviewRunner.tsx"));
@@ -841,7 +863,7 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const redo = [m(false, 0), { ...m(true, 1), retry: true }];
   check("quest: a card counts once, however often it is asked; a retry of an earlier miss adds none", newCardsOf(redo) === 1 && newCardsOf(redo.slice(1)) === 0 && questShown({ done: 3, target: 15 }, [], redo).done === 4);
   const redone = sessionTallyOf([], redo.slice(1));
-  check("recap: a session of retries reads as relearned, never as first tries", redone.cards === 0 && headlineOf(redone) === "1 of 1 relearned" && headlineOf(t) === "1 of 2 recalled" && eq(sessionFirstTry(redo), { right: 0, cards: 1 }));
+  check("recap: a session of retries reads as relearned, never as first tries", redone.cards === 0 && headlineOf(redone) === "1 of 1 relearned" && headlineOf(t) === "2 cards. 1 right." && eq(sessionFirstTry(redo), { right: 0, cards: 1 }));
   check("outbox: a rating goes out with the time it was given", /at: g\.at/.test(hook));
 
   // Multiple choice: the same options, in the day's own order.
@@ -1030,6 +1052,7 @@ async function workspaceChecks(): Promise<void> {
       return { ok: true, value: { ...result, correct: g.self === "got", quest: { done: doneToday, target: 15 } } };
     },
   };
+  let daysNow: DaysView | null = null;
   const elsewhere = (ids: string[]) => {
     due = due.filter((c) => !ids.includes(c.id));
     doneToday += ids.length;
@@ -1046,10 +1069,11 @@ async function workspaceChecks(): Promise<void> {
       retries: [], totalDue: due.length, bosses: [], upcoming: null, scheduledCount: 9,
       quest: { done: doneToday, target: 15 },
       recall: { today: { right: rightToday, cards: doneToday }, month: { right: rightToday, cards: doneToday } },
-      loadedAt: clock, today, dayKept: false, dayStreak: 0, loadoutStrip: null, effects: { lines: [], boons: [], penalties: [] }, recent: [],
+      loadedAt: clock, today, days: daysNow, level: null, loadoutStrip: null, effects: { lines: [], boons: [], penalties: [] }, recent: [],
     };
   };
   type Page = ReturnType<typeof pageNow>;
+  const daysOf = (todayDone: boolean): DaysView => ({ total: 11, todayDone, dots: Array.from({ length: 7 }, (_, i) => ({ day: addDays("2026-09-28", i), state: i < 3 || (todayDone && i === 3) ? ("done" as const) : i === 3 ? ("open" as const) : ("ahead" as const) })), count: todayDone ? 4 : 3, need: { bronze: 3, silver: 5, gold: 6 }, medal: null, missedBefore: [], canSetAside: [], awayToday: false });
 
   // The browser and the router.
   const g = globalThis as unknown as Record<string, unknown>;
@@ -1097,7 +1121,7 @@ async function workspaceChecks(): Promise<void> {
     const hub = () => el("SessionSummary") as unknown as { dueCount: number; quest: { done: number }; recall: { today: unknown } | null; selected: string; onStart: () => void; onSelect: (f: string) => void } | undefined;
     const run = () => el("ReviewRunner") as unknown as { queue: RunCard[]; index: number; marks: Mark[]; note: string | null; phase: { kind: string }; recall: { scope: unknown; failed: boolean; onShow: () => void; onRate: (s: string) => void; onReload: () => void } } | undefined;
     const recap = () => el("SessionComplete") as unknown as { marks: Mark[]; results: CardResult[]; waiting: number; recall: Parameters<typeof recallTodayLine>[0]; questAfter: { done: number }; onNext: () => void; retryCount: number } | undefined;
-    const invites = () => JSON.stringify(shown?.tree(), (k, v) => (k.startsWith("_") ? undefined : v)).includes("One answer starts a day streak.");
+    const invites = () => JSON.stringify(shown?.tree(), (k, v) => (k.startsWith("_") ? undefined : v)).includes("day streak");
     const rate = async (self: "got" | "not-yet") => {
       run()!.recall.onShow();
       run()!.recall.onRate(self);
@@ -1147,7 +1171,7 @@ async function workspaceChecks(): Promise<void> {
     await tick(30);
     const once = reads - wasRead;
     await tick(30);
-    check("back: the hub says one answer starts the streak before the first answer, and not after it", invitesFirst && !invitesAfter, JSON.stringify([invitesFirst, invitesAfter]));
+    check("back: the hub says nothing of a run of days, before the first answer or after it", !invitesFirst && !invitesAfter, JSON.stringify([invitesFirst, invitesAfter]));
     check("back: a page from before the answers is read again, once", asIs === 2 && once === 1 && reads - wasRead === 1 && before > 0 && hub()!.quest.done === 2 && hub()!.dueCount === 18, JSON.stringify({ asIs, once, after: reads - wasRead, hub: hub()!.quest }));
     leave();
     const fresh = reads;
@@ -1155,6 +1179,38 @@ async function workspaceChecks(): Promise<void> {
     await tick(30);
     check("back: a page read after them is not read twice", reads - fresh === 1);
     leave();
+
+    // The day's first deed: a run this morning was it, though no answer knows of the run.
+    const firstDeed = (days: DaysView | null) => {
+      day(stock("deed", 3));
+      daysNow = days;
+      open(pageNow());
+      hub()!.onStart();
+      const n = (el("ReviewRunner") as unknown as { dayIfFirst: number | null }).dayIfFirst;
+      leave();
+      daysNow = null;
+      return n;
+    };
+    const told = [firstDeed(daysOf(false)), firstDeed(daysOf(true)), firstDeed(null)];
+    check("day: the runner is told the day's number, 0 when the day already had a deed, null when the days weren't read", eq(told, [12, 0, null]), JSON.stringify(told));
+    const { ReviewRunner } = await import("../src/components/workspace/ReviewRunner");
+    const { getLog } = await import("../src/lib/celebrate");
+    const heard: string[] = [];
+    const plainElement = doc.createElement;
+    g.HTMLElement ??= class {};
+    doc.createElement = () => Object.defineProperty({ ...bare(), isConnected: true }, "textContent", { set: (t: string) => void (t && heard.push(t)), get: () => "", configurable: true });
+    const fixtureRun = reviewFixtures();
+    const firstRight = { ...fixtureRun.results[0], result: { ...fixtureRun.results[0].result, streakSecured: true } };
+    const playedWith = async (dayIfFirst: number | null, on: string) => {
+      const was = getLog().length;
+      const m = mountHooks(ReviewRunner as (p: Parameters<typeof ReviewRunner>[0]) => unknown, { queue: [firstRight.card], spares: [], waiting: [], index: 0, marks: [], results: [firstRight], phase: { kind: "ask" }, today: on, boss: null, recall: null, autoAdvance: false, dayIfFirst, onAnswer: () => undefined, onNext: () => undefined, onRetry: () => undefined, onRequestExit: () => undefined }, contextOf);
+      m.unmount();
+      await tick(40);
+      return [getLog().slice(was).filter((l) => l.kind === "day-kept").map((l) => l.text), heard.splice(0).filter((t) => /Day|Today|first/.test(t))];
+    };
+    const played = [await playedWith(12, "2026-03-01"), await playedWith(0, "2026-03-02"), await playedWith(null, "2026-03-03")];
+    doc.createElement = plainElement;
+    check("day: with a deed before it a review plays nothing and claims nothing; with the days unread it says only that today counts", eq(played, [[["Day 12"], ["Day 12. This review was the first thing you did today."]], [[], []], [["Today counts"], ["Today counts."]]]), JSON.stringify(played));
 
     // One Field's session.
     day([...stock("bio", 4, "Bio"), ...stock("law", 9, "Law")]);
@@ -1232,7 +1288,7 @@ async function workspaceChecks(): Promise<void> {
     await finishRun();
     const end = recap()!;
     const tally = sessionTallyOf(end.results, end.marks);
-    check("other device: the recap claims only what was saved", tally.cards === 2 && headlineOf(tally) === "2 of 2 recalled" && end.marks.filter((m) => m.void === "not-due").length === 3 && end.retryCount === 0 && unshownOf(end.marks, end.results, end.waiting) === 0, JSON.stringify(end.marks));
+    check("other device: the recap claims only what was saved", tally.cards === 2 && headlineOf(tally) === "2 cards. 2 right." && end.marks.filter((m) => m.void === "not-due").length === 3 && end.retryCount === 0 && unshownOf(end.marks, end.results, end.waiting) === 0, JSON.stringify(end.marks));
     leave();
 
     // A reply that was lost.
@@ -1245,7 +1301,7 @@ async function workspaceChecks(): Promise<void> {
     await rate("got");
     doc.dispatchEvent(new Event("visibilitychange"));
     await finishRun();
-    check("lost reply: the answer sent twice is saved once, counted as recalled, and said to be missing from the points", recap() !== undefined && headlineOf(sessionTallyOf(recap()!.results, recap()!.marks)) === "1 of 1 recalled" && unshownOf(recap()!.marks, recap()!.results, recap()!.waiting) === 1 && doneToday === 1, JSON.stringify(recap()?.marks));
+    check("lost reply: the answer sent twice is saved once, counted as recalled, and said to be missing from the points", recap() !== undefined && headlineOf(sessionTallyOf(recap()!.results, recap()!.marks)) === "1 card. 1 right." && unshownOf(recap()!.marks, recap()!.results, recap()!.waiting) === 1 && doneToday === 1, JSON.stringify(recap()?.marks));
     leave();
 
     // A card deleted elsewhere.
@@ -1284,8 +1340,8 @@ async function runChecks(): Promise<void> {
   // The pure rules. After the runs: the days here are the real one and the next.
   const D = todayKey();
   const next = addDays(D, 1);
-  const page = { page: 100, quest: { done: 0, target: 15 }, recall: null };
-  const kept = { page: 100, quest: { done: 15, target: 15 }, recall: null };
+  const page = { page: 100, quest: { done: 0, target: 15 }, recall: null, level: null, days: null };
+  const kept = { page: 100, quest: { done: 15, target: 15 }, recall: null, level: null, days: null };
   check("figures: a page shown again by Back takes what this tab left; a newer page brings its own", freshest(kept, page) === kept && freshest(kept, { ...page, page: 101 }).quest.done === 0 && freshest(null, page) === page);
   const fx = reviewFixtures();
   const card = (id: string, over: Partial<RunCard> = {}): RunCard => ({ id, level: 3, questionType: "SHORT", question: "q", preview: "q", prompt: null, domainName: "D", fieldName: "F", lastSeenDay: null, overdue: false, ...over });
@@ -1303,8 +1359,8 @@ async function runChecks(): Promise<void> {
 
   // The recap as it is drawn.
   const { SessionComplete } = await import("../src/components/workspace/SessionComplete");
-  const drawn = (marks: Mark[], results: readonly CardResult[]) =>
-    renderToStaticMarkup(createElement(SessionComplete, { results, marks, waiting: 0, merged: [], recall: null, questBefore: q0, questAfter: q2, startedAt: 0, endedAt: 60_000, dayKept: null, remainingDue: 0, upcoming: null, fieldsCleared: [], today: D, nextCount: 0, onNext: () => undefined, retryCount: 0, onRetry: () => undefined, onBackToReview: () => undefined }));
+  const drawn = (marks: Mark[], results: readonly CardResult[], over: { level?: LevelBefore | null; days?: DaysView | null } = {}) =>
+    renderToStaticMarkup(createElement(SessionComplete, { results, marks, waiting: 0, merged: [], recall: null, questBefore: q0, questAfter: q2, startedAt: 0, endedAt: 60_000, level: over.level ?? null, days: over.days ?? null, remainingDue: 0, upcoming: null, fieldsCleared: [], today: D, nextCount: 0, onNext: () => undefined, retryCount: 0, onRetry: () => undefined, onBackToReview: () => undefined }));
   const all = drawn(voids, []);
   const some = drawn([mark(fx.results[0].card.id), mark("b")], fx.results.slice(0, 1));
   const plain = drawn([mark(fx.results[0].card.id)], fx.results.slice(0, 1));
@@ -1312,6 +1368,12 @@ async function runChecks(): Promise<void> {
     "recap: refused answers and lost replies each get their line; neither shows without them",
     />Session done<\/h1>/.test(all) && /2 answers changed nothing/.test(all) && !/0 of 0/.test(all) && /review points · 1 answer not shown/.test(some) && /its points and level are not shown here/.test(some) && !/not shown|changed nothing/.test(plain)
   );
+
+  const paid = drawn(fx.results.map((r) => mark(r.card.id)), fx.results, { level: { view: levelOf(210, 0), track: 0 }, days: { total: 12, todayDone: true, dots: Array.from({ length: 7 }, (_, i) => ({ day: addDays("2026-09-28", i), state: i < 4 ? ("done" as const) : ("ahead" as const) })), count: 4, need: { bronze: 3, silver: 5, gold: 6 }, medal: "bronze", missedBefore: [], canSetAside: [], awayToday: false } });
+  const order = [/<h1 id="rv-rc-h" tabindex="-1">\d+ cards?\. \d+ right\.<\/h1>/i, /class="rv-rc-xp">\+\d+ XP</, /role="meter" aria-label="Level 6"/, /<b>Day 12<\/b>/, /class="rw-week"/, /<summary>Details/].map((re) => paid.search(re));
+  check("recap: the cards, the XP with the one level, Day 12 with its week, then the rest and Details", order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])) && !/Life XP|streak| kept/.test(paid), JSON.stringify(order));
+  const atMax = drawn(fx.results.map((r) => mark(r.card.id)), fx.results, { level: { view: levelOf(210, 60), track: 0 } });
+  check("recap: past the day's most it says why no XP came, and shows none", atMax.includes("Cards have given today&#x27;s 60 XP. Reviews still keep your cards.") && !/rv-rc-xp|rw-lv|rw-week/.test(atMax) && !/rv-rc-xp|Cards have given/.test(plain));
 
   // The day kept outside the page.
   addSeen(next, ["a", "b"]);

@@ -5,10 +5,10 @@
  *
  *   <SectionTabs/>   (this file) under the top bar, the current section's sub-pages:
  *                    Brain (Brain · Review · Write a card · Roadmap · Fields & Topics),
- *                    Tasks (Board · <work tabs> · [+] · Weekly review · Habits · Rules), Body (This week · Exercise).
+ *                    Tasks (Board · <work tabs> · [+] · Your week · Habits · How it works), Body (This week · Exercise · Mind).
  *                    The work tabs (2026-10-12) come from the shell's data (ShellData.work, nav.ts
  *                    subsOf); the '+' (AddWorkTab, "Add a work tab") follows the last of them while
- *                    a slot is free.
+ *                    a slot is free. The first one is added in Settings.
  *                    Rendered once by AppShell; nothing on a profile page, where
  *                    YouTabs (home/YouTabs.tsx) is the strip, nor where a section
  *                    has a single page (Places), nor anywhere outside the sections.
@@ -72,7 +72,7 @@ export interface SubTabsProps {
   extra?: (href: string) => ReactNode;
   /** Part of the shell's chrome: hidden in focus mode, like the bars. */
   chrome?: boolean;
-  /** Something drawn right after one tab (the Tasks strip's '+', after the last work tab or Board). */
+  /** Something drawn right after one tab (the Tasks strip's '+', after the last work tab). */
   after?: { href: string; node: ReactNode } | null;
 }
 
@@ -126,7 +126,7 @@ export function SubTabs({ items, current, label, className, extra, chrome, after
 
 /**
  * The current section's sub-pages under the top bar, on phones. Nothing on a profile page (YouTabs is there) or a
- * one-page section. On Tasks the open work tabs follow Board (subsOf), then the '+' while a slot is free.
+ * one-page section. On Tasks the open work tabs follow Board (subsOf), then, once there is one, the '+' while a slot is free.
  */
 export function SectionTabs() {
   const pathname = usePathname();
@@ -136,6 +136,6 @@ export function SectionTabs() {
   const section = sectionById(id);
   if (section.subs.length < 2) return null;
   const tasks = id === "tasks";
-  const add = tasks && work?.canAdd ? { href: addWorkTabAfter(work.tabs), node: <AddWorkTab /> } : null;
+  const add = tasks && work?.canAdd && work.tabs.length > 0 ? { href: addWorkTabAfter(work.tabs), node: <AddWorkTab /> } : null;
   return <SubTabs className="sec-tabs" items={subsOf(id, tasks ? work?.tabs : null)} current={activeSub(pathname)} label={`${section.label} pages`} after={add} chrome />;
 }

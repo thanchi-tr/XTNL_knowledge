@@ -118,6 +118,7 @@ import {
   imageInfoOf,
   instantOfWallInput,
   instantsOfWallInput,
+  beenBeforeOf,
   knownPlacesOf,
   locationLineOf,
   mapLinksOf,
@@ -161,15 +162,19 @@ import { ALL_TAGS } from "../src/lib/cache";
 import { SECTIONS, sectionById } from "../src/components/shell/nav";
 import { DETAIL_FIXTURES, FIXTURE_VISITS, LIST_FIXTURES, LUMEN_LATEST, PLACES_FIXTURE_NOW, PLACES_FIXTURE_STATES, PLACES_FIXTURE_TODAY, UNSENT_PICKS, fixturePhotos } from "../src/components/places/fixtures";
 import { StarInput } from "../src/components/places/StarInput";
-import { COUNT_FROM, DRAFT_AGAIN, DRAFT_BACK, LOCATION_EARLIER, LOCATION_OFF, PlaceForm, STAY_FOR_PHOTOS, TIME_IS_NOW, asideLineOf, clearedLineOf, formNow, hasOtherStars, otherLineOf } from "../src/components/places/PlaceForm";
+import { COUNT_FROM, DRAFT_AGAIN, DRAFT_BACK, LOCATION_EARLIER, PHOTO_LEFT_OUT, PlaceForm, STAY_FOR_PHOTOS, TEXT_BACK, TIME_IS_NOW, asideLineOf, backLineOf, formNow, hasOtherStars, otherLineOf } from "../src/components/places/PlaceForm";
+import { LOCATING, LOCATION_OFF } from "../src/components/places/locate";
 import { PLACE_ASIDE_KEY, PLACE_DRAFT_KEEP_MS, PLACE_DRAFT_KEY, clearDraftOf, draftFrom, isSameVisit, readDraft, setAside, takeAside, writeDraft, type FormDraft } from "../src/components/places/draft-store";
 import { SERVER_LOOK_MS, afterWrite } from "../src/components/places/after-write";
 import { NO_MATCH, PlacesList } from "../src/components/places/PlacesList";
 import { DELETE_CONFIRM, VisitDetail } from "../src/components/places/VisitDetail";
 import { PlacesFixtures } from "../src/app/dev/style/places/PlacesFixtures";
 import { overflowLineOf } from "../src/components/places/PhotoPicker";
-import { elementWhere, mountHooks, onDevice } from "./_hooks";
-import type { DeleteVisit, SetFavourite, VisitFormActions } from "../src/components/places/types";
+import { elementOf, elementWhere, mountHooks, onDevice } from "./_hooks";
+import { PHOTOS_KEEP_MS, forgetPhotos, keepPhotos, keepUnsent, readPhotos, readUnsent, stillUnsent } from "../src/components/places/photo-store";
+import { dropNote, nth, savedLineOf, savedNote } from "../src/components/places/saved-note";
+import { VisitAfter } from "../src/components/places/VisitAfter";
+import type { DeleteVisit, EncodedPhoto, SetFavourite, VisitFormActions } from "../src/components/places/types";
 
 const ROOT = resolve(__dirname, "..");
 /** A file as text, line endings as LF (a Windows checkout may hold CRLF). */
@@ -948,7 +953,7 @@ async function serverChecks(logged: string[]) {
     [argsOf["locationCheckin.findFirst"]?.[0], argsOf["locationPhoto.findMany"]?.[0], argsOf["locationCheckin.findMany"]?.[0], argsOf["locationPhoto.findMany"]?.[1]],
     [
       { where: { id: "ck_d", userId: "u-d" }, select: VISIT_SELECT },
-      { where: { userId: "u-d", checkinId: "ck_d" }, select: META },
+      { where: { userId: "u-d", checkinId: "ck_d" }, select: { ...META, sizeBytes: true } },
       { where: { userId: "u-d", placeKey: "cafe lumen", NOT: { id: "ck_d" } }, orderBy: [{ visitedAt: "desc" }, { id: "desc" }], take: 50, select: VISIT_SELECT },
       { where: { userId: "u-d", kind: "thumb", checkinId: { in: ["ck_o"] } }, select: META },
     ]
@@ -1377,6 +1382,23 @@ async function serverChecks(logged: string[]) {
 }
 
 async function actionChecks() {
+  {
+    // The pin added on a visit whose first photo never arrived: place 0 is that photo's, and stays free.
+    const gap = {
+      "locationCheckin.findFirst": () => ({ placeKey: "cafe lumen", favourite: false }),
+      "locationCheckin.updateMany": () => ({ count: 1 }),
+      "locationPhoto.count": () => 1,
+      "locationPhoto.findMany": () => [{ id: "ph_b", ord: 1 }],
+      "locationPhoto.updateMany": () => ({ count: 2 }),
+    };
+    answer(gap);
+    const pin = await updateVisitCore("u-w", "ck_e", base(), null, NOW);
+    const quiet = calls.filter((c) => c.startsWith("locationPhoto."));
+    answer(gap);
+    await updateVisitCore("u-w", "ck_e", base(), [], NOW);
+    eq("an edit that leaves the photos alone (null) writes the fields and moves none; an Edit's own ([]) closes them up", [pin, quiet, calls.includes("locationPhoto.updateMany")], [{ ok: true, value: { id: "ck_e", replay: false, photoCount: 1 } }, ["locationPhoto.count"], true]);
+  }
+
   console.log("— actions");
   const env = process.env as Record<string, string | undefined>;
   const prev = env.DEFAULT_USER_ID;
@@ -1403,6 +1425,9 @@ async function actionChecks() {
       "Edit removes only the stored photos it names by id (a number, or a string that can't be an id, is dropped before the core); the rest close up",
       up.ok && up.value.photoCount === 1 && same(argsOf["locationPhoto.deleteMany"]?.[0], { where: { userId: "u-act", checkinId: "ck_e", ord: { in: [0] } } }) && same(argsOf["locationPhoto.updateMany"]?.[0], { where: { userId: "u-act", checkinId: "ck_e", ord: 1 }, data: { ord: 0 } })
     );
+    answer({ "locationCheckin.findFirst": () => ({ placeKey: "cafe lumen", favourite: false }), "locationPhoto.count": () => 1, "locationCheckin.updateMany": () => ({ count: 1 }) });
+    const pinned = await A.updateVisit("ck_e", base() as never, null);
+    eq("…and null reaches the core as it is: no photo is read or moved", [pinned.ok, calls.filter((c) => c.startsWith("locationPhoto."))], [true, ["locationPhoto.count"]]);
     answer({});
     const shapes = await Promise.all([[5, 4], "5", 5, true].map((r) => A.saveVisit({ ...base(), ratings: r } as never)));
     eq("the action's copy never turns malformed ratings into Not rated: an array, a string, a number or a boolean answers RATING_BAD, before any call", [shapes, calls.length], [[{ ok: false, error: RATING_BAD }, { ok: false, error: RATING_BAD }, { ok: false, error: RATING_BAD }, { ok: false, error: RATING_BAD }], 0]);
@@ -1562,10 +1587,10 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     for (const s of specsOf(read(f))) {
       if ((s.spec === "@/lib/places-server" || s.spec === "@/app/actions/places") && s.typeOnly) continue;
       if (s.spec === "next/navigation" && f === "src/components/places/PlacesRoutes.tsx") continue;
-      if (!/^(react|next\/link|@\/lib\/places|@\/lib\/life-day|@\/lib\/reach|@\/components\/ui\/[\w-]+|\.\/[\w.-]+)$/.test(s.spec)) stray.push(`${f}: ${s.spec}${s.typeOnly ? " (type)" : ""}`);
+      if (!/^(react|next\/link|@\/lib\/places|@\/lib\/life-day|@\/lib\/reach|@\/components\/ui\/[\w-]+|@\/components\/home\/useKeptDraft|\.\/[\w.-]+)$/.test(s.spec)) stray.push(`${f}: ${s.spec}${s.typeOnly ? " (type)" : ""}`);
     }
   }
-  check("the components import React, Link, places, life-day, the lost-connection helpers, the ui kit and each other; the server and the actions only as types; the router only in PlacesRoutes", stray.length === 0, stray.join(", "));
+  check("the components import React, Link, places, life-day, the lost-connection helpers, the kept draft every form uses (it imports only React), the ui kit and each other; the server and the actions only as types; the router only in PlacesRoutes", stray.length === 0, stray.join(", "));
   const routes = ["src/app/places/photo/route.ts", "src/app/places/photo/[id]/route.ts"].map((f) => code(read(f)));
   check(
     "the two route files hand the request to their handler and nothing else (a route file exports its methods and segment config)",
@@ -1816,10 +1841,16 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
 {
   // Location only on its tap; no EXIF passthrough; the two file inputs.
   const form = code(read("src/components/places/PlaceForm.tsx"));
+  const loc = code(read("src/components/places/locate.ts"));
+  const after = code(read("src/components/places/VisitAfter.tsx"));
   const geoFiles = SRC_FILES.filter((f) => /\bgeolocation\b/.test(code(readFileSync(f, "utf8")))).map(rel);
   check(
-    "'Pin where I am' only on its tap: the one geolocation call is getCurrentPosition inside locate(), which only the button's onClick calls; no watchPosition, no effect asks, no other file asks",
-    same(geoFiles, ["src/components/places/PlaceForm.tsx"]) && (form.match(/getCurrentPosition\(/g) ?? []).length === 1 && /function locate\(\) \{[\s\S]*navigator\.geolocation\.getCurrentPosition\(/.test(fnBody(form, "PlaceForm")) && (form.match(/\blocate\b/g) ?? []).length === 2 && /onClick=\{locate\}/.test(form) && !/watchPosition/.test(form) && !/useEffect\([^)]*geolocation/.test(form)
+    // One place asks (locate.ts), for the two taps there are: the form's, and Add it on a visit saved without its pin.
+    "a location only on a tap: the one geolocation call is getCurrentPosition inside whereNow(), which only locate() (Pin where I am) and add() (Add it) call; no watchPosition, no effect asks, no other file asks",
+    same(geoFiles, ["src/components/places/locate.ts"]) && (loc.match(/getCurrentPosition\(/g) ?? []).length === 1 && !/watchPosition/.test(loc) && same(SRC_FILES.filter((f) => /\bwhereNow\(/.test(code(readFileSync(f, "utf8")))).map(rel).sort(), ["src/components/places/PlaceForm.tsx", "src/components/places/VisitAfter.tsx", "src/components/places/locate.ts"]) &&
+      (form.match(/whereNow\(/g) ?? []).length === 1 && /function locate\(\) \{\s*const no = \+\+lookNo\.current;\s*pinCut\.current = false;\s*setLocLine\(LOCATING\);\s*whereNow\(/.test(form) && (form.match(/\blocate\b/g) ?? []).length === 3 && /onClick=\{locate\}/.test(form) &&
+      (after.match(/whereNow\(/g) ?? []).length === 1 && /function add\(\) \{[^}]*whereNow\(/.test(after) && /onClick=\{add\}/.test(after) && !/useEffect\([^)]*(?:locate|whereNow|add)\(/.test(form + after),
+    JSON.stringify([geoFiles, (form.match(/\blocate\b/g) ?? []).length])
   );
   const up = code(read("src/components/places/upload.ts"));
   const encSrc = code(read("src/components/places/photo-encode.ts"));
@@ -1839,8 +1870,9 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     inputs.length === 2 && /accept="image\/\*" capture="environment" multiple className="sr-only"/.test(inputs[0]) && /accept="image\/\*" multiple className="sr-only"/.test(inputs[1]) && !/capture/.test(inputs[1])
   );
   const fd = code(read("src/components/places/PlaceForm.tsx"));
-  check("one clientId per check-in: made at the first Save, sent again on a retry", /clientId\.current \?\?= newClientId\(\);/.test(fd) && fd.split("newClientId()").length - 1 === 2 && /export function newClientId\(\): string/.test(fd));
-  check("a photo's place is fixed at its first send, so a retry replaces it rather than adding one", /let ord = it\.ord;\s*if \(ord === null\)/.test(fd) && /photos\.patch\(it\.key, \{ status: "uploading", ord \}\);/.test(fd));
+  // The key is made at the first photo too: its photos are kept under it.
+  check("one clientId per check-in: made at its first photo or its first Save, sent again on a retry", (fd.match(/clientId\.current \?\?= newClientId\(\);/g) ?? []).length === 2 && fd.split("newClientId()").length - 1 === 2 && /export function newClientId\(\): string/.test(code(read("src/components/places/client-id.ts"))));
+  check("a photo's place is fixed at its first send, so a retry replaces it rather than adding one", /let ord = it\.ord;\s*if \(ord === null\)/.test(fd) && /photos\.patch\(p\.key, \{ status: "uploading", ord: p\.ord \}\);/.test(fd) && fd.indexOf("keepLeft();") < fd.indexOf("res = await upload(visit, p.ord, p.photo);"));
   const comps = filesUnder(join(ROOT, "src/components/places")).filter((f) => !f.endsWith("PlacesRoutes.tsx") && !f.endsWith("upload.ts"));
   check("no Places component touches a URL (no router, search params, location or fetch) but the two that must: the routes' binding and the upload", comps.every((f) => !/useRouter|useSearchParams|URLSearchParams|window\.location|\bfetch\(|history\.(push|replace)State/.test(code(readFileSync(f, "utf8")))), comps.filter((f) => /useRouter|\bfetch\(/.test(code(readFileSync(f, "utf8")))).map(rel).join(", "));
 }
@@ -1854,11 +1886,19 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
       (empty.match(/role="radiogroup"/g) ?? []).length === 5 && /name="placeTag"/.test(empty) && ["Service", "Food", "Premises", "Parking"].every((l) => empty.includes(`${l}<span`)) && textOf(empty).includes("Pin where I am") && (empty.match(/type="file"/g) ?? []).length === 2 && textOf(empty).includes("Save check-in") && !/\d+\/280/.test(textOf(empty)),
     textOf(empty).slice(0, 400)
   );
-  check("…the user's places offered as the name is typed (a datalist), no location until the tap, no overall of nothing", /<datalist id="[^"]+"><option value="Café Lumen"><\/option><\/datalist>/.test(empty) && !/within \d+ m/.test(empty) && !textOf(empty).includes("Overall"));
+  // The browser's own list (a datalist) went: "Been before" offers the names under the field, where the thumb is.
+  check("…no location until the tap, no overall of nothing, and nothing offered before two letters", !/<datalist|Been before/.test(empty) && !/within \d+ m/.test(empty) && !textOf(empty).includes("Overall"));
   {
-    const order = ['type="file"', 'aria-label="What sort of place"', 'name="placeName"', 'data-rating="food"', 'name="summary"', 'name="placeTag"', "Pin where I am", "<details", 'name="placeAddress"', 'name="visitedLocal"', 'data-rating="service"', 'data-rating="premises"', 'data-rating="parking"', "</details>", "pl-foot", "Save check-in"].map((x) => empty.indexOf(x));
-    check("…in the order it is done: the photo, the kind, the name, one row of stars, a line, tags, the pin; the address, the time and the other ratings folded under More; then Save", order.every((n, i) => n > (order[i - 1] ?? -1)), order.join(", "));
-    check("…More is closed on a new check-in", /<details class="pl-more"><summary>/.test(empty) && textOf(empty).includes("More Address, time, other ratings"));
+    const names = ["Café Lumen", "Harbour Fish Bar", "Lumen Books", "Northside Pool", "Old Lumen", "The Harbour Room"];
+    eq("Been before: from two letters, a name that starts with them, then a word that does, accents and case folded, at most three", [beenBeforeOf(names, "l"), beenBeforeOf(names, "lu"), beenBeforeOf(names, "HARB"), beenBeforeOf(names, "cafe")], [[], ["Lumen Books", "Café Lumen", "Old Lumen"], ["Harbour Fish Bar", "The Harbour Room"], ["Café Lumen"]]);
+    eq("…a letter wrong still finds it; a name typed in full, or nothing like any, offers nothing", [beenBeforeOf(names, "norhtside"), beenBeforeOf(names, "cafe  lumen"), beenBeforeOf(names, "zoo")], [["Northside Pool"], [], []]);
+    const typing = html(createElement(PlaceForm, { mode: "new", draft: { ...blankDraft(PLACES_FIXTURE_NOW), placeName: "lum" }, actions: FAKE, onDone: noop, cancelHref: "/places", knownPlaces: names }));
+    check("…as buttons of 44 under the name, in a group of that name; an Edit offers none", /role="group" aria-labelledby="([^"]+)"><p id="\1" class="t-meta pl-note">Been before<\/p><div class="pl-chips"><button type="button" class="pl-chip">Lumen Books<\/button>/.test(typing) && !html(createElement(PlaceForm, { mode: "edit", visitId: "v", draft: { ...blankDraft(PLACES_FIXTURE_NOW), placeName: "lum" }, actions: FAKE, onDone: noop, cancelHref: "/places", knownPlaces: names })).includes("Been before"));
+  }
+  {
+    const order = ['type="file"', 'name="placeName"', 'data-rating="food"', 'name="summary"', 'name="placeTag"', 'aria-label="What sort of place"', 'name="visitedLocal"', "Pin where I am", "<details", 'name="placeAddress"', 'data-rating="service"', 'data-rating="premises"', 'data-rating="parking"', "</details>", "pl-foot", "Save check-in"].map((x) => empty.indexOf(x));
+    check("…in the order it is done: the photo, the name, one row of stars, a line, tags, the kind, when, the pin; the address and the other ratings folded under More; then Save", order.every((n, i) => n > (order[i - 1] ?? -1)), order.join(", "));
+    check("…More is closed on a new check-in", /<details class="pl-more"><summary>/.test(empty) && textOf(empty).includes("More Address, other ratings"));
     check("…'Not rated' is seen once a row, never twice: beside the name, and to a screen reader on its radio", (empty.match(/<span class="sr-only">Not rated<\/span>/g) ?? []).length === 4 && (textOf(empty).match(/· Not rated/g) ?? []).length === 4);
     const long = html(createElement(PlaceForm, { mode: "new", draft: { ...blankDraft(PLACES_FIXTURE_NOW), summary: "x".repeat(COUNT_FROM) }, actions: FAKE, onDone: noop, cancelHref: "/places" }));
     check("…the comment's count comes only near its end, and the field is then described by it", textOf(long).includes(`${COUNT_FROM}/280`) && /name="summary"[^>]*aria-describedby="[^"]*-count"/.test(long) && !/name="summary"[^>]*aria-describedby/.test(empty));
@@ -1869,8 +1909,8 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     const nextInputs = [...src.matchAll(/<input\b[\s\S]*?\/>/g)].map((m) => m[0]).filter((i) => /enterKeyHint="next"/.test(i));
     const moves = nextInputs.map((i) => /onKeyDown=\{enterMovesTo\(`\$\{id\}-(\w+)`\)\}/.exec(i)?.[1] ?? null);
     check(
-      "Enter never saves a half-filled check-in: every input with enterKeyHint=\"next\" (Place, Address) has an Enter onKeyDown that moves focus on (the comment, since Address may be folded away; When), skipping an IME's Enter",
-      nextInputs.length === 2 && same(moves, ["summary", "at"]) && /if \(e\.key !== "Enter" \|\| e\.nativeEvent\.isComposing\) return;\s*e\.preventDefault\(\);\s*document\.getElementById\(nextId\)\?\.focus\(\);/.test(src) && /<textarea id=\{`\$\{id\}-summary`\}/.test(src) && /id=\{`\$\{id\}-at`\}/.test(src),
+      "Enter never saves a half-filled check-in: every input with enterKeyHint=\"next\" (Place, Address) has an Enter onKeyDown that moves focus on (the stars, so none are passed over; the ratings under Address), skipping an IME's Enter",
+      nextInputs.length === 2 && same(moves, ["stars", "rest"]) && /if \(e\.key !== "Enter" \|\| e\.nativeEvent\.isComposing\) return;\s*e\.preventDefault\(\);\s*document\.getElementById\(nextId\)\?\.focus\(\);/.test(src) && /focusId=\{`\$\{id\}-stars`\}/.test(src) && /focusId=\{i === 0 \? `\$\{id\}-rest` : undefined\}/.test(src) && /<input type="radio" id="[^"]*-stars" class="sr-only" name="food-[^"]*" value="0" checked=""\/?>|<input type="radio" id="[^"]*-stars"[^>]*checked=""[^>]*value="0"/.test(empty),
       JSON.stringify(moves)
     );
     check(
@@ -1900,7 +1940,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const routes = code(read("src/components/places/PlacesRoutes.tsx"));
   const after = fnBody(routes, "useAfterWrite");
   check("every write on a page ends in afterWrite (its behaviour is in afterWriteChecks); no page refreshes on its own but Try again", /return \(to\) => afterWrite\(router, to, \(\) => here\.current\);/.test(after) && (routes.match(/router\.(?:refresh|replace|push|back)\(/g) ?? []).length === 1 && /router\.refresh\(\)/.test(fnBody(routes, "RetryLoad")));
-  check("a saved form, a cancelled one and a deleted visit all leave the history: Back can't reopen them", !/router\.push\(/.test(routes) && /onDone=\{\(id\) => after\(visitHref\(id\)\)\}/.test(routes) && /onDeleted=\{\(\) => after\(PLACES_PATH\)\}/.test(routes) && /onCancel=\{\(\) => after\(props\.cancelHref\)\}/.test(routes) && /href=\{cancelHref\}\s*replace\s*onNavigate=\{\(e\) => \{\s*if \(keepDraft && !sent && otherPlace === null\) dropDraft\(\);\s*left\.current = true;\s*lookNo\.current\+\+;\s*if \(!onCancel\) return;\s*e\.preventDefault\(\);\s*onCancel\(\);/.test(code(read("src/components/places/PlaceForm.tsx"))));
+  check("a saved form, a cancelled one and a deleted visit all leave the history: Back can't reopen them", !/router\.push\(/.test(routes) && /onDone=\{\(id\) => after\(visitHref\(id\)\)\}/.test(routes) && /onDeleted=\{\(\) => after\(PLACES_PATH\)\}/.test(routes) && /onCancel=\{\(\) => after\(props\.cancelHref\)\}/.test(routes) && /href=\{cancelHref\}\s*replace\s*onNavigate=\{\(e\) => \{\s*if \(keeps && !sent && otherPlace === null\) \{\s*dropDraft\(\);\s*if \(picsKey\.current !== null\) void forgetPhotos\(picsKey\.current\);\s*\}\s*if \(keepsText\) text\.clear\(\);\s*left\.current = true;\s*lookNo\.current\+\+;\s*if \(!onCancel\) return;\s*e\.preventDefault\(\);\s*onCancel\(\);/.test(code(read("src/components/places/PlaceForm.tsx"))));
   check(
     "a user who left while it was sent is never pulled back: the navigation needs the page still there (a ref set by the effect, cleared by its cleanup); the refresh runs either way, and after a photo that didn't send",
     /here\.current = true;\s*return \(\) => \{\s*here\.current = false;/.test(after) && /onUnsent=\{\(\) => after\(null\)\}/.test(routes) && (code(read("src/components/places/PlaceForm.tsx")).match(/setPhase\("unsent"\);\s*onUnsent\?\.\(\);/g) ?? []).length === 2
@@ -1929,11 +1969,13 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const realWindow = g.window;
   g.window = { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } };
   const KEY = "11111111-2222-4333-8444-555555555555";
-  const typed: FormDraft = { placeName: "Café Lumen", address: "", kind: "restaurant", touched: { kind: false, tags: true, address: false }, ratings: { ...NO_RATINGS, service: 4 }, tags: ["coffee"], tagTyped: "sun", summary: "Busy after 10", visitedLocal: null, location: { lat: -33.8, lng: 151.2, accuracyM: 12 }, sentName: null, sentLocal: null, clientId: KEY };
+  const typed: FormDraft = { placeName: "Café Lumen", address: "", kind: "restaurant", touched: { kind: false, tags: true, address: false }, ratings: { ...NO_RATINGS, service: 4 }, tags: ["coffee"], tagTyped: "sun", summary: "Busy after 10", visitedLocal: null, location: { lat: -33.8, lng: 151.2, accuracyM: 12 }, sentName: null, sentLocal: null, clientId: KEY, photos: 0 };
   const sent: FormDraft = { ...typed, visitedLocal: "2026-11-01T12:30", sentName: "Café Lumen", sentLocal: "2026-11-01T12:30" };
   try {
     writeDraft(typed);
-    eq("a half-written check-in survives leaving: the name, ratings and summary come back; the location, the untouched time and a key no save used don't", readDraft(), { ...typed, location: null, clientId: null });
+    eq("a half-written check-in survives leaving: the name, ratings and summary come back; the location and the untouched time don't; its key does, for the photos kept under it", readDraft(), { ...typed, location: null });
+    writeDraft({ ...typed, placeName: "", summary: "", tags: [], tagTyped: "", ratings: { ...NO_RATINGS }, photos: 2 });
+    eq("photos alone make a draft worth keeping: how many there are is kept beside its key, never a photo; without a key there is none to find", [readDraft()?.photos, readDraft()?.clientId, /blob|data:|base64/i.test(store.get(PLACE_DRAFT_KEY) ?? ""), draftFrom({ photos: 2 }), draftFrom({ photos: 90, clientId: KEY })?.photos], [2, KEY, false, null, 4]);
     writeDraft(sent);
     eq("a check-in sent but never answered comes back exactly as sent, with its key, so sending it again answers one visit", readDraft(), sent);
     writeDraft({ ...sent, visitedLocal: "2026-11-02T09:00" });
@@ -1948,7 +1990,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     writeDraft(sent);
     const pool = { ...typed, placeName: "Northside Pool" };
     eq("a draft set aside leaves the form's place in storage free, and is kept as it was, its key too", [setAside(sent), setAside(pool), store.has(PLACE_DRAFT_KEY)], [true, true, false]);
-    eq("…one place's own can be asked for; without a name the last one is taken; each comes back once", [takeAside("Elsewhere"), takeAside("cafe  lumen"), takeAside(), takeAside(), store.size], [null, sent, { ...pool, location: null, clientId: null }, null, 0]);
+    eq("…one place's own can be asked for; without a name the last one is taken; each comes back once", [takeAside("Elsewhere"), takeAside("cafe  lumen"), takeAside(), takeAside(), store.size], [null, sent, { ...pool, location: null }, null, 0]);
     setAside(typed, 0);
     eq("…and is gone after a week, as any draft", [takeAside(null, PLACE_DRAFT_KEEP_MS + 1), store.size], [null, 0]);
     const lookout = { ...typed, kind: "scenery" as const, ratings: { ...NO_RATINGS, view: 5 } };
@@ -1959,7 +2001,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     check("a draft carries its date: back for a week, then gone from the device, as one with no date is", inTime === "Café Lumen" && readDraft(T0 + PLACE_DRAFT_KEEP_MS + 1) === null && store.size === 0 && (store.set(PLACE_DRAFT_KEY, JSON.stringify(typed)), readDraft(T0) === null && store.size === 0));
     store.set(PLACE_DRAFT_KEY, "{not json");
     check("storage that can't be read is no draft, never an error", readDraft() === null && draftFrom([]) === null && draftFrom({ placeName: 3 }) === null);
-    eq("a stored draft is checked field by field (a bad time, rating or location is dropped, a long name cut to its limit)", draftFrom({ placeName: "x".repeat(200), kind: "pub", ratings: { service: 9 }, tags: "coffee", visitedLocal: "soon", location: { lat: 500, lng: 0 }, sentName: "x", clientId: KEY }), { placeName: "x".repeat(80), address: "", kind: null, touched: { kind: false, tags: false, address: false }, ratings: NO_RATINGS, tags: [], tagTyped: "", summary: "", visitedLocal: null, location: null, sentName: "x", sentLocal: null, clientId: KEY });
+    eq("a stored draft is checked field by field (a bad time, rating or location is dropped, a long name cut to its limit)", draftFrom({ placeName: "x".repeat(200), kind: "pub", ratings: { service: 9 }, tags: "coffee", visitedLocal: "soon", location: { lat: 500, lng: 0 }, sentName: "x", clientId: KEY }), { placeName: "x".repeat(80), address: "", kind: null, touched: { kind: false, tags: false, address: false }, ratings: NO_RATINGS, tags: [], tagTyped: "", summary: "", visitedLocal: null, location: null, sentName: "x", sentLocal: null, clientId: KEY, photos: 0 });
   } finally {
     if (hadWindow) g.window = realWindow;
     else delete g.window;
@@ -1968,8 +2010,9 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const saveFn = src.slice(src.indexOf("async function save()"), src.indexOf("async function retry()"));
   check(
     "the draft, by source: kept only by Check in's page, stored before the save is sent, cleared as soon as it answers ok and before any photo; a draft sent earlier never writes over that visit when it names another place",
-    /keepDraft=\{props\.mode === "new"\}/.test(read("src/components/places/PlacesRoutes.tsx")) && !/keepDraft/.test(read("src/app/dev/style/places/PlacesFixtures.tsx")) &&
-      saveFn.indexOf("writeDraft(") > 0 && saveFn.indexOf("writeDraft(") < saveFn.indexOf("actions.saveVisit(") && saveFn.indexOf("if (!res.ok)") < saveFn.indexOf("clearDraftOf(key)") && saveFn.indexOf("clearDraftOf(key)") < saveFn.indexOf("await send(") &&
+    // Both pages keep now: Check in its draft, Edit its typed text.
+    /<PlaceForm \{\.\.\.props\} keepDraft /.test(read("src/components/places/PlacesRoutes.tsx")) && /const keeps = keepDraft && mode === "new";/.test(src) && /const keepsText = keepDraft && mode === "edit" && visitId !== undefined;/.test(src) && !/keepDraft/.test(read("src/app/dev/style/places/PlacesFixtures.tsx")) &&
+      saveFn.indexOf("writeDraft(") > 0 && saveFn.indexOf("writeDraft(") < saveFn.indexOf("actions.saveVisit(") && saveFn.indexOf("if (!res.ok)") < saveFn.indexOf("clearDraftOf(key)") && saveFn.indexOf("clearDraftOf(key)") < saveFn.indexOf("= send(") &&
       /if \(sent\?\.earlier && !isSameVisit\(sent, placeName, visitedLocal\)\) \{\s*clientId\.current = null;/.test(saveFn)
   );
   check(
@@ -1996,15 +2039,16 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     "…set as the form opens unless the draft names a time, and again when an untouched form comes back into view",
     /if \(!d \|\| d\.visitedLocal === null\) setVisitedLocal\(formNow\(draft\.visitedLocal\)\);\s*setLoaded\(true\);/.test(src) && /=== "visible"\) setVisitedLocal\(formNow\(draft\.visitedLocal\)\);/.test(src)
   );
-  eq("Clear it says so, and that photos picked here stay", [clearedLineOf(0), clearedLineOf(1), clearedLineOf(3)], ["Cleared.", "Cleared. Your photo is still here.", "Cleared. Your photos are still here."]);
+  eq("what came back is said as it is: words, photos, or both", [backLineOf(true, 0), backLineOf(true, 1), backLineOf(true, 3), backLineOf(false, 1), backLineOf(false, 2)], [DRAFT_BACK, "Your photo and words are back.", "Your photos and words are back.", "Your photo is back.", "Your photos are back."]);
   check(
     "Put it back says only that it is back (the location is back too), or a sent draft's own line; a location still being found is not added after a clear",
-    DRAFT_AGAIN === "It's back." && /setKept\(\{ is: was\.sentName === null \? "again" : "sent" \}\);/.test(src) && /kept\.is === "cleared" \? clearedLineOf\(newPhotos\) : kept\.is === "sent" \? DRAFT_SENT : kept\.is === "again" \? DRAFT_AGAIN : DRAFT_BACK/.test(src) && /lookNo\.current\+\+;\s*setLocLine\(null\);/.test(fnBody(src, "PlaceForm"))
+    DRAFT_AGAIN === "It's back." && /setKept\(\{ is: was\.sentName === null \? "again" : "sent", words: true, photos: 0 \}\);/.test(src) && /asideLineOf\(kept\.was\.placeName\) : "Cleared\."\) : kept\.is === "sent" \? DRAFT_SENT : kept\.is === "again" \? DRAFT_AGAIN : backLineOf\(kept\.words, kept\.photos\)/.test(src) && /lookNo\.current\+\+;\s*setLocLine\(null\);/.test(fnBody(src, "PlaceForm"))
   );
-  check("Save waits for a location still being found, and the look can be stopped", /if \(looking\) \{\s*setError\(STILL_LOCATING\);\s*return;/.test(saveFn) && /onClick=\{stopLooking\}/.test(src) && /if \(no !== lookNo\.current\) return;/.test(src));
-  check("'Name the place.' is drawn under its input, which names it, and not again by Save; typing clears it", /aria-describedby=\{nameMissing \? `\$\{id\}-name-error` : undefined\}/.test(src) && /<p id=\{`\$\{id\}-name-error`\} className="t-error" role="alert">/.test(src) && /\{error && !nameMissing && error !== tagError && \(/.test(src) && /setPlaceName\(e\.target\.value\);\s*setError\(/.test(src));
+  // Save waits for nothing: afterSaveChecks presses it while the look is still going.
+  check("Save stops a look still going and goes on without it; the look can be stopped by hand too", /if \(looking\) \{\s*stopLooking\(\);\s*pinCut\.current = true;\s*\}/.test(saveFn) && !/STILL_LOCATING/.test(src) && /onClick=\{stopLooking\}/.test(src) && /if \(no !== lookNo\.current\) return;/.test(src));
+  check("'Name the place.' is drawn under its input, which names it, and not again by Save; typing clears it", /aria-describedby=\{nameMissing \? `\$\{id\}-name-error` : undefined\}/.test(src) && /<p id=\{`\$\{id\}-name-error`\} className="t-error" role="alert">/.test(src) && /\{error && !nameMissing && error !== tagError && \(/.test(src) && /setPlaceName\(e\.target\.value\);\s*keepText\(\{ placeName: e\.target\.value \}\);\s*setError\(/.test(src));
   const blankForm = html(createElement(PlaceForm, { mode: "new", draft: blankDraft(PLACES_FIXTURE_NOW), actions: FAKE, onDone: noop, cancelHref: "/places" }));
-  check("the location's line is a status region that stays mounted (empty, out of the flow), so 'Location added.' is heard", /<p class="t-meta pl-note pl-loc-said" role="status"><\/p>/.test(blankForm) && /position:\s*absolute/.test(bodyOf(".pl-loc-said:empty")) && /doneLooking\(LOCATION_ADDED\)/.test(src));
+  check("the location's line is a status region that stays mounted (empty, out of the flow), so 'Location added.' is heard", /<p class="t-meta pl-note pl-loc-said" role="status"><\/p>/.test(blankForm) && /position:\s*absolute/.test(bodyOf(".pl-loc-said:empty")) && /setLocLine\(said \?\? LOCATION_ADDED\)/.test(src));
   const picker = code(read("src/components/places/PhotoPicker.tsx"));
   check("focus follows a control that goes: the next photo's Remove, or Take a photo; the location's other button", /removedAt\.current = i;\s*onRemove\(it\.key\);/.test(picker) && /next\?\.focus\(\);\s*\}, \[items\]\);/.test(picker) && /moveInLoc\.current = true;\s*setLocation\(null\);/.test(src) && /moveInLoc\.current = focusIsLostOr\(locRef\.current\);/.test(src));
 }
@@ -2101,9 +2145,9 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const fx = read("src/app/dev/style/places/page.tsx");
   check("the fixtures page reads ?state= as one of PLACES_FIXTURE_STATES (a fixed name, never a value), gated like every /dev/style page", /if \(!devStyleEnabled\(\)\) notFound\(\);/.test(fx) && /const state = isPlacesFixtureState\(raw\) \? raw : null;/.test(fx));
   eq(
-    "the fixture states: the list (empty, grouped, a group opened, no match, a filter on, not ready, failed), the form (empty, filled, scenery, not ready, its photo tiles, the unsent footer, the location refused, started from a visit), a visit (four photos, two ratings, scenery, the Delete confirm open, not ready, gone)",
+    "the fixture states: the list (empty, grouped, a group opened, no match, a filter on, not ready, failed), the form (empty, filled, scenery, not ready, its photo tiles, the unsent footer, the location refused, started from a visit), a visit (four photos, two ratings, scenery, the Delete confirm open, not ready, gone, just saved without its pin, a photo not sent)",
     [...PLACES_FIXTURE_STATES],
-    ["list-empty", "list-grouped", "list-group-open", "list-no-match", "list-filtered", "list-not-ready", "list-failed", "form-empty", "form-filled", "form-scenery", "form-not-ready", "form-photo-states", "form-unsent", "form-location-off", "form-again", "visit-four-photos", "visit-two-ratings", "visit-scenery", "visit-delete-armed", "visit-not-ready", "visit-gone"]
+    ["list-empty", "list-grouped", "list-group-open", "list-no-match", "list-filtered", "list-not-ready", "list-failed", "form-empty", "form-filled", "form-scenery", "form-not-ready", "form-photo-states", "form-unsent", "form-location-off", "form-again", "visit-four-photos", "visit-two-ratings", "visit-scenery", "visit-delete-armed", "visit-not-ready", "visit-gone", "visit-just-saved", "visit-photo-unsent"]
   );
   {
     // Each new state draws what the 344 audit should measure (the fixtures page itself, its fake actions).
@@ -2112,11 +2156,12 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     const tileLines = [...tiles.matchAll(/<span class="pl-tile-note"><span>([^<]*)<\/span><\/span>/g)].map((m) => m[1].replace(/&#x27;|&#39;/g, "'"));
     check(
       "form-photo-states: four tiles (the most), preparing, not an image, too large and not sent, each with its Remove; the refused ones said in the alert",
-      same(tileLines, ["Preparing…", PHOTO_NOT_IMAGE, PHOTO_TOO_BIG, "Not sent yet"]) && [1, 2, 3, 4].every((n) => tiles.includes(`aria-label="Remove photo ${n}"`)) && textOf(tiles).includes("2 photos couldn't be prepared") && (tiles.match(/<input type="file"[^>]*disabled=""/g) ?? []).length === 2,
+      // A tile of 88 has room for a word or two: the reason is in the alert under them.
+      same(tileLines, ["Preparing…", "Not added", "Not added", "Not sent"]) && textOf(tiles).includes(PHOTO_NOT_IMAGE) && textOf(tiles).includes(PHOTO_TOO_BIG) && [1, 2, 3, 4].every((n) => tiles.includes(`aria-label="Remove photo ${n}"`)) && textOf(tiles).includes("2 photos couldn't be prepared") && (tiles.match(/<input type="file"[^>]*disabled=""/g) ?? []).length === 2,
       JSON.stringify(tileLines)
     );
     const unsent = fx("form-unsent");
-    check("form-unsent: the visit saved, its one photo not sent: the line, Send them again and Go on without them (and no Save)", textOf(unsent).includes("1 photo didn't send. The visit is saved.") && textOf(unsent).includes("Send them again") && textOf(unsent).includes("Go on without them") && !textOf(unsent).includes("Save check-in") && textOf(unsent).includes("Not sent yet"));
+    check("form-unsent: the visit saved, its one photo not sent: the line, Send them again and Send later (it stays on the device for the visit's page), and no Save", textOf(unsent).includes("The visit is saved. 1 photo didn't send.") && textOf(unsent).includes("Send them again") && textOf(unsent).includes("Send later") && !textOf(unsent).includes("Save check-in") && textOf(unsent).includes("Not sent"));
     check("form-location-off: the browser's refusal said in its line, Pin where I am still there; form-not-ready: the one-time update line over the form", textOf(fx("form-location-off")).includes(LOCATION_OFF) && textOf(fx("form-location-off")).includes("Pin where I am") && textOf(fx("form-not-ready")).includes(PLACES_NOT_READY));
     const filtered = fx("list-filtered");
     check(
@@ -2136,7 +2181,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     check("list-no-match: the search holds a query nothing matches, and the list says so", textOf(none).includes(NO_MATCH) && /type="search"[^>]*value="zzz"|value="zzz"[^>]*type="search"/.test(none) && !/class="pl-list/.test(none));
     const note = bodyOf(".pl-tile-note");
     const notePad = Number(/padding:\s*(\d+)px/.exec(note)?.[1] ?? 0);
-    check("a tile's line sits at its foot, clear of the Remove on its corner (padding-top at least 4 + 44 px)", /place-items:\s*end center/.test(note) && notePad >= 4 + px(bodyOf(".pl-tile .pl-remove"), "height") && /top:\s*4px/.test(bodyOf(".pl-tile .pl-remove")));
+    check("a tile's line sits at its foot, clear of the Remove on its corner (padding-top at least its 44 px)", /place-items:\s*end center/.test(note) && notePad >= px(bodyOf(".pl-tile .pl-remove"), "height") && /top:\s*0/.test(bodyOf(".pl-tile .pl-remove")));
   }
   {
     const loads = ["src/app/places/loading.tsx", "src/app/places/new/loading.tsx", "src/app/places/[id]/loading.tsx", "src/app/places/[id]/edit/loading.tsx"];
@@ -2150,7 +2195,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   }
   check("the fixture day is Sunday 1 November 2026", PLACES_FIXTURE_TODAY === "2026-11-01");
   const fakes = code(read("src/app/dev/style/places/PlacesFixtures.tsx"));
-  check("the fixtures' fakes save nothing (no server action, no route, no fetch)", !/@\/app\/actions|places-server|\bfetch\(|\/places\/photo/.test(fakes) && /upload=\{FAKE_UPLOAD\}/.test(fakes));
+  check("the fixtures' fakes save nothing (no server action, no route, no fetch)", !/@\/app\/actions|places-server|\bfetch\(|\/places\/photo(?!-store")/.test(fakes) && /upload=\{FAKE_UPLOAD\}/.test(fakes));
   const audit = read("scripts/ui-audit.mjs");
   const listed = /"\/dev\/style\/places",\s*\.\.\.\[([^\]]*)\]\.map\(\(s\) => `\/dev\/style\/places\?state=\$\{s\}`\)/.exec(audit);
   check(
@@ -2290,7 +2335,7 @@ async function moreChecks() {
     eq("a draft that comes back with no time of its own says the time is now and where to change it, until one is picked; one with its time doesn't, and More is open on it", [saysNow, e.open()], [[true, false, false], true]);
     e.m.unmount();
     store.clear();
-    for (const [error, want] of [[WHEN_LATER, true], ["Couldn't save.", false]] as const) {
+    for (const [error, want] of [[ADDRESS_TOO_LONG, true], [WHEN_LATER, false], ["Couldn't save.", false]] as const) {
       refusal = error;
       const d = open();
       d.type("placeName", "Café Lumen");
@@ -2371,7 +2416,7 @@ async function againChecks() {
     check("…Cancel leaves it: it was never asked for", readDraft()?.summary === "Half a thought");
     const e = open(lumen);
     e.tap("Start Café Lumen instead");
-    eq("…one tap starts the place that was tapped, its location too; the other is set aside, and the line says so", [e.value("placeName"), e.value("summary"), e.loc()?.includes("Pinned within 12 m"), e.kept()?.includes(asideLineOf("Harbour Fish Bar", 0)), store.has(PLACE_DRAFT_KEY), store.has(PLACE_ASIDE_KEY)], ["Café Lumen", "", true, true, false, true]);
+    eq("…one tap starts the place that was tapped, its location too; the other is set aside, and the line says so", [e.value("placeName"), e.value("summary"), e.loc()?.includes("Pinned within 12 m"), e.kept()?.includes(asideLineOf("Harbour Fish Bar")), store.has(PLACE_DRAFT_KEY), store.has(PLACE_ASIDE_KEY)], ["Café Lumen", "", true, true, false, true]);
     e.tap("Put it back");
     eq("…which can be put back", [e.value("placeName"), e.value("summary"), readDraft()?.summary, store.has(PLACE_ASIDE_KEY), e.has("Start Café Lumen instead")], ["Harbour Fish Bar", "Half a thought", "Half a thought", false, true]);
     e.tap("Start Café Lumen instead");
@@ -2384,8 +2429,8 @@ async function againChecks() {
     eq("…and the draft set aside is back at the next plain Check in", [f.value("placeName"), f.value("summary"), f.kept()?.includes(DRAFT_BACK), store.has(PLACE_ASIDE_KEY)], ["Harbour Fish Bar", "Half a thought", true, false]);
     f.m.unmount();
     const g = open(placeStartOf(FIXTURE_VISITS, "fx-fish"));
-    check("a draft for the same place is simply back, with Clear it", g.value("summary") === "Half a thought" && g.has("Clear it") && !g.kept()?.includes("This is"));
-    g.tap("Clear it");
+    check("a draft for the same place is simply back, with Start over", g.value("summary") === "Half a thought" && g.has("Start over") && !g.kept()?.includes("This is"));
+    g.tap("Start over");
     check("…and clearing it leaves the place filled in", g.value("placeName") === "Harbour Fish Bar" && g.value("summary") === "" && !store.has(PLACE_DRAFT_KEY));
     g.m.unmount();
   });
@@ -2411,6 +2456,457 @@ async function againChecks() {
     "the page reads ?again= as a visit's id only, looks it up in the user's own visits, and Cancel goes back to that visit",
     /const from = isVisitId\(raw\) \? raw : null;\s*const again = from \? placeStartOf\(view\.visits, from\) : null;/.test(page) && /again=\{again\}/.test(page) && /cancelHref=\{again && from \? visitHref\(from\) : PLACES_PATH\}/.test(page)
   );
+}
+
+/** IndexedDB in memory, as much of it as photo-store.ts uses. `full`: every write is refused, as with no room left. */
+function fakeIdb(full = false) {
+  const rows = new Map<string, Record<string, unknown>>();
+  const later = (fn: () => void) => void setTimeout(fn, 0);
+  type Req = { result?: unknown; onsuccess?: () => void };
+  const db = {
+    objectStoreNames: { contains: () => true },
+    createObjectStore() {},
+    close() {},
+    transaction() {
+      const tx: { oncomplete?: () => void; onerror?: () => void; onabort?: () => void; objectStore: () => unknown } = { objectStore: () => store };
+      let bad = false;
+      const jobs: (() => void)[] = [];
+      const ask = (result: () => unknown): Req => {
+        const req: Req = {};
+        jobs.push(() => {
+          req.result = result();
+          req.onsuccess?.();
+        });
+        return req;
+      };
+      const store = {
+        get: (id: string) => ask(() => rows.get(id)),
+        getAll: () => ask(() => [...rows.values()]),
+        put: (row: Record<string, unknown>) => ask(() => (full ? void (bad = true) : void rows.set(row.id as string, row))),
+        delete: (id: string) => ask(() => void rows.delete(id)),
+      };
+      const step = () =>
+        later(() => {
+          const job = jobs.shift();
+          if (job) {
+            job();
+            step();
+          } else if (bad) tx.onabort?.();
+          else tx.oncomplete?.();
+        });
+      step();
+      return tx;
+    },
+  };
+  const factory = {
+    open() {
+      const req: { result?: unknown; onsuccess?: () => void } = {};
+      later(() => {
+        req.result = db;
+        req.onsuccess?.();
+      });
+      return req;
+    },
+  };
+  return { rows, factory };
+}
+
+/** `work` on a device with this IndexedDB (undefined: a browser without one), and an answer for "where am I". */
+async function withPhotos<T>(idb: unknown, work: () => Promise<T>): Promise<T> {
+  const was = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
+  Object.defineProperty(globalThis, "indexedDB", { value: idb, configurable: true, writable: true });
+  try {
+    return await work();
+  } finally {
+    if (was) Object.defineProperty(globalThis, "indexedDB", was);
+    else delete (globalThis as Record<string, unknown>).indexedDB;
+  }
+}
+// Long enough for a few turns of the timer the stand-in answers on (about 16 ms each on Windows).
+const settle = () => new Promise<void>((done) => setTimeout(done, 400));
+const shot = (width: number, height = 100): EncodedPhoto => ({ full: { blob: new Blob([`full ${width}`]), width, height }, thumb: { blob: new Blob([`thumb ${width}`]), width: 10, height: 10 } });
+const widths = (list: readonly EncodedPhoto[]) => list.map((p) => p.full.width);
+
+async function photoStoreChecks() {
+  console.log("— photos kept on the device");
+  const said: string[] = [];
+  const real = { error: console.error, warn: console.warn };
+  console.error = (...a: unknown[]) => void said.push(a.join(" "));
+  console.warn = (...a: unknown[]) => void said.push(a.join(" "));
+  try {
+    const { rows, factory } = fakeIdb();
+    await withPhotos(factory, async () => {
+      await keepPhotos("d1", [shot(100), shot(200)]);
+      await keepPhotos("d2", [shot(300)]);
+      eq("kept: a draft's photos come back in their order, each draft its own", [widths(await readPhotos("d1")), widths(await readPhotos("d2")), await readPhotos("other")], [[100, 200], [300], []]);
+      eq("…whole: the photo and its thumbnail, their bytes and their sizes", [await (await readPhotos("d1"))[0].full.blob.text(), (await readPhotos("d1"))[0].thumb.width], ["full 100", 10]);
+      await forgetPhotos("d1");
+      eq("forgotten: that draft's go, the other's stay", [await readPhotos("d1"), widths(await readPhotos("d2"))], [[], [300]]);
+      const T0 = Date.UTC(2026, 10, 1);
+      await keepPhotos("old", [shot(1)], T0);
+      eq("a week, as the words: back on the seventh day, then neither read nor kept", [widths(await readPhotos("old", T0 + PHOTOS_KEEP_MS)), await readPhotos("old", T0 + PHOTOS_KEEP_MS + 1)], [[1], []]);
+      await keepPhotos("new", [shot(2)], T0 + PHOTOS_KEEP_MS + 1);
+      check("…and the next photo kept clears it from the device", !rows.has("old") && rows.has("new"));
+      await keepUnsent("v1", [{ ord: 2, photo: shot(400) }]);
+      eq("a saved visit's unsent photos keep their place, apart from any draft's", [(await readUnsent("v1")).map((p) => [p.ord, p.photo.full.width]), await readPhotos("v1"), await readUnsent("v2")], [[[2, 400]], [], []]);
+      await keepUnsent("v1", []);
+      check("…and with none left there is nothing kept", (await readUnsent("v1")).length === 0 && !rows.has("visit:v1"));
+      rows.set("odd", { id: "odd", at: Date.now(), photos: [{ full: "x" }] });
+      eq("a row that isn't a photo is no photo", await readPhotos("odd"), []);
+    });
+    await withPhotos(fakeIdb(true).factory, async () => {
+      await keepPhotos("d", [shot(1)]);
+      eq("no room left: nothing is kept, nothing is thrown, nothing is said", [await readPhotos("d"), said], [[], []]);
+    });
+    await withPhotos(undefined, async () => {
+      await keepPhotos("d", [shot(1)]);
+      await forgetPhotos("d");
+      eq("no IndexedDB at all: the same", [await readPhotos("d"), await readUnsent("d"), said], [[], [], []]);
+    });
+    await withPhotos({ open: () => { throw new Error("SecurityError"); } }, async () => eq("a private window that refuses it: the same", [await readPhotos("d"), said], [[], []]));
+  } finally {
+    Object.assign(console, real);
+  }
+  const src = code(read("src/components/places/photo-store.ts"));
+  check("nothing about a photo goes to a log or anywhere else", !/console\.|fetch\(|localStorage|sendBeacon/.test(src));
+  const at = (ord: number, width: number): VisitPhoto => ({ ord, full: { id: `p${ord}`, src: "", width, height: 100 }, thumb: null });
+  const un = (ord: number, width: number) => ({ ord, photo: shot(width) });
+  const plan = (kept: ReturnType<typeof un>[], stored: VisitPhoto[]) => stillUnsent(kept, stored).map((p) => [p.ord, p.photo.full.width]);
+  eq(
+    "never twice: one whose answer was lost is on the visit already and is not sent; a place another photo took is not written over; with four there is no room",
+    [plan([un(0, 100), un(1, 200)], [at(0, 100)]), plan([un(1, 200)], [at(0, 100)]), plan([un(1, 200)], [at(0, 100), at(1, 999)]), plan([un(1, 200)], [at(0, 1), at(1, 2), at(2, 3), at(3, 4)])],
+    [[[1, 200]], [[1, 200]], [[2, 200]], []]
+  );
+  const mine = shot(100);
+  const sized = (ord: number, sizeBytes: number): VisitPhoto => ({ ord, full: { id: `s${ord}`, src: "", width: mine.full.width, height: mine.full.height, sizeBytes }, thumb: null });
+  eq(
+    "one phone's photos share their measures: another one that moved into its place is not taken for it, and its own bytes are known wherever they went",
+    [stillUnsent([{ ord: 0, photo: mine }], [sized(0, mine.full.blob.size + 1)]).map((p) => p.ord), stillUnsent([{ ord: 1, photo: mine }], [sized(0, mine.full.blob.size)]).length],
+    [[1], 0]
+  );
+  check("a second tap on Save keeps what had failed at the first", /setQueued\(\(q\) => q \?\? failedKeys\)/.test(code(read("src/components/places/PlaceForm.tsx"))));
+}
+
+/** The real form with photos, on a stand-in device: kept, back, started over, sent, and what the visit's page is told. */
+async function afterSaveChecks() {
+  console.log("— the form with photos, and what its save leaves");
+  const { rows, factory } = fakeIdb();
+  const urls = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+  let made = 0;
+  URL.createObjectURL = () => `blob:${++made}`;
+  URL.revokeObjectURL = () => undefined;
+  const done: string[] = [];
+  const sentTo: [string, number, number][] = [];
+  const saves: { placeName?: string; location?: unknown; clientId?: string }[] = [];
+  let net = true;
+  /** The save itself finds no server. */
+  let down = false;
+  const removes: unknown[] = [];
+  const actions = {
+    saveVisit: async (input: (typeof saves)[number]) => {
+      saves.push(input);
+      if (down) throw new Error("offline");
+      return { ok: true, value: { id: "v9", replay: false, photoCount: 0 } };
+    },
+    updateVisit: async (id: string, input: (typeof saves)[number], remove: unknown) => {
+      saves.push(input);
+      removes.push(remove);
+      return { ok: true, value: { id, replay: false, photoCount: 1 } };
+    },
+  } as unknown as VisitFormActions;
+  const upload = async (visit: string, ord: number, p: EncodedPhoto) => {
+    if (!net) return { ok: false as const, error: "Couldn't reach the server. Try again." };
+    sentTo.push([visit, ord, p.full.width]);
+    return { ok: true as const, value: { ord, full: { id: "x", src: "", width: 1, height: 1 }, thumb: null } };
+  };
+  const open = (over: Partial<Parameters<typeof PlaceForm>[0]> = {}) => {
+    const m = mountHooks(PlaceForm as (p: Parameters<typeof PlaceForm>[0]) => unknown, { mode: "new", draft: blankDraft(NOW), actions, placeFacts: placeFactsOf(FIXTURE_VISITS), knownPlaces: ["Café Lumen"], keepDraft: true, onDone: (id) => void done.push(id), onCancel: noop, cancelHref: "/places", upload, encode: async (f: File) => ({ ok: true, value: shot(Number(f.name)) }), ...over }, () => null);
+    const by = (test: (p: Record<string, unknown>) => boolean) => elementWhere(m.tree(), (e) => test(e.props));
+    const text = () => textOf(html(createElement("div", null, m.tree() as never)));
+    return {
+      m,
+      text,
+      value: (name: string) => by((p) => p.name === name)!.props.value,
+      type: (name: string, value: string) => (by((p) => p.name === name)!.props.onChange as (e: unknown) => void)({ target: { value } }),
+      pick: (...names: number[]) => (elementOf(m.tree(), "PhotoPicker")!.props.onAdd as (f: unknown[]) => void)(names.map((n) => ({ name: String(n) }))),
+      photos: () => (elementOf(m.tree(), "PhotoPicker")!.props.items as { kind: string; photo?: EncodedPhoto; status?: string }[]).map((i) => i.photo?.full.width ?? i.kind),
+      tap: (label: string, how: "onClick" | "onNavigate" = "onClick") => (by((p) => p.children === label)!.props[how] as (e: unknown) => void)({ preventDefault() {} }),
+      has: (label: string) => by((p) => p.children === label) !== null,
+    };
+  };
+  try {
+    await withPhotos(factory, async () =>
+      onDevice(async (store) => {
+        // A photo alone, then Back.
+        const a = open();
+        a.pick(100, 200);
+        await settle();
+        const key = readDraft()?.clientId ?? "";
+        eq("a photo alone is a draft: its key in the words' draft, the photos under it", [readDraft()?.photos, rows.has(key)], [2, true]);
+        a.m.unmount();
+        const b = open();
+        await settle();
+        eq("back on the form: the photos are there, and the line says so, with Start over", [b.photos(), b.text().includes("Your photos are back."), b.has("Start over")], [[100, 200], true, true]);
+        b.type("placeName", "Harbour Deck");
+        b.m.unmount();
+        const c = open();
+        await settle();
+        eq("…with words too it says both", [c.photos(), c.value("placeName"), c.text().includes("Your photos and words are back.")], [[100, 200], "Harbour Deck", true]);
+        c.tap("Start over");
+        await settle();
+        eq("Start over forgets both", [c.photos(), c.value("placeName"), store.has(PLACE_DRAFT_KEY), rows.size], [[], "", false, 0]);
+        c.tap("Put it back");
+        await settle();
+        eq("…and Put it back brings both again, on the device too", [c.photos(), c.value("placeName"), readDraft()?.photos, rows.has(readDraft()?.clientId ?? "")], [[100, 200], "Harbour Deck", 2, true]);
+        c.tap("Cancel", "onNavigate");
+        await settle();
+        eq("Cancel forgets them with the draft", [store.has(PLACE_DRAFT_KEY), rows.size], [false, 0]);
+        c.m.unmount();
+
+        // Saved with no network for the photos: they are the visit's from then on.
+        net = false;
+        const d = open();
+        d.pick(100, 200);
+        await settle();
+        d.type("placeName", "Harbour Deck");
+        d.tap("Save check-in");
+        await settle();
+        eq("saved, but no photo got through: the draft is gone, the photos are kept for the visit with their places", [readDraft(), [...rows.keys()], (await readUnsent("v9")).map((p) => p.ord), d.text().includes("The visit is saved. 2 photos didn't send.")], [null, ["visit:v9"], [0, 1], true]);
+        eq("the visit's page is told it is saved, and that it is a fifth place", [savedNote("v9"), savedLineOf(savedNote("v9")!, 0)], [{ place: placeFactsOf(FIXTURE_VISITS).length + 1, noPin: false }, `Saved. Your ${nth(placeFactsOf(FIXTURE_VISITS).length + 1)} place.`]);
+        d.tap("Send later");
+        d.m.unmount();
+        eq("…Send later opens the visit", done, ["v9"]);
+        const visit: VisitView = { ...LUMEN_LATEST, id: "v9", location: null };
+        let changed = 0;
+        const after = mountHooks(VisitAfter as (p: Parameters<typeof VisitAfter>[0]) => unknown, { visit, others: 0, photos: [], updateVisit: actions.updateVisit, upload, onChanged: () => void changed++ }, () => null);
+        const NotSentPart = elementOf(after.tree(), "NotSent")!;
+        const part = mountHooks(NotSentPart.type as unknown as (p: Record<string, unknown>) => unknown, NotSentPart.props, () => null);
+        await settle();
+        const line = () => textOf(html(createElement("div", null, part.tree() as never)));
+        const press = (label: string) => (elementWhere(part.tree(), (e) => e.props.children === label)!.props.onClick as () => void)();
+        const first = line();
+        press("Send them");
+        await settle();
+        const still = line();
+        net = true;
+        press("Send them");
+        press("Send them");
+        await settle();
+        eq("the visit's page: '2 photos not sent. Send them'; a try that fails keeps them and says why; one that works sends each once, to its own place", [first.includes("2 photos not sent. Send them"), still.includes("2 photos not sent.") && still.includes("Couldn't reach the server."), sentTo, line(), rows.size, changed], [true, true, [["v9", 0, 100], ["v9", 1, 200]], "Sent.", 0, 1]);
+        part.unmount();
+        after.unmount();
+
+        // Save while the location is still being found.
+        dropNote("v9");
+        const nav = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+        let answer: ((p: unknown) => void) | null = null;
+        Object.defineProperty(globalThis, "navigator", { value: { geolocation: { getCurrentPosition: (ok: (p: unknown) => void) => void (answer = ok) } }, configurable: true });
+        const pos = { coords: { latitude: -33.8, longitude: 151.2, accuracy: 9 } };
+        const f = open();
+        f.type("placeName", "Harbour Deck");
+        f.tap("Pin where I am");
+        const looking = f.text().includes(LOCATING);
+        f.tap("Save check-in");
+        await settle();
+        answer!(pos);
+        eq("Save while locating never waits: it goes without the pin, and a late answer changes nothing", [looking, saves.at(-1)?.placeName, saves.at(-1)?.location, savedNote("v9")?.noPin], [true, "Harbour Deck", null, true]);
+        f.m.unmount();
+        const drawn = html(createElement(VisitAfter, { visit, others: 0, photos: [], updateVisit: actions.updateVisit }));
+        check("…and the visit's page says so, with Add it; one that has a pin, or a page opened later, says nothing", textOf(drawn).includes("Saved without the pin.") && textOf(drawn).includes("Add it") && !html(createElement(VisitAfter, { visit: { ...visit, location: LUMEN_LATEST.location }, others: 0, photos: [], updateVisit: actions.updateVisit })).includes("Add it"), textOf(drawn));
+        const pin = elementOf(mountHooks(VisitAfter as (p: Parameters<typeof VisitAfter>[0]) => unknown, { visit, others: 0, photos: [], updateVisit: actions.updateVisit }, () => null).tree(), "AddPin")!;
+        const add = mountHooks(pin.type as unknown as (p: Record<string, unknown>) => unknown, pin.props, () => null);
+        answer = null;
+        const asked = answer;
+        (elementWhere(add.tree(), (e) => e.props.children === "Add it")!.props.onClick as () => void)();
+        answer!(pos);
+        await settle();
+        eq("Add it asks on its tap and saves the visit as it was, with the pin, and touches no photo", [asked, saves.at(-1)?.location, saves.at(-1)?.placeName, removes.at(-1)], [null, { lat: -33.8, lng: 151.2, accuracyM: 9 }, LUMEN_LATEST.placeName, null]);
+        add.unmount();
+
+        // The first Save cuts the look off and fails; the second one works.
+        dropNote("v9");
+        const cut = open();
+        cut.type("placeName", "Harbour Deck");
+        cut.tap("Pin where I am");
+        down = true;
+        cut.tap("Save check-in");
+        await settle();
+        down = false;
+        cut.tap("Save check-in");
+        await settle();
+        eq("a Save after one that failed still says it went without its pin", [saves.at(-1)?.location, savedNote("v9")?.noPin], [null, true]);
+        cut.m.unmount();
+        dropNote("v9");
+        const gaveUp = open();
+        gaveUp.type("placeName", "Harbour Deck");
+        gaveUp.tap("Pin where I am");
+        gaveUp.tap("Stop looking");
+        gaveUp.tap("Save check-in");
+        await settle();
+        eq("…a look the user stopped is not missed", savedNote("v9")?.noPin, false);
+        gaveUp.m.unmount();
+        const h = open();
+        h.type("placeName", "Harbour Deck");
+        h.tap("Pin where I am");
+        answer!(pos);
+        h.tap("Save check-in");
+        await settle();
+        eq("a location already found goes along", [saves.at(-1)?.location, savedNote("v9")?.noPin], [{ lat: -33.8, lng: 151.2, accuracyM: 9 }, false]);
+        h.m.unmount();
+        if (nav) Object.defineProperty(globalThis, "navigator", nav);
+
+        // Next on the name.
+        const doc = document as unknown as { getElementById: (id: string) => unknown };
+        const plainGet = doc.getElementById;
+        const went: string[] = [];
+        doc.getElementById = (id) => ({ focus: () => void went.push(id) });
+        const n = open();
+        const name = elementWhere(n.m.tree(), (e) => e.props.name === "placeName")!.props;
+        (name.onKeyDown as (e: unknown) => void)({ key: "Enter", nativeEvent: { isComposing: false }, preventDefault() {} });
+        const stars = elementOf(n.m.tree(), "StarInput")!.props;
+        eq("Next on the name goes to the stars", [went, stars.focusId, stars.lead], [[stars.focusId], stars.focusId, true]);
+        n.tap("Cancel", "onNavigate");
+        n.m.unmount();
+        const lookout = FIXTURE_VISITS.find((v) => v.kind === "scenery" && v.tags.length > 0 && v.address)!;
+        const b4 = open({ knownPlaces: [lookout.placeName] });
+        b4.type("placeName", lookout.placeName.slice(0, 3).toLowerCase());
+        // Moving the focus leaves the name at once: its blur answers for the letters it was last drawn with.
+        const leaveName = elementWhere(b4.m.tree(), (e) => e.props.name === "placeName")!.props.onBlur as () => void;
+        doc.getElementById = (id) => ({ focus: () => (went.push(id), leaveName()) });
+        b4.tap(lookout.placeName);
+        const lead = elementOf(b4.m.tree(), "StarInput")!;
+        eq(
+          "a tap on Been before takes the name with its place's kind, tags and address, though the name is left with a few letters in it, and goes on to the stars",
+          [b4.value("placeName"), b4.value("placeAddress"), elementOf(b4.m.tree(), "TagInput")!.props.tags, lead.props.name, went.length],
+          [lookout.placeName, lookout.address, lookout.tags, LEAD_RATING.scenery, 2]
+        );
+        check("the stars stay the same control when the kind changes, so the focus given to them is not lost", lead.key === null && lead.props.focusId === went[1]);
+        doc.getElementById = plainGet;
+        b4.tap("Cancel", "onNavigate");
+        b4.m.unmount();
+
+        // Save pressed while a photo is still being prepared.
+        let ready: ((v: unknown) => void) | null = null;
+        const slow = open({ encode: () => new Promise((ok) => (ready = ok as never)) });
+        slow.pick(700);
+        slow.type("placeName", "Slow Photo");
+        const before = saves.length;
+        slow.tap("Save check-in");
+        const waited = [saves.length - before, slow.has("Saving…")];
+        ready!({ ok: true, value: shot(700) });
+        await settle();
+        eq("Save pressed while a photo is prepared goes by itself once it is", [waited, saves.length - before, sentTo.at(-1)], [[0, true], 1, ["v9", 0, 700]]);
+        slow.m.unmount();
+
+        // …and one that can't be prepared after all.
+        const unread = "This photo couldn't be read.";
+        const bad = open({ encode: () => new Promise((ok) => (ready = ok as never)) });
+        bad.pick(700);
+        bad.type("placeName", "Bad Photo");
+        const upToNow = saves.length;
+        const wasDone = done.length;
+        bad.tap("Save check-in");
+        ready!({ ok: false, error: unread });
+        await settle();
+        eq("a photo that can't be added stops the Save that waited for it, and the form says so", [saves.length - upToNow, done.length - wasDone, bad.text().includes(PHOTO_LEFT_OUT), bad.has("Save check-in")], [0, 0, true, true]);
+        bad.tap("Save check-in");
+        await settle();
+        eq("…the next Save goes without it", [saves.length - upToNow, done.length - wasDone], [1, 1]);
+        bad.m.unmount();
+        const swapped = open({ encode: () => new Promise((ok) => (ready = ok as never)) });
+        swapped.pick(700);
+        swapped.type("placeName", "Bad Photo");
+        swapped.tap("Save check-in");
+        ready!({ ok: false, error: unread });
+        await settle();
+        const refused = (elementOf(swapped.m.tree(), "PhotoPicker")!.props.items as { key: string }[])[0].key;
+        (elementOf(swapped.m.tree(), "PhotoPicker")!.props.onRemove as (key: string) => void)(refused);
+        check("…and its line goes with the photo", !swapped.text().includes(PHOTO_LEFT_OUT));
+        swapped.tap("Cancel", "onNavigate");
+        swapped.m.unmount();
+
+        // One draft in two windows: a browser tab, and the installed app.
+        const tab = open();
+        tab.pick(900);
+        await settle();
+        tab.type("placeName", "Harbour Deck");
+        const app = open();
+        await settle();
+        const both = [tab.photos(), app.photos()];
+        app.tap("Save check-in");
+        await settle();
+        const first1 = saves.at(-1)?.clientId;
+        tab.type("placeName", "Fig Tree Park");
+        tab.tap("Save check-in");
+        await settle();
+        eq("one draft open in two windows is saved as two visits: each Save has its own key, and the first is not written over", [both, saves.at(-1)?.placeName, typeof first1, saves.at(-1)?.clientId !== first1], [[[900], [900]], "Fig Tree Park", "string", true]);
+        app.m.unmount();
+        tab.m.unmount();
+        const again1 = open();
+        again1.type("placeName", "Harbour Deck");
+        down = true;
+        again1.tap("Save check-in");
+        await settle();
+        const lostKey = saves.at(-1)?.clientId;
+        down = false;
+        again1.tap("Save check-in");
+        await settle();
+        check("…while a Save that found no server is sent again under its own key", saves.at(-1)?.clientId === lostKey && lostKey !== undefined);
+        again1.m.unmount();
+        eq("nothing of them is left on the device", [store.has(PLACE_DRAFT_KEY), rows.size], [false, 0]);
+
+        // An Edit's text, and its unsent photo.
+        await keepUnsent("v1", [{ ord: 1, photo: shot(800) }]);
+        const editDraft = draftOfVisit(LUMEN_LATEST, fixturePhotos(LUMEN_LATEST.id, 1));
+        const edit = () => open({ mode: "edit", visitId: "v1", draft: editDraft });
+        const e1 = edit();
+        await settle();
+        eq("an Edit shows the visit's photo that never got through, to send with it", e1.photos(), ["stored", 800]);
+        e1.type("summary", "Half a new line");
+        e1.m.unmount();
+        const e2 = edit();
+        eq("an Edit's typed text is back after Back, said so, with Clear", [e2.value("summary"), e2.text().includes(TEXT_BACK), e2.has("Clear")], ["Half a new line", true, true]);
+        e2.tap("Clear");
+        eq("…and Clear shows the visit's own again", [e2.value("summary"), e2.text().includes(TEXT_BACK), [...store.keys()]], [LUMEN_LATEST.summary, false, []]);
+        await settle();
+        e2.type("summary", "Now saved");
+        e2.tap("Save changes");
+        await settle();
+        eq("…a save clears it, and sends the photo after those the visit keeps", [[...store.keys()], sentTo.at(-1), rows.size], [[], ["v1", 1, 800], 0]);
+        e2.m.unmount();
+        const e3 = edit();
+        const tagsOfForm = (f: typeof e3) => elementOf(f.m.tree(), "TagInput")!.props as unknown as { tags: string[]; typed: string; onChange: (t: string[]) => void; onTyped: (t: string) => void };
+        tagsOfForm(e3).onTyped("quiet");
+        // As TagInput adds one: both calls from the one event, so both from what was drawn before it.
+        const { tags: had, onChange, onTyped } = tagsOfForm(e3);
+        onChange([...had, "quiet"]);
+        onTyped("");
+        e3.m.unmount();
+        const e4 = edit();
+        eq("a tag added in an Edit is back after Back, once, and its line is empty", [tagsOfForm(e4).tags, tagsOfForm(e4).typed, e4.text().includes(TEXT_BACK)], [[...LUMEN_LATEST.tags, "quiet"], "", true]);
+        e4.tap("Clear");
+        e4.m.unmount();
+      })
+    );
+    await withPhotos(undefined, async () =>
+      onDevice(async () => {
+        const a = open();
+        a.pick(100);
+        await settle();
+        a.type("placeName", "Harbour Deck");
+        a.m.unmount();
+        const b = open();
+        await settle();
+        eq("with no IndexedDB the words are back alone, and nothing is said of the photo", [b.value("placeName"), b.photos(), b.text().includes(DRAFT_BACK), /photo[^s]* (?:is|are|and)/i.test(b.text())], ["Harbour Deck", [], true, false]);
+        b.m.unmount();
+      })
+    );
+  } finally {
+    URL.createObjectURL = urls.create;
+    URL.revokeObjectURL = urls.revoke;
+  }
+  eq("the ordinals", [1, 2, 3, 4, 11, 12, 13, 21, 102, 111].map(nth), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "102nd", "111th"]);
+  eq("what a saved visit says", [savedLineOf({ place: 4, noPin: false }, 0), savedLineOf({ place: 1, noPin: false }, 0), savedLineOf({ place: null, noPin: false }, 2), savedLineOf({ place: null, noPin: false }, 0)], ["Saved. Your 4th place.", "Saved. Your first place.", "Saved. Your 3rd visit here.", "Saved."]);
 }
 
 async function afterWriteChecks() {
@@ -2564,9 +3060,15 @@ function chainChecks() {
   }
   try {
     await moreChecks();
-  await againChecks();
+    await againChecks();
   } catch (e) {
     check("the Check in here again checks run", false, String(e));
+  }
+  try {
+    await photoStoreChecks();
+    await afterSaveChecks();
+  } catch (e) {
+    check("the photo checks run", false, String(e));
   }
   try {
     await afterWriteChecks();

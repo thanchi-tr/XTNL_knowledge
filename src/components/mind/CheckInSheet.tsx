@@ -5,22 +5,26 @@
  * (Body › Mind's entry, Today's strip). The house Sheet: a bottom sheet under 600 px, a right drawer from 600.
  *
  *   1  the grid (MindGrid): one tap picks pleasantness and energy; it is all a check-in needs
- *   2  "How stressed are you right now?": five labelled buttons, optional. Once the grid is picked and no word or tag
- *      has been added, a tap on one SAVES (the brief's "tap 2, and it saves"); before the grid tap, or once a word or
- *      tag is added, it only picks the level (a second tap on the same one clears it) and Save saves
- *   +  optional: six feeling words of the tapped area and "+ my own" (≤ WORD_MAX), and context tags under "Add
- *      context" (DEFAULT_TAGS and "+ tag", ≤ TAGS_MAX), with the check-up's other two questions, life and the goal
- *      (quotes.ts), as five buttons each; nothing the app already knows is asked
- *   ✓  Save, in a sticky footer, always in view, with "Need to talk? Lifeline 13 11 14" (tel:) beside it, always visible
+ *   2  "How is life right now?" and "How do you feel about your goal?" (quotes.ts): five labelled buttons each, in the
+ *      open. Either can be left empty, and nothing says so but the buttons
+ *   3  "How stressed are you right now?": five more, in the sticky footer, so they are in reach whatever is scrolled. Once
+ *      the grid is picked a tap on one SAVES, with life and the goal as they are; only a word or a tag makes it wait (it
+ *      then picks the level, and a second tap on the same one clears it)
+ *   +  under "Add context": six feeling words of the tapped area and "+ my own" (≤ WORD_MAX), and context tags
+ *      (DEFAULT_TAGS and "+ tag", ≤ TAGS_MAX); nothing the app already knows is asked. One of the user's own about wanting
+ *      to die or self-harm (mind-support.ts) brings up people to talk to, right there; the words stay, and what comes
+ *      back for the save is people too (quotes-server.ts)
+ *   ✓  Save, under the stress row, always in view, with "Need to talk? Lifeline 13 11 14" (tel:) beside it, always visible
  *
  * The flow, and why it keeps within 5 s: tap the grid, then a stress level (it saves), or Save for the grid alone. Two
  * taps after the sheet opens either way (1 + 2 from Today's strip or Body › Mind's Check in), each in reach without
- * scrolling at 344 px (the grid fits the sheet's height, mind.css, so the five buttons sit above the footer), about 3 s
- * at μEMA's pace (Ponnada 2022: 3–4 s for one glanceable question). A word, a tag, life or the goal goes before the stress
- * tap (then Save), and a stress tap that saved too soon has the receipt's Undo for UNDO_MS. No timer saves on its own: someone
+ * scrolling, about 3 s at μEMA's pace (Ponnada 2022: 3–4 s for one glanceable question); with life and the goal, four.
+ * The three rows and the grid don't fit a short phone together (344 × 740), so the grid keeps to what lets the first
+ * question show above the footer (mind.css), and the rest scrolls under it. A word or a tag goes before the stress tap
+ * (then Save), and a stress tap that saved too soon has the receipt's Undo for UNDO_MS. No timer saves on its own: someone
  * who looks away would find a check-in they didn't mean. The time from opening to saving is measured (useOpenClock)
  * and sent as tookMs, so the claim is checked against real taps. No Ctrl or Cmd chord saves (shortcut-check: the
- * house binds no chord but undo); from the keyboard, Enter on the grid moves to the stress row, and Tab reaches Save.
+ * house binds no chord but undo); from the keyboard, Enter on the grid moves to the life row, and Tab goes on from there.
  *
  * A record, never a reward (D5): Save answers with the server's receipt ("Logged 14:32 · Calm, content"), the same frame
  * for every value; nothing is paid, praised or coloured by the value. When something comes back with it (a quote that
@@ -65,11 +69,13 @@ import {
   type CheckVia,
 } from "@/lib/mind";
 import { GOAL_LEVELS, GOAL_QUESTION, HEADING_QUESTION, LIFE_LEVELS, LIFE_QUESTION } from "@/lib/quotes";
+import { needsPeople } from "@/lib/mind-support";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { ChipButton } from "@/components/ui/Chip";
 import { MindGrid, useOpenClock, type GridCell } from "./MindGrid";
 import { CheckReply } from "./CheckReply";
+import { People } from "./People";
 import type { CheckInActions, LoggedCheck, LoggedUp } from "./types";
 
 export interface CheckInDraft {
@@ -200,7 +206,8 @@ interface CheckInFormProps {
 }
 
 export function CheckInSheet({ open, onClose, ...rest }: CheckInFormProps & { open: boolean; onClose: () => void }) {
-  const form = { ...rest, onDone: onClose };
+  const [typed, setTyped] = useState<Typed | null>(null);
+  const form = { ...rest, onDone: onClose, typed, onTyped: setTyped };
   return (
     <Sheet open={open} onClose={onClose} title="Check in" description={GRID_QUESTION} className="mind-sheet">
       {open && <CheckInForm {...form} />}
@@ -208,7 +215,14 @@ export function CheckInSheet({ open, onClose, ...rest }: CheckInFormProps & { op
   );
 }
 
-/** Five labelled buttons in the stress row's shape, one of them picked or none (a second tap clears). */
+/** What was typed into a sheet closed before it was saved: it is there again the next time it opens. */
+interface Typed {
+  word: string | null;
+  tag: string | null;
+  tags: string[];
+}
+
+/** Five labelled buttons in the stress row's shape, one of them picked or none (a second tap clears). None is an answer too. */
 function Levels({ id, question, levels, value, onPick }: { id: string; question: string; levels: readonly string[]; value: number | null; onPick: (value: number | null) => void }) {
   return (
     <div className="mind-level" role="group" aria-labelledby={id}>
@@ -240,23 +254,33 @@ export function CheckInForm({
   refresh = false,
   hasGoal = true,
   draft,
-}: CheckInFormProps & { /** Closes the sheet. */ onDone: () => void }) {
+  typed = null,
+  onTyped,
+}: CheckInFormProps & {
+  /** Closes the sheet. */
+  onDone: () => void;
+  /** What the last opening left unsaved, and where this one's words are kept while it is up (null: saved, or none). */
+  typed?: Typed | null;
+  onTyped?: (typed: Typed | null) => void;
+}) {
   const id = useId();
   const [cell, setCell] = useState<GridCell | null>(draft?.cell ?? null);
   const [stress, setStress] = useState<number | null>(draft?.stress ?? null);
   const [word, setWord] = useState<string | null>(draft?.word ?? null);
-  const [ownWord, setOwnWord] = useState<string | null>(null);
+  const [ownWord, setOwnWord] = useState<string | null>(typed?.word ?? null);
   const [life, setLife] = useState<number | null>(draft?.life ?? null);
   const [goal, setGoal] = useState<number | null>(draft?.goal ?? null);
-  const [tags, setTags] = useState<string[]>(draft?.tags ?? []);
-  const [ownTags, setOwnTags] = useState<string[]>([]);
-  const [tagText, setTagText] = useState<string | null>(null);
+  const [tags, setTags] = useState<string[]>(draft?.tags ?? typed?.tags ?? []);
+  const [ownTags, setOwnTags] = useState<string[]>(typed?.tags ?? []);
+  const [tagText, setTagText] = useState<string | null>(typed?.tag ?? null);
+  /** Opened with words from before: they are in view, not behind the fold. */
+  const [unfolded] = useState(typed !== null);
   const [error, showError] = useState<string | null>(null);
   /** Saved, with something to show for it: the form is done. */
   const [saved, setSaved] = useState<LoggedUp | null>(null);
   const [pending, startTransition] = useTransition();
   const clientIdRef = useRef<string | null>(null);
-  const stressRef = useRef<HTMLDivElement | null>(null);
+  const lifeRef = useRef<HTMLDivElement | null>(null);
   const footRef = useRef<HTMLDivElement | null>(null);
   const replyRef = useRef<HTMLDivElement | null>(null);
   const hereRef = useRef(true);
@@ -275,9 +299,13 @@ export function CheckInForm({
   const replying = saved !== null || pending;
   const wasReplying = useRef(false);
   useEffect(() => {
-    if (wasReplying.current && !replying && !document.activeElement?.closest("button, a, input, summary")) footRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    if (wasReplying.current && !replying && !document.activeElement?.closest("button, a, input, summary")) footRef.current?.querySelector<HTMLButtonElement>(".mind-foot-row button")?.focus();
     wasReplying.current = replying;
   }, [replying]);
+  // The user's own words outlive the sheet until a check-in is saved with them (or they are taken out).
+  useEffect(() => {
+    onTyped?.(ownWord?.trim() || tagText?.trim() || ownTags.length > 0 ? { word: ownWord?.trim() ? ownWord : null, tag: tagText?.trim() ? tagText : null, tags: ownTags } : null);
+  }, [ownWord, tagText, ownTags, onTyped]);
   // Mounted when the sheet opens: the clock runs from here to Save.
   const tookMs = useOpenClock(true);
 
@@ -285,10 +313,12 @@ export function CheckInForm({
   const ownWordOn = ownWord !== null;
   const allTags = [...DEFAULT_TAGS, ...ownTags.filter((t) => !DEFAULT_TAGS.includes(t))];
   const tagsFull = tags.length >= TAGS_MAX;
-  // A word, a tag, life or the goal is on the check-in (or the own-tag field is open): a stress tap then only picks, and Save saves.
-  const extras = word !== null || ownWordOn || tags.length > 0 || tagText !== null || life !== null || goal !== null;
-  const contextPicked = tags.length + (life === null ? 0 : 1) + (goal === null ? 0 : 1);
-  // Tap 2 saves (brief §2.1): the grid is picked and nothing else was added.
+  // A word or a tag is on the check-in (or a field for one is open): a stress tap then only picks, and Save saves.
+  const extras = word !== null || ownWordOn || tags.length > 0 || tagText !== null;
+  const contextPicked = tags.length + (word !== null || ownWord?.trim() ? 1 : 0);
+  // One of the user's own words or tags is about wanting to die or self-harm: people first.
+  const people = [ownWord, tagText, ...ownTags].some((t) => t !== null && needsPeople(t));
+  // A tap saves (brief §2.1): the grid is picked and no word or tag was added.
   const stressSaves = cell !== null && !extras;
 
   function pick(next: GridCell) {
@@ -329,6 +359,7 @@ export function CheckInForm({
           return;
         }
         clientIdRef.current = null;
+        onTyped?.(null);
         onLogged(res.value);
         if (res.value.answer) setSaved(res.value);
       } catch {
@@ -339,7 +370,7 @@ export function CheckInForm({
     });
   }
 
-  /** A stress level: with the grid picked and nothing added it saves (tap 2); otherwise it picks, and a second tap clears. */
+  /** A stress level: with the grid picked and no word or tag it saves; otherwise it picks, and a second tap clears. */
   function tapStress(value: number) {
     if (stressSaves) {
       setStress(value);
@@ -379,77 +410,67 @@ export function CheckInForm({
   return (
     <>
       <div className="mind-body">
-        <MindGrid id={`${id}-grid`} value={cell} onChange={pick} onConfirm={() => stressRef.current?.querySelector<HTMLButtonElement>("button")?.focus()} />
+        <MindGrid id={`${id}-grid`} value={cell} onChange={pick} onConfirm={() => lifeRef.current?.querySelector<HTMLButtonElement>("button")?.focus()} />
         <p className="mind-picked" aria-hidden="true">
           {cell ? cellWordsOf(cell.valence, cell.energy) : "Tap where you are. That's enough."}
         </p>
 
-        <div ref={stressRef} className="mind-stress" role="group" aria-labelledby={`${id}-s`}>
-          <p id={`${id}-s`} className="mind-label">
-            {STRESS_QUESTION} <span className="mind-opt">Optional</span>
-            {/* Said, not drawn: a second line here would push the row under the footer at 344 px; the receipt shows the save. */}
-            {stressSaves && <span className="sr-only"> A tap on a level saves the check-in.</span>}
-          </p>
-          <div className="mind-stress-row">
-            {STRESS_LEVELS.map((s) => (
-              <button key={s.value} type="button" className="mind-stress-btn" aria-pressed={stress === s.value} disabled={pending} onClick={() => tapStress(s.value)}>
-                {s.label}
-              </button>
-            ))}
-          </div>
+        <div ref={lifeRef}>
+          <Levels id={`${id}-life`} question={LIFE_QUESTION} levels={LIFE_LEVELS} value={life} onPick={setLife} />
         </div>
+        <Levels id={`${id}-goal`} question={hasGoal ? GOAL_QUESTION : HEADING_QUESTION} levels={GOAL_LEVELS} value={goal} onPick={setGoal} />
 
-        {cell && (
-          <div className="mind-words" role="group" aria-labelledby={`${id}-w`}>
-            <p id={`${id}-w`} className="mind-label">
-              Name it <span className="mind-opt">Optional</span>
-            </p>
-            <div className="mind-chips">
-              {words.map((w) => (
-                <ChipButton
-                  key={w}
-                  pressed={!ownWordOn && word === w}
-                  onClick={() => {
-                    setOwnWord(null);
-                    setWord((cur) => (cur === w ? null : w));
-                  }}
-                >
-                  {w}
-                </ChipButton>
-              ))}
-              <ChipButton pressed={ownWordOn} onClick={() => setOwnWord((cur) => (cur === null ? "" : null))}>
-                {OWN_WORD_LABEL}
-              </ChipButton>
-            </div>
-            {ownWordOn && (
-              <>
-                <label htmlFor={`${id}-own`} className="sr-only">
-                  Your own word
-                </label>
-                <input
-                  id={`${id}-own`}
-                  className="mind-input"
-                  value={ownWord}
-                  maxLength={WORD_MAX}
-                  autoComplete="off"
-                  placeholder="Your word"
-                  onChange={(e) => setOwnWord(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      save();
-                    }
-                  }}
-                />
-              </>
-            )}
-          </div>
-        )}
-
-        <details className="mind-more">
+        <details className="mind-more" open={unfolded || undefined}>
           <summary>
-            Add context <span className="mind-opt">Optional{contextPicked > 0 ? ` · ${contextPicked} picked` : ""}</span>
+            Add context {contextPicked > 0 && <span className="mind-opt">{contextPicked} picked</span>}
           </summary>
+          {people && <People />}
+          {cell && (
+            <div className="mind-words" role="group" aria-labelledby={`${id}-w`}>
+              <p id={`${id}-w`} className="mind-label">
+                Name it
+              </p>
+              <div className="mind-chips">
+                {words.map((w) => (
+                  <ChipButton
+                    key={w}
+                    pressed={!ownWordOn && word === w}
+                    onClick={() => {
+                      setOwnWord(null);
+                      setWord((cur) => (cur === w ? null : w));
+                    }}
+                  >
+                    {w}
+                  </ChipButton>
+                ))}
+                <ChipButton pressed={ownWordOn} onClick={() => setOwnWord((cur) => (cur === null ? "" : null))}>
+                  {OWN_WORD_LABEL}
+                </ChipButton>
+              </div>
+              {ownWordOn && (
+                <>
+                  <label htmlFor={`${id}-own`} className="sr-only">
+                    Your own word
+                  </label>
+                  <input
+                    id={`${id}-own`}
+                    className="mind-input"
+                    value={ownWord}
+                    maxLength={WORD_MAX}
+                    autoComplete="off"
+                    placeholder="Your word"
+                    onChange={(e) => setOwnWord(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        save();
+                      }
+                    }}
+                  />
+                </>
+              )}
+            </div>
+          )}
           <div className="mind-chips">
             {allTags.map((t) => (
               <ChipButton key={t} pressed={tags.includes(t)} disabled={tagsFull && !tags.includes(t)} onClick={() => toggleTag(t)}>
@@ -486,14 +507,26 @@ export function CheckInForm({
               </Button>
             </div>
           )}
-          {tagsFull && <p className="t-meta mind-note">At most {TAGS_MAX} tags on one check-in.</p>}
-          <Levels id={`${id}-life`} question={LIFE_QUESTION} levels={LIFE_LEVELS} value={life} onPick={setLife} />
-          <Levels id={`${id}-goal`} question={hasGoal ? GOAL_QUESTION : HEADING_QUESTION} levels={GOAL_LEVELS} value={goal} onPick={setGoal} />
+          {tagsFull && <p className="t-meta mind-note">At most {TAGS_MAX} tags on one check-up.</p>}
         </details>
       </div>
-      {/* The sticky footer, as the Sheet's own (.sheet-f): Save and the safety line stay in view while the body scrolls.
-          One row, so the footer stays short enough that the stress row sits above it at 344 px (mind.css). */}
+      {/* The sticky footer, as the Sheet's own (.sheet-f): the stress row that saves, Save and the safety line stay in view
+          while the body scrolls. */}
       <div ref={footRef} className="mind-foot">
+        <div className="mind-stress" role="group" aria-labelledby={`${id}-s`} aria-describedby={`${id}-n`}>
+          <p id={`${id}-s`} className="mind-label">
+            {STRESS_QUESTION}
+          </p>
+          <div className="mind-stress-row">
+            {STRESS_LEVELS.map((s) => (
+              <button key={s.value} type="button" className="mind-stress-btn" aria-pressed={stress === s.value} disabled={pending} onClick={() => tapStress(s.value)}>
+                {s.label}
+              </button>
+            ))}
+          </div>
+          {/* Always a line here, so the row never moves: what a tap does now. */}
+          <p id={`${id}-n`} className="mind-saves">{stressSaves ? "A tap here saves." : cell ? "Save when you're ready." : "Tap the square first, then a tap here saves."}</p>
+        </div>
         {error && (
           <p role="alert" className="t-error">
             {error}

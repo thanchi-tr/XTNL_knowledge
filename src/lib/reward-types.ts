@@ -43,6 +43,9 @@ export interface DaysView {
   awayYesterday?: boolean;
 }
 
+/** One week's part of it: last week's, say, for its own page. */
+export type WeekDays = Pick<DaysView, "dots" | "count" | "need" | "medal">;
+
 /** One pool: a level gives one point. */
 export interface PointsView {
   total: number;

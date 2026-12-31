@@ -10,29 +10,29 @@
  *   safety   "Need to talk? Lifeline 13 11 14" (tel:), always on the card
  *   low      the low-pattern card when mind.ts lowPatternOf says so: the contacts as tel: links, the GP line, that it
  *            stays on this page, and "Hide for a week" (dismissLowPattern). Never a modal, never red
- *   list     words first: the last 14 days' check-ins, newest first, each said back as it was answered, with its own
- *            Delete (asks twice); under them "Older check-ins": every one before the 14 days, OLDER_PAGE at a time
- *            ("Show older"), each with the same Delete. With none stored there is only the line that says so; with none
- *            in the shown weeks but some from before them, it says they are kept (never "No check-ins yet")
- *   trend    under the list, and only once there are enough check-ins for one: the 14-day dot strip and this month's
- *            count (MindStrip), then week by week with any "Changed" marks, and "n of m were prompted" once prompts
- *            exist (MindWeeks)
+ *   month    "How you've been" (MindMonth): the last 30 days in one picture, a sentence, and the picked day in words with
+ *            its quote. With no check-up in them there is only a line above Check in: the first one, or that older ones
+ *            are kept
+ *   quotes   the way to "Quotes, kept and your own"
+ *   list     folded under "All check-ups": the last 14 days', newest first, each said back as it was answered (life and
+ *            the goal too), with its own Delete (asks twice); under them "Older check-ups": every one before the 14
+ *            days, OLDER_PAGE at a time ("Show older"), each with the same Delete
  *   controls folded under "Pause or delete": Pause for 1 week / 1 month (the check-ins are kept), and "Delete all
- *            check-ins" behind a confirm, always there while the card is (it answers plainly when there is nothing to
+ *            check-ups" behind a confirm, always there while the card is (it answers plainly when there is nothing to
  *            delete)
  *
  * States: `view.ready` false draws nothing else but the safety line and one plain line: MIND_NOT_READY when the table
- * isn't on this database yet, or "Couldn't load your check-ins" when the read failed (view.failed: never the empty card,
- * so a fault never reads as "nothing logged"). While the switch is off the page draws MindOff instead ("Mind check-ins
- * arrive with the next update"), with "Delete all check-ins" when any are stored from before.
+ * isn't on this database yet, or "Couldn't load your check-ups" when the read failed (view.failed: never the empty card,
+ * so a fault never reads as "nothing logged"). While the switch is off the page draws MindOff instead ("Mind check-ups
+ * arrive with the next update"), with "Delete all check-ups" when any are stored from before.
  *
  * Everything shown comes from the MindView (src/lib/mind.ts, computed on the server); `actions` are the server
  * actions (page) or fakes (fixtures). A write answers in place (the receipt, a hidden row, the pause) and re-renders
  * the route in its own response (refresh: true), so a fixture that saves nothing still shows what happened. A deleted
  * check-in takes its receipt with it, and focus never falls to <body> when Undo goes.
  */
-import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
-import { addDays, type DayKey } from "@/lib/life-day";
+import { useEffect, useId, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { DAY_START_HOUR, addDays, type DayKey } from "@/lib/life-day";
 import {
   DELETE_ALL_CONFIRM,
   DELETE_ALL_LABEL,
@@ -40,14 +40,15 @@ import {
   LOW_CARD_HIDE,
   LOW_CARD_PRIVATE,
   LOW_CARD_TITLE,
-  MIND_WEEKS,
+  MONTH_DAYS,
   PAUSE_LENGTHS,
   RESUME_LABEL,
-  STRIP_DAYS,
+  RECENT_DAYS,
   cellWordsOf,
   dayLabelOf,
   deletedAllLineOf,
   isPaused,
+  monthOf,
   pausedLineOf,
   storedLineOf,
   stressLabelOf,
@@ -56,27 +57,31 @@ import {
   type PauseLength,
 } from "@/lib/mind";
 import Link from "next/link";
-import { GOAL_LEVELS, LIFE_LEVELS } from "@/lib/quotes";
+import { EMPTY_LINE, monthLineOf } from "@/lib/mind-month";
+import { GOAL_LEVELS, LIFE_LEVELS, type QuoteLine } from "@/lib/quotes";
 import { Button } from "@/components/ui/Button";
 import { CheckInReceipt, CheckInSheet, SafetyLine, clockOf, type CheckInDraft } from "./CheckInSheet";
 import { Contacts } from "./Contacts";
-import { MindStrip, MindWeeks } from "./MindTrend";
+import { DeleteCheck, useCheckDelete } from "./CheckDelete";
+import { MindMonth } from "./MindMonth";
 import { REFRESH, type LoggedCheck, type MindActions } from "./types";
 
 /** The not-ready line (mind-server MIND_NOT_READY, repeated here so the card imports no server module). */
 export const MIND_NOT_READY_LINE = "Check-ins need a one-time database update first.";
 /** A read that failed for another reason: said plainly, never drawn as an empty card. */
-export const MIND_LOAD_FAILED_LINE = "Couldn't load your check-ins. Try again.";
-export const MIND_EMPTY_COPY = "No check-ins yet. One tap on the grid is a whole check-in.";
-/** None in the shown weeks, but some stored from before them (they keep their Delete under "Older check-ins"). */
-export const MIND_OLD_ONLY_COPY = `No check-ins in the last ${MIND_WEEKS} weeks. Older ones are kept until you delete them.`;
-export const MIND_OFF_LINE = "Mind check-ins arrive with the next update.";
+export const MIND_LOAD_FAILED_LINE = "Couldn't load your check-ups. Try again.";
+export const MIND_EMPTY_COPY = EMPTY_LINE;
+/** None in the 30 days, but some stored from before them (they keep their Delete under "All check-ups"). */
+export const MIND_OLD_ONLY_COPY = `No check-ups in the last ${MONTH_DAYS} days. Older ones are kept until you delete them.`;
+export const MIND_OFF_LINE = "Mind check-ups arrive with the next update.";
 const UNREACHABLE = "Couldn't reach the server. Try again.";
 
-/** '1 older check-in', '15 older check-ins' (before the 14-day list). A count, never a value. */
+/** '1 check-up from before the last 14 days.' (before the 14-day list). A count, never a value. */
 export function olderLineOf(n: number): string {
-  return n === 1 ? `1 check-in from before the last ${STRIP_DAYS} days.` : `${n} check-ins from before the last ${STRIP_DAYS} days.`;
+  return `${n} ${n === 1 ? "check-up" : "check-ups"} from before the last ${RECENT_DAYS} days.`;
 }
+const NO_QUOTES: Readonly<Record<DayKey, QuoteLine>> = {};
+const NO_DAYS: readonly DayKey[] = [];
 
 function dayWords(day: DayKey, today: DayKey): string {
   if (day === today) return "Today";
@@ -84,8 +89,8 @@ function dayWords(day: DayKey, today: DayKey): string {
   return dayLabelOf(day);
 }
 
-/** 'Today 14:32', 'Mon 20 Oct 09:05'. */
-const whenOf = (c: MoodCheckView, today: DayKey): string => `${dayWords(c.day, today)} ${clockOf(c.at)}`;
+/** 'Today 14:32', 'Mon 20 Oct 09:05'. Before a past day turned: 'Mon 20 Oct 01:10 that night', not its morning. */
+export const whenOf = (c: Pick<MoodCheckView, "day" | "at">, today: DayKey): string => `${dayWords(c.day, today)} ${clockOf(c.at)}${c.day !== today && Number(clockOf(c.at).slice(0, 2)) < DAY_START_HOUR ? " that night" : ""}`;
 
 /** Focus the first button in a box on the next frame (the control that was tapped has just been replaced). */
 function focusFirst(box: { readonly current: HTMLElement | null }) {
@@ -95,7 +100,7 @@ function focusFirst(box: { readonly current: HTMLElement | null }) {
 /**
  * While MIND_LAUNCH_DAY is not in force: what is coming, and the safety line (it is always on the Mind view). Any
  * check-in stored from before (a switch rolled back, a rehearsal server's rows) can still be removed: with `stored` > 0
- * it says how many (a count, never a value) and offers "Delete all check-ins" behind its confirm. With none it is
+ * it says how many (a count, never a value) and offers "Delete all check-ups" behind its confirm. With none it is
  * exactly the coming-soon card.
  */
 export function MindOff({ stored = 0, deleteAllChecks }: { stored?: number; deleteAllChecks?: MindActions["deleteAllChecks"] }) {
@@ -109,7 +114,7 @@ export function MindOff({ stored = 0, deleteAllChecks }: { stored?: number; dele
         Mind
       </h2>
       <p className="t-body mind-lead">{MIND_OFF_LINE}</p>
-      <p className="t-meta">A quick check-in: one tap for how you feel, one for stress. A record for you, never graded.</p>
+      <p className="t-meta">A quick check-up: one tap for how you feel, one for stress. A record for you, never graded.</p>
       {stored > 0 && cleared === null && deleteAllChecks != null && <p className="t-body mind-stored t-num">{storedLineOf(stored)}</p>}
       {showDelete && (
         <>
@@ -130,12 +135,21 @@ export function MindCard({
   receipt: initialReceipt = null,
   holdUndo = false,
   sheetOpen = false,
-  hasGoal,
+  hasGoal = true,
+  goalHref = null,
+  quotes = NO_QUOTES,
+  moved = NO_DAYS,
   draft,
   retry,
 }: {
   view: MindView;
   actions: MindActions;
+  /** The main goal's page, for the sentence about the goal. */
+  goalHref?: string | null;
+  /** The quote each day got (quotes.ts quoteDaysOf). */
+  quotes?: Readonly<Record<DayKey, QuoteLine>>;
+  /** The days with a session of movement (mind-moved.ts). */
+  moved?: readonly DayKey[];
   /** Fixtures: start on a receipt. */
   receipt?: LoggedCheck | null;
   /** Fixtures: keep the receipt's Undo on screen. */
@@ -161,6 +175,8 @@ export function MindCard({
   const [error, setError] = useState<string | null>(null);
   /** A pause that didn't save: said beside its buttons, in the fold at the page's foot. */
   const [pauseError, setPauseError] = useState<string | null>(null);
+  /** The day the panel shows; null: the latest. */
+  const [day, setDay] = useState<DayKey | null>(null);
   // Bumped by Delete all: the older pages already loaded start over (empty).
   const [cleared, setCleared] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -175,6 +191,12 @@ export function MindCard({
   }
   const pausedUntil = pause ? pause.until : view.pausedUntil;
   const paused = isPaused(pausedUntil, view.today);
+
+  // The days without what was deleted here, until the page comes back with them gone.
+  const month = useMemo(
+    () => (gone.length === 0 ? view.month : monthOf(view.month.flatMap((d) => d.checks).filter((c) => !gone.includes(c.id)), view.today)),
+    [view.month, view.today, gone]
+  );
 
   // Keyed, and drawn whatever the read says: a re-render after a save, even one that couldn't read, keeps the reply up.
   const sheet = (
@@ -205,6 +227,7 @@ export function MindCard({
         if (!v.answer) setOpen(false);
         setInSheet(!!v.answer);
         setReceipt(v);
+        setDay(null);
         setError(null);
         setSaid(v.line);
       }}
@@ -258,7 +281,7 @@ export function MindCard({
       () => actions.deleteCheck(check.id, REFRESH),
       (v) => {
         gotGone(check.id);
-        setSaid(v.deleted === 0 ? "Already deleted." : "Check-in taken back.");
+        setSaid(v.deleted === 0 ? "Already deleted." : "Check-up taken back.");
         // A sheet opened since is a new check-in: it stays, with the focus where it is.
         if (opening.current !== tappedAt) return;
         setOpen(false);
@@ -279,7 +302,7 @@ export function MindCard({
       () => actions.pauseChecks(length, REFRESH),
       (v) => {
         setPause({ until: v.pausedUntil });
-        setSaid(v.pausedUntil ? pausedLineOf(v.pausedUntil) : "Check-ins are on again.");
+        setSaid(v.pausedUntil ? pausedLineOf(v.pausedUntil) : "Check-ups are on again.");
         // Pause sits in the fold at the page's foot and Resume at its head: focus follows the control that replaced it.
         focusFirst(entryRef);
       },
@@ -299,20 +322,17 @@ export function MindCard({
 
   const recent = view.recent.filter((c) => !gone.includes(c.id));
   const showLow = view.low.show && !lowHidden;
-  const hasAny =
-    recent.length > 0 || view.monthCount > 0 || (view.trend.kind === "calibrating" ? view.trend.checks > 0 : view.trend.weeks.some((w) => w.n > 0));
-  // Stored before the 14-day list (inside the read window or not): each keeps its own Delete under "Older check-ins".
+  // Stored before the 14-day list (inside the read window or not): each keeps its own Delete under "Older check-ups".
   const olderCount = Math.max(0, view.storedCount - view.recent.length);
-  const controls = paused ? "Delete check-ins" : "Pause or delete";
+  const left = recent.length + olderCount;
+  const controls = paused ? "Delete check-ups" : "Pause or delete";
   const shownReceipt = receipt && !gone.includes(receipt.id) ? receipt : null;
 
   return (
     <>
-      <section className="card pad-l mind-card" aria-labelledby={`${id}-h`}>
-        <h2 id={`${id}-h`} className="t-eyebrow mind-eyebrow">
-          Mind
-        </h2>
-
+      <section className="card pad-l mind-card" aria-label="Check in">
+        {/* The one line of a page with nothing on it yet; paused, the line about that is the one. */}
+        {month.length === 0 && (left > 0 || !paused) && <p className="t-body mind-empty">{left > 0 ? MIND_OLD_ONLY_COPY : MIND_EMPTY_COPY}</p>}
         {paused && pausedUntil ? (
           <div ref={entryRef} className="mind-paused">
             <p className="t-body">{pausedLineOf(pausedUntil)}</p>
@@ -348,40 +368,40 @@ export function MindCard({
         <p className="sr-only" role="status">
           {said}
         </p>
-        <Link className="mind-quotes" href="/train/mind/quotes">
-          Quotes, kept and your own
-        </Link>
         <SafetyLine />
 
         {showLow && <LowCard onHide={hideLow} pending={pending} />}
-
-        {!hasAny && <p className="t-body mind-empty">{view.storedCount > 0 ? MIND_OLD_ONLY_COPY : MIND_EMPTY_COPY}</p>}
       </section>
 
-      {(recent.length > 0 || olderCount > 0) && (
-        <section className="card pad-l mind-card" aria-labelledby={`${id}-l`}>
-          <h2 id={`${id}-l`} className="t-eyebrow mind-eyebrow">
-            Your check-ins
-          </h2>
-          {recent.length > 0 ? (
-            <CheckList checks={recent} today={view.today} actions={actions} onGone={gotGone} caption={`The last ${STRIP_DAYS} days, newest first.`} />
-          ) : (
-            hasAny && <p className="t-meta">None in the last {STRIP_DAYS} days.</p>
-          )}
-          {olderCount > 0 && <OlderChecks key={cleared} count={olderCount} today={view.today} actions={actions} gone={gone} onGone={gotGone} />}
-        </section>
+      {month.length > 0 && (
+        <MindMonth
+          month={month}
+          today={view.today}
+          line={monthLineOf({ month, today: view.today, hardStretch: view.hardStretch, card: showLow, hasGoal, moved })}
+          goalHref={goalHref}
+          hasGoal={hasGoal}
+          quotes={quotes}
+          picked={day}
+          onPick={setDay}
+          deleteCheck={actions.deleteCheck}
+          onGone={gotGone}
+          focusAway={() => focusFirst(entryRef)}
+        />
       )}
 
-      {view.trend.kind === "weeks" && (
-        <section className="card pad-l mind-card mind-trend" aria-labelledby={`${id}-t`}>
-          <div className="mind-trend-h">
-            <h2 id={`${id}-t`} className="t-eyebrow mind-eyebrow">
-              Last {STRIP_DAYS} days
-            </h2>
-            <p className="t-meta t-num">{view.countLine}</p>
-          </div>
-          <MindStrip strip={view.strip} />
-          <MindWeeks trend={view.trend} today={view.today} promptedLine={view.promptedLine} />
+      <section className="card pad-l mind-card" aria-label="Quotes">
+        <Link className="mind-quotes" href="/train/mind/quotes">
+          Quotes, kept and your own
+        </Link>
+      </section>
+
+      {left > 0 && (
+        <section className="card pad-l mind-card" aria-label="All check-ups">
+          <details className="mind-more">
+            <summary>All check-ups</summary>
+            {recent.length > 0 && <CheckList checks={recent} today={view.today} actions={actions} onGone={gotGone} caption={`The last ${RECENT_DAYS} days, newest first.`} />}
+            {olderCount > 0 && <OlderChecks key={cleared} count={olderCount} today={view.today} actions={actions} gone={gone} onGone={gotGone} />}
+          </details>
         </section>
       )}
 
@@ -393,7 +413,7 @@ export function MindCard({
             deleteAll={actions.deleteAllChecks}
             onDone={(n) => setSaid(deletedAllLineOf(n))}
             onGone={() => {
-              setGone((g) => [...g, ...recent.map((c) => c.id)]);
+              setGone((g) => [...g, ...recent.map((c) => c.id), ...month.flatMap((d) => d.checks.map((c) => c.id))]);
               setReceipt(null);
               setCleared((k) => k + 1);
             }}
@@ -450,41 +470,8 @@ function CheckList({
   caption: string;
 }) {
   const id = useId();
-  const [armed, setArmed] = useState<string | null>(null);
-  /** Why a delete failed, said under its own row. */
-  const [error, setError] = useState<{ id: string; text: string } | null>(null);
-  const [said, setSaid] = useState("");
-  const [pending, startTransition] = useTransition();
-  /** The deleted row took the focus with it: the list's own line takes it, without scrolling. */
-  const focusList = () =>
-    requestAnimationFrame(() => {
-      if (document.activeElement && document.activeElement !== document.body) return;
-      document.getElementById(`${id}-h`)?.focus({ preventScroll: true });
-    });
-
-  function del(c: MoodCheckView) {
-    if (armed !== c.id) {
-      setArmed(c.id);
-      setError(null);
-      return;
-    }
-    startTransition(async () => {
-      try {
-        const res = await actions.deleteCheck(c.id, REFRESH);
-        setArmed(null);
-        if (!res.ok) {
-          setError({ id: c.id, text: res.error });
-          return;
-        }
-        onGone(c.id);
-        setSaid(`Deleted the check-in of ${whenOf(c, today)}.`);
-        focusList();
-      } catch {
-        setArmed(null);
-        setError({ id: c.id, text: UNREACHABLE });
-      }
-    });
-  }
+  // The deleted row took the focus with it: the list's own line takes it, without scrolling.
+  const del = useCheckDelete({ deleteCheck: actions.deleteCheck, onGone, focus: () => document.getElementById(`${id}-h`)?.focus({ preventScroll: true }) });
 
   return (
     <div className="mind-hist">
@@ -495,35 +482,25 @@ function CheckList({
         {checks.map((c) => {
           const d = detailOf(c);
           const when = whenOf(c, today);
-          const isArmed = armed === c.id;
           return (
             <li key={c.id} className="mind-item">
               <div className="mind-item-main">
                 <span className="mind-item-when t-num">{when}</span>
                 <span className="mind-item-what">{d.head}</span>
                 {d.sub && <span className="mind-item-sub t-num">{d.sub}</span>}
-                {error?.id === c.id && (
+                {del.error?.id === c.id && (
                   <span role="alert" className="t-error">
-                    {error.text}
+                    {del.error.text}
                   </span>
                 )}
               </div>
-              <button
-                type="button"
-                className={isArmed ? "mind-del mind-armed" : "mind-del"}
-                onClick={() => del(c)}
-                onBlur={() => setArmed((a) => (a === c.id ? null : a))}
-                disabled={pending}
-                aria-label={isArmed ? `Delete? Tap again to delete the check-in of ${when}` : `Delete the check-in of ${when}`}
-              >
-                {isArmed ? "Delete?" : "Delete"}
-              </button>
+              <DeleteCheck of={del} id={c.id} when={when} />
             </li>
           );
         })}
       </ul>
       <p className="sr-only" role="status">
-        {said}
+        {del.said}
       </p>
     </div>
   );
@@ -567,7 +544,7 @@ function OlderChecks({
         const known = new Set(rows.map((c) => c.id));
         setRows((cur) => [...cur, ...res.value.checks.filter((c) => !known.has(c.id))]);
         setMore(res.value.more);
-        setSaid(res.value.checks.length === 0 ? "No older check-ins." : `Showing ${rows.length + res.value.checks.length} older check-ins.`);
+        setSaid(res.value.checks.length === 0 ? "No older check-ups." : `Showing ${rows.length + res.value.checks.length} older check-ups.`);
       } catch {
         setError(UNREACHABLE);
       }
@@ -577,7 +554,7 @@ function OlderChecks({
   return (
     <div className="mind-ctl" role="group" aria-labelledby={`${id}-h`}>
       <h3 id={`${id}-h`} className="t-eyebrow">
-        Older check-ins
+        Older check-ups
       </h3>
       <p className="t-meta t-num">{olderLineOf(count)}</p>
       {shown.length > 0 && <CheckList checks={shown} today={today} actions={actions} onGone={onGone} caption="Newest first." />}
@@ -588,7 +565,7 @@ function OlderChecks({
           </Button>
         </div>
       ) : (
-        rows.length === 0 && <p className="t-meta">No older check-ins.</p>
+        rows.length === 0 && <p className="t-meta">No older check-ups.</p>
       )}
       {error && (
         <p role="alert" className="t-error">
@@ -606,7 +583,7 @@ function PauseControls({ onPause, pending, error }: { onPause: (length: PauseLen
   return (
     <div className="mind-ctl">
       <h3 className="t-eyebrow">Pause</h3>
-      <p className="t-meta">Hides Check in on Today. Your check-ins are kept.</p>
+      <p className="t-meta">Hides Check in on Today. Your check-ups are kept.</p>
       <div className="mind-ctl-row">
         {(Object.keys(PAUSE_LENGTHS) as PauseLength[]).map((k) => (
           <Button key={k} variant="secondary" onClick={() => onPause(k)} disabled={pending}>
@@ -623,7 +600,7 @@ function PauseControls({ onPause, pending, error }: { onPause: (length: PauseLen
   );
 }
 
-/** "Delete all check-ins" behind its confirm; Body › Mind and the off page (MindOff) both draw it. */
+/** "Delete all check-ups" behind its confirm; Body › Mind and the off page (MindOff) both draw it. */
 function DeleteAll({ deleteAll, onDone, onGone }: { deleteAll: MindActions["deleteAllChecks"]; onDone: (n: number) => void; onGone: () => void }) {
   const id = useId();
   const [armed, setArmed] = useState(false);

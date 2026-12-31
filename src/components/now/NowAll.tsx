@@ -16,6 +16,8 @@ export interface AllRow {
   /** A row is a button, a link, or a fact. */
   go?: () => void;
   href?: string;
+  /** The link was opened. */
+  onGo?: () => void;
   /** At the end of a row that is a fact, or the way to one. */
   end?: string;
   /** One of the day's three: a green check once it is done. */
@@ -99,10 +101,10 @@ function Row({ row }: { row: AllRow }) {
   );
   if (row.href)
     return (
-      <Link href={row.href} prefetch={false} className="nw-row">
+      <Link href={row.href} prefetch={false} className="nw-row" onClick={row.onGo}>
         {words}
         {row.end && <span className="nw-row-e">{row.end}</span>}
-        <Icon name="chev" size={16} />
+        {row.check === undefined ? <Icon name="chev" size={16} /> : <CheckMark on={row.check} />}
       </Link>
     );
   if (row.go)

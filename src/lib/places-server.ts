@@ -167,7 +167,9 @@ type VisitRow = {
 
 /** A photo row's metadata: never its bytes. */
 const PHOTO_META = { id: true, checkinId: true, ord: true, kind: true, width: true, height: true } as const;
-type PhotoMetaRow = { id: string; checkinId: string; ord: number; kind: string; width: number; height: number };
+/** One visit's own photos say how big each is too, so one sent without an answer is known again (photo-store.ts stillUnsent). */
+const PHOTO_META_SIZED = { ...PHOTO_META, sizeBytes: true } as const;
+type PhotoMetaRow = { id: string; checkinId: string; ord: number; kind: string; width: number; height: number; sizeBytes?: number };
 
 const imageOf = (r: { id: string; width: number; height: number }): PhotoImage => ({ id: r.id, src: photoSrcOf(r.id), width: r.width, height: r.height });
 
@@ -248,7 +250,7 @@ function photosOf(rows: readonly PhotoMetaRow[]): VisitPhoto[] {
   const byOrd = new Map<number, { full?: PhotoImage; thumb?: PhotoImage }>();
   for (const r of rows) {
     const slot = byOrd.get(r.ord) ?? {};
-    if (r.kind === "full") slot.full = imageOf(r);
+    if (r.kind === "full") slot.full = { ...imageOf(r), ...(r.sizeBytes === undefined ? {} : { sizeBytes: r.sizeBytes }) };
     else if (r.kind === "thumb") slot.thumb = imageOf(r);
     byOrd.set(r.ord, slot);
   }
@@ -270,7 +272,7 @@ export async function loadVisitDetail(userId: string, id: string, now: Date = ne
       const row = await prisma.locationCheckin.findFirst({ where: { id, userId }, select: VISIT_SELECT });
       if (!row) return emptyVisitDetail(today, { ready: true });
       const [photoRows, otherRows] = await Promise.all([
-        prisma.locationPhoto.findMany({ where: { userId, checkinId: id }, select: PHOTO_META }),
+        prisma.locationPhoto.findMany({ where: { userId, checkinId: id }, select: PHOTO_META_SIZED }),
         prisma.locationCheckin.findMany({ where: { userId, placeKey: row.placeKey, NOT: { id } }, orderBy: [{ visitedAt: "desc" }, { id: "desc" }], take: OTHERS_MAX, select: VISIT_SELECT }),
       ]);
       const photos = photosOf(photoRows);
@@ -418,7 +420,8 @@ export async function saveVisitCore(userId: string, raw: unknown, now: Date = ne
  * finishes first, and the photos are read inside the transaction after it. Ids never change when places close up, so
  * a retried edit (its answer lost) removes nothing more, and a photo this edit never saw is kept. A visit renamed out
  * of a favourite place that has other visits takes its new place's answer; a favourite renamed whole stays one. The clientId of an
- * edit is the form's and is not stored (the visit keeps the key it was saved with).
+ * edit is the form's and is not stored (the visit keeps the key it was saved with). `remove` null: only the fields are
+ * edited, and the photos keep their places, gaps too (one not sent yet belongs in a gap).
  */
 export async function updateVisitCore(userId: string, id: string, raw: unknown, remove: unknown, now: Date = new Date()): Promise<PlacesResult<SavedVisit>> {
   if (!isVisitId(id)) return { ok: false, error: VISIT_GONE };
@@ -436,6 +439,7 @@ export async function updateVisitCore(userId: string, id: string, raw: unknown, 
       if (updated.count === 0) return null;
       // Every visit to a place holds the same answer: the ones already under the new name take the heart too.
       if (moved && favourite) await tx.locationCheckin.updateMany({ where: { userId, placeKey: key }, data: { favourite: true } });
+      if (remove === null) return tx.locationPhoto.count({ where: { userId, checkinId: id, kind: "full" } });
       const stored = await tx.locationPhoto.findMany({ where: { userId, checkinId: id, kind: "full" }, select: { id: true, ord: true } });
       const plan = photoPlanOf(
         stored.map((s) => s.ord),

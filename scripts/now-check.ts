@@ -12,7 +12,11 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { elementOf, elementWhere, mountHooks } from "./_hooks";
 import { canBeGoal, canBeMood, kindOf, readBox, TRIES, type BoxContext, type BoxKind } from "../src/lib/now-box";
-import { LOW_CARD_TITLE } from "../src/lib/mind";
+import { LOW_CARD_TITLE, areaOf } from "../src/lib/mind";
+import { addDays } from "../src/lib/life-day";
+import { holdQuiet, markedHard, quietDay, saysHard } from "../src/lib/hard-day";
+import { chime, clearLog, getLog, mark } from "../src/lib/celebrate";
+import { reviewedWeek } from "../src/lib/rituals";
 import { PEOPLE_TITLE, feelingIn, needsPeople } from "../src/lib/mind-support";
 import { GOAL_QUESTION, HEADING_QUESTION } from "../src/lib/quotes";
 import { STARTERS } from "../src/lib/starters";
@@ -28,14 +32,26 @@ import {
   closesThree,
   doneInFull,
   doneLineOf,
+  HARD_CHECK,
   HARD_DAY,
+  isHardDay,
+  listBack,
   sealLines,
   shareOf,
   welcomeDays,
   currentOf,
   daysOffered,
   endOfferOf,
+  awayTill,
+  awayUntil,
+  frontOf,
+  goalFront,
   goalOfferOf,
+  putAway,
+  sinceLine,
+  threeLead,
+  threeLeft,
+  threeName,
   itemsOf,
   leftLine,
   leftOf,
@@ -48,9 +64,9 @@ import {
   putOff,
   putText,
   queueOf,
-  reviewName,
   roseLine,
   untilItsTime,
+  weekOverOf,
   skipped,
   noteOf,
   startsOf,
@@ -188,7 +204,7 @@ same("a thing to do kept as a card asks for the line, not what it is", facesOf("
 same("a name still gets its question, and waits for the answer", facesOf("compound interest"), [["What is compound interest?", ""]]);
 check("no card without a word in it", facesOf("idea:").length === 0 && !!read1("idea:", "card").bad, read1("idea:", "card"));
 same("a wish is a goal by what follows its opening", ["I want to learn guitar", "I'd like to run 5 km", "my goal is to read 12 books", "goal: be patient"].map((l) => read1(l).title), ["Learn guitar", "Run 5 km", "Read 12 books", "Be patient"]);
-same("a goal says what comes next", read1("I want to learn guitar").will, "Saves a goal. Open it to add its steps");
+same("a goal says what comes next", read1("I want to learn guitar").will, "New goal: 20 min, every day");
 check("a wish with nothing after it says what is missing", read1("I want to", "goal").bad === true, read1("I want to", "goal"));
 same("Goal is offered for one line of a goal's length", [canBeGoal("be patient"), canBeGoal("ab"), canBeGoal("one\ntwo"), canBeGoal("a".repeat(301))], [true, false, false, false]);
 const feltWord = (l: string) => {
@@ -460,7 +476,7 @@ same("snoozed: it waits while its time is to come", queueOf(jobAt("2026-12-29T05
 same("…and is first when it has come", [queueOf(jobAt("2026-12-29T00:30:00Z"), snoozed).queue[0].id, queueOf(jobAt("2026-12-29T00:30:00Z"), snoozed).waiting.length], ["w:x", 0]);
 same("put off after that, it waits until it is asked for", queueOf(jobAt("2026-12-29T00:30:00Z"), putOff(snoozed, "w:x")).waiting.map((i) => i.id), ["w:x"]);
 same("asked again, its snooze goes too", askedAgain(snoozed, ["w:x"]).later, []);
-check("what was put off is kept for every path: a cookie of /now alone reads as empty after an in-app link, and was written over", /putText\(today, put\)\)\}; path=\/; max-age/.test(readFileSync("src/components/now/NowScreen.tsx", "utf8")));
+check("what was put off is kept for every path: a cookie of /now alone reads as empty after an in-app link, and was written over", /writePut\(putText\(today, put\)\);/.test(readFileSync("src/components/now/NowScreen.tsx", "utf8")) && /; path=\/; max-age=/.test(readFileSync("src/lib/hard-day.ts", "utf8")));
 same("a snooze is kept over a reload", parsePut(putText("2026-12-29", snoozed), "2026-12-29").later, ["s:x"]);
 same("the thing on screen stays while others land", currentOf(q.queue, "t:plan")?.id, "t:plan");
 same("gone: the next one comes", currentOf(q.queue, "gone")?.id, "mood");
@@ -510,6 +526,9 @@ same("kept over a reload", parsePut(putText(today, put), today), put);
 same("a new day starts clean", parsePut(putText(today, put), "2026-12-30"), NOTHING_PUT);
 same("junk is dropped", parsePut(`${today}|cards,<b>,t:ok,t:ok,z:1|mood;x`, today), { later: ["cards", "t:ok"], skip: [] });
 same("no cookie", parsePut(undefined, today), NOTHING_PUT);
+const awayPut = putAway(skipped(NOTHING_PUT, "mood"), "goal", today);
+same("a goal put away stays away for a week, past the end of the day, and not a day more", [parsePut(putText(today, awayPut), today), awayUntil(parsePut(putText(today, awayPut), addDays(today, 6)), "goal"), parsePut(putText(today, awayPut), addDays(today, 6)).skip, parsePut(putText(today, awayPut), addDays(today, 7))], [awayPut, addDays(today, 7), [], NOTHING_PUT]);
+same("...what is put off after it keeps it, Undo takes it back, and junk there is dropped", [awayUntil(skipped(putOff(askedAgain(awayPut, ["mood"]), "t:a"), "weigh"), "goal"), awayUntil(putAway(putAway(awayPut, "place", today), "goal", null), "goal"), awayUntil(putAway(putAway(awayPut, "place", today), "goal", null), "place"), parsePut(`${today}|||goal@soon,<b>,cash@2099-01-01`, today)], [addDays(today, 7), null, addDays(today, 7), NOTHING_PUT]);
 const many = Array.from({ length: 200 }, (_, i) => i).reduce((p, i) => putOff(p, `t:c${String(i).padStart(24, "0")}`), NOTHING_PUT);
 check("it fits a cookie however much is put off", putText(today, many).length < 3800, putText(today, many).length);
 
@@ -532,22 +551,56 @@ same("two of those are one", withUndo(withUndo([u("a", 100)], noUndo("b")), noUn
 same("a job finished counts in the bar", progressOf({ workDone: 2, board: board([], []), left: [], moodDone: false, weighDone: false, cards: { done: 0, of: 0, before: false } }), { done: 2, of: 2, part: 0 });
 same("nothing left to undo", undoOf([u("card", 10)], 50), null);
 
-// The finished screen: one more thing at most, the week first.
-const end0 = { failed: false, cardsMore: 0, open: 0, review: true, goal: true, question: true, learn: true, spare: true };
-const endIn = ["review", "goal", "question", "learn", "spare"] as const;
-same("the week's review, a goal to set up, a question that waits, a card, then one more task", [0, 1, 2, 3, 4, 5].map((n) => endOfferOf({ ...end0, ...Object.fromEntries(endIn.slice(0, n).map((k) => [k, false])) })), [...endIn, null]);
+// The finished screen: one more thing at most. The goal goes before the week since 2027-01: a one-day account was asked for a
+// review first. The question and the last of the three do since round 3: the week can wait some days, and hid them for as long.
+const end0 = { failed: false, cardsMore: 0, open: 0, review: true, goal: true, question: true, three: true, learn: true, spare: true };
+const endIn = ["goal", "question", "three", "review", "learn", "spare"] as const;
+same("a goal, a question that waits, the last of the three, the week to look back at, a card, then one more", [0, 1, 2, 3, 4, 5, 6].map((n) => endOfferOf({ ...end0, ...Object.fromEntries(endIn.slice(0, n).map((k) => [k, false])) })), [...endIn, null]);
 same("with cards left, a failed read or a must still open, only the review", [{ cardsMore: 2 }, { failed: true }, { open: 1 }].flatMap((h) => [endOfferOf({ ...end0, ...h }), endOfferOf({ ...end0, review: false, ...h })]), ["review", null, "review", null, "review", null]);
+same("a hard day is offered nothing, whatever there is", [endOfferOf({ ...end0, hard: true }), endOfferOf({ ...end0, hard: true, cardsMore: 2 })], [null, null]);
+
+same("Undo of \"Stop for today\" gives the list back, and keeps a hard day's mark and what was put away since", listBack(putOff(NOTHING_PUT, "t:a"), skipped(putAway(NOTHING_PUT, "goal", today), HARD_CHECK)), { ...putAway(NOTHING_PUT, "goal", today), later: ["t:a"], skip: [HARD_CHECK] });
+
+// The last of the day's three.
+const q3 = (done: boolean, quest: object = { kind: "IDEA", title: "Capture one idea" }) => ({ done, quest }) as never;
+same("with two of the three done the third is the one thing left; with two open, or none, there is none", [threeLeft([q3(true), q3(false), q3(true)]) !== null, threeLeft([q3(true), q3(false), q3(false)]), threeLeft([q3(true), q3(true), q3(true)]), threeLeft([]), threeLeft([q3(false)])], [true, null, null, null, null]);
+same("an idea to capture is called what it is here; the others keep their name", [threeName({ kind: "IDEA", title: "Capture one idea" } as never), threeName({ kind: "MOVE", title: "Move for 10 minutes" } as never)], ["Write down one thing", "Move for 10 minutes"]);
+
+same("any two tasks with none done: one more doesn't open the chest, and isn't said to; with one done it does", [threeLead({ kind: "ANY", count: 2, title: "" } as never, 0), threeLead({ kind: "ANY", count: 2, title: "" } as never, 1), threeLead({ kind: "MOVE", minutes: 10, title: "" } as never, 0)], ["The last of your three", "One more opens the chest", "One more opens the chest"]);
+
+// The week put away: until it can't be looked back at any more, beside what else is put away.
+const wk = "2026-12-28";
+same("the week offered on a Monday is the last one, and it can be looked back at from its Saturday to the next Wednesday", [5, 6, 7, 9, 10].map((n) => reviewedWeek(addDays(wk, n))?.monday ?? null), [wk, wk, wk, wk, null]);
+same("put away, it comes back on the day that is over: the next week's offer is untouched", [weekOverOf(wk), awayUntil(parsePut(putText(addDays(wk, 5), awayTill(NOTHING_PUT, "review", weekOverOf(wk))), addDays(wk, 9)), "review"), awayUntil(parsePut(putText(addDays(wk, 5), awayTill(NOTHING_PUT, "review", weekOverOf(wk))), weekOverOf(wk)), "review")], ["2027-01-07", "2027-01-07", null]);
+same("all three can be put away at once, each taken back by itself", ((p) => [parsePut(putText(today, p), today).away?.length, awayUntil(awayTill(p, "review", null), "review"), awayUntil(awayTill(p, "review", null), "goal")])(awayTill(putAway(putAway(NOTHING_PUT, "goal", today), "place", today), "review", weekOverOf(wk))), [3, null, addDays(today, 7)]);
+
+// Today after yesterday.
+const feltOn = (day: string, valence: number, energy: number, word: string | null, hard = false) => ({ day, hard, checks: [{ valence: 3, energy: 3, word: "Cheerful" }, { valence, energy, word }] });
+const yDay = addDays(today, -1);
+same("today is set beside yesterday by its last check-up, in its part of the grid and the word picked", [sinceLine([feltOn(yDay, -2, -2, "Tired"), feltOn(today, 2, -1, null)], today, areaOf), sinceLine([feltOn(yDay, 0, 1, "Okay"), feltOn(today, -1, 2, "Worried about Lan")], today, areaOf)], ["Yesterday: low and tired. Today: calm.", "Yesterday: okay. Today: tense and worried about Lan."]);
+same("...and nothing is said with either day hard, either one missing, or a word that asks for people", [sinceLine([feltOn(yDay, -4, -2, null, true), feltOn(today, 2, -1, null)], today, areaOf), sinceLine([feltOn(yDay, 2, 2, null), feltOn(today, -4, -1, null, true)], today, areaOf), sinceLine([feltOn(today, 2, -1, null)], today, areaOf), sinceLine([feltOn(addDays(today, -2), 2, 2, null), feltOn(today, 2, -1, null)], today, areaOf), sinceLine([feltOn(yDay, 2, 2, null)], today, areaOf), sinceLine([feltOn(yDay, -1, -1, "i want to die"), feltOn(today, 2, -1, null)], today, areaOf)], [null, null, null, null, null, null]);
+
+// A goal just begun comes first by its own id, whatever its task is called.
+const goalItem = { id: "t:x", kind: "task", row: { template: { captureKey: "gl:g1:0-1:p" } } } as unknown as NowItem;
+same("a goal just begun brings its practice up, and waits while it isn't in the list", [frontOf([goalItem], goalFront("g1")), frontOf([goalItem], goalFront("g2")), frontOf([goalItem], "t:x"), frontOf([goalItem], null)], ["t:x", null, "t:x", null]);
 
 // A goal that does nothing for the day yet.
 const reached = { id: "g1", finished: true } as never;
 const goals = (over: object = {}) => ({ main: null, ready: 0, any: true, ...over });
-same("a goal under way, none at all, or a failed read asks for nothing", [goalOfferOf(goals({ main: { id: "g1", finished: false } as never, ready: 2 }), "g2"), goalOfferOf(goals({ any: false }), null), goalOfferOf(null, "g2")], [null, null, null]);
+same("a goal under way or a failed read asks for nothing", [goalOfferOf(goals({ main: { id: "g1", finished: false } as never, ready: 2 }), "g2"), goalOfferOf(null, "g2")], [null, null]);
+// Changed 2027-01: with none at all it used to say nothing, so a goal was never asked for again after a first habit.
+same("none at all is asked for", goalOfferOf(goals({ any: false }), null), { lead: "What is all this for?", name: "Set a goal", href: "/library/goals", first: true });
 same("one that could be the main goal comes before one with no steps", [goalOfferOf(goals({ ready: 1 }), "g2")?.name, goalOfferOf(goals(), "g2")], ["Choose your main goal", { lead: "It isn't in your day yet", name: "Finish setting up your goal", href: "/library/goals/g2" }]);
+same("a next goal taken back leaves the reached one standing, and the asking for a next one with it", [goalOfferOf(goals({ reached: true }), null), goalOfferOf(goals({ reached: true, ready: 1 }), null)?.name, goalOfferOf(goals(), null)], [{ lead: "You reached your goal", name: "Set your next goal", href: "/library/goals" }, "Choose your main goal", null]);
+check("...the page is told so only of a finished goal that is not put away, and only with no main one", /main === null && views\.some\(\(g\) => g\.finished && !g\.archived\) \? \{ reached: true as const \} : \{\}/.test(readFileSync("src/lib/goal-day-server.ts", "utf8")));
 same("a reached goal leads to the next one", [goalOfferOf(goals({ main: reached, ready: 1 }), null)?.name, goalOfferOf(goals({ main: reached }), null)?.name], ["Choose your next goal", "Set your next goal"]);
 
 // The start of an account.
 const start0 = { clear: true, did: false, putAway: false, goals: { any: false }, repeats: false, cards: 0, visited: false };
-same("an empty account is offered a goal, a habit and a card; a place waits its turn", startsOf(start0), ["goal", "habit", "card"]);
+// The goal is a field over the rows now, so three rows fit beside it: the place no longer waits for its turn.
+same("an empty account is asked for a goal, with a habit, a card and a place under it", startsOf(start0), ["goal", "habit", "card", "place"]);
+same("a goal put away for a week is not asked for, and the small rows stay", startsOf({ ...start0, noGoal: true }), ["habit", "card", "place"]);
+same("a place alone makes no start: it is what a good day offers last", startsOf({ ...start0, goals: { any: true }, repeats: true, cards: 1 }), []);
 same("each leaves once it was begun, and the next moves up", [startsOf({ ...start0, goals: { any: true } }), startsOf({ ...start0, repeats: true }), startsOf({ ...start0, cards: 1 }), startsOf({ ...start0, visited: true, cards: 1 })], [["habit", "card", "place"], ["goal", "card", "place"], ["goal", "habit", "place"], ["goal", "habit"]]);
 same("with all of it begun there is no start", startsOf({ ...start0, goals: { any: true }, repeats: true, cards: 1, visited: true }), []);
 same("what could not be read is left out, never said to be missing", startsOf({ ...start0, goals: null, visited: null, cards: 1 }), ["habit"]);
@@ -555,7 +608,6 @@ same("after a real day, a day put away, or with something left, nothing is offer
 
 same("the time left is said up to an hour; past it only how many", [leftLine({ n: 3, minutes: 25 }), leftLine({ n: 4, minutes: 60 }), leftLine({ n: 9, minutes: 61 })], ["3 left, about 25 min", "4 left, about 1 h", "9 left"]);
 same("how a batch of cards went", cardsDoneLine({ right: 12, of: 15 }), "Cards done, 12 of 15 right");
-same("the week is named as you would on the day", [reviewName("2026-12-28", "2027-01-02"), reviewName("2026-12-28", "2027-01-03"), reviewName("2026-12-28", "2027-01-04")], ["Look back at your week", "Look back at your week", "Look back at last week"]);
 const note = (id: string, text: string, at: string, needsAnswer?: boolean) => ({ id, text, createdAt: Date.parse(at), ...(needsAnswer ? { needsAnswer } : {}) });
 const kept = [note("new", "Why do cats purr?", "2026-12-28T05:00:00Z"), note("old", "What is a yield curve?", "2026-12-22T05:00:00Z"), note("card", "Inflation is when prices rise over time", "2026-12-20T05:00:00Z"), note("link", "https://example.com/a", "2026-12-19T05:00:00Z"), note("word", "inflation", "2026-12-18T05:00:00Z")];
 same("the oldest question is the one offered; a note that files itself, a link or a word never is", openQuestionOf(kept), { id: "old", text: "What is a yield curve?", day: "2026-12-22", asks: true });
@@ -582,7 +634,7 @@ same("...they are back once it closes: alone after a button's line, a search or 
 same("a search by itself stays in the box, and one read as something else by hand is a line like any other", [texts(closed({ box: words("find mum"), by: null })), texts(closed({ box: words("find a plumber"), by: words(NOTE) }, false))], [["find mum", null], [`find a plumber\n${NOTE}`, null]]);
 check("...only one line is ever a search", isLookUp("? mum") && !isLookUp("find a plumber\ncall mum") && !isLookUp("I want to find a job"));
 check("a page read again drops a search over the user's words only when it is known to be one: a card may begin with Find", openedWith(box0, "find ").look === true && openedWith(box0, "").look === undefined && /closed\(h, h\.look === true && isLookUp\(h\.box\.text\)\)/.test(readFileSync("src/components/now/now-draft.ts", "utf8")));
-check("people to talk to take a chest or a choice off the screen, and a draft from another day marks nothing", /clearPrizes\(\);\s*\}, \[clearPrizes\]\)/.test(readFileSync("src/components/now/NowScreen.tsx", "utf8")) && /if \(open !== "box"\) return;\s*const t = window\.setTimeout\(\(\) => hardDay\(draft\), 2000\)/.test(readFileSync("src/components/now/NowScreen.tsx", "utf8")));
+check("people to talk to take a chest or a choice off the screen, and a draft from another day marks nothing", /clearPrizes\(\);\s*\}, \[clearPrizes\]\);[\s\S]{0,240}markHard\(HARD_DAY\), \[markHard\]\)/.test(readFileSync("src/components/now/NowScreen.tsx", "utf8")) && /if \(open !== "box"\) return;\s*const t = window\.setTimeout\(\(\) => hardDay\(draft\), 2000\)/.test(readFileSync("src/components/now/NowScreen.tsx", "utf8")));
 same("a second button puts by what was typed over the first one's line too", texts(openedWith({ box: words("Water the plants"), by: words(NOTE) }, "find ")), ["find ", `Water the plants\n${NOTE}`]);
 const sentLine = words("Water the plants", { a: "typed for it" });
 same("a save that lands takes its own words and no others: in the box, in it with others, or put by", [
@@ -603,10 +655,42 @@ check("a line that asks for people is known by its words or by a card's answer",
 
 // §6c What cards add to the level, and what "any two tasks" counts.
 const paidAt = (points: number, over: object = {}): CardResult => { const r = outcomeOf("p", 3, 4); return { ...r, card: { ...r.card, ...over }, result: { ...r.result, outcome: { ...r.result.outcome, pointsAwarded: points } } } as CardResult; };
-same("a card adds half of what it was paid, one answered again after a miss its third of that, another try and a miss nothing", [cardXpOf([paidAt(6)]), cardXpOf([paidAt(0.6)]), cardXpOf([paidAt(6, { retry: true }), outcomeOf("m", 3, 3)])], [3, 0.3, 0]);
+same("a card adds half of what it was paid, one got right after a miss in the same session too, a miss nothing", [cardXpOf([paidAt(6)]), cardXpOf([paidAt(0.6)]), cardXpOf([paidAt(6, { retry: true }), outcomeOf("m", 3, 3)])], [3, 0.3, 3]);
 same("...and no more than the day has room for", [cardRoomOf({}, 0), cardRoomOf({ today: 70 }, 20), cardRoomOf({ today: 80 }, 20), cardRoomOf({ today: 12 }, -4)], [60, 10, 0, 48]);
 same("only a task done in full is one of any two", doneInFull([{ state: "done", minimum: false, paid: { xp: 5 } }, { state: "done", minimum: true, paid: { xp: 1 } }, { state: "done", minimum: false, paid: { xp: 0 } }, { state: "done", minimum: false, paid: null }, { state: "open", minimum: false, paid: null }] as never), 1);
 same("a hard day is one short mark in the cookie", [parsePut(putText(today, skipped(NOTHING_PUT, HARD_DAY)), today).skip, putText(today, skipped(NOTHING_PUT, HARD_DAY)).length < 20], [["hard"], true]);
+same("...from a check-up it is a mark of its own, so its Undo leaves one that was typed", [isHardDay(parsePut(putText(today, skipped(NOTHING_PUT, HARD_CHECK)), today)), isHardDay(askedAgain(skipped(NOTHING_PUT, HARD_CHECK), [HARD_CHECK])), isHardDay(askedAgain(skipped(skipped(NOTHING_PUT, HARD_DAY), HARD_CHECK), [HARD_CHECK]))], [true, false, true]);
+
+// The same mark from any other page that showed people to talk to (hard-day.ts, by People): it holds none of the words.
+const listed = putText(today, putAway(skipped(putOff(NOTHING_PUT, "t:a"), "mood"), "goal", today));
+same("a line typed on another page marks the day in the same cookie, and leaves what is in it", [parsePut(markedHard(listed, today), today), parsePut(markedHard(markedHard(null, today), today), today), parsePut(markedHard(listed, addDays(today, 1)), addDays(today, 1))], [{ later: ["t:a"], skip: ["hard", "mood"], away: [`goal@${addDays(today, 7)}`] }, { later: [], skip: ["hard"] }, { later: [], skip: ["hard"], away: [`goal@${addDays(today, 7)}`] }]);
+check("...wherever people are shown it is set", /export function People\(\) \{\s*useHardDay\(\);/.test(readFileSync("src/components/mind/People.tsx", "utf8")) && /setTimeout\(markHardDay, HARD_WAIT_MS\)/.test(readFileSync("src/lib/use-hard-day.ts", "utf8")) && /writePut\(markedHard\(readPut\(\), todayKey\(\)\)\)/.test(readFileSync("src/lib/hard-day.ts", "utf8")));
+{
+  const sheet = readFileSync("src/components/capture/QuickCapture.tsx", "utf8");
+  check("...and at once when the capture sheet is closed on such a line, or keeps it", /if \(heavyRef\.current\) markHardDay\(\);/.test(sheet) && (sheet.match(/markHardDay\(\);/g) ?? []).length === 4);
+  same("the cookie says a day is hard by a typed line or a check-up, and only that day", [saysHard(markedHard(null, today), today), saysHard(`${today}||hard-c`, today), saysHard(`${today}||mood`, today), saysHard(markedHard(null, today), addDays(today, 1)), saysHard(null, today)], [true, true, false, false, false]);
+  const g = globalThis as Record<string, unknown>;
+  const had = { window: g.window, document: g.document, HTMLElement: g.HTMLElement };
+  const box = { getItem: () => null, setItem() {}, removeItem() {} };
+  const el = () => ({ setAttribute() {}, style: {}, isConnected: true, appendChild() {} });
+  Object.assign(g, { HTMLElement: class {}, window: { sessionStorage: box, localStorage: box, setTimeout, clearTimeout, matchMedia: () => ({ matches: false }) }, document: { cookie: "", createElement: el, body: el(), querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } } });
+  const heard = (id: string) => {
+    clearLog();
+    chime({ kind: "level-up", id, text: "Level 3" });
+    void mark({ kind: "crit", id: `${id}:c`, text: "Double" });
+    return getLog().map((l) => l.text);
+  };
+  holdQuiet(true);
+  const hushed = [quietDay(), heard("quiet-1")];
+  holdQuiet(false);
+  const plain = [quietDay(), heard("quiet-2")];
+  same("on a hard day a level is only written, never chimed, and a lucky figure is not shown at all", [hushed, plain], [[true, ["Level 3 (quiet day)"]], [false, ["Level 3", "Double"]]]);
+  clearLog();
+  for (const k of ["window", "document", "HTMLElement"] as const) {
+    if (had[k] === undefined) delete g[k];
+    else g[k] = had[k];
+  }
+}
 
 // §7 The guards: no model on this path, and the app opens here.
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
@@ -625,11 +709,14 @@ const shared = (readdirSync(join(process.cwd(), "src"), { recursive: true }) as 
 same("no other sheet owns one of its classes", shared, []);
 const screen = read("src/components/now/NowScreen.tsx");
 const page = read("src/app/now/page.tsx");
-check("the week's review and a waiting question can be reached from See all, before the day is finished", /title: "Needs you",\s*rows: \[\s*\.\.\.\(lookBack \?[^\n]*href: WEEK_REVIEW_HREF/.test(screen) && /id: "question"[^\n]*"Needs your answer", href: questionHref/.test(screen));
+check("the week's review and a waiting question can be reached from See all, before the day is finished", /title: "Needs you",\s*rows: \[\s*\.\.\.\(weekTo \?[^\n]*href: weekTo/.test(screen) && /id: "question"[^\n]*"Needs your answer", href: questionHref/.test(screen));
 check("yesterday is no offer at the end any more, and its rows stay under See all", !/<Offer[^>]*yesterday/.test(screen) && /title: "Still open from yesterday"/.test(screen));
 check("\"Stop for today\" is on the top line in the evening, and in See all at any hour", /visible\.kind !== "cards" && closeDayProminent\(clock\) && \(/.test(screen) && /queue\.length > 0 \? \[\{ id: "stop"/.test(screen));
 check("a test has three answers, and Not yet is a move that Undo takes back", /no=\{retry !== null \? "Not yet" : "Later"\}/.test(screen) && /tasks\.move\(row, to, day, `Not yet is fine\. It comes back on \$\{day\}`\)/.test(screen));
-check("a failed read of the review's marker offers nothing", /return marker \? null : \{ monday: week\.monday \};\s*\} catch \{\s*return null;/.test(page));
+// The week has to hold enough to look at (week-view-server weekWorthLooking), as well as wait for its review.
+check("a failed read of the review's marker offers nothing, nor does a week with too little in it", /return marker \|\| !worth \? null : \{ monday: week\.monday \};\s*\} catch \{\s*return null;/.test(page) && /weekWorthLooking\(userId, week\.monday\)/.test(page));
+check("a hard stretch goes by the pattern, not by whether its card was hidden, and a hard check-up today is one", /mind !== null && \(mind\.low\.holds \|\| mind\.month\.some\(\(d\) => d\.day === day && d\.hard\)\)/.test(page) && /const heavy = heavyOf\(mind, day\);/.test(page));
+check("the mark of a hard check-up goes only when it was read past the cache that there is none any more; a failed read leaves it", /invalidate\("mind"\);\s*const mind = await loadMindView\(userId, now\)\.catch\(\(\) => null\);\s*return mind !== null && mind\.ready && !mind\.failed && !heavyOf\(mind, day\);/.test(page) && /const unmark = !heavy && kept\.skip\.includes\(HARD_CHECK\) && \(await loadUnmarked\(/.test(page) && /put=\{unmark \? askedAgain\(kept, \[HARD_CHECK\]\) : kept\}/.test(page));
 check("opening it files settled notes after the response, as the Brain and Review do", /after\(\(\) => sweepNotes\(userId, \{ max: 3 \}\)\)/.test(page));
 check("the app opens on it", /source: "\/",\s*destination: "\/now"/.test(read("next.config.ts")));
 check("a goal taken back before it had steps is no goal begun, so the start offers one again", /OR: \[\{ archivedAt: null \}, \{ phase: \{ notIn: NO_STEPS \} \}\]/.test(cards) && /NO_STEPS = \["SIZE", "ASK", "CONFIRM"\]/.test(cards) && /any: mainGoal\.any && goals\?\.begun !== false/.test(page));
@@ -684,7 +771,7 @@ async function screenChecks() {
       cards: { due: (over.cards ?? []).map(card), retries: [], dueTotal: over.cards?.length ?? 0, tomorrow: 0, total: 5, today: 1 },
       cardsFailed: false, level: levelOf(176), days: daysOf("ddrd..."), three: [], chest: null, trim: null, points: { total: 5, spent: 5, left: 0 }, perkOffer: [], emblemOffer: [], lastWeekMp: null, heavy: false, mainGoal: { main: { ...main, ...over.main }, ready: 0, any: true },
       mood: { ask: false, done: false, goal: main.goal }, weight: { ask: false, done: false, unit: "kg", kg: null, startKg: null },
-      work: [], workDone: [], moves: [], asks: [], weekReview: null, question: null,
+      work: [], workDone: [], moves: [], asks: [], weekReview: null, question: null, since: null,
       visited: true, unplanned: null, quote: null, ...over.more,
     }) as unknown as NowData;
   const nowIso = `${board.today}T02:00:00.000Z`;
@@ -794,10 +881,14 @@ async function screenChecks() {
   const fresh = (more: Partial<Record<keyof NowData, unknown>> = {}) => dataOf({ more: { level: levelOf(0), days: daysOf("o......", { total: 0 }), mainGoal: none0, cards: cards0, visited: false, mood: { ask: false, done: true, goal: null }, ...more } });
   const said = { text: "Begin anywhere.", author: "Someone" };
   const first = html(fresh({ quote: said }));
-  const order = ["Start with one small thing", "Begin anywhere.", "Someone", 'href="/library/goals"', "Set a goal", "Walk", "Read", "Practise", "Stretch", "Write down one thing you learned"].map((w) => first.indexOf(w));
-  check("an account with nothing in it starts: the title, the quote, then the first rows in order", order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])), JSON.stringify(order));
+  // Changed 2027-01: the goal is a field and a button here, not a link, and the first habits are one tap in, without "Practise".
+  const order = ["Begin anywhere.", "Someone", "What do you want to be able to do?", 'placeholder="Run 5 km"', "20 min, every day", "Change", "Start today", "Or start smaller", "One small habit", "Write down one thing you learned", "Save a place you like"].map((w) => first.indexOf(w));
+  check("an account with nothing in it starts: the quote, the question with its field and button, then the smaller rows in order", order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])), JSON.stringify(order));
   check("...with nothing else asked of it: no zeros, no level, no week, no offer, nothing left", !/rw-week|rw-day|nw-reward|role="meter"|class="nw-offer"|That&#x27;s today| left/.test(first) && first.includes('class="rw-lv" data-size="bar" data-none=""') && first.includes("Nothing due"));
-  check("a goal read that failed is not called no goal", !html(fresh({ mainGoal: null })).includes("Set a goal") && html(fresh({ mainGoal: null })).includes("Save a place you like"));
+  check("...and none of them is \"Practise\", nor is a habit open before it is asked for", !/Practise|Stretch</.test(first) && /aria-expanded="false"[^>]*><span class="nw-row-w"><span class="nw-row-t">One small habit/.test(first));
+  check("with a goal and nothing else begun there is no field: the title, and the same rows", ((h) => h.includes("Start with one small thing") && !/nw-goal"|Or start smaller/.test(h) && ["One small habit", "Write down one thing you learned", "Save a place you like"].every((w) => h.includes(w)))(html(fresh({ mainGoal: { ...none0, main, any: true } }))));
+  check("a hard day asks for no goal, and keeps the small rows", ((h) => h.includes("Start with one small thing") && !h.includes("What do you want to be able to do?"))(html(fresh({ heavy: true }))));
+  check("a goal read that failed is not called no goal", !html(fresh({ mainGoal: null })).includes("What do you want to be able to do?") && html(fresh({ mainGoal: null })).includes("Save a place you like"));
   check("a goal that isn't in the day yet is the one thing offered instead", ((h) => h.includes("Finish setting up your goal") && !h.includes("Start with one small thing"))(html(fresh({ mainGoal: { ...none0, any: true }, unplanned: GOAL }))));
   check("a card written today is a real day", ((h) => !h.includes("Start with one small thing") && !h.includes("What did you learn today?</b>"))(html(fresh({ cards: { ...cards0, total: 1, today: 1 } }))));
 
@@ -845,7 +936,7 @@ async function screenChecks() {
   // A feeling typed into the box gets its quote, which stays for the end of the day.
   const answer1 = { kind: "quotes", quotes: [{ key: "q1", text: "Begin anywhere.", author: "Someone", why: "", kept: false }] };
   replies.markQuote = () => ({ ok: true });
-  box().onSaved({ kind: "mood", will: "" }, { ok: true, said: "Check-in saved", answer: answer1, log: { name: "Check-in", what: "Tired", href: "/train/mind", check: true }, undo: { what: "the check-in", ms: 60_000, run: async () => null } }, false);
+  box().onSaved({ kind: "mood", will: "" }, { ok: true, said: "Check-up saved", answer: answer1, log: { name: "Check-up", what: "Tired", href: "/train/mind", check: true }, undo: { what: "the check-up", ms: 60_000, run: async () => null } }, false);
   await tick(400);
   const replied = propsIn(begin, "Reply") as unknown as { reply: unknown; onNext: (q: unknown) => void } | undefined;
   check("a feeling typed into the box is answered with its quote", replied !== undefined && JSON.stringify(replied.reply) === JSON.stringify(answer1) && !box().open);
@@ -854,6 +945,9 @@ async function screenChecks() {
   await tick(5);
   same("the quote stays on the finished screen", [propsIn(begin, "Reply") === undefined, end()?.quote], [true, { text: "Begin anywhere.", author: "Someone" }]);
   begin.unmount();
+  await goalChecks();
+  store.clear();
+  (g.document as { cookie: string }).cookie = "";
 
   // Undone, the words of a feeling are in the box again, under what was typed there since.
   Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true });
@@ -862,7 +956,7 @@ async function screenChecks() {
   const plus = () => elementWhere(felt.tree(), (e) => e.props.className === "nw-plus")?.props as { "aria-label"?: string } | undefined;
   const undoIt = async (typedSince: string) => {
     feltBox().onDraft({ ...feltBox().draft, text: typedSince });
-    feltBox().onSaved({ kind: "mood", will: "", line: "I feel tired of my job" }, { ok: true, said: "Check-in saved", answer: null, undo: { what: "the check-in", ms: 60_000, run: async () => null } }, false);
+    feltBox().onSaved({ kind: "mood", will: "", line: "I feel tired of my job" }, { ok: true, said: "Check-up saved", answer: null, undo: { what: "the check-up", ms: 60_000, run: async () => null } }, false);
     await tick(5);
     const foot = elementWhere(felt.tree(), (e) => String(e.props["aria-label"] ?? "").startsWith("Undo"));
     (foot?.props.onClick as () => void)();
@@ -963,7 +1057,7 @@ async function screenChecks() {
   replies.undoCapture = (id: string) => (sent.push(`undo ${id}`), { ok: false, error: "Too late to undo" });
   const late = await saveBox(readBox("I feel tired of my job", "mood", ctx), withKeys);
   const undoneOf = (r: typeof late) => { const u = r.ok ? r.undo?.undone : null; return typeof u === "function" ? u() : u; };
-  same("a note too old to take back stays, the check-in goes, and it says so", [late.ok ? await late.undo?.run() : "not saved", sent.splice(0).slice(2), undoneOf(late)], [null, ["undo n1", "delete c1"], "Check-in undone. The note was kept in the Brain, and your words are back behind +"]);
+  same("a note too old to take back stays, the check-in goes, and it says so", [late.ok ? await late.undo?.run() : "not saved", sent.splice(0).slice(2), undoneOf(late)], [null, ["undo n1", "delete c1"], "Check-up undone. The note was kept in the Brain, and your words are back behind +"]);
   replies.undoCapture = () => { throw new Error("offline"); };
   const cut = await saveBox(readBox("I feel tired of my job", "mood", ctx), withKeys);
   const cutWhy = cut.ok ? await cut.undo?.run() : null;
@@ -986,7 +1080,7 @@ async function screenChecks() {
   await tick(450);
   const halfCard = () => propsIn(half, "Card") as unknown as { answer: string | null; onAnswer: (t: string) => void } | undefined;
   halfCard()!.onAnswer("half an ans");
-  (propsIn(half, "NowBox") as unknown as Box).onSaved({ kind: "mood", will: "", line: "feeling tired" }, { ok: true, said: "Check-in saved", answer: answer1 }, false);
+  (propsIn(half, "NowBox") as unknown as Box).onSaved({ kind: "mood", will: "", line: "feeling tired" }, { ok: true, said: "Check-up saved", answer: answer1 }, false);
   await tick(400);
   const over = halfCard() === undefined;
   (propsIn(half, "Reply") as unknown as { onNext: (q: unknown) => void }).onNext(answer1.quotes[0]);
@@ -1185,6 +1279,286 @@ async function screenChecks() {
 
   await boxChecks();
   await hardAndLateChecks();
+
+  // A goal from the start screen, from the box, and offered at the day's end; the day's three; a hard check-up.
+  async function goalChecks() {
+    const { GoalStart } = await import("../src/components/now/GoalStart");
+    const { saveBox: saveIt, newKeys: keysOf } = await import("../src/components/now/now-saves");
+    const made: Record<string, string>[] = [];
+    const put: string[] = [];
+    let isMain = true;
+    let saves: () => Promise<Answer> = async () => ({ ok: true, value: { id: GOAL, main: isMain } });
+    replies.createOwnGoal = (d: Record<string, string>) => (made.push(d), saves());
+    replies.archiveGoal = (id: string, on: boolean) => (put.push(`${id} ${on}`), { ok: true, value: {} });
+    const clean = () => {
+      (g.document as { cookie: string }).cookie = "";
+      store.clear();
+      made.length = 0;
+      put.length = 0;
+    };
+    type Off = { name: string; lead: string; href?: string; armed?: (fn: () => void) => void; onAway?: () => void; onGo?: () => void };
+    type Ask = { turn: number; onStart: (d: Record<string, string>) => Promise<string | null>; onHard: () => void; people: unknown };
+    const askOf = (s: ReturnType<typeof open>) => (propsIn(s, "NowEnd") as unknown as { ask: Ask }).ask;
+
+    // The field itself.
+    const form = (onStart: Ask["onStart"], onHard = () => undefined) => {
+      const f = mountHooks(GoalStart as unknown as (p: object) => unknown, { onStart, onHard, people: createElement("aside") }, contextOf as never);
+      const input = () => elementWhere(f.tree(), (e) => e.type === "input")!.props as { value: string; maxLength: number; readOnly: boolean; onChange: (e: unknown) => void };
+      return {
+        f,
+        input,
+        type: async (t: string) => { input().onChange({ target: { value: t } }); await tick(5); },
+        go: () => (elementWhere(f.tree(), (e) => e.type === "form")!.props.onSubmit as (e: unknown) => void)({ preventDefault: () => undefined }),
+        error: () => elementWhere(f.tree(), (e) => e.props.role === "alert")?.props.children ?? null,
+        pace: () => elementOf(f.tree(), "Fold")?.props as { name: string; act: string; open: boolean; onOpen: (on: boolean) => void } | undefined,
+        button: () => elementWhere(f.tree(), (e) => e.type === "button" && e.props.type === "submit")?.props as { "aria-disabled"?: boolean; disabled?: boolean } | undefined,
+        people: () => elementWhere(f.tree(), (e) => e.type === "aside") !== null,
+      };
+    };
+    clean();
+    const sentIn: Record<string, string>[] = [];
+    let answers: (a: string | null) => void = () => undefined;
+    const a = form((d) => (sentIn.push(d), new Promise((r) => (answers = r))));
+    await tick(5);
+    a.go();
+    await tick(5);
+    const empty = [a.error(), sentIn.length, a.button()?.disabled ?? false];
+    await a.type("Run 5 km");
+    const run = [a.pace()?.name, a.pace()?.act, a.error()];
+    await a.type("Learn guitar");
+    const guitar = a.pace()?.name;
+    a.go();
+    a.go();
+    await tick(5);
+    const busy = [sentIn.length, a.button()?.["aria-disabled"], a.input().readOnly];
+    answers("Couldn't save that. Try again.");
+    await tick(5);
+    same("an empty field is told so and nothing is sent; its button is never dead", empty, ["Write your goal first.", 0, false]);
+    same("the line under it follows what is typed: a goal of the body has a day between", [run, guitar], [["20 min, every other day", "Change", null], "20 min, every day"]);
+    same("two quick taps are one save, with its rhythm said; one that failed keeps the words, on the device too", [busy, a.error(), a.input().value, a.button()?.["aria-disabled"], sentIn[0], store.get("xtnl:goal:own")], [[1, true, true], "Couldn't save that. Try again.", "Learn guitar", undefined, { goal: "Learn guitar", steps: "", practice: "", minutes: "20", often: "DAILY" }, JSON.stringify({ goal: "Learn guitar" })]);
+    a.go();
+    await tick(5);
+    answers(null);
+    await tick(5);
+    check("...and one that was saved leaves no draft behind", sentIn.length === 2 && !store.has("xtnl:goal:own"));
+    a.f.unmount();
+    clean();
+    store.set("xtnl:goal:own", JSON.stringify({ goal: "Run 5 km", steps: "Run 1 km\nRun 3 km" }));
+    const kept2 = form((d) => (sentIn.push(d), Promise.resolve(null)));
+    await tick(5);
+    kept2.go();
+    await tick(5);
+    same("steps written on the goals page are saved from here too", [sentIn.at(-1)?.goal, sentIn.at(-1)?.steps], ["Run 5 km", "Run 1 km\nRun 3 km"]);
+    kept2.f.unmount();
+    // ...and what is done each time, which this screen has no field for: in sight, and left out or put back with one tap.
+    clean();
+    store.set("xtnl:goal:own", JSON.stringify({ goal: "Run 5 km", practice: "Run slowly, walk when I need to" }));
+    const kept3 = form((d) => (sentIn.push(d), Promise.resolve(null)));
+    await tick(5);
+    await kept3.type("Learn guitar");
+    const along = () => elementWhere(kept3.f.tree(), (e) => e.props.className === "nw-text")?.props as { "aria-label": string; onClick: () => void } | undefined;
+    const seen = () => [String((elementWhere(kept3.f.tree(), (e) => e.props.className === "nw-note nw-with")?.props.children as ReactElement<{ children: string }>[] | undefined)?.[0].props.children), along()?.["aria-label"], kept3.pace()?.name];
+    const with3 = seen();
+    along()!.onClick();
+    await tick(5);
+    const without3 = seen();
+    along()!.onClick();
+    await tick(5);
+    const again3 = seen();
+    along()!.onClick();
+    await tick(5);
+    kept3.go();
+    await tick(5);
+    same("what you do each time, written on the goals page, is said and can be left out of another goal, or put back", [with3, without3, again3, sentIn.at(-1)], [["Each time: Run slowly, walk when I need to", "Leave out what you do each time", "20 min, every other day"], ["Left out", "Put back what you do each time", "20 min, every day"], ["Each time: Run slowly, walk when I need to", "Leave out what you do each time", "20 min, every other day"], { goal: "Learn guitar", steps: "", practice: "", minutes: "20", often: "DAILY" }]);
+    kept3.f.unmount();
+    // Left out is not lost: it is in the draft, so leaving the screen and coming back still offers it.
+    clean();
+    store.set("xtnl:goal:own", JSON.stringify({ goal: "Run 5 km", practice: "Run slowly, walk when I need to" }));
+    const kept4 = form(() => Promise.resolve(null));
+    await tick(5);
+    (elementWhere(kept4.f.tree(), (e) => e.props.className === "nw-text")!.props as { onClick: () => void }).onClick();
+    await tick(5);
+    kept4.f.unmount();
+    const kept5 = form(() => Promise.resolve(null));
+    await tick(5);
+    const back5 = elementWhere(kept5.f.tree(), (e) => e.props.className === "nw-text")?.props as { "aria-label": string } | undefined;
+    same("what was left out is still there to put back after a reload", [back5?.["aria-label"], store.get("xtnl:goal:own")?.includes("Run slowly")], ["Put back what you do each time", true]);
+    kept5.f.unmount();
+    clean();
+    store.set("xtnl:goal:own", JSON.stringify({ goal: "Learn guitar", practice: "i want to die" }));
+    const hid = form(() => Promise.resolve(null));
+    await tick(5);
+    same("a line of it that asks for people can be reached where it was written", [hid.people(), elementWhere(hid.f.tree(), (e) => e.props.href === "/library/goals")?.props.children], [true, "See what you wrote before"]);
+    hid.f.unmount();
+    clean();
+    const n0 = sentIn.length;
+    const sad = form((d) => (sentIn.push(d), Promise.resolve(null)));
+    await tick(5);
+    await sad.type("i want to die");
+    const people = [sad.people(), sad.button() === undefined, sad.pace() === undefined];
+    sad.go();
+    await tick(5);
+    same("a line that asks for people has them in the button's place, and nothing is saved", [people, sentIn.length - n0, sad.input().value], [[true, true, true], 0, "i want to die"]);
+    sad.f.unmount();
+
+    // On the screen: the goal's practice comes up, and Undo gives everything back.
+    clean();
+    const s = open(fresh());
+    await tick(400);
+    const goalOf = { goal: "Ten strict pull-ups", steps: "", practice: "", minutes: "20", often: "EVERY:2" };
+    const back1 = await askOf(s).onStart(goalOf);
+    await tick(5);
+    const saidThen = [back1, line(s), elementWhere(s.tree(), (e) => e.props.href === `/library/goals/${GOAL}`)?.props.children];
+    s.render(propsOf(fresh({ mainGoal: { main, ready: 0, any: true }, board: { ...board, templates: [{ ...plain, id: "other", title: "Call the bank", captureKey: null, recurrence: null, kind: "TODO", dueDay: board.today, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null }, goalRow("p")], instances: [], subtasks: {} } })));
+    await tick(5);
+    const up = (propsIn(s, "Task") as { item?: { row: { template: { id: string } } } } | undefined)?.item?.row.template.id;
+    same("a goal begun says so with a way to change it, and its practice comes up first", [saidThen, up], [[null, "In your day: 20 min, starting now.", "Change it"], "goal-p"]);
+    (elementWhere(s.tree(), (e) => String(e.props["aria-label"] ?? "") === "Undo the new goal")?.props.onClick as () => void)();
+    await tick(10);
+    s.render(propsOf(fresh()));
+    await tick(5);
+    same("Undo archives it, says so, and its words are in the field again", [put, line(s), JSON.parse(store.get("xtnl:goal:own") ?? "null"), askOf(s).turn], [[`${GOAL} true`], "Taken back", { goal: "Ten strict pull-ups", often: "EVERY:2" }, 1]);
+    isMain = false;
+    await askOf(s).onStart({ ...goalOf, goal: "Read 12 books" });
+    await tick(5);
+    const second = [line(s), elementWhere(s.tree(), (e) => e.props.href === `/library/goals/${GOAL}`)?.props.children];
+    saves = async () => ({ ok: false, error: "Not saved. Try again." });
+    const refused = await askOf(s).onStart(goalOf);
+    same("beside another main goal it is only saved; one refused says why", [second, refused], [["Goal saved.", "Open it"], "Not saved. Try again."]);
+    s.unmount();
+
+    // The same from the box.
+    clean();
+    isMain = true;
+    saves = async () => ({ ok: true, value: { id: GOAL, main: isMain } });
+    const fromBox = await saveIt(readBox("goal: run 5 km", "goal", ctx), { unit: "kg", keys: keysOf(() => undefined), anyway: false, tick: () => null, instanceOf: () => null, refresh: () => undefined } as never);
+    const undoneBy = fromBox.ok ? [await fromBox.undo?.run(), fromBox.undo?.undone] : null;
+    same("a goal in the box is begun the same way: its practice, the same words, the same Undo", [made, fromBox.ok && [fromBox.said, fromBox.link, fromBox.begun], undoneBy, put], [[{ goal: "Run 5 km", steps: "", practice: "", minutes: "20", often: "EVERY:2" }], ["In your day: 20 min, starting now.", { label: "Change it", href: `/library/goals/${GOAL}` }, GOAL], [null, "Taken back"], [`${GOAL} true`]]);
+
+    // The end of a day with no goal: asked, until it is put away.
+    clean();
+    const doneOne = { mainGoal: none0, cards: { ...cards0, total: 3, today: 1 } };
+    const e = open(fresh({ ...doneOne, weekReview: { monday: "2026-12-28" } }));
+    await tick(400);
+    const names = () => ((propsIn(e, "NowEnd") as unknown as { children: { props: { children: { props: Off } } }[] }).children ?? []).map((c) => c.props.children.props);
+    const goal1 = names().map((o) => [o.lead, o.name, o.href, typeof o.onAway]);
+    names()[0].onAway!();
+    await tick(5);
+    // What took its place is under the same finger: the second tap of two is not for it.
+    const second2 = () => {
+      let up = false;
+      names()[0].armed!(() => {
+        up = true;
+      });
+      return up;
+    };
+    const tooSoon = second2();
+    await tick(400);
+    same("the second of two quick taps on \"Not now\" doesn't open the offer that takes its place", [tooSoon, second2()], [false, true]);
+    const goal2 = [names().map((o) => o.name), line(e), awayUntil(parsePut(/xtnl_put=([^;]*)/.exec((g.document as { cookie: string }).cookie)?.[1] ? decodeURIComponent(/xtnl_put=([^;]*)/.exec((g.document as { cookie: string }).cookie)![1]) : null, board.today), "goal")];
+    (elementWhere(e.tree(), (x) => String(x.props["aria-label"] ?? "") === "Undo Not now")?.props.onClick as () => void)();
+    await tick(10);
+    same("a day with something done and no goal asks for one, before the week", goal1, [["What is all this for?", "Set a goal", "/library/goals", "function"]]);
+    same("...\"Not now\" puts it away for a week, the week to look back at is next, and Undo brings it back", [goal2, names().map((o) => o.name)], [[["Look back at your week"], "Put away for a week", addDays(board.today, 7)], ["Set a goal"]]);
+    e.unmount();
+    // The week, once it was opened: it makes way at the end, and See all keeps it.
+    clean();
+    const o = open(fresh({ ...doneOne, mainGoal: { main, ready: 0, any: true }, cards: { ...cards0, total: 3 }, workDone: [{ id: "w1", title: "Ring Lan" }], weekReview: { monday: wk } }));
+    await tick(400);
+    const offered = () => ((propsIn(o, "NowEnd") as unknown as { children: { props: { children: { props: Off } } }[] }).children ?? []).map((c) => c.props.children.props);
+    const row7 = () => (propsIn(o, "NowAll") as unknown as { sections: { rows: { id: string; href?: string; onGo?: () => void }[] }[] }).sections.flatMap((x) => x.rows).find((r) => r.id === "week");
+    const first7 = [offered().map((x) => x.name), offered()[0].href, row7()?.href];
+    offered()[0].onGo!();
+    await tick(5);
+    const then7 = [offered().map((x) => x.name), row7()?.href, decodeURIComponent((g.document as { cookie: string }).cookie).includes(`review@${addDays(wk, 10)}`)];
+    same("the week is offered by its own address; opened once, the next offer has its place, until the week is over", [first7, then7], [[["Look back at your week"], `/today/week?w=${wk}`, `/today/week?w=${wk}`], [["What did you learn today?"], `/today/week?w=${wk}`, true]]);
+    o.unmount();
+    clean();
+    const o2 = open(fresh({ ...doneOne, mainGoal: { main, ready: 0, any: true }, cards: { ...cards0, total: 3 }, workDone: [{ id: "w1", title: "Ring Lan" }], weekReview: { monday: wk } }));
+    await tick(400);
+    const offered2 = () => ((propsIn(o2, "NowEnd") as unknown as { children: { props: { children: { props: Off } } }[] }).children ?? []).map((c) => c.props.children.props);
+    offered2()[0].onAway!();
+    await tick(5);
+    const gone7 = [offered2()[0].name, line(o2)];
+    (elementWhere(o2.tree(), (x) => String(x.props["aria-label"] ?? "") === "Undo Not now")?.props.onClick as () => void)();
+    await tick(10);
+    same("...\"Not now\" does the same without opening it, and Undo brings it back", [gone7, offered2()[0].name], [["What did you learn today?", "Put away until next week"], "Look back at your week"]);
+    o2.unmount();
+    // A link has the same guard as a button.
+    const { Offer } = await import("../src/components/now/pieces");
+    let went = 0;
+    const tapOn = (settled: boolean) => {
+      const ask = Offer({ lead: "a", name: "b", href: "/x", armed: (fn: () => void) => settled && fn(), onGo: () => went++ } as never) as ReactElement<object>;
+      let stopped = false;
+      ((ask.type as (p: object) => ReactElement<{ onClick: (e: unknown) => void }>)(ask.props).props.onClick)({ preventDefault: () => (stopped = true) });
+      return [stopped, went];
+    };
+    same("an offer that is a link holds back a tap that came too soon, and is opened by the next", [tapOn(false), tapOn(true)], [[true, 0], [false, 1]]);
+    clean();
+    const w = html(fresh({ ...doneOne, mainGoal: { main, ready: 0, any: true }, weekReview: { monday: "2026-12-28" }, asks: [{ id: "week-review", title: "The bell's own", detail: "", href: "/today/week?view=run" }] }));
+    const w0 = html(fresh({ ...doneOne, mainGoal: { main, ready: 0, any: true }, weekReview: null, asks: [{ id: "week-review", title: "The bell's own", detail: "", href: "/today/week?view=run" }] }));
+    check("a week worth it is offered and listed once, by the same name; one that isn't is in neither place", (w.match(/Look back at your week/g) ?? []).length === 2 && (w.match(/href="\/today\/week\?w=2026-12-28"/g) ?? []).length === 2 && w.includes("Two minutes") && !/Look back at|The bell/.test(w0) && !w.includes("The bell"), (w.match(/Look back at your week/g) ?? []).length);
+    const p = html(fresh({ ...doneOne, mainGoal: { main, ready: 0, any: true } }));
+    check("with a goal and no place, a first place is the last thing offered", p.includes("<b>Save a place you like</b>") && !html(fresh({ ...doneOne, mainGoal: { main, ready: 0, any: true }, visited: true })).includes("Save a place you like"));
+
+    // The day's three, each with a way to it.
+    const quest = (kind: string, title: string, more: object = {}) => ({ slot: "PLAN", kind, title, ...more });
+    const three = (quests: object[], done = 0) => quests.map((q, i) => ({ slot: ["PLAN", "BODY", "TASK"][i], quest: { ...q, slot: ["PLAN", "BODY", "TASK"][i] }, done: i < done })) as unknown as NowData["three"];
+    const rowsOf = (more: Partial<Record<keyof NowData, unknown>>, templates: unknown[] = [], cards: string[] = []) => {
+      const s6 = open(dataOf({ templates, cards, more }));
+      const rows = ((propsIn(s6, "NowAll") as unknown as { sections: { title: string; rows: { name: string; check?: boolean; go?: () => void; href?: string }[] }[] }).sections.find((x) => x.title === "Three things open the chest")?.rows ?? []).map((r) => [r.name, r.href ?? (r.go ? "goes" : null)]);
+      s6.unmount();
+      return rows;
+    };
+    const one = { ...plain, id: "one", title: "Task one", captureKey: null, recurrence: null, kind: "TODO", mvv: null, dueDay: board.today, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null };
+    same("each kind of the day's three can be started from here", [
+      rowsOf({ three: three([quest("IDEA", "Capture one idea"), quest("MOVE", "Move for 10 minutes", { minutes: 10 }), quest("ANY", "Any two tasks", { count: 2 })]) }),
+      rowsOf({ three: three([quest("REVIEWS", "Review 5 cards", { count: 5 }), quest("TEMPLATE", "Task one", { templateId: "one" }), quest("ANY", "Any two tasks", { count: 2 })]) }, [one], ["r1"]),
+      rowsOf({ three: three([quest("REVIEWS", "Review 5 cards", { count: 5 }), quest("TEMPLATE", "Gone", { templateId: "gone" })]) }),
+    ], [[["Write down one thing", "goes"], ["Move for 10 minutes", "/train/exercise"], ["Any two tasks", "goes"]], [["Review 5 cards", "goes"], ["Task one", "goes"], ["Any two tasks", "goes"]], [["Review 5 cards", "/review"], ["Gone", null]]]);
+    const twoOf = { three: three([quest("REVIEWS", "Review 5 cards", { count: 5 }), quest("ANY", "Any two tasks", { count: 2 }), quest("MOVE", "Move for 10 minutes", { minutes: 10 })], 2), chest: chestOf({ state: "locked", done: 2 }) };
+    const third = html(dataOf({ more: twoOf }));
+    check("two of the three done: the third is the one thing offered, and what it brings", /href="\/train\/exercise"[^>]*><span>One more opens the chest<\/span><b>Move for 10 minutes<\/b>/.test(third) && !third.includes("What did you learn today?</b>"));
+    const two0 = { three: three([quest("REVIEWS", "Review 5 cards", { count: 5 }), quest("MOVE", "Move for 10 minutes", { minutes: 10 }), quest("ANY", "Finish any 2 tasks", { count: 2 })], 2), chest: chestOf({ state: "locked", done: 2 }) };
+    const lead2 = (fullTasks: number) => /<span>([^<]*)<\/span><b>Finish any 2 tasks/.exec(html(dataOf({ more: { ...two0, fullTasks } })))?.[1];
+    same("two tasks to go are not called one", [lead2(0), lead2(1)], ["The last of your three", "One more opens the chest"]);
+    const hardEnd = html(dataOf({ more: { ...twoOf, heavy: true, since: "Yesterday: low. Today: calm.", weekReview: { monday: "2026-12-28" } } }));
+    check("...never on a hard day, which has no offer at all, and nothing said of yesterday", !/class="nw-offer"|nw-since/.test(hardEnd));
+
+    // Today after yesterday, once today's check-up is in.
+    const since = "Yesterday: low and tired. Today: calm.";
+    same("today beside yesterday stands on the end and on the start, only after today's check-up", [html(dataOf({ more: { since, mood: { ask: false, done: true, goal: null } } })).includes(`<p class="nw-since">${since}</p>`), html(fresh({ since })).includes(since), html(dataOf({ more: { since } })).includes(since)], [true, true, false]);
+
+    // A check-up that says the day is hard.
+    clean();
+    const h = open(dataOf({ more: { mood: { ask: true, done: false, goal: null }, emblemOffer: EMBLEMS, weekReview: { monday: "2026-12-28" } } }));
+    await tick(400);
+    replies.checkUp = () => ({ ok: true, value: { id: "c1", answer: { kind: "quotes", quotes: [{ key: "q1", text: "Begin anywhere.", author: "Someone", why: "", kept: false }] } } });
+    replies.deleteCheck = () => ({ ok: true });
+    const up2 = async (life: number) => {
+      const mood = () => elementOf(h.tree(), "Mood")?.props as unknown as { onCell: (c: { valence: number; energy: number }) => void; onSave: (t: unknown, ms: number | null) => void };
+      mood().onCell({ valence: 1, energy: 1 });
+      await tick(5);
+      mood().onSave({ stress: 1, life, goal: null }, null);
+      await tick(20);
+      (propsIn(h, "Reply") as unknown as { onNext: (q: unknown) => void } | undefined)?.onNext(null);
+      await tick(400);
+      (propsIn(h, "Reply") as unknown as { onNext: (q: unknown) => void } | undefined)?.onNext(null);
+      await tick(5);
+      const cookie = decodeURIComponent((g.document as { cookie: string }).cookie);
+      return [cookie.includes("|hard"), ((propsIn(h, "NowEnd") as unknown as { children: unknown[] } | undefined)?.children ?? []).length];
+    };
+    const hard1 = await up2(0);
+    (elementWhere(h.tree(), (x) => String(x.props["aria-label"] ?? "") === "Undo the check-up")?.props.onClick as () => void)();
+    await tick(10);
+    const cookie1 = decodeURIComponent((g.document as { cookie: string }).cookie);
+    const fine = await up2(3);
+    same("life \"Really hard\" is a hard day: nothing is offered; its Undo takes that back, and an ordinary one offers again", [hard1, cookie1.includes("hard"), fine], [[true, 0], false, [false, 2]]);
+    h.unmount();
+    delete replies.createOwnGoal;
+    delete replies.archiveGoal;
+    delete replies.checkUp;
+  }
 
   // The box and the screen together: the user's own words come through every way it opens and closes, once.
   async function boxChecks() {
@@ -1388,6 +1762,40 @@ async function screenChecks() {
     same("a line that asks for people makes the day a quiet one once its box closes", [before, typing, plainEnd(s1), offersOf(s1).some((o) => o.name === "Pick an emblem")], [[false, true], false, true, false]);
     check("...by a mark in the cookie that holds none of the words", cookie.includes("|hard;") && !/want|die/.test(cookie), cookie);
     s1.unmount();
+
+    // A line typed on another page, met when Back brings this one up as it was: the chest that was on screen goes.
+    clean();
+    const b1 = open(dataOf({ more: { chest: chestOf(), emblemOffer: EMBLEMS } }));
+    const up0 = propsIn(b1, "ChestStage") !== undefined;
+    b1.unmount();
+    (g.document as { cookie: string }).cookie = `xtnl_put=${encodeURIComponent(markedHard(null, board.today))}`;
+    const b2 = open(dataOf({ more: { chest: chestOf(), emblemOffer: EMBLEMS } }));
+    await tick(10);
+    same("a line that asked for people on another page keeps the chest and every offer away here", [up0, propsIn(b2, "ChestStage") !== undefined, offersOf(b2).length, plainEnd(b2)], [true, false, 0, true]);
+    b2.unmount();
+
+    // A hard check-up deleted on the Mind page: its mark goes with it. One from something typed stays.
+    const marked = (mark: string) => {
+      clean();
+      (g.document as { cookie: string }).cookie = `xtnl_put=${encodeURIComponent(putText(board.today, skipped(NOTHING_PUT, mark)))}`;
+    };
+    const quietAt = async (mark: string, unmark: boolean) => {
+      marked(mark);
+      const s = open(dataOf({ more: { emblemOffer: EMBLEMS, unmark } }));
+      await tick(10);
+      const is = [plainEnd(s), decodeURIComponent((g.document as { cookie: string }).cookie).includes("|hard")];
+      s.unmount();
+      return is;
+    };
+    same("a hard check-up that was deleted leaves no quiet day behind, and a line that was typed still does", [await quietAt(HARD_CHECK, false), await quietAt(HARD_CHECK, true), await quietAt(HARD_DAY, true)], [[true, true], [false, false], [true, true]]);
+    marked(HARD_CHECK);
+    const b3 = open(dataOf({ more: { emblemOffer: EMBLEMS, unmark: false } }));
+    await tick(10);
+    const still3 = plainEnd(b3);
+    b3.render(propsOf(dataOf({ more: { emblemOffer: EMBLEMS, unmark: true } })));
+    await tick(10);
+    same("...the same when the page is read again while it is open", [still3, plainEnd(b3)], [true, false]);
+    b3.unmount();
 
     const THREE2 = THREE.map((q) => (q.slot === "TASK" ? { ...q, quest: { slot: "TASK", kind: "TEMPLATE", templateId: "one", track: "CRAFT", raw: 1, score: 1, title: "Task one" } } : q));
     clean();

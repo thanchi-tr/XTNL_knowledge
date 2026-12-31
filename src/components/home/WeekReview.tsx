@@ -27,7 +27,7 @@
  *                  04:00" until it is written, never a verdict) and this
  *                  week's sprint rows; read only, with one link to its roadmap
  *                  (Start and plan edits live there)
- *   end            the week card (its Tier 2 Seal) only when the judge has
+ *   end            before Duty "That's your week."; with it the week card (its Tier 2 Seal) only when the judge has
  *                  written the reviewed week; otherwise when that happens
  *
  * Before Duty's launch day it runs four, five with a sprint to show (blueprint
@@ -117,7 +117,8 @@ export interface WeekReviewProps {
   rest: RestDayOption[];
   /** Why no day is offered in step 5 (none left this week, or before the launch day). */
   restNote: string | null;
-  end: { kind: "card"; card: WeekCardData } | { kind: "pending"; text: string };
+  /** "own": before Duty, when no judge rules on the week. */
+  end: { kind: "card"; card: WeekCardData } | { kind: "pending"; text: string } | { kind: "own" };
   /** The week already has its done marker. */
   marked: boolean;
   /** The main quest and the reviewed week's sprint (blueprint P15, lib/main-quest sprintStepOf); null with nothing to show (the Sprint step doesn't run). */
@@ -626,9 +627,11 @@ export function WeekReview(props: WeekReviewProps) {
       <>
         {props.end.kind === "card" ? (
           <WeekCard {...props.end.card} what={[]} sweep />
+        ) : props.end.kind === "own" ? (
+          <h1>That&apos;s your week.</h1>
         ) : (
           <>
-            <p className="t-eyebrow">Weekly review · {props.weekLabel}</p>
+            <p className="t-eyebrow">Your week · {props.weekLabel}</p>
             <h1>Reviewed.</h1>
             <p className="t-meta">{props.end.text}.</p>
           </>
@@ -645,7 +648,7 @@ export function WeekReview(props: WeekReviewProps) {
 
   return (
     <>
-      <WeekRunner step={step} steps={plan.steps} onNext={() => go(step + 1)} onSkip={() => go(step + 1)} exitHref="/today">
+      <WeekRunner step={step} steps={plan.steps} onNext={() => go(step + 1)} onSkip={() => go(step + 1)} exitHref={props.end.kind === "own" ? "/today/week" : "/today"} doneLabel={props.end.kind === "own" ? "Done" : undefined}>
         {body}
       </WeekRunner>
 

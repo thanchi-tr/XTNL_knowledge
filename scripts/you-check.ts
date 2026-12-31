@@ -105,7 +105,6 @@ import { ATTRIBUTES, type AttributeScores } from "../src/lib/attributes";
 import { honestyProblem, type CelebrationEvent } from "../src/lib/celebration-types";
 import { UNREACHABLE, reach } from "../src/lib/reach";
 import { isFormOf, isText, readKept, writeKept, type DraftStorage } from "../src/components/home/useKeptDraft";
-import { ringLine, ringSeenOf } from "../src/components/home/StatsParts";
 import { NEUTRAL_MODIFIERS, unlockBlockers } from "../src/lib/skill-gates";
 import { SKILL_POOL, getSkill, type Skill } from "../src/lib/skill-pool";
 import { depthOf } from "../src/lib/skill-form";
@@ -839,7 +838,7 @@ check("life MP: You says no life MP", !/lifeMp/.test(read("src/app/you/page.tsx"
   check("celebrate fixtures: the Long goal's moment states the 18 MP paid", /\+18\b/.test(bookEvent), bookEvent.slice(0, 200));
 }
 
-// ── 4n. M2 integration (lead): the bell's listed rows, the tour, Settings › Days, capture ──
+// ── 4n. M2 integration (lead): the bell's listed rows, Settings › Days, capture ──
 {
   const strip = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
   const today = "2026-10-14";
@@ -863,10 +862,6 @@ check("life MP: You says no life MP", !/lifeMp/.test(read("src/app/you/page.tsx"
   check("bell: on /today that row opens the sheet in place (a same-route link would not)", inPlaceEventOf(RECORD_YESTERDAY_HREF, "/today") === RECORD_YESTERDAY_EVENT);
   check("bell: elsewhere it follows the link, and other rows always do", inPlaceEventOf(RECORD_YESTERDAY_HREF, "/you") === null && inPlaceEventOf("/today", "/today") === null && inPlaceEventOf("/today/week?view=run", "/today") === null);
   check("bell: the in-place row prevents the navigation and dispatches the event", /e\.preventDefault\(\)/.test(asksSrc) && /dispatchEvent\(new Event\(inPlace\)\)/.test(asksSrc));
-
-  const tour = strip(read("src/components/tour/Tour.tsx"));
-  check("tour: the steps know whether Duty is live (F15's Today line)", /tourSteps\(\{\s*keyboard,\s*dutyLive\s*\}\)/.test(tour) && /isDutyLaunched\(todayKey\(\)\)/.test(tour));
-  check("tour: dutyLive is read when a run starts (client only), never during render on the server", /setRun\(\{[^}]*dutyLive: isDutyLaunched\(/.test(tour));
 
   const settings = strip(read("src/app/settings/page.tsx"));
   check("settings: the page reads LifeSettings.debtWriteOff", /select: \{[^}]*debtWriteOff: true[^}]*\}/.test(settings));
@@ -1108,15 +1103,16 @@ function sourceChecks(isUtility: UtilityTest, via: string) {
   check("moments: the page dates through the life-zone helpers, not a bare Intl.DateTimeFormat", /momentMonths\(/.test(moments) && /momentMeta\(/.test(moments) && !/new Intl\.DateTimeFormat/.test(moments));
 
   // A truncated name (.hbars .nm: nowrap + ellipsis) always carries its full text as a title.
-  const stats = read("src/app/you/stats/page.tsx");
+  const stats = read("src/components/home/StatsBlocks.tsx");
   const nm = [...stats.matchAll(/className="nm"([^>]*)>/g)];
   check("stats: every ellipsised .nm row has a title", nm.length > 0 && nm.every((m) => /\btitle=/.test(m[1])), `${nm.filter((m) => !/\btitle=/.test(m[1])).length} without`);
   // Blueprint P17 (D28, harm H19): the Line items show the dividend with Claim while it runs; once credits count it is
   // retired and the kept balance shows read only (no Claim, no rate), hidden only when there is none to remember.
   check(
     "stats (P17): the dividend line while it runs; once retired, the kept capital read only (LegacyCapitalLine), and no Line items at a balance of 0",
-    /\{\(!s\.capital\.retired \|\| s\.capital\.balance !== 0\) && \(/.test(stats) &&
-      /\{s\.capital\.retired \? \(\s*<LegacyCapitalLine balance=\{s\.capital\.balance\} since=\{s\.capital\.since\} \/>\s*\) : \(\s*<DividendLine amount=\{s\.capital\.amount\} perHour=\{s\.capital\.perHour\} capped=\{s\.capital\.capped\} balance=\{s\.capital\.balance\} \/>\s*\)\}/.test(stats) &&
+    // Round 3 (2027-01-01): a running dividend with nothing waiting and nothing banked is not drawn either.
+    /if \(s\.capital\.retired \? s\.capital\.balance !== 0 : s\.capital\.amount >= 0\.01 \|\| s\.capital\.balance > 0\)/.test(stats) &&
+      /s\.capital\.retired \? \(\s*<LegacyCapitalLine balance=\{s\.capital\.balance\} since=\{s\.capital\.since\} \/>\s*\) : \(\s*<DividendLine amount=\{s\.capital\.amount\} perHour=\{s\.capital\.perHour\} capped=\{s\.capital\.capped\} balance=\{s\.capital\.balance\} \/>\s*\)/.test(stats) &&
       !/s\.dividend\b/.test(stats)
   );
   const capLine = renderToStaticMarkup(createElement(LegacyCapitalLine, { balance: 1234.56, since: "2026-10-26" })).replace(/<!-- -->/g, "");
@@ -1383,10 +1379,10 @@ function literalText(body: string): string {
     check("offers: the choice is PickStage, writing through learnPerk and pickFreeEmblem with a refresh; what it offers holds still while it is open", /<PickStage key=\{up\.kind\} \{\.\.\.up\}/.test(offersSrc) && /pickFreeEmblem\(code, REFRESH\) : learnPerk\(code, REFRESH\)/.test(offersSrc) && /REFRESH = \{ refresh: true \}/.test(offersSrc));
     check("offers: they come from loadMomentum's own days, points and offer, and loadEmblemPicks at the one level", /<YouOffers points=\{live\?\.points\.left \?\? 0\} perks=\{live\?\.perkOffer \?\? \[\]\} picks=\{picks\?\.left \?\? 0\} emblems=\{picks\?\.offer \?\? \[\]\} \{\.\.\.OFFER_ACTIONS\} \/>/.test(page) && /loadMomentum\(userId, today, \{ now \}\)\.catch\(\(\) => null\)/.test(page) && /loadLevel\(userId\)\s*\.then\(\(l\) => loadEmblemPicks\(userId, l\.level\)\)/.test(page));
 
-    const counts = { lines: [{ key: "days", text: "9 days with something logged", last: null }], note: null } as never;
+    const counts = { lines: [{ key: "tasks", text: "9 tasks done", last: null }], note: null } as never;
     const days = (d: Parameters<typeof YouDays>[0]["days"], g: Parameters<typeof YouDays>[0]["growth"] = null) => renderToStaticMarkup(createElement(YouDays, { days: d, growth: g })).replace(/<!-- -->/g, "");
     const kept = days(daysOf("ddrd..."), counts);
-    check("days: 'Day 12', the week, its medal and what is left to the next, then the last 30 days", [">Day 12</h2>", 'class="rw-week"', 'data-medal="bronze"', "Bronze week.", "Last 30 days", "9 days with something logged"].every((w, i, all) => kept.includes(w) && (i === 0 || kept.indexOf(w) > kept.indexOf(all[i - 1]))), kept);
+    check("days: 'Day 12', the week, its medal and what is left to the next, then the last 30 days", [">Day 12</h2>", 'class="rw-week"', 'data-medal="bronze"', "Bronze week.", "Last 30 days", "9 tasks done"].every((w, i, all) => kept.includes(w) && (i === 0 || kept.indexOf(w) > kept.indexOf(all[i - 1]))), kept);
     check("days: nothing before the first deed, and no word of a run, a miss or a streak", days(daysOf("...o...", { total: 0, count: 0 })) === "" && days(null, { lines: [], note: null } as never) === "" && !/streak|run|miss|lost|broken|in a row/i.test(kept.replace(/aria-label="[^"]*"/g, "")));
 
     const purse = (balance: number, owned: number) => renderToStaticMarkup(createElement(YouPurse, { balance, owned })).replace(/<!-- -->/g, "");
@@ -1411,7 +1407,7 @@ function literalText(body: string): string {
   const you = read("src/app/you/page.tsx");
   const youCode = codeOf(you);
   check(
-    "aim card (moved): /you draws no AimCard and reads no aim (no loadAimCard, cookies, aimPromptOf or longGoalSeedOf); one quiet link to the roadmap carries the tour's you-aim target",
+    "aim card (moved): /you draws no AimCard and reads no aim (no loadAimCard, cookies, aimPromptOf or longGoalSeedOf); one quiet link to the roadmap keeps its you-aim mark",
     !/<AimCard\b|loadAimCard|aimCardOrNull|cookies\(\)|aimPromptOf|longGoalSeedOf|AIM_PROMPT_COOKIE/.test(youCode) &&
       /<div className="card you-aim-link" data-tour="you-aim">\s*<Link className="collapsed" href=\{ROADMAP_HREF\}>/.test(youCode) &&
       (youCode.match(/data-tour="you-aim"/g) ?? []).length === 1
@@ -2388,10 +2384,9 @@ async function aimPageRenderChecks() {
       "aim fixtures page (fix round): OFF with a last aim never suggests an aim (at most the last aim's line: its Aim rank, no link to a new aim, no ×)",
       !suggests("empty-off-last-aim") && onlyLastAim("empty-off-last-aim")
     );
-    // The tour's You step (tour-steps.ts, F-R4-6) spotlights [data-tour="you-aim"] first: a quiet box carries none, so
-    // the step falls back to the hero instead of pointing "Give it an aim" at a line that invites nothing.
+    // The you-aim mark names a card that offers an aim: a quiet box, which offers nothing, carries none.
     const untoured = (k: string) => !/data-tour="you-aim"/.test(box(k));
-    check("aim fixtures page (fix round): OFF boxes carry no you-aim tour target, so the tour's You step spotlights the hero", untoured("empty-off") && untoured("empty-off-last-aim"));
+    check("aim fixtures page (fix round): OFF boxes carry no you-aim mark", untoured("empty-off") && untoured("empty-off-last-aim"));
     const hiddenOk =
       ["empty-hidden", "empty-hidden-last-aim"].every((k) => !suggests(k) && onlyLastAim(k) && untoured(k)) && !/class="card rm-ac/.test(box("empty-hidden")) && box("empty-hidden").length > 0;
     // R5's HIDDEN has landed (fix round 2): a regression is a FAIL, never a wait.
@@ -2841,14 +2836,22 @@ async function momentumChecks() {
     const { NUDGE_COPY } = await import("../src/components/settings/NotificationsSection");
     const base = { capacity: { minutes: 240, set: true }, focus: null, fields: [], duty: { today: "2026-12-22" as DayKey, launchDay: null, debtWriteOff: false } };
     const html = (momentum?: { nudge: boolean }) => renderToStaticMarkup(createElement(SettingsView, { data: { ...base, ...(momentum ? { momentum } : {}) } }));
-    const sw = (h: string) => /role="switch" aria-checked="(true|false)" aria-label="Evening momentum nudge"/.exec(h)?.[1] ?? null;
+    const sw = (h: string) => /role="switch" aria-checked="(true|false)" aria-label="Evening reminder"/.exec(h)?.[1] ?? null;
     check(
       "settings (momentum): the evening nudge row shows only once live (no row before launch), its switch follows UserPrefs.nudge",
       sw(html()) === null && !html().includes(NUDGE_COPY.name) && sw(html({ nudge: true })) === "true" && sw(html({ nudge: false })) === "false" && html({ nudge: true }).includes(NUDGE_COPY.note)
     );
     check(
-      "settings (momentum): the row's words come from MOMENTUM_NUDGE (20:00, a run of 2+, at most once a day)",
-      NUDGE_COPY.name === "Evening momentum nudge · 20:00" && NUDGE_COPY.note === "Only when your run is 2+ days and nothing that keeps it is done yet. At most once a day, never after 22:00."
+      // Round 3 (2027-01-01): it no longer looks at a run, only at a day with nothing done.
+      "settings (momentum): the row's words come from MOMENTUM_NUDGE (8 pm, a day with nothing done, three unanswered)",
+      NUDGE_COPY.name === "Evening reminder, 8 pm" && NUDGE_COPY.note === "Only on a day with nothing done yet. Never after 10 pm. After 3 without an answer it stops until you are back.",
+      `${NUDGE_COPY.name} | ${NUDGE_COPY.note}`
+    );
+    const quiet = renderToStaticMarkup(createElement(SettingsView, { data: { ...base, momentum: { nudge: true }, pushReady: false } }));
+    const notifyPart = (h: string) => /<section aria-labelledby="set-notify"[\s\S]*?<\/section>/.exec(h)?.[0] ?? "";
+    check(
+      "settings: with no push keys on the server Notifications is one line, with no switch and no test button; the page tells it",
+      /Reminders on this phone aren(?:&#x27;|')t set up yet\./.test(notifyPart(quiet)) && !/<button|role="switch"/.test(notifyPart(quiet)) && /<button/.test(notifyPart(html({ nudge: true }))) && /pushReady: vapidOf\(\) !== null,/.test(codeOf(read("src/app/settings/page.tsx")))
     );
   } catch (err) {
     check("settings (momentum): SettingsView renders with the nudge row", false, err instanceof Error ? err.message : String(err));
@@ -3081,11 +3084,7 @@ async function failureChecks() {
     /saveIntake\(intake, savedId \? \{ roadmapId: savedId \} : newGoal\)/.test(submit) && submit.indexOf("setSavedId(id)") > submit.indexOf("if (!saved.ok)") && /const \[newGoal\] = useState\(target\);/.test(fm) && /addEventListener\("pagehide", flush\)/.test(fm) && /They aren&apos;t saved yet/.test(fm)
   );
 
-  // you-5: a new title starts the ring again near 0%, so the two percentages are never compared.
-  const at = { nextAt: 6, pct: 4, next: "Student", current: "Apprentice" };
-  eq("ring: a new title says so, never a drop", ringLine(ringSeenOf(3, 96), at), "Your title is Apprentice now, so this measures the way to Student.");
-  eq("ring: the same title compares", [ringLine(ringSeenOf(6, 1), at), ringLine(ringSeenOf(6, 9), at)], ["+3% since your last visit.", "Down 5% since your last visit."]);
-  check("ring: the first visit compares nothing, and nothing says it never drops", !/visit/.test(ringLine(null, at)) && !/never drops/i.test(read("src/components/home/StatsParts.tsx")));
+  // you-5: the ring that measured the way to the next title is gone (round 3); the title's words are held in §Stats below.
 
   // you-6: MP is stated to two places, so a price just out of reach never reads as in reach.
   eq("mp: 3.6 and 3.96 are never rounded to 4", [mpFigure(3.6), mpFigure(3.96), mpFigure(4)], ["3.6", "3.96", "4"]);
@@ -3095,7 +3094,8 @@ async function failureChecks() {
   // you-8, you-9, you-10
   check("goal date: an emptied day can't be sent, and says what to do", /disabled=\{pending \|\| !day\}/.test(code("src/components/roadmap/RoadmapView.tsx")) && /: "Pick a day"\}/.test(code("src/components/roadmap/RoadmapView.tsx")));
   const moments = code("src/app/you/moments/page.tsx");
-  check("moments: a failed read reaches the error page; it is never an empty history", /await listMomentsFor\(/.test(moments) && !/listMoments\(|catch/.test(moments));
+  // Round 3 (2027-01-01): a failed read is said on the page, with a way to try again; it still never reads as an empty history.
+  check("moments: a failed read says so; it is never an empty history", /await listMomentsFor\([\s\S]*?\)\.catch\([\s\S]*?return null;/.test(moments) && !/listMoments\(|return \[\]/.test(moments) && moments.indexOf("moments === null") > 0 && moments.indexOf("moments === null") < moments.indexOf("moments.length === 0"));
   check("life perks: a failed read is never 'not started yet'", !/loadLifeTree\([^)]*\)\.catch/.test(code("src/app/skills/life/page.tsx")));
   eq("knowledge: no Fields yet is said as that", knowledgeLine(knowledgeRow([], [])), "No Fields yet. Add a card to start one.");
 
@@ -3147,10 +3147,95 @@ async function failureChecks() {
   const perks = code("src/components/skills/LifeTree.tsx");
   check("life perks: each confirm sheet opens with no error from an earlier try", (perks.match(/setError\(null\);\s*(?:setConfirm\(p\)|setRespecOpen\(true\));/g) ?? []).length === 2 && (perks.match(/setConfirm\(p\)/g) ?? []).length === 1 && (perks.match(/setRespecOpen\(true\)/g) ?? []).length === 1);
   const grid = code("src/components/skills/LoadoutGrid.tsx");
-  check("loadout: with no emblem owned an empty slot says so and leads to the paths; 'every emblem you own' only when there is one", /localBench\.length === 0 && filled === 0 \? \([\s\S]*?You have no emblems yet\.[\s\S]*?href="\/skills"[\s\S]*?\) : localBench\.length === 0 \? \([\s\S]*?Every emblem you own is equipped\./.test(grid));
+  check("loadout: with no emblem owned an empty slot says so and leads to the paths; 'every emblem you own' only when there is one", /localBench\.length === 0 && filled === 0 \? \([\s\S]*?You have no emblems yet\.[\s\S]*?href="\/skills\?all=1#all"[\s\S]*?\) : localBench\.length === 0 \? \([\s\S]*?Every emblem you own is equipped\./.test(grid));
 
-  const stats = code("src/app/you/stats/page.tsx");
-  check("counts: Stats' totals name one Field, topic and idea as one", !/<small>Fields<|\} topics<|>ideas (?:tracked|mastered)<|\} active ideas/.test(stats) && ["s.fields, \"Field\"", "s.domains, \"topic\"", "s.ideas, \"idea\"", "s.mastered, \"idea\"", "queueTotal, \"idea\""].every((w) => stats.includes(`word(${w})`)));
+}
+
+// ── Stats, block by block (round 3, 2027-01-01) ──
+async function statsChecks() {
+  const { StatsView, statsBlocks, cardsLine, readyWords, spreadWords, titleWords } = await import("../src/components/home/StatsBlocks");
+  const { levelOf } = await import("../src/lib/level");
+  const { titleDistance } = await import("../src/components/home/sheet-math");
+  const { daysOf } = await import("../src/app/dev/style/reward/fixtures");
+  type Stats = Parameters<typeof statsBlocks>[0];
+  const none: Stats = {
+    levelView: levelOf(0),
+    distance: titleDistance(0),
+    ideas: 0,
+    mastered: 0,
+    cards: { ready: 0, later: 0 },
+    learned: 0,
+    fieldLevels: [],
+    nearest: [],
+    levelBuckets: Array.from({ length: 12 }, () => 0),
+    questionTypes: [],
+    capital: { retired: false, amount: 0, perHour: 0, capped: false, balance: 0 },
+    life: { launched: false, series: [], kept: { labels: [], rows: [] } },
+    dutyLive: false,
+  };
+  const draw = (s: Partial<Stats>, days: Parameters<typeof statsBlocks>[1] = null) => renderToStaticMarkup(createElement(StatsView, { stats: { ...none, ...s }, days })).replace(/<!-- -->/g, "");
+  const ids = (s: Partial<Stats>, days: Parameters<typeof statsBlocks>[1] = null) => statsBlocks({ ...none, ...s }, days).map((b) => b.id);
+  const said = (h: string) => h.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
+  eq("stats: an empty page is one line and the way to Now", said(draw({})), "Nothing to count yet. It fills as you go. Go to Now");
+  const dormant = {
+    fieldLevels: [{ name: "Maths", level: 0, delta: null, points: 0 }],
+    questionTypes: [{ name: "Short answer", count: 1 }],
+    life: { launched: true, series: [{ name: "Body", points: [0, 0] }], kept: { labels: ["28 Sep"], rows: [{ name: "Body", weeks: ["kept" as const] }] } },
+  };
+  eq("stats: a field at 0, one kind of question, tracks at 0, no first day, and a kept week while Duty is off draw nothing", ids(dormant, daysOf("...o...", { total: 0, count: 0 })), []);
+
+  const full: Partial<Stats> = {
+    levelView: levelOf(200),
+    distance: titleDistance(6.3),
+    ideas: 42,
+    mastered: 9,
+    cards: { ready: 12, later: 30 },
+    learned: 18,
+    fieldLevels: [{ name: "Maths", level: 3.2, delta: 0.4, points: 90 }, { name: "Later", level: 0, delta: 0, points: 0 }],
+    nearest: [{ name: "Sets", field: "Maths", level: 2, progress: 0.8 }],
+    levelBuckets: [20, 12, 5, 3, 2, 0, 0, 0, 0, 0, 0, 0],
+    questionTypes: [{ name: "Short answer", count: 40 }, { name: "Order", count: 2 }],
+    capital: { retired: false, amount: 1.2, perHour: 0.1, capped: false, balance: 0 },
+    life: { launched: true, series: [{ name: "Body", points: [0, 1, 2] }, { name: "Care", points: [0, 0, 0] }], kept: { labels: ["28 Sep"], rows: [{ name: "Body", weeks: ["kept"] }] } },
+    dutyLive: true,
+  };
+  eq("stats: every block in the page's order", ids(full, daysOf("ddrd...")), ["days", "level", "cards", "spread", "fields", "near", "kinds", "life", "kept", "capital"]);
+  const page = draw(full, daysOf("ddrd..."));
+  const text = said(page);
+  check(
+    "stats: the figures in words",
+    ["Day 12", "42 cards, 9 known well", "12 ready now, 30 not yet", "18 of 42 remembered on two or more days", "Levels of your cards", "Most are at level 1, the highest at level 5.", "Level 3.2, +0.4 this week", "Close to the next level", "80% to level 3", "Kinds of question", "40 cards"].every((w) => text.includes(w)),
+    text
+  );
+  check("stats: none of the old words, and no block of zeros", !/threshold|struggling|grace|queue|tracked|judged|dash|idea|topic|streak|missed/i.test(said(page.replace(/aria-label="[^"]*"/g, ""))) && !text.includes("Later") && !text.includes("Care"), text);
+  check("stats: two columns, the left one the longer half", (page.match(/class="sts-col"/g) ?? []).length === 2 && page.indexOf('data-stat="near"') > page.lastIndexOf('class="sts-col"') && page.indexOf('data-stat="fields"') < page.lastIndexOf('class="sts-col"'));
+  eq("stats: a card's words, only what there is", [cardsLine(1, 0), cardsLine(42, 9), readyWords(0, 1), readyWords(0, 42), readyWords(12, 0)], ["1 card", "42 cards, 9 known well", "Not ready yet", "42 not ready yet", "12 ready now"]);
+  eq("stats: the spread in words", [spreadWords([3, 0, 0]), spreadWords([5, 2, 1])], ["Most are at level 1, which is the highest so far.", "Most are at level 1, the highest at level 3."]);
+  const d = titleDistance(6.3);
+  eq("stats: the title and how far the next one is", titleWords(d), `${d.current}. Next is ${d.next}, at level ${d.nextAt}.`);
+  check("stats: cards under ten draw no spread; a week-old capital of nothing no line", !ids({ ...full, ideas: 9 }).includes("spread") && !ids({ ...full, capital: { retired: false, amount: 0.004, perHour: 0, capped: false, balance: 0 } }).includes("capital"));
+  const src = codeOf(read("src/app/you/stats/page.tsx"));
+  check("stats: a failed read of the days fails the days alone, and one of the rest says so with a way to try again", /return "failed" as const;/.test(src) && /stats \? <StatsView stats=\{stats\} days=\{days\} \/> : <PartFailed \/>/.test(src) && /if \(days === "failed"\) add\("days", <PartFailed \/>\);/.test(codeOf(read("src/components/home/StatsBlocks.tsx"))));
+
+  const moments = codeOf(read("src/app/you/moments/page.tsx"));
+  check("moments: an empty shelf is one line; only what can be played again has a button, 'Play again'; no paragraph on Seals and Ascensions", /Nothing here yet\. Levels, passed steps and finished goals are kept here\./.test(moments) && /\{ev\.tier === 3 && <PlayAgain event=\{ev\} \/>\}/.test(moments) && !/<Chip|Ascension you earned|Seal</.test(moments) && />\s*Play again\s*</.test(codeOf(read("src/app/you/moments/PlayAgain.tsx"))) && /moments === null\) return <PartFailed \/>/.test(moments));
+  const you = codeOf(read("src/app/you/page.tsx"));
+  // Re-pinned 2027-01-01: also with neither, once something was done. That page is where the first skill is named, and it is no tab.
+  const { mallRowOf, skillsRowOf } = await import("../src/app/you/_lib/rows");
+  eq(
+    "character: the Skills row's words: what there is; with nothing yet the way to name one, once something was done; nothing for an untouched account or a failed read",
+    [skillsRowOf(3, 12, true), skillsRowOf(1, 0, true), skillsRowOf(0, 1, false), skillsRowOf(0, 0, true), skillsRowOf(0, 0, false), skillsRowOf(null, 0, true), skillsRowOf(null, 2, true)],
+    ["3 skills, 12 fields", "1 skill", "1 field", "Name one", null, null, "2 fields"]
+  );
+  eq("character: the Mall row's words, none while no reward was ever listed", [mallRowOf(2, 1), mallRowOf(1, 0), mallRowOf(0, 1), mallRowOf(0, 0)], ["2 rewards", "1 reward", "1 archived", null]);
+  check(
+    "character: a row to the Mall while credits don't count (it is no tab then), with no read once they do, and the way back on that page",
+    /const mallRead = creditsOn\(today\) \? null : loadMall\(userId, \{ now: \(\) => now \}\)\.catch\(\(\) => null\);/.test(you) && you.indexOf("const mallRead") < you.indexOf("await Promise.all([") && /\{mallRow && \([\s\S]*?href=\{MALL_PATH\}[\s\S]*?\{mallRow\}/.test(you) &&
+      /\{mall\.wallet\?\.live === false && <BackLink href="\/you">Character<\/BackLink>\}/.test(read("src/app/you/mall/page.tsx"))
+  );
+  check("character: one row to Skills, with its words", /\{skillsRow && \([\s\S]*?href=\{SKILLS_PATH\}[\s\S]*?\{skillsRow\}/.test(you) && /skillsRowOf\(skills \? skills\.skills\.length : null, s\.fieldsInUse, s\.levelView\.xp > 0\)/.test(you) && /fieldsInUse: tree\.filter\(\(f\) => f\.domains\.some\(\(d\) => d\.totalPoints > 0 \|\| d\.ideas\.length > 0\)\)\.length/.test(codeOf(read("src/app/you/_lib/sheet.ts"))));
+  check("the way back: Skills to Character, Loadout to Emblems, 44 px high", /<BackLink href="\/you">Character<\/BackLink>/.test(read("src/app/you/skills/page.tsx")) && /<BackLink href="\/skills">Emblems<\/BackLink>/.test(read("src/app/you/loadout/page.tsx")) && /\.back-link \{[^}]*min-height: 44px/.test(read("src/components/shell/chrome.css")));
 }
 
 // The day's cards and the month, with nothing in them and with something (2027-01-01: a new person meets no empty part). Loaded late: the
@@ -3191,24 +3276,24 @@ async function emptyPartsChecks() {
   const is = (name: string, got: unknown, want: unknown) => check(`growth: ${name}`, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
 
   is("the last 30 days with today, against the 30 before them, whatever the month's length", [growthSpanOf(today), growthSpanOf("2028-03-15")], [{ from: "2026-11-16", to: "2026-12-15", lastFrom: "2026-10-17", lastTo: "2026-11-15" }, { from: "2028-02-15", to: "2028-03-15", lastFrom: "2028-01-16", lastTo: "2028-02-14" }]);
-  is("the first of a month starts nothing over", texts({ cards: [at("2026-12-31")] }, "2027-01-01"), ["1 day with something logged", "1 new card"]);
-  is("a card added at 03:30 on the first of the 30 days belongs to the days before (04:00), one at 04:00 to these", texts({ cards: [at("2026-11-16", 3.5), at("2026-11-16", 4)] }), ["1 day with something logged | 1 before", "1 new card | 1 before"]);
-  is("a day more than 60 ago is not counted; with nothing in the days before they are not shown", texts({ cards: [at("2026-12-02"), at("2026-10-16")] }), ["1 day with something logged", "1 new card"]);
+  is("the first of a month starts nothing over", texts({ cards: [at("2026-12-31")] }, "2027-01-01"), ["1 new card"]);
+  is("a card added at 03:30 on the first of the 30 days belongs to the days before (04:00), one at 04:00 to these", texts({ cards: [at("2026-11-16", 3.5), at("2026-11-16", 4)] }), ["1 new card | 1 before"]);
+  is("a day more than 60 ago is not counted; with nothing in the days before they are not shown", texts({ cards: [at("2026-12-02"), at("2026-10-16")] }), ["1 new card"]);
   is("nothing in these days: no lines, whatever the days before had", [growthOf(none, today), growthOf({ ...none, cards: [at("2026-11-02")], checks: ["2026-11-02"] }, today)], [{ lines: [], note: null }, { lines: [], note: null }]);
   is("a tick undone, skipped, missed or excused counts for nothing", texts({ ledger: [row(today), row(today, { source: "UNDO", countsForStreak: false })], ticks: ["UNDONE", "SKIPPED", "MISSED", "EXCUSED", "WRITTEN_OFF"].map((status) => tick(today, { status })) }), []);
-  is("several things on one day are one day", texts({ ledger: [row(today), row(today, { id: "b" }), review(today, "a")], ticks: [tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })], sessions: [today] }), ["1 day with something logged", "1 card review", "1 exercise session"]);
-  is("a make-up counts on the day it was done, not the day it was missed", texts({ ticks: [tick("2026-11-10", { status: "MADE_UP", madeUp: true, completedAt: at("2026-12-01") })] }), ["1 day with something logged", "30 min practised"]);
-  is("time is a goal's practices and a skill's tasks, once each; a goal's test and any other task is not practice", texts({ ticks: [tick(today, { feedsSkill: true }), tick(today, { feedsSkill: true, template: { captureKey: null, estMinutes: 20, mvvMinutes: null } }), tick(today, { template: { captureKey: "gl:abc:0-1:t", estMinutes: 20, mvvMinutes: null } }), tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })] })[1], "1 h practised");
-  is("with no minutes noted the estimate counts (the minimum's own for a minimum) and the line says about", [texts({ ticks: [tick(today, { minutes: null })] })[1], texts({ ticks: [tick(today, { minutes: null, status: "DONE_MVV", feedsSkill: true, template: { captureKey: null, estMinutes: 20, mvvMinutes: 5 } })] })[1]], ["About 20 min practised", "About 5 min practised"]);
-  is("a goal's practice counts as its own page counts it: the small version is 5 minutes whatever the tick says, and is no guess", [texts({ ticks: [tick(today, { minutes: 30, status: "DONE_MVV" })] })[1], practiceMinutesOf({ status: "DONE_MVV", minutes: 30, estMinutes: 20 })], ["5 min practised", MIN_PRACTICE]);
-  is("days checked in are said on their own line, each day once, compared with nothing, and are no day with something done", [texts({ checks: [today, today, "2026-12-14", "2026-11-02"] }), texts({ cards: [at(today), at("2026-11-02")], checks: [today, "2026-11-02"] })], [["2 days checked in"], ["1 day with something logged | 1 before", "1 new card | 1 before", "1 day checked in"]]);
+  is("several things on one day are each counted by what they are", texts({ ledger: [row(today), row(today, { id: "b" }), review(today, "a")], ticks: [tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })], sessions: [today] }), ["1 task done", "1 card review", "1 exercise session"]);
+  is("a make-up counts on the day it was done, not the day it was missed", texts({ ticks: [tick("2026-11-10", { status: "MADE_UP", madeUp: true, completedAt: at("2026-12-01") })] }), ["30 min practised"]);
+  is("time is a goal's practices and a skill's tasks, once each; a goal's test and any other task is not practice", texts({ ticks: [tick(today, { feedsSkill: true }), tick(today, { feedsSkill: true, template: { captureKey: null, estMinutes: 20, mvvMinutes: null } }), tick(today, { template: { captureKey: "gl:abc:0-1:t", estMinutes: 20, mvvMinutes: null } }), tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })] })[0], "1 h practised");
+  is("with no minutes noted the estimate counts (the minimum's own for a minimum) and the line says about", [texts({ ticks: [tick(today, { minutes: null })] })[0], texts({ ticks: [tick(today, { minutes: null, status: "DONE_MVV", feedsSkill: true, template: { captureKey: null, estMinutes: 20, mvvMinutes: 5 } })] })[0]], ["About 20 min practised", "About 5 min practised"]);
+  is("a goal's practice counts as its own page counts it: the small version is 5 minutes whatever the tick says, and is no guess", [texts({ ticks: [tick(today, { minutes: 30, status: "DONE_MVV" })] })[0], practiceMinutesOf({ status: "DONE_MVV", minutes: 30, estMinutes: 20 })], ["5 min practised", MIN_PRACTICE]);
+  is("days checked in are said on their own line, each day once, compared with nothing, and are no day with something done", [texts({ checks: [today, today, "2026-12-14", "2026-11-02"] }), texts({ cards: [at(today), at("2026-11-02")], checks: [today, "2026-11-02"] })], [["2 days checked in"], ["1 new card | 1 before", "1 day checked in"]]);
   is("hours in words", [59, 60, 205].map(hoursLabel), ["59 min", "1 h", "3 h 25 min"]);
-  is("a retry the same day is no second review; the same card on another day is", texts({ ledger: [review(today, "a", false, 9), review(today, "a", true, 10), review("2026-12-14", "a")] })[1], "2 card reviews");
+  is("a retry the same day is no second review; the same card on another day is", texts({ ledger: [review(today, "a", false, 9), review(today, "a", true, 10), review("2026-12-14", "a")] })[0], "2 card reviews");
   const many = (n: number) => Array.from({ length: n }, (_, i) => review("2026-12-10", `c${i}`, i >= 3));
-  is("right first time only from 30 cards; a miss counted as right by hand is right", [texts({ ledger: many(29) })[1], texts({ ledger: many(30) })[1], texts({ ledger: [...many(30), row("2026-12-10", { source: "ADJUST", countsForStreak: false, dedupeKey: "review-override:2026-12-10:c0:12" })] })[1]], ["29 card reviews", "30 card reviews, 90% right first time", "30 card reviews, 93% right first time"]);
-  is("a milestone counts on the day it was passed; one marked as already known, or taken back, does not", texts({ marks: [{ passedAt: at(today).toISOString() }, { passedAt: at(today).toISOString(), skipped: true }, { cards: ["x"] }, { passedAt: "soon" }] }), ["1 day with something logged", "1 milestone passed"]);
-  is("places are places, not visits, and with sessions show only while there are some", [texts({ visits: [{ day: today, placeKey: "a" }, { day: "2026-12-02", placeKey: "a" }, { day: today, placeKey: "b" }] }), texts({ cards: [at(today)], sessions: ["2026-11-03"], visits: [{ day: "2026-11-04", placeKey: "a" }] })], [["2 places visited"], ["1 day with something logged | 1 before", "1 new card | 0 before"]]);
-  is("a count that fell to none still shows", texts({ cards: [at("2026-11-02")], ticks: [tick(today)] }), ["1 day with something logged | 1 before", "30 min practised | 0 min before", "0 new cards | 1 before"]);
+  is("right first time only from 30 cards; a miss counted as right by hand is right", [texts({ ledger: many(29) })[0], texts({ ledger: many(30) })[0], texts({ ledger: [...many(30), row("2026-12-10", { source: "ADJUST", countsForStreak: false, dedupeKey: "review-override:2026-12-10:c0:12" })] })[0]], ["29 card reviews", "30 card reviews, 90% right first time", "30 card reviews, 93% right first time"]);
+  is("a milestone counts on the day it was passed; one marked as already known, or taken back, does not", texts({ marks: [{ passedAt: at(today).toISOString() }, { passedAt: at(today).toISOString(), skipped: true }, { cards: ["x"] }, { passedAt: "soon" }] }), ["1 milestone passed"]);
+  is("places are places, not visits, and with sessions show only while there are some", [texts({ visits: [{ day: today, placeKey: "a" }, { day: "2026-12-02", placeKey: "a" }, { day: today, placeKey: "b" }] }), texts({ cards: [at(today)], sessions: ["2026-11-03"], visits: [{ day: "2026-11-04", placeKey: "a" }] })], [["2 places visited"], ["1 new card | 0 before"]]);
+  is("a count that fell to none still shows", texts({ cards: [at("2026-11-02")], ticks: [tick(today)] }), ["30 min practised | 0 min before", "0 new cards | 1 before"]);
 
   const html = (v: GrowthView) => renderToStaticMarkup(createElement(GrowthLines, { view: v })).replace(/<!-- -->/g, "");
   const full = html(growthOf({ ...none, cards: [at(today), at("2026-11-02")] }, today));
@@ -3240,11 +3325,12 @@ async function emptyPartsChecks() {
   );
   // "Learned" means one thing: level LEARNED_LEVEL or above, as the goals' pages say it. Not due is only not due.
   const statsRead = codeOf(read("src/app/you/_lib/stats.ts"));
-  const statsPage = codeOf(read("src/app/you/stats/page.tsx"));
-  check("stats: days in a row are the day sheet's alone: no tile and no read of them here", !/streak/i.test(statsPage + statsRead) && (statsPage.match(/card tile/g) ?? []).length === 5);
+  // Round 3 (2027-01-01): blocks, each only with something in it; the cards are ready or not yet, and past grace is only ready.
+  const statsPage = codeOf(read("src/components/home/StatsBlocks.tsx") + read("src/app/you/stats/page.tsx"));
+  check("stats: days in a row are nowhere: no tile and no read of them here", !/streak/i.test(statsPage + statsRead) && !/card tile/.test(statsPage));
   check(
-    "stats: the queue's third part is 'not due yet'; learned is its own line, from LEARNED_LEVEL, never a part of the bar",
-    /notDue: Math\.max\(0, ideas\.length - due - struggling\)/.test(statsRead) && /learned: ideas\.filter\(\(i\) => i\.level >= LEARNED_LEVEL\)\.length/.test(statsRead) && /\$\{q\.notDue\} not due yet`/.test(statsPage) && /<\/b> not due yet/.test(statsPage) && !/q\.learned/.test(statsPage) && /\{n\(s\.learned\)\}<\/b> of \{n\(queueTotal\)\} learned: recalled on two or more days/.test(statsPage)
+    "stats: a card is ready or not yet, and the two add up; remembered is its own line, from LEARNED_LEVEL, never a part of the bar",
+    /cards: \{ ready, later: ideas\.length - ready \}/.test(statsRead) && /graceEndsAt <= now\) \|\| isDue\(i\.dueDate, now\)\) ready \+= 1;/.test(statsRead) && /learned: ideas\.filter\(\(i\) => i\.level >= LEARNED_LEVEL\)\.length/.test(statsRead) && /\{n\(s\.learned\)\} of \{n\(s\.ideas\)\} remembered on two or more days/.test(statsPage)
   );
 }
 
@@ -3252,6 +3338,7 @@ async function emptyPartsChecks() {
   await redirects();
   await dayCardsGuardChecks();
   await emptyPartsChecks();
+  await statsChecks();
   await aimPageRenderChecks();
   await r2AimCardChecks(); // R2 (ui-motion.md §11.4 /you)
   await settingsRenderChecks();

@@ -11,7 +11,7 @@
  *   <Sidebar/>  ≥ 1280      the character card (the profile button), Capture (kbd C; every
  *                           Capture answers c and Alt+N), the four sections with the open
  *                           one's sub-pages, an ink count per section and an owed pill for debt.
- *                           Tasks lists its work tabs after Board, then the '+' while a slot is free.
+ *                           Tasks lists its work tabs after Board, then (once there is one) the '+' while a slot is free.
  * Counts are ink badges that render nothing at 0; only debt is owed-coloured. Every Capture
  * opens the sheet in the section's mode (nav.ts captureModeOf): an idea on Brain, a weigh-in
  * on Body, a task elsewhere; on Places it opens the check-in instead, and says so (captureLinkOf).
@@ -186,7 +186,7 @@ export function Sidebar() {
                     <Link href={p.href} aria-current={sub === p.href ? "page" : undefined}>
                       {p.label}
                     </Link>
-                    {s.id === "tasks" && data?.work?.canAdd && p.href === addWorkTabAfter(data.work.tabs) && <AddWorkTab variant="side" />}
+                    {s.id === "tasks" && data?.work?.canAdd && data.work.tabs.length > 0 && p.href === addWorkTabAfter(data.work.tabs) && <AddWorkTab variant="side" />}
                   </Fragment>
                 ))}
               </div>

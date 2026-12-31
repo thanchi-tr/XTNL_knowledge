@@ -48,12 +48,11 @@ export function FormSkeleton({ label }: { label: string }) {
           <Skeleton h={128} r={24} />
           <Skeleton w={150} h={44} r={22} />
         </div>
-        <div style={GROUP}>
-          <Skeleton h={48} r={24} />
-          <Skeleton h={70} r={22} />
-        </div>
+        <Skeleton h={70} r={22} />
         <Skeleton w={260} h={96} r={24} />
         <Skeleton h={98} r={22} />
+        <Skeleton h={70} r={22} />
+        <Skeleton h={48} r={24} />
         <Skeleton h={52} r={26} />
       </div>
     </div>

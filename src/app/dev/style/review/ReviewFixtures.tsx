@@ -19,6 +19,9 @@ import { RoadmapFocus } from "@/components/workspace/RoadmapFocus";
 import { HubMore } from "@/components/workspace/HubMore";
 import { recallAfter } from "@/lib/recall-score";
 import type { StudyFocus } from "@/lib/roadmap-study";
+import { addDays } from "@/lib/life-day";
+import { levelOf } from "@/lib/level";
+import type { DaysView } from "@/lib/reward-types";
 import { lineAfter, markOf, questNow, sessionFirstTry, type CardResult, type Mark, type RunLine } from "@/components/workspace/review-model";
 import type { SelfGrade } from "@/components/workspace/grade-outbox";
 import { TYPED_KEY, setFlag, useFlag } from "@/components/workspace/review-prefs";
@@ -27,6 +30,19 @@ import { FIXTURE_LABEL, FIXTURE_STATES, type FixtureState } from "./states";
 import "@/components/workspace/review.css";
 
 const TODAY = "2026-10-01";
+
+/** The day this session began: a Thursday, the third day of its week. */
+const DAYS: DaysView = {
+  total: 12,
+  todayDone: true,
+  dots: (["done", "missed", "done", "done", "ahead", "ahead", "ahead"] as const).map((state, i) => ({ day: addDays("2026-09-28", i), state })),
+  count: 3,
+  need: { bronze: 4, silver: 5, gold: 6 },
+  medal: null,
+  missedBefore: [],
+  canSetAside: [],
+  awayToday: false,
+};
 
 /** Ruling N14: the hub's roadmap focus, made-up rows (the open layer 2 of 4, one topic now, the rest folded). */
 const FOCUS: StudyFocus = {
@@ -137,7 +153,7 @@ function RecallFixtures({ state, data }: { state: "front" | "back" | "undo"; dat
       today={TODAY}
       boss={null}
       autoAdvance={false}
-      dayStreakIfKept={null}
+      dayIfFirst={null}
       recall={{
         backs,
         failed: false,
@@ -250,7 +266,8 @@ export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureSt
           questAfter={questNow(data.questStart, shown)}
           startedAt={Date.parse("2026-10-01T08:34:00+10:00")}
           endedAt={Date.parse("2026-10-01T08:41:00+10:00")}
-          dayKept={{ streak: 24 }}
+          level={{ view: levelOf(210, state === "boss-won" ? 58 : 6), track: 2 }}
+          days={state === "boss-won" ? null : DAYS}
           remainingDue={2}
           upcoming={{ label: "tomorrow", count: 9 }}
           fieldsCleared={[]}
@@ -291,7 +308,7 @@ export function ReviewFixtures({ state, data, loadoutStrip }: { state: FixtureSt
         boss={boss}
         recall={null}
         autoAdvance={false}
-        dayStreakIfKept={24}
+        dayIfFirst={12}
         onAnswer={(_, display) => {
           // Scripted past the script (a borrowed miss queued another return): the last scripted result stands in.
           const r = all[index] ?? all[all.length - 1];

@@ -21,7 +21,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { runInNewContext } from "node:vm";
 import { openingLineOf } from "../src/components/capture/capture-ui";
-import { CAPTURE_LABEL, CHECK_IN_LABEL, DEV_STYLE_PAGES, LIFE_PERKS_PATH, LIFE_PERKS_TITLE, PROFILE, SECTIONS, activeSub, captureLinkOf, captureModeOf, groupOf, isProfilePath, longDate, sectionById, sectionOf, shortDateOf, subsOf, titleFor } from "../src/components/shell/nav";
+import { CAPTURE_LABEL, CHECK_IN_LABEL, DEV_STYLE_PAGES, LIFE_PERKS_PATH, LIFE_PERKS_TITLE, PROFILE, SECTIONS, activeSub, captureLinkOf, captureModeOf, groupOf, isProfilePath, longDate, profileSubs, sectionById, sectionOf, shortDateOf, subsOf, titleFor } from "../src/components/shell/nav";
 import { PREPAINT_SCRIPT, THEME_BAR } from "../src/components/shell/prepaint";
 import { SHELL_CAPTURE_EVENT } from "../src/components/shell/capture-bridge";
 import { CAPTURE_MODE_START, isBareModeStart } from "../src/components/capture/events";
@@ -154,12 +154,12 @@ eq("nav: Brain's sub-pages: Brain, Review, Goals, Write a card, Roadmap, Fields 
   ["Roadmap", "/you/roadmap", []],
   ["Fields & Topics", "/structure", ["/taxonomy"]],
 ]);
-// Habits (2026-10-15, habit-history.ts): each habit's year, between Weekly review and Rules.
-eq("nav: Tasks' sub-pages: Board, Weekly review, Habits, Rules", sectionById("tasks").subs.map((s) => [s.label, s.href]), [
+// Habits (2026-10-15, habit-history.ts): each habit's year, between Your week and How it works (their names since round 3, 2027-01-01).
+eq("nav: Tasks' sub-pages: Board, Your week, Habits, How it works", sectionById("tasks").subs.map((s) => [s.label, s.href]), [
   ["Board", "/today"],
-  ["Weekly review", "/today/week"],
+  ["Your week", "/today/week"],
   ["Habits", "/today/habits"],
-  ["Rules", "/today/rules"],
+  ["How it works", "/today/rules"],
 ]);
 // Re-pinned for the check-in (health-2026-10-27.md D23, phase 1): Body › Mind (/train/mind), the check-in's home, follows
 // Exercise, a compatible addition ("This week, Exercise, Mind").
@@ -171,20 +171,30 @@ eq("nav: Body's sub-pages: This week, Exercise, Mind", sectionById("body").subs.
 // Re-pinned for blueprint P2 (D6): the /skills row is labelled Emblems; its route and its tree icon stay. Re-pinned for P5
 // (D7 to D9): You › Skills (/you/skills, the named competencies by hours) is the second row, a compatible addition.
 // Re-pinned for P18 (D30): You › Mall (/you/mall, the rewards the user prices in credits) follows Loadout, with the bag.
-eq("nav: the profile menu: Character, Skills, Emblems, Loadout, Mall, Moments, Stats, Settings (each with its icon)", [PROFILE.id, PROFILE.label, PROFILE.subs.map((s) => [s.label, s.href, s.icon ?? null])], [
+// Re-pinned for round 3 (2027-01-01): five rows. Skills is reached from Character and Loadout from Emblems, and the Mall joins only while credits count.
+eq("nav: the profile menu: Character, Emblems, Moments, Stats, Settings (each with its icon)", [PROFILE.id, PROFILE.label, PROFILE.subs.map((s) => [s.label, s.href, s.icon ?? null])], [
   "you",
   "You",
   [
     ["Character", "/you", "sheet"],
-    ["Skills", "/you/skills", "clock"],
     ["Emblems", "/skills", "tree"],
-    ["Loadout", "/you/loadout", "sword"],
-    ["Mall", "/you/mall", "bag"],
     ["Moments", "/you/moments", "star"],
     ["Stats", "/you/stats", "chart"],
     ["Settings", "/settings", "gear"],
   ],
 ]);
+eq("nav: profileSubs: the five while credits are off, and Mall after Emblems with the bag while they count", [profileSubs(false), profileSubs(true)].map((x) => x.map((s) => [s.label, s.href, s.icon ?? null])), [
+  PROFILE.subs.map((s) => [s.label, s.href, s.icon ?? null]),
+  [["Character", "/you", "sheet"], ["Emblems", "/skills", "tree"], ["Mall", "/you/mall", "bag"], ["Moments", "/you/moments", "star"], ["Stats", "/you/stats", "chart"], ["Settings", "/settings", "gear"]],
+]);
+eq(
+  "nav: every address a profile page ever had still lights a tab, with the Mall there and without it",
+  [false, true].map((mall) => ["/you", "/overview", "/you/skills", "/skills", "/skills/logic", "/skills/life", "/you/loadout", "/you/mall", "/you/moments", "/you/stats", "/dashboard", "/settings"].map((p) => activeSub(p, mall))),
+  [
+    ["/you", "/you", "/you", "/skills", "/skills", "/skills", "/skills", "/you", "/you/moments", "/you/stats", "/you/stats", "/settings"],
+    ["/you", "/you", "/you", "/skills", "/skills", "/skills", "/skills", "/you/mall", "/you/moments", "/you/stats", "/you/stats", "/settings"],
+  ]
+);
 check("nav: sectionById('you') is the profile menu (YouTabs reads it on compact)", sectionById("you") === PROFILE);
 eq("nav: /today, /today/week, /today/habits, /today/rules are Tasks", ["/today", "/today/week", "/today/habits", "/today/rules"].map(sectionOf), ["tasks", "tasks", "tasks", "tasks"]);
 eq(
@@ -208,8 +218,9 @@ eq("nav: /dev/style, /todayx, /youx and / are in no group (prefix, not substring
 eq("nav: no path is nothing", [sectionOf(null), isProfilePath(undefined), groupOf(null), activeSub(null)], [null, false, null, null]);
 eq(
   "nav: the longest sub wins",
-  ["/today", "/today/week", "/today/habits", "/today/rules", "/you/loadout", "/skills/mind", "/taxonomy", "/workspace", "/you/roadmap/new", "/overview", "/dashboard", "/train/exercise"].map(activeSub),
-  ["/today", "/today/week", "/today/habits", "/today/rules", "/you/loadout", "/skills", "/structure", "/review", "/you/roadmap", "/you", "/you/stats", "/train/exercise"]
+  ["/today", "/today/week", "/today/habits", "/today/rules", "/you/loadout", "/skills/mind", "/taxonomy", "/workspace", "/you/roadmap/new", "/overview", "/dashboard", "/train/exercise"].map((p) => activeSub(p)),
+  // Loadout lights Emblems since round 3: it has no tab of its own.
+  ["/today", "/today/week", "/today/habits", "/today/rules", "/skills", "/skills", "/structure", "/review", "/you/roadmap", "/you", "/you/stats", "/train/exercise"]
 );
 eq("nav: longDate is the life day's own calendar date", longDate("2026-10-01"), "Thursday, 1 October");
 {
@@ -230,7 +241,7 @@ eq("nav: longDate is the life day's own calendar date", longDate("2026-10-01"), 
   check("top bar: a section with one page has no tabs there", /\{group && sectionById\(group\)\.subs\.length > 1 && <TabLinks/.test(bar));
 }
 eq("nav: /today title is the date, under the board's own 'Today' (its ShellTitle, so nothing swaps)", titleFor("/today", "2026-10-01"), { eyebrow: "Today", title: "Thursday, 1 October" });
-eq("nav: /today/rules title", titleFor("/today/rules"), { eyebrow: "Tasks", title: "How a day is judged" });
+eq("nav: /today/rules title", titleFor("/today/rules"), { eyebrow: "Tasks", title: "How it works" });
 // Customers (customers.ts, 2026-10-12): a work tab's customer pages keep the tab current (from the path) and paint 'Work' until the page names the tab.
 eq(
   "nav: under /today/work/<id>/customers the work tab stays the current tab, on Tasks",
@@ -247,7 +258,7 @@ eq("nav: under /today/work/<id>/orders the work tab stays the current tab, on Ta
   "/today/work/w1",
   { eyebrow: "Work", title: "Orders" },
 ]);
-eq("nav: /today/week title", titleFor("/today/week"), { eyebrow: "Tasks", title: "Weekly review" });
+eq("nav: /today/week title", titleFor("/today/week"), { eyebrow: "Tasks", title: "Your week" });
 eq("nav: /today/habits title (from the path: no ShellTitle swap)", titleFor("/today/habits"), { eyebrow: "Tasks", title: "Habits" });
 eq("nav: /library is titled once, 'Brain' (never 'Brain · Brain')", titleFor("/library"), { eyebrow: null, title: "Brain" });
 eq("nav: /add title", titleFor("/add"), { eyebrow: "Brain", title: "Write a card" });
@@ -358,8 +369,8 @@ check(
 // lists the profile menu's pages. Anything the strip lacks is a FAIL.
 {
   const labels = PROFILE.subs.map((s) => s.label);
-  // Re-pinned for P5: You › Skills joins the profile rows. Re-pinned for P18: You › Mall follows Loadout.
-  const want = ["Character", "Skills", "Emblems", "Loadout", "Mall", "Moments", "Stats", "Settings"];
+  // Re-pinned for round 3 (2027-01-01): five rows, so they fit a phone.
+  const want = ["Character", "Emblems", "Moments", "Stats", "Settings"];
   const navProblems: string[] = [];
   if (labels.join(", ") !== want.join(", ")) navProblems.push(`profile rows read "${labels.join(", ")}"`);
   const roadmapSub = sectionById("ideas").subs.find((s) => s.label === "Roadmap");
@@ -381,11 +392,16 @@ check(
   // The settled page (/you, Character) keeps its title; Roadmap is a sub, not a section.
   eq("nav (roadmap): /you stays Character, and /you/roadmap sits in Ideas", [titleFor("/you").title, sectionOf("/you/roadmap"), sectionOf("/you/roadmap/new")], ["Character", "ideas", "ideas"]);
 
-  // At 344 the content is 312 px. A tab is its label (≥ 7 px a character at 600 14px, a lower bound)
-  // plus 28 px of padding, with 4 px gaps: six tabs need far more than 312, so the strip scrolls,
-  // and the current tab can sit out of view unless the strip scrolls it in and shows that more is there.
-  const widthAt = (names: readonly string[]) => names.reduce((w, n) => w + n.length * 7 + 28, 0) + 4 * (names.length - 1);
-  check(`tabs at 344 (roadmap): the You strip (${widthAt(want)} px at least) is wider than the 312 px content, so it scrolls`, widthAt(want) > 312);
+  // Round 3: five tabs fit 344 without scrolling. The page's margin is 24 and the strip runs 20 px past it on each side,
+  // less the strip's own 2 px, so 332 are there. A word is measured by its letters (Inter 600 at 14 px, in 1/100 em).
+  const EM: Record<string, number> = { C: 74, E: 62, M: 92, S: 65, h: 61, a: 58, r: 40, c: 57, t: 37, e: 59, m: 90, b: 62, l: 27, s: 55, o: 61, n: 61, i: 27, g: 62 };
+  const strip344 = cssRules(read("src/components/home/you.css")).filter((r) => /\.you-tabs/.test(r.selector)).map((r) => `${r.selector}{${r.body}}`).join("\n");
+  const pad = Number(/\.you-tabs \.tab-s\{[^}]*padding: 0 (\d+)px/.exec(strip344)?.[1] ?? 99);
+  const size = Number(/\.you-tabs \.tab-s\{[^}]*font-size: (\d+)px/.exec(strip344)?.[1] ?? 99);
+  const run = Number(/\.you-tabs\{[^}]*margin-inline: -(\d+)px/.exec(strip344)?.[1] ?? 0);
+  const widthAt = (names: readonly string[]) => names.reduce((w, n) => w + Math.max(44, ([...n].reduce((x, ch) => x + (EM[ch] ?? 70), 0) * size) / 100 + 2 * pad), 0);
+  const room = 344 - 48 + 2 * run - 4;
+  check(`tabs at 344: the You strip (${Math.round(widthAt(want))} px) fits its ${room} px, and every tab is 44 px wide or more`, widthAt(want) <= room && /\.you-tabs \.tab-s\{[^}]*min-width: 44px/.test(strip344));
   // Landed in roadmap revision 4 (lane Y's carry-over; YouTabs.tsx), now the shell's one strip (SubTabs.tsx,
   // which YouTabs and the sections' SectionTabs both render): the strip moves its own scrollLeft to the current
   // tab on every route (never scrollIntoView, which could also move the page), and the edge with more tabs past
@@ -400,12 +416,12 @@ check(
   const inlineCue = /maskImage: MASK\[fade\]/.test(tabs) && /WebkitMaskImage: MASK\[fade\]/.test(tabs) && /data-fade=\{fade \?\? undefined\}/.test(tabs);
   if (!inlineCue && !youCss.some((r) => /\.you-tabs/.test(r.selector) && /mask-image|linear-gradient/.test(r.body))) stripProblems.push("the tab strip has no scroll cue");
   if (!/if \(max <= 1\) return null;/.test(tabs)) stripProblems.push("the tab strip's cue shows even when every tab fits");
-  if (!/<SubTabs\s[\s\S]*?className="you-tabs"[\s\S]*?items=\{PROFILE\.subs\}[\s\S]*?current=\{activeSub\(pathname\)\}/.test(you)) stripProblems.push("YouTabs does not render the shell's strip over PROFILE.subs");
+  if (!/<SubTabs\s[\s\S]*?className="you-tabs"[\s\S]*?items=\{profileSubs\(mall\)\}[\s\S]*?current=\{activeSub\(pathname, mall\)\}/.test(you)) stripProblems.push("YouTabs does not render the shell's strip over profileSubs(mall)");
   // Nothing pending: lane Y landed both (the two keys handed to the lead are deleted).
   checkPending("tabs at 344 (roadmap): the current tab is scrolled into view, and the strip keeps a scroll cue", stripProblems, {});
 
   // The phone strips (< 600): the sections' under the top bar (SectionTabs), the profile's in its pages (YouTabs); never both.
-  check("phone strip: YouTabs renders only on a profile page (nothing on /you/roadmap*, an Ideas page)", /if \(!isProfilePath\(pathname\)\) return null;/.test(you) && /import \{ PROFILE, activeSub, isProfilePath \} from "@\/components\/shell\/nav";/.test(you));
+  check("phone strip: YouTabs renders only on a profile page (nothing on /you/roadmap*, an Ideas page)", /if \(!isProfilePath\(pathname\)\) return null;/.test(you) && /import \{ PROFILE, activeSub, isProfilePath, profileSubs \} from "@\/components\/shell\/nav";/.test(you));
   const sectionTabs = /export function SectionTabs\(\)[\s\S]*?\n\}/.exec(tabs)?.[0] ?? "";
   check(
     "phone strip: SectionTabs is the current section's sub-pages from nav.ts (subsOf: Tasks adds its work tabs after Board), nothing on a profile page (sectionOf null) or a one-page section, part of the chrome",
@@ -466,7 +482,7 @@ check(
   check("sidebar: the owed pill sits on Tasks", /const owed = s\.id === "tasks" \? data\?\.owed\.count \?\? 0 : 0;/.test(sidebar));
   check("badges: reviews due on Brain, today's board on Tasks, Body's own count", /if \(id === "ideas"\) return data\.badges\.study;/.test(chrome) && /if \(id === "tasks"\) return data\.badges\.today;/.test(chrome) && /return data\.badges\.train;/.test(chrome));
   check("top bar: the crest is a button that opens the profile menu (data-tour='you-crest'), not a link", /<button type="button" className="crest-btn" aria-label=\{crestLabel\(character\)\} data-tour="you-crest" \{\.\.\.profile\}>/.test(topbar) && !/<Link className="crest-btn"/.test(topbar));
-  check("top bar: from 600 the tabs are the group's (a section's, or the profile's on a profile page; Tasks with its work tabs, nav.ts subsOf)", /const group = groupOf\(pathname\);/.test(topbar) && /items=\{subsOf\(group, tasks \? work\?\.tabs : null\)\}/.test(topbar) && /const tasks = group === "tasks";/.test(topbar));
+  check("top bar: from 600 the tabs are the group's (a section's, or the profile's on a profile page; Tasks with its work tabs, nav.ts subsOf)", /const group = groupOf\(pathname\);/.test(topbar) && /items=\{group === "you" \? profileSubs\(mall\) : subsOf\(group, tasks \? work\?\.tabs : null\)\}/.test(topbar) && /const tasks = group === "tasks";/.test(topbar));
   check("chrome: no link to /you is left in the chromes (the profile buttons open the menu)", !/href="\/you"|href=\{you\.href\}/.test(chrome + topbar));
   check(
     "capture: every Capture starts the section's mode (captureModeOf) and is named for it (CAPTURE_LABEL); on Places it goes to the check-in, says so, claims no key (C is still a task) and no mark for lines waiting to save",
@@ -489,9 +505,9 @@ check(
     /"aria-haspopup": "dialog",\s*"aria-expanded": open,\s*"aria-controls": open \? PROFILE_MENU_ID : undefined,\s*"aria-current": isProfilePath\(pathname\) \? "true" : undefined,\s*onClick: openProfileMenu,/.test(menu)
   );
   check(
-    "profile menu: the kit Sheet (heading, focus trap, Esc, focus back), its rows PROFILE's, the current one aria-current, closing as a row navigates",
+    "profile menu: the kit Sheet (heading, focus trap, Esc, focus back), its rows profileSubs' (nav.ts), the current one aria-current, closing as a row navigates",
     /<Sheet open=\{open\} onClose=\{closeProfileMenu\} title=\{PROFILE\.label\}[^>]*id=\{PROFILE_MENU_ID\}>/.test(menu) &&
-      /PROFILE\.subs\.map\(/.test(menu) &&
+      /profileSubs\(mall\)\.map\(/.test(menu) &&
       /aria-current=\{current === p\.href \? "page" : undefined\}/.test(menu) &&
       /onNavigate=\{closeProfileMenu\}/.test(menu) &&
       /useEffect\(\(\) => \{\s*closeProfileMenu\(\);\s*\}, \[pathname\]\);/.test(menu)
@@ -848,7 +864,7 @@ eq("receipt: base × factors to one decimal", receiptTotal(20, [1, 1.1, 1, 1]), 
   eq("bell before Duty is live: only an open debt shows (a rolled-back launch never hides one)", off.map((n) => n.id), ["owed"]);
   check("bell: no Duty row on a quiet live day", dutyNoticesOf({ today: "2026-10-15", live: true, owed: { count: 0, debt: 0 }, yesterdayMusts: 0, reviewDue: null }).length === 0);
   const review = weekReviewNotice(reviewedWeek("2026-10-17")!);
-  check("weekly review: info, to the runner, naming its week", review.tone === "info" && review.href === "/today/week?view=run" && /week of 12 Oct/.test(review.detail), JSON.stringify(review));
+  check("weekly review: info, to that week by name (round 3: the page offers the run), naming its week", review.tone === "info" && review.href === "/today/week?w=2026-10-12" && /week of 12 Oct/.test(review.detail), JSON.stringify(review));
 
   // notifications.ts: one read for the owed totals and one for the review marker, both failing to 'no line'.
   const feedSrc = read("src/lib/notifications.ts").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");

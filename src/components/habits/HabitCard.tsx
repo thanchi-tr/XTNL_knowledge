@@ -3,7 +3,7 @@
 /**
  * One habit's year (Tasks › Habits): the header (its glyph in its hue, its name, its rule in words and its minimum
  * version, the % kept), the year as a Monday-first grid of small squares (habit-history.ts codes), and the footer
- * (current and best streak, this week). The grid is an ARIA grid with one tab stop (a roving tabindex): the arrow
+ * (the best run, this week). The grid is an ARIA grid with one tab stop (a roving tabindex): the arrow
  * keys move a week or a day, Home/End the row, Ctrl+Home/End the year; Enter, Space or a click opens the day's
  * popover under the grid (the date, the state in words, Record yesterday for yesterday, ‹ › a day at a time), and
  * Escape or a press outside closes it. Read-only: nothing here writes.
@@ -45,11 +45,24 @@ export function HabitCard({ card, year, today }: { card: HabitYearCard; year: nu
   const cellEl = (i: number) => gridRef.current?.querySelector<HTMLElement>(`[data-i="${i}"]`) ?? null;
 
   // Opened at the current month: the year scrolls inside its card (never the page) when it is wider.
+  // Folded away (The whole year, Ended) it has no width yet: then it is placed as its fold opens, once.
   useLayoutEffect(() => {
-    const scroller = scrollRef.current;
-    const cell = cellEl(focus);
-    if (!scroller || !cell || scroller.scrollWidth <= scroller.clientWidth) return;
-    scroller.scrollLeft = Math.max(0, cell.offsetLeft + cell.offsetWidth + 24 - scroller.clientWidth);
+    let placed = false;
+    const place = () => {
+      const scroller = scrollRef.current;
+      const cell = cellEl(focus);
+      if (placed || !scroller || !cell || scroller.clientWidth === 0) return;
+      placed = true;
+      if (scroller.scrollWidth <= scroller.clientWidth) return;
+      scroller.scrollLeft = Math.max(0, cell.offsetLeft + cell.offsetWidth + 24 - scroller.clientWidth);
+    };
+    place();
+    const folds: HTMLDetailsElement[] = [];
+    for (let f = scrollRef.current?.closest("details") ?? null; f; f = f.parentElement?.closest("details") ?? null) folds.push(f);
+    for (const f of folds) f.addEventListener("toggle", place);
+    return () => {
+      for (const f of folds) f.removeEventListener("toggle", place);
+    };
     // Mount only: later moves scroll the focused square into view themselves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -264,14 +277,14 @@ export function HabitCard({ card, year, today }: { card: HabitYearCard; year: nu
       </div>
 
       {/* Each part of the line keeps together (never "this week 2 of" / "3" at 344 px). */}
-      <p className="hh-foot">
+      {card.foot !== "" && <p className="hh-foot">
         {card.foot.split(" · ").map((part, k) => (
           <Fragment key={k}>
             {k > 0 && " · "}
             <span className="hh-keep">{part}</span>
           </Fragment>
         ))}
-      </p>
+      </p>}
     </article>
   );
 }

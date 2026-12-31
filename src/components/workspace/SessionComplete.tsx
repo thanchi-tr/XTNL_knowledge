@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * The recap: what was recalled, the day's score, then "Next 15", "Retry 2 now"
- * and Back to Today; everything else is quiet below. How each idea's level
- * moved and the per-answer receipt open on a tap.
+ * The recap: "12 cards. 10 right.", the XP they gave with the level moving, "Day 12" and the week when this was the
+ * day's first deed, the day's score, then "Next 15", "Retry 2 now" and Back to Today; everything else is quiet below.
+ * How each idea's level moved and the points receipt ("Details") open on a tap.
  *
  * The quest ring closes to CLEARED here (the T1 "quest cleared" fires here,
- * not on the next Today visit); What moved (the run's merged Seals, levels, MP minted, the day kept). The
+ * not on the next Today visit); What moved (the run's merged Seals, levels, MP minted). The
  * merged Seals are marked seen when the recap mounts (ackShown), so none of
  * them replays as a docked Seal on the next load or on the other device;
  * True facts from this session's results; Relearned (each card missed, then
@@ -22,7 +22,13 @@ import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { ackShown } from "@/components/celebrate/stage";
 import { medalFace } from "@/components/celebrate/SealCard";
+import { DayLine, WeekDots } from "@/components/reward/WeekDots";
+import { LevelBar } from "@/components/reward/LevelBar";
+import { paidXp } from "@/components/reward/reward-words";
+import "@/components/reward/reward.css";
 import type { CelebrationEvent } from "@/lib/celebration-types";
+import { CARD_DAY_MAX } from "@/lib/level";
+import type { DaysView } from "@/lib/reward-types";
 import { chime } from "@/lib/celebrate";
 import { LIFE_TZ, type DayKey } from "@/lib/life-day";
 import { medallionMaterial } from "@/lib/materials";
@@ -50,10 +56,12 @@ import {
   recapLineOf,
   relearnedOf,
   sessionCardFacts,
+  sessionPayOf,
   sessionTallyOf,
   unshownOf,
   voidLineOf,
   type CardResult,
+  type LevelBefore,
   type Mark,
   type QuestView,
 } from "./review-model";
@@ -74,8 +82,10 @@ interface Props {
   questAfter: QuestView;
   startedAt: number;
   endedAt: number;
-  /** The day was kept by this session (its first deed), with the streak it reached when known. */
-  dayKept: { streak: number | null } | null;
+  /** The level before this session, for what it added; null when it couldn't be read. */
+  level: LevelBefore | null;
+  /** The days, when this session was the day's first deed: "Day 12" and the week's dots. */
+  days: DaysView | null;
   /** Still due today after this session, in every field. */
   remainingDue: number;
   /** The soonest cards after today, this session's among them (review-model nextDueOf); null: nothing, or not known yet. */
@@ -111,7 +121,8 @@ export function SessionComplete({
   questAfter,
   startedAt,
   endedAt,
-  dayKept,
+  level,
+  days,
   remainingDue,
   upcoming,
   fieldsCleared,
@@ -140,6 +151,7 @@ export function SessionComplete({
   const moves = ideaMovesOf(results, today);
   const movesLine = movesLineOf(moves);
   const clearedNow = clearedHere(questBefore, questAfter, results, marks);
+  const pay = sessionPayOf(results, level);
   const minutes = Math.max(1, Math.round((endedAt - startedAt) / 60_000));
 
   // The reveal (Full: 70 ms stagger; Calm: opacity only; Still: nothing) and the one T1.
@@ -175,7 +187,7 @@ export function SessionComplete({
 
   // The day's only session says its count once, as the day's.
   const wholeDay = recall && tally.cards > 0 && recall.today.cards === tally.cards && recall.today.right === tally.firstTry ? recallTodayLine(recall) : null;
-  const headline = clearedNow ? "Quest cleared" : (wholeDay ?? headlineOf(tally));
+  const headline = headlineOf(tally);
   const dueLine = remainingDue > 0 ? ` ${remainingDue} more can wait.` : upcoming ? ` Next: ${upcoming.count} ${upcoming.label}.` : " Nothing else is due today.";
   const yieldColumn = receipt.yieldAll == null && receipt.rows.some((r) => r.yield != null);
   const bonuses = receipt.rows.filter((r) => r.masteryBonus > 0);
@@ -195,9 +207,21 @@ export function SessionComplete({
 
       <section className="rv-rc-hero" data-reveal="" aria-labelledby="rv-rc-h">
         <h1 id="rv-rc-h" ref={headRef} tabIndex={-1}>{headline}</h1>
-        {clearedNow && !wholeDay && <p>{headlineOf(tally)}.</p>}
         {recapLine && tally.cards > 0 && <p data-recap-relearned="">{recapLine}</p>}
-        <RecallLine recall={recall} monthOnly={wholeDay !== null && !clearedNow} />
+        {level && pay && pay.xp > 0 && (
+          <div className="rv-rc-pay">
+            <p className="rv-rc-xp">{paidXp(pay.xp)}</p>
+            <LevelBar view={level.view} xp={level.view.xp + pay.xp} from={level.view.xp} />
+          </div>
+        )}
+        {pay?.full && <p>Cards have given today&apos;s {CARD_DAY_MAX} XP. Reviews still keep your cards.</p>}
+        {days && (
+          <div className="rv-rc-day">
+            <DayLine days={days} plain />
+            <WeekDots days={days} animate />
+          </div>
+        )}
+        <RecallLine recall={recall} monthOnly={wholeDay !== null} />
         {voidLine && <p role="status">{voidLine}</p>}
         <p>{dueLine.trim()}</p>
         {waiting > 0 && <p role="status">{waitingLine(waiting)}</p>}
@@ -242,7 +266,7 @@ export function SessionComplete({
         </section>
       )}
 
-      {(merged.length > 0 || levels.length > 0 || tally.mp > 0 || restored > 0 || dayKept || fieldsCleared.length > 0) && (
+      {(merged.length > 0 || levels.length > 0 || tally.mp > 0 || restored > 0 || fieldsCleared.length > 0) && (
         <>
           <SectionHeader title="What moved" />
           <section className="rv-moved" data-reveal="">
@@ -302,17 +326,6 @@ export function SessionComplete({
                 <span className="amt">
                   <Amount kind="mp" value={tally.mp} />
                 </span>
-              </div>
-            )}
-            {dayKept && (
-              <div className="rv-mv">
-                <span className="ic" style={{ color: "var(--light)" }}>
-                  <Icon name="flame" size={24} />
-                </span>
-                <div className="tx">
-                  <b>{dayKept.streak ? `Day ${dayKept.streak} kept` : "Today kept"}</b>
-                  <span className="sub">Your first deed today was this session&apos;s first answer.</span>
-                </div>
               </div>
             )}
             {fieldsCleared.map((f) => (
@@ -406,10 +419,12 @@ export function SessionComplete({
 
       <details className="rv-more" data-reveal="">
         <summary>
-          <CurrencyGlyph kind="pts" />
-          {points(receipt.total)} review points{unshown > 0 ? ` · ${unshown} answer${unshown === 1 ? "" : "s"} not shown` : ""}
+          Details
           <Icon name="chev" size={16} />
         </summary>
+        <p className="rc-note">
+          {points(receipt.total)} review points{unshown > 0 ? ` · ${unshown} answer${unshown === 1 ? "" : "s"} not shown` : ""}
+        </p>
         <table className="rv-rtab" style={{ marginTop: 8 }}>
           <thead>
             <tr>
@@ -444,8 +459,8 @@ export function SessionComplete({
         {unshown > 0 && (
           <p className="rc-note">
             {unshown === 1
-              ? "1 answer was saved, but the reply was lost: its points and level are not shown here."
-              : `${unshown} answers were saved, but the replies were lost: their points and levels are not shown here.`}
+              ? "1 answer was saved, but its reply never came back: its points and level are not shown here."
+              : `${unshown} answers were saved, but their replies never came back: their points and levels are not shown here.`}
           </p>
         )}
         {bonuses.map((r) => (
@@ -457,12 +472,12 @@ export function SessionComplete({
           .filter((r) => r.refunded > 0 || r.taken > 0)
           .map((r) => (
             <p key={r.id} className="rc-note">
-              {r.title}: {r.taken > 0 ? `${formatAmount(-r.taken)} with the level it lost.` : `includes ${formatAmount(r.refunded)} given back with its levels.`}
+              {r.title}: {r.taken > 0 ? `${formatAmount(-r.taken)} as its level went down.` : `includes ${formatAmount(r.refunded)} given back with its levels.`}
             </p>
           ))}
         {share != null && <p className="rc-note">After a miss an idea pays {formatMultiplier(share)} until its spacing has grown back.</p>}
         <p className="rc-note">
-          Nothing here is random: the same answers always pay the same. Life XP: 0, because reviews pay review points.
+          The same answers always pay the same. Half of what a right answer pays counts toward your level, up to {CARD_DAY_MAX} XP a day.
           {receipt.rounding ? " Rows are rounded to 0.1; the total is their exact sum." : ""}
         </p>
       </details>

@@ -84,13 +84,14 @@ export async function saveVisit(input: SaveVisitInput, opts?: PlacesActionOption
 
 /**
  * Edits one visit: its fields, and its stored photos: the ones named in `remove` (their full image's id, never a
- * place, so a retry after a lost answer removes nothing more) go, and the rest close up from 0.
+ * place, so a retry after a lost answer removes nothing more) go, and the rest close up from 0. With null no photo is
+ * touched: not even its place, where one the device still has to send may belong.
  */
-export async function updateVisit(id: string, input: SaveVisitInput, remove: string[], opts?: PlacesActionOptions): Promise<PlacesResult<SavedVisit>> {
+export async function updateVisit(id: string, input: SaveVisitInput, remove: string[] | null, opts?: PlacesActionOptions): Promise<PlacesResult<SavedVisit>> {
   return run("updateVisit", opts, async (userId) => {
     if (!isVisitId(id)) return { ok: false, error: "That visit isn't here." };
     if (!input || typeof input !== "object") return { ok: false, error: "Nothing to save." };
-    return updateVisitCore(userId, id, copyOf(input), cleanPhotoIds(remove), new Date());
+    return updateVisitCore(userId, id, copyOf(input), remove === null ? null : cleanPhotoIds(remove), new Date());
   });
 }
 

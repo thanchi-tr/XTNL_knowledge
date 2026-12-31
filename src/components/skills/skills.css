@@ -6,6 +6,43 @@
    itself is skies.css, imported by the same layout only.
    ===================================================================== */
 @layer components {
+  /* ---------- the page: yours, next, within reach, and all of them behind one button ---------- */
+  .em { display: grid; gap: 32px 24px; max-width: 976px; grid-template-columns: minmax(0, 1fr); }
+  .em > *, .em-side { min-width: 0; }
+  .em-side { display: flex; flex-direction: column; gap: 32px; }
+  .em h2 { margin: 0 0 8px; font: 300 24px/32px var(--font-display); letter-spacing: -.01em; color: var(--ink-0); }
+  .em .phead h2 { margin: 0; font: 600 24px/28px var(--font-display); }
+  .em-line { margin: 0; font: 400 18px/26px var(--font-ui); color: var(--ink-0); text-wrap: pretty; }
+  .em-line + .btn { margin-top: 12px; }
+  .em-note { margin: 8px 0 0; font: 400 14px/20px var(--font-ui); color: var(--ink-1); }
+  .em-rows { margin: 0; padding: 0; list-style: none; }
+  .em-row {
+    display: flex; align-items: center; gap: 12px; width: calc(100% + 24px); min-height: 64px; margin: 0 -12px; padding: 10px 12px;
+    border: 0; border-radius: var(--r-card); background: transparent; color: var(--ink-0); text-align: left; cursor: pointer;
+  }
+  .em-row:hover { background: var(--tonal); }
+  .em-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .em-row > span:last-child { min-width: 0; }
+  .em-row b { display: block; font: 500 16px/22px var(--font-ui); overflow-wrap: anywhere; }
+  .em-row b + span { display: block; font: 400 14px/20px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
+  .em-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: 500 16px/22px var(--font-ui); color: var(--ink-1); text-decoration: none; }
+  .em-link:hover { color: var(--ink-0); }
+  .em-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  .em-all { grid-column: 1 / -1; min-width: 0; scroll-margin-top: 72px; }
+  .em-fold {
+    display: flex; align-items: center; gap: 8px; width: 100%; max-width: 480px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 24px;
+    background: var(--tonal); color: var(--ink-0); font: 500 16px/22px var(--font-ui); text-align: left; cursor: pointer;
+  }
+  .em-fold:hover { background: var(--tonal-hi); }
+  .em-fold:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .em-fold > span { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+  .em-fold > svg { flex: none; color: var(--ink-2); transform: rotate(90deg); }
+  .em-fold[aria-expanded="true"] > svg { transform: rotate(-90deg); }
+  .em-in { margin-top: 20px; min-width: 0; }
+  @container main (min-width: 760px) {
+    .em[data-yours] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  }
+
   /* ---------- path chips: 13, polygon glyph in hue, ready dot ---------- */
   .pathchips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: 0; list-style: none; }
   .pathchips::-webkit-scrollbar { display: none; }
@@ -57,6 +94,8 @@
   /* ---------- emblem detail (sheet body, or the graph's side panel from 1024) ---------- */
   .dt-art { display: flex; gap: 14px; align-items: center; }
   .dt-art h3 { font: 600 21px/26px var(--font-display); margin: 0; }
+  .dt-now { margin: 12px 0 0; font: 400 16px/24px var(--font-ui); color: var(--ink-0); text-wrap: pretty; }
+  .dt-full { margin: 4px 0 0; font: 400 14px/20px var(--font-ui); color: var(--ink-1); text-wrap: pretty; }
   .dt-mat { border: 0; }
   .dt-mat.iron { background: linear-gradient(180deg, var(--iron-a), var(--iron-m)); color: #0d1017; }
   .dt-mat.bronze { background: linear-gradient(180deg, var(--bronze-a), var(--bronze-m)); color: #1d0f04; }

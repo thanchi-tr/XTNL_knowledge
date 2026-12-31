@@ -403,10 +403,13 @@ export function resolveProgression({ rows, streakBonuses, owned, debuffs, boons,
   // then debuffs cut it. Applying debuffs last means a penalty bites the
   // state you actually have rather than being cancelled out by a fresh
   // buff.
-  // A free emblem's whole number is kept under the attenuation (keepWhole), so the sets and boons still add to it.
-  const freePower = foldEffects(equippedSkills.filter(isFree));
-  const foldOf = (active: Skill[], r: LoadoutResonance) =>
-    foldDebuffs(foldBoons(foldSetGrants(keepWhole(attenuateModifiers(foldEffects(active, amplified, grafted), r.powerShare), freePower), r.sets), boons), debuffs);
+  // Whole numbers (a ward, grace days, a longer run, extra tries) are kept under the attenuation (keepWhole), bought and
+  // free alike, so four tiers of a ward are four different wards, and the sets and boons still add to them. A free one in
+  // a slot is always among the active; a frozen or dormant one never is, so it gives nothing.
+  const foldOf = (active: Skill[], r: LoadoutResonance) => {
+    const printed = foldEffects(active, amplified, grafted);
+    return foldDebuffs(foldBoons(foldSetGrants(keepWhole(attenuateModifiers(printed, r.powerShare), printed), r.sets), boons), debuffs);
+  };
   const folded = foldOf(activeSkills, resonance);
 
   return {

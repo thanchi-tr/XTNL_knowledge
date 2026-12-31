@@ -10,7 +10,8 @@ import "./_no-model";
 import { readFileSync } from "node:fs";
 import * as Q from "../src/lib/quotes";
 import { QUOTES } from "../src/lib/quotes-library";
-import { SAFETY, lowPatternOf, type MoodCheckView } from "../src/lib/mind";
+import { FEELING_WORDS, SAFETY, lowPatternOf, type MoodCheckView } from "../src/lib/mind";
+import { needsPeople } from "../src/lib/mind-support";
 
 let passed = 0;
 let failed = 0;
@@ -35,10 +36,10 @@ eq("every moment has at least 8 to go round", Q.NEEDS.filter((n) => QUOTES.filte
 // ── Every possible check-up: 81 moods, 6 stress, 6 life, 6 goal answers (none counted) ──
 const all = Q.quoteViews(QUOTES, []);
 const mild3 = () => ["b:aurelius-1", "b:epictetus-1", "b:seneca-1"];
-const SOFT: readonly Q.Need[] = ["steady", "comfort", "hope"];
+const CALM: readonly Q.Need[] = ["steady", "comfort", "hope"];
 const LEVELS = [null, 0, 1, 2, 3, 4];
 {
-  let empty = 0, pushed = 0, twice = 0, wrongNeed = 0, n = 0;
+  let empty = 0, pushed = 0, hardPushed = 0, twice = 0, wrongNeed = 0, n = 0;
   const seen = new Set<string>();
   for (let v = -4; v <= 4; v++) for (let e = -4; e <= 4; e++) for (const stress of LEVELS) for (const life of LEVELS) for (const goal of LEVELS) {
     const c = { valence: v, energy: e, stress, life, goal };
@@ -46,7 +47,11 @@ const LEVELS = [null, 0, 1, 2, 3, 4];
     n++;
     if (needs.length === 0) empty++;
     if (new Set(needs).size !== needs.length) twice++;
-    if ((v < 0 || (v === 0 && e <= -2) || (stress ?? 0) >= 3 || (life ?? 2) <= 1) && needs.some((x) => !SOFT.includes(x))) pushed++;
+    const low = v < 0 || (v === 0 && e <= -2) || (stress ?? 0) >= 3 || (life ?? 2) <= 1;
+    // Changed on 2027-01-01: someone only a little low and stuck does get a line about it, from the gentle ones alone.
+    const mildly = (v === -1 || v === -2) && (life ?? 2) >= 2 && (stress ?? 0) <= 2;
+    if (low && !(mildly && (goal === 0 || goal === 1)) && needs.some((x) => !CALM.includes(x))) hardPushed++;
+    if (low && Q.quotesFor(all, c, DAY, NOW).some((x) => !CALM.includes(x.need) && !x.quote.soft)) pushed++;
     const key = JSON.stringify(needs);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -55,7 +60,7 @@ const LEVELS = [null, 0, 1, 2, 3, 4];
     if (list.some((x) => !x.quote.needs.includes(x.need)) || list[0]?.need !== needs[0]) wrongNeed++;
   }
   eq(`each of ${n} check-ups gets a quote, no moment twice, each quote fits its line, the first need first`, [empty, twice, wrongNeed], [0, 0, 0]);
-  eq("a tense, low or hard moment is never answered with a push, whatever the goal answer", pushed, 0);
+  eq("a tense, low or hard moment is never answered with a push, whatever the goal answer: no such need, but for someone a little low and stuck, and then only the gentle lines", [hardPushed, pushed], [0, 0]);
 }
 eq("stuck on the goal on an ordinary day: keep going, then a first step", Q.needsOf(up({ valence: 1, goal: 0 })), ["persist", "begin", "hope"]);
 eq("unsure: a first step", Q.needsOf(up({ goal: 1 }))[0], "begin");
@@ -67,7 +72,54 @@ eq("very low, or life is hard: never told it is only their judgement; sleep only
   const mild = ["b:aurelius-1", "b:epictetus-1", "b:seneca-1"];
   return [mild.filter((k) => keys(up({ valence: -4, energy: 2, stress: 4 })).includes(k)), mild.filter((k) => keys(up({ life: 0, stress: 4 })).includes(k)), mild.filter((k) => keys(up({ stress: 3, valence: 1 })).includes(k)), keys(up({ valence: -4 })).includes("b:young-1"), keys(up({ valence: -2, energy: -3 })).includes("b:young-1")];
 })(), [[], [], mild3(), false, true]);
-eq("a little low, or worn out, and stuck: comfort first, never keep going", [up({ valence: -1, energy: -4, goal: 0 }), up({ valence: 0, energy: -4, goal: 4 })].map((c) => Q.needsOf(c)[0]), ["comfort", "comfort"]);
+eq("worn out with an even mood: comfort first, whatever the goal", [up({ valence: 0, energy: -4, goal: 4 }), up({ valence: 0, energy: -4, goal: 0 })].map((c) => Q.needsOf(c)), [["comfort", "steady", "hope"], ["comfort", "steady", "hope"]]);
+
+// ── A little low, and stuck or unsure about the goal ──
+eq(
+  "at −1 the goal's line is first, at −2 second; stuck asks for keeping going, unsure for a first step; a heavier moment, or a steady goal, asks for neither",
+  [up({ valence: -1, goal: 0 }), up({ valence: -1, goal: 1 }), up({ valence: -2, goal: 0 }), up({ valence: -2, energy: 2, goal: 1 }), up({ valence: -1, goal: 0, stress: 2, life: 2 }), up({ valence: -1, goal: 0, stress: 3 }), up({ valence: -1, goal: 0, life: 1 }), up({ valence: -3, goal: 0 }), up({ valence: -1, goal: 2 })].map((c) => Q.needsOf(c)),
+  [["persist", "comfort", "steady", "hope"], ["begin", "comfort", "steady", "hope"], ["comfort", "persist", "steady", "hope"], ["steady", "begin", "comfort", "hope"], ["persist", "comfort", "steady", "hope"], ["steady", "comfort", "hope"], ["hope", "comfort", "steady"], ["comfort", "steady", "hope"], ["comfort", "steady", "hope"]]
+);
+{
+  const softs = QUOTES.filter((q) => q.soft).map((q) => q.key.slice(2));
+  eq("the gentle lines, by name (each was read again; shakespeare-3 finds fault with the impatient and is left out)", softs, ["franklin-1", "tzu-3", "epictetus-2", "widener-1"]);
+  const lines = (goal: number) => Q.quotesFor(all, up({ valence: -1, goal }), DAY, NOW).filter((x) => x.need === (goal === 0 ? "persist" : "begin")).map((x) => x.quote.key.slice(2)).sort();
+  eq("stuck and a little low: those four and no other; unsure: the three of them that are about starting", [lines(0), lines(1)], [["epictetus-2", "franklin-1", "tzu-3", "widener-1"], ["franklin-1", "tzu-3", "widener-1"]]);
+  eq("the first line of it says when it is for", (() => { const a = Q.answerOf(all, up({ valence: -1, goal: 0 }), DAY, false, NOW); return a?.kind === "quotes" ? a.quotes[0].when : null; })(), Q.NEED_LINE.persist);
+  const able = (life: number | null) => Q.quotesFor(all, up({ life, valence: -1 }), DAY, NOW).filter((x) => ["b:henley-1", "b:nietzsche-1"].includes(x.quote.key)).length;
+  eq("'master of my fate' and 'knows the wherefore' never when life is really hard; when it is hard they may come", [able(0), able(1)], [0, 2]);
+}
+
+// ── The feeling word ──
+{
+  const low = up({ valence: -2, energy: -2 }); // comfort, steady, hope
+  const good = up({ valence: 2, energy: 2 }); // drive, savour
+  const even = up({ goal: 0 }); // persist, begin, hope
+  const first = (c: Q.CheckUp, words: string[]) => words.map((word) => Q.needsOf({ ...c, word })[0]);
+  eq("tense words bring the steadying lines first", first(low, ["Anxious", "Nervous", "Overwhelmed", "Restless", "Irritated"]), ["steady", "steady", "steady", "steady", "steady"]);
+  eq("tired and sad words the comforting ones", first(up({ valence: -2, energy: 2 }), ["Tired", "Worn out", "Sad", "Lonely", "Flat"]), ["comfort", "comfort", "comfort", "comfort", "comfort"]);
+  eq("Frustrated, stuck; Bored, Unsure and Distracted, a first step", [first(up({ valence: -2, energy: 2, goal: 0 }), ["Frustrated"]), first(even, ["Bored", "Unsure", "Distracted"])], [["persist"], ["begin", "begin", "begin"]]);
+  eq("high words the ones for going well; content words the ones for a good moment", [first(up({ goal: 4 }), ["Motivated", "Focused", "Energetic", "Curious"]), first(good, ["Grateful", "Peaceful", "Relaxed", "Rested"])], [["drive", "drive", "drive", "drive"], ["savour", "savour", "savour", "savour"]]);
+  check("every word in the table is one the sheet offers, and names a real moment", Object.entries(Q.WORD_NEED).every(([w, n]) => Q.isNeed(n) && Object.values(FEELING_WORDS).flat().some((x) => x.toLowerCase() === w)) && Object.keys(Q.WORD_NEED).length === 22, String(Object.keys(Q.WORD_NEED).length));
+  let grew = 0;
+  for (let v = -4; v <= 4; v++) for (let e = -4; e <= 4; e++) for (const stress of LEVELS) for (const life of LEVELS) for (const goal of LEVELS) for (const word of ["Motivated", "Frustrated", "Bored", "Grateful"]) {
+    const c = { valence: v, energy: e, stress, life, goal };
+    if (JSON.stringify([...Q.needsOf({ ...c, word })].sort()) !== JSON.stringify([...Q.needsOf(c)].sort())) grew++;
+  }
+  eq("a word only reorders: it never adds a need, so 'Motivated' on a hard day brings no push", grew, 0);
+  eq("a word of the user's own, an empty one, and none change nothing", [Q.needsOf({ ...low, word: "Meh" }), Q.needsOf({ ...low, word: "" }), Q.needsOf({ ...low, word: null })], [Q.needsOf(low), Q.needsOf(low), Q.needsOf(low)]);
+  eq("the word is on the way from the save to the rules, on the web and on the phone", [/const \{ valence, energy, stress, life = null, goal = null, word, tags \} = saved\.value;/.test(read("src/app/actions/quotes.ts")), /answerCheck\(getCurrentUserId\(\), \{ valence, energy, stress, life, goal, word, tags \}\)/.test(read("src/app/actions/quotes.ts")), /deps\.answerCheck\(deps\.userId\(\), parsed\.value, now\)/.test(read("src/lib/mobile-api-server.ts"))], [true, true, true]);
+  check("a word or a tag of the user's own about wanting to die is answered with people, never a quote", /if \(\[check\.word \?\? "", \.\.\.\(check\.tags \?\? \[\]\)\]\.some\(\(t\) => needsPeople\(t\)\)\) return \{ kind: "support" \};/.test(read("src/lib/quotes-server.ts")) && needsPeople("want to die") && !needsPeople("Tired"));
+}
+
+// ── An ordinary day ──
+{
+  const when = (c: Q.CheckUp) => { const a = Q.answerOf(all, c, DAY, false, NOW); return a?.kind === "quotes" ? a.quotes[0].when : null; };
+  eq("an even mood is an ordinary day unless life was called good; a pleasant one is a good moment", [when(up()), when(up({ life: 2 })), when(up({ life: 3 })), when(up({ valence: 1 }))], [Q.ORDINARY_LINE, Q.ORDINARY_LINE, Q.NEED_LINE.savour, Q.NEED_LINE.savour]);
+  const savour = (c: Q.CheckUp) => Q.quotesFor(all, c, DAY, NOW).filter((x) => x.need === "savour").map((x) => x.quote.key);
+  const days = Array.from({ length: 20 }, (_, i) => `2027-03-${String(i + 1).padStart(2, "0")}`);
+  eq("'larger, better than I thought' is last on an ordinary day, and may lead on a good one", [savour(up()).at(-1), days.some((d) => Q.quotesFor(all, up({ valence: 1 }), d, NOW)[0].quote.key === "b:whitman-2"), days.some((d) => Q.quotesFor(all, up(), d, NOW)[0].quote.key === "b:whitman-2")], ["b:whitman-2", true, false]);
+}
 
 // ── Order, keeping and hiding ──
 {
@@ -94,7 +146,8 @@ eq("a little low, or worn out, and stuck: comfort first, never keep going", [up(
   const mark = (key: string, over: Partial<Q.QuoteMark>): Q.QuoteMark => ({ key, text: null, author: null, needs: [], kept: false, hiddenAt: null, seenAt: null, ...over });
   const persist = QUOTES.filter((q) => q.needs.includes("persist")).length;
   const shown = Q.quotesFor(Q.quoteViews(QUOTES, [mark(first[0], { seenAt: new Date() })]), c, DAY, NOW).map((x) => x.quote.key);
-  eq("one just shown goes to the back of its moment, and stays in it", shown.indexOf(first[0]), persist - 1);
+  // Changed on 2027-01-01: one seen in the last 14 days waits behind the next moment's lines too.
+  eq("one just shown goes to the very back, behind the unseen ones of the next moments too, and stays in the list", shown.indexOf(first[0]), first.length - 1);
   check("one hidden is never offered", !Q.quotesFor(Q.quoteViews(QUOTES, [mark(first[0], { hiddenAt: new Date() })]), c, DAY, NOW).some((x) => x.quote.key === first[0]));
   const own = Q.quoteViews(QUOTES, [mark("own:1", { text: "Mine.", needs: ["persist", "nonsense"], kept: true })]);
   check("one of the user's own is offered in its moments, and an unknown moment is dropped", own[0].own && own[0].kept && JSON.stringify(own[0].needs) === '["persist"]' && Q.quotesFor(own, c, DAY, NOW).slice(0, persist + 1).some((x) => x.quote.key === "own:1"));
@@ -119,16 +172,46 @@ eq("a little low, or worn out, and stuck: comfort first, never keep going", [up(
   const [a, b] = first;
   const back = keys([mark(a, { kept: true, seenAt: ago(7) })]);
   eq("a kept line last seen 7 days ago is on top again, and the rest keep their order", [back[0], back.slice(1)], [a, first.filter((k) => k !== a)]);
-  eq("…not a day sooner, and not one that was only shown: both wait behind the unseen ones", [keys([mark(a, { kept: true, seenAt: ago(6.9) })]).indexOf(a), keys([mark(a, { seenAt: ago(60) })]).indexOf(a)], [persist - 1, persist - 1]);
+  eq("…not a day sooner (it was seen within 14 days, so it is last of all), and not one that was only shown (60 days ago: last of its moment)", [keys([mark(a, { kept: true, seenAt: ago(6.9) })]).indexOf(a), keys([mark(a, { seenAt: ago(60) })]).indexOf(a)], [first.length - 1, persist - 1]);
   eq("…of two that are due the one seen longest ago, and only that one", (() => {
     const both = keys([mark(a, { kept: true, seenAt: ago(8) }), mark(b, { kept: true, seenAt: ago(20) })]);
     return [both[0], both.indexOf(a)];
-  })(), [b, persist - 1]);
+  })(), [b, first.length - 1]);
+  eq("14 days to the hour: it rests until then, and is back in its moment after", [13.9, 14].map((d) => keys([mark(a, { seenAt: ago(d) })]).indexOf(a)), [first.length - 1, persist - 1]);
+  {
+    // Life really hard, checked every day: the hope lines, then the comforting ones, and nothing twice within 14 days.
+    const hard = up({ valence: -3, life: 0 });
+    const marks = new Map<string, Date>();
+    const got: string[] = [];
+    let soon = 0;
+    for (let i = 0; i < 40; i++) {
+      const at = new Date(NOW.getTime() + i * 86_400_000);
+      const top = Q.quotesFor(Q.quoteViews(QUOTES, [...marks].map(([key, seenAt]) => mark(key, { seenAt }))), hard, at.toISOString().slice(0, 10), at)[0].quote.key;
+      const was = marks.get(top);
+      if (was && at.getTime() - was.getTime() < 14 * 86_400_000) soon++;
+      marks.set(top, at);
+      got.push(top);
+    }
+    const hope = QUOTES.filter((q) => q.needs.includes("hope") && q.only !== "able").length;
+    eq("forty really hard days in a row: no line twice within 14 days, the hope lines first", [soon, new Set(got.slice(0, 14)).size, got.slice(0, hope).every((k) => QUOTES.find((q) => q.key === k)!.needs.includes("hope"))], [0, 14, true]);
+  }
+  eq("when every fitting line was seen this fortnight, the first moment's comes first, the one unseen longest", (() => {
+    const marks = first.map((key, i) => mark(key, { seenAt: ago(1 + (first.length - i) / 10) }));
+    return keys(marks)[0];
+  })(), first[0]);
   eq("…and none within 2 days of another the user chose, whatever it was for", [1.9, 2].map((d) => keys([mark(a, { kept: true, seenAt: ago(9) }), mark("own:2", { text: "Mine.", needs: ["savour"], kept: true, seenAt: ago(d) })])[0] === a), [false, true]);
   eq("one of the user's own comes up first when it was never shown", keys([mark("own:1", { text: "Mine.", needs: ["persist"], kept: true })])[0], "own:1");
   eq("only the first need brings one back", keys([mark("own:1", { text: "Mine.", needs: ["begin"], kept: true, seenAt: ago(30) })]).indexOf("own:1") > persist - 1, true);
   const lowDay = keys([mark("b:epictetus-1", { kept: true, seenAt: ago(30) })], up({ valence: -4, energy: 2, stress: 4 }));
   check("a kept line that would jar on a very low day stays away, and one hidden too", !lowDay.includes("b:epictetus-1") && !keys([mark(a, { kept: true, hiddenAt: NOW, seenAt: ago(30) })]).includes(a));
+
+  // 17:30 on 30 December in UTC is 04:30 on the 31st in Sydney; 16:30 is 03:30, still the 30th's life day.
+  const at = (iso: string) => new Date(iso);
+  eq(
+    "each life day's quote is the last one shown on it, across the 04:00 turn; one hidden since is not said",
+    Object.entries(Q.quoteDaysOf(Q.quoteViews(QUOTES, [mark(a, { seenAt: at("2026-12-30T16:30:00Z") }), mark(b, { seenAt: at("2026-12-30T17:30:00Z") }), mark("own:3", { text: "Mine.", seenAt: at("2026-12-30T20:00:00Z") }), mark(first[2], { seenAt: at("2026-12-28T01:00:00Z"), hiddenAt: NOW })]))).map(([day, q]) => [day, q.text]),
+    [["2026-12-30", QUOTES.find((q) => q.key === a)!.text], ["2026-12-31", "Mine."]]
+  );
 
   const last = (marks: Q.QuoteMark[]) => Q.lastShownOf(Q.quoteViews(QUOTES, marks))?.key ?? null;
   eq("the last one shown is the newest seen, the user's own too; none before the first, and none once it was hidden", [last([]), last([mark(a, { seenAt: ago(2) }), mark(b, { seenAt: ago(1) })]), last([mark(a, { seenAt: ago(2) }), mark("own:1", { text: "Mine.", seenAt: ago(1) })]), last([mark(a, { seenAt: ago(2) }), mark(b, { seenAt: ago(1), hiddenAt: NOW })])], [null, b, "own:1", null]);
@@ -169,7 +252,7 @@ eq("a little low, or worn out, and stuck: comfort first, never keep going", [up(
     const hook = code(read("src/components/mind/use-check-reply.ts"));
     check("the check-in sheet's quote: a keep that didn't save goes back and says why; Another counts as shown and takes the focus; the user's own has no Keep it", /if \(r\.ok \|\| deed === "seen"\) return;\s*setKept\(\(k\) => \(\{ \.\.\.k, \[key\]: deed !== "keep" \}\)\);\s*say\(r\.error, true\);/.test(hook) && /setAt\(to\);\s*say\(""\);\s*void send\("seen", quotes\[to\]\.key\);/.test(hook) && /if \(was\.current !== at\) stage\.current\?\.focus\(/.test(hook) && /keep: quote\.own\s*\? null/.test(hook));
     const page = read("src/components/quotes/QuotesPage.tsx");
-    check("the quotes page starts with the last one shown, and its empty line says what keeping does", page.indexOf("Last one you got</h2>") > 0 && page.indexOf("Last one you got</h2>") < page.indexOf("<h2>Kept</h2>") && /\{last && \(/.test(page) && page.includes("Nothing yet. Tap Keep it on a line you like and it comes back on a day it fits."));
+    check("the quotes page starts with the last one shown, and its empty line says what keeping does", page.indexOf("Last one you got</h2>") > 0 && page.indexOf("Last one you got</h2>") < page.indexOf("<h2>Kept</h2>") && /\{last && \(/.test(page) && page.includes("Nothing yet. Tap Keep on a line you like and it comes back on a day it fits.") && />\s*\{q\.kept \? "Don’t keep" : "Keep"\}/.test(page));
   }
   check("Now: a retry of the same check-up is the same row, and an answer after Next doesn't come up", /checkUp\(\{ \.\.\.cell, stress, life, goal, [^;]*clientId[^;]*\}, REFRESH\)/.test(now) && /setReply\(\(was\) => \(was === "wait" && res\.ok \? res\.value\.answer : null\)\)/.test(now));
   check("Now: a failed save keeps the answers for one more tap, and only a saved one or an Undo lets them go", (now.match(/setTold\(NOTHING_TOLD\)/g) ?? []).length === 2 && /setMoodDone\(false\);\s*setCurrentId\("mood"\);\s*say\(res\.error\);/.test(now));
@@ -182,6 +265,10 @@ eq("a little low, or worn out, and stuck: comfort first, never keep going", [up(
   {
     const page = code(read("src/app/train/mind/quotes/page.tsx"));
     check("the quotes page left open past 04:00 asks for the new day, so 'Today' is never yesterday's quote: it watches the day its words are read against", /const today = todayKey\(\);/.test(page) && /<Add today=\{today\} \/>/.test(read("src/components/quotes/QuotesPage.tsx")) && /useDayTurn\(today, saving \|\| text !== "" \|\| author !== "" \|\| needs\.length > 0\);/.test(read("src/components/quotes/QuotesPage.tsx")) && /<QuotesPage quotes=\{quotes\} today=\{today\} \/>/.test(page));
+  }
+  {
+    const page = code(read("src/components/quotes/QuotesPage.tsx"));
+    check("a quote of the user's own about wanting to die brings up people to talk to, under the words, which stay", /\{\(needsPeople\(text\) \|\| needsPeople\(author\)\) && <People \/>\}/.test(page) && page.indexOf('className="qt-area"') < page.indexOf("<People />"));
   }
   check("removing an own quote asks first", /Remove it for good/.test(read("src/components/quotes/QuotesPage.tsx")));
 }

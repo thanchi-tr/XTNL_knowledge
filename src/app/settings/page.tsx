@@ -13,6 +13,7 @@ import { SettingsView, type SettingsData } from "@/components/settings/SettingsV
 import { listArchivedWorkBoards, listOpenWorkBoards } from "@/lib/work-boards-server";
 import { momentumLive, nudgeOn } from "@/lib/momentum";
 import { prismaMomentumStore } from "@/lib/momentum-server";
+import { vapidOf } from "@/lib/push-server";
 import type { WorkTabsData } from "@/components/settings/WorkTabsSection";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +55,7 @@ async function loadWorkTabs(userId: string): Promise<WorkTabsData | null> {
  * You › Settings: Feedback (per-person prefs, and per-device sound and
  * haptics), Days, Study and data (Fields of interest, and Settings › Data:
  * Recompute attribution and the resets, which moved here from the old
- * Taxonomy page), How XP works.
+ * Taxonomy page), How it works.
  */
 export default async function SettingsPage() {
   const userId = getCurrentUserId();
@@ -85,6 +86,8 @@ export default async function SettingsPage() {
     aimSuggestions: aimPromptOf(jar.get(AIM_PROMPT_COOKIE)?.value, life?.aimSuggestions ?? null, today) !== "OFF",
     // Work tabs (work-boards.ts): the archived ones, each with Restore while a place is free.
     ...(workTabs ? { workTabs } : {}),
+    // Without the server's push keys no switch here could work: Notifications says so in one line.
+    pushReady: vapidOf() !== null,
     ...(momentumOn ? { momentum: { nudge: nudgeOn(prefs?.nudge ?? null) } } : {}),
   };
 

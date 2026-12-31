@@ -1,7 +1,8 @@
 /**
  * The rows "Last 30 days" on You are counted from (server only; growth.ts counts them). Reads only.
  *
- *   loadGrowth(userId, now?)   → GrowthView
+ *   readGrowthFacts(userId, now?)   → GrowthFacts   the rows of the last 60 days, cached; "Your week" counts them too
+ *   loadGrowth(userId, now?)        → GrowthView    those rows as You's lines
  *
  * It throws when a read fails, and the page then shows no counts: a figure with a part missing would be a wrong one. A
  * table its migration has not reached yet reads as none. Only what is still there counts: a deleted card stays as an
@@ -19,7 +20,7 @@ import { isExerciseKind } from "./exercise";
 import { isMissingExerciseTable, isMissingSessionColumns } from "./exercise-server";
 import { isMissingGoalTable } from "./goal-plan-server";
 import { marksOf } from "./goal-view";
-import { growthOf, growthSpanOf, type GrowthView } from "./growth";
+import { growthOf, growthSpanOf, type GrowthFacts, type GrowthView } from "./growth";
 import { dateColumn, dayEndOf, dayStartOf, keyOfDateColumn, todayKey } from "./life-day";
 import { isMissingPlacesTable } from "./places-server";
 import { OVERRIDE_KEY } from "./recall-score";
@@ -41,7 +42,7 @@ export function isMissingCheckTable(err: unknown): boolean {
   return /\b(P2021|42P01)\b|(relation|table) [`"][^`"]*MoodCheck[`"]? does not exist/i.test(message);
 }
 
-export function loadGrowth(userId: string, now: Date = new Date()): Promise<GrowthView> {
+export function readGrowthFacts(userId: string, now: Date = new Date()): Promise<GrowthFacts> {
   const today = todayKey(now);
   return cached(`growth:${userId}:${today}`, ["activity", "life", "ideas", "exercise", "places", "mind"], async () => {
     const { lastFrom } = growthSpanOf(today);
@@ -63,18 +64,19 @@ export function loadGrowth(userId: string, now: Date = new Date()): Promise<Grow
       prisma.moodCheck.findMany({ where: { userId, day }, distinct: ["day"], select: { day: true } }).catch(noneWhen(isMissingCheckTable)),
     ]);
     const skillTasks = new Set(fed.map((t) => t.id));
-    return growthOf(
-      {
-        ledger: ledger.map((r) => ({ ...r, day: keyOfDateColumn(r.day) })),
-        ticks: ticks.map((t) => ({ day: keyOfDateColumn(t.day), status: t.status, madeUp: t.source === MAKE_UP_SOURCE, completedAt: t.completedAt, minutes: t.minutes, template: t.template, feedsSkill: skillTasks.has(t.templateId) })),
-        cards: ideas.map((i) => i.createdAt),
-        marks: goals.flatMap((g) => Object.values(marksOf(g))),
-        // As the exercise list counts them (exercise-server.ts): a DELETED import is no session, nor is a lift still open.
-        sessions: sessions.filter((s) => isExerciseKind(s.kind) && !(s.kind === "LIFT" && s.startedAt !== null && s.endedAt === null)).map((s) => keyOfDateColumn(s.day)),
-        visits: visits.map((v) => ({ day: keyOfDateColumn(v.day), placeKey: v.placeKey })),
-        checks: checks.map((c) => keyOfDateColumn(c.day)),
-      },
-      today
-    );
+    return {
+      ledger: ledger.map((r) => ({ ...r, day: keyOfDateColumn(r.day) })),
+      ticks: ticks.map((t) => ({ day: keyOfDateColumn(t.day), status: t.status, madeUp: t.source === MAKE_UP_SOURCE, completedAt: t.completedAt, minutes: t.minutes, template: t.template, feedsSkill: skillTasks.has(t.templateId) })),
+      cards: ideas.map((i) => i.createdAt),
+      marks: goals.flatMap((g) => Object.values(marksOf(g))),
+      // As the exercise list counts them (exercise-server.ts): a DELETED import is no session, nor is a lift still open.
+      sessions: sessions.filter((s) => isExerciseKind(s.kind) && !(s.kind === "LIFT" && s.startedAt !== null && s.endedAt === null)).map((s) => keyOfDateColumn(s.day)),
+      visits: visits.map((v) => ({ day: keyOfDateColumn(v.day), placeKey: v.placeKey })),
+      checks: checks.map((c) => keyOfDateColumn(c.day)),
+    };
   });
+}
+
+export async function loadGrowth(userId: string, now: Date = new Date()): Promise<GrowthView> {
+  return growthOf(await readGrowthFacts(userId, now), todayKey(now));
 }

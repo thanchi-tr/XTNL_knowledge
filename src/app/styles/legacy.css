@@ -89,7 +89,7 @@
     background: transparent; border-color: transparent; padding-inline: 0;
   }
   /* Things that float: the overlay fill and its shadow are enough. */
-  .wk-results, .wk-menu-list, .hh-pop, .wrm, .tour-card { border-color: transparent; }
+  .wk-results, .wk-menu-list, .hh-pop, .wrm { border-color: transparent; }
 
   /* Controls: tonal pills. */
   :is(.crm-kb, .crm-chip, .crm-tag-x, .crm-tag-sug, .crm-coll-act, .mind-stress-btn, .st-chip, .st-act, .st-chan, .wk-dec-restore,

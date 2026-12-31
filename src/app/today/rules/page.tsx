@@ -262,9 +262,10 @@ import {
   AIM_START_DAILY_DAYS,
   AIM_STEP_SNOOZE_DAYS,
 } from "@/lib/roadmap-invite";
+import { MOVED_DAY_MIN } from "@/lib/momentum-server";
 import { TYPE_NAME } from "@/components/library/library-model";
 
-export const metadata: Metadata = { title: "How a day is judged" };
+export const metadata: Metadata = { title: "How it works" };
 
 /**
  * Every number on the page comes from the modules that pay. Its only read
@@ -411,10 +412,13 @@ function GroundRules({ momentumOn }: { momentumOn: boolean }) {
           Skills pay nothing: a skill&apos;s hours are read from the minutes of the ticks linked to it, and a tier-up is a
           Seal, never XP, MP or a level.
         </li>
-        <li>
-          The Mall prices only the rewards you list (You › Mall), and none is listed for you. Play, rest days and sleep are
-          never priced: a reward named for #play, sleep or a rest day is refused.
-        </li>
+        {/* It names the Mall's tab, which is there only while credits count. */}
+        {creditsCount && (
+          <li>
+            The Mall prices only the rewards you list (You › Mall), and none is listed for you. Play, rest days and sleep are
+            never priced: a reward named for #play, sleep or a rest day is refused.
+          </li>
+        )}
       </ul>
     </Card>
   );
@@ -1008,7 +1012,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             A day counts with any task of your own ticked (the minimum and #play count), a walk of {MOMENTUM.EX_STREAK_MIN}{" "}
             minutes or more, a card answered, a new card, a checkpoint taken, or a milestone of your goal that pays. An undo takes
             its tick back. A work tab is never part of it, and neither is a card the app files from an older note. A
-            run, ride, swim or gym session is a record: it can close your Body one, but is no such day by itself.
+            run, ride, swim or gym session of {MOVED_DAY_MIN}{" "}minutes or more counts too. It pays no XP.
           </li>
           <li>
             The day number is every such day since {longDayLabel(launchDay)}. A missed day takes nothing from it.
@@ -1025,9 +1029,10 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
           </li>
           <li>{RUN_MILESTONES.join(", ")} days in a row is a Seal, once ever each.</li>
           <li>
-            From {hh(MOMENTUM_NUDGE.BELL_FROM_HOUR)} the bell says when {MOMENTUM_NUDGE.MIN_RUN} days in a row or more have
-            nothing yet today. At {hh(MOMENTUM_NUDGE.PUSH_FROM_HOUR)} one push may follow, at most once a day and never after{" "}
-            {hh(MOMENTUM_NUDGE.PUSH_UNTIL_HOUR)}; it can be turned off in Settings › Notifications.
+            On a day with nothing done and no check-up yet, the bell names one small thing from{" "}
+            {hh(MOMENTUM_NUDGE.BELL_FROM_HOUR)}. From {hh(MOMENTUM_NUDGE.PUSH_FROM_HOUR)} one push may follow, at most one a day
+            and never after {hh(MOMENTUM_NUDGE.PUSH_UNTIL_HOUR)}. After {MOMENTUM_NUDGE.STOP_AFTER} in a row without an answer it
+            stops until you do something or check in. Turn it off in Settings › Notifications.
           </li>
         </ul>
       </Card>

@@ -28,10 +28,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   HABIT_HUES,
   HUE_NAMES,
+  bestLineOf,
   dayDetailOf,
   dayStateWord,
   habitCardOf,
   habitYearOf,
+  targetLineOf,
+  todayLineOf,
+  weeksLineOf,
   hueOrderOf,
   moveInGrid,
   readFromOf,
@@ -141,8 +145,8 @@ function states() {
   const wHistory = waterI.map((i) => ({ day: i.day, status: i.status, repaired: i.repaired }));
   eq("streak: current is habit.ts perDutyStreak (the board's number): 3; best run of the year 3", [w.current, perDutyStreak(parseRule("DAILY"), water.startDay, TODAY, wHistory).kept, w.best], [3, 3, 3]);
   eq("this week (Mon 12 → Sun 18): 2 of 7 so far", w.period, { label: "this week", kept: 2, target: 7 });
-  eq("footer and rule words", [w.foot, w.rule], ["Current 3 · best 3 · this week 2 of 7", "every day"]);
-  check("summary: the card in words for screen readers", /^water, every day, 2026: 64% kept\. 6 days kept, 1 at the minimum, 4 missed, 2 held\. Current streak 3, best 3\. This week: 2 of 7\.$/.test(w.summary), w.summary);
+  eq("footer and rule words", [w.foot, w.rule], ["Best: 3 in a row · 2 of 7 this week", "every day"]);
+  check("summary: the card in words for screen readers", /^water, every day, 2026: 64% done\. 6 days done, 1 at the minimum, 4 not done, 2 at rest or skipped\. Best: 3 in a row\. This week: 2 of 7\.$/.test(w.summary), w.summary);
 
   // A weekday set (Mon · Wed · Fri), 28 Sep (Mon) on, with an extra day.
   const gym = tpl("gym", "DOW:1,3,5", "2026-09-28");
@@ -170,7 +174,7 @@ function states() {
   eq("TARGET 3/W: the running week: yesterday and today open, the rest to come", codesOf(r, "2026-10-12", "2026-10-18"), "ddoofff");
   eq("TARGET 3/W: % in units: met 3/3 + short 2/3 (the minimum counts 1) + held 2/2 + open 2/2 → 9/10 → 90%", [r.credit, r.due, r.percent], [9, 10, 90]);
   eq("TARGET 3/W: streaks in weeks (met · missed · held · open): current 0 = perDutyStreak, best 1", [r.current, perDutyStreak(parseRule("TARGET:3/W"), read3.startDay, TODAY, readI, { heldDays: new Set(["2026-10-08"]) }).kept, r.best, r.unit], [0, 0, 1, "week"]);
-  eq("TARGET 3/W: this week 2 of 3 (the board's periodProgress); footer and words", [r.period, r.foot, r.rule], [{ label: "this week", kept: 2, target: 3 }, "Current 0 weeks · best 1 week · this week 2 of 3", "3× a week"]);
+  eq("TARGET 3/W: this week 2 of 3 (the board's periodProgress); footer and words", [r.period, r.foot, r.rule], [{ label: "this week", kept: 2, target: 3 }, "2 of 3 this week", "3× a week"]);
 
   // A TARGET that began mid-week: that week is unjudged (no shortfall), only what was done counts.
   const late = card(tpl("late", "TARGET:2/W", "2026-10-07"), [inst("late", "2026-10-12", "DONE")]);
@@ -189,12 +193,12 @@ function states() {
   // The settlement cursor: a day after it with nothing is not settled yet, never missed.
   const cur = card(tpl("cur", "DAILY", "2026-10-10"), [inst("cur", "2026-10-10", "DONE")], { opts: { settledThroughDay: "2026-10-11" } });
   eq("cursor: settled through 11 Oct → 11 missed, 12 and 13 not settled yet (open)", codesOf(cur, "2026-10-10", "2026-10-15"), "dxoooo");
-  eq("cursor: the words for an unsettled day, yesterday and today", [dayStateWord("o", undefined, "2026-10-12", TODAY), dayStateWord("o", undefined, "2026-10-14", TODAY), dayStateWord("o", undefined, TODAY, TODAY)], ["not settled yet", "not recorded yet", "due today"]);
+  eq("cursor: the words for an unsettled day, yesterday and today", [dayStateWord("o", undefined, "2026-10-12", TODAY), dayStateWord("o", undefined, "2026-10-14", TODAY), dayStateWord("o", undefined, TODAY, TODAY)], ["not recorded yet", "not recorded yet", "due today"]);
 
   // Ended (archived): nothing after its archive day; no current streak; it goes to the Ended fold.
   const endedT = tpl("ended", "DAILY", "2026-10-01", { archivedDay: "2026-10-04" });
   const ended = card(endedT, ["2026-10-01", "2026-10-02", "2026-10-03"].map((d) => inst("ended", d, "DONE")));
-  eq("ended: kept 1–3 Oct, after its archive day empty ('z'); no current streak", [codesOf(ended, "2026-10-01", "2026-10-06"), ended.current, ended.best, ended.foot], ["dddzzz", null, 3, "Ended Sun 4 Oct · best 3 · 3 kept, 0 missed"]);
+  eq("ended: kept 1–3 Oct, after its archive day empty ('z'); no current streak", [codesOf(ended, "2026-10-01", "2026-10-06"), ended.current, ended.best, ended.foot], ["dddzzz", null, 3, "Ended Sun 4 Oct · Best: 3 in a row · 3 done"]);
 
   // AFTER: due N days after done; a late completion makes its due day a miss; an overdue due day is missed once it can no longer be recorded.
   const after = card(tpl("after", "AFTER:3", "2026-10-01"), ["2026-10-01", "2026-10-04", "2026-10-09"].map((d) => inst("after", d, "DONE")));
@@ -206,7 +210,7 @@ function states() {
 
   // A past year: no open day, no current streak, no week count.
   const past = habitCardOf(tpl("old", "DAILY", "2025-12-30"), [inst("old", "2025-12-30", "DONE"), inst("old", "2025-12-31", "DONE")], ctxOf({ year: 2025, since: readFromOf(2025, TODAY) }))!;
-  eq("past year: 30–31 Dec kept, the rest before it began; no current streak, no week", [past.days.slice(-3), past.current, past.period, past.foot, past.percent], ["bdd", null, null, "Best 2 · 2 kept, 0 missed", 100]);
+  eq("past year: 30–31 Dec kept, the rest before it began; no current streak, no week", [past.days.slice(-3), past.current, past.period, past.foot, past.percent], ["bdd", null, null, "2 done", 100]);
 
   // The page.
   const view = habitYearOf({
@@ -226,7 +230,7 @@ function states() {
     tz: "UTC",
   });
   eq("page: active cards in board order (sortOrder), ended ones apart; no card for no rule, next year's or an earlier year's", [view.habits.map((c) => c.id), view.ended.map((c) => c.id)], [["gym", "water"], ["ended"]]);
-  eq("page: '2 habits · 1 ended · 77% kept this year' ((7 + 7 + 3) / (8 + 11 + 3))", view.summary, "2 habits · 1 ended · 77% kept this year");
+  eq("page: '2 habits · 1 ended · 77% done this year' ((7 + 7 + 3) / (8 + 11 + 3))", view.summary, "2 habits · 1 ended · 77% done this year");
   eq("page: the year switcher goes back to the earliest habit's year, never past this one", [view.prev, view.next, habitYearOf({ year: 2024, today: TODAY, since: readFromOf(2024, TODAY), templates: [tpl("old", "DAILY", "2024-03-01")], instances: [], options: {} }).prev], [2025, null, null]);
   eq("year param: four digits from 2000 to this year; anything else is this year", [yearOfParam("2025", TODAY), yearOfParam("2027", TODAY), yearOfParam("1999", TODAY), yearOfParam("abc", TODAY), yearOfParam(["2024"], TODAY), yearOfParam(undefined, TODAY)], [2025, 2026, 2026, 2026, 2024, 2026]);
   eq("read window: the week before New Year, and the board's 400 days for this year", [readFromOf(2025, TODAY), readFromOf(2026, TODAY)], ["2024-12-25", addDays(TODAY, -399)]);
@@ -243,12 +247,13 @@ function states() {
     dayDetailOf("o", undefined, "2026-10-14", TODAY, null),
     dayDetailOf("o", undefined, TODAY, TODAY, null),
   ], [
-    "Kept 07:12 · paid 8.3",
-    "Kept late (a make-up) 07:12",
-    "Minimum version · 10 pushups · 06:40 · paid 2.1",
-    "Rest day · the streak holds",
-    "Missed",
-    "Missed · the week kept 1 of 3",
+    // A day is done or not done: no missed, no debt, no streak.
+    "Done 07:12 · +8.3 XP",
+    "Made up later 07:12",
+    "Minimum version · 10 pushups · 06:40 · +2.1 XP",
+    "Rest day · not counted",
+    "Not done",
+    "Not done · 1 of 3 that week",
     "Not due",
     "Not recorded yet",
     "Due today · not done yet",
@@ -262,6 +267,43 @@ function states() {
     "every 3 days",
     "monthly on the 15th",
   ]);
+}
+
+// ── 2b. The last five weeks ────────────────────────────────────────────────
+function weeks() {
+  console.log("— the last five weeks (habitWeeksOf) —");
+  // 1 January 2027 is a Friday: the five weeks run from Mon 30 Nov to Sun 3 Jan, nearly all of them last year's.
+  const NY = "2027-01-01";
+  const at = (templates: HabitTemplateFacts[], instances: HabitInstanceFacts[], today: DayKey, p: { year?: number } = {}) => {
+    const year = p.year ?? Number(today.slice(0, 4));
+    return habitYearOf({ year, today, since: readFromOf(year, today), templates, instances, options: {}, tz: "UTC" });
+  };
+  const w = tpl("w", "DAILY", "2026-10-01");
+  const wRows = ["2026-12-01", "2026-12-15", "2026-12-28", "2026-12-29", "2026-12-30", NY].map((d) => inst("w", d, "DONE"));
+  wRows.push(inst("w", "2026-12-31", "DONE_MVV"));
+  const v = at([w], wRows, NY).habits[0];
+  const codes = v.weeks.days.map((d) => d.code ?? ".").join("");
+  eq("1 January: 35 days, Monday 30 Nov first, this week last, last year's days with their own states and the weekend ahead blank", [v.weeks.days.length, v.weeks.days[0].day, v.weeks.days[34].day, codes], [35, "2026-11-30", "2027-01-03", "xdxxxxx" + "xxxxxxx" + "xdxxxxx" + "xxxxxxx" + "dddmd.."]);
+  eq("1 January: 7 days done (the minimum counts), the line, today's head, and a run across New Year", [v.weeks.done, weeksLineOf(v.weeks), todayLineOf([v], NY), bestLineOf(v.longest, v.unit)], [7, "7 days in the last 5 weeks", "1 habit. 1 of 1 done today.", "Best: 4 in a row"]);
+  check("1 January: a day of last year keeps its note (its time), for the line under the grid", v.notes["2026-12-31"]?.at === "07:12" && v.notes["2026-10-01"] === undefined, JSON.stringify(v.notes["2026-12-31"]));
+  // Mid-year they are the year's own days, equal to its grid.
+  const mid = at([w], [inst("w", "2026-10-13", "DONE")], TODAY).habits[0];
+  check("in October they are the year's own squares", mid.weeks.days.every((d) => d.code == null || d.code === codesOf(mid, d.day, d.day)) && mid.weeks.done === 1 && mid.before === "", JSON.stringify(mid.weeks.days.slice(0, 3)));
+
+  // A habit begun last week: nothing before it is drawn, and nothing is said of it.
+  const fresh = at([tpl("n", "DAILY", "2026-10-08")], [inst("n", "2026-10-08", "DONE"), inst("n", "2026-10-12", "DONE")], TODAY).habits[0];
+  eq("begun last Thursday: blank before it, its own days after", [fresh.weeks.days.map((d) => d.code ?? ".").join(""), weeksLineOf(fresh.weeks), bestLineOf(fresh.longest, fresh.unit)], [".".repeat(21) + "...dxxx" + "dxoo...", "2 days in the last 5 weeks", null]);
+  const ahead = at([tpl("a", "DAILY", "2026-10-20")], [], TODAY).habits[0];
+  eq("not begun yet: no square, and no day due today", [ahead.weeks.days.every((d) => d.code == null), weeksLineOf(ahead.weeks), todayLineOf([ahead], TODAY)], [true, "No days done yet", "1 habit. None due today."]);
+
+  // Done 12 days in a row in August, and not since: its best is still on the card, so the line is of these weeks alone.
+  const left = at([tpl("l", "DAILY", "2026-08-01")], Array.from({ length: 12 }, (_, i) => inst("l", addDays("2026-08-01", i), "DONE")), TODAY).habits[0];
+  eq("done before the five weeks and not in them", [weeksLineOf(left.weeks), bestLineOf(left.longest, left.unit)], ["None in the last 5 weeks", "Best: 12 in a row"]);
+
+  // Two with one name are two habits: their own squares, colours and ids.
+  const twins = at([tpl("t1", "DAILY", "2026-10-01", { title: "Read" }), tpl("t2", "TARGET:3/W", "2026-10-01", { title: "Read", createdAt: "2026-10-02T00:00:00.000Z" })], [inst("t1", "2026-10-14", "DONE"), inst("t1", TODAY, "DONE"), inst("t2", "2026-10-12", "DONE"), inst("t2", "2026-10-13", "DONE")], TODAY).habits;
+  eq("two with one name: each has its own days, hue and count; only the weekly one says its target", [twins.map((c) => [c.id, c.hue, c.weeks.done, targetLineOf(c)]), todayLineOf(twins, TODAY)], [[["t1", 1, 2, null], ["t2", 2, 2, "2 of 3 this week"]], "2 habits. 1 of 2 done today."]);
+  eq("the best run is said from 3 on, in its own unit", [bestLineOf(2, "day"), bestLineOf(3, "day"), bestLineOf(4, "week")], [null, "Best: 3 in a row", "Best: 4 weeks in a row"]);
 }
 
 // ── 3. The colour ──────────────────────────────────────────────────────────
@@ -330,16 +372,21 @@ function wiring() {
   const dir = "src/app/today/habits";
   check("route: page, loading skeleton, metadata 'Habits', never prerendered, no <main>", existsSync(join(ROOT, dir, "page.tsx")) && existsSync(join(ROOT, dir, "loading.tsx")) && /export const metadata: Metadata = \{ title: "Habits" \};/.test(code(`${dir}/page.tsx`)) && /export const dynamic = "force-dynamic";/.test(code(`${dir}/page.tsx`)) && !/<main\b/.test(code(`${dir}/page.tsx`)) && !/<main\b/.test(code(`${dir}/loading.tsx`)) && !/<main\b/.test(code("src/components/habits/HabitCard.tsx")));
   const loading = code(`${dir}/loading.tsx`);
-  check("route: the skeleton says it is loading (aria-busy, a status line) and draws the cards' shape", /aria-busy="true"/.test(loading) && /role="status"/.test(loading) && /className="card hh-card"/.test(loading) && /className="hh-gridwrap"/.test(loading));
+  check("route: the skeleton says it is loading (aria-busy, a status line) and draws the cards' shape", /aria-busy="true"/.test(loading) && /role="status"/.test(loading) && /className="hh-week-card"/.test(loading) && /w=\{220\} h=\{180\}/.test(loading));
   const page = code(`${dir}/page.tsx`);
-  check("route: ?year= read (searchParams awaited), one cached read of the year, a failure says so instead of throwing", /searchParams: Promise</.test(page) && /await searchParams/.test(page) && /yearOfParam\(query\.year, today\)/.test(page) && /loadHabitYear\(getCurrentUserId\(\), year, now\)\.catch\(/.test(page) && /Couldn&apos;t load your habits/.test(page));
+  check("route: ?year= read (searchParams awaited), this year's cached read (and another's when one is asked for), a failure says so instead of throwing", /searchParams: Promise</.test(page) && /await searchParams/.test(page) && /yearOfParam\(query\.year, today\)/.test(page) && /loadHabitYear\(getCurrentUserId\(\), year, now\)\.catch\(/.test(page) && /await Promise\.all\(\[\s*readYear\(currentYear, now\),\s*thisYear \? Promise\.resolve\(null\) : readYear\(year, now\),/.test(page) && /Couldn&apos;t load your habits/.test(page));
   check(
-    "route: this week's daily quests (P9, D14 and D15) beside it, this year only, read in the same wave, a failure leaving them out",
-    /thisYear\s*\?\s*loadQuestWeek\(getCurrentUserId\(\), now\)\.catch\(\(err: unknown\): QuestWeekView \| null => \{/.test(page) &&
-      /await Promise\.all\(\[\s*loadHabitYear\(/.test(page) &&
+    // Musts are Duty's: nothing of them is read or shown before it is live.
+    "route: this week's daily quests (P9, D14 and D15) only while Duty is live, read in the same wave, a failure leaving them out",
+    /isDutyLaunched\(today\)\s*\?\s*loadQuestWeek\(getCurrentUserId\(\), now\)\.catch\(\(err: unknown\): QuestWeekView \| null => \{/.test(page) &&
       /\{quests && <QuestWeek week=\{quests\} today=\{today\} \/>\}/.test(page)
   );
   check("route: the year switcher ‹ prev · year · next ›, the summary, the legend, the Ended fold, the hash ring", /aria-label="Year"/.test(page) && /‹ \{view\.prev\}/.test(page) && /\{view\.next\} ›/.test(page) && /\{view\.summary\}/.test(page) && /className="hh-legend"/.test(page) && /<details className="hh-ended">\s*<summary>Ended · \{view\.ended\.length\}<\/summary>/.test(page) && /<HabitHash \/>/.test(page));
+  check(
+    "route: the last five weeks lead, and 'The whole year' is folded until ?year= or a card's hash asks for it",
+    page.indexOf('className="hh-weeks"') > 0 && page.indexOf('className="hh-weeks"') < page.indexOf('className="hh-whole"') && /<details className="hh-whole" open=\{query\.year !== undefined\}>\s*<summary>The whole year<\/summary>/.test(page) && /href=\{`\/today\/habits\?year=\$\{view\.next\}`\}/.test(page)
+  );
+  check("route: no habit yet is one line and 'Add one', with the starters under it", /No habits yet\. One small one is enough\./.test(page) && /<AddHabit \/>\s*<FirstHabit \/>/.test(page) && /Add one/.test(code("src/components/habits/AddHabit.tsx")));
   check("route: the top bar's title is nav.ts's (no ShellTitle)", !/ShellTitle/.test(page));
 
   const server = code("src/lib/habit-history-server.ts");
@@ -351,11 +398,11 @@ function wiring() {
   check("pure: habit-history.ts reads no database and no clock", !/prisma|new Date\(\)|Date\.now\(/.test(code("src/lib/habit-history.ts")));
 
   // The nav.
-  eq("nav: Tasks' sub-pages Board · Weekly review · Habits · Rules", sectionById("tasks").subs.map((s) => [s.label, s.href]), [["Board", "/today"], ["Weekly review", "/today/week"], ["Habits", "/today/habits"], ["Rules", "/today/rules"]]);
+  eq("nav: Tasks' sub-pages Board · Your week · Habits · How it works", sectionById("tasks").subs.map((s) => [s.label, s.href]), [["Board", "/today"], ["Your week", "/today/week"], ["Habits", "/today/habits"], ["How it works", "/today/rules"]]);
   eq(
-    "nav: with work tabs the strip is Board · <work tabs> · + · Weekly review · Habits · Rules",
+    "nav: with work tabs the strip is Board · <work tabs> · + · Your week · Habits · How it works",
     [subsOf("tasks", [{ id: "w1", name: "Acme" }]).map((s) => s.label), addWorkTabAfter([{ id: "w1", name: "Acme" }])],
-    [["Board", "Acme", "Weekly review", "Habits", "Rules"], "/today/work/w1"]
+    [["Board", "Acme", "Your week", "Habits", "How it works"], "/today/work/w1"]
   );
   eq("nav: /today/habits is Tasks, its own current tab, titled Tasks · Habits", [sectionOf("/today/habits"), activeSub("/today/habits"), titleFor("/today/habits")], ["tasks", "/today/habits", { eyebrow: "Tasks", title: "Habits" }]);
   check("nav: only Tasks gained the sub-page", SECTIONS.filter((s) => s.id !== "tasks").every((s) => !s.subs.some((x) => x.href === "/today/habits")));
@@ -368,7 +415,7 @@ function wiring() {
   const drawer = code("src/components/today/TaskDrawer.tsx");
   check("drawer: 'Track record ›' deep-links /today/habits#<templateId>, for a personal habit with a rule only", /\{!props\.work && t\.kind === "HABIT" && recurring && \(\s*<div className="today-drawer-row">\s*<Link className="td-record" href=\{`\/today\/habits#\$\{encodeURIComponent\(t\.id\)\}`\}>\s*Track record ›\s*<\/Link>/.test(drawer));
   const hash = code("src/components/habits/HabitHash.tsx");
-  check("hash: the card named by the hash is opened (the Ended fold), ringed (data-target), scrolled to and its name focused, on load and on hashchange", /card\.closest\("details"\)/.test(hash) && /fold\.open = true/.test(hash) && /card\.setAttribute\("data-target", ""\)/.test(hash) && /scrollIntoView\(\{ block: "start" \}\)/.test(hash) && /\.hh-title"\)\?\.focus\(/.test(hash) && /addEventListener\("hashchange", go\)/.test(hash));
+  check("hash: the card named by the hash is opened (The whole year, and Ended inside it), ringed (data-target), scrolled to and its name focused, on load and on hashchange", /for \(let fold = card\.closest\("details"\); fold; fold = fold\.parentElement\?\.closest\("details"\) \?\? null\) fold\.open = true;/.test(hash) && /card\.setAttribute\("data-target", ""\)/.test(hash) && /scrollIntoView\(\{ block: "start" \}\)/.test(hash) && /\.hh-title"\)\?\.focus\(/.test(hash) && /addEventListener\("hashchange", go\)/.test(hash));
   const today = read("src/components/today/today.css");
   check("today.css: the lane link and Track record › are 44 px targets", /\.today-lane \.lane-link \{[^}]*min-height: 44px;/.test(today) && /\.today-drawer \.td-record \{[^}]*min-height: 44px;/.test(today));
 
@@ -411,7 +458,7 @@ function fit() {
   const sqDesk = Math.min(sqMax, Math.max(sqMin, (desk - (cols - 1) * 2) / cols));
   check(`desktop (760 px inside): ${sqDesk.toFixed(1)} px squares, the year fits without a scroll`, cols * sqDesk + (cols - 1) * 2 <= desk && sqDesk >= 12);
   const cardSrc = code("src/components/habits/HabitCard.tsx");
-  check("344 px: the year opens scrolled to the current month (the focused square at the right edge) when it is wider than the card", /scroller\.scrollWidth <= scroller\.clientWidth\) return;\s*scroller\.scrollLeft = Math\.max\(0, cell\.offsetLeft \+ cell\.offsetWidth \+ 24 - scroller\.clientWidth\);/.test(cardSrc));
+  check("344 px: the year opens scrolled to the current month (the focused square at the right edge) when it is wider than the card, also when its fold opens later", /if \(placed \|\| !scroller \|\| !cell \|\| scroller\.clientWidth === 0\) return;\s*placed = true;\s*if \(scroller\.scrollWidth <= scroller\.clientWidth\) return;\s*scroller\.scrollLeft = Math\.max\(0, cell\.offsetLeft \+ cell\.offsetWidth \+ 24 - scroller\.clientWidth\);/.test(cardSrc));
 }
 
 // ── 6. The grid: keys, names, the render ───────────────────────────────────
@@ -454,13 +501,24 @@ async function grid() {
   check("render: exactly one tab stop, on today (ringed)", stops.length === 1 && /data-today=""/.test(stops[0]) && /aria-label="Thu 15 Oct: due today"/.test(stops[0]), stops.join(" | "));
   check(
     "render: every square is named for its date and state",
-    ["Thu 1 Oct: kept", "Fri 2 Oct: missed", "Sat 3 Oct: minimum version", "Sun 4 Oct: skipped", "Tue 13 Oct: kept", "Wed 14 Oct: not recorded yet", "Fri 16 Oct: still to come", "Wed 30 Sep: before it began"].every((l) => html.includes(`aria-label="${l}"`))
+    ["Thu 1 Oct: done", "Fri 2 Oct: not done", "Sat 3 Oct: minimum version", "Sun 4 Oct: skipped", "Tue 13 Oct: done", "Wed 14 Oct: not recorded yet", "Fri 16 Oct: still to come", "Wed 30 Sep: before it began"].every((l) => html.includes(`aria-label="${l}"`))
   );
   check("render: each square opens a dialog (aria-haspopup), the focused one says whether it is open", /aria-haspopup="dialog"/.test(html) && /tabindex="0" aria-label="Thu 15 Oct: due today" aria-haspopup="dialog" aria-expanded="false"/.test(html));
-  check("render: the grid is named and described by the card's summary in words", /role="grid" class="hh-grid" aria-label="Drink water, 2026: a square a day" aria-describedby="([^"]+)"/.test(html) && /<p id="[^"]+" class="sr-only">Drink water, every day, 2026: \d+% kept\./.test(html));
+  check("render: the grid is named and described by the card's summary in words", /role="grid" class="hh-grid" aria-label="Drink water, 2026: a square a day" aria-describedby="([^"]+)"/.test(html) && /<p id="[^"]+" class="sr-only">Drink water, every day, 2026: \d+% done\./.test(html));
   check("render: month labels above (hidden from screen readers; each square carries its date)", /<div class="hh-months" aria-hidden="true"><span style="--col:0">Jan<\/span>/.test(html));
-  check("render: the footer line, each part kept together", /<p class="hh-foot"><span class="hh-keep">Current 1<\/span> · <span class="hh-keep">best 1<\/span> · <span class="hh-keep">this week 1 of 7<\/span><\/p>/.test(html), /<p class="hh-foot">.*?<\/p>/.exec(html)?.[0]);
+  check("render: the footer line, each part kept together, with no best under 3 in a row", /<p class="hh-foot"><span class="hh-keep">1 of 7 this week<\/span><\/p>/.test(html), /<p class="hh-foot">.*?<\/p>/.exec(html)?.[0]);
   check("render: no popover until a day is opened; no <main>", !/hh-pop/.test(html) && !/<main\b/.test(html));
+
+  // The five weeks, drawn.
+  const { HabitWeeks, moveInWeeks } = await import("../src/components/habits/HabitWeeks");
+  const five = renderToStaticMarkup(createElement(HabitWeeks, { card: water, today: TODAY }));
+  const squares = [...five.matchAll(/<div role="gridcell" class="hh-week-sq"([^>]*)>/g)].map((m) => m[1]);
+  check("five weeks: rows of 7 from the week it began (no empty weeks above them), the days before it began and ahead blank and hidden, one tab stop on today", (five.match(/role="row"/g) ?? []).length === 3 && squares.length === 21 && squares.filter((x) => /data-pad=""/.test(x)).length === 6 && squares.filter((x) => /tabindex="0"/i.test(x)).length === 1 && /data-today=""[^>]*tabindex="0"[^>]*aria-label="Thu 15 Oct: due today"/i.test(five), String(squares.filter((x) => /data-pad=""/.test(x)).length));
+  check("five weeks: each square names its day and state ('Not done', never missed), and the line and the rhythm are words", ["Fri 2 Oct: not done", "Sat 3 Oct: minimum version", "Tue 13 Oct: done"].every((l) => five.includes(`aria-label="${l}"`)) && five.includes("3 days in the last 5 weeks") && /<span class="hh-week-rule">every day<\/span>/.test(five) && !/[Mm]issed|Current|streak/.test(five) && !/Best/.test(five));
+  const has = (i: number) => i >= 7 && i <= 31;
+  eq("five weeks: the arrows move a day or a week, Home and End the row, never to a blank day", [moveInWeeks(10, "ArrowRight", has, 35), moveInWeeks(10, "ArrowLeft", has, 35), moveInWeeks(10, "ArrowDown", has, 35), moveInWeeks(10, "ArrowUp", has, 35), moveInWeeks(31, "ArrowRight", has, 35), moveInWeeks(30, "End", has, 35), moveInWeeks(30, "Home", has, 35), moveInWeeks(30, "a", has, 35)], [11, 9, 17, null, null, 31, 28, null]);
+  const hhCss = read("src/components/habits/habits.css");
+  check("five weeks: squares of 28 with 4 between them (220 across), the name 17 px, two columns on a computer", /\.hh-week-sq \{ flex: none; width: 28px; height: 28px;/.test(hhCss) && /\.hh-week-row \{ display: flex; gap: 4px; \}/.test(hhCss) && /\.hh-week-name \{ margin: 0; font: 500 17px\/24px/.test(hhCss) && /@container main \(min-width: 760px\) \{ \.hh-weeks \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}/.test(hhCss));
 
   const { Lane } = await import("../src/components/today/Lane");
   const lane = renderToStaticMarkup(createElement(Lane, { id: "habits", title: "Habits", habit: true, count: "1 of 2", action: createElement("a", { className: "lane-link", href: "/today/habits" }, "Year") }));
@@ -469,6 +527,7 @@ async function grid() {
 
 async function main() {
   states();
+  weeks();
   colour();
   wiring();
   fit();

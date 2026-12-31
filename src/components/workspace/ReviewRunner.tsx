@@ -36,7 +36,7 @@ import { RATE_SEEN_KEY, setFlag, useFlag } from "./review-prefs";
 import { RecallCard } from "./RecallCard";
 import { ResultPanel } from "./ResultPanel";
 import { SessionCard, multiOptionsOf, type CardPhase } from "./SessionCard";
-import { bossView, comebackOf, encounterTallyOf, keptStreakOf, missLineOf, optionsShown, progressOf, wentTo, type CardResult, type Mark, type RunLine } from "./review-model";
+import { bossView, comebackOf, encounterTallyOf, missLineOf, optionsShown, progressOf, wentTo, type CardResult, type Mark, type RunLine } from "./review-model";
 
 export type RunPhase =
   | { kind: "ask" }
@@ -88,8 +88,8 @@ interface Props extends RunLine {
   recall: RecallWiring | null;
   /** Prefs and motion allow a correct answer to move on by itself. */
   autoAdvance: boolean;
-  /** Streak count the day reaches if this session keeps it (the hub's figure + 1), for "Day 24 kept". */
-  dayStreakIfKept: number | null;
+  /** The day's number if this session is its first deed, for "Day 12"; 0 when the day already had one (a run); null when the days weren't read. */
+  dayIfFirst: number | null;
   onAnswer: (answer: ReviewAnswer, display: string, picked: string | null) => void;
   onNext: () => void;
   /** Back to the card as it is asked. */
@@ -128,7 +128,7 @@ export function ReviewRunner({
   boss,
   recall,
   autoAdvance,
-  dayStreakIfKept,
+  dayIfFirst,
   onAnswer,
   onNext,
   onRetry,
@@ -198,19 +198,20 @@ export function ReviewRunner({
   }, [result]);
 
   // The day's first deed, once, whichever way it was answered (chime plays an id once per tab).
-  // The streak figure is the detector's own when its day-kept T1 came back (it is not chimed a second time).
+  // Its number is the one Now and Today print; the detector's T1 counts days in a row, and is not chimed at all.
   useEffect(() => {
     const first = results.find((r) => r.result.streakSecured);
-    if (!first) return;
-    const n = keptStreakOf(first.result, dayStreakIfKept);
+    // The answer knows of cards and tasks alone: a run this morning was the first thing, and the day is said already.
+    if (!first || dayIfFirst === 0) return;
+    const day = dayIfFirst ? `Day ${dayIfFirst}` : "Today counts";
     chime({
       kind: "day-kept",
       id: `day-kept:${today}`,
-      text: n ? `Day ${n} kept` : "Today kept",
-      say: `${n ? `Day ${n} kept` : "Today kept"}. Your first deed today was this review.`,
+      text: day,
+      say: dayIfFirst ? `${day}. This review was the first thing you did today.` : `${day}.`,
       burstEl: topRef.current,
     });
-  }, [results, dayStreakIfKept, today]);
+  }, [results, dayIfFirst, today]);
 
   // A new card takes focus on its question (no ring: tabIndex -1), so the keyboard and a screen reader land on it;
   // typed formats focus their own input, bar an order, which has none. Changing between the two ways counts as new.

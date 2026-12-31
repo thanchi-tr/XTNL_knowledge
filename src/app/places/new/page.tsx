@@ -35,7 +35,7 @@ export default async function NewVisitPage({ searchParams }: { searchParams: Pro
           draft={blankDraft(now)}
           again={again}
           actions={{ saveVisit, updateVisit }}
-          knownPlaces={knownPlacesOf(view.visits)}
+          knownPlaces={knownPlacesOf(view.visits, 200)}
           placeFacts={view.ready ? placeFactsOf(view.visits) : null}
           knownTags={tagsOf(view.visits).map((t) => t.tag)}
           notice={view.ready ? null : view.failed ? null : PLACES_NOT_READY}

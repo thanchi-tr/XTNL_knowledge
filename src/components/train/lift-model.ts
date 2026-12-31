@@ -517,7 +517,7 @@ export function fixChangeOf(
 /** The logger's plain lines (no praise, no "!", nothing said as paid). The server's own refusals arrive as its error. */
 export const LIFT_COPY = {
   START: "Start lift",
-  START_NOTE: "A record of your sets, rest and bests. It pays nothing; at Finish it can count as your gym habit.",
+  START_NOTE: "Your sets, rest and bests. A finished lift counts as a day done.",
   NOT_LOADED: "The lift logger couldn't load just now. Reload to try again.",
   ALREADY_OPEN: "A lift is open already. Here it is.",
   CLOSED: "Your last lift was left open past its day, so it was closed at its last set.",
@@ -543,7 +543,8 @@ export const LIFT_COPY = {
   FIX_CLOSE: "Close sets",
   FIX_LOADING: "Loading its sets…",
   FIX_NONE: "No sets left. Delete the lift from the list if you don't want it.",
-  RPE: "How hard was it? (0 to 10, a record only)",
+  FIN_NOTE: "A finished lift counts as a day done.",
+  RPE: "How hard was it, 0 to 10",
   NAME: "Name (optional)",
   MINUTES: "Minutes, if fewer",
   EMPTY_ENTRY: "No sets yet. Tap + Set to add one.",
@@ -561,6 +562,54 @@ export function clockOf(iso: string | null): string | null {
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// ── What is typed, kept on this device ─────────────────────────────────────
+
+/** The rows of one open lift that are not logged yet, as they are kept (useKeptDraft's storage, read once a visit). */
+export interface KeptLift {
+  sessionId: string;
+  drafts: Record<string, DraftRow[]>;
+}
+export const NO_KEPT_LIFT: KeptLift = { sessionId: "", drafts: {} };
+
+const isRow = (v: unknown): v is DraftRow => {
+  if (typeof v !== "object" || v === null) return false;
+  const r = v as Record<string, unknown>;
+  return ["key", "kind", "weight", "reps", "sec", "dist"].every((k) => typeof r[k] === "string") && ["toFailure", "amrap", "fromLast", "saving"].every((k) => typeof r[k] === "boolean");
+};
+export const isKeptLift = (v: unknown): v is KeptLift => {
+  if (typeof v !== "object" || v === null) return false;
+  const k = v as Record<string, unknown>;
+  return typeof k.sessionId === "string" && typeof k.drafts === "object" && k.drafts !== null && Object.values(k.drafts).every((rows) => Array.isArray(rows) && rows.every(isRow));
+};
+
+/** Something was typed in the row, or a ✓ of it was sent. */
+const isTyped = (r: DraftRow): boolean => r.clientId !== null || [r.weight, r.reps, r.sec, r.dist].some((x) => x.trim() !== "");
+
+/** The rows with something typed in them, by their keys. */
+export function typedRowsOf(drafts: Readonly<Record<string, readonly DraftRow[]>>): string[] {
+  return Object.values(drafts).flatMap((list) => list.filter(isTyped).map((r) => r.key));
+}
+
+/** The rows with what was typed in `keys` taken out; a movement with nothing else typed goes back to its first rows. */
+export function withoutTyped(drafts: Readonly<Record<string, DraftRow[]>>, keys: readonly string[]): Record<string, DraftRow[]> {
+  return Object.fromEntries(
+    Object.entries(drafts).flatMap(([id, list]) => {
+      if (!list.some((r) => isTyped(r) && keys.includes(r.key))) return [[id, list]];
+      return list.some((r) => isTyped(r) && !keys.includes(r.key)) ? [[id, list.map((r) => (keys.includes(r.key) ? { ...r, clientId: null, weight: "", reps: "", sec: "", dist: "", error: null } : r))]] : [];
+    })
+  );
+}
+
+/**
+ * What to keep of an open lift's rows: only the movements where something was typed or a ✓ is on its way (the others are
+ * the last lift's, made again from the server). A row on its way comes back free, with its own key: its next ✓ answers
+ * the set it may have written.
+ */
+export function keptLiftOf(sessionId: string, drafts: Readonly<Record<string, readonly DraftRow[]>>): KeptLift {
+  const rows = Object.entries(drafts).filter(([, list]) => list.some(isTyped));
+  return rows.length === 0 ? NO_KEPT_LIFT : { sessionId, drafts: Object.fromEntries(rows.map(([id, list]) => [id, list.map((r) => ({ ...r, saving: false, error: null }))])) };
+}
 
 /** '22 Oct': a life day in fixed words (never the runtime's locale: the server and the browser would differ). */
 export function dayShortOf(day: DayKey): string {

@@ -474,7 +474,7 @@ export function TodayFixtures() {
         </Button>
       </div>
 
-      <SectionHeader title="Weekly review (M2)" aside="the six-step runner (Sprint, P15: when the main quest's sprint has something to show) and its week card" />
+      <SectionHeader title="Your week, the run (M2)" aside="the six-step runner (Sprint, P15: when the main quest's sprint has something to show) and its week card" />
       <div className="card dev-runner">
         <WeekRunner step={step} focus={false} exitHref="" onNext={() => setStep((s) => (s > 6 ? 1 : s + 1))} onSkip={() => setStep((s) => s + 1)}>
           {step === 1 && (

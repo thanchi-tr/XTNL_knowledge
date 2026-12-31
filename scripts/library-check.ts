@@ -1079,14 +1079,15 @@ async function rendered() {
     const boss = (fieldId: string, status: "ready" | "insufficient_material") => ({ fieldId, fieldName: fieldId, fieldLevel: 5, tier: 1, victories: 0, archetype: { name: `The ${fieldId} one` }, batchSize: 9, requiredAccuracy: 0.7, needCorrect: 7, masteryReward: 20, dueCount: 9, availability: status === "ready" ? { status } : { status, have: 1, need: 9 }, pendingBoon: null });
     const due = { id: "c1", level: 2, questionType: "SHORT", question: "Q?", preview: "Q?", prompt: null, domainName: "D", domainId: "d", fieldName: "Finance", lastSeenDay: null, overdue: false, overdueDays: 0, label: null };
     const review = (over: object) =>
-      text(R(createElement(StreakProvider, null, createElement(WorkspaceView, { fields: [], retries: [], recall: null, totalDue: 0, bosses: [], upcoming: null, scheduledCount: 0, quest: { done: 0, target: 0 }, loadedAt: NOW, today: TODAY, dayKept: false, dayStreak: 0, loadoutStrip: null, effects: { lines: [], boons: [], penalties: [] }, recent: [], ...over } as never))));
+      text(R(createElement(StreakProvider, null, createElement(WorkspaceView, { fields: [], retries: [], recall: null, totalDue: 0, bosses: [], upcoming: null, scheduledCount: 0, quest: { done: 0, target: 0 }, loadedAt: NOW, today: TODAY, days: null, level: null, loadoutStrip: null, effects: { lines: [], boons: [], penalties: [] }, recent: [], ...over } as never))));
     const asleep = [boss("far", "insufficient_material"), boss("off", "insufficient_material")];
     const empty = review({ bosses: asleep });
     check("review: with no card at all it is the same invitation, and nothing else", empty.trim() === "Remember one thing Write one sentence, and it comes back just before you'd forget it. Write your first card", empty);
     const one = { fields: [{ id: "f", name: "Finance", cards: [due] }], totalDue: 1 };
     const cards = review({ ...one, bosses: asleep });
-    check("review: what is ready leads, then what a right answer is worth and what one answer does today", inOrder(cards, ["1 ready", "Start", "Each right answer earns points, and that card waits longer before it comes back. One answer starts a day streak."]), cards);
-    check("review: a streak is kept by one answer; a day already kept says nothing of it", review({ ...one, dayStreak: 4 }).includes("One answer keeps your 4 day streak.") && !review({ ...one, dayStreak: 4, dayKept: true }).includes("day streak"));
+    check("review: what is ready leads, then what a right answer is worth", inOrder(cards, ["1 ready", "Start", "Each right answer earns points, and that card waits longer before it comes back."]), cards);
+    // The day number lives on the recap; the hub counts no days in a row, whatever the day has.
+    check("review: the hub says nothing of days in a row", !/streak|keeps your/.test(cards));
     check("review: encounters that can't be met yet are not named; one that can is", !/encounter/i.test(cards) && inOrder(review({ ...one, bosses: [...asleep, boss("near", "ready")] }), ["Encounters", "The near one", "Face it"]) && !review({ ...one, bosses: [...asleep, boss("near", "ready")] }).includes("not ready yet"), cards);
     const rested = review({ scheduledCount: 3, upcoming: { days: 1, count: 3 } });
     check("review: with nothing due it says when the next cards come, and promises no pay", rested.includes("Next: 3 tomorrow") && !rested.includes("Each right answer") && !rested.includes("Remember one thing"), rested);

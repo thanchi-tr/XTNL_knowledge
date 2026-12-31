@@ -2802,7 +2802,7 @@ async function roadmapClosePath(): Promise<void> {
   );
   const screen = readFileSync(join(process.cwd(), "src/components/skills/SkillsScreen.tsx"), "utf8");
   const header = readFileSync(join(process.cwd(), "src/components/skills/PathHeader.tsx"), "utf8");
-  check("idle MP: Emblems reads the day only while an emblem can be bought, and shows it by the balance", /readyEmblems\(ctx\)\.length > 0/.test(screen) && /masteryDecayNotice\(/.test(screen) && /notice=\{/.test(screen) && /\{notice\b/.test(header));
+  check("idle MP: Emblems reads the day only while an emblem can be bought, and shows it by the balance", /near\.some\(\(r\) => r\.ready\) \? loadNextDecayDay\(userId\) : null/.test(screen) && /masteryDecayNotice\(/.test(screen) && /notice=\{/.test(screen) && /\{notice\b/.test(header));
 }
 
 // ── lane A appends §2b and §4–§7 above this line ─────────────────────────

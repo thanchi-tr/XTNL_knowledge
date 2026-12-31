@@ -65,7 +65,7 @@ import { parseDecaying, type AuditDecaying } from "./audit-decay";
 import { parseSideWeek, type SideWeek } from "./side-quests";
 import { parseCalibration, parseTracked, type WeekCalibration } from "./week-calibration";
 import { completesItself, type ActivityInput, type Receipt } from "./life-types";
-import type { Notice } from "./notifications";
+import type { Notice } from "./notice";
 import { WEEK_AUDIT_NOTICE_ID } from "../components/shell/shell-types";
 
 // ── Launch ────────────────────────────────────────────────────────────────

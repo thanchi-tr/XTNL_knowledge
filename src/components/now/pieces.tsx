@@ -1,10 +1,36 @@
 "use client";
 
-/** Two small pieces the opening screen's ends share: the one thing still offered, and what was put off. */
+/** The small pieces the opening screen's ends share: the one thing still offered, what was put off, and a link's settling. */
 import Link from "next/link";
 import { listName, type NowItem } from "./now-model";
 
-export function Offer({ lead, name, ...to }: { lead: string; name: string } & ({ onClick: () => void } | { href: string })) {
+type Armed = (fn: () => void) => void;
+/** Whether a tap was meant for this. A link goes by itself: one that comes too soon after its screen did is held back with preventDefault. */
+export function settled(armed: Armed): boolean {
+  let up = false;
+  armed(() => {
+    up = true;
+  });
+  return up;
+}
+
+/** A button settles its own tap. `onGo`: the link was opened. */
+type To = { onClick: () => void } | { href: string; armed: Armed; onGo?: () => void };
+
+/** `onAway`: it can be put away, with a quiet "Not now" beside it. */
+export function Offer({ onAway, ...offer }: { lead: string; name: string; onAway?: () => void } & To) {
+  if (!onAway) return <Ask {...offer} />;
+  return (
+    <div className="nw-offer-2">
+      <Ask {...offer} />
+      <button type="button" className="nw-text" onClick={onAway}>
+        Not now
+      </button>
+    </div>
+  );
+}
+
+function Ask({ lead, name, ...to }: { lead: string; name: string } & To) {
   const words = (
     <>
       <span>{lead}</span>
@@ -13,7 +39,15 @@ export function Offer({ lead, name, ...to }: { lead: string; name: string } & ({
   );
   if ("href" in to)
     return (
-      <Link className="nw-offer" href={to.href} prefetch={false}>
+      <Link
+        className="nw-offer"
+        href={to.href}
+        prefetch={false}
+        onClick={(e) => {
+          if (settled(to.armed)) to.onGo?.();
+          else e.preventDefault();
+        }}
+      >
         {words}
       </Link>
     );

@@ -118,6 +118,8 @@ export interface SheetData {
   hasGhost: boolean;
   top: TopAttribute[];
   tiers: { established: number; highest: string | null; highestField: string | null };
+  /** Fields with a card or points in them: the count on the way to Skills. */
+  fieldsInUse: number;
   /** The life day the sheet was read on. */
   today: DayKey;
   /** The life tracks (the not-launched view before launch: levels 0, no rows, no edges). */
@@ -225,6 +227,7 @@ export async function loadSheet(userId: string, now: Date = new Date()): Promise
       highest: best && best.level > 0 ? fieldTier(best.level).label : null,
       highestField: best && best.level > 0 ? best.name : null,
     },
+    fieldsInUse: tree.filter((f) => f.domains.some((d) => d.totalPoints > 0 || d.ideas.length > 0)).length,
     today,
     life,
     goals,

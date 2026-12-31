@@ -15,7 +15,15 @@
   .gl-acts .btn-quiet { padding-inline: 12px; }
 
   /* ---------- the form ---------- */
-  .gl-form { display: flex; flex-direction: column; gap: 20px; }
+  .gl-form { display: flex; flex-direction: column; gap: 20px; max-width: 560px; }
+  .gl-ask { font: 300 32px/38px var(--font-ui); letter-spacing: -.018em; }
+  /* A part behind one row: what it holds on the left, what a tap does on the right. */
+  .gl-folds { display: grid; gap: 4px; }
+  .gl-turn { width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-radius: 12px; background: none; color: var(--ink-0); display: flex; align-items: center; justify-content: space-between; gap: 16px; font: 400 16px/22px var(--font-ui); text-align: left; cursor: pointer; }
+  .gl-turn span + span { flex: none; color: var(--ink-1); text-decoration: underline; text-decoration-color: var(--line-ctl); text-underline-offset: 4px; }
+  .gl-turn:hover span + span { color: var(--ink-0); }
+  .gl-turn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .gl-inside { padding: 8px 0 16px; display: grid; gap: 20px; }
   .gl-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .gl-label { margin: 0; font: 600 14px/20px var(--font-ui); color: var(--ink-1); }
   .gl-label span { font-weight: 400; color: var(--ink-2); }

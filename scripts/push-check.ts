@@ -696,8 +696,9 @@ function secrets() {
   check("server: web-push is imported by src/lib/push-server.ts alone", webPushUsers.join() === "src/lib/push-server.ts", webPushUsers.join(", "));
   const pushServerUsers = files.filter((p) => /from\s+["'](?:@\/lib\/|\.\/)push-server["']/.test(readFileSync(p, "utf8"))).map(rel).sort();
   check(
-    "server: push-server is reached only from the subscribe and test routes and the dispatcher",
-    pushServerUsers.join() === "src/app/api/push/subscribe/route.ts,src/app/api/push/test/route.ts,src/lib/reminders-server.ts",
+    // Round 3: Settings (a server page) asks it whether reminders can be sent from here at all, so a switch is never a promise.
+    "server: push-server is reached only from the subscribe and test routes, the Settings page and the dispatcher",
+    pushServerUsers.join() === "src/app/api/push/subscribe/route.ts,src/app/api/push/test/route.ts,src/app/settings/page.tsx,src/lib/reminders-server.ts",
     pushServerUsers.join(", ")
   );
   const publicSecrets = files.flatMap((p) => [...readFileSync(p, "utf8").matchAll(/NEXT_PUBLIC_\w*(PRIVATE|SECRET)\w*/g)].map((m) => `${rel(p)}: ${m[0]}`));
@@ -761,13 +762,13 @@ async function nudges() {
     localHour: 20,
     inWindow: true,
     nudgeOn: true,
-    run: 12,
-    bank: 1,
     actionDone: false,
+    checked: false,
     claimed: false,
-    atRisk: true,
-    quest: { slot: "BODY", kind: "MOVE", minutes: 20, title: "Move 20 min" },
-    hoursLeft: 8,
+    unanswered: false,
+    begun: true,
+    due: true,
+    quest: { slot: "PLAN", kind: "TEMPLATE", role: "PRACTICE", templateId: "t", roadmapId: "", title: "Plan practice · Run 3 km" },
     ...o,
   });
   interface User {
@@ -848,7 +849,7 @@ async function nudges() {
       const { sender, sent } = fakeSender(log);
       const r = await reportOf(await runReminderDispatch(authed(), { env: ENV, store: fakeReminderStore([], log), push, sender, now: () => EVENING, timeZone: TZ, nudgeStore: store }));
       check(
-        "nudge: launched (MOMENTUM_LAUNCH_DAY 2026-10-12, nothing injected): on the launch day at 20:30 the user at risk is listed, claimed and sent once",
+        "nudge: launched (MOMENTUM_LAUNCH_DAY 2026-10-12, nothing injected): on the launch day at 20:30 the user with nothing done yet is listed, claimed and sent once",
         MOMENTUM_LAUNCH_DAY === "2026-10-12" && DAY === MOMENTUM_LAUNCH_DAY && store.lists === 1 && store.claims.size === 1 && sent.length === 1 && r.nudges.considered === 1 && r.nudges.claimed === 1,
         JSON.stringify(r.nudges)
       );
@@ -868,37 +869,40 @@ async function nudges() {
       check("nudge window: 19:59, 22:00, 23:30 and 15:00 send nothing and list nobody", [w1959, w2200, w1500, w2330].every((x) => x.sent === 0 && x.lists === 0 && x.r.considered === 0));
     }
 
-    // Who is nudged: run 2+, nothing kept today, not yet claimed, the toggle not off; claim before send.
+    // Who is nudged (the user's round 3: no days in a row): a day with nothing done and no check-up, on an account that has
+    // begun, not yet claimed, under three reminders without an answer, the toggle not off; claim before send.
     {
       const log: string[] = [];
       const users: User[] = [
         { id: "u-risk" },
-        { id: "u-two", facts: { run: 2, bank: 0, quest: null } },
-        { id: "u-one", facts: { run: 1 } },
+        { id: "u-two", facts: { quest: null } },
+        { id: "u-new", facts: { begun: false } },
         { id: "u-kept", facts: { actionDone: true } },
+        { id: "u-checked", facts: { checked: true } },
+        { id: "u-quiet", facts: { unanswered: true } },
         { id: "u-off", pref: "off" },
         { id: "u-claimed", facts: { claimed: true } },
         { id: "u-nodevice" },
-        { id: "u-on", pref: "on", facts: { run: 30, bank: 2 } },
+        { id: "u-on", pref: "on" },
       ];
       const store = fakeNudgeStore(users, log);
-      const push = fakePushStore(["u-risk", "u-two", "u-one", "u-kept", "u-off", "u-claimed", "u-on"].map((u) => sub(`s-${u}`, u)));
+      const push = fakePushStore(["u-risk", "u-two", "u-new", "u-kept", "u-checked", "u-quiet", "u-off", "u-claimed", "u-on"].map((u) => sub(`s-${u}`, u)));
       const { sender, sent } = fakeSender(log);
       const r = await reportOf(await runReminderDispatch(authed(), { env: ENV, store: fakeReminderStore([], log), push, sender, now: () => EVENING, timeZone: TZ, nudgeStore: store, momentumLaunchDay: LAUNCH }));
       const sentTo = sent.map((x) => x.endpoint.split("/").pop());
-      check("nudge: only a run of 2+ with nothing kept today and no claim yet (u-risk, u-two, u-on)", sentTo.sort().join(",") === "s-u-on,s-u-risk,s-u-two", sentTo.join(","));
-      check("nudge: a run of 1, a kept day and an existing claim send nothing", !sentTo.some((x) => /u-one|u-kept|u-claimed/.test(x ?? "")));
+      check("nudge: only a day with nothing done, no check-up and no claim yet (u-risk, u-two, u-on)", sentTo.sort().join(",") === "s-u-on,s-u-risk,s-u-two", sentTo.join(","));
+      check("nudge: a new account, a day done, a check-up, three without an answer and an existing claim send nothing", !sentTo.some((x) => /u-new|u-kept|u-checked|u-quiet|u-claimed/.test(x ?? "")));
       check("nudge: UserPrefs.nudge 'off' is respected (its facts are never read, nothing is claimed or sent)", !store.factsRead.includes("u-off") && !sentTo.includes("s-u-off") && ![...store.claims].some((k) => k.startsWith("u-off|")));
       check("nudge: a user with no device is still claimed (at most once) and counts as not delivered", store.claims.has(`u-nodevice|${DAY}`) && r.nudges.claimed === 4 && r.nudges.delivered === 3, JSON.stringify(r.nudges));
-      check("nudge: the report counts considered, at risk, claimed and delivered", r.nudges.considered === 8 && r.nudges.atRisk === 4, JSON.stringify(r.nudges));
+      check("nudge: the report counts considered, due (atRisk), claimed and delivered", r.nudges.considered === 10 && r.nudges.atRisk === 4, JSON.stringify(r.nudges));
       const claimAt = log.indexOf("nclaim:u-risk");
       const sendAt = log.findIndex((l) => l === `send:momentum-${DAY}:s-u-risk`);
       check("nudge: it claims before it sends", claimAt >= 0 && sendAt > claimAt, log.join(" | "));
       check("nudge: the reminders' counts are untouched (claimed 0, more false)", r.claimed === 0 && r.delivered === 0 && r.more === false);
       const payload = JSON.parse(sent.find((x) => x.endpoint.endsWith("/s-u-risk"))!.payload);
-      check("nudge words: '12 days in a row so far' / 'Move 20 min · 1 rest day in hand · until 04:00', one tag a day, Today's Momentum card on a tap", payload.title === "12 days in a row so far" && payload.body === "Move 20 min · 1 rest day in hand · until 04:00" && payload.tag === `momentum-${DAY}` && payload.url === "/today#momentum", JSON.stringify(payload));
+      check("nudge words: the first thing of the user's own by its name, 'Run 3 km' / '5 minutes is enough today.', one tag a day, Now on a tap", payload.title === "Run 3 km" && payload.body === "5 minutes is enough today." && payload.tag === `momentum-${DAY}` && payload.url === "/now", JSON.stringify(payload));
       const two = JSON.parse(sent.find((x) => x.endpoint.endsWith("/s-u-two"))!.payload);
-      check("nudge words: with no quest left to name, any task keeps it ('· 0 rest days in hand')", two.title === "2 days in a row so far" && two.body === "Any task, a 10-minute walk or a checkpoint · 0 rest days in hand · until 04:00", JSON.stringify(two));
+      check("nudge words: with nothing of the user's own to name, 'One small thing'", two.title === "One small thing" && two.body === "5 minutes is enough today.", JSON.stringify(two));
       check("nudge: the push's topic is 'momentum'", sent.every((x) => x.options.topic === NUDGE_TOPIC) && NUDGE_TOPIC === "momentum");
       const again = await runMomentumNudges(at("21:10"), { store, push, sender, env: ENV, timeZone: TZ, launchDay: LAUNCH });
       check("nudge: a later run the same evening sends nothing (the claim stands)", again.claimed === 0 && sent.length === 3, JSON.stringify(again));
@@ -957,18 +961,18 @@ async function nudges() {
 
     // The rule and the claim row, pure.
     {
-      check("nudgeDue: run 2+, nothing kept, not claimed, toggle not off, live", nudgeDue(facts(), null) && nudgeDue(facts({ run: 2 }), "on") && !nudgeDue(facts({ run: 1 }), null) && !nudgeDue(facts({ actionDone: true }), null) && !nudgeDue(facts({ claimed: true }), null) && !nudgeDue(facts(), "off") && !nudgeDue(facts({ live: false }), null));
-      const words = nudgePayload(facts({ run: 7, bank: 2, quest: { slot: "TASK", kind: "TEMPLATE", templateId: "t", track: "DUTY", raw: 20, score: 30, title: "Tax return" } }));
-      check("nudgePayload: names the run, the first undone quest and the freezes", words.title === "7 days in a row so far" && words.body === "Tax return · 2 rest days in hand · until 04:00", JSON.stringify(words));
-      // Blueprint P32 (D36): a calibrated week's fallbacks are named as stored ('Move 30 min', 'Finish any 3 tasks'); the
-      // push states no rate, no target and no basis, only the quest.
+      check("nudgeDue: nothing done, no check-up, begun, answered, not claimed, toggle not off, live", nudgeDue(facts(), null) && nudgeDue(facts(), "on") && !nudgeDue(facts({ begun: false }), null) && !nudgeDue(facts({ checked: true }), null) && !nudgeDue(facts({ unanswered: true }), null) && !nudgeDue(facts({ actionDone: true }), null) && !nudgeDue(facts({ claimed: true }), null) && !nudgeDue(facts(), "off") && !nudgeDue(facts({ live: false }), null));
+      const words = nudgePayload(facts({ quest: { slot: "TASK", kind: "TEMPLATE", templateId: "t", track: "DUTY", raw: 20, score: 30, title: "Tax return" } }));
+      check("nudgePayload: names the first open thing, and no count of days", words.title === "Tax return" && words.body === "5 minutes is enough today.", JSON.stringify(words));
+      // The app's own fallbacks ('Move 30 min', 'Finish any 3 tasks') are never named on a lock: their size would argue with
+      // "5 minutes is enough today.", and no reminder states a rate, a target or a basis.
       const sized = [
         nudgePayload(facts({ quest: { slot: "BODY", kind: "MOVE", minutes: 30, title: "Move 30 min", why: "40 of 150 effort min this week · sized from last week's audit" } })),
         nudgePayload(facts({ quest: { slot: "TASK", kind: "ANY", count: 3, title: "Finish any 3 tasks" } })),
       ];
       check(
-        "P32 nudge words: a calibrated quest by its stored title ('Move 30 min · 1 rest day in hand · until 04:00', 'Finish any 3 tasks · …'), never its why",
-        sized[0].body === "Move 30 min · 1 rest day in hand · until 04:00" && sized[1].body === "Finish any 3 tasks · 1 rest day in hand · until 04:00" && sized.every((w) => !/%|sized|audit/.test(`${w.title} ${w.body}`)),
+        "P32 nudge words: a calibrated fallback is 'One small thing', never its size and never its why",
+        sized.every((w) => w.title === "One small thing" && w.body === "5 minutes is enough today.") && sized.every((w) => !/%|sized|audit/.test(`${w.title} ${w.body}`)),
         JSON.stringify(sized)
       );
       const data = nudgeClaimData("u1", DAY, EVENING);

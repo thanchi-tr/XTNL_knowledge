@@ -9,7 +9,7 @@ The user asked: "Rework the skill system, add more gamify mechanism to ensure co
 | # | Decision | Where it lands |
 |---|---|---|
 | 1 | CHANCE: a daily chest that opens when Today's three are done (XP, MP, a freeze or a cosmetic), plus rare crits (any finished task may pay ×2). This lifts the dropped.md ban for exactly these two. | §A.2, §A.5, §A.9, dropped.md changes |
-| 2 | STAKES: a visible streak on Tasks. Freezes are earned, not bought. A push at 20:00 Australia/Sydney when the streak is at risk (the life day turns at 04:00), sent through the existing dispatcher. Duty debt stays off. | §A.3, §F |
+| 2 | STAKES: a visible streak on Tasks. Freezes are earned, not bought. A push at 20:00 Australia/Sydney when nothing is done yet that day (rule rewritten 2027-01-01, §F; the life day turns at 04:00), sent through the existing dispatcher. Duty debt stays off. | §A.3, §F |
 | 3 | SKILLS: a Life skill tree beside the knowledge emblems. Three branches: Discipline (tasks), Pathfinder (roadmap) and Vitality (exercise). Points come from doing the thing, and perks have real effects. The emblems and the loadout do not change. | §B |
 | 4 | BALANCE: exercise pays BODY XP, counts for BODY's kept week and has personal bests. Milestones and checkpoints pay XP and MP with a big ceremony. Life income ≈ one third of knowledge income. The Lv 10 ≈ 3 months and Lv 20 ≈ 1 year pins hold. Work-board tasks stay outside the game. | §A.6–A.8, §A.10, §C |
 
@@ -43,7 +43,7 @@ The user asked: "Rework the skill system, add more gamify mechanism to ensure co
 
 | | Finish tasks | Advance the roadmap | Exercise |
 |---|---|---|---|
-| **Trigger** | Today's three names the day's biggest due task ("the big one"). The chain chip reads "Chain 2 · keep it within 45 min". The bell from 18:00 and the push at 20:00 fire when the run is at risk. | The Plan pip names today's practice, step or checkpoint. The roadmap card counts down to the milestone's due day. | The Body pip says "Move 20 min" or names the exercise habit. Train shows the week's effort minutes ("112 of 150") and the best to beat ("best 8.4 km"). |
+| **Trigger** | Today's three names the day's biggest due task ("the big one"). The chain chip reads "Chain 2 · keep it within 45 min". The bell from 18:00 and the push at 20:00 fire when nothing is done yet that day (§F). | The Plan pip names today's practice, step or checkpoint. The roadmap card counts down to the milestone's due day. | The Body pip says "Move 20 min" or names the exercise habit. Train shows the week's effort minutes ("112 of 150") and the best to beat ("best 8.4 km"). |
 | **Action** | Tick (manual, Again or a step) | Tick the practice or step, log the checkpoint, reach the milestone | Log a walk on Train › Exercise |
 | **Immediate feedback** | T0 mark "+12". On a crit, a gold "Crit ×2 · +24"; on a link, "Chain 3". T1 `momentum-kept` on the day's first momentum action; T1 `quest-done` for each of Today's three. | T0 on the tick. T2 `checkpoint` Seal. T2 `plan-week` Seal on Wednesday. T3 `milestone` Ascension. | T0 "+17 XP · moderate 45 min". T2 `pr` Seal on a personal best. T1 `quest-done`. |
 | **Variable reward** | A crit (8%). The chest at 3 of 3: XP, MP, a freeze or a cosmetic. | Fair winds improves chest odds. Summit chest opens a rare chest on each milestone. | A PB moment (about 1 a month). Body spark gives walks a crit chance. |
@@ -660,39 +660,40 @@ See §B.5.
 ### E.7 The bell, the push and Settings
 
 **The bell notice** (notifications.ts):
-- `{id:'momentum', group:'Due', tone:'warn', title:'Momentum at risk', detail:'12-day run · any task, a 10-minute walk or a checkpoint keeps it', href:'/today#momentum'}`
-- Shown from **18:00** life-local while the run is at risk (§F).
+- `{id:'momentum', group:'Due', tone:'info', title:<the first thing of the user's own still open, else 'One small thing'>, detail:'5 minutes is enough today.', href:'/now'}`
+- Shown from **18:00** life-local while the reminder is due (§F), in the push's own words.
 - When yesterday was held, a 'quiet' notice: `{id:'momentum-held', title:'A freeze kept your run', detail:'Tue was covered · 1 freeze left'}`.
 
 **The push** (20:00):
 
 | Field | Value |
 |---|---|
-| title | "Keep your 12-day run going" |
-| body | "One thing keeps it: Walk 10 min · or any task. 8 h left." With a freeze banked: "A freeze would cover today, but one thing keeps it: Walk 10 min. 8 h left." |
+| title | The first thing of the user's own still open, by its own name ("Run 3 km"), else "One small thing" |
+| body | "5 minutes is enough today." |
 | tag | `momentum-<day>` |
-| url | `/today#momentum` |
+| url | `/now` |
 | topic | `momentum` |
 
-The body names the first undone quest, Body first because it is the quickest; "h left" counts to 04:00.
+The main goal's practice is named first, then a task, a body's and a plan's. A line about wanting to die is never shown on a lock (`nudgeTitleOf`). No run, rest day or hour is named (round 3, 2027-01-01).
 
 **Settings › Notifications** (new section; push-client.ts has no UI caller today):
 - "Push on this device" — `enablePush` / `disablePush`. This also turns on the call-back reminders.
-- "Evening momentum nudge · 20:00" — a toggle saved to `UserPrefs.nudge`, with the note "Only when your run is 2+ days and nothing that keeps it is done yet. At most once a day."
+- "Evening reminder, 8 pm" — a toggle saved to `UserPrefs.nudge`, with a note that says when it comes: only on a day with nothing done yet, never after 10 pm, and not after three without an answer.
 - Both rows are 44 px.
 
 ---
 
-## F. The at-risk nudge
+## F. The evening reminder (rule rewritten 2027-01-01)
 
 **Rule.** A user is nudged on life day *d* iff all of these hold:
 1. Momentum is launched.
 2. Local time is in **[20:00, 22:00)** Australia/Sydney (`LIFE_TZ`). After 22:00 nothing is sent, even if the scheduler was down.
 3. `UserPrefs.nudge` is not `'off'`.
 4. The user has ≥ 1 `PushSubscription`.
-5. The run (fold, §A.3) is ≥ 2.
-6. *d* has no momentum action yet.
+5. There is something to do: a deed was ever done, or *d* has its three.
+6. *d* has no deed, no run or lift of 10 minutes or more, and no check-up (`checked-day.ts`: whether there is one, never what it said).
 7. No `NUDGE` row exists for *d*.
+8. Fewer than three `NUDGE` rows since the last deed or check-up: after three without an answer it stays quiet until there is one.
 
 **Where.** `runReminderDispatch` (reminders-server.ts) keeps its call-back loop. It then calls `runMomentumNudges(now, deps)`. There is no second endpoint, and the scheduler and secret stay the same.
 
@@ -700,7 +701,7 @@ The body names the first undone quest, Body first because it is the quickest; "h
 1. Return at once outside the window.
 2. `SELECT DISTINCT "userId" FROM "PushSubscription"`.
 3. For each user: read `UserPrefs.nudge`, then `loadNudgeFacts(userId, now)`. That is one grouped query for the fold's days (`(userId, source, day)` index) plus the frozen quest set, or `ensureQuestSet` if none.
-4. If at risk: `prisma.activityEvent.create({ source:'NUDGE', sink:'NONE', day: d, occurredAt: now, countsForStreak:false, dedupeKey:'nudge:'+d })`. P2002 means another run claimed it, so skip.
+4. If due: `prisma.activityEvent.create({ source:'NUDGE', sink:'NONE', day: d, occurredAt: now, countsForStreak:false, dedupeKey:'nudge:'+d })`. P2002 means another run claimed it, so skip.
 5. Then `sendToSubscriptions(subs, payload, {topic:'momentum'})`.
 
 Claim before send: a refusal or crash after the claim loses that nudge rather than risk sending two. It never un-claims. The run refuses (503) before claiming when VAPID is missing, as today. The dispatch report gains `nudges: {considered, atRisk, claimed, delivered}`.
@@ -736,7 +737,7 @@ B builds everything except the walk-to-habit link in parallel with A. The link (
 | **A Tasks** | `src/lib/life-grade.ts` (`priceTask` momentum arg → S, M, X factors, describe/shownFactors) · `src/lib/today-board.ts` (`planCompletion`, projection with S and M, `taskEventInput`) · `src/lib/tasks.ts` (read wave: perks owned, frozen quest, roadmap template ids, chain state; crit roll) · `src/components/today/ReceiptSheet.tsx` · `scripts/life-grade-check.ts` | L0 | life-grade-check: without momentum, every golden byte for byte; S/M/X goldens; undo → re-tick gives the same crit; the 3-a-day cap; `RAW_WORST_CASE_MOMENTUM` 229.8 |
 | **B Body and weeks** | `src/lib/exercise.ts` · `src/lib/exercise-server.ts` · `src/app/actions/exercise.ts` · `src/components/train/ExerciseCard.tsx` · `src/app/train/exercise/page.tsx` · `src/lib/life-weeks.ts` · `src/lib/life-weeks-server.ts` · `scripts/train-check.ts` · `scripts/exercise-style-check.ts` | L0 (and A's `SESSION` row writer: B calls a tasks.ts export A adds, `completeLinkedCore`) | exercise-style-check: pay goldens; split-neutral; > 9 km/h pays 0; > 1 day back pays 0; same-day delete reverses; link top-up. train-check re-pins :313/:314. A planWeeks fixture: WORKOUT rows keep BODY; Iron lungs 21; plan week minted after the tracks, never trimming one. |
 | **C Momentum server** | `src/lib/momentum-server.ts` (new: `loadMomentum`, `ensureQuestSet`, `swapQuestCore`, `openChestCore`, `settleMomentum` (milestone, checkpoint, chest auto-open), `buyPerkCore`, `respecCore`, `loadLifeTree`, `loadNudgeFacts`) · `src/app/actions/momentum.ts` (new) · `scripts/momentum-server-check.ts` (new, fakes) | L0 | momentum-server-check: two concurrent `ensureQuestSet` write one row; a chest double tap writes one CHEST and one mint; auto-open dated the past day; a stale-count perk buy is refused; respec once per 30 days; milestone and checkpoint mints are idempotent and skip "held when you began"; work-board templates are never quest candidates |
-| **D Moments, bell and nudge** | `src/lib/celebration-detect.ts` · `src/lib/snapshot.ts` (momentum parts: CHEST, MILESTONE, CHECKPOINT, PLAN_WEEK, PERK rows, the run) · `src/lib/notifications.ts` · `src/lib/reminders-server.ts` · `scripts/celebration-check.ts` · `scripts/push-check.ts` | L0, C | celebration-check: a detector and fixture for every new T2/T3 kind (its rule at :103-106). push-check: at most one nudge a day under concurrent runs; only run ≥ 2 and no action; toggle off is respected; 20:00–22:00 window; claim before send. |
+| **D Moments, bell and nudge** | `src/lib/celebration-detect.ts` · `src/lib/snapshot.ts` (momentum parts: CHEST, MILESTONE, CHECKPOINT, PLAN_WEEK, PERK rows, the run) · `src/lib/notifications.ts` · `src/lib/reminders-server.ts` · `scripts/celebration-check.ts` · `scripts/push-check.ts` | L0, C | celebration-check: a detector and fixture for every new T2/T3 kind (its rule at :103-106). push-check: at most one nudge a day under concurrent runs; only on a day with nothing done; toggle off is respected; 20:00–22:00 window; claim before send. |
 | **E UI** | `src/components/today/TodayBoard.tsx` · `src/components/today/MomentumCard.tsx` (new) · `ChestSheet.tsx` (new) · `QuestSheet.tsx` (new) · `momentum.css` (new) · `src/app/today/page.tsx` · `src/app/today/rules/page.tsx` · `src/app/skills/life/page.tsx` (new) · `src/components/skills/LifeTree.tsx` (new) · `src/components/skills/PathChips.tsx` · `src/components/settings/SettingsView.tsx` · `src/components/settings/NotificationsSection.tsx` (new) · `src/app/settings/page.tsx` · `src/lib/celebrate.ts` (the `crit` mark variant) · `scripts/today-ui-check.ts` · `scripts/you-check.ts` | C (loaders and actions), A (receipt factors) | today-ui-check: card targets ≥ 44 px at 344; no XP total or meter on the strip; static flame; odds shown in the chest sheet. you-check: rules copy re-pins. Per the memory rule, screenshots of each changed element at 344 px first. |
 
 New celebration kinds (L0 contract, D detectors, E presenters):

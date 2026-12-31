@@ -11,7 +11,9 @@ import type { QuoteResult } from "@/lib/quotes-server";
 import { addDays, dayKeyOf, type DayKey } from "@/lib/life-day";
 import { dayLabelOf } from "@/lib/mind";
 import { AUTHOR_MAX, NEEDS, NEED_CHOICE, NEED_LINE, QUOTE_MAX, lastShownOf, type Need, type QuoteView } from "@/lib/quotes";
+import { needsPeople } from "@/lib/mind-support";
 import { newClientId } from "@/components/mind/CheckInSheet";
+import { People } from "@/components/mind/People";
 import { Button } from "@/components/ui/Button";
 import { useDayTurn } from "@/components/ui/useDayTurn";
 
@@ -111,6 +113,8 @@ function Add({ today }: { today: DayKey }) {
     >
       {/* More than a quote may be, so one pasted too long is said and not cut. */}
       <textarea className="qt-area" aria-label="The quote" placeholder="A line worth remembering" value={text} maxLength={QUOTE_MAX * 10} onChange={(e) => setText(e.target.value)} />
+      {/* Words about wanting to die or self-harm: people first, and what was typed stays. */}
+      {(needsPeople(text) || needsPeople(author)) && <People />}
       {(text.trim() !== "" || needs.length > 0) && (
         <>
           <input className="qt-line" aria-label="Who said it, if you know" placeholder="Who said it, if you know" value={author} maxLength={AUTHOR_MAX} autoComplete="off" onChange={(e) => setAuthor(e.target.value)} />
@@ -166,7 +170,7 @@ export function QuotesPage({ quotes, today }: { quotes: readonly QuoteView[]; to
       )}
       <section aria-label="Kept">
         <h2>Kept</h2>
-        {kept.length > 0 ? <List quotes={kept} /> : <p className="gl-text">Nothing yet. Tap Keep it on a line you like and it comes back on a day it fits.</p>}
+        {kept.length > 0 ? <List quotes={kept} /> : <p className="gl-text">Nothing yet. Tap Keep on a line you like and it comes back on a day it fits.</p>}
       </section>
       <section aria-label="Add your own">
         <h2>Add your own</h2>

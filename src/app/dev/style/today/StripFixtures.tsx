@@ -23,6 +23,7 @@ const view = (over: Partial<LiveMomentum> = {}): LiveMomentum => ({
   chest: chestOf({ state: "locked", done: 2 }),
   run: RUN,
   days: daysOf("ddrd..."),
+  lastWeekDays: daysOf("ddrddad"),
   points: { total: 5, spent: 5, left: 0 },
   perkOffer: [],
   chain: null,

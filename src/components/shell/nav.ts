@@ -4,11 +4,12 @@
  * Pure (the checks import it).
  *
  *   SECTIONS                 the four sections, their sub-pages, and the paths they own
- *   PROFILE                  the profile menu: Character, Skills, Emblems, Loadout, Mall, Moments, Stats, Settings
+ *   PROFILE                  the profile menu: Character, Emblems, Moments, Stats, Settings
+ *   profileSubs(mall)        that menu as it is drawn: with Mall after Emblems once credits are live
  *   sectionOf(pathname)      "ideas" | "tasks" | "body" | "places" | null (null on a profile page)
  *   isProfilePath(pathname)  a profile page: no tab is current, the profile button is
  *   groupOf(pathname)        the section or PROFILE a path sits in, or null
- *   activeSub(pathname)      the sub-page href that is current (longest match), in either
+ *   activeSub(pathname, mall?)  the sub-page href that is current (longest match), in either
  *   captureModeOf(pathname)  what the '+' and the capture hotkey start: an idea, a task or a weigh-in
  *   captureLinkOf(pathname)  the page the '+' opens instead, or null: on Places it checks in (the hotkey still
  *                            starts a task)
@@ -40,13 +41,15 @@
  * Traits and the five Status axes are Attributes. "Skills" is kept for the
  * real skills (named competencies) P5 lists.
  *
- * Skills (blueprint P5, decisions D7 to D9; a compatible addition): the
- * profile menu's second row, /you/skills (SKILLS_PATH), lists the named
- * competencies by hours and the Fields by level.
+ * Five tabs under You (round 3, 2027-01-01): Skills (blueprint P5, SKILLS_PATH
+ * /you/skills: the named competencies by hours and the Fields by level) is
+ * reached from Character and lights it; Loadout (/you/loadout) is reached from
+ * Emblems and lights that. Both keep their address and their title.
  *
- * Mall (blueprint P18, decision D30; a compatible addition): the row after
- * Loadout, /you/mall (MALL_PATH), lists the rewards the user prices in
- * credits. Only what the user lists is priced; #play stays free.
+ * Mall (blueprint P18, decision D30): /you/mall (MALL_PATH) lists the rewards
+ * the user prices in credits. It is a row only once credits are live
+ * (profileSubs(true)); its address and title work before that. Only what the
+ * user lists is priced; #play stays free.
  *
  * Places (the user's request of 2026-11-01, "a completely different tab"; a
  * compatible addition): the fourth section, after Body, /places (Visits: every
@@ -113,10 +116,10 @@ export const SECTIONS: readonly Section[] = [
     prefixes: ["/today"],
     subs: [
       { href: "/today", label: "Board" },
-      { href: "/today/week", label: "Weekly review" },
+      { href: "/today/week", label: "Your week" },
       // Each habit's year (2026-10-15; habit-history.ts): a compatible addition, titled Tasks · Habits from here.
       { href: "/today/habits", label: "Habits" },
-      { href: "/today/rules", label: "Rules" },
+      { href: "/today/rules", label: "How it works" },
     ],
   },
   {
@@ -151,24 +154,35 @@ export const PROFILE: NavGroup<"you"> = {
   icon: "sheet",
   prefixes: ["/you", "/skills", "/overview", "/dashboard", "/settings"],
   subs: [
-    { href: "/you", label: "Character", also: ["/overview"], icon: "sheet" },
-    // Blueprint P5: the real skills, by hours (the clock: hours are what a skill is measured in).
-    { href: "/you/skills", label: "Skills", icon: "clock" },
-    { href: "/skills", label: "Emblems", icon: "tree" },
-    { href: "/you/loadout", label: "Loadout", icon: "sword" },
-    // Blueprint P18 (D30): the rewards the user lists, priced in credits (the bag: what credits are spent on).
-    { href: "/you/mall", label: "Mall", icon: "bag" },
+    // Skills (the real ones, by hours) sits under Character, and Loadout under Emblems: pages with a way back, not tabs.
+    { href: "/you", label: "Character", also: ["/overview", "/you/skills"], icon: "sheet" },
+    { href: "/skills", label: "Emblems", also: ["/you/loadout"], icon: "tree" },
     { href: "/you/moments", label: "Moments", icon: "star" },
     { href: "/you/stats", label: "Stats", also: ["/dashboard"], icon: "chart" },
     { href: "/settings", label: "Settings", icon: "gear" },
   ],
 };
 
-/** You › Skills (blueprint P5): the named competencies by hours, and the Fields by level and Field tier. */
+/** Character › Skills (blueprint P5): the named competencies by hours, and the Fields by level and Field tier. */
 export const SKILLS_PATH = "/you/skills";
+/** "How it works", at what a day earns: where Settings and the '?' sheet send you. */
+export const HOW_IT_WORKS_HREF = "/today/rules#rewards";
+
+/** Emblems › Loadout: which emblems are in a slot. */
+export const LOADOUT_PATH = "/you/loadout";
 
 /** You › Mall (blueprint P18, D30): the rewards the user lists, each with a price in credits (buying is P19). */
 export const MALL_PATH = "/you/mall";
+
+/** Mall's row (the bag: what credits are spent on). Not in PROFILE.subs: a shop that is not open yet is no tab. */
+export const MALL_SUB: SubPage = { href: MALL_PATH, label: "Mall", icon: "bag" };
+
+/** The profile pages as every list draws them (YouTabs, ProfileMenu, the top bar): PROFILE's own, with Mall after Emblems while credits are live. */
+export function profileSubs(mall: boolean): SubPage[] {
+  if (!mall) return [...PROFILE.subs];
+  const at = PROFILE.subs.findIndex((s) => s.href === "/skills") + 1;
+  return [...PROFILE.subs.slice(0, at), MALL_SUB, ...PROFILE.subs.slice(at)];
+}
 
 /** The Life tree's route (momentum.md §B.5; PathChips' LIFE_SKILLS_HREF) and, since D6, its name: "Life perks". */
 export const LIFE_PERKS_PATH = "/skills/life";
@@ -184,7 +198,7 @@ export function sectionOf(pathname: string | null | undefined): SectionId | null
   return null;
 }
 
-/** A profile page (Character, Emblems, Loadout, Moments, Stats, Settings): no tab is current, the profile button is. */
+/** A profile page (Character, Skills, Emblems, Loadout, Mall, Moments, Stats, Settings): no tab is current, the profile button is. */
 export function isProfilePath(pathname: string | null | undefined): boolean {
   return !!pathname && sectionOf(pathname) === null && owns(PROFILE, pathname);
 }
@@ -203,8 +217,11 @@ export function sectionById(id: NavGroupId): NavGroup {
   return SECTIONS.find((s) => s.id === id)!;
 }
 
-/** The current sub-page's href: the longest href (or alias) the path sits under, in its section or the profile. */
-export function activeSub(pathname: string | null | undefined): string | null {
+/**
+ * The current sub-page's href: the longest href (or alias) the path sits under, in its section or the profile.
+ * `mall`: Mall is one of the rows drawn (profileSubs), so it is current on its own page; without it, /you/mall lights Character.
+ */
+export function activeSub(pathname: string | null | undefined, mall = false): string | null {
   if (!pathname) return null;
   // A work tab (/today/work/<id>, and its customer and order pages under it) is its own sub-page, never Board's: known from the path, before any data.
   const work = workBoardIdOf(pathname);
@@ -212,7 +229,7 @@ export function activeSub(pathname: string | null | undefined): string | null {
   const id = groupOf(pathname);
   if (!id) return null;
   let best: { href: string; len: number } | null = null;
-  for (const sub of sectionById(id).subs) {
+  for (const sub of id === "you" ? profileSubs(mall) : sectionById(id).subs) {
     for (const p of [sub.href, ...(sub.also ?? [])]) {
       if (under(pathname, p) && (!best || p.length > best.len)) best = { href: sub.href, len: p.length };
     }
@@ -229,7 +246,7 @@ export interface WorkTabLink {
 /**
  * A group's sub-pages as the strips draw them (SectionTabs, the top bar's
  * tabs, the sidebar): nav.ts's own, and on Tasks the open work tabs right
- * after Board (Board · <work tabs> · Weekly review · Habits · Rules), each linking to
+ * after Board (Board · <work tabs> · Your week · Habits · How it works), each linking to
  * /today/work/<id>. With no work tab it is exactly the group's `subs`.
  */
 export function subsOf(id: NavGroupId, work?: readonly WorkTabLink[] | null): SubPage[] {
@@ -374,7 +391,10 @@ export function titleFor(pathname: string | null | undefined, dayKey?: string): 
   if (under(path, "/you/roadmap/new")) return { eyebrow: "Brain", title: "Set an aim" };
   // The quotes a check-up answers with, under Body › Mind.
   if (under(path, "/train/mind/quotes")) return { eyebrow: "Mind", title: "Quotes" };
-  if (under(path, "/today/rules")) return { eyebrow: "Tasks", title: "How a day is judged" };
+  // Pages of the profile that are no tab of their own keep their own title.
+  if (under(path, SKILLS_PATH)) return { eyebrow: PROFILE.label, title: "Skills" };
+  if (under(path, LOADOUT_PATH)) return { eyebrow: PROFILE.label, title: "Loadout" };
+  if (under(path, MALL_PATH)) return { eyebrow: PROFILE.label, title: MALL_SUB.label };
   // The Life tree lights the Emblems tab (activeSub /skills) but is titled by its own name since D6: 'You · Life perks'.
   if (under(path, LIFE_PERKS_PATH)) return { eyebrow: "You", title: LIFE_PERKS_TITLE };
   // A work tab's customer list and a customer (customers.ts): the tab's name (the eyebrow) and the customer's are data

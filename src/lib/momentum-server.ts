@@ -53,9 +53,10 @@ import { prisma } from "./prisma";
 import { invalidate } from "./cache";
 import { activityOp, invalidateActivity, isDuplicateActivity } from "./activity";
 import { lifeMintData, mintLifeMasteryOps, type LifeMint } from "./mastery";
+import { checkedOn } from "./checked-day";
 import { LIFE_TZ, addDays, dateColumn, dayEndOf, dayKeyOf, daysBetween, keyOfDateColumn, todayKey, weekStartKeyOf, type DayKey } from "./life-day";
 import { dueCutoff } from "./due";
-import { EXERCISE_KINDS, isExerciseKind, sessionRefusalOf } from "./exercise";
+import { DAY_MINUTES, EXERCISE_KINDS, isExerciseKind, sessionRefusalOf } from "./exercise";
 import { reviewsOn } from "./recall-score";
 import { MINT_DETAIL_SEP, ROADMAP_MP_WINDOWS, effortWeightOfB, lifeWritesEnabled, parseMintDetail, round2, type MomentumMpReason } from "./life-economy";
 import { estEff, isTrack, roundTo } from "./life-grade";
@@ -112,6 +113,7 @@ import {
   momentumLive,
   nextRespecDay,
   nudgeOn,
+  ownNameOf,
   ownedCosmeticIndexes,
   ownedPerksOf,
   perkOf,
@@ -152,10 +154,10 @@ import { dutyLaunchDay } from "./duty-economy";
 import { heldDaysOf, type RestRow } from "./duty-rule";
 import { isMissingRestDayTable } from "./rest-rules";
 import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf } from "./goal-day";
-import { AWAY_BACK_DAYS, lastWeekGold, smallStart, weekOf, type DaysInput } from "./days";
+import { AWAY_BACK_DAYS, lastWeekGold, smallStart, weekAt, weekOf, type DaysInput } from "./days";
 import { levelOf } from "./level";
 import { loadLevel, readLevelXp } from "./level-server";
-import type { ChestGift, DaysView, GoalPay, PerkOffer, PointsView } from "./reward-types";
+import type { ChestGift, DaysView, GoalPay, PerkOffer, PointsView, WeekDays } from "./reward-types";
 import { readQuestSizes } from "./week-calibration-server";
 import type { CelebrationEvent, ProgressSnapshot } from "./celebration-types";
 
@@ -300,6 +302,8 @@ export type MomentumView =
       run: RunView;
       /** The day number, this week's dots and its medal. */
       days: DaysView;
+      /** Last week's dots and medal, by the same rules. */
+      lastWeekDays: WeekDays;
       /** One pool, a point a level. */
       points: PointsView;
       /** At most one perk a branch, all of them affordable and open; empty when there is nothing to choose. */
@@ -346,19 +350,20 @@ export interface NudgeFacts {
   inWindow: boolean;
   /** UserPrefs.nudge is not 'off' (read fail soft: a missing column reads as on). */
   nudgeOn: boolean;
-  /** The run (the fold through today) and the freezes banked. */
-  run: number;
-  bank: number;
-  /** Today already has a momentum action. */
+  /** Something is done today: a deed, or a run or a lift that counts for its day. */
   actionDone: boolean;
+  /** A check-up today: the day is answered. Only whether there is one is read (checked-day.ts). */
+  checked: boolean;
   /** A 'nudge:<day>' claim already exists. */
   claimed: boolean;
-  /** live, nudge on, run ≥ 2, no action today and not yet claimed (the window is checked separately). */
-  atRisk: boolean;
-  /** The first undone quest, Body first (the quickest), then Task, then Plan; null when not at risk. */
+  /** MOMENTUM_NUDGE.STOP_AFTER reminders went out since the last deed or check-up: no more until there is one. */
+  unanswered: boolean;
+  /** There is something to do: a deed was ever done, or the day has its three. False on an account not begun. */
+  begun: boolean;
+  /** All of the above in favour, and the nudge on (the window is checked separately). */
+  due: boolean;
+  /** The first thing of the user's own still open: the main goal's practice, then a task, a body's, a plan's. Null with none, or when not due. */
   quest: Quest | null;
-  /** Whole hours to the life day's end (04:00), for "8 h left". */
-  hoursLeft: number;
 }
 
 export interface ChestOpenResult {
@@ -640,6 +645,10 @@ export interface MomentumStore {
    * day is read (a store with no RestDay table, or the checks' in-memory ledger).
    */
   restDays?(userId: string, from: DayKey, to: DayKey): Promise<RestRow[]>;
+  /** The days with a run, a ride, a swim or a lift that counts for its day (movesDay). Absent: none. */
+  movedDays?(userId: string, from: DayKey, to: DayKey): Promise<ReadonlySet<DayKey>>;
+  /** Whether any day in [from, to] has a check-up: never what it said. Absent: none. */
+  checkedIn?(userId: string, from: DayKey, to: DayKey): Promise<boolean>;
   /** Fail soft: null when the row or the columns are missing. */
   prefs(userId: string): Promise<MomentumPrefs | null>;
   savePrefs(userId: string, patch: Partial<MomentumPrefs>): Promise<void>;
@@ -1005,6 +1014,8 @@ export interface MomentumLedger {
   rest?: ReadonlySet<DayKey>;
   /** The days set aside as ill or away: they are in `rest` too, so the run holds and no rest day is spent on them. */
   away?: ReadonlySet<DayKey>;
+  /** The days a run or a lift counts for (movesDay). They are days done (daysInputOf) and nothing else: no XP, no pay, no rest day. */
+  moved?: ReadonlySet<DayKey>;
 }
 
 const byDayThenTime = (a: LedgerRow, b: LedgerRow): number => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.occurredAt.getTime() - b.occurredAt.getTime() || a.id.localeCompare(b.id));
@@ -1035,11 +1046,18 @@ export function sinceRareIn(L: MomentumLedger): number {
   return sinceRareOf(chestReceiptsOf(L).map((x) => ({ tier: x.r.tier, summit: !!x.r.summit, gift: x.r.gift })));
 }
 
+/** The days with something done: a deed in the ledger, or a session that counts for its day. */
+export function doneDaysOf(L: Pick<MomentumLedger, "launch" | "units" | "moved">, today: DayKey): Set<DayKey> {
+  const active = new Set<DayKey>();
+  for (const [d, n] of L.units) if (n > 0 && d >= L.launch && d <= today) active.add(d);
+  for (const d of L.moved ?? []) if (d >= L.launch && d <= today) active.add(d);
+  return active;
+}
+
 /** What days.ts reads, from the ledger and its own fold through `today`. */
 export function daysInputOf(L: MomentumLedger, today: DayKey, fold: MomentumFold): DaysInput {
   const away = L.away ?? new Set<DayKey>();
-  const active = new Set<DayKey>();
-  for (const [d, n] of L.units) if (n > 0 && d >= L.launch && d <= today) active.add(d);
+  const active = doneDaysOf(L, today);
   return { today, active, held: new Set([...fold.heldDays, ...fold.coveredDays]), away, declared: new Set(fold.restDays.filter((d) => !away.has(d))) };
 }
 
@@ -1400,7 +1418,7 @@ export function spentDaysOf(rows: readonly Pick<LedgerRow, "source" | "day">[], 
 
 /** The fold's rows from the launch day through `through`, in one wave. */
 async function readLedger(ctx: Ctx, userId: string, launch: DayKey, through: DayKey): Promise<MomentumLedger> {
-  const [units, rows, weeks, mints, rest] = await Promise.all([
+  const [units, rows, weeks, mints, rest, moved] = await Promise.all([
     ctx.store.units(userId, launch, through),
     // FREEZE_USE (blueprint P21): each is its day's one Rest Token, so the run and the bank read settlement's spends.
     // REPAIR: the days set aside as away.
@@ -1408,6 +1426,7 @@ async function readLedger(ctx: Ctx, userId: string, launch: DayKey, through: Day
     ctx.store.events(userId, { sources: ["WEEK"], from: launch, to: through, keyPrefixes: ["week:BODY:"] }),
     ctx.store.events(userId, { sources: ["MP_MINT"], from: addDays(launch, -40), keyPrefixes: MOMENTUM_MINT_PREFIXES }),
     readDeclaredRest(ctx.store, userId, launch, through),
+    ctx.store.movedDays?.(userId, launch, through) ?? new Set<DayKey>(),
   ]);
   const away = awayDaysOf(rows);
   return {
@@ -1421,6 +1440,7 @@ async function readLedger(ctx: Ctx, userId: string, launch: DayKey, through: Day
     spent: spentDaysOf(rows, launch),
     rest: away.size > 0 ? new Set([...rest, ...away]) : rest,
     away,
+    moved,
   };
 }
 
@@ -2117,6 +2137,7 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
   const rareBonus = planDone ? mods.windsRareBonus : 0;
   const sinceRare = sinceRareIn(L);
   const fold = runOf(L, today);
+  const daysIn = daysInputOf(L, today, fold);
   const opened = chestRow && isChestReceipt(chestRow.receipt) ? chestRow.receipt : null;
   // The newest first: L.chests is oldest first.
   const yRow = [...L.chests].reverse().find((r) => r.day <= yesterday && r.day >= addDays(today, -AWAY_BACK_DAYS) && r.dedupeKey === chestRowKey(r.day) && isChestReceipt(r.receipt) && r.receipt.auto && dayKeyOf(r.occurredAt) === today);
@@ -2149,7 +2170,8 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
     fullTasks: facts.fullTasks,
     chest,
     run: runViewOf(fold, L, today, mods.freezeMax),
-    days: weekOf(daysInputOf(L, today, fold)),
+    days: weekOf(daysIn),
+    lastWeekDays: weekAt(daysIn, addDays(weekStartKeyOf(today), -7)),
     points: pointsOf(owned, level),
     perkOffer,
     chain: chainViewOf(facts, mods, ctx.now),
@@ -2196,47 +2218,62 @@ export function localHourOf(now: Date, tz: string = LIFE_TZ): number {
   return Number.isFinite(h) ? h % 24 : 0;
 }
 
-/** The order the push names an undone quest in: Body first (the quickest), then Task, then Plan. */
-const NUDGE_ORDER: readonly QuestSlot[] = ["BODY", "TASK", "PLAN"];
+/** What is the user's own comes first in the reminder, the main goal's practice before all of it. */
+function nudgeQuestOf(inForce: readonly Quest[], facts: DayFacts): Quest | null {
+  const open = inForce.filter((q) => ownNameOf(q) !== null && !questDone(q, facts));
+  const rank = (q: Quest) => (q.why === GOAL_WHY ? 0 : ["TASK", "BODY", "PLAN"].indexOf(q.slot) + 1);
+  return [...open].sort((a, b) => rank(a) - rank(b))[0] ?? null;
+}
 
 /**
- * The evening push's facts for one user (§F), for lane D's runMomentumNudges: the run, whether
- * today already has a momentum action, the NUDGE claim, UserPrefs.nudge (fail soft) and, only
- * when at risk, the first undone quest. With no set yet it writes one through ensureQuestSet
- * where writes on read are on (opts.write overrides), else previews the three.
+ * The evening reminder's facts for one user, for the push (reminders-server.ts) and the bell (notifications.ts). It is
+ * due on a day with nothing done and no check-up, once there is something to do, and never a STOP_AFTER+1st time in a
+ * row without an answer. The claims are the 'nudge:<day>' rows. Only when it is due are the three read: with no set yet
+ * one is written through ensureQuestSet where writes on read are on (opts.write overrides), else they are previewed.
  */
 export async function loadNudgeFacts(userId: string, now: Date = new Date(), deps: MomentumDeps & { write?: boolean } = {}): Promise<NudgeFacts> {
   const ctx = ctxOf({ ...deps, now });
   const day = todayKey(now);
   const localHour = localHourOf(now);
-  const hoursLeft = Math.max(0, Math.round((dayEndOf(day).getTime() - now.getTime()) / 3_600_000));
-  const base: NudgeFacts = { live: false, day, localHour, inWindow: inNudgeWindow(localHour), nudgeOn: true, run: 0, bank: 0, actionDone: false, claimed: false, atRisk: false, quest: null, hoursLeft };
+  const base: NudgeFacts = { live: false, day, localHour, inWindow: inNudgeWindow(localHour), nudgeOn: true, actionDone: false, checked: false, claimed: false, unanswered: false, begun: false, due: false, quest: null };
   if (!momentumLive(day, ctx.launch)) return base;
-  const [prefs, L, claims] = await Promise.all([
+  const launch = ctx.launch as DayKey;
+  const [prefs, L, claims, checked, rows] = await Promise.all([
     ctx.store.prefs(userId).catch(() => null),
-    readLedger(ctx, userId, ctx.launch as DayKey, day),
-    ctx.store.events(userId, { sources: ["NUDGE"], from: day, to: day }),
+    readLedger(ctx, userId, launch, day),
+    ctx.store.events(userId, { sources: ["NUDGE"], from: launch, to: day }),
+    ctx.store.checkedIn?.(userId, day, day) ?? false,
+    readQuestRows(ctx, userId, day),
   ]);
-  const fold = runOf(L, day);
-  const actionDone = (L.units.get(day) ?? 0) > 0;
+  const done = [...doneDaysOf(L, day)].sort();
+  // The reminders since the last day something was done, newest first; a check-up since the oldest of the last few answers them too.
+  const since = claims.map((c) => c.day).filter((d) => d < day && d > (done.at(-1) ?? "")).sort().reverse();
+  const oldest = since[MOMENTUM_NUDGE.STOP_AFTER - 1];
   const facts: NudgeFacts = {
     ...base,
     live: true,
     nudgeOn: nudgeOn(prefs?.nudge ?? null),
-    run: fold.current,
-    bank: fold.bank,
-    actionDone,
-    claimed: claims.length > 0,
+    actionDone: done.at(-1) === day,
+    checked,
+    claimed: claims.some((c) => c.day === day),
+    unanswered: oldest !== undefined && !((await ctx.store.checkedIn?.(userId, oldest, day)) ?? false),
+    begun: done.length > 0 || rows.inForce.length > 0,
   };
-  facts.atRisk = facts.nudgeOn && fold.current >= MOMENTUM_NUDGE.MIN_RUN && !actionDone && !facts.claimed;
-  if (!facts.atRisk) return facts;
-  let inForce = (await readQuestRows(ctx, userId, day)).inForce;
+  if (!facts.nudgeOn || facts.actionDone || facts.checked || facts.claimed || facts.unanswered) return facts;
+  let inForce = rows.inForce;
   if (inForce.length === 0) {
     const set = (deps.write ?? ctx.writesOn) ? await ensureQuestSet(userId, day, { ...deps, now }) : null;
-    inForce = set ? (await readQuestRows(ctx, userId, day)).inForce : pickQuests((await readSources(ctx, userId, day, L.units)).sources, tieOf(ctx, userId, day));
+    if (set) inForce = (await readQuestRows(ctx, userId, day)).inForce;
+    else {
+      const { sources, hold } = await readSources(ctx, userId, day, L.units);
+      inForce = hold ? [] : pickQuests(sources, tieOf(ctx, userId, day));
+    }
+    facts.begun ||= inForce.length > 0;
   }
+  facts.due = facts.begun;
+  if (!facts.due) return facts;
   const dayFacts = (await ctx.store.dayFacts(userId, [day])).get(day) ?? emptyDayFacts(day);
-  facts.quest = NUDGE_ORDER.map((s) => inForce.find((q) => q.slot === s)).find((q): q is Quest => !!q && !questDone(q, dayFacts)) ?? null;
+  facts.quest = nudgeQuestOf(inForce, dayFacts);
   return facts;
 }
 
@@ -2325,6 +2362,18 @@ function guardSql(userId: string, g: MomentumGuard): Prisma.Sql {
   return Prisma.sql`SELECT 1 / (CASE WHEN (SELECT COUNT(*) ${scope}) = ${g.paying}::int THEN 1 ELSE 0 END)`;
 }
 
+/** Under this a session is no day done, as the BODY quest asks at least this many minutes. */
+export const MOVED_DAY_MIN = DAY_MINUTES;
+const SESSION_FACTS = { day: true, kind: true, durationMin: true, distanceKm: true, angleDeg: true, variant: true, poolM: true, avgWatts: true, startedAt: true, endedAt: true } as const;
+type SessionFacts = { kind: string; durationMin: number; startedAt: Date | null; endedAt: Date | null } & Omit<Parameters<typeof sessionRefusalOf>[0], "kind" | "durationMin">;
+
+/** A finished session that is no walk and holds up: it moved the body. A walk counts by its WORKOUT row, and a lift still open is the logger's. */
+export const sessionMoves = (r: SessionFacts): boolean =>
+  isExerciseKind(r.kind) && r.kind !== "WALK" && !(r.kind === "LIFT" && r.startedAt !== null && r.endedAt === null) && sessionRefusalOf({ ...r, kind: r.kind }) === null;
+
+/** ... for long enough to make its day a day done. */
+export const movesDay = (r: SessionFacts): boolean => r.durationMin >= MOVED_DAY_MIN && sessionMoves(r);
+
 /**
  * The days' facts (DayFacts) from the ledger, the board's instances and the checkpoint logs: reads only (the default
  * store's dayFacts). Exported for credits-server.ts (blueprint P16), whose fold counts Today's three done through
@@ -2351,7 +2400,7 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
     prisma.exerciseSession
       .findMany({
         where: { userId, day: { in: cols }, kind: { in: EXERCISE_KINDS.filter((k) => k !== "WALK") } },
-        select: { day: true, kind: true, durationMin: true, distanceKm: true, angleDeg: true, variant: true, poolM: true, avgWatts: true, startedAt: true, endedAt: true },
+        select: SESSION_FACTS,
       })
       .catch((err: unknown) => {
         console.error("[momentum] exercise records unreadable; only walks and tasks move the body", err);
@@ -2385,12 +2434,7 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
   for (const day of days) {
     const evs = events.filter((e) => keyOfDateColumn(e.day) === day && !isUndoKey(e.dedupeKey) && !undone.has(e.id));
     const insts = instances.filter((i) => keyOfDateColumn(i.day) === day);
-    // A lift still open is the logger's until it is finished.
-    const moveMinutes: number[] = records.flatMap((r) =>
-      isExerciseKind(r.kind) && r.kind !== "WALK" && keyOfDateColumn(r.day) === day && !(r.kind === "LIFT" && r.startedAt !== null && r.endedAt === null) && sessionRefusalOf({ ...r, kind: r.kind }) === null
-        ? [Math.min(MOMENTUM.EX_SESSION_MINUTES_CAP, r.durationMin)]
-        : []
-    );
+    const moveMinutes: number[] = records.flatMap((r) => (keyOfDateColumn(r.day) === day && sessionMoves(r) ? [Math.min(MOMENTUM.EX_SESSION_MINUTES_CAP, r.durationMin)] : []));
     let fullTasks = 0;
     const links: { at: Date; estEff: number }[] = [];
     for (const e of evs) {
@@ -2582,6 +2626,7 @@ export const prismaMomentumStore: MomentumStore = {
   },
 
   dayFacts: readDayFacts,
+  checkedIn: checkedOn,
 
   async restDays(userId, from, to) {
     const rows = await prisma.restDay
@@ -2592,6 +2637,16 @@ export const prismaMomentumStore: MomentumStore = {
         return [] as { day: Date; kind: string; declaredAt: Date; cancelledAt: Date | null }[];
       });
     return rows.map((r) => ({ day: keyOfDateColumn(r.day), kind: r.kind, declaredAt: r.declaredAt, cancelledAt: r.cancelledAt }));
+  },
+
+  async movedDays(userId, from, to) {
+    const rows = await prisma.exerciseSession
+      .findMany({ where: { userId, day: { gte: dateColumn(from), lte: dateColumn(to) }, kind: { in: EXERCISE_KINDS.filter((k) => k !== "WALK") }, durationMin: { gte: MOVED_DAY_MIN } }, select: SESSION_FACTS })
+      .catch((err: unknown) => {
+        console.error("[momentum] exercise records unreadable; only what the ledger holds makes a day", err);
+        return [];
+      });
+    return new Set(rows.filter(movesDay).map((r) => keyOfDateColumn(r.day)));
   },
 
   async questSources(userId, day, now) {

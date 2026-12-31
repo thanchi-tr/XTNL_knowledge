@@ -20,6 +20,7 @@ import { undoCapture, undoCompletion } from "@/app/actions/tasks";
 import { MAX_CAPTURE_CHARS, MAX_NOTE_LINE_CHARS, NOTE_PREFIX, isCaptureHotkey, isNoteLine, parseCapture, shiftReverted, splitIdeaLine, type CaptureSpan } from "@/lib/capture-parse";
 import { NOTE_MAX_CHARS } from "@/lib/note-card";
 import { PEOPLE_TITLE, needsPeople } from "@/lib/mind-support";
+import { markHardDay } from "@/lib/hard-day";
 import { todayKey, type DayKey } from "@/lib/life-day";
 import type { CaptureToken, ParsedCapture } from "@/lib/life-types";
 import { normTitleOf } from "@/lib/life-lexicon";
@@ -561,6 +562,10 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
   }, [open, day, text, reverted, onWork, noteOn]);
   const ideaMode = parsed?.mode === "IDEA";
   const heavy = useMemo(() => open && (paste ? paste.lines.some((l) => needsPeople(l)) : needsPeople(text)), [open, paste, text]);
+  const heavyRef = useRef(false);
+  useEffect(() => {
+    heavyRef.current = heavy;
+  }, [heavy]);
   /**
    * An 'aim: …' line (aim-capture aimCaptureOf), read before the parse: it
    * opens the aim form instead of saving. Never while an edit of a saved line
@@ -1090,6 +1095,8 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
   const closeSheet = useCallback(
     (reason: CloseReason) => {
       if (!openRef.current) return;
+      // Closed before the two seconds People waits (use-hard-day.ts): the day is a quiet one all the same.
+      if (heavyRef.current) markHardDay();
       openRef.current = false;
       setOpen(false);
       setMenu(null);
@@ -1542,7 +1549,10 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     const now = Date.now();
     if (!submitAllowed(lastSubmitAt.current, now)) return;
     if (paste) {
-      if (paste.lines.some((l) => needsPeople(l)) && !opts.task) return;
+      if (paste.lines.some((l) => needsPeople(l))) {
+        if (!opts.task) return;
+        markHardDay();
+      }
       lastSubmitAt.current = now;
       addPasted();
       return;
@@ -1552,6 +1562,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     if (needsPeople(line.text)) {
       // Only a kind that was tapped saves it.
       if (!opts.note && !opts.task) return;
+      markHardDay();
       lastSubmitAt.current = now;
       if (opts.note) {
         saveNote({ text: line.text, reverted: [] }, stay);
@@ -1631,6 +1642,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     const pasted = paste.raw.replace(/\r\n?/g, "\n").normalize("NFC").trim();
     const before = lineRef.current.text.trim();
     const whole = before ? `${before}\n${pasted}` : pasted;
+    if (needsPeople(whole)) markHardDay();
     if (whole.length > NOTE_MAX_CHARS) {
       setPaste(null);
       setLine(whole.slice(0, NOTE_MAX_CHARS), []);

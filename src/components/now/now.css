@@ -39,6 +39,10 @@
   .nw-note { font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
   .nw-note[data-tone="late"], .nw-row-s[data-tone="late"], .nw-note[data-tone="must"], .nw-row-s[data-tone="must"], .nw-will[data-tone="must"] { color: var(--must); }
   .nw-note[data-tone="habit"], .nw-row-s[data-tone="habit"], .nw-will[data-tone="habit"] { color: var(--habit); }
+  /* What comes along with a new goal, and its own small button. */
+  .nw-with { display: flex; align-items: center; gap: 12px; }
+  .nw-with span { min-width: 0; }
+  .nw-with .nw-text { flex: none; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
   .nw-item h1:not(.sr-only) { font: 300 32px/41px var(--font-ui); letter-spacing: -.018em; text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
   .nw-item h1[data-len="m"] { font-size: 26px; line-height: 34px; }
   .nw-item h1[data-len="l"] { font-size: 20px; line-height: 29px; font-weight: 400; letter-spacing: -.006em; }
@@ -70,15 +74,20 @@
   .nw-act > span { font: 400 13px/18px var(--font-ui); }
   .nw :is(button, a, input, summary, [role="slider"]):focus-visible, .nw-list :is(button, a, summary):focus-visible, .nw-box :is(button, a):focus-visible, .nw-days button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .nw-offer { display: flex; flex-direction: column; justify-content: center; text-decoration: none; min-height: 64px; padding: 8px 24px; border: 0; border-radius: 32px; background: var(--tonal); color: var(--ink-0); cursor: pointer; text-align: center; min-width: 0; }
+  .nw-offer-2 { display: flex; align-items: center; gap: 4px; }
+  .nw-offer-2 .nw-offer { flex: 1; padding-inline: 12px; }
+  .nw-offer-2 .nw-text { flex: none; }
   .nw-offer:hover { background: var(--tonal-hi); }
   .nw-offer span { display: block; font: 400 14px/18px var(--font-ui); color: var(--ink-2); }
   .nw-offer b { display: block; font: 600 16px/24px var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Beside "Not now" a phone is narrow: a second line, never a cut one. */
+  .nw-offer-2 .nw-offer b { white-space: normal; text-wrap: balance; }
 
   /* ── the bottom ── */
   .nw-said { flex: 0 1 auto; min-width: 0; height: 22px; margin-top: 10px !important; font: 400 14px/22px var(--font-ui); color: var(--ink-1); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .nw-line { flex: none; display: flex; justify-content: center; min-width: 0; }
   /* The way on from what the line says: a full touch target that takes no more height than the line. */
-  .nw-line .nw-text { position: relative; z-index: 1; flex: none; margin: -1px 0 -11px; padding: 0 10px; font-size: 14px; color: var(--ink-0); text-decoration: underline; text-underline-offset: 3px; }
+  .nw-line .nw-text { position: relative; z-index: 1; flex: none; margin: -1px 0 -11px; padding: 0 0 0 8px; font-size: 14px; color: var(--ink-0); text-decoration: underline; text-underline-offset: 3px; }
   .nw-foot { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-top: 6px; }
   .nw-foot .nw-text { min-height: 56px; padding: 0; justify-content: flex-start; font-size: 16px; }
   .nw-foot .nw-see { justify-content: flex-end; }
@@ -171,10 +180,26 @@
   .nw-quote { margin: 0; display: grid; gap: 6px; }
   .nw-quote blockquote { margin: 0; font: 400 17px/26px var(--font-ui); color: var(--ink-1); white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; }
   .nw-quote figcaption { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
-  /* The start of an account: the first of its rows has to be in sight under the quote. */
-  .nw-item.nw-start { gap: 16px; }
-  .nw-starts .nw-note { margin-top: 10px; }
-  .nw-start .nw-quote blockquote { font-size: 16px; line-height: 24px; }
+  .nw-since { font: 400 15px/22px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
+  .nw-earned + .nw-since { margin-top: 2px; }
+  /* The start of an account: the field and its button have to be in sight under the quote, so that is cut to four lines. */
+  .nw-item.nw-start { margin-top: 0; gap: 16px; }
+  .nw-start .nw-quote blockquote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 16px; line-height: 24px; }
+  @media (max-height: 639px) { .nw-start .nw-quote blockquote { -webkit-line-clamp: 3; } }
+  .nw-ask { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .nw-item .nw-ask h1:not(.sr-only) { line-height: 38px; }
+  .nw-goal { width: 100%; min-width: 0; height: 56px; padding: 0 20px; border: 0; border-radius: 20px; background: var(--tonal); color: var(--ink-0); font: 400 18px/26px var(--font-ui); }
+  .nw-goal::placeholder { color: var(--ink-2); opacity: 1; }
+  .nw-goal:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .nw-goal[aria-invalid] { box-shadow: inset 0 0 0 1.5px var(--must); }
+  .nw-ask .gl-turn { min-height: 44px; font-size: 15px; }
+  .nw-act[aria-disabled="true"] { background: var(--tonal); color: var(--ink-2); cursor: default; }
+  .nw-small { margin-top: 4px; }
+  .nw-small h2 { font: 400 15px/22px var(--font-ui); letter-spacing: 0; color: var(--ink-1); }
+  .nw-habits { padding-left: 16px; }
+  .nw-turn > svg.i { transition: transform .2s; }
+  .nw-turn[aria-expanded="true"] > svg.i { transform: rotate(90deg); }
+  @media (prefers-reduced-motion: reduce) { .nw-turn > svg.i { transition: none; } }
 
   /* ── a list row: Everything, what waits, the days ── */
   .nw-row { width: 100%; min-height: 56px; padding: 6px 0; border: 0; background: none; color: var(--ink-0); display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; text-decoration: none; cursor: pointer; font: 400 16px/24px var(--font-ui); }

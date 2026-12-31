@@ -56,7 +56,7 @@ export function SessionSummary({ quest, dueCount, totalDue, retryCount, recall, 
   const retryOnly = ready === 0 && retryCount > 0;
   const withDue = fields.filter((f) => f.due > 0);
   const facts = [
-    retryOnly ? "Missed earlier today" : `${minutesFor(ready)} min`,
+    retryOnly ? "To try again today" : `${minutesFor(ready)} min`,
     later > 0 ? `${later} more can wait` : null,
     !retryOnly && retryCount > 0 ? `${retryCount} to retry` : null,
     quest.done > 0 ? `${quest.done} done today` : null,

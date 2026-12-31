@@ -10,6 +10,8 @@
 import { useSyncExternalStore } from "react";
 import type { DayKey } from "@/lib/life-day";
 import type { RecallScore } from "@/lib/recall-score";
+import type { DaysView } from "@/lib/reward-types";
+import type { LevelBefore } from "./review-model";
 
 const NONE: ReadonlySet<string> = new Set();
 /** The day an answered idea comes back; null while that isn't known. */
@@ -20,6 +22,9 @@ export interface Figures {
   page: number;
   quest: { done: number; target: number };
   recall: RecallScore | null;
+  /** The one level, and the days with something done; null where the read failed. */
+  level: LevelBefore | null;
+  days: DaysView | null;
 }
 interface Today {
   day: DayKey;

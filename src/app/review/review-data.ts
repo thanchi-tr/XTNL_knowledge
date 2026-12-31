@@ -32,6 +32,8 @@ export interface ReviewDay {
   dayOpenQty: number | null;
   /** Net streak units today (+1 per counting row, −1 per UNDO): > 0 means the day is already kept. */
   streakUnits: number;
+  /** Today's XP from everything but cards (the TRACK rows): what the level's day is made of beside them. Absent on a copy cached before it was read. */
+  trackXp?: number;
 }
 
 /** The quest's progress once `ideaId` is answered too. */
@@ -41,16 +43,19 @@ export function questDoneWith(day: Pick<ReviewDay, "reviews" | "cardIds">, ideaI
 
 export async function readReviewDay(userId: string, day: DayKey): Promise<ReviewDay> {
   const rows = await prisma.activityEvent.groupBy({
-    by: ["source", "countsForStreak", "sourceId"],
+    by: ["source", "sink", "countsForStreak", "sourceId"],
     where: { userId, day: dateColumn(day) },
     _count: { _all: true },
     _max: { qty: true },
+    _sum: { xp: true },
   });
   const cards: { sourceId: string | null; answers: number }[] = [];
   let dayOpenQty: number | null = null;
   let streakUnits = 0;
+  let trackXp = 0;
   for (const r of rows) {
     const n = r._count._all;
+    if (r.sink === "TRACK") trackXp += Number(r._sum.xp ?? 0);
     if (r.source === "REVIEW") cards.push({ sourceId: r.sourceId, answers: n });
     if (r.source === "DAY_OPEN") dayOpenQty = r._max.qty ?? dayOpenQty;
     // The same CASE as streak.ts: a counting row adds one, an UNDO takes one back.
@@ -63,6 +68,7 @@ export async function readReviewDay(userId: string, day: DayKey): Promise<Review
     cardIds: new Set(cards.flatMap((c) => (c.sourceId ? [c.sourceId] : []))),
     dayOpenQty,
     streakUnits,
+    trackXp,
   };
 }
 

@@ -8,13 +8,16 @@
  * navigation) and the chrome paints at once, filling in its counts when this
  * resolves. Fails to null: a badge must never take a page down.
  */
+import { creditsOn } from "@/lib/credits";
+import { todayKey } from "@/lib/life-day";
 import { loadShellData } from "@/lib/shell-data";
 import { getCurrentUserId } from "@/lib/user";
 import { ShellDataBridge } from "./ShellDataBridge";
 
 async function load() {
   try {
-    return await loadShellData(getCurrentUserId());
+    const data = await loadShellData(getCurrentUserId());
+    return data && { ...data, mall: creditsOn(todayKey()) };
   } catch {
     return null;
   }

@@ -2,6 +2,7 @@ import "../rules/rules.css";
 import "@/components/home/week-decisions.css";
 import "@/components/home/week-audit.css";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { getCurrentUserId } from "@/lib/user";
@@ -63,14 +64,25 @@ import { mainQuestOf, readsPastSprints, sprintStepOf, type SprintStep } from "@/
 import type { WeekAudit } from "@/lib/week-audit";
 import { CurrencyGlyph, Sigil } from "@/components/ui/Icon";
 import { SectionHeader } from "@/components/ui/Tabs";
+import { WeekLooked } from "@/components/home/WeekLooked";
+import { WeekStep, YourWeek } from "@/components/home/YourWeek";
+import { HARD_DAY, PUT_COOKIE, parsePut } from "@/components/now/now-model";
+import { askedWeekOf } from "@/lib/week-view";
+import { loadWeekView } from "@/lib/week-view-server";
 
-export const metadata: Metadata = { title: "Weekly review" };
+export const metadata: Metadata = { title: "Your week" };
 
 // Weeks are judged lazily on reads like this one; the page must never be baked at build time.
 export const dynamic = "force-dynamic";
 
 /**
- * /today/week — the last judged week, and the weekly review.
+ * /today/week — "Your week".
+ *
+ * Before Duty is live (DUTY_LAUNCH_DAY): one week on a page (lib/week-view.ts, components/home/YourWeek.tsx), this one
+ * or the last by ?w= (this, last or its Monday: what Now and the bell link to), else the one with something to say; and
+ * the guided run at ?view=run, whose first step says the same. The week under review, seen on either, is looked back at
+ * (WeekLooked). Nothing below is read or drawn then: no judged week, no audit, no decisions, no list of steps. They wait here,
+ * after that branch, for the day Duty goes live (a link that names its week opens Your week then too):
  *
  * Once life counts, the 'Last week' card shows the latest week the judge
  * wrote (every figure from its WEEK rows and mints: the stored reason, the
@@ -586,17 +598,33 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
   after(async () => {
     await maybeMaintainLife(userId);
   });
-  const life = await loadLifeTracks(userId).catch(() => notLaunchedView(todayKey(now)));
-  const ledger = life.launched ? await loadLifeLedger(userId).catch(() => null) : null;
-  const week = ledger && life.lastJudgedWeek ? lastWeekOf(ledger, life.lastJudgedWeek) : null;
-  const today = life.today;
+  const today = todayKey(now);
   const launchDay = dutyLaunchDay();
   const dutyLive = isDutyLaunched(today, launchDay);
+  const asked = await searchParams;
+  const running = asked.view === "run" && reviewedWeek(today) !== null;
+  const named = askedWeekOf(asked.w, today);
+  // Something typed today that asked for people to talk to marked the day on this device (hard-day.ts): nothing is offered.
+  const hardToday = parsePut((await cookies()).get(PUT_COOKIE)?.value, today).skip.includes(HARD_DAY);
+  if ((!dutyLive || named !== null) && !running) {
+    const view = await loadWeekView(userId, named, now, hardToday);
+    return (
+      <div className="page wk-page cq-main">
+        <YourWeek view={view} />
+        {view.waits && <WeekLooked monday={view.monday} />}
+        <DayTurn day={today} />
+      </div>
+    );
+  }
+  // The judge's own rows are Duty's side of the page: before it they are neither read nor drawn.
+  const life = dutyLive ? await loadLifeTracks(userId).catch(() => notLaunchedView(today)) : notLaunchedView(today);
+  const ledger = life.launched ? await loadLifeLedger(userId).catch(() => null) : null;
+  const week = ledger && life.lastJudgedWeek ? lastWeekOf(ledger, life.lastJudgedWeek) : null;
   // The review runs with or without Duty (decision D13); Duty's own parts only once it is live.
   const review = reviewedWeek(today);
   const plan = reviewPlanOf(dutyLive);
   // The week audit (blueprint P11): null until AUDIT_LAUNCH_DAY; a failed read leaves the card out, never the page.
-  const auditRead = loadWeekAudit(userId, now).catch((err: unknown): WeekAudit | null => {
+  const auditRead = (dutyLive ? loadWeekAudit(userId, now) : Promise.resolve(null)).catch((err: unknown): WeekAudit | null => {
     console.error("Weekly review: the week audit failed to load.", err);
     return null;
   });
@@ -610,9 +638,9 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
     return sprintStepOf(quest, review?.monday ?? weekStartKeyOf(today), today, past);
   })();
 
-  if (review && (await searchParams).view === "run") {
+  if (review && running) {
     // Before Duty nothing is settled: the run reads only its done marker (the rest of readReview is Duty's facts).
-    const [read, markedBefore, data, audit, sprint, calibrated] = await Promise.all([
+    const [read, markedBefore, data, audit, sprint, calibrated, own] = await Promise.all([
       plan.settledFacts ? readReview(userId, review) : null,
       plan.settledFacts ? false : readMarked(userId, review),
       loadTodayBoard(userId, today, now),
@@ -622,6 +650,7 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
         console.error("Weekly review: next week's calibration failed to load.", err);
         return null;
       }),
+      dutyLive ? null : loadWeekView(userId, review.monday === weekStartKeyOf(today) ? "this" : "last", now, hardToday),
     ]);
     // P32: only the calibration for the week after the reviewed one (on Saturday and Sunday it is not set yet).
     const nextWeek = calibrated && calibrated.monday === addDays(review.monday, 7) ? calibrated : null;
@@ -661,10 +690,10 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
           data={data}
           launched={isLaunched(today)}
           dutyLive={dutyLive}
-          stepOne={<StepOne week={review} facts={facts} duties={duties} lastWeek={week} noneJudged={ledger != null && week == null} audit={audit} today={today} live={dutyLive} />}
+          stepOne={own ? <WeekStep view={own} looked={own.waits && <WeekLooked monday={own.monday} />} /> : <StepOne week={review} facts={facts} duties={duties} lastWeek={week} noneJudged={ledger != null && week == null} audit={audit} today={today} live={dutyLive} />}
           rest={rest}
           restNote={restNote}
-          end={card ? { kind: "card", card } : { kind: "pending", text: isLaunched(today) ? reviewPendingText(review) : REVIEW_BEFORE_LIFE_TEXT }}
+          end={own ? { kind: "own" } : card ? { kind: "card", card } : { kind: "pending", text: isLaunched(today) ? reviewPendingText(review) : REVIEW_BEFORE_LIFE_TEXT }}
           marked={read ? read.marked : markedBefore}
           sprint={sprint}
           nextWeek={nextWeek}

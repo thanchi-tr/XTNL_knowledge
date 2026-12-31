@@ -36,7 +36,7 @@ import { readRevealed, writeRevealed } from "@/components/reward/revealed";
 import type { CardBack } from "@/app/actions/review";
 import { isCaptureHotkey } from "@/lib/capture-parse";
 import { addDays, dayEndOf, type DayKey } from "@/lib/life-day";
-import { LOW_CARD_GP, LOW_CARD_HIDE, LOW_CARD_TITLE, STRESS_LEVELS, STRESS_QUESTION, cellWordsOf } from "@/lib/mind";
+import { LOW_CARD_GP, LOW_CARD_HIDE, LOW_CARD_TITLE, STRESS_LEVELS, STRESS_QUESTION, cellWordsOf, isHard } from "@/lib/mind";
 import { PEOPLE_TITLE } from "@/lib/mind-support";
 import { GOAL_LEVELS, GOAL_QUESTION, HEADING_QUESTION, LIFE_LEVELS, LIFE_QUESTION, type AnswerQuote, type CheckAnswer, type CheckUp } from "@/lib/quotes";
 import { MODAL_OPEN_SELECTOR, RECORD_YESTERDAY_HREF } from "@/lib/shortcuts";
@@ -46,6 +46,8 @@ import { snoozePresetsOf } from "@/lib/scheduled-tasks";
 import { moveBlockOf, partDone, type BoardData, type BoardRow } from "@/lib/today-board";
 import { formatWeight, fromKg, toKg, type WeightUnit } from "@/lib/weight";
 import { reach } from "@/lib/reach";
+import { weekHref } from "@/lib/week-view";
+import { holdQuiet, readPut, writePut } from "@/lib/hard-day";
 import { CAPTURE_EVENT, CAPTURE_MODE_START, type CaptureRequest } from "@/components/capture/events";
 import { refreshPending } from "@/components/celebrate/stage";
 import { MathText } from "@/components/math/MathText";
@@ -54,7 +56,7 @@ import { SafetyLine, newClientId } from "@/components/mind/CheckInSheet";
 import { useCheckReply } from "@/components/mind/use-check-reply";
 import { MindGrid, useOpenClock, type GridCell } from "@/components/mind/MindGrid";
 import type { ShellAsk } from "@/components/shell/shell-types";
-import { WEEK_REVIEW_HREF, WEEK_REVIEW_NOTICE, boardDayEnded, closeDayProminent, mergeSkew, upcomingOf } from "@/components/today/board-ui";
+import { WEEK_REVIEW_NOTICE, boardDayEnded, closeDayProminent, mergeSkew, upcomingOf } from "@/components/today/board-ui";
 import { parseFigure } from "@/components/train/weight-copy";
 import { Icon } from "@/components/ui/Icon";
 import { Meter } from "@/components/ui/Meter";
@@ -68,21 +70,29 @@ import { useLeadOnce } from "@/components/workspace/use-lead-once";
 import { LEAD_PARAM, leadCardOf } from "@/lib/fix-card";
 import { useRefresh, useStaleRefresh } from "@/components/workspace/use-refresh";
 import { FIX_LABEL, fixHref } from "@/lib/fix-card";
-import { MIN_PRACTICE, goalTaskOf, practiceMinutesOf, practiceNow } from "@/lib/goal-day";
+import { MIN_PRACTICE, goalTaskOf, isGoalTaskKey, practiceMinutesOf, practiceNow } from "@/lib/goal-day";
 import { goalHref, type MainGoal, type MainGoalView } from "@/lib/goal-view";
 import { goalTodayWords, mainPracticeOf, payLine, placeWords, practiceLine, practisedShare, practisedWords, type PassedWords } from "@/lib/goal-words";
+import type { OwnGoalInput } from "@/app/actions/goals";
+import { OWN_KEY, OWN_START } from "@/components/goals/OwnGoalForm";
+import { readTyped, writeTyped } from "@/components/goals/useTyped";
 import { NowAll, type AllRow, type AllSection } from "./NowAll";
 import { LEARN_TITLE, NowBox } from "./NowBox";
 import { FIND_START, NOTHING_HELD, NO_DRAFT, asksForPeople, closed as closedBox, gaveBack, heldHere, isBareStart, isOwn, landed, openedWith, unsent, type Draft, type Held } from "./now-draft";
 import { NowEnd, type EndQuote } from "./NowEnd";
 import { CardsDone, Welcome } from "./NowRewards";
-import type { Logged, Saved, SavedLink } from "./now-saves";
+import { saveGoal, type Logged, type Saved, type SavedLink } from "./now-saves";
 import { Offer, Waits } from "./pieces";
 import {
+  AWAY_DAYS,
+  HARD_CHECK,
   HARD_DAY,
-  PUT_COOKIE,
+  REVIEW_NAME,
+  REVIEW_SUB,
   afterTomorrow,
   askedAgain,
+  awayTill,
+  awayUntil,
   broughtBack,
   cardRoomOf,
   cardsDoneLine,
@@ -93,31 +103,40 @@ import {
   doneInFull,
   doneLineOf,
   endOfferOf,
+  frontOf,
+  isHardDay,
+  goalFront,
   goalOfferOf,
   itemsOf,
   laterId,
   leftLine,
   leftOf,
+  listBack,
   listName,
   noUndo,
   notYetDay,
   parsePut,
   progressOf,
+  putAway,
   putOff,
   putText,
   queueOf,
-  reviewName,
   sealLines,
   shareOf,
   skipped,
   startsOf,
   stopped,
   taskId,
+  threeLead,
+  threeLeft,
+  threeName,
+  threeWay,
   tomorrowLine,
   tomorrowSaid,
   tomorrowWay,
   undoOf,
   untilItsTime,
+  weekOverOf,
   weekdayName,
   welcomeDays,
   whenAsked,
@@ -126,6 +145,7 @@ import {
   type NowItem,
   type OpenQuestion,
   type Put,
+  type ThreeWay,
   type Undoable,
 } from "./now-model";
 import { useNowCards, type NowCardsView } from "./use-now-cards";
@@ -150,8 +170,12 @@ export interface NowData {
   emblemOffer: EmblemOffer[];
   /** What last week's kept areas paid, only on the day it is judged. */
   lastWeekMp: number | null;
-  /** A hard stretch (mind-server low.show): the finished screen names no medal and puts no perk or emblem to pick. */
+  /** A hard stretch, its contacts hidden or not (mind.ts low.holds), or a check-up today that says the day is hard: no medal is named, nothing pays or chimes, and nothing is offered. */
   heavy: boolean;
+  /** The check-up that marked the day hard is gone (deleted on the Mind page) or was changed: its mark goes too. */
+  unmark: boolean;
+  /** "Yesterday: low and tired. Today: calm." (now-model sinceLine) */
+  since: string | null;
   /** The main goal, and how far its practice is; null when it could not be read, and then nothing is said of it. */
   mainGoal: MainGoalView | null;
   /** `goal`: the main goal in the user's words; null with none, and once it is reached. */
@@ -162,7 +186,7 @@ export interface NowData {
   workDone: { id: string; title: string }[];
   moves: OwnMovement[];
   asks: ShellAsk[];
-  /** The week waiting to be looked back at (rituals.ts reviewedWeek), by its Monday; null once it is done, or outside its days. */
+  /** The week waiting to be looked back at (rituals.ts reviewedWeek), by its Monday; null once it is done, outside its days, or with too little in it. */
   weekReview: { monday: DayKey } | null;
   question: OpenQuestion | null;
   /** Whether a place was ever saved; null when it could not be read. */
@@ -179,6 +203,8 @@ const SETTLE_MS = 350;
 const CLOCK_MS = 30_000;
 const ALL_DAY = 86_400_000;
 const COMING_SHOWN = 8;
+/** At a day's end, two things at most. */
+const OFFERS_SHOWN = 2;
 const CARD_UNDO = "card";
 const GOT_IT = "Got it";
 const NOT_YET = "Back soon. That is how it sticks.";
@@ -228,7 +254,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     return missed && { missed, total: data.days!.total, away: data.days!.awayToday, set: false, busy: false };
   });
   const [chestUp, setChestUp] = useState<ChestUp | null>(() =>
-    data.heavy || putAtRead.skip.includes(HARD_DAY) ? null : data.chest?.yesterday && !putAtRead.skip.includes("chest-y") ? { of: "yesterday", view: data.chest } : chestReady(data.chest) && !putAtRead.skip.includes("chest") ? { of: "today", view: data.chest! } : null
+    data.heavy || isHardDay(putAtRead) ? null : data.chest?.yesterday && !putAtRead.skip.includes("chest-y") ? { of: "yesterday", view: data.chest } : chestReady(data.chest) && !putAtRead.skip.includes("chest") ? { of: "today", view: data.chest! } : null
   );
   // Only while the address still names it: Back brings this page up again as it was first sent, the card with it.
   const params = useSearchParams();
@@ -276,12 +302,26 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     setChestUp(null);
     setChoice(null);
   }, []);
-  /** Something typed asked for people to talk to: a mark for the day, never the words. */
-  const hardDay = useCallback((typed: Draft) => {
-    if (!asksForPeople(typed)) return;
-    setPut((p) => (p.skip.includes(HARD_DAY) ? p : skipped(p, HARD_DAY)));
+  /** The day is a hard one: a mark for the day, never why. */
+  const markHard = useCallback((mark: string) => {
+    setPut((p) => (p.skip.includes(mark) ? p : skipped(p, mark)));
     clearPrizes();
   }, [clearPrizes]);
+  /** Something typed asked for people to talk to. */
+  const typedHard = useCallback(() => markHard(HARD_DAY), [markHard]);
+  const hardDay = useCallback((typed: Draft) => {
+    if (asksForPeople(typed)) typedHard();
+  }, [typedHard]);
+  /** A check-up was saved, on its own screen or in the box: one that is hard, or was answered with people to talk to, marks the day. */
+  const checkedUp = (said: { valence: number; stress: number | null; life?: number | null }, answer: CheckAnswer | null) => {
+    if (answer?.kind === "support") setEndQuote(null);
+    if (answer?.kind === "support" || isHard(said)) markHard(HARD_CHECK);
+  };
+  /** ...and taken back, it takes its mark with it. */
+  const uncheckedUp = () => {
+    setEndQuote(undefined);
+    setPut((p) => askedAgain(p, [HARD_CHECK]));
+  };
   const [open, setOpen] = useState<"box" | "all" | "day" | null>(null);
   /** Every way out of the box, and safe with none open: what was put by is in it again. */
   const closeBox = useCallback(
@@ -344,18 +384,28 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     if (settled) refreshPending();
   }, [settled]);
 
-  // A page kept by the browser's Back holds the list as it was: what was put off since is in the cookie.
+  // A page kept by the browser's Back holds the list as it was: what was put off since is in the cookie, and so is the mark
+  // of a line typed on another page.
+  const [unmarkFirst] = useState(data.unmark);
   useEffect(() => {
-    const raw = document.cookie.split("; ").find((c) => c.startsWith(`${PUT_COOKIE}=`));
-    const now = parsePut(raw ? decodeURIComponent(raw.slice(PUT_COOKIE.length + 1)) : null, today);
+    const kept = parsePut(readPut(), today);
+    const now = unmarkFirst ? askedAgain(kept, [HARD_CHECK]) : kept;
     const t = window.setTimeout(() => {
       setPut(now);
+      if (isHardDay(now)) clearPrizes();
       if (now.skip.includes("welcome")) setWelcome(null);
       setChestUp((was) => (was && now.skip.includes(was.of === "yesterday" ? "chest-y" : "chest") ? null : was));
       hold((h) => h);
     }, 0);
     return () => window.clearTimeout(t);
-  }, [today, hold]);
+  }, [today, hold, unmarkFirst, clearPrizes]);
+  // The same, read again while this page is open.
+  const { unmark } = data;
+  useEffect(() => {
+    if (!unmark) return;
+    const t = window.setTimeout(() => setPut((p) => (p.skip.includes(HARD_CHECK) ? askedAgain(p, [HARD_CHECK]) : p)), 0);
+    return () => window.clearTimeout(t);
+  }, [unmark]);
   // A page left with the box still open is marked too. Only words in front of the user count, and not half a word.
   useEffect(() => {
     if (open !== "box") return;
@@ -369,9 +419,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
       putRead.current = true;
       return;
     }
-    // For every path: after an in-app link the browser still reads cookies by the address the document was opened at, so one
-    // kept to /now would look empty here and be written over.
-    document.cookie = `${PUT_COOKIE}=${encodeURIComponent(putText(today, put))}; path=/; max-age=172800; samesite=lax`;
+    writePut(putText(today, put));
   }, [put, today]);
 
   /** The day on screen has ended: nothing may be sent for it. The page is read again instead. */
@@ -416,7 +464,12 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   /** The day's own part of it, cards and all. */
   const xpToday = data.level.today === undefined ? board.lifeXpToday : data.level.today + (xp - data.level.xp);
   /** People to talk to were on screen, today or for a while now: nothing is asked for, and what was earned makes no noise. */
-  const heavy = data.heavy || endQuote === null || put.skip.includes(HARD_DAY);
+  const heavy = data.heavy || endQuote === null || isHardDay(put);
+  // Before any tap: what is earned on such a day makes no noise (lib/celebrate.ts).
+  useEffect(() => {
+    holdQuiet(heavy);
+    return () => holdQuiet(false);
+  }, [heavy]);
   const tasksDone = data.fullTasks === undefined ? inFull : Math.max(0, data.fullTasks + inFull - fresh.inFull);
   const closesLast = (row: BoardRow, minimum: boolean) => !heavy && data.chest?.state === "locked" && closesThree(data.three, row, tasksDone, minimum);
 
@@ -431,11 +484,12 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   /** What was on screen when the chest turned out to be ready: it is not taken away. */
   const [chestOver, setChestOver] = useState<string | null>(null);
 
-  if (front !== null && queue.some((i) => i.id === front)) {
-    setCurrentId(front);
+  const brought = frontOf(queue, front);
+  if (brought !== null) {
+    setCurrentId(brought);
     setFront(null);
   }
-  const current = currentOf(queue, front !== null && queue.some((i) => i.id === front) ? front : currentId);
+  const current = currentOf(queue, brought ?? currentId);
   if (current && current.id !== currentId && front === null) setCurrentId(current.id);
 
   // A job that comes due while something else is on screen is said by the app's own reminder; one that has been on
@@ -564,13 +618,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
       // Next may have been tapped already: then nothing comes up over what is on screen.
       setReply((was) => (was === "wait" && res.ok ? res.value.answer : null));
       if (res.ok) {
-        if (res.value.answer?.kind === "support") {
-          setEndQuote(null);
-          clearPrizes();
-        }
+        checkedUp({ valence: cell.valence, stress, life }, res.value.answer);
         setSaid((was) => (was === SAVING_CHECK ? "Check-up saved" : was));
         setTold(NOTHING_TOLD);
-        setLogged((l) => [...l, { id: clientId, name: "Check-in", what: cellWordsOf(cell.valence, cell.energy), href: "/train/mind", check: true }]);
+        setLogged((l) => [...l, { id: clientId, name: "Check-up", what: cellWordsOf(cell.valence, cell.energy), href: "/train/mind", check: true }]);
         return res.value.id;
       }
       setMoodDone(false);
@@ -580,7 +631,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     });
     addUndo({
       id: clientId,
-      what: "the check-in",
+      what: "the check-up",
       until: serverNow() + ALL_DAY,
       run: async () => {
         const id = await landed;
@@ -592,8 +643,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
         setLogged((l) => l.filter((x) => x.id !== clientId));
         setMoodDone(false);
         setReply(null);
-        // What it brought goes with it: the quote, and the practice in small.
-        setEndQuote(undefined);
+        // What it brought goes with it: the quote, the hard day's mark, and the practice in small.
+        uncheckedUp();
         setSmall(null);
         setPut((p) => askedAgain(p, ["mood"]));
         setCurrentId("mood");
@@ -720,7 +771,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
       undone: "Back to your list",
       until: serverNow() + ALL_DAY,
       run: async () => {
-        setPut((p) => (p.skip.includes(HARD_DAY) ? skipped(was.put, HARD_DAY) : was.put));
+        setPut((p) => listBack(was.put, p));
         setCurrentId(was.id);
         return null;
       },
@@ -961,30 +1012,30 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     };
   }, [openBox]);
 
-  function onSaved(reading: Reading, saved: Extract<Saved, { ok: true }>, more: boolean) {
+  /** `reading` null: the goal from the start screen, whose words `taken` puts back when it is taken back. */
+  function onSaved(reading: Reading | null, saved: Extract<Saved, { ok: true }>, more: boolean, taken?: () => void) {
     if (!more) closeBox();
     if (saved.said) say(saved.said);
     setLink(saved.link && saved.said ? { ...saved.link, said: saved.said } : null);
     const id = `box:${serverNow()}:${undos.length}`;
     if (saved.log) setLogged((l) => [...l, { id, ...saved.log! }]);
-    if (reading.kind === "mood") {
+    // A goal that is in the day now: its practice comes up as soon as it is in the list.
+    if (saved.begun) setFront(goalFront(saved.begun));
+    if (reading?.kind === "mood") {
       setMoodDone(true);
       goalFeltLow.current = false;
+      checkedUp({ valence: reading.valence, stress: null }, saved.answer ?? null);
       if (saved.answer) {
         // Its answer takes the screen, as the check-up's does, and the focus with it.
-        if (saved.answer.kind === "support") {
-          setEndQuote(null);
-          clearPrizes();
-        }
         setReply(saved.answer);
         setToStage((n) => n + 1);
       }
     }
-    const wasToday = reading.kind === "weight" && !/yesterday/.test(reading.will);
+    const wasToday = reading?.kind === "weight" && !/yesterday/.test(reading.will);
     if (wasToday) setWeighDone(true);
     // A row ticked by its own line has its Undo already.
     if (!saved.undo) {
-      if (reading.kind !== "tick") addUndo(noUndo(id));
+      if (reading?.kind !== "tick") addUndo(noUndo(id));
       return;
     }
     const { ms, run, what, undone } = saved.undo;
@@ -997,17 +1048,35 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
         const why = await run();
         if (why) return why;
         setLogged((l) => l.filter((x) => x.id !== id));
+        if (saved.begun) setFront((f) => (f === goalFront(saved.begun!) ? null : f));
+        taken?.();
         // Asked before the box answered it: it is asked again. One that was logged earlier stays done.
-        if (reading.kind === "mood" && data.mood.ask) setMoodDone(false);
-        if (reading.kind === "mood") {
+        if (reading?.kind === "mood" && data.mood.ask) setMoodDone(false);
+        if (reading?.kind === "mood") {
           setReply(null);
-          setEndQuote(undefined);
+          uncheckedUp();
           hold((h) => gaveBack(h, { ...NO_DRAFT, text: reading.line }, boxOpen.current));
         }
         if (wasToday && data.weight.ask) setWeighDone(false);
         return null;
       },
     });
+  }
+
+  /** A new one of the start screen's question: what was put back is read again. */
+  const [asking, setAsking] = useState(0);
+  /** From the start screen's field, in the day at once. Null when it was saved. */
+  async function startGoal(d: OwnGoalInput): Promise<string | null> {
+    // The line under the screen says why, and the page is read again. The words are kept.
+    if (stale()) return "";
+    const saved = await saveGoal(d);
+    if (!saved.ok) return saved.error;
+    onSaved(null, saved, true, () => {
+      if (readTyped(OWN_KEY) === null) writeTyped(OWN_KEY, { ...d }, OWN_START);
+      setAsking((n) => n + 1);
+    });
+    setToStage((n) => n + 1);
+    return null;
   }
 
   const rowById = (templateId: string): { row: BoardRow; asked: boolean } | null => {
@@ -1042,24 +1111,61 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const anytime = board.anytime.filter((r) => r.state === "open" && !r.side && !picked.includes(taskId(r)));
   const spare = anytime[0] ?? null;
   const { weekReview, question } = data;
-  const lookBack = weekReview && reviewName(weekReview.monday, today);
+  const weekTo = weekReview && weekHref(weekReview.monday);
+  const weekAway = (p: Put, on: boolean): Put => awayTill(p, "review", on && weekReview ? weekOverOf(weekReview.monday) : null);
+  // Opened once, from here or from See all, it makes way for the other offers. The row in See all stays until the page has marked it.
+  const weekOpened = () => setPut((p) => weekAway(p, true));
+  const lookBack = weekReview !== null && awayUntil(put, "review") === null;
   const questionHref = question && `/add?draft=${encodeURIComponent(question.id)}`;
-  const goalOffer = goalOfferOf(data.mainGoal, data.unplanned);
+  const goalWay = goalOfferOf(data.mainGoal, data.unplanned);
+  const did = doneRows.length > 0 || reviewedToday > 0 || tasks.workKept.length > 0 || data.cards.today > 0 || (data.chest !== null && data.chest.state !== "locked") || logged.some((l) => !l.check);
+  const goalAway = awayUntil(put, "goal") !== null;
+  // None set at all: asked once something is done, on any such day, until there is one. Before that the screen itself asks.
+  const goalOffer = goalWay?.first && (!did || goalAway) ? null : goalWay;
   const starts = startsOf({
-    clear: ended && !data.cardsFailed && cardsMore === 0 && staying.length === 0 && goalOffer === null,
-    did: doneRows.length > 0 || reviewedToday > 0 || tasks.workKept.length > 0 || data.cards.today > 0 || (data.chest !== null && data.chest.state !== "locked") || logged.some((l) => !l.check),
+    clear: ended && !data.cardsFailed && cardsMore === 0 && staying.length === 0 && (goalWay === null || goalWay.first === true),
+    did,
+    // Only what was typed today leaves the question up: its People stand where the words are.
+    noGoal: goalAway || data.heavy || endQuote === null || put.skip.includes(HARD_CHECK),
     putAway: closed || [...board.must, ...board.todayRows].some((r) => r.state === "skipped"),
     goals: data.mainGoal,
-    repeats: boardData.templates.some((t) => t.recurrence !== null && t.completedAt === null),
+    repeats: boardData.templates.some((t) => t.recurrence !== null && t.completedAt === null && !isGoalTaskKey(t.captureKey)),
     cards: data.cards.total,
     visited: data.visited,
   });
   const begin = starts.length > 0;
-  const offer = endOfferOf({ failed: data.cardsFailed, cardsMore, open: staying.length, review: weekReview !== null, goal: goalOffer !== null, question: question !== null, learn: data.cards.today === 0, spare: spare !== null });
-  // Two things at most: the chest of a day well done, then a choice its level brought, then this. Beside a start only the week's review, once there is a week to
-  // look back at: with neither a goal nor a habit there is not.
-  const reviewable = offer === "review" && !(starts.includes("goal") && starts.includes("habit"));
-  const endOffer = begin && !reviewable ? null : offer;
+  const wayOf = (q: QuestView["quest"]) => threeWay(q, { asked, anytime, cardsMore });
+  /** Only from a tap. */
+  const goWay = (way: ThreeWay) => {
+    if ("bring" in way) bring(way.bring);
+    else if ("pick" in way) pick(way.pick);
+    else if ("open" in way) ({ cards: moreCards, learn: openLearn, box: () => openBox() })[way.open]();
+  };
+  const last = data.chest?.state === "locked" ? threeLeft(data.three) : null;
+  const lastWay = last && wayOf(last.quest);
+  // A first place is offered once in a week: on the day it was, it stays.
+  const placeAway = awayUntil(put, "place");
+  const place = data.visited === false && data.mainGoal?.any === true && (placeAway === null || placeAway === addDays(today, AWAY_DAYS));
+  const offer = endOfferOf({ failed: data.cardsFailed, cardsMore, open: staying.length, hard: heavy, review: lookBack, goal: goalOffer !== null, question: question !== null, three: lastWay !== null, learn: data.cards.today === 0, spare: place || spare !== null });
+  // Two things at most: the chest of a day well done, then a choice its level brought, then this. Beside a start only the
+  // week to look back at, and not under the question for a goal.
+  const endOffer = !begin ? offer : lookBack && !heavy && !starts.includes("goal") ? "review" : null;
+  const notNow = (what: "goal" | "review") => {
+    const away = (p: Put, on: boolean) => (what === "review" ? weekAway(p, on) : putAway(p, "goal", on ? today : null));
+    setPut((p) => away(p, true));
+    addUndo({
+      id: `away:${serverNow()}`,
+      what: "Not now",
+      undone: "Back again",
+      until: serverNow() + ALL_DAY,
+      run: async () => {
+        setPut((p) => away(p, false));
+        return null;
+      },
+    });
+    say(what === "review" ? "Put away until next week" : "Put away for a week");
+    setToStage((n) => n + 1);
+  };
   // On a hard day they are under "See all" alone.
   const oldName = oldChest === null ? undefined : chestDayWords(oldChest, today);
   const oldOffer = !oldSeen && !heavy && oldName && <Offer lead="Its three were done" name={`Open ${oldName.replace(/^Y/, "y")}`} onClick={() => armed(() => showChest("yesterday"))} />;
@@ -1079,24 +1185,32 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const at = (id: string, offer: ReactNode) => (offer ? [<Fragment key={id}>{offer}</Fragment>] : []);
   const offers: ReactNode[] = [
     ...at("failed", data.cardsFailed && <Offer lead="Check the connection" name={loading ? "Loading" : "Try again"} onClick={refresh} />),
-    ...at("more", cardsMore > 0 && <Offer lead={`${many(cardsMore, "more card")} to review`} name={loading ? "Loading" : "Keep going"} onClick={() => armed(moreCards)} />),
+    ...at("more", cardsMore > 0 && !heavy && <Offer lead={`${many(cardsMore, "more card")} to review`} name={loading ? "Loading" : "Keep going"} onClick={() => armed(moreCards)} />),
     ...at("chest-y", oldOffer),
     ...at("chest", chestOffer),
     ...at("choice", choiceOffer),
-    ...at("review", endOffer === "review" && lookBack && <Offer lead="A few minutes, any step can be skipped" name={lookBack} href={WEEK_REVIEW_HREF} />),
-    ...at("goal", endOffer === "goal" && goalOffer && <Offer {...goalOffer} />),
-    ...at("question", endOffer === "question" && question && questionHref && <Offer lead={`You ${question.asks ? "asked" : "wrote"} this ${whenAsked(question.day, today)}`} name={question.text} href={questionHref} />),
+    ...at("goal", endOffer === "goal" && goalOffer && <Offer lead={goalOffer.lead} name={goalOffer.name} href={goalOffer.href} armed={armed} onAway={goalOffer.first && (() => armed(() => notNow("goal")))} />),
+    ...at("question", endOffer === "question" && question && questionHref && <Offer lead={`You ${question.asks ? "asked" : "wrote"} this ${whenAsked(question.day, today)}`} name={question.text} href={questionHref} armed={armed} />),
+    ...at("three", endOffer === "three" && last && lastWay && <Offer lead={threeLead(last.quest, tasksDone)} name={threeName(last.quest)} {...("href" in lastWay ? { ...lastWay, armed } : { onClick: () => armed(() => goWay(lastWay)) })} />),
+    ...at("review", endOffer === "review" && weekTo && <Offer lead={REVIEW_SUB} name={REVIEW_NAME} href={weekTo} armed={armed} onGo={weekOpened} onAway={() => armed(() => notNow("review"))} />),
     ...at("learn", endOffer === "learn" && <Offer lead="One sentence is enough" name={LEARN_TITLE} onClick={() => armed(openLearn)} />),
-    ...at("spare", endOffer === "spare" && spare && <Offer lead="Time for one more?" name={spare.template.title} onClick={() => armed(() => pick(spare))} />),
+    ...at("spare", endOffer === "spare" && (place ? <Offer lead="Somewhere worth going back to" name="Save a place you like" href="/places/new" armed={armed} /> : spare && <Offer lead="Time for one more?" name={spare.template.title} onClick={() => armed(() => pick(spare))} />)),
   ];
+  // Offered is seen: not again for a week.
+  const placeUp = atEnd && endOffer === "spare" && place && placeAway === null && offers.length <= OFFERS_SHOWN;
+  useEffect(() => {
+    if (!placeUp) return;
+    const t = window.setTimeout(() => setPut((p) => (awayUntil(p, "place") === null ? putAway(p, "place", today) : p)), 0);
+    return () => window.clearTimeout(t);
+  }, [placeUp, today]);
   const cardsRow: AllRow[] = cardsMore > 0 ? [{ id: "more", name: `${many(cardsMore, "more card")} to review`, sub: spanOf(cardsMore / 3), go: moreCards }] : [];
   const sections: AllSection[] = [
     {
       title: "Three things open the chest",
       rows: [
         ...data.three.map(({ quest, done, slot }): AllRow => {
-          const to = quest.kind === "TEMPLATE" ? asked.find((i) => i.kind === "task" && i.row.template.id === quest.templateId) : quest.kind === "REVIEWS" ? asked.find((i) => i.kind === "cards") : undefined;
-          return { id: `three:${slot}`, name: quest.title, sub: questLabelOf(quest), check: done, ...(to && !done ? { go: () => bring(to.id) } : {}) };
+          const way = done ? null : wayOf(quest);
+          return { id: `three:${slot}`, name: threeName(quest), sub: questLabelOf(quest), check: done, ...(way && ("href" in way ? way : { go: () => goWay(way) })) };
         }),
         ...(!oldSeen && oldName ? [{ id: "chest-y", name: oldName, sub: "Ready to open", go: () => showChest("yesterday") }] : []),
         ...(data.three.length > 0 && chestReady(data.chest) ? [{ id: "chest", name: "Today's chest", sub: "Ready to open", go: () => showChest("today") }] : []),
@@ -1121,9 +1235,9 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     {
       title: "Needs you",
       rows: [
-        ...(lookBack ? [{ id: "week", name: lookBack, sub: "A few minutes, any step can be skipped", href: WEEK_REVIEW_HREF }] : []),
+        ...(weekTo ? [{ id: "week", name: REVIEW_NAME, sub: REVIEW_SUB, href: weekTo, onGo: weekOpened }] : []),
         ...data.asks
-          .filter((a) => a.href && !["/today", "/review", "/now", "/"].includes(a.href) && !(lookBack && a.id === WEEK_REVIEW_NOTICE))
+          .filter((a) => a.href && !["/today", "/review", "/now", "/"].includes(a.href) && a.id !== WEEK_REVIEW_NOTICE)
           .slice(0, 5)
           .map((a) => ({ id: a.id, name: a.title, sub: a.detail, href: a.href })),
         ...(question && questionHref ? [{ id: "question", name: question.text, sub: "Needs your answer", href: questionHref }] : []),
@@ -1182,6 +1296,11 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     // The button that was tapped left with its thing: the focus goes to what took its place, never to nowhere.
     if (document.activeElement === document.body || document.activeElement === null) stage.current?.focus({ preventScroll: true });
   }, [shownKey]);
+  // On the finished screen an offer takes the place of the one before it, and of its "Not now".
+  const offerUp = atEnd ? `${endOffer}` : "";
+  useEffect(() => {
+    shownAt.current = performance.now();
+  }, [offerUp]);
   const staged = useRef(0);
   useEffect(() => {
     if (staged.current === toStage || open !== null) return;
@@ -1340,6 +1459,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
                 reward={xp > 0 ? { level, xp, from: bar.from, days: data.days, plain: heavy, seals: sealLines(seals), lastWeek: data.lastWeekMp === null || heavy ? null : `Last week paid ${data.lastWeekMp} MP` } : null}
                 quote={moodIs ? (endQuote === undefined ? data.quote : endQuote) : null}
                 starts={starts}
+                ask={{ turn: asking, onStart: startGoal, onHard: typedHard, people: <People /> }}
+                since={moodIs && !heavy ? data.since : null}
                 onLine={openBox}
                 onLearn={openLearn}
                 armed={armed}
@@ -1349,7 +1470,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
                 goal={main && goalToday ? { id: main.id, line: goalToday } : null}
                 nextDay={nextDay}
               >
-                {offers.slice(0, 2)}
+                {offers.slice(0, OFFERS_SHOWN)}
               </NowEnd>
             )}
           </>
@@ -1845,7 +1966,7 @@ function Yesterday({ item, rows, onTick, onLater, onAll, ...frame }: FrameProps 
 const minutesOf = (row: BoardRow): number => practiceMinutesOf({ status: "DONE", minutes: null, estMinutes: row.template.estMinutes });
 
 /** How far the main goal is, under its practice: the goal, the hours so far, and what this adds. `done`: it has been added. */
-function HowFar({ g, adds, done }: { g: MainGoal; adds: number; done: boolean }) {
+function HowFar({ g, adds, done, title }: { g: MainGoal; adds: number; done: boolean; title: string }) {
   const under = g.practised < g.needed;
   const after = { ...g, practised: g.practised + adds };
   const shown = done ? after : g;
@@ -1853,7 +1974,8 @@ function HowFar({ g, adds, done }: { g: MainGoal; adds: number; done: boolean })
   const hours = `${spanOf(shown.practised)} of ${spanOf(g.needed)}`;
   return (
     <div className="nw-far">
-      <p className="nw-note nw-far-g">{g.goal}</p>
+      {/* A goal with no steps yet is practised under its own name: once is enough. */}
+      {!title.includes(g.goal) && <p className="nw-note nw-far-g">{g.goal}</p>}
       {share !== null && <Meter value={share} gain={under ? { value: practisedShare(after) ?? share, kind: "xp" } : undefined} thin label="Practised" valueText={practisedWords(shown) ?? "Hours done"} />}
       {/* The hours are what a tap moves; where it is on the road is on the goal's own page. */}
       <p className="nw-note">{under ? (done ? (after.practised < g.needed ? hours : "Hours done") : `${g.practised > 0 ? hours : `${spanOf(g.needed)} to do`}. This adds ${spanOf(adds)}.`) : [placeWords(g), practiceLine(g)].filter(Boolean).join(". ")}</p>
@@ -1954,7 +2076,7 @@ function Task({
       body={
         <>
           {note && <p className="nw-sub">{note}</p>}
-          {far && <HowFar g={far} adds={after === "small" ? MIN_PRACTICE : minutesOf(row)} done={after !== undefined} />}
+          {far && <HowFar g={far} adds={after === "small" ? MIN_PRACTICE : minutesOf(row)} done={after !== undefined} title={item.title} />}
           {elsewhere && <p className="nw-sub">{elsewhere}</p>}
           {steps && <Ticks items={steps.map((s) => ({ id: s.id, title: s.title, done: done.has(s.id) }))} onTick={onStep} />}
         </>

@@ -131,6 +131,16 @@ class FakeStore implements MomentumStore {
   pay: RoadmapPayFacts = { milestones: [], checkpoints: [] };
   branch: BranchXpRow[] = [];
   prefsRow: MomentumPrefs | null = null;
+  /** Days with a run or a lift of ten minutes or more, and days with a check-up. */
+  moved: DayKey[] = [];
+  checks: DayKey[] = [];
+  async movedDays(_userId: string, from: DayKey, to: DayKey): Promise<ReadonlySet<DayKey>> {
+    this.reads++;
+    return new Set(this.moved.filter((d) => d >= from && d <= to));
+  }
+  async checkedIn(_userId: string, from: DayKey, to: DayKey): Promise<boolean> {
+    return this.checks.some((d) => d >= from && d <= to);
+  }
   lvl = 0;
   roadmap = false;
   roadmapReads = 0;
@@ -346,7 +356,7 @@ async function main(): Promise<void> {
     const lm = await loadMomentum(USER, TODAY, d);
     const lt = await loadLifeTree(USER, d);
     const nf = await loadNudgeFacts(USER, nowOn(TODAY, 20), d);
-    check(`${gate}: loaders are inert: loadMomentum {live: false}, loadLifeTree {live: false}, loadNudgeFacts live false and never at risk`, !lm.live && !lt.live && !nf.live && !nf.atRisk && nf.quest === null);
+    check(`${gate}: loaders are inert: loadMomentum {live: false}, loadLifeTree {live: false}, loadNudgeFacts live false and never due`, !lm.live && !lt.live && !nf.live && !nf.due && nf.quest === null);
     check(`${gate}: no write was attempted, no preference saved and nothing was read`, s.attempts === 0 && s.commits === 0 && s.prefsWrites === 0 && s.reads === 0 && s.rows.length === 0, j({ attempts: s.attempts, reads: s.reads, prefs: s.prefsWrites }));
   }
   {
@@ -792,17 +802,17 @@ async function main(): Promise<void> {
       check("the chest is locked at 0 of 3, with the published odds", view.chest.state === "locked" && view.chest.done === 0 && view.chest.of === 3 && Math.round(view.chest.odds.rare) === 12);
     }
     const quiet = await loadNudgeFacts(USER, nowOn(TODAY, 20), depsOf(s, { writesOn: false }));
-    check("with writes on read off the nudge previews the three and writes nothing", quiet.atRisk && quiet.quest?.slot === "BODY" && s.commits === 0);
+    check("with writes on read off the nudge previews the three and writes nothing", quiet.due && quiet.quest?.title === "Tax return" && s.commits === 0);
     const nf = await loadNudgeFacts(USER, nowOn(TODAY, 20), d);
-    check("the nudge at 20:00: in the window, run 3, no action, not claimed: at risk, naming the Body quest first", nf.live && nf.inWindow && nf.run === 3 && nf.atRisk && nf.quest?.slot === "BODY" && nf.hoursLeft === 8, j(nf));
+    check("the nudge at 20:00: in the window, nothing done, not claimed: due, naming the one of the three that is the user's own (never the app's 'Move 20 min')", nf.live && nf.inWindow && nf.begun && nf.due && nf.quest?.slot === "TASK" && nf.quest.title === "Tax return", j(nf));
     check("with writes on, the nudge freezes the day's set when none exists (ensureQuestSet)", s.of("QUEST_SET", `quests:${TODAY}`).length === 1);
     s.prefsRow = { nudge: "off", flameSkin: null };
     const offN = await loadNudgeFacts(USER, nowOn(TODAY, 20), d);
-    check("UserPrefs.nudge 'off' is respected", !offN.atRisk && !offN.nudgeOn);
+    check("UserPrefs.nudge 'off' is respected", !offN.due && !offN.nudgeOn);
     s.prefsRow = null;
     taskRow(s, TODAY, "i-today");
     const kept = await loadNudgeFacts(USER, nowOn(TODAY, 20), d);
-    check("once today has a momentum action it is no longer at risk", !kept.atRisk && kept.actionDone && kept.run === 4, j(kept));
+    check("once today has a momentum action it is no longer due", !kept.due && kept.actionDone, j(kept));
     const commits = s.commits;
     const fresh = await loadMomentum(USER, TODAY, d);
     check("loadMomentum never writes; with the set frozen it reads it (frozen) and offers the TASK swap", fresh.live && s.commits === commits && fresh.frozen && fresh.quests.find((q) => q.slot === "TASK")?.swapsLeft === 1, fresh.live ? j(fresh.quests) : "not live");
@@ -989,6 +999,44 @@ async function rewards(): Promise<void> {
     const closed = new FakeStore();
     check("the view hands over what can be set aside, the deed today or not", v.live && w.live && j(v.days.canSetAside) === j(missed.slice(1)) && w.days.canSetAside.length === 0, v.live ? j(v.days.canSetAside) : "");
     check("before the launch day it refuses", !(await markAwayCore(USER, ["2026-10-19"], depsOf(closed, { launchDay: null }))).ok && closed.reads === 0);
+  }
+
+  console.log("\n§17b a run counts as a day, and the reminder stops after three");
+  {
+    const s = new FakeStore();
+    taskRow(s, "2026-10-13", "a");
+    s.moved = ["2026-10-14", "2026-10-19", TODAY];
+    const v = await loadMomentum(USER, TODAY, depsOf(s));
+    check("a run or a lift of ten minutes makes its day a day done, today's too", v.live && v.days.total === 4 && v.days.todayDone && v.days.dots[0].state === "done", v.live ? j(v.days) : "");
+    check("... with no XP, no row and no day in the run behind the pay", v.live && v.run.current === 0 && s.rows.length === 1 && s.commits === 0);
+    check("last week by its days: two of them done", v.live && v.lastWeekDays.count === 2 && v.lastWeekDays.dots.length === 7, v.live ? j(v.lastWeekDays) : "");
+    const ran = await loadNudgeFacts(USER, nowOn(TODAY, 20), depsOf(s));
+    check("the reminder: a run today is a day done, so none goes out", ran.actionDone && !ran.due);
+
+    const n = new FakeStore();
+    taskRow(n, "2026-10-14", "a");
+    const sent = (day: DayKey) => n.insert(USER, { source: "NUDGE", sink: "NONE", day, occurredAt: nowOn(day, 20), dedupeKey: `nudge:${day}` });
+    const at20 = () => loadNudgeFacts(USER, nowOn(TODAY, 20), depsOf(n));
+    sent("2026-10-15");
+    sent("2026-10-16");
+    const two = await at20();
+    check("two without an answer: still due", two.due && !two.unanswered, j(two));
+    sent("2026-10-18");
+    const three = await at20();
+    check("three without an answer: no more", !three.due && three.unanswered, j(three));
+    n.checks = ["2026-10-17"];
+    check("a check-up since the first of the three is an answer", (await at20()).due);
+    n.checks = ["2026-10-14"];
+    check("one before them is not", !(await at20()).due);
+    n.checks = [TODAY];
+    const today = await at20();
+    check("a check-up today: the day is answered, none goes out", today.checked && !today.due);
+    n.checks = [];
+    taskRow(n, "2026-10-19", "b");
+    check("a day done since the last of them starts the count again", (await at20()).due);
+    const bare = new FakeStore();
+    bare.sources = nothing({ bare: true });
+    check("an account with nothing done and no three yet is never reminded", !(await loadNudgeFacts(USER, nowOn(TODAY, 20), depsOf(bare, { writesOn: false }))).due);
   }
 
   await chests();

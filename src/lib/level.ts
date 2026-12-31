@@ -11,9 +11,11 @@
  *   picksOf(level)             free emblems earned: one every LEVELS_PER_PICK levels
  *   skyIndexOf(level)          the sky you stand under (sky.ts SKY_LADDER), a new one with each pick
  *   skyStrengthOf(l, p)        how strongly it is drawn: it thickens until the next sky
+ *   cardXpOf / cardRoomOf      what a run of answered cards added to the level, and how much of that today still takes
  *
  * Nothing here falls for a missed day: only an undo or a reset, which take rows away, can lower it.
  */
+import type { CardResult } from "@/components/workspace/review-model";
 import type { LevelView } from "./reward-types";
 import { SKY_LADDER } from "./sky";
 
@@ -75,4 +77,14 @@ export function skyIndexOf(level: number): number {
 export function skyStrengthOf(level: number, progress: number): number {
   const into = (level + progress - LEVELS_PER_PICK * skyIndexOf(level)) / LEVELS_PER_PICK;
   return 0.15 + 0.4 * Math.max(0, Math.min(1, into));
+}
+
+/** What these answers added to the level: a right answer after a miss was paid about a third, in the same session too, and a miss nothing. */
+export function cardXpOf(results: readonly CardResult[]): number {
+  return results.reduce((sum, { result: { correct, outcome } }) => sum + (correct && outcome.outcome === "advanced" ? outcome.pointsAwarded * CARD_SHARE : 0), 0);
+}
+
+/** How much more cards can add today: `track` is what else the day's level XP is made of. */
+export function cardRoomOf(level: Pick<LevelView, "today">, track: number): number {
+  return Math.max(0, CARD_DAY_MAX - (level.today === undefined ? 0 : Math.max(0, level.today - Math.max(0, track))));
 }

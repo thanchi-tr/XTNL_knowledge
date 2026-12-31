@@ -46,7 +46,8 @@ import { STAGNATION_ON, enforceWeeklyQuotas, loadWeeklyQuotas, quotaPassKey, wee
 import { invalidateAll } from "../src/lib/cache";
 import { maybeJudgeWeeks } from "../src/lib/life-weeks-server";
 import { runLifeCron } from "../src/lib/settlement";
-import { doubtAllowed } from "../src/lib/field-streaks";
+import { applyDebuff, loadActiveDebuffs } from "../src/lib/debuffs";
+import { DOUBT_ON, doubtAllowed } from "../src/lib/field-streaks";
 import { getCurrentUserId } from "../src/lib/user";
 import { reviewCard, submitReview } from "../src/app/actions/review";
 import { addDays, dateColumn, dayKeyOf, dayStartOf, weekStartKeyOf, weekStartOf } from "../src/lib/life-day";
@@ -735,6 +736,22 @@ async function live(): Promise<void> {
     delete mem.goalPlan;
     delete mem.domain;
     delete mem.field;
+    // A gap costs a Field nothing: DOUBT is off, and one stored before is not read. SHAKEN, a Boss lost, stands.
+    {
+      const written: string[] = [];
+      const until = after(tuesday, 2);
+      mem.activeDebuff = {
+        create: async ({ data }: { data: { kind: string } }) => void written.push(data.kind),
+        findMany: async () => [
+          { kind: "DOUBT", magnitude: 0.08, reason: "STREAK_BROKEN", expiresAt: until },
+          { kind: "SHAKEN", magnitude: 0.1, reason: "BOSS_LOST", expiresAt: until },
+        ],
+      };
+      await applyDebuff(USER, "DOUBT", "STREAK_BROKEN", tuesday);
+      await applyDebuff(USER, "SHAKEN", "BOSS_LOST", tuesday);
+      const read = await loadActiveDebuffs(USER, tuesday);
+      check("streak: DOUBT is off: none is written after a gap, a stored one is not read, and SHAKEN stays", !DOUBT_ON && written.join() === "SHAKEN" && read.map((r) => r.kind).join() === "SHAKEN", JSON.stringify([written, read]));
+    }
     delete mem.activeDebuff;
   }
 

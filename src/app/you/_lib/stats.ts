@@ -6,7 +6,8 @@
  * in the shell. Once life counts, `life` carries the track levels at each
  * judged Sunday and the kept-weeks grid, both read from the WEEK rows the
  * judge wrote (life-tracks.ts levelSeries, keptWeekGrid). Before launch
- * `life.launched` is false and nothing life-shaped is read or shown.
+ * `life.launched` is false and nothing life-shaped is read or shown. The
+ * kept weeks show only while Duty counts (`dutyLive`).
  *
  * Capital (blueprint P17, D28): while the dividend runs, `capital` carries
  * what has accrued and the banked balance (the Claim line). Once credits count
@@ -20,6 +21,8 @@ import { creditsLaunchDay, dividendRetiredOn } from "@/lib/credits";
 import { LEARNED_LEVEL } from "@/lib/goal-view";
 import { todayKey, type DayKey } from "@/lib/life-day";
 import type { TrackCurve } from "@/lib/life-economy";
+import { isDutyLaunched } from "@/lib/duty-economy";
+import type { LevelView } from "@/lib/reward-types";
 import { keptWeekGrid, levelSeries, notLaunchedView, type WeekMark } from "@/lib/life-tracks";
 import { loadLifeLedger, loadLifeTracks } from "@/lib/life-tracks-server";
 import { loadFieldTree } from "@/lib/queries";
@@ -54,31 +57,28 @@ export type CapitalStats =
   | { retired: true; since: DayKey; balance: number | null };
 
 export interface StatsData {
-  level: number;
-  title: string;
+  levelView: LevelView;
   distance: TitleDistance;
-  fields: number;
-  domains: number;
   ideas: number;
-  pointsAllTime: number;
   mastered: number;
-  /** The review queue in three parts that never overlap; the third is only "not due yet", which says nothing about knowing it. */
-  queue: { due: number; struggling: number; notDue: number };
+  /** The cards in two parts that never overlap; the second is only "not ready yet", which says nothing about knowing it. */
+  cards: { ready: number; later: number };
   /** Ideas at LEARNED_LEVEL or above, the goals' own meaning of learned. Some of them are due too, so it is never a part of the bar. */
   learned: number;
-  fieldLevels: { name: string; level: number; delta: number | null; points: number; domains: number }[];
+  fieldLevels: { name: string; level: number; delta: number | null; points: number }[];
   nearest: { name: string; field: string; level: number; progress: number }[];
   levelBuckets: number[];
   questionTypes: { name: string; count: number }[];
   capital: CapitalStats;
-  hasGhost: boolean;
   life: LifeStats;
+  /** A week is kept or not only while Duty counts. */
+  dutyLive: boolean;
 }
 
 const TYPE_LABEL: Record<string, string> = {
   SHORT: "Short answer",
-  CLOZE: "Cloze",
-  NUMERIC: "Numeric",
+  CLOZE: "Fill in the gap",
+  NUMERIC: "Number",
   MULTI: "Multiple choice",
   LIST: "List",
   ORDER: "Order",
@@ -134,14 +134,11 @@ export async function loadStats(userId: string, now = new Date()): Promise<Stats
   const distance = titleDistance(levelsAt(levelView), ultimates > 0);
 
   const ideas = tree.flatMap((f) => f.domains.flatMap((d) => d.ideas));
-  let due = 0;
-  let struggling = 0;
+  let ready = 0;
   const buckets = Array.from({ length: 12 }, () => 0);
   const types = new Map<string, number>();
   for (const i of ideas) {
-    const pastGrace = i.graceEndsAt !== null && i.graceEndsAt <= now;
-    if (pastGrace) struggling += 1;
-    else if (isDue(i.dueDate, now)) due += 1;
+    if ((i.graceEndsAt !== null && i.graceEndsAt <= now) || isDue(i.dueDate, now)) ready += 1;
     buckets[Math.min(11, Math.max(0, i.level - 1))] += 1;
     types.set(i.questionType, (types.get(i.questionType) ?? 0) + 1);
   }
@@ -153,7 +150,6 @@ export async function loadStats(userId: string, now = new Date()): Promise<Stats
       level: f.level,
       delta: ghosts.length > 0 ? f.level - (ghostBy.get(f.name) ?? 0) : null,
       points: f.domains.reduce((s, d) => s + d.totalPoints, 0),
-      domains: f.domains.length,
     }))
     .sort((a, b) => b.level - a.level || b.points - a.points);
 
@@ -165,22 +161,18 @@ export async function loadStats(userId: string, now = new Date()): Promise<Stats
     .map((d) => ({ name: d.name, field: d.field, level: d.level, progress: d.progress }));
 
   return {
-    level: levelView.level,
-    title: distance.current,
+    levelView,
     distance,
-    fields: tree.length,
-    domains: tree.reduce((s, f) => s + f.domains.length, 0),
     ideas: ideas.length,
-    pointsAllTime: fieldLevels.reduce((s, f) => s + f.points, 0),
     mastered: ideas.filter((i) => i.level >= MASTERY_LEVEL).length,
-    queue: { due, struggling, notDue: Math.max(0, ideas.length - due - struggling) },
+    cards: { ready, later: ideas.length - ready },
     learned: ideas.filter((i) => i.level >= LEARNED_LEVEL).length,
     fieldLevels,
     nearest,
     levelBuckets: buckets,
     questionTypes: [...types.entries()].map(([k, n]) => ({ name: TYPE_LABEL[k] ?? k, count: n })).sort((a, b) => b.count - a.count),
     capital,
-    hasGhost: ghosts.length > 0,
     life: lifeStats,
+    dutyLive: isDutyLaunched(todayKey(now)),
   };
 }

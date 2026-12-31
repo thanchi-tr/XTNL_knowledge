@@ -4,6 +4,7 @@ import { loadSkillsPage, type SkillsPageField } from "@/lib/competency-server";
 import { loadConditionBasis } from "@/lib/skill-decay-server";
 import { skillConditionOf, type Condition } from "@/lib/skill-decay";
 import { addSkill, addSuggestedSkill, archiveSkill, editSkill, linkRoadmapSkill, unarchiveSkill } from "@/app/actions/competency";
+import { BackLink } from "@/components/shell/BackLink";
 import { ShellTitle } from "@/components/shell/ShellTitle";
 import { SectionHeader } from "@/components/ui/Tabs";
 import { CompetencyBoard } from "@/components/home/CompetencyBoard";
@@ -41,7 +42,7 @@ function FieldsCard({ rows }: { rows: readonly SkillsPageField[] }) {
 }
 
 /**
- * You › Skills (blueprint 1.5; docs/life-plan/blueprint-plan-2026-10-22.md P5; decisions D7, D8 and D9): the real
+ * Character › Skills (reached from Character, with the way back at its top; blueprint 1.5; docs/life-plan/blueprint-plan-2026-10-22.md P5; decisions D7, D8 and D9): the real
  * skills, the named competencies, by hours, each with its tier (0–100, 100–500, 500–2,000, 2,000–10,000 h) and what
  * feeds it, then a new skill, the suggestions from the task families ticked often, the roadmaps each feeding a skill,
  * and the Fields by level and Field tier (Intellect's measure). Every figure is read on each load from the ledger
@@ -58,6 +59,7 @@ export default async function SkillsPage() {
   return (
     <>
       <ShellTitle eyebrow="You" title="Skills" />
+      <BackLink href="/you">Character</BackLink>
       <div className="you-grid sk-grid">
         <div className="you-stack">
           <CompetencyBoard

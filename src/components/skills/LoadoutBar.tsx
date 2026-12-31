@@ -19,6 +19,7 @@ import { loadSeenSetIds, markSetsSeen } from "@/lib/combo-discovery";
 import { GRADE_VISUALS, motesFor } from "@/lib/resonance-visuals";
 import { skyFor } from "@/lib/sky";
 import { ResonanceAtmosphere } from "./ResonanceAtmosphere";
+import { emblemTruthOf } from "@/lib/modifier-display";
 import type { Skill } from "@/lib/skill-pool";
 import { ActionError } from "@/components/home/ActionError";
 
@@ -416,7 +417,7 @@ export function LoadoutBar({ slots, bench, ambient = true, persist = true, attac
                       // The emblem is aria-hidden and the label is split
                       // across nested spans, which left the control with no
                       // computed name in the accessibility tree.
-                      aria-label={`Attach ${skill.name} — ${skill.effectText}`}
+                      aria-label={`Attach ${skill.name}: ${emblemTruthOf(skill, activeSkills).now}`}
                       className="flex w-full items-center gap-2.5 p-2 text-left"
                       style={{
                         borderRadius: 10,
@@ -437,7 +438,7 @@ export function LoadoutBar({ slots, bench, ambient = true, persist = true, attac
                           className="block truncate"
                           style={{ fontSize: 12, color: RANK_META[skill.rank].color }}
                         >
-                          {RANK_META[skill.rank].label} · {skill.effectText}
+                          {RANK_META[skill.rank].label} · {emblemTruthOf(skill, activeSkills).now}
                         </span>
                       </span>
                     </button>
@@ -592,7 +593,7 @@ export function LoadoutBar({ slots, bench, ambient = true, persist = true, attac
                   onClick={() => (s.skill ? detach(s.slot) : setPicking(s.slot))}
                   title={
                     s.skill
-                      ? `${s.skill.name} — ${s.active ? s.skill.effectText : "dormant: requirements no longer met"} (click to remove)`
+                      ? `${s.skill.name}: ${s.active ? emblemTruthOf(s.skill, activeSkills).now : "resting, a requirement is no longer met."} (click to remove)`
                       : `Slot ${s.slot + 1} — empty`
                   }
                   aria-label={s.skill ? `Slot ${s.slot + 1}: ${s.skill.name}` : `Slot ${s.slot + 1}, empty`}

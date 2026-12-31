@@ -64,7 +64,7 @@ import { join } from "node:path";
 import ts from "typescript";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { addDays, dayEndOf, dayKeyOf, dayStartOf, weekdayOf, zonedToInstant, type DayKey } from "../src/lib/life-day";
+import { DAY_START_HOUR, addDays, dayEndOf, dayKeyOf, dayStartOf, weekdayOf, zonedToInstant, type DayKey } from "../src/lib/life-day";
 import { parseCapture, shiftReverted, type KeyLike } from "../src/lib/capture-parse";
 import { BAND_OVERRIDE_COOLDOWN_DAYS, debtFor, selfRatingOpen, selfRatingOpensOn } from "../src/lib/life-grade";
 import { normTitleOf } from "../src/lib/life-lexicon";
@@ -1104,7 +1104,8 @@ function cssValue(css: string, selector: string, prop: string, media?: string): 
   check("top bar: the page renders no <main> or <h1> of its own", !/<main[\s>]/.test(page) && !/<h1[\s>]/.test(page));
   // The footer line is rendered by TodayFooter inside the board from three strings (no server-made JSX crosses into the client tree).
   const foot = read("src/components/today/TodayFooter.tsx");
-  check("footer: the clock is live and prints its zone", foot.includes("<LiveClock") && foot.includes("zone={zone}") && page.includes("zone: clock.zone"));
+  // Round 3: the line says when a day ends; the life zone's clock joins it only where the device's own clock differs.
+  check("footer: 'A day ends at 4 am' and 'How it works'; the live clock with its zone only when this device reads another time", DAY_START_HOUR === 4 && /A day ends at \{DAY_START_HOUR\} am/.test(foot) && /href="\/today\/rules#rewards"[^>]*>\s*How it works/.test(foot) && /\{elsewhere && \(\s*<>\s*<LiveClock/.test(foot) && foot.includes("zone={zone}") && page.includes("zone: clock.zone") && /\(\) => false\);/.test(foot));
 }
 
 // ── Source guards for the review fixes (F1) ───────────────────────────────
@@ -2646,7 +2647,7 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
     notices: [
       { id: "owed", group: "Due", tone: "warn", title: "Owed: 2 · −12.5 XP", detail: "" },
       { id: "yesterday-musts", group: "Due", tone: "info", title: "Yesterday: 2 musts open", detail: "" },
-      { id: WEEK_REVIEW_NOTICE, group: "Due", tone: "info", title: "Weekly review", detail: "The week of 28 Sep, while it is open" },
+      { id: WEEK_REVIEW_NOTICE, group: "Due", tone: "info", title: "Look back at your week", detail: "The week of 28 Sep, and the shape of the next one." },
     ],
   });
   check("asks: todayAsksOf ignores the owed and the record notices; the weekly review is an Ask", duty.map((a) => a.id).join(",") === `yesterday,${WEEK_REVIEW_NOTICE}`, duty.map((a) => a.id).join(","));
@@ -3789,7 +3790,8 @@ asyncChecks.push(
   check(
     "aim line: loadAimStep (a failure reads as no line) and cookies() sit in the Ideas page's one Promise.all; Today reads neither",
     (page.match(/Promise\.all\(/g) ?? []).length === 1 &&
-      /const \[allFields, bosses, day, progression, streak, lastSeen, focusRows, quests, recall, aimStep, jar\] = await Promise\.all\(\[/.test(page) &&
+      // Round 3: the recap reads the day number and the level, not the old day streak.
+      /const \[allFields, bosses, day, progression, momentum, level, lastSeen, focusRows, quests, recall, aimStep, jar\] = await Promise\.all\(\[/.test(page) &&
       /loadAimStep\(userId, now\)\.catch\(\(\) => null\),/.test(wave) &&
       /\bcookies\(\),?\s*$/.test(wave.trim()) &&
       !/await cookies\(\)/.test(page) &&
@@ -3802,7 +3804,7 @@ asyncChecks.push(
   // (blueprint P14: roadmapGoalsLive(), which is ROADMAP_GOALS_LIVE in production and false while the code value is).
   check(
     "aim line: todayAimLineOf reads the step, aimPromptOf(cookie, aimSuggestions, today), both cookies, the life day and roadmapGoalsLive() (ROADMAP_GOALS_LIVE, false in code)",
-    /const aimCookie = jar\.get\(AIM_PROMPT_COOKIE\)\?\.value;\s*const aimLine = todayAimLineOf\(\{\s*step: aimStep,\s*prompt: aimPromptOf\(aimCookie, aimStep\?\.aimSuggestions \?\? null, today\),\s*cookie: aimCookie,\s*stepCookie: jar\.get\(AIM_STEP_COOKIE\)\?\.value,\s*today,\s*(?:\/\/[^\n]*\n\s*)?goalsLive: roadmapGoalsLive\(\),\s*\}\);/.test(
+    /const aimCookie = jar\.get\(AIM_PROMPT_COOKIE\)\?\.value;\s*(?:\/\/[^\n]*\n\s*)?const hadRoadmap = [^;]+;\s*const aimLine = !hadRoadmap \? null : todayAimLineOf\(\{\s*step: aimStep,\s*prompt: aimPromptOf\(aimCookie, aimStep\?\.aimSuggestions \?\? null, today\),\s*cookie: aimCookie,\s*stepCookie: jar\.get\(AIM_STEP_COOKIE\)\?\.value,\s*today,\s*(?:\/\/[^\n]*\n\s*)?goalsLive: roadmapGoalsLive\(\),\s*\}\);/.test(
       page
     ) &&
       !/\bROADMAP_GOALS_LIVE\b/.test(page) &&
@@ -4836,6 +4838,7 @@ asyncChecks.push(
       run: { current: 12, longest: 41, bank: 2, freezeMax: 2, nextFreezeIn: 4, earned: 3, used: 2, heldInRun: 1, heldYesterday: true, todayKept: true, atRisk: false, grid },
       chain: { links: 2, mult: 1.06, nextMult: 1.09, lastAt: "2026-10-19T02:40:00.000Z", until: "2026-10-19T03:25:00.000Z", windowMin: 45 },
       days: daysOf("ddrd..."),
+      lastWeekDays: daysOf("ddrddad"),
       points: { total: 5, spent: 3, left: 2 },
       perkOffer: [],
       perks: [],
@@ -6017,7 +6020,8 @@ asyncChecks.push(
   check("empty board: plain words (no typed code, no dash as punctuation, no quest word)", !/[—–^~#]|quest|XP/i.test(text(first)) && !/[—–]/.test(FIRST_HABIT_QUESTION));
   check("empty board: it stands in the lanes' place, and no scoreboard is drawn: Momentum, the plan card, Inbox, Close the day and an empty Goals strip wait", boardSrc.includes('<Lane id="planned" title={FIRST_HABIT_QUESTION} className="o6">') && boardSrc.includes("<FirstHabit goal={bare && !hasGoal} />") && boardSrc.includes("{!isWork && !bare && momentum?.live && (") && /\{!isWork && !bare && \(\s*<div className="o2 ask-host">/.test(boardSrc) && /\{!bare && \(\s*<section className="card today-side-rows o10"/.test(boardSrc) && /\{!isWork && !bare && \(\s*<section className="card today-close o11"/.test(boardSrc) && boardSrc.includes("off={isWork || (bare && !hasGoal)}"));
   check("empty board: its rows are 56 px and the goal link 44 px, focus is drawn, and both pages load the sheet", cssValue(css, ".fh-row", "min-height") === 56 && cssValue(css, ".fh-goal", "min-height") === 44 && /:focus-visible \{ outline: 2px solid/.test(css) && boardSrc.includes('import "./first-habit.css";') && read("src/app/today/habits/page.tsx").includes('import "@/components/today/first-habit.css";'));
-  check("habits: this year's empty page has the same rows; another year only says so", /\{thisYear && <FirstHabit \/>\}/.test(read("src/app/today/habits/page.tsx")));
+  // Round 3: Habits leads with the last five weeks whatever year is asked for, so its empty page hangs on no year.
+  check("habits: the empty page has 'Add one' and the same rows", /<AddHabit \/>\s*<FirstHabit \/>/.test(read("src/app/today/habits/page.tsx")));
 
   // A run, in words.
   const run = (kept: number, unit: "day" | "week" | "month", recurrence: string | null, extra: object = {}) => runKeptOf({ streak: { days: kept, unit, kept, capped: false, ...extra } as BoardRow["streak"], streakNote: null, template: { recurrence } });

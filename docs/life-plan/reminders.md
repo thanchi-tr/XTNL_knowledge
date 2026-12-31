@@ -29,7 +29,7 @@ scheduler, every minute ──▶ GET|POST /api/reminders/dispatch  (secret head
                                         (oldest first, at most 50, FOR UPDATE SKIP LOCKED, RETURNING the rows this run set)
                               2. send each claimed reminder to every subscription its user has (web-push, VAPID)
                                  404/410 → delete that subscription; any other failure → its failedAt
-                              3. the evening momentum nudge (unchanged), then answer the counts
+                              3. the evening reminder (momentum.md §F), then answer the counts
 phone / desktop ──▶ sw.js 'push' shows "Send the quote" / "Call · Acme Pty · A-12 · 14:30"
                     tap ──▶ /today/work/<boardId>?task=<taskId> (the task highlighted on its tab's Agenda)
 ```
@@ -181,7 +181,7 @@ Other schedulers, if pg_cron is not wanted:
   "nudges": { "considered": 0, "atRisk": 0, "claimed": 0, "delivered": 0 } }
 ```
 
-`more: true` means the run took its cap of 50; the next minute takes the rest, oldest first.
+`nudges.atRisk` counts the evening reminders that were due (the field keeps its first name). `more: true` means the run took its cap of 50; the next minute takes the rest, oldest first.
 
 ## Rules the dispatcher keeps
 

@@ -200,23 +200,24 @@ const STEADY_THEN_TIRED: CheckRow[] = [
     const ago = 46 - 2 * k;
     return [ago, 9 + ((k * 5) % 11), 1 + (k % 3 === 0 ? 1 : 0) - (k % 4 === 0 ? 1 : 0), 1 + (k % 2), 1 + (k % 3 === 1 ? 1 : 0), k % 7 === 3 ? { trigger: "prompted" } : undefined];
   }),
-  [3, 10, 1, -2, 2, { word: "Tired", tags: ["Slept badly"] }],
-  [2, 15, 0, -2, 2],
-  [1, 9, 1, -3, 1, { tags: ["Slept badly", "Study"] }],
+  [3, 10, 1, -2, 2, { word: "Tired", tags: ["Slept badly"], life: 3, goal: 1 }],
+  [2, 15, 0, -2, 2, { life: 2, goal: 1 }],
+  [1, 9, 1, -3, 1, { tags: ["Slept badly", "Study"], life: 3, goal: 2 }],
   [1, 19, 1, -1, 2, { trigger: "prompted" }],
-  [0, 11, 0, -2, 2, { word: "Flat" }],
+  [0, 11, 0, -2, 2, { word: "Flat", life: 2, goal: 3 }],
 ];
 
 /** A heavy week: six days with a check-in, five of them at −3 or below (or stress 4), after steadier weeks. */
 const HEAVY_WEEK: CheckRow[] = [
   ...Array.from({ length: 14 }, (_, k): CheckRow => [34 - 2 * k, 10 + ((k * 3) % 9), (k % 3) - 1, k % 2, 2]),
-  [5, 20, -3, -2, 3, { word: "Worn out", tags: ["Work"] }],
+  [5, 20, -3, -2, 3, { word: "Worn out", tags: ["Work"], life: 1, goal: 1 }],
   [4, 21, -1, 1, 4, { word: "Overwhelmed", tags: ["Work"] }],
-  [3, 19, -4, -3, 3, { tags: ["Alone"] }],
+  [3, 19, -4, -3, 3, { tags: ["Alone"], life: 1, goal: 0 }],
   [2, 9, -1, 0, 2],
   [2, 22, -3, -2, 3, { word: "Sad" }],
-  [1, 18, -3, -1, 3, { tags: ["Slept badly"] }],
-  [0, 10, -2, -2, 3, { word: "Tired" }],
+  [1, 18, -3, -1, 3, { tags: ["Slept badly"], life: 2, goal: 1 }],
+  // Not a hard day: life is above "none".
+  [0, 10, -2, -2, 3, { word: "Tired", life: 2, goal: 2 }],
 ];
 
 const LOGGED_CHECKS = checksOf("logged", [...FEW, [0, 14, 2, -2, 1, { word: "Relaxed" }]]);
@@ -246,7 +247,16 @@ export interface MindFixture {
   older?: MoodCheckView[];
   /** While the switch is off: how many check-ins are stored from before (the page's countChecks). */
   stored?: number;
+  /** The quote a day's check-in got. */
+  quotes?: Readonly<Record<DayKey, { text: string; author: string | null }>>;
+  /** The days with a session of movement. */
+  moved?: readonly DayKey[];
 }
+
+const FIXTURE_QUOTES: MindFixture["quotes"] = {
+  [MIND_FIXTURE_TODAY]: { text: "Begin; to begin is half the work.", author: "Ausonius" },
+  [addDays(MIND_FIXTURE_TODAY, -1)]: { text: "Little by little, one travels far.", author: null },
+};
 
 export const MIND_FIXTURES: Record<MindFixtureName, MindFixture> = {
   off: { label: "Mind · switch off (arrives with the next update)", view: emptyMindView(MIND_FIXTURE_TODAY, { live: false, ready: false }) },
@@ -259,18 +269,18 @@ export const MIND_FIXTURES: Record<MindFixtureName, MindFixture> = {
   failed: { label: "Mind · the read failed (never the empty card)", view: emptyMindView(MIND_FIXTURE_TODAY, { live: true, ready: false, failed: true }) },
   empty: { label: "Mind · empty", view: viewOfChecks([]) },
   oldOnly: {
-    label: "Mind · none in the last 8 weeks, older ones kept",
+    label: "Mind · none in the last 30 days, older ones kept",
     view: emptyMindView(MIND_FIXTURE_TODAY, { live: true, ready: true, storedCount: LONG_AGO_CHECKS.length }),
     older: olderOf(LONG_AGO_CHECKS),
   },
-  calibrating: { label: "Mind · calibrating (3 of 5)", view: viewOfChecks(checksOf("few", FEW)) },
+  calibrating: { label: "Mind · three days in", view: viewOfChecks(checksOf("few", FEW)) },
   logged: {
     label: "Mind · just logged, with Undo",
     view: LOGGED_VIEW,
     receipt: { ...LOGGED_ROW, line: receiptLineOf(LOGGED_ROW), replay: false },
   },
-  changed: { label: "Mind · weekly medians, energy changed", view: viewOfChecks(CHANGED_CHECKS), older: olderOf(CHANGED_CHECKS) },
-  low: { label: "Mind · the low-pattern card", view: viewOfChecks(LOW_CHECKS), older: olderOf(LOW_CHECKS) },
+  changed: { label: "Mind · six weeks in", view: viewOfChecks(CHANGED_CHECKS), older: olderOf(CHANGED_CHECKS), quotes: FIXTURE_QUOTES, moved: [addDays(MIND_FIXTURE_TODAY, -2), addDays(MIND_FIXTURE_TODAY, -5)] },
+  low: { label: "Mind · the low-pattern card", view: viewOfChecks(LOW_CHECKS), older: olderOf(LOW_CHECKS), quotes: FIXTURE_QUOTES, moved: [addDays(MIND_FIXTURE_TODAY, -4)] },
   paused: {
     label: "Mind · paused for a week",
     view: viewOfChecks(checksOf("paused", FEW), { pausedUntil: addDays(MIND_FIXTURE_TODAY, 7), lowSeenAt: null }),

@@ -9,6 +9,7 @@ import { cached, invalidate } from "./cache";
 import { QUOTES } from "./quotes-library";
 import { OWN_PREFIX, OWN_QUOTES_MAX, answerOf, cleanQuote, quoteViews, type CheckAnswer, type CheckUp, type QuoteView } from "./quotes";
 import { todayKey } from "./life-day";
+import { needsPeople } from "./mind-support";
 import { loadMindView } from "./mind-server";
 
 export type QuoteResult<T = null> = { ok: true; value: T } | { ok: false; error: string };
@@ -38,8 +39,12 @@ export async function readQuotes(userId: string): Promise<{ quotes: QuoteView[];
 }
 export const loadQuotes = async (userId: string): Promise<QuoteView[]> => (await readQuotes(userId)).quotes;
 
-/** What a check-up just logged gets back; the quote on top counts as shown. Null when nothing fits. Never throws. */
-export async function answerCheck(userId: string, check: CheckUp, now = new Date()): Promise<CheckAnswer | null> {
+/**
+ * What a check-up just logged gets back; the quote on top counts as shown. Null when nothing fits. Never throws. A word
+ * or a tag of the user's own about wanting to die or self-harm (mind-support.ts) is answered with people, never a quote.
+ */
+export async function answerCheck(userId: string, check: CheckUp & { tags?: readonly string[] | null }, now = new Date()): Promise<CheckAnswer | null> {
+  if ([check.word ?? "", ...(check.tags ?? [])].some((t) => needsPeople(t))) return { kind: "support" };
   const [all, view] = await Promise.all([loadQuotes(userId), loadMindView(userId, now)]);
   const answer = answerOf(all, check, todayKey(now), view.low.show, now);
   if (answer?.kind === "quotes") await markQuoteCore(userId, answer.quotes[0].key, "seen", now);

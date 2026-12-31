@@ -117,17 +117,27 @@ export function attenuateModifiers(m: ActiveModifiers, share: number): ActiveMod
 }
 
 /**
- * A free emblem (free-emblems.ts) does what its sentence says: its whole number is a floor under the attenuated fold.
- * Without it a lone Crescendo I would add one answer of its two, and raising a tier would often change nothing.
+ * An emblem whose effect is a whole number does what its sentence says: the printed number (`whole`) is a floor under
+ * the attenuated fold. Without it a lone Crescendo I would add one answer of its two, and four tiers of a ward would all
+ * give one a week, so raising a tier would change nothing.
  */
-export function keepWhole(m: ActiveModifiers, free: ActiveModifiers): ActiveModifiers {
+export function keepWhole(m: ActiveModifiers, whole: ActiveModifiers): ActiveModifiers {
   return {
     ...m,
-    wardCharges: Math.max(m.wardCharges, free.wardCharges),
-    graceExtraDays: Math.max(m.graceExtraDays, free.graceExtraDays),
-    comboCap: Math.max(m.comboCap, free.comboCap),
-    extraStrikes: Math.max(m.extraStrikes, free.extraStrikes),
+    wardCharges: Math.max(m.wardCharges, whole.wardCharges),
+    graceExtraDays: Math.max(m.graceExtraDays, whole.graceExtraDays),
+    comboCap: Math.max(m.comboCap, whole.comboCap),
+    extraStrikes: Math.max(m.extraStrikes, whole.extraStrikes),
   };
+}
+
+/**
+ * COMBO_ANCHOR: what a wrong answer leaves of a run. Rounded down, but never to nothing: a lone tier I keeps 3%, which is
+ * less than one answer of any run under 33, so the emblem would do nothing. (Rounded up, a high share would hold a short
+ * run in place through every miss.)
+ */
+export function runKept(run: number, retained: number): number {
+  return run > 0 && retained > 0 ? Math.max(1, Math.floor(run * retained)) : 0;
 }
 
 /**

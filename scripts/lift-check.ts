@@ -68,7 +68,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Prisma } from "@prisma/client";
 import { LIFE_TZ, addDays, dateColumn, zonedToInstant, type DayKey } from "../src/lib/life-day";
 import { KG_PER_LB } from "../src/lib/weight";
-import { LIFT_LOGGER_READY, SESSION_RECORD_COPY, asSessionView, sessionLoggedLineOf } from "../src/lib/exercise";
+import { SESSION_RECORD_COPY, asSessionView, sessionLoggedLineOf } from "../src/lib/exercise";
 import {
   REST_SEC,
   defaultRestOf,
@@ -193,6 +193,7 @@ import {
 import { deleteSessionCore, loadExerciseView } from "../src/lib/exercise-server";
 import { ExerciseCard, type ExerciseActions } from "../src/components/train/ExerciseCard";
 import { LiftLogger } from "../src/components/train/LiftLogger";
+import { elementOf, elementWhere, mountHooks, onDevice } from "./_hooks";
 import { LiftFix } from "../src/components/train/LiftFix";
 import {
   LIFT_COPY,
@@ -1464,7 +1465,7 @@ async function serverChecks() {
   );
   check(
     "…the records it broke (heaviest 100 was 80, e1RM 112.5 was 90), the logged line (exercise.ts sessionLoggedLineOf: a record) and the summary's lines (no praise, no '!', nothing paid)",
-    f.records.some((r) => r.record === "HEAVIEST" && r.value === 100 && r.was === 80) && f.records.some((r) => r.record === "E1RM" && r.value === 112.5 && r.was === 90) && f.line.startsWith("Logged Push day, 15 min.") && f.line === sessionLoggedLineOf(f.session, null, null) && f.lines[0] === totalsLineOf(f.summary, "kg") && f.lines.includes("New best · Bench press · heaviest 100 kg (was 80)") && f.lines.every((l) => !PRAISE.test(l) && !l.includes("!") && !PAID.test(l)),
+    f.records.some((r) => r.record === "HEAVIEST" && r.value === 100 && r.was === 80) && f.records.some((r) => r.record === "E1RM" && r.value === 112.5 && r.was === 90) && f.line.startsWith("Lift saved. Push day, 15 min.") && f.line === sessionLoggedLineOf(f.session, null, null) && f.lines[0] === totalsLineOf(f.summary, "kg") && f.lines.includes("New best · Bench press · heaviest 100 kg (was 80)") && f.lines.every((l) => !PRAISE.test(l) && !l.includes("!") && !PAID.test(l)),
     json([f.records, f.line, f.lines])
   );
   check("…one write (the session's end, minutes, how hard), the lift's own tables only, no ledger call, no celebration", calls.filter((c) => /\.(create|createMany|updateMany|deleteMany)$/.test(c)).join() === "exerciseSession.updateMany" && foreign().length === 0 && ledger().length === 0 && !("celebrations" in f), json(calls));
@@ -2079,7 +2080,6 @@ const serverDecls = declsOf(serverSrc);
     moves.length === 0 && serverValues.length === 0 && celebrate.every((n) => n === "announce"),
     json([moves, serverValues, celebrate])
   );
-  check("LIFT_LOGGER_READY is still false: 'Strength days' waits for the lead's switch (no switch flipped here)", LIFT_LOGGER_READY === false && /\nexport const LIFT_LOGGER_READY = false;\n/.test(read("src/lib/exercise.ts")));
 }
 {
   // The walk's pay, byte for byte: the same digests training-check pins (HEAD cf4d297), for the declarations a lift's
@@ -2106,9 +2106,10 @@ const serverDecls = declsOf(serverSrc);
   });
   check(`walk pay stays byte for byte: the walk's server, momentum and action declarations (${Object.values(WALK).reduce((n, d) => n + Object.keys(d).length, 0)} digests, training-check's)`, moved.length === 0, moved.join(", "));
   const card = read("src/components/train/ExerciseCard.tsx");
-  const atSubmit = card.indexOf("function submit(e: FormEvent<HTMLFormElement>) {");
-  const submit = atSubmit < 0 ? "" : card.slice(atSubmit, card.indexOf("\n  }\n", atSubmit) + 4);
-  check("…and ExerciseCard's walk submit (its one mark, a new level, its T2/T3 queue) as training-check pins it, with the logger beside it", sha(submit) === "09c6577c2ce168b0", sha(submit));
+  // One form for every kind now: the walk's save is the card's `saveWalk`, which the form calls.
+  const atSubmit = card.indexOf("const saveWalk: SaveWalk = async (");
+  const submit = atSubmit < 0 ? "" : card.slice(atSubmit, card.indexOf("\n  };\n", atSubmit) + 5);
+  check("…and ExerciseCard's walk submit (its one mark, a new level, its T2/T3 queue) as training-check pins it, with the logger beside it", sha(submit) === "36a7eea1874fe487", sha(submit));
 }
 
 // ── §15 The UI ────────────────────────────────────────────────────────────
@@ -2212,7 +2213,7 @@ function uiChecks() {
   check(`every lift fixture state draws (${names.length}), on the exercise fixtures' Thursday`, names.length === 18 && names.every((k) => logger[k].length > 200 && card[k].length > 200) && LIFT_FIXTURE_TODAY === "2026-10-29");
 
   // The card around the logger.
-  const pressedLift = (h: string) => /<button type="button" class="chip btn-chip" aria-pressed="true">Lift<\/button>/.test(h);
+  const pressedLift = (h: string) => /<button type="button" class="chip btn-chip" aria-pressed="true">Gym<\/button>/.test(h); // the chip says where you go, the logger what you do
   check(
     "the card on Lift: the logger once the lift tables are there; before them the logger is next ('The lift logger arrives next…'); a failed read says it couldn't load (never the empty logger)",
     pressedLift(card.ghosts) && /class="wt-lift"/.test(card.ghosts) && !textOf(card.ghosts).includes(SESSION_RECORD_COPY.LIFT_NEXT) && textOf(card.notReady).includes(SESSION_RECORD_COPY.LIFT_NEXT) && !/class="wt-lift"/.test(card.notReady) && textOf(card.failed).includes(LIFT_COPY.NOT_LOADED) && !/class="wt-lift"/.test(card.failed) && !textOf(card.failed).includes(SESSION_RECORD_COPY.LIFT_NEXT)
@@ -2357,7 +2358,7 @@ function uiChecks() {
   );
   check(
     "the summary: the logged line, the totals, each top set, the new bests as plain lines ('New best · Bench press · heaviest 67.5 kg (was 65)'); a set over 2× held with Confirm",
-    text("summary").includes("Logged Push day, 58 min. Counted as Gym session.") && text("summary").includes("New best · Bench press · heaviest 67.5 kg (was 65)") && text("summaryHeld").includes("Triceps pushdown 60 kg: more than twice your best of 25. Confirm it to count it as a new best.") && /class="btn btn-secondary">Confirm<\/button>/.test(logger.summaryHeld)
+    text("summary").includes("Lift saved. Push day, 58 min. Counted as Gym session.") && text("summary").includes("New best · Bench press · heaviest 67.5 kg (was 65)") && text("summaryHeld").includes("Triceps pushdown 60 kg: more than twice your best of 25. Confirm it to count it as a new best.") && /class="btn btn-secondary">Confirm<\/button>/.test(logger.summaryHeld)
   );
   check("the records: heaviest, best e1RM with what it is estimated from, the rep-max table, new bests, recent lifts", ["Heaviest 65 kg × 6", "Best e1RM 80.7 kg estimated from 8 × 65 kg", "Rep maxes (kg) 1 rep 65", "New bests e1RM 80.7 kg (was 77.6)", "Recent lifts"].every((w) => text("records").includes(w)), text("records").slice(0, 400));
   check("this week's hard sets as band words, never a target or a debt ('Back 6 moderate', 'Bands, not targets.')", text("start").includes("Hard sets this week Back 6 moderate") && text("start").includes(LIFT_COPY.BANDS_NOTE) && !/\b(left|behind|owe|target of|to go)\b/i.test(text("start").replace(LIFT_COPY.BANDS_NOTE, "")));
@@ -2378,7 +2379,7 @@ function uiChecks() {
   const page = code("src/app/train/exercise/page.tsx");
   check(
     "the page reads loadLiftView in the same wave and hands the logger its ten actions and 'Fix sets' its read (archiving a movement is not on the page yet)",
-    /const \[view, lift\] = await Promise\.all\(\[loadExerciseView\(userId, now, \{ momentum: true \}\), loadLiftView\(userId, now\), settleMomentum\(userId\)\]\);/.test(page) &&
+    /const \[view, lift, mark\] = await Promise\.all\(\[loadExerciseView\(userId, now, \{ momentum: true \}\), loadLiftView\(userId, now\), dayMarkOf\(userId\), settleMomentum\(userId\)\]\);/.test(page) &&
       /liftActions=\{\{ startLift, addLiftEntry, removeLiftEntry, logLiftSet, confirmLiftSet, editLiftSet, deleteLiftSet, finishLift, discardLift, createMovement, readLift \}\}/.test(page)
   );
   // The review's fixes on the page.
@@ -2557,6 +2558,63 @@ function uiChecks() {
   check("the lift files are LF and English only", lf.length === 0, lf.join(", "));
 }
 
+/** The real logger on a stand-in device, its page loaded twice: what comes back, and what is said of it. */
+async function keptRowsChecks() {
+  console.log("— rows kept on the device");
+  const f = LIFT_FIXTURES.ghosts;
+  const openLift = f.lift.open!;
+  const [one, two] = openLift.entries;
+  const anySet = Object.values(LIFT_FIXTURES).flatMap((x) => x.lift.open?.entries.flatMap((e) => e.sets) ?? [])[0];
+  const landed: string[] = [];
+  const actions = new Proxy({} as LiftActions, {
+    get: (_t, k) => async (input: { entryId: string; clientId: string }) => {
+      if (k !== "logLiftSet") return { ok: false, error: "fixture" };
+      landed.push(input.clientId);
+      return { ok: true, value: { set: { ...anySet, id: `s${landed.length}`, ord: landed.length, clientId: input.clientId }, jump: null, jumpLine: null } };
+    },
+  });
+  const settle = () => new Promise((r) => setTimeout(r, 5));
+  await onDevice(async (store) => {
+    Object.assign(document, { createElement: () => ({ setAttribute() {}, isConnected: true }), body: { appendChild() {} } });
+    Object.assign(window, { setInterval, clearInterval, requestAnimationFrame: () => 0 });
+    const open = () => {
+      const m = mountHooks(LiftLogger as (p: Parameters<typeof LiftLogger>[0]) => unknown, { view: f.lift, today: f.lift.today, link: null, actions, keepRowsHere: true }, () => null);
+      type Block = { drafts: DraftRow[]; on: { draftField: (key: string, field: "weight" | "reps", value: string) => void; log: (key: string) => void } };
+      const block = (id: string) => elementWhere(m.tree(), (e) => (e.props.entry as { id?: string } | undefined)?.id === id && "drafts" in e.props)!.props as unknown as Block;
+      return {
+        m,
+        rows: (id: string) => block(id).drafts,
+        type: (id: string, at: number, reps: string) => block(id).on.draftField(block(id).drafts[at].key, "reps", reps),
+        log: (id: string, at: number) => block(id).on.log(block(id).drafts[at].key),
+        back: () => elementOf(m.tree(), "KeptLine"),
+      };
+    };
+    const a = open();
+    a.type(one.id, 0, "9");
+    const said = a.back();
+    a.m.unmount();
+    const b = open();
+    eq("a row typed before a reload is back, said to be kept from before", [said, b.rows(one.id)[0].reps, b.back() !== null], [null, "9", true]);
+    b.log(one.id, 0);
+    await settle();
+    const logged = b.back();
+    b.type(one.id, 0, "8");
+    eq("…once it is logged the line goes, and the next row typed is not from before", [landed.length, logged, b.rows(one.id)[0].reps, b.back()], [1, null, "8", null]);
+    b.m.unmount();
+    const c = open();
+    c.type(two.id, 0, "7");
+    const both = c.back() !== null;
+    (c.back()!.props.onClear as () => void)();
+    eq("Clear empties what came back and leaves what was typed since, on the page and on the device", [both, c.rows(one.id).every((r) => r.reps === ""), c.rows(two.id)[0].reps, c.back(), Object.keys((JSON.parse(store.get("xtnl:draft:lift") ?? "{}") as { drafts?: object }).drafts ?? {})], [true, true, "7", null, [two.id]]);
+    c.m.unmount();
+    store.set("xtnl:draft:lift", JSON.stringify({ sessionId: "another-lift", drafts: { x: [emptyDraftOf("x:n0", { reps: "5" })] } }));
+    const d = open();
+    d.type(one.id, 0, "6");
+    eq("another lift's rows are never shown, nor said to be back", [d.rows(one.id)[0].reps, d.back()], ["6", null]);
+    d.m.unmount();
+  });
+}
+
 // ── §16 The chain ─────────────────────────────────────────────────────────
 function chainChecks() {
   console.log("— chain");
@@ -2584,6 +2642,11 @@ function chainChecks() {
     uiChecks();
   } catch (e) {
     check("the UI checks run", false, String(e instanceof Error ? e.stack : e));
+  }
+  try {
+    await keptRowsChecks();
+  } catch (e) {
+    check("the kept rows' checks run", false, String(e instanceof Error ? e.stack : e));
   }
   chainChecks();
   console.log(`\nlift-check: ${passed} passed, ${failed} failed`);

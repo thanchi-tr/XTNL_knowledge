@@ -4,7 +4,7 @@
  * Finish and its summary (health-brief §3.5: one tap, plus one). A record, never a reward (D12, D14).
  *
  *   FinishPanel  the minutes it will count (training.ts finishMinutesOf: the least of what you type, start to now, the
- *                last set plus the grace, and 180), the name, "How hard was it?" (0 to 10, a record only), "Counts as:
+ *                last set plus the grace, and 180), the name, "How hard was it", 0 to 10, "Counts as:
  *                <habit>" pre-selected when the server found one due today (its tick pays as usual; nothing else
  *                here does), then Finish lift. Rows without ✓ are left out; while a set is still on its way to the
  *                server Finish waits ("Saving sets…"). Discard asks twice. Opening it moves the focus to its heading.
@@ -85,7 +85,7 @@ export function FinishPanel({
   const { minutes, by } = finishPreviewOf(lift, draft, lastSetMs);
   const refused = by !== "NO_SETS" && sessionRefusalOf({ kind: "LIFT", distanceKm: 0, durationMin: minutes, angleDeg: 0, poolM: null, avgWatts: null, variant: null }) != null;
   const counting = link != null && draft.countsAs;
-  const note = counting ? (refused ? SESSION_RECORD_COPY.NOTE_REFUSED : SESSION_RECORD_COPY.NOTE_LINKED) : `${SESSION_RECORD_COPY.NOTE} ${link ? `${SESSION_RECORD_COPY.LINK_HINT}.` : SESSION_RECORD_COPY.NO_LINK}`;
+  const note = counting ? (refused ? SESSION_RECORD_COPY.NOTE_REFUSED : SESSION_RECORD_COPY.NOTE_LINKED) : LIFT_COPY.FIN_NOTE;
   return (
     <section className="wt-lift-fin" aria-labelledby={`${id}-h`}>
       <h4 id={`${id}-h`} ref={heading} tabIndex={-1} className="wt-lift-name">

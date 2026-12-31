@@ -647,7 +647,7 @@ token, no third-party account). Replace `<host>` with where the app runs:
 ## Keyboard shortcuts
 
 Press `?` anywhere in the app for this list; Settings › Keyboard shortcuts
-shows it too, with **Replay the tour**. Page-wide keys are single keys with
+shows it too, with a link to **How it works**. Page-wide keys are single keys with
 no modifier, or `g` then a letter within 1.5 s, with one exception you chose:
 `Ctrl+C` opens Write a card only when nothing is selected and you are not in a
 field, so copying always works (Cmd+C on a Mac is always copy). The one chord
@@ -680,7 +680,7 @@ The list lives in `src/lib/shortcuts.ts`; this table is generated from it.
 | Go to | `g` then `l` | Brain | Any page, not while typing |
 | Go to | `g` then `w` | Body | Any page, not while typing |
 | Go to | `g` then `y` | Character | Any page, not while typing |
-| Go to | `g` then `k` | Weekly review | Any page, not while typing |
+| Go to | `g` then `k` | Your week | Any page, not while typing |
 | Go to | `,` | Settings | Any page, not while typing |
 | Go to | `/` | Search Brain | Any page, not while typing |
 | Brain | `r` | Start a review | Any page, not while typing |

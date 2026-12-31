@@ -1,13 +1,13 @@
 /**
  * A check-in not saved yet, kept on this device (localStorage) so Back, a tab tap or a reload never costs what was
- * typed. Check in only: Edit starts from its visit. Browser only, and every read and write is in a try/catch (storage
+ * typed. Check in only: Edit keeps its own typed text (useKeptDraft in PlaceForm). Browser only, and every read and write is in a try/catch (storage
  * may be off, full or blocked; the form works without it). Never in a URL and never sent anywhere.
  *
  * What is kept: the name, the address, the kind, the ratings, the tags (and one still being typed) and the comment, and
  * which of the kind, tags and address the user set rather than a known place filling them in; the date and time only once the user has changed
  * it (or sent it), so a draft opened later never records the moment it was started as the moment of the visit. Photos
- * are never kept. A draft that was sent and not answered (`sentName`) also keeps its key (clientId), its time and its
- * location, exactly as sent: the visit may already be saved, and sending the same again answers that one visit.
+ * are never kept here: only how many there are, with the draft's key (clientId), under which photo-store.ts has them. A
+ * draft that was sent and not answered (`sentName`) also keeps its time and its location, exactly as sent: the visit may already be saved, and sending the same again answers that one visit.
  * `sentLocal` is the time it was sent with, whatever the form's time is changed to later (isSameVisit).
  *
  * It goes on Cancel (unless it was sent and not answered, or came up when another place was started), and by itself after PLACE_DRAFT_KEEP_MS untouched.
@@ -22,7 +22,7 @@
  *   isSameVisit(sent, …)      whether what the form says now is still the visit that was sent
  */
 import { dayKeyOf } from "@/lib/life-day";
-import { ADDRESS_MAX, NAME_MAX, SUMMARY_MAX, TAG_MAX, NO_RATINGS, cleanLocation, cleanRatings, cleanTags, givenRatings, instantOfWallInput, isClientId, isPlaceKind, kindOf, placeKeyOf, type PlaceKind, type PlaceLocation, type PlaceStart, type Ratings } from "@/lib/places";
+import { ADDRESS_MAX, NAME_MAX, PHOTOS_MAX, SUMMARY_MAX, TAG_MAX, NO_RATINGS, cleanLocation, cleanRatings, cleanTags, givenRatings, instantOfWallInput, isClientId, isPlaceKind, kindOf, placeKeyOf, type PlaceKind, type PlaceLocation, type PlaceStart, type Ratings } from "@/lib/places";
 
 export const PLACE_DRAFT_KEY = "xtnl:places:checkin";
 export const PLACE_ASIDE_KEY = "xtnl:places:checkin:aside";
@@ -48,20 +48,22 @@ export interface FormDraft {
   sentName: string | null;
   /** The date and time in that save; kept only with sentName. */
   sentLocal: string | null;
-  /** That save's key; kept only with sentName. */
+  /** The key it is or will be saved with, and its photos are kept under. */
   clientId: string | null;
+  /** How many photos photo-store.ts has for it. */
+  photos: number;
 }
 
-/** Something typed or rated: what makes a draft worth keeping. */
-export function hasWords(d: Pick<FormDraft, "placeName" | "address" | "summary" | "ratings" | "tags" | "tagTyped">): boolean {
-  return `${d.placeName}${d.address}${d.summary}${d.tags.join("")}${d.tagTyped}`.trim().length > 0 || givenRatings(d.ratings).length > 0;
+/** Something typed or rated, or a photo: what makes a draft worth keeping. */
+export function hasWords(d: Pick<FormDraft, "placeName" | "address" | "summary" | "ratings" | "tags" | "tagTyped">, photos = 0): boolean {
+  return photos > 0 || `${d.placeName}${d.address}${d.summary}${d.tags.join("")}${d.tagTyped}`.trim().length > 0 || givenRatings(d.ratings).length > 0;
 }
 
 /**
  * A form that "Check in here again" filled in and nobody has changed: there is nothing of the user's to keep. The
  * location is left out (no draft keeps it). `kind` is the form's own when the place's isn't known.
  */
-export function isAsStarted(d: Omit<FormDraft, "clientId">, start: PlaceStart, kind: PlaceKind): boolean {
+export function isAsStarted(d: Omit<FormDraft, "clientId" | "photos">, start: PlaceStart, kind: PlaceKind): boolean {
   return (
     d.placeName === start.placeName &&
     d.address === (start.address ?? "") &&
@@ -115,9 +117,10 @@ export function draftFrom(raw: unknown): FormDraft | null {
     sentName: sent ? text(r.sentName, NAME_MAX) : null,
     // A draft kept before sentLocal was: its own time is the one that was sent.
     sentLocal: sent ? (time(r.sentLocal) ?? time(r.visitedLocal)) : null,
-    clientId: sent ? (r.clientId as string) : null,
+    clientId: isClientId(r.clientId) ? r.clientId : null,
+    photos: isClientId(r.clientId) && typeof r.photos === "number" && r.photos > 0 ? Math.min(PHOTOS_MAX, Math.floor(r.photos)) : 0,
   };
-  return hasWords(out) ? out : null;
+  return hasWords(out, out.photos) ? out : null;
 }
 
 export function dropDraft(): void {
@@ -143,15 +146,15 @@ export function readDraft(now: number = Date.now()): FormDraft | null {
   }
 }
 
-/** A draft as it is stored: the location, the sent name and time and the key only with a save that was sent. */
+/** A draft as it is stored: the location and the sent name and time only with a save that was sent. */
 function storedOf(d: FormDraft, now: number) {
   const sent = d.sentName !== null && d.clientId !== null;
-  return { ...d, ...(sent ? {} : { location: null, sentName: null, sentLocal: null, clientId: null }), at: now };
+  return { ...d, ...(sent ? {} : { location: null, sentName: null, sentLocal: null }), at: now };
 }
 
 export function writeDraft(d: FormDraft, now: number = Date.now()): void {
   try {
-    if (!hasWords(d)) {
+    if (!hasWords(d, d.photos)) {
       window.localStorage.removeItem(PLACE_DRAFT_KEY);
       return;
     }

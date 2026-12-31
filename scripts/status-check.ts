@@ -70,7 +70,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LEDGER_WRITES, ROOT, codeOf, excerpt, importsOf, isTarget, readCode, srcFiles, writerModulesOf } from "./_ledger-writers";
 import { LIFE_PERKS_PATH, LIFE_PERKS_TITLE, PROFILE, SKILLS_PATH, activeSub, sectionById, titleFor } from "../src/components/shell/nav";
-import { YOU_COPY } from "../src/components/tour/tour-steps";
 import { ATTRIBUTES } from "../src/lib/attributes";
 import { attributeSlug } from "../src/lib/attribute-themes";
 import { addDays, weekKeyOf, type DayKey } from "../src/lib/life-day";
@@ -436,11 +435,11 @@ console.log("— the vocabulary (P2) —");
   // D6, copy only: Attributes are the five Status axes, Traits the radar's 13, the /skills row is Emblems (its route
   // stays) and the Life tree is Life perks. "Skills" is left for P5's real skills (named competencies).
   const emblems = PROFILE.subs.find((s) => s.href === "/skills");
-  // Re-pinned for P5: the one row labelled Skills is the real skills' page, /you/skills (never the emblems' route).
+  // Re-pinned for round 3 (2027-01-01): Skills is no row of the menu any more; it is reached from Character.
   const skillRows = PROFILE.subs.filter((s) => /\bskills?\b/i.test(s.label));
   check(
-    "the profile menu's /skills row is labelled Emblems (its tree icon kept); the only row labelled Skills is P5's /you/skills",
-    emblems?.label === "Emblems" && emblems.icon === "tree" && skillRows.length === 1 && skillRows[0].href === SKILLS_PATH,
+    "the profile menu's /skills row is labelled Emblems (its tree icon kept); no row is labelled Skills",
+    emblems?.label === "Emblems" && emblems.icon === "tree" && skillRows.length === 0,
     JSON.stringify(PROFILE.subs.map((s) => s.label))
   );
   const slugs = ATTRIBUTES.map(attributeSlug);
@@ -499,7 +498,6 @@ console.log("— the vocabulary (P2) —");
       /aria-label=\{LIFE_PERKS_TITLE\}/.test(chips) &&
       /export const LIFE_SKILLS_HREF = LIFE_PERKS_PATH;/.test(chips)
   );
-  check("the tour's You step names the crest's Emblems, never skills", /\bemblems\b/.test(YOU_COPY) && !/\bskills?\b/i.test(YOU_COPY) && YOU_COPY.length <= 160, `${YOU_COPY.length}: ${YOU_COPY}`);
   // No string or JSX text under src/ still calls the emblems "Skills", or the tree the Life (skill) tree.
   const STALE = /(["'`>])[^"'`<>\n]*?\b(Skills|Life skills|Life skill tree|the Life tree|See the Life tree)\b[^"'`<>\n]*?(["'`<])/g;
   const caughtCopy = [
@@ -525,14 +523,16 @@ console.log("— the vocabulary (P2) —");
     [...caughtCopy.filter((s) => !matches(s)), ...cleanCopy.filter(matches)].join(" | ")
   );
   // Re-pinned for P5: "Skills" is the named competencies' word now. It stands only in their own files (the competency
-  // files and You › Skills' route), on the profile menu's /you/skills row and in the rules card's line about them;
+  // files and You › Skills' route), on the way to them from Character and in the rules card's line about them;
   // anywhere else it would still be the emblems' old name.
   const lineAt = (src: string, at: number) => src.slice(src.lastIndexOf("\n", at) + 1, (src.indexOf("\n", at) + 1 || src.length + 1) - 1);
   const realSkills = (f: string, src: string, m: RegExpMatchArray) =>
     m[2] === "Skills" &&
     (isTarget(f, ["competenc"]) ||
       f.startsWith("src/app/you/skills/") ||
-      (f === "src/components/shell/nav.ts" && /\{ href: "\/you\/skills", label: "Skills", icon: "clock" \}/.test(lineAt(src, m.index ?? 0))) ||
+      // Round 3: its title in nav.ts, and the row on Character that leads to it.
+      (f === "src/components/shell/nav.ts" && /if \(under\(path, SKILLS_PATH\)\) return/.test(lineAt(src, m.index ?? 0))) ||
+      (f === "src/app/you/page.tsx" && m[0] === ">Skills<" && /href=\{SKILLS_PATH\}/.test(src.slice(Math.max(0, (m.index ?? 0) - 260), m.index))) ||
       (f === "src/app/today/rules/page.tsx" && /Skills pay nothing/.test(m[0])));
   const stale = files.flatMap((f) => [...code(f).matchAll(STALE)].filter((m) => !realSkills(f, code(f), m)).map((m) => `${f}: ${m[0].trim().slice(0, 80)}`));
   const allowed = files.flatMap((f) => [...code(f).matchAll(STALE)].filter((m) => realSkills(f, code(f), m)).map(() => f));
@@ -1874,8 +1874,8 @@ async function competencyChecks(): Promise<void> {
       skillCountLabel(1) === "1 skill" && skillCountLabel(2) === "2 skills"
   );
   check(
-    "You › Skills is the profile menu's second row (/you/skills, titled You · Skills), its page reads loadSkillsPage, and the drawer's link control is CompetencyLink (never on a work tab)",
-    PROFILE.subs[1]?.href === SKILLS_PATH && PROFILE.subs[1]?.label === "Skills" && activeSub(SKILLS_PATH) === SKILLS_PATH && JSON.stringify(titleFor(SKILLS_PATH)) === JSON.stringify({ eyebrow: "You", title: "Skills" }) &&
+    "Skills is a page under Character (/you/skills, titled You · Skills, with its way back), its page reads loadSkillsPage, and the drawer's link control is CompetencyLink (never on a work tab)",
+    !PROFILE.subs.some((s) => s.href === SKILLS_PATH) && activeSub(SKILLS_PATH) === "/you" && /<BackLink href="\/you">Character<\/BackLink>/.test(readCode("src/app/you/skills/page.tsx")) && JSON.stringify(titleFor(SKILLS_PATH)) === JSON.stringify({ eyebrow: "You", title: "Skills" }) &&
       // Re-pinned for P28: the page reads the user once, for the skills and their conditions (none while decay is off).
       /const userId = getCurrentUserId\(\);[\s\S]*?const page = await loadSkillsPage\(userId\);/.test(readCode("src/app/you/skills/page.tsx")) &&
       /\{!props\.work && !props\.noMonth && <CompetencyLink key=\{t\.id\} templateId=\{t\.id\} \/>\}/.test(readCode("src/components/today/TaskDrawer.tsx"))

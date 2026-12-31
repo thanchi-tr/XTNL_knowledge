@@ -20,6 +20,7 @@ import { ATTRIBUTE_META } from "@/lib/attributes";
 import { attributeSlug } from "@/lib/attribute-themes";
 import { RANK_MATERIAL } from "@/lib/materials";
 import { depthOf } from "@/lib/skill-form";
+import { emblemGrantOf } from "@/lib/modifier-display";
 import { getSkill, type Skill } from "@/lib/skill-pool";
 import { RANK_META } from "@/lib/skill-visuals";
 import { mpFigure } from "@/components/home/sheet-math";
@@ -61,7 +62,7 @@ export function buildUnlockEvent(i: UnlockInput): CelebrationEvent {
   const depth = depthOf(skill);
   const rankLabel = RANK_META[skill.rank].label;
   const paths = skill.attributes.map((a) => ATTRIBUTE_META[a].label).join(" and ");
-  const grants = [`${skill.effectText}, while it is in your loadout`];
+  const grants = [emblemGrantOf(skill)];
   if (i.opens.length > 0) {
     const names = i.opens.slice(0, 2).map((s) => s.name);
     const more = i.opens.length - names.length;
@@ -119,7 +120,9 @@ export function mergeUnlockEvents(local: CelebrationEvent, fromServer: readonly 
   );
   if (!twin) return [local, ...fromServer];
   const mine = local.facts.grants ?? [];
-  const grants = [...mine, ...(twin.facts.grants ?? []).filter((g) => !mine.includes(g))];
+  // An older detector's row says only the printed effect, which an emblem on its own does not give.
+  const printed = getSkill(code ?? "")?.effectText;
+  const grants = [...mine, ...(twin.facts.grants ?? []).filter((g) => !mine.includes(g) && g !== printed)];
   const what = [...local.what, ...twin.what.filter((w) => !local.what.some((l) => l.label === w.label))];
   const merged: CelebrationEvent = {
     ...local,

@@ -15,9 +15,12 @@
  * subscription to the server again, once: the row there can be gone (a failed send deletes it) while the browser still
  * holds its half. The row keeps saying it is checking until that answers.
  *
- *   Evening momentum nudge (momentum.md §E.7; only once momentum is live, when the page passes `nudge`):
- *                 UserPrefs.nudge through actions/momentum setMomentumNudge. Its words say when it fires: a
- *                 run of 2+ days with nothing that keeps it done yet, at most once a day, at 20:00.
+ *   Evening reminder (momentum.md §E.7; only once momentum is live, when the page passes `nudge`):
+ *                 UserPrefs.nudge through actions/momentum setMomentumNudge. Its words say when it comes: on a
+ *                 day with nothing done yet, at most once, at 8 pm, and not again after three unanswered.
+ *
+ * With no push keys on the server (`configured` false, push-server.ts vapidOf) nothing here could ever work: the section
+ * is one line, with no switch and no test button.
  */
 import { useEffect, useRef, useState } from "react";
 import { PUSH_LINES, confirmPush, disablePush, enablePush, pushStatus, type PushResult } from "@/lib/push-client";
@@ -59,13 +62,17 @@ export function testLineOf(status: number, body: unknown): string {
 /** The states the switch can act on; the others are a line that says why (and how, where there is a way). */
 const TOGGLES = new Set<PushResult["state"]>(["on", "off", "error"]);
 
-const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
-/** The evening nudge's row (§E.7), every figure from momentum.ts MOMENTUM_NUDGE. */
+/** 20 → "8 pm". */
+const clock = (h: number) => `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
+/** The evening reminder's row (§E.7), its hours from momentum.ts MOMENTUM_NUDGE. */
 export const NUDGE_COPY = {
-  name: `Evening momentum nudge · ${hh(MOMENTUM_NUDGE.PUSH_FROM_HOUR)}`,
-  note: `Only when your run is ${MOMENTUM_NUDGE.MIN_RUN}+ days and nothing that keeps it is done yet. At most once a day, never after ${hh(MOMENTUM_NUDGE.PUSH_UNTIL_HOUR)}.`,
-  label: "Evening momentum nudge",
+  name: `Evening reminder, ${clock(MOMENTUM_NUDGE.PUSH_FROM_HOUR)}`,
+  note: `Only on a day with nothing done yet. Never after ${clock(MOMENTUM_NUDGE.PUSH_UNTIL_HOUR)}. After ${MOMENTUM_NUDGE.STOP_AFTER} without an answer it stops until you are back.`,
+  label: "Evening reminder",
 } as const;
+
+/** The whole section while the server has no push keys. */
+export const PUSH_NOT_SET_UP = "Reminders on this phone aren't set up yet.";
 
 /** UserPrefs.nudge, saved on the tap; a refusal or a failed request puts the switch back and says why. */
 function NudgeRow({ initial }: { initial: boolean }) {
@@ -103,8 +110,23 @@ function NudgeRow({ initial }: { initial: boolean }) {
   );
 }
 
-/** `nudge`: UserPrefs.nudge as on/off, passed only once momentum is live (absent: no row, as before). */
-export function NotificationsSection({ nudge }: { nudge?: boolean } = {}) {
+/**
+ * `nudge`: UserPrefs.nudge as on/off, passed only once momentum is live (absent: no row, as before).
+ * `configured`: whether the server can send at all (absent: yes).
+ */
+export function NotificationsSection({ nudge, configured = true }: { nudge?: boolean; configured?: boolean } = {}) {
+  if (configured) return <Notifications nudge={nudge} />;
+  return (
+    <section aria-labelledby="set-notify" id={NOTIFICATIONS_SECTION_ID}>
+      <SectionHeader id="set-notify" title="Notifications" />
+      <div className="card set">
+        <p className="set-one">{PUSH_NOT_SET_UP}</p>
+      </div>
+    </section>
+  );
+}
+
+function Notifications({ nudge }: { nudge?: boolean }) {
   const [status, setStatus] = useState<PushResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [testBusy, setTestBusy] = useState(false);

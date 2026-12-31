@@ -594,6 +594,8 @@ export interface PhotoImage {
   src: string;
   width: number;
   height: number;
+  /** A full image's size on the server, so a photo whose answer was lost is known again. Left out where nothing asks. */
+  sizeBytes?: number;
 }
 
 /** One of a visit's photos: its place (0..3), the full image and its thumbnail. */
@@ -770,6 +772,44 @@ export interface KnownPlace {
   kind: PlaceKind | null;
   tags: string[];
   address: string | null;
+}
+
+/** How far two short texts are apart in single changes, up to 3 (past that it no longer matters). */
+function apart(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return Math.min(3, row[b.length]);
+}
+
+/**
+ * "Been before": up to `max` of the user's places whose names are closest to what is typed, once two letters are: a
+ * name that starts with it, then one with a word that does, then one that holds it, then a near miss of a letter or
+ * two. Each group keeps the order given (newest first). A name typed in full asks nothing.
+ */
+export function beenBeforeOf(names: readonly string[], typed: string, max = 3): string[] {
+  const q = foldText(typed);
+  if (q.length < 2) return [];
+  const slips = q.length < 4 ? 0 : q.length < 7 ? 1 : 2;
+  const rankOf = (name: string): number => {
+    const n = foldText(name);
+    if (n === q) return -1;
+    if (n.startsWith(q)) return 0;
+    if (n.split(" ").some((w) => w.startsWith(q))) return 1;
+    if (n.includes(q)) return 2;
+    return slips > 0 && Math.min(apart(q, n.slice(0, q.length)), apart(q, n)) <= slips ? 3 : 4;
+  };
+  const ranked = names.map((name, i) => ({ name, i, rank: rankOf(name) }));
+  if (ranked.some((r) => r.rank === -1)) return [];
+  return ranked
+    .filter((r) => r.rank < 4)
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .slice(0, max)
+    .map((r) => r.name);
 }
 
 /** The known places, as each one's newest visit has it (the kind, the tags and the address, each from the newest visit that has it). */

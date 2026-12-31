@@ -8,7 +8,7 @@
  *   pointer   a tap snaps to the nearest cell (mind.ts cellAt); a click, so a finger that scrolls the sheet picks nothing
  *   keyboard  the arrow keys move the cell one step (moveCell; one not yet picked starts at the centre), Home and End
  *             to the left and right edges, Page Up and Page Down to the top and bottom; Enter or Space confirms (the
- *             centre, when nothing was picked) and hands focus on (onConfirm: the stress row). A key with Ctrl, Cmd or
+ *             centre, when nothing was picked) and hands focus on (onConfirm: the life row). A key with Ctrl, Cmd or
  *             Alt held is left to the browser
  *   a11y      role="slider" with an accessible name (GRID_LABEL), aria-valuetext in words (gridValueTextOf) and a
  *             visually hidden description naming the four areas and the keys; the drawn words are aria-hidden.

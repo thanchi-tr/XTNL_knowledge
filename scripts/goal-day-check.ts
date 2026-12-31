@@ -392,9 +392,30 @@ async function pages() {
   const has = (h: string, parts: string[]) => parts.every((p, i) => h.includes(p) && (i === 0 || h.indexOf(p) > h.indexOf(parts[i - 1])));
   const home = (over: object) => html(createElement(GoalsHome, { goals: [], canPlan: false, main: null, elsewhere: false, ...over }));
   const none = home({});
-  check("home: with no goal the form is the page, its question first, and nothing is said of planning without a key", has(text(none), ["What do you want to be able to do?", "Steps, one on each line", "What will you do each time?", "How long each time", "How often", "Start today"]) && !/Gemini|Plan it for me|goal:|Tasks page/.test(none) && /<h2 class="gl-lead"><label/.test(none), text(none));
-  check("home: how long and how often are radio groups, one of each on", (none.match(/role="radiogroup"/g) ?? []).length === 2 && (none.match(/type="radio"/g) ?? []).length === 7 && (none.match(/checked=""/g) ?? []).length === 2);
-  check("home: where the app can plan, the second way and what it takes", has(text(home({ canPlan: true })), ["Start today", "Plan it for me", "Takes a few minutes. You check it before it starts."]));
+  // Changed 2027-01: a new goal is one question and one button; how it is practised and its steps are a row each until tapped.
+  check("home: with no goal the form is the page, its question first, and nothing is said of planning without a key", has(text(none), ["What do you want to be able to do?", "20 min, every day", "Change", "Add steps", "Start"]) && !/Gemini|Plan it for me|goal:|Tasks page|Steps, one on|How often|Start today/.test(none) && /<h2 class="gl-lead gl-ask"><label/.test(none), text(none));
+  check("home: the two rows are buttons that say they are closed", (none.match(/<button type="button" class="gl-turn" aria-expanded="false">/g) ?? []).length === 2 && !/type="radio"|<textarea[^>]*>[\s\S]*<textarea/.test(none));
+  const { OwnGoalForm: Own } = await import("../src/components/goals/OwnGoalForm");
+  const { elementWhere, mountHooks } = await import("./_hooks");
+  const sentIn: Record<string, string>[] = [];
+  const fresh = mountHooks(Own as unknown as (p: object) => unknown, { large: true, submitLabel: "Start", onSubmit: async (d: Record<string, string>) => (sentIn.push(d), null) }, (() => null) as never);
+  type Row = { name: string; act?: string; open: boolean; onOpen: (on: boolean) => void; children: unknown };
+  const folds = () => [/^\d+ min/, /step/].map((name) => elementWhere(fresh.tree(), (e) => typeof e.props.onOpen === "function" && name.test(String(e.props.name)))!.props as unknown as Row);
+  const type = (id: string, value: string) => (elementWhere(fresh.tree(), (e) => String(e.props.id ?? "").endsWith(id))!.props.onChange as (e: unknown) => void)({ target: { value } });
+  const closed = folds().map((f) => [f.name, f.act ?? null, f.open]);
+  folds()[0].onOpen(true);
+  folds()[1].onOpen(true);
+  await new Promise((r) => setTimeout(r, 5));
+  type("-g", "Run 5 km");
+  type("-s", "Run 1 km\n\nRun 3 km");
+  await new Promise((r) => setTimeout(r, 5));
+  const written = folds().map((f) => [f.name, f.act ?? null, f.open]);
+  const pace = renderToStaticMarkup(createElement("div", null, folds()[0].children as never));
+  eq("home: each row says what it holds, and a goal of the body changes the first one by itself", [closed, written], [[["20 min, every day", "Change", false], ["Add steps", null, false]], [["20 min, every other day", "Change", true], ["2 steps", "Change", true]]]);
+  // How long and how often are looked at once they are open.
+  check("home: how long and how often are radio groups, one of each on", (pace.match(/role="radiogroup"/g) ?? []).length === 2 && (pace.match(/type="radio"/g) ?? []).length === 7 && (pace.match(/checked=""/g) ?? []).length === 2 && has(text(pace), ["How long each time", "How often", "Your body needs a day between."]));
+  fresh.unmount();
+  check("home: where the app can plan, the second way and what it takes", has(text(home({ canPlan: true })), ["Start", "Plan it for me", "Takes a few minutes. You check it before it starts."]));
   const other = (over: object) => ({ ...ownView({ goal: "Swim 400 m" }), id: "g2", main: false, ...over });
   const full = home({ goals: [steps, other({}), other({ id: "g3", goal: "Hold a plank", finished: true }), other({ id: "g4", goal: "Old goal", archived: true })], main: { main: mainOf({ goal: "Run 5 km", needed: 120, practised: 40, own: { minutes: 20, recurrence: "EVERY:2" } }), ready: 0, any: true }, elsewhere: true });
   check("home: the main goal leads large, with its meter in words and what comes next; then the others; the finished and put away ones folded", has(text(full), ["Your main goal", "Run 5 km", "Step 1 of 3: Run 1 km", "40 min of 2 h practised. Then the test.", "20 min of practice is on your list today.", "Go to Now", "Open the goal", "Other goals", "Swim 400 m", "Add a goal", "1 finished", "1 put away", "Goals you added on a Tasks page are on Today"]) && full.includes('role="meter"') && !full.includes("Hold a plank") && !full.includes("Old goal") && !full.includes("What do you want"), text(full));
@@ -447,7 +468,7 @@ async function pages() {
   check("…the form is filled from the goal", has(filled, [">Run 5 km</textarea>", ">Run 1 km\nRun 3 km\nrun 5km</textarea>", "Your goal comes last by itself.", ">Run slowly</textarea>", "Save", "Cancel"]) && !filled.includes("Start today") && /checked="" value="20"/.test(filled) && /checked="" value="EVERY:2"/.test(filled), filled);
   const formWith = (over: object) => html(createElement(OwnGoalForm, { initial: { ...formOf()!, ...over }, submitLabel: "Start today", onPlan() {}, onSubmit: async () => null, onCancel() {} } as never));
   check("…under the steps, a quiet line says the goal comes after them, only when it will; the field is described by it", has(text(formWith({ steps: "Run 1 km\nRun 3 km" })), ["Run 3 km", "Then the goal itself: Run 5 km", "What will you do each time?"]) && /aria-describedby="[^"]+-a"/.test(formWith({ steps: "Run 1 km" })) && ![filled, formWith({ steps: "" })].some((h) => h.includes("Then the goal itself")));
-  const example = [/placeholder="(Run 5 km[^"]*)"/.exec(none)?.[1], /placeholder="(Run 1 km[^"]*)"/.exec(none)?.[1]];
+  const example = [/placeholder="(Run 5 km[^"]*)"/.exec(none)?.[1], /placeholder="(Run 1 km[^"]*)"/.exec(formWith({}))?.[1]];
   eq("…and the form's own example reads well with it", [example, O.goalAfter(example[0], example[1])], [["Run 5 km without stopping", "Run 1 km\nRun 3 km"], "Run 5 km without stopping"]);
   const { GoalForm } = await import("../src/components/goals/GoalForm");
   const heavyForms = [formWith({ goal: "kill myself" }), formWith({ steps: "Run 1 km\nI want to die" }), formWith({ practice: "I want to die" }), html(createElement(GoalForm, { initial: { goal: "kill myself", level: "", hoursPerWeek: "", weeks: "" }, submitLabel: "Plan it", onSubmit: async () => null, onCancel() {} } as never))];

@@ -409,11 +409,11 @@ function exclusion() {
 function ui(board: ReturnType<typeof scoping>) {
   console.log("— the strip, the '+', the work board —");
   const tasksSubs = sectionById("tasks").subs.map((s) => s.href);
-  // Habits (2026-10-15, habit-history.ts) joined between Weekly review and Rules: still no work tab is static.
-  eq("strip: nav.ts's Tasks stay Board, Weekly review, Habits, Rules (no work tab is static)", tasksSubs, ["/today", "/today/week", "/today/habits", "/today/rules"]);
-  eq("strip: with no work tab the Tasks strip is exactly nav.ts's", subsOf("tasks", []).map((s) => s.label), ["Board", "Weekly review", "Habits", "Rules"]);
+  // Habits (2026-10-15, habit-history.ts) joined between Your week and How it works (their names since round 3, 2027-01-01): still no work tab is static.
+  eq("strip: nav.ts's Tasks stay Board, Your week, Habits, How it works (no work tab is static)", tasksSubs, ["/today", "/today/week", "/today/habits", "/today/rules"]);
+  eq("strip: with no work tab the Tasks strip is exactly nav.ts's", subsOf("tasks", []).map((s) => s.label), ["Board", "Your week", "Habits", "How it works"]);
   eq(
-    "strip: work tabs come right after Board, by slot (Board · Acme · Studio · Weekly review · Habits · Rules), each to /today/work/<id>",
+    "strip: work tabs come right after Board, by slot (Board · Acme · Studio · Your week · Habits · How it works), each to /today/work/<id>",
     subsOf("tasks", [
       { id: "a", name: "Acme" },
       { id: "s", name: "Studio" },
@@ -422,9 +422,9 @@ function ui(board: ReturnType<typeof scoping>) {
       ["Board", "/today"],
       ["Acme", "/today/work/a"],
       ["Studio", "/today/work/s"],
-      ["Weekly review", "/today/week"],
+      ["Your week", "/today/week"],
       ["Habits", "/today/habits"],
-      ["Rules", "/today/rules"],
+      ["How it works", "/today/rules"],
     ]
   );
   check("strip: no other section ever shows a work tab", SECTIONS.filter((s) => s.id !== "tasks").every((s) => subsOf(s.id, [{ id: "a", name: "Acme" }]).length === s.subs.length));
@@ -437,20 +437,22 @@ function ui(board: ReturnType<typeof scoping>) {
   const topbar = code("src/components/shell/TopBar.tsx");
   const chrome = code("src/components/shell/Chrome.tsx");
   check(
-    "the '+' (phone strip): only while a slot is free (ShellData.work.canAdd), right after the last work tab or Board",
-    /const add = tasks && work\?\.canAdd \? \{ href: addWorkTabAfter\(work\.tabs\), node: <AddWorkTab \/> \} : null;/.test(subTabs) && /items=\{subsOf\(id, tasks \? work\?\.tabs : null\)\}/.test(subTabs) && /after=\{add\}/.test(subTabs)
+    "the '+' (phone strip): once there is a work tab and while a slot is free (ShellData.work.canAdd), right after the last one",
+    /const add = tasks && work\?\.canAdd && work\.tabs\.length > 0 \? \{ href: addWorkTabAfter\(work\.tabs\), node: <AddWorkTab \/> \} : null;/.test(subTabs) && /items=\{subsOf\(id, tasks \? work\?\.tabs : null\)\}/.test(subTabs) && /after=\{add\}/.test(subTabs)
   );
   check(
     "the '+' (top bar, 600–1279): the same rule over the same data",
-    /const add = tasks && work\?\.canAdd \? \{ href: addWorkTabAfter\(work\.tabs\), node: <AddWorkTab \/> \} : null;/.test(topbar) && /items=\{subsOf\(group, tasks \? work\?\.tabs : null\)\}/.test(topbar) && /after=\{add\}/.test(topbar)
+    /const add = tasks && work\?\.canAdd && work\.tabs\.length > 0 \? \{ href: addWorkTabAfter\(work\.tabs\), node: <AddWorkTab \/> \} : null;/.test(topbar) && /items=\{group === "you" \? profileSubs\(mall\) : subsOf\(group, tasks \? work\?\.tabs : null\)\}/.test(topbar) && /after=\{add\}/.test(topbar)
   );
-  check("the '+' (sidebar, ≥ 1280): under Tasks, after the last work tab, only while a slot is free", /s\.id === "tasks" && data\?\.work\?\.canAdd && p\.href === addWorkTabAfter\(data\.work\.tabs\) && <AddWorkTab variant="side" \/>/.test(chrome));
+  check("the '+' (sidebar, ≥ 1280): under Tasks, after the last work tab, by the same rule", /s\.id === "tasks" && data\?\.work\?\.canAdd && data\.work\.tabs\.length > 0 && p\.href === addWorkTabAfter\(data\.work\.tabs\) && <AddWorkTab variant="side" \/>/.test(chrome));
   check("the '+': drawn after exactly one tab in each strip (SubTabs, TabLinks)", /\{after && after\.href === s\.href \? after\.node : null\}/.test(subTabs) && /\{after && after\.href === it\.href \? after\.node : null\}/.test(code("src/components/ui/Tabs.tsx")));
   const shellData = code("src/lib/shell-data.ts");
   check("shell data: the open tabs by slot and canAdd = canAddWorkBoard(open); a failed read draws neither", /canAdd: canAddWorkBoard\(open\)/.test(shellData) && /catch \{\s*return null;\s*\}/.test(fnBody(shellData, "loadWorkTabs")));
   const add = code("src/components/shell/AddWorkTab.tsx");
   const css = read("src/components/shell/work-tabs.css");
   check("the '+': named 'Add a work tab', opens a name prompt (a dialog), 44 px target", /ADD_WORK_TAB_LABEL = "Add a work tab"/.test(add) && /aria-label=\{ADD_WORK_TAB_LABEL\}/.test(add) && /aria-haspopup="dialog"/.test(add) && /\.work-add \{[^}]*min-width: 44px; min-height: 44px;/.test(css));
+  const section = code("src/components/settings/WorkTabsSection.tsx");
+  check("the first work tab is added from Settings › Work tabs, a plain button while none is open", /\{data\.open === 0 && \([\s\S]*?<AddWorkTab variant="button" \/>/.test(section) && /variant === "button" \? \(\s*<Button variant="secondary" aria-haspopup="dialog" onClick=\{show\}>/.test(add));
   check("the prompt: the name is checked (cleanWorkBoardName), then createWorkBoard refreshes and goes to the new tab", /cleanWorkBoardName\(name\)/.test(add) && /createWorkBoard\(clean\.name, \{ refresh: true \}\)/.test(add) && /router\.push\(workBoardHref\(res\.value\.id\)\)/.test(add));
   check("the prompt: its field asks the Sheet for the focus (data-autofocus; React's autoFocus writes no attribute, so the Sheet took it back), and Back closes it with the page", /\bdata-autofocus\b/.test(add) && !/\bautoFocus\b/.test(add) && /useCloseOnRoute\(\(\) => setOpen\(false\)\);/.test(add));
   check("work-tabs.css: tokens only (no hex, rgb() or hsl()), in @layer components", !/#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(/i.test(css.replace(/\/\*[\s\S]*?\*\//g, "")) && css.trimStart().startsWith("@layer theme, base, components, art, effects, utilities;"));

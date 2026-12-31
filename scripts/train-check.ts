@@ -43,6 +43,9 @@ import { FIXTURE_TODAY, WEIGHT_FIXTURES, type WeightFixtureName } from "../src/c
 import { EMPTY_COPY, WeightCard } from "../src/components/train/WeightCard";
 import { useLastGood } from "../src/components/train/last-good";
 import { GoalFields } from "../src/components/train/GoalForm";
+import { WeightForm } from "../src/components/train/WeightForm";
+import { elementOf, elementWhere, mountHooks, onDevice } from "./_hooks";
+import { addDays } from "../src/lib/life-day";
 import { wasReplaced, type WeightActions } from "../src/components/train/types";
 
 const ROOT = join(__dirname, "..");
@@ -72,7 +75,7 @@ eq("copy: the weekly rate with a true minus, two decimals", rateSentence({ kind:
 eq("copy: a gain is signed +", rateSentence({ kind: "rate", kgPerWeek: 0.2 }, "kg"), "+0.20 kg a week");
 eq("copy: a rate under FLAT reads steady", rateSentence({ kind: "rate", kgPerWeek: 0.01 }, "kg"), "steady (under 0.05 kg a week)");
 eq("copy: no rate while calibrating", rateSentence(calib, "kg"), null);
-eq("copy: calibrating says how many of how many", calibratingSentence(calib), "Calibrating — 3 of 5 weigh-ins in the last 4 weeks");
+eq("copy: calibrating says how many of how many", calibratingSentence(calib), "A pace needs 5 weigh-ins in the last 4 weeks. You have 3.");
 eq("copy: shortDay", [shortDay("2026-12-12", T), shortDay("2027-01-03", T)], ["12 Dec", "3 Jan 2027"]);
 eq("copy: dayLabel", [dayLabel(T, T), dayLabel("2026-09-30", T), dayLabel("2026-09-28", T), dayLabel("2026-08-12", T)], ["Today", "Yesterday", "Mon 28 Sep", "12 Aug"]);
 eq("copy: figure in lb", figure(72.4, "lb"), (72.4 / KG_PER_LB).toFixed(1));
@@ -82,7 +85,7 @@ const proj = (p: WeightView["projection"], targetDay: string | null = "2026-12-3
 eq("projection: a date on track", proj({ kind: "date", day: "2026-12-12", weeks: 10, onTrackForTargetDay: true }), "At this pace: about 12 Dec (on track for 31 Dec)");
 eq("projection: a date later than the by-date, said plainly", proj({ kind: "date", day: "2027-02-01", weeks: 18, onTrackForTargetDay: false }), "At this pace: about 1 Feb 2027 (later than 31 Dec)");
 eq("projection: a date without a by-date", proj({ kind: "date", day: "2026-12-12", weeks: 10, onTrackForTargetDay: null }, null), "At this pace: about 12 Dec");
-eq("projection: calibrating", proj({ kind: "none", why: "calibrating" }, null, calib), "Calibrating — 3 of 5 weigh-ins in the last 4 weeks");
+eq("projection: calibrating", proj({ kind: "none", why: "calibrating" }, null, calib), "A pace needs 5 weigh-ins in the last 4 weeks. You have 3.");
 eq("projection: flat", proj({ kind: "none", why: "flat" }), "The trend is flat");
 eq("projection: more than 104 weeks out says so, not 'flat'", proj({ kind: "none", why: "far" }), "More than two years away at this pace");
 check("projection: the far copy is the exported one", FAR_COPY === "More than two years away at this pace");
@@ -104,10 +107,11 @@ eq("projection: no target, no sentence", proj({ kind: "none", why: "no-target" }
   const e = parseFigure("10", "lb");
   check("parse: the lb range is said in lb", !e.ok && /45 and 881 lb/.test(e.error), JSON.stringify(e));
 }
-eq("log label: Log weight / Update today / Log for yesterday / Update yesterday", [logLabel(false, false, false), logLabel(true, false, false), logLabel(true, true, false), logLabel(false, true, true)], [
-  "Log weight",
+// One word on a form with one field; the day is named when it is not a first weigh-in for today.
+eq("log label: Save / Update today / Save for yesterday / Update yesterday", [logLabel(false, false, false), logLabel(true, false, false), logLabel(true, true, false), logLabel(false, true, true)], [
+  "Save",
   "Update today",
-  "Log for yesterday",
+  "Save for yesterday",
   "Update yesterday",
 ]);
 check("actions: replaced is read only when it is true", wasReplaced({ replaced: true }) && !wasReplaced({ replaced: "yes" }) && !wasReplaced(null) && !wasReplaced(undefined));
@@ -222,18 +226,18 @@ const attrs = (h: string, re: RegExp) => [...h.matchAll(re)].map((m) => m[1]);
 
 {
   const k = "empty";
-  check("empty: the empty copy, with the capture hint", text(k).includes(EMPTY_COPY) && EMPTY_COPY.includes("weight 72.4") && EMPTY_COPY.includes("capture sheet"), text(k));
+  check("empty: one line that says what one weigh-in starts", text(k).includes(EMPTY_COPY) && EMPTY_COPY === "Log your weight once to start the line.", text(k));
   check("empty: no chart, no progress bar, no history", !/role="img"/.test(html[k]) && !/role="progressbar"/.test(html[k]) && !/wt-list/.test(html[k]));
-  check("empty: a quiet 'Set a target' and 'Log weight'", /class="btn btn-quiet"[^>]*>Set a target</.test(html[k]) && text(k).includes("Log weight"));
+  check("empty: the field and Save, and nothing else to do yet (a target comes with the first weigh-in)", !/Set a target/.test(html[k]) && />Save<\/button>/.test(html[k]));
   check("empty: no trend number is invented", !/t-numeral-l/.test(html[k]));
 }
 {
   const k = "calibrating";
-  check("calibrating: leads with the trend, labelled 'trend'", /<span class="t-numeral-l t-num">[\d.]+<\/span><span class="wt-trend-unit">kg<\/span><span class="t-meta">trend<\/span>/.test(html[k]));
-  check("calibrating: the latest weigh-in and its day ('Yesterday 72.6 · trend …')", /Yesterday 72\.6 · trend [\d.]+/.test(text(k)), text(k));
-  check("calibrating: says calibrating, never a date", text(k).includes("Calibrating — 3 of 5 weigh-ins") && !text(k).includes("At this pace"));
+  check("calibrating: leads with the last weigh-in in one line, the trend after it", /<p class="wt-last t-num">Yesterday 72\.6 kg · trend [\d.]+<\/p>/.test(html[k]));
+  check("calibrating: the latest weigh-in and its day ('Yesterday 72.6 · trend …')", /Yesterday 72\.6 kg · trend [\d.]+/.test(text(k)), text(k));
+  check("calibrating: says calibrating, never a date", text(k).includes("A pace needs 5 weigh-ins in the last 4 weeks. You have 3.") && !text(k).includes("At this pace"));
   check("calibrating: no weekly rate while calibrating", !/a week/.test(text(k)));
-  check("calibrating: 'Log weight' (nothing logged today)", text(k).includes("Log weight") && !text(k).includes("Update today"));
+  check("calibrating: 'Save' (nothing logged today)", />Save<\/button>/.test(html[k]) && !text(k).includes("Update today"));
   eq("calibrating: the hidden table has the 3 weigh-ins", (html[k].match(/<tr><th scope="row">/g) ?? []).length, 3);
 }
 {
@@ -253,7 +257,10 @@ const attrs = (h: string, re: RegExp) => [...h.matchAll(re)].map((m) => m[1]);
   check("chart: a legend names dot, line and dashes", /Weigh-in/.test(text(k)) && /Trend/.test(text(k)) && /Target/.test(text(k)));
   check("chart: no SVG text (its labels are 12 px HTML)", !/<text[\s>]/.test(h));
   check("chart: nothing animates (reduced motion has nothing to stop)", !/<animate|class="[^"]*\b(fx-|sweep|stamp)/.test(h));
-  check("history: 14 rows, each with a 40 px Delete", (h.match(/class="wt-del"/g) ?? []).length === 14 && (h.match(/<li class="wt-item">/g) ?? []).length === 14);
+  {
+    const n = WEIGHT_FIXTURES.onTrack.view.series.filter((p) => p.kg != null).length;
+    check(`history: every weigh-in the page holds (${n}), folded under 'All weigh-ins', each with its Delete`, n > 14 && /<details class="wt-ex-more wt-all"><summary[^>]*>All weigh-ins<\/summary>/.test(h) && (h.match(/class="wt-del"/g) ?? []).length === n && (h.match(/<li class="wt-item">/g) ?? []).length === n);
+  }
   check("history: Delete names the weigh-in it deletes", /aria-label="Delete the weigh-in for Today, [\d.]+ kg"/.test(h));
 }
 {
@@ -271,7 +278,7 @@ const attrs = (h: string, re: RegExp) => [...h.matchAll(re)].map((m) => m[1]);
 {
   const k = "lb";
   const v = WEIGHT_FIXTURES.lb.view;
-  check("lb: the trend in pounds", html[k].includes(`<span class="t-numeral-l t-num">${figure(v.trendKg!, "lb")}</span><span class="wt-trend-unit">lb</span>`));
+  check("lb: the trend in pounds", html[k].includes(` lb · trend ${figure(v.trendKg!, "lb")}</p>`));
   check("lb: the rate in pounds", text(k).includes(`Weekly rate: ${MINUS}${(1.3 / KG_PER_LB).toFixed(2)} lb a week`));
   check("lb: the unit button says lb and offers kg", /aria-label="Unit: lb. Switch to kg"[^>]*>lb</.test(html[k]));
   check("lb: the fast-loss note is shown as given", text(k).includes(v.fastLossNote!));
@@ -284,17 +291,17 @@ const attrs = (h: string, re: RegExp) => [...h.matchAll(re)].map((m) => m[1]);
   const v = WEIGHT_FIXTURES.stale.view;
   check("stale: the view is stale with no 7-day change", v.stale && v.change7Kg === null);
   eq("stale: the latest line leads with the last weigh-in and names no trend", latestLine(v, T), "Last weigh-in 2 Aug · 79.5 kg");
-  check("stale: the card leads with 'Last weigh-in 2 Aug'", text(k).trimStart().startsWith("Body weight Last weigh-in 2 Aug · 79.5 kg"), text(k).slice(0, 80));
+  check("stale: the card leads with 'Last weigh-in 2 Aug'", text(k).trimStart().startsWith("Weight Last weigh-in 2 Aug · 79.5 kg"), text(k).slice(0, 80));
   check("stale: no trend figure is shown as today's", !/t-numeral-l/.test(html[k]) && !/· trend /.test(text(k)));
   check("stale: no 'steady over 7 days' or 'in 7 days'", !/over 7 days|in 7 days/.test(text(k)), text(k));
-  check("stale: calibrating, no date (no weigh-ins in the last 4 weeks)", text(k).includes("Calibrating — 0 of 5 weigh-ins") && !text(k).includes("At this pace"));
-  eq("stale: a fresh view's line is unchanged", latestLine({ ...v, stale: false }, T), `2 Aug ${figure(v.latest!.kg, "kg")} · trend ${figure(v.trendKg!, "kg")}`);
+  check("stale: calibrating, no date (no weigh-ins in the last 4 weeks)", text(k).includes("A pace needs 5 weigh-ins in the last 4 weeks. You have 0.") && !text(k).includes("At this pace"));
+  eq("stale: a fresh view's line is unchanged", latestLine({ ...v, stale: false }, T), `2 Aug ${figure(v.latest!.kg, "kg")} kg · trend ${figure(v.trendKg!, "kg")}`);
 }
 {
   // Short history: three weigh-ins over four days are not a week's change.
   const k = "calibrating";
   check("short history: no 7-day change on the card", WEIGHT_FIXTURES.calibrating.view.change7Kg === null && !/over 7 days|in 7 days/.test(text(k)), text(k));
-  check("short history: still leads with the trend (a weigh-in yesterday is recent)", /t-numeral-l/.test(html[k]) && !WEIGHT_FIXTURES.calibrating.view.stale);
+  check("short history: still leads with the trend (a weigh-in yesterday is recent)", / · trend [\d.]+<\/p>/.test(html[k]) && !WEIGHT_FIXTURES.calibrating.view.stale);
 }
 {
   // The log form, on every state.
@@ -353,7 +360,7 @@ const CSS = CSS_RAW.replace(/\/\*[\s\S]*?\*\//g, "");
   const px = (body: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s*:\\s*([\\d.]+)px`).exec(body)?.[1] ?? 0);
   const fontPx = (body: string) => Number(/font\s*:\s*(?:[\w-]+\s+)*?([\d.]+)px/.exec(body)?.[1] ?? /font-size\s*:\s*([\d.]+)px/.exec(body)?.[1] ?? 0);
   check("css: Delete is a 40 px target", px(rule(".wt-del"), "min-height") >= 40 && px(rule(".wt-del"), "min-width") >= 40);
-  check("css: the unit switch is at least 44 px", px(rule(".wt-unit-btn"), "min-height") >= 44 && px(rule(".wt-unit-btn"), "min-width") >= 44);
+  check("css: the unit switch is at least 44 px", /\.wt-unit-btn \{\s*flex: none; min-width: 56px; min-height: 48px;/.test(CSS));
   check("css: 'Log weight' is 44 px", px(rule(".wt-log"), "min-height") >= 44);
   check("css: the target's Change and the sheet's buttons are 44 px", px(rule(".wt-target-h .btn"), "min-height") >= 44 && px(rule(".wt-goal-actions .btn"), "min-height") >= 44);
   check("css: inputs are 44 px tall and 16 px at every width (phones included)", px(rule(".wt-input"), "min-height") >= 44 && fontPx(rule(".wt-input")) >= 16, rule(".wt-input"));
@@ -371,15 +378,20 @@ const CSS = CSS_RAW.replace(/\/\*[\s\S]*?\*\//g, "");
   // The three sections: Body › This week is the health log, weight then this week's walks (the Exercise card's own
   // totals, from loadExerciseView), with "Log a walk" to Body › Exercise; the words-only placeholder is gone.
   check(
-    "page: the Body weight card leads, then this week's walks (exerciseWeekOf's totals via loadExerciseView) with 'Log a walk' to /train/exercise; no placeholder",
-    page.indexOf("<WeightCard") >= 0 &&
-      page.indexOf("<WeightCard") < page.indexOf('className="wt-ex-week"') &&
-      /const \[view, walks\] = await Promise\.all\(\[loadWeightView\(userId, now\), loadExerciseView\(userId, now\)\]\);/.test(page) &&
-      /const w = walks\.week;/.test(page) &&
-      ["{w.sessions}", "{km(w.distanceKm)}", "{durationLabel(w.durationMin)}", "{w.climbM} m"].every((s) => page.includes(s)) &&
-      /<Button variant="primary" href="\/train\/exercise" icon="train">\s*Log a walk\s*<\/Button>/.test(page) &&
-      !/health sync|What will be here|coming with/.test(page)
+    // Exercise leads: it is what most visits are for, and its week is a line, never a table of zeros.
+    "page: exercise first (last entry, the week, one 'Log exercise' to /train/exercise), then the weight with its own form; no placeholder",
+    page.indexOf("<SessionWeekSummary") > 0 &&
+      page.indexOf("<SessionWeekSummary") < page.indexOf("<WeightCard") &&
+      /const \[view, done\] = await Promise\.all\(\[loadWeightView\(userId, now\), loadExerciseView\(userId, now\)\]\);/.test(page) &&
+      /<Button variant="primary" className="wt-log" href="\/train\/exercise" icon="train">\s*Log exercise\s*<\/Button>/.test(page) &&
+      !/health sync|What will be here|coming with|wt-ex-week/.test(page)
   );
+  {
+    const one = WEIGHT_FIXTURES.calibrating.view;
+    const last = one.series.filter((p) => p.kg != null).slice(-1)[0];
+    const first = renderToStaticMarkup(createElement(WeightCard, { view: { ...one, series: [last], latest: { ...one.latest!, day: last.day, kg: last.kg as number } }, today: T, actions: FAKE }));
+    check("the chart starts with the second weigh-in: with one there is its line, no trend and no chart", !/<svg viewBox="0 0 320 150"/.test(first) && !/trend/.test(textOf(first)) && /<svg viewBox="0 0 320 150"/.test(html.calibrating), textOf(first));
+  }
   check("page: never statically cached (the life day turns at 04:00)", /export const dynamic = "force-dynamic"/.test(page));
   const audit = read("scripts/ui-audit.mjs");
   check("audit: /train and /dev/style/train are audited", /"\/train"/.test(audit) && /"\/dev\/style\/train"/.test(audit));
@@ -396,7 +408,7 @@ function stripCode(s: string): string {
 
 /**
  * The T0 mark is the server's paid XP and nothing else; the only queued moments are the action's own celebrations,
- * T2/T3 only; before launch (no pay in the answer) the card says exactly what it always did. No train card chimes
+ * T2/T3 only; before launch (no pay in the answer) the card says only what was saved. No train card chimes
  * or celebrates, and none but ExerciseCard marks or enqueues.
  */
 function trainMoments(): { ok: boolean; why: string } {
@@ -412,7 +424,7 @@ function trainMoments(): { ok: boolean; why: string } {
     }
     if (marks !== 1 || !/if \(pay\.kind === "PAID" && pay\.xp > 0\) \{\s*void mark\(\{[\s\S]*?amount: \{ kind: "xp", value: pay\.xp \}/.test(code)) why.push("ExerciseCard's one mark is not the server's paid XP");
     if (enqueues !== 1 || !/for \(const ev of res\.value\.celebrations \?\? \[\]\) if \(ev\.tier >= 2\) enqueue\(ev\);/.test(code)) why.push("ExerciseCard enqueues something other than the action's T2/T3 celebrations");
-    if (!/const pay = res\.value\.pay;\s*if \(pay\) \{/.test(code) || !/const said = `Logged a \$\{km\(v\.distanceKm\)\} walk, \$\{durationLabel\(v\.durationMin\)\} at \$\{v\.angleDeg\}°\.`;/.test(code)) {
+    if (!/const pay = res\.value\.pay;/.test(code) || !/const line = sessionSavedLineOf\(asSessionView\(res\.value\)\);\s*if \(!pay\) \{\s*announce\(line\);\s*return \{ ok: true, line \};/.test(code)) {
       why.push("ExerciseCard: without the server's pay it no longer says exactly the record's line");
     }
   }
@@ -468,7 +480,78 @@ async function tailwindCollisions() {
   check("tailwind: every class the card adds is namespaced wt-*", own.every((n) => n.startsWith("wt-")), own.filter((n) => !n.startsWith("wt-")).join(", "));
 }
 
+/** The page's own form on a stand-in device: a figure stays the day's it was typed for. */
+async function keptWeightChecks() {
+  const sent: { value: number; day?: string }[] = [];
+  const actions: WeightActions = { ...FAKE, logWeight: async (i) => (sent.push({ value: i.value, day: i.day }), { ok: true, value: { replaced: false } }) };
+  const view = WEIGHT_FIXTURES.empty.view;
+  await onDevice(async (store) => {
+    Object.assign(document, { createElement: () => ({ setAttribute() {}, isConnected: true }), body: { appendChild() {} } });
+    const open = (today = T, clock = today) => {
+      const props = (day: typeof T) => ({ view, today: day, actions, keep: true, clock: () => clock });
+      const m = mountHooks(WeightForm as (p: Parameters<typeof WeightForm>[0]) => unknown, props(today), () => null);
+      const input = () => elementWhere(m.tree(), (e) => e.type === "input")!.props as { value: string; onChange: (e: unknown) => void };
+      return {
+        m,
+        text: () => input().value,
+        type: (value: string) => input().onChange({ target: { value } }),
+        label: () => textOf(renderToStaticMarkup(elementWhere(m.tree(), (e) => e.type === "label")!)).trim(),
+        kept: () => elementOf(m.tree(), "KeptLine") !== null,
+        turn: (day: typeof T) => m.render(props(day)),
+        save: async () => {
+          (m.tree() as { props: { onSubmit: (e: unknown) => void } }).props.onSubmit({ preventDefault() {} });
+          await new Promise((r) => setTimeout(r, 5));
+        },
+      };
+    };
+    const a = open();
+    a.type("81.4");
+    a.m.unmount();
+    const same = open();
+    eq("kept: a figure typed today is back as today's", [same.text(), same.label(), same.kept()], ["81.4", "Today's weight", true]);
+    same.m.unmount();
+    const next = open(addDays(T, 1));
+    eq("kept: typed yesterday, it is back as yesterday's", [next.text(), next.label(), next.kept()], ["81.4", "Yesterday's weight", true]);
+    next.type("");
+    next.type("80");
+    eq("kept: emptied by hand and typed again, it is new, for the same day", [next.text(), next.label(), next.kept()], ["80", "Yesterday's weight", false]);
+    next.type("81.4");
+    next.m.unmount();
+    const later = open(addDays(T, 3));
+    eq("kept: one from days ago is never today's: the field is empty, and it is gone from the device", [later.text(), later.label(), later.kept(), store.size], ["", "Today's weight", false, 0]);
+    later.type("82");
+    await later.save();
+    eq("kept: …and what is typed then is today's", sent, [{ value: 82 }]);
+    later.m.unmount();
+    // The page left open past 04:00 with a figure in it.
+    const night = open();
+    night.type("81.4");
+    night.turn(addDays(T, 1));
+    const turned = [night.text(), night.label()];
+    await night.save();
+    eq("a page that moves on to the next day leaves the figure on the day it was typed for", [turned, sent.at(-1)], [["81.4", "Yesterday's weight"], { value: 81.4, day: T }]);
+    // ...and one typed in the morning, before that page has caught up, is this morning's, whether it is one day behind or more.
+    for (const late of [1, 2]) {
+      const morning = open(T, addDays(T, late));
+      morning.type("8");
+      morning.type("81.2");
+      const before = [morning.text(), morning.label()];
+      morning.turn(addDays(T, late));
+      const after = [morning.text(), morning.label()];
+      await morning.save();
+      eq(`typed on a page left open ${late} night${late === 1 ? "" : "s"}, a figure is today's and is never wiped`, [before, after, sent.at(-1)], [["81.2", "Today's weight"], ["81.2", "Today's weight"], { value: 81.2 }]);
+      morning.m.unmount();
+    }
+    night.m.unmount();
+  });
+}
+
 (async () => {
+  try {
+    await keptWeightChecks();
+  } catch (e) {
+    check("kept: the form's checks run", false, String(e instanceof Error ? e.stack : e));
+  }
   try {
     await tailwindCollisions();
   } catch (e) {

@@ -7,7 +7,7 @@
  * and no badges until the data arrives.
  */
 import type { Material } from "@/lib/materials";
-import type { Notice, NotificationFeed } from "@/lib/notifications";
+import type { Notice, NotificationFeed } from "@/lib/notice";
 import type { TrackEdges } from "@/components/ui/Crest";
 import { characterLevel } from "@/lib/character";
 import { TRACKS } from "@/lib/life-types";
@@ -43,7 +43,7 @@ export interface ShellAsk {
   group: string;
   /**
    * M2 (decision 27; a compatible extension): false for a row the bell lists
-   * but never counts ('Yesterday: 2 musts open', 'Weekly review'). Absent
+   * but never counts ('Yesterday: 2 musts open', the week to look back at). Absent
    * reads as counted, as before.
    */
   counted?: boolean;
@@ -62,6 +62,8 @@ export interface ShellData {
    * arrived, and the strip draws neither (never a '+' it cannot honour).
    */
   work?: ShellWorkTabs | null;
+  /** Credits are live today (credits.ts creditsOn), so Mall is one of the profile's rows (nav.ts profileSubs). Set by ShellDataSlot. */
+  mall?: boolean;
 }
 
 /** The Tasks strip's work tabs (ShellData.work): work-boards.ts canAddWorkBoard decides `canAdd`. */

@@ -855,7 +855,7 @@ async function doneNowTickChecks(): Promise<void> {
   check(
     "people to talk to: the sheet shows them as soon as the words are typed, with no primary, no chips and no aim; only 'Keep as note' or 'Add as task' saves, as typed",
     /\{heavy && <People \/>\}\s*\{chips\}/.test(sheet) && /const primaryBtn = heavy \? null :/.test(sheet) && /if \(!opts\.note && !opts\.task\) return;/.test(sheet) && /stampLine\(asTyped\(plain\)/.test(sheet) &&
-      /if \(paste\.lines\.some\(\(l\) => needsPeople\(l\)\) && !opts\.task\) return;/.test(sheet) && sheet.indexOf("if (needsPeople(line.text)) {") < sheet.indexOf("aimCaptureOf(line.text", sheet.indexOf("const submit"))
+      /if \(paste\.lines\.some\(\(l\) => needsPeople\(l\)\)\) \{\s*if \(!opts\.task\) return;/.test(sheet) && sheet.indexOf("if (needsPeople(line.text)) {") < sheet.indexOf("aimCaptureOf(line.text", sheet.indexOf("const submit"))
   );
   check("P6 review moments: the sheet presents a ticked line's Seals and Ascensions (presentAll), as the board does, and plays its ordinary level", /if \(item\.ticked && item\.celebrations\) \{\s*presentAll\(item\.celebrations\);\s*playLevel\(item\.celebrations\);\s*\}/.test(sheet));
   check("P6 vocabulary: the sheet's titles carry each one's tick, never the row ids", /list\.map\(\(a\) => \(\{ normTitle: a\.normTitle, title: a\.title, where: a\.where, \.\.\.\(a\.tick \? \{ tick: a\.tick \} : \{\}\) \}\)\)/.test(actions));

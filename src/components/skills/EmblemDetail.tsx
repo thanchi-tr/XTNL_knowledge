@@ -2,7 +2,7 @@
 
 /**
  * One emblem, in full (final-you.html ?detail=1): the rank-material chip,
- * the 88 px coin, what it grants, every requirement as a meter (kept when
+ * the 88 px coin, what it does in this loadout (modifier-display emblemTruthOf), every requirement as a meter (kept when
  * met), the cost with the balance before → after, and the two-step gold
  * unlock. Owned emblems say where they sit and offer Equip (Tier 0). Blueprint P28 (D24b): an owned emblem frozen by
  * an idle attribute's condition says so ("Frozen · Body 12 days idle · a Body tick thaws it (Physical 120)") and that it
@@ -17,6 +17,7 @@ import { equipSkill } from "@/app/actions/skills";
 import { ATTRIBUTE_META } from "@/lib/attributes";
 import { mark } from "@/lib/celebrate";
 import type { FreeLevels } from "@/lib/free-emblems";
+import { emblemTruthOf, fullStrengthWords, inLoadoutWords, outdoneBy } from "@/lib/modifier-display";
 import { RANK_MATERIAL } from "@/lib/materials";
 import { depthOf } from "@/lib/skill-form";
 import type { Skill } from "@/lib/skill-pool";
@@ -32,7 +33,7 @@ import { cx } from "@/components/ui/cx";
 import { ActionError } from "@/components/home/ActionError";
 import { mpFigure } from "@/components/home/sheet-math";
 import { reach } from "@/lib/reach";
-import { formatReq, nodeState, requirementsOf, type LadderContext, type Requirement } from "./ladder";
+import { activeEmblems, formatReq, nodeState, requirementsOf, type LadderContext, type Requirement } from "./ladder";
 import { SkillLogo } from "./SkillLogo";
 import { UnlockButton } from "./UnlockButton";
 
@@ -63,6 +64,9 @@ export function EmblemDetail({ skill, ctx, equippedSlot, freeSlot, onDone, showN
   const material = RANK_MATERIAL[skill.rank];
   const paths = skill.attributes.map((a) => ATTRIBUTE_META[a].label).join(" and ");
   const freeLevel = state === "owned" ? ctx.free?.[skill.code] : undefined;
+  const active = activeEmblems(ctx);
+  const truth = emblemTruthOf(skill, active);
+  const outdone = outdoneBy(skill, active) !== undefined;
   const frozen = state === "owned" ? (ctx.frozen?.[skill.code] ?? null) : null;
 
   function equip() {
@@ -94,9 +98,8 @@ export function EmblemDetail({ skill, ctx, equippedSlot, freeSlot, onDone, showN
           <div className="t-epithet">{paths} path</div>
         </div>
       </div>
-      <p className="t-meta ink-1" style={{ marginTop: 10 }}>
-        Grants {skill.effectText.charAt(0).toLowerCase() + skill.effectText.slice(1)} while it is in your loadout.
-      </p>
+      <p className="dt-now">{inLoadoutWords(truth.now)}</p>
+      {truth.full && <p className="dt-full">{fullStrengthWords(truth.full)}</p>}
       <p className="t-meta" style={{ marginTop: 4 }}>
         {skill.flavour}
       </p>
@@ -108,7 +111,7 @@ export function EmblemDetail({ skill, ctx, equippedSlot, freeSlot, onDone, showN
           </Chip>
           {freeLevel !== undefined && (
             <p className="t-meta" style={{ marginTop: 6 }}>
-              Yours for level {freeLevel}. {equippedSlot !== undefined ? "Always on." : "Always on once it has a slot."}
+              Yours for level {freeLevel}.{outdone ? "" : equippedSlot !== undefined ? " Always on." : " Always on once it has a slot."}
             </p>
           )}
           {frozen && (

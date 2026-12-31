@@ -14,6 +14,9 @@ import { seededRandom } from "../../lib/motion";
 import { comboIsCapped, comboMultiplier, COMBO_CAP } from "../../lib/xp";
 import { dropText, strikeText, type SessionCardFact } from "../../lib/review-facts";
 import type { FirstTry } from "../../lib/recall-score";
+import { medalOf } from "../../lib/days";
+import { cardRoomOf, cardXpOf, levelOf } from "../../lib/level";
+import type { DaysView, LevelView } from "../../lib/reward-types";
 
 /** One card in the run: the Idea's question side only. The answer never reaches the browser before grading. */
 export interface RunCard {
@@ -551,7 +554,7 @@ export function voidLineOf(marks: readonly Pick<Mark, "void">[]): string | null 
 /** "12 of 15 recalled", or "2 of 2 relearned" for a session of retries. With no answer known, no figure. */
 export function headlineOf(t: Pick<Tally, "cards" | "firstTry" | "relearned" | "notYet">): string {
   if (t.cards + t.relearned + t.notYet === 0) return "Session done";
-  return t.cards === 0 && t.relearned + t.notYet > 0 ? `${t.relearned} of ${t.relearned + t.notYet} relearned` : `${t.firstTry} of ${t.cards} recalled`;
+  return t.cards === 0 && t.relearned + t.notYet > 0 ? `${t.relearned} of ${t.relearned + t.notYet} relearned` : `${t.cards} ${t.cards === 1 ? "card" : "cards"}. ${t.firstTry} right.`;
 }
 
 /** Levels the nightly job had taken that right answers gave back this session (srs.ts restored). */
@@ -766,23 +769,42 @@ export function celebrationRoute(ev: Pick<CelebrationEvent, "tier">): "enqueue" 
   return ev.tier >= 2 ? "enqueue" : "ignore";
 }
 
-/**
- * The day-kept streak to print ("Day 24 kept"): the detector's figure when its
- * T1 came back with this result (the after-snapshot's own count), else the
- * hub's estimate (the streak before today, plus one), else null ("Today kept").
- */
-export function keptStreakOf(result: Pick<SubmitReviewResult, "celebrations"> | null, fallback: number | null): number | null {
-  const ev = result?.celebrations.find((e) => e.kind === "day-kept");
-  const to = ev?.facts.numeral?.to;
-  return typeof to === "number" && to > 0 ? to : fallback;
+/** The session had the day's first deed in it: the server's word, on the answer that was it. */
+export function firstDeedIn(results: readonly CardResult[]): boolean {
+  return results.some((r) => r.result.streakSecured || r.result.celebrations.some((e) => e.kind === "day-kept"));
 }
 
-/** The recap's "Day kept" row: shown when this session kept the day (its first deed), with the streak it reached. */
-export function dayKeptOf(results: readonly CardResult[], fallback: number | null): { streak: number | null } | null {
-  const kept = results.some((r) => r.result.streakSecured || r.result.celebrations.some((e) => e.kind === "day-kept"));
-  if (!kept) return null;
-  const counted = results.find((r) => r.result.celebrations.some((e) => e.kind === "day-kept"));
-  return { streak: keptStreakOf(counted?.result ?? null, fallback) };
+/** The days with today's deed in them, before the page has it: the number Now and Today print, never a count of our own. */
+export function daysWithToday(days: DaysView): DaysView {
+  if (days.todayDone || !days.dots.some((d) => d.state === "open")) return days;
+  const count = days.count + 1;
+  return { ...days, total: days.total + 1, todayDone: true, count, medal: medalOf(count, days.need), dots: days.dots.map((d) => (d.state === "open" ? { ...d, state: "done" as const } : d)) };
+}
+
+/** The recap's "Day 12" and its week: only when this session was the day's first deed, and the days were read. */
+export function dayAfterOf(results: readonly CardResult[], before: DaysView | null): DaysView | null {
+  return before && !before.todayDone && firstDeedIn(results) ? daysWithToday(before) : null;
+}
+
+/** The one level as it stood before a session, and the XP the day has from everything but cards. */
+export interface LevelBefore {
+  view: LevelView;
+  track: number;
+}
+
+/** What a session added to the level, and whether the day's most from cards was reached with it. */
+export function sessionPayOf(results: readonly CardResult[], before: LevelBefore | null): { xp: number; full: boolean } | null {
+  if (!before) return null;
+  const earned = cardXpOf(results);
+  const room = cardRoomOf(before.view, before.track);
+  return { xp: Math.min(earned, room), full: earned > 0 && earned >= room - 1e-6 };
+}
+
+/** The level after a session, for the next one of the same page. */
+export function levelAfter(before: LevelBefore | null, results: readonly CardResult[]): LevelBefore | null {
+  const pay = sessionPayOf(results, before);
+  if (!before || !pay || pay.xp <= 0) return before;
+  return { ...before, view: levelOf(before.view.xp + pay.xp, (before.view.today ?? 0) + pay.xp) };
 }
 
 const f2 = (v: number) => v.toFixed(2);

@@ -29,6 +29,8 @@
  *   yearGridOf(year)              the grid: Monday-first rows, week columns, month labels
  *   moveInGrid(i, key, …)         the grid's arrow keys (roving tabindex), or null when the key does not move
  *   habitCardOf / habitYearOf     the derivation
+ *   habitWeeksOf(card, today)     the last five weeks, Monday first, ending this week: across New Year too
+ *   todayLineOf(habits)           '5 habits. 1 of 5 done today.'
  *   dayStateWord / dayDetailOf    a square's accessible name and its popover line
  */
 import { RECORD_WINDOW_DAYS } from "./life-grade";
@@ -241,7 +243,17 @@ export interface HabitCardContext {
   restKinds: ReadonlyMap<DayKey, RestKind>;
   freezeDays: ReadonlySet<DayKey>;
   tz?: string;
+  /** The same habit's card for the year before, from the same rows (this year only): the last five weeks reach into it. */
+  before?: Pick<HabitYearCard, "days" | "notes" | "best"> | null;
 }
+
+/** The last WEEKS_BACK weeks up to this one, Monday first. A day before the habit began, after it ended or still ahead has no code. */
+export interface HabitWeeks {
+  days: { day: DayKey; code: DayCode | null }[];
+  /** Days done in them, the minimum version included. */
+  done: number;
+}
+export const WEEKS_BACK = 5;
 
 export type StreakUnit = "day" | "week" | "month";
 
@@ -271,10 +283,15 @@ export interface HabitYearCard {
   /** perDutyStreak().kept today (null for another year, or once it ended). */
   current: number | null;
   best: number;
+  /** The best run of this year or the one before it, as far as the rows read reach. */
+  longest: number;
   unit: StreakUnit;
+  /** The codes of the days just before 1 January ("" for another year, or a habit begun since). */
+  before: string;
+  weeks: HabitWeeks;
   /** 'this week 3 of 4' (this year, while it runs); null when nothing is asked this period. */
   period: { label: "this week" | "this month"; kept: number; target: number } | null;
-  /** The footer line. */
+  /** The footer line; "" when there is nothing to say. */
   foot: string;
   /** The card in words, for screen readers. */
   summary: string;
@@ -288,7 +305,7 @@ export interface HabitYearView {
   habits: HabitYearCard[];
   ended: HabitYearCard[];
   percent: number | null;
-  /** '4 habits · 63% kept this year'. */
+  /** '4 habits · 63% done this year'. */
   summary: string;
 }
 
@@ -358,7 +375,42 @@ function bestRunOf(seq: readonly ("kept" | "held" | "missed")[]): number {
   return best;
 }
 
-const unitWord = (n: number, unit: StreakUnit) => (unit === "day" ? String(n) : `${n} ${unit}${n === 1 ? "" : "s"}`);
+/** A run, said only once it is one: 'Best: 12 in a row', 'Best: 4 weeks in a row'. Under 3, null. */
+export function bestLineOf(best: number, unit: StreakUnit): string | null {
+  return best < 3 ? null : `Best: ${unit === "day" ? best : `${best} ${unit}s`} in a row`;
+}
+
+/** '2 of 3 this week', for a habit with a target; null for one that is due on its own days (its squares say it). */
+export function targetLineOf(card: Pick<HabitYearCard, "unit" | "period">): string | null {
+  return card.unit === "day" || !card.period ? null : `${card.period.kept} of ${card.period.target} ${card.period.label}`;
+}
+
+/** '9 days in the last 5 weeks'. A habit older than they are may have been done before them: with none in them, only they are spoken of. */
+export function weeksLineOf(weeks: HabitWeeks): string {
+  if (weeks.done === 0) return weeks.days[0]?.code != null ? `None in the last ${WEEKS_BACK} weeks` : "No days done yet";
+  return `${weeks.done} ${weeks.done === 1 ? "day" : "days"} in the last ${WEEKS_BACK} weeks`;
+}
+
+/** The head: how many habits, and how many of those due today are done (a target already met asks nothing of today). */
+export function todayLineOf(habits: readonly Pick<HabitYearCard, "weeks">[], today: DayKey): string {
+  const n = habits.length;
+  const codes = habits.map((h) => h.weeks.days.find((d) => d.day === today)?.code ?? null);
+  const done = codes.filter((c) => c === "d" || c === "m").length;
+  const due = done + codes.filter((c) => c === "o").length;
+  return `${n} ${n === 1 ? "habit" : "habits"}. ${due === 0 ? "None due today." : `${done} of ${due} done today.`}`;
+}
+
+export function habitWeeksOf(card: Pick<HabitYearCard, "days" | "before"> & { year: number }, today: DayKey): HabitWeeks {
+  const { start, end } = yearBoundsOf(card.year);
+  const from = addDays(weekStartKeyOf(today), -7 * (WEEKS_BACK - 1));
+  const days = Array.from({ length: 7 * WEEKS_BACK }, (_, i) => {
+    const day = addDays(from, i);
+    const raw = day > end || day > today ? "" : day >= start ? card.days.charAt(daysBetween(start, day)) : card.before.charAt(card.before.length - daysBetween(day, start));
+    const code = raw === "" || raw === "b" || raw === "f" || raw === "z" ? null : (raw as DayCode);
+    return { day, code };
+  });
+  return { days, done: days.filter((d) => d.code === "d" || d.code === "m").length };
+}
 
 /**
  * One habit's card for a year, or null when its rule cannot be read (a template with no schedule has nothing to
@@ -573,16 +625,20 @@ export function habitCardOf(t: HabitTemplateFacts, instances: readonly HabitInst
   const words = ruleWords(rule, t.startDay);
   const footParts: string[] = [];
   if (!active) footParts.push(`Ended ${dayShortLabel(t.archivedDay!)}`);
-  if (current != null) footParts.push(`Current ${unitWord(current, unit)}`);
-  footParts.push(`${footParts.length > 0 ? "best" : "Best"} ${unitWord(best, unit)}`);
-  if (period) footParts.push(`${period.label} ${period.kept} of ${period.target}`);
-  if (!running && due > 0) footParts.push(`${counts.done} kept, ${counts.missed} missed`);
+  const run = bestLineOf(best, unit);
+  if (run) footParts.push(run);
+  if (period) footParts.push(`${period.kept} of ${period.target} ${period.label}`);
+  if (!running && due > 0) footParts.push(`${counts.done} done${counts.missed > 0 ? `, ${counts.missed} not done` : ""}`);
   const foot = footParts.join(" · ");
-  const pctWords = percent == null ? "nothing due yet" : `${percent}% kept`;
+  const pctWords = percent == null ? "nothing due yet" : `${percent}% done`;
   const summary =
-    `${t.title}, ${words}, ${ctx.year}: ${pctWords}. ${counts.done} days kept, ${counts.minimum} at the minimum, ${counts.missed} missed, ${counts.held} held. ` +
-    `${current != null ? `Current streak ${unitWord(current, unit)}, best ${unitWord(best, unit)}.` : `Best streak ${unitWord(best, unit)}.`}` +
+    `${t.title}, ${words}, ${ctx.year}: ${pctWords}. ${counts.done} days done, ${counts.minimum} at the minimum, ${counts.missed} not done, ${counts.held} at rest or skipped.` +
+    `${run ? ` ${run}.` : ""}` +
     `${period ? ` ${period.label.charAt(0).toUpperCase()}${period.label.slice(1)}: ${period.kept} of ${period.target}.` : ""}`;
+
+  const before = ctx.before ? ctx.before.days.slice(-7 * WEEKS_BACK) : "";
+  const reach = addDays(ys, -before.length);
+  const beforeNotes = Object.entries(ctx.before?.notes ?? {}).filter(([d]) => d >= reach);
 
   return {
     id: t.id,
@@ -594,7 +650,7 @@ export function habitCardOf(t: HabitTemplateFacts, instances: readonly HabitInst
     startDay: t.startDay,
     ended: t.archivedDay,
     days: dayString,
-    notes,
+    notes: { ...Object.fromEntries(beforeNotes), ...notes },
     percent,
     credit,
     due,
@@ -602,7 +658,10 @@ export function habitCardOf(t: HabitTemplateFacts, instances: readonly HabitInst
     atMinimum: counts.minimum > 0 ? `${counts.minimum} at minimum` : null,
     current,
     best,
+    longest: Math.max(best, ctx.before?.best ?? 0),
     unit,
+    before,
+    weeks: habitWeeksOf({ year: ctx.year, days: dayString, before }, today),
     period,
     foot,
     summary,
@@ -641,7 +700,7 @@ export function habitYearOf(input: HabitYearInput): HabitYearView {
   const cards: HabitYearCard[] = [];
   for (const t of order) {
     if (t.startDay > ye || (t.archivedDay != null && t.archivedDay <= ys)) continue;
-    const card = habitCardOf(t, byTemplate.get(t.id) ?? [], {
+    const ctx: HabitCardContext = {
       year,
       today,
       since: input.since,
@@ -650,7 +709,11 @@ export function habitYearOf(input: HabitYearInput): HabitYearView {
       restKinds: input.restKinds ?? new Map(),
       freezeDays: input.freezeDays ?? new Set(),
       tz: input.tz,
-    });
+    };
+    const rows = byTemplate.get(t.id) ?? [];
+    // The rows of this year's view reach back into the last one (readFromOf), so the five weeks do too.
+    const before = year === thisYear && t.startDay < ys ? habitCardOf(t, rows, { ...ctx, year: year - 1 }) : null;
+    const card = habitCardOf(t, rows, { ...ctx, before });
     if (card) cards.push(card);
   }
   const habits = cards.filter((c) => c.ended == null);
@@ -662,7 +725,7 @@ export function habitYearOf(input: HabitYearInput): HabitYearView {
   const when = year === thisYear ? "this year" : `in ${year}`;
   const parts = [`${habits.length} ${habits.length === 1 ? "habit" : "habits"}`];
   if (ended.length > 0) parts.push(`${ended.length} ended`);
-  parts.push(percent == null ? `nothing due ${when} yet` : `${percent}% kept ${when}`);
+  parts.push(percent == null ? `nothing due ${when} yet` : `${percent}% done ${when}`);
   return {
     year,
     today,
@@ -681,24 +744,24 @@ const HELD_WORDS: Record<HeldWhy, string> = {
   rest: "rest day",
   sick: "sick day",
   vacation: "vacation",
-  freeze: "freeze used",
+  freeze: "rest day used",
   skipped: "skipped",
   excused: "excused",
 };
 
-/** A square's state in words, for its accessible name: 'Tue 14 Oct: kept'. */
+/** A square's state in words, for its accessible name: 'Tue 14 Oct: done'. */
 export function dayStateWord(code: DayCode, note: HabitDayNote | undefined, day: DayKey, today: DayKey): string {
   switch (code) {
     case "d":
-      return note?.extra ? "kept, an extra day" : "kept";
+      return note?.extra ? "done, an extra day" : "done";
     case "m":
       return note?.extra ? "minimum version, an extra day" : "minimum version";
     case "h":
-      return note?.held ? HELD_WORDS[note.held] : "held";
+      return note?.held ? HELD_WORDS[note.held] : "rest";
     case "x":
-      return "missed";
+      return "not done";
     case "o":
-      return day === today ? "due today" : daysBetween(day, today) === 1 ? "not recorded yet" : "not settled yet";
+      return day === today ? "due today" : "not recorded yet";
     case "n":
       return "not due";
     case "b":
@@ -710,25 +773,25 @@ export function dayStateWord(code: DayCode, note: HabitDayNote | undefined, day:
   }
 }
 
-const paidWords = (xp: number | undefined) => (xp && xp > 0 ? `paid ${(Math.round(xp * 10) / 10).toFixed(1)}` : null);
+const paidWords = (xp: number | undefined) => (xp && xp > 0 ? `+${(Math.round(xp * 10) / 10).toFixed(1)} XP` : null);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const line = (parts: readonly (string | null | undefined)[]) => parts.filter(Boolean).join(" · ");
 
-/** The popover's line for a day: 'Kept 07:12 · paid 8.3', 'Minimum version · 10 pushups', 'Rest day', 'Missed', 'Not due'. */
+/** The popover's line for a day: 'Done 07:12 · +8.3 XP', 'Minimum version · 10 pushups', 'Rest day', 'Not done', 'Not due'. */
 export function dayDetailOf(code: DayCode, note: HabitDayNote | undefined, day: DayKey, today: DayKey, mvv: string | null): string {
   const extra = note?.extra ? "an extra day, not due" : null;
   switch (code) {
     case "d":
-      return line([`${note?.late ? "Kept late (a make-up)" : "Kept"}${note?.times ? ` ${note.times}×` : ""}${note?.at ? ` ${note.at}` : ""}`, paidWords(note?.xp), extra]);
+      return line([`${note?.late ? "Made up later" : "Done"}${note?.times ? ` ${note.times}×` : ""}${note?.at ? ` ${note.at}` : ""}`, paidWords(note?.xp), extra]);
     case "m":
       return line(["Minimum version", mvv, note?.at, paidWords(note?.xp), extra]);
     case "h":
-      return `${cap(note?.held ? HELD_WORDS[note.held] : "held")} · the streak holds`;
+      return `${cap(note?.held ? HELD_WORDS[note.held] : "rest")} · not counted`;
     case "x":
-      if (note?.short) return `Missed · the ${note.short.per} kept ${note.short.kept} of ${note.short.target}`;
-      return note?.madeUp ? "Missed · the debt was made up later" : "Missed";
+      if (note?.short) return `Not done · ${note.short.kept} of ${note.short.target} that ${note.short.per}`;
+      return note?.madeUp ? "Not done · made up later" : "Not done";
     case "o":
-      return day === today ? "Due today · not done yet" : daysBetween(day, today) === 1 ? "Not recorded yet" : "Not settled yet";
+      return day === today ? "Due today · not done yet" : "Not recorded yet";
     case "n":
       return "Not due";
     case "b":

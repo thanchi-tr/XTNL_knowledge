@@ -15,7 +15,7 @@
  *                  dutyXpLine(facts) · DutyStandingInput · dutyStandingOf(stats)
  *   Reflection     REFLECTION_NOTE_MAX · MOOD_MIN · MOOD_MAX · isMood(x) · normaliseReflectionNote(note)
  *                  reflectionDayAllowed(day, today) · reflectionNonce(now, opId?)
- *                  reflectionEventInput(input) · weekReviewEventInput(input)
+ *                  reflectionEventInput(input) · weekReviewEventInput(input) · weekNoteEventInput(input)
  *   Shell notices  owedNotice(owed) · yesterdayMustsNotice(n, today, cover?) · weekReviewNotice(week)
  *                  dutyNoticesOf(input) · OwedTotals · formatDebt(xp)
  *
@@ -53,7 +53,7 @@ import { judgeDayOf } from "./life-weeks";
 import { parseRule } from "./recurrence";
 import { foldStreakDays } from "./streak-curve";
 import type { ActivityInput } from "./life-types";
-import type { Notice } from "./notifications";
+import type { Notice } from "./notice";
 import { OWED_NOTICE_ID, WEEK_REVIEW_NOTICE_ID, YESTERDAY_MUSTS_NOTICE_ID } from "../components/shell/shell-types";
 import { RECORD_YESTERDAY_HREF } from "./shortcuts";
 
@@ -612,6 +612,26 @@ export function weekReviewEventInput(input: { weekKey: string; day: DayKey; now:
   };
 }
 
+/**
+ * What was written under "Your week": REFLECTION 'week-note:<YYYY-Www>', the words in detail, dated the day of the
+ * write. One row a week: a later save changes it, and an empty one takes it away (actions/rituals.ts saveWeekNote).
+ */
+export function weekNoteEventInput(input: { key: string; text: string; day: DayKey; now: Date }): ActivityInput {
+  return {
+    source: "REFLECTION",
+    sink: "NONE",
+    track: null,
+    occurredAt: input.now,
+    day: input.day,
+    xp: 0,
+    rawXp: null,
+    qty: null,
+    countsForStreak: false,
+    detail: input.text,
+    dedupeKey: input.key,
+  };
+}
+
 // ── The bell (decision 27) ──────────────────────────────────────────────────
 
 export interface OwedTotals {
@@ -661,16 +681,17 @@ export function yesterdayMustsNotice(n: number, today: DayKey, cover: "covers" |
   };
 }
 
-/** 'Weekly review': tone info, listed in the bell, never counted (Today shows it as an Ask). */
+/** 'Look back at your week': tone info, listed in the bell, never counted (Today shows it as an Ask). Only for a week with something in it (notifications.ts). */
 export function weekReviewNotice(week: ReviewedWeek): Notice {
   return {
     id: WEEK_REVIEW_NOTICE_ID,
     group: "Due",
     tone: "info",
-    title: "Weekly review",
-    detail: `The week of ${dayMonthLabel(week.monday)}: five short steps, each one skippable.`,
-    href: "/today/week?view=run",
-    action: "Start",
+    title: "Look back at your week",
+    detail: `The week of ${dayMonthLabel(week.monday)}.`,
+    // Its own week by name (week-view.ts weekHref; not imported: week-view reads this file). The page offers the guided run.
+    href: `/today/week?w=${week.monday}`,
+    action: "Open",
   };
 }
 

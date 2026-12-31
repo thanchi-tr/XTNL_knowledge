@@ -201,6 +201,8 @@ export interface MainGoalView {
   ready: number;
   /** There is a goal at all: planned or not, finished or put away. */
   any: boolean;
+  /** With no main goal: a finished one stands, so the next one is still to be set. Absent otherwise. */
+  reached?: true;
 }
 
 /** What a tick of the main goal's own task did for the goal: completeTask's `value.goal` (null for any other task). */

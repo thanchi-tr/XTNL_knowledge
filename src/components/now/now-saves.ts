@@ -6,7 +6,7 @@
  */
 import { createFromCapture, createManyFromCapture, undoWeightCapture, type CapturedItem } from "@/app/actions/capture";
 import { deleteExercise, deleteSession, logSession, logWalk, type LogSessionInput } from "@/app/actions/exercise";
-import { archiveGoal, createGoal } from "@/app/actions/goals";
+import { archiveGoal, createOwnGoal, type OwnGoalInput } from "@/app/actions/goals";
 import { saveIdeaCards } from "@/app/actions/ideas";
 import { undoNewCard } from "@/app/actions/brain";
 import { deleteCheck } from "@/app/actions/mind";
@@ -87,6 +87,8 @@ export type Saved =
       /** Cards kept back because they are here already, by key: they stay in the box. */
       held?: string[];
       link?: SavedLink;
+      /** A goal that is the main one now: its practice is in the day, and comes first. */
+      begun?: string;
       /** What comes back for a feeling: a quote, or people to talk to. */
       answer?: CheckAnswer | null;
       undo?: Omit<Undoable, "id" | "until"> & { ms: number }; log?: Omit<Logged, "id"> }
@@ -197,6 +199,24 @@ async function untick(templateId: string | undefined, w: SaveWith): Promise<stri
   return instance ? why(await reach(() => undoCompletion(instance, REFRESH))) : null;
 }
 
+/**
+ * A goal and how its practice starts, from the start screen's one field or a line in the box: the goals page's own save, so
+ * with no other main goal it is in the day at once. The same words sent twice are one goal there (goal-plan-server SAME_OWN_MS).
+ */
+export async function saveGoal(d: OwnGoalInput): Promise<Saved> {
+  const res = await reach(() => createOwnGoal(d));
+  if (!res.ok) return no(res.error);
+  const { id, main } = res.value;
+  return {
+    ok: true,
+    said: main ? `In your day: ${d.minutes} min, starting now.` : "Goal saved.",
+    link: { label: main ? "Change it" : "Open it", href: goalHref(id) },
+    ...(main ? { begun: id } : {}),
+    log: { name: d.goal.trim(), what: "New goal", href: goalHref(id) },
+    undo: { what: "the new goal", undone: "Taken back", ms: ALL_DAY, run: async () => why(await reach(() => archiveGoal(id, true))) },
+  };
+}
+
 export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
   if (r.bad) return no(r.will);
   switch (r.kind) {
@@ -246,12 +266,8 @@ export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
       if (!needsPeople(line.text)) playSmall(res.value.celebrations);
       return { ok: true, said: saidOf(res.value), undo: undoOfItem(res.value, w.refresh) };
     }
-    case "goal": {
-      const res = await reach(() => createGoal({ goal: r.goal, level: "", hoursPerWeek: "", weeks: "" }), "No reply from the server. Look in Goals before you save it again.");
-      if (!res.ok) return no(res.error);
-      const { id } = res.value;
-      return { ok: true, said: "Goal saved. Open it to add its steps", link: { label: "Open it", href: goalHref(id) }, log: { name: r.goal, what: "New goal", href: goalHref(id) }, undo: { what: "the new goal", ms: ALL_DAY, run: async () => why(await reach(() => archiveGoal(id, true))) } };
-    }
+    case "goal":
+      return saveGoal({ goal: r.goal, steps: "", practice: "", minutes: String(r.minutes), often: r.often });
     case "mood": {
       // A check-in holds one word. The rest is kept first, so a save that fails halfway loses nothing.
       const note = r.keep ? await reach(() => createFromCapture(`${NOTE_PREFIX}${r.line}`, [], { captureKey: keyOf(w.keys, `note:${r.line}`) })) : null;
@@ -262,12 +278,12 @@ export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
       let stays = false;
       return {
         ok: true,
-        said: note ? "Check-in saved, your words kept as a note" : "Check-in saved",
+        said: note ? "Check-up saved, your words kept as a note" : "Check-up saved",
         answer: res.value.answer,
-        log: { name: "Check-in", what: r.word, href: "/train/mind", check: true },
+        log: { name: "Check-up", what: r.word, href: "/train/mind", check: true },
         undo: {
-          what: "the check-in",
-          undone: () => (stays ? "Check-in undone. The note was kept in the Brain, and your words are back behind +" : "Undone. Your words are back behind +"),
+          what: "the check-up",
+          undone: () => (stays ? "Check-up undone. The note was kept in the Brain, and your words are back behind +" : "Undone. Your words are back behind +"),
           ms: note ? CAPTURE_UNDO_MS : ALL_DAY,
           run: async () => {
             // A note that was "there already" is this save's own first try: its key is dropped once the check-in is saved too.

@@ -1,19 +1,23 @@
 "use client";
 
 /**
- * Train › Body weight: a record, never a reward (no XP, MP, streak or
+ * Body › Weight: a record, never a reward (no XP, MP, streak or
  * celebration; nothing in the economy reads it).
  *
- *   header   the smoothed trend (large), 'Today 72.6 · trend 72.4', the
+ *   header   the last weigh-in in one line, 'Today 72.6 kg · trend 72.4', and the
  *            change over 7 days in neutral words; with no weigh-in for a
- *            week it leads with 'Last weigh-in 2 Aug · 80.0 kg' instead and
- *            shows no trend figure (a carried trend is not today's)
+ *            week 'Last weigh-in 2 Aug · 80.0 kg' and no trend (a carried
+ *            trend is not today's)
+ *   log      WeightForm: the figure and Save, on the page. What is typed is
+ *            kept on this device until it is saved
  *   target   target and by-date, progress from start to target
  *            (role=progressbar), the projection sentence, the weekly rate,
- *            the gentle fast-loss note; without a target a quiet 'Set a target'
- *   chart    the last 90 days: dots, trend line, dashed target (WeightChart)
- *   log      WeightForm; history: the last 14 weigh-ins, Delete asks twice,
- *            and what it did (or why it failed) is said where the row is
+ *            the gentle fast-loss note; without a target a quiet 'Set a
+ *            target', once there is a weigh-in
+ *   chart    from the second weigh-in, the last 90 days: dots, trend line,
+ *            dashed target (WeightChart)
+ *   history  'All weigh-ins', folded; Delete asks twice, and what it did (or
+ *            why it failed) is said where the row is
  *   failed   a read that failed says so, never "No weigh-ins yet", with no
  *            form (the unit isn't known) and no target; a card that had
  *            loaded keeps what it showed, and says it may be out of date
@@ -26,12 +30,11 @@
  */
 import { Fragment, useId, useState, useTransition } from "react";
 import { todayKey, type DayKey } from "@/lib/life-day";
-import type { WeightUnit, WeightView } from "@/lib/weight";
+import { SERIES_DAYS, type WeightUnit, type WeightView } from "@/lib/weight";
 import { announce } from "@/lib/celebrate";
 import { reach } from "@/lib/reach";
 import { Button } from "@/components/ui/Button";
 import {
-  calibratingSentence,
   changeSentence,
   dayLabel,
   figure,
@@ -52,7 +55,7 @@ import { focusIfLost } from "./focus";
 import { LoadFailed } from "./LoadAgain";
 import { useLastGood } from "./last-good";
 
-export const EMPTY_COPY = "No weigh-ins yet. Log one here, or type “weight 72.4” in the capture sheet.";
+export const EMPTY_COPY = "Log your weight once to start the line.";
 
 export function WeightCard({ view: given, today, actions, watchDay = false }: { view: WeightView; today: DayKey; actions: WeightActions; watchDay?: boolean }) {
   const id = useId();
@@ -78,7 +81,7 @@ export function WeightCard({ view: given, today, actions, watchDay = false }: { 
       <section className="card pad-l wt-card" aria-labelledby={`${id}-h`}>
         {watchDay && <DayTurn day={today} ask={asks} />}
         <h2 id={`${id}-h`} className="t-eyebrow wt-eyebrow">
-          Body weight
+          Weight
         </h2>
         <LoadFailed what="weigh-ins" retry={watchDay} />
       </section>
@@ -89,7 +92,7 @@ export function WeightCard({ view: given, today, actions, watchDay = false }: { 
     <section className="card pad-l wt-card" aria-labelledby={`${id}-h`}>
       {watchDay && <DayTurn day={today} ask={asks} />}
       <h2 id={`${id}-h`} className="t-eyebrow wt-eyebrow">
-        Body weight
+        Weight
       </h2>
       {given.failed && <LoadFailed what="weigh-ins" behind retry={watchDay} />}
 
@@ -97,25 +100,17 @@ export function WeightCard({ view: given, today, actions, watchDay = false }: { 
         <p className="t-body wt-empty">{EMPTY_COPY}</p>
       ) : (
         <div className="wt-head">
-          {view.stale && latest && <p className="t-body t-num ink-1">{latest}</p>}
-          {!view.stale && view.trendKg != null && (
-            <p className="wt-trend">
-              <span className="t-numeral-l t-num">{figure(view.trendKg, unit)}</span>
-              <span className="wt-trend-unit">{unit}</span>
-              <span className="t-meta">trend</span>
-            </p>
-          )}
-          {!view.stale && latest && <p className="t-meta t-num ink-1">{latest}</p>}
+          {latest && <p className="wt-last t-num">{latest}</p>}
           {change && <p className="t-meta t-num">{change}</p>}
-          {!hasTarget && (rate || view.rate.kind === "calibrating") && (
-            <p className="t-meta t-num">{rate ? `Weekly rate: ${rate}` : calibratingSentence(view.rate)}</p>
-          )}
+          {!hasTarget && rate && <p className="t-meta t-num">Weekly rate: {rate}</p>}
         </div>
       )}
 
+      <WeightForm view={view} today={today} actions={actions} dayOver={dayOver} keep={watchDay} />
+
       {hasTarget ? (
         <TargetBlock view={view} today={today} onChange={() => setGoalOpen(true)} />
-      ) : (
+      ) : view.latest == null ? null : (
         <div className="wt-set">
           {view.fastLossNote && <p className="t-meta wt-note">{view.fastLossNote}</p>}
           <Button variant="quiet" onClick={() => setGoalOpen(true)}>
@@ -124,9 +119,7 @@ export function WeightCard({ view: given, today, actions, watchDay = false }: { 
         </div>
       )}
 
-      <WeightChart series={view.series} unit={unit} targetKg={view.goal.targetKg} today={today} />
-
-      <WeightForm view={view} today={today} actions={actions} dayOver={dayOver} />
+      {recentReadings(view.series, 2).length > 1 && <WeightChart series={view.series} unit={unit} targetKg={view.goal.targetKg} today={today} />}
 
       <WeightHistory view={view} today={today} actions={actions} />
 
@@ -181,7 +174,7 @@ function TargetBlock({ view, today, onChange }: { view: WeightView; today: DayKe
 
 function WeightHistory({ view, today, actions }: { view: WeightView; today: DayKey; actions: WeightActions }) {
   const id = useId();
-  const rows = recentReadings(view.series, 14);
+  const rows = recentReadings(view.series, view.series.length);
   const [armed, setArmed] = useState<DayKey | null>(null);
   /** What a delete did, or why it failed: said at the row's place in the list. */
   const [said, setSaid] = useState<{ at: number; text: string; failed: boolean } | null>(null);
@@ -215,10 +208,9 @@ function WeightHistory({ view, today, actions }: { view: WeightView; today: DayK
   if (rows.length === 0) return <div className="wt-hist">{line}</div>;
 
   return (
-    <div className="wt-hist">
-      <h3 id={`${id}-h`} className="t-eyebrow">
-        Last {rows.length} weigh-in{rows.length === 1 ? "" : "s"}
-      </h3>
+    <details className="wt-ex-more wt-all">
+      <summary id={`${id}-h`}>All weigh-ins</summary>
+      <p className="t-meta wt-msg">From the last {SERIES_DAYS} days.</p>
       <ul className="wt-list" aria-labelledby={`${id}-h`}>
         {rows.map((r, i) => {
           const v = figure(r.kg, view.unit);
@@ -249,6 +241,6 @@ function WeightHistory({ view, today, actions }: { view: WeightView; today: DayK
           );
         })}
       </ul>
-    </div>
+    </details>
   );
 }

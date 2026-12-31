@@ -313,6 +313,9 @@
   .rv-rc-hero { display: grid; gap: 4px; }
   .rv-rc-hero h1 { outline: 0; margin: 0 0 8px; font: 300 40px/48px var(--font-ui); letter-spacing: -.022em; text-wrap: pretty; }
   .rv-rc-hero p { margin: 0; font-size: 17px; line-height: 25px; color: var(--ink-1); }
+  /* What the session paid, and the day it began: the one level, moving; the week's dots. */
+  .rv-rc-pay, .rv-rc-day { display: grid; gap: 6px; margin: 8px 0; }
+  .rv-rc-hero .rv-rc-xp { font: 500 20px/28px var(--font-ui); color: var(--xp); font-variant-numeric: tabular-nums; }
   .rv-rc-acts { display: grid; gap: 10px; }
   .rv-rc-acts p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-2); text-align: center; }
   .rv-quest { display: flex; gap: 16px; align-items: center; position: relative; }

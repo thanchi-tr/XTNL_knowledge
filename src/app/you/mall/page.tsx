@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getCurrentUserId } from "@/lib/user";
 import { loadMall } from "@/lib/mall-server";
 import { addReward, archiveReward, buyReward, editReward, undoBuy } from "@/app/actions/mall";
+import { BackLink } from "@/components/shell/BackLink";
 import { MallBoard } from "@/components/home/MallBoard";
 
 export const metadata: Metadata = { title: "Mall" };
@@ -24,11 +25,15 @@ const MALL_ACTIONS = { addReward, editReward, archiveReward, buyReward, undoBuy 
 export default async function MallPage() {
   const mall = await loadMall(getCurrentUserId());
   return (
-    <div className="you-stack ml-page">
-      <MallBoard
-        data={{ wallet: mall.wallet, goodDay: mall.goodDay, rewards: mall.rewards, groups: mall.groups, archived: mall.archived, writesOn: mall.writesOn, ready: mall.ready, buy: mall.buy, purchases: mall.purchases }}
-        actions={MALL_ACTIONS}
-      />
-    </div>
+    <>
+      {/* No tab of its own until credits count: it is reached from Character. */}
+      {mall.wallet?.live === false && <BackLink href="/you">Character</BackLink>}
+      <div className="you-stack ml-page">
+        <MallBoard
+          data={{ wallet: mall.wallet, goodDay: mall.goodDay, rewards: mall.rewards, groups: mall.groups, archived: mall.archived, writesOn: mall.writesOn, ready: mall.ready, buy: mall.buy, purchases: mall.purchases }}
+          actions={MALL_ACTIONS}
+        />
+      </div>
+    </>
   );
 }

@@ -32,10 +32,11 @@
  * The evening momentum nudge (docs/life-plan/momentum.md §F, §E.7), on the same run, after the reminders:
  *   NudgeStore · prismaNudgeStore · nudgeDue(facts, pref) · nudgePayload(facts) · nudgeClaimData(userId, day, now)
  *   runMomentumNudges(now, deps)   from 20:00 to 22:00 Australia/Sydney (LIFE_TZ; nothing after 22:00, even late),
- *                                  for each user with a push subscription whose UserPrefs.nudge is not 'off' and whose
- *                                  run is 2+ with nothing that keeps it done today, it CLAIMS 'nudge:<day>' (a NUDGE row,
- *                                  sink NONE; P2002 = another run claimed it) and only then sends "12 days in a row so far"
- *                                  / "<first undone quest> · <n> rest days in hand · until 04:00", tap /today. At most one a
+ *                                  for each user with a push subscription whose UserPrefs.nudge is not 'off', on a day
+ *                                  with nothing done and nothing recorded, it CLAIMS 'nudge:<day>' (a NUDGE row, sink
+ *                                  NONE; P2002 = another run claimed it) and only then sends the first thing still open by
+ *                                  its own name, or "One small thing" / "5 minutes is enough today.", tap /now. After
+ *                                  three with no answer it stays quiet until there is one. At most one a
  *                                  life day under any number of concurrent runs; never un-claimed (a refusal or crash
  *                                  after the claim loses that nudge rather than risk two). Nothing at all before
  *                                  MOMENTUM_LAUNCH_DAY: it returns before listing anyone. Its count is its own
@@ -43,11 +44,11 @@
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { DAY_START_HOUR, LIFE_TZ, todayKey, type DayKey } from "./life-day";
+import { LIFE_TZ, todayKey, type DayKey } from "./life-day";
 import { prisma } from "./prisma";
 import { activityData, isDuplicateActivity } from "./activity";
 import { scheduledPayloadOf } from "./scheduled-tasks";
-import { MOMENTUM_NUDGE, inNudgeWindow, momentumLaunchDay, momentumLive, nudgeOn, nudgeRowKey } from "./momentum";
+import { NUDGE_BODY, inNudgeWindow, momentumLaunchDay, momentumLive, nudgeOn, nudgeRowKey, nudgeTitleOf } from "./momentum";
 import type { NudgeFacts } from "./momentum-server";
 import {
   prismaPushStore,
@@ -174,15 +175,12 @@ export function reminderLine(p: PushPayload): string {
 
 // ── The evening momentum nudge (momentum.md §F) ───────────────────────────
 
-/** Where the life day ends, as the push prints it ('04:00'). */
-const DAY_EDGE = `${String(DAY_START_HOUR).padStart(2, "0")}:00`;
-
 export interface NudgeStore {
   /** Every user with at least one push subscription (SELECT DISTINCT "userId" FROM "PushSubscription"). */
   listSubscribedUsers(): Promise<string[]>;
   /** UserPrefs.nudge, fail soft: null (never chosen, or the column missing) reads as on. */
   prefsOf(userId: string): Promise<string | null>;
-  /** momentum-server loadNudgeFacts: the run, today's action, the claim and the first undone quest. */
+  /** momentum-server loadNudgeFacts: whether today has anything, the claims and the first thing still open. */
   factsOf(userId: string, now: Date): Promise<NudgeFacts>;
   /** Claims 'nudge:<day>': true when this call wrote it, false when it already existed (P2002). Throws otherwise. */
   claim(userId: string, day: DayKey, now: Date): Promise<boolean>;
@@ -224,23 +222,17 @@ export const prismaNudgeStore: NudgeStore = {
 };
 
 /**
- * Is this user nudged now (§F)? Momentum live, UserPrefs.nudge not 'off', the run 2+, nothing that keeps it done
- * today, and no 'nudge:<day>' claim yet. The window and the subscription are checked by the run.
+ * Is this user reminded now? Live, UserPrefs.nudge not 'off', nothing done and nothing recorded today, something to do,
+ * no 'nudge:<day>' claim yet, and not the fourth in a row without an answer. The window and the subscription are checked
+ * by the run.
  */
-export function nudgeDue(f: Pick<NudgeFacts, "live" | "run" | "actionDone" | "claimed">, pref: string | null): boolean {
-  return f.live && nudgeOn(pref) && f.run >= MOMENTUM_NUDGE.MIN_RUN && !f.actionDone && !f.claimed;
+export function nudgeDue(f: Pick<NudgeFacts, "live" | "actionDone" | "checked" | "claimed" | "unanswered" | "begun">, pref: string | null): boolean {
+  return f.live && nudgeOn(pref) && f.begun && !f.actionDone && !f.checked && !f.claimed && !f.unanswered;
 }
 
-/** "12 days in a row so far" / "Move 20 min · 1 rest day in hand · until 04:00"; one tag a life day; Today on a tap. */
-export function nudgePayload(f: Pick<NudgeFacts, "day" | "run" | "bank" | "quest">): PushPayload {
-  const keeps = f.quest?.title?.trim() || "Any task, a 10-minute walk or a checkpoint";
-  return {
-    title: `${f.run} days in a row so far`,
-    body: [keeps, `${f.bank} rest ${f.bank === 1 ? "day" : "days"} in hand`, `until ${DAY_EDGE}`].join(" · "),
-    tag: `momentum-${f.day}`,
-    // The Momentum card (TodayBoard, id="momentum"), as the bell links it.
-    url: "/today#momentum",
-  };
+/** "Run 3 km" / "5 minutes is enough today."; one tag a life day; Now on a tap. */
+export function nudgePayload(f: Pick<NudgeFacts, "day" | "quest">): PushPayload {
+  return { title: nudgeTitleOf(f.quest), body: NUDGE_BODY, tag: `momentum-${f.day}`, url: "/now" };
 }
 
 /** The push service's topic for the nudge (one undelivered nudge replaces another). */
@@ -249,7 +241,7 @@ export const NUDGE_TOPIC = "momentum";
 export interface NudgeReport {
   /** Subscribed users looked at (inside the window, once momentum is live). */
   considered: number;
-  /** Of those: nudge on, run 2+, nothing kept today, not yet claimed. */
+  /** Of those: nudge on and due (nudgeDue). */
   atRisk: number;
   /** Claims this run won ('nudge:<day>'). */
   claimed: number;

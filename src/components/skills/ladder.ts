@@ -9,6 +9,7 @@
  *   pathSummary(ctx)             per path: owned, total, ready (chips and the header)
  *   defaultPath(ctx)             the path /skills opens on
  *   readyEmblems(ctx)            every emblem that can be unlocked now, deepest first
+ *   withinReach(ctx)             the few to look at: those ready, then the nearest, each with what is missing in words
  *
  * The gate itself is skill-gates.ts (unlockBlockers); this module only
  * describes it. `ready` here means exactly "unlockBlockers returns nothing",
@@ -35,6 +36,13 @@ export interface LadderContext extends FreeLevels {
    * owned here, never locked.
    */
   frozen?: Readonly<Record<string, string>>;
+  /** The codes of the emblems working in a slot now: what modifier-display emblemTruthOf measures one against. Absent: none. */
+  active?: readonly string[];
+}
+
+/** Those emblems. */
+export function activeEmblems(ctx: Pick<LadderContext, "active">): Skill[] {
+  return (ctx.active ?? []).map((c) => getSkill(c)).filter((s): s is Skill => s !== undefined);
 }
 
 export type NodeState = "owned" | "ready" | "locked";
@@ -251,6 +259,42 @@ export function readyEmblems(ctx: LadderContext): Skill[] {
   return SKILL_POOL.filter((s) => !ctx.ownedCodes.includes(s.code) && nodeState(s, ctx) === "ready").sort(
     (a, b) => depthOf(b) - depthOf(a) || b.masteryCost - a.masteryCost || a.name.localeCompare(b.name)
   );
+}
+
+export interface Reach {
+  skill: Skill;
+  ready: boolean;
+  /** "Ready for 4 MP", or what is still missing: "Logic 12 of 14, 2 of 4 MP". */
+  words: string;
+}
+
+/** One requirement that is not met, in words. */
+function missingWords(r: Requirement): string {
+  if (r.kind === "prerequisite") return r.need === 1 ? `after ${r.label}` : `${formatReq(r.have)} of ${formatReq(r.need)} emblems before it`;
+  // Down, so a requirement that is still short never reads as met.
+  const have = (Math.floor(r.have * 10) / 10).toLocaleString("en-GB", { maximumFractionDigits: 1 });
+  return r.kind === "mastery" ? `${have} of ${formatReq(r.need)} MP` : `${r.subject} ${have} of ${formatReq(r.need)}`;
+}
+
+/** At most `most` emblems not owned: the ready ones (deepest first), then the nearest. One nothing was done for is never named. */
+export function withinReach(ctx: LadderContext, most = 3): Reach[] {
+  const ready = readyEmblems(ctx).map((skill) => ({ skill, ready: true, words: `Ready for ${formatReq(skill.masteryCost)} MP` }));
+  if (ready.length >= most) return ready.slice(0, most);
+  const owned = new Set(ctx.ownedCodes);
+  const isReady = new Set(ready.map((r) => r.skill.code));
+  const near = SKILL_POOL.filter((s) => !owned.has(s.code) && !isReady.has(s.code))
+    .map((skill) => {
+      const reqs = requirementsOf(skill, ctx);
+      return { skill, reqs, percent: unlockPercent(reqs) };
+    })
+    .filter((n) => n.percent > 0)
+    .sort((a, b) => b.percent - a.percent || a.skill.masteryCost - b.skill.masteryCost || depthOf(a.skill) - depthOf(b.skill) || a.skill.name.localeCompare(b.skill.name))
+    .slice(0, most - ready.length)
+    .map(({ skill, reqs }) => {
+      const words = reqs.filter((r) => !r.met).map(missingWords).join(", ");
+      return { skill, ready: false, words: words.charAt(0).toUpperCase() + words.slice(1) };
+    });
+  return [...ready, ...near];
 }
 
 /** The emblems an unlock opens (their only missing prerequisite was this one). */

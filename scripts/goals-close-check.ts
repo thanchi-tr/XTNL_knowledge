@@ -924,8 +924,8 @@ function navAndReview(): void {
   console.log("§12 nav (seam 10) and review.ts (seam 7)");
   check("Brain subs: Brain, Review, Goals, Write a card, Roadmap, Fields & Topics (Roadmap at /you/roadmap)", j(sectionById("ideas").subs.map((s) => [s.label, s.href])) === j([["Brain", "/library"], ["Review", "/review"], ["Goals", "/library/goals"], ["Write a card", "/add"], ["Roadmap", "/you/roadmap"], ["Fields & Topics", "/structure"]]));
   // Re-pinned for blueprint P2 (D6): the /skills row reads Emblems. Re-pinned for P5: You › Skills is the second row.
-  // Re-pinned for P18 (D30): You › Mall follows Loadout.
-  check("the profile menu: Character, Skills, Emblems, Loadout, Mall, Moments, Stats, Settings (no Roadmap)", j(PROFILE.subs.map((s) => s.label)) === j(["Character", "Skills", "Emblems", "Loadout", "Mall", "Moments", "Stats", "Settings"]));
+  // Re-pinned for P18 (D30): You › Mall follows Loadout. Re-pinned for round 3 (2027-01-01): five rows.
+  check("the profile menu: Character, Emblems, Moments, Stats, Settings (no Roadmap)", j(PROFILE.subs.map((s) => s.label)) === j(["Character", "Emblems", "Moments", "Stats", "Settings"]));
   check("/you/roadmap titles {Brain, Roadmap}, under its own tab, in Brain", j(titleFor("/you/roadmap")) === j({ eyebrow: "Brain", title: "Roadmap" }) && activeSub("/you/roadmap") === "/you/roadmap" && sectionOf("/you/roadmap") === "ideas");
   check("/you/roadmap/new titles {Brain, Set an aim}, under the Roadmap tab", j(titleFor("/you/roadmap/new")) === j({ eyebrow: "Brain", title: "Set an aim" }) && activeSub("/you/roadmap/new") === "/you/roadmap" && sectionOf("/you/roadmap/new") === "ideas");
   check("dev strip: Roadmap fixtures", DEV_STYLE_PAGES.some((p) => p.href === "/dev/style/roadmap" && p.label === "Roadmap fixtures"));

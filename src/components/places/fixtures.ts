@@ -7,7 +7,7 @@
  *                           every state at 344: the list (empty, grouped, a group opened, no match, a filter on, not
  *                           ready, failed), the form (empty, filled, scenery, not ready, its photo tiles preparing, refused and not
  *                           sent, the unsent footer, the location refused, started from a visit) and a visit (four photos, two ratings, scenery, the
- *                           Delete confirm open, not ready, gone)
+ *                           Delete confirm open, not ready, gone, just saved without its pin, one photo not sent)
  *   PLACES_FIXTURE_NOW      the fixtures' instant (Sunday 1 November 2026, 12:30 in Sydney)
  *   PHOTO_STATE_PICKS · UNSENT_PICKS   the form's new-photo tiles for those states (a fixture's only)
  */
@@ -54,6 +54,8 @@ export const PLACES_FIXTURE_STATES = [
   "visit-delete-armed",
   "visit-not-ready",
   "visit-gone",
+  "visit-just-saved",
+  "visit-photo-unsent",
 ] as const;
 export type PlacesFixtureState = (typeof PLACES_FIXTURE_STATES)[number];
 
@@ -198,13 +200,15 @@ export const NO_MATCH_QUERY = "zzz";
 const TWO_RATINGS: VisitDetail = { ready: true, failed: false, today: PLACES_FIXTURE_TODAY, visit: FISH_BAR, photos: fixturePhotos(FISH_BAR.id, 2), others: [] };
 
 /** A visit's states. The Delete confirm open is the two-ratings visit drawn with VisitDetail's initiallyArmed. */
-export const DETAIL_FIXTURES: Readonly<Record<"visit-four-photos" | "visit-two-ratings" | "visit-scenery" | "visit-delete-armed" | "visit-not-ready" | "visit-gone", VisitDetail>> = {
+export const DETAIL_FIXTURES: Readonly<Record<"visit-four-photos" | "visit-two-ratings" | "visit-scenery" | "visit-delete-armed" | "visit-not-ready" | "visit-gone" | "visit-just-saved" | "visit-photo-unsent", VisitDetail>> = {
   "visit-four-photos": { ready: true, failed: false, today: PLACES_FIXTURE_TODAY, visit: LUMEN_LATEST, photos: fixturePhotos(LUMEN_LATEST.id, 4), others: [LUMEN_2, LUMEN_1] },
   "visit-two-ratings": TWO_RATINGS,
   "visit-scenery": { ready: true, failed: false, today: PLACES_FIXTURE_TODAY, visit: LOOKOUT, photos: fixturePhotos(LOOKOUT.id, 3), others: [] },
   "visit-delete-armed": TWO_RATINGS,
   "visit-not-ready": emptyVisitDetail(PLACES_FIXTURE_TODAY, { ready: false }),
   "visit-gone": emptyVisitDetail(PLACES_FIXTURE_TODAY, { ready: true }),
+  "visit-just-saved": { ...TWO_RATINGS, visit: { ...FISH_BAR, id: "fx-just-saved", location: null } },
+  "visit-photo-unsent": { ...TWO_RATINGS, visit: { ...FISH_BAR, id: "fx-photo-unsent" } },
 };
 
 /** A new photo's tile in the form, as a fixture draws it (no encoded photo: a fixture sends nothing). */

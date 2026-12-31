@@ -23,7 +23,6 @@ import "./_no-model";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  CLEAN_PAIR_FROM,
   EASE_CLEAN_GAIN,
   EASE_DEFAULT,
   EASE_ON_TIME_MAX,
@@ -32,7 +31,6 @@ import {
   EASE_MIN,
   MASTERY_LEVEL,
   MAX_LEVEL,
-  RELEARN_INTERVAL_SHARE,
   baseIntervalDays,
   clampEase,
   cleanRecallOnTime,
@@ -524,7 +522,7 @@ function resultOf(kind: "pass" | "relearn" | "strike" | "retry" | "degraded"): S
   const panel = code(read("src/components/workspace/ResultPanel.tsx"));
   check("panel: a miss shows when it comes back, then what the lapse changed", /data-miss-line=""/.test(panel) && /data-miss-fact=""/.test(panel));
   const recap = code(read("src/components/workspace/SessionComplete.tsx"));
-  check("recap: the headline counts first-try recalls; the relearned line and section", /headlineOf\(tally\)/.test(recap) && headlineOf({ cards: 15, firstTry: 13, relearned: 1, notYet: 1 }) === "13 of 15 recalled" && /recapLineOf\(tally\)/.test(recap) && /relearnedOf\(results\)/.test(recap) && /<SectionHeader title="Relearned" \/>/.test(recap));
+  check("recap: the headline counts first-try recalls; the relearned line and section", /headlineOf\(tally\)/.test(recap) && headlineOf({ cards: 15, firstTry: 13, relearned: 1, notYet: 1 }) === "15 cards. 13 right." && /recapLineOf\(tally\)/.test(recap) && /relearnedOf\(results\)/.test(recap) && /<SectionHeader title="Relearned" \/>/.test(recap));
   check(
     "loaders: the Library, the idea page, the bell and the levels read the ease (and the missed cycle where the outlook says 'held')",
     /ease: idea\.ease, cycleMissed: idea\.cycleMissed/.test(read("src/lib/field-insight.ts")) &&

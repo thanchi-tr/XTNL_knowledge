@@ -502,7 +502,8 @@ export async function loadMainGoal(userId: string, now = new Date()): Promise<Ma
     const main = view ? await mainGoalOf(userId, view, now) : null;
     if (main && !main.finished) return { main, ready: 0, any: true };
     const rest = await prisma.goalPlan.findMany({ where: { userId, ...(row ? { id: { not: row.id } } : {}), OR: [{ archivedAt: null }, { phase: "READY" }, { stage: { gt: 0 } }] }, orderBy: { createdAt: "desc" }, take: 100 });
-    return { main, ready: rest.filter((r) => isReady(goalViewOf(r, new Map(), now))).length, any: main !== null || rest.length > 0 };
+    const views = rest.map((r) => goalViewOf(r, new Map(), now));
+    return { main, ready: views.filter(isReady).length, any: main !== null || rest.length > 0, ...(main === null && views.some((g) => g.finished && !g.archived) ? { reached: true as const } : {}) };
   } catch (err) {
     if (!isMissingGoalTable(err)) console.error("goal day: the main goal failed to load.", err);
     return null;

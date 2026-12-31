@@ -3,9 +3,11 @@
  *
  *   §1 the offer: its order, the upgrade line, no kind twice, the top
  *   §2 a pick: the picks left, the slot, a double tap, two devices
+ *   §2b what one emblem says it does, in the loadout it is in
  *   §3 what one does on its own: each of the first codes, every tier's whole number, no trait asked
  *   §4 the trait gate: only Pure tier I is open
  *   §5 the wiring: the lock, the row, the words
+ *   §5b the Emblems page: empty, one waiting, within reach, yours
  *   §6 the perk page's lines
  *
  * No database: the rules are pure, and the action is read as text.
@@ -17,7 +19,10 @@ import Module from "node:module";
 import { readFileSync } from "node:fs";
 import { ATTRIBUTES, type AttributeScores } from "../src/lib/attributes";
 import { FREE_KINDS, NOT_ON_OFFER, NO_PICK_LEFT, emblemOffer, freeCodesOf, freeLevelsOf, picksLeft, planPick, saysOf, type HeldRow } from "../src/lib/free-emblems";
-import { NEUTRAL_MODIFIERS, meetsRequirements, needsTrait, unlockBlockers, type ActiveModifiers } from "../src/lib/skill-gates";
+import { LOADOUT_SLOTS } from "../src/lib/loadout";
+import { resolveResonance } from "../src/lib/loadout-sets";
+import { emblemGrantOf, emblemTruthOf, fullStrengthWords, inLoadoutWords, outdoneBy } from "../src/lib/modifier-display";
+import { NEUTRAL_MODIFIERS, foldEffects, meetsRequirements, needsTrait, runKept, unlockBlockers, type ActiveModifiers } from "../src/lib/skill-gates";
 import { resolveProgression, type ProgressionReads } from "../src/lib/skill-effects";
 import { PURE_MAX_TIER, SKILL_POOL, getSkill, type Skill } from "../src/lib/skill-pool";
 
@@ -109,11 +114,68 @@ const rowOf = (skillCode: string, equippedSlot: number | null, masteryPaid: numb
   eq("two devices, two different picks for one level: the second is refused", planPick(CLEMENCY, 5, [rowOf(WARD, 0)]), { ok: false, error: NO_PICK_LEFT });
 }
 
-console.log("— §3 on its own —");
 const progressionOf = (owned: HeldRow[]) => {
   const reads: ProgressionReads = { rows: [], streakBonuses: {}, owned, debuffs: [], boons: [], augments: [], lifeRows: [], basis: null };
   return resolveProgression(reads);
 };
+
+console.log("— §2b the truth about one emblem —");
+{
+  const dividend = skillOf("P_DIVIDEND_LOGIC_T1");
+  eq("alone it gives +1%, and says its full +8%", emblemTruthOf(dividend, []), { now: "+1% points for a right answer.", full: "+8%" });
+  eq("in a slot already, or about to take a free one: the same", emblemTruthOf(dividend, [dividend]), emblemTruthOf(dividend, []));
+  eq("in words", [inLoadoutWords("Every card waits one more day before it fades."), fullStrengthWords("+8%")], ["In your loadout: every card waits one more day before it fades.", "At full strength: +8%. Emblems that belong together make each other stronger."]);
+  // A whole set of its own line: the share the loadout gives is the share it says. Its strongest speaks for it: beside
+  // that one a weaker one of the line has no figure of its own (outdoneBy, below).
+  const set = [dividend, ...SKILL_POOL.filter((s) => s.archetypeCode === "DIVIDEND" && s.code !== dividend.code && s.attributes[0] === "LOGIC")].slice(0, LOADOUT_SLOTS);
+  const share = resolveResonance(set).powerShare;
+  const top = set.reduce((a, b) => (foldEffects([b]).reviewYieldMultiplier > foldEffects([a]).reviewYieldMultiplier ? b : a));
+  const printedTop = (foldEffects([top]).reviewYieldMultiplier - 1) * 100;
+  const inSet = emblemTruthOf(top, set);
+  const figure = (t: string) => Number(/[+-]?([\d.]+)%/.exec(t)?.[1]);
+  check("in a set it gives more than alone, as much as the set gives it", share > 0.15 && figure(inSet.now) > figure(emblemTruthOf(top, []).now) && Math.abs(figure(inSet.now) - printedTop * share) <= 0.5 && (share >= 1) === (inSet.full === null), JSON.stringify([share, inSet]));
+  const strong = SKILL_POOL.filter((s) => s.rank === "ULTIMATE").slice(0, LOADOUT_SLOTS);
+  check("in the strongest set there is one figure and no second line", resolveResonance(strong).powerShare >= 1 && strong.every((s) => emblemTruthOf(s, strong).full === null));
+  const wholes = SKILL_POOL.filter((s) => ["DEGRADATION_WARD", "GRACE_EXTENSION", "STRIKE_TOLERANCE", "COMBO_CEILING"].includes(s.effect.kind));
+  check("a whole number is always all of it: no second line, and the words the pick uses", wholes.length > 100 && wholes.every((s) => emblemTruthOf(s, []).full === null && emblemTruthOf(s, []).now === saysOf(s.code)));
+  const none = SKILL_POOL.filter((s) => /(^|[^\d.])0%|NaN|undefined|—|;/.test(emblemTruthOf(s, []).now) || !emblemTruthOf(s, []).now.endsWith("."));
+  check("every emblem of the pool says a plain sentence, and none says 0%", none.length === 0, none.slice(0, 3).map((s) => `${s.code}: ${emblemTruthOf(s, []).now}`).join(" | "));
+
+  // Only the strongest of a kind counts (foldEffects), so a weaker one never claims an effect beside it.
+  const [w1, w2, w3] = line(WARD, 3).map(skillOf);
+  const by = (s: Skill, active: Skill[]) => outdoneBy(s, active)?.code ?? null;
+  eq("a weaker one is outdone on the bench and in a slot, by the strongest there; that one never is", [by(w1, [w2]), by(w1, [w1, w2]), by(w1, [w1, w2, w3]), by(w2, [w1, w2]), by(w2, [w1]), by(w1, [w1]), by(w1, [])], [w2.code, w2.code, w3.code, null, null, null, null]);
+  const twin = skillOf("P_WARD_FAITH_T1");
+  eq("of two that are equal the first in the loadout counts; another kind outdoes nothing", [by(w1, [w1, twin]), by(twin, [w1, twin]), by(twin, [w1]), by(w1, [skillOf(CLEMENCY)])], [null, w1.code, w1.code, null]);
+  const both = [emblemTruthOf(w1, [w1, w2]), emblemTruthOf(w2, [w1, w2])];
+  check(
+    "both wards in slots: one of them says twice a week, the other that the stronger one counts; never three saves",
+    both[0].now.startsWith("Only the strongest of a kind counts, and Obstinate Ward II already does this or more.") && both[0].full === null && both[1].now === "Twice a week, a card about to drop a level keeps it." && progressionOf([rowOf(w1.code, 0), rowOf(w2.code, 1)]).modifiers.wardCharges === 2,
+    JSON.stringify(both)
+  );
+  const pair = [dividend, skillOf("P_DIVIDEND_LOGIC_T2")];
+  check("a paid line's two tiers never stand as two percentages", !/%/.test(emblemTruthOf(pair[0], pair).now) && /%/.test(emblemTruthOf(pair[1], pair).now), JSON.stringify(pair.map((s) => emblemTruthOf(s, pair))));
+  const liar = SKILL_POOL.flatMap((s) => set.filter((o) => o.code !== s.code && o.effect.kind === s.effect.kind && outdoneBy(s, [o]) && JSON.stringify(foldEffects([s, o])) !== JSON.stringify(foldEffects([o]))));
+  check("an outdone one really adds nothing", liar.length === 0, liar.map((s) => s.code).join(", "));
+  const lifting = SKILL_POOL.filter((s) => outdoneBy(s, [w3])).map((s) => ({ now: emblemTruthOf(s, [w3]).now, more: resolveResonance([w3, s]).powerShare > resolveResonance([w3]).powerShare }));
+  check("it says when it still makes the others stronger, and only then", lifting.length > 0 && lifting.every((l) => l.now.endsWith("In a slot it would make the others stronger.") === l.more), JSON.stringify(lifting.slice(0, 3)));
+  const detailSrc = read("src/components/skills/EmblemDetail.tsx");
+  check("the detail, the slot's sheet and the graph's card say 'on' or 'in effect' only for one that is", /Yours for level \{freeLevel\}\.\{outdone \? "" :/.test(detailSrc) && /outdoneBy\(current\.skill, active\) \? \(\s*<Chip>A stronger one counts<\/Chip>/.test(read("src/components/skills/LoadoutGrid.tsx")) && /=== undefined \? "not in a slot" : outdoneBy\([^\n]*\? "a stronger one counts" : null\}/.test(read("src/components/skills/SkillTree.tsx")));
+
+  // The first thing "Within reach" names at 4 MP: it cannot be undone, so it has to do something on the first miss.
+  const anchor = skillOf("P_ANCHOR_REBUTTAL_T1");
+  const kept = progressionOf([rowOf(anchor.code, 0, 4)]).modifiers.comboRetained;
+  eq("an anchor alone keeps at least one of any run, more of a long one, and nothing of none", [0, 1, 10, 30, 100].map((run) => runKept(run, kept)), [0, 1, 1, 1, 3]);
+  eq("without an anchor a miss ends the run; a high share still lets a short run fall", [runKept(10, 0), runKept(3, 0.75), runKept(2, 0.75)], [0, 2, 1]);
+  eq("and its sentence says so", emblemTruthOf(anchor, []).now, "A wrong answer keeps 3% of your run of right ones, at least one. Cards you rate yourself do not count.");
+  check("the engine keeps a run through that rule alone", /const nextCombo = runKept\(combo, modifiers\.comboRetained\);/.test(read("src/lib/srs.ts")) && !/combo \* modifiers/.test(read("src/lib/srs.ts")));
+  eq("what an unlock grants names both figures, and a whole number once", [emblemGrantOf(dividend), emblemGrantOf(skillOf(WARD))], ["On its own: +1% points for a right answer. At full strength: +8%.", "Once a week, a card about to drop a level keeps it."]);
+  const src = (f: string) => read(`src/components/skills/${f}.tsx`).replace(/\/\*[\s\S]*?\*\//g, "");
+  const printed = ["EmblemDetail", "EmblemRows", "EmblemsPage", "SkillTree", "PathLadder", "LoadoutGrid", "LoadoutBar", "LoadoutStrip", "UnlockButton"].filter((f) => /\beffectText\b/.test(src(f)));
+  check("no emblem screen prints the full effect by itself", printed.length === 0, printed.join(", "));
+}
+
+console.log("— §3 on its own —");
 /** What each kind's number is, out of the engine's modifiers. */
 const powerOf = (kind: string, m: ActiveModifiers) =>
   ({ WARD: m.wardCharges, CLEMENCY: m.graceExtraDays, FORTITUDE: m.extraStrikes, CRESCENDO: m.comboCap - NEUTRAL_MODIFIERS.comboCap })[kind] ?? 0;
@@ -135,6 +197,13 @@ const printedOf = (s: Skill) => ("weeklyCharges" in s.effect ? s.effect.weeklyCh
   check("a longer run already owned keeps its whole number", st.modifiers.comboCap - NEUTRAL_MODIFIERS.comboCap === printedOf(skillOf("P_CRESCENDO_MIND_T4")));
   eq("the state names the free ones", st.freeCodes, ["P_CRESCENDO_MIND_T4", WARD]);
   const paid = progressionOf([rowOf("P_CRESCENDO_MIND_T4", 0, 32)]);
+  // Round 3 (2027-01-01): a bought emblem's whole number counts in full too; it was cut to one before.
+  const everything: ProgressionReads["rows"] = ATTRIBUTES.map((a) => ({ id: a, name: a, level: 999, composition: { ...Object.fromEntries(ATTRIBUTES.map((x) => [x, 0])), [a]: 100 } as never }));
+  const boughtWard = (tier: number) =>
+    resolveProgression({ rows: everything, streakBonuses: {}, owned: [rowOf(`P_WARD_STUBBORNNESS_T${tier}`, 0, 8)], debuffs: [], boons: [], augments: [], lifeRows: [], basis: null });
+  eq("bought wards of tiers 1, 2, 3 and 5 keep 1, 2, 3 and 5 cards a week", [1, 2, 3, 5].map((t) => boughtWard(t).modifiers.wardCharges), [1, 2, 3, 5]);
+  const deaf = resolveProgression({ rows: [], streakBonuses: {}, owned: [rowOf("P_WARD_STUBBORNNESS_T5", 0, 8)], debuffs: [], boons: [], augments: [], lifeRows: [], basis: null });
+  check("one whose trait is not there still gives nothing", deaf.activeSkills.length === 0 && deaf.modifiers.wardCharges === 0);
   check("a bought tier IV still asks for its trait", paid.activeSkills.length === 0 && paid.freeCodes.length === 0 && paid.modifiers.comboCap === NEUTRAL_MODIFIERS.comboCap);
 }
 
@@ -161,9 +230,64 @@ console.log("— §5 the wiring —");
   check("the lock is the one the ticks take", /pg_advisory_xact_lock\(hashtext\(\$\{`life-complete:\$\{userId\}`\}::text\)\)/.test(read("src/lib/tasks.ts")));
   check("the rules hold no Prisma, no clock and no randomness", !/from "\.\/prisma"|new Date\(|Date\.now|Math\.random/.test(read("src/lib/free-emblems.ts")));
   const detail = read("src/components/skills/EmblemDetail.tsx");
-  check("the detail says whose gift it was", /Yours for level \{freeLevel\}\. \{equippedSlot !== undefined \? "Always on\." :/.test(detail));
+  check("the detail says whose gift it was", /Yours for level \{freeLevel\}\.\{outdone \? "" : equippedSlot !== undefined \? " Always on\." :/.test(detail));
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
   check("package.json: ui:check runs this; free-emblem:check runs it alone", pkg.scripts["ui:suite"].includes("tsx scripts/free-emblem-check.ts") && pkg.scripts["free-emblem:check"] === "tsx scripts/free-emblem-check.ts");
+}
+
+async function emblemsPage() {
+  console.log("— §5b the Emblems page —");
+  (Module as unknown as { _extensions: Record<string, (m: { exports: unknown }) => void> })._extensions[".css"] = (m) => {
+    m.exports = {};
+  };
+  const { EmblemsPage, nextPickLevel, yoursRows } = await import("../src/components/skills/EmblemsPage");
+  const { AllEmblems } = await import("../src/components/skills/AllEmblems");
+  const { withinReach } = await import("../src/components/skills/ladder");
+  const { createElement: h } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const zero = Object.fromEntries(ATTRIBUTES.map((a) => [a, 0])) as never;
+  const pick = async () => ({ ok: true as const });
+  const ctxOf = (over: object = {}) => ({ scores: zero, ownedCodes: [] as string[], balance: 0, modifiers: { ...NEUTRAL_MODIFIERS }, ...over });
+  const reachRows = (ctx: ReturnType<typeof ctxOf>) => withinReach(ctx).map((r) => ({ code: r.skill.code, words: r.words, state: r.ready ? ("ready" as const) : ("locked" as const) }));
+  const draw = (p: { yours?: ReturnType<typeof yoursRows>; ctx?: ReturnType<typeof ctxOf>; next?: { left: number; offer: ReturnType<typeof emblemOffer>; nextAt: number }; open?: boolean }) => {
+    const ctx = p.ctx ?? ctxOf();
+    const fold = h(AllEmblems, { count: SKILL_POOL.length, open: p.open ?? false, children: h("p", null, "the ladder") });
+    return renderToStaticMarkup(h(EmblemsPage, { yours: p.yours ?? [], next: p.next ?? { left: 0, offer: [], nextAt: 5 }, reach: reachRows(ctx), decay: null, ctx, equippedByCode: {}, pick, children: fold })).replace(/<!-- -->/g, "");
+  };
+
+  eq("the next free one: the next fifth level not used yet", [nextPickLevel(0, 0), nextPickLevel(4, 0), nextPickLevel(5, 1), nextPickLevel(12, 2), nextPickLevel(4, 1)], [5, 5, 10, 15, 10]);
+  const empty = draw({});
+  check("an empty account: one line and one button, no 0%, no list, no path", empty.includes("Your next free emblem comes at level 5.") && empty.includes("All 749 emblems") && SKILL_POOL.length === 749 && !/0%|<li|the ladder|Yours|Within reach/.test(empty) && (empty.match(/<button/g) ?? []).length === 1 && /aria-expanded="false"/.test(empty), empty);
+  check("open on arrival: the pool is there", /aria-expanded="true"/.test(draw({ open: true })) && draw({ open: true }).includes("the ladder"));
+  const one = draw({ next: { left: 1, offer: emblemOffer({ ownedCodes: [] }), nextAt: 10 } });
+  check("one waiting: said, with the button that opens the pick", one.includes("You have one to pick.") && /<button aria-haspopup="dialog"[^>]*class="btn btn-primary lg">Pick an emblem<\/button>/.test(one), one);
+
+  eq("nothing done yet: nothing is within reach", withinReach(ctxOf()), []);
+  const mp = withinReach(ctxOf({ balance: 1.5 }));
+  check("a little MP: at most three, each says what is missing, none is ready", mp.length > 0 && mp.length <= 3 && mp.every((r) => !r.ready && /\d of \d+ MP/.test(r.words) && !/%/.test(r.words)), JSON.stringify(mp.map((r) => r.words)));
+  const rich = withinReach(ctxOf({ balance: 500 }));
+  check("enough of it: three ready ones, each with its price", rich.length === 3 && rich.every((r) => r.ready && /^Ready for \d/.test(r.words)), JSON.stringify(rich.map((r) => r.words)));
+
+  const st = progressionOf([rowOf(WARD, 0), rowOf(CLEMENCY, null)]);
+  const yours = yoursRows(st);
+  eq("yours: a free one says Always on and what it does; on the bench it says what it waits for", yours.map((r) => [r.code, r.words]), [
+    [WARD, "Always on. Once a week, a card about to drop a level keeps it."],
+    [CLEMENCY, "Always on once it has a slot."],
+  ]);
+  const wards = (...slots: (number | null)[]) => yoursRows(progressionOf(line(WARD, 2).map((c, i) => rowOf(c, slots[i])))).map((r) => r.words);
+  check(
+    "after the raise the weaker ward says the stronger one counts, on the bench and in a slot, and never 'Always on'",
+    [wards(null, 0), wards(1, 0)].every((w) => w.length === 2 && w.filter((t) => /^Always on\. Twice a week/.test(t)).length === 1 && w.filter((t) => /^Only the strongest of a kind counts, and Obstinate Ward II /.test(t)).length === 1),
+    JSON.stringify([wards(null, 0), wards(1, 0)])
+  );
+  const full = draw({ yours });
+  check("with some owned: they come first, then the way to arrange them, then what is next", full.indexOf(">Yours<") > 0 && full.indexOf(">Yours<") < full.indexOf("Arrange them") && full.indexOf("Arrange them") < full.indexOf("Your next free emblem") && /href="\/you\/loadout"/.test(full) && (full.match(/class="em-row"/g) ?? []).length === 2, full);
+  const grid = read("src/components/skills/LoadoutGrid.tsx");
+  check("Loadout's two ways to the paths open the pool: 'See the paths' at the paths, 'Unlock more' from the top", /href="\/skills\?all=1#all"[^>]*>\s*See the paths/.test(grid) && /href="\/skills\?all=1">\s*Unlock more/.test(grid) && !/href="\/skills"/.test(grid));
+  const css = read("src/components/skills/skills.css");
+  check("rows are 64 high, the fold's button 48, two columns from 760 only with emblems of your own", /\.em-row \{[^}]*min-height: 64px/.test(css) && /\.em-fold \{[^}]*min-height: 48px/.test(css) && /\.em\[data-yours\] \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/.test(css) && /\.em \{[^}]*max-width: 976px/.test(css));
+  const screen = read("src/components/skills/SkillsScreen.tsx");
+  check("the pool opens by itself for a path, the graph, an emblem and for all of them", /open=\{requested !== null \|\| view === "graph" \|\| open\}/.test(screen) && /open=\{Boolean\(emblem \|\| all\)\}/.test(read("src/app/skills/page.tsx")));
 }
 
 async function perkPage() {
@@ -196,7 +320,9 @@ async function perkPage() {
   check("no meter and no weekly cap of a branch's own", !/weekCap|weekCounted|countedXp|nextAt|lt-bar|lt-badge/.test(page));
 }
 
-perkPage().then(
+emblemsPage()
+  .then(perkPage)
+  .then(
   () => {
     console.log(`\nfree-emblem-check: ${passed} passed, ${failed} failed`);
     process.exit(failed ? 1 : 0);

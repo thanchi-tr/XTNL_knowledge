@@ -21,6 +21,7 @@ import { markSetsSeen, loadSeenSetIds } from "@/lib/combo-discovery";
 import { resolveResonance, type ActiveSet } from "@/lib/loadout-sets";
 import { GRADE_VISUALS } from "@/lib/resonance-visuals";
 import { motionLevel } from "@/lib/motion";
+import { emblemTruthOf, outdoneBy } from "@/lib/modifier-display";
 import { reach } from "@/lib/reach";
 import { depthOf } from "@/lib/skill-form";
 import type { Skill } from "@/lib/skill-pool";
@@ -91,6 +92,8 @@ export function LoadoutGrid({ slots, bench, frozen }: Props) {
   const visual = GRADE_VISUALS[resonance.grade];
   const filled = local.filter((s) => s.skill).length;
   const current = pick ? local.find((s) => s.slot === pick.slot) ?? null : null;
+  // What an emblem on the bench would do in the slot being chosen for: a swap takes the other one out first.
+  const beside = pick?.mode === "swap" && current?.skill ? active.filter((s) => s.code !== current.skill!.code) : active;
 
   function announceNewSets(before: ActiveSet[], after: ActiveSet[]) {
     const had = new Set(before.map((s) => s.id));
@@ -205,15 +208,16 @@ export function LoadoutGrid({ slots, bench, frozen }: Props) {
         </ul>
         <p className="t-meta" style={{ marginTop: 14 }}>
           {resonance.sets.length > 0 ? `${visual.label} · ` : ""}
-          Emblems realise {(resonance.powerShare * 100).toFixed(0)}% of their printed effect
-          {resonance.sets.length > 0 ? ` · ${resonance.sets.map((s) => s.name).join(", ")}` : ". Link emblems into a set to raise it."}{" "}
-          Equipping is quiet: one glint. The big moment is the unlock.
+          {active.length > 0 ? `Emblems here work at ${(resonance.powerShare * 100).toFixed(0)}% of their full strength` : "An emblem works while it is in a slot"}
+          {resonance.sets.length > 0 ? ` · ${resonance.sets.map((s) => s.name).join(", ")}` : ". Emblems that belong together make each other stronger."}{" "}
+          {active.length > 0 && "A whole number, like two days, always counts in full."}
         </p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
           <Button variant="quiet" icon="grid" onClick={() => setCodex(true)}>
             Combo codex
           </Button>
-          <Button variant="quiet" icon="star" href="/skills">
+          {/* From the top, where the ones ready now stand; the paths are open under them. */}
+          <Button variant="quiet" icon="star" href="/skills?all=1">
             Unlock more
           </Button>
         </div>
@@ -224,7 +228,7 @@ export function LoadoutGrid({ slots, bench, frozen }: Props) {
         open={pick?.mode === "manage" && current?.skill != null}
         onClose={() => setPick(null)}
         title={current?.skill ? `Slot ${current.slot + 1}: ${current.skill.name}` : "Slot"}
-        description={current?.skill ? `${RANK_META[current.skill.rank].label} · ${current.skill.effectText}` : undefined}
+        description={current?.skill ? `${RANK_META[current.skill.rank].label} · ${emblemTruthOf(current.skill, active).now}` : undefined}
         footer={
           current?.skill ? (
             <>
@@ -245,9 +249,13 @@ export function LoadoutGrid({ slots, bench, frozen }: Props) {
             </EmblemCoin>
             <div>
               {current.active ? (
-                <Chip tone="kept" icon="check">
-                  In effect
-                </Chip>
+                outdoneBy(current.skill, active) ? (
+                  <Chip>A stronger one counts</Chip>
+                ) : (
+                  <Chip tone="kept" icon="check">
+                    In effect
+                  </Chip>
+                )
               ) : current.frozen ? (
                 <Chip tone="held" held="freeze" className="frozen-chip">
                   {current.frozen}
@@ -276,7 +284,7 @@ export function LoadoutGrid({ slots, bench, frozen }: Props) {
         {localBench.length === 0 && filled === 0 ? (
           <>
             <p className="t-meta">You have no emblems yet. Unlock your first one from a path.</p>
-            <Button variant="secondary" icon="star" href="/skills" style={{ marginTop: 12 }}>
+            <Button variant="secondary" icon="star" href="/skills?all=1#all" style={{ marginTop: 12 }}>
               See the paths
             </Button>
           </>
@@ -295,7 +303,7 @@ export function LoadoutGrid({ slots, bench, frozen }: Props) {
                     <span style={{ minWidth: 0 }}>
                       <b>{skill.name}</b>
                       <span className="t-meta">
-                        {RANK_META[skill.rank].label} · {skill.effectText}
+                        {RANK_META[skill.rank].label} · {emblemTruthOf(skill, beside).now}
                       </span>
                       {/* P28: a frozen emblem on the bench says so before it is equipped (it would hold a slot, paused). */}
                       {frozen?.[skill.code] && (

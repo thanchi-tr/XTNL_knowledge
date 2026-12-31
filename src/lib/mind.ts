@@ -26,17 +26,11 @@
  *              started (trigger), the surface (via) and the time it took (tookMs: the 5-second claim is measured).
  *   Receipt    "Logged 14:32 · Calm, content" (receiptLineOf): the same frame for every value, with Undo for UNDO_MS.
  *
- * The trend (§2.5; deterministic words, never Gemini)
- *   A STRIP_DAYS dot strip; a neutral count this month; weekly medians with their interquartile range over the last
- *   MIND_WEEKS life weeks; a "changed" mark only when a week's median moves ≥ CHANGE_STEPS from the median of the
- *   BASELINE_WEEKS before it, with ≥ CHANGE_MIN_CHECKS check-ins that week and ≥ CHANGE_MIN_BASELINE before it (about
- *   one step of single-item error each side, Dejonckheere 2022: a derived rule, not a published cutoff). Calibrating
- *   until MIN_CHECKS_FOR_TREND check-ins. "n of m were prompted", so self-initiated bias is visible.
- *
  * The low pattern (§2.6)
  *   In the last LOW_WINDOW_DAYS life days, at least LOW_MIN_DAYS had a check-in, and on LOW_HEAVY_DAYS or more of them
- *   the lowest valence was LOW_VALENCE_MAX or below or stress was LOW_STRESS. Hidden for LOW_REPEAT_DAYS after the user
- *   hides it; never a modal, never red, never sent anywhere. A conservative heuristic: no validated cutoff exists for
+ *   one was hard (isHard: valence LOW_VALENCE_MAX or below, stress LOW_STRESS, or life "Really hard"). `show` draws the
+ *   card and is off for LOW_REPEAT_DAYS after the user hides it; `holds` is not touched by hiding, and is what anything
+ *   that would pay or offer goes by. Never a modal, never red, never sent anywhere. A conservative heuristic: no validated cutoff exists for
  *   this scale.
  *
  * Safety (fixed text, health-2026-10-27.md §Safety)
@@ -54,15 +48,13 @@
  *   Input      CHECK_TRIGGERS · CheckTrigger · CHECK_VIAS · CheckVia · TOOK_MS_MAX · AT_FUTURE_SKEW_MS · AT_MAX_AGE_DAYS ·
  *              PROMPT_MAX_AGE_MS · RawCheckInput · CheckInput · isCheckId · isClientId · cleanCheckInput(raw, now)
  *   Receipt    UNDO_MS · receiptLineOf(check, tz?)
- *   View       MoodCheckView · MindPrefsView · EMPTY_PREFS · STRIP_DAYS · MIND_WEEKS · BASELINE_WEEKS ·
- *              historyStartOf(today) · MIN_CHECKS_FOR_TREND · CHANGE_STEPS · CHANGE_MIN_CHECKS · CHANGE_MIN_BASELINE ·
- *              MindAxis · MIND_AXES · AXIS_LABELS · AxisStat · MindChange · MindWeek · MindTrend · MindStripDot ·
- *              MindStripDay · stripOf · weeksOf · trendOf · changeLineOf · countLineOf · promptedOf · promptedLineOf ·
- *              MindViewState · MindView · emptyMindView · mindViewOf(checks, prefs, today, state)
+ *   View       MoodCheckView · MindPrefsView · EMPTY_PREFS · RECENT_DAYS · READ_WEEKS · historyStartOf(today) ·
+ *              AXIS_LABELS · MindViewState · MindView · emptyMindView · mindViewOf(checks, prefs, today, state)
  *   Older      OLDER_PAGE · OlderCursor · isOlderCursor · OlderPage · olderFromOf(today) (the check-ins before the
  *              14-day list, a page at a time, each with its own Delete)
- *   Low        LOW_WINDOW_DAYS · LOW_MIN_DAYS · LOW_HEAVY_DAYS · LOW_VALENCE_MAX · LOW_STRESS · LOW_REPEAT_DAYS · LowPattern ·
- *              lowPatternOf(checks, today, lowSeenAt)
+ *   Low        LOW_WINDOW_DAYS · LOW_MIN_DAYS · LOW_HEAVY_DAYS · LOW_VALENCE_MAX · LOW_STRESS · LOW_LIFE · LOW_REPEAT_DAYS ·
+ *              isHard(check) · LowPattern · lowPatternOf(checks, today, lowSeenAt)
+ *   Month      MONTH_DAYS · MindDay · monthOf(checks, today) · hardStretchOf(month, today, low)
  *   Pause      PauseLength · PAUSE_LENGTHS · PAUSE_MAX_DAYS · pauseUntilOf(length, today) · pauseDayError(until, today) ·
  *              isPaused(pausedUntil, today) · pausedLineOf(pausedUntil) · dayLabelOf(day)
  *   Safety     SAFETY · SafetyContact · SAFETY_FOOTER · LOW_CARD_TITLE · LOW_CARD_CONTACTS · LOW_CARD_GP ·
@@ -71,7 +63,8 @@
  *   Words      MIND_OFF · DELETE_LABEL · DELETE_ALL_LABEL · DELETE_ALL_CONFIRM · deletedAllLineOf(n) · storedLineOf(n) ·
  *              RESUME_LABEL
  */
-import { LIFE_TZ, addDays, dayKeyOf, daysBetween, monthKeyOf, weekStartKeyOf, weekdayOf, type DayKey } from "./life-day";
+import { LIFE_TZ, addDays, dayKeyOf, daysBetween, weekStartKeyOf, weekdayOf, type DayKey } from "./life-day";
+import { needsPeople } from "./mind-support";
 
 // ── Launch ────────────────────────────────────────────────────────────────
 
@@ -320,7 +313,7 @@ export function cleanTags(raw: unknown): { ok: true; value: string[] } | { ok: f
     seen.add(key);
     out.push(tag);
   }
-  if (out.length > TAGS_MAX) return { ok: false, error: `At most ${TAGS_MAX} tags on one check-in.` };
+  if (out.length > TAGS_MAX) return { ok: false, error: `At most ${TAGS_MAX} tags on one check-up.` };
   return { ok: true, value: out };
 }
 
@@ -549,78 +542,18 @@ export interface MindPrefsView {
 
 export const EMPTY_PREFS: MindPrefsView = { pausedUntil: null, lowSeenAt: null };
 
-/** The dot strip's span, today included. */
-export const STRIP_DAYS = 14;
-/** Life weeks of medians shown, the current one included. */
-export const MIND_WEEKS = 8;
-/** A week's median is compared with the median of this many weeks before it. */
-export const BASELINE_WEEKS = 4;
-/** Fewer check-ins than this in the shown weeks: no medians yet ('calibrating', as the weight card). */
-export const MIN_CHECKS_FOR_TREND = 5;
-/** A week is marked changed when its median is at least this many grid steps from the weeks before. */
-export const CHANGE_STEPS = 2;
-/** ...and that week has at least this many check-ins on the axis. */
-export const CHANGE_MIN_CHECKS = 4;
-/** ...and the weeks before it at least this many (a mark against two readings would be noise). */
-export const CHANGE_MIN_BASELINE = 8;
+/** The list on the page covers this many days, today included; what is older comes a page at a time (OLDER_PAGE). */
+export const RECENT_DAYS = 14;
+/** The view reads this many life weeks, the current one included: the month, and when the last check-up was. */
+export const READ_WEEKS = 12;
 
-/** The first life day the view reads: the oldest shown week's baseline. */
+/** The first life day the view reads. */
 export function historyStartOf(today: DayKey): DayKey {
-  return addDays(weekStartKeyOf(today), -7 * (MIND_WEEKS - 1 + BASELINE_WEEKS));
+  return addDays(weekStartKeyOf(today), -7 * (READ_WEEKS - 1));
 }
 
-export type MindAxis = "valence" | "energy" | "stress";
-export const MIND_AXES: readonly MindAxis[] = ["valence", "energy", "stress"];
-export const AXIS_LABELS: Readonly<Record<MindAxis, string>> = { valence: "Pleasantness", energy: "Energy", stress: "Stress" };
-
-/** One axis over one week: the median and its interquartile range (linear quantiles), two decimals, and the count. */
-export interface AxisStat {
-  median: number;
-  q1: number;
-  q3: number;
-  n: number;
-}
-
-/** A week whose median moved CHANGE_STEPS or more from the BASELINE_WEEKS before it. */
-export interface MindChange {
-  axis: MindAxis;
-  /** The median of the weeks before. */
-  from: number;
-  /** The week's median. */
-  to: number;
-  direction: "up" | "down";
-}
-
-export interface MindWeek {
-  /** The week's Monday (a life day). */
-  start: DayKey;
-  /** Check-ins that week (up to today). */
-  n: number;
-  valence: AxisStat | null;
-  energy: AxisStat | null;
-  /** Over the check-ins that rated stress; null when none did. */
-  stress: AxisStat | null;
-  changed: MindChange[];
-}
-
-export type MindTrend =
-  | { kind: "calibrating"; checks: number; need: number }
-  | { kind: "weeks"; weeks: MindWeek[] };
-
-/** One dot of the strip (no word, no tags: the strip is the three numbers). */
-export interface MindStripDot {
-  id: string;
-  at: string;
-  valence: number;
-  energy: number;
-  stress: number | null;
-}
-
-export interface MindStripDay {
-  day: DayKey;
-  /** Oldest first; empty on a day with none. */
-  dots: MindStripDot[];
-}
+/** The two sides of the square, and stress. */
+export const AXIS_LABELS: Readonly<Record<"valence" | "energy" | "stress", string>> = { valence: "Pleasantness", energy: "Energy", stress: "Stress" };
 
 const round2 = (n: number): number => Math.round(n * 100) / 100 || 0;
 
@@ -631,125 +564,31 @@ function normalize(checks: readonly MoodCheckView[], today: DayKey): MoodCheckVi
     .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 }
 
-function quantile(sorted: readonly number[], p: number): number {
-  const h = (sorted.length - 1) * p;
-  const lo = Math.floor(h);
-  const hi = Math.ceil(h);
-  return sorted[lo] + (h - lo) * (sorted[hi] - sorted[lo]);
-}
-
-function valuesOf(checks: readonly MoodCheckView[], axis: MindAxis): number[] {
-  const out: number[] = [];
-  for (const c of checks) {
-    const v = c[axis];
-    if (typeof v === "number" && Number.isFinite(v)) out.push(v);
-  }
-  return out.sort((a, b) => a - b);
-}
-
-function statOf(values: readonly number[]): AxisStat | null {
-  if (values.length === 0) return null;
-  return { median: round2(quantile(values, 0.5)), q1: round2(quantile(values, 0.25)), q3: round2(quantile(values, 0.75)), n: values.length };
-}
-
-/** The last STRIP_DAYS life days, oldest first, each with its check-ins as dots. */
-export function stripOf(checks: readonly MoodCheckView[], today: DayKey): MindStripDay[] {
-  const sorted = normalize(checks, today);
-  const days: MindStripDay[] = [];
-  for (let k = STRIP_DAYS - 1; k >= 0; k--) days.push({ day: addDays(today, -k), dots: [] });
-  const byDay = new Map(days.map((d) => [d.day, d]));
-  for (const c of sorted) {
-    byDay.get(c.day)?.dots.push({ id: c.id, at: c.at, valence: c.valence, energy: c.energy, stress: c.stress });
-  }
-  return days;
-}
-
-/**
- * The last MIND_WEEKS life weeks, oldest first, with each axis's median and interquartile range, and the changed marks:
- * an axis whose median this week is CHANGE_STEPS or more from the median of all check-ins in the BASELINE_WEEKS before
- * it, when this week has CHANGE_MIN_CHECKS on that axis and the weeks before CHANGE_MIN_BASELINE.
- */
-export function weeksOf(checks: readonly MoodCheckView[], today: DayKey): MindWeek[] {
-  const sorted = normalize(checks, today);
-  const current = weekStartKeyOf(today);
-  const weeks: MindWeek[] = [];
-  for (let k = MIND_WEEKS - 1; k >= 0; k--) {
-    const start = addDays(current, -7 * k);
-    const end = addDays(start, 6);
-    const inWeek = sorted.filter((c) => c.day >= start && c.day <= end);
-    const baseFrom = addDays(start, -7 * BASELINE_WEEKS);
-    const before = sorted.filter((c) => c.day >= baseFrom && c.day < start);
-    const changed: MindChange[] = [];
-    const stats = {} as Record<MindAxis, AxisStat | null>;
-    for (const axis of MIND_AXES) {
-      const week = valuesOf(inWeek, axis);
-      stats[axis] = statOf(week);
-      const base = valuesOf(before, axis);
-      if (week.length < CHANGE_MIN_CHECKS || base.length < CHANGE_MIN_BASELINE) continue;
-      const to = quantile(week, 0.5);
-      const from = quantile(base, 0.5);
-      if (Math.abs(to - from) >= CHANGE_STEPS - 1e-9) {
-        changed.push({ axis, from: round2(from), to: round2(to), direction: to > from ? "up" : "down" });
-      }
-    }
-    weeks.push({ start, n: inWeek.length, valence: stats.valence, energy: stats.energy, stress: stats.stress, changed });
-  }
-  return weeks;
-}
-
-/** The weekly medians, or 'calibrating' until MIN_CHECKS_FOR_TREND check-ins in the shown weeks. */
-export function trendOf(checks: readonly MoodCheckView[], today: DayKey): MindTrend {
-  const from = addDays(weekStartKeyOf(today), -7 * (MIND_WEEKS - 1));
-  const shown = normalize(checks, today).filter((c) => c.day >= from).length;
-  if (shown < MIN_CHECKS_FOR_TREND) return { kind: "calibrating", checks: shown, need: MIN_CHECKS_FOR_TREND };
-  return { kind: "weeks", weeks: weeksOf(checks, today) };
-}
-
-/** 'Energy: the week's median is 2 steps lower than the 4 weeks before it.' Plain direction words, no judgement. */
-export function changeLineOf(c: MindChange): string {
-  const steps = Math.round(Math.abs(c.to - c.from) * 2) / 2;
-  const unit = steps === 1 ? "step" : "steps";
-  return `${AXIS_LABELS[c.axis]}: the week's median is ${steps} ${unit} ${c.direction === "up" ? "higher" : "lower"} than the ${BASELINE_WEEKS} weeks before it.`;
-}
-
-/** '12 check-ins this month' (the calendar month of today's life day). A count to read, never one to keep up. */
-export function countLineOf(n: number): string {
-  if (n <= 0) return "No check-ins this month";
-  return n === 1 ? "1 check-in this month" : `${n} check-ins this month`;
-}
-
-/** How many of the shown weeks' check-ins answered a prompt. */
-export function promptedOf(checks: readonly MoodCheckView[], today: DayKey): { prompted: number; of: number } {
-  const from = addDays(weekStartKeyOf(today), -7 * (MIND_WEEKS - 1));
-  const shown = normalize(checks, today).filter((c) => c.day >= from);
-  return { prompted: shown.filter((c) => c.trigger === "prompted").length, of: shown.length };
-}
-
-/**
- * '3 of 9 were prompted', so self-initiated bias is visible. Null with none prompted: before prompts exist (phase 6)
- * every check-in is the user's own, and the line would say nothing.
- */
-export function promptedLineOf(p: { prompted: number; of: number }): string | null {
-  if (p.of <= 0 || p.prompted <= 0) return null;
-  return `${p.prompted} of ${p.of} were prompted`;
-}
-
 // ── The low pattern ───────────────────────────────────────────────────────
 
 /** The pattern reads this many life days, today included. */
 export const LOW_WINDOW_DAYS = 7;
 /** At least this many of them had a check-in. */
 export const LOW_MIN_DAYS = 5;
-/** On at least this many of those days the lowest valence was LOW_VALENCE_MAX or below, or stress was LOW_STRESS. */
+/** On at least this many of those days one check-in was hard (isHard): valence LOW_VALENCE_MAX or below, stress LOW_STRESS... */
 export const LOW_HEAVY_DAYS = 5;
 export const LOW_VALENCE_MAX = -3;
 export const LOW_STRESS = 4;
+/** ...or life was "Really hard". */
+export const LOW_LIFE = 0;
 /** Once hidden, the card stays hidden this many life days. */
 export const LOW_REPEAT_DAYS = 7;
 
+/** One check-up that says the day is hard: a very low mood, top stress, or life "Really hard" (quotes.ts LIFE_LEVELS[0]). */
+export function isHard(c: { valence: number; stress: number | null; life?: number | null }): boolean {
+  return c.valence <= LOW_VALENCE_MAX || c.stress === LOW_STRESS || c.life === LOW_LIFE;
+}
+
 export interface LowPattern {
-  /** Draw the card: the pattern holds and it wasn't hidden in the last LOW_REPEAT_DAYS days. */
+  /** Draw the contacts card: the pattern holds and it wasn't hidden in the last LOW_REPEAT_DAYS days. */
   show: boolean;
+  /** The pattern is there, hidden or not. Prizes, medals and offers go by this one: hiding the card brings none back. */
+  holds: boolean;
   /** Days in the window with a check-in. */
   daysWithChecks: number;
   /** Of those, the days that met the rule. */
@@ -764,21 +603,72 @@ export interface LowPattern {
  */
 export function lowPatternOf(checks: readonly MoodCheckView[], today: DayKey, lowSeenAt: Date | string | null): LowPattern {
   const from = addDays(today, -(LOW_WINDOW_DAYS - 1));
-  const byDay = new Map<DayKey, { minValence: number; maxStress: number }>();
-  for (const c of normalize(checks, today)) {
-    if (c.day < from) continue;
-    const d = byDay.get(c.day) ?? { minValence: GRID_MAX, maxStress: -1 };
-    d.minValence = Math.min(d.minValence, c.valence);
-    if (c.stress != null) d.maxStress = Math.max(d.maxStress, c.stress);
-    byDay.set(c.day, d);
-  }
+  const byDay = new Map<DayKey, boolean>();
+  for (const c of normalize(checks, today)) if (c.day >= from) byDay.set(c.day, (byDay.get(c.day) ?? false) || isHard(c));
   const daysWithChecks = byDay.size;
-  let heavyDays = 0;
-  for (const d of byDay.values()) if (d.minValence <= LOW_VALENCE_MAX || d.maxStress >= LOW_STRESS) heavyDays++;
+  const heavyDays = [...byDay.values()].filter(Boolean).length;
   const seen = lowSeenAt == null ? null : instantOf(lowSeenAt);
   const hidden = seen !== null && daysBetween(dayKeyOf(seen), today) < LOW_REPEAT_DAYS;
   const holds = daysWithChecks >= LOW_MIN_DAYS && heavyDays >= LOW_HEAVY_DAYS;
-  return { show: holds && !hidden, daysWithChecks, heavyDays, hidden };
+  return { show: holds && !hidden, holds, daysWithChecks, heavyDays, hidden };
+}
+
+// ── The month ─────────────────────────────────────────────────────────────
+
+/** "How you've been" covers this many life days, today included. */
+export const MONTH_DAYS = 30;
+
+/** One checked life day. Days with no check-up are not in the list. */
+export interface MindDay {
+  day: DayKey;
+  /** Oldest first. */
+  checks: MoodCheckView[];
+  /** Mean, lowest and highest valence of the day, -4..4. */
+  mood: number;
+  low: number;
+  high: number;
+  /** The day's last answer, 0..4, or null. */
+  life: number | null;
+  goal: number | null;
+  hard: boolean;
+}
+
+/** The checked days of the last MONTH_DAYS, oldest first. */
+export function monthOf(checks: readonly MoodCheckView[], today: DayKey): MindDay[] {
+  const from = addDays(today, -(MONTH_DAYS - 1));
+  const byDay = new Map<DayKey, MoodCheckView[]>();
+  for (const c of normalize(checks, today)) {
+    if (c.day < from) continue;
+    const list = byDay.get(c.day);
+    if (list) list.push(c);
+    else byDay.set(c.day, [c]);
+  }
+  const lastOf = (list: readonly MoodCheckView[], key: "life" | "goal") => list.reduce<number | null>((v, c) => c[key] ?? v, null);
+  return [...byDay].sort(([a], [b]) => (a < b ? -1 : 1)).map(([day, list]): MindDay => {
+    const moods = list.map((c) => c.valence);
+    return {
+      day,
+      checks: list,
+      mood: round2(moods.reduce((n, v) => n + v, 0) / moods.length),
+      low: Math.min(...moods),
+      high: Math.max(...moods),
+      life: lastOf(list, "life"),
+      goal: lastOf(list, "goal"),
+      // Their own word or tag too, as the answer reads it (quotes-server.ts answerCheck): people to talk to, whatever the numbers.
+      hard: list.some((c) => isHard(c) || [c.word ?? "", ...(c.tags ?? [])].some(needsPeople)),
+    };
+  });
+}
+
+/** Of the last STRETCH_OF checked days within LOW_WINDOW_DAYS, this many were hard. */
+export const STRETCH_HARD = 3;
+export const STRETCH_OF = 4;
+
+/** The last days were hard: the pattern holds, or STRETCH_HARD of the last STRETCH_OF checked days within a week. For tone only. */
+export function hardStretchOf(month: readonly MindDay[], today: DayKey, low: LowPattern): boolean {
+  if (low.holds) return true;
+  const from = addDays(today, -(LOW_WINDOW_DAYS - 1));
+  return month.filter((d) => d.day >= from).slice(-STRETCH_OF).filter((d) => d.hard).length >= STRETCH_HARD;
 }
 
 // ── Pause ─────────────────────────────────────────────────────────────────
@@ -822,7 +712,7 @@ export function dayLabelOf(day: DayKey): string {
 
 /** 'Paused until Mon 3 Nov. Your check-ins are kept.' */
 export function pausedLineOf(pausedUntil: DayKey): string {
-  return `Paused until ${dayLabelOf(pausedUntil)}. Your check-ins are kept.`;
+  return `Paused until ${dayLabelOf(pausedUntil)}. Your check-ups are kept.`;
 }
 
 export const RESUME_LABEL = "Resume now";
@@ -892,17 +782,17 @@ export function legacyMoodOf(qty: unknown): LegacyMood | null {
 /** The refusal while MIND_LAUNCH_DAY is not in force. */
 export const MIND_OFF = "Check-ins aren't open yet.";
 export const DELETE_LABEL = "Delete";
-export const DELETE_ALL_LABEL = "Delete all check-ins";
-export const DELETE_ALL_CONFIRM = "Delete every check-in? This can't be undone.";
+export const DELETE_ALL_LABEL = "Delete all check-ups";
+export const DELETE_ALL_CONFIRM = "Delete every check-up? This can't be undone.";
 
 export function deletedAllLineOf(n: number): string {
-  if (n <= 0) return "There were no check-ins to delete.";
-  return n === 1 ? "Deleted 1 check-in." : `Deleted ${n} check-ins.`;
+  if (n <= 0) return "There were no check-ups to delete.";
+  return n === 1 ? "Deleted 1 check-up." : `Deleted ${n} check-ups.`;
 }
 
 /** While the switch is off: '3 check-ins are stored from before.' A count, never a value. */
 export function storedLineOf(n: number): string {
-  return n === 1 ? "1 check-in is stored from before." : `${n} check-ins are stored from before.`;
+  return n === 1 ? "1 check-up is stored from before." : `${n} check-ups are stored from before.`;
 }
 
 // ── Older check-ins ───────────────────────────────────────────────────────
@@ -932,7 +822,7 @@ export interface OlderPage {
 
 /** The first life day of the 14-day list: the older pages hold the check-ins before it. */
 export function olderFromOf(today: DayKey): DayKey {
-  return addDays(today, -(STRIP_DAYS - 1));
+  return addDays(today, -(RECENT_DAYS - 1));
 }
 
 // ── The whole view ────────────────────────────────────────────────────────
@@ -964,15 +854,13 @@ export interface MindView {
   failed: boolean;
   /** Every check-in stored, inside the read window or not (older ones keep their Delete under "Older check-ins"). */
   storedCount: number;
-  /** The last STRIP_DAYS days' check-ins, newest first, each with its own Delete. */
+  /** The last RECENT_DAYS days' check-ins, newest first, each with its own Delete. */
   recent: MoodCheckView[];
-  strip: MindStripDay[];
-  monthCount: number;
-  countLine: string;
-  trend: MindTrend;
-  prompted: { prompted: number; of: number };
-  promptedLine: string | null;
   low: LowPattern;
+  /** The checked days of the last MONTH_DAYS, oldest first. */
+  month: MindDay[];
+  /** The last days were hard (hardStretchOf). For tone only. */
+  hardStretch: boolean;
   pausedUntil: DayKey | null;
   paused: boolean;
   pausedLine: string | null;
@@ -992,28 +880,23 @@ export function emptyMindView(today: DayKey, state: MindViewState): MindView {
  */
 export function mindViewOf(checks: readonly MoodCheckView[], prefs: MindPrefsView, today: DayKey, state: MindViewState): MindView {
   const sorted = normalize(checks, today);
-  const stripFrom = olderFromOf(today);
-  const month = monthKeyOf(today);
-  const monthCount = sorted.filter((c) => monthKeyOf(c.day) === month).length;
-  const prompted = promptedOf(sorted, today);
+  const recentFrom = olderFromOf(today);
   const pausedUntil = prefs.pausedUntil && isDayKey(prefs.pausedUntil) ? prefs.pausedUntil : null;
   const paused = isPaused(pausedUntil, today);
   const last = sorted.length > 0 ? sorted[sorted.length - 1] : null;
   const given = state.storedCount;
+  const low = lowPatternOf(sorted, today, prefs.lowSeenAt);
+  const month = monthOf(sorted, today);
   return {
     today,
     live: state.live,
     ready: state.ready,
     failed: state.failed === true,
     storedCount: Math.max(typeof given === "number" && Number.isFinite(given) ? Math.floor(given) : 0, checks.length),
-    recent: sorted.filter((c) => c.day >= stripFrom).reverse(),
-    strip: stripOf(sorted, today),
-    monthCount,
-    countLine: countLineOf(monthCount),
-    trend: trendOf(sorted, today),
-    prompted,
-    promptedLine: promptedLineOf(prompted),
-    low: lowPatternOf(sorted, today, prefs.lowSeenAt),
+    recent: sorted.filter((c) => c.day >= recentFrom).reverse(),
+    low,
+    month,
+    hardStretch: hardStretchOf(month, today, low),
     pausedUntil: paused ? pausedUntil : null,
     paused,
     pausedLine: paused && pausedUntil ? pausedLineOf(pausedUntil) : null,

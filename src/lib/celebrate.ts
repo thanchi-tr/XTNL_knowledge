@@ -31,6 +31,9 @@
  *   sound(kind, step?) / haptic(kind)   on by default per device (Settings › Feedback); silent in Still
  *   getLog(), subscribeLog(fn), clearLog()   the dev celebration log (/dev/style)
  *
+ * On a hard day (hard-day.ts quietDay) nothing chimes, bursts or flashes: the words are still written, a big moment is still
+ * drawn, and a lucky figure is not shown at all. A tick keeps its small pluck, which is only the tap answering.
+ *
  * Nothing here is random: bursts are seeded by the event id.
  */
 import {
@@ -48,6 +51,7 @@ import {
   type T1Kind,
 } from "./celebration-types";
 import { DUR, burst, center, expectLanding, floater, fly, flyCheck, formatFigure, inViewport, motionLevel } from "./motion";
+import { quietDay } from "./hard-day";
 import { pushToast } from "../components/ui/toast-store";
 
 const isBrowser = (): boolean => typeof window !== "undefined" && typeof document !== "undefined";
@@ -346,6 +350,7 @@ function momentumLabel(near: Element | null | undefined, text: string, crit: boo
 
 export function mark(o: MarkOptions): Promise<void> {
   const crit = o.kind === "crit";
+  if (crit && quietDay()) return Promise.resolve();
   // A tick climbs the ladder (a quick run of ticks plays a rising combo); every other mark plucks the root.
   let step = 0;
   if (o.kind === "tick") {
@@ -406,6 +411,11 @@ export function hasChimed(id: string): boolean {
 export function chime(o: ChimeOptions): void {
   if (chimed.has(o.id)) return;
   chimed.add(o.id);
+  if (quietDay()) {
+    announce(o.say ?? o.text);
+    writeLog(1, o.kind, `${o.text} (quiet day)`);
+    return;
+  }
   if (isBrowser()) {
     if (o.sweepEl instanceof HTMLElement) {
       const el = o.sweepEl;
@@ -476,8 +486,10 @@ function pump(): void {
   const [ev] = queue.splice(i, 1);
   busy = true;
   const fb = TIER_FEEDBACK[ev.tier];
-  sound(fb);
-  haptic(fb);
+  if (!quietDay()) {
+    sound(fb);
+    haptic(fb);
+  }
   announce(sayOf(ev));
   writeLog(ev.tier, ev.kind, `${ev.facts.title}${ev.facts.numeral ? ` ${ev.facts.numeral.from ?? ""}→${ev.facts.numeral.to}` : ""}`);
   let finished = false;

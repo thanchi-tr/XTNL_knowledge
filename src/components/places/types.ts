@@ -9,8 +9,8 @@ import type { PlacesActionOptions, SaveVisitInput } from "@/app/actions/places";
  */
 export interface VisitFormActions {
   saveVisit: (input: SaveVisitInput, opts?: PlacesActionOptions) => Promise<PlacesResult<SavedVisit>>;
-  /** `remove`: the stored photos the edit removes, by their full image's id. */
-  updateVisit: (id: string, input: SaveVisitInput, remove: string[], opts?: PlacesActionOptions) => Promise<PlacesResult<SavedVisit>>;
+  /** `remove`: the stored photos the edit removes, by their full image's id; null: the photos stay as they are, places and all. */
+  updateVisit: (id: string, input: SaveVisitInput, remove: string[] | null, opts?: PlacesActionOptions) => Promise<PlacesResult<SavedVisit>>;
 }
 
 /** Makes a visit's place a favourite, or not. */

@@ -152,7 +152,7 @@ for (let d = 1; d <= 8; d++) {
 const MONTH = { month: "2026-10", days: MONTH_DAYS };
 const GROWTH: GrowthView = {
   lines: [
-    { key: "days", text: "12 days with something logged", last: "9 before" },
+    { key: "tasks", text: "31 tasks done", last: "22 before" },
     { key: "cards", text: "48 new cards", last: "0 before" },
     { key: "checks", text: "6 days checked in", last: null },
   ],
@@ -500,7 +500,7 @@ export function MindFixtures({ state = null }: { state?: string | null }) {
               {f.label}
             </p>
             {f.view.live ? (
-              <MindCard view={f.view} actions={mindActionsOf(f)} receipt={f.receipt ?? null} holdUndo={f.receipt != null} />
+              <MindCard view={f.view} actions={mindActionsOf(f)} receipt={f.receipt ?? null} holdUndo={f.receipt != null} goalHref="/library/goals/fixture" quotes={f.quotes} moved={f.moved} />
             ) : (
               <MindOff stored={f.stored ?? 0} deleteAllChecks={mindActionsOf(f).deleteAllChecks} />
             )}

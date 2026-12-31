@@ -31,7 +31,7 @@ import { LIFE_TZ, addDays, dayEndOf, dayKeyOf, todayKey, weekdayOf, zonedToInsta
 import { instantOfLocalInput, isRowId, localInputOf, phoneHref, wallClockOf, type CustomerAction } from "./customers";
 import { customerLabelOf } from "./customer-search";
 import type { TaskIcon } from "./task-style";
-import type { Notice } from "./notifications";
+import type { Notice } from "./notice";
 
 // ── Channels ────────────────────────────────────────────────────────────────
 

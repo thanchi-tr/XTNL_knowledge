@@ -9,7 +9,6 @@ import { IconSprite } from "@/components/ui/Icon";
 import { QuickCapture } from "@/components/capture/QuickCapture";
 import { dutyLaunchDay } from "@/lib/duty-economy";
 import { Shortcuts } from "@/components/shell/Shortcuts";
-import { Tour } from "@/components/tour/Tour";
 import { WorkReminders } from "@/components/work/WorkReminders";
 import { StreakProvider } from "@/components/StreakProvider";
 import { PowerSaver } from "@/components/PowerSaver";
@@ -88,9 +87,8 @@ export default function RootLayout({
             browser sees only the constant, so a rehearsal server's override
             reaches it only from here. */}
         <QuickCapture dutyLaunchDay={dutyLaunchDay()} />
-        {/* The global keys (src/lib/shortcuts.ts) and the '?' sheet; the first-run tour. */}
+        {/* The global keys (src/lib/shortcuts.ts) and the '?' sheet. */}
         <Shortcuts />
-        <Tour />
         {/* L3's host for T2 Seals and T3 Ascensions (a stub until L3 lands). */}
         <CelebrationHost />
         {/* The in-app reminder (scheduled tasks due while the app is open): a fixed layer outside <main>, every page. */}

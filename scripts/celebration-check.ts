@@ -208,7 +208,8 @@ for (const k of MOMENTUM_T1_KINDS) check(`coverage: momentum's T1 ${k} has a det
     ult[0].claims.join(", ")
   );
   const streak = byName.get("streak-milestone")!.drafts;
-  check("streak: the first deed is a T1 (unpersisted), the 30 a T2", streak[0].tier === 1 && streak[1].tier === 2 && streak[1].facts.title === "30 days in a row");
+  check("streak: the first deed is a T1 (unpersisted), the 30 a T2", streak[0].tier === 1 && streak[1].tier === 2 && streak[1].facts.title === "30 days"); // no "in a row": a missed day has no word, and "Day 30" would name another number (the days done)
+  check("streak: neither names the number of every day done (Now and You), which stands higher after any break", streak[0].facts.title === "Today is kept" && streak.every((d) => !/days done|^Day \d/i.test(`${d.facts.eyebrow}|${d.facts.title}`) && !/^Day \d/.test(d.facts.title)));
   check("streak: no word of it says streak", streak.every((d) => !/streak/i.test(`${d.facts.eyebrow} ${d.facts.title} ${d.what.map((w) => w.label).join(" ")}`)));
   check("streak: the fact line names the first day", (streak[1].facts.lines ?? [])[0] === "Every day since 2 September had at least one real deed.", (streak[1].facts.lines ?? [])[0] ?? "");
   const unlock = byName.get("emblem-unlock")!.drafts[0];
@@ -1232,6 +1233,7 @@ function momentum() {
   check("quest-done: the last of the three says the chest is ready", (ready[0]?.facts.lines ?? [])[0] === "All three are done. The chest is ready.", JSON.stringify(ready[0]?.facts.lines));
   const run30 = diffProgress({ parts: ["momentum"], momentum: { ...(both(false, false).momentum as MomentumPart), run: 6 } }, { parts: ["momentum"], momentum: { ...(both(false, false).momentum as MomentumPart), run: 31, todayKept: true } });
   check("momentum-run: a stale before crossing 7 and 30 plays 30, claiming 7", keys(run30).includes("momentum:30") && !keys(run30).includes("momentum:7") && run30.find((d) => d.kind === "momentum-run")!.claims.includes("momentum:7"), keys(run30).join());
+  check("momentum-run: it is about days one after another, never 'Days done', the total's name", run30.find((d) => d.kind === "momentum-run")!.facts.eyebrow === "One after another");
   check("momentum-run: nothing on a run that does not cross (12 → 13)", !keys(kept).some((k) => k.startsWith("momentum:")));
 
   // Chests: the sheet's words, exact contents.

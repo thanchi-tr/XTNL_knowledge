@@ -31,7 +31,11 @@ import { DayCards } from "@/components/home/DayCards";
 import { dayCardsOf, type DayCardsView } from "@/components/home/day-cards";
 import { Glyph } from "@/components/glyph/Glyph";
 import { Icon } from "@/components/ui/Icon";
+import { MALL_PATH, SKILLS_PATH } from "@/components/shell/nav";
 import { ROADMAP_HREF } from "@/components/roadmap/roadmap-links";
+import { creditsOn } from "@/lib/credits";
+import { loadMall } from "@/lib/mall-server";
+import { mallRowOf, skillsRowOf } from "./_lib/rows";
 import { loadSheet } from "./_lib/sheet";
 import { loadMonthDoneCore } from "@/lib/task-style-server";
 import { monthKeyOf } from "@/lib/task-style";
@@ -68,7 +72,8 @@ function dayCardsOrNull(board: BoardData | null, streak: DailyStreak | null): Da
  * You › Character: what you have become, the level first. From the top: the sky of your level behind the Crest with your
  * title, the level bar with the XP to the next, and what there is to choose; the main goal with the road just around it;
  * the days (the week, its medal, what the last 30 days really held); what you hold; then the attributes, the traits, the
- * month's done, the goals and mastery, and one quiet link to the roadmap (the tour's "Give the character an aim" target).
+ * month's done, the goals and mastery, one way to the skills once something is done, one to the Mall while it is no tab and
+ * holds a reward, and one quiet link to the roadmap.
  *
  * A part with nothing in it is left out, so an empty account sees no zero: no sky and no number before the first XP, no
  * days before the first deed, no purse, no traits. An empty month's calendar is folded, and an attribute with nothing in
@@ -117,6 +122,9 @@ export default async function YouSheetPage() {
   // The credits wallet (blueprint P16), the purse's Credits line: {live: false} with no read while CREDITS_LAUNCH_DAY is
   // not in force (no line), and a failed read shows none.
   const walletRead = loadWallet(userId, now).catch(() => null);
+  // While credits don't count the Mall is no tab, so a reward already listed (the phone app can) has its way there from
+  // here. With the tab there is no read, and a failed read shows no row.
+  const mallRead = creditsOn(today) ? null : loadMall(userId, { now: () => now }).catch(() => null);
   // "Last 30 days": what was really done, counted (growth.ts), under the week. A failed read shows no counts.
   const growthRead = loadGrowth(userId, now).catch((err) => {
     console.error("[you] the last 30 days' counts unavailable", err);
@@ -132,6 +140,7 @@ export default async function YouSheetPage() {
   const avatar = await avatarRead;
   const skills = await skillsRead;
   const wallet = await walletRead;
+  const mall = await mallRead;
   const growth = await growthRead;
   const basis = await conditionRead;
   const goal = await goalRead;
@@ -142,6 +151,8 @@ export default async function YouSheetPage() {
   // The Traits card's quiet line (P28, D24b): the radar reads the traits at condition; null while off and at 100%.
   const traitsLine = traitsConditionLineOf(basis ? attributeConditionsOf(basis) : null);
   const launched = s.life.launched;
+  const skillsRow = skillsRowOf(skills ? skills.skills.length : null, s.fieldsInUse, s.levelView.xp > 0);
+  const mallRow = mall ? mallRowOf(mall.rewards.length, mall.archived.length) : null;
 
   return (
     <>
@@ -177,6 +188,27 @@ export default async function YouSheetPage() {
               rungs={s.rungs}
               pays={{ points: IDEA_MASTERY_POINTS, level: MASTERY_LEVEL }}
             />
+            {/* The skills and what the fields come from: a page of its own, not a tab. */}
+            {skillsRow && (
+              <div className="card you-aim-link">
+                <Link className="collapsed" href={SKILLS_PATH}>
+                  <Icon name="star" size={20} />
+                  <b>Skills</b>
+                  <span className="you-row-n">{skillsRow}</span>
+                  <Icon name="chev" size={16} className="ink-2" />
+                </Link>
+              </div>
+            )}
+            {mallRow && (
+              <div className="card you-aim-link">
+                <Link className="collapsed" href={MALL_PATH}>
+                  <Icon name="bag" size={20} />
+                  <b>Mall</b>
+                  <span className="you-row-n">{mallRow}</span>
+                  <Icon name="chev" size={16} className="ink-2" />
+                </Link>
+              </div>
+            )}
             {/* The aim and its roadmap live in Ideas › Roadmap; one quiet way there from the character. */}
             <div className="card you-aim-link" data-tour="you-aim">
               <Link className="collapsed" href={ROADMAP_HREF}>

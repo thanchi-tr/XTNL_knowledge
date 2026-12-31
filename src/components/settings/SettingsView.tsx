@@ -23,12 +23,12 @@
  *              (WorkTabsSection.tsx; work-boards.ts). A compatible addition.
  *   Keyboard shortcuts
  *              The same grouped list as the '?' sheet (shell/Shortcuts
- *              ShortcutList, read from src/lib/shortcuts.ts) · Replay the tour
- *              (tour-contract startTour)
+ *              ShortcutList, read from src/lib/shortcuts.ts); folded behind a
+ *              button on a touch device
  *   Study and data
  *              Today's focus (a fact) · Fields of interest (a sheet) ·
  *              Health Connect (a fact: its switch is in the Android app) · Download a copy (ExportRow) · Data (Recompute attribution and the resets,
- *              typed-phrase confirm) · How XP works
+ *              typed-phrase confirm) · How it works
  *
  * Honest numbers only: nothing here shows a setting that does nothing yet as
  * if it worked. Rows for later milestones say when they arrive.
@@ -44,13 +44,14 @@ import { reach } from "@/lib/reach";
 import { dutyPhaseOf, weekdayDateLabel } from "@/lib/rituals";
 import type { FieldFocus } from "@/lib/field-focus";
 import type { AutoAdvancePref, HapticsPref, MotionLevel, SoundPref, ThemePref } from "@/lib/celebration-types";
-import { startTour } from "@/lib/tour-contract";
 import { FieldFocusPanel } from "@/components/home/FieldFocusPanel";
 import { ShortcutList } from "@/components/shell/Shortcuts";
+import { HOW_IT_WORKS_HREF } from "@/components/shell/nav";
 import { DangerZone } from "@/components/taxonomy/DangerZone";
 import { ReattributeButton } from "@/components/taxonomy/ReattributeButton";
 import { Button } from "@/components/ui/Button";
 import { Chip, ChipButton } from "@/components/ui/Chip";
+import { Icon } from "@/components/ui/Icon";
 import { useMotionPref } from "@/components/ui/MotionPrefs";
 import { Sheet } from "@/components/ui/Sheet";
 import { SectionHeader, Segmented, Skeleton, Switch } from "@/components/ui/Tabs";
@@ -91,6 +92,8 @@ export interface SettingsData {
    * (the page's momentumLive). Absent: Notifications is exactly as before, with no nudge row.
    */
   momentum?: { nudge: boolean };
+  /** Whether the server can send notifications at all (push-server.ts vapidOf). Absent: yes. */
+  pushReady?: boolean;
 }
 
 /** What the Aim suggestions switch calls: actions/roadmap setAimSuggestions, or a fixture's recorder. A throw (the network) reads as a refusal. */
@@ -121,7 +124,7 @@ export function SettingsView({ data }: { data: SettingsData }) {
     <div className="set-grid">
       <div className="set-stack">
         <FeedbackSection />
-        {data.momentum ? <NotificationsSection nudge={data.momentum.nudge} /> : <NotificationsSection />}
+        {data.pushReady === false ? <NotificationsSection configured={false} /> : data.momentum ? <NotificationsSection nudge={data.momentum.nudge} /> : <NotificationsSection />}
         <ShortcutsSection />
       </div>
       <div className="set-stack">
@@ -186,7 +189,7 @@ function FeedbackSection() {
         <div className="set-row">
           <div className="n">
             <b>Sound</b>
-            <span>On by default: a soft pluck on each tick, one step higher for each tick in a quick run, and a chime for a bigger moment. Silent in Still. This device only.</span>
+            <span>On by default: a soft pluck on each tick, a chime for a bigger moment. Silent in Still. This device only.</span>
           </div>
           <Segmented<SoundPref>
             label="Sound"
@@ -202,7 +205,7 @@ function FeedbackSection() {
         <div className="set-row">
           <div className="n">
             <b>Haptics</b>
-            <span>On by default: a light tap on each tick, a double when a lane or the board is done. Android only (iPhone browsers cannot vibrate). Off in Still. This device only.</span>
+            <span>On by default: a light tap on each tick. Android only. Off in Still. This device only.</span>
           </div>
           <Segmented<HapticsPref>
             label="Haptics"
@@ -240,20 +243,17 @@ const MOTION_NAME: Record<MotionLevel, string> = { full: "Full", calm: "Calm", s
 // ─── Keyboard shortcuts ─────────────────────────────────────────────────────
 
 function ShortcutsSection() {
+  // Folded on a touch device only: the button is not drawn, and the list always is, where there is a pointer (settings.css).
+  const [open, setOpen] = useState(false);
   return (
     <section aria-labelledby="set-keys">
       <SectionHeader id="set-keys" title="Keyboard shortcuts" />
       <div className="card set">
-        <div className="set-row">
-          <div className="n">
-            <b>The tour</b>
-            <span>A short walk through Brain, Tasks, Body, the + and these keys.</span>
-          </div>
-          <Button variant="secondary" icon="replay" onClick={() => startTour()}>
-            Replay the tour
-          </Button>
-        </div>
-        <div className="set-keys">
+        <button type="button" className="set-fold" aria-expanded={open} aria-controls="set-keys-list" onClick={() => setOpen((v) => !v)}>
+          <span>{open ? "Hide the keys" : "Show the keys"}</span>
+          <Icon name="chev" size={18} />
+        </button>
+        <div className="set-keys" id="set-keys-list" data-open={open ? "" : undefined}>
           <p className="set-keys-note">For a hardware keyboard, on any screen. Press ? to see them anywhere in the app.</p>
           <ShortcutList idPrefix="set-sc" />
         </div>
@@ -299,7 +299,7 @@ function DaysSection({
         </div>
         {phase === "off" ? (
           <>
-            <LaterRow name="Rest weekdays" when="Arrives with rest days" note="A rest day is held: nothing is owed and the streak waits." />
+            <LaterRow name="Rest weekdays" when="Arrives with rest days" note="A rest day is held: nothing is owed that day." />
             <LaterRow name="Time off" when="Arrives with rest days" note="Rest tomorrow, sick today, or a vacation from tomorrow; never backdated." />
             <LaterRow name="Accept a loss" when="Arrives with make-up cards" note={`Write off debt ${WRITE_OFF_MIN_DAYS} days old or more. There is no debt to write off yet.`} />
           </>
@@ -597,10 +597,10 @@ function StudyDataSection({ data, hold }: { data: SettingsData; hold: boolean })
         </div>
         <div className="set-row">
           <div className="n">
-            <b>How XP works</b>
-            <span>How a day is judged, and every price on its receipt.</span>
+            <b>How it works</b>
+            <span>What a day earns, what a level gives, and where every number comes from.</span>
           </div>
-          <Button variant="quiet" href="/today/rules">
+          <Button variant="quiet" href={HOW_IT_WORKS_HREF} aria-label="Open How it works">
             Open
           </Button>
         </div>

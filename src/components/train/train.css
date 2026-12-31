@@ -10,11 +10,21 @@
 @layer components {
   .wt-card { display: flex; flex-direction: column; gap: 24px; }
   .wt-eyebrow { margin: 0; }
+  /* Body: both halves start on one line. */
+  .wt-two > * { margin-top: 0; padding-top: 0; }
   .wt-empty { margin: 0; color: var(--ink-1); }
   .wt-head { display: flex; flex-direction: column; gap: 4px; }
   .wt-head p { margin: 0; }
-  .wt-trend { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; color: var(--ink-0); }
-  .wt-trend-unit { font: 600 16px/20px var(--font-ui); color: var(--ink-1); }
+  /* The last entry in one line: the first thing each half of Body says. */
+  .wt-last { margin: 0; font: 500 17px/24px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+  /* Body and Body › Exercise at a computer: two columns, 976 wide. */
+  .wt-two, .wt-ex-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; max-width: 976px; margin: 0 auto; padding-top: 12px; align-items: start; }
+  @container main (min-width: 900px) {
+    .wt-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .wt-ex-page { grid-template-columns: 460px minmax(0, 1fr); gap: 24px; }
+  }
+  /* What is typed came back from an earlier visit (KeptLine). */
+  .wt-kept { display: flex; align-items: center; gap: 4px; min-height: 44px; }
 
   /* ---------- target ---------- */
   .wt-set { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -52,6 +62,7 @@
   }
   .wt-input::placeholder { color: var(--ink-2); }
   .wt-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .wt-form .wt-input, .wt-form .wt-unit-btn { min-height: 52px; }
   .wt-input:disabled { opacity: .6; cursor: not-allowed; }
   .wt-input[aria-invalid="true"] { border-color: var(--ink-0); }
   .wt-unit-btn {
@@ -64,7 +75,8 @@
   .wt-unit-btn:disabled { opacity: .45; cursor: not-allowed; }
   .wt-unit-tag { flex: none; display: inline-flex; align-items: center; padding: 0 6px; font: 600 15px/1 var(--font-ui); color: var(--ink-1); }
   .wt-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .wt-log { min-height: 44px; flex: 1 1 140px; }
+  .wt-log { min-height: 52px; flex: 1 1 140px; }
+  .wt-ex-card > .wt-log { flex: none; align-self: stretch; }
   .wt-msg { margin: 0; }
   .wt-hint { margin: 0; }
   .wt-date { flex: none; }
@@ -96,16 +108,11 @@
    ===================================================================== */
 @layer components {
   .wt-ex-card { display: flex; flex-direction: column; gap: 24px; }
-  .wt-ex-week { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
-  .wt-ex-week > div { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; min-width: 0; }
-  .wt-ex-week dt { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
-  .wt-ex-week dd { margin: 0; font: 350 22px/28px var(--font-ui); letter-spacing: -.01em; color: var(--ink-0); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .wt-ex-week-l { margin: -8px 0 0; }
+  .wt-ex-page > .wt-ex-card { gap: 16px; min-width: 0; }
   .wt-ex-warn { margin: 0; color: var(--ink-0); }
   .wt-ex-form { display: flex; flex-direction: column; gap: 10px; }
   .wt-ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .wt-ex-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .wt-ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .wt-ex-line { margin: 0; }
   .wt-ex-form .wt-log { flex: none; align-self: stretch; }
   .wt-ex-item { align-items: flex-start; padding: 8px 0; }
@@ -115,16 +122,19 @@
   /* "Fix sets" under a finished lift's figures: its words start where the lines above it do. */
   .wt-ex-item-main .btn.wt-ex-fix { align-self: flex-start; min-height: 44px; margin-left: -12px; }
   @media (max-width: 420px) {
-    .wt-ex-week { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wt-ex-item-day { flex-basis: 72px; }
   }
 
   /* ---------- every kind (health-2026-10-27.md D10-D13): the week, the picker, the record form (SessionForm) ----------
      The kind chips and every new chip group are 44 px (the walk's angle chips stay as they were). */
+  /* Minutes, and the distance beside it: the two that nearly every session has. */
+  .wt-ex-quick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: end; }
+  .wt-ex-quick-2 { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .wt-ex-quick .wt-input { min-height: 52px; }
+  .wt-ex-more-in { margin-left: 4px; font-weight: 400; color: var(--ink-2); }
+  .wt-ex-total { font: 500 17px/24px var(--font-ui); color: var(--ink-0); }
   .wt-ex-sum { display: flex; flex-direction: column; gap: 6px; }
   .wt-ex-sum p { margin: 0; }
-  /* Three cells (no "Strength days" until a lift can be logged): three across, and at 344 px two, the third across the row. */
-  .wt-ex-week.wt-ex-week-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wt-ex-note { margin: 0; color: var(--ink-1); }
   .wt-ex-wide { grid-column: 1 / -1; }
   .wt-ex-kinds, .wt-ex-opts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -146,10 +156,6 @@
   .wt-ex-more-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 6px; }
   select.wt-input { cursor: pointer; }
   .wt-input[type="date"] { padding-inline: 14px 8px; }
-  @media (max-width: 420px) {
-    .wt-ex-week.wt-ex-week-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .wt-ex-week.wt-ex-week-3 > div:last-child { grid-column: 1 / -1; }
-  }
 }
 
 /* =====================================================================
