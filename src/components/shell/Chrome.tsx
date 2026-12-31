@@ -14,11 +14,12 @@
  *                           Tasks lists its work tabs after Board, then the '+' while a slot is free.
  * Counts are ink badges that render nothing at 0; only debt is owed-coloured. Every Capture
  * opens the sheet in the section's mode (nav.ts captureModeOf): an idea on Brain, a weigh-in
- * on Body, a task elsewhere. On a profile page no tab is current; the profile button is.
+ * on Body, a task elsewhere; on Places it opens the check-in instead, and says so (captureLinkOf).
+ * On a profile page no tab is current; the profile button is.
  */
 import Link from "next/link";
 import { Fragment } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/Badge";
 import { Crest } from "@/components/ui/Crest";
 import { Icon } from "@/components/ui/Icon";
@@ -26,7 +27,7 @@ import { Meter } from "@/components/ui/Meter";
 import { CAPTURE_ARIA_KEYS } from "@/lib/shortcuts";
 import { openCaptureSheet } from "./capture-bridge";
 import { AddWorkTab } from "./AddWorkTab";
-import { CAPTURE_LABEL, SECTIONS, activeSub, addWorkTabAfter, captureModeOf, sectionOf, subsOf, type Section, type SectionId } from "./nav";
+import { CAPTURE_LABEL, CHECK_IN_LABEL, SECTIONS, activeSub, addWorkTabAfter, captureLinkOf, captureModeOf, sectionOf, subsOf, type Section, type SectionId } from "./nav";
 import { useProfileButton } from "./ProfileMenu";
 import { useShell } from "./shell-store";
 import { crestLabel, levelCaption, type ShellData } from "./shell-types";
@@ -47,10 +48,14 @@ function badgeLabel(id: SectionId, n: number): string {
   return `${n} waiting`;
 }
 
-/** The current section's Capture: its mode and its accessible name. */
+/** The current section's Capture: its mode, its accessible name and the word the rail and the sidebar show. On Places it is the check-in, which has no key (C still starts a task) and no mark for lines waiting to save (it can't open them). */
 function useCapture() {
-  const mode = captureModeOf(usePathname());
-  return { label: CAPTURE_LABEL[mode], open: () => openCaptureSheet(mode) };
+  const pathname = usePathname();
+  const router = useRouter();
+  const mode = captureModeOf(pathname);
+  const to = captureLinkOf(pathname);
+  if (to) return { label: CHECK_IN_LABEL, word: "Check in", keys: undefined, unsent: undefined, open: () => router.push(to) };
+  return { label: CAPTURE_LABEL[mode], word: "Capture", keys: CAPTURE_ARIA_KEYS, unsent: "capture-unsent", open: () => openCaptureSheet(mode) };
 }
 
 export function TabBar() {
@@ -73,7 +78,7 @@ export function TabBar() {
     <nav className="tabbar" aria-label="Sections" data-chrome="">
       {tab(ideas)}
       {tab(tasks)}
-      <button type="button" className="tab tab-plus" aria-label={capture.label} aria-keyshortcuts={CAPTURE_ARIA_KEYS} aria-describedby="capture-unsent" onClick={capture.open}>
+      <button type="button" className="tab tab-plus" aria-label={capture.label} aria-keyshortcuts={capture.keys} aria-describedby={capture.unsent} onClick={capture.open}>
         <span>
           <Icon name="plus" />
         </span>
@@ -92,11 +97,11 @@ export function Rail() {
   const current = sectionOf(pathname);
   return (
     <nav className="rail" aria-label="Sections" data-chrome="">
-      <button type="button" className="r-plus" aria-label={capture.label} aria-keyshortcuts={CAPTURE_ARIA_KEYS} aria-describedby="capture-unsent" onClick={capture.open}>
+      <button type="button" className="r-plus" aria-label={capture.label} aria-keyshortcuts={capture.keys} aria-describedby={capture.unsent} onClick={capture.open}>
         <span>
           <Icon name="plus" />
         </span>
-        Capture
+        {capture.word}
       </button>
       {SECTIONS.map((s) => {
         const n = countFor(s.id, data);
@@ -144,12 +149,14 @@ export function Sidebar() {
           {caption && <span>{caption}</span>}
         </div>
       </div>
-      <button type="button" className="btn btn-primary btn-block sb-capture" aria-label={capture.label} aria-keyshortcuts={CAPTURE_ARIA_KEYS} aria-describedby="capture-unsent" onClick={capture.open}>
+      <button type="button" className="btn btn-primary btn-block sb-capture" aria-label={capture.label} aria-keyshortcuts={capture.keys} aria-describedby={capture.unsent} onClick={capture.open}>
         <Icon name="plus" />
-        Capture
-        <span className="kbd" aria-hidden="true">
-          C
-        </span>
+        {capture.word}
+        {capture.keys && (
+          <span className="kbd" aria-hidden="true">
+            C
+          </span>
+        )}
       </button>
       {SECTIONS.map((s) => {
         const n = countFor(s.id, data);
@@ -172,7 +179,7 @@ export function Sidebar() {
                 </span>
               )}
             </Link>
-            {open && (
+            {open && s.subs.length > 1 && (
               <div className="sb-sub">
                 {subsOf(s.id, s.id === "tasks" ? data?.work?.tabs : null).map((p) => (
                   <Fragment key={p.href}>

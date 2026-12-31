@@ -6,18 +6,22 @@
  *   practisedWords(f)          "1 h 20 min of 6 h practised"; null once the hours are in, or with none to do
  *   practiceLine(f)            the quiet line under a practice, before it is done: what is left until the test
  *   mainPracticeOf(view, key)  the main goal, when that task is its practice
- *   placeWords(g)              "Milestone 2 of 3"
+ *   placeWords(g)              "Milestone 2 of 3", "Step 2 of 3"
+ *   comesNext(g, minutes)      what comes next for it and the way there, for the goals page
  *   goalTickWords(t, paid)     what a practice just ticked did, with its XP: "Practised, 1 h 40 min of 6 h, +8 XP"
  *   goalTickLine(t, paid)      the same on one line of a phone, for Now
  *   goalTodayWords(g)          the finished day's line, when it was practised today: "Your goal: 1 h 40 min of 6 h practised"
  *   passedWords(t)             a passed test: what is done, what comes next, and the way there
  *   passedCountWords(g)        "1 of 3 milestones passed. 1 already known."
  *   goalMomentOf(view, …)      the moment a passed test plays and You › Moments keeps, as a draft
+ *
+ * The parts of a planned goal are milestones; a goal of the user's own has steps, and says so everywhere. One with no
+ * steps written is its own only step: its rhythm ("20 min every day") stands where a number would.
  */
 import type { CelebrationDraft } from "./celebration-detect";
 import type { DayKey } from "./life-day";
 import { comesWords, goalTaskOf } from "./goal-day";
-import { GOALS_PATH, goalHref, placeOf, type GoalTick, type GoalView, type MainGoal, type MainGoalView } from "./goal-view";
+import { GOALS_PATH, goalHref, isOneStep, placeOf, rhythmWords, type GoalTick, type GoalView, type MainGoal, type MainGoalView } from "./goal-view";
 
 const plural = (n: number, one: string): string => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
 
@@ -61,8 +65,30 @@ export function practiceLine(f: GoalFigures): string {
   return f.cards.learned < f.cards.added ? `${said}, ${cardsLearnedWords(f)}.` : `${said}. Then the test.`;
 }
 
-/** "Milestone 2 of 3", "Stage 1, milestone 2 of 4"; empty with none under way. */
-export const placeWords = (g: Pick<MainGoal, "milestone" | "stage">): string => (g.milestone ? `${g.stage.of > 1 ? `Stage ${g.stage.n}, milestone` : "Milestone"} ${g.milestone.n} of ${g.milestone.of}` : "");
+/** "Milestone 2 of 3", "Stage 1, milestone 2 of 4", "Step 2 of 3", "20 min every day"; empty with none under way. */
+export const placeWords = (g: Pick<MainGoal, "milestone" | "stage" | "own">): string =>
+  g.milestone && g.own ? (g.milestone.of === 1 ? rhythmWords(g.own) : `Step ${g.milestone.n} of ${g.milestone.of}`) : (g.milestone ? `${g.stage.of > 1 ? `Stage ${g.stage.n}, milestone` : "Milestone"} ${g.milestone.n} of ${g.milestone.of}` : "");
+
+export interface NextWords {
+  text: string;
+  link: { label: string; href: string };
+}
+/**
+ * What comes next for the main goal, and the one link that takes you there: the test before the practice, and what is on
+ * your list today before what comes later. `minutes`: how long one practice is. Null when it has no part under way: where
+ * it stands says it all.
+ */
+export function comesNext(g: MainGoal, minutes: number | null): NextWords | null {
+  if (!g.milestone || g.finished) return null;
+  const now = { label: "Go to Now", href: "/now" };
+  const open = { label: "Open the goal", href: goalHref(g.id) };
+  const onToday = (day: DayKey | null): boolean => day !== null && day <= g.today;
+  if (onToday(g.test)) return { text: "The test is on your list today.", link: now };
+  const cards = g.cards.added === 0 && g.cards.planned > 0 ? ` Its ${plural(g.cards.planned, "card")} ${g.cards.planned === 1 ? "is" : "are"} not added yet.` : "";
+  if (onToday(g.practice)) return { text: `${minutes ? `${minutes} min of practice` : "The practice"} is on your list today.${cards}`, link: now };
+  const later = g.test ? `The test ${comesWords(g.test, g.today)}.` : g.earned ? "The test comes next." : g.practice ? `The next practice ${comesWords(g.practice, g.today)}.` : "The practice is not in your day.";
+  return { text: `${g.practisedToday ? "Practised today. " : ""}${later}${cards}`, link: open };
+}
 
 /** Null unless it was practised today, and for a milestone that asks for no practice. */
 export const goalTodayWords = (g: Hours & Pick<MainGoal, "practisedToday">): string | null => (g.practisedToday && g.needed > 0 ? `Your goal: ${practisedWords(g) ?? "hours done"}` : null);
@@ -108,16 +134,17 @@ export function passedWords(t: GoalTick): PassedWords | null {
   const p = t.passed;
   if (!p) return null;
   const open = { label: "Open the goal", href: goalHref(t.id) };
-  if (p.finished) return { title: `Goal reached: ${t.goal}`, lines: ["Every milestone is done."], link: { label: "Choose the next one", href: GOALS_PATH } };
+  if (p.finished) return { title: `Goal reached: ${t.goal}`, lines: t.own ? (p.milestone.of > 1 ? ["Every step is done."] : []) : ["Every milestone is done."], link: { label: "Choose the next one", href: GOALS_PATH } };
   if (p.planStage !== null) return { title: `Stage ${p.stage.n} of ${p.stage.of} done`, lines: [`Next: plan stage ${p.planStage}.`], link: open };
   const lines = p.next
     ? [`Next: ${p.next.name}.${p.next.practice ? ` Its practice ${startsWords(p.next.practice, t.today)}.` : ""}`, ...(p.next.added || p.next.cards === 0 ? [] : [`Its ${plural(p.next.cards, "card")} ${p.next.cards === 1 ? "is" : "are"} not added yet.`])]
     : [];
-  return { title: `Milestone ${p.milestone.n} of ${p.milestone.of} passed`, lines, link: open };
+  return { title: t.own ? `Step ${p.milestone.n} of ${p.milestone.of} done` : `Milestone ${p.milestone.n} of ${p.milestone.of} passed`, lines, link: open };
 }
 
-/** "1 of 3 milestones passed. 1 already known." A goal in stages counts the milestones planned so far, and says so. */
-export function passedCountWords(g: Pick<MainGoal, "passed" | "known" | "planned" | "stage">): string {
+/** "1 of 3 milestones passed. 1 already known." A goal in stages counts the milestones planned so far, and says so. "1 of 3 steps done.", and nothing for a goal that is its own only step. */
+export function passedCountWords(g: Pick<MainGoal, "passed" | "known" | "planned" | "stage" | "own">): string {
+  if (g.own) return g.planned > 1 ? `${g.passed} of ${plural(g.planned, "step")} done.` : "";
   const soFar = g.stage.of > 1 ? " so far" : "";
   return `${g.passed} of ${plural(g.planned, "milestone")} passed${soFar}.${g.known > 0 ? ` ${g.known} already known.` : ""}`;
 }
@@ -132,9 +159,11 @@ export function goalMomentOf(g: GoalView, key: string, practised: number): Celeb
   const at = placeOf(g, key);
   if (!at || at.m.state !== "done" || at.m.skipped) return null;
   const known = g.stages.some((s) => s.milestones?.some((m) => m.skipped));
-  const place = at.stage.of > 1 ? `Stage ${at.stage.n}, milestone ${at.n} of ${at.of}` : known ? `Milestone ${at.n} of ${at.of}` : `${at.n} of ${plural(at.of, "milestone")} passed`;
+  const place = g.own ? (isOneStep(g) ? null : `${at.n} of ${plural(at.of, "step")} done`) : at.stage.of > 1 ? `Stage ${at.stage.n}, milestone ${at.n} of ${at.of}` : known ? `Milestone ${at.n} of ${at.of}` : `${at.n} of ${plural(at.of, "milestone")} passed`;
   const did = [practised > 0 && `${spanOf(practised)} practised`, at.m.learned > 0 && `${plural(at.m.learned, "card")} learned`].filter((x): x is string => Boolean(x));
-  const what = g.finished ? "Goal reached" : "Milestone passed";
+  const what = g.finished ? "Goal reached" : g.own ? "Step done" : "Milestone passed";
+  // A goal that is its own only step would say its name twice.
+  const last = g.own && isOneStep(g) ? rhythmWords(g.own) : at.m.name;
   return {
     kind: "milestone",
     tier: 3,
@@ -143,11 +172,11 @@ export function goalMomentOf(g: GoalView, key: string, practised: number): Celeb
       eyebrow: what,
       kicker: what,
       title: g.finished ? g.goal : at.m.name,
-      epithet: g.finished ? at.m.name : g.goal,
-      lines: [place, ...(did.length > 0 ? [did.join(", ")] : [])],
+      epithet: g.finished ? last : g.goal,
+      lines: [...(place ? [place] : []), ...(did.length > 0 ? [did.join(", ")] : [])],
       numeral: { from: at.n - 1, to: at.n },
       material: "gold",
-      cause: "You passed its test.",
+      cause: g.own ? "You did it for real." : "You passed its test.",
       href: goalHref(g.id),
     },
     what: [],

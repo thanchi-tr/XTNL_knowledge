@@ -13,6 +13,8 @@ const OFFLINE = "The connection dropped. Try again.";
 
 export interface GoalRunner {
   running: boolean;
+  /** It was asked to plan since the page opened. Stays on: a step's answer comes before the page that shows it. */
+  began: boolean;
   error: string | null;
   /** Plans on; with a key, makes that milestone's cards. Answers how many cards were added, or null when it stopped. */
   run: (cards?: string) => Promise<number | null>;
@@ -21,6 +23,7 @@ export interface GoalRunner {
 export function useGoalRunner(goalId: string, auto: boolean): GoalRunner {
   const router = useRouter();
   const [running, setRunning] = useState(auto);
+  const [began, setBegan] = useState(auto);
   const [error, setError] = useState<string | null>(null);
   const on = useRef(false);
   const alive = useRef(true);
@@ -71,8 +74,10 @@ export function useGoalRunner(goalId: string, auto: boolean): GoalRunner {
 
   return {
     running,
+    began,
     error,
     run: (cards) => {
+      setBegan(true);
       setRunning(true);
       setError(null);
       return run(cards);

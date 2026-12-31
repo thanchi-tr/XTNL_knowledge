@@ -11,7 +11,8 @@ import { readFileSync } from "node:fs";
 import * as D from "../src/lib/goal-day";
 import { nextDayOf, takenOffBySync } from "../src/lib/goal-day-server";
 import type { GoalTick, GoalView, MainGoal, MainGoalView, MilestoneView } from "../src/lib/goal-view";
-import { goalViewOf, standingOf } from "../src/lib/goal-view";
+import { goalViewOf, isReady, planOf, standingOf } from "../src/lib/goal-view";
+import * as O from "../src/lib/goal-own";
 import * as W from "../src/lib/goal-words";
 import { honestyProblem } from "../src/lib/celebration-types";
 import { draftToEvent } from "../src/lib/celebration-detect";
@@ -140,6 +141,85 @@ eq("its second button goes to the goal; a roadmap milestone's to the roadmap", [
 const stored = goalViewOf({ id: ID, goal: "Ten pull-ups", level: "", hoursPerWeek: 3, weeks: null, phase: "READY", stage: 0, plan: { stages: [{ name: "One", hours: 9, teaches: [], reaches: [], uses: [] }], ladders: [{ milestones: [m({ name: "Hang" }), m({ name: "Pull" })].map((x) => ({ ...x, topics: [], buildsOn: [], cards: 0 })) }] }, marks: { "0.0": { passedAt: "2026-12-30T00:00:00Z" } }, fieldName: null, fieldId: null, busyUntil: null, error: null, archivedAt: null, mainAt: new Date() }, new Map(), new Date());
 eq("the milestone under way, by number and name", standingOf(stored), "Milestone 2 of 2: Pull");
 
+// ── a goal in the user's own steps ──
+const typedOwn = { goal: "Run 5 km", steps: "- Run 1 km\n2. Run  3 km\n\nrun 5km", practice: "Run slowly", minutes: "20", often: "" };
+const ownOf = (over: object = {}): O.OwnGoal => {
+  const r = O.cleanOwn({ ...typedOwn, ...over });
+  if (!r.ok) throw new Error(r.error);
+  return r.value;
+};
+eq("own: one step a line, without its dash or number; a figure in it stays", [ownOf().steps, ownOf({ steps: "1. 2. Run 1 km" }).steps[0]], [["Run 1 km", "Run 3 km", "run 5km"], "Run 1 km"]);
+eq("own: a body rests a day until the user picks; anything else is every day", [ownOf().recurrence, ownOf({ often: "DAILY" }).recurrence, ownOf({ goal: "Learn Spanish", practice: "" }).recurrence, ownOf({ goal: "Hold a handstand", practice: "" }).recurrence], ["EVERY:2", "DAILY", "DAILY", "DAILY"]);
+eq("own: what no rule knows is a skill, never 'other' or a duty", ["Run 5 km", "Do 10 pull-ups", "Learn Spanish", "Hold a handstand", "Lose 5 kg", "Be more patient"].map((x) => O.ownTrackOf(x, "")), ["BODY", "BODY", "STUDY", "SKILL", "SKILL", "SKILL"]);
+eq("own: one step short of the goal has the goal after it; the goal typed as its own step is one step", [ownOf({ steps: "Run 1 km" }).steps, ownOf({ steps: "run 5 KM" }).steps, ownOf({ steps: " \n" }).steps], [["Run 1 km", "Run 5 km"], [], []]);
+eq("own: two steps that fall short have the goal after them too", [ownOf({ steps: "Run 1 km\nRun 3 km" }).steps, ownOf({ goal: "Learn guitar", steps: "Learn chords" }).steps, ownOf({ goal: "Run 5 km without stopping", steps: "Run 3 km\nRun 5 km" }).steps], [["Run 1 km", "Run 3 km", "Run 5 km"], ["Learn chords", "Learn guitar"], ["Run 3 km", "Run 5 km", "Run 5 km without stopping"]]);
+const lastOf = (goal: string, ...typed: string[]) => ownOf({ goal, steps: typed.join("\n") }).steps;
+const SMALLER: [string, ...string[]][] = [["Run a marathon", "Run 10 km", "Run a half marathon"], ["Do a pull-up", "Hang", "Do a negative pull-up"], ["Write a book", "Write a chapter of the book"], ["Run a marathon", "Run a half marathon"], ["Do 10 push-ups", "Do 10 knee push-ups"], ["Hold a handstand", "Hold a handstand against a wall"], ["Play a song in front of people", "Play a song"], ["Run 5 km", "Run 5 km with walking breaks"], ["Run 5 km without stopping", "Run 3km"],
+  // One word more, or one word less, is another thing.
+  ["Do 5 push-ups", "Do 5 one-arm push-ups"], ["Do 10 push-ups", "Do 10 handstand push-ups"], ["Do 5 one-arm push-ups", "Do 5 push-ups"], ["Do 1 muscle-up", "Do 1 strict muscle-up"], ["Swim 1 km in the ocean", "Swim 1 km"], ["Read 12 books in French", "Read 12 books"], ["Cook 5 French dishes", "Cook 5 dishes"], ["Give a 10 minute talk in Spanish", "Give a 10 minute talk"], ["Run 5 km without walking", "Run 5 km walking"], ["Hold a 60 second handstand", "Hold 60 second"], ["Run 10 km", "10"], ["Run 5 km", "5 km"], ["Run 5 km without stopping", "Run 5 km"], ["Learn C++", "Learn C"], ["Run 5 km", "Run 5 miles"], ["Run 5.5 km", "Run 5 km"], ["Earn $5k", "Earn $5"]];
+eq("own: a smaller last step is never taken for the goal, and no typed step is lost", SMALLER.map(([goal, ...typed]) => lastOf(goal, ...typed)), SMALLER.map(([goal, ...typed]) => [...typed, goal]));
+const SAME = [["Run 5 km", "Run 5k"], ["Run 5km", "run 5 KM."], ["Run 5 kilometres", "Run 5 km"], ["Run 5 km", "Run 5 kilometers"], ["Do 10 pushups", "Do 10 push-ups"], ["Do 10 push\u2011ups", "do 10 pushups"], ["Run a marathon", "Run the marathon"], ["Hold a 60 second handstand", "Hold a 60-second handstand"], ["Don't smoke", "Don\u2019t smoke"], ["Learn C++", "learn c++"], ["日本語を話す", "日本語を話す"]];
+eq("own: the goal in its own words, however they are spelled, is the goal: it stays as typed and is not added", SAME.map(([goal, last]) => [lastOf(goal, "A first step", last), O.goalAfter(goal, last)]), SAME.map(([, last]) => [["A first step", last.replace(/\s+/g, " ")], null]));
+eq("own: the form says when the goal is added: under typed steps that fall short, and never with none", [O.goalAfter(" Run  5 km ", "Run 1 km\n\n"), O.goalAfter("Run 5 km", " \n"), O.goalAfter("", "Run 1 km"), O.goalAfter("Run 5 km without stopping", "Run 1 km\nRun 3 km")], ["Run 5 km", null, null, "Run 5 km without stopping"]);
+eq("own: a line about wanting to die is no goal, wherever it is typed, and says who to talk to", [{ goal: "kill myself" }, { steps: "Run 1 km\nI want to die" }, { practice: "I want to die" }].map((o) => { const r = O.cleanOwn({ ...typedOwn, ...o }); return r.ok ? "" : r.error; }), Array(3).fill("You don't have to sort it alone. Nothing is saved or sent. What you typed is still here."));
+eq("own: what is refused, in words", [{ goal: "ab" }, { goal: "x".repeat(301) }, { steps: Array(13).fill("a step").join("\n") }, { steps: `${"y".repeat(121)}\nb` }, { practice: "z".repeat(501) }].map((o) => { const r = O.cleanOwn({ ...typedOwn, ...o }); return r.ok ? "" : r.error; }), ["Say what you want to be able to do.", "Keep the goal under 300 characters.", "Keep it to 12 steps. You wrote 13.", "Keep each step under 120 characters.", "Keep what you do each time under 500 characters."]);
+eq("own: a time or rhythm that is not offered is the usual one, and nothing at all is refused", [ownOf({ minutes: "7", often: "WEEKLY:MO" }).minutes, ownOf({ often: "WEEKLY:MO" }).recurrence, O.cleanOwn(null).ok], [20, "EVERY:2", false]);
+const ownView = (over: object = {}, marks: object = {}, row: object = {}): GoalView =>
+  goalViewOf({ id: ID, goal: ownOf(over).goal, level: "", hoursPerWeek: null, weeks: null, phase: "READY", stage: 0, plan: JSON.parse(JSON.stringify(O.ownPlanOf(ownOf(over)))), marks, fieldName: null, fieldId: null, busyUntil: null, error: null, archivedAt: null, mainAt: new Date(), ...row }, new Map(), new Date());
+const steps = ownView();
+const at1 = { passedAt: "2026-12-30T00:00:00Z" };
+eq("own: planned from the start, with nothing to ask a model for", [isReady(steps), steps.nextStage, steps.planning, steps.size, planOf({ plan: O.ownPlanOf(ownOf()) }).size], [true, null, null, null, undefined]);
+const [walk] = D.wantedOf(steps, 0);
+eq("own: practised as long and as often as they said, and priced as what it is", [walk.title, walk.note, walk.minutes, walk.recurrence, walk.track, walk.sizeAs], ["Practise: Run 1 km", "Run slowly", 20, "EVERY:2", "BODY", "workout"]);
+eq("own: … a study goal as study, a skill as a skill", [ownView({ goal: "Learn Spanish", practice: "", steps: "" }), ownView({ goal: "Hold a handstand", practice: "", steps: "" })].map((v) => D.wantedOf(v, 0)[0]).map((t) => [t.sizeAs, t.track, t.note]), [["study", "CRAFT", ""], ["practise a skill", "CRAFT", ""]]);
+eq("own: two weeks a step at three a week, so 2 h; the test comes with the last minute", [D.practiceMinutes(D.milestoneNow(steps)!), kinds(steps, 119), kinds(steps, 120), D.wantedOf(steps, 120)[1].note], [120, "p", "p,t", "Do it once, for real."]);
+eq("own: steps in a row, then done", [standingOf(steps), standingOf(ownView({}, { "0.0": at1 })), standingOf(ownView({}, { "0.0": at1, "0.1": at1, "0.2": at1 }))], ["Step 1 of 3: Run 1 km", "Step 2 of 3: Run 3 km", "Done"]);
+const whole = ownView({ steps: "" });
+eq("own: with no steps the goal is the one step, and its rhythm is said in place of 'of 1'", [standingOf(whole), D.practiceMinutes(D.milestoneNow(whole)!), D.wantedOf(whole, 0)[0].title], ["20 min every other day", 240, "Practise: Run 5 km"]);
+eq("own: no hours no one can read, no week and no card on any step", steps.stages[0].milestones!.map((x) => [W.spanOf(D.practiceMinutes(x)), x.weeks, x.planned, x.topics.length]), Array(3).fill(["2 h", null, 0, 0]));
+const ownMain = { minutes: 20, recurrence: "DAILY" as const };
+eq("own: where it stands under a practice", [W.placeWords({ own: ownMain, milestone: { key: "0.1", name: "x", n: 2, of: 3 }, stage: { n: 1, of: 1 } }), W.placeWords({ own: ownMain, milestone: { key: "0.0", name: "x", n: 1, of: 1 }, stage: { n: 1, of: 1 } }), W.placeWords({ own: ownMain, milestone: null, stage: { n: 1, of: 1 } })], ["Step 2 of 3", "20 min every day", ""]);
+eq("own: steps done, counted; its own only step is not counted", [3, 1].map((planned) => W.passedCountWords({ own: ownMain, passed: 1, known: 0, planned, stage: { n: 1, of: 1 } })), ["1 of 3 steps done.", ""]);
+const ownPass = (n: number, of: number, finished: boolean) => W.passedWords(tick({ own: true, kind: "t", passed: { milestone: { n, of, name: "Run" }, stage: { n: 1, of: 1 }, next: finished ? null : { name: "Run 3 km", practice: T1, cards: 0, added: false }, planStage: null, finished } }));
+eq("own: a step done says so, with no cards to add, and the last one reaches the goal", [ownPass(1, 3, false), ownPass(3, 3, true), ownPass(1, 1, true)].map((x) => [x!.title, x!.lines]), [["Step 1 of 3 done", ["Next: Run 3 km. Its practice starts tomorrow."]], ["Goal reached: Ten pull-ups", ["Every step is done."]], ["Goal reached: Ten pull-ups", []]]);
+const ownMoments = [W.goalMomentOf(ownView({}, { "0.0": at1 }), "0.0", 120)!, W.goalMomentOf(ownView({ steps: "" }, { "0.0": at1 }), "0.0", 240)!];
+eq("own: the moment of a step, and of a goal with no steps, which is not named twice", ownMoments.map((x) => [x.facts.kicker, x.facts.title, x.facts.epithet, x.facts.lines, x.facts.cause]), [["Step done", "Run 1 km", "Run 5 km", ["1 of 3 steps done", "2 h practised"], "You did it for real."], ["Goal reached", "Run 5 km", "20 min every other day", ["4 h practised"], "You did it for real."]]);
+eq("own: … honest as any other", ownMoments.map((d) => honestyProblem(draftToEvent(d, "x"))), [null, null]);
+check("own: 'milestone' is said nowhere of it", ![standingOf(steps), standingOf(whole), JSON.stringify(ownMoments.map((x) => x.facts)), JSON.stringify([ownPass(1, 3, false), ownPass(1, 1, true)])].some((x) => /milestone/i.test(x)));
+eq("own: the same words sent twice are one goal; another step is another goal", [O.sameOwn(O.ownPlanOf(ownOf()), JSON.parse(JSON.stringify(O.ownPlanOf(ownOf())))), O.sameOwn(O.ownPlanOf(ownOf()), O.ownPlanOf(ownOf({ steps: "Run 2 km\nRun 5 km" }))), O.sameOwn({}, {})], [true, false, false]);
+
+// ── changing its steps ──
+const formOf = (over: object = {}) => O.ownFormOf(ownView(over));
+eq("change: the form says what the goal says, and saved untouched it is the same goal", [formOf(), O.sameOwn(O.ownPlanOf(ownOf(formOf()!)), O.ownPlanOf(ownOf()))], [{ goal: "Run 5 km", steps: "Run 1 km\nRun 3 km\nrun 5km", practice: "Run slowly", minutes: "20", often: "EVERY:2" }, true]);
+eq("change: the goal is not listed as a step, so renamed it leaves no old name behind", [formOf({ goal: "Rnu 5 km", steps: "Jog 1 km" })?.steps, formOf({ steps: "" })?.steps, ownOf({ ...formOf({ goal: "Rnu 5 km", steps: "Jog 1 km" }), goal: "Run 5 km" }).steps], ["Jog 1 km", "", ["Jog 1 km", "Run 5 km"]]);
+eq("change: a planned goal has no such form", O.ownFormOf(stored), null);
+const changed = (over: object, marks: object = {}, from: object = {}) => O.changedOwn(ownView(from, marks), O.ownPlanOf(ownOf(from)), ownOf(over));
+const became = changed({ steps: "Run 1 km\nRun 2 km\nRun 4 km", practice: "Run and walk", minutes: "10", often: "DAILY" }, { "0.0": at1 });
+eq("change: a step that is done stays as it was done; the rest is new, and its hours follow", became.ok && [became.value.own, became.value.ladders![0].milestones.map((x) => [x.name, x.practice.task, D.practiceMinutes(x)])], [{ minutes: 10, recurrence: "DAILY", as: "BODY" }, [["Run 1 km", "Run slowly", 120], ["Run 2 km", "Run and walk", 100], ["Run 4 km", "Run and walk", 100], ["Run 5 km", "Run and walk", 100]]]);
+eq("change: … the stage is as long as its steps", became.ok && Math.round(became.value.stages![0].hours * 60), 420);
+eq("change: a done step moved, renamed or dropped is refused, and so is a plan with nothing left to do", [changed({ steps: "Run 2 km\nRun 1 km" }, { "0.0": at1 }), changed({ steps: "" }, { "0.0": at1 }), changed({ goal: "Run 3 km", steps: "Run 1 km\nRun 3 km" }, { "0.0": at1, "0.1": at1 })].map((r) => (r.ok ? "" : r.error)), ["Step 1 is done, so it stays as step 1: “Run 1 km”.", "Step 1 is done, so it stays as step 1: “Run 1 km”.", "You have done every one of these steps. Add one that is still to come, or keep the goal as it was."]);
+eq("change: every day from today, so days of rest are not missed ones; every other day keeps the days kept and today", [D.rhythmStart("DAILY", "2026-12-20", T0), D.rhythmStart("EVERY:2", D.rhythmStart("DAILY", T0, T0), T0), D.rhythmStart("EVERY:2", "2026-12-20", "2026-12-23"), D.rhythmStart("EVERY:2", "2026-12-20", "2026-12-24"), D.rhythmStart("DAILY", T1, T0)], [T0, T0, "2026-12-21", "2026-12-20", T1]);
+
+// ── the small version ──
+eq("a small practice counts five minutes whatever the tick recorded; a full one what it recorded, or its estimate", [{ status: "DONE_MVV", minutes: 30, estMinutes: 60 }, { status: "DONE_MVV", minutes: null, estMinutes: 60 }, { status: "DONE", minutes: 25, estMinutes: 60 }, { status: "DONE", minutes: null, estMinutes: 60 }, { status: "DONE_LATE", minutes: 0, estMinutes: 60 }].map(D.practiceMinutesOf), [5, 5, 25, 60, 60]);
+
+// ── what comes next, for the goals page ──
+const mainOf = (over: Partial<MainGoal> = {}): MainGoal => ({ id: ID, goal: "Ten pull-ups", standing: "", milestone: { key: "0.0", name: "Hang", n: 1, of: 3 }, stage: { n: 1, of: 1 }, passed: 0, known: 0, planned: 3, practised: 0, needed: 360, cards: { added: 0, learned: 0, planned: 0 }, earned: false, practice: T0, test: null, practisedToday: false, testOwed: false, today: T0, finished: false, ...over });
+const next = (over: Partial<MainGoal>) => { const n = W.comesNext(mainOf(over), 20); return n && [n.text, n.link.href]; };
+const GOAL = `/library/goals/${ID}`;
+eq("what comes next, and one way there", [next({}), next({ test: T0 }), next({ practice: T1, practisedToday: true }), next({ practice: "2027-01-02" }), next({ practice: T1, test: T1, earned: true, practisedToday: true }), next({ practice: T1, earned: true }), next({ practice: null }), next({ cards: { added: 0, learned: 0, planned: 12 } }), next({ milestone: null }), next({ finished: true })], [
+  ["20 min of practice is on your list today.", "/now"],
+  ["The test is on your list today.", "/now"],
+  ["Practised today. The next practice comes tomorrow.", GOAL],
+  ["The next practice comes on Saturday.", GOAL],
+  ["Practised today. The test comes tomorrow.", GOAL],
+  ["The test comes next.", GOAL],
+  ["The practice is not in your day.", GOAL],
+  ["20 min of practice is on your list today. Its 12 cards are not added yet.", "/now"],
+  null,
+  null,
+]);
+
 // ── on Now ──
 const row = (id: string, captureKey: string | null) => ({ lane: "today", state: "open", late: false, estMinutes: 10, template: { id, title: id, captureKey, recurrence: captureKey ? "DAILY" : null, compulsory: false }, streakDays: 0 });
 const board = { today: "2026-12-31", must: [], todayRows: [row("post", null), row("goal", key)] };
@@ -193,7 +273,76 @@ check("Today says what a tick did for the goal, in the same words, and its drawe
 check("a milestone marked by hand counts in This month at once", /if \(out\.ok\) invalidate\("activity"\);/.test(read("src/lib/goal-plan-server.ts")));
 const sql = read("prisma/migrations/20270107000000_goal_main/migration.sql").replace(/--.*$/gm, "");
 check("the migration adds one nullable column and one index, one main goal a user", /ADD COLUMN "mainAt" TIMESTAMPTZ\(3\);/.test(sql) && /CREATE UNIQUE INDEX[^;]*\("userId"\) WHERE "mainAt" IS NOT NULL;/.test(sql) && !/\b(DROP|DELETE|UPDATE|TRUNCATE|NOT NULL DEFAULT)\b/.test(sql) && (sql.match(/;/g) ?? []).length === 4);
+check("change: under the row's lock, never over another tab's change, and its tasks in the same transaction", /changeOwnStepsCore[\s\S]*?\$transaction\([\s\S]*?FOR UPDATE[\s\S]*?began\[k\] !== stands\[k\][\s\S]*?tx\.goalPlan\.update\([\s\S]*?await retellTasks\(tx,/.test(server) && !/marks|mainAt|phase:/.test(/const changed = [\s\S]*?await retellTasks/.exec(server)![0]));
+const goalPage = read("src/components/goals/GoalPage.tsx");
+check("a planning call that has just answered keeps its screen until the page it made is there", /goal\.phase === "SIZE" && !auto && !goal\.error && !runner\.began && !runner\.error;/.test(goalPage) && /run: \(cards\) => \{\s*setBegan\(true\);/.test(read("src/components/goals/useGoalRunner.ts")) && !/setBegan\(false\)/.test(read("src/components/goals/useGoalRunner.ts")));
+check("change: saved over what the form opened with, and what is typed is kept until then", /const \[was\] = useState\(form\);/.test(goalPage) && /changeOwnSteps\(goal\.id, d, was\)/.test(goalPage) && /:change`\}/.test(goalPage));
 check("a goal put away is no longer the main one", /archived \? \{ mainAt: null \} : \{\}/.test(read("src/lib/goal-plan-server.ts")));
 
-console.log(`\ngoal-day-check: ${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+check("the first goal claims the day only when no unfinished one is the main goal, and a failed read or a race changes nothing", /if \(!goalViewOf\(row, new Map\(\), now\)\.finished\) return false;/.test(server) && /err\.code === "P2002"\)[^\n]*\n\s*return false;/.test(server));
+check("…at confirm, after the save, which stands whatever comes of it; and for a goal of the user's own", /if \(r\.ok\) await claimMainGoal\(userId, id\);\s*return shown\(r\);/.test(goals) && /main: await claimMainGoal\(userId, r\.value\.id, now\)/.test(server));
+check("a practice has a small version and a test has none", /mvv: t\.kind === "p" \? `\$\{MIN_PRACTICE\} minutes of it` : null,/.test(server) && /practiceMinutesOf\(\{ \.\.\.i, estMinutes: task\.estMinutes \}\)/.test(server));
+check("the goals page puts an earned test on Today too", /testOwed\) after\(\(\) => syncGoalDaySafely\(userId, \{ restore: false \}\)\);/.test(read("src/app/library/goals/page.tsx")));
+
+// ── the pages ──
+async function pages() {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime");
+  const { SearchParamsContext } = await import("next/dist/shared/lib/hooks-client-context.shared-runtime");
+  const { GoalsHome } = await import("../src/components/goals/GoalsHome");
+  const { GoalPage } = await import("../src/components/goals/GoalPage");
+  const router = { push() {}, replace() {}, refresh() {}, back() {}, forward() {}, prefetch() {} };
+  const html = (el: ReturnType<typeof createElement>, qs = "") => renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router as never }, createElement(SearchParamsContext.Provider, { value: new URLSearchParams(qs) as never }, el))).replace(/<!-- -->/g, "");
+  const text = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
+  const has = (h: string, parts: string[]) => parts.every((p, i) => h.includes(p) && (i === 0 || h.indexOf(p) > h.indexOf(parts[i - 1])));
+  const home = (over: object) => html(createElement(GoalsHome, { goals: [], canPlan: false, main: null, elsewhere: false, ...over }));
+  const none = home({});
+  check("home: with no goal the form is the page, its question first, and nothing is said of planning without a key", has(text(none), ["What do you want to be able to do?", "Steps, one on each line", "What will you do each time?", "How long each time", "How often", "Start today"]) && !/Gemini|Plan it for me|goal:|Tasks page/.test(none) && /<h2 class="gl-lead"><label/.test(none), text(none));
+  check("home: how long and how often are radio groups, one of each on", (none.match(/role="radiogroup"/g) ?? []).length === 2 && (none.match(/type="radio"/g) ?? []).length === 7 && (none.match(/checked=""/g) ?? []).length === 2);
+  check("home: where the app can plan, the second way and what it takes", has(text(home({ canPlan: true })), ["Start today", "Plan it for me", "Takes a few minutes. You check it before it starts."]));
+  const other = (over: object) => ({ ...ownView({ goal: "Swim 400 m" }), id: "g2", main: false, ...over });
+  const full = home({ goals: [steps, other({}), other({ id: "g3", goal: "Hold a plank", finished: true }), other({ id: "g4", goal: "Old goal", archived: true })], main: { main: mainOf({ goal: "Run 5 km", needed: 120, practised: 40, own: { minutes: 20, recurrence: "EVERY:2" } }), ready: 0, any: true }, elsewhere: true });
+  check("home: the main goal leads large, with its meter in words and what comes next; then the others; the finished and put away ones folded", has(text(full), ["Your main goal", "Run 5 km", "Step 1 of 3: Run 1 km", "40 min of 2 h practised. Then the test.", "20 min of practice is on your list today.", "Go to Now", "Open the goal", "Other goals", "Swim 400 m", "Add a goal", "1 finished", "1 put away", "Goals you added on a Tasks page are on Today"]) && full.includes('role="meter"') && !full.includes("Hold a plank") && !full.includes("Old goal") && !full.includes("What do you want"), text(full));
+  const lost = home({ goals: [steps] });
+  check("home: when how far it is didn't load, the main goal still leads, with no figure", has(text(lost), ["Your main goal", "Run 5 km", "Step 1 of 3: Run 1 km", "Open the goal"]) && !lost.includes('role="meter"'), text(lost));
+  check("home: only finished ones left: the form is the page again", has(text(home({ goals: [other({ finished: true })] })), ["What do you want to be able to do?", "1 finished"]));
+  check("home: planned goals and no main one: how to choose it", text(home({ goals: [other({})] })).includes("None of these is in your day yet. Open one and tap Make it my main goal."));
+  const day = (over: object = {}) => ({ practised: 40, session: { minutes: 20, recurrence: "EVERY:2" }, practice: T0, test: null, testOwed: false, today: T0, ...over });
+  const page = (goal: GoalView, over: object = {}, qs = "") => text(html(createElement(GoalPage, { goal, usd: 0, day: day() as never, main: goal.goal, canPlan: true, ...over }), qs));
+  const mine = page(steps);
+  check("a goal of the user's own: its step, how far, the way to today's practice, what is done each time", has(mine, ["Run 5 km", "Step 1 of 3", "Run 1 km", "Your main goal, 20 min every other day", "40 min of 2 h practised.", "The practice is on Today.", "Go to Now", "Each time", "Run slowly", "as soon as you can do it", "I can do this now", "The whole road: 3 steps", "You are here · 2 h"]), mine);
+  const offers = (x: string) => x.includes("Change the steps");
+  check("…its steps can be changed until the last is done; a planned goal's can't", offers(mine) && offers(page(whole)) && offers(page(ownView({}, { "0.0": at1 }))) && !offers(page(ownView({ steps: "" }, { "0.0": at1 }))) && !offers(page({ ...steps, archived: true })) && !offers(page(stored)));
+  const { OwnGoalForm } = await import("../src/components/goals/OwnGoalForm");
+  const filled = html(createElement(OwnGoalForm, { initial: formOf()!, keep: "k", submitLabel: "Save", stepsHint: "Your goal comes last by itself.", onSubmit: async () => null, onCancel() {} }));
+  check("…the form is filled from the goal", has(filled, [">Run 5 km</textarea>", ">Run 1 km\nRun 3 km\nrun 5km</textarea>", "Your goal comes last by itself.", ">Run slowly</textarea>", "Save", "Cancel"]) && !filled.includes("Start today") && /checked="" value="20"/.test(filled) && /checked="" value="EVERY:2"/.test(filled), filled);
+  const formWith = (over: object) => html(createElement(OwnGoalForm, { initial: { ...formOf()!, ...over }, submitLabel: "Start today", onPlan() {}, onSubmit: async () => null, onCancel() {} } as never));
+  check("…under the steps, a quiet line says the goal comes after them, only when it will; the field is described by it", has(text(formWith({ steps: "Run 1 km\nRun 3 km" })), ["Run 3 km", "Then the goal itself: Run 5 km", "What will you do each time?"]) && /aria-describedby="[^"]+-a"/.test(formWith({ steps: "Run 1 km" })) && ![filled, formWith({ steps: "" })].some((h) => h.includes("Then the goal itself")));
+  const example = [/placeholder="(Run 5 km[^"]*)"/.exec(none)?.[1], /placeholder="(Run 1 km[^"]*)"/.exec(none)?.[1]];
+  eq("…and the form's own example reads well with it", [example, O.goalAfter(example[0], example[1])], [["Run 5 km without stopping", "Run 1 km\nRun 3 km"], "Run 5 km without stopping"]);
+  const { GoalForm } = await import("../src/components/goals/GoalForm");
+  const heavyForms = [formWith({ goal: "kill myself" }), formWith({ steps: "Run 1 km\nI want to die" }), formWith({ practice: "I want to die" }), html(createElement(GoalForm, { initial: { goal: "kill myself", level: "", hoursPerWeek: "", weeks: "" }, submitLabel: "Plan it", onSubmit: async () => null, onCancel() {} } as never))];
+  check("a goal about wanting to die: people to talk to, no save and no plan, the words kept", heavyForms.every((h) => has(text(h), ["You don't have to sort it alone.", "Lifeline 13 11 14", "000 in an emergency", "A GP can help too", "Nothing is saved or sent. Your words stay here.", "Cancel"]) && !/type="submit"|Start today|Plan it/.test(h) && !h.includes("Then the goal itself")) && !text(formWith({})).includes("Lifeline"), text(heavyForms[3]));
+  const one = page(whole);
+  check("…with no steps: its practice, and no list of one", has(one, ["Run 5 km", "Your practice", "20 min every other day", "I can do this now"]) && !/whole road|Step 1|of 1/.test(one), one);
+  check("…and no milestone, zero card, long fraction or empty part on either", [mine, one].every((x) => !/milestone|\b0 cards|cards|\d\.\d|Topics|Practise,|I know this/i.test(x)), `${mine} | ${one}`);
+  const reached = page(ownView({ steps: "" }, { "0.0": at1 }));
+  check("…reached: said once, and it can be taken back", has(reached, ["Goal reached", "You did what you set out to do.", "Not done after all"]) && !/whole road/.test(reached), reached);
+  check("…beside another main goal: the tap that swaps them", page({ ...steps, main: false }, { main: "Ten pull-ups" }).includes("Puts its practice on Today, 20 min every other day, in place of"));
+  const unplanned = goalViewOf({ id: ID, goal: "Run 5 km", level: "", hoursPerWeek: null, weeks: null, phase: "SIZE", stage: 0, plan: {}, marks: {}, fieldName: null, fieldId: null, busyUntil: null, error: null, archivedAt: null, mainAt: null }, new Map(), new Date());
+  eq("a goal typed in + waits to be opened for its steps", standingOf(unplanned), "Open it to add its steps");
+  check("…opened, it offers both ways and starts nothing by itself", has(page(unplanned), ["This goal has no steps yet.", "Start today", "Plan it for me"]) && !page(unplanned).includes("Reading your goal"), page(unplanned));
+  check("…only the own way without a key", !page(unplanned, { canPlan: false }).includes("Plan it for me"));
+  check("…asked to be planned, or being read in another tab, it is read", page(unplanned, {}, "plan=1").includes("Reading your goal") && page({ ...unplanned, busy: true }).includes("Reading your goal"));
+  const stopped = (over: object) => page({ ...unplanned, error: "Gemini didn't answer.", ...over });
+  check("planning stopped before a stage stands: the user's own steps are a way out; in a later stage they are not", stopped({}).includes("Use my own steps") && stopped({ phase: "LADDER", planning: 0 }).includes("Use my own steps") && !stopped({ phase: "LADDER", planning: 1 }).includes("Use my own steps"));
+  const asked = page({ ...unplanned, phase: "ASK", size: { status: "HARD", lines: [{ text: "Learn how running works", options: [] }] } } as never);
+  check("…and beside a question or a suggested goal", asked.includes("Use my own steps") && asked.includes("Reword the goal"), asked);
+}
+
+void pages().catch((e) => check("the pages draw", false, String((e as Error).stack ?? e))).then(finish);
+function finish() {
+  console.log(`\ngoal-day-check: ${passed} passed, ${failed} failed`);
+  process.exit(failed ? 1 : 0);
+}

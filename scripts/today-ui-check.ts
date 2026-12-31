@@ -172,6 +172,9 @@ import {
   nextLineOf,
   noteLineOf,
   noteViewOf,
+  openingLineOf,
+  START_BUSY_NOTE,
+  FRAGMENT_BUSY_NOTE,
   overCapNote,
   readsAsNote,
   toNoteLine,
@@ -298,6 +301,7 @@ import {
 } from "../src/components/today/board-ui";
 // Blueprint P29: the streak chip's link and words.
 import { STREAK_RULES_HREF, streakDescribe, streakViewOf } from "../src/lib/streak-mult";
+import { longDate, shortDateOf } from "../src/components/shell/nav";
 import { declaredAheadOf, makeUpCopy, owedViewOf, restBannerOf, restStateOf, settledNoticeOf, type DutyBoard, type OwedCard, type SettledFact } from "../src/lib/duty-view";
 import { WRITTEN_OFF_SUB, WRITTEN_OFF_TEXT, makeUpWordsOf } from "../src/components/today/m2/makeup-words";
 // Type-only (erased): the server streak the board is typed with, so the Day ledger reads lane B's own field names.
@@ -316,6 +320,9 @@ import {
   goalRescheduledNotice,
 } from "../src/components/today/board-ui";
 import { GoalsStrip } from "../src/components/today/GoalsStrip";
+import { FIRST_HABIT_QUESTION, FirstHabit } from "../src/components/today/FirstHabit";
+import { STARTERS } from "../src/lib/starters";
+import { boardBareOf, plannedTemplatesOf, runKeptOf } from "../src/components/today/board-ui";
 import type { MainGoal, MainGoalView } from "../src/lib/goal-view";
 import { OffBoardLine } from "../src/components/today/OffBoardLine";
 import { SheetSay, hasSay } from "../src/components/today/SheetSay";
@@ -1104,7 +1111,13 @@ function cssValue(css: string, selector: string, prop: string, media?: string): 
     if (/from "framer-motion"/.test(read(f))) check(`motion: ${f} does not import framer-motion`, false);
   }
   const page = read("src/app/today/page.tsx");
-  check("top bar: the date is printed once, by ShellTitle", (page.match(/longDate\(/g) ?? []).length === 1 && page.includes("<ShellTitle") && !page.includes("clock.date"));
+  check(
+    "top bar: the date is printed once, by ShellTitle, in the form the top bar knows how to shorten under 600 px ('Thu 31 Dec'), so it is never cut",
+    (page.match(/longDate\(/g) ?? []).length === 1 &&
+      /<ShellTitle [^>]*title=\{longDate\(board\.today\)\} \/>/.test(page) &&
+      !page.includes("clock.date") &&
+      shortDateOf(longDate("2026-12-31")) === "Thu 31 Dec"
+  );
   check("top bar: the page renders no <main> or <h1> of its own", !/<main[\s>]/.test(page) && !/<h1[\s>]/.test(page));
   // The footer line is rendered by TodayFooter inside the board from three strings (no server-made JSX crosses into the client tree).
   const foot = read("src/components/today/TodayFooter.tsx");
@@ -2478,9 +2491,9 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   check("retry: online, the tab becoming visible and the sheet opening send the queue", quick.includes('addEventListener("online"') && quick.includes('addEventListener("visibilitychange"') && quick.includes("flushRef.current(true)"));
   check("retry: offline says 'Kept on this device', never 'Didn't save'", read("src/components/capture/CaptureToast.tsx").includes("title: QUEUED_HEAD") && read("src/components/capture/CaptureToast.tsx").includes("Saves when you're back online."));
   check("unsent: the root carries data-capture-unsent and the sr text is portalled with the sheet", quick.includes("root.dataset.captureUnsent = String(") && quick.includes("delete root.dataset.captureUnsent") && /<span id="capture-unsent" className="sr-only">/.test(quick));
-  check("unsent: the three capture buttons are described by #capture-unsent (the only shell edit)", (chrome.match(/aria-describedby="capture-unsent"/g) ?? []).length === 3);
-  const dot = /html\[data-capture-unsent\] :is\(\.tab-plus, \.r-plus, \.sb-capture\)::after\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
-  check("unsent: an 8 px ink dot with a 2 px --bar ring, static", /width:\s*8px/.test(dot) && /height:\s*8px/.test(dot) && /background:\s*var\(--ink-0\)/.test(dot) && /0 0 0 2px var\(--bar\)/.test(dot) && !/animation|transition/.test(dot));
+  check("unsent: the three capture buttons are described by #capture-unsent while they open the sheet, and not where the + checks in on Places (it can't open those lines)", (chrome.match(/aria-describedby=\{capture\.unsent\}/g) ?? []).length === 3 && [...chrome.matchAll(/\bunsent: ([\w"-]+)/g)].map((m) => m[1]).join() === 'undefined,"capture-unsent"');
+  const dot = /html\[data-capture-unsent\] :is\(\.tab-plus, \.r-plus, \.sb-capture\)\[aria-describedby="capture-unsent"\]::after\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+  check("unsent: an 8 px ink dot with a 2 px --bar ring, static, only on a button that opens those lines", (css.match(/data-capture-unsent\][^{]*\{[^}]*content:/g) ?? []).length === 1 && /width:\s*8px/.test(dot) && /height:\s*8px/.test(dot) && /background:\s*var\(--ink-0\)/.test(dot) && /0 0 0 2px var\(--bar\)/.test(dot) && !/animation|transition/.test(dot));
   // Word completion (2026-10-13, word-model-check has the rest): the model loads at once for an idea line and with the
   // background refresh for a task line (never ahead of a save); completion is on for both, off where the slot is not its.
   check(
@@ -2704,12 +2717,12 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   {
     const tb = read("src/components/today/TodayBoard.tsx").replace(/\r\n/g, "\n");
     check(
-      "must lane (daily quests): the personal Board titles it 'Daily quests' with its 1/0 strip under the header; a work tab keeps 'Must', no strip",
+      "must lane (daily quests): the personal Board titles it 'Daily quests' with its 1/0 strip under the header (from two on; an empty Rest Token bank gets no chip); a work tab keeps 'Must', no strip",
       /const daily = isWork \? null : dailyQuestsOf\(board\);/.test(tb) &&
         /title=\{daily \? DAILY_QUESTS_TITLE : "Must"\}/.test(tb) &&
         /strip=\{daily \? <DailyStrip daily=\{daily\} \/> : undefined\}/.test(tb) &&
         // Re-pinned by blueprint P29: the lane also takes the streak multiplier's chip (absent while it is off).
-        /deferred: board\.deferred, \.\.\.\(daily \? \{ daily \} : \{\}\), restTokens, \.\.\.\(streakChip \? \{ streak: streakChip \} : \{\}\) \}\);/.test(tb)
+        /deferred: board\.deferred, \.\.\.\(daily \? \{ daily \} : \{\}\), restTokens: restTokens \|\| null, \.\.\.\(streakChip \? \{ streak: streakChip \} : \{\}\) \}\);/.test(tb)
     );
     // Blueprint P21 (D19): the one Rest Token bank as the Daily quests' held chip, the Momentum card's own number.
     const tokens = mustLaneOf({ must: [], owed: [stretch], restToday: null, live: true, launchDay: LAUNCH, today: TODAY, restTokens: 2 });
@@ -2720,10 +2733,11 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
       JSON.stringify(tokens.chips)
     );
     check(
-      "P21 must lane: no chip without a live bank (null or absent), and the board passes momentum's run.bank on the personal Board only",
+      "P21 must lane: no chip without a live bank (null or absent), and the board passes momentum's run.bank on the personal Board only, an empty bank as none",
       !mustLaneOf({ must: [], owed: [stretch], restToday: null, live: true, launchDay: LAUNCH, today: TODAY, restTokens: null }).chips.some((c) => /Rest tokens/.test(c.text)) &&
         !lane.chips.some((c) => /Rest tokens/.test(c.text)) &&
-        /const restTokens = !isWork && momentum\?\.live \? momentum\.run\.bank : null;/.test(tb)
+        /const restTokens = !isWork && momentum\?\.live \? momentum\.run\.bank : null;/.test(tb) &&
+        tb.includes("restTokens: restTokens || null")
     );
     // Blueprint P29 (D25): the streak multiplier as the Daily quests' quiet chip, 'Streak ×1.16 · day 3', before the Rest
     // tokens one; only while the server sends Board.streak (the multiplier in force), and on the personal Board only.
@@ -3232,7 +3246,7 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   const jsx = boardSrc.slice(boardSrc.indexOf('<div className="page today-board cq-main"'));
   const mustAt = jsx.indexOf('id="must"');
   check("never on red: debt cards render only inside the Must lane", mustAt > 0 && jsx.indexOf("renderOwedCard") > mustAt && jsx.indexOf("<OwedSummary") > mustAt);
-  check("never on red: the Owed row sits in .o8, after the lanes", /className="o8">\s*<OwedRow/.test(jsx) && jsx.indexOf("<OwedRow") > jsx.indexOf('id="habits"'));
+  check("never twice: what is owed is said once, in the Must lane; no Owed row repeats it under the lanes", !/OwedRow/.test(boardSrc) && (jsx.match(/<OwedSummary\b/g) ?? []).length === 1);
   check("never on red: no owed tone is written on the board itself", !/tone="owed"/.test(boardSrc));
   check("o1: the settled notice and the rest banner are one choice (o1CardOf)", /o1 === "settled"/.test(jsx) && /o1 === "rest"/.test(jsx) && /o1CardOf\(/.test(boardSrc));
   check(
@@ -3266,13 +3280,13 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   atLeast("'Time off' beside Close the day", cssValue(today, ".today-close .close-off", "min-height"), 44);
   {
     // The Asks are a badge on the block they concern, every one a tap away; no Ask card on the board. The three
-    // sections: Today shows the Tasks section's Asks only (record yesterday, the weekly review), on the plan card;
-    // Ideas' (cards past grace, the quota, a penalty) stay in the bell, never on Today.
+    // sections: Today shows the Tasks section's Asks only (the weekly review, the week audit), on the plan card, where
+    // Record yesterday already has its own row; Ideas' (cards past grace, the quota, a penalty) stay in the bell, never on Today.
     const badge = read("src/components/today/AskBadge.tsx");
     check(
       "asks: one badge, on the plan card, holding the Tasks section's Asks (askHostOf 'tasks'); no Ideas Ask and no Ask card of their own on the board",
-      /<div className="o2 ask-host">\s*<PlanCard[\s\S]*?<AskBadge asks=\{taskAsks\}[^>]*\/>\s*<\/PlanCard>/.test(boardSrc) &&
-        boardSrc.includes('const taskAsks = asks.filter((a) => askHostOf(a) === "tasks");') &&
+      /<div className="o2 ask-host">\s*<PlanCard[\s\S]*?<AskBadge asks=\{taskAsks\}[^\n]*\/>\s*<\/PlanCard>/.test(boardSrc) &&
+        boardSrc.includes('const taskAsks = asks.filter((a) => askHostOf(a) === "tasks" && a.id !== "yesterday");') &&
         (boardSrc.match(/<AskBadge\b/g) ?? []).length === 1 &&
         !/"ideas"/.test(boardSrc) &&
         !boardSrc.includes("<AskCard")
@@ -3324,13 +3338,13 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
       !/from "@\/components\/(today\/(NextUp|DayLedger)|roadmap\/(WeekQuests|AimLine|AimCard))"/.test(page) &&
       props.length > 0
   );
-  // Re-pinned (2026-12-31): the day's tasks come right after the streak on a phone, so the three .o2 blocks left .c1 for
-  // .c1b, after the lanes in the page itself, and the plan card is the first of them.
-  const inOrder = ['<div className="c1">', '<div className="c2"', '<div className="c1b">', '<div className="o2 ask-host">', '<div className="o2">{elsewhere}</div>', '<div className="o2">{checkIn}</div>', '<div className="c3">'].map((x) => boardSrc.indexOf(x));
+  // Re-pinned (2027-01-01): the day's tasks come first, with Done today right under them; Momentum and the settled day
+  // left .c1 for .c1b, after the lanes in the page itself, before the plan card and the links.
+  const inOrder = ['<div className="c1">', '<div className="c2"', "<DonePile ", '<div className="c1b">', "<MomentumCard ", "<YesterdaySettled ", '<div className="o2 ask-host">', '<div className="o2">{elsewhere}</div>', '<div className="o2">{checkIn}</div>', '<div className="c3">'].map((x) => boardSrc.indexOf(x));
   check(
-    "sections: after the streak come the lanes, then the plan card, the strip and Check in (.c1b, all .o2), then the goals; in the page's own order, not by CSS alone; the plan card hosts Record yesterday",
+    "sections: the lanes and Done today come first, then Momentum, the settled day, the plan card, the strip and Check in (.c1b, all .o2), then the goals; in the page's own order, not by CSS alone; the plan card hosts Record yesterday",
     inOrder.every((at, i) => at >= 0 && (i === 0 || at > inOrder[i - 1])) &&
-      (boardSrc.match(/className="o2[ "]/g) ?? []).length === 3 &&
+      (boardSrc.match(/className="o2[ "]/g) ?? []).length === 5 &&
       boardSrc.includes('{elsewhere != null && elsewhere !== false && <div className="o2">{elsewhere}</div>}') &&
       /<PlanCard[\s\S]*?yesterdayOpen=\{yesterdayOpenCount\}\s*onYesterday=\{\(\) => openFresh\(setYesterdayOpen\)\}/.test(boardSrc) &&
       /onCapacity=\{\(\) => openFresh\(setCapacityOpen\)\}/.test(boardSrc)
@@ -3339,11 +3353,11 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
     const css = code(read("src/components/today/today.css")).replace(/\r\n/g, "\n");
     // Each block's place on a phone, and the page's own order of the same blocks: one order, twice.
     const place = (o: number) => Number(new RegExp(`\\.today-board \\.o${o} \\{ order: (\\d+); \\}`).exec(css)?.[1] ?? NaN);
-    const phone = [1, 5, 6, 7, 8, 2, 9, 13, 10, 11].map(place);
-    check("layout: on a phone the streak, the lanes and what is owed, the plan and the links, the goals, Done today, Inbox, Close the day", phone.every((n, i) => Number.isFinite(n) && (i === 0 || n > phone[i - 1])), phone.join());
+    const phone = [1, 5, 6, 7, 8, 2, 9, 10, 11].map(place);
+    check("layout: on a phone the notices, the lanes and Done today, the plan and the links, the goals, Inbox, Close the day", phone.every((n, i) => Number.isFinite(n) && (i === 0 || n > phone[i - 1])), phone.join());
     check("layout: .c1b is a column like the others (no box of its own on a phone, a stack from 640 px)", /> \.c1b,\n[^{]*\{ display: contents; \}/.test(css) && /> \.c1b,\n[^{]*\{ display: flex; flex-direction: column; gap: 40px; min-width: 0; \}/.test(css));
     check(
-      "layout: beside tall lanes no gap opens under the streak: the lanes cross every row, the last row is 1fr, and an empty column leaves no space",
+      "layout: beside tall lanes no gap opens under the notices: the lanes cross every row, the last row is 1fr, and an empty column leaves no space",
       /grid-template-rows: auto auto 1fr; gap: 0 56px;/.test(css) &&
         /> \.c2 \{ grid-column: 1; grid-row: 1 \/ span 3; \}/.test(css) &&
         /> \.c1b \{ grid-column: 2; grid-row: 2; \}/.test(css) &&
@@ -3506,8 +3520,8 @@ asyncChecks.push(
   const hubSrc = code(read("src/components/workspace/WorkspaceView.tsx"));
 
   // F16 seam 16, moved: the card is the Ideas lead's, first in the hub's first column, and Today draws no slot.
-  // Re-pinned 2026-10-15 (ui-motion D10a): Done today (DonePile, .o13) sits between the goals and Inbox and Anytime.
-  const o9 = /<div className="o9">([\s\S]*?)<\/div>\s*(?:<DonePile [\s\S]*?<\/DonePile>\s*)?<section className="card today-side-rows o10"/.exec(boardSrc)?.[1] ?? "";
+  // Re-pinned 2027-01-01: Inbox and Anytime follow the goals at once (Done today is under the lanes), when the board has begun.
+  const o9 = /<div className="o9">([\s\S]*?)<\/div>\s*\{!bare && \(\s*<section className="card today-side-rows o10"/.exec(boardSrc)?.[1] ?? "";
   check(
     "week quests: the card sits in the Ideas landing's lead (WeekQuests variant today, its seek rows answered by SeekToToday), drawn first in the hub's first column; Today's .o9 holds the goals (and, from P15, the Main quest slot before them; never the week quests card)",
     // Re-pinned for P15 (D12): the lead hands the card today's life day, for the sprint's Sunday words.
@@ -3628,12 +3642,12 @@ asyncChecks.push(
   );
   // Revision 4 (F-R4-3), moved: the lead holds the aim line when no week quests show, so the two never appear together.
   check(
-    "page: the Ideas lead is <WeekQuests variant=\"today\"> for an OPEN week with a quest, else the aim line, else (no goal open) one link to the roadmap, else nothing; Today draws neither",
+    "page: the Ideas lead is <WeekQuests variant=\"today\"> for an OPEN week with a quest, else the aim line, else nothing ('no aim yet' is not news); Today draws neither",
     /const weekQuests = quests && weekQuestsShownOnToday\(quests\.view\) \? quests\.view : null;/.test(reviewPage) &&
-      /<IdeasLead\s+quests=\{weekQuests\}\s+aimLine=\{weekQuests \? null : aimLine\}\s+noAim=\{noAim\}/.test(reviewPage) &&
-      /const noAim = aimStep != null && aimStep\.open == null && !\(\(aimStep\.openCount \?\? 0\) > 0\);/.test(reviewPage) &&
+      /<IdeasLead\s+quests=\{weekQuests\}\s+aimLine=\{weekQuests \? null : aimLine\}/.test(reviewPage) &&
+      !/noAim|no aim yet/.test(reviewPage + leadSrc) &&
       /lead=\{lead\}/.test(reviewPage) &&
-      /const roadmap = quests \? \([\s\S]*?<WeekQuests variant="today" view=\{quests\} today=\{today\} \/>[\s\S]*?\) : aimLine \? \(\s*<AimLine view=\{aimLine\} \/>\s*\) : noAim \? \([\s\S]*?href=\{ROADMAP_HREF\}[\s\S]*?\) : null;/.test(leadSrc) &&
+      /const roadmap = quests \? \([\s\S]*?<WeekQuests variant="today" view=\{quests\} today=\{today\} \/>[\s\S]*?\) : aimLine \? \(\s*<AimLine view=\{aimLine\} \/>\s*\) : null;/.test(leadSrc) &&
       // P15 (D12): the page hands the lead its life day, for the sprint's Sunday words.
       /bossesReady=\{bosses\.filter\(\(b\) => b\.availability\.status === "ready"\)\.map\(\(b\) => b\.archetype\.name\)\}\s+today=\{today\}\s+\/>/.test(reviewPage) &&
       !/<WeekQuests\b|<AimLine\b|aimLine|questsSlot|components\/roadmap\/(WeekQuests|AimLine)/.test(page)
@@ -4902,8 +4916,8 @@ asyncChecks.push(
       /if \(!momentumLive\(today, ctx\.launch\)\) return \{ live: false, day: today \};/.test(code(read("src/lib/momentum-server.ts")))
     );
     check(
-      "momentum inert: the board draws the card only when the view is live and never on a work tab; the page passes a view only when live",
-      /\{!isWork && momentum\?\.live && \(\s*<div className="o1">\s*<MomentumCard /.test(boardSrc) &&
+      "momentum inert: the board draws the card only when the view is live, never on a work tab nor where nothing has begun; the page passes a view only when live",
+      /\{!isWork && !bare && momentum\?\.live && \(\s*<div className="o2">\s*<MomentumCard /.test(boardSrc) &&
         (boardSrc.match(/<MomentumCard\b/g) ?? []).length === 1 &&
         /momentum=\{momentum\?\.live \? momentum : null\}/.test(pageSrc) &&
         !/momentum/i.test(code(read("src/app/today/work/[boardId]/page.tsx")))
@@ -5204,13 +5218,13 @@ asyncChecks.push(
     // ── The timings, per level ──
     const { full, calm, still } = ui.TICK_MOTION;
     check(
-      "tick motion (Full): the press, the fill, the check, one ripple and the strike all finish inside the 450 ms hold, and the fold ends by 600 ms",
-      full.hold + full.out <= 600 && [full.press, full.fill, full.check, full.ripple, full.strike].every((v) => v > 0 && v <= full.hold),
+      "tick motion (Full): the press, the fill, the check, one ripple and the strike are over within 450 ms; the row then stays long enough to read what it earned (over a second in all, under two)",
+      full.hold >= 1000 && full.hold + full.out < 2000 && [full.press, full.fill, full.check, full.ripple, full.strike].every((v) => v > 0 && v <= 450),
       JSON.stringify(full)
     );
     check(
-      "tick motion (Calm): shorter and opacity-only (no press, ripple or sweep; a fade under 260 ms, no fold)",
-      calm.hold + calm.out < full.hold + full.out && calm.press === 0 && calm.ripple === 0 && calm.strike === 0 && calm.out > 0 && calm.out <= 260 && calm.fill <= 260 && calm.check <= 260,
+      "tick motion (Calm): the same time to read, and opacity-only (no press, ripple or sweep; a fade under 260 ms, no fold)",
+      calm.hold === full.hold && calm.out < full.out && calm.press === 0 && calm.ripple === 0 && calm.strike === 0 && calm.out > 0 && calm.out <= 260 && calm.fill <= 260 && calm.check <= 260,
       JSON.stringify(calm)
     );
     check("tick motion (Still): nothing (the row is in Done today at once)", Object.values(still).every((v) => v === 0));
@@ -5272,9 +5286,9 @@ asyncChecks.push(
     atLeast("a Done today row", cssValue(css, '.t-row[data-variant="pile"] .row', "min-height"), 52);
     atLeast("Done today's Show more", cssValue(css, ".today-done .done-more", "min-height"), 44);
     check(
-      "Done today sits after the goals and above Inbox and Anytime (.o13 between .o9 and .o10) in the side column",
-      /\.today-board \.o9 \{ order: 10; \} \.today-board \.o13 \{ order: 11; \} \.today-board \.o10 \{ order: 12; \} \.today-board \.o11 \{ order: 13; \}/.test(css) &&
-        /<\/div>\s*<DonePile pile=\{pile\} open=\{doneOpen\} hidden=\{pileShown\.hidden\} onToggle=\{\(\) => setDoneOpen\(\(o\) => !o\)\} className="o13">\s*\{pileShown\.shown\.map\(renderPileRow\)\}\s*<\/DonePile>\s*<section className="card today-side-rows o10"/.test(boardSrc)
+      "Done today sits right under the lanes a ticked row leaves (.o8, the lanes' column's last), before the side column",
+      /\.today-board \.o7 \{ order: 5; \} \.today-board \.o8 \{ order: 6; \}\s*\.today-board \.o2 \{ order: 7; \}/.test(css) &&
+        /<DonePile pile=\{pile\} open=\{doneOpen\} hidden=\{pileShown\.hidden\} onToggle=\{\(\) => setDoneOpen\(\(o\) => !o\)\} className="o8">\s*\{pileShown\.shown\.map\(renderPileRow\)\}\s*<\/DonePile>\s*<\/div>\s*(?:\{\s*\}\s*|\{\/\*[\s\S]*?\*\/\}\s*)*<div className="c1b">/.test(boardSrc)
     );
 
     // ── Done today: its count, its order and its XP sum ──
@@ -5485,8 +5499,14 @@ asyncChecks.push(
       "a tick's way out: held (TICK_MOTION.hold), then folding (out), then in Done today; at Still at once; its timers die with the board",
       /function leaveLane\(row: BoardRow\) \{\s*const key = row\.key;\s*const focus = refocusAfter\(key\);\s*const m = tickMotionOf\(motionLevel\(\), reducedMotion\(\)\);\s*if \(m\.hold \+ m\.out <= 0\) \{\s*if \(focus\) setRefocus\(focus\);\s*return;\s*\}/.test(boardSrc) &&
         /later\(\(\) => setExits\(\(e\) => \(e\[key\] === "hold" \? \{ \.\.\.e, \[key\]: "out" \} : e\)\), m\.hold\);/.test(boardSrc) &&
-        /later\(\(\) => \{\s*setExits\(\(e\) => \(key in e \? without\(e, key\) : e\)\);[\s\S]*?if \(focus\) setRefocus\(focus\);\s*\}, m\.hold \+ m\.out\);/.test(boardSrc) &&
+        /later\(\(\) => \{\s*exitTimers\.current\.delete\(key\);\s*setExits\(\(e\) => \(key in e \? without\(e, key\) : e\)\);[\s\S]*?\}, m\.hold \+ m\.out\);/.test(boardSrc) &&
         /for \(const t of timers\) window\.clearTimeout\(t\);/.test(boardSrc)
+    );
+    check(
+      "a tick taken back while the row still shows its result: its way out is called off, so a second tick gets its full moment; focus that has moved on by itself is left where it went",
+      /function stayInLane\(key: string\) \{\s*for \(const t of exitTimers\.current\.get\(key\) \?\? \[\]\) \{\s*window\.clearTimeout\(t\);/.test(boardSrc) &&
+        /const leaving = exitTimers\.current\.has\(key\);\s*stayInLane\(key\);\s*if \(!leaving && tickMotionOf/.test(boardSrc) &&
+        /const waiting = !at \|\| at === document\.body \|\| !!rowElOf\(key\)\?\.contains\(at\);\s*if \(focus && waiting\) setRefocus\(focus\);/.test(boardSrc)
     );
     check(
       "focus: only when it was on the row that left, it goes to the next row still in the lane (its tick, or its title while the tick waits), else the lane's heading (tabIndex -1), else Anytime's toggle",
@@ -5782,13 +5802,13 @@ asyncChecks.push(
   // Re-pinned for the P15 review: the main quest is main-quest-server's pick (the lowest seat whose milestone is under
   // way, else the lowest open seat) and its sprint that goal's own week, so a draft on seat 1 never hides seat 2's.
   check(
-    "P15 page: loadMainQuestCard joins the one wave (a failure reads as no card), then the quest's own week (loadMainQuestWeek, reusing the strip's set when it is that one), mainQuestOf over them, the card handed to the board as a slot",
+    "P15 page: (with no main quest there is no card: 'No main quest yet' never stands over the goal) loadMainQuestCard joins the one wave (a failure reads as no card), then the quest's own week (loadMainQuestWeek, reusing the strip's set when it is that one), mainQuestOf over them, the card handed to the board as a slot",
     /loadMainQuestCard\(userId, now\)\.catch\(\(\) => null\)/.test(wave) &&
       !/loadAimCard\b/.test(page) &&
       /import \{ loadMainQuestCard, loadMainQuestWeek \} from "@\/lib\/main-quest-server";/.test(page) &&
       /const questWeek = await loadMainQuestWeek\(userId, now, questCard, quests\?\.view \?\? null\)\.catch\(\(\) => null\);/.test(page) &&
       /const mainQuest = mainQuestOf\(questCard, questWeek, day\);/.test(page) &&
-      /const mainQuestView = questCard \? mainQuestCardOf\(mainQuest, questWeek\?\.rows \?\? null\) : null;/.test(page) &&
+      /const mainQuestView = questCard && mainQuest\.state !== "NONE" \? mainQuestCardOf\(mainQuest, questWeek\?\.rows \?\? null\) : null;/.test(page) &&
       /mainQuest=\{mainQuestView \? <MainQuestCard view=\{mainQuestView\} \/> : null\}/.test(page) &&
       !/<AimCard\b|<AimLine\b|<WeekQuests\b/.test(page)
   );
@@ -6030,7 +6050,7 @@ asyncChecks.push(
   check("goals: Edit (Rename and Archive) on every goal but a roadmap's", all.some((g) => g.metric === "ROADMAP") && (strip4.match(/aria-label="Edit /g) ?? []).length === all.filter((g) => g.metric !== "ROADMAP").length);
   check("goals: +1 offers an Undo that takes back that very tap, on Today and in the weekly review", [boardSrc, read("src/components/home/WeekReview.tsx")].every((s) => /goalProgress\(goalId, 1, \{ \.\.\.REFRESH, opId \}\)/.test(s) && /undoGoalProgress\(goalId, opId, REFRESH\)/.test(s)));
   const empty = renderToStaticMarkup(createElement(GoalsStrip, { goals: { SHORT: [], MID: [], LONG: [] }, busy: false, onProgress: () => {} }));
-  check("goals: with none, Today points to Brain › Goals for something to learn", empty.includes('href="/library/goals"') && empty.includes("Brain › Goals"));
+  check("goals: with none in the list one line links to the goals; no typed code, no 'none yet', no quest words", empty.includes('href="/library/goals"') && !/none yet|Capture one|goal:|\^|quest/i.test(empty));
   {
     // The main goal (goal-day-server loadMainGoal), first in the strip.
     const main: MainGoal = { id: "g1", goal: "Do 10 strict pull-ups in a row", standing: "Milestone 2 of 3: Hold a dead hang", milestone: { key: "0.1", name: "Hold a dead hang", n: 2, of: 3 }, stage: { n: 1, of: 1 }, passed: 1, known: 0, planned: 3, practised: 180, needed: 540, cards: { added: 0, learned: 0, planned: 12 }, earned: false, practice: "2026-10-03", test: null, practisedToday: true, testOwed: false, today: "2026-10-02", finished: false };
@@ -6044,7 +6064,9 @@ asyncChecks.push(
     );
     check("goals: beside it the strip never says 'none yet' nor how to capture one, and it is not counted in 'N open'", !has.includes("none yet") && !has.includes("Capture one") && !/\d open/.test(has) && strip({ main, ready: 0, any: true }, goals).includes(`${all.length} open`));
     check("goals: none is the main one but one is planned: a line says how to choose it", ["No main goal yet. Pick one and its practice comes up each day.", "Choose a main goal", 'href="/library/goals"'].every((w) => strip({ main: null, ready: 2, any: true }).includes(w)));
-    check("goals: a failed read says nothing of a main goal, and a work tab draws nothing", strip(null) === empty.replace(/<!-- -->/g, "") && strip({ main, ready: 0, any: true }, none as typeof goals, true) === "");
+    check("goals: no goal at all: one line and one link to set one", ["No goal yet. Set one and its practice comes up each day.", "Set a goal", 'href="/library/goals"'].every((w) => strip({ main: null, ready: 0, any: false }).includes(w)));
+    check("goals: goals but none that could be in the day (no plan yet, or put away): it says so, with a link", ["No goal is in your day yet.", "Open your goals", 'href="/library/goals"'].every((w) => strip({ main: null, ready: 0, any: true }).includes(w)) && !strip({ main: null, ready: 0, any: true }).includes("No goal yet"));
+    check("goals: a failed read never says there is none, and a work tab draws nothing", strip(null) === empty.replace(/<!-- -->/g, "") && !/No goal|No main goal/.test(empty) && strip({ main, ready: 0, any: true }, none as typeof goals, true) === "");
     check("goals: the page loads the main goal beside the wave and hands it on", /const mainGoalLoad = loadMainGoal\(userId, now\);/.test(read("src/app/today/page.tsx")) && /mainGoal=\{mainGoal\}/.test(read("src/app/today/page.tsx")));
   }
 
@@ -6063,6 +6085,86 @@ asyncChecks.push(
     /if \(reflected\(dataRef\.current, next\)\) return \[\];\s*return \[\{ op: next, settled: true \}\];/.test(boardSrc) && /if \(kept\) steps\[s\] = \{ done, settled: true \};/.test(boardSrc) && !/=== p\.base|=== base/.test(boardSrc)
   );
   check("day turn: Habits, the week page and the weekly review move on at 04:00", ["habits", "week"].every((p) => read(`src/app/today/${p}/page.tsx`).includes("<DayTurn day={today} />")) && /useDayTurn\(today, inboxOpen \|\| pending/.test(read("src/components/home/WeekReview.tsx")));
+}
+
+// ── From nothing to a first win, and rows in plain words (2027-01-01) ─────
+{
+  const text = (html: string) => html.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const boardSrc = read("src/components/today/TodayBoard.tsx").replace(/\r\n/g, "\n");
+  const css = read("src/components/today/first-habit.css");
+
+  // The empty board: one question, and nothing that counts.
+  const nothing = { work: false, note: "first-run" as const, goals: 0, inbox: 0, done: 0, streak: 0, points: 0, begun: false };
+  check("empty board: bare only on the personal Board with no task, no captured goal, nothing waiting, nothing done, no streak, no points and no run before", boardBareOf(nothing) && !boardBareOf({ ...nothing, work: true }) && !boardBareOf({ ...nothing, note: "clear" }) && !boardBareOf({ ...nothing, note: null }) && !boardBareOf({ ...nothing, inbox: 1 }) && !boardBareOf({ ...nothing, done: 1 }) && !boardBareOf({ ...nothing, streak: 1 }) && !boardBareOf({ ...nothing, points: 0.4 }) && !boardBareOf({ ...nothing, goals: 1 }) && !boardBareOf({ ...nothing, begun: true }));
+  check("empty board: someone back with nothing open keeps their board: a run that ended, or a momentum run once, counts as begun (never the freeze bank, which starts at 1)", boardSrc.includes("const begun = streak.endedOn !== null || (!!momentum?.live && momentum.run.longest > 0);") && /boardBareOf\(\{[^}]*\bbegun \}\)/.test(boardSrc));
+  {
+    const only = (kind: "TASK" | "HABIT" | "GOAL" | "IDEA_DRAFT", inbox = false) => tpl({ id: `k-${kind}`, title: kind, kind, inbox });
+    const noteOf = (list: ReturnType<typeof only>[]) => todayLaneNote({ templates: plannedTemplatesOf(list), clear: true, todayRows: 0 });
+    check("empty board: a captured goal, a note or an Inbox line is nothing planned, so the first habit is still asked for; a task or a habit is", [only("GOAL"), only("IDEA_DRAFT"), only("TASK", true)].every((t) => noteOf([t]) === "first-run") && noteOf([only("GOAL"), only("TASK")]) === "clear" && noteOf([only("HABIT")]) === "clear");
+    check("empty board: the lane's note counts what is planned, and a captured goal keeps its strip", boardSrc.includes("templates: plannedTemplatesOf(current.templates)") && boardSrc.includes("goals: goalsForInbox.length"));
+  }
+  {
+    const held = (text: string) => ({ text, reverted: [] });
+    const opened = (text: string, request?: Parameters<typeof openingLineOf>[1], wasOpen = false) => {
+      const o = openingLineOf(held(text), request, wasOpen);
+      return `${o.line.text}|${o.note ?? ""}`;
+    };
+    const [walk, , , stretch] = STARTERS.map((s) => s.line);
+    const got = [
+      opened(walk, { text: stretch }), opened(walk), opened(walk, { mode: "task" }), opened(walk, { mode: "idea" }), opened(walk, { text: walk }), opened("idea: ", { text: walk }), opened("", { text: walk }),
+      opened("Buy milk", { text: walk }), opened("Walk 25m every day", { text: stretch }), opened("Buy milk"), opened("Buy milk", { mode: "idea" }), opened("Buy milk", { text: "x", source: "link" }),
+      opened(walk, undefined, true), opened("idea: ", { mode: "task" }), opened("weight ", { mode: "idea" }),
+    ];
+    const want = [
+      `${stretch}|`, "|", "|", "idea: |", `${walk}|`, `${walk}|`, `${walk}|`,
+      `Buy milk|${START_BUSY_NOTE}`, `Walk 25m every day|${START_BUSY_NOTE}`, "Buy milk|", "Buy milk|", `Buy milk|${FRAGMENT_BUSY_NOTE}`,
+      `${walk}|`, "|", "idea: |",
+    ];
+    check("capture: a starter left in the closed sheet is no draft (the next one tapped, or an empty line, takes its place); a line of the user's own stays, and says why", JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got));
+    check("capture: the sheet opens on that line", /const opening = openingLineOf\(next, request, wasOpen\);\s*next = opening\.line;\s*if \(opening\.note\) setNote\(opening\.note\);/.test(read("src/components/capture/QuickCapture.tsx")));
+  }
+  const first = renderToStaticMarkup(createElement(FirstHabit, { goal: true }));
+  check("empty board: the shared starters, 'Something else', and 'Set a goal' to the goals page", STARTERS.length > 0 && STARTERS.every((s) => first.includes(s.name) && first.includes(s.sub)) && first.includes("Something else") && /<a [^>]*href="\/library\/goals"[^>]*>Set a goal/.test(first), first);
+  check("empty board: a row opens the sheet with its line and saves nothing; no goal link where a goal exists (or on Habits)", /onClick=\{\(\) => openCapture\(\{ text: s\.line \}\)\}/.test(read("src/components/today/FirstHabit.tsx")) && !renderToStaticMarkup(createElement(FirstHabit)).includes("Set a goal"));
+  check("empty board: plain words (no typed code, no dash as punctuation, no quest word)", !/[—–^~#]|quest|XP/i.test(text(first)) && !/[—–]/.test(FIRST_HABIT_QUESTION));
+  check("empty board: it stands in the lanes' place, and no scoreboard is drawn: Momentum, the plan card, Inbox, Close the day and an empty Goals strip wait", boardSrc.includes('<Lane id="planned" title={FIRST_HABIT_QUESTION} className="o6">') && boardSrc.includes("<FirstHabit goal={bare && !hasGoal} />") && boardSrc.includes("{!isWork && !bare && momentum?.live && (") && /\{!isWork && !bare && \(\s*<div className="o2 ask-host">/.test(boardSrc) && /\{!bare && \(\s*<section className="card today-side-rows o10"/.test(boardSrc) && /\{!isWork && !bare && \(\s*<section className="card today-close o11"/.test(boardSrc) && boardSrc.includes("off={isWork || (bare && !hasGoal)}"));
+  check("empty board: its rows are 56 px and the goal link 44 px, focus is drawn, and both pages load the sheet", cssValue(css, ".fh-row", "min-height") === 56 && cssValue(css, ".fh-goal", "min-height") === 44 && /:focus-visible \{ outline: 2px solid/.test(css) && boardSrc.includes('import "./first-habit.css";') && read("src/app/today/habits/page.tsx").includes('import "@/components/today/first-habit.css";'));
+  check("habits: this year's empty page has the same rows; another year only says so", /\{thisYear && <FirstHabit \/>\}/.test(read("src/app/today/habits/page.tsx")));
+
+  // A run, in words.
+  const run = (kept: number, unit: "day" | "week" | "month", recurrence: string | null, extra: object = {}) => runKeptOf({ streak: { days: kept, unit, kept, capped: false, ...extra } as BoardRow["streak"], streakNote: null, template: { recurrence } });
+  check("a run in plain words: days for a daily habit, no unit where the days between are not due, weeks and months for a target", run(3, "day", "DAILY") === "3 days kept" && run(3, "day", "WEEKDAYS:1,3,5") === "3 kept" && run(4, "week", "WEEKLY:3") === "4 weeks kept", [run(3, "day", "DAILY"), run(3, "day", "WEEKDAYS:1,3,5"), run(4, "week", "WEEKLY:3")].join(" / "));
+  check("a run of one says nothing, a run at the edge of the history is a floor, and no run says nothing", run(1, "day", "DAILY") === null && run(0, "day", "DAILY") === null && run(400, "day", "DAILY", { capped: true }) === "400+ days kept" && runKeptOf({ streak: null, streakNote: null, template: { recurrence: null } }) === null);
+
+  // The row itself, open and done.
+  const walk = tpl({ id: "walk", title: "Walk", kind: "HABIT", recurrence: "DAILY", estMinutes: 20, track: "BODY" });
+  const kept = (day: DayKey): BoardInstance => ({ id: `k-${day}`, templateId: "walk", day, slot: 0, status: "DONE", source: "manual", xpPaid: 9.2 });
+  const past = [1, 2, 3].map((n) => kept(addDays(TODAY, -n)));
+  const drawn = (history: BoardInstance[], work = false) => {
+    const paid = Object.fromEntries(history.map((i) => [i.id, paidAt(at(i.day, 18, 32))]));
+    const b = buildBoard(board(TODAY, [walk], history, { paid }));
+    const r = [...b.must, ...b.todayRows].find((x) => x.template.id === "walk")!;
+    return text(renderToStaticMarkup(createElement(TaskRow, { row: r, projection: r.projection, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "r", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {}, work })));
+  };
+  const open = drawn(past);
+  const done = drawn([...past, kept(TODAY)]);
+  check("an open habit row: '20 min · 3 days kept', the track only to a screen reader, no rung", open.includes("20 min · 3 days kept") && open.includes("Body, ") && !/Seeded|Forming|Rooted|more to/.test(open), open);
+  check("a done habit row: 'Done 18:32 · 4 days kept', today's tick counted, never 'Kept' or 'paid … exactly'", done.includes("Done 18:32 · 4 days kept") && !/Kept|exactly/.test(done), done);
+  {
+    // Done, done, skipped, the minimum, done, done: four kept days, two of them in a row.
+    const on = (n: number, over: Partial<BoardInstance> = {}) => ({ ...kept(addDays(TODAY, -n)), ...over });
+    const gaps = drawn([on(5), on(4), on(3, { status: "SKIPPED" }), on(2, { status: "DONE_MVV" }), on(1), kept(TODAY)]);
+    const missedYesterday = drawn([on(5), on(4), on(3), on(2), kept(TODAY)]);
+    check("a run that steps over a skip, a minimum or a yesterday still open is a count, never 'in a row'", gaps.includes("4 days kept") && missedYesterday.includes("5 days kept") && !/in a row/.test(gaps + missedYesterday), `${gaps} / ${missedYesterday}`);
+  }
+  check("a work tab's row says no run", !/days kept/.test(drawn(past, true)) && !/days kept/.test(drawn([...past, kept(TODAY)], true)));
+  check("a ticked row's Undo line waits for Done today, so the lane does not jump while it shows its result", read("src/components/today/TaskRow.tsx").includes('const undoHere = done && undoable && props.motion !== "hold" && props.motion !== "out";'));
+
+  // What used to be said twice.
+  check("one daily quest needs no strip of its own (the lane's count says it)", /if \(daily\.total < 2\) return null;/.test(read("src/components/today/DailyStrip.tsx")));
+  const settled = read("src/components/today/m2/Notices.tsx").split("export function YesterdaySettled")[1]?.split("export function ")[0] ?? "";
+  check("the settled day is one line and 'Got it'; what it earned opens under it", /<section ref=\{sectionRef\} className="today-settled" aria-label="Yesterday settled">\s*<details>\s*<summary>\s*<span>\{title\}<\/span>/.test(settled) && /How days are judged\s*<\/Link>\s*<\/details>\s*<Button variant="quiet" onClick=\{onOk\}>\s*Got it/.test(settled));
+  check("the settled line: 44 px to open it", cssValue(read("src/components/today/today.css"), ".today-settled summary", "min-height") === 44 && cssValue(read("src/components/today/today.css"), ".today-plan .plan-cap", "min-height") === 44 && cssValue(read("src/components/today/today.css"), ".today-plan .plan-y", "min-height") === 44);
 }
 
 // The async checks (withMoments) settle before the tally.

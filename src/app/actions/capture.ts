@@ -7,7 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { cached, invalidate } from "@/lib/cache";
 import { getCurrentUserId } from "@/lib/user";
 import { dateColumn, todayKey, type DayKey } from "@/lib/life-day";
-import { parseCapture, sanitizeCaptureInput, type CaptureSpan } from "@/lib/capture-parse";
+import { isNoteLine, parseCapture, sanitizeCaptureInput, type CaptureSpan } from "@/lib/capture-parse";
+import { feelingIn, needsPeople } from "@/lib/mind-support";
 import type { WeightUnit } from "@/lib/weight";
 import { deleteWeightCore, loadWeightGoal, logWeightCore } from "@/lib/weight-server";
 import {
@@ -189,13 +190,16 @@ type PreparedLine = { ok: true; text: string; reverted: CaptureSpan[]; parsed: P
 /**
  * The line as the server reads it: sanitized, then parsed for `today`, exactly as the sheet's chips were drawn. Its
  * sanitized spans go on with it: a work tab's '#side' line is read again with them (tasks.ts insertCapture, P31).
+ * A line about wanting to die or self-harm (mind-support.ts) that was sent all the same is its plain words, whatever the
+ * browser sent with it: never done, never dated, never a goal. A note stays a note.
  */
 function prepareLine(text: unknown, reverted: unknown, today: DayKey): PreparedLine {
   const input = sanitizeCaptureInput(text, reverted);
   if (!input.text.trim()) return { ok: false, error: "Type something to capture." };
-  const parsed = parseCapture(input.text, { today, reverted: input.reverted });
+  const spans = needsPeople(input.text) && !isNoteLine(input.text) ? [{ start: 0, end: input.text.length }] : input.reverted;
+  const parsed = parseCapture(input.text, { today, reverted: spans });
   if (!parsed.title) return { ok: false, error: "Add a few words for the title — only dates and tags are left." };
-  return { ok: true, text: input.text, reverted: input.reverted, parsed };
+  return { ok: true, text: input.text, reverted: spans, parsed };
 }
 
 /** A key the sheet sent with a line, or none; tasks.ts validates it (cleanCaptureKey). */
@@ -357,7 +361,9 @@ interface SavedLine {
 function afterSave(userId: string, saved: readonly SavedLine[]): void {
   // A work tab's line pays no XP (work-boards.ts): nothing to size, so no model call. A line that ticked the row it names
   // (P6) wrote no row: that row keeps its own size, never sized again from the line's words.
-  const toSize = saved.filter((s) => s.parsed.kind !== "IDEA_DRAFT" && s.parsed.kind !== "GOAL" && !s.created.duplicate && !s.created.boardId && !s.created.ticked).map((s) => s.created.id);
+  // Nor is a line that asks for people to talk to, or says how someone feels: a model never reads it. Read from the whole
+  // line, since the title that was written is cut to its limit.
+  const toSize = saved.filter((s) => !needsPeople(s.parsed.title) && !feelingIn(s.parsed.title) && s.parsed.kind !== "IDEA_DRAFT" && s.parsed.kind !== "GOAL" && !s.created.duplicate && !s.created.boardId && !s.created.ticked).map((s) => s.created.id);
   // The named row's tick is the board's own tick (P6): the roadmap's practice reading follows it, as completeTask's does (F16 seam 6).
   const toPractice = lifeWritesEnabled() ? saved.filter((s) => s.created.ticked && !s.created.ticked.earlier).map((s) => s.created.id) : [];
   if (toPractice.length > 0) {

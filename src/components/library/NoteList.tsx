@@ -7,7 +7,7 @@
  *
  *   NoteAction    [Make a card] (makeCardFromNote) or [Add an answer] (/add?draft=<id>); nothing for a link or a single word
  *   noteStanding  what happens to it next: note-card's words, or that its few words need your answer
- *   needsYou      whether a note waits for that tap: a question or a bare subject always, a statement only when it hasn't filed itself
+ *   needsYou      whether a note has that tap to offer: a statement can be a card at once, without waiting to file itself
  */
 import { useState, useTransition } from "react";
 import Link from "next/link";
@@ -21,12 +21,9 @@ import { Snippet } from "./Snippet";
 import { focusFirstNew, useFocusNext } from "./focus";
 import { whenWords, type BrainNote } from "./library-model";
 
-/** Past this, a statement that is still a note did not file itself (the embedding service was down): offer the tap. */
-const FILES_WITHIN_MS = 24 * 3_600_000;
-
-export function needsYou(note: BrainNote, now: number): boolean {
-  if (wantsAnswer(note)) return true;
-  return planNote(note.text).kind !== "wait" && (!NOTE_FILING_LIVE || now - note.createdAt > FILES_WITHIN_MS);
+/** The tap is safe early: a note already filed answers with the card it made (idea-filing.ts). */
+export function needsYou(note: BrainNote): boolean {
+  return wantsAnswer(note) || planNote(note.text).kind !== "wait";
 }
 
 /** What a note is in a mixed list: on its way to a card, or just kept. */

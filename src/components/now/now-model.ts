@@ -6,7 +6,8 @@
  *   queueOf(items, put)       the same without what was put off or skipped, and what was put off, kept apart
  *   stopped(put, queue)       everything still asked put off at once: "Stop for today"
  *   tomorrowWay(item)         what "Tomorrow" does with one thing put off, and what it is said to do before and after
- *   endOfferOf(…)             the one thing the finished screen may still offer
+ *   endOfferOf(…)             the one thing the finished screen may still offer; goalOfferOf(…) its words for a goal
+ *   startsOf(…)               what was never begun, offered in place of that on a day with nothing in it
  *   roseLine / cardMovesOf    what the cards rated here did to their levels: one card's line, and the whole of it
  *   progressOf(…)             the bar: done today against everything today asked for, the same after a reload
  *   parsePut / putText        what was put off or skipped today, as one short cookie (nothing about it is stored elsewhere)
@@ -16,8 +17,9 @@
 import { moveBlockOf, type Board, type BoardRow } from "@/lib/today-board";
 import type { ScheduledView } from "@/lib/scheduled-tasks";
 import { addDays, dayKeyOf, daysBetween, weekStartKeyOf, type DayKey } from "@/lib/life-day";
-import { rowAccentOf, splitTodayLane } from "@/components/today/board-ui";
+import { rowAccentOf, runKeptOf, splitTodayLane } from "@/components/today/board-ui";
 import { isGoalTaskKey } from "@/lib/goal-day";
+import { GOALS_PATH, goalHref, type MainGoalView } from "@/lib/goal-view";
 import { answersWanted, planNote } from "@/lib/note-card";
 import { dateOf, dayOf, many, spanOf } from "@/lib/now-box";
 import { ideaMovesOf, movesLineOf, type CardResult, type IdeaMove } from "@/components/workspace/review-model";
@@ -51,6 +53,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The quiet line over a task: what kind it is, how long, and why today. */
 export function noteOf(row: BoardRow, today: DayKey): string {
   const accent = rowAccentOf(row);
+  const run = accent === "habit" ? runKeptOf(row) : null;
   const parts = [isGoalTaskKey(row.template.captureKey) ? "Your goal" : accent === "must" ? "Must" : accent === "habit" ? "Habit" : "Task", spanOf(row.estMinutes)];
   if (row.lane === "yesterday") parts.push("from yesterday");
   else if (row.late && row.template.dueDay) {
@@ -58,7 +61,7 @@ export function noteOf(row: BoardRow, today: DayKey): string {
     parts.push(n > 0 ? `${many(n, "day")} late` : "late");
   } else if (row.dueLabel) parts.push(row.dueLabel);
   else if (row.progress && !row.auto) parts.push(row.progress.label);
-  else if (accent === "habit" && row.streakDays > 1) parts.push(`${row.streakDays} days in a row`);
+  else if (run) parts.push(run);
   return parts.join(", ");
 }
 
@@ -241,15 +244,64 @@ export function roseLine(r: CardResult): string | null {
   return `${label && label.length <= LABEL_FITS ? `${label}:` : "That card went from"} level ${o.previousLevel} to ${o.newLevel}`;
 }
 
+/** The last card of a batch is rated and other things come next: how it went, on the status line. */
+export const cardsDoneLine = (b: { right: number; of: number }): string => `Cards done, ${b.right} of ${b.of} right`;
+
 /** The week a review covers, as you would call it: on the weekend it is this one, from Monday the one before. */
 export const reviewName = (monday: DayKey, today: DayKey): string => (monday === weekStartKeyOf(today) ? "Look back at your week" : "Look back at last week");
 
-export type EndOffer = "review" | "question" | "spare";
-/** After "Try again" and "Keep going", one thing at most: the week's review, a question that waits for its answer, then one more task. */
-export function endOfferOf(h: { failed: boolean; cardsMore: number; /** Musts put off and still open. */ open: number; review: boolean; question: boolean; spare: boolean }): EndOffer | null {
+export type EndOffer = "review" | "goal" | "question" | "learn" | "spare";
+/**
+ * After "Try again" and "Keep going", one thing at most: the week's review, a goal that isn't in the day yet, a question
+ * that waits for its answer, a card while none was written today, then one more task. That last one is rare by now, on a
+ * day with a new card in it; the tasks it would name are under See all on every day.
+ */
+export function endOfferOf(h: { failed: boolean; cardsMore: number; /** Musts put off and still open. */ open: number; review: boolean; goal: boolean; question: boolean; learn: boolean; spare: boolean }): EndOffer | null {
   if (h.review) return "review";
   if (h.failed || h.cardsMore > 0 || h.open > 0) return null;
-  return h.question ? "question" : h.spare ? "spare" : null;
+  return h.goal ? "goal" : h.question ? "question" : h.learn ? "learn" : h.spare ? "spare" : null;
+}
+
+export interface GoalOffer {
+  lead: string;
+  name: string;
+  href: string;
+}
+/**
+ * A goal that does nothing for the day yet: the main one is reached, one could be the main one, or one has no steps
+ * (`unplanned`, its id). Null while a main goal is under way, with no goal, and when they could not be read.
+ */
+export function goalOfferOf(view: MainGoalView | null, unplanned: string | null): GoalOffer | null {
+  if (!view || (view.main && !view.main.finished)) return null;
+  if (view.main) return { lead: "You reached your goal", name: view.ready > 0 ? "Choose your next goal" : "Set your next goal", href: goalHref(view.main.id) };
+  if (view.ready > 0) return { lead: "Its practice joins your day", name: "Choose your main goal", href: GOALS_PATH };
+  return unplanned === null ? null : { lead: "It isn't in your day yet", name: "Finish setting up your goal", href: goalHref(unplanned) };
+}
+
+export type Start = "goal" | "habit" | "card" | "place";
+/** As many as fit over the fold of a phone beside the day's quote: a habit alone is four rows. */
+export const STARTS_SHOWN = 3;
+/**
+ * The start of an account: what was never begun, in the order it is offered. Each leaves for good once it has been begun,
+ * and nothing is offered on a day with something done in it, nor on one that was put away ("Tomorrow", a habit skipped).
+ * What could not be read is left out, never said to be missing.
+ */
+export function startsOf(h: {
+  /** The list ended with nothing over: no more cards, no must still open, no failed read, and no goal to finish setting up. */
+  clear: boolean;
+  /** Something was done today. A check-in and a weigh-in don't count. */
+  did: boolean;
+  putAway: boolean;
+  goals: Pick<MainGoalView, "any"> | null;
+  /** A task of the user's own that repeats. */
+  repeats: boolean;
+  cards: number;
+  /** Null when it could not be read. */
+  visited: boolean | null;
+}): Start[] {
+  if (!h.clear || h.did || h.putAway) return [];
+  const never: Record<Start, boolean> = { goal: h.goals?.any === false, habit: !h.repeats, card: h.cards === 0, place: h.visited === false };
+  return (Object.keys(never) as Start[]).filter((k) => never[k]).slice(0, STARTS_SHOWN);
 }
 
 /** `asks`: it is a question, not a few words that only name something. */
@@ -279,6 +331,10 @@ export const currentOf = (queue: readonly NowItem[], id: string | null): NowItem
 export function leftOf(items: readonly NowItem[], cards: number): { n: number; minutes: number } {
   return { n: items.reduce((n, i) => n + (i.kind === "cards" ? cards : 1), 0), minutes: items.reduce((m, i) => m + i.minutes, 0) };
 }
+
+/** Past an hour the time left is a wall, not a finish line: then only how many. Each thing still says its own. */
+const TIME_SAID_MAX = 60;
+export const leftLine = (left: { n: number; minutes: number }): string => `${left.n} left${left.minutes <= TIME_SAID_MAX ? `, about ${spanOf(left.minutes)}` : ""}`;
 
 export interface ProgressInput {
   /** Work jobs finished today: the board doesn't hold them. */
@@ -337,8 +393,8 @@ export interface Undoable {
   until: number;
   /** The thing it puts back on the list: it comes up again, so what was undone is in front of you. */
   brings?: string;
-  /** Said instead of "Undone: …", when a part of it stays. */
-  undone?: string;
+  /** Said instead of "Undone: …", when a part of it stays. A function is asked after `run`. */
+  undone?: string | (() => string);
   /** Null when it is taken back; else why not. */
   run: () => Promise<string | null>;
 }

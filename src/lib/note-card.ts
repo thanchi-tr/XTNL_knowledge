@@ -1,4 +1,5 @@
 import { normTitleOf } from "./life-lexicon";
+import { feelingIn, needsPeople } from "./mind-support";
 
 /**
  * A note (an open IDEA_DRAFT row) and what becomes of it.
@@ -11,7 +12,8 @@ import { normTitleOf } from "./life-lexicon";
  * from its first words, with everything they wrote on the back.
  *
  * A bare question, a bare link and a single word wait: they stay searchable
- * and are never answered for the user or drilled. A few words ('words') are a
+ * and are never answered for the user or drilled. So does a note about a
+ * feeling, or one that asks for people to talk to (mind-support.ts). A few words ('words') are a
  * card when they say something ("rates up, bonds down"), and wait for the
  * user's answer when they only name it ("compound interest").
  *
@@ -219,6 +221,8 @@ export function marked(text: string): string {
 /** What a note becomes: a card (front, and the user's words as its back), a few words to be read first, or a note that waits, and why. */
 export function planNote(text: string): NotePlan {
   const whole = marked((typeof text === "string" ? text : "").trim());
+  // How someone felt is nothing to be asked again, and leaves the app for no embedding.
+  if (feelingIn(whole) || needsPeople(whole)) return { kind: "wait", why: "short" };
   const split = splitNote(whole);
   if (split) return ownCard(split.left, split.right, whole);
   const tokens = whole.split(/\s+/).filter(Boolean);

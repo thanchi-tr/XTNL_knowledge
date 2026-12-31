@@ -264,9 +264,9 @@ export interface QuotaLine {
   met: boolean;
 }
 
-/** "2 of 3 new ideas" · "3 of 3 new ideas · met" · "No quota in maintenance". */
+/** "2 of 3 new ideas" · "3 of 3 new ideas · met" · "No quota in maintenance" · "None owed". */
 export function quotaText(q: QuotaLine | null, maintained: boolean): string {
-  if (!q) return maintained ? "No quota in maintenance" : "No quota";
+  if (!q) return maintained ? "No quota in maintenance" : "None owed";
   return `${q.added.toLocaleString("en-GB")} of ${q.quota.toLocaleString("en-GB")} new ideas${q.met ? " · met" : ""}`;
 }
 
@@ -309,7 +309,7 @@ export interface FieldExtras {
   composition: Partial<Record<Attribute, number>> | null;
   boss: BossStateLike | null;
   streak: { currentDays: number; bestDays: number; lastActiveKey: DayKey } | null;
-  /** This week's ask (field-quota.ts); null in maintenance. */
+  /** This week's ask (field-quota.ts); null in maintenance, and for a Field that owes none (a small one, a goal's). */
   quota: { added: number; quota: number } | null;
   maintained: boolean;
 }

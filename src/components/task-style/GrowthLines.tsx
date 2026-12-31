@@ -1,10 +1,10 @@
-import { NOTHING_YET, type GrowthView } from "@/lib/growth";
+import { GROWTH_TITLE, NOTHING_YET, type GrowthView } from "@/lib/growth";
 
-/** "This month" on You: what was really done, one line a count (growth.ts), under the level and the main goal. */
+/** "Last 30 days" on You: what was really done, one line a count (growth.ts), under the level and the main goal. */
 export function GrowthLines({ view }: { view: GrowthView }) {
   return (
     <div className="tsk-grow">
-      <h2 className="t-eyebrow">This month</h2>
+      <h2 className="t-eyebrow">{GROWTH_TITLE}</h2>
       {view.lines.length === 0 ? (
         <p className="t-meta">{NOTHING_YET}</p>
       ) : (

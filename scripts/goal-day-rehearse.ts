@@ -1,5 +1,6 @@
 /**
- * The main goal in the day, end to end on a real Postgres. LOCAL ONLY: it refuses any database but the throwaway copy
+ * The main goal in the day, end to end on a real Postgres: a planned goal, then one in the user's own steps from the form
+ * to the day it is finished, and which goal is made the main one by itself. LOCAL ONLY: it refuses any database but the throwaway copy
  * "brain" in the rehearsal container, makes its own goal, and takes away what it made. No model.
  *
  *   npx tsx scripts/goal-day-rehearse.ts
@@ -27,6 +28,8 @@ async function main() {
   const X = await import("../src/lib/task-decisions-server");
   const { addDays, todayKey, keyOfDateColumn } = await import("../src/lib/life-day");
   const { parseCapture } = await import("../src/lib/capture-parse");
+  const W = await import("../src/lib/goal-words");
+  const { MIN_PRACTICE } = await import("../src/lib/goal-day");
   const U = getCurrentUserId();
   const today = todayKey(new Date());
   const milestone = (n: string) => ({ name: n, topics: [], buildsOn: [], hours: 2, cards: 0, practice: { hours: 0.5, task: `Do ${n}.`, check: "It is clean." }, test: { task: `Show ${n}.`, pass: "Once" } });
@@ -38,7 +41,6 @@ async function main() {
   const other = await prisma.goalPlan.create({ data: { userId: U, goal: "Rehearsal other", hoursPerWeek: 7, phase: "READY", plan } });
   const ids = [goal.id, other.id];
   const notes: string[] = [];
-  const mine = { userId: U, OR: ids.map((id) => ({ captureKey: { startsWith: `gl:${id}:` } })) };
   const live = async (id = goal.id) =>
     (await prisma.taskTemplate.findMany({ where: { userId: U, captureKey: { startsWith: `gl:${id}:` }, archivedAt: null, completedAt: null }, orderBy: { captureKey: "asc" } })).map((t) => `${t.captureKey!.split(":").slice(2).join(":")} ${t.recurrence ? keyOfDateColumn(t.startDay) : keyOfDateColumn(t.dueDay!)}`);
   const idOf = async (tail: string) => (await prisma.taskTemplate.findFirstOrThrow({ where: { userId: U, captureKey: `gl:${goal.id}:${tail}` } })).id;
@@ -180,12 +182,94 @@ async function main() {
     const free = await prisma.taskTemplate.findFirst({ where: { userId: U, captureKey: null, archivedAt: null } });
     if (free) await S.afterGoalTick(U, free.id);
     eq("any other task's tick touches nothing", (await live()).length, 0);
+
+    // A goal in the user's own steps, from the form to the day it is finished.
+    await prisma.goalPlan.updateMany({ where: { userId: U, mainAt: { not: null } }, data: { mainAt: null } });
+    const form = { goal: `Rehearsal own ${Date.now()}`, steps: "Rehearse the start", practice: "Slowly", minutes: "10", often: "DAILY" };
+    const own = await S.startOwnGoal(U, form);
+    if (!own.ok) throw new Error(own.error);
+    const oid = own.value.id;
+    ids.push(oid);
+    const taskOf = (tail: string) => prisma.taskTemplate.findFirstOrThrow({ where: { userId: U, captureKey: `gl:${oid}:${tail}` } });
+    const mainNow = async () => (await S.loadMainGoal(U))?.main ?? null;
+    eq("own steps: started, it is the main goal and its practice is on Today", [own.value.main, await live(oid)], [true, [`0-0:p ${today}`]]);
+    const again = await S.startOwnGoal(U, form);
+    eq("…sent twice, it is one goal with one practice", [again.ok && again.value.id, (await live(oid)).length], [oid, 1]);
+    const op = await taskOf("0-0:p");
+    eq("…practised as it was written, with a small version", [op.title, op.note, op.estMinutes, op.recurrence, op.mvv], ["Practise: Rehearse the start", "Slowly", 10, "DAILY", `${MIN_PRACTICE} minutes of it`]);
+    const first = await mainNow();
+    eq("…where it stands, on every page", [first?.standing, first?.own, first?.needed, first?.practised, first && W.placeWords(first), first && W.comesNext(first, 10)?.text], ["Step 1 of 2: Rehearse the start", { minutes: 10, recurrence: "DAILY" }, 100, 0, "Step 1 of 2", "10 min of practice is on your list today."]);
+    // "Change the steps", from the form the goal's page fills in.
+    const O = await import("../src/lib/goal-own");
+    const ownForm = async () => {
+      const r = await P.loadGoal(U, oid);
+      const f = r.state === "ready" ? O.ownFormOf(r.goal) : null;
+      if (!f) throw new Error("no form");
+      return f;
+    };
+    const began = await ownForm();
+    const says = async () => { const x = await taskOf("0-0:p"); return [x.id === op.id, x.title, x.note, x.estMinutes, x.recurrence]; };
+    eq("change: the form says what the goal says", began, { ...form, steps: "Rehearse the start" });
+    const tab = await Promise.all([S.changeOwnStepsCore(U, oid, { ...began, steps: "Rehearse a bit\nRehearse more", practice: "Loudly", minutes: "20", often: "EVERY:2" }, began), S.changeOwnStepsCore(U, oid, { ...began, minutes: "60" }, began)]);
+    const afterTabs = await ownForm();
+    eq("change: two tabs at once: one is saved, the other is told, and the task says what the goal says", [tab.filter((r) => r.ok).length, tab.flatMap((r) => (r.ok ? [] : [r.error])), (await says())[3], (await live(oid)).length], [1, [S.CHANGED_ELSEWHERE], Number(afterTabs.minutes), 1]);
+    const renamed = { ...afterTabs, goal: `${form.goal} again`, steps: "Rehearse a bit\nRehearse more", practice: "Loudly", minutes: "20", often: "EVERY:2" };
+    eq("change: renamed, with other steps: the same practice on Today, in the new words", [(await S.changeOwnStepsCore(U, oid, renamed, afterTabs)).ok, await says(), await live(oid), (await mainNow())?.goal, (await mainNow())?.standing], [true, [true, "Practise: Rehearse a bit", "Loudly", 20, "EVERY:2"], [`0-0:p ${today}`], renamed.goal, "Step 1 of 3: Rehearse a bit"]);
+    await P.markMilestoneCore(U, oid, "0.0", "passed");
+    await S.syncGoalDay(U, { restore: true });
+    const later = await ownForm();
+    eq("change: a done step keeps its name and mark", [(await S.changeOwnStepsCore(U, oid, { ...later, steps: "Rehearse something else" }, later)).ok, (await S.changeOwnStepsCore(U, oid, { ...later, steps: "Rehearse a bit\nRehearse slowly" }, later)).ok, (await live(oid)).map((x) => x.split(" ")[0]), (await taskOf("0-1:p")).title, (await taskOf("0-0:p")).title, (await mainNow())?.standing], [false, true, ["0-1:p"], "Practise: Rehearse slowly", "Practise: Rehearse a bit", "Step 2 of 3: Rehearse slowly"]);
+    const spelled = async (last: string) => [(await S.changeOwnStepsCore(U, oid, { ...later, steps: `Rehearse a bit\n${last}` }, await ownForm())).ok, (await mainNow())?.standing];
+    eq("change: a last step one word short of the goal has the goal after it; in the goal's own words it is the goal", [await spelled(form.goal), await spelled(later.goal.toUpperCase())], [[true, `Step 2 of 3: ${form.goal}`], [true, `Step 2 of 2: ${later.goal.toUpperCase()}`]]);
+    // Back to how it began, for what follows.
+    await P.markMilestoneCore(U, oid, "0.0", "undo");
+    eq("change: … and back again", [(await S.changeOwnStepsCore(U, oid, began, await ownForm())).ok, await ownForm(), await says()], [true, began, [true, "Practise: Rehearse the start", "Slowly", 10, "DAILY"]]);
+    // The second step's practice has not begun in what follows.
+    await prisma.taskTemplate.deleteMany({ where: { userId: U, captureKey: `gl:${oid}:0-1:p` } });
+    await S.syncGoalDay(U, { restore: true });
+    eq("change: … with its one practice on Today", await live(oid), [`0-0:p ${today}`]);
+    const small = await T.completeInstanceCore(U, op.id, { mvv: true });
+    if (!small.ok) throw new Error(small.error);
+    eq("…the small version counts five minutes, whatever it recorded", [small.value.status, (await S.afterGoalTick(U, op.id))?.goal?.practised], ["DONE_MVV", MIN_PRACTICE]);
+    const unsmall = await T.undoCompletionCore(U, small.value.instanceId);
+    if (!unsmall.ok) throw new Error(unsmall.error);
+    await prisma.taskInstance.createMany({ data: Array.from({ length: 9 }, (_, i) => ({ userId: U, templateId: op.id, day: new Date(`${addDays(today, -i - 1)}T00:00:00Z`), status: "DONE", minutes: 10 })) });
+    const tenth = await T.completeInstanceCore(U, op.id, {});
+    if (!tenth.ok) throw new Error(tenth.error);
+    const told = (await S.afterGoalTick(U, op.id))?.goal ?? null;
+    eq("…after ten practices the test comes tomorrow", [told?.own, told?.practised, told?.testReady, told?.testDay, await live(oid)], [true, 100, true, addDays(today, 1), [`0-0:p ${today}`, `0-0:t ${addDays(today, 1)}`]]);
+    const ot = await taskOf("0-0:t");
+    const did = await T.completeInstanceCore(U, ot.id, {});
+    if (!did.ok) throw new Error(did.error);
+    const step = await S.afterGoalTick(U, ot.id);
+    eq("…ticked, the step is done and the next one's practice starts tomorrow", [step?.goal && W.passedWords(step.goal)?.title, step?.celebrations.map((c) => c.facts.title), await live(oid)], ["Step 1 of 2 done", ["Rehearse the start"], [`0-1:p ${addDays(today, 1)}`]]);
+    // "I can do this now", before its hours are in: no test stands, so it is only marked (actions/goals.ts markMilestone).
+    eq("…the last step done early, on the goal's page", [await S.passMilestone(U, oid, "0.1"), (await P.markMilestoneCore(U, oid, "0.1", "passed")).ok], [null, true]);
+    await S.syncGoalDay(U, { restore: true });
+    const end = await mainNow();
+    eq("…the goal is reached, and nothing of it is on Today", [end?.finished, end?.standing, end && W.passedCountWords(end), await live(oid)], [true, "Done", "2 of 2 steps done.", []]);
+
+    // Which goal is the main one, by itself.
+    const typed = await P.createGoalCore(U, { goal: "Rehearsal typed", level: "", hoursPerWeek: "5", weeks: "" });
+    if (!typed.ok) throw new Error(typed.error);
+    ids.push(typed.value.id);
+    const planned = await prisma.goalPlan.create({ data: { userId: U, goal: "Rehearsal planned", hoursPerWeek: 7, phase: "CONFIRM", plan: { size: { ...size, sizeHours: 4 } } } });
+    ids.push(planned.id);
+    const mains = async () => (await prisma.goalPlan.findMany({ where: { userId: U, mainAt: { not: null } } })).map((r) => r.id);
+    eq("a finished main goal gives its place to the next one confirmed", [(await P.confirmGoalCore(U, planned.id, "Rehearsal")).ok, await S.claimMainGoal(U, planned.id), await mains(), await live(planned.id)], [true, true, [planned.id], []]);
+    await prisma.goalPlan.update({ where: { id: planned.id }, data: { phase: "READY", plan: { size, stages: [stage("One")], ladders: [{ milestones: [milestone("A")] }] } } });
+    await S.syncGoalDay(U, { restore: false });
+    eq("…and once its plan is made its practice is on Today", await live(planned.id), [`0-0:p ${today}`]);
+    const beside = await S.startOwnGoal(U, { ...form, goal: "Rehearsal typed", steps: "", minutes: "20" }, typed.value.id);
+    eq("a goal typed and never planned gets its own steps, and leaves the main goal where it is", [beside, await mains(), (await live(typed.value.id)).length, (await P.loadGoal(U, typed.value.id).then((r) => (r.state === "ready" ? [r.goal.phase, r.goal.hoursPerWeek] : r.state)))], [{ ok: true, value: { id: typed.value.id, main: false } }, [planned.id], 0, ["READY", null]]);
   } finally {
+    const mine = { userId: U, OR: ids.map((id) => ({ captureKey: { startsWith: `gl:${id}:` } })) };
     const made = (await prisma.taskTemplate.findMany({ where: mine, select: { id: true } })).map((x) => x.id);
     await prisma.activityEvent.deleteMany({ where: { userId: U, templateId: { in: made } } });
     await prisma.taskDecision.deleteMany({ where: { userId: U, templateId: { in: made } } });
     await prisma.taskInstance.deleteMany({ where: { templateId: { in: made } } });
     await prisma.taskTemplate.deleteMany({ where: { id: { in: [...made, ...notes] } } });
+    await prisma.celebrationEvent.deleteMany({ where: { userId: U, OR: ids.map((id) => ({ dedupeKey: { startsWith: `goal-step:${id}:` } })) } });
     await prisma.goalPlan.deleteMany({ where: { id: { in: ids } } });
     if (was) await S.setMainGoalCore(U, was.id, true);
     await prisma.$disconnect();

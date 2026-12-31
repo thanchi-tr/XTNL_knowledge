@@ -4,6 +4,7 @@ import { TodayFooter } from "./TodayFooter";
 import "./today.css";
 import "./momentum.css";
 import "./decisions.css";
+import "./first-habit.css";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -113,8 +114,11 @@ import {
   RECORD_YESTERDAY_EVENT,
   REMOVE_UNDO_MS,
   SHEET_PARAM,
+  TICK_MOTION,
   YESTERDAY_SHEET,
   askHostOf,
+  boardBareOf,
+  plannedTemplatesOf,
   boardClearKey,
   boardClearOf,
   boardClearViewOf,
@@ -201,10 +205,11 @@ import {
 import { saveReflection } from "@/app/actions/rituals";
 import { openChest, setFlameSkin, swapQuest } from "@/app/actions/momentum";
 import { MomentumCard, momentumMarkOf, paidDiffersFromShown, type MomentumCardActions } from "./MomentumCard";
-import { MakeUpCard, OwedRow, OwedSummary, type MakeUpReport } from "./m2/MakeUpCard";
+import { MakeUpCard, OwedSummary, type MakeUpReport } from "./m2/MakeUpCard";
 import { RestBannerCard, YesterdaySettled, type SettledChip as NoticeChip } from "./m2/Notices";
 import { CancelList, FreezeOption, RestControls, SettleFooter, VacationForm } from "./m2/Sheets";
 import { MissPrompt } from "./MissPrompt";
+import { FIRST_HABIT_QUESTION, FirstHabit } from "./FirstHabit";
 import { namedOfTitle, type TodayNamedTitles } from "./NamedTitle";
 import { Chip } from "@/components/ui/Chip";
 import { HeldGlyph } from "@/components/ui/Icon";
@@ -275,9 +280,9 @@ interface Props {
    */
   work?: WorkBoardView | null;
   /**
-   * Momentum (momentum.md §E.1; the page's loadMomentum after settleMomentum): the Momentum card at the top of the
-   * side column. `{live: false}` (before MOMENTUM_LAUNCH_DAY), absent or null: no card, and the board is exactly as
-   * before. A work tab never shows it.
+   * Momentum (momentum.md §E.1; the page's loadMomentum after settleMomentum): the Momentum card, after the lanes on a
+   * phone and at the top of the side column beside them. `{live: false}` (before MOMENTUM_LAUNCH_DAY), absent or
+   * null: no card, and the board is exactly as before. A work tab never shows it.
    */
   momentum?: MomentumView | null;
   /** The render's settleMomentum wrote rows: the card asks the celebration host to pull their moments now. */
@@ -593,15 +598,20 @@ function declaredOf(duty: DutyBoard | null, today: DayKey): DeclaredDay[] {
  * toast with its ring). Every number is the real one.
  *
  * M2 (Duty, from BoardData.duty): open debts render only inside the Must
- * lane (one MakeUpCard, or one collapsed OwedSummary) and in the Owed row
- * (.o8); .o1 holds one Duty card at most (YesterdaySettled, else the rest
- * banner); Record yesterday gains its honesty line, the freeze switch and
+ * lane (one MakeUpCard, or one collapsed OwedSummary), once and nowhere
+ * else; one Duty card at most is drawn (YesterdaySettled, one line under
+ * the tasks, else the rest banner above them); Record yesterday gains its honesty line, the freeze switch and
  * the Settle footer; the drawer gains a must's rule pills; Close the day
  * gains the note, the mood and 'Rest <weekday>'. A make-up is Tier 0
  * (makeup-paid), the last debt Tier 1 (nothing-owed); a settled notice
  * plays its Tier 1 in place the first time a device sees it. Before Duty's
  * launch the board is the pre-M2 board (debts, which only settlement
  * writes, render whenever they exist).
+ *
+ * With nothing begun at all (board-ui boardBareOf) the board asks one
+ * question in place of its lanes (FirstHabit: a first habit in a tap) and
+ * draws no scoreboard: no Momentum, no plan card, no Inbox, no Close the
+ * day. What is due elsewhere, Check in and a goal still show.
  */
 /**
  * One chip under the Daily quests header (board-ui LaneChip). Blueprint P29: the streak multiplier's chip is a 44 px link
@@ -674,7 +684,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   const [decideBusy, setDecideBusy] = useState(false);
   const [decideError, setDecideError] = useState<string | null>(null);
   // ── M2 (Duty) ──
-  /** The collapsed OwedSummary is open (the Owed row opens it). */
+  /** The collapsed OwedSummary is open. */
   const [owedOpen, setOwedOpen] = useState(false);
   /** Make-ups resolved in place, by instance id. */
   const [madeUp, setMadeUp] = useState<Record<string, MadeUpEntry>>({});
@@ -743,6 +753,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   const tickedAt = useRef(0);
   /** The timers of rows on their way (TICK_MOTION); none outlives the board. */
   const motionTimers = useRef(new Set<number>());
+  /** Each leaving row's own timers, by key: an Undo while it still shows its result stops them, so a second tick gets its full moment. */
+  const exitTimers = useRef(new Map<string, number[]>());
   useEffect(() => {
     const timers = motionTimers.current;
     return () => {
@@ -756,6 +768,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       fn();
     }, ms);
     motionTimers.current.add(t);
+    return t;
   };
 
   // The element a Tier 1 moment lights on the board (the streak and the Full day live on Character now).
@@ -1298,8 +1311,9 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
 
   /**
    * A ticked row's way into Done today (board-ui TICK_MOTION, ui-motion D10 as revised): it holds in its lane while
-   * its ring fills, the check draws, one ripple rings and the strike sweeps; then it folds out and lands in Done today.
-   * Still: there at once. Focus, if it was on the row, moves to the next row's tick, else the lane's heading.
+   * its ring fills, the check draws, one ripple rings and the strike sweeps, long enough to read what it now says
+   * ("Done 18:32 · 4 days kept", "+9.2"); then it folds out and lands in Done today. Still: there at once. Focus,
+   * if it was on the row and has not moved on by then, goes to the next row's tick, else the lane's heading.
    */
   function leaveLane(row: BoardRow) {
     const key = row.key;
@@ -1310,13 +1324,28 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       return;
     }
     setExits((e) => ({ ...e, [key]: "hold" }));
-    later(() => setExits((e) => (e[key] === "hold" ? { ...e, [key]: "out" } : e)), m.hold);
-    later(() => {
+    const folding = later(() => setExits((e) => (e[key] === "hold" ? { ...e, [key]: "out" } : e)), m.hold);
+    const landing = later(() => {
+      exitTimers.current.delete(key);
       setExits((e) => (key in e ? without(e, key) : e));
       setArrivals((a) => ({ ...a, [key]: "arrive" }));
       later(() => setArrivals((a) => (a[key] === "arrive" ? without(a, key) : a)), ARRIVAL_MS);
-      if (focus) setRefocus(focus);
+      // The row stayed a moment: focus that has moved on by itself since the tick stays where it went.
+      const at = document.activeElement;
+      const waiting = !at || at === document.body || !!rowElOf(key)?.contains(at);
+      if (focus && waiting) setRefocus(focus);
     }, m.hold + m.out);
+    exitTimers.current.set(key, [folding, landing]);
+  }
+
+  /** A row whose tick was taken back while it was leaving: it stays, and its way out is called off. */
+  function stayInLane(key: string) {
+    for (const t of exitTimers.current.get(key) ?? []) {
+      window.clearTimeout(t);
+      motionTimers.current.delete(t);
+    }
+    exitTimers.current.delete(key);
+    setExits((e) => (key in e ? without(e, key) : e));
   }
 
   // A tick that opened its drawer at the chips (a proof or reading row): focus lands on the first chip, once painted.
@@ -1640,7 +1669,9 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     if (row.lane !== "yesterday") {
       const key = row.key;
       const focused = rowElOf(key, true)?.contains(document.activeElement) ?? false;
-      if (tickMotionOf(motionLevel(), reducedMotion()).out > 0) {
+      const leaving = exitTimers.current.has(key);
+      stayInLane(key);
+      if (!leaving && tickMotionOf(motionLevel(), reducedMotion()).out > 0) {
         setArrivals((a) => ({ ...a, [key]: "enter" }));
         later(() => setArrivals((a) => (a[key] === "enter" ? without(a, key) : a)), ARRIVAL_MS);
       }
@@ -2092,7 +2123,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       writeFlag(key, "shown");
       setFlags((f) => ({ ...(f ?? {}), [key]: "shown" }));
       setClearFresh(true);
-      window.setTimeout(() => setClearFresh(false), 1000);
+      // The row that cleared it still shows its result: the card comes in once it has gone (clearView), so both fit in this.
+      window.setTimeout(() => setClearFresh(false), TICK_MOTION.full.hold + 1000);
     }
 
     const say = moments
@@ -2276,7 +2308,13 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     [current, board.must, board.todayRows, board.deferred]
   );
   const chosenCapacity = capacityChosen(current);
-  const laneNote = todayLaneNote({ templates: current.templates.length, clear: board.clear, todayRows: board.todayRows.length });
+  const laneNote = todayLaneNote({ templates: plannedTemplatesOf(current.templates), clear: board.clear, todayRows: board.todayRows.length });
+  /** No task at all: the personal Board asks for a first habit in place of its lane. */
+  const starting = !isWork && laneNote === "first-run";
+  /** And nothing else has begun: no scoreboard is drawn, and no goal strip unless there is a goal. */
+  const begun = streak.endedOn !== null || (!!momentum?.live && momentum.run.longest > 0);
+  const bare = boardBareOf({ work: isWork, note: laneNote, goals: goalsForInbox.length, inbox: board.inbox.length, done: doneToday.count, streak: streakNow, points: board.lifeXpToday + board.reviewXpToday, begun });
+  const hasGoal = !!mainGoal?.any;
   // Done rows rest in Done today: each lane draws what is still open (and a row still on its way out), or "All kept".
   const leaving = (key: string) => key in exits;
   const mustRows = laneRowsOf(board.must, leaving);
@@ -2408,8 +2446,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   // ── M2: Duty on the board (F3, F8, F10, F12, F13) ───────────────────────
   //
   // Debt shows only inside the Must lane (one card, or one collapsed
-  // summary) and in the Owed row at the foot of the lanes; the board never
-  // opens on red. Before launch every piece below answers with the pre-M2
+  // summary), after today's own musts; the board never opens on red. Before launch every piece below answers with the pre-M2
   // board (duty absent or not live), except open debts, which render
   // whenever they exist (decision 2).
 
@@ -2439,7 +2476,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   // Board clear: once the tap that cleared the board has played it, the card holds the life day while the board stays
   // clear, until OK (this device). Its figures are the board's own; a work tab says only the tasks done.
   const clearView =
-    !isWork && shown.snapshot.clear && flags?.[clearKey] === "shown"
+    !isWork && shown.snapshot.clear && flags?.[clearKey] === "shown" && !(clearFresh && Object.keys(exits).length > 0)
       ? boardClearViewOf({
           done: doneToday.count,
           work: isWork,
@@ -2488,10 +2525,11 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   // Daily quests (D14, D15): the personal Board's Must lane is the Daily Quests, with its 1/0 strip; a work tab's stays "Must".
   const daily = isWork ? null : dailyQuestsOf(board);
   // Blueprint P21 (D19): the one Rest Token bank, the Momentum card's own number, as the Daily quests' 'Rest tokens 2' chip.
+  // An empty bank covers nothing, so it gets no chip here; the Momentum card shows it.
   const restTokens = !isWork && momentum?.live ? momentum.run.bank : null;
   // Blueprint P29 (D25): the streak multiplier's chip, 'Streak ×1.16 · day 3', only while the server sends it.
   const streakChip = !isWork && board.streak ? board.streak : null;
-  const mustView = mustLaneOf({ must: board.must, owed: laneCards, restToday: board.restToday, live, launchDay, today: current.today, deferred: board.deferred, ...(daily ? { daily } : {}), restTokens, ...(streakChip ? { streak: streakChip } : {}) });
+  const mustView = mustLaneOf({ must: board.must, owed: laneCards, restToday: board.restToday, live, launchDay, today: current.today, deferred: board.deferred, ...(daily ? { daily } : {}), restTokens: restTokens || null, ...(streakChip ? { streak: streakChip } : {}) });
   const hiddenMusts = board.deferred.filter((i) => i.must);
   const hiddenOther = board.deferred.filter((i) => !i.must);
   const owedTotal = owedTotalOf(openOwed);
@@ -2613,13 +2651,6 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         announce(`${card.title} is written off. ${line}`);
       }
     );
-  }
-
-  /** The Owed row at the foot of the lanes: to the Must lane, with its summary open. */
-  function openOwedRow() {
-    setOwedOpen(true);
-    const el = boardRef.current?.querySelector<HTMLElement>(`[data-lane="must"]`);
-    el?.scrollIntoView({ block: "start", behavior: motionLevel() === "full" ? "smooth" : "instant" });
   }
 
   const unflagLine = (title: string, v: { effect: "immediate" | "deferred"; effectiveDay: DayKey | null }) =>
@@ -2770,10 +2801,10 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       }
     : undefined;
 
-  // The Asks: the Tasks section's only (record yesterday, the weekly review, the week audit), a badge on the plan card, never a card
-  // of their own; every one is a tap away. Ideas' Asks (cards past grace, the quota, a penalty) stay in the bell.
-  const taskAsks = asks.filter((a) => askHostOf(a) === "tasks");
-  const askAction = (a: (typeof asks)[number]) => (a.id === "yesterday" ? () => openFresh(setYesterdayOpen) : undefined);
+  // The Asks: the Tasks section's only (the weekly review, the week audit), a badge on the plan card, never a card of
+  // their own; every one is a tap away. Record yesterday is not one of them: its own row is in that card, with its count.
+  // Ideas' Asks (cards past grace, the quota, a penalty) stay in the bell.
+  const taskAsks = asks.filter((a) => askHostOf(a) === "tasks" && a.id !== "yesterday");
 
   // The 'y' shortcut on this page opens Record yesterday.
   useEffect(() => {
@@ -2898,6 +2929,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   const capacitySay = sayIn(capacityOpen);
   const yesterdaySay = sayIn(yesterdayOpen);
 
+  /** A work tab's empty lane (the personal Board asks FirstHabit's question instead). */
   const firstRunHint = (
     <p className="lane-note">
       Nothing planned yet. <span className="hint-compact">Tap + in the tab bar</span>
@@ -2950,18 +2982,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               <BoardClearCard view={clearView} fresh={clearFresh} onDismiss={dismissClear} />
             </div>
           )}
-          {/* Momentum (momentum.md §E.1): above the Duty card and the strip, only once it is live; never on a work tab. */}
-          {!isWork && momentum?.live && (
-            <div className="o1">
-              <MomentumCard view={momentum} nowIso={nowIso} actions={MOMENTUM_ACTIONS} prices={questPrices} settled={momentumSettled} credits={credits} />
-            </div>
-          )}
-          {/* M2: one Duty card at most in .o1 (board-ui.ts o1CardOf); never owed-toned, never hiding the Record-yesterday Ask. */}
-          {o1 === "settled" && settled && (
-            <div className="o1">
-              <YesterdaySettled sectionRef={settledRef} title={settledTitle} chips={settledChips} note={settled.note ?? ""} onOk={dismissSettled} />
-            </div>
-          )}
+          {/* M2: a rest day says so above the tasks it holds (one Duty card at most, board-ui.ts o1CardOf: else the settled day, below them). */}
           {o1 === "rest" && banner && (
             <div className="o1">
               <RestBannerCard
@@ -2978,7 +2999,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               workspace, 2026-10-20). Nothing of the game: no capacity, no life XP, no Asks. */}
         </div>
 
-        {/* The day's tasks come straight after the streak on a phone; what is not one of them (.c1b) follows. */}
+        {/* The day's tasks come first; what is not one of them (.c1b) follows. */}
         <div className="c2" data-tour="today-lanes">
           {/* P29: no musts and no debts hide the lane, but the streak multiplier still prices every full tick: its chip alone. */}
           {!mustView.show && mustView.solo && (
@@ -3018,7 +3039,12 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               )}
             </Lane>
           )}
-          {(planned.length > 0 || habits.length === 0) && (
+          {starting && (
+            <Lane id="planned" title={FIRST_HABIT_QUESTION} className="o6">
+              <FirstHabit goal={bare && !hasGoal} />
+            </Lane>
+          )}
+          {!starting && (planned.length > 0 || habits.length === 0) && (
             <Lane
               id="planned"
               title="Planned"
@@ -3055,20 +3081,30 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               {habitRows.rows.map(renderRow)}
             </Lane>
           )}
-          {/* M2: 'Owed: 2 · −12.5' at the foot of the lanes; nothing at 0. A tap goes to the Must lane, summary open. */}
-          {openOwed.length > 0 && (
-            <div className="o8">
-              <OwedRow count={openOwed.length} total={owedTotal} onOpen={openOwedRow} />
-            </div>
-          )}
+          {/* Done today: where a ticked row rests (latest first; folded to three), right under the lanes it left. */}
+          <DonePile pile={pile} open={doneOpen} hidden={pileShown.hidden} onToggle={() => setDoneOpen((o) => !o)} className="o8">
+            {pileShown.shown.map(renderPileRow)}
+          </DonePile>
         </div>
 
         {/* After the lanes in the page as well as on a phone, so the keyboard and a screen reader go the way the eye does;
             from 640 px it sits under .c1, beside the lanes (today.css). */}
         <div className="c1b">
-          {/* The day's plan (capacity, the life XP the ticks paid, Record yesterday); what waits on the Tasks section
-              (record yesterday, the weekly review) is a badge in its corner. */}
-          {!isWork && (
+          {/* Momentum (momentum.md §E.1): the first thing after the day's tasks, only once it is live; never on a work tab. */}
+          {!isWork && !bare && momentum?.live && (
+            <div className="o2">
+              <MomentumCard view={momentum} nowIso={nowIso} actions={MOMENTUM_ACTIONS} prices={questPrices} settled={momentumSettled} credits={credits} />
+            </div>
+          )}
+          {/* M2: how yesterday was judged, one line until Got it (board-ui.ts o1CardOf); never owed-toned. */}
+          {o1 === "settled" && settled && (
+            <div className="o2">
+              <YesterdaySettled sectionRef={settledRef} title={settledTitle} chips={settledChips} note={settled.note ?? ""} onOk={dismissSettled} />
+            </div>
+          )}
+          {/* The day's plan (capacity, the life XP the ticks paid, Record yesterday), one quiet group with the links
+              under it; what waits on the Tasks section (the weekly review) is a badge in its corner. */}
+          {!isWork && !bare && (
             <div className="o2 ask-host">
               <PlanCard
                 planned={{ minutes: board.planned, capacity: board.capacity, chosen: chosenCapacity, over: board.over }}
@@ -3078,7 +3114,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
                 yesterdayOpen={yesterdayOpenCount}
                 onYesterday={() => openFresh(setYesterdayOpen)}
               >
-                <AskBadge asks={taskAsks} label="today's tasks" onAction={askAction} />
+                <AskBadge asks={taskAsks} label="today's tasks" onAction={() => undefined} />
               </PlanCard>
             </div>
           )}
@@ -3098,7 +3134,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               customer tasks' one list, 2026-10-20) are the work frame's Agenda, never on this board. */}
           <div className="o9">
             <GoalsStrip
-              off={isWork}
+              off={isWork || (bare && !hasGoal)}
               mainGoal={mainGoal}
               goals={board.goals}
               busy={busyGoals || goalClosing || reschedBusy}
@@ -3113,95 +3149,92 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
             />
           </div>
 
-          {/* Done today: where a ticked row rests (latest first; folded to three), above Inbox and Anytime. */}
-          <DonePile pile={pile} open={doneOpen} hidden={pileShown.hidden} onToggle={() => setDoneOpen((o) => !o)} className="o13">
-            {pileShown.shown.map(renderPileRow)}
-          </DonePile>
+          {!bare && (
+            <section className="card today-side-rows o10" aria-label="Inbox and Anytime">
+              <button
+                type="button"
+                className="collapsed"
+                onClick={() => openFresh(setInboxOpen)}
+                aria-haspopup="dialog"
+                data-just-added={inboxFlash ? "1" : undefined}
+              >
+                <Icon name="inbox" className="ink-1" />
+                <b>
+                  Inbox
+                  {inboxFlash && <span className="sr-only">, a capture just landed here</span>}
+                </b>
+                <span>{board.inbox.length > 0 ? `${board.inbox.length} to sort` : "empty"}</span>
+                <Icon name="chev" size={16} className="ink-2" />
+              </button>
+              {(board.anytime.length > 0 || board.later > 0 || upcoming.length > 0 || hiddenOther.length > 0) && (
+                <>
+                  <button type="button" className="collapsed" aria-expanded={anytimeOpen} aria-controls="anytime-rows" onClick={() => setAnytimeOpen((o) => !o)}>
+                    <Sigil track="craft" className="ink-1" />
+                    <b>Anytime</b>
+                    <span>
+                      {openCount(board.anytime)}
+                      {board.later > 0 ? ` · ${board.later} planned later` : ""}
+                      {hiddenOther.length > 0 ? ` · ${hiddenOther.length} deferred` : ""}
+                      {upcoming.length > 0 ? ` · ${upcoming.length} repeating later` : ""}
+                    </span>
+                    <Icon name="chev" size={16} className={cx("ink-2 chev", anytimeOpen && "open")} />
+                  </button>
+                  {anytimeOpen && (
+                    <div id="anytime-rows" className="anytime-rows">
+                      {anytimeRows.rows.map(renderRow)}
+                      {/* Defer and abort (task-decisions.ts): what is off the board for now, when it comes back and why. */}
+                      {hiddenOther.length > 0 && (
+                        <div className="today-upcoming dec-deferred">
+                          <p className="t-eyebrow">Deferred</p>
+                          <ul>
+                            {hiddenOther.map((i) => {
+                              const undoIt = decisionUndoOf(i);
+                              return (
+                                <OffBoardLine
+                                  key={i.templateId}
+                                  {...offBoardOf(i.templateId, i.title)}
+                                  when={`${deferredLineOf(i, clock)}${i.defers >= 2 ? ` · ${i.defers}×` : ""}`}
+                                  aside={
+                                    undoIt && (
+                                      <button type="button" className="dec-undo" onClick={undoIt} disabled={busyTemplates.has(i.templateId)} aria-label={`Undo: defer ${i.title}`}>
+                                        Undo
+                                      </button>
+                                    )
+                                  }
+                                />
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      )}
+                      {board.laterRows.length > 0 && (
+                        <div className="today-upcoming">
+                          <p className="t-eyebrow">Planned later</p>
+                          <ul>
+                            {board.laterRows.map((l) => (
+                              <OffBoardLine key={l.templateId} {...offBoardOf(l.templateId, l.title)} when={l.label} />
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {upcoming.length > 0 && (
+                        <div className="today-upcoming">
+                          <p className="t-eyebrow">Coming up</p>
+                          <ul>
+                            {upcoming.map((u) => (
+                              <OffBoardLine key={u.templateId} {...offBoardOf(u.templateId, u.title)} when={u.label} />
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          )}
 
-          <section className="card today-side-rows o10" aria-label="Inbox and Anytime">
-            <button
-              type="button"
-              className="collapsed"
-              onClick={() => openFresh(setInboxOpen)}
-              aria-haspopup="dialog"
-              data-just-added={inboxFlash ? "1" : undefined}
-            >
-              <Icon name="inbox" className="ink-1" />
-              <b>
-                Inbox
-                {inboxFlash && <span className="sr-only">, a capture just landed here</span>}
-              </b>
-              <span>{board.inbox.length > 0 ? `${board.inbox.length} to sort` : "empty"}</span>
-              <Icon name="chev" size={16} className="ink-2" />
-            </button>
-            {(board.anytime.length > 0 || board.later > 0 || upcoming.length > 0 || hiddenOther.length > 0) && (
-              <>
-                <button type="button" className="collapsed" aria-expanded={anytimeOpen} aria-controls="anytime-rows" onClick={() => setAnytimeOpen((o) => !o)}>
-                  <Sigil track="craft" className="ink-1" />
-                  <b>Anytime</b>
-                  <span>
-                    {openCount(board.anytime)}
-                    {board.later > 0 ? ` · ${board.later} planned later` : ""}
-                    {hiddenOther.length > 0 ? ` · ${hiddenOther.length} deferred` : ""}
-                    {upcoming.length > 0 ? ` · ${upcoming.length} repeating later` : ""}
-                  </span>
-                  <Icon name="chev" size={16} className={cx("ink-2 chev", anytimeOpen && "open")} />
-                </button>
-                {anytimeOpen && (
-                  <div id="anytime-rows" className="anytime-rows">
-                    {anytimeRows.rows.map(renderRow)}
-                    {/* Defer and abort (task-decisions.ts): what is off the board for now, when it comes back and why. */}
-                    {hiddenOther.length > 0 && (
-                      <div className="today-upcoming dec-deferred">
-                        <p className="t-eyebrow">Deferred</p>
-                        <ul>
-                          {hiddenOther.map((i) => {
-                            const undoIt = decisionUndoOf(i);
-                            return (
-                              <OffBoardLine
-                                key={i.templateId}
-                                {...offBoardOf(i.templateId, i.title)}
-                                when={`${deferredLineOf(i, clock)}${i.defers >= 2 ? ` · ${i.defers}×` : ""}`}
-                                aside={
-                                  undoIt && (
-                                    <button type="button" className="dec-undo" onClick={undoIt} disabled={busyTemplates.has(i.templateId)} aria-label={`Undo: defer ${i.title}`}>
-                                      Undo
-                                    </button>
-                                  )
-                                }
-                              />
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    )}
-                    {board.laterRows.length > 0 && (
-                      <div className="today-upcoming">
-                        <p className="t-eyebrow">Planned later</p>
-                        <ul>
-                          {board.laterRows.map((l) => (
-                            <OffBoardLine key={l.templateId} {...offBoardOf(l.templateId, l.title)} when={l.label} />
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {upcoming.length > 0 && (
-                      <div className="today-upcoming">
-                        <p className="t-eyebrow">Coming up</p>
-                        <ul>
-                          {upcoming.map((u) => (
-                            <OffBoardLine key={u.templateId} {...offBoardOf(u.templateId, u.title)} when={u.label} />
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </section>
-
-          {!isWork && (
+          {!isWork && !bare && (
             <section className="card today-close o11" data-prominent={prominent ? "1" : undefined}>
               <button type="button" className="close-day" onClick={openClose} aria-haspopup="dialog">
                 <span className="ic">

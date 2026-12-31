@@ -150,7 +150,7 @@ import {
   weeksOf,
   type MoodCheckView,
 } from "../src/lib/mind";
-import { GOAL_LEVELS, GOAL_QUESTION, LIFE_LEVELS, LIFE_QUESTION } from "../src/lib/quotes";
+import { GOAL_LEVELS, GOAL_QUESTION, HEADING_QUESTION, LIFE_LEVELS, LIFE_QUESTION } from "../src/lib/quotes";
 import {
   MIND_NOT_READY,
   deleteAllChecksCore,
@@ -172,7 +172,7 @@ import { CheckInForm, CheckInReceipt, newClientId, ownTagOf, tagsToSend, type Ch
 import { CheckInStrip } from "../src/components/mind/CheckInStrip";
 import { CheckReply } from "../src/components/mind/CheckReply";
 import { MIND_EMPTY_COPY, MIND_LOAD_FAILED_LINE, MIND_NOT_READY_LINE, MIND_OFF_LINE, MIND_OLD_ONLY_COPY, MindCard, MindOff, olderLineOf } from "../src/components/mind/MindCard";
-import { MindStrip, MindWeeks, WEEKS_SHOWN, axisFigure, calibratingLine } from "../src/components/mind/MindTrend";
+import { MindStrip, MindWeeks, WEEKS_SHOWN, axisFigure } from "../src/components/mind/MindTrend";
 import type { MindActions } from "../src/components/mind/types";
 import { elementOf, elementWhere, mountHooks } from "./_hooks";
 
@@ -642,7 +642,6 @@ eq("the changed rule's thresholds (a derived rule, about one step of error each 
   eq("…older than the 8 shown weeks, ahead of today, or off the grid: not counted", trendOf([...five.slice(0, 4), ...outside], T), { kind: "calibrating", checks: 4, need: 5 });
   const t = trendOf(five, T);
   check("trendOf: 5 check-ins open the weekly medians (8 weeks)", t.kind === "weeks" && t.weeks.length === MIND_WEEKS);
-  eq("calibratingLine (the card's words)", [calibratingLine(trendOf(five.slice(0, 3), T)), calibratingLine(t)], ["Calibrating — 3 of 5 check-ins in the last 8 weeks", null]);
 }
 {
   const late = mk(T, 1, 1, null, { hour: 18 });
@@ -852,11 +851,11 @@ function closureOf(starts: string[], types: boolean): { files: Set<string>; pkgs
   }
   return { files, pkgs };
 }
-const MIND_MODULES = ["src/lib/mind.ts", "src/lib/mind-server.ts", "src/app/actions/mind.ts", ...MIND_COMPONENTS.map((f) => `src/components/mind/${f}`)];
+const MIND_MODULES = ["src/lib/mind.ts", "src/lib/mind-server.ts", "src/lib/mind-goal.ts", "src/app/actions/mind.ts", ...MIND_COMPONENTS.map((f) => `src/components/mind/${f}`)];
 const MIND_SET = new Set(MIND_MODULES.map((p) => resolve(ROOT, p)));
 // Phase 2: the phone's check-in shape (mind-mobile.ts, pure) is held to Mind's code rules too (no economy reached, no
 // Gemini, no pay words); its binding (mind-mobile-cores.ts) names the mobile token and is pinned on its own below.
-const MIND_CODE = ["src/lib/mind.ts", "src/lib/mind-server.ts", "src/app/actions/mind.ts", "src/app/train/mind/page.tsx", "src/lib/mind-mobile.ts", ...MIND_COMPONENTS.filter((f) => /\.tsx?$/.test(f)).map((f) => `src/components/mind/${f}`)];
+const MIND_CODE = ["src/lib/mind.ts", "src/lib/mind-server.ts", "src/lib/mind-goal.ts", "src/app/actions/mind.ts", "src/app/train/mind/page.tsx", "src/lib/mind-mobile.ts", ...MIND_COMPONENTS.filter((f) => /\.tsx?$/.test(f)).map((f) => `src/components/mind/${f}`)];
 const SRC_FILES = filesUnder(join(ROOT, "src"));
 const ECONOMY = [
   "life-economy", "life-tracks", "life-tracks-server", "activity", "mastery", "celebrations", "celebration-detect", "celebration-types", "celebrate", "xp", "streak", "streak-curve",
@@ -892,14 +891,24 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     "src/components/train/fixtures.ts",
     "src/lib/mind-mobile.ts",
     "src/lib/mind-mobile-cores.ts",
+    // People to talk to (People.tsx, and the phone's log answer): every place that takes free text shows the same ones.
+    "src/components/capture/QuickCapture.tsx",
+    "src/components/SplitIdea.tsx",
+    "src/components/AddIdeaForm.tsx",
+    "src/components/goals/GoalForm.tsx",
+    "src/components/goals/OwnGoalForm.tsx",
+    "src/components/goals/GoalPage.tsx",
+    "src/lib/mobile-api-server.ts",
   ];
   const importers = SRC_FILES.filter((f) => specsOf(readFileSync(f, "utf8")).some((s) => {
     const r = resolveSpec(f, s.spec);
     return r !== null && MIND_SET.has(r);
   })).map(rel);
   const stray = importers.filter((f) => !ALLOWED.includes(f));
+  const taken = (f: string) => specsOf(read(f)).map((s) => s.spec).filter((x) => /\/mind(?:\/|$)/.test(x) && !/\/People$|people\.css$/.test(x));
+  eq("the places that take free text take only the people to talk to from Mind; the phone's log only the numbers", [ALLOWED.slice(-7, -1).flatMap(taken), /import \{ ([^}]+) \} from "\.\/mind";/.exec(read("src/lib/mobile-api-server.ts"))?.[1]], [[], "LOW_CARD_CONTACTS, LOW_CARD_GP, SAFETY"]);
   check(
-    "only Mind's own files, its page, Today's slot, the opening screen, the fixtures and, on the phone, the check-in's shape and binding import a Mind module (no economy, push or Gemini file, no other mobile file)",
+    "only Mind's own files, its page, Today's slot, the opening screen, the fixtures, the places that show people to talk to and, on the phone, the check-in's shape and binding import a Mind module (no economy, push or Gemini file, no other mobile file)",
     stray.length === 0 && importers.includes("src/app/today/page.tsx") && importers.includes("src/lib/mind-mobile.ts") && importers.includes("src/lib/mind-mobile-cores.ts"),
     stray.join(", ")
   );
@@ -926,7 +935,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   eq("mind.ts imports only ./life-day (pure, client-safe)", specsOf(mindSrc).map((s) => s.spec), ["./life-day"]);
   eq("mind-server.ts imports Prisma, the client, the cache, life-day and mind only", specsOf(serverSrc).map((s) => s.spec), ["@prisma/client", "./prisma", "./cache", "./life-day", "./mind"]);
   eq("the actions import refresh, the user, life-day, mind and mind-server only", specsOf(actionsSrc).map((s) => s.spec), ["next/cache", "@/lib/user", "@/lib/life-day", "@/lib/mind", "@/lib/mind-server"]);
-  const ALLOWED_SPECS = /^(react|next\/link|@\/lib\/mind|@\/lib\/quotes|@\/lib\/life-day|@\/lib\/reach|@\/components\/ui\/[\w-]+|\.\/[\w.-]+|@\/app\/actions\/(?:mind|quotes))$/;
+  const ALLOWED_SPECS = /^(react|next\/link|@\/lib\/mind(?:-support)?|@\/lib\/quotes|@\/lib\/life-day|@\/lib\/reach|@\/components\/ui\/[\w-]+|\.\/[\w.-]+|@\/app\/actions\/(?:mind|quotes))$/;
   const stray: string[] = [];
   for (const f of MIND_COMPONENTS.filter((n) => /\.tsx?$/.test(n))) {
     for (const s of specsOf(componentSrc(f))) {
@@ -1210,8 +1219,8 @@ const decode = (s: string) => s.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').
 const textOf = (html: string) => decode(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 /** The words a screen reader or a tooltip says: aria-label, aria-valuetext, placeholder, title. */
 const spokenOf = (html: string) => [...html.matchAll(/ (?:aria-label|aria-valuetext|aria-roledescription|placeholder|title)="([^"]*)"/g)].map((m) => decode(m[1]));
-const sheetOf = (draft?: CheckInDraft, via: "web" | "today" = "web") =>
-  renderToStaticMarkup(createElement(CheckInForm, { onLogged: () => {}, onDone: () => {}, onUndo: () => {}, logCheck: FAKE.logCheck, markQuote: FAKE.markQuote, hideLow: FAKE.dismissLowPattern, via, draft }));
+const sheetOf = (draft?: CheckInDraft, via: "web" | "today" = "web", hasGoal?: boolean) =>
+  renderToStaticMarkup(createElement(CheckInForm, { onLogged: () => {}, onDone: () => {}, onUndo: () => {}, logCheck: FAKE.logCheck, markQuote: FAKE.markQuote, hideLow: FAKE.dismissLowPattern, via, hasGoal, draft }));
 /** What takes the form's place once saved: a plain line stands in for the quote, so the copy sweep reads Mind's own words. */
 const replyOf = (reply: Parameters<typeof CheckReply>[0]["reply"]) =>
   renderToStaticMarkup(
@@ -1394,6 +1403,10 @@ function walk(html: string, visit: (stack: El[]) => void) {
   const more = /<details class="mind-more">([\s\S]*?)<\/details>/.exec(SHEET.blank)?.[1] ?? "";
   const rows = [...more.matchAll(/<div class="mind-stress-row">([\s\S]*?)<\/div>/g)].map((m) => [...m[1].matchAll(/aria-pressed="false">([^<]+)</g)].map((x) => x[1]));
   eq("life and the goal: two optional rows folded under Add context, none picked, sent with the save", [rows, textOf(more).includes(LIFE_QUESTION) && textOf(more).includes(GOAL_QUESTION), /stress: stressNow, life, goal, word: sentWord/.test(form)], [[[...LIFE_LEVELS], [...GOAL_LEVELS]], true, true]);
+  {
+    const none = sheetOf(undefined, "web", false);
+    check("with no main goal the same row asks where they're heading, and nothing else changes; the page reads that by a count that fails to the usual question", textOf(none).includes(HEADING_QUESTION) && !textOf(none).includes(GOAL_QUESTION) && !textOf(SHEET.blank).includes(HEADING_QUESTION) && [...none.matchAll(/aria-pressed=/g)].length === [...SHEET.blank.matchAll(/aria-pressed=/g)].length && /goalPlan\.count\(\{ where: \{ userId, mainAt: \{ not: null \}, archivedAt: null \} \}\)/.test(read("src/lib/mind-goal.ts")) && /catch \{\s*return true;/.test(read("src/lib/mind-goal.ts")));
+  }
   const label = (h: string) => /A tap on a level saves the check-in/.test(h);
   const cell = { valence: 1, energy: 1 };
   eq("…picking one is an extra, as a tag is: the stress tap then only picks, and the fold counts it", [label(sheetOf({ cell })), label(sheetOf({ cell, life: 0 })), label(sheetOf({ cell, goal: 4 })), textOf(sheetOf({ cell, life: 0, goal: 4, tags: ["Work"] })).includes("Optional · 3 picked")], [true, false, false, true]);
@@ -1410,8 +1423,10 @@ function walk(html: string, visit: (stack: El[]) => void) {
   const html = renderToStaticMarkup(createElement(MindCard, { view: mindViewOf([low, high], EMPTY_PREFS, T, { live: true, ready: true }), actions: FAKE }));
   const rows = [...html.matchAll(/<li class="mind-item">[\s\S]*?<\/li>/g)].map((m) => m[0].replace(/>[^<]*</g, "><").replace(/ aria-label="[^"]*"/g, ""));
   check("the list's row for the lowest and the highest check-in has one shape", rows.length === 2 && rows[0] === rows[1], rows.join("\n"));
-  const dots = [...html.matchAll(/<circle [^>]*>/g)].map((m) => m[0]);
-  check("the strip draws every dot in the same ink and size (no value coloured as better)", dots.length === 6 && dots.every((d) => /fill="var\(--ink-1\)"/.test(d) && /r="3\.2"/.test(d)), dots.join(" "));
+  // The strip waits for a trend (five check-ins), so the dots are read with three more beside the lowest and the highest.
+  const five = mindViewOf([low, high, mk(T, 0, 1, 2, { hour: 11 }), mk(T, 1, -2, 1, { hour: 12 }), mk(T, -1, 2, 3, { hour: 13 })], EMPTY_PREFS, T, { live: true, ready: true });
+  const dots = [...renderToStaticMarkup(createElement(MindCard, { view: five, actions: FAKE })).matchAll(/<circle [^>]*>/g)].map((m) => m[0]);
+  check("the strip draws every dot in the same ink and size (no value coloured as better)", dots.length === 15 && dots.every((d) => /fill="var\(--ink-1\)"/.test(d) && /r="3\.2"/.test(d)), dots.join(" "));
   const css = read("src/components/mind/mind.css");
   const bg = (q: string) => new RegExp(`\\.mind-q\\[data-q="${q}"\\] \\{[^}]*background: ([^;]+);`).exec(css)?.[1] ?? "";
   check("the quadrants' shades pair diagonally (tense with calm, excited with low), so neither side reads as the better one", bg("tense") !== "" && bg("tense") === bg("calm") && bg("excited") === bg("low") && bg("tense") !== bg("excited"));
@@ -1463,7 +1478,28 @@ function walk(html: string, visit: (stack: El[]) => void) {
       older.join(", ")
     );
   }
-  check("calibrating: 3 of 5, each check-in listed with its own Delete", t("calibrating").includes("Calibrating — 3 of 5 check-ins in the last 8 weeks") && (CARDS.calibrating.match(/class="mind-del"/g) ?? []).length === 3);
+  check("too few for a trend: no strip, no weeks and nothing counted down; each check-in is listed with its own Delete", !/Calibrating|Week by week|mind-strip-fig|mind-weeks|\d of \d/.test(CARDS.calibrating) && (CARDS.calibrating.match(/class="mind-del"/g) ?? []).length === 3);
+  {
+    // Words first: what was answered is said back before any figure, and the controls that take things away are folded.
+    const at = (k: MindFixtureName, w: string) => CARDS[k].indexOf(w);
+    check("words first: 'Your check-ins' stands above the strip and the weeks ('Week by week', never 'Weekly medians')", at("changed", ">Your check-ins</h2>") > 0 && at("changed", ">Your check-ins</h2>") < at("changed", 'class="mind-strip-fig"') && at("changed", 'class="mind-strip-fig"') < at("changed", ">Week by week</h3>") && !Object.values(CARDS).some((h) => /Weekly medians|Calibrating/.test(h)));
+    const said = (over: Record<string, unknown>) => {
+      const html = renderToStaticMarkup(createElement(MindCard, { view: mindViewOf([{ ...mk(T, 2, -1, null, { hour: 9 }), ...over }], EMPTY_PREFS, T, { live: true, ready: true }), actions: FAKE }));
+      return /<span class="mind-item-sub t-num">([^<]*)<\/span>/.exec(html)?.[1] ?? null;
+    };
+    eq("a check-in is said back in words: only what was answered, in the order it is asked, then the tags; a mood alone has no second line", [said({ life: 3, goal: 0, stress: 1, tags: ["Work", "Home"] }), said({ goal: 0 }), said({ tags: ["Work"] }), said({})], ["Life: Good. Goal: Stuck. Stress: A little. Work, Home", "Goal: Stuck.", "Work", null]);
+    check("no row says a pleasantness or an energy figure", !Object.values(CARDS).some((h) => /<span class="mind-item-sub[^>]*>[^<]*(?:Pleasantness|energy)/.test(h)));
+    const fold = /<details class="mind-more"><summary>(Pause or delete|Delete check-ins)<\/summary>([\s\S]*?)<\/details>/;
+    check(
+      "Pause and Delete all are in one closed fold, named for what it holds; Resume, the Lifeline line and the low card are never in it",
+      (["empty", "oldOnly", "calibrating", "logged", "changed", "low", "paused"] as MindFixtureName[]).every((k) => {
+        const [, name, inside] = fold.exec(CARDS[k]) ?? [];
+        return inside !== undefined && inside.includes(DELETE_ALL_LABEL) && name === (k === "paused" ? "Delete check-ins" : "Pause or delete") && inside.includes(PAUSE_LENGTHS.week.label) === (k !== "paused") && !/mind-tel|mind-low/.test(inside) && !inside.includes(RESUME_LABEL);
+      })
+    );
+    check("…and a pause tapped in the fold moves the focus to the entry block, which is outside it", /setPause\(\{ until: v\.pausedUntil \}\);[\s\S]*?focusFirst\(entryRef\);/.test(code(read("src/components/mind/MindCard.tsx"))) && CARDS.paused.indexOf(RESUME_LABEL) < CARDS.paused.indexOf('class="mind-more"'));
+    check("empty: one line, no empty list under it", !CARDS.empty.includes(">Your check-ins</h2>") && !/None in the last/.test(t("empty")));
+  }
   check("logged: the server's receipt line with Undo", t("logged").includes(`${loggedReceipt.line} Undo`) && /^Logged \d\d:\d\d · Calm, content$/.test(loggedReceipt.line));
   {
     const weeks = MIND_FIXTURES.changed.view.trend.kind === "weeks" ? MIND_FIXTURES.changed.view.trend.weeks : [];
@@ -1519,8 +1555,7 @@ function walk(html: string, visit: (stack: El[]) => void) {
     );
   }
   eq("axisFigure: signed steps on the grid's axes, a plain figure for stress", [axisFigure("valence", 1.5), axisFigure("energy", -2), axisFigure("stress", 2.5), axisFigure("stress", 0)], ["+1.5", "−2", "2.5", "0"]);
-  const weeksHtml = renderToStaticMarkup(createElement(MindWeeks, { trend: trendOf([], T), today: T, promptedLine: null }));
-  check("MindWeeks while calibrating says so and draws no week", textOf(weeksHtml).includes("Calibrating — 0 of 5 check-ins in the last 8 weeks") && !/mind-week"/.test(weeksHtml));
+  check("MindWeeks draws nothing until there are enough check-ins for a trend", renderToStaticMarkup(createElement(MindWeeks, { trend: trendOf([], T), today: T, promptedLine: null })) === "");
   check("MindStrip draws nothing for no days", renderToStaticMarkup(createElement(MindStrip, { strip: [] })) === "");
 }
 {
@@ -1546,15 +1581,15 @@ function walk(html: string, visit: (stack: El[]) => void) {
   check("buildBoard and todayCountsOf never see it (today-board.ts knows nothing of Mind)", !/checkIn\b|\bmind\b|MoodCheck/i.test(code(read("src/lib/today-board.ts"))));
   const today = read("src/app/today/page.tsx");
   check(
-    "Today: the view starts with the wave and fails soft; only 'open, ready and not paused' reaches the board, as <CheckInSlot /> with no props",
-    /const mindLoad = loadMindView\(userId, now\)\.catch\(\(\) => null\);/.test(today) && /const checkInOpen = mind != null && mind\.live && mind\.ready && !mind\.paused;/.test(today) && /checkIn=\{checkInOpen \? <CheckInSlot \/> : null\}/.test(today) &&
+    "Today: the view starts with the wave and fails soft; only 'open, ready and not paused' reaches the board, as <CheckInSlot />, told at most whether a main goal is set",
+    /const mindLoad = loadMindView\(userId, now\)\.catch\(\(\) => null\);/.test(today) && /const checkInOpen = mind != null && mind\.live && mind\.ready && !mind\.paused;/.test(today) && /checkIn=\{checkInOpen \? <CheckInSlot(?: hasGoal=\{[^{}]*\})? \/> : null\}/.test(today) &&
       (code(today).match(/\bmind\.(?!css\b)/g) ?? []).length === 3 && /import "@\/components\/mind\/mind\.css";/.test(today)
   );
   check(
     "the strip keeps what comes back to the open sheet: no quote, line or contact of its own, and its receipt waits for the sheet to close (Undo never runs out behind it)",
     !/\bquote\b|\.answer\.|\bwhen\b|Contacts|CheckReply/.test(strip) && /\{logged && !open && \(\s*<CheckInReceipt/.test(strip) && /if \(!v\.answer\) setOpen\(false\);/.test(strip)
   );
-  check("CheckInSlot wires the strip to the answered save (checkUp), Undo, the quote's taps and Hide for a week, nothing else", /<CheckInStrip actions=\{\{ logCheck: checkUp, deleteCheck, markQuote, dismissLowPattern \}\} \/>/.test(read("src/components/mind/CheckInSlot.tsx")));
+  check("CheckInSlot wires the strip to the answered save (checkUp), Undo, the quote's taps and Hide for a week, nothing else", /<CheckInStrip hasGoal=\{hasGoal\} actions=\{\{ logCheck: checkUp, deleteCheck, markQuote, dismissLowPattern \}\} \/>/.test(read("src/components/mind/CheckInSlot.tsx")));
 }
 {
   const page = read("src/app/train/mind/page.tsx");
@@ -1564,7 +1599,7 @@ function walk(html: string, visit: (stack: El[]) => void) {
   );
   check(
     "…MindCard with the seven server actions while live (the save is checkUp, so it is answered), else MindOff with the stored count and Delete all (both carry the Lifeline line)",
-    /\{view\.live \? \(\s*<MindCard view=\{view\} actions=\{\{ logCheck: checkUp, markQuote, deleteCheck, deleteAllChecks, pauseChecks, dismissLowPattern, loadOlderChecks \}\} retry=\{<LoadAgain \/>\} \/>\s*\) : \(\s*<MindOff stored=\{stored\} deleteAllChecks=\{deleteAllChecks\} \/>\s*\)\}/.test(page)
+    /\{view\.live \? \(\s*<MindCard view=\{view\} hasGoal=\{hasGoal\} actions=\{\{ logCheck: checkUp, markQuote, deleteCheck, deleteAllChecks, pauseChecks, dismissLowPattern, loadOlderChecks \}\} retry=\{<LoadAgain \/>\} \/>\s*\) : \(\s*<MindOff stored=\{stored\} deleteAllChecks=\{deleteAllChecks\} \/>\s*\)\}/.test(page)
   );
   check(
     "…while off, the page reads only how many are stored (countChecks: no value), and only then",

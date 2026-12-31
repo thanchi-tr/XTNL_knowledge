@@ -163,7 +163,8 @@ class HttpApi(
                 // A missing or wrong token: say where to fix it, whatever the server's words.
                 if (code == "auth") return Outcome.Err(AUTH_LINE, code = "auth", status = status)
                 val line = (obj["error"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() } ?: "The server said no ($status)."
-                return Outcome.Err(line, code = code, status = status)
+                val support = (obj["support"] as? JsonObject)?.let { runCatching { Net.json.decodeFromJsonElement(CheckSupport.serializer(), it) }.getOrNull() }
+                return Outcome.Err(line, code = code, status = status, support = support)
             }
             val data: JsonElement = obj["data"] ?: JsonObject(emptyMap())
             return try {
@@ -236,11 +237,17 @@ class HttpApi(
             put("clientId", clientId)
         }, AnswerResult.serializer())
 
-    override suspend fun log(text: String, section: String, clientId: String) =
+    override suspend fun log(text: String, section: String, clientId: String) = sendLog(text, section, clientId, anyway = false)
+
+    override suspend fun logAnyway(text: String, section: String, clientId: String) = sendLog(text, section, clientId, anyway = true)
+
+    private suspend fun sendLog(text: String, section: String, clientId: String, anyway: Boolean) =
         call("/log", buildJsonObject {
             put("text", text)
             put("section", section)
             put("clientId", clientId)
+            // Only when it is asked for: an older server refuses a field it doesn't know.
+            if (anyway) put("anyway", true)
         }, LogResult.serializer())
 
     override suspend fun logUndo(undo: JsonObject, clientId: String): Outcome<Unit> =

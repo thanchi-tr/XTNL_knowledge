@@ -128,10 +128,11 @@ export function knowledgeRow(now: readonly FieldLevelRow[], weekAgo: readonly Fi
 
 export function knowledgeLine(k: KnowledgeRow): string {
   if (k.fields === 0) return "No Fields yet. Add a card to start one.";
-  const fields = k.fields === 1 ? "1 Field" : `${k.fields} Fields, the best counts fully`;
-  if (k.gained === null) return `${fields} · this week's gain shows once a week of snapshots exists`;
-  if (k.gained <= 0.0005) return `${fields} · no Field moved this week`;
-  return `${fields} · ${k.grewMost ? `${k.grewMost} grew most this week` : "grew this week"}`;
+  const from = `From ${k.fields} ${k.fields === 1 ? "Field" : "Fields"}.`;
+  // With no week-old figure yet there is no gain to speak of.
+  if (k.gained === null) return from;
+  if (k.gained <= 0.0005) return `${from} No change this week.`;
+  return `${from} ${k.grewMost ? `${k.grewMost} grew most this week.` : "Up this week."}`;
 }
 
 // ─── Attributes: the 7-day ghost ────────────────────────────────────────────
@@ -312,7 +313,7 @@ export function radarLayout(axes: readonly RadarAxis[], ghost: AttributeScores |
 export interface TopAttribute {
   attribute: Attribute;
   value: number;
-  /** "leads · gives your epithet", "+14.2 this week", "from Statistics". */
+  /** "your strongest", "+14.2 this week", "from Statistics". */
   note: string;
 }
 
@@ -324,7 +325,7 @@ export function topAttributes(
 ): TopAttribute[] {
   const ranked = [...ATTRIBUTES].filter((a) => scores[a] > 0).sort((a, b) => scores[b] - scores[a]);
   return ranked.slice(0, count).map((a, i) => {
-    if (i === 0) return { attribute: a, value: scores[a], note: "leads · gives your epithet" };
+    if (i === 0) return { attribute: a, value: scores[a], note: "your strongest" };
     const gain = ghost ? scores[a] - ghost[a] : 0;
     if (gain >= 0.05) return { attribute: a, value: scores[a], note: `+${gain.toFixed(1)} this week` };
     const src = sourceOf(a);

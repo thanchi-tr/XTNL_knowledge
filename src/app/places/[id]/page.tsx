@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Visit" };
 
 /**
- * Places › a visit: its photos large, the four ratings and the overall, the summary, where, Edit, Delete behind a
+ * Places › a visit: its photos large and first, its stars, the comment, its tags, a map link, Edit, Delete behind a
  * confirm, and the other visits to the same place. loadVisitDetail is cached under 'places' and fails soft; a visit
  * that isn't there says so in one line (an id that can't be one is a 404).
  */

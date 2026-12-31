@@ -567,7 +567,12 @@ console.log("\n── (e) aria-keyshortcuts");
   check("CAPTURE_ARIA_KEYS is ariaKeysOf('capture') + ' ' + ariaKeysOf('capture-anywhere')", CAPTURE_ARIA_KEYS === want && want === "c Alt+N", CAPTURE_ARIA_KEYS);
   const chrome = code(read("src/components/shell/Chrome.tsx"));
   const values = [...chrome.matchAll(/aria-keyshortcuts=(\{[^}]*\}|"[^"]*")/g)].map((m) => m[1]);
-  check("Chrome.tsx: the three Capture buttons carry CAPTURE_ARIA_KEYS and nothing else", values.length === 3 && values.every((v) => v === "{CAPTURE_ARIA_KEYS}"), values.join(", "));
+  check(
+    "Chrome.tsx: the three Capture buttons carry CAPTURE_ARIA_KEYS and nothing else, and no key while they check in on Places (C still starts a task there)",
+    values.length === 3 && values.every((v) => v === "{capture.keys}") && [...chrome.matchAll(/\bkeys: ([\w]+)/g)].map((m) => m[1]).join() === "undefined,CAPTURE_ARIA_KEYS",
+    values.join(", ")
+  );
+  check("Chrome.tsx: …and the keycap goes with the key", /\{capture\.keys && \(\s*<span className="kbd" aria-hidden="true">/.test(chrome));
   check("Chrome.tsx: the sidebar Capture's keycap is C", /sb-capture[\s\S]*?<span className="kbd" aria-hidden="true">\s*C\s*<\/span>/.test(chrome));
   check("LibrarySearch: the search box announces '/'", /aria-keyshortcuts=\{ariaKeysOf\("search"\)\}/.test(read("src/components/library/LibrarySearch.tsx")) && ariaKeysOf("search") === "/");
 }

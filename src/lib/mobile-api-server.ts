@@ -198,6 +198,8 @@ import { TIMER_CLIENT_ID, type TickProofInput, type TimerView } from "./proof";
 import type { HcBatch, IngestSummary } from "./health-ingest";
 import type { IngestResult } from "./health-ingest-server";
 import { isDutyLaunched } from "./duty-economy";
+import { LOW_CARD_CONTACTS, LOW_CARD_GP, SAFETY } from "./mind";
+import { PEOPLE_TITLE, needsPeople } from "./mind-support";
 import type { DutyActionResult, MakeUpResult } from "../app/actions/duty";
 import { CHECKIN_KEYS, checkinBodyOf, checkinReplyOf, checkinUndoReplyOf, type CheckinBody, type LoggedCheckin } from "./mind-mobile";
 import type { LiftView, LoggedSet, RawLogSetInput, TrainingResult } from "./training-server";
@@ -1231,16 +1233,29 @@ export async function handleReviewAnswer(request: Request, deps: MobileDeps): Pr
 
 // ── POST /log, /log/undo ────────────────────────────────────────────────────
 
+/** The refusal's own line: an app from before `support` shows it, so it names two numbers itself. */
+export const LOG_NEEDS_PEOPLE = `${PEOPLE_TITLE} ${SAFETY.lifeline.name} ${SAFETY.lifeline.number}, or ${SAFETY.emergency.number} in an emergency. Nothing was saved.`;
+
+/** People to talk to in place of a save, shaped as a check-in's `support` is (mind-mobile.ts): the app keeps the words in its field. */
+function logPeopleReply(): Reply {
+  const refusal = failReply("conflict", LOG_NEEDS_PEOPLE);
+  const contacts = LOW_CARD_CONTACTS.map((c) => ({ label: c.label, uri: `${c.text ? "sms" : "tel"}:${c.contact.tel}` }));
+  return { ...refusal, body: { ...(refusal.body as object), support: { title: PEOPLE_TITLE, note: LOW_CARD_GP, contacts } } };
+}
+
 /**
  * One line through the capture sheet's save (createFromCapture: sanitizeCaptureInput, parseCapture, the weigh-in
  * route, createTemplateCore, sizing after the reply), started the way the sheet's section starts it. The clientId is
  * the line's captureKey, so a retry finds the row the first send wrote, on any instance. P16: the credits wallet, read
- * before the save and after it (`credits`; a done-now line that finishes a quest earns its 10; null while off).
+ * before the save and after it (`credits`; a done-now line that finishes a quest earns its 10; null while off). A line
+ * about wanting to die or self-harm is answered with people to talk to; `anyway` (a second tap) saves it as typed.
  */
 export async function handleLog(request: Request, deps: MobileDeps): Promise<Response> {
-  return write("log", request, deps, ["text", "section"], async (body) => {
+  return write("log", request, deps, ["text", "section", "anyway"], async (body) => {
     const text = textOf(body.text, "text", MAX_CAPTURE_CHARS);
+    const anyway = boolOf(body.anyway, "anyway") === true;
     const section = sectionOf(body.section);
+    if (!anyway && needsPeople(text)) return logPeopleReply();
     const today = todayKey(deps.now());
     const line = logLineOf(text, section, today);
     const before = await walletBefore(deps, "log");
@@ -1279,11 +1294,16 @@ const NO_FIELD = "Create a Field before adding ideas";
 /**
  * A full idea through submitIdea (the embedding, dedup, Field and Domain routing, the payout), from the fields the
  * add form would hold. A model hiccup comes back as submitIdea's own line (nothing written); `draftId` finishes a
- * logged idea draft (it leaves the Inbox, as the form's ?draft does).
+ * logged idea draft (it leaves the Inbox, as the form's ?draft does). Words about wanting to die or self-harm are
+ * answered with people to talk to, as /log's are: `anyway` (a second tap) files them.
  */
 export async function handleIdeaCreate(request: Request, deps: MobileDeps): Promise<Response> {
-  return write("ideas", request, deps, ["type", "question", "answer", "options", "listItems", "orderItems", "unit", "tolerance", "caseSensitive", "variants", "collection", "draftId"], async (body) => {
+  return write("ideas", request, deps, ["type", "question", "answer", "options", "listItems", "orderItems", "unit", "tolerance", "caseSensitive", "variants", "collection", "draftId", "anyway"], async (body) => {
     const req = ideaRequestOf(body);
+    const anyway = boolOf(body.anyway, "anyway") === true;
+    // What the card would hold: a field its format ignores is not part of it.
+    const words = [...Object.values(req.content), ...(req.variants ?? [])].flat().filter((x) => typeof x === "string");
+    if (!anyway && needsPeople(words.join("\n"))) return logPeopleReply();
     let res: SubmitIdeaResult;
     try {
       res = await deps.submitIdea({

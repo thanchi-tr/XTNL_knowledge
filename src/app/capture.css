@@ -416,9 +416,10 @@ button.chip.btn-chip.capture-chip.capture-grade:hover { color: var(--ink-0); }
 }
 
 /* ── The + button's dot: lines waiting to save (QuickCapture sets the
-   attribute; each capture button is described by #capture-unsent). Static. */
+   attribute; a button that opens the sheet is described by
+   #capture-unsent; the check-in on Places is not, and has no dot). Static. */
 html[data-capture-unsent] :is(.tab-plus, .r-plus, .sb-capture) { position: relative; }
-html[data-capture-unsent] :is(.tab-plus, .r-plus, .sb-capture)::after {
+html[data-capture-unsent] :is(.tab-plus, .r-plus, .sb-capture)[aria-describedby="capture-unsent"]::after {
   content: "";
   position: absolute;
   width: 8px;

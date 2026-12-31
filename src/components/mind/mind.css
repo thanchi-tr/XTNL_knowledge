@@ -100,6 +100,8 @@
   .mind-more > summary::-webkit-details-marker { display: none; }
   .mind-more > summary::before { content: "+"; width: 16px; text-align: center; color: var(--ink-2); }
   .mind-more[open] > summary::before { content: "−"; }
+  .mind-card > .mind-more { border-top: 0; padding-top: 0; }
+  .mind-card > .mind-more > .mind-ctl { margin: 4px 0 14px; }
   .mind-more > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: 8px; }
   .mind-tag-add { display: flex; gap: 8px; align-items: stretch; }
   .mind-tag-add .btn { min-height: 44px; flex: none; }

@@ -67,6 +67,8 @@ import { useOnline, useRefresh, useStaleRefresh } from "./use-refresh";
 import { ReviewRunner, type BossRun, type RunPhase } from "./ReviewRunner";
 import { SessionComplete } from "./SessionComplete";
 import { ALL_FIELDS, SessionSummary } from "./SessionSummary";
+import { FirstCard } from "@/components/library/FirstCard";
+import "./review-home.css";
 import {
   RETRY_GAP,
   SESSION_CARDS,
@@ -1061,6 +1063,10 @@ export function WorkspaceView(props: Props) {
   const hubDue = hubFields.reduce((n, f) => n + f.due, 0);
   const scopeDue = selected === ALL_FIELDS ? hubDue : (hubFields.find((f) => f.name === selected)?.due ?? 0);
   const scopeRetry = retriesOf(stock).filter((c) => selected === ALL_FIELDS || c.fieldName === selected).length;
+  /** No card at all, so there is nothing to review and nothing to say about it: only how to begin. */
+  const noCards = fields.length === 0 && retries.length === 0 && scheduledCount === 0;
+  // Encounters are named once one can be faced, or a boon waits; how far each is from ready is on its Field.
+  const calling = bosses.filter((b) => b.availability.status === "ready" || b.pendingBoon);
   const boonBoss = boonFor ? bosses.find((b) => b.fieldId === boonFor) : null;
   return (
     <div className="page cq-main rv-home">
@@ -1070,20 +1076,30 @@ export function WorkspaceView(props: Props) {
         </p>
       )}
       <div className="rv-start">
-        <SessionSummary
-          quest={stock.quest}
-          dueCount={scopeDue}
-          totalDue={hubDue}
-          retryCount={scopeRetry}
-          recall={stock.recall}
-          fields={hubFields}
-          selected={selected}
-          onSelect={setSelected}
-          onStart={start}
-          // Those just answered are scheduled now: "No ideas yet" is for an empty library.
-          scheduledCount={scheduledCount + cardsIn(fields, ALL_FIELDS).filter((c) => seenIds.has(c.id) && !toRetryIds.has(c.id)).length}
-          upcoming={nextDue}
-        />
+        {noCards ? (
+          <FirstCard />
+        ) : (
+          <SessionSummary
+            quest={stock.quest}
+            dueCount={scopeDue}
+            totalDue={hubDue}
+            retryCount={scopeRetry}
+            recall={stock.recall}
+            fields={hubFields}
+            selected={selected}
+            onSelect={setSelected}
+            onStart={start}
+            // Those just answered are scheduled now: they still count as cards you have.
+            scheduledCount={scheduledCount + cardsIn(fields, ALL_FIELDS).filter((c) => seenIds.has(c.id) && !toRetryIds.has(c.id)).length}
+            upcoming={nextDue}
+          />
+        )}
+        {hubDue > 0 && (
+          <p className="rv-pays">
+            Each right answer earns points, and that card waits longer before it comes back.
+            {!dayKept && stock.quest.done === 0 && (dayStreak > 0 ? ` One answer keeps your ${dayStreak} day streak.` : " One answer starts a day streak.")}
+          </p>
+        )}
       </div>
       <div className="rv-hub">
         <div className="rv-col">
@@ -1092,7 +1108,7 @@ export function WorkspaceView(props: Props) {
           <RecentIdeas ideas={recent} />
         </div>
         <div className="rv-col">
-          <BossPanel bosses={bosses} onChallenge={challenge} onChooseBoon={setBoonFor} pendingFieldId={pendingBoss} error={bossError} />
+          <BossPanel bosses={calling} onChallenge={challenge} onChooseBoon={setBoonFor} pendingFieldId={pendingBoss} error={bossError} />
           {(loadoutStrip || hasEffects(effects) || fatigue) && (
             <HubMore>
               {loadoutStrip}

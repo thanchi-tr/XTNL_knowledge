@@ -19,6 +19,7 @@ import {
 import { undoCapture, undoCompletion } from "@/app/actions/tasks";
 import { MAX_CAPTURE_CHARS, MAX_NOTE_LINE_CHARS, NOTE_PREFIX, isCaptureHotkey, isNoteLine, parseCapture, shiftReverted, splitIdeaLine, type CaptureSpan } from "@/lib/capture-parse";
 import { NOTE_MAX_CHARS } from "@/lib/note-card";
+import { PEOPLE_TITLE, needsPeople } from "@/lib/mind-support";
 import { todayKey, type DayKey } from "@/lib/life-day";
 import type { CaptureToken, ParsedCapture } from "@/lib/life-types";
 import { normTitleOf } from "@/lib/life-lexicon";
@@ -35,12 +36,14 @@ import { useAutocorrect } from "@/components/useAutocorrect";
 import { IconButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { dismissToast, getToasts, pushToast, subscribeToasts } from "@/components/ui/toast-store";
+import { People } from "@/components/mind/People";
+import "@/components/mind/people.css";
 import { CaptureChips } from "./CaptureChips";
 import { StatusLine, TOAST_MS, TOAST_SHORT_MS, dockToastOf, toastSentence, type Toast } from "./CaptureToast";
 import { captureModeOf, workSectionOf } from "@/components/shell/nav";
 import { workBoardIdOf } from "@/lib/work-boards";
 import { proofLaunchDay, proofOn } from "@/lib/proof";
-import { CAPTURE_EVENT, CAPTURED_EVENT, CAPTURE_MODE_START, isBareModeStart, type CaptureRequest } from "./events";
+import { CAPTURE_EVENT, CAPTURED_EVENT, type CaptureRequest } from "./events";
 import { InsertRow, SuggestRow, type Suggestion } from "./InsertRow";
 import { JustAdded } from "./JustAdded";
 import { PastePreview } from "./PastePreview";
@@ -49,11 +52,12 @@ import { PENDING_STALE_MS, mayRetryNow, queueDue, queueSettle, queueWake } from 
 import { addPending, dropPending, readDraft, readPending, readVocabCache, writeDraft, writeVocabCache } from "./capture-store";
 import {
   ADD_TASK_LABEL,
+  PEOPLE_NEXT,
+  asTyped,
   CAPTURE_OPEN_HASH,
   EDIT_BUSY_NOTE,
   EDIT_GONE,
   EDIT_TOO_LATE,
-  FRAGMENT_BUSY_NOTE,
   KEEP_NOTE_LABEL,
   KEY_HINT,
   LEGEND,
@@ -98,6 +102,7 @@ import {
   nextPruneAt,
   noteLineOf,
   noteViewOf,
+  openingLineOf,
   overCapNote,
   pendingDayNote,
   primaryAction,
@@ -248,6 +253,11 @@ import {
  * the line once a load has said no roadmap is open (a tool the user opens,
  * so it reads the open roadmap only, never the prompt; not during an edit).
  * No key is added for any of them.
+ *
+ * A line about wanting to die or self-harm (mind-support.ts) shows people to
+ * talk to in place of its chips, as Now's box does: Enter and the primary
+ * save nothing, the words stay in the draft, and a tap on 'Keep as note' or
+ * 'Add as task' saves them as they are typed (asTyped: no day, tick or goal).
  */
 
 /** The dock key every capture toast shares: a new one replaces the last. */
@@ -549,6 +559,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     return parseCapture(text, { today: day, reverted, work: onWork });
   }, [open, day, text, reverted, onWork, noteOn]);
   const ideaMode = parsed?.mode === "IDEA";
+  const heavy = useMemo(() => open && (paste ? paste.lines.some((l) => needsPeople(l)) : needsPeople(text)), [open, paste, text]);
   /**
    * An 'aim: …' line (aim-capture aimCaptureOf), read before the parse: it
    * opens the aim form instead of saving. Never while an edit of a saved line
@@ -655,7 +666,9 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     setLine(next, shiftReverted(prev.text, next, prev.reverted));
     setError(null);
     setNote(null);
-    if (auto && !wasNote && readsAsNote(next)) announce(READS_AS_NOTE_LINE);
+    if (needsPeople(next)) {
+      if (!needsPeople(prev.text)) announce(PEOPLE_TITLE);
+    } else if (auto && !wasNote && readsAsNote(next)) announce(READS_AS_NOTE_LINE);
   };
 
   const autocorrect = useAutocorrect(onLineChange, true, "task");
@@ -1179,12 +1192,9 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
           }
         }
       }
-      // A caller's text starts an empty line; it never replaces one in progress.
-      const start = request?.text ?? (request?.mode ? CAPTURE_MODE_START[request.mode] : null);
-      // A line that is only the last mode's start ('idea: ' left by the '+' on Ideas) is no draft: the mode asked for now replaces it.
-      if (request?.mode && request.text === undefined && isBareModeStart(next.text)) next = { text: start ?? "", reverted: [] };
-      else if (start && !next.text.trim()) next = { text: start.normalize("NFC").slice(0, MAX_NOTE_LINE_CHARS), reverted: [] };
-      else if (start && request?.source === "link") setNote(FRAGMENT_BUSY_NOTE);
+      const opening = openingLineOf(next, request, wasOpen);
+      next = opening.line;
+      if (opening.note) setNote(opening.note);
       // A note is shown without its prefix (never on a work tab, which holds none).
       const view = workBoardRef.current === null ? noteViewOf(next) : { ...next, note: false };
       const kept: Writing = writingRef.current === "task" ? "task" : "auto";
@@ -1528,12 +1538,29 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     const now = Date.now();
     if (!submitAllowed(lastSubmitAt.current, now)) return;
     if (paste) {
+      if (paste.lines.some((l) => needsPeople(l)) && !opts.task) return;
       lastSubmitAt.current = now;
       addPasted();
       return;
     }
     const line = lineRef.current;
     if (!line.text.trim() || !day) return;
+    if (needsPeople(line.text)) {
+      // Only a kind that was tapped saves it.
+      if (!opts.note && !opts.task) return;
+      lastSubmitAt.current = now;
+      if (opts.note) {
+        saveNote({ text: line.text, reverted: [] }, stay);
+        return;
+      }
+      const plain = line.text.replace(/\s*\n\s*/g, " ").trim();
+      if (plain.length > MAX_CAPTURE_CHARS) {
+        setError(workBoardRef.current !== null ? WORK_TASK_TOO_LONG : TASK_TOO_LONG);
+        return;
+      }
+      commitLine(stampLine(asTyped(plain), ++seq.current, now, randomSalt(), editing?.oldId ?? null, workBoardRef.current), stay, false);
+      return;
+    }
     lastSubmitAt.current = now;
     if (writingRef.current === "note") {
       saveNote(line, stay);
@@ -2185,6 +2212,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       if (split.lines.length >= 2) {
         e.preventDefault();
         setPaste({ ...split, raw });
+        if (split.lines.some((l) => needsPeople(l))) announce(PEOPLE_TITLE);
         setMenu(null);
         return;
       }
@@ -2240,10 +2268,12 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     const duplicate = vocab && parsed.title && !ideaMode && !weighIn ? duplicateOf(parsed.title, vocab.active, editing?.norm ?? null) : null;
     const mustBlocked = blocked !== null && blocked === text;
     const offToday = !onToday;
-    const hint = aimAct ? (coarse ? aimAct.touchHint : aimAct.keyHint) : coarse ? (noteOn || reads ? TOUCH_NOTE_HINT : TOUCH_HINT) : KEY_HINT;
-    const nextLine = reads
-      ? READS_AS_NOTE_LINE
-      : nextLineOf({ text: ideaMode && !noteOn ? noteViewOf({ text, reverted }).text : text, parsed, today: day, note: ideaMode, weighIn: !!weighIn, aim: !!aimCap, ticks: tickMatch, work: onWork });
+    const hint = heavy ? "" : aimAct ? (coarse ? aimAct.touchHint : aimAct.keyHint) : coarse ? (noteOn || reads ? TOUCH_NOTE_HINT : TOUCH_HINT) : KEY_HINT;
+    const nextLine = heavy
+      ? PEOPLE_NEXT
+      : reads
+        ? READS_AS_NOTE_LINE
+        : nextLineOf({ text: ideaMode && !noteOn ? noteViewOf({ text, reverted }).text : text, parsed, today: day, note: ideaMode, weighIn: !!weighIn, aim: !!aimCap, ticks: tickMatch, work: onWork });
     const aimCounter = aimCap ? aimCounterOf(aimCap.aim) : null;
     // 'Make it an aim': a long goal, with no roadmap open and suggestions on and not snoozed (both known, not guessed).
     const aimOffer = longGoal && offersAim(parsed, vocab?.aim, vocab?.aimPrompt);
@@ -2251,7 +2281,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     // The slot under the words: word hints for a note, suggestions after '^' or '#', Recent on an empty line, word hints while a task word has some, else the insert row.
     let slot: React.ReactNode = null;
     // A weigh-in has no grammar to add: no insert row, no suggestions. Nor has an aim line (it goes to the aim form as it is).
-    if (!paste && !weighIn && !aimCap) {
+    if (!paste && !weighIn && !aimCap && !heavy) {
       if (reads) {
         slot = hintsVisible ? <WordHintBar suggestions={wordHints} onPick={acceptWord} visible={hintsVisible} fit="row" /> : null;
       } else if (ideaMode) {
@@ -2373,7 +2403,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
           })
         }
       />
-    ) : aimCap ? (
+    ) : heavy ? null : aimCap ? (
       // An aim line: one chip, read before the parse. Tapping it keeps the line as text (a task), or, right after 'Make it an aim', puts the goal back.
       <div className="capture-chips">
         <ul className="capture-chip-row" aria-label="How the line was read">
@@ -2421,13 +2451,13 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
         {!paste && autocorrect.recent.length > 0 && (
           <p className="capture-note">Corrected {autocorrect.recent.map((c) => `${c.from} → ${c.to}`).join(", ")} · Ctrl+Z undoes it</p>
         )}
-        {aimCounter && (
+        {aimCounter && !heavy && (
           <p className="capture-note">
             <span className="num">{aimCounter}</span>
             <span className="sr-only"> characters: the aim form takes {AIM_MAX} at most</span>
           </p>
         )}
-        {aimOffer && (
+        {aimOffer && !heavy && (
           <>
             <p className="capture-note" role="note">
               {AIM_LONG_GOAL_NOTE}
@@ -2449,7 +2479,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     );
 
     // One full-width action, and the other choice as plain text under it.
-    const primaryBtn = paste ? (
+    const primaryBtn = heavy ? null : paste ? (
       <button type="button" className="btn btn-primary capture-save" onClick={() => submit("button", false)} disabled={paste.lines.length === 0 || paste.lines.some(pastedTooLong)}>
         Add {paste.lines.length}
       </button>
@@ -2460,6 +2490,11 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
     );
     const secondaryBtn = paste ? (
       <>
+        {heavy && (
+          <button type="button" className="btn capture-row-btn strong" onClick={() => submit("button", false, { task: true })} disabled={paste.lines.some(pastedTooLong)}>
+            Add {paste.lines.length} as tasks
+          </button>
+        )}
         {workBoard === null && (
           <button type="button" className="btn capture-row-btn strong" onClick={keepPasteAsNote}>
             Keep as one note
@@ -2474,6 +2509,17 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
           }}
         >
           Cancel
+        </button>
+      </>
+    ) : heavy ? (
+      <>
+        {!editing && workBoard === null && (
+          <button type="button" className="btn capture-row-btn strong" onClick={() => submit("button", false, { note: true })}>
+            {KEEP_NOTE_LABEL}
+          </button>
+        )}
+        <button type="button" className="btn capture-row-btn strong" onClick={() => submit("button", false, editing && ideaMode ? { note: true } : { task: true })}>
+          {editing ? primary.label : ADD_TASK_LABEL}
         </button>
       </>
     ) : reads ? (
@@ -2610,13 +2656,14 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
 
           {form}
           <div className="capture-scroll">
+            {heavy && <People />}
             {chips}
             {!paste && unsentList}
           </div>
           <div className="capture-fixed">
             {slot}
             {notes}
-            {!paste && !note && !error && (
+            {(!paste || heavy) && !note && !error && (
               <p className="capture-next" id="capture-next" role={reads ? "note" : undefined}>
                 {nextLine}
               </p>
@@ -2627,7 +2674,7 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
               <span className={pinned || secondaryBtn ? "sr-only" : "capture-keys"} id="capture-help">
                 {hint}
               </span>
-              {(ideaMode || reads) && ideaLink}
+              {(ideaMode || reads) && !heavy && ideaLink}
             </div>
             {!pinned && empty && !paste && !noteOn && <p className="capture-legend">{onWork ? WORK_LEGEND : LEGEND}</p>}
             {!paste && status}

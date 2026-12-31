@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import { Glyph } from "@/components/glyph/Glyph";
 import { WeekQuests } from "@/components/roadmap/WeekQuests";
 import { AimLine } from "@/components/roadmap/AimLine";
-import { ROADMAP_HREF } from "@/components/roadmap/roadmap-links";
 import type { AimLineView, WeekQuestsView } from "@/lib/roadmap-types";
 import { SeekToToday } from "./SeekToToday";
 import "./ideas-lead.css";
@@ -16,8 +14,6 @@ export interface IdeasLeadProps {
   quests: WeekQuestsView | null;
   /** The aim line (roadmap-invite todayAimLineOf), shown only when no week quests do. */
   aimLine: AimLineView | null;
-  /** No goal is open (no DRAFT, no ACTIVE): with no quests and no line, one quiet link to the roadmap. */
-  noAim: boolean;
   /** The encounters ready to start, by name. */
   bossesReady: string[];
   /** Today's life day: on the sprint's Sunday its line says "provisional · final Wed 04:00" (P15, D12). */
@@ -31,11 +27,11 @@ export interface IdeasLeadProps {
  * one summary line and opening in place; its practice and step rows open
  * their task on Today through SeekToToday), else
  * the one quiet aim line (AimLine: SET, DRAFT, START, with its own "Not
- * now"), else, with no aim at all, one link to the roadmap. Then, while an
- * encounter is ready, one line that leads to the hub's Encounters, where its
- * deal is read and it is started, as before. Nothing at all when none apply.
+ * now"). Then, while an encounter is ready, one line that leads to the hub's
+ * Encounters, where its deal is read and it is started, as before. Nothing at
+ * all when none apply: "no aim yet" is not news, and the Roadmap tab is above.
  */
-export function IdeasLead({ quests, aimLine, noAim, bossesReady, today }: IdeasLeadProps) {
+export function IdeasLead({ quests, aimLine, bossesReady, today }: IdeasLeadProps) {
   const roadmap = quests ? (
     // Compact above the workspace: the card starts as its one summary line (the ring, "This week's sprint · Milestone
     // 2", "1 of 3 done", and on its Sunday "provisional · final Wed 04:00") and opens in place on a tap (WeekQuests' own
@@ -46,15 +42,6 @@ export function IdeasLead({ quests, aimLine, noAim, bossesReady, today }: IdeasL
     </div>
   ) : aimLine ? (
     <AimLine view={aimLine} />
-  ) : noAim ? (
-    <div className="card rv-lead-row">
-      <Link className="collapsed" href={ROADMAP_HREF}>
-        <Glyph name="route" size={20} inherit />
-        <b>Roadmap</b>
-        <span>no aim yet</span>
-        <Icon name="chev" size={16} className="ink-2" />
-      </Link>
-    </div>
   ) : null;
   const n = bossesReady.length;
   const bosses =

@@ -10,9 +10,10 @@
  *   <AttributeRadar/>    the 13 Traits (named so since blueprint P2, D6; the five Status axes
  *                        are the Attributes): a 13-gon with the dashed 7-days-ago ghost,
  *                        polygon markers in their hues, 12 px HTML labels over the scaled
- *                        plot, and the top three with a true note each
+ *                        plot, and the top three with a true note each (the page draws it
+ *                        only once a trait has a value)
  *   <MasteryCard/>       Goals and mastery: the goal ladder, ideas mastered, Field tiers and
- *                        habits by rung (GoalLadder.tsx)
+ *                        habits by rung (GoalLadder.tsx), nothing while none of them is there
  *
  * Every figure is read from loadSheet; fixtures render on /dev/style/art/you only.
  */
@@ -31,7 +32,7 @@ import { SkillLogo } from "@/components/skills/SkillLogo";
 import { cx } from "@/components/ui/cx";
 import type { ReactNode } from "react";
 import { RADAR_VIEWBOX_ATTR, mpFigure, polygonPoints, type RadarLayout, type TopAttribute } from "./sheet-math";
-import { GoalLadder, type RungCounts } from "./GoalLadder";
+import { GoalLadder, ladderRows, type RungCounts } from "./GoalLadder";
 import { LastSeenMeter } from "./LastSeenMeter";
 
 export { knowledgeLine } from "./sheet-math";
@@ -110,7 +111,7 @@ export function TrackRow({ sigil, name, sub, level, banked, now, gainKind, weeks
             <span
               className="wk"
               role="img"
-              aria-label={`Last ${weeks.length} judged ${weeks.length === 1 ? "week" : "weeks"}: ${weeks.map((w) => PIP_WORD[w]).join(", ")}`}
+              aria-label={`Last ${weeks.length} ${weeks.length === 1 ? "week" : "weeks"}: ${weeks.map((w) => PIP_WORD[w]).join(", ")}`}
             >
               {weeks.map((w, i) => (
                 <i key={i} className={w === "kept" ? "k" : w === "held" ? "h" : undefined} />
@@ -157,7 +158,7 @@ export function AttributeRadar({
   const described = top.map((t) => `${ATTRIBUTE_META[t.attribute].label} ${t.value.toFixed(0)}`).join(", ");
   return (
     <div>
-      <SectionHeader title={TRAITS_TITLE} aside={life.contributes ? "13, from your Fields and life tracks" : "13, from your Fields"} />
+      <SectionHeader title={TRAITS_TITLE} aside={life.contributes ? "from what you study and do" : "from what you study"} />
       <section className="card radar-c">
         {conditionLine && <p className="t-meta status-cond radar-cond">{conditionLine}</p>}
         <div className="radar-plot">
@@ -181,10 +182,12 @@ export function AttributeRadar({
             </span>
           ))}
         </div>
-        <div className="rlegend" aria-hidden="true">
-          <span>— now</span>
-          {hasGhost && <span>- - - 7 days ago</span>}
-        </div>
+        {hasGhost && (
+          <div className="rlegend" aria-hidden="true">
+            <span>— now</span>
+            <span>- - - 7 days ago</span>
+          </div>
+        )}
         {top.length > 0 ? (
           <ul className="top3">
             {top.map((t) => (
@@ -201,7 +204,7 @@ export function AttributeRadar({
           </ul>
         ) : (
           <p className="t-meta" style={{ textAlign: "center" }}>
-            {life.launched ? "Traits grow from every Topic you work and from life tracks." : "Traits grow from every Topic you work. Review an idea and the first one appears."}
+            {life.launched ? "Traits grow from what you study and do." : "Review a card and your first trait appears."}
           </p>
         )}
       </section>
@@ -214,7 +217,8 @@ export function AttributeRadar({
 /**
  * Goals and mastery: the goal ladder (what each goal states it pays, how far
  * it has got, and what closing now would pay and why), goals closed in the
- * last 30 days, then ideas mastered, Field tiers and habits by rung.
+ * last 30 days, then ideas mastered, Field tiers and habits by rung. Not drawn
+ * while there is none of them.
  */
 export function MasteryCard({
   ladder,
@@ -238,9 +242,10 @@ export function MasteryCard({
   /** IDEA_MASTERY_POINTS and MASTERY_LEVEL, passed in by the page. */
   pays: { points: number; level: number };
 }) {
+  if (!ladderRows({ ladder, mastered, tiers, rungs }).any) return null;
   return (
     <div>
-      <SectionHeader title="Goals and mastery" aside={launched ? "goals pay MP when finished" : undefined} />
+      <SectionHeader title="Goals and mastery" aside={launched && ladder && ladder.open.length > 0 ? "goals pay MP when finished" : undefined} />
       <section className="card">
         <GoalLadder ladder={ladder} launched={launched} today={today} mastered={mastered} tiers={tiers} rungs={rungs} pays={pays} />
       </section>

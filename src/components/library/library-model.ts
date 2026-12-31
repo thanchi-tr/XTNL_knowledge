@@ -106,6 +106,8 @@ export interface LibraryField {
    * level: the Domain's stored level (the Library's Domain groups print it).
    */
   domains: { id: string; name: string; level?: number; geminiNamed?: boolean }[];
+  /** A goal owns it (an archived goal's too): the home lists it even while it holds no idea. */
+  goal?: boolean;
 }
 
 export const COLLECTION_LABELS: readonly CollectionLabel[] = ["BOOK", "ACTIONABLE", "PROPOSAL"];
@@ -460,7 +462,7 @@ export const LONG_TEXT = 160;
 
 export type RecentItem = { kind: "note"; at: number; note: BrainNote } | { kind: "card"; at: number; idea: LibraryIdea };
 
-export const RECENT_MAX = 6;
+export const RECENT_MAX = 4;
 
 /** The newest thoughts and cards, merged by when they were kept; archived cards left out. */
 export function recentOf(notes: readonly BrainNote[], ideas: readonly LibraryIdea[], max = RECENT_MAX): RecentItem[] {

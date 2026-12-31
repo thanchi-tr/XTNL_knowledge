@@ -59,6 +59,8 @@ import type { WeightUnit } from "../../lib/weight";
 import { weightToastCopy } from "./weight-capture";
 import { isBoardId, workTasksHref } from "../../lib/work-boards";
 import { sideTagKeyOf } from "../../lib/side-quests";
+import { isStarterLine } from "../../lib/starters";
+import { CAPTURE_MODE_START, isBareModeStart, type CaptureRequest } from "./events";
 import { doneNowAsksTick, doneNowMatchOf, type DoneNowTick } from "../../lib/done-now";
 
 /**
@@ -112,6 +114,10 @@ export function toInboxLine(text: string): string {
 export const NOTE_SAVE_LABEL = "Save";
 export const KEEP_NOTE_LABEL = "Keep as note";
 export const ADD_TASK_LABEL = "Add as task";
+/** Under a line that asks for people to talk to (mind-support.ts): no save of its own, only the kinds to tap. */
+export const PEOPLE_NEXT = "Nothing is saved or sent. Your words stay here. To save them as they are, tap one below.";
+/** The whole line as plain words: no day, no tag, no tick and no goal is read out of it (actions/capture.ts reads such a line the same way). */
+export const asTyped = (text: string): SentLine => ({ text, reverted: [{ start: 0, end: text.length }] });
 /** A note being written, turned back into a task line (nothing is saved yet). */
 export const MAKE_TASK_LABEL = "Make it a task";
 export const NOTE_PLACEHOLDER = "What do you want to remember?";
@@ -1588,6 +1594,23 @@ export function historyOnClose(p: { reason: CloseReason; hash: string; coarse: b
 
 export const CAPTURE_FRAGMENT = "#capture=";
 export const FRAGMENT_BUSY_NOTE = "You have an unsent line, so the link's text wasn't used.";
+export const START_BUSY_NOTE = "You have an unsent line. Save or clear it first.";
+
+/**
+ * The line an opening of the sheet shows, from the one it held: a caller's text or its mode's start fills an empty
+ * line and never replaces one in progress (`note` says so when a text was asked for). A starter (starters.ts) and a
+ * bare mode start ('idea: ' left by the '+' on Ideas) were put there by a tap, so once the sheet has been closed they
+ * are no draft and go.
+ */
+export function openingLineOf(held: SentLine, request: (CaptureRequest & { source?: "link" | "shortcut" }) | undefined, wasOpen: boolean): { line: SentLine; note: string | null } {
+  const start = request?.text ?? (request?.mode ? CAPTURE_MODE_START[request.mode] : null);
+  const bare = isBareModeStart(held.text) && (request?.text === undefined ? !!request?.mode : !wasOpen);
+  const line = bare || (!wasOpen && isStarterLine(held.text)) ? { text: "", reverted: [] } : held;
+  if (!start) return { line, note: null };
+  if (!line.text.trim()) return { line: { text: start.normalize("NFC").slice(0, MAX_NOTE_LINE_CHARS), reverted: [] }, note: null };
+  if (request?.source === "link") return { line, note: FRAGMENT_BUSY_NOTE };
+  return { line, note: request?.text !== undefined && line.text.trim() !== start.trim() ? START_BUSY_NOTE : null };
+}
 
 /**
  * The text a '#capture=' link carries, or null for anything else. Decoded

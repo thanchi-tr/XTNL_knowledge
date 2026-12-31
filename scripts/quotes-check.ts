@@ -75,6 +75,22 @@ eq("a little low, or worn out, and stuck: comfort first, never keep going", [up(
   const first = Q.quotesFor(all, c, DAY, NOW).map((x) => x.quote.key);
   eq("the same check-up on the same day gives the same order", Q.quotesFor(all, c, DAY, NOW).map((x) => x.quote.key), first);
   check("another day starts elsewhere", new Set(["2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"].map((d) => Q.quotesFor(all, c, d, NOW)[0].quote.key)).size > 1);
+  // The plainest lines of each moment (`lead`) come before the others there while none has been seen.
+  const leads = (need: Q.Need) => QUOTES.filter((q) => q.lead && q.needs.includes(need)).map((q) => q.key.slice(2));
+  eq("each moment has at least three plain lines to lead with, never a long one for being stuck, and never one only for a tired day", [Q.NEEDS.filter((n) => leads(n).length < 3), leads("persist").includes("tzu-3"), QUOTES.filter((q) => q.lead && q.only === "tired").length], [[], false, 0]);
+  check("a tense day too hard for 'in imagination' still has two plain lines or more", QUOTES.filter((q) => q.lead && q.needs.includes("steady") && q.only !== "mild").length >= 2);
+  {
+    // The first need of each kind of check-up, over sixty days: every unseen lead ahead of every other unseen line.
+    const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2027, 0, i + 1)).toISOString().slice(0, 10));
+    const checks = [up({ goal: 0 }), up({ goal: 1 }), up({ valence: 2, goal: 4 }), up({ valence: 2 }), up({ stress: 4 }), up({ valence: -4, energy: 2, stress: 4 }), up({ valence: -3, energy: -3 }), up({ life: 0 }), up({ life: 0, stress: 4 })];
+    const late = checks.flatMap((x) => days.filter((d) => {
+      const list = Q.quotesFor(all, x, d, NOW).filter((m, _, l) => m.need === l[0].need).map((m) => m.quote);
+      const n = list.filter((q) => q.lead).length;
+      return n < 2 || !list.slice(0, n).every((q) => q.lead);
+    }).map((d) => `${Q.needsOf(x)[0]} ${d}`));
+    eq("the first check-up ever is answered with a plain line, whatever the day", late, []);
+    check("…not always the same one", checks.every((x) => new Set(days.map((d) => Q.quotesFor(all, x, d, NOW)[0].quote.key)).size > 1));
+  }
   const mark = (key: string, over: Partial<Q.QuoteMark>): Q.QuoteMark => ({ key, text: null, author: null, needs: [], kept: false, hiddenAt: null, seenAt: null, ...over });
   const persist = QUOTES.filter((q) => q.needs.includes("persist")).length;
   const shown = Q.quotesFor(Q.quoteViews(QUOTES, [mark(first[0], { seenAt: new Date() })]), c, DAY, NOW).map((x) => x.quote.key);
@@ -92,6 +108,10 @@ eq("a little low, or worn out, and stuck: comfort first, never keep going", [up(
     }
     return new Set(got).size;
   })(), persist);
+
+  // Seen decides before plain does: a lead already shown waits behind every line that was not.
+  const plain = first.filter((k) => QUOTES.find((q) => q.key === k)?.lead && QUOTES.find((q) => q.key === k)?.needs.includes("persist"));
+  eq("a plain line already shown waits behind the ones never shown", Q.quotesFor(Q.quoteViews(QUOTES, plain.map((k) => mark(k, { seenAt: new Date("2026-12-01T00:00:00Z") }))), c, DAY, NOW).slice(0, persist - plain.length).some((x) => x.quote.lead), false);
 
   // A line kept or added comes back: on top of the first need, a week after it was last seen, one at a time.
   const ago = (days: number) => new Date(NOW.getTime() - days * 86_400_000);
@@ -153,6 +173,11 @@ eq("a little low, or worn out, and stuck: comfort first, never keep going", [up(
   }
   check("Now: a retry of the same check-up is the same row, and an answer after Next doesn't come up", /checkUp\(\{ \.\.\.cell, stress, life, goal, [^;]*clientId[^;]*\}, REFRESH\)/.test(now) && /setReply\(\(was\) => \(was === "wait" && res\.ok \? res\.value\.answer : null\)\)/.test(now));
   check("Now: a failed save keeps the answers for one more tap, and only a saved one or an Undo lets them go", (now.match(/setTold\(NOTHING_TOLD\)/g) ?? []).length === 2 && /setMoodDone\(false\);\s*setCurrentId\("mood"\);\s*say\(res\.error\);/.test(now));
+  {
+    const saves = code(read("src/components/now/now-saves.ts"));
+    const box = code(read("src/lib/now-box.ts"));
+    check("the box: a line about wanting to die is refused before any check-in, so it never gets a quote", /case "mood": \{[\s\S]{0,260}if \(needsPeople\(t\)\) return no\(/.test(box) && /^[\s\S]*?export async function saveBox\([^)]*\)[^{]*\{\s*if \(r\.bad\) return no\(r\.will\);/.test(saves) && (saves.match(/checkUp\(/g) ?? []).length === 1);
+  }
   check("the quotes page says when the user's own couldn't be read, never 'nothing yet'", /failed \? <QuotesFailed line=\{failed\} \/>/.test(read("src/app/train/mind/quotes/page.tsx")));
   {
     const page = code(read("src/app/train/mind/quotes/page.tsx"));

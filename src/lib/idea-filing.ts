@@ -94,8 +94,8 @@ export async function embedOrError(call: () => Promise<number[]>, label: string,
   return v ?? EMBED_FAILED;
 }
 
-/** The account has no Field, so there is nowhere to file. The start of what ideas.ts says. */
-export const NO_FIELD_MESSAGE = "Create a Field before adding ideas";
+/** The Field to file into was neither found nor made. Nothing was written. */
+export const PLACE_FAILED: IdeaActionError = { status: "error", message: "Couldn't make a place for this card. Your words are still here. Try again." };
 
 /** The note was dropped, or turned into something else, before its card was written. */
 export const NOTE_GONE: IdeaActionError = { status: "error", message: "That note is no longer here." };
@@ -372,7 +372,8 @@ async function tryLast(userId: string, noteId: string): Promise<void> {
 /**
  * Turns settled notes into cards: from after() on a Now, Review or Library open
  * (max 3) and from the nightly job (max 10). Never throws; does nothing
- * while NOTE_FILING_LIVE is false, or before there is a Field to file into.
+ * while NOTE_FILING_LIVE is false. Before there is a Field, the first note
+ * filed makes General (field-create.ts).
  */
 export async function sweepNotes(userId: string, opts: { max: number }): Promise<SweepResult> {
   const none: SweepResult = { filed: 0, attached: 0, stopped: false };
@@ -382,8 +383,6 @@ export async function sweepNotes(userId: string, opts: { max: number }): Promise
   try {
     const ids = await notesToFile(userId, Math.floor(opts.max), new Date());
     if (ids.length === 0) return none;
-    const { prisma } = await import("./prisma");
-    if (!(await prisma.field.findFirst({ select: { id: true } }))) return none;
     const deps = await filingDeps(userId, log);
     const file = async (id: string) => {
       const res = await runIdeaFiling(deps, id);

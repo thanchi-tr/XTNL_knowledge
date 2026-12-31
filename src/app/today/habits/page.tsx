@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "@/components/habits/habits.css";
+import "@/components/today/first-habit.css";
 import { getCurrentUserId } from "@/lib/user";
 import { todayKey } from "@/lib/life-day";
 import { yearOfParam, type HabitYearCard, type HabitYearView } from "@/lib/habit-history";
@@ -11,6 +12,7 @@ import { HabitCard } from "@/components/habits/HabitCard";
 import { QuestWeek } from "@/components/habits/QuestWeek";
 import { DayTurn } from "@/components/habits/DayTurn";
 import { HabitHash } from "@/components/habits/HabitHash";
+import { FirstHabit } from "@/components/today/FirstHabit";
 import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = { title: "Habits" };
@@ -80,7 +82,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
             </span>
           )}
         </nav>
-        {view && <p className="t-meta hh-sum">{view.summary}</p>}
+        {view && view.habits.length + view.ended.length > 0 && <p className="t-meta hh-sum">{view.summary}</p>}
       </div>
 
       {quests && <QuestWeek week={quests} today={today} />}
@@ -94,11 +96,9 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
         </div>
       ) : view.habits.length === 0 && view.ended.length === 0 ? (
         <div className="card pad-l hh-empty">
-          <p className="t-body">{year === Number(today.slice(0, 4)) ? "No habits yet." : `No habits in ${year}.`}</p>
-          <p className="t-meta">A task with a rule (every day, Mon · Wed · Fri, 3× a week) is a habit; its year shows here.</p>
-          <Button variant="secondary" href="/today" icon="today">
-            Back to the board
-          </Button>
+          {/* This year's empty page starts a first habit, with the rows Today's empty board has. */}
+          <p className="t-body">{thisYear ? "No habits yet. What do you want to do every day?" : `No habits in ${year}.`}</p>
+          {thisYear && <FirstHabit />}
         </div>
       ) : (
         <>

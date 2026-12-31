@@ -12,6 +12,8 @@ sealed interface Outcome<out T> {
         val status: Int? = null,
         /** The server couldn't be reached at all (no answer), as opposed to answering "no". */
         val offline: Boolean = false,
+        /** People to talk to, in place of saving the line (POST /log). */
+        val support: CheckSupport? = null,
     ) : Outcome<Nothing>
 }
 
@@ -63,6 +65,8 @@ interface XtnlApi {
      */
     suspend fun rate(ideaId: String, got: Boolean, at: String, sessionMisses: Int, clientId: String): Outcome<AnswerResult>
     suspend fun log(text: String, section: String, clientId: String): Outcome<LogResult>
+    /** The same line saved as it is typed, after its answer was people to talk to ([Outcome.Err.support]). */
+    suspend fun logAnyway(text: String, section: String, clientId: String): Outcome<LogResult> = log(text, section, clientId)
     suspend fun logUndo(undo: JsonObject, clientId: String): Outcome<Unit>
     suspend fun ideasMeta(): Outcome<IdeasMeta>
     suspend fun createIdea(body: JsonObject): Outcome<IdeaResult>

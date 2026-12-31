@@ -1,6 +1,6 @@
 "use server";
 
-import { NOTE_GONE, NO_FIELD_MESSAGE, fileNote, validDraftId } from "@/lib/idea-filing";
+import { NOTE_GONE, fileNote, validDraftId } from "@/lib/idea-filing";
 import type { NoteWait } from "@/lib/note-card";
 import { getCurrentUserId } from "@/lib/user";
 
@@ -32,7 +32,6 @@ export async function makeCardFromNote(
       return { ok: false, error: NEEDS[res.why] };
     case "error":
       if (res.message === NOTE_GONE.message) return { ok: false, error: res.message };
-      if (res.message.startsWith(NO_FIELD_MESSAGE)) return { ok: false, error: `${NO_FIELD_MESSAGE}.` };
       return { ok: false, error: "The card wasn't made. Your note is still here. Try again in a minute." };
   }
 }

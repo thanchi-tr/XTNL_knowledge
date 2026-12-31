@@ -2,8 +2,8 @@
 
 /**
  * What is being typed about a goal, kept on this device until it is saved or cancelled: leaving the page, a reload or a
- * lost connection doesn't lose it. One localStorage entry per form ("xtnl:goal:new", "xtnl:goal:<id>:words",
- * "xtnl:goal:<id>:answers", "xtnl:goal:<id>:field"), holding only what differs from what the form began with: a field
+ * lost connection doesn't lose it. One localStorage entry per form ("xtnl:goal:own", "xtnl:goal:new",
+ * "xtnl:goal:<id>:own", "xtnl:goal:<id>:change", "xtnl:goal:<id>:words", "xtnl:goal:<id>:answers", "xtnl:goal:<id>:field"), holding only what differs from what the form began with: a field
  * nobody touched follows the saved goal. Storage that is missing, throws or holds something else reads as nothing kept.
  */
 import { useCallback, useEffect, useState } from "react";
@@ -34,6 +34,12 @@ export function writeTyped(key: string, v: Typed, start: Typed, env?: HandoffEnv
   } catch {
     // No storage: it is only on the screen.
   }
+}
+
+/** Drops one field of what is kept: the form is about to open with a newer value for it, which a kept one would cover. */
+export function forgetTyped(key: string, field: string, env?: HandoffEnv): void {
+  const kept = readTyped(key, env);
+  if (kept) writeTyped(key, { ...kept, [field]: "" }, {}, env);
 }
 
 export function useTyped(key: string, initial: Typed): { v: Typed; set: (k: string, value: string) => void; back: boolean; clear: () => void } {

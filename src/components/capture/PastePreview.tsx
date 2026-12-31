@@ -7,7 +7,8 @@ import { IconButton } from "@/components/ui/Button";
 import type { WeightUnit } from "@/lib/weight";
 import { doneNowChipOf } from "@/lib/done-now";
 import type { CaptureActiveTitle } from "@/app/actions/capture";
-import { PASTE_AS_NEW, PASTE_CAP_NOTE, PASTE_MUST_NOTE, pasteAsNewLabel, pastedLengthLabel, pastedTooLong, pasteTooLongNote, tickMatchOf, wherePreviewOf } from "./capture-ui";
+import { needsPeople } from "@/lib/mind-support";
+import { asTyped, PASTE_AS_NEW, PASTE_CAP_NOTE, PASTE_MUST_NOTE, pasteAsNewLabel, pastedLengthLabel, pastedTooLong, pasteTooLongNote, tickMatchOf, wherePreviewOf } from "./capture-ui";
 import { weighInOf, weighInPreview } from "./weight-capture";
 
 /**
@@ -50,6 +51,8 @@ export function PastePreview({ lines, truncated, today, onRemove, weightUnit = "
       lines.map((line, i) => {
         // Too long to be added: its first words and its length, never parsed.
         if (pastedTooLong(line)) return { line: `${line.slice(0, 80)}…`, title: line.slice(0, 200), where: pastedLengthLabel(line), mustNote: false, ticks: null };
+        // Saved as its plain words, as the server reads such a line.
+        if (needsPeople(line)) return { line, title: line, where: wherePreviewOf(parseCapture(line, { today, reverted: asTyped(line).reverted, work }), today).label, mustNote: false, ticks: null };
         const w = weighInOf(line, [], today, weightUnit);
         if (w) {
           const preview = weighInPreview(w, weightUnit, today);

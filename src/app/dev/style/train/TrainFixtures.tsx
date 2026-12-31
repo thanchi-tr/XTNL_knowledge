@@ -152,10 +152,11 @@ for (let d = 1; d <= 8; d++) {
 const MONTH = { month: "2026-10", days: MONTH_DAYS };
 const GROWTH: GrowthView = {
   lines: [
-    { key: "days", text: "12 days with something done", last: "last month 9" },
-    { key: "cards", text: "48 cards answered", last: null },
+    { key: "days", text: "12 days with something done", last: "9 before" },
+    { key: "cards", text: "48 new cards", last: "0 before" },
+    { key: "checks", text: "6 days checked in", last: null },
   ],
-  note: null,
+  note: "Before is the 30 days before these.",
 };
 const TASK_MARKS = { "2026-10-01": "done", "2026-10-02": "done", "2026-10-03": "missed", "2026-10-04": "done", "2026-10-06": "done", "2026-10-07": "done" } as const;
 
@@ -196,7 +197,7 @@ export function ExerciseStyleFixtures() {
       </div>
       <div data-fixture="growth">
         <p className="t-eyebrow" style={{ margin: 0 }}>
-          You · this month, counted
+          You · last 30 days, counted
         </p>
         <GrowthLines view={GROWTH} />
       </div>

@@ -13,8 +13,9 @@ export const metadata: Metadata = { title: "Check in" };
 
 /**
  * Places › Check in: the form (src/components/places/PlaceForm.tsx), starting now, with the user's places offered as
- * the name is typed (a known one fills in its kind, tags and address), and their tags to tap. Saving opens the new visit. Before the migration the form says so in one plain line (a save
- * would answer the same line).
+ * the name is typed (a known one fills in its kind, tags and address), and their tags to tap. Saving opens the new
+ * visit. The top bar names the page, so the form starts with the photo. Before the migration it says so in one plain
+ * line (a save would answer the same line).
  *
  * ?again= (a visit's own "Check in here again") is that visit's id: the form then starts with its place filled in, and
  * Cancel goes back to it. An id that isn't one of the user's visits is a blank form.
@@ -27,7 +28,6 @@ export default async function NewVisitPage({ searchParams }: { searchParams: Pro
   return (
     <div className="page narrow">
       <div className="pl-page">
-        <h2 className="t-display-m pl-note">Check in</h2>
         {/* Keyed on the address alone: a refresh whose read fails never starts the form over (photos not sent yet are in it). */}
         <PlaceFormRoute
           key={from ?? "blank"}

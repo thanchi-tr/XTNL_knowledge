@@ -23,10 +23,11 @@
  *   pays 0). Why it states 0 ('pays nothing · knowledge is paid by reviews')
  *   is its stated line, which goals-server folds. All of it comes from the
  *   item goals-server builds; no roadmap module is read here.
- *   Then ideas mastered, Field tiers and habits by rung. No PRs.
+ *   Then ideas mastered, Field tiers and habits by rung, each only once there
+ *   is one. No PRs.
  *
- * The empty row is drawn only when there is no goal of any kind (ladder.plans false): a goal planned in Brain › Goals is
- * shown under the hero (GoalNow), and when that could not be read nothing is claimed.
+ * With no goal nothing is said here: the main goal, and the way to set one, are under the crest (GoalNow). With no row
+ * at all (ladderRows) the card is not drawn.
  *
  * Before life counts, nothing here states or previews MP: goals show their
  * progress only. Every figure comes from loadSheet; the copy is pure
@@ -55,6 +56,20 @@ export function rungsLine(rungs: RungCounts | null): string | null {
   if (!rungs) return null;
   const parts = RUNG_ORDER.filter((r) => rungs[r] > 0).map((r) => `${r} ${rungs[r].toLocaleString("en-GB")}`);
   return parts.length ? parts.join(" · ") : null;
+}
+
+/** The rows there are to draw: the goals of the ladder, and each of ideas, Fields and habits once there is one. */
+export function ladderRows(p: {
+  ladder: Pick<GoalLadderData, "open" | "closed"> | null;
+  mastered: number;
+  tiers: { established: number; highest: string | null };
+  rungs: RungCounts | null;
+}): { goals: boolean; ideas: boolean; fields: boolean; habits: boolean; any: boolean } {
+  const goals = (p.ladder?.open.length ?? 0) + (p.ladder?.closed.length ?? 0) > 0;
+  const ideas = p.mastered > 0;
+  const fields = p.tiers.established > 0 || p.tiers.highest !== null;
+  const habits = rungsLine(p.rungs) !== null;
+  return { goals, ideas, fields, habits, any: goals || ideas || fields || habits };
 }
 
 /** 0.55 → '0.55': g to 2 dp, rounded down like the percentage (goalPercent / 100). */
@@ -242,8 +257,8 @@ export function GoalLadder({
 }) {
   const open = ladder?.open ?? [];
   const closed = ladder?.closed ?? [];
+  const show = ladderRows({ ladder, mastered, tiers, rungs });
   const habits = rungs ? RUNG_ORDER.reduce((n, r) => n + rungs[r], 0) : 0;
-  const rungText = rungsLine(rungs);
   return (
     <>
       {/* The goals captured with "goal:". The main goal and its plan are Brain › Goals' own (GoalNow, under the hero). */}
@@ -259,59 +274,47 @@ export function GoalLadder({
           ))}
         </>
       )}
-      {ladder?.plans === false && open.length === 0 && closed.length === 0 && (
+      {show.ideas && (
         <div className="mo">
           <span className="art">
-            <Icon name="flag" />
+            <Sigil track="know" />
           </span>
           <div className="mo-body">
-            <b>No goals yet.</b>
+            <b>
+              {mastered.toLocaleString("en-GB")} {mastered === 1 ? "idea" : "ideas"} mastered
+            </b>
             <span className="t-meta gl-line">
-              <Link className="link" href="/library/goals" style={{ minHeight: 44 }}>
-                Plan one
-              </Link>{" "}
-              or capture one with <span className="t-mono">goal: read 12 books by dec</span>.
+              Each pays {pays.points} MP the day it reaches level {pays.level}.
             </span>
           </div>
         </div>
       )}
-      <div className="mo">
-        <span className="art">
-          <Sigil track="know" />
-        </span>
-        <div className="mo-body">
-          <b>
-            {mastered.toLocaleString("en-GB")} {mastered === 1 ? "idea" : "ideas"} mastered
-          </b>
-          <span className="t-meta gl-line">
-            Each pays {pays.points} MP the day it reaches level {pays.level}.
+      {show.fields && (
+        <div className="mo">
+          <span className="art">
+            <Sigil track="craft" />
           </span>
+          <div className="mo-body">
+            <b>{tiers.established > 0 ? `${tiers.established} ${tiers.established === 1 ? "Field" : "Fields"} Established or above` : "Your Fields"}</b>
+            <span className="t-meta gl-line">
+              {tiers.highest && tiers.highestField ? `Highest: ${tiers.highestField}, ${tiers.highest}. ` : null}
+              <Link className="link" href="/library">
+                Library
+              </Link>
+            </span>
+          </div>
         </div>
-      </div>
-      <div className="mo">
-        <span className="art">
-          <Sigil track="craft" />
-        </span>
-        <div className="mo-body">
-          <b>
-            {tiers.established} {tiers.established === 1 ? "Field" : "Fields"} Established or above
-          </b>
-          <span className="t-meta gl-line">
-            {tiers.highest && tiers.highestField ? `Highest: ${tiers.highestField}, ${tiers.highest}.` : "No Field has a tier yet."}{" "}
-            <Link className="link" href="/library">
-              Library
-            </Link>
-          </span>
-        </div>
-      </div>
-      {rungs && (
+      )}
+      {show.habits && (
         <div className="mo">
           <span className="art">
             <Icon name="flame" />
           </span>
           <div className="mo-body">
-            <b>{habits === 0 ? "No habits yet" : `${habits.toLocaleString("en-GB")} ${habits === 1 ? "habit" : "habits"} by rung`}</b>
-            <span className="t-meta gl-line">{rungText ?? "A repeating task climbs Seeded, Forming, Established, Automatic as you keep it."}</span>
+            <b>
+              {habits.toLocaleString("en-GB")} {habits === 1 ? "habit" : "habits"}
+            </b>
+            <span className="t-meta gl-line">{rungsLine(rungs)}</span>
           </div>
         </div>
       )}

@@ -105,7 +105,7 @@ export interface NowCardsView {
   stalled: boolean;
 }
 
-export function useNowCards({ today, cards, failed, lead, say, onRose, onChanged, onEnd }: { today: DayKey; cards: NowCards; /** The page has no cards because reading them failed. */ failed: boolean; /** The card to ask first: the one just fixed. */ lead: string | null; say: (text: string) => void; /** A saved rating raised its card's level. */ onRose: (key: string, line: string) => void; onChanged: () => void; /** The batch is behind you. */ onEnd: () => void }): NowCardsView {
+export function useNowCards({ today, cards, failed, lead, say, onRose, onChanged, onEnd }: { today: DayKey; cards: NowCards; /** The page has no cards because reading them failed. */ failed: boolean; /** The card to ask first: the one just fixed. */ lead: string | null; say: (text: string) => void; /** A saved rating raised its card's level. */ onRose: (key: string, line: string) => void; onChanged: () => void; /** The batch is behind you: how many cards it had, and how many were right the first time. */ onEnd: (batch: { right: number; of: number }) => void }): NowCardsView {
   const seen = useSeen(today);
   const tomorrow = addDays(today, 1);
   const { streak: combo, recordResult } = useStreak();
@@ -222,7 +222,10 @@ export function useNowCards({ today, cards, failed, lead, say, onRose, onChanged
     const left = leftToRetry(next);
     setKept(left);
     leaveToRetry(today, left.map((c) => c.id));
-    onEnd();
+    // Another try of a card counts once, as it went at first; a batch of nothing but those counts them.
+    const firsts = next.marks.filter((m) => !m.retry);
+    const counted = firsts.length > 0 ? firsts : next.marks;
+    onEnd({ right: rightIn(counted), of: counted.length });
     onChanged();
   }
 

@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * Places › Visits (/places): Check in, a search box, and every visit newest first (places.ts placesListOf). A place
- * visited once is its card (its thumbnail, the place, its stars, the day, the summary's first line); a place visited
- * more than once is one card for its newest visit with the count and the average, and "Show the n visits" opens each
- * one's row. The search folds case, spacing and accents and keeps the places with any visit whose name, address or
+ * Places › Visits (/places), a photo journal: a search box with Check in beside it, and every place newest first
+ * (places.ts placesListOf), each with its photo large, its name, its stars and day, and a line of the comment. Two
+ * columns where there is room. A place visited more than once is one card with its average: it opens the newest visit,
+ * and its photo and its words are each from the newest visit that has any, so a quick visit saved without a photo never
+ * hides the good one (words from an earlier visit say their own day). "3 visits" under it opens each one's row. The search folds case, spacing and accents and keeps the places with any visit whose name, address or
  * summary hold every word (places.ts searchListOf); a place's count and average are always all of its visits. It
  * filters what is already on the page: nothing is sent and nothing goes in the URL. Under it, one tap narrows the list
  * to a kind of place, to favourites, or to a tag (only the ones there are, places.ts filterOf).
@@ -15,7 +16,6 @@
 import { useDeferredValue, useId, useMemo, useState, type ReactNode } from "react";
 import type { DayKey } from "@/lib/life-day";
 import {
-  KIND_LABELS,
   KIND_PLURALS,
   NO_FILTER,
   PLACES_EMPTY,
@@ -27,23 +27,23 @@ import {
   filterOf,
   firstLineOf,
   isFavourite,
-  lastVisitLineOf,
+  newestWith,
   placeTagsOf,
   placesListOf,
   searchListOf,
   tagsOf,
   visitHref,
-  visitsLineOf,
   visitsOf,
   type ListEntry,
   type PlacesFilter,
   type PlacesView,
+  type VisitView,
 } from "@/lib/places";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Stars } from "./Stars";
-import { PlaceName, TagLine, Thumb, VisitCard } from "./VisitCard";
+import { PlaceCard } from "./VisitCard";
 
 export const NO_MATCH = "No visits match that.";
 /** The most tags offered over the list. */
@@ -90,29 +90,55 @@ function Filters({ view, filter, onChange }: { view: PlacesView; filter: PlacesF
   );
 }
 
-function PlaceGroup({ entry, today, initiallyOpen = false }: { entry: Extract<ListEntry, { kind: "place" }>; today: DayKey; initiallyOpen?: boolean }) {
+/** The first card with a photo: its picture loads at once, the rest as they scroll in. */
+function firstWithPhoto(entries: readonly ListEntry[]): string | null {
+  return entries.find((e) => visitsOf(e).some((v) => v.thumb))?.key ?? null;
+}
+
+function SingleVisit({ visit, today, showKind, eager }: { visit: VisitView; today: DayKey; showKind: boolean; eager: boolean }) {
+  return (
+    <PlaceCard
+      id={visit.id}
+      name={visit.placeName}
+      favourite={visit.favourite}
+      thumb={visit.thumb}
+      stars={visit.overall === null ? null : <Stars score={visit.overall} />}
+      kind={showKind ? visit.kind : null}
+      day={dayWordsOf(visit.day, today)}
+      words={firstLineOf(visit.summary)}
+      tags={visit.tags}
+      eager={eager}
+    />
+  );
+}
+
+function PlaceGroup({ entry, today, showKind, eager, initiallyOpen = false }: { entry: Extract<ListEntry, { kind: "place" }>; today: DayKey; showKind: boolean; eager: boolean; initiallyOpen?: boolean }) {
   const id = useId();
   const [open, setOpen] = useState(initiallyOpen);
   const latest = entry.latest;
-  const line = firstLineOf(latest.summary);
+  const said = newestWith(entry.visits, (v) => v.summary);
+  const line = firstLineOf(said?.summary);
   return (
-    <div className="card pl-group" data-place={entry.placeKey}>
-      <Link href={visitHref(latest.id)} className="pl-card" data-visit={latest.id}>
-        <Thumb visit={latest} />
-        <span className="pl-body">
-          <PlaceName name={entry.placeName} favourite={isFavourite(entry.visits)} />
-          <span className="pl-meta">
-            <Stars score={entry.average} bare label="Average" />
-            <span>{KIND_LABELS[latest.kind]}</span>
-            <span>{visitsLineOf(entry.count, entry.average)}</span>
-            <span>{lastVisitLineOf(latest.day, today)}</span>
-          </span>
-          <TagLine tags={placeTagsOf(entry.visits)} />
-          {line && <span className="pl-line">{line}</span>}
-        </span>
-      </Link>
-      <button type="button" className="pl-toggle" aria-expanded={open} aria-controls={`${id}-v`} onClick={() => setOpen((o) => !o)}>
-        <span>{open ? `Hide the ${entry.count} visits` : `Show the ${entry.count} visits`}</span>
+    <div data-place={entry.placeKey}>
+      <PlaceCard
+        id={latest.id}
+        name={entry.placeName}
+        favourite={isFavourite(entry.visits)}
+        thumb={newestWith(entry.visits, (v) => v.thumb)?.thumb ?? null}
+        stars={entry.average === null ? null : <Stars score={entry.average} label="Average" />}
+        kind={showKind ? latest.kind : null}
+        day={
+          <>
+            Last visit{" "}
+            {dayWordsOf(latest.day, today)}
+          </>
+        }
+        words={line && said && said.id !== latest.id ? `${dayWordsOf(said.day, today)}: ${line}` : line}
+        tags={placeTagsOf(entry.visits)}
+        eager={eager}
+      />
+      <button type="button" className="pl-toggle" aria-expanded={open} aria-controls={`${id}-v`} aria-label={`${open ? "Hide" : "Show"} the ${entry.count} visits`} onClick={() => setOpen((o) => !o)}>
+        <span>{entry.count} visits</span>
         <Icon name="chev" />
       </button>
       {open && (
@@ -153,41 +179,53 @@ export function PlacesList({ view, retry, initialQuery, initialFilter, initially
   const deferred = useDeferredValue(query);
   const entries = useMemo(() => searchListOf(view.visits, deferred).filter(filterOf(filter)), [view.visits, deferred, filter]);
 
-  const head = (
-    <div className="pl-head">
-      <h2 className="t-display-m">Visits</h2>
-      <Button variant="primary" href={PLACES_NEW_PATH} icon="plus">
-        Check in
-      </Button>
-    </div>
+  // The top bar says Visits: here it is for a screen reader, and where the focus goes after Try again (PlacesRoutes).
+  const heading = <h2 className="sr-only">Visits</h2>;
+  const checkIn = (
+    <Button variant="primary" href={PLACES_NEW_PATH} icon="plus">
+      Check in
+    </Button>
   );
 
   if (!view.ready) {
     return (
       <div className="pl-page" data-state={view.failed ? "failed" : "not-ready"}>
-        {head}
+        {heading}
         <p className="t-body pl-note">{view.failed ? PLACES_LOAD_FAILED : PLACES_NOT_READY}</p>
-        {view.failed && retry && <div className="pl-acts">{retry}</div>}
+        <div className="pl-acts">
+          {view.failed && retry}
+          {checkIn}
+        </div>
       </div>
     );
   }
   if (view.visits.length === 0) {
     return (
-      <div className="pl-page" data-state="empty">
-        {head}
-        <p className="t-body pl-note">{PLACES_EMPTY}</p>
+      <div className="pl-page pl-first" data-state="empty">
+        {heading}
+        <p className="pl-lead">{PLACES_EMPTY}</p>
+        <div className="pl-acts">
+          <Button variant="primary" size="lg" href={PLACES_NEW_PATH} icon="plus">
+            Add your first place
+          </Button>
+        </div>
       </div>
     );
   }
+  const eagerKey = firstWithPhoto(entries);
+  const showKind = filter.kind === null;
   return (
     <div className="pl-page" data-state="list">
-      {head}
-      <div className="pl-search" role="search">
-        <label className="sr-only" htmlFor={`${id}-q`}>
-          Search visits
-        </label>
-        <Icon name="search" />
-        <input id={`${id}-q`} className="pl-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search places" autoComplete="off" enterKeyHint="search" />
+      {heading}
+      <div className="pl-head">
+        <div className="pl-search" role="search">
+          <label className="sr-only" htmlFor={`${id}-q`}>
+            Search visits
+          </label>
+          <Icon name="search" />
+          <input id={`${id}-q`} className="pl-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" autoComplete="off" enterKeyHint="search" />
+        </div>
+        {checkIn}
       </div>
       <Filters view={view} filter={filter} onChange={setFilter} />
       {entries.length === 0 ? (
@@ -204,9 +242,15 @@ export function PlacesList({ view, retry, initialQuery, initialFilter, initially
           )}
         </div>
       ) : (
-        <ul className="pl-list" aria-label="Visits, newest first">
+        <ul className="pl-list pl-shots" aria-label="Visits, newest first">
           {entries.map((e) => (
-            <li key={e.key}>{e.kind === "visit" ? <VisitCard visit={e.visit} today={view.today} /> : <PlaceGroup entry={e} today={view.today} initiallyOpen={initiallyOpen} />}</li>
+            <li key={e.key}>
+              {e.kind === "visit" ? (
+                <SingleVisit visit={e.visit} today={view.today} showKind={showKind} eager={e.key === eagerKey} />
+              ) : (
+                <PlaceGroup entry={e} today={view.today} showKind={showKind} eager={e.key === eagerKey} initiallyOpen={initiallyOpen} />
+              )}
+            </li>
           ))}
         </ul>
       )}

@@ -10,13 +10,16 @@
  *   safety   "Need to talk? Lifeline 13 11 14" (tel:), always on the card
  *   low      the low-pattern card when mind.ts lowPatternOf says so: the contacts as tel: links, the GP line, that it
  *            stays on this page, and "Hide for a week" (dismissLowPattern). Never a modal, never red
- *   trend    the 14-day dot strip and this month's count (MindStrip), the weekly medians or "Calibrating" with any
- *            "Changed" marks, and "n of m were prompted" once prompts exist (MindWeeks); with none in the shown weeks
- *            but some stored from before them, it says they are kept (never "No check-ins yet")
- *   list     the last 14 days' check-ins, newest first, each with its own Delete (asks twice); under them "Older
- *            check-ins": every one before the 14 days, OLDER_PAGE at a time ("Show older"), each with the same Delete
- *   controls Pause for 1 week / 1 month (the check-ins are kept), and "Delete all check-ins" behind a confirm, always
- *            there while the card is (it answers plainly when there is nothing to delete)
+ *   list     words first: the last 14 days' check-ins, newest first, each said back as it was answered, with its own
+ *            Delete (asks twice); under them "Older check-ins": every one before the 14 days, OLDER_PAGE at a time
+ *            ("Show older"), each with the same Delete. With none stored there is only the line that says so; with none
+ *            in the shown weeks but some from before them, it says they are kept (never "No check-ins yet")
+ *   trend    under the list, and only once there are enough check-ins for one: the 14-day dot strip and this month's
+ *            count (MindStrip), then week by week with any "Changed" marks, and "n of m were prompted" once prompts
+ *            exist (MindWeeks)
+ *   controls folded under "Pause or delete": Pause for 1 week / 1 month (the check-ins are kept), and "Delete all
+ *            check-ins" behind a confirm, always there while the card is (it answers plainly when there is nothing to
+ *            delete)
  *
  * States: `view.ready` false draws nothing else but the safety line and one plain line: MIND_NOT_READY when the table
  * isn't on this database yet, or "Couldn't load your check-ins" when the read failed (view.failed: never the empty card,
@@ -46,7 +49,6 @@ import {
   deletedAllLineOf,
   isPaused,
   pausedLineOf,
-  signedStep,
   storedLineOf,
   stressLabelOf,
   type MindView,
@@ -128,6 +130,7 @@ export function MindCard({
   receipt: initialReceipt = null,
   holdUndo = false,
   sheetOpen = false,
+  hasGoal,
   draft,
   retry,
 }: {
@@ -139,6 +142,8 @@ export function MindCard({
   holdUndo?: boolean;
   /** Fixtures: start with the sheet open. */
   sheetOpen?: boolean;
+  /** A main goal is set (the sheet's goal question is worded for it); assumed when not said. */
+  hasGoal?: boolean;
   draft?: CheckInDraft;
   /** The page's Try again (LoadAgain), drawn when the read failed. */
   retry?: ReactNode;
@@ -154,7 +159,7 @@ export function MindCard({
   const [seenPause, setSeenPause] = useState(view.pausedUntil);
   const [said, setSaid] = useState("");
   const [error, setError] = useState<string | null>(null);
-  /** A pause that didn't save: said beside its buttons, at the card's foot. */
+  /** A pause that didn't save: said beside its buttons, in the fold at the page's foot. */
   const [pauseError, setPauseError] = useState<string | null>(null);
   // Bumped by Delete all: the older pages already loaded start over (empty).
   const [cleared, setCleared] = useState(0);
@@ -193,6 +198,7 @@ export function MindCard({
       undoing={pending}
       undoError={error}
       onFailed={setError}
+      hasGoal={hasGoal}
       draft={draft}
       onLogged={(v) => {
         // With an answer the sheet stays for it; with none it closes on the receipt.
@@ -274,7 +280,7 @@ export function MindCard({
       (v) => {
         setPause({ until: v.pausedUntil });
         setSaid(v.pausedUntil ? pausedLineOf(v.pausedUntil) : "Check-ins are on again.");
-        // Pause sits at the card's foot and Resume at its head: focus follows the control that replaced it.
+        // Pause sits in the fold at the page's foot and Resume at its head: focus follows the control that replaced it.
         focusFirst(entryRef);
       },
       length ? setPauseError : setError
@@ -297,6 +303,7 @@ export function MindCard({
     recent.length > 0 || view.monthCount > 0 || (view.trend.kind === "calibrating" ? view.trend.checks > 0 : view.trend.weeks.some((w) => w.n > 0));
   // Stored before the 14-day list (inside the read window or not): each keeps its own Delete under "Older check-ins".
   const olderCount = Math.max(0, view.storedCount - view.recent.length);
+  const controls = paused ? "Delete check-ins" : "Pause or delete";
   const shownReceipt = receipt && !gone.includes(receipt.id) ? receipt : null;
 
   return (
@@ -348,40 +355,50 @@ export function MindCard({
 
         {showLow && <LowCard onHide={hideLow} pending={pending} />}
 
-        {hasAny ? (
-          <div className="mind-trend">
-            <div className="mind-trend-h">
-              <h3 className="t-eyebrow">Last 14 days</h3>
-              <p className="t-meta t-num">{view.countLine}</p>
-            </div>
-            <MindStrip strip={view.strip} />
-            <MindWeeks trend={view.trend} today={view.today} promptedLine={view.promptedLine} />
-          </div>
-        ) : (
-          <p className="t-body mind-empty">{view.storedCount > 0 ? MIND_OLD_ONLY_COPY : MIND_EMPTY_COPY}</p>
-        )}
+        {!hasAny && <p className="t-body mind-empty">{view.storedCount > 0 ? MIND_OLD_ONLY_COPY : MIND_EMPTY_COPY}</p>}
       </section>
 
-      <section className="card pad-l mind-card" aria-labelledby={`${id}-l`}>
-        <h2 id={`${id}-l`} className="t-eyebrow mind-eyebrow">
-          Your check-ins
-        </h2>
-        {recent.length > 0 ? (
-          <CheckList checks={recent} today={view.today} actions={actions} onGone={gotGone} caption={`The last ${STRIP_DAYS} days, newest first.`} />
-        ) : (
-          <p className="t-meta">None in the last {STRIP_DAYS} days.</p>
-        )}
-        {olderCount > 0 && <OlderChecks key={cleared} count={olderCount} today={view.today} actions={actions} gone={gone} onGone={gotGone} />}
-        {!paused && <PauseControls onPause={setPaused} pending={pending} error={pauseError} />}
-        <DeleteAll
-          deleteAll={actions.deleteAllChecks}
-          onDone={(n) => setSaid(deletedAllLineOf(n))}
-          onGone={() => {
-            setGone((g) => [...g, ...recent.map((c) => c.id)]);
-            setReceipt(null);
-            setCleared((k) => k + 1);
-          }}
-        />
+      {(recent.length > 0 || olderCount > 0) && (
+        <section className="card pad-l mind-card" aria-labelledby={`${id}-l`}>
+          <h2 id={`${id}-l`} className="t-eyebrow mind-eyebrow">
+            Your check-ins
+          </h2>
+          {recent.length > 0 ? (
+            <CheckList checks={recent} today={view.today} actions={actions} onGone={gotGone} caption={`The last ${STRIP_DAYS} days, newest first.`} />
+          ) : (
+            hasAny && <p className="t-meta">None in the last {STRIP_DAYS} days.</p>
+          )}
+          {olderCount > 0 && <OlderChecks key={cleared} count={olderCount} today={view.today} actions={actions} gone={gone} onGone={gotGone} />}
+        </section>
+      )}
+
+      {view.trend.kind === "weeks" && (
+        <section className="card pad-l mind-card mind-trend" aria-labelledby={`${id}-t`}>
+          <div className="mind-trend-h">
+            <h2 id={`${id}-t`} className="t-eyebrow mind-eyebrow">
+              Last {STRIP_DAYS} days
+            </h2>
+            <p className="t-meta t-num">{view.countLine}</p>
+          </div>
+          <MindStrip strip={view.strip} />
+          <MindWeeks trend={view.trend} today={view.today} promptedLine={view.promptedLine} />
+        </section>
+      )}
+
+      <section className="card pad-l mind-card" aria-label={controls}>
+        <details className="mind-more">
+          <summary>{controls}</summary>
+          {!paused && <PauseControls onPause={setPaused} pending={pending} error={pauseError} />}
+          <DeleteAll
+            deleteAll={actions.deleteAllChecks}
+            onDone={(n) => setSaid(deletedAllLineOf(n))}
+            onGone={() => {
+              setGone((g) => [...g, ...recent.map((c) => c.id)]);
+              setReceipt(null);
+              setCleared((k) => k + 1);
+            }}
+          />
+        </details>
         <p className="t-meta">A record for you, never graded. Not medical advice.</p>
       </section>
 
@@ -409,13 +426,12 @@ function LowCard({ onHide, pending }: { onHide: () => void; pending: boolean }) 
   );
 }
 
-/** One check-in in words: 'Calm, content · Relaxed', then 'Pleasantness +2, energy −1 · Stress: A little · Work'. */
+/** One check-in said back in words: 'Calm, content · Relaxed', then only what was answered: 'Life: Good. Goal: Stuck. Stress: A little. Work'. */
 function detailOf(c: MoodCheckView): { head: string; sub: string } {
   const head = [cellWordsOf(c.valence, c.energy), c.word].filter(Boolean).join(" · ");
   const stress = stressLabelOf(c.stress);
-  const sub = [`Pleasantness ${signedStep(c.valence)}, energy ${signedStep(c.energy)}`, stress ? `Stress: ${stress}` : null, c.life != null ? `Life: ${LIFE_LEVELS[c.life]}` : null, c.goal != null ? `Goal: ${GOAL_LEVELS[c.goal]}` : null, c.tags.length > 0 ? c.tags.join(", ") : null]
-    .filter(Boolean)
-    .join(" · ");
+  const said = [c.life != null ? `Life: ${LIFE_LEVELS[c.life]}.` : null, c.goal != null ? `Goal: ${GOAL_LEVELS[c.goal]}.` : null, stress ? `Stress: ${stress}.` : null, c.tags.length > 0 ? c.tags.join(", ") : null];
+  const sub = said.filter(Boolean).join(" ");
   return { head, sub };
 }
 
@@ -485,7 +501,7 @@ function CheckList({
               <div className="mind-item-main">
                 <span className="mind-item-when t-num">{when}</span>
                 <span className="mind-item-what">{d.head}</span>
-                <span className="mind-item-sub t-num">{d.sub}</span>
+                {d.sub && <span className="mind-item-sub t-num">{d.sub}</span>}
                 {error?.id === c.id && (
                   <span role="alert" className="t-error">
                     {error.text}

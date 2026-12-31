@@ -8,6 +8,7 @@ import { SIZING_MAX_ATTEMPTS, effBand } from "@/lib/life-grade";
 import { gradeChipOf, planBornBasisOf } from "@/lib/life-lexicon";
 import { goalTaskOf, isGoalTaskKey, practiceNow } from "@/lib/goal-day";
 import { goalHref, type MainGoalView } from "@/lib/goal-view";
+import { habitLine } from "@/lib/habit";
 import { mainPracticeOf, practiceLine } from "@/lib/goal-words";
 import { isRoadmapCaptureKey } from "@/lib/roadmap-types";
 import type { DayKey } from "@/lib/life-day";
@@ -303,6 +304,8 @@ export function TaskDrawer(props: Props) {
           )}
         </>
       )}
+      {/* How settled a habit is: the ladder's words, kept off the row. */}
+      {row.strength != null && !props.work && <p className="today-drawer-note">Habit strength: {habitLine(row.strength)}</p>}
 
       <div className="today-drawer-row">
         {open && recurring && !partHabit && !t.compulsory && row.lane !== "yesterday" && row.state !== "skipped" && (

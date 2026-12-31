@@ -7,12 +7,11 @@
  *                                       width; a screen reader gets the summary as the figure's name (the list below
  *                                       the card says each check-in in words)
  *   MindWeeks({ trend, today, promptedLine })
- *                                       "Calibrating — 3 of 5 check-ins in the last 8 weeks", or the weeks with a
- *                                       check-in, newest first (WEEKS_SHOWN open, the rest folded under "Earlier
- *                                       weeks"): each axis's median and its interquartile range (when it is a range),
- *                                       and a "Changed" mark with its plain line (changeLineOf) when weeksOf set one
+ *                                       the weeks with a check-in, newest first (WEEKS_SHOWN open, the rest folded
+ *                                       under "Earlier weeks"): each axis's median and its interquartile range (when
+ *                                       it is a range), and a "Changed" mark with its plain line (changeLineOf) when
+ *                                       weeksOf set one. Nothing until there are enough check-ins for a trend
  *   axisFigure(axis, n)                 '+1.5', '−2', '0' on the grid's axes; '2.5' for stress (0..4, no sign)
- *   calibratingLine(trend)              the calibrating sentence, or null
  */
 import { addDays, weekStartKeyOf, type DayKey } from "@/lib/life-day";
 import {
@@ -20,7 +19,6 @@ import {
   GRID_MAX,
   GRID_MIN,
   MIND_AXES,
-  MIND_WEEKS,
   STRIP_DAYS,
   changeLineOf,
   dayLabelOf,
@@ -87,11 +85,6 @@ export function MindStrip({ strip }: { strip: readonly MindStripDay[] }) {
   );
 }
 
-export function calibratingLine(trend: MindTrend): string | null {
-  if (trend.kind !== "calibrating") return null;
-  return `Calibrating — ${trend.checks} of ${trend.need} check-ins in the last ${MIND_WEEKS} weeks`;
-}
-
 function weekLabel(start: DayKey, today: DayKey): string {
   const current = weekStartKeyOf(today);
   if (start === current) return "This week";
@@ -146,34 +139,28 @@ function Week({ week, today }: { week: MindWeek; today: DayKey }) {
 }
 
 export function MindWeeks({ trend, today, promptedLine }: { trend: MindTrend; today: DayKey; promptedLine: string | null }) {
-  const calibrating = calibratingLine(trend);
-  const weeks = trend.kind === "weeks" ? trend.weeks.filter((w) => w.n > 0).reverse() : [];
+  if (trend.kind !== "weeks") return null;
+  const weeks = trend.weeks.filter((w) => w.n > 0).reverse();
   const open = weeks.slice(0, WEEKS_SHOWN);
   const folded = weeks.slice(WEEKS_SHOWN);
   return (
     <div className="mind-weeks">
-      <h3 className="t-eyebrow">Weekly medians</h3>
-      {calibrating ? (
-        <p className="t-meta t-num">{calibrating}</p>
-      ) : (
-        <>
-          <p className="t-meta">The middle of each week, and the range the middle half of check-ins fall in.</p>
+      <h3 className="t-eyebrow">Week by week</h3>
+      <p className="t-meta">The middle of each week, and the range half of its check-ins fall in.</p>
+      <ul className="mind-week-list">
+        {open.map((w) => (
+          <Week key={w.start} week={w} today={today} />
+        ))}
+      </ul>
+      {folded.length > 0 && (
+        <details className="mind-more">
+          <summary>Earlier weeks</summary>
           <ul className="mind-week-list">
-            {open.map((w) => (
+            {folded.map((w) => (
               <Week key={w.start} week={w} today={today} />
             ))}
           </ul>
-          {folded.length > 0 && (
-            <details className="mind-more">
-              <summary>Earlier weeks</summary>
-              <ul className="mind-week-list">
-                {folded.map((w) => (
-                  <Week key={w.start} week={w} today={today} />
-                ))}
-              </ul>
-            </details>
-          )}
-        </>
+        </details>
       )}
       {promptedLine && <p className="t-meta t-num">{promptedLine}</p>}
     </div>

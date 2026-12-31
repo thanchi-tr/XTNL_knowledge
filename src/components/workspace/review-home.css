@@ -1,0 +1,5 @@
+@layer theme, base, components, art, effects, utilities;
+/* Review's home: what an answer is worth, one line under what is ready (WorkspaceView.tsx). Static. */
+@layer components {
+  .rv-pays { margin: 16px 0 0; max-width: 480px; font: 400 16px/24px var(--font-ui); color: var(--ink-1); text-wrap: pretty; }
+}

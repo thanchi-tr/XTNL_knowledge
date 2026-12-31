@@ -16,7 +16,7 @@ export interface AllRow {
   /** A row is a button, a link, or a fact. */
   go?: () => void;
   href?: string;
-  /** At the end of a row that is only a fact. */
+  /** At the end of a row that is a fact, or the way to one. */
   end?: string;
   /** The day's cards: how their levels moved, the ideas behind it one tap away. */
   moves?: CardMoves | null;
@@ -92,6 +92,7 @@ function Row({ row }: { row: AllRow }) {
     return (
       <Link href={row.href} prefetch={false} className="nw-row">
         {words}
+        {row.end && <span className="nw-row-e">{row.end}</span>}
         <Icon name="chev" size={16} />
       </Link>
     );

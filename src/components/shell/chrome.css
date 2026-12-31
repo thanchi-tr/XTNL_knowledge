@@ -12,6 +12,8 @@
 @layer components {
   /* Four tabs and the + in the middle (Places since 2026-11-01): five cells, about 59 px each at 344. */
   nav.tabbar { grid-template-columns: repeat(5, 1fr); }
+  /* A form with its Save held over the bar (places.css .pl-foot) fades the page out behind both: one fade, not one over the button. */
+  .app:has(.pl-foot) nav.tabbar::before { content: none; }
 
   /* The profile buttons open the menu; on a profile page each is the current item. */
   button.crest-btn { background: transparent; border: 0; padding: 0; cursor: pointer; }

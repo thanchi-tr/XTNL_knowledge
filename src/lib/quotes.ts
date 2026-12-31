@@ -6,8 +6,9 @@
  *   needsOf(check)        what the check-up asks for, most needed first. A tense, tired or hard moment is never answered
  *                         with a push: only steady, comfort and hope are in its list
  *   quotesFor(…)          every quote that fits, in the order "Another one" shows them: the first need before the next,
- *                         inside a need the ones not seen for longest, and among equals the day decides. A line kept
- *                         or added comes back on top of the first need a week after it was last seen, one at a time
+ *                         inside a need the ones not seen for longest, among those the plainest first (`lead`), and
+ *                         then the day decides. A line kept or added comes back on top of the first need a week after
+ *                         it was last seen, one at a time
  *   answerOf(…)           what comes back: people to talk to when the week has been heavy (mind.ts lowPatternOf), else quotes
  *
  * A record, never a reward, as in mind.ts: nothing here pays, costs or counts, whatever the answer.
@@ -45,6 +46,8 @@ export interface CheckUp {
 export const LIFE_QUESTION = "How is life right now?";
 export const LIFE_LEVELS = ["Really hard", "Hard", "Okay", "Good", "Really good"] as const;
 export const GOAL_QUESTION = "How do you feel about your goal?";
+/** The same question for someone with no goal in the app: it is stored and matched the same way. */
+export const HEADING_QUESTION = "How do you feel about where you're heading?";
 export const GOAL_LEVELS = ["Stuck", "Unsure", "Steady", "Moving", "Fired up"] as const;
 export const isLevel = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4;
 
@@ -80,6 +83,8 @@ export interface Quote {
   needs: readonly Need[];
   /** "mild": not when the mood is very low or life is hard. "tired": only when energy is low. */
   only?: "mild" | "tired";
+  /** Among the plainest for its moments: ahead of the others there that were last seen when it was, or never. */
+  lead?: true;
 }
 export interface QuoteView extends Quote {
   own: boolean;
@@ -146,7 +151,7 @@ export function quotesFor(all: readonly QuoteView[], check: CheckUp, day: DayKey
   return needsOf(check).flatMap((need, i) => {
     const fit = all.filter((q) => !q.hidden && !used.has(q.key) && !jars(q, check) && q.needs.includes(need));
     for (const q of fit) used.add(q.key);
-    fit.sort((a, b) => (a.seenAt ?? "").localeCompare(b.seenAt ?? "") || mix(day + a.key) - mix(day + b.key));
+    fit.sort((a, b) => (a.seenAt ?? "").localeCompare(b.seenAt ?? "") || Number(b.lead === true) - Number(a.lead === true) || mix(day + a.key) - mix(day + b.key));
     const back = i === 0 ? dueBack(all, fit, now) : undefined;
     return (back ? [back, ...fit.filter((q) => q !== back)] : fit).map((quote) => ({ quote, need }));
   });

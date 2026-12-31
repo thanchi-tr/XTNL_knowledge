@@ -40,17 +40,16 @@ export default function TodayLoading() {
         </div>
 
         <div className="c1b">
-          {/* The plan card: capacity, life XP today, Record yesterday. */}
-          <div className="card today-plan o2">
+          {/* The plan card: capacity and today's XP on one line, Record yesterday under it. */}
+          <div className="card today-plan o2 ask-host">
             <div className="plan-cells">
-              {[0, 1].map((i) => (
-                <div key={i} className="plan-cell" style={{ display: "grid", gap: 6 }}>
-                  <Skeleton w="60%" h={20} />
-                  <Skeleton w="50%" h={12} />
+              {[110, 80].map((w) => (
+                <div key={w} className="plan-cell">
+                  <Skeleton w={w} h={14} />
                 </div>
               ))}
             </div>
-            <div style={{ minHeight: 44, display: "grid", alignItems: "center", marginTop: 10 }}>
+            <div style={{ minHeight: 44, display: "grid", alignItems: "center" }}>
               <Skeleton w={150} h={14} />
             </div>
           </div>

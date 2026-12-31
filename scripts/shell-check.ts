@@ -20,7 +20,8 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { runInNewContext } from "node:vm";
-import { CAPTURE_LABEL, DEV_STYLE_PAGES, LIFE_PERKS_PATH, LIFE_PERKS_TITLE, PROFILE, SECTIONS, activeSub, captureModeOf, groupOf, isProfilePath, longDate, sectionById, sectionOf, subsOf, titleFor } from "../src/components/shell/nav";
+import { openingLineOf } from "../src/components/capture/capture-ui";
+import { CAPTURE_LABEL, CHECK_IN_LABEL, DEV_STYLE_PAGES, LIFE_PERKS_PATH, LIFE_PERKS_TITLE, PROFILE, SECTIONS, activeSub, captureLinkOf, captureModeOf, groupOf, isProfilePath, longDate, sectionById, sectionOf, shortDateOf, subsOf, titleFor } from "../src/components/shell/nav";
 import { PREPAINT_SCRIPT, THEME_BAR } from "../src/components/shell/prepaint";
 import { SHELL_CAPTURE_EVENT } from "../src/components/shell/capture-bridge";
 import { CAPTURE_MODE_START, isBareModeStart } from "../src/components/capture/events";
@@ -82,6 +83,7 @@ import { chime, closeRun, enqueue, hasChimed, nextIndex, openRun, queueState, re
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { StarInput } from "../src/components/places/StarInput";
+import { PLACES_NEW_PATH } from "../src/lib/places";
 import { buttonClass } from "../src/components/ui/Button";
 import { TEXT_FLOOR_PX, crestNumeralUnits } from "../src/components/ui/Crest";
 import { phraseMatches } from "../src/components/ui/TypedConfirm";
@@ -125,17 +127,17 @@ eq("nav: exactly four sections, in order: Brain, Tasks, Body, Places", SECTIONS.
   ["body", "Body", "/train"],
   ["places", "Places", "/places"],
 ]);
-eq("nav: Places' sub-pages: Visits (/places), Check in (/places/new); its icon the kit's pin", [sectionById("places").icon, sectionById("places").subs.map((s) => [s.label, s.href, s.also ?? []])], [
+// Re-pinned: one way to check in (the '+' and the list's own button), so Places is one sub-page and draws no strip.
+eq("nav: Places' one sub-page: Visits (/places); its icon the kit's pin", [sectionById("places").icon, sectionById("places").subs.map((s) => [s.label, s.href, s.also ?? []])], [
   "pin",
   [
     ["Visits", "/places", []],
-    ["Check in", "/places/new", []],
   ],
 ]);
 eq(
-  "nav: /places, /places/new, a visit and its edit are Places; a visit and its edit light Visits; /placesx is nothing",
+  "nav: /places, /places/new, a visit and its edit are Places and light Visits; /placesx is nothing",
   ["/places", "/places/new", "/places/ck123", "/places/ck123/edit", "/placesx"].map((p) => [sectionOf(p), activeSub(p)]),
-  [["places", "/places"], ["places", "/places/new"], ["places", "/places"], ["places", "/places"], [null, null]]
+  [["places", "/places"], ["places", "/places"], ["places", "/places"], ["places", "/places"], [null, null]]
 );
 eq("nav: the Places titles from the path (no ShellTitle swap): Visits, Check in, Visit, Edit visit", ["/places", "/places/new", "/places/ck123", "/places/ck123/edit"].map((p) => titleFor(p)), [
   { eyebrow: "Places", title: "Visits" },
@@ -210,6 +212,23 @@ eq(
   ["/today", "/today/week", "/today/habits", "/today/rules", "/you/loadout", "/skills", "/structure", "/review", "/you/roadmap", "/you", "/you/stats", "/train/exercise"]
 );
 eq("nav: longDate is the life day's own calendar date", longDate("2026-10-01"), "Thursday, 1 October");
+{
+  // Every day of a leap year: a phone's short title names the same day, and is never wider than 'Wed 30 Sep' has room for.
+  const days = Array.from({ length: 366 }, (_, i) => new Date(Date.UTC(2028, 0, 1 + i)).toISOString().slice(0, 10));
+  const bad = days.filter((d) => {
+    const s = shortDateOf(longDate(d));
+    return s === null || s.length > 10 || !longDate(d).startsWith(s.slice(0, 3)) || Number(s.split(" ")[1]) !== Number(d.slice(8)) || !longDate(d).includes(` ${s.split(" ")[2]}`);
+  });
+  check("nav: shortDateOf shortens every date longDate writes to its weekday, day and month ('Thu 1 Oct')", shortDateOf("Thursday, 1 October") === "Thu 1 Oct" && bad.length === 0, bad.slice(0, 3).join(", "));
+  eq("nav: shortDateOf leaves every other title alone (a customer called like a date is not one)", ["Weekly review", "Thu 1 Oct", "Fields & Topics", "Someday, 1 October", "Thursday, 1 Octopus", ""].map(shortDateOf), [null, null, null, null, null, null]);
+  const bar = read("src/components/shell/TopBar.tsx");
+  const kit = read("src/app/styles/components.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  check(
+    "top bar: a date is drawn long from 600 and short under it, one at a time (display: none on the other, so it is said once), and a long title is smaller there",
+    /<span className="tb-long" suppressHydrationWarning>/.test(bar) && /<span className="tb-short" suppressHydrationWarning>/.test(bar) && /\.tb-short \{ display: none; \}\s*@media \(max-width: 599\.98px\) \{\s*\.tb-long \{ display: none; \}\s*\.tb-short \{ display: inline; \}\s*\.tb-title h1\[data-long\] \{ font-size: 17px; \}/.test(kit)
+  );
+  check("top bar: a section with one page has no tabs there", /\{group && sectionById\(group\)\.subs\.length > 1 && <TabLinks/.test(bar));
+}
 eq("nav: /today title is the date, under the board's own 'Today' (its ShellTitle, so nothing swaps)", titleFor("/today", "2026-10-01"), { eyebrow: "Today", title: "Thursday, 1 October" });
 eq("nav: /today/rules title", titleFor("/today/rules"), { eyebrow: "Tasks", title: "How a day is judged" });
 // Customers (customers.ts, 2026-10-12): a work tab's customer pages keep the tab current (from the path) and paint 'Work' until the page names the tab.
@@ -314,6 +333,12 @@ check(
     ["/review", "/library/abc", "/add", "/you/roadmap", "/structure", "/today", "/today/week", "/train", "/train/exercise", "/places", "/places/new", "/you", "/settings", "/dev/style", "/nowhere"].map(captureModeOf),
     ["idea", "idea", "idea", "idea", "idea", "task", "task", "body", "body", "task", "task", "task", "task", "task", "task"]
   );
+  // On Places the + is the check-in; on its two forms it stays a task, so a half-filled one is never left. C is a task everywhere.
+  eq(
+    "capture on Places: the list and a visit go to the check-in; the check-in and an edit, and every other section, open the sheet",
+    ["/places", "/places/ck123", "/places/", "/places/new", "/places/ck123/edit", "/placesx", "/today", "/library", "/you", null].map(captureLinkOf),
+    [PLACES_NEW_PATH, PLACES_NEW_PATH, PLACES_NEW_PATH, null, null, null, null, null, null, null]
+  );
   eq("capture mode: no path is a task", [captureModeOf(null), captureModeOf(undefined)], ["task", "task"]);
   eq("capture mode: each mode starts the line with its own grammar (task: empty, idea: 'idea: ', body: 'weight ')", CAPTURE_MODE_START, { task: null, idea: "idea: ", body: "weight " });
   const today = "2026-10-11";
@@ -404,11 +429,11 @@ check(
     check("phone strip: the profile strip leaves from 600 too (you.css)", youCss.some((r) => r.at.some((a) => /min-width:\s*600px/.test(a)) && /\.you-tabs/.test(r.selector) && /display:\s*none/.test(r.body)));
   }
   // Re-pinned for the check-in (D23): Body's strip has three tabs (This week, Exercise, Mind). Re-pinned for Places
-  // (2026-11-01): its strip has two (Visits, Check in), so it shows.
+  // (2026-11-01), and again once checking in moved to the +: Places is one page, so it has no strip.
   eq(
-    "phone strip: each section's tabs, from nav.ts (Brain 6, Tasks 4, Body 3, Places 2; all over one page, so all shown)",
+    "phone strip: each section's tabs, from nav.ts (Brain 6, Tasks 4, Body 3; Places is one page, so none is drawn)",
     SECTIONS.map((x) => [x.id, x.subs.length]),
-    [["ideas", 6], ["tasks", 4], ["body", 3], ["places", 2]]
+    [["ideas", 6], ["tasks", 4], ["body", 3], ["places", 1]]
   );
   check(`tabs at 344: the Brain strip (${widthAt(sectionById("ideas").subs.map((x) => x.label))} px at least) scrolls, so its cue matters`, widthAt(sectionById("ideas").subs.map((x) => x.label)) > 312);
 }
@@ -444,16 +469,19 @@ check(
   check("top bar: from 600 the tabs are the group's (a section's, or the profile's on a profile page; Tasks with its work tabs, nav.ts subsOf)", /const group = groupOf\(pathname\);/.test(topbar) && /items=\{subsOf\(group, tasks \? work\?\.tabs : null\)\}/.test(topbar) && /const tasks = group === "tasks";/.test(topbar));
   check("chrome: no link to /you is left in the chromes (the profile buttons open the menu)", !/href="\/you"|href=\{you\.href\}/.test(chrome + topbar));
   check(
-    "capture: every Capture starts the section's mode (captureModeOf) and is named for it (CAPTURE_LABEL)",
-    /const mode = captureModeOf\(usePathname\(\)\);\s*return \{ label: CAPTURE_LABEL\[mode\], open: \(\) => openCaptureSheet\(mode\) \};/.test(chrome) &&
+    "capture: every Capture starts the section's mode (captureModeOf) and is named for it (CAPTURE_LABEL); on Places it goes to the check-in, says so, claims no key (C is still a task) and no mark for lines waiting to save",
+    /const mode = captureModeOf\(pathname\);\s*const to = captureLinkOf\(pathname\);\s*if \(to\) return \{ label: CHECK_IN_LABEL, word: "Check in", keys: undefined, unsent: undefined, open: \(\) => router\.push\(to\) \};\s*return \{ label: CAPTURE_LABEL\[mode\], word: "Capture", keys: CAPTURE_ARIA_KEYS, unsent: "capture-unsent", open: \(\) => openCaptureSheet\(mode\) \};/.test(chrome) &&
+      CHECK_IN_LABEL.startsWith("Check in") &&
+      (chrome.match(/\{capture\.word\}/g) ?? []).length === 2 &&
       (chrome.match(/aria-label=\{capture\.label\}/g) ?? []).length === 3 &&
       (chrome.match(/onClick=\{capture\.open\}/g) ?? []).length === 3
   );
   check("capture: the bridge sends the mode in the event's detail", /detail: mode \? \{ mode \} : \{\}/.test(bridge));
   check(
     "capture: QuickCapture starts the line from CAPTURE_MODE_START (replacing only a bare start, never a draft), and its hotkey asks for the section's mode",
-    /const start = request\?\.text \?\? \(request\?\.mode \? CAPTURE_MODE_START\[request\.mode\] : null\);/.test(quick) &&
-      /if \(request\?\.mode && request\.text === undefined && isBareModeStart\(next\.text\)\) next = \{ text: start \?\? "", reverted: \[\] \};\s*else if \(start && !next\.text\.trim\(\)\)/.test(quick) &&
+    /const opening = openingLineOf\(next, request, wasOpen\);/.test(quick) &&
+      (["", "idea: ", "weight ", "Buy milk"] as const).map((text) => openingLineOf({ text, reverted: [] }, { mode: "idea" }, false).line.text).join("|") === "idea: |idea: |idea: |Buy milk" &&
+      openingLineOf({ text: "idea: ", reverted: [] }, { mode: "task" }, false).line.text === "" &&
       /openSheet\(\{ mode: captureModeOf\(pathname\) \}\);/.test(quick)
   );
   check(
@@ -1015,8 +1043,8 @@ eq("receipt: base × factors to one decimal", receiptTotal(20, [1, 1.1, 1, 1]), 
   check("calm: a rating not chosen is quiet text, never a second primary button", /background:\s*transparent/.test(noneOn) && /color:\s*var\(--ink-2\)/.test(noneOn), noneOn);
   const ratingOf = (value: number | null) => renderToStaticMarkup(createElement(StarInput, { name: "food", label: "Food", value, onChange: () => {} }));
   check(
-    "calm: with a star set the pill reads Clear and a screen reader still hears Not rated; with none it reads Not rated",
-    /<span aria-hidden="true">Clear<\/span><span class="sr-only">Not rated<\/span>/.test(ratingOf(3)) && !/Clear/.test(ratingOf(null)) && />Not rated<\/label>/.test(ratingOf(null))
+    "calm: with a star set the pill reads Clear and a screen reader still hears Not rated; with none the pill is not drawn (the line beside the name says it) and its radio is",
+    /<span aria-hidden="true">Clear<\/span><span class="sr-only">Not rated<\/span>/.test(ratingOf(3)) && !/Clear/.test(ratingOf(null)) && /<label class="pl-none pl-none-off"><input[^>]*value="0"[^>]*\/><span class="sr-only">Not rated<\/span><\/label>/.test(ratingOf(null))
   );
   check("bars: no backdrop-filter on any bar selector", ![...comp.matchAll(/([^{}]*)\{([^}]*)\}/g)].some((r) => /\.(topbar|tabbar|rail|sidebar)\b/.test(r[1]) && /backdrop-filter/.test(r[2])));
   const importants = mine.flatMap(([f, css]) => [...css.matchAll(/!important/g)].map(() => f));

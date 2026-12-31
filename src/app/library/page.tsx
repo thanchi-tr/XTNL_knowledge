@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { after } from "next/server";
 import { loadNotes, loadSearchExtras } from "@/lib/brain-server";
+import { goalFieldIds } from "@/lib/field-create";
 import { loadFieldInsights } from "@/lib/field-insight";
 import { sweepNotes } from "@/lib/idea-filing";
 import { getCurrentUserId } from "@/lib/user";
@@ -15,16 +16,16 @@ export const metadata: Metadata = { title: "Brain" };
 
 /**
  * The tree, every idea with its outlook, and every Field's summary, the notes
- * and what else the search reads, in one wave, plus the request time. The time is read here, once per request, and passed down so
+ * and what else the search reads, and which Fields a goal owns, in one wave, plus the request time. The time is read here, once per request, and passed down so
  * the server render and the browser agree on what is "due now" and what is
  * fading (no clock read during a render).
  */
 async function loadLibrary() {
   const now = new Date();
   const userId = getCurrentUserId();
-  const [insight, notes, extras] = await Promise.all([loadFieldInsights(userId, now), loadNotes(userId), loadSearchExtras()]);
+  const [insight, notes, extras, goals] = await Promise.all([loadFieldInsights(userId, now), loadNotes(userId), loadSearchExtras(), goalFieldIds(userId)]);
   const ideas = insight.ideas.map((i) => (extras.has(i.id) ? { ...i, extra: extras.get(i.id) } : i));
-  return { ...insight, ideas, notes, now: now.getTime() };
+  return { ...insight, ideas, notes, goals, now: now.getTime() };
 }
 
 /**
@@ -37,13 +38,14 @@ async function loadLibrary() {
  * Opening it also files up to three settled notes, after the response.
  */
 export default async function LibraryPage() {
-  const { tree, ideas, notes, summaries, now } = await loadLibrary();
+  const { tree, ideas, notes, goals, summaries, now } = await loadLibrary();
   after(() => sweepNotes(getCurrentUserId(), { max: 3 }));
 
   const fields: LibraryField[] = tree.map((f) => ({
     id: f.id,
     name: f.name,
     level: f.level,
+    goal: goals.has(f.id),
     domains: f.domains.map((d) => ({ id: d.id, name: d.name, level: d.level, geminiNamed: geminiNamedOf(d) })),
   }));
 

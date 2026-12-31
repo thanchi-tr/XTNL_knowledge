@@ -1,5 +1,8 @@
 package com.xtnl.app.ui.log
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import com.xtnl.app.ui.motion.rememberBump
 import kotlinx.coroutines.coroutineScope
 import com.xtnl.app.ui.motion.EaseOut
@@ -79,10 +82,13 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -99,6 +105,7 @@ import com.xtnl.app.core.LogPreview
 import com.xtnl.app.core.LogSection
 import com.xtnl.app.core.Panes
 import com.xtnl.app.core.SendLine
+import com.xtnl.app.data.CheckSupport
 import com.xtnl.app.data.IdeaResult
 import com.xtnl.app.data.collectionChoices
 import com.xtnl.app.ui.LocalSnacks
@@ -108,6 +115,8 @@ import com.xtnl.app.ui.Nav
 import com.xtnl.app.ui.SnackTone
 import com.xtnl.app.ui.TwoPane
 import com.xtnl.app.ui.components.ButtonKind
+import com.xtnl.app.ui.components.Calm
+import com.xtnl.app.ui.components.CalmText
 import com.xtnl.app.ui.components.CardShape
 import com.xtnl.app.ui.components.ChipShape
 import com.xtnl.app.ui.components.Eyebrow
@@ -174,9 +183,12 @@ fun LogScreen(vm: LogViewModel, nav: Nav) {
         val key = ui.failKey
         if (!look.showing) { look.playedFail = key; return@LaunchedEffect }
         scope.launch {
-            look.end = FilingEnd.FAILED
-            feel?.ideaFailed("idea-fail:$key")
-            nod++
+            // Answered with people to talk to: the overlay only goes away.
+            if (ui.ideaSupport == null || ui.createError != null) {
+                look.end = FilingEnd.FAILED
+                feel?.ideaFailed("idea-fail:$key")
+                nod++
+            }
             if (!motion.moves) {
                 look.overlay.snapTo(0f); look.dim.snapTo(0f)
             } else coroutineScope {
@@ -209,7 +221,7 @@ fun LogScreen(vm: LogViewModel, nav: Nav) {
                         }
                     }
                 }
-                is LogViewModel.Event.SendFailed -> { feel?.error(); snacks.error(e.message) { vm.send() } }
+                is LogViewModel.Event.SendFailed -> { feel?.error(); snacks.error(e.message) { if (vm.ui.value.support != null) vm.sendAnyway() else vm.send() } }
                 // P8: no answer: the line waits on the phone (its entry says so) and sends once online.
                 is LogViewModel.Event.Queued -> { feel?.select(); snacks.show(e.message) }
                 is LogViewModel.Event.Undone -> snacks.show("Undone · ${e.entry.text}")
@@ -266,7 +278,8 @@ fun LogScreen(vm: LogViewModel, nav: Nav) {
             ) { m ->
                 when (m) {
                     LogMode.QUICK -> Column(Modifier.fillMaxSize()) {
-                        RecentList(ui, vm, Modifier.weight(1f), reverse = true)
+                        val people = ui.support
+                        if (people != null) People(people, ui, vm, Modifier.weight(1f)) else RecentList(ui, vm, Modifier.weight(1f), reverse = true)
                         QuickDock(ui, vm, nav, Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)))
                     }
                     LogMode.IDEA -> IdeaForm(ui, vm, look, firstField, nod, Modifier.fillMaxSize())
@@ -298,8 +311,12 @@ fun LogScreen(vm: LogViewModel, nav: Nav) {
                 if (tabletop) header()
                 when (mode) {
                     LogMode.QUICK -> {
-                        if (!tabletop) PreviewCard(ui, Modifier.padding(horizontal = 16.dp))
-                        RecentList(ui, vm, Modifier.weight(1f), reverse = false)
+                        val people = ui.support
+                        if (people != null) People(people, ui, vm, Modifier.weight(1f))
+                        else {
+                            if (!tabletop) PreviewCard(ui, Modifier.padding(horizontal = 16.dp))
+                            RecentList(ui, vm, Modifier.weight(1f), reverse = false)
+                        }
                     }
                     LogMode.IDEA -> IdeaSide(ui, vm, look, Modifier.weight(1f))
                 }
@@ -311,6 +328,40 @@ fun LogScreen(vm: LogViewModel, nav: Nav) {
 }
 
 // ── Quick line ──────────────────────────────────────────────────────────────
+
+/** People to talk to, when the server answered the line with them instead of saving it. The words stay in the field. */
+@Composable
+private fun People(support: CheckSupport, ui: LogViewModel.Ui, vm: LogViewModel, modifier: Modifier = Modifier) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(support) { keyboard?.hide() }
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
+        PeopleList(support, "Nothing was saved. Your words are still in the box.")
+        // A weigh-in is only ever a number.
+        if (ui.section != LogSection.WEIGHT) CalmText("Save it as typed", vm::sendAnyway, Modifier.padding(top = 6.dp), enabled = !ui.sending, start = true)
+    }
+}
+
+@Composable
+private fun PeopleList(support: CheckSupport, kept: String, modifier: Modifier = Modifier) {
+    val c = X.c
+    val ctx = LocalContext.current
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(support.title, style = Calm.title(100), color = c.ink0, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        support.contacts.forEach { p ->
+            Box(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(PillShape).background(c.tonal)
+                    .clickable(role = Role.Button) {
+                        // The dialer or the messages app opens with the number filled in: the user presses call or send.
+                        val open = Intent(if (p.uri.startsWith("sms:")) Intent.ACTION_SENDTO else Intent.ACTION_DIAL, Uri.parse(p.uri))
+                        try { ctx.startActivity(open) } catch (_: ActivityNotFoundException) { }
+                    }.padding(horizontal = 20.dp, vertical = 8.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) { Text(p.label, style = Calm.body, color = c.ink0) }
+        }
+        Text(support.note, style = Calm.body, color = c.ink1)
+        Text(kept, style = Calm.note, color = c.ink2)
+    }
+}
 
 @Composable
 private fun ModeSwitch(mode: LogMode, onChange: (LogMode) -> Unit) {
@@ -339,7 +390,7 @@ private fun QuickDock(ui: LogViewModel.Ui, vm: LogViewModel, nav: Nav, modifier:
             .background(c.bar)
             .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 10.dp)
     ) {
-        if (showPreview) {
+        if (showPreview && ui.support == null) {
             PreviewLine(reading, ui.text.isBlank())
             Spacer(Modifier.height(8.dp))
         }
@@ -376,7 +427,7 @@ private fun QuickDock(ui: LogViewModel.Ui, vm: LogViewModel, nav: Nav, modifier:
                     },
             )
             Spacer(Modifier.width(8.dp))
-            SendButton(enabled = ui.text.isNotBlank() && !ui.sending, sending = ui.sending) { vm.send() }
+            SendButton(enabled = ui.text.isNotBlank() && !ui.sending && ui.support == null, sending = ui.sending) { vm.send() }
         }
         ui.sendError?.let {
             Text(it, color = c.owed, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
@@ -555,6 +606,8 @@ private fun IdeaForm(ui: LogViewModel.Ui, vm: LogViewModel, look: FilingLook, fi
         focus.clearFocus()
         vm.create()
     }
+    // The people to talk to stand over the fields: bring them into view.
+    LaunchedEffect(ui.ideaSupport) { if (ui.ideaSupport != null) scroll.scrollTo(0) }
     Column(
         modifier.onPreviewKeyEvent { e ->
             // Alt+1…7 pick the format (as on the web); Alt+Enter creates.
@@ -568,6 +621,7 @@ private fun IdeaForm(ui: LogViewModel.Ui, vm: LogViewModel, look: FilingLook, fi
         }
     ) {
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 16.dp)) {
+            ui.ideaSupport?.let { PeopleList(it, "Nothing was saved. Your words are still in the form.", Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 16.dp)) }
             Box {
                 XCard(Modifier.fillMaxWidth()) {
                     Column {
@@ -625,7 +679,8 @@ private fun IdeaForm(ui: LogViewModel.Ui, vm: LogViewModel, look: FilingLook, fi
                 .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
             ui.createError?.let { Text(it, color = c.owed, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)) }
-            XButton(
+            if (ui.ideaSupport != null) CalmText(if (ui.creating) "Filing…" else "Save it as typed", vm::createAnyway, enabled = !ui.creating, start = true)
+            else XButton(
                 if (ui.creating) "Filing…" else "Create",
                 { create() },
                 Modifier.fillMaxWidth(),

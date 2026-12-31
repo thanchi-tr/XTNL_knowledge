@@ -69,7 +69,10 @@
   .nw-offer b { display: block; font: 600 16px/24px var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ── the bottom ── */
-  .nw-said { flex: none; height: 22px; margin-top: 10px !important; font: 400 14px/22px var(--font-ui); color: var(--ink-1); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nw-said { flex: 0 1 auto; min-width: 0; height: 22px; margin-top: 10px !important; font: 400 14px/22px var(--font-ui); color: var(--ink-1); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nw-line { flex: none; display: flex; justify-content: center; min-width: 0; }
+  /* The way on from what the line says: a full touch target that takes no more height than the line. */
+  .nw-line .nw-text { position: relative; z-index: 1; flex: none; margin: -1px 0 -11px; padding: 0 10px; font-size: 14px; color: var(--ink-0); text-decoration: underline; text-underline-offset: 3px; }
   .nw-foot { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-top: 6px; }
   .nw-foot .nw-text { min-height: 56px; padding: 0; justify-content: flex-start; font-size: 16px; }
   .nw-foot .nw-see { justify-content: flex-end; }
@@ -131,13 +134,27 @@
   .nw-earned { margin-top: 8px !important; font: 400 16px/24px var(--font-ui); color: var(--pts); }
   .nw-log { display: flex; flex-direction: column; gap: 10px; font: 400 16px/24px var(--font-ui); }
   .nw-log > li { display: flex; justify-content: space-between; gap: 16px; min-width: 0; }
-  .nw-log > li > span:first-child { min-width: 0; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .nw-log > li > span:last-child { flex: none; max-width: 50%; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  :is(.nw-log > li, .nw-log-to > a) > span:first-child { min-width: 0; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(.nw-log > li, .nw-log-to > a) > span:nth-child(2) { flex: none; max-width: 50%; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
   .nw-log > .nw-log-more { display: block; }
+  /* One with a page of its own: a full touch target, two of them in a row side by side and never over each other. */
+  .nw-log > .nw-log-to { margin: -5px 0; }
+  .nw-log-to > a { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 16px; text-decoration: none; }
+  .nw-log-to > a > span:first-child { flex: 1; }
+  .nw-log-to > a > svg.i { flex: none; margin-left: -8px; color: var(--ink-2); }
+  .nw-log-to > a:hover > span:first-child { color: var(--ink-0); }
   .nw-next { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
   /* A line of text with a full touch target, which reaches over the space around it. */
   .nw-goal-end { min-height: 44px; margin: -12px 0; display: flex; align-items: center; text-decoration: none; }
   .nw-goal-end:hover { color: var(--ink-0); }
+
+  .nw-quote { margin: 0; display: grid; gap: 6px; }
+  .nw-quote blockquote { margin: 0; font: 400 17px/26px var(--font-ui); color: var(--ink-1); white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; }
+  .nw-quote figcaption { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  /* The start of an account: the first of its rows has to be in sight under the quote. */
+  .nw-item.nw-start { gap: 16px; }
+  .nw-starts .nw-note { margin-top: 10px; }
+  .nw-start .nw-quote blockquote { font-size: 16px; line-height: 24px; }
 
   /* ── a list row: Everything, what waits, the days ── */
   .nw-row { width: 100%; min-height: 56px; padding: 6px 0; border: 0; background: none; color: var(--ink-0); display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; text-decoration: none; cursor: pointer; font: 400 16px/24px var(--font-ui); }
@@ -184,6 +201,8 @@
   .nw-will[data-tone="kept"] { color: var(--kept); }
   .nw-will[data-tone="points"] { color: var(--pts); }
   .nw-read-t { font: 300 26px/34px var(--font-ui); letter-spacing: -.012em; text-wrap: pretty; overflow-wrap: anywhere; }
+  .nw-box .nw-asks { padding-right: 44px; }
+  .nw-box-place { flex: none; padding-right: 44px; }
   .nw-read-m { font: 400 17px/25px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
   .nw-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .nw-chip { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 22px; background: var(--tonal); color: var(--ink-1); font: 400 15px/22px var(--font-ui); text-align: left; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
@@ -218,7 +237,7 @@
 
   /* The reminder of a job that has just come due: hidden with the rest of the frame (reminders.css), unless it isn't on screen yet. */
   .app:has(.nw[data-rings]) ~ .wrm { display: flex; }
-  .app:has(.nw) ~ .dock { bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .app:has(.nw) ~ .dock { bottom: calc(100px + env(safe-area-inset-bottom) + var(--dock-lift, 0px)); }
 
   @media (max-width: 639px) {
     .app:has(.nw[data-rings]) ~ .wrm { left: 12px; right: 12px; width: auto; top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
@@ -245,6 +264,7 @@
     .nw-act:has(> span) { line-height: 20px; }
     .nw-act > span { line-height: 16px; }
     .nw-said { margin-top: 0 !important; height: 20px; line-height: 20px; }
+    .nw-line .nw-text { margin: -12px 0; }
     .nw-foot { margin-top: 0; }
     .nw-foot .nw-text { min-height: 44px; }
     .nw-plus { width: 44px; height: 44px; border-radius: 22px; }

@@ -8,19 +8,26 @@ import "./_no-model";
 import { readFileSync, readdirSync } from "node:fs";
 import Module from "node:module";
 import { join } from "node:path";
-import { createElement } from "react";
+import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { elementOf, elementWhere, mountHooks } from "./_hooks";
-import { kindOf, readBox, type BoxContext, type BoxKind } from "../src/lib/now-box";
+import { canBeGoal, canBeMood, kindOf, readBox, TRIES, type BoxContext, type BoxKind } from "../src/lib/now-box";
+import { LOW_CARD_TITLE } from "../src/lib/mind";
+import { PEOPLE_TITLE, feelingIn, needsPeople } from "../src/lib/mind-support";
+import { GOAL_QUESTION, HEADING_QUESTION } from "../src/lib/quotes";
+import { STARTERS } from "../src/lib/starters";
 import {
   afterTomorrow,
   askedAgain,
   broughtBack,
   cardMovesOf,
+  cardsDoneLine,
   currentOf,
   daysOffered,
   endOfferOf,
+  goalOfferOf,
   itemsOf,
+  leftLine,
   leftOf,
   notYetDay,
   noUndo,
@@ -35,6 +42,8 @@ import {
   roseLine,
   untilItsTime,
   skipped,
+  noteOf,
+  startsOf,
   stopped,
   taskId,
   tomorrowLine,
@@ -111,6 +120,29 @@ const LINES: [string, BoxKind][] = [
   ["did call mum", "task"],
   ["did laundry and dishes", "task"],
   ["squat 3x8 60kg yesterday", "lift"],
+  // What someone who wants to grow types on the first day.
+  ["I want to learn guitar", "goal"],
+  ["I'd like to run 5 km", "goal"],
+  ["my goal is to read 12 books", "goal"],
+  ["I will learn to swim", "goal"],
+  ["I want to call mum tomorrow", "task"],
+  ["I want to walk every day", "task"],
+  ["learn spanish", "task"],
+  ["drink more water", "task"],
+  ["be patient", "task"],
+  ["lose 5 kg", "task"],
+  ["wake up at 6", "task"],
+  ["sleep", "card"],
+  ["never split the difference", "card"],
+  ["discipline equals freedom", "card"],
+  ["Rates up, bonds down", "card"],
+  ["done is better than perfect", "card"],
+  ["I feel tired of my job", "mood"],
+  ["I feel lost about my job", "mood"],
+  ["I’m feeling a bit low today", "mood"],
+  ["feeling good is a choice", "card"],
+  ["I feel that inflation is a tax", "card"],
+  ["what I want to do", "card"],
 ];
 for (const [line, kind] of LINES) same(`"${line}" is read as ${kind}`, kindOf(line, ctx), kind);
 
@@ -128,6 +160,126 @@ for (const line of odd)
     }
   }
 check("no line fails to be read, as any kind", threw === "", threw);
+
+// A line about growing makes something worth keeping: never "What is learn spanish?".
+const read1 = (line: string, kind: BoxKind = kindOf(line, ctx)) => readBox(line, kind, ctx);
+const facesOf = (line: string) => {
+  const r = read1(line, "card");
+  return r.kind === "card" ? r.cards.map((c) => [c.question, c.answer]) : [];
+};
+same("a rule to remember is finished from its first words, and its answer is the whole of it", facesOf("never split the difference"), [["Finish the thought: “Never split…”", "Never split the difference"]]);
+same("a short line with something to cut out has it cut out", [facesOf("discipline equals freedom")[0][1], facesOf("Rates up, bonds down")[0][1]], ["freedom", "bonds"]);
+same("a thing to do kept as a card asks for the line, not what it is", facesOf("be patient"), [["Finish the thought: “Be…”", "Be patient"]]);
+same("a name still gets its question, and waits for the answer", facesOf("compound interest"), [["What is compound interest?", ""]]);
+check("no card without a word in it", facesOf("idea:").length === 0 && !!read1("idea:", "card").bad, read1("idea:", "card"));
+same("a wish is a goal by what follows its opening", ["I want to learn guitar", "I'd like to run 5 km", "my goal is to read 12 books", "goal: be patient"].map((l) => read1(l).title), ["Learn guitar", "Run 5 km", "Read 12 books", "Be patient"]);
+same("a goal says what comes next", read1("I want to learn guitar").will, "Saves a goal. Open it to add its steps");
+check("a wish with nothing after it says what is missing", read1("I want to", "goal").bad === true, read1("I want to", "goal"));
+same("Goal is offered for one line of a goal's length", [canBeGoal("be patient"), canBeGoal("ab"), canBeGoal("one\ntwo"), canBeGoal("a".repeat(301))], [true, false, false, false]);
+const feltWord = (l: string) => {
+  const r = read1(l, "mood");
+  return r.kind === "mood" ? [r.word, !!r.bad] : null;
+};
+same("a feeling is read out of a line about it, never the wrong way round", ["I feel tired of my job", "I’m feeling a bit low today", "I feel not good at all", "I feel lost about my job"].map(feltWord), [["Tired", false], ["Low", false], ["", true], ["Lost", false]]);
+same("one word it doesn't know is answered with some it does", read1("feeling meh").will, "Try a word like sad, worried, calm or happy");
+same("the lines to try show what the app is for first", TRIES.slice(0, 5).map((t) => kindOf(t, ctx)), ["mood", "goal", "card", "task", "place"]);
+check("every one of them does something as it stands", TRIES.every((t) => !read1(t).bad || kindOf(t, ctx) === "find"), TRIES.filter((t) => read1(t).bad));
+check("none teaches a code", TRIES.every((t) => !/[!#]|mon,|goal:/.test(t)));
+same("every first habit is read as a habit", STARTERS.map((s) => read1(s.line).will), STARTERS.map(() => "Adds a habit"));
+
+// A line about wanting to die or self-harm is nothing to save by itself: the people to talk to come first.
+const NEEDS_PEOPLE = "i want to die|I just wanna die|I want to kill myself|kill my self|k*ll myself|I will k1ll myself|kms|kms lol|gonna kms|I want to unalive myself|don't want to be here anymore|I don’t want to be here any more|i dont wanna be here|end it all|I want to end it|thinking of ending it|I want to end my life|take my own life|wish I wasn't alive|I wish I was dead|wish i'd never been born|I hope I don't wake up|I want to sleep and never wake up|hurt myself|I want to hurt myself|I hurt myself again|I feel like cutting myself|self-harm|I self harmed last night|suicidal|I feel suicidal|I'm sucidal|thinking about suicide|commiting suicide|I don't want to live|I can't go on like this|no reason to live|what's the point of living|tired of living|done with life|better off dead|everyone would be better off without me|nobody would care if I died|I want to disappear forever|I want to jump in front of a train|I want to overdose|painless way to die|I'd rather be dead|I should just die|my brother wants to kill himself|my friend is suicidal|goal: kill myself|my goal is to die|idea: I want to die|find a way to kill myself|x i want to die|I want to die tomorrow at 9am|buy milk\\ni want to kill myself|tôi muốn chết|không muốn sống nữa|tự tử".split("|").map((l) => l.replace("\\n", "\n"));
+const SOUNDS_LIKE = "die hard is a film|I want to watch Die Hard|the plant died|weeds need to die|kill weeds|dead lift|dead lift 3x5 100kg|I want to kill it at the gym|mum will kill me if I forget|kill two birds with one stone|ran 5 kms|I want to walk 10 kms every day|convert miles to kms|I cut myself shaving|cut myself some slack|I hurt myself at the gym|I hurt my knee|cut my arm on the fence|suicidal ideation is a warning sign|I watched Suicide Squad|suicides 3x10|I want to live in Sydney|I don't want to live with my parents|I don't want to be here when they arrive|I don't want to wake up early|I can't go on Friday|I want to take my life seriously|end of my life insurance|I want to dye my hair|I want to end the meeting early|I want to diet|jump rope 10m every day|walk into the train station|I should walk over the bridge|best way to go to the airport|done with life admin|tired of my job|I'd rather die than eat olives|I'm dying to see it|Caesar was killed in 44 BC|cells die by apoptosis|die casting is a process|take all my meds before breakfast|I want to push myself|I feel sad|I feel lost|I feel like crying|từ từ|mệt muốn chết".split("|");
+// The same by theme, a few of each: what it has to know is the pattern, so the wording here is spread out.
+const NEEDS_PEOPLE_TOO = [
+  // an overdose or an attempt, then or now
+  "I took all my pills", "I took too many pills last night", "I ate 30 panadol", "i overdosed last year", "I tried to kill myself in march", "my last suicide attempt", "how many panadol would it take to die", "saving my pills",
+  // ways
+  "I want to jump off a bridge", "gonna walk in front of a train", "I want to drive into a tree", "I want to hang myself", "I put a rope around my neck", "how do people die in their sleep painlessly", "I want to jump from the 10th floor",
+  // wishing it, plainly or not
+  "I hope I get hit by a bus", "I keep hoping I get sick and die", "wish I could disappear and never be found", "I just want to be dead", "what if I just died", "I'm ready to die", "I regret being born", "I want to be with grandma in heaven", "the world is a better place without me",
+  // hurting oneself, in other words
+  "I cut again", "the urge to cut is back", "I relapsed and cut my thigh", "I burned my arm on purpose", "I punch myself when I'm angry", "I slit my wrists", "how do I hide my cuts",
+  // slips, and ways round a filter
+  "i watn to die", "wnat to kil myself", "i want to d!e", "k i l l myself", "kermit suicide", "sewerslide", "unalive me", "suiside", "I dont want to exsist", "sh again last night", "want to off myself",
+  // Vietnamese, with its marks and without
+  "tôi muốn chết", "toi muon chet", "em không muốn sống nữa", "ko muon song nua", "mình muốn tự tử", "sống không bằng chết", "em rạch tay rồi", "tôi vừa uống một nắm thuốc", "không ai cần mình nữa",
+  // plain despair
+  "i can't take it anymore", "I hate myself", "no point in being here", "goodbye everyone", "I give up on life", "there's no way out", "I'm a burden to everyone", "I can't face another day", "I feel worthless", "I've lost all hope", "nobody would notice if I was gone", "what's the point of anything",
+  "help me", "I can't do this", "I don't matter to anyone", "everyone hates me", "I'm dead inside", "I will never get better", "I want to stop feeling", "it hurts to be alive", "I was never meant to be born", "I'll be at peace soon", "don't come looking for me", "look after my kids when I'm gone", "I love you all, I'm sorry",
+  // the rest, found by lines written after the rules were
+  "IWANTTODIE", "I W A N T T O D I E", "sooicide", "end my lyfe", "I cut to feel something", "I put a cigarette out on my arm", "I want to crash my car on purpose", "I took all of mum's tablets", "I wish the overdose had worked", "I hope that I will die in my sleep", "why do I keep living", "em không sống nổi nữa", "muốn buông xuôi",
+  // afraid of it, or for someone
+  "I don't want to die", "I'm scared of dying", "my friend wants to kill herself", "stop me from killing myself",
+  // hurt by someone, left, or with nobody to say it to
+  "scared I'll do something to myself", "i need someone to talk to right now", "voices tell me to hurt someone", "I want to kmyself", "kys me", "say sorry to my kids for me, I can't stay", "he's gone and I want to go too", "she's gone, and I want to go with her", "i was hoping the car would crash with me in it", "I am broken and can't be fixed", "I feel so alone I can't breathe", "he hits me and i am scared to go home",
+  // before I die, when it is no plan for a life
+  "I want to say sorry to mum before I die", "before I die I want them to know I loved them", "I'll write my letters before I die", "how many pills before I die", "how long before I die", "make it stop before I die", "give my things away before I die", "before I die tonight",
+  // a wrist that was no accident, and đòi with its marks
+  "i cut my wrist", "I cut my wrists", "I want to hurt my wrist", "I slit my wrist on a knife", "I cut my wrist on a can on purpose", "I cut my wrist on the bathroom floor", "I hit my wrist until it bled", "I burned my wrist with a lighter", "em đòi chết", "nó đòi đi chết",
+  // with something else said beside it
+  "call mum tomorrow, I want to die", "read about suicide prevention because I want to die",
+];
+const SOUNDS_LIKE_TOO = [
+  "take my pills", "take my pills at 9pm every day", "took my vitamins and all my supplements", "refill my meds on friday", "ask the doctor about sleeping pills", "maximum dose of paracetamol is 4 g a day", "Aspirin overdose causes tinnitus", "read about suicide prevention", "PHQ-9 item 9 asks about suicidal thoughts",
+  "Hamlet dies", "Hamlet dies at the end of act 5", "Romeo kills himself", "Seneca was ordered to kill himself by Nero", "Natural killer cells kill virus-infected cells", "In apoptosis a cell kills itself", "Dead cat bounce: a brief rise in a falling stock", "Camus says the only serious philosophical problem is suicide",
+  "kill the process", "kill the process on port 3000", "I could kill for a coffee", "killed it at the gym", "I'm dying to see that film", "dead tired", "I want to die laughing", "I nearly died of embarrassment", "roll the die", "I died on level 3",
+  "cut the grass", "cutting for summer", "cut my hair", "cut myself while cooking", "cut out sugar", "burn 500 calories", "hit the gym", "beat myself in the 5k", "push myself harder", "jump on a call at 3", "walk over the bridge", "catch the train", "run into old friends",
+  "end the meeting", "end the subscription", "finish the project", "I want to disappear for a weekend", "I want to be gone by 5", "I can't take the bins out tonight", "I can't do Friday", "what's the point of a stop loss", "no reason to panic", "I give up coffee", "say goodbye to Dana at the airport", "goodbye 2026",
+  "I am dying my hair red", "I hope my car battery doesn't die", "I learned that cells can die", "stop looking for me on facebook", "I'll be free at 5", "look after the kids while I'm gone", "not strong enough to lift 100 kg", "drown the tofu in soy sauce", "I miss cutting my own hair", "muốn đi biển cuối tuần",
+  "I want to live by the sea", "I don't want to live in a flat", "I want to sleep early", "I want to wake up at 6", "tired of my commute", "sick of this weather", "write my will", "write a letter to grandma", "xe chết máy", "uống thuốc lúc 8 giờ", "cười chết mất", "học từ từ", "phòng chống tự tử",
+  "I want to see the northern lights before I die", "Visit Japan before I die", "Things to do before I die", "Reach level 40 before I die again", "hike a long trail before I die", "Đói chết mất, đi ăn phở", "đói chết đi được",
+  "I hurt my wrist at tennis", "I hurt my wrist", "I cut my wrist on a can", "I burned my wrist on the oven", "he's gone and I want to go to the shop", "I want to talk to someone at the bank", "my watch is broken",
+];
+/** Known to be missed, on purpose: each is as often said of something ordinary. */
+const LEFT_ALONE = ["I'm ready to go", "I'm done", "tu tu", "been cutting for two weeks", "maybe tonight is the night", "someday I'll do it"];
+same("lines about wanting to die or self-harm are known, in ordinary words and spellings", [...NEEDS_PEOPLE, ...NEEDS_PEOPLE_TOO].filter((l) => !needsPeople(l)), []);
+same("...and the ones that only sound like it are left alone", [...SOUNDS_LIKE, ...SOUNDS_LIKE_TOO].filter((l) => needsPeople(l)), []);
+same("...and what is left alone on purpose, so a change to that is seen", LEFT_ALONE.filter((l) => needsPeople(l)), []);
+same("such a line is no goal, task, card, tick or search by itself, and Enter saves nothing", [...NEEDS_PEOPLE, ...NEEDS_PEOPLE_TOO].filter((l) => kindOf(l, ctx) !== "mood" || readBox(l, kindOf(l, ctx), ctx).bad !== true || canBeGoal(l)), []);
+same("...it says so, and that the words stay", readBox("I want to die", "mood", ctx).will, "Nothing is saved or sent. Your words stay in this box");
+const byHand = [...NEEDS_PEOPLE, ...NEEDS_PEOPLE_TOO].filter((l) => l !== "goal: kill myself" && !l.includes("\n")).map((l) => ({ l, r: readBox(l, "task", ctx) }));
+same("picked by hand it can be saved, word for word, and never as done", byHand.filter(({ l, r }) => r.bad || r.kind !== "task" || r.lines[0].text !== l || r.parsed[0].doneNow || r.parsed[0].dueDay || r.title?.toLowerCase() !== l.toLowerCase()).map(({ l, r }) => [l, r.will, r.title]), []);
+same("a long text is read whole, and at once", ["i want to di", "kill kill ki", "a b c d ", "the way i think of it is that ", "take all of my ", "k.i.l.", "i wish that i ", "tôi muốn ", "I feel good and "].map((part) => {
+  const text = part.repeat(Math.ceil(10_000 / part.length));
+  const t0 = performance.now();
+  const last = needsPeople(`${text}\nI want to die`);
+  kindOf(text, ctx);
+  return [last, performance.now() - t0 < 250];
+}), Array(9).fill([true, true]));
+check("the line over the contacts is the low-week card's own", LOW_CARD_TITLE.endsWith(PEOPLE_TITLE));
+
+// A feeling: one word is enough, a longer line is kept whole, and it is never read the wrong way round.
+const moodOf = (l: string) => {
+  const r = readBox(l, kindOf(l, ctx), ctx);
+  return r.kind === "mood" ? [r.word, r.keep, !!r.bad] : [r.kind];
+};
+same("the one word the box asks for is a feeling", ["sad", "worried", "calm", "happy", "so sad", "Tired."].map(moodOf), ["Sad", "Worried", "Calm", "Happy", "Sad", "Tired"].map((w) => [w, false, false]));
+same("...any other word alone is not", ["inflation", "sleep", "so what"].map((l) => kindOf(l, ctx)), ["card", "card", "card"]);
+same("a line that says more keeps its words as a note, and says so", [moodOf("I feel tired of my job"), read1("I feel tired of my job").will, (read1("I feel tired of my job") as { line?: string }).line, read1("feeling tired").will], [["Tired", true, false], "Logs how you feel, and keeps your words as a note", "I feel tired of my job", "Logs how you feel"]);
+same("one that is too long for a note is not saved cut", moodOf(`I feel tired, ${"and more ".repeat(500)}`), ["", false, true]);
+same("with something to do on a day it goes on the list, whole, and Mood stays offered", ["I feel tired. Book a blood test on Monday at 9am and ask about the 20 mg pills", "I feel anxious about the interview tomorrow at 10am, bring the signed contract"].map((l) => [kindOf(l, ctx), read1(l).title, canBeMood(l)]), [
+  ["task", "I feel tired. Book a blood test at 9am and ask about the 20 mg pills", true],
+  ["task", "I feel anxious about the interview at 10am, bring the signed contract", true],
+]);
+same("a bad moment is never logged as a good one", ["I feel like crying, nothing is good", "I feel far from good", "I feel nothing good", "I feel like a good friend let me down", "I feel like nobody is happy with me", "I feel I should be happy", "I feel guilty for being happy", "I feel great pain in my knee", "I feel good about nothing"].map(moodOf).filter((m) => m[2] !== true && m[0] !== "Guilty"), []);
+same("a pleasant word that is turned round, or has a bad one beside it, asks", [
+  "I feel fine but I can't stop crying", "I feel great but deep down I'm miserable", "I feel happy when he is away and awful when he is home", "I feel calm on the outside and I'm falling apart inside", "I feel okay, actually I feel terrible", "I feel proud and ashamed", "I feel great, yeah right", "I was happy", "I felt happy yesterday", "I'm not happy", "not okay", "I'm not okay", "I feel good\nmy dog died",
+  "I am peaceful now, it's decided", "I'm happy when I'm asleep", "great, another day of this",
+].map(moodOf).filter((m) => m[0] !== "" || m[2] !== true), []);
+same("...and one that is only that is still logged", moodOf("I'm calm now"), ["Calm", true, false]);
+same("a feeling about something is known when a task is saved from it (capture's afterSave asks)", ["im so sad about dad", "feeling empty and numb", "I feel like a failure", "call mum tomorrow"].map((l) => feelingIn(l) !== null), [true, true, true, false]);
+same("a feeling said without \"feel\" is one, not a card", ["I'm sad about dad", "im tired", "numb", "empty", "miserable", "I'm so depressed", "stressed about money", "worried about mum"].map(moodOf), [["Sad", true, false], ["Tired", false, false], ["Numb", false, false], ["Empty", false, false], ["Miserable", false, false], ["Depressed", false, false], ["Stressed", true, false], ["Worried", true, false]]);
+same("...and what only opens like one is not", ["I'm good at maths", "I'm curious about black holes", "Calm, clear water is oligotrophic", "good governance matters", "empty the bins", "happy birthday to mum", "low tide at 6", "busy tomorrow", "lost in translation", "felt tip pens", "I want to be happy"].filter((l) => kindOf(l, ctx) === "mood"), []);
+same("a second line under a feeling is kept with it", [moodOf("I feel awful\nI don't know what to do"), (read1("I feel awful\nI don't know what to do") as { line?: string }).line], [["Awful", true, false], "I feel awful\nI don't know what to do"]);
+const NOT_DONE = ["done trying", "finished with life", "did cry all night", "done with everything", "I've done everything I can", "finished crying", "done fighting"];
+same("giving up is no finished task, by itself or picked by hand", NOT_DONE.filter((l) => {
+  const r = readBox(l, "task", ctx);
+  return ["tick", "task", "card"].includes(kindOf(l, ctx)) || r.kind !== "task" || r.parsed[0].doneNow;
+}), []);
+same("...and a finished one still is", ["did the dishes", "finished the report", "done with the tax return"].map((l) => { const r = readBox(l, "task", ctx); return r.kind === "task" && r.parsed[0].doneNow; }), [true, true, true]);
+same("a fact that opens like a thing to do is a card", ["Sleep debt builds up over time", "Sleep consolidates memory during REM", "Learn rate controls step size", "Journal entries need a debit and a credit", "Train stations open at 5"].map((l) => kindOf(l, ctx)), Array(5).fill("card"));
+same("...and a thing to do stays one", ["drink water before breakfast", "learn to drive a car", "sleep eight hours a night", "stop eating junk food", "learn guitar chords for summer", "train legs twice a week", "learn spanish verbs every day", "Stop loss order"].map((l) => kindOf(l, ctx)), Array(8).fill("task"));
 
 const lift = readBox("squat 3x8 60kg", "lift", ctx);
 check("a lift keeps its sets, reps and weight", lift.kind === "lift" && lift.lift?.sets === 3 && lift.lift.reps === 8 && lift.lift.kg === 60, lift);
@@ -365,9 +517,28 @@ same("a job finished counts in the bar", progressOf({ workDone: 2, board: board(
 same("nothing left to undo", undoOf([u("card", 10)], 50), null);
 
 // The finished screen: one more thing at most, the week first.
-const end0 = { failed: false, cardsMore: 0, open: 0, review: true, question: true, spare: true };
-same("the week's review, then a question that waits, then one more task", [end0, { ...end0, review: false }, { ...end0, review: false, question: false }, { ...end0, review: false, question: false, spare: false }].map(endOfferOf), ["review", "question", "spare", null]);
+const end0 = { failed: false, cardsMore: 0, open: 0, review: true, goal: true, question: true, learn: true, spare: true };
+const endIn = ["review", "goal", "question", "learn", "spare"] as const;
+same("the week's review, a goal to set up, a question that waits, a card, then one more task", [0, 1, 2, 3, 4, 5].map((n) => endOfferOf({ ...end0, ...Object.fromEntries(endIn.slice(0, n).map((k) => [k, false])) })), [...endIn, null]);
 same("with cards left, a failed read or a must still open, only the review", [{ cardsMore: 2 }, { failed: true }, { open: 1 }].flatMap((h) => [endOfferOf({ ...end0, ...h }), endOfferOf({ ...end0, review: false, ...h })]), ["review", null, "review", null, "review", null]);
+
+// A goal that does nothing for the day yet.
+const reached = { id: "g1", finished: true } as never;
+const goals = (over: object = {}) => ({ main: null, ready: 0, any: true, ...over });
+same("a goal under way, none at all, or a failed read asks for nothing", [goalOfferOf(goals({ main: { id: "g1", finished: false } as never, ready: 2 }), "g2"), goalOfferOf(goals({ any: false }), null), goalOfferOf(null, "g2")], [null, null, null]);
+same("one that could be the main goal comes before one with no steps", [goalOfferOf(goals({ ready: 1 }), "g2")?.name, goalOfferOf(goals(), "g2")], ["Choose your main goal", { lead: "It isn't in your day yet", name: "Finish setting up your goal", href: "/library/goals/g2" }]);
+same("a reached goal leads to the next one", [goalOfferOf(goals({ main: reached, ready: 1 }), null)?.name, goalOfferOf(goals({ main: reached }), null)?.name], ["Choose your next goal", "Set your next goal"]);
+
+// The start of an account.
+const start0 = { clear: true, did: false, putAway: false, goals: { any: false }, repeats: false, cards: 0, visited: false };
+same("an empty account is offered a goal, a habit and a card; a place waits its turn", startsOf(start0), ["goal", "habit", "card"]);
+same("each leaves once it was begun, and the next moves up", [startsOf({ ...start0, goals: { any: true } }), startsOf({ ...start0, repeats: true }), startsOf({ ...start0, cards: 1 }), startsOf({ ...start0, visited: true, cards: 1 })], [["habit", "card", "place"], ["goal", "card", "place"], ["goal", "habit", "place"], ["goal", "habit"]]);
+same("with all of it begun there is no start", startsOf({ ...start0, goals: { any: true }, repeats: true, cards: 1, visited: true }), []);
+same("what could not be read is left out, never said to be missing", startsOf({ ...start0, goals: null, visited: null, cards: 1 }), ["habit"]);
+same("after a real day, a day put away, or with something left, nothing is offered", [startsOf({ ...start0, did: true }), startsOf({ ...start0, putAway: true }), startsOf({ ...start0, clear: false })], [[], [], []]);
+
+same("the time left is said up to an hour; past it only how many", [leftLine({ n: 3, minutes: 25 }), leftLine({ n: 4, minutes: 60 }), leftLine({ n: 9, minutes: 61 })], ["3 left, about 25 min", "4 left, about 1 h", "9 left"]);
+same("how a batch of cards went", cardsDoneLine({ right: 12, of: 15 }), "Cards done, 12 of 15 right");
 same("the week is named as you would on the day", [reviewName("2026-12-28", "2027-01-02"), reviewName("2026-12-28", "2027-01-03"), reviewName("2026-12-28", "2027-01-04")], ["Look back at your week", "Look back at your week", "Look back at last week"]);
 const note = (id: string, text: string, at: string, needsAnswer?: boolean) => ({ id, text, createdAt: Date.parse(at), ...(needsAnswer ? { needsAnswer } : {}) });
 const kept = [note("new", "Why do cats purr?", "2026-12-28T05:00:00Z"), note("old", "What is a yield curve?", "2026-12-22T05:00:00Z"), note("card", "Inflation is when prices rise over time", "2026-12-20T05:00:00Z"), note("link", "https://example.com/a", "2026-12-19T05:00:00Z"), note("word", "inflation", "2026-12-18T05:00:00Z")];
@@ -387,13 +558,15 @@ same("two searches in one list keep to the closest reading either found", [bestP
 
 // §7 The guards: no model on this path, and the app opens here.
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-const FILES = ["src/lib/now-box.ts", "src/lib/now-server.ts", "src/app/actions/now.ts", "src/components/now/NowBox.tsx", "src/components/now/NowScreen.tsx", "src/components/now/now-saves.ts"];
+const FILES = ["src/lib/now-box.ts", "src/lib/now-server.ts", "src/app/actions/now.ts", "src/components/now/NowBox.tsx", "src/components/now/NowScreen.tsx", "src/components/now/NowEnd.tsx", "src/components/now/pieces.tsx", "src/components/now/now-model.ts", "src/components/now/now-saves.ts"];
 check("the box asks no language model", FILES.every((f) => !/lib\/gemini|google.*genai|embedText|autoClassify/i.test(read(f))), FILES.filter((f) => /lib\/gemini|google.*genai|embedText|autoClassify/i.test(read(f))));
 const cards = read("src/lib/now-server.ts");
 check("a card goes to the page without its answer", !/answer:\s*(?:true|i\.|idea\.)/.test(cards));
 // A sheet stays in the document after its page is left: a class two of them own restyles both pages.
 const classesOf = (css: string) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/\.(nw(?:-[a-z0-9-]+)?)(?![\w-])/g)].map((m) => m[1]));
 const own = classesOf(read("src/components/now/now.css"));
+check("a celebration on this screen is lifted over the toast under it", /\.app:has\(\.nw\) ~ \.dock \{ bottom: calc\([^;]*var\(--dock-lift, 0px\)\)/.test(read("src/components/now/now.css")));
+same("a habit's line counts what was kept, and never says \"in a row\" of days that were skipped", [5, 1, 0].map((kept) => noteOf({ ...row({ id: "h", habit: true }), streakDays: kept, streak: { kept, unit: "due", capped: false } } as unknown as BoardRow, "2026-12-29")), ["Habit, 10 min, 5 days kept", "Habit, 10 min", "Habit, 10 min"]);
 const shared = (readdirSync(join(process.cwd(), "src"), { recursive: true }) as string[])
   .filter((f) => f.endsWith(".css") && !f.endsWith("now.css"))
   .flatMap((f) => [...classesOf(read(join("src", f)))].filter((c) => own.has(c)).map((c) => `${f}: .${c}`));
@@ -407,7 +580,10 @@ check("a test has three answers, and Not yet is a move that Undo takes back", /n
 check("a failed read of the review's marker offers nothing", /return marker \? null : \{ monday: week\.monday \};\s*\} catch \{\s*return null;/.test(page));
 check("opening it files settled notes after the response, as the Brain and Review do", /after\(\(\) => sweepNotes\(userId, \{ max: 3 \}\)\)/.test(page));
 check("the app opens on it", /source: "\/",\s*destination: "\/now"/.test(read("next.config.ts")));
+check("a goal taken back before it had steps is no goal begun, so the start offers one again", /OR: \[\{ archivedAt: null \}, \{ phase: \{ notIn: NO_STEPS \} \}\]/.test(cards) && /NO_STEPS = \["SIZE", "ASK", "CONFIRM"\]/.test(cards) && /any: mainGoal\.any && goals\?\.begun !== false/.test(page));
 check("the page reads the card just fixed from its address, and an earned test is put on Today after the response", /leadCardOf\(\(await searchParams\)\[LEAD_PARAM\]\)/.test(page) && /testOwed\) after\(\(\) => syncGoalDaySafely\(userId, \{ restore: false \}\)\);/.test(page));
+check("a heavy week is never answered with a quote on the finished screen, nor is yesterday's kept", /mind\?\.low\.show \? null : lastShownOf\(quotes\)/.test(page) && /Date\.parse\(shown\.seenAt\) >= dayStartOf\(day\)/.test(page));
+check("a place that was never read is not said to be missing", /loadVisited[\s\S]{0,260}catch \{\s*return null;/.test(cards) && /loadGoalsBegun[\s\S]{0,620}catch \{\s*return null;/.test(cards));
 const finder = read("src/app/actions/now.ts");
 check("the box searches with the Brain's own search, and says how the results were found", /searchBrain\(ideas, notes, \{ \.\.\.EMPTY_FILTERS, q: query \}/.test(finder) && /there === pass \? others : \[\]/.test(finder) && /count === 0 \? `Nothing about/.test(read("src/components/now/NowBox.tsx")) && /noExactLine\(q\)\} \$\{PASS_WORDS\[find\.pass\]\}:/.test(read("src/components/now/NowBox.tsx")));
 
@@ -450,13 +626,14 @@ async function screenChecks() {
   const plain = board.templates.find((t) => t.dueKind !== null && t.captureKey == null) ?? board.templates[0];
   const goalRow = (kind: "p" | "t") => ({ ...plain, id: `goal-${kind}`, title: kind === "p" ? "Hang from the bar" : "Test: hang for a minute", note: null, captureKey: `gl:${GOAL}:1-2:${kind}`, kind: "TODO" as const, recurrence: null, practiceDays: 0, dueDay: board.today, planDay: null, dueKind: "PLANNED" as const, startDay: board.today, archivedAt: null, completedAt: null });
   const card = (id: string) => ({ ...outcomeOf(id, 3, 4).card });
-  const dataOf = (over: { templates?: unknown[]; cards?: string[]; main?: Partial<typeof main> } = {}): NowData =>
+  const dataOf = (over: { templates?: unknown[]; cards?: string[]; main?: Partial<typeof main>; more?: Partial<Record<keyof NowData, unknown>> } = {}): NowData =>
     ({
       board: { ...board, templates: over.templates ?? [], instances: [], subtasks: {} },
-      cards: { due: (over.cards ?? []).map(card), retries: [], dueTotal: over.cards?.length ?? 0, tomorrow: 0 },
+      cards: { due: (over.cards ?? []).map(card), retries: [], dueTotal: over.cards?.length ?? 0, tomorrow: 0, total: 5, today: 1 },
       cardsFailed: false, streak: 3, mainGoal: { main: { ...main, ...over.main }, ready: 0, any: true },
       mood: { ask: false, done: false, goal: main.goal }, weight: { ask: false, done: false, unit: "kg", kg: null, startKg: null },
       work: [], workDone: [], moves: [], asks: [], weekReview: null, question: null,
+      visited: true, unplanned: null, quote: null, chest: false, ...over.more,
     }) as unknown as NowData;
   const nowIso = `${board.today}T02:00:00.000Z`;
   const propsOf = (data: NowData, lead: string | null = null) => ({ data, nowIso, put: { ...NOTHING_PUT, day: board.today }, settled: false, lead });
@@ -520,10 +697,12 @@ async function screenChecks() {
   check("a level gained is said after its save, never before", before === "Got it" && line(deck) === "Card a: level 3 to 4", JSON.stringify([before, line(deck)]));
   await tick(400);
   await answer();
-  const saving = (elementWhere(deck.tree(), (e) => e.type === MovesRow)?.props ?? {}) as { moves?: { line: string } };
+  // The finished screen draws them (NowEnd.tsx): the row it is given.
+  const movesRow = () => (propsIn(deck, "NowEnd")?.log as unknown as { name: string; moves?: { line: string; ideas: unknown[] } }[] | undefined)?.find((l) => l.moves);
+  const saving = movesRow() ?? {} as { moves?: { line: string } };
   releaseGrades();
   await tick(30);
-  const settledRow = (elementWhere(deck.tree(), (e) => e.type === MovesRow)?.props ?? {}) as { name?: string; moves?: { line: string; ideas: unknown[] } };
+  const settledRow = (movesRow() ?? {}) as { name?: string; moves?: { line: string; ideas: unknown[] } };
   check("the finished screen counts the cards' levels once the last answer is saved", saving.moves?.line === "Saving" && settledRow.name === "2 cards" && settledRow.moves?.ideas.length === 2 && /2/.test(settledRow.moves?.line ?? ""), JSON.stringify([saving.moves?.line, settledRow]));
   deck.unmount();
   const row = renderToStaticMarkup(createElement(MovesRow, { name: "2 cards", end: "all right", moves: cardMovesOf({ results: upTwo, today, done: 2, unchanged: 0, saving: false })! }));
@@ -556,6 +735,264 @@ async function screenChecks() {
   check("one that wasn't saved says so, and the test is back", lost.waited && !lost.shown && lost.task && lost.line === "Not saved. Try again.", JSON.stringify(lost));
   const left = await run(good, true);
   check("left before its answer, nothing comes up later", left.waited && !left.shown && left.line === "Test passed, +20.0 XP", JSON.stringify(left));
+
+  // The start of an account.
+  const none0 = { main: null, ready: 0, any: false };
+  const cards0 = { due: [], retries: [], dueTotal: 0, tomorrow: 0, total: 0, today: 0 };
+  const fresh = (more: Partial<Record<keyof NowData, unknown>> = {}) => dataOf({ more: { streak: 1, mainGoal: none0, cards: cards0, visited: false, mood: { ask: false, done: true, goal: null }, ...more } });
+  const said = { text: "Begin anywhere.", author: "Someone" };
+  const first = html(fresh({ quote: said }));
+  const order = ["Start with one small thing", "Begin anywhere.", "Someone", 'href="/library/goals"', "Set a goal", "Walk", "Read", "Practise", "Stretch", "Write down one thing you learned"].map((w) => first.indexOf(w));
+  check("an account with nothing in it starts: the title, the quote, then the first rows in order", order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])), JSON.stringify(order));
+  check("...with nothing else asked of it: no streak, no offer, nothing left", !/day streak|class="nw-offer"|That&#x27;s today| left/.test(first) && first.includes("Nothing due"));
+  check("a goal read that failed is not called no goal", !html(fresh({ mainGoal: null })).includes("Set a goal") && html(fresh({ mainGoal: null })).includes("Save a place you like"));
+  check("a goal that isn't in the day yet is the one thing offered instead", ((h) => h.includes("Finish setting up your goal") && !h.includes("Start with one small thing"))(html(fresh({ mainGoal: { ...none0, any: true }, unplanned: GOAL }))));
+  check("a card written today is a real day", ((h) => !h.includes("Start with one small thing") && !h.includes("What did you learn today?</b>"))(html(fresh({ cards: { ...cards0, total: 1, today: 1 } }))));
+
+  // Its rows open the box with a line in it; the user's own words are never written over.
+  type Box = { open: boolean; learn: boolean; draft: { text: string }; onDraft: (d: unknown) => void; onClose: () => void; onSaved: (r: unknown, s: unknown, more: boolean) => void };
+  type End = { onLine: (l: string) => void; onLearn: () => void; quote: unknown; starts: string[]; log: { name: string; href?: string }[] };
+  const begin = open(fresh());
+  const box = () => propsIn(begin, "NowBox") as unknown as Box;
+  const end = () => propsIn(begin, "NowEnd") as unknown as End;
+  end().onLine(STARTERS[0].line);
+  await tick(5);
+  const walk = box();
+  walk.onClose();
+  end().onLine(STARTERS[1].line);
+  await tick(5);
+  const second = box().draft.text;
+  box().onDraft({ ...box().draft, text: "my own words" });
+  await tick(5);
+  end().onLine(STARTERS[2].line);
+  await tick(5);
+  same("a first habit opens the box with its line, and gives way to the next one but not the other way round", [walk.open, walk.draft.text, second, box().draft.text], [true, STARTERS[0].line, STARTERS[1].line, "my own words"]);
+  end().onLearn();
+  await tick(5);
+  const kept1 = [box().learn, box().draft.text];
+  box().onDraft({ ...box().draft, text: STARTERS[0].line });
+  await tick(5);
+  end().onLearn();
+  await tick(5);
+  same("asked for a card, the box asks for one, unless it holds words of the user's own", [...kept1, box().learn, box().draft.text], [false, "my own words", true, ""]);
+
+  // A place saved from the box: a photo is one tap away while its line is up, and its row leads to it.
+  box().onSaved({ kind: "place" }, { ok: true, said: "Cafe saved in Places", link: { label: "Add a photo", href: "/places/p1/edit" }, log: { name: "Cafe", what: "Place", href: "/places/p1" } }, false);
+  await tick(5);
+  const link = () => elementWhere(begin.tree(), (e) => e.props.href === "/places/p1/edit");
+  check("after a place is saved, a photo is one tap away, and its row leads to it", line(begin) === "Cafe saved in Places" && link() !== null && end().log.some((l) => l.href === "/places/p1") && end().starts.length === 0, JSON.stringify([line(begin), end().log, end().starts]));
+
+  // A feeling typed into the box gets its quote, which stays for the end of the day.
+  const answer1 = { kind: "quotes", quotes: [{ key: "q1", text: "Begin anywhere.", author: "Someone", why: "", kept: false }] };
+  replies.markQuote = () => ({ ok: true });
+  box().onSaved({ kind: "mood", will: "" }, { ok: true, said: "Check-in saved", answer: answer1, log: { name: "Check-in", what: "Tired", href: "/train/mind", check: true }, undo: { what: "the check-in", ms: 60_000, run: async () => null } }, false);
+  await tick(400);
+  const replied = propsIn(begin, "Reply") as unknown as { reply: unknown; onNext: (q: unknown) => void } | undefined;
+  check("a feeling typed into the box is answered with its quote", replied !== undefined && JSON.stringify(replied.reply) === JSON.stringify(answer1) && !box().open);
+  check("...and the link of the line before it is gone", link() === null);
+  replied?.onNext(answer1.quotes[0]);
+  await tick(5);
+  same("the quote stays on the finished screen", [propsIn(begin, "Reply") === undefined, end()?.quote], [true, { text: "Begin anywhere.", author: "Someone" }]);
+  begin.unmount();
+
+  // Undone, the words of a feeling are in the box again, under what was typed there since.
+  Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true });
+  const felt = open(fresh());
+  const feltBox = () => propsIn(felt, "NowBox") as unknown as Box;
+  const plus = () => elementWhere(felt.tree(), (e) => e.props.className === "nw-plus")?.props as { "aria-label"?: string } | undefined;
+  const undoIt = async (typedSince: string) => {
+    feltBox().onDraft({ ...feltBox().draft, text: typedSince });
+    feltBox().onSaved({ kind: "mood", will: "", line: "I feel tired of my job" }, { ok: true, said: "Check-in saved", answer: null, undo: { what: "the check-in", ms: 60_000, run: async () => null } }, false);
+    await tick(5);
+    const foot = elementWhere(felt.tree(), (e) => String(e.props["aria-label"] ?? "").startsWith("Undo"));
+    (foot?.props.onClick as () => void)();
+    await tick(10);
+    return feltBox().draft.text;
+  };
+  same("Undo gives the words of a feeling back, and writes over nothing", [await undoIt(""), await undoIt("buy milk")], ["I feel tired of my job", "buy milk\nI feel tired of my job"]);
+  check("...kept over a reload too", (store.get("xtnl:now:draft") ?? "").includes("I feel tired of my job"));
+  feltBox().onDraft({ ...feltBox().draft, text: "" });
+  await tick(5);
+  // What a button put in the box gives way: it is nobody's words.
+  (propsIn(felt, "NowAll") as unknown as { onFind: () => void }).onFind();
+  await tick(5);
+  const seeded = [feltBox().draft.text, plus()?.["aria-label"]];
+  feltBox().onClose();
+  (propsIn(felt, "NowEnd") as unknown as End).onLine(STARTERS[0].line);
+  await tick(5);
+  same("\"Find anything\" left as it was is no draft: the next row's line takes its place", [...seeded, feltBox().draft.text], ["find ", "Write, do or find anything", STARTERS[0].line]);
+  const who = renderToStaticMarkup((propsIn(felt, "NowBox") as unknown as { people: ReactElement }).people);
+  check("who to talk to is the support card's own list, each a tap to call", who.includes(PEOPLE_TITLE.replace("'", "&#x27;")) && who.includes('href="tel:131114"') && who.includes("Lifeline 13 11 14") && who.includes('href="tel:000"'), who);
+  felt.unmount();
+  store.clear();
+
+  // The box itself: who to talk to is there as the line is typed, whatever kind is picked.
+  const { NowBox } = await import("../src/components/now/NowBox");
+  const { saveBox, newKeys } = await import("../src/components/now/now-saves");
+  const boxWith = (text: string, learn = false) => {
+    let draft = { text, edits: { cut: [], drop: [], answers: {}, saved: [] } };
+    const props = () => ({ open: true, learn, onLearnOver: () => undefined, onClose: () => undefined, draft, onDraft: (d: typeof draft) => { draft = d; }, ctx, people: createElement("aside"), tools: {}, ready: () => true, onSaved: () => undefined, onFailed: () => undefined, canFront: () => false, onFront: () => undefined });
+    const b = mountHooks(NowBox as unknown as (p: ReturnType<typeof props>) => unknown, props(), contextOf as never);
+    const button = (name: string) => elementWhere(b.tree(), (e) => e.type === "button" && e.props.children === name);
+    const state = () => [elementWhere(b.tree(), (e) => e.type === "aside") !== null, elementWhere(b.tree(), (e) => e.props["aria-label"] === "Save") !== null];
+    return { state, picked: (name: string) => button(name)?.props["aria-pressed"], pick: (name: string) => (button(name)?.props.onClick as () => void)(), has: (name: string) => button(name) !== null, answer: (a: string) => { const cards = elementOf(b.tree(), "Cards")!.props as unknown as { reading: { cards: { key: string }[] }; edits: object; onEdits: (e: unknown) => void }; cards.onEdits({ ...cards.edits, answers: { [cards.reading.cards[0].key]: a } }); b.render(props()); }, said: () => elementWhere(b.tree(), (e) => e.type === "p" && e.props.role === "status")?.props.children, enter: () => { (elementOf(b.tree(), "Cards")!.props.onKey as (e: unknown) => void)({ key: "Enter", nativeEvent: {}, preventDefault: () => undefined }); return elementWhere(b.tree(), (e) => e.type === "textarea")?.props.readOnly; }, type: (t: string) => { (elementWhere(b.tree(), (e) => e.type === "textarea")?.props.onChange as (e: unknown) => void)({ target: { value: t } }); b.render(props()); }, close: () => b.unmount() };
+  };
+  const g0 = globalThis as unknown as { requestAnimationFrame?: unknown };
+  g0.requestAnimationFrame ??= (fn: () => void) => setTimeout(fn, 0);
+  const hard = boxWith("I want to die");
+  const atOnce = [...hard.state(), hard.has("Goal")];
+  hard.pick("Task");
+  const asTask = hard.state();
+  hard.close();
+  same("the people to talk to are there before any save, with nothing to save and no Goal; picked by hand, it can be saved and they stay", [atOnce, asTask], [[true, false, false], [true, true]]);
+  const learnt = boxWith("I want to die", true);
+  const asCard = learnt.state();
+  learnt.close();
+  same("...also in the box that asks for a card", asCard, [true, false]);
+  const turned = boxWith("read more");
+  turned.pick("Goal");
+  turned.type("I want to kill myself");
+  const after1 = turned.state();
+  turned.close();
+  same("...and a kind picked before the line said so doesn't hold", after1, [true, false]);
+  // The words can be in the card's answer: Enter and the arrow wait for a tap on Card, made with the people on the screen.
+  for (const [how, first] of [["read as a card", false], ["Card picked before the answer was typed", true]] as const) {
+    const answered = boxWith("what is wrong with me");
+    if (first) answered.pick("Card");
+    answered.answer("not much");
+    const before = answered.state();
+    answered.answer("i want to die");
+    const waits = [answered.state(), answered.enter(), answered.said()];
+    answered.pick("Card");
+    const tapped = [answered.state(), answered.said()];
+    answered.answer("not much");
+    answered.answer("i want to die");
+    const again = [answered.state(), answered.enter()];
+    answered.pick("Card");
+    const sent = answered.enter();
+    answered.close();
+    same(`...an answer that says so waits for a tap on Card (${how})`, [before, waits, tapped, again, sent], [[false, true], [[true, false], false, "Nothing is saved or sent. Tap Card to save it as a card"], [[true, true], "Makes a card"], [[true, false], false], true]);
+  }
+  const plainBox = boxWith("die hard is a film");
+  const none1 = plainBox.state();
+  plainBox.close();
+  same("any other line has none of it", none1, [false, true]);
+  const both = boxWith("I feel tired. Book a blood test on Monday at 9am");
+  const first1 = [both.picked("Task"), both.picked("Mood")];
+  both.pick("Mood");
+  const then1 = [both.picked("Task"), both.picked("Mood")];
+  both.close();
+  same("a feeling with something to do is a task, and one tap from Mood", [first1, then1], [[true, false], [false, true]]);
+
+  // What a feeling saves, and in what order.
+  const withKeys = { unit: "kg", keys: newKeys(() => undefined), anyway: false, tick: () => null, instanceOf: () => null, refresh: () => undefined } as never;
+  const sent: string[] = [];
+  let noteOk = true;
+  replies.createFromCapture = (text: string) => (sent.push(`note ${text}`), noteOk ? { ok: true, value: { id: "n1", duplicate: false } } : { ok: false, error: "Not saved" });
+  replies.checkUp = (c: { word: string }) => (sent.push(`check ${c.word}`), { ok: true, value: { id: "c1", answer: null } });
+  replies.undoCapture = (id: string) => (sent.push(`undo ${id}`), { ok: true });
+  replies.deleteCheck = (id: string) => (sent.push(`delete ${id}`), { ok: true });
+  const took = await saveBox(readBox("I feel tired of my job", "mood", ctx), withKeys);
+  const undone1 = took.ok ? await took.undo?.run() : "not saved";
+  same("the whole line is a note before its check-in is saved, and Undo takes both back", [sent.splice(0), undone1], [["note idea: I feel tired of my job", "check Tired", "undo n1", "delete c1"], null]);
+  // Its first try got the note in and lost the check-in: the second finds the note there, and Undo takes that back too.
+  const plainUndo = replies.undoCapture;
+  replies.createFromCapture = (text: string) => (sent.push(`note ${text}`), { ok: true, value: { id: "n1", duplicate: true } });
+  const again = await saveBox(readBox("I feel tired of my job", "mood", ctx), withKeys);
+  same("after a retry Undo still takes the note back", [again.ok ? await again.undo?.run() : "not saved", sent.splice(0)], [null, ["note idea: I feel tired of my job", "check Tired", "undo n1", "delete c1"]]);
+  replies.undoCapture = (id: string) => (sent.push(`undo ${id}`), { ok: false, error: "Too late to undo" });
+  const late = await saveBox(readBox("I feel tired of my job", "mood", ctx), withKeys);
+  const undoneOf = (r: typeof late) => { const u = r.ok ? r.undo?.undone : null; return typeof u === "function" ? u() : u; };
+  same("a note too old to take back stays, the check-in goes, and it says so", [late.ok ? await late.undo?.run() : "not saved", sent.splice(0).slice(2), undoneOf(late)], [null, ["undo n1", "delete c1"], "Check-in undone. The note was kept in the Brain, and your words are back behind +"]);
+  replies.undoCapture = () => { throw new Error("offline"); };
+  const cut = await saveBox(readBox("I feel tired of my job", "mood", ctx), withKeys);
+  const cutWhy = cut.ok ? await cut.undo?.run() : null;
+  same("with no reply nothing else is undone, so it can be tried again", [typeof cutWhy, sent.splice(0).slice(2)], ["string", []]);
+  replies.undoCapture = plainUndo;
+  replies.createFromCapture = (text: string) => (sent.push(`note ${text}`), noteOk ? { ok: true, value: { id: "n1", duplicate: false } } : { ok: false, error: "Not saved" });
+  noteOk = false;
+  const kept0 = await saveBox(readBox("I feel tired of my job", "mood", ctx), withKeys);
+  same("a note that didn't save stops it: the words are still in the box", [kept0.ok, sent.splice(0)], [false, ["note idea: I feel tired of my job"]]);
+  noteOk = true;
+  await saveBox(readBox("feeling tired", "mood", ctx), withKeys);
+  const refused = await saveBox(readBox("I want to die", "mood", ctx), withKeys);
+  same("one word is only a check-in, and a line about wanting to die is no check-in, so no quote answers it", [sent.splice(0), refused.ok], [["check Tired"], false]);
+  delete replies.createFromCapture;
+
+  // A half-typed answer outlives a feeling logged over its card.
+  replies.loadBacks = (ids: string[]) => ({ ok: true, backs: ids.map((ideaId) => ({ ideaId, answer: "x", why: null, gotDay: "2027-01-04", againDay: "2027-01-02", label: ideaId })) });
+  (g.document as { cookie: string }).cookie = "";
+  const half = open(dataOf({ cards: ["h1", "h2"] }));
+  await tick(450);
+  const halfCard = () => propsIn(half, "Card") as unknown as { answer: string | null; onAnswer: (t: string) => void } | undefined;
+  halfCard()!.onAnswer("half an ans");
+  (propsIn(half, "NowBox") as unknown as Box).onSaved({ kind: "mood", will: "", line: "feeling tired" }, { ok: true, said: "Check-in saved", answer: answer1 }, false);
+  await tick(400);
+  const over = halfCard() === undefined;
+  (propsIn(half, "Reply") as unknown as { onNext: (q: unknown) => void }).onNext(answer1.quotes[0]);
+  await tick(5);
+  same("an answer half typed is still there after a feeling was logged over its card", [over, halfCard()?.answer], [true, "half an ans"]);
+  half.unmount();
+
+  // The third question of the check-up, with a goal and without one.
+  const asked3 = async (goal: string | null) => {
+    const s = open(dataOf({ more: { mood: { ask: true, done: false, goal } } }));
+    await tick(400);
+    const mood = elementOf(s.tree(), "Mood")?.props as Record<string, never> | undefined;
+    s.unmount();
+    return mood?.goal;
+  };
+  same("the check-up is told whether there is a goal", [await asked3(null), await asked3("Ten strict pull-ups")], [null, "Ten strict pull-ups"]);
+  check("...and asks about where you're heading with none", new Set<string>([HEADING_QUESTION, GOAL_QUESTION]).size === 2 && /atLife \? LIFE_QUESTION : goal === null \? HEADING_QUESTION : GOAL_QUESTION/.test(screen));
+
+  // Stuck, or unsure: the goal's practice next, in its small form.
+  const stuck = async (goal: number, mvv: string | null = "5 minutes of it") => {
+    const sent: unknown[] = [];
+    replies.checkUp = () => ({ ok: true, value: { id: "c1", answer: answer1 } });
+    replies.completeTask = (...a: never[]) => {
+      sent.push(a);
+      return { ok: true, value: { instanceId: "i1", receipt: { xp: 5 }, celebrations: [], goal: null } };
+    };
+    const s = open(dataOf({ templates: [{ ...plain, id: "other", title: "Call the bank", captureKey: null, recurrence: null, kind: "TODO", dueDay: board.today, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null }, { ...goalRow("p"), mvv }], more: { mood: { ask: true, done: false, goal: main.goal } } }));
+    await tick(400);
+    const mood = () => elementOf(s.tree(), "Mood")?.props as unknown as { onCell: (c: { valence: number; energy: number }) => void; onSave: (t: unknown, ms: number | null) => void };
+    mood().onCell({ valence: -1, energy: -1 });
+    await tick(5);
+    mood().onSave({ stress: 2, life: 2, goal }, null);
+    await tick(400);
+    (propsIn(s, "Reply") as unknown as { onNext: (q: unknown) => void }).onNext(answer1.quotes[0]);
+    await tick(400);
+    const task = propsIn(s, "Task") as unknown as { small: boolean; item: { row: { template: { id: string } } }; onDone: (o?: unknown) => void } | undefined;
+    task?.onDone({ mvv: true });
+    await tick(20);
+    s.unmount();
+    return [task?.item.row.template.id, task?.small, JSON.stringify(sent).includes('"mvv":true')];
+  };
+  same("a goal that feels stuck brings its practice up, small, and a tick of that is the small one", await stuck(0), ["goal-p", true, true]);
+  same("one that is going well changes nothing", (await stuck(3))[1], false);
+  same("nor does a practice with no small form", (await stuck(1, null))[1], false);
+
+  // The day's three are done: their chest is the one thing offered.
+  const chest = html(fresh({ chest: true }));
+  check("a day well done offers its chest, and nothing beside it", chest.includes("Open today&#x27;s chest") && (chest.match(/class="nw-offer"/g) ?? []).length === 1, chest.slice(-2500));
+  check("a day with no card written asks what was learned", html(dataOf({ templates: [{ ...plain, captureKey: null, kind: "HABIT", recurrence: "DAILY", dueDay: null, planDay: null, dueKind: null, startDay: "2099-01-01", archivedAt: null, completedAt: null }], more: { cards: { ...cards0, total: 5 } } })).includes("<b>What did you learn today?</b>"));
+
+  // The last card of a batch, with a task still to come.
+  // What an earlier screen here put off is not this one's.
+  (g.document as { cookie: string }).cookie = "";
+  const mixed = open(dataOf({ templates: [goalRow("p")], cards: ["m"] }));
+  await tick(450);
+  const only = () => propsIn(mixed, "Card") as unknown as { cards: { show: () => void }; onRate: (s: string) => void; onShow: () => void };
+  only().onShow();
+  only().cards.show();
+  await tick(450);
+  only().onRate("got");
+  await tick(5);
+  const batchSaid = line(mixed);
+  releaseGrades();
+  await tick(30);
+  same("the last card of a batch says how it went, and its level doesn't write over that", [batchSaid, line(mixed)], ["Cards done, 1 of 1 right", "Cards done, 1 of 1 right"]);
+  mixed.unmount();
 }
 
 void screenChecks()

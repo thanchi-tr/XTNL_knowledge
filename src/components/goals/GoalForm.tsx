@@ -4,8 +4,10 @@
  * The goal in the user's words: what, what they already know, hours a week, and a deadline if there is one. What is typed
  * is kept on this device under `keep` (useTyped.ts) until it is saved or cancelled.
  */
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import { GOAL_MAX, HOURS_MAX, LEVEL_MAX, WEEKS_MAX } from "@/lib/goal-view";
+import { needsPeople } from "@/lib/mind-support";
+import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { Button } from "@/components/ui/Button";
 import { useTyped } from "./useTyped";
 
@@ -37,13 +39,14 @@ export function GoalForm({
   const id = useId();
   const typed = useTyped(keep, { goal: "", level: "", hoursPerWeek: "5", weeks: "", ...initial });
   const d: GoalDraft = { goal: typed.v.goal ?? "", level: typed.v.level ?? "", hoursPerWeek: typed.v.hoursPerWeek ?? "", weeks: typed.v.weeks ?? "" };
+  const heavy = useMemo(() => needsPeople(`${d.goal}\n${d.level}`), [d.goal, d.level]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof GoalDraft) => (e: { target: { value: string } }) => typed.set(k, e.target.value);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (saving || busy) return;
+    if (saving || busy || heavy) return;
     setSaving(true);
     setError(null);
     const said = await onSubmit(d).catch(() => "Couldn't reach the server. What you typed is still here. Try again.");
@@ -65,6 +68,7 @@ export function GoalForm({
         </label>
         <textarea id={`${id}-g`} className="input" rows={2} maxLength={GOAL_MAX} value={d.goal} onChange={set("goal")} placeholder="Run 10 km without stopping" />
       </div>
+      {heavy && <People />}
       <div className="gl-field">
         <label className="gl-label" htmlFor={`${id}-l`}>
           What do you already know? <span>Optional</span>
@@ -90,10 +94,13 @@ export function GoalForm({
           {error}
         </p>
       )}
+      {heavy && <p className="gl-meta">{PEOPLE_KEPT}</p>}
       <div className="gl-acts">
-        <Button type="submit" variant="primary" size="lg" disabled={saving || busy || d.goal.trim().length < 3}>
-          {saving || busy ? "Saving" : submitLabel}
-        </Button>
+        {!heavy && (
+          <Button type="submit" variant="primary" size="lg" disabled={saving || busy || d.goal.trim().length < 3}>
+            {saving || busy ? "Saving" : submitLabel}
+          </Button>
+        )}
         {onCancel && (
           <Button variant="quiet" onClick={() => {
               typed.clear();

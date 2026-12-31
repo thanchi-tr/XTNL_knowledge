@@ -52,8 +52,9 @@ export const metadata: Metadata = { title: "Today" };
  * goals (its key results): the main quest (main-quest-server
  * loadMainQuestCard: the lowest seat whose milestone is under way, else the
  * lowest open seat; cached), its milestone, its own sprint this week
- * (loadMainQuestWeek) and one action. Start stays on the roadmap page,
- * offered only while ROADMAP_GOALS_LIVE is on.
+ * (loadMainQuestWeek) and one action. With no main quest there is no card.
+ * Start stays on the roadmap page, offered only while ROADMAP_GOALS_LIVE is
+ * on.
  *
  * Blueprint P32 (D36): on Mondays the week's calibration card sits above it
  * (week-calibration-server loadNextWeek: Today's three sizes, the capacity
@@ -178,7 +179,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   // goal's cached read; mainQuestOf still matches the milestone). A failed read is no sprint, never another goal's.
   const questWeek = await loadMainQuestWeek(userId, now, questCard, quests?.view ?? null).catch(() => null);
   const mainQuest = mainQuestOf(questCard, questWeek, day);
-  const mainQuestView = questCard ? mainQuestCardOf(mainQuest, questWeek?.rows ?? null) : null;
+  // With no main quest there is no card: "No main quest yet" would stand right above the goal the day is built on
+  // (Brain › Goals). Setting one stays on You › Aim and roadmap.
+  const mainQuestView = questCard && mainQuest.state !== "NONE" ? mainQuestCardOf(mainQuest, questWeek?.rows ?? null) : null;
   // Credits (blueprint P16): the Quest sheet's price tags, from the model in force today (no read). Null while
   // CREDITS_LAUNCH_DAY is not in force, so the card is exactly as before.
   const credits = creditTagsOn(day);
@@ -194,7 +197,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         footClock={{ time: clock.time, zone: clock.zone, tz: clock.tz }}
         launched={isLaunched(day)}
         elsewhere={elsewhere.length > 0 ? <DueElsewhere rows={elsewhere} /> : null}
-        checkIn={checkInOpen ? <CheckInSlot /> : null}
+        checkIn={checkInOpen ? <CheckInSlot hasGoal={mainGoal?.main != null} /> : null}
         mainQuest={mainQuestView ? <MainQuestCard view={mainQuestView} /> : null}
         nextWeek={nextWeek ? <NextWeekCard view={nextWeek} title="This week" headingId="nw-today-h" /> : null}
         namedTitles={Object.keys(namedTitles).length > 0 ? { names: namedTitles, mark: <NamedMark /> } : null}

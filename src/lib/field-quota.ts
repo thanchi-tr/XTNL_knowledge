@@ -2,6 +2,7 @@ import { prisma } from "./prisma";
 import { recordActivity } from "./activity";
 import { cached } from "./cache";
 import { applyDebuff } from "./debuffs";
+import { goalFieldIds } from "./field-create";
 import { loadMaintenanceIds } from "./field-focus";
 import { addDays, dayKeyOf, dayStartOf, weekStartKeyOf, weekStartOf, type DayKey } from "./life-day";
 import { runsBetween } from "./nightly-runs";
@@ -17,8 +18,13 @@ import { fieldBreadth } from "./xp";
  * moved on. The quota is the counterweight: a Field you have invested in owes
  * you new material, and the more invested it is, the more it owes.
  *
- * Sub-linear in level, matching every other curve in this codebase. A new
- * Field asks for one Idea a week; a level-9 Field asks for four; a level-36
+ * A Field owes new ideas from the Monday after it reaches 10 cards. One made
+ * for a goal never does: the goal's own steps say what to do next, and
+ * finishing its set-up must not open a debt (`owesIdeas`). A Field that was
+ * there before the goal goes on owing.
+ *
+ * Sub-linear in level, matching every other curve in this codebase. A small
+ * Field asks for two Ideas a week; a level-9 Field asks for four; a level-36
  * Field asks for seven. Capped, because the point is a steady habit rather
  * than an escalating tax that eventually makes a strong Field unmaintainable.
  *
@@ -33,6 +39,8 @@ import { fieldBreadth } from "./xp";
 const QUOTA_FLOOR = 1;
 /** Ceiling on the weekly ask, however high a Field climbs. */
 export const QUOTA_CAP = 7;
+/** A Field with fewer cards than this owes nothing yet: it is still being started. */
+export const QUOTA_MIN_CARDS = 10;
 
 /** The weekly ask for a Field of this breadth (xp.ts fieldBreadth of its Domain levels). */
 export function weeklyQuotaFor(breadth: number): number {
@@ -62,30 +70,45 @@ export interface FieldQuota {
   met: boolean;
 }
 
-/** A standing with the Field's creation date. */
+/** A standing with what says whether it is owed at all: the Field's creation date, and its cards as the week began. */
 interface DatedQuota extends FieldQuota {
   createdAt: Date;
+  held: number;
 }
 
 /** Whether a Field owes ideas for the week from `weekStart`: one made during it, or after it, had no full week. */
 const owesWeek = (q: DatedQuota, weekStart: Date): boolean => q.createdAt.getTime() <= weekStart.getTime();
 
+/**
+ * Whether a Field owes ideas at all: not one made for a goal, and not one still being started. The cards are counted as the week
+ * began, so writing the tenth card on a Sunday doesn't put that same week in debt.
+ */
+const owesIdeas = (q: DatedQuota, goals: ReadonlySet<string>): boolean => q.held >= QUOTA_MIN_CARDS && !goals.has(q.fieldId);
+
 async function loadQuotasUncached(weekStart: Date): Promise<DatedQuota[]> {
-  const fields = await prisma.field.findMany({
-    orderBy: { name: "asc" },
-    select: {
-      id: true,
-      name: true,
-      level: true,
-      createdAt: true,
-      domains: {
-        select: {
-          level: true,
-          _count: { select: { ideas: { where: { isArchived: false, createdAt: { gte: weekStart } } } } },
+  // One relation can be counted one way per query, so the cards there before the week are a second one.
+  const [fields, before] = await Promise.all([
+    prisma.field.findMany({
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        level: true,
+        createdAt: true,
+        domains: {
+          select: {
+            level: true,
+            _count: { select: { ideas: { where: { isArchived: false, createdAt: { gte: weekStart } } } } },
+          },
         },
       },
-    },
-  });
+    }),
+    prisma.domain.findMany({
+      select: { fieldId: true, _count: { select: { ideas: { where: { isArchived: false, createdAt: { lt: weekStart } } } } } },
+    }),
+  ]);
+  const held = new Map<string, number>();
+  for (const d of before) held.set(d.fieldId, (held.get(d.fieldId) ?? 0) + d._count.ideas);
 
   return fields.map((f) => {
     const added = f.domains.reduce((sum, d) => sum + d._count.ideas, 0);
@@ -99,6 +122,7 @@ async function loadQuotasUncached(weekStart: Date): Promise<DatedQuota[]> {
       short: Math.max(0, quota - added),
       met: added >= quota,
       createdAt: f.createdAt,
+      held: held.get(f.id) ?? 0,
     };
   });
 }
@@ -106,18 +130,21 @@ async function loadQuotasUncached(weekStart: Date): Promise<DatedQuota[]> {
 /**
  * The standing of every Field that owes ideas in the current week.
  *
- * Fields in maintenance, and Fields made during the week, are dropped
- * entirely rather than reported as met: they are not owed (the judge below
- * leaves out the same ones), so showing them as satisfying a quota, or as
- * short of one, would misstate what the player is actually being asked for.
+ * Fields in maintenance, Fields made during the week, small Fields and a
+ * goal's Field (`owesIdeas`) are dropped entirely rather than reported as
+ * met: they are not owed (the judge below leaves out the same ones), so
+ * showing them as satisfying a quota, or as short of one, would misstate what
+ * the player is actually being asked for.
  */
 export async function loadWeeklyQuotas(userId: string, now: Date = new Date()): Promise<FieldQuota[]> {
   const weekStart = currentWeekAnchor(now);
-  const [all, maintained] = await Promise.all([
+  // The goals are read beside the cache, not in it: setting one doesn't clear it.
+  const [all, maintained, goals] = await Promise.all([
     cached(`quotas:${weekStart.toISOString()}`, ["fields", "ideas"], () => loadQuotasUncached(weekStart)),
     loadMaintenanceIds(userId),
+    goalFieldIds(userId),
   ]);
-  return all.filter((q) => owesWeek(q, weekStart) && !maintained.has(q.fieldId));
+  return all.filter((q) => owesWeek(q, weekStart) && owesIdeas(q, goals) && !maintained.has(q.fieldId));
 }
 
 // ============================================================================
@@ -196,14 +223,15 @@ export async function enforceWeeklyQuotas(
     recordActivity(userId, { source: "ADJUST", sink: "NONE", xp: 0, occurredAt: now, countsForStreak: false, detail: "weekly quota · nothing owed", dedupeKey });
 
   if (!weekJudged(runs, lastWeekStart, weekStart)) return { status: "skipped", why: "not_running" };
-  const [all, maintained] = await Promise.all([
+  const [all, maintained, goals] = await Promise.all([
     loadQuotasUncached(lastWeekStart),
     loadMaintenanceIds(userId),
+    goalFieldIds(userId),
   ]);
   // Maintenance is checked at judgement time, not at the start of the week:
   // putting a Field down mid-week should excuse it, not punish a decision the
-  // player has already made.
-  const quotas = all.filter((q) => !maintained.has(q.fieldId));
+  // player has already made. A goal's Field and a small one owe nothing (owesIdeas).
+  const quotas = all.filter((q) => owesIdeas(q, goals) && !maintained.has(q.fieldId));
   if (quotas.length === 0) {
     if (all.length > 0) await pass();
     return { status: "skipped", why: "no_fields" };

@@ -39,6 +39,18 @@ class EnvelopeTest {
         assertEquals(409, r.status)
     }
 
+    /** POST /log answers some lines with people to talk to: nothing was saved, and the refusal carries them. */
+    @Test fun aRefusalCanCarryPeopleToTalkTo() {
+        val json = """{"ok":false,"error":"You don't have to sort it alone.","code":"conflict","support":{"title":"T","note":"N","contacts":[{"label":"Lifeline 13 11 14","uri":"tel:131114"}]}}"""
+        val r = HttpApi.parse(409, json, LogResult.serializer()) as Outcome.Err
+        assertEquals(CheckSupport("T", "N", listOf(CheckContact("Lifeline 13 11 14", "tel:131114"))), r.support)
+        assertEquals("You don't have to sort it alone.", r.message)
+        assertFalse(r.offline)
+        val plain = HttpApi.parse(409, """{"ok":false,"error":"No.","code":"conflict","support":"later"}""", LogResult.serializer()) as Outcome.Err
+        assertNull(plain.support)
+        assertEquals("No.", plain.message)
+    }
+
     @Test fun authSaysWhereToSetTheToken() {
         val r = HttpApi.parse(401, """{"ok":false,"error":"Unauthorized","code":"auth"}""", CheckData.serializer()) as Outcome.Err
         assertEquals("auth", r.code)

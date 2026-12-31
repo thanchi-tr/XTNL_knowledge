@@ -74,6 +74,7 @@ import { normTitleOf } from "../src/lib/life-lexicon";
 import { MAX_CAPTURE_CHARS, parseCapture, sanitizeCaptureInput } from "../src/lib/capture-parse";
 import { UNAVAILABLE_LINE, isDbUnavailable, saveFailureOf } from "../src/lib/db-unavailable";
 import { NOTE_MAX_CHARS } from "../src/lib/note-card";
+import { feelingIn, needsPeople } from "../src/lib/mind-support";
 import * as aimCapture from "../src/components/capture/aim-capture";
 import {
   AIM_CHIP,
@@ -113,7 +114,7 @@ import { captureShapeOf } from "../src/lib/capture-shape";
 import { SIDE_CAP_LINE, SIDE_OPEN_MAX, sideQuestKeyOf, sideTagKeyOf } from "../src/lib/side-quests";
 import { parseRule } from "../src/lib/recurrence";
 import { completionBlockOf, placeOf, statsFor, type BoardData, type BoardInstance, type BoardTemplate } from "../src/lib/today-board";
-import { VOCAB_FRESH_MS, applyInsert, insertMenuOptions, lineHasPrefix, toastCopy, type Insert } from "../src/components/capture/capture-ui";
+import { VOCAB_FRESH_MS, applyInsert, asTyped, insertMenuOptions, lineHasPrefix, toastCopy, type Insert } from "../src/components/capture/capture-ui";
 import {
   ACTIVE_TITLES_MAX,
   BATCH_NO_KEY,
@@ -827,7 +828,34 @@ async function doneNowTickChecks(): Promise<void> {
       /snapshot: \(\) => captureSnapshot\(userId, \{ scope: "tick", templateIds: \[templateId\] \}\),\s*detect: \(before, after\) => detectCelebrations\(before, after, \{ cause: "tick" \}\),\s*write: tick,\s*changed: \(v\) => !v\.duplicate,/.test(actions) &&
       /\.\.\.\(created\.celebrations && created\.celebrations\.length > 0 \? \{ celebrations: created\.celebrations \} : \{\}\)/.test(actions)
   );
+  // A line about wanting to die (mind-support.ts) that is saved all the same is its plain words.
+  const plainly = ["x kill myself", "goal: kill myself", "I want to die tomorrow !", "kill myself every day #life", "kill myself?"].map((t) => ({ t, p: parseCapture(t, { today: TODAY, reverted: asTyped(t).reverted }) }));
+  check(
+    "people to talk to: as typed, a heavy line is a plain task in its own words: never done, dated, repeating, a must, a goal or in a list",
+    plainly.every(({ t, p }) => needsPeople(t) && p.kind === "TASK" && p.title.toLowerCase() === t.toLowerCase() && !p.doneNow && !p.dueDay && !p.recurrence && !p.compulsory),
+    JSON.stringify(plainly.map(({ p }) => [p.kind, p.title, p.doneNow, p.dueDay, p.recurrence]))
+  );
+  check(
+    "people to talk to: every capture action reads such a line that way, whatever spans came with it (a note stays a note), and no model sizes it",
+    /const spans = needsPeople\(input\.text\) && !isNoteLine\(input\.text\) \? \[\{ start: 0, end: input\.text\.length \}\] : input\.reverted;/.test(actions) &&
+      (actions.match(/prepareLine\(/g) ?? []).length === 4 && (actions.match(/parseCapture\(/g) ?? []).length === 1 && /const toSize = saved\.filter\(\(s\) => !needsPeople\(s\.parsed\.title\) && !feelingIn\(s\.parsed\.title\) && /.test(actions),
+    `${(actions.match(/prepareLine\(/g) ?? []).length} ${(actions.match(/parseCapture\(/g) ?? []).length}`
+  );
+  // The stored title is cut to its limit, so a line whose heavy words come last is only known from the whole of it.
+  const longLine = `Today was a long one, mum rang and we argued about the house again, ${"then I sat in the car for an hour and could not go in, ".repeat(3)}and thought I want to kill myself`;
+  const longParsed = parseCapture(longLine, { today: TODAY, reverted: asTyped(longLine).reverted });
+  check(
+    "people to talk to: a line longer than a title is read whole before it is sized, and a line that says how someone feels is not sized either",
+    longLine.length > 200 && needsPeople(longParsed.title) && !needsPeople(longParsed.title.slice(0, 200)) &&
+      ["im so sad about dad", "feeling empty and numb", "I feel like a failure"].every((t) => feelingIn(parseCapture(t, { today: TODAY }).title) !== null) && feelingIn(parseCapture("call mum tomorrow", { today: TODAY }).title) === null,
+    longParsed.title
+  );
   const sheet = readFileSync(join(__dirname, "../src/components/capture/QuickCapture.tsx"), "utf8");
+  check(
+    "people to talk to: the sheet shows them as soon as the words are typed, with no primary, no chips and no aim; only 'Keep as note' or 'Add as task' saves, as typed",
+    /\{heavy && <People \/>\}\s*\{chips\}/.test(sheet) && /const primaryBtn = heavy \? null :/.test(sheet) && /if \(!opts\.note && !opts\.task\) return;/.test(sheet) && /stampLine\(asTyped\(plain\)/.test(sheet) &&
+      /if \(paste\.lines\.some\(\(l\) => needsPeople\(l\)\) && !opts\.task\) return;/.test(sheet) && sheet.indexOf("if (needsPeople(line.text)) {") < sheet.indexOf("aimCaptureOf(line.text", sheet.indexOf("const submit"))
+  );
   check("P6 review moments: the sheet presents a ticked line's Seals and Ascensions (presentAll), as the board does", /if \(item\.ticked && item\.celebrations\) presentAll\(item\.celebrations\);/.test(sheet));
   check("P6 vocabulary: the sheet's titles carry each one's tick, never the row ids", /list\.map\(\(a\) => \(\{ normTitle: a\.normTitle, title: a\.title, where: a\.where, \.\.\.\(a\.tick \? \{ tick: a\.tick \} : \{\}\) \}\)\)/.test(actions));
 }
@@ -1782,7 +1810,7 @@ async function aimCaptureChecks(): Promise<void> {
       /const primaryLabel = aimAct \? aimAct\.label :/.test(qc) &&
       /const canInbox = canSave && !aimCap && workBoard !== null &&/.test(qc) &&
       /return aimCaptureOf\(line\.text, line\.reverted\) === null && weighInOf\(/.test(qc) &&
-      /if \(!paste && !weighIn && !aimCap\) \{/.test(qc)
+      /if \(!paste && !weighIn && !aimCap && !heavy\) \{/.test(qc)
   );
   check(
     "sheet: an aim line is read only off a note, off an edit and off a paste preview (an edit replaces a task row)",
@@ -1792,7 +1820,7 @@ async function aimCaptureChecks(): Promise<void> {
     "sheet: 'Make it an aim' renders only under aimOffer = a long goal (not an aim line, not an edit, not a paste) with aim NONE and the prompt ASK",
     /const longGoal = !aimCap && !editing && !paste && isLongGoalLine\(parsed\);/.test(qc) &&
       /const aimOffer = longGoal && offersAim\(parsed, vocab\?\.aim, vocab\?\.aimPrompt\);/.test(qc) &&
-      /\{aimOffer && \([\s\S]{0,400}AIM_LONG_GOAL_NOTE[\s\S]{0,400}onClick=\{makeItAnAim\}[\s\S]{0,80}MAKE_IT_AN_AIM/.test(qc) &&
+      /\{aimOffer && !heavy && \([\s\S]{0,400}AIM_LONG_GOAL_NOTE[\s\S]{0,400}onClick=\{makeItAnAim\}[\s\S]{0,80}MAKE_IT_AN_AIM/.test(qc) &&
       (qc.match(/MAKE_IT_AN_AIM/g) ?? []).length === 2
   );
   check(

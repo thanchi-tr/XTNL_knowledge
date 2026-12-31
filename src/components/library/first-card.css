@@ -1,0 +1,7 @@
+@layer theme, base, components, art, effects, utilities;
+/* The first card's invitation (FirstCard.tsx): one large light line, one sentence, one button. Static. */
+@layer components {
+  .fc { display: grid; gap: 16px; justify-items: start; max-width: 480px; margin: 48px 0 24px; }
+  .fc h2 { margin: 0; font: 300 30px/38px var(--font-ui); letter-spacing: -.018em; color: var(--ink-0); text-wrap: balance; }
+  .fc p { margin: 0 0 8px; font: 400 16px/24px var(--font-ui); color: var(--ink-1); text-wrap: pretty; }
+}

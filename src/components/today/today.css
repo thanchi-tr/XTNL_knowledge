@@ -17,11 +17,11 @@
    the board opens is portalled to <body>: ui/Sheet and the ToastDock).
    Today is the Tasks section: the streak and the Full day are Character's,
    Next up's review quest is Ideas'; what is due there is the strip.
-     compact  one column: notes and the streak (.c1), the lanes (Must,
-              Planned, Habits, Owed), the plan card, Due elsewhere and
-              Check in (.c1b), Goals, Done today, Inbox, Close
-     ≥ 640    the lanes | streak, Plan, Due elsewhere, Goals, Done today, Inbox, Close
-     ≥ 1100   streak, Plan, Due elsewhere | lanes | Goals, Done today, Inbox, Close
+     compact  one column: notes (.c1), the lanes (Must, Planned, Habits)
+              and Done today, then Momentum, the settled day, the plan card,
+              Due elsewhere and Check in (.c1b), Goals, Inbox, Close
+     ≥ 640    the lanes, Done today | Momentum, Plan, Due elsewhere, Goals, Inbox, Close
+     ≥ 1100   Momentum, Plan, Due elsewhere | lanes, Done today | Goals, Inbox, Close
    The page's own order is the compact one, so the keyboard and a screen
    reader meet the tasks first at every width.
    The lanes carry the most weight (first, the largest headings);
@@ -42,11 +42,15 @@
 .today-board .board > .c2,
 .today-board .board > .c3 { display: contents; }
 .today-board .o1 { order: 1; }
-/* The day's tasks and habits come straight after the streak; the plan card, what is due elsewhere and Check in (.o2) follow them. */
+/* The day's tasks and habits come first, with Done today (.o8) under them; Momentum, the settled day, the plan card, what is
+   due elsewhere and Check in (.o2) follow. */
 .today-board .o5 { order: 3; } .today-board .o6 { order: 4; } .today-board .o7 { order: 5; } .today-board .o8 { order: 6; }
 .today-board .o2 { order: 7; }
-/* Done today (.o13) sits after the goals, above Inbox and Anytime. */
-.today-board .o9 { order: 10; } .today-board .o13 { order: 11; } .today-board .o10 { order: 12; } .today-board .o11 { order: 13; }
+.today-board .o9 { order: 10; } .today-board .o10 { order: 12; } .today-board .o11 { order: 13; }
+/* No goal to show on a board where nothing has begun: its empty slot leaves no gap. */
+.today-board .o9:empty { display: none; }
+/* The plan card, what is due elsewhere and Check in are one quiet group: the board's gap between them closes. */
+.today-board .c1b > .ask-host ~ .o2 { margin-top: -20px; }
 .today-board .o1, .today-board .o2, .today-board .o9 { min-width: 0; }
 
 @container main (min-width: 640px) {
@@ -55,7 +59,8 @@
   .today-board .board > .c1b,
   .today-board .board > .c2,
   .today-board .board > .c3 { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
-  /* The lanes take the wide column from the top; the streak, then the plan card and the links, head the side column.
+  .today-board .c1b > .ask-host ~ .o2 { margin-top: -36px; }
+  /* The lanes take the wide column from the top; Momentum, then the plan card and the links, head the side column.
      The last row is 1fr, so lanes taller than the side column stretch that row and open no gap between its blocks. */
   .today-board .board > .c2 { grid-column: 1; grid-row: 1 / span 3; }
   .today-board .board > .c1 { grid-column: 2; grid-row: 1; }
@@ -173,22 +178,22 @@ a.today-streak-y { text-decoration: none; }
 .today-away .away-to { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--ink-0); font-weight: 600; }
 .today-away .away-to svg { color: var(--ink-2); }
 
-/* ── The plan card: capacity, the life XP the ticks paid, Record yesterday (PlanCard.tsx) ── */
-.today-plan { padding: 12px 14px 4px; position: relative; }
-.today-plan .plan-cells { display: grid; grid-template-columns: 1.2fr 1fr; }
-.today-plan .plan-cell { min-width: 0; }
-.today-plan .plan-cell + .plan-cell { padding-left: 12px; }
-.today-plan .plan-cell .v { font: 350 24px/1 var(--font-display); letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums lining-nums; }
+/* ── The plan card: capacity, the life XP the ticks paid, Record yesterday (PlanCard.tsx). A quiet group: figures the
+   size of the text around them, on one line at 344 px (a long "over by" wraps the XP under it). ── */
+.today-plan { padding: 0 14px; position: relative; }
+.today-plan .plan-cells { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.today-plan .plan-cell { min-width: 0; min-height: 44px; display: inline-flex; align-items: center; gap: 5px; }
+.today-plan .plan-cell .v { font: 600 14px/20px var(--font-ui); color: var(--ink-0); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
 .today-plan .plan-cell .v .gl { display: inline-flex; }
-.today-plan .plan-cell .v svg.g { width: 15px; height: 15px; }
-.today-plan .plan-cell .v small { font: 500 14px var(--font-ui); color: var(--ink-2); }
-.today-plan .plan-cell .k { display: block; font-size: 12px; line-height: 16px; color: var(--ink-2); margin-top: 5px; }
-.today-plan .plan-cap { display: block; width: 100%; min-height: 44px; margin: -6px 0; padding: 6px 0; text-align: left; background: none; border: 0; color: inherit; border-radius: 8px; }
+.today-plan .plan-cell .v svg.g { width: 14px; height: 14px; }
+.today-plan .plan-cell .v small { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+.today-plan .plan-cell .k { font-size: 14px; line-height: 20px; color: var(--ink-2); white-space: nowrap; }
+.today-plan .plan-cap { min-height: 44px; padding: 0; text-align: left; background: none; border: 0; color: inherit; border-radius: 8px; }
 .today-plan .plan-cap:hover .k { color: var(--ink-0); }
 .today-plan .plan-cap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .today-plan .plan-y {
-  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 10px; padding: 0 2px;
-  border: 0; background: none; color: var(--ink-1); font: 600 14px/20px var(--font-ui); text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0;
+  border: 0; background: none; color: var(--ink-1); font: 500 14px/20px var(--font-ui); text-align: left; cursor: pointer;
 }
 .today-plan .plan-y > span { flex: 1; min-width: 0; }
 .today-plan .plan-y:hover { color: var(--ink-0); }
@@ -326,8 +331,8 @@ html[data-motion="calm"] .today-lane.fresh .lane-body::before { animation: none;
 .t-row[data-accent="habit"] .tick[data-state="open"]:not(:disabled) .tick-ring { border-color: var(--habit); }
 
 /* ── The tick's flourish and the way into Done today (board-ui TICK_MOTION; ui-motion D10 as revised) ──
-   Quick but rich, and under 600 ms at Full: the ring presses on pointerdown (.94, --t-press 90), a row
-   just ticked in its lane (data-motion "hold", 450) fills its ring in its code (--tick-c: --must, --habit,
+   Quick but rich, and still within half a second: the ring presses on pointerdown (.94, --t-press 90), a row
+   just ticked in its lane (data-motion "hold", 1300: long enough to read what it earned) fills its ring in its code (--tick-c: --must, --habit,
    else --kept; the kit's 160 fill, its check 220 after 40), rings one ripple (420) and sweeps a strike
    across its title (240 after 60); then it folds out ("out", 150: its one row track 1fr → 0fr and its
    opacity, the only layout transition here) and lands in Done today ("arrive", 220), struck through and
@@ -497,7 +502,7 @@ html[data-motion="calm"] .t-row[data-motion="arrive"] { animation: today-fade 20
 .today-goals .goal-acts .goal-carried { font-size: 14px; line-height: 20px; color: var(--ink-1); flex: 1 1 140px; min-width: 0; }
 .today-goals .goal-acts .btn-chip { min-width: 44px; justify-content: center; }
 .today-goals .goal-acts .today-input { flex: 1 1 180px; }
-.today-goals .goal-empty .link { min-height: 44px; }
+.today-goals .goal-empty .link { display: flex; width: fit-content; min-height: 44px; }
 /* The Close and Reschedule sheets are portalled to <body>: their rules are not under .today-goals. */
 .goal-close { display: grid; gap: 8px; }
 .goal-close .goal-close-head { font-size: 20px; line-height: 26px; font-weight: 600; color: var(--ink-0); }
@@ -663,6 +668,21 @@ html[data-motion="calm"] .today-clear[data-fresh="1"] { animation: today-fade 20
 .sheet-foot { flex: 1; display: grid; gap: 8px; text-align: center; }
 
 /* Notices: WelcomeBack, YesterdaySettled, RepairAsk. */
+/* The settled day: one line and "Got it", under the tasks; opened, what it earned (Notices.tsx YesterdaySettled). */
+.today-settled { display: flex; align-items: flex-start; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; }
+.today-settled > details { flex: 1; min-width: 0; }
+.today-settled summary { min-height: 44px; display: flex; align-items: center; gap: 6px; border-radius: 8px; color: var(--ink-1); cursor: pointer; list-style: none; }
+.today-settled summary::-webkit-details-marker { display: none; }
+.today-settled summary > span { min-width: 0; overflow-wrap: anywhere; }
+.today-settled summary > svg { flex: none; color: var(--ink-2); }
+.today-settled details[open] summary > svg { transform: rotate(90deg); }
+.today-settled summary:hover { color: var(--ink-0); }
+.today-settled summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.today-settled .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.today-settled .chips .chip { max-width: 100%; min-height: 28px; height: auto; padding-block: 5px; border-radius: 14px; white-space: normal; line-height: 1.35; }
+.today-settled .t-meta { margin: 8px 0 0; }
+.today-settled .link { min-height: 44px; }
+.today-settled > .btn { flex: none; color: var(--ink-0); }
 .today-notice { padding: 14px; }
 .today-notice h2 { font: 350 24px/30px var(--font-ui); letter-spacing: -.014em; margin-top: 4px; }
 .today-notice ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

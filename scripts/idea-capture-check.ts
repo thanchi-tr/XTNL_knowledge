@@ -26,6 +26,9 @@
  *     an in-memory database, with a stand-in for the network: no language
  *     model is ever asked; the embedding service down leaves the note open
  *     and writes nothing; a card that is written is never reported as not made.
+ *   - A card with nowhere to go (field-routing.ts fieldForCard): every way in
+ *     makes one Field, General, as late as it can, and a goal's own Field is
+ *     not the place for whatever comes.
  *   - A few source guards for what lives only in the action and the markup.
  *
  * No database and no model is reached: _memory-db.ts takes the client's place,
@@ -100,7 +103,10 @@ import { countClozeBlanks, type IdeaContent } from "../src/lib/idea-payload";
 import { parseCapture } from "../src/lib/capture-parse";
 import { noteTitleOf } from "../src/lib/tasks";
 import { makeCardFromNote } from "../src/app/actions/notes";
-import { enrichIdea, linkIdea, submitIdea } from "../src/app/actions/ideas";
+import { enrichIdea, linkIdea, previewIdea, saveIdeaCards, submitIdea, type SaveIdeaCardsInput } from "../src/app/actions/ideas";
+import { inferComposition } from "../src/lib/attribute-inference";
+import { ATTRIBUTES } from "../src/lib/attributes";
+import { fieldForCard } from "../src/lib/field-routing";
 import { createField } from "../src/app/actions/taxonomy";
 import { autocorrectAtCaret, isBoundaryKey } from "../src/lib/autocorrect";
 import { Prisma } from "@prisma/client";
@@ -179,6 +185,10 @@ async function filingWorld(): Promise<void> {
   let added: Row[] = [];
   let unkept = false;
   let fieldWrite: unknown = null;
+  /** The goals' Fields; "down" when they can't be read. */
+  let goals: string[] | "down" = [];
+  /** When those goals were set: before their Fields, unless said. */
+  let goalsAt = new Date(0);
   let lock: Promise<void> = Promise.resolve();
   const held = new AsyncLocalStorage<(() => void)[]>();
   let later: (() => unknown)[] = [];
@@ -240,11 +250,20 @@ async function filingWorld(): Promise<void> {
       },
     }),
     field: over("field", {
-      findUniqueOrThrow: async () => db.fields[0],
-      findFirst: async ({ where }: Args) => (where?.name ? null : (db.fields[0] ?? null)),
-      findUnique: async () => db.fields[0] ?? null,
-      create: async () => {
-        throw fieldWrite;
+      findUniqueOrThrow: async ({ where }: Args) => db.fields.find((f) => hit(f, where)),
+      findFirst: async ({ where }: Args) => db.fields.find((f) => String(f.name).toLowerCase() === String((where?.name as Row).equals).toLowerCase()) ?? null,
+      findUnique: async ({ where }: Args) => db.fields.find((f) => hit(f, where)) ?? null,
+      create: async ({ data }: Args) => {
+        if (fieldWrite) throw fieldWrite;
+        if (db.fields.some((f) => f.name === data?.name)) throw new Prisma.PrismaClientKnownRequestError("unique", { code: "P2002", clientVersion: "memory" });
+        db.fields.push({ id: `made${db.fields.length}`, createdAt: new Date(), ...data, attributes: [] });
+        return db.fields.at(-1);
+      },
+    }),
+    goalPlan: over("goalPlan", {
+      findMany: async () => {
+        if (goals === "down") throw new Error("the GoalPlan table can't be read");
+        return goals.map((fieldId) => ({ fieldId, createdAt: goalsAt }));
       },
     }),
     ideaVariant: over("ideaVariant", {
@@ -317,6 +336,9 @@ async function filingWorld(): Promise<void> {
     wordings = [];
     added = [];
     unkept = false;
+    fieldWrite = null;
+    goals = [];
+    goalsAt = new Date(0);
     calls = [];
     later = [];
     notes = Array.from({ length: n }, (_, i) => {
@@ -417,9 +439,107 @@ async function filingWorld(): Promise<void> {
     world(1);
     const twice = await Promise.all([1, 2].map(() => inRequest(() => fileNote(USER, "note0"))));
     check("real filing: two tabs at once file it once", twice.every((t) => t.status === "card" && t.ideaId === "note0") && db.ideas.length === 1 && db.domains.length === 1, JSON.stringify([twice, db.ideas.length, db.domains.length]));
-    world(1);
-    db.fields = [];
-    check("real filing: with no Field yet, the tap says to make one, and the note stays", eq(await inRequest(() => makeCardFromNote("note0")), { ok: false, error: "Create a Field before adding ideas." }) && open() === "note0");
+    // ── A card with nowhere to go: every way in makes General, once, at the last moment ──
+    {
+      const names = () => db.fields.map((f) => f.name).join();
+      const inField = () => db.ideas.map((i) => db.fields.find((f) => f.id === db.domains.find((d) => d.id === i.domainId)?.fieldId)?.name).join();
+      const none = (n = 0) => {
+        world(n);
+        db.fields = [];
+      };
+      const typed = (words: string) => ({ content: { type: "SHORT", question: `What is ${words}?`, answer: `The answer to ${words}.` } as IdeaContent, collectionLabel: "BOOK" as const });
+      const boxed = (words: string): SaveIdeaCardsInput => ({ collectionLabel: "BOOK", cards: [{ id: `card-${words.replace(/\W/g, "")}`, content: typed(words).content }] });
+
+      none(1);
+      const firstTap = await inRequest(() => makeCardFromNote("note0"));
+      check("no Field yet: [Make a card] on a note makes it, in a Field called General", firstTap.ok && names() === "General" && inField() === "General" && open() === "", JSON.stringify([firstTap, names(), inField()]));
+      none(2);
+      const swept = await inRequest(() => sweepNotes(USER, { max: 3 }));
+      check("no Field yet: the sweep files the notes too, both under one General", swept.filed === 2 && names() === "General" && inField() === "General,General", JSON.stringify([swept, names(), inField()]));
+      none();
+      const box = await inRequest(() => saveIdeaCards(boxed("the first card")));
+      check("no Field yet: the box behind + and /add save the first card, and say General", box.status === "done" && box.place?.fieldName === "General" && names() === "General" && db.ideas.length === 1, JSON.stringify([box, names()]));
+      none();
+      const form = await inRequest(() => submitIdea(typed("the first idea")));
+      check("no Field yet: the step by step form and the phone (submitIdea) save it too", form.status === "created" && form.fieldName === "General" && form.routedField?.basis === "GENERAL" && form.routedField.fieldId === "made0" && names() === "General" && inField() === "General", JSON.stringify([form, names()]));
+
+      none();
+      const looked = await inRequest(() => previewIdea({ content: typed("only looking").content }));
+      check("Check first writes nothing: it names General and leaves it unmade", !("status" in looked) && looked.fieldName === "General" && looked.fieldId === null && looked.action === "CREATE_NEW_NODE" && names() === "" && db.ideas.length === 0, JSON.stringify(looked));
+      none(1);
+      down = ["embed"];
+      const cut = [await inRequest(() => submitIdea(typed("no signal at all"))), await inRequest(() => makeCardFromNote("note0"))];
+      check("refused, nothing is left behind: with the embedding service down no empty General is made, and the note stays", eq(cut, [EMBED_FAILED, { ok: false, error: "The card wasn't made. Your note is still here. Try again in a minute." }]) && names() === "" && open() === "note0", JSON.stringify([cut, names()]));
+      none();
+      const blankCard = await inRequest(() => saveIdeaCards({ collectionLabel: "BOOK", cards: [] }));
+      const lostTopic = await inRequest(() => saveIdeaCards({ ...boxed("a lost topic"), domainId: "gone" }));
+      const lostField = await inRequest(() => saveIdeaCards({ ...boxed("a lost field"), fieldId: "gone" }));
+      check(
+        "… nor by a save with no card, a Topic that is gone or a Field that is gone",
+        [blankCard, lostTopic, lostField].map((r) => r.status === "error" && r.message).join("|") === "There is no card to save.|That Topic is gone. Choose another one.|That Field is gone. Choose another one." && names() === "" && db.ideas.length === 0,
+        JSON.stringify([blankCard, lostTopic, lostField, names()])
+      );
+
+      none();
+      const pair = await Promise.all(["one of two", "two of two"].map((w) => inRequest(() => saveIdeaCards(boxed(w)))));
+      check("two first saves at once share one General", pair.every((r) => r.status === "done") && names() === "General" && inField() === "General,General", JSON.stringify([pair, names()]));
+      world(0);
+      db.fields = [{ id: "g", name: "general", level: 0, createdAt: OLD, attributes: [] }];
+      goals = ["g"];
+      const reuse = await inRequest(() => saveIdeaCards(boxed("the same name")));
+      check("a Field already called general, however it is written, is used and not made again", reuse.status === "done" && reuse.place?.fieldId === "g" && names() === "general", JSON.stringify([reuse, names()]));
+
+      // A goal's Field holds the goal's subject: being the only one there is doesn't make it the place for a stray card.
+      world(0);
+      goals = ["f1"];
+      const stray = await inRequest(() => saveIdeaCards(boxed("the price of tea")));
+      check("the only Field is a goal's: an unrelated card goes to General", stray.status === "done" && stray.place?.fieldName === "General" && names() === "Finance,General", JSON.stringify([stray, names()]));
+      world(0);
+      const own = await inRequest(() => saveIdeaCards(boxed("the price of milk")));
+      check("the only Field is your own: the card goes there, and no General is made", own.status === "done" && own.place?.fieldName === "Finance" && names() === "Finance", JSON.stringify([own, names()]));
+      world(0);
+      goals = "down";
+      const blind = await inRequest(() => saveIdeaCards(boxed("the price of rice")));
+      check("the goals can't be read: the card still saves, where it would have gone before", blind.status === "done" && blind.place?.fieldName === "Finance" && names() === "Finance", JSON.stringify([blind, names()]));
+      world(0);
+      db.fields.push({ id: "f2", name: "Cooking", level: 0, createdAt: new Date(), attributes: [] });
+      goals = ["f1"];
+      near = [{ fieldId: "f1", similarity: 0.9 }];
+      const close = await inRequest(() => fieldForCard(USER, [1, 0], "a card close to what the goal holds"));
+      near = [{ fieldId: "f1", similarity: 0.1 }];
+      const far = await inRequest(() => fieldForCard(USER, [1, 0], "zzz qqq"));
+      check("two Fields: a card close to the goal's own cards goes to the goal; one that fits nothing does not", close.fieldId === "f1" && close.basis === "SEMANTIC" && eq([far.fieldId, far.fieldName, far.basis], [null, "General", "GENERAL"]) && names() === "Finance,Cooking", JSON.stringify([close, far]));
+
+      // "Learn guitar" and "Spanish" hold no word the inference knows, so their compositions resemble most texts.
+      const named = (id: string, name: string) => {
+        const { composition } = inferComposition({ text: name });
+        return { id, name, level: 0, createdAt: OLD, attributes: ATTRIBUTES.map((attribute) => ({ attribute, weight: composition[attribute] })) };
+      };
+      const placed = async (fields: Row[], mine: string[], similarity: number) => {
+        world(0);
+        db.fields = fields;
+        goals = mine;
+        near = [{ fieldId: fields[0].id, similarity }];
+        const c = await inRequest(() => fieldForCard(USER, [1, 0], "The French Revolution began in 1789"));
+        return `${c.fieldName} ${c.basis}`;
+      };
+      const [guitar, spanish, general] = [named("gu", "Learn guitar"), named("sp", "Spanish"), named("ge", "General")];
+      const unlike = [await placed([guitar, spanish], ["gu", "sp"], 0.5), await placed([guitar, general], ["gu"], 0.5), await placed([guitar, spanish], [], 0.5)];
+      check("a goal's Field is never chosen by its name's shape: with goals' Fields alone, or beside General, a stray card goes to General", unlike[0] === "General GENERAL" && unlike[1].startsWith("General ") && unlike[2] === "Learn guitar ATTRIBUTE", JSON.stringify(unlike));
+      const lone = [await placed([guitar], ["gu"], 0.93), await placed([guitar], ["gu"], 0.5), await placed([guitar], [], 0.5)];
+      check("the only Field is a goal's: a card close to one it holds goes there, where the copy is found; another goes to General", eq(lone, ["Learn guitar SEMANTIC", "General GENERAL", "Learn guitar ONLY"]), JSON.stringify(lone));
+
+      world(0);
+      goals = ["f1"];
+      goalsAt = new Date();
+      const older = await inRequest(() => saveIdeaCards(boxed("the price of salt")));
+      check("a goal set on a Field you already had leaves it yours: a stray card still goes there", older.status === "done" && older.place?.fieldName === "Finance" && names() === "Finance", JSON.stringify([older, names()]));
+
+      none();
+      fieldWrite = new Error("Can't reach database server");
+      const thrown = await inRequest(() => saveIdeaCards(boxed("no database")).then((r) => r.status, () => "thrown"));
+      check("a General that can't be written is a failed save, never a card in no Field", thrown === "thrown" && db.ideas.length === 0 && names() === "", thrown);
+    }
 
     world(1, { levelsDown: true });
     const tap3 = await inRequest(() => makeCardFromNote("note0"));
@@ -496,6 +616,7 @@ async function filingWorld(): Promise<void> {
     check("add to that card: when they can't be kept, the answer says so and names them; the detail stands", lost.status === "enriched" && "variants" in lost && /weren't saved.*What grows against you\?/.test(lost.variants?.error ?? "") && added.length === 1, JSON.stringify(lost));
 
     // A Field by hand: only the unique name is "already exists".
+    world(0);
     fieldWrite = new Prisma.PrismaClientKnownRequestError("unique", { code: "P2002", clientVersion: "memory" });
     const taken = await inRequest(() => createField("Biology"));
     fieldWrite = new Error("Can't reach database server");
@@ -1053,6 +1174,8 @@ async function main() {
   put("link", "idea: https://example.com/x");
   put("tiny", "idea: osmosis");
   put("few", "idea: compound interest");
+  const HEAVY = ["I'm sad about dad", "I feel tired of my job", "I feel awful\nI don't know what to do", "I feel fine but I can't stop crying", "i want to die", "I took all my pills last night", "toi muon chet", "Why am I still alive? :: I don't know"];
+  HEAVY.forEach((t, i) => put(`heavy${i}`, `idea: ${t}`));
   const wrote = (...cards: object[]) => async () => ({ status: "done", cards, points: 1, focus: null, place: null });
   const made = wrote({ id: "own", status: "saved", ideaId: "own" });
   {
@@ -1071,6 +1194,10 @@ async function main() {
       const w = await file(table, id, made);
       check(`filing: a bare ${why === "short" ? "word" : why === "answer" ? "subject" : why} waits and nothing is saved`, eq(w.outcome, { status: "waiting", why }) && eq(w.trace, ["load"]));
     }
+    const heavy = await Promise.all(HEAVY.map((_, i) => file(table, `heavy${i}`, made)));
+    check("filing: a feeling, or a line that asks for people to talk to, waits and is sent nowhere", heavy.every((w) => eq(w.outcome, { status: "waiting", why: "short" }) && eq(w.trace, ["load"])), JSON.stringify(heavy.map((w) => w.trace)));
+    check("filing: ...it is no card, asks for no answer, and says only that it is kept", HEAVY.every((t) => planNote(t).kind === "wait" && cardsOfNote(t).kind === "wait" && noteStateLine(t, true) === "Kept, not reviewed"), HEAVY.map((t) => noteStateLine(t, true)).join(" | "));
+    check("filing: ...and a fact about feelings or a topic is still a card", ["Anger is a secondary emotion", "Chronic stress raises cortisol", "Suicide rates peak in spring", "Apoptosis is planned cell death"].every((t) => cardsOfNote(t).kind === "cards"));
     const many = await file(table, "many", wrote({ id: "many", status: "owned", ideaId: "other" }, { id: "many-1", status: "saved", ideaId: "many" }));
     check("filing: several cards take ids from the note's, so sending it again finds them; one saved is a card", eq(many.seen[0].cards.map((x) => x.id), ["many", "many-1"]) && eq(many.outcome, { status: "card", ideaId: "many", cards: 1 }), JSON.stringify(many));
     const merged = await file(table, "own", wrote({ id: "own", status: "owned", ideaId: "other" }));

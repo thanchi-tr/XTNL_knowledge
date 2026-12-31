@@ -1,39 +1,32 @@
 /**
- * "This month" on You: what was really done, counted (pure; growth-server.ts reads the rows, GrowthLines draws them).
+ * "Last 30 days" on You: what was really done, counted (pure; growth-server.ts reads the rows, GrowthLines draws them).
  *
- *   growthSpanOf(today)       this month so far, and last month up to the same day of the month
- *   growthOf(facts, today)    the lines, each with last month's figure when last month has one
+ *   growthSpanOf(today)       the last GROWTH_DAYS days with today, and as many before them
+ *   growthOf(facts, today)    the lines, each with the figure of the days before when those have any
  *
  * Every day here is a life day (04:00, life-day.ts). A thing undone or skipped is never counted, a task of a work tab
- * neither. Counts only: no score, no arrow, no judgement.
+ * neither. Counts only: no score, no arrow, no judgement. A day checked in is said on its own line and compared with
+ * nothing: it is a record (mind.ts), so it is no "day with something done", and nobody has to keep it up.
  */
-import { goalTaskOf } from "./goal-day";
+import { goalTaskOf, practiceMinutesOf } from "./goal-day";
 import type { Mark } from "./goal-view";
-import { dayKeyOf, type DayKey } from "./life-day";
+import { addDays, dayKeyOf, type DayKey } from "./life-day";
 import { firstTryOf, RECALL_MIN, type RecallRow } from "./recall-score";
 import { foldStreakDays } from "./streak-curve";
-import { daysInMonth, DONE_MARK_STATUSES, monthKeyOf, shiftMonth } from "./task-style";
+import { DONE_MARK_STATUSES } from "./task-style";
+
+/** The window, and the one before it: rolling, so the first of a month starts nothing over. */
+export const GROWTH_DAYS = 30;
 
 export interface GrowthSpan {
   from: DayKey;
   to: DayKey;
   lastFrom: DayKey;
   lastTo: DayKey;
-  /** Today's day of the month is past last month's end (29 to 31), so all of last month is counted. */
-  lastWhole: boolean;
 }
 
 export function growthSpanOf(today: DayKey): GrowthSpan {
-  const last = shiftMonth(monthKeyOf(today), -1);
-  const day = Number(today.slice(8));
-  const end = daysInMonth(last);
-  return {
-    from: `${monthKeyOf(today)}-01`,
-    to: today,
-    lastFrom: `${last}-01`,
-    lastTo: `${last}-${String(Math.min(day, end)).padStart(2, "0")}`,
-    lastWhole: day > end,
-  };
+  return { from: addDays(today, 1 - GROWTH_DAYS), to: today, lastFrom: addDays(today, 1 - 2 * GROWTH_DAYS), lastTo: addDays(today, -GROWTH_DAYS) };
 }
 
 /** One task instance, of any status. */
@@ -60,28 +53,31 @@ export interface GrowthFacts {
   /** Each finished exercise session's day. */
   sessions: readonly DayKey[];
   visits: readonly { day: DayKey; placeKey: string }[];
+  /** The days with a check-in: the day only, never what was felt. */
+  checks: readonly DayKey[];
 }
 
-export type GrowthKey = "days" | "time" | "reviews" | "cards" | "milestones" | "sessions" | "places";
+export type GrowthKey = "days" | "time" | "reviews" | "cards" | "milestones" | "sessions" | "places" | "checks";
 export interface GrowthLine {
   key: GrowthKey;
   text: string;
-  /** "last month 5", or null while last month has nothing to show. */
+  /** "5 before", or null while the days before have nothing to show. */
   last: string | null;
 }
 export interface GrowthView {
-  /** Empty: nothing recorded this month yet. */
+  /** Empty: nothing recorded in these days. */
   lines: GrowthLine[];
-  /** How last month was counted, while a line shows it. */
+  /** What "before" means, while a line says it. */
   note: string | null;
 }
 
-export const NOTHING_YET = "Nothing recorded this month yet. Your first tick or card starts it.";
+export const GROWTH_TITLE = `Last ${GROWTH_DAYS} days`;
+export const NOTHING_YET = "Nothing yet. A check-in, a done task or a card starts it.";
 
 interface Counts {
   days: number;
   minutes: number;
-  /** A tick with no minutes recorded counted at its task's estimate, as the goal's page and Skills count it. */
+  /** A tick with no minutes recorded counted at its task's estimate, as Skills counts it. A goal's practice is counted by its page's own rule. */
   estimated: boolean;
   reviews: number;
   right: number;
@@ -89,11 +85,22 @@ interface Counts {
   milestones: number;
   sessions: number;
   places: number;
+  checks: number;
 }
 
 /** When a tick was done, or null when it is not done (undone, skipped, missed, excused). */
 const doneOn = (t: GrowthTick): DayKey | null => (!DONE_MARK_STATUSES.has(t.status) ? null : t.madeUp && t.completedAt ? dayKeyOf(t.completedAt) : t.day);
-const isPractice = (t: GrowthTick): boolean => t.feedsSkill || goalTaskOf(t.template.captureKey)?.kind === "p";
+
+/** The minutes a tick was practice for, or null when its task is none; `guess` when they are the task's estimate. */
+function practiceOf(t: GrowthTick): { minutes: number; guess: boolean } | null {
+  const { estMinutes, mvvMinutes, captureKey } = t.template;
+  const small = t.status === "DONE_MVV";
+  const noted = t.minutes !== null && t.minutes > 0;
+  // A goal's practice: the rule its own page counts it by. The small version is a set number of minutes, so no guess.
+  if (goalTaskOf(captureKey)?.kind === "p") return { minutes: practiceMinutesOf({ status: t.status, minutes: t.minutes, estMinutes }), guess: !noted && !small };
+  if (!t.feedsSkill) return null;
+  return { minutes: noted ? t.minutes! : Math.max(0, (small ? mvvMinutes : null) ?? estMinutes), guess: !noted };
+}
 
 /** The day a milestone was passed; one marked as already known was not passed by a test. */
 function passedOn(m: Mark): DayKey | null {
@@ -117,10 +124,10 @@ function countsOf(f: GrowthFacts, from: DayKey, to: DayKey): Counts {
   let minutes = 0;
   let estimated = false;
   for (const { t } of ticks) {
-    if (!isPractice(t)) continue;
-    const noted = t.minutes !== null && t.minutes > 0;
-    if (!noted) estimated = true;
-    minutes += noted ? t.minutes! : Math.max(0, (t.status === "DONE_MVV" ? t.template.mvvMinutes : null) ?? t.template.estMinutes);
+    const done = practiceOf(t);
+    if (!done) continue;
+    minutes += done.minutes;
+    if (done.guess) estimated = true;
   }
   return {
     days: new Set([...active, ...ticks.map((x) => x.day), ...reviews.map(([day]) => day), ...cards, ...passed, ...sessions]).size,
@@ -132,6 +139,7 @@ function countsOf(f: GrowthFacts, from: DayKey, to: DayKey): Counts {
     milestones: passed.length,
     sessions: sessions.length,
     places: new Set(visits.map((v) => v.placeKey)).size,
+    checks: new Set(f.checks.filter(within)).size,
   };
 }
 
@@ -156,7 +164,8 @@ export function growthOf(facts: GrowthFacts, today: DayKey): GrowthView {
   const now = countsOf(facts, span.from, span.to);
   const was = countsOf(facts, span.lastFrom, span.lastTo);
   const any = (c: Counts): boolean => c.days + c.places > 0;
-  if (!any(now)) return { lines: [], note: null };
+  const checks: GrowthLine[] = now.checks > 0 ? [{ key: "checks", text: `${plural(now.checks, "day")} checked in`, last: null }] : [];
+  if (!any(now)) return { lines: checks, note: null };
   const compare = any(was);
   const all: { key: GrowthKey; n: number; before: number; text: string; last: string; extra?: true }[] = [
     { key: "days", n: now.days, before: was.days, text: `${plural(now.days, "day")} with something done`, last: String(was.days) },
@@ -164,10 +173,10 @@ export function growthOf(facts: GrowthFacts, today: DayKey): GrowthView {
     { key: "reviews", n: now.reviews, before: was.reviews, text: reviewsLine(now), last: String(was.reviews) },
     { key: "cards", n: now.cards, before: was.cards, text: plural(now.cards, "new card"), last: String(was.cards) },
     { key: "milestones", n: now.milestones, before: was.milestones, text: `${plural(now.milestones, "milestone")} passed`, last: String(was.milestones) },
-    // Only while there are some: neither is something a month has to have.
+    // Only while there are some: neither is something anyone has to have.
     { key: "sessions", n: now.sessions, before: was.sessions, text: plural(now.sessions, "exercise session"), last: String(was.sessions), extra: true },
     { key: "places", n: now.places, before: was.places, text: `${plural(now.places, "place")} visited`, last: String(was.places), extra: true },
   ];
-  const lines = all.filter((l) => l.n > 0 || (!l.extra && l.before > 0)).map((l): GrowthLine => ({ key: l.key, text: l.text, last: compare ? `last month ${l.last}` : null }));
-  return { lines, note: !compare ? null : span.lastWhole ? "Last month was shorter, so all of it is counted." : "Last month is counted up to the same day." };
+  const lines = all.filter((l) => l.n > 0 || (!l.extra && l.before > 0)).map((l): GrowthLine => ({ key: l.key, text: l.text, last: compare ? `${l.last} before` : null }));
+  return { lines: [...lines, ...checks], note: compare ? `Before is the ${GROWTH_DAYS} days before these.` : null };
 }

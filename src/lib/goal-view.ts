@@ -7,6 +7,8 @@
  *   usdOf(tokens, at)          what a call cost
  *   fieldNameOf(goal)          the topic its cards are kept under, from the user's words
  *   standingOf(goal)           where it stands, in one line; placeOf its milestone's number
+ *   OwnPlan                    a goal written in the user's own steps (goal-own.ts): no model planned it, its parts are
+ *                              called steps, and with none written the goal itself is its one step (isOneStep)
  *   MainGoalView, GoalTick     the main goal on the other pages, and what one tick did for it
  */
 import type { DayKey } from "./life-day";
@@ -32,7 +34,16 @@ export type GoalPhase = (typeof GOAL_PHASES)[number];
 export const RUNNING: readonly GoalPhase[] = ["SIZE", "STAGES", "OUTLINE", "LADDER", "LINKS"];
 export const isRunning = (p: string): boolean => (RUNNING as readonly string[]).includes(p);
 
+/** How a goal of the user's own steps is practised: as long and as often as they said. */
+export interface OwnPlan {
+  minutes: number;
+  recurrence: "DAILY" | "EVERY:2";
+  /** What a practice counts as: the body's work, study, or any other skill. */
+  as: "BODY" | "STUDY" | "SKILL";
+}
 export interface StoredPlan {
+  /** Only on a goal of the user's own steps, which has no `size`: nobody estimated it. */
+  own?: OwnPlan;
   size?: SizeReply;
   stages?: (StageDraft & { hours: number })[];
   unplanned?: number;
@@ -130,6 +141,8 @@ export interface GoalView {
   fieldName: string;
   fieldId: string | null;
   size: SizeReply | null;
+  /** The user's own steps; null for a goal that was planned for them. */
+  own: OwnPlan | null;
   time: TimeLine | null;
   stages: StageView[];
   unplanned: number;
@@ -146,6 +159,8 @@ export interface MainGoal {
   id: string;
   /** In the user's own words. */
   goal: string;
+  /** Written in the user's own steps: how long and how often. Absent or null for a planned goal, whose parts are milestones. */
+  own?: Pick<OwnPlan, "minutes" | "recurrence"> | null;
   /** standingOf: "Milestone 2 of 3: Hold a dead hang", "Stage 2 of 3 is ready to plan", "Done". */
   standing: string;
   /** The milestone under way: its number and how many its stage has. Null when none is (finished, still being planned, the next stage waits). */
@@ -186,6 +201,8 @@ export interface MainGoalView {
 export interface GoalTick {
   id: string;
   goal: string;
+  /** A goal of the user's own steps. */
+  own?: boolean;
   /** p: a practice of the milestone under way. t: a test. */
   kind: "p" | "t";
   /** Of the milestone under way after the tick: after a passed test, the next one's. */
@@ -208,15 +225,21 @@ export interface GoalPassed {
   finished: boolean;
 }
 
-/** "Milestone 2 of 6: Sustain a steady pace". */
+/** "20 min every day". */
+export const rhythmWords = (s: Pick<OwnPlan, "minutes" | "recurrence">): string => `${s.minutes} min ${s.recurrence === "DAILY" ? "every day" : "every other day"}`;
+/** A goal of the user's own with no steps written: "Step 1 of 1" and its name again would say nothing, so its rhythm is said. */
+export const isOneStep = (g: { own?: unknown; milestonesKnown: number }): boolean => Boolean(g.own) && g.milestonesKnown === 1;
+
+/** "Milestone 2 of 6: Sustain a steady pace", "Step 2 of 3: Run 3 km", "20 min every day". */
 export function standingOf(g: GoalView): string {
   if (g.archived) return "Put away";
   if (g.finished) return "Done";
-  if (isRunning(g.phase)) return g.error ? "Stopped while planning" : g.busy || g.size ? "Being planned" : "Open it to plan it";
+  if (isRunning(g.phase)) return g.error ? "Stopped while planning" : g.busy || g.size ? "Being planned" : "Open it to add its steps";
   if (g.phase === "ASK") return "Needs an answer from you";
   if (g.phase === "CONFIRM") return "Check the outline to start";
   if (g.nextStage !== null) return `Stage ${g.nextStage + 1} of ${g.stages.length} is ready to plan`;
   const at = placeOf(g);
+  if (g.own && at) return isOneStep(g) ? rhythmWords(g.own) : `Step ${at.n} of ${at.of}: ${at.m.name}`;
   return at ? `${g.stages.length > 1 ? `Stage ${at.stage.n} of ${g.stages.length}, milestone` : "Milestone"} ${at.n} of ${at.of}: ${at.m.name}` : "";
 }
 
@@ -312,6 +335,7 @@ export function goalViewOf(row: GoalRow, levels: ReadonlyMap<string, number>, no
     fieldName: row.fieldName ?? fieldNameOf(row.goal),
     fieldId: row.fieldId,
     size: plan.size ?? null,
+    own: plan.own ?? null,
     time: plan.size?.status === "OK" ? timeOf(plan.size.sizeHours, pace, row.weeks) : null,
     stages,
     unplanned: plan.unplanned ?? 0,

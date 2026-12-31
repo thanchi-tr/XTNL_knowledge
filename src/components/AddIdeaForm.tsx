@@ -58,6 +58,8 @@ import { keepFocus } from "@/components/library/focus";
 import { useDayTurn } from "@/components/ui/useDayTurn";
 import { XP_BASE } from "@/lib/xp";
 import { announce, chime, mark, signedFigure } from "@/lib/celebrate";
+import { needsPeople } from "@/lib/mind-support";
+import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { useAutocorrect } from "@/components/useAutocorrect";
 import { useWordComplete, WordHintBar } from "@/components/WordComplete";
 import type { WordModelWire } from "@/lib/word-model";
@@ -161,6 +163,7 @@ const BASIS_NOTE: Record<FieldBasis, string> = {
   ATTRIBUTE: "Guessed from what it trains.",
   ONLY: "Your only field.",
   WEAK: "Nothing fits well. A new field may suit it better.",
+  GENERAL: "Nothing fits yet, so it goes to General.",
 };
 
 /** A new card's id for the autosave (idea-handoff.ts SnapshotOwner). randomUUID needs a secure page; the time does as well here. */
@@ -177,6 +180,13 @@ function failureText(err: unknown, fallback: string): string {
   if (!message || /Server Components render/i.test(message)) return fallback;
   return message;
 }
+
+/** Everything typed into the fields this format shows. */
+export const wordsOf = (s: AddContentState): string =>
+  Object.entries(s)
+    .filter(([k]) => k === "variants" || k.startsWith(s.type === "MULTI" ? "options" : s.type.toLowerCase()))
+    .flatMap(([, v]) => (typeof v === "string" || Array.isArray(v) ? v : []))
+    .join("\n");
 
 /** Which list a row input belongs to (data-add-list), for the row keys. */
 type RowList = "LIST" | "ORDER" | "MULTI" | "WORDING";
@@ -318,6 +328,8 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     [questionType, shortQuestion, shortAnswer, shortCaseSensitive, formulaQuestion, formulaAnswer, clozeText, listPrompt, listItems, orderPrompt, orderItems, numericPrompt, numericValue, numericTolerance, numericUnit, options, correctIndex, variants]
   );
   const contentKey = useMemo(() => addContentKey(content), [content]);
+  /** The words are about wanting to die or self-harm (mind-support.ts): people to talk to, and only a tap on its own button saves them. */
+  const heavy = useMemo(() => needsPeople(wordsOf(content)), [content]);
   /** The check stands only for what it was asked about: change a word or the Field and it goes. */
   const preview = checked && checked.key === contentKey && checked.fieldId === fieldId ? checked.res : null;
 
@@ -645,6 +657,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     const explicit = explicitSubmit.current;
     explicitSubmit.current = false;
     if (!explicit && rowEnter(document.activeElement)) return;
+    if (!explicit && heavy) return;
     const content = buildContent();
     if (!content) return;
     const sentKey = contentKey;
@@ -716,7 +729,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   function onFormKeyDown(e: React.KeyboardEvent<HTMLFormElement>) {
     if (!isKey(e.nativeEvent, CREATE_KEY)) return;
     e.preventDefault();
-    if (!ready || isPending) return;
+    if (!ready || isPending || heavy) return;
     explicitSubmit.current = true;
     formRef.current?.requestSubmit();
     explicitSubmit.current = false;
@@ -1012,20 +1025,6 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
   useEffect(() => {
     if (result) decideRef.current?.focus();
   }, [result]);
-
-  // Every Idea needs a Field: with none, the form cannot be used, so say where to make one.
-  if (fields.length === 0) {
-    return (
-      <div className="cf cf-decide">
-        <h2 className="cf-h">First, a field to put it in</h2>
-        <div className="cf-acts">
-          <Button variant="primary" size="lg" href="/structure">
-            Create a field
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   // Above the merge line the submission was folded into an existing node: information, not success.
   if (result?.status === "merged") {
@@ -1438,7 +1437,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
             <Button
               variant="secondary"
               onClick={fillDistractors}
-              disabled={distractorsPending || !options[correctIndex]?.trim()}
+              disabled={distractorsPending || heavy || !options[correctIndex]?.trim()}
               title={options[correctIndex]?.trim() ? "Write three wrong options that look right" : "Fill in the right option first"}
             >
               {distractorsPending ? "Writing…" : "Suggest wrong ones"}
@@ -1458,6 +1457,8 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           Fixed {autocorrect.recent.map((c) => `${c.from} → ${c.to}`).join(", ")}. Ctrl+Z undoes it.
         </p>
       )}
+
+      {heavy && <People />}
 
       {/* ── Everything that has a good default ── */}
       <details className="cf-more" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
@@ -1496,51 +1497,56 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
 
           {/* ── Where it goes ── */}
           <div>
-            <div className="cf-two">
-              <div>
-                <label className="cf-label" htmlFor={ids.field}>
-                  Field
-                </label>
-                <div className="cf-select">
-                  <select
-                    id={ids.field}
-                    className="st-input"
-                    value={fieldId}
-                    onChange={(e) => {
-                      setFieldId(e.target.value);
-                      // Domains belong to a Field: a carried-over choice would point at one it doesn't own.
-                      setDomainId(AUTO_DOMAIN);
-                    }}
-                  >
-                    <option value={AUTO_FIELD}>{preview?.routedField ? `${preview.routedField.fieldName} (guess)` : "Guess it"}</option>
-                    {fields.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.name}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon name="chev" />
+            {/* With no Field yet there is nothing to choose: the first card makes General. */}
+            {fields.length > 0 && (
+              <div className="cf-two">
+                <div>
+                  <label className="cf-label" htmlFor={ids.field}>
+                    Field
+                  </label>
+                  <div className="cf-select">
+                    <select
+                      id={ids.field}
+                      className="st-input"
+                      value={fieldId}
+                      onChange={(e) => {
+                        setFieldId(e.target.value);
+                        // Domains belong to a Field: a carried-over choice would point at one it doesn't own.
+                        setDomainId(AUTO_DOMAIN);
+                      }}
+                    >
+                      <option value={AUTO_FIELD}>{preview?.routedField ? `${preview.routedField.fieldName} (guess)` : "Guess it"}</option>
+                      {fields.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.name}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="chev" />
+                  </div>
+                </div>
+                <div>
+                  <label className="cf-label" htmlFor={ids.domain}>
+                    Topic
+                  </label>
+                  <div className="cf-select">
+                    <select id={ids.domain} className="st-input" value={domainId} onChange={(e) => setDomainId(e.target.value)} disabled={!selectedField}>
+                      <option value={AUTO_DOMAIN}>Find it</option>
+                      {selectedField?.domains.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="chev" />
+                  </div>
                 </div>
               </div>
-              <div>
-                <label className="cf-label" htmlFor={ids.domain}>
-                  Topic
-                </label>
-                <div className="cf-select">
-                  <select id={ids.domain} className="st-input" value={domainId} onChange={(e) => setDomainId(e.target.value)} disabled={!selectedField}>
-                    <option value={AUTO_DOMAIN}>Find it</option>
-                    {selectedField?.domains.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon name="chev" />
-                </div>
-              </div>
-            </div>
+            )}
             <p className="t-meta">
-              {!selectedField && preview?.routedField ? (
+              {fields.length === 0 ? (
+                "Your first cards go to a field called General. You can sort them later."
+              ) : !selectedField && preview?.routedField ? (
                 <>
                   {BASIS_NOTE[preview.routedField.basis]}
                   {preview.routedField.basis === "WEAK" && (
@@ -1651,7 +1657,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
                 <h3>Already have it?</h3>
                 <p className="t-meta">Looks without saving.</p>
               </div>
-              <Button variant="secondary" onClick={handlePreview} disabled={isPreviewing || isPending || !ready}>
+              <Button variant="secondary" onClick={handlePreview} disabled={isPreviewing || isPending || heavy || !ready}>
                 {isPreviewing ? "Checking…" : "Check first"}
               </Button>
             </div>
@@ -1689,28 +1695,45 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
             {formError}
           </p>
         )}
-        {/* A plain button with the kit's classes: its aria-keyshortcuts and keycap come from shortcuts.ts 'idea-create'. */}
-        <button
-          ref={createRef}
-          type="submit"
-          className={buttonClass("primary", "lg", false, "cf-create")}
-          disabled={isPending || !ready}
-          aria-keyshortcuts={ariaKeysOf("idea-create")}
-          // Focus stays in the field, so the phone's keyboard is still up for the next idea.
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => {
-            // The submit fires inside this click; the reset covers a click that submits nothing.
-            explicitSubmit.current = true;
-            setTimeout(() => {
+        {heavy && <p className="t-meta">{PEOPLE_KEPT}</p>}
+        {heavy ? (
+          // No submit button in the form, so Enter saves nothing.
+          <Button
+            variant="secondary"
+            size="lg"
+            disabled={isPending || !ready}
+            onClick={() => {
+              explicitSubmit.current = true;
+              formRef.current?.requestSubmit();
               explicitSubmit.current = false;
-            }, 0);
-          }}
-        >
-          {isPending ? "Filing…" : "Create"}
-          <span className="kbd" aria-hidden="true">
-            {CREATE_KEY}
-          </span>
-        </button>
+            }}
+          >
+            {isPending ? "Filing…" : "Make it a card"}
+          </Button>
+        ) : (
+          // A plain button with the kit's classes: its aria-keyshortcuts and keycap come from shortcuts.ts 'idea-create'.
+          <button
+            ref={createRef}
+            type="submit"
+            className={buttonClass("primary", "lg", false, "cf-create")}
+            disabled={isPending || !ready}
+            aria-keyshortcuts={ariaKeysOf("idea-create")}
+            // Focus stays in the field, so the phone's keyboard is still up for the next idea.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              // The submit fires inside this click; the reset covers a click that submits nothing.
+              explicitSubmit.current = true;
+              setTimeout(() => {
+                explicitSubmit.current = false;
+              }, 0);
+            }}
+          >
+            {isPending ? "Filing…" : "Create"}
+            <span className="kbd" aria-hidden="true">
+              {CREATE_KEY}
+            </span>
+          </button>
+        )}
       </div>
     </form>
   );

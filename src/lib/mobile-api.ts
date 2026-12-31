@@ -2256,7 +2256,7 @@ export function ideasMetaOf() {
 }
 
 /** The body keys /ideas takes, and which formats use each content key. */
-export const IDEA_KEYS = ["type", "question", "answer", "options", "listItems", "orderItems", "unit", "tolerance", "caseSensitive", "variants", "collection", "draftId", "clientId"] as const;
+export const IDEA_KEYS = ["type", "question", "answer", "options", "listItems", "orderItems", "unit", "tolerance", "caseSensitive", "variants", "collection", "draftId", "clientId", "anyway"] as const;
 
 const FORMAT_KEYS: Readonly<Record<AddFormat, readonly string[]>> = {
   SHORT: ["question", "answer", "caseSensitive"],

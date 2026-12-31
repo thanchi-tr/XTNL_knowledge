@@ -1,12 +1,16 @@
 /**
- * The rows "This month" on You is counted from (server only; growth.ts counts them). Reads only.
+ * The rows "Last 30 days" on You are counted from (server only; growth.ts counts them). Reads only.
  *
  *   loadGrowth(userId, now?)   → GrowthView
  *
  * It throws when a read fails, and the page then shows no counts: a figure with a part missing would be a wrong one. A
  * table its migration has not reached yet reads as none. Only what is still there counts: a deleted card stays as an
  * archived row, and a deleted or doubled import as a DELETED one.
+ *
+ * Of a check-in only its day is read, never a value, and nothing of Mind's code is imported: Mind stays apart from
+ * everything that counts or pays.
  */
+import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { cached } from "./cache";
 import { isMissingSkillSchema, prismaSkillReads } from "./competency-server";
@@ -30,12 +34,19 @@ const noneWhen =
     return [];
   };
 
+/** The check-in table is not there yet (its migration has not reached this database). */
+export function isMissingCheckTable(err: unknown): boolean {
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2021") return true;
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  return /\b(P2021|42P01)\b|(relation|table) [`"][^`"]*MoodCheck[`"]? does not exist/i.test(message);
+}
+
 export function loadGrowth(userId: string, now: Date = new Date()): Promise<GrowthView> {
   const today = todayKey(now);
-  return cached(`growth:${userId}:${today}`, ["activity", "life", "ideas", "exercise", "places"], async () => {
+  return cached(`growth:${userId}:${today}`, ["activity", "life", "ideas", "exercise", "places", "mind"], async () => {
     const { lastFrom } = growthSpanOf(today);
     const day = { gte: dateColumn(lastFrom), lte: dateColumn(today) };
-    const [ledger, ticks, fed, ideas, goals, sessions, visits] = await Promise.all([
+    const [ledger, ticks, fed, ideas, goals, sessions, visits, checks] = await Promise.all([
       prisma.activityEvent.findMany({
         where: { userId, day, OR: [{ countsForStreak: true }, { source: { in: ["UNDO", "REVIEW"] } }, { source: "ADJUST", dedupeKey: { startsWith: OVERRIDE_KEY } }] },
         select: { id: true, source: true, sourceId: true, day: true, occurredAt: true, detail: true, dedupeKey: true, countsForStreak: true },
@@ -49,6 +60,7 @@ export function loadGrowth(userId: string, now: Date = new Date()): Promise<Grow
       prisma.goalPlan.findMany({ where: { userId }, select: { marks: true } }).catch(noneWhen(isMissingGoalTable)),
       prisma.exerciseSession.findMany({ where: { userId, day }, select: { day: true, kind: true, startedAt: true, endedAt: true } }).catch(noneWhen((err) => isMissingExerciseTable(err) || isMissingSessionColumns(err))),
       prisma.locationCheckin.findMany({ where: { userId, day }, select: { day: true, placeKey: true } }).catch(noneWhen(isMissingPlacesTable)),
+      prisma.moodCheck.findMany({ where: { userId, day }, distinct: ["day"], select: { day: true } }).catch(noneWhen(isMissingCheckTable)),
     ]);
     const skillTasks = new Set(fed.map((t) => t.id));
     return growthOf(
@@ -60,6 +72,7 @@ export function loadGrowth(userId: string, now: Date = new Date()): Promise<Grow
         // As the exercise list counts them (exercise-server.ts): a DELETED import is no session, nor is a lift still open.
         sessions: sessions.filter((s) => isExerciseKind(s.kind) && !(s.kind === "LIFT" && s.startedAt !== null && s.endedAt === null)).map((s) => keyOfDateColumn(s.day)),
         visits: visits.map((v) => ({ day: keyOfDateColumn(v.day), placeKey: v.placeKey })),
+        checks: checks.map((c) => keyOfDateColumn(c.day)),
       },
       today
     );

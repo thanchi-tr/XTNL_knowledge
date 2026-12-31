@@ -64,7 +64,7 @@ import {
   feelingWordsOf,
   type CheckVia,
 } from "@/lib/mind";
-import { GOAL_LEVELS, GOAL_QUESTION, LIFE_LEVELS, LIFE_QUESTION } from "@/lib/quotes";
+import { GOAL_LEVELS, GOAL_QUESTION, HEADING_QUESTION, LIFE_LEVELS, LIFE_QUESTION } from "@/lib/quotes";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { ChipButton } from "@/components/ui/Chip";
@@ -193,6 +193,8 @@ interface CheckInFormProps {
   via: CheckVia;
   /** Re-render the route in the action's response (Body › Mind, which shows the new check-in). */
   refresh?: boolean;
+  /** A main goal is set: the goal question names it; else it asks where they're heading. Same answers, same place. */
+  hasGoal?: boolean;
   /** Where the sheet starts (fixtures); a real opening starts blank. */
   draft?: CheckInDraft;
 }
@@ -236,6 +238,7 @@ export function CheckInForm({
   onDone,
   via,
   refresh = false,
+  hasGoal = true,
   draft,
 }: CheckInFormProps & { /** Closes the sheet. */ onDone: () => void }) {
   const id = useId();
@@ -485,7 +488,7 @@ export function CheckInForm({
           )}
           {tagsFull && <p className="t-meta mind-note">At most {TAGS_MAX} tags on one check-in.</p>}
           <Levels id={`${id}-life`} question={LIFE_QUESTION} levels={LIFE_LEVELS} value={life} onPick={setLife} />
-          <Levels id={`${id}-goal`} question={GOAL_QUESTION} levels={GOAL_LEVELS} value={goal} onPick={setGoal} />
+          <Levels id={`${id}-goal`} question={hasGoal ? GOAL_QUESTION : HEADING_QUESTION} levels={GOAL_LEVELS} value={goal} onPick={setGoal} />
         </details>
       </div>
       {/* The sticky footer, as the Sheet's own (.sheet-f): Save and the safety line stay in view while the body scrolls.

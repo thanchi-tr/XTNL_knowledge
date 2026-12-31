@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import "@/components/goals/goals.css";
+import { hasGeminiKey } from "@/lib/gemini";
 import { GOALS_NOT_READY, loadGoal, loadGoals } from "@/lib/goal-plan-server";
 import { loadGoalDay, mainGoalName, syncGoalDaySafely } from "@/lib/goal-day-server";
 import { isReady } from "@/lib/goal-view";
@@ -24,7 +25,7 @@ export default async function OneGoalPage({ params }: { params: Promise<{ id: st
   const others = next?.state === "ready" ? next.goals.filter((g) => g.id !== id && isReady(g)).map((g) => ({ id: g.id, goal: g.goal })) : null;
   return (
     <div className="page gl-page">
-      {read.state === "ready" ? <GoalPage key={read.goal.id} goal={read.goal} usd={read.usd} day={day} main={main} others={others} /> : <p className="gl-text">{read.state === "missing" ? GOALS_NOT_READY : "This goal didn't load. Reload to try again."}</p>}
+      {read.state === "ready" ? <GoalPage key={read.goal.id} goal={read.goal} usd={read.usd} day={day} main={main} others={others} canPlan={hasGeminiKey()} /> : <p className="gl-text">{read.state === "missing" ? GOALS_NOT_READY : "This goal didn't load. Reload to try again."}</p>}
     </div>
   );
 }

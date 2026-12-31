@@ -1,18 +1,20 @@
 "use client";
 
 /**
- * One visit (/places/<id>): its photos large (the full images, the first loaded at once, the rest as they scroll in),
- * its kind and tags, Favourite (the whole place, every visit to it), its kind's four ratings (Not rated said in words)
- * and the overall, the comment, where (the address, and the location when one was added, else the place's from another
- * visit, said to be that one's; with a geo: link for a maps app, by the address when there is no location), Check in
- * here again (the form with the place filled in), Edit, Delete behind a confirm (the visit and its photos go
- * together; it can't be undone), and the other visits to the same place with their count and average.
+ * One visit (/places/<id>), read top to bottom as the memory it is: its photos first and large (the full images, the
+ * first loaded at once, the rest as they slide in; more than one is a strip under the thumb, the next one showing at its
+ * edge), or Add a photo when there is none; its name, its stars and what each star was for (only the ratings given), the
+ * day; the comment in large light text; its tags; the place on a map, which every place has (places.ts mapLinksOf), with
+ * its address or how near the pin is (the visit's own, else the place's from another visit, said to be that one's), and
+ * Favourite (the whole place, every visit to it). Then Check in here again (the form with the place filled in), Edit,
+ * Delete behind a confirm (the visit and its photos go together; it can't be undone), and the other visits to the same
+ * place with their count and average.
  *
  * States: not ready (the tables aren't on this database yet), the read failed, and a visit that isn't here, each one
  * plain line with the way back to Visits, and Try again (`retry`, the page's, PlacesRoutes) when the read failed. `deleteVisit` is the server action (page) or a fake (fixtures); onDeleted is
  * the page's navigation (PlacesRoutes) or a fixture's line; `initiallyArmed` is a fixture's (the Delete confirm open).
  */
-import { Fragment, useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import {
   KIND_LABELS,
   KIND_RATINGS,
@@ -21,13 +23,13 @@ import {
   PLACES_PATH,
   RATING_LABELS,
   VISIT_GONE,
-  addressHrefOf,
   againHref,
   averageOf,
   editHref,
-  geoHrefOf,
   isFavourite,
   locationLineOf,
+  mapLinksOf,
+  starsLabelOf,
   visitsInAllLineOf,
   whenLineOf,
   whereOf,
@@ -42,7 +44,7 @@ import type { DeleteVisit, SetFavourite } from "./types";
 
 export const DELETE_CONFIRM = "Delete this visit and its photos? It can't be undone.";
 /** A location that isn't this visit's says whose it is. */
-const LOCATION_FROM = { this: "", earlier: "From an earlier visit: ", later: "From a later visit: " } as const;
+const LOCATION_FROM = { this: "", earlier: " · From an earlier visit", later: " · From a later visit" } as const;
 const UNREACHABLE = "Couldn't reach the server. Try again.";
 
 function Back() {
@@ -70,76 +72,84 @@ export function VisitDetail({ detail, deleteVisit, setFavourite, onDeleted, retr
   const name = visit.placeName;
   const all = [visit, ...detail.others];
   const where = whereOf(visit, detail.others);
-  const mapHref = where ? geoHrefOf(where.location) : visit.address ? addressHrefOf(name, visit.address) : null;
+  const map = mapLinksOf(name, visit.address, where?.location ?? null);
+  const given = KIND_RATINGS[visit.kind].filter((k) => visit.ratings[k] !== null);
+  const many = detail.photos.length > 1;
   return (
     <article className="pl-page" data-visit={visit.id}>
-      <header className="pl-body">
+      {detail.photos.length > 0 ? (
+        // A strip can be scrolled with the keyboard too, so it takes the focus; one photo has nothing to scroll.
+        <ul className={many ? "pl-hero pl-hero-many" : "pl-hero"} aria-label={`Photos of ${name}`} tabIndex={many ? 0 : undefined}>
+          {detail.photos.map((p, i) => (
+            <li key={p.full.id} style={{ "--pl-shape": p.full.width / Math.max(1, p.full.height) } as CSSProperties}>
+              <Photo className="pl-full" src={p.full.src} width={p.full.width} height={p.full.height} alt={`Photo ${i + 1} of ${detail.photos.length}`} eager={i === 0} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="pl-acts">
+          <Button variant="secondary" href={editHref(visit.id)} icon="plus">
+            Add a photo
+          </Button>
+        </div>
+      )}
+
+      <header className="pl-body pl-what">
         <h2 className="t-display-m pl-note pl-title">{name}</h2>
+        <p className="pl-note pl-big">
+          <Stars score={visit.overall} />
+        </p>
+        {given.length > 0 && (
+          <dl className="pl-ratings" aria-label="Ratings">
+            {given.map((k) => (
+              <div key={k}>
+                <dt>{RATING_LABELS[k]}</dt>
+                <dd>
+                  <span aria-hidden="true">{visit.ratings[k]}</span>
+                  <span className="sr-only">{starsLabelOf(visit.ratings[k], true)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <p className="t-meta pl-note">
           {KIND_LABELS[visit.kind]} · {whenLineOf(visit.visitedAt)}
         </p>
-        <FavouriteButton key={visit.id} id={visit.id} favourite={isFavourite(all)} setFavourite={setFavourite} />
       </header>
 
-      {detail.photos.length > 0 && (
-        <ul className="pl-hero" aria-label={`Photos of ${name}`}>
-          {detail.photos.map((p, i) => (
-            <li key={p.full.id}>
-              <Photo className="pl-full" src={p.full.src} width={p.full.width} height={p.full.height} alt={`Photo ${i + 1} of ${detail.photos.length}`} eager={i === 0} />
+      {visit.summary && <p className="pl-lead pl-summary">{visit.summary}</p>}
+
+      {visit.tags.length > 0 && (
+        <ul className="pl-chips" aria-label="Tags">
+          {visit.tags.map((t) => (
+            <li key={t} className="pl-tag">
+              {t}
             </li>
           ))}
         </ul>
       )}
 
-      <section className="card pad-l" aria-labelledby={`r-${visit.id}`}>
-        <h2 id={`r-${visit.id}`} className="pl-sec-h">
-          Ratings
-        </h2>
-        <dl className="pl-ratings">
-          {KIND_RATINGS[visit.kind].map((k) => (
-            <Fragment key={k}>
-              <dt>{RATING_LABELS[k]}</dt>
-              <dd>
-                <Stars score={visit.ratings[k]} whole />
-              </dd>
-            </Fragment>
-          ))}
-          <dt>Overall</dt>
-          <dd>
-            <Stars score={visit.overall} />
-          </dd>
-        </dl>
-      </section>
-
-      {(visit.summary || visit.tags.length > 0) && (
-        <section className="card pad-l pl-said" aria-label="Comment and tags">
-          {visit.summary && <p className="t-body pl-summary">{visit.summary}</p>}
-          {visit.tags.length > 0 && (
-            <ul className="pl-chips" aria-label="Tags">
-              {visit.tags.map((t) => (
-                <li key={t} className="pl-tag">
-                  {t}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {mapHref && (
-        <section className="card pad-l pl-body" aria-label="Where">
-          {visit.address && <p className="t-body pl-note">{visit.address}</p>}
-          {where && (
-            <p className="t-meta pl-note">
-              {LOCATION_FROM[where.from]}
-              {locationLineOf(where.location)}
-            </p>
-          )}
-          <a className="pl-geo" href={mapHref}>
-            Open in a maps app
+      <section className="pl-body pl-what" aria-label="Where">
+        <div className="pl-acts">
+          <a className="pl-chip pl-geo" href={map.geo}>
+            <Icon name="pin" size={16} />
+            {map.find ? "Find on a map" : "Open in Maps"}
           </a>
-        </section>
-      )}
+          <a className="pl-chip pl-web" href={map.web} target="_blank" rel="noreferrer">
+            <Icon name="pin" size={16} />
+            {map.find ? "Find on Google Maps" : "Open in Google Maps"}
+            <span className="sr-only"> (opens a new tab)</span>
+          </a>
+          <FavouriteButton key={visit.id} id={visit.id} favourite={isFavourite(all)} setFavourite={setFavourite} />
+        </div>
+        {visit.address && <p className="t-body pl-note">{visit.address}</p>}
+        {where && (
+          <p className="t-meta pl-note">
+            {locationLineOf(where.location)}
+            {LOCATION_FROM[where.from]}
+          </p>
+        )}
+      </section>
 
       <div className="pl-acts">
         <Button variant="secondary" href={againHref(visit.id)}>

@@ -9,6 +9,8 @@
  *   Save sends the finished cards in one go. A card you have already comes back marked, to save anyway or drop. One
  *   that still needs an answer, and words no card came from, stay here.
  *   The text and the changes are kept on this device until then (idea-split-draft.ts).
+ *   A text about wanting to die or self-harm (mind-support.ts) shows people to talk to, and no cards until they are
+ *   asked for: nothing is saved by a key, and the words stay in the box.
  *   Alt+Enter saves (shortcuts.ts 'idea-create'); a plain Enter in a small box never does.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -16,7 +18,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CollectionLabel } from "@prisma/client";
 import { saveIdeaCards } from "@/app/actions/ideas";
-import { useKeyboardInset, type AddFormField } from "@/components/AddIdeaForm";
+import { useKeyboardInset, wordsOf, type AddFormField } from "@/components/AddIdeaForm";
+import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { useAutocorrect } from "@/components/useAutocorrect";
 import { WordHintBar, useWordComplete } from "@/components/WordComplete";
 import { Amount } from "@/components/ui/Amount";
@@ -30,6 +33,7 @@ import { contentOfAddState } from "@/lib/idea-edit";
 import { ADD_AUTOSAVE_DEBOUNCE_MS, clearSheetDraftIf, takeIdeaHandoff, type AddContentState } from "@/lib/idea-handoff";
 import { SPLIT_FORMATS, SPLIT_MAX_CARDS, clozeWords, draftOf, editOf, formatCard, headOn, isSplitFormat, missingOf, retype, savedState, toggleBlank, type SplitEdit, type SplitFormat, type SplitRow } from "@/lib/idea-split";
 import { joinDraft, readSplitDraft, withHandoff, writeSplitDraft, type SplitDraft } from "@/lib/idea-split-draft";
+import { needsPeople } from "@/lib/mind-support";
 import { reach } from "@/lib/reach";
 import { displayShortAnswer } from "@/lib/short-answer";
 import { MODAL_OPEN_SELECTOR, ariaKeysOf, isKey, shortcutOf } from "@/lib/shortcuts";
@@ -113,6 +117,8 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
   const [error, setError] = useState<string | null>(null);
   const [back, setBack] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  /** The cards were asked for, though the text needs people to talk to. */
+  const [asked, setAsked] = useState(false);
 
   const box = useRef<HTMLTextAreaElement | null>(null);
   const form = useRef<HTMLFormElement | null>(null);
@@ -132,7 +138,11 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
     const s = stopOf(r);
     return s !== null && "ideaId" in s;
   });
-  const going = ready.filter((r) => !held.includes(r)).slice(0, SPLIT_MAX_CARDS);
+  const heavy = useMemo(() => needsPeople(text), [text]);
+  // Written into a card, it is asked about too; the card was made by hand, so it can still be saved.
+  const people = useMemo(() => heavy || edits.some((e) => e.state !== null && needsPeople(wordsOf(e.state))), [heavy, edits]);
+  const waits = heavy && !asked;
+  const going = waits ? [] : ready.filter((r) => !held.includes(r)).slice(0, SPLIT_MAX_CARDS);
   const dropped = edits.filter((e) => e.state === null && e.at !== null);
 
   // ── Kept on this device ────────────────────────────────────────────────
@@ -177,6 +187,7 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
     setError(null);
     setEditing(null);
     setBack(Boolean(kept) && !sheet);
+    setAsked(false);
     setLoaded(true);
     requestAnimationFrame(() => {
       // "Add an answer": straight into it.
@@ -222,6 +233,8 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
       setSaved(null);
       setError(null);
       setRemoved(null);
+      // Asked for of other words.
+      if (!needsPeople(next)) setAsked(false);
       change((d) => ({ ...d, text: next, edits: retype(d.edits, d.text, next) }));
     },
     [change]
@@ -392,18 +405,6 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
   }
 
   const field = fields.find((f) => f.id === fieldId);
-  if (fields.length === 0) {
-    return (
-      <div className="cf cf-decide">
-        <h2 className="cf-h">First, a field to put it in</h2>
-        <div className="cf-acts">
-          <Button variant="primary" size="lg" href="/structure">
-            Create a field
-          </Button>
-        </div>
-      </div>
-    );
-  }
   const unready = rows.length - ready.length;
   const place = field ? (field.domains.find((d) => d.id === domainId)?.name ?? field.name) : null;
 
@@ -490,7 +491,22 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
         {beyond && <p className="t-meta sp-under">That is a lot at once. The first part is below; the rest comes up after you save it.</p>}
       </div>
 
-      {(removed || (rows.length === 0 && dropped.length > 0)) && (
+      {people && <People />}
+      {waits && (
+        <div className="cf-acts">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setAsked(true);
+              announce("The cards are below");
+            }}
+          >
+            Make cards of it
+          </Button>
+        </div>
+      )}
+
+      {!waits && (removed || (rows.length === 0 && dropped.length > 0)) && (
         <div className="cf-done">
           <p className="cf-done-t t-meta">{removed ? "Card removed" : dropped.length === 1 ? "You removed this card" : `You removed these ${dropped.length} cards`}</p>
           <Button variant="quiet" disabled={pending} onClick={bringBack}>
@@ -498,7 +514,7 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
           </Button>
         </div>
       )}
-      {rows.length > 0 && (
+      {!waits && rows.length > 0 && (
         <section aria-label="Cards">
           <div className="sp-top">
             <h2>
@@ -524,58 +540,67 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
           </ol>
         </section>
       )}
-      {left.length > 0 && <p className="t-meta sp-under">No card from: {left.join(" · ")}</p>}
+      {!waits && left.length > 0 && <p className="t-meta sp-under">No card from: {left.join(" · ")}</p>}
 
       <details className="cf-more" open={Boolean(initialFieldId) || undefined}>
         <summary>
           Where it goes <Icon name="chev" />
-          <span className="cf-aside">{place ?? "Found for you"}</span>
+          <span className="cf-aside">{place ?? (fields.length === 0 ? "General" : "Found for you")}</span>
         </summary>
         <div className="cf-more-body">
           <div>
-            <div className="cf-two">
-              <div>
-                <label className="cf-label" htmlFor={ids.field}>
-                  Field
-                </label>
-                <div className="cf-select">
-                  <select
-                    id={ids.field}
-                    className="st-input"
-                    value={fieldId}
-                    onChange={(e) => {
-                      setFieldId(e.target.value);
-                      setDomainId("");
-                    }}
-                  >
-                    <option value="">Find it</option>
-                    {fields.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.name}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon name="chev" />
+            {/* With no Field yet there is nothing to choose: the first card makes General. */}
+            {fields.length > 0 && (
+              <div className="cf-two">
+                <div>
+                  <label className="cf-label" htmlFor={ids.field}>
+                    Field
+                  </label>
+                  <div className="cf-select">
+                    <select
+                      id={ids.field}
+                      className="st-input"
+                      value={fieldId}
+                      onChange={(e) => {
+                        setFieldId(e.target.value);
+                        setDomainId("");
+                      }}
+                    >
+                      <option value="">Find it</option>
+                      {fields.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.name}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="chev" />
+                  </div>
+                </div>
+                <div>
+                  <label className="cf-label" htmlFor={ids.domain}>
+                    Topic
+                  </label>
+                  <div className="cf-select">
+                    <select id={ids.domain} className="st-input" value={domainId} disabled={!field} onChange={(e) => setDomainId(e.target.value)}>
+                      <option value="">Find it</option>
+                      {field?.domains.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="chev" />
+                  </div>
                 </div>
               </div>
-              <div>
-                <label className="cf-label" htmlFor={ids.domain}>
-                  Topic
-                </label>
-                <div className="cf-select">
-                  <select id={ids.domain} className="st-input" value={domainId} disabled={!field} onChange={(e) => setDomainId(e.target.value)}>
-                    <option value="">Find it</option>
-                    {field?.domains.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon name="chev" />
-                </div>
-              </div>
-            </div>
-            <p className="t-meta">{focus ? `Today's focus, ${focus.fieldName}, pays ×${formatNumber(focus.multiplier, 2)}.` : "The cards of one idea stay together in one Topic."}</p>
+            )}
+            <p className="t-meta">
+              {fields.length === 0
+                ? "Your first cards go to a field called General. You can sort them later."
+                : focus
+                  ? `Today's focus, ${focus.fieldName}, pays ×${formatNumber(focus.multiplier, 2)}.`
+                  : "The cards of one idea stay together in one Topic."}
+            </p>
           </div>
           <div>
             <h3>Collection</h3>
@@ -590,23 +615,26 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
             {error}
           </p>
         )}
-        {held.length > 0 && <p className="t-meta">{held.length === 1 ? "1 card is like one you have. Save it anyway or drop it." : `${held.length} cards are like ones you have. Save them anyway or drop them.`}</p>}
-        {unready > 0 && <p className="t-meta">{unready === 1 ? "1 card still needs something. It stays here." : `${unready} cards still need something. They stay here.`}</p>}
-        <button
-          ref={saveButton}
-          type="button"
-          onClick={() => save(going)}
-          className={buttonClass("primary", "lg", false, "cf-create")}
-          disabled={pending || going.length === 0}
-          aria-keyshortcuts={ariaKeysOf("idea-create")}
-          // Focus stays in the text, so the phone's keyboard is still up for the next idea.
-          onMouseDown={(e) => e.preventDefault()}
-        >
-          {pending ? "Saving…" : going.length === 0 ? "Save" : `Save ${going.length} card${going.length === 1 ? "" : "s"}`}
-          <span className="kbd" aria-hidden="true">
-            {SAVE_KEY}
-          </span>
-        </button>
+        {!waits && held.length > 0 && <p className="t-meta">{held.length === 1 ? "1 card is like one you have. Save it anyway or drop it." : `${held.length} cards are like ones you have. Save them anyway or drop them.`}</p>}
+        {waits && <p className="t-meta">{PEOPLE_KEPT}</p>}
+        {!waits && unready > 0 && <p className="t-meta">{unready === 1 ? "1 card still needs something. It stays here." : `${unready} cards still need something. They stay here.`}</p>}
+        {!waits && (
+          <button
+            ref={saveButton}
+            type="button"
+            onClick={() => save(going)}
+            className={buttonClass("primary", "lg", false, "cf-create")}
+            disabled={pending || going.length === 0}
+            aria-keyshortcuts={ariaKeysOf("idea-create")}
+            // Focus stays in the text, so the phone's keyboard is still up for the next idea.
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            {pending ? "Saving…" : going.length === 0 ? "Save" : `Save ${going.length} card${going.length === 1 ? "" : "s"}`}
+            <span className="kbd" aria-hidden="true">
+              {SAVE_KEY}
+            </span>
+          </button>
+        )}
       </div>
     </form>
   );

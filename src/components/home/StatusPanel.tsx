@@ -2,7 +2,7 @@
  * The Status card (blueprint 1.1; P1, decisions D1 and D2), titled "Attributes" since P2 (D6), directly under the /you
  * hero, where the Life tracks card was: the five attributes in the panel's order (status-panel.ts statusPanelOf: Vitality, Intellect, Craft, Duty,
  * Care), each drawn as the Life tracks card drew its tracks (<TrackRow/>: sigil, name, level, kept-week pips, the meter
- * with last week banked and this week's gain, the cap tick when capped, the honest line), with the blueprint's word
+ * with last week banked and this week's gain, the cap tick when capped, one plain line), with the blueprint's word
  * beside the track's name where it differs ("Body · Vitality", "Knowledge · Intellect"). The meters keep the Life
  * tracks card's last-seen keys (you:track:<track>, you:track:knowledge), so nothing replays on the swap.
  *
@@ -10,6 +10,10 @@
  * (capitalPanelOf): AUD won this month, how many deals, and the two months before. No level, no meter, no XP, and
  * nothing here writes. Before life counts the card holds Intellect alone and promises nothing (as the Life tracks
  * card did). Every figure is read from the page; fixtures render on /dev/style/art/you only.
+ *
+ * Words: a row says where it stands in a sentence a new person can read (statusLineOf). The exact figures and the rule
+ * of the cap (life-tracks trackLine, STATUS_ASIDE) are one tap away, in "How levels work" at the card's foot, with a
+ * link to all the rules.
  *
  * Avatar targets (blueprint P4, decisions D3 and D4): under each attribute's line, its targets, one line each, as
  * avatar.ts targetLine words them ("Weight 82.4 → 75 kg · 38% of the way · on pace"); Capital's under the Capital row
@@ -56,6 +60,43 @@ export function statusSeenKey(r: Pick<StatusRow, "source">, prefix: string = "yo
 
 /** Capital's line in a quarter with no deal won, shown only beside a Capital target. */
 export const CAPITAL_NONE_LINE = "No deal won in the last three months";
+
+/** A row's line in plain words: Knowledge's own, or a track's from its figures (the exact ones are under How levels work). */
+export function statusLineOf(r: Pick<StatusRow, "source" | "name" | "level" | "progress" | "atCap" | "line">): string {
+  if (r.source === "KNOWLEDGE") return r.line;
+  if (r.atCap) return `Full for now. More steady weeks take it to level ${r.level + 1}.`;
+  if (r.level === 0 && !(r.progress > 0)) return `Do a ${r.name} task to start.`;
+  return `On the way to level ${r.level + 1}.`;
+}
+
+const RULES_PATH = "/today/rules";
+
+/** How a level is made, closed until asked for: the plain rule, then each track's exact figures. */
+function HowLevels({ rows }: { rows: readonly StatusRow[] }) {
+  const tracks = rows.filter((r) => r.source !== "KNOWLEDGE");
+  return (
+    <details className="you-fold">
+      <summary>How levels work</summary>
+      <p>Knowledge grows as you review cards. Your best Field counts fully, the others less.</p>
+      {tracks.length > 0 && (
+        <>
+          <p>The rest grow as you tick tasks. Each small diamond is a week: a filled one means you did enough that week, and it was kept.</p>
+          <p>The exact rule: {STATUS_ASIDE}.</p>
+          <ul>
+            {tracks.map((r) => (
+              <li key={r.key}>
+                {r.name}: {r.line}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <Link className="link" href={RULES_PATH}>
+        All the rules
+      </Link>
+    </details>
+  );
+}
 
 /** The heading of the row that holds targets whose attribute has no row yet. */
 export const UNPLACED_TITLE = "Targets";
@@ -146,7 +187,7 @@ export function StatusPanel({
   const tracks = panel.rows.length > 1;
   return (
     <div data-tour="you-status">
-      <SectionHeader title={STATUS_TITLE} aside={tracks ? STATUS_ASIDE : STATUS_ASIDE_FIELDS} />
+      <SectionHeader title={STATUS_TITLE} aside={tracks ? undefined : STATUS_ASIDE_FIELDS} />
       <section className="card status-c" aria-label={tracks ? "Five attributes" : STATUS_TITLE}>
         {panel.rows.map((r) => (
           <TrackRow
@@ -160,7 +201,7 @@ export function StatusPanel({
             gainKind={r.unit}
             weeks={r.weeks}
             {...(r.atCap ? { cap: 1, capped: true } : {})}
-            line={r.line}
+            line={statusLineOf(r)}
             seenKey={statusSeenKey(r, seenPrefix)}
             extra={
               <>
@@ -174,6 +215,7 @@ export function StatusPanel({
         {(capital || panel.capitalTargets.length > 0) && <CapitalRow capital={capital} targets={panel.capitalTargets} />}
         {panel.unplaced.length > 0 && <UnplacedRow targets={panel.unplaced} />}
         {avatar && <AvatarEditor view={avatar.view} today={avatar.today} actions={avatar.actions} />}
+        <HowLevels rows={panel.rows} />
       </section>
     </div>
   );

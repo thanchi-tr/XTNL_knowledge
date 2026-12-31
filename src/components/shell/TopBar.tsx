@@ -9,7 +9,9 @@
  *            page the profile's tabs stay (data-group="you", chrome.css), since the
  *            sidebar lists only the sections
  * The MiniLedger docks here (absolute, fades in) once the page's ledger scrolls away.
- * Titles come from nav.titleFor(); a page overrides with <ShellTitle/>.
+ * Titles come from nav.titleFor(); a page overrides with <ShellTitle/>. Under 600 a date is drawn short ("Thu 1 Oct",
+ * nav.ts shortDateOf) and any other long title a little smaller, so neither is cut at 344. A section with one page
+ * (Places) has no tabs.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -21,10 +23,13 @@ import { cx } from "@/components/ui/cx";
 import { AddWorkTab } from "./AddWorkTab";
 import { AsksBell } from "./AsksSheet";
 import { MiniLedger } from "./MiniLedger";
-import { activeSub, addWorkTabAfter, groupOf, sectionById, subsOf, titleFor } from "./nav";
+import { activeSub, addWorkTabAfter, groupOf, sectionById, shortDateOf, subsOf, titleFor } from "./nav";
 import { useProfileButton } from "./ProfileMenu";
 import { useShell } from "./shell-store";
 import { crestLabel } from "./shell-types";
+
+/** From this many letters a title is wider than a 344 screen leaves it at 20 px. */
+const LONG_TITLE = 16;
 
 export function TopBar() {
   const pathname = usePathname();
@@ -44,6 +49,7 @@ export function TopBar() {
   const fallback = titleFor(pathname, todayKey());
   const eyebrow = override ? override.eyebrow ?? null : fallback.eyebrow;
   const title = override?.title ?? fallback.title;
+  const short = shortDateOf(title);
   const group = groupOf(pathname);
   const sub = activeSub(pathname);
   const tasks = group === "tasks";
@@ -56,9 +62,22 @@ export function TopBar() {
       </button>
       <div className="tb-title">
         {eyebrow && <span className="t-eyebrow">{eyebrow}</span>}
-        <h1 suppressHydrationWarning>{title}</h1>
+        {short ? (
+          <h1>
+            <span className="tb-long" suppressHydrationWarning>
+              {title}
+            </span>
+            <span className="tb-short" suppressHydrationWarning>
+              {short}
+            </span>
+          </h1>
+        ) : (
+          <h1 data-long={title.length >= LONG_TITLE ? "" : undefined} suppressHydrationWarning>
+            {title}
+          </h1>
+        )}
       </div>
-      {group && <TabLinks className="tb-tabs" items={subsOf(group, tasks ? work?.tabs : null)} current={sub} label={`${sectionById(group).label} pages`} after={add} />}
+      {group && sectionById(group).subs.length > 1 && <TabLinks className="tb-tabs" items={subsOf(group, tasks ? work?.tabs : null)} current={sub} label={`${sectionById(group).label} pages`} after={add} />}
       <div className="tb-end">
         {/* The way back to the opening screen (/now), one thing at a time. */}
         <Link href="/now" className="tb-now" prefetch={false}>

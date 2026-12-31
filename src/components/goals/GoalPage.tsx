@@ -2,16 +2,20 @@
 
 /**
  * One goal (/library/goals/[id]), by where it stands:
- *   planning   the steps, ticking off as each Gemini call lands
+ *   SIZE       typed and never planned: the user's own steps, or the way to have it planned. Opening it calls nothing
+ *   planning   the steps, ticking off as each Gemini call lands. Stopped, the user's own steps are the way out
  *   ASK        Gemini's questions, or the smaller goals it suggests instead
  *   CONFIRM    what it took the goal to be: theme, what you must be able to do, hours and weeks. One tap plans it
- *   READY      the milestone you are on, open; then every stage and milestone in order
+ *   READY      the milestone you are on, open; then every stage and milestone in order. A goal of the user's own has
+ *              steps for milestones, no cards and no topics; with none written it is one practice, then the goal itself.
+ *              Its words and steps can be changed until the last one is done
  */
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { archiveGoal, confirmGoal, markMilestone, openStage, pickGoal, reviseGoal, setMainGoal } from "@/app/actions/goals";
+import { useRouter, useSearchParams } from "next/navigation";
+import { archiveGoal, changeOwnSteps, confirmGoal, markMilestone, openStage, pickGoal, reviseGoal, setMainGoal, writeOwnSteps } from "@/app/actions/goals";
 import type { GoalResult } from "@/lib/goal-plan-server";
-import { GOALS_PATH, HOURS_MAX, STEP_WORDS, isRunning, kindLine, paceWords, type GoalPhase, type GoalView, type MilestoneView, type StageView, goalHref } from "@/lib/goal-view";
+import { GOALS_PATH, HOURS_MAX, STEP_WORDS, isOneStep, isRunning, kindLine, paceWords, type GoalPhase, type GoalView, type MilestoneView, type StageView, goalHref } from "@/lib/goal-view";
+import { ownFormOf, type OwnForm } from "@/lib/goal-own";
 import { comesWords, practiceMinutes, sessionOf, sessionWords, testEarned, type GoalDay } from "@/lib/goal-day";
 import { practisedWords, spanOf } from "@/lib/goal-words";
 import type { CelebrationEvent } from "@/lib/celebration-types";
@@ -20,10 +24,13 @@ import { BODY_HOURS_MAX, isBody } from "@/lib/goal-plan";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Meter } from "@/components/ui/Meter";
+import { needsPeople } from "@/lib/mind-support";
+import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { GoalForm, type GoalDraft } from "./GoalForm";
+import { OwnGoalForm } from "./OwnGoalForm";
 import { useFocusNext } from "@/components/library/focus";
 import { useGoalRunner, type GoalRunner } from "./useGoalRunner";
-import { useTyped, writeTyped } from "./useTyped";
+import { forgetTyped, useTyped, writeTyped } from "./useTyped";
 
 /** Where the goal's own form keeps what is typed in it. */
 const wordsKey = (id: string) => `xtnl:goal:${id}:words`;
@@ -42,9 +49,12 @@ interface InDayProps {
 /** The other goals that could be the main one, once this one is reached; null when that is not asked or didn't load. */
 type Others = { id: string; goal: string }[] | null;
 
-export function GoalPage({ goal, usd, day, main, others }: { goal: GoalView; usd: number; others?: Others } & InDayProps) {
-  // A plan that stopped waits for a tap; any other unfinished one carries on by itself.
-  const auto = isRunning(goal.phase) && !goal.error && !goal.archived;
+export function GoalPage({ goal, usd, day, main, others, canPlan = true }: { goal: GoalView; usd: number; others?: Others; /** This server can plan a goal. */ canPlan?: boolean } & InDayProps) {
+  // Read from the address and not handed down by the page: on Back the page's old payload is drawn again.
+  const planAsked = useSearchParams()?.get("plan") === "1";
+  // A plan that stopped waits for a tap; any other unfinished one carries on by itself. One that was never begun starts
+  // only when that was asked for (?plan=1), or when its first step is already running in another tab.
+  const auto = isRunning(goal.phase) && !goal.error && !goal.archived && (goal.phase !== "SIZE" || planAsked || goal.busy);
   const runner = useGoalRunner(goal.id, auto);
   // Cards another tab, or this page before a reload, is still having written: look again until they are in.
   const router = useRouter();
@@ -56,6 +66,9 @@ export function GoalPage({ goal, usd, day, main, others }: { goal: GoalView; usd
   }, [elsewhere, router]);
   // The step or milestone changed and took the button that changed it along: the keyboard starts again at the goal's name.
   const lead = useRef<HTMLHeadingElement | null>(null);
+  const unbegun = goal.phase === "SIZE" && !auto && !goal.error && !runner.began && !runner.error;
+  const [changing, setChanging] = useSwap("goal-change", "goal-own");
+  const form = goal.archived || goal.finished || goal.phase !== "READY" ? null : ownFormOf(goal);
   const place = goal.archived ? "away" : `${goal.phase}:${goal.stages.flatMap((s) => s.milestones ?? []).find((m) => m.state === "now")?.key ?? ""}`;
   const wasAt = useRef(place);
   useEffect(() => {
@@ -63,6 +76,7 @@ export function GoalPage({ goal, usd, day, main, others }: { goal: GoalView; usd
     wasAt.current = place;
     if (!document.activeElement || document.activeElement === document.body) lead.current?.focus();
   }, [place]);
+  if (changing && form) return <ChangeSteps goal={goal} form={form} onClose={() => setChanging(false)} />;
   return (
     <>
       <header>
@@ -71,21 +85,21 @@ export function GoalPage({ goal, usd, day, main, others }: { goal: GoalView; usd
         </h2>
         {goal.size?.status === "OK" && <p className="gl-meta" style={{ marginTop: 6 }}>{kindLine(goal.size)}</p>}
       </header>
-      {goal.archived ? <PutAway goal={goal} /> : isRunning(goal.phase) ? <Planning goal={goal} runner={runner} /> : goal.phase === "ASK" ? <Ask goal={goal} runner={runner} /> : goal.phase === "CONFIRM" ? <Confirm goal={goal} runner={runner} /> : <Ready goal={goal} runner={runner} day={day} main={main} others={others ?? null} />}
-      {!goal.archived && <Foot goal={goal} usd={usd} />}
+      {goal.archived ? <PutAway goal={goal} /> : unbegun ? <Unbegun goal={goal} runner={runner} canPlan={canPlan} /> : isRunning(goal.phase) ? <Planning goal={goal} runner={runner} /> : goal.phase === "ASK" ? <Ask goal={goal} runner={runner} /> : goal.phase === "CONFIRM" ? <Confirm goal={goal} runner={runner} main={main} /> : <Ready goal={goal} runner={runner} day={day} main={main} others={others ?? null} />}
+      {!goal.archived && <Foot goal={goal} usd={usd} onChange={form ? () => setChanging(true) : undefined} />}
     </>
   );
 }
 
-/** The goal's form in place of what was there: focus goes to the form, and back to the button (`opener`) when it closes. */
-function useSwap(opener: string): [boolean, (on: boolean) => void] {
+/** A form in place of what was there: focus goes to the form, and back to the button (`opener`) when it closes. */
+function useSwap(opener: string, form = "goal-form"): [boolean, (on: boolean) => void] {
   const [on, setOn] = useState(false);
   const focusNext = useFocusNext();
   return [
     on,
     (next) => {
       setOn(next);
-      focusNext(next ? "goal-form" : opener);
+      focusNext(next ? form : opener);
     },
   ];
 }
@@ -117,6 +131,91 @@ const Err = ({ text }: { text: string | null }) =>
     </p>
   ) : null;
 
+// ─── The user's own steps ───────────────────────────────────────────────────
+
+/** The form of the user's own steps, for a goal that has no plan. Saved, its practice is in the day, so Now comes next; beside another main goal it stays here. */
+function OwnSteps({ goal, onPlan, onClose }: { goal: GoalView; onPlan?: (goal: string) => void; onClose?: () => void }) {
+  const router = useRouter();
+  return (
+    <OwnGoalForm
+      initial={{ goal: goal.goal }}
+      keep={`xtnl:goal:${goal.id}:own`}
+      onSubmit={async (d) => {
+        const r = await writeOwnSteps(goal.id, d);
+        if (!r.ok) return r.error;
+        // Straight after a server action a push can be lost to the refresh it brings.
+        if (r.value.main) setTimeout(() => router.push("/now"), 0);
+        return null;
+      }}
+      onPlan={onPlan}
+      onCancel={onClose}
+    />
+  );
+}
+
+/** The same form over a goal that has started. It is saved over what it opened with, never over a change made since. */
+function ChangeSteps({ goal, form, onClose }: { goal: GoalView; form: OwnForm; onClose: () => void }) {
+  const [was] = useState(form);
+  return (
+    <OwnGoalForm
+      initial={was}
+      keep={`xtnl:goal:${goal.id}:change`}
+      submitLabel="Save"
+      stepsHint={`${goal.milestonesDone > 0 ? "Steps you have done stay first, as they are. " : ""}What you have practised counts for the step you are on.`}
+      onSubmit={async (d) => {
+        const r = await changeOwnSteps(goal.id, d, was);
+        if (!r.ok) return r.error;
+        onClose();
+        return null;
+      }}
+      onCancel={onClose}
+    />
+  );
+}
+
+/** Typed and saved, never planned: the same two ways as a new goal has. */
+function Unbegun({ goal, runner, canPlan }: { goal: GoalView; runner: GoalRunner; canPlan: boolean }) {
+  /** The goal's words as the own form had them, once planning is chosen. */
+  const [plan, setPlan] = useState<string | null>(null);
+  const focusNext = useFocusNext();
+  if (plan !== null)
+    return (
+      <Reword
+        goal={goal}
+        words={plan || goal.goal}
+        runner={runner}
+        submitLabel="Plan it"
+        onClose={() => {
+          setPlan(null);
+          focusNext("goal-plan-it");
+        }}
+      />
+    );
+  return (
+    <section className="gl-form" aria-label="Its steps">
+      <p className="gl-text">This goal has no steps yet.</p>
+      <OwnSteps
+        goal={goal}
+        onPlan={
+          canPlan
+            ? (words) => {
+                forgetTyped(wordsKey(goal.id), "goal");
+                setPlan(words);
+                focusNext("goal-form");
+              }
+            : undefined
+        }
+      />
+    </section>
+  );
+}
+
+const OwnWay = ({ onOpen, disabled }: { onOpen: () => void; disabled?: boolean }) => (
+  <Button variant="quiet" data-focus="goal-own-way" disabled={disabled} onClick={onOpen}>
+    Use my own steps
+  </Button>
+);
+
 // ─── Planning ───────────────────────────────────────────────────────────────
 
 function Planning({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
@@ -124,6 +223,10 @@ function Planning({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
   const at = all.indexOf(goal.phase);
   const error = runner.running ? null : (runner.error ?? goal.error);
   const [rewording, setRewording] = useSwap("goal-reword");
+  const [writing, setWriting] = useSwap("goal-own-way", "goal-own");
+  // A later stage has milestones passed before it: those stay as they were planned.
+  const first = (goal.planning ?? 0) === 0;
+  if (writing && first && error) return <OwnSteps goal={goal} onClose={() => setWriting(false)} />;
   if (rewording && goal.phase === "SIZE" && !runner.running) return <Reword goal={goal} runner={runner} submitLabel="Plan it" onClose={() => setRewording(false)} />;
   return (
     <section aria-label="Planning" aria-busy={runner.running}>
@@ -155,6 +258,7 @@ function Planning({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
                 Reword the goal
               </Button>
             )}
+            {first && <OwnWay onOpen={() => setWriting(true)} />}
           </div>
         </div>
       )}
@@ -162,11 +266,11 @@ function Planning({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
   );
 }
 
-/** The goal's own form again; it is read anew when its words changed. */
-function Reword({ goal, runner, submitLabel, onClose }: { goal: GoalView; runner: GoalRunner; submitLabel: string; onClose: () => void }) {
+/** The goal's own form again; it is read anew when its words changed. `words`: its goal as it was just typed elsewhere. */
+function Reword({ goal, words, runner, submitLabel, onClose }: { goal: GoalView; words?: string; runner: GoalRunner; submitLabel: string; onClose: () => void }) {
   return (
     <GoalForm
-      initial={draftOf(goal)}
+      initial={{ ...draftOf(goal), ...(words ? { goal: words } : {}) }}
       keep={wordsKey(goal.id)}
       submitLabel={submitLabel}
       onSubmit={async (d) => {
@@ -195,6 +299,7 @@ function Ask({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
     setInBox((x) => ({ ...x, [q]: box }));
   };
   const [rewording, setRewording] = useSwap("goal-reword");
+  const [writing, setWriting] = useSwap("goal-own-way", "goal-own");
   const { saving, error, save } = useSave();
   if (!size) return null;
   const then = async (work: () => Promise<GoalResult>, picked = false) => {
@@ -205,7 +310,9 @@ function Ask({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
     void runner.run();
   };
   if (rewording) return <Reword goal={goal} runner={runner} submitLabel="Plan it" onClose={() => setRewording(false)} />;
+  if (writing) return <OwnSteps goal={goal} onClose={() => setWriting(false)} />;
   const asks = size.status === "ASK";
+  const heavy = asks && needsPeople(answers.join("\n"));
   return (
     <section className="gl-form" aria-label={asks ? "Questions" : "Suggested goals"}>
       <p className="gl-text">
@@ -245,9 +352,15 @@ function Ask({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
           </button>
         )
       )}
+      {heavy && (
+        <>
+          <People />
+          <p className="gl-meta">{PEOPLE_KEPT}</p>
+        </>
+      )}
       <Err text={error ?? runner.error} />
       <div className="gl-acts">
-        {asks && (
+        {asks && !heavy && (
           <Button variant="primary" size="lg" disabled={saving || size.lines.some((_, i) => !answers[i].trim())} onClick={() => void then(() => reviseGoal(goal.id, draftOf(goal), size.lines.map((l, i) => ({ q: l.text, a: answers[i] }))))}>
             Carry on
           </Button>
@@ -255,6 +368,7 @@ function Ask({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
         <Button variant="quiet" data-focus="goal-reword" onClick={() => setRewording(true)} disabled={saving}>
           Reword the goal
         </Button>
+        <OwnWay onOpen={() => setWriting(true)} disabled={saving} />
       </div>
     </section>
   );
@@ -274,7 +388,7 @@ function timeWords(g: GoalView): string {
   return `${hours}: ${at}, more than the ${g.weeks} you have.${slow} ${fits ? `${t.hoursNeeded} hours a week would fit.` : "Give it more weeks, or choose a smaller goal."}`;
 }
 
-function Confirm({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
+function Confirm({ goal, runner, main }: { goal: GoalView; runner: GoalRunner; main: string | null }) {
   const s = goal.size;
   const [changing, setChanging] = useSwap("goal-reword");
   // Kept by the goal's own words: a topic typed for one goal never names the cards of the goal it is changed to.
@@ -339,6 +453,7 @@ function Confirm({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
           Change the goal
         </Button>
       </div>
+      {!main && <p className="gl-meta">Its practice joins your day when the plan is ready.</p>}
     </section>
   );
 }
@@ -391,13 +506,17 @@ function Ready({ goal, runner, day, main, others }: { goal: GoalView; runner: Go
   const si = goal.stages.findIndex((s) => s.state === "now");
   const now = goal.stages[si]?.milestones?.find((m) => m.state === "now") ?? null;
   const many = goal.stages.length > 1;
+  // Its one step is the goal itself: a list of it would say the goal again.
+  const single = isOneStep(goal);
+  const only = single && goal.finished ? goal.stages[0].milestones![0] : null;
   return (
     <>
       {goal.finished && (
         <section className="gl-card" aria-label="Done">
           <h2>Goal reached</h2>
-          <p className="gl-text">Every milestone is passed.{cardsLeft(goal) && " Its cards stay in your reviews."}</p>
+          <p className="gl-text">{single ? "You did what you set out to do." : goal.own ? "Every step is done." : "Every milestone is passed."}{cardsLeft(goal) && " Its cards stay in your reviews."}</p>
           {others && <ChooseNext others={others} />}
+          {only && <TakeBack goalId={goal.id} m={only} />}
         </section>
       )}
       {now && <Current key={now.key} goal={goal} m={now} stage={many ? si : null} count={goal.stages[si].milestones!.length} runner={runner} day={day} main={main} />}
@@ -425,23 +544,25 @@ function Ready({ goal, runner, day, main, others }: { goal: GoalView; runner: Go
           </div>
         </section>
       )}
-      <section aria-labelledby="gl-road">
-        <h2 className="gl-h" id="gl-road">
-          {many ? `The whole road: ${plural(goal.stages.length, "stage")}` : `The whole road: ${plural(goal.stages[0]?.milestones?.length ?? 0, "milestone")}`}
-        </h2>
-        {many ? (
-          <ol className="gl-stages">
-            {goal.stages.map((s, i) => (
-              <li key={i} className="gl-stage">
-                <Stage s={s} n={i + 1} goalId={goal.id} />
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <Milestones list={goal.stages[0]?.milestones ?? []} goalId={goal.id} />
-        )}
-        {goal.unplanned > 0 && <p className="gl-meta">{plural(goal.unplanned, "hour")} more come after these stages.</p>}
-      </section>
+      {!single && (
+        <section aria-labelledby="gl-road">
+          <h2 className="gl-h" id="gl-road">
+            {many ? `The whole road: ${plural(goal.stages.length, "stage")}` : `The whole road: ${plural(goal.stages[0]?.milestones?.length ?? 0, goal.own ? "step" : "milestone")}`}
+          </h2>
+          {many ? (
+            <ol className="gl-stages">
+              {goal.stages.map((s, i) => (
+                <li key={i} className="gl-stage">
+                  <Stage s={s} n={i + 1} goalId={goal.id} />
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <Milestones list={goal.stages[0]?.milestones ?? []} goalId={goal.id} own={Boolean(goal.own)} />
+          )}
+          {goal.unplanned > 0 && <p className="gl-meta">{plural(goal.unplanned, "hour")} more come after these stages.</p>}
+        </section>
+      )}
     </>
   );
 }
@@ -471,7 +592,15 @@ function Stage({ s, n, goalId }: { s: StageView; n: number; goalId: string }) {
   );
 }
 
-function Milestones({ list, goalId }: { list: MilestoneView[]; goalId: string }) {
+/** The line under a milestone's name: its hours, weeks and cards; a step of the user's own has only its practice. */
+function underOf(m: MilestoneView, own: boolean): string {
+  const parts = own
+    ? [STATE_WORDS[m.state], spanOf(practiceMinutes(m))]
+    : [m.skipped ? "Already known" : STATE_WORDS[m.state], plural(m.hours, "hour"), m.weeks, m.skipped ? null : m.hasCards ? plural(m.added, "card") : m.state === "done" ? "No cards" : m.planned > 0 ? plural(m.planned, "card") : null];
+  return parts.filter(Boolean).join(" · ");
+}
+
+function Milestones({ list, goalId, own = false }: { list: MilestoneView[]; goalId: string; own?: boolean }) {
   return (
     <ol className="gl-stages">
       {list.map((m, i) => (
@@ -481,11 +610,11 @@ function Milestones({ list, goalId }: { list: MilestoneView[]; goalId: string })
               <Dot n={i + 1} state={m.state} />
               <span>
                 <span className="gl-t">{m.name}</span>
-                <span className="gl-meta">{[m.skipped ? "Already known" : STATE_WORDS[m.state], plural(m.hours, "hour"), m.weeks, m.skipped ? null : m.hasCards ? plural(m.added, "card") : m.state === "done" ? "No cards" : plural(m.planned, "card")].filter(Boolean).join(" · ")}</span>
+                <span className="gl-meta">{underOf(m, own)}</span>
               </span>
             </summary>
             <div className="gl-in">
-              <Inside m={m} />
+              {own ? <OwnInside m={m} /> : <Inside m={m} />}
               {m.state === "done" && <TakeBack goalId={goalId} m={m} />}
             </div>
           </details>
@@ -526,36 +655,60 @@ function Task({ text }: { text: string }) {
   );
 }
 
+/** A step of the user's own: what is done each time, then the step itself. */
+function OwnInside({ m }: { m: MilestoneView }) {
+  return (
+    <>
+      {m.practice.task && (
+        <div className="gl-part">
+          <h4 className="gl-h">Each time</h4>
+          <p className="gl-text">{m.practice.task}</p>
+        </div>
+      )}
+      {m.state !== "done" && (
+        <div className="gl-part">
+          <h4 className="gl-h">The test</h4>
+          <p className="gl-text">
+            {m.test.task} It comes after {spanOf(practiceMinutes(m))} of practice, or as soon as you can do it.
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
 /** What a milestone builds on, teaches, has you practise, and how it is tested. */
 function Inside({ m }: { m: MilestoneView }) {
   return (
     <>
       {m.buildsOn.length > 0 && <p className="gl-meta">Builds on {m.buildsOn.join(", ")}</p>}
-      <ul className="gl-topics" aria-label="Topics">
-        {m.topics.map((t) => (
-          <li key={t.id}>
-            <details className="gl-topic">
-              <summary>
-                {t.name}
-                <Icon name="chev" />
-              </summary>
-              {t.needs.length > 0 && (
-                <p className="gl-meta" style={{ marginBottom: 8 }}>
-                  First: {t.needs.map((n) => `${n.item} (${n.topic})`).join(", ")}
-                </p>
-              )}
-              <dl className="gl-items">
-                {t.items.map((x) => (
-                  <div key={x.name}>
-                    <dt>{x.name}</dt>
-                    {x.fact && <dd>{x.fact}</dd>}
-                  </div>
-                ))}
-              </dl>
-            </details>
-          </li>
-        ))}
-      </ul>
+      {m.topics.length > 0 && (
+        <ul className="gl-topics" aria-label="Topics">
+          {m.topics.map((t) => (
+            <li key={t.id}>
+              <details className="gl-topic">
+                <summary>
+                  {t.name}
+                  <Icon name="chev" />
+                </summary>
+                {t.needs.length > 0 && (
+                  <p className="gl-meta" style={{ marginBottom: 8 }}>
+                    First: {t.needs.map((n) => `${n.item} (${n.topic})`).join(", ")}
+                  </p>
+                )}
+                <dl className="gl-items">
+                  {t.items.map((x) => (
+                    <div key={x.name}>
+                      <dt>{x.name}</dt>
+                      {x.fact && <dd>{x.fact}</dd>}
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="gl-part">
         <h4 className="gl-h">Practise, {plural(m.practice.hours, "hour")}</h4>
         <Task text={m.practice.task} />
@@ -580,7 +733,7 @@ function InDay({ goal, m, day, main }: { goal: GoalView; m: MilestoneView } & In
     return (
       <div className="gl-part">
         <div className="gl-acts">
-          <Button variant="secondary" disabled={saving} onClick={() => void save(() => setMainGoal(goal.id, true))}>
+          <Button variant={goal.own ? "primary" : "secondary"} disabled={saving} onClick={() => void save(() => setMainGoal(goal.id, true))}>
             Make it my main goal
           </Button>
         </div>
@@ -601,8 +754,16 @@ function InDay({ goal, m, day, main }: { goal: GoalView; m: MilestoneView } & In
           <p className="gl-meta">
             {said ? `${said}. ` : all > 0 ? "The hours are in. " : ""}
             {day.practice ? `The practice ${comesWords(day.practice, day.today)}.` : "The practice is not in your day."}{" "}
-            {day.test ? `The test ${comesWords(day.test, day.today)}: ticking it passes this milestone.` : testEarned(m, day.practised) ? "The test comes next." : day.practice && `The test joins it when ${[said && "the hours are in", m.hasCards && "the cards are learned"].filter(Boolean).join(" and ")}.`}
+            {day.test ? `The test ${comesWords(day.test, day.today)}: ticking it ${goal.own ? "means you did it" : "passes this milestone"}.` : testEarned(m, day.practised) ? "The test comes next." : day.practice && `The test joins it when ${[said && "the hours are in", m.hasCards && "the cards are learned"].filter(Boolean).join(" and ")}.`}
           </p>
+          {/* A goal of the user's own has no cards to begin with: the practice itself is what to do now. */}
+          {goal.own && !day.test && day.practice !== null && day.practice <= day.today && (
+            <div className="gl-acts" style={{ marginTop: 8 }}>
+              <Button variant="primary" size="lg" href="/now">
+                Go to Now
+              </Button>
+            </div>
+          )}
           {!day.practice && (
             <div className="gl-acts">
               <Button variant="secondary" disabled={saving} onClick={() => void save(() => setMainGoal(goal.id, true))}>
@@ -623,15 +784,19 @@ function Current({ goal, m, stage, count, runner, day, main }: { goal: GoalView;
   const n = Number(m.key.split(".")[1]) + 1;
   const writing = runner.running || goal.busy;
   const busy = saving || writing;
+  const single = isOneStep(goal);
+  const part = goal.own ? "step" : "milestone";
   return (
     <section className="gl-card" aria-labelledby="gl-now">
       <div className="gl-part">
-        <p className="gl-h">
-          {stage !== null && `Stage ${stage + 1}, `}
-          {stage !== null ? "milestone" : "Milestone"} {n} of {count}
-          {m.weeks && ` · ${m.weeks}`}
-        </p>
-        <h2 id="gl-now">{m.name}</h2>
+        {!single && (
+          <p className="gl-h">
+            {stage !== null ? `Stage ${stage + 1}, ${part}` : part.charAt(0).toUpperCase() + part.slice(1)} {n} of {count}
+            {m.weeks && ` · ${m.weeks}`}
+          </p>
+        )}
+        {/* With one step the page's own title is its name: the practice is what there is to say. */}
+        <h2 id="gl-now">{single ? "Your practice" : m.name}</h2>
       </div>
       {m.hasCards ? (
         <div className="gl-part">
@@ -648,7 +813,7 @@ function Current({ goal, m, stage, count, runner, day, main }: { goal: GoalView;
             </div>
           )}
         </div>
-      ) : (
+      ) : m.planned === 0 ? null : (
         <div className="gl-acts">
           <Button variant="primary" size="lg" disabled={busy} onClick={() => void runner.run(m.key).then(setAdded)}>
             {writing ? "Writing the cards" : `Add its ${m.planned} cards`}
@@ -657,13 +822,13 @@ function Current({ goal, m, stage, count, runner, day, main }: { goal: GoalView;
         </div>
       )}
       <InDay goal={goal} m={m} day={day} main={main} />
-      <Inside m={m} />
+      {goal.own ? <OwnInside m={m} /> : <Inside m={m} />}
       <Err text={error ?? runner.error} />
       <div className="gl-acts">
-        <Button variant={m.hasCards && m.learned >= m.added ? "primary" : "secondary"} disabled={busy} onClick={() => void save(() => marked(goal.id, m.key, "passed"))}>
-          I passed the test
+        <Button variant={goal.own ? (day?.test ? "primary" : "secondary") : m.hasCards && m.learned >= m.added ? "primary" : "secondary"} disabled={busy} onClick={() => void save(() => marked(goal.id, m.key, "passed"))}>
+          {goal.own ? "I can do this now" : "I passed the test"}
         </Button>
-        {!m.hasCards && (
+        {!goal.own && !m.hasCards && (
           <Button variant="quiet" disabled={busy} onClick={() => void save(() => marked(goal.id, m.key, "known"))}>
             I know this already
           </Button>
@@ -690,13 +855,19 @@ function PutAway({ goal }: { goal: GoalView }) {
   );
 }
 
-function Foot({ goal, usd }: { goal: GoalView; usd: number }) {
+/** `onChange`: opens the form of its steps; absent when they can't be changed. */
+function Foot({ goal, usd, onChange }: { goal: GoalView; usd: number; onChange?: () => void }) {
   const { saving, error, save } = useSave();
   return (
     <footer className="gl-part">
       {usd > 0 && <p className="gl-meta">Planned by Gemini, so check anything that matters. About US${usd < 0.01 ? "0.01" : usd.toFixed(2)} so far.</p>}
       <Err text={error} />
       <div className="gl-acts" style={{ marginLeft: -12 }}>
+        {onChange && (
+          <Button variant="quiet" data-focus="goal-change" disabled={saving} onClick={onChange}>
+            Change the steps
+          </Button>
+        )}
         {goal.main && !goal.finished && (
           <Button variant="quiet" disabled={saving} onClick={() => void save(() => setMainGoal(goal.id, false))}>
             Take it out of my day

@@ -2,6 +2,7 @@
 
 import "../today.css";
 import type { ReactNode, RefObject } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CurrencyGlyph, HeldGlyph, Icon, Sigil, type HeldKind, type IconName, type TrackSigil } from "@/components/ui/Icon";
@@ -9,17 +10,18 @@ import { AskCard } from "../AskCard";
 
 /**
  * M2 notice cards (presentational; fixtures on /dev/style/today, and on
- * Today YesterdaySettled and RestBannerCard in the .o1 slot, one at most,
- * from BoardData.duty). They are the Asks model: the same derived feed opens
+ * Today YesterdaySettled and RestBannerCard, one at most, from
+ * BoardData.duty). They are the Asks model: the same derived feed opens
  * from the bell as a sheet. WelcomeBack waits (decision 33).
  *
  *   WelcomeBack        return after ≥ 3 days away: which freezes held which
  *                      days, the streak line with the best kept, the owed
  *                      total as ONE collapsed summary, what is still
  *                      recordable, and the quest capped at 15.
- *   YesterdaySettled   a deferred outcome, shown when first SEEN: kept,
- *                      Full day (up to +0.5 MP when the week is judged),
- *                      freeze earned, repaired.
+ *   YesterdaySettled   a deferred outcome, shown when first SEEN, as one
+ *                      line and "Got it"; opened, what it earned (kept,
+ *                      Full day up to +0.5 MP when the week is judged,
+ *                      freeze earned, repaired) and how days are judged.
  *   RepairAsk          a broken streak that a Full day can repair (≤ 1 per 7 days).
  *
  * Every line is a true sentence with its number; no guilt copy, no mascot.
@@ -107,25 +109,27 @@ export function YesterdaySettled({
   sectionRef?: RefObject<HTMLElement | null>;
 }) {
   return (
-    <section ref={sectionRef} className="card today-notice" aria-labelledby="st-h">
-      <p className="t-eyebrow">Yesterday settled</p>
-      <h2 id="st-h">{title}</h2>
-      <div className="chips">
-        {chips.map((c, i) => (
-          <Chip key={i} tone={c.tone} held={c.held} icon={c.icon}>
-            {c.text}
-          </Chip>
-        ))}
-      </div>
-      <p className="t-meta">{note}</p>
-      <div className="acts">
-        <Button variant="secondary" onClick={onOk}>
-          Got it
-        </Button>
-        <Button variant="quiet" href={rulesHref}>
+    <section ref={sectionRef} className="today-settled" aria-label="Yesterday settled">
+      <details>
+        <summary>
+          <span>{title}</span>
+          <Icon name="chev" size={14} />
+        </summary>
+        <div className="chips">
+          {chips.map((c, i) => (
+            <Chip key={i} tone={c.tone} held={c.held} icon={c.icon}>
+              {c.text}
+            </Chip>
+          ))}
+        </div>
+        {note && <p className="t-meta">{note}</p>}
+        <Link href={rulesHref} className="link">
           How days are judged
-        </Button>
-      </div>
+        </Link>
+      </details>
+      <Button variant="quiet" onClick={onOk}>
+        Got it
+      </Button>
     </section>
   );
 }

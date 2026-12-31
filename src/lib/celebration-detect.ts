@@ -301,7 +301,7 @@ export interface HabitRow {
   title: string;
   /** habitStrength(), 0..1. */
   strength: number;
-  /** perDutyStreak().kept: occurrences kept in a row. */
+  /** perDutyStreak().kept: occurrences kept, skipped ones stepped over. */
   kept: number;
 }
 export interface HabitsPart {
@@ -1120,7 +1120,7 @@ function detectHabits(b: HabitsPart, a: HabitsPart): CelebrationDraft[] {
         {
           eyebrow: "Habit rung",
           title: `${r.title} is ${to}`,
-          lines: r.kept > 0 ? [`${r.kept} kept in a row.`] : undefined,
+          lines: r.kept > 0 ? [`${r.kept} kept.`] : undefined,
           numeral: { from: null, to: r.kept },
           material: RUNG_MATERIAL[to],
           href: "/today",

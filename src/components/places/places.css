@@ -3,15 +3,21 @@
    PLACES — the location check-in (src/components/places): the list (Visits), the form (Check in, Edit) and a visit's
    page. Imported by the pages that draw them (src/app/places/**, /dev/style/places), never by a component, so the
    checks can render the components. Namespaced pl- (a global sheet is never removed on navigation, and no name may be
-   a Tailwind utility). Built on the kit: .card .pad .sunk .btn .chip .t-*.
+   a Tailwind utility). Built on the kit: .card .btn .t-*. No boxes: space and large light text tell the parts apart.
    Floors: 12 px text, 44 px targets (every star, every Not rated, every Remove, every row), 16 px inputs at every width.
    Tokens only (no new colour): the stars are ink, filled or drawn; a rating's hue never says anything. Nothing here
-   animates, and nothing moves layout in a transition. Laid out at 344 first (312 px of content).
+   animates, and nothing moves layout in a transition. Laid out at 344 first (296 px of content).
    ===================================================================== */
 @layer components {
   .pl-page { display: flex; flex-direction: column; gap: 24px; padding-top: 12px; }
-  .pl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .pl-head h2 { margin: 0; }
+  /* The list is wider than a form, so the photos can stand two across. (div: it outranks .page, whichever sheet loads first.) */
+  div.pl-wide { max-width: 920px; }
+  .pl-head { display: flex; align-items: center; gap: 8px; }
+  .pl-head .pl-search { flex: 1 1 0; min-width: 0; }
+  .pl-head .btn { min-height: 52px; }
+  /* Nothing here yet: one large light line and one button, with room around them. */
+  .pl-first { padding-top: 48px; }
+  .pl-lead { margin: 0; font: 350 22px/31px var(--font-ui); letter-spacing: -.008em; color: var(--ink-0); overflow-wrap: anywhere; text-wrap: pretty; }
   .pl-note { margin: 0; }
 
   /* ---------- inputs: 16 px at every width (the phone never zooms) ---------- */
@@ -23,10 +29,10 @@
   .pl-input::placeholder { color: var(--ink-2); }
   .pl-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   .pl-input[aria-invalid="true"] { border-color: var(--owed); }
-  textarea.pl-input { min-height: 104px; resize: vertical; }
+  /* Two lines, and as many as the comment needs (a browser that can't grow it leaves the corner to pull). */
+  textarea.pl-input { min-height: 68px; max-height: 240px; field-sizing: content; resize: vertical; }
   .pl-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .pl-label { margin: 0; font: 600 14px/20px var(--font-ui); color: var(--ink-1); }
-  .pl-label .pl-opt { font-weight: 400; color: var(--ink-2); }
   .pl-count { margin: 0; align-self: flex-end; font: 400 12px/16px var(--font-ui); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
   /* ---------- the list ---------- */
@@ -34,12 +40,22 @@
   .pl-search svg.i { position: absolute; left: 18px; top: 16px; color: var(--ink-2); pointer-events: none; }
   .pl-search .pl-input { min-height: 52px; padding-left: 50px; border-radius: 26px; }
   .pl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .pl-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: start; padding: 12px 14px; min-height: 88px; }
-  a.pl-card:hover { background: var(--tonal); }
-  a.pl-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .pl-thumb { width: 72px; height: 72px; border-radius: 20px; object-fit: cover; display: block; background: var(--tonal); }
-  .pl-thumb-none { display: grid; place-items: center; color: var(--ink-2); }
-  .pl-thumb-none svg.i { width: 24px; height: 24px; }
+  /* The journal: one photo under another, and two across once its own room holds two of 290 px (the Fold opened, a
+     computer): a thumbnail is 480 px, so a card is never drawn much wider than its picture. */
+  .pl-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 36px 28px; align-items: start; }
+  .pl-card { display: flex; flex-direction: column; gap: 12px; min-height: 44px; border-radius: var(--r-card); color: inherit; text-decoration: none; }
+  a.pl-card:hover .pl-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  a.pl-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  .pl-thumb { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: var(--r-card); object-fit: cover; background: var(--tonal); }
+  .pl-card .pl-name { font: 350 22px/28px var(--font-ui); letter-spacing: -.008em; }
+  .pl-card .pl-body { gap: 4px; }
+  /* The comment's first line, up to two lines of it: the largest words after the name. */
+  .pl-words { margin-top: 2px; font: 400 17px/25px var(--font-ui); color: var(--ink-1); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+  /* A visit's other visits: small rows, a photo at the side when there is one. */
+  .pl-small { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: center; padding: 10px 14px; min-height: 64px; }
+  .pl-small-none { grid-template-columns: minmax(0, 1fr); }
+  .pl-small:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .pl-small-img { width: 72px; height: 72px; border-radius: 20px; object-fit: cover; display: block; background: var(--tonal); }
   .pl-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .pl-name { margin: 0; font: 500 17px/22px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
   /* A page's heading that is a place's name (a visit, its Edit): the base .t-display-m type, wrapped at 344. */
@@ -68,8 +84,7 @@
   .pl-chip-offer { background: transparent; color: var(--ink-1); box-shadow: inset 0 0 0 1px var(--line-ctl); }
   @media (hover: hover) { .pl-chip:not([aria-pressed="true"]):hover { background: var(--tonal-hi); } }
   .pl-tag { min-height: 32px; padding: 0 12px; font-size: 14px; }
-  .pl-said { display: flex; flex-direction: column; gap: 14px; }
-  .pl-favs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+  .pl-favs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 
   /* ---------- stars, read only ---------- */
   .pl-stars { display: inline-flex; align-items: center; gap: 1px; color: var(--ink-0); }
@@ -79,29 +94,24 @@
   .pl-rated { display: inline-flex; align-items: center; gap: 6px; }
 
   /* ---------- a place visited again ---------- */
-  .pl-group { padding: 0; overflow: hidden; }
-  .pl-group > .pl-card { border-radius: 0; }
-  /* The group clips its card (overflow: hidden), so the card's ring is drawn inside it, its top corners the card's
-     inner rounding (r-card less the 1 px border), as the toggle's and the rows' rings are. */
-  .pl-group > a.pl-card:focus-visible { outline-offset: -2px; border-radius: calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0; }
   .pl-toggle {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 14px;
-    border: 0; background: transparent; color: var(--ink-1); font: 600 14px/20px var(--font-ui); text-align: left; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; margin-left: -12px;
+    border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-1); font: 500 14px/20px var(--font-ui); text-align: left; cursor: pointer;
   }
   .pl-toggle:hover { background: var(--tonal); color: var(--ink-0); }
   .pl-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .pl-toggle svg.i { width: 18px; height: 18px; transform: rotate(90deg); }
   .pl-toggle[aria-expanded="true"] svg.i { transform: rotate(-90deg); }
-  .pl-visits { list-style: none; margin: 0; padding: 0 0 6px; }
-  .pl-row { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 12px; color: inherit; text-decoration: none; }
+  .pl-visits { list-style: none; margin: 0; padding: 0; }
+  .pl-row { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 12px; margin: 0 -12px; border-radius: 18px; color: inherit; text-decoration: none; }
   .pl-row:hover { background: var(--tonal); }
   .pl-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
   /* ---------- the form ---------- */
-  .pl-form { display: flex; flex-direction: column; gap: 32px; }
-  .pl-sec { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+  .pl-form { display: flex; flex-direction: column; gap: 28px; }
+  .pl-sec { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .pl-sec > .pl-label { margin-bottom: -6px; }
   .pl-sec-h { margin: 0; font: 350 22px/28px var(--font-ui); color: var(--ink-0); }
-  .pl-sec-h .pl-opt { font: 400 15px/21px var(--font-ui); color: var(--ink-2); }
   /* What sort of place: three across, the chosen one in ink. */
   .pl-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .pl-kind { position: relative; display: grid; place-items: center; min-height: 48px; padding: 0 6px; border-radius: var(--r-pill); background: var(--tonal); color: var(--ink-0); font: 500 15px/21px var(--font-ui); cursor: pointer; }
@@ -117,16 +127,30 @@
   .pl-kept { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
   .pl-kept .pl-note { flex: 1 1 200px; min-width: 0; }
   .pl-kept .btn { min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; }
-  /* The pin beside its coordinates (preflight makes the svg a block, so the line is a flex row and the text one span). */
+  /* The pin beside its words (preflight makes the svg a block, so the line is a flex row and the text one span). */
   .pl-loc-line { display: flex; align-items: center; gap: 6px; margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; min-width: 0; }
 
-  /* A rating: one radio group of Not rated and five stars. The name and the chosen word on the first row, Not rated
-     (Clear, once a star is set) at its end; the five 44 px stars on the second (220 px: they fit 344 inside a card). */
+  /* What the form asks for only when it is wanted: an address, a time, the other three ratings. */
+  .pl-more > summary { display: flex; align-items: center; gap: 12px; min-height: 52px; list-style: none; cursor: pointer; font: 500 16px/22px var(--font-ui); color: var(--ink-0); }
+  .pl-more > summary::-webkit-details-marker { display: none; }
+  .pl-more > summary svg.i { width: 18px; height: 18px; color: var(--ink-2); transform: rotate(90deg); }
+  .pl-more[open] > summary svg.i { transform: rotate(-90deg); }
+  .pl-more > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 14px; }
+  .pl-more-sub { display: block; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .pl-more-in { display: flex; flex-direction: column; gap: 20px; padding-top: 12px; }
+
+  /* A rating: one radio group of Not rated and five stars. The name and the chosen word on the first row, Clear (once a
+     star is set) at its end; the five 44 px stars on the second (220 px). The first row keeps Clear's height, so nothing
+     moves when it comes. */
   .pl-rates { display: flex; flex-direction: column; gap: 14px; }
-  .pl-rate { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head none" "stars stars"; align-items: center; gap: 2px 8px; }
+  .pl-rate { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head none" "stars stars"; grid-template-rows: minmax(44px, auto) auto; align-items: center; gap: 0 8px; }
   .pl-rate-h { grid-area: head; margin: 0; min-width: 0; font: 600 15px/21px var(--font-ui); color: var(--ink-0); }
   .pl-rate-h .pl-rate-w { font-weight: 400; color: var(--ink-2); }
-  .pl-rate-stars { grid-area: stars; display: flex; gap: 0; }
+  .pl-rate-stars { grid-area: stars; display: flex; gap: 0; width: max-content; margin-left: -8px; border-radius: 26px; }
+  /* The one the form asks first: 52 px stars (260 px, inside the 296 of a 344 screen). */
+  .pl-rate-lead .pl-rate-h { font-weight: 400; font-size: 17px; }
+  .pl-rate-lead .pl-star { width: 52px; height: 52px; }
+  .pl-rate-lead .pl-star svg.i { width: 34px; height: 34px; stroke-width: 1.4; }
   .pl-star { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink-2); cursor: pointer; }
   .pl-star svg.i { width: 28px; height: 28px; stroke-width: 1.6; }
   .pl-star[data-on] { color: var(--ink-0); }
@@ -138,14 +162,21 @@
     border: 1px solid transparent; background: var(--tonal); color: var(--ink-1); font: 600 14px/20px var(--font-ui); white-space: nowrap; cursor: pointer;
   }
   .pl-none:hover { background: var(--tonal-hi); }
-  /* Nothing chosen yet is no choice to show off: quiet text. Once a star is set this is the way to clear it. */
-  .pl-none:has(input:checked) { background: transparent; color: var(--ink-2); font-weight: 400; }
+  /* Nothing chosen yet is no choice to show off: the line beside the name says Not rated, and this has nothing to draw.
+     Its radio is still where the keyboard lands, so the ring goes around the stars. */
+  .pl-none:has(input:checked) { background: transparent; color: var(--ink-2); }
+  .pl-none-off { position: absolute; min-height: 0; padding: 0; border: 0; }
+  .pl-rate:has(.pl-none-off input:focus-visible) .pl-rate-stars { outline: 2px solid var(--focus); outline-offset: 1px; }
   .pl-rate:has(input:disabled) .pl-star, .pl-rate:has(input:disabled) .pl-none { cursor: not-allowed; opacity: .6; }
+  .pl-overall:empty { position: absolute; }
   .pl-overall { margin: 0; display: flex; align-items: center; gap: 8px; font: 600 15px/21px var(--font-ui); color: var(--ink-0); }
 
   /* The photos: two a row on a phone, four from 600; each tile's Remove is a 44 px button on its corner. */
   .pl-photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   @media (min-width: 600px) { .pl-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* One photo is the check-in's picture: large, as the list will show it. */
+  .pl-photos[data-photos="1"] { grid-template-columns: minmax(0, 420px); }
+  .pl-photos[data-photos="1"] .pl-tile { aspect-ratio: 4 / 3; }
   .pl-tile { position: relative; aspect-ratio: 1 / 1; border-radius: 24px; overflow: hidden; background: var(--tonal); }
   .pl-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
   /* A tile's line sits at its foot, clear of the Remove on its corner (4 + 44 px above it); four lines fit the 4-up tiles from 600. */
@@ -153,7 +184,7 @@
   /* Over a picture the line has its own backing, as Remove has. */
   .pl-tile img + .pl-tile-note > span { padding: 2px 10px; border-radius: 10px; background: var(--overlay); color: var(--ink-0); }
   .pl-tile .pl-remove {
-    position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border-radius: 50%;
+    position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
     background: var(--overlay); border: 0; color: var(--ink-0);
   }
   .pl-adds { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -161,26 +192,72 @@
   .pl-add:hover { background: var(--tonal-hi); }
   .pl-add:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
   .pl-add:has(input:disabled) { opacity: .45; cursor: not-allowed; }
-  .pl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .pl-foot .btn { min-height: 48px; flex: 1 0 140px; }
-  .pl-errors { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .pl-add svg.i { flex: none; }
+  /* Beside a photo the two share a line at 344; with the most a visit keeps there is nothing left to add. */
+  .pl-adds:not(.pl-adds-none) .pl-add { flex: 1 1 auto; justify-content: center; max-width: 220px; gap: 6px; padding: 0 10px; font-size: 14px; white-space: nowrap; }
+  .pl-adds-full { display: none; }
+  /* No photo yet: Take a photo is the first and largest thing to press, Choose photos a line under it. */
+  .pl-adds-none { flex-direction: column; gap: 4px; }
+  .pl-adds-none .pl-add:first-child { flex-direction: column; justify-content: center; min-height: 128px; border-radius: var(--r-card); font: 400 17px/24px var(--font-ui); }
+  .pl-adds-none .pl-add:first-child svg.i { width: 30px; height: 30px; stroke-width: 1.5; }
+  .pl-adds-none .pl-add:last-child { align-self: flex-start; margin-left: -12px; padding: 0 12px; background: transparent; color: var(--ink-1); font-weight: 500; }
+  .pl-adds-none .pl-add:last-child:hover { background: var(--tonal); color: var(--ink-0); }
+
+  /* Save, always in reach: it stays over the tab bar while the form scrolls under it, which fades out behind both (the
+     tab bar's own fade steps aside for this one, chrome.css). A field reached by the keyboard or the cursor stops clear
+     of it, as it does of the top bar. */
+  .pl-foot { position: sticky; bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-direction: column; gap: 6px; }
+  .pl-foot::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    inset: -36px -24px calc(-1 * (var(--tabbar-h) + 8px + env(safe-area-inset-bottom)));
+    background: linear-gradient(to top, var(--page) calc(100% - 28px), transparent);
+  }
+  .pl-foot .pl-acts .btn { min-height: 48px; flex: 4 1 auto; }
+  .pl-foot .pl-acts .btn + .btn { flex-grow: 1; }
+  .pl-foot .pl-acts > p { flex-basis: 100%; }
+  html:has(.pl-foot) { scroll-padding-bottom: calc(var(--tabbar-h) + 76px + env(safe-area-inset-bottom)); }
+  /* A toast rises over Save, never on it. This outranks .dock.seal-dock, so it carries that one's lift too. */
+  .app:has(.pl-foot) ~ .dock { bottom: calc(var(--tabbar-h) + 72px + env(safe-area-inset-bottom) + var(--dock-lift, 0px)); }
+  @media (min-width: 600px) {
+    .pl-foot { bottom: 12px; }
+    .pl-foot::before { inset: -36px -24px -12px; }
+    html:has(.pl-foot) { scroll-padding-bottom: 84px; }
+    .app:has(.pl-foot) ~ .dock { bottom: calc(72px + var(--dock-lift, 0px)); }
+  }
 
   /* ---------- a visit's page ---------- */
-  .pl-hero { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .pl-hero { list-style: none; margin: 0; padding: 0; }
   .pl-full { display: block; width: 100%; height: auto; border-radius: var(--r-card); background: var(--tonal); }
-  .pl-ratings { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
-  .pl-ratings dt, .pl-ratings dd { margin: 0; min-height: 40px; display: flex; align-items: center; }
-  .pl-ratings dt { font: 500 15px/21px var(--font-ui); color: var(--ink-1); }
-  .pl-ratings dd { justify-content: flex-end; gap: 8px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
-  .pl-ratings dt:first-of-type, .pl-ratings dt:first-of-type + dd { border-top: 0; }
-  .pl-summary { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* As wide as the page, or as tall as most of the screen, whichever comes first: a photo is never cropped here.
+     --pl-shape is the photo's own width over its height (VisitDetail). */
+  .pl-hero > li { width: min(100%, calc(72svh * var(--pl-shape, 1.333))); }
+  /* More than one: a strip out to the screen's edges, the next photo's edge showing. */
+  .pl-hero-many { display: flex; align-items: flex-start; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 24px; margin-inline: -24px; padding: 0 24px; scrollbar-width: none; }
+  .pl-hero-many > li { flex: none; width: min(90%, calc(72svh * var(--pl-shape, 1.333))); scroll-snap-align: start; }
+  .pl-hero-many:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* A mouse has no thumb to slide it with: the bar shows. */
+  @media (hover: hover) and (pointer: fine) { .pl-hero-many { scrollbar-width: thin; padding-bottom: 10px; } }
+
+  .pl-what { gap: 8px; }
+  .pl-big .pl-stars svg.i { width: 22px; height: 22px; }
+  .pl-big .pl-score { font: 400 17px/24px var(--font-ui); }
+  .pl-big .pl-rated { gap: 10px; }
+  /* What each star was for, on one quiet line: the name and its number, only the ones given. */
+  .pl-ratings { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; font: 400 15px/22px var(--font-ui); }
+  .pl-ratings > div { display: flex; gap: 6px; }
+  .pl-ratings dt { color: var(--ink-2); }
+  .pl-ratings dd { margin: 0; color: var(--ink-0); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pl-summary { white-space: pre-wrap; }
   .pl-acts { display: flex; flex-wrap: wrap; gap: 8px; }
   .pl-confirm { display: flex; flex-direction: column; gap: 10px; }
-  .pl-geo { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-1); text-decoration: underline; text-underline-offset: 3px; font: 500 14px/20px var(--font-ui); }
-  /* A computer has no app for a geo: link, so with a mouse only the coordinates show. */
-  @media (hover: hover) and (pointer: fine) { .pl-geo { display: none; } }
-  .pl-geo:hover { color: var(--ink-0); }
-  .pl-geo:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: 6px; }
+  /* The map: a phone gets the geo: link (its maps app), a computer, which has no app for one, Google Maps in a new tab.
+     The other is not drawn at all, so Tab never reaches it. */
+  a.pl-geo, a.pl-web { text-decoration: none; }
+  a.pl-web { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    a.pl-geo { display: none; }
+    a.pl-web { display: inline-flex; }
+  }
 
   /* ---------- the fixtures page ---------- */
   .pl-fx { display: flex; flex-direction: column; gap: 28px; }

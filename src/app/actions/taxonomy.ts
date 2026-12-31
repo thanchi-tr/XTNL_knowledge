@@ -5,9 +5,9 @@ import { isMissingGoalTable } from "@/lib/goal-plan-server";
 import { prisma } from "@/lib/prisma";
 import { invalidate } from "@/lib/cache";
 import { ATTRIBUTES, normaliseComposition, emptyComposition } from "@/lib/attributes";
-import { inferComposition } from "@/lib/attribute-inference";
+import { insertField } from "@/lib/field-create";
 import { assignDomainComposition, fieldComposition } from "@/lib/attribute-assignment";
-import { domainLevel, fieldLevel } from "@/lib/xp";
+import { domainLevel } from "@/lib/xp";
 import { levelsAfterMove } from "@/lib/leveling";
 import { movedPoints, repoint } from "@/lib/topic-moves";
 import { CROSS_GOAL_PARENT_PREFIX, cardsAtLevelKey, parseMeasureKey, type Syllabus } from "@/lib/roadmap-types";
@@ -16,11 +16,11 @@ import { getCurrentUserId } from "@/lib/user";
 /**
  * Manual taxonomy creation.
  *
- * Until now the taxonomy had no hand-authored entry point at all: Fields
- * existed only if `prisma/seed.ts` wrote them, and Domains only appeared as
- * a side effect of the NOVELTY branch naming one via LLM
- * (domain-discovery.ts). That makes the structure of the knowledge base a
- * function of whatever got submitted first, which is fine for discovery and
+ * Without these the taxonomy has no hand-authored entry point: the app
+ * makes a Field only for a goal and, when a card has nowhere to go, General
+ * (field-create.ts), and Domains appear as a side effect of the NOVELTY
+ * branch naming one (domain-discovery.ts). That makes the structure of the
+ * knowledge base a function of whatever got submitted first, which is fine for discovery and
  * bad when you already know how you want to organise a subject.
  *
  * These actions are deliberately not transactional with Idea creation —
@@ -63,7 +63,7 @@ export interface CreatedField {
 /**
  * `Field.name` carries a unique constraint, so the duplicate check here is
  * a courtesy that produces a readable message — the database is still the
- * authority, and the catch below covers the race between check and insert.
+ * authority, and `insertField` covers the race between check and insert.
  */
 export async function createField(rawName: string): Promise<TaxonomyResult<CreatedField>> {
   const validated = validateName(rawName, "Field");
@@ -78,32 +78,10 @@ export async function createField(rawName: string): Promise<TaxonomyResult<Creat
     return { ok: false, error: `A Field named "${clash.name}" already exists.` };
   }
 
-  try {
-    // A Field arrives with a keyword-derived starting composition
-    // (attribute-inference.ts) rather than 13 zeroes —
-    // without this the attribute-score substrate the skill system reads
-    // never gets populated for a hand-created Field.
-    // No prior: a Field is the top of the hierarchy, so its name is all the
-    // evidence there is.
-    const { composition } = inferComposition({ text: name });
-    const field = await prisma.field.create({
-      data: {
-        name,
-        // An empty Field is level 0 (fieldLevel of no Domains), never the column's old default of 1.
-        level: fieldLevel([]),
-        attributes: {
-          create: ATTRIBUTES.map((attribute) => ({ attribute, weight: composition[attribute] })),
-        },
-      },
-      select: { id: true, name: true },
-    });
-    invalidate("fields");
-    return { ok: true, value: field };
-  } catch (err) {
-    // Only the unique name means "already exists". Anything else is thrown, and the page says it didn't go through.
-    if (!(err instanceof Prisma.PrismaClientKnownRequestError) || err.code !== "P2002") throw err;
-    return { ok: false, error: `A Field named "${name}" already exists.` };
-  }
+  // Only a taken name comes back null. Anything else is thrown, and the page says it didn't go through.
+  const field = await insertField(name);
+  if (!field) return { ok: false, error: `A Field named "${name}" already exists.` };
+  return { ok: true, value: field };
 }
 
 /**

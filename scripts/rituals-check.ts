@@ -383,8 +383,8 @@ console.log("\n── §2 The week as far as it is settled");
   );
   check("last week: the heading adds '· n held' when a track's week was held", /\{held > 0 && ` · \$\{held\} held`\}/.test(page));
 
-  eq("standing: '31 in a row · Established'", dutyStandingOf({ streak: { kept: 31, days: 31, held: 0, unit: "occurrence", lastKept: "2026-10-16" }, strength: 0.7 }), "31 in a row · Established");
-  eq("standing: weeks, with held", dutyStandingOf({ streak: { kept: 4, days: 28, held: 1, unit: "week", lastKept: null }, strength: 0.3 }), "4 weeks in a row, 1 held · Forming");
+  eq("standing: '31 kept · Established'", dutyStandingOf({ streak: { kept: 31, days: 31, held: 0, unit: "occurrence", lastKept: "2026-10-16" }, strength: 0.7 }), "31 kept · Established");
+  eq("standing: weeks, with held", dutyStandingOf({ streak: { kept: 4, days: 28, held: 1, unit: "week", lastKept: null }, strength: 0.3 }), "4 weeks kept, 1 held · Forming");
 }
 
 // ── §3 Reflection and the review marker (F13, F14) ─────────────────────────

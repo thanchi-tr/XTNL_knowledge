@@ -1094,6 +1094,7 @@ async function workspaceChecks(): Promise<void> {
     const hub = () => el("SessionSummary") as unknown as { dueCount: number; quest: { done: number }; recall: { today: unknown } | null; selected: string; onStart: () => void; onSelect: (f: string) => void } | undefined;
     const run = () => el("ReviewRunner") as unknown as { queue: RunCard[]; index: number; marks: Mark[]; note: string | null; phase: { kind: string }; recall: { scope: unknown; failed: boolean; onShow: () => void; onRate: (s: string) => void; onReload: () => void } } | undefined;
     const recap = () => el("SessionComplete") as unknown as { marks: Mark[]; results: CardResult[]; waiting: number; recall: Parameters<typeof recallTodayLine>[0]; questAfter: { done: number }; onNext: () => void; retryCount: number } | undefined;
+    const invites = () => JSON.stringify(shown?.tree(), (k, v) => (k.startsWith("_") ? undefined : v)).includes("One answer starts a day streak.");
     const rate = async (self: "got" | "not-yet") => {
       run()!.recall.onShow();
       run()!.recall.onRate(self);
@@ -1114,6 +1115,7 @@ async function workspaceChecks(): Promise<void> {
     day(stock("back", 30));
     let page = pageNow();
     open(page);
+    const invitesFirst = invites();
     hub()!.onStart();
     await finishRun();
     const first = recap() && [recap()!.marks.length, recallTodayLine(recap()!.recall)];
@@ -1121,6 +1123,7 @@ async function workspaceChecks(): Promise<void> {
     const before = reads;
     open(page, "?view=recap");
     const back = hub() && { done: hub()!.quest.done, recall: hub()!.recall?.today, due: hub()!.dueCount };
+    const invitesAfter = invites();
     hub()!.onStart();
     await finishRun();
     const both = recap() && recallTodayLine(recap()!.recall);
@@ -1141,6 +1144,7 @@ async function workspaceChecks(): Promise<void> {
     await tick(30);
     const once = reads - wasRead;
     await tick(30);
+    check("back: the hub says one answer starts the streak before the first answer, and not after it", invitesFirst && !invitesAfter, JSON.stringify([invitesFirst, invitesAfter]));
     check("back: a page from before the answers is read again, once", asIs === 2 && once === 1 && reads - wasRead === 1 && before > 0 && hub()!.quest.done === 2 && hub()!.dueCount === 18, JSON.stringify({ asIs, once, after: reads - wasRead, hub: hub()!.quest }));
     leave();
     const fresh = reads;

@@ -1,0 +1,178 @@
+"use client";
+
+/**
+ * The finished screen: what the day came to, with the day's quote. On an account where something basic was never begun,
+ * and nothing was done today, it is a start instead (now-model startsOf): a few rows, each the first of its kind.
+ * What it still offers under that is the screen's own (NowScreen), handed in as `children`.
+ */
+import type { MouseEvent, ReactNode, RefObject } from "react";
+import Link from "next/link";
+import { goalHref, GOALS_PATH } from "@/lib/goal-view";
+import { STARTERS } from "@/lib/starters";
+import { many } from "@/lib/now-box";
+import { Icon } from "@/components/ui/Icon";
+import { MovesRow, type AllRow } from "./NowAll";
+import type { NowItem, Start } from "./now-model";
+import { Waits } from "./pieces";
+
+/** The day's quote as it stays here: its words and who said them. */
+export interface EndQuote {
+  text: string;
+  author: string | null;
+}
+
+export interface NowEndProps {
+  stage: RefObject<HTMLDivElement | null>;
+  title: string;
+  /** What the day paid and the days in a row, on one line; empty for none. */
+  earned: string;
+  quote: EndQuote | null;
+  /** Never begun, in order; empty on an ordinary day. */
+  starts: readonly Start[];
+  /** Opens the box with a line in it. */
+  onLine: (line: string) => void;
+  /** Opens the box for a card. */
+  onLearn: () => void;
+  /** Runs a tap only once this screen has been up a moment: the last screen's button was where a row is now. */
+  armed: (fn: () => void) => void;
+  /** Musts put off and still open. */
+  staying: readonly NowItem[];
+  onPick: (id: string) => void;
+  log: readonly AllRow[];
+  goal: { id: string; line: string } | null;
+  nextDay: string;
+  children: ReactNode;
+}
+
+export function NowEnd({ stage, title, earned, quote, starts, onLine, onLearn, armed, staying, onPick, log, goal, nextDay, children }: NowEndProps) {
+  const begin = starts.length > 0;
+  return (
+    <>
+      <div className="nw-scroll">
+        <div className={begin ? "nw-item nw-start" : "nw-item nw-end"} ref={stage} tabIndex={-1}>
+          <div>
+            <h1>{begin ? "Start with one small thing" : title}</h1>
+            {earned && !begin && <p className="nw-earned">{earned}</p>}
+          </div>
+          {quote && (
+            <figure className="nw-quote">
+              <blockquote>{quote.text}</blockquote>
+              {quote.author && <figcaption>{quote.author}</figcaption>}
+            </figure>
+          )}
+          {begin && <Starts starts={starts} onLine={onLine} onLearn={onLearn} armed={armed} />}
+          {staying.length > 0 && (
+            <div>
+              <p className="nw-sub">
+                {many(staying.length, "must")} {staying.length === 1 ? "is" : "are"} still open
+              </p>
+              <Waits items={staying} onPick={onPick} />
+            </div>
+          )}
+          {log.length > 0 && (
+            <ul className="nw-log" aria-label="Done today">
+              {log.map((l) => (
+                <Logged key={l.id} row={l} />
+              ))}
+            </ul>
+          )}
+          {goal && (
+            <Link className="nw-next nw-goal-end" href={goalHref(goal.id)} prefetch={false}>
+              {goal.line}
+            </Link>
+          )}
+          {nextDay && <p className="nw-next">Tomorrow: {nextDay}</p>}
+        </div>
+      </div>
+      <div className="nw-acts">{children}</div>
+    </>
+  );
+}
+
+/** One thing done today; one with a page of its own is the way to it. */
+function Logged({ row }: { row: AllRow }) {
+  if (row.moves)
+    return (
+      <li className="nw-log-more">
+        <MovesRow name={row.name} end={row.end} moves={row.moves} />
+      </li>
+    );
+  const words = (
+    <>
+      <span>{row.name}</span>
+      <span>{row.end}</span>
+    </>
+  );
+  return row.href ? (
+    <li className="nw-log-to">
+      <Link href={row.href} prefetch={false}>
+        {words}
+        <Icon name="chev" size={16} />
+      </Link>
+    </li>
+  ) : (
+    <li>{words}</li>
+  );
+}
+
+/** A name and what it means, as every other row of this screen says them. */
+const words = (name: string, sub: string) => (
+  <>
+    <span className="nw-row-w">
+      <span className="nw-row-t">{name}</span>
+      <span className="nw-row-s">{sub}</span>
+    </span>
+    <Icon name="chev" size={16} />
+  </>
+);
+
+function Starts({ starts, onLine, onLearn, armed }: Pick<NowEndProps, "starts" | "onLine" | "onLearn" | "armed">) {
+  // A link goes by itself: held back only while the tap was meant for the screen before.
+  const settled = (e: MouseEvent) => {
+    let up = false;
+    armed(() => {
+      up = true;
+    });
+    if (!up) e.preventDefault();
+  };
+  const row: Record<Start, ReactNode> = {
+    goal: (
+      <Link className="nw-row" href={GOALS_PATH} prefetch={false} onClick={settled}>
+        {words("Set a goal", "Your own steps, or a plan made for you")}
+      </Link>
+    ),
+    habit: (
+      <>
+        <p className="nw-note" id="nw-daily">
+          One thing to do every day
+        </p>
+        <ul aria-labelledby="nw-daily">
+          {STARTERS.map((s) => (
+            <li key={s.name}>
+              <button type="button" className="nw-row" aria-haspopup="dialog" onClick={() => armed(() => onLine(s.line))}>
+                {words(s.name, s.sub)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    ),
+    card: (
+      <button type="button" className="nw-row" aria-haspopup="dialog" onClick={() => armed(onLearn)}>
+        {words("Write down one thing you learned", "It comes back before you forget it")}
+      </button>
+    ),
+    place: (
+      <Link className="nw-row" href="/places/new" prefetch={false} onClick={settled}>
+        {words("Save a place you like", "Photo, stars, a few words")}
+      </Link>
+    ),
+  };
+  return (
+    <ul className="nw-starts">
+      {starts.map((s) => (
+        <li key={s}>{row[s]}</li>
+      ))}
+    </ul>
+  );
+}

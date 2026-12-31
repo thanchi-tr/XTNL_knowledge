@@ -10,6 +10,9 @@
  *   groupOf(pathname)        the section or PROFILE a path sits in, or null
  *   activeSub(pathname)      the sub-page href that is current (longest match), in either
  *   captureModeOf(pathname)  what the '+' and the capture hotkey start: an idea, a task or a weigh-in
+ *   captureLinkOf(pathname)  the page the '+' opens instead, or null: on Places it checks in (the hotkey still
+ *                            starts a task)
+ *   shortDateOf(title)       a long date for a phone's narrow top bar ('Thu 1 Oct'), or null for any other title
  *   titleFor(pathname, day?) { eyebrow, title } for the top bar (a page may override it
  *                            with <ShellTitle/>); /today's title is the life day's date
  *   subsOf(group, work?)     a group's sub-pages, with the work tabs after Board on Tasks
@@ -47,10 +50,12 @@
  *
  * Places (the user's request of 2026-11-01, "a completely different tab"; a
  * compatible addition): the fourth section, after Body, /places (Visits: every
- * check-in, newest first, a place visited again grouped) and /places/new (Check
- * in: photos, four star ratings, a short summary). A visit (/places/<id>) and
- * its edit (/places/<id>/edit) light Visits. A record, never a reward: no count
- * on its tab, and the '+' on it captures a task, as off every other section.
+ * check-in as a photo journal, newest first, a place visited again grouped).
+ * It is one sub-page, so it draws no strip: checking in (/places/new, titled
+ * 'Check in'), a visit (/places/<id>) and its edit (/places/<id>/edit) light
+ * Visits. The '+' on Visits and on a visit opens the check-in; on the check-in
+ * and an edit it still captures a task, so a half-filled form is never left. A
+ * record, never a reward: no count on its tab.
  */
 import type { IconName } from "@/components/ui/Icon";
 import type { CaptureMode } from "@/components/capture/events";
@@ -134,10 +139,7 @@ export const SECTIONS: readonly Section[] = [
     href: "/places",
     icon: "pin",
     prefixes: ["/places"],
-    subs: [
-      { href: "/places", label: "Visits" },
-      { href: "/places/new", label: "Check in" },
-    ],
+    subs: [{ href: "/places", label: "Visits" }],
   },
 ];
 
@@ -282,6 +284,15 @@ export function captureModeOf(pathname: string | null | undefined): CaptureMode 
   return id === "ideas" ? "idea" : id === "body" ? "body" : "task";
 }
 
+/** Where the '+' goes instead of opening the capture sheet: on Places, but for its two forms, the check-in (places.ts PLACES_NEW_PATH). */
+export function captureLinkOf(pathname: string | null | undefined): string | null {
+  if (!pathname || sectionOf(pathname) !== "places") return null;
+  return /^\/places\/(new|[^/]+\/edit)\/?$/.test(pathname) ? null : "/places/new";
+}
+
+/** That '+', by name; the rail and the sidebar show its first two words. */
+export const CHECK_IN_LABEL = "Check in at a place";
+
 /** The Capture buttons' accessible names by mode (each holds the visible word 'Capture'). */
 export const CAPTURE_LABEL: Readonly<Record<CaptureMode, string>> = {
   task: "Capture a task",
@@ -298,6 +309,13 @@ export function longDate(dayKey: string): string {
   const utc = new Date(Date.UTC(y, m - 1, d));
   const weekday = WEEKDAYS[(utc.getUTCDay() + 6) % 7];
   return `${weekday}, ${d} ${MONTHS[m - 1]}`;
+}
+
+/** "Thursday, 1 October" → "Thu 1 Oct": longDate's words cut short, so a phone's top bar never cuts the day itself. Null for any other title. */
+export function shortDateOf(title: string): string | null {
+  const m = /^([A-Z][a-z]+), (\d{1,2}) ([A-Z][a-z]+)$/.exec(title);
+  if (!m || !WEEKDAYS.includes(m[1]) || !MONTHS.includes(m[3])) return null;
+  return `${m[1].slice(0, 3)} ${m[2]} ${m[3].slice(0, 3)}`;
 }
 
 export interface TopTitle {
@@ -372,6 +390,8 @@ export function titleFor(pathname: string | null | undefined, dayKey?: string): 
   if (work === "tasks") return { eyebrow: "Work", title: "Tasks" };
   if (work === "agenda") return { eyebrow: "Work", title: "Agenda" };
   if (under(path, WORK_BOARD_PATH)) return { eyebrow: "Work", title: "Agenda" };
+  // Checking in is no sub-page of its own (Visits is the only one).
+  if (under(path, "/places/new")) return { eyebrow: "Places", title: "Check in" };
   // A visit (/places/<id>) and its edit: the place's name is data (the page's own heading), so 'Places · Visit'.
   const visit = /^\/places\/([^/]+)(\/edit)?\/?$/.exec(path);
   if (visit && visit[1] !== "new" && visit[1] !== "photo") return { eyebrow: "Places", title: visit[2] ? "Edit visit" : "Visit" };

@@ -2,6 +2,9 @@
  * The main goal in the day: its practice as a task on Today, and its test once that is earned (goal-day.ts has the rules).
  *
  *   setMainGoalCore     one goal becomes the main one, or none is
+ *   claimMainGoal       a goal that is planned or written becomes the main one when no other is: never in place of one
+ *   startOwnGoal        a goal of the user's own steps (goal-own.ts), new or in place of a plan that isn't made, and claimed
+ *   changeOwnStepsCore  such a goal changed once it has started: its words, the steps still to come, how long and how often
  *   syncGoalDay         makes Today hold exactly the tasks the main goal wants now: adds what is missing, archives what is
  *                       over. Safe to run again at any time; each task is one row for good, by its captureKey
  *   afterGoalTick       a goal task was ticked or its tick undone: a passed test moves the milestone, then the sync. It
@@ -15,14 +18,17 @@
  * No model is called.
  */
 import { prisma } from "./prisma";
-import { goalSaveFailed, GOAL_GONE, isMissingGoalTable, levelsOf, markMilestoneCore, type GoalResult } from "./goal-plan-server";
+import { Prisma } from "@prisma/client";
+import { createOwnGoalCore, goalSaveFailed, GOAL_GONE, isMissingGoalTable, levelsOf, markMilestoneCore, ownStepsCore, type GoalResult } from "./goal-plan-server";
 import { captureSnapshot, detectCelebrations, hideMoment, keepMoments } from "./celebrations";
 import type { CelebrationEvent } from "./celebration-types";
-import { goalViewOf, isReady, placeOf, standingOf, type GoalPassed, type GoalTick, type GoalView, type MainGoal, type MainGoalView } from "./goal-view";
-import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf, milestoneNow, practiceMinutes, sessionOf, testEarned, wantedOf, type GoalDay, type GoalTask } from "./goal-day";
+import { fieldNameOf, goalViewOf, isReady, placeOf, planOf, standingOf, type GoalPassed, type GoalTick, type GoalView, type MainGoal, type MainGoalView } from "./goal-view";
+import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf, milestoneNow, milestoneTasks, MIN_PRACTICE, practiceMinutes, practiceMinutesOf, rhythmStart, sessionOf, testEarned, wantedOf, type GoalDay, type GoalTask } from "./goal-day";
+import { changedOwn, cleanOwn, ownFormOf, sameOwn, type OwnForm } from "./goal-own";
 import { goalMomentKey, goalMomentOf } from "./goal-words";
 import { invalidate } from "./cache";
 import { addDays, dateColumn, dayKeyOf, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
+import { sizeLexically } from "./life-lexicon";
 import type { ParsedCapture } from "./life-types";
 import { nextDue, parseRule } from "./recurrence";
 import { archiveCore, completeInstanceCore, createTemplateCore, unarchiveCore, undoCompletionCore } from "./tasks";
@@ -42,14 +48,14 @@ interface PractisedSoFar {
 }
 const NOT_PRACTISED: PractisedSoFar = { minutes: 0, last: null, skipped: false };
 
-/** What was practised on one practice; a tick with no minutes recorded counts its estimate. */
+/** What was practised on one practice (goal-day.ts practiceMinutesOf: what each tick counts as). */
 async function practisedOf(userId: string, task: TaskRow | undefined, now: Date): Promise<PractisedSoFar> {
   if (!task) return NOT_PRACTISED;
   const today = todayKey(now);
   const all = await prisma.taskInstance.findMany({ where: { userId, templateId: task.id }, orderBy: { day: "asc" }, select: { status: true, minutes: true, day: true, slot: true } });
   const done = all.filter((i) => isDoneStatus(i.status));
   return {
-    minutes: done.reduce((n, i) => n + (i.minutes ?? task.estMinutes), 0),
+    minutes: done.reduce((n, i) => n + practiceMinutesOf({ ...i, estMinutes: task.estMinutes }), 0),
     last: done.length > 0 ? keyOfDateColumn(done[done.length - 1].day) : null,
     skipped: all.some((i) => i.slot === 0 && i.status === "SKIPPED" && keyOfDateColumn(i.day) === today),
   };
@@ -85,7 +91,8 @@ const captureOf = (t: GoalTask, day: DayKey): ParsedCapture => ({
   horizon: null,
   track: t.track,
   intrinsic: false,
-  mvv: null,
+  // The small version for a hard day: it counts as that many minutes, and keeps the days in a row.
+  mvv: t.kind === "p" ? `${MIN_PRACTICE} minutes of it` : null,
   autoMetric: null,
   autoTarget: null,
   doneNow: false,
@@ -187,6 +194,101 @@ export async function setMainGoalCore(userId: string, id: string, on: boolean, n
   return (await syncGoalDaySafely(userId, { restore: true, now })) ? { ok: true, value: null } : { ok: false, error: "Saved, but Today is not up to date yet. Tap it once more." };
 }
 
+/**
+ * This goal becomes the main one when no unfinished goal is: at confirm, and for a goal of the user's own steps. It reads
+ * the main goal itself and changes nothing when it can't, so a failed read never costs the user the goal they chose; two
+ * claims at once leave the first (the partial unique index). True when it is the main one and Today is in line. Never
+ * throws: what was saved before it stands.
+ */
+export async function claimMainGoal(userId: string, id: string, now = new Date()): Promise<boolean> {
+  try {
+    const row = await prisma.goalPlan.findFirst({ where: { userId, mainAt: { not: null }, archivedAt: null } });
+    if (row && row.id !== id) {
+      if (!goalViewOf(row, new Map(), now).finished) return false;
+      await prisma.$transaction([
+        prisma.goalPlan.updateMany({ where: { id: row.id, userId }, data: { mainAt: null } }),
+        prisma.goalPlan.updateMany({ where: { id, userId, archivedAt: null }, data: { mainAt: now } }),
+      ]);
+    } else if (!row) await prisma.goalPlan.updateMany({ where: { id, userId, archivedAt: null }, data: { mainAt: now } });
+  } catch (err) {
+    if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") && !isMissingGoalTable(err)) console.error("goal day: a new goal was not made the main one.", err);
+    return false;
+  }
+  return syncGoalDaySafely(userId, { restore: true, now });
+}
+
+/**
+ * "Start today": the goal is saved in the user's own steps, over goal `id` when it is one that has no plan yet, and
+ * claimed. `main`: its practice is in the day. The goal stands either way, so trying again never makes a second one.
+ */
+export async function startOwnGoal(userId: string, input: unknown, id: string | null = null, now = new Date()): Promise<GoalResult<{ id: string; main: boolean }>> {
+  const r = id === null ? await createOwnGoalCore(userId, input, now) : await ownStepsCore(userId, id, input);
+  if (!r.ok) return r;
+  return { ok: true, value: { id: r.value.id, main: await claimMainGoal(userId, r.value.id, now) } };
+}
+
+export const CHANGED_ELSEWHERE = "This goal was changed somewhere else. Reload the page: what you typed is kept.";
+export const ALL_STEPS_DONE = "Every step is done. Take the last one back to change the steps.";
+/** What createTemplateCore keeps of a title. */
+const TASK_TITLE_MAX = 200;
+
+/**
+ * "Change the steps" on a goal of the user's own that has started. `was`: the form as it opened, so a save from another
+ * tab is never written over. Marks go by a step's place: what is done stays first (goal-own.ts changedOwn), and minutes
+ * already practised stay with the step under way. The tasks of the open steps change with it, in the same transaction:
+ * the sync only adds and removes.
+ */
+export async function changeOwnStepsCore(userId: string, id: string, raw: unknown, was: unknown, now = new Date()): Promise<GoalResult> {
+  const input = cleanOwn(raw);
+  if (!input.ok) return input;
+  const to = input.value;
+  const began = (was && typeof was === "object" ? was : {}) as Partial<Record<keyof OwnForm, unknown>>;
+  try {
+    const out = await prisma.$transaction(async (tx): Promise<GoalResult> => {
+      await tx.$queryRaw`SELECT id FROM "GoalPlan" WHERE id = ${id} FOR UPDATE`;
+      const row = await tx.goalPlan.findFirst({ where: { id, userId, archivedAt: null, phase: "READY" } });
+      const view = row && goalViewOf(row, new Map(), now);
+      const stands = view && ownFormOf(view);
+      if (!row || !view || !stands) return { ok: false, error: GOAL_GONE };
+      if (view.finished) return { ok: false, error: ALL_STEPS_DONE };
+      const next = changedOwn(view, planOf(row), to);
+      // Saved before, and only its answer was lost.
+      if (next.ok && to.goal === row.goal && sameOwn(next.value, planOf(row))) return { ok: true, value: null };
+      if ((Object.keys(stands) as (keyof OwnForm)[]).some((k) => began[k] !== stands[k])) return { ok: false, error: CHANGED_ELSEWHERE };
+      if (!next.ok) return next;
+      const changed = { goal: to.goal, plan: JSON.parse(JSON.stringify(next.value)) as Prisma.InputJsonObject };
+      await tx.goalPlan.update({ where: { id }, data: { ...changed, fieldName: fieldNameOf(to.goal) } });
+      await retellTasks(tx, goalViewOf({ ...row, ...changed }, new Map(), now), userId, now);
+      return { ok: true, value: null };
+    });
+    if (!out.ok) return out;
+  } catch (err) {
+    return goalSaveFailed("a goal's changed steps", err);
+  }
+  invalidate("life", "activity");
+  // Fewer or more minutes are asked for now, so the test may be earned, or no longer.
+  await syncGoalDaySafely(userId, { restore: false, now });
+  return { ok: true, value: null };
+}
+
+/** The tasks a goal's open steps have already, in Today or put away, say what the goal says now. */
+async function retellTasks(tx: Prisma.TransactionClient, g: GoalView, userId: string, now: Date): Promise<void> {
+  const rows = await tx.taskTemplate.findMany({ where: { userId, captureKey: { startsWith: `${GOAL_TASK_PREFIX}${g.id}:` } }, select: TASK });
+  const open = g.stages.flatMap((s) => s.milestones ?? []).filter((m) => m.state !== "done");
+  for (const t of open.flatMap((m) => Object.values(milestoneTasks(g, m)))) {
+    const r = rows.find((x) => x.captureKey === t.key);
+    if (!r) continue;
+    const start = t.recurrence && t.recurrence !== r.recurrence ? { startDay: dateColumn(rhythmStart(t.recurrence, keyOfDateColumn(r.startDay), todayKey(now))) } : {};
+    await tx.taskTemplate.updateMany({ where: { id: r.id, userId }, data: { title: t.title.slice(0, TASK_TITLE_MAX), note: t.note, estMinutes: t.minutes, recurrence: t.recurrence, ...start } });
+    // What it is worth is frozen by its first tick; until then it is priced as what the goal is now.
+    const s = sizeLexically(t.sizeAs, { tagTrack: t.track, minutes: t.minutes });
+    await tx.taskTemplate.updateMany({
+      where: { id: r.id, userId, gradeFrozenAt: null },
+      data: { track: s.track, category: s.category, band: s.band, lexicalBand: s.band, machineMinutes: s.machineMinutes, composition: s.composition as Prisma.InputJsonValue, gradeConfidence: s.confidence, gradeBasis: s.basis.slice(0, 200) },
+    });
+  }
+}
+
 /** What a goal task's tick did: where its goal stands now, and what plays. */
 export interface AfterGoalTick {
   goal: GoalTick | null;
@@ -212,6 +314,7 @@ function tickOf(ref: { goalId: string; milestone: string; kind: "p" | "t" }, s: 
   return {
     id: g.id,
     goal: g.goal,
+    own: g.own !== null,
     kind: ref.kind,
     practised: s.practised,
     needed: here ? practiceMinutes(here.m) : 0,
@@ -349,7 +452,8 @@ export async function loadGoalDay(userId: string, g: GoalView, now = new Date())
 /**
  * The main goal for the pages outside its own (/now, /today, /you), read once a page. Null when it could not be read:
  * the page then says nothing of it. When a test is owed (`testOwed`), Today, Now and the goal's own page run
- * syncGoalDaySafely (restore: false) after their response. Never throws, and calls no model.
+ * syncGoalDaySafely (restore: false) after their response. Never throws, and calls no model. `any` leaves out a goal put
+ * away before it had any steps (Now's box undone does that): it was never begun.
  */
 export async function loadMainGoal(userId: string, now = new Date()): Promise<MainGoalView | null> {
   try {
@@ -357,7 +461,7 @@ export async function loadMainGoal(userId: string, now = new Date()): Promise<Ma
     const view = row ? goalViewOf(row, await levelsOf([row]), now) : null;
     const main = view ? await mainGoalOf(userId, view, now) : null;
     if (main && !main.finished) return { main, ready: 0, any: true };
-    const rest = await prisma.goalPlan.findMany({ where: { userId, ...(row ? { id: { not: row.id } } : {}) }, orderBy: { createdAt: "desc" }, take: 100 });
+    const rest = await prisma.goalPlan.findMany({ where: { userId, ...(row ? { id: { not: row.id } } : {}), OR: [{ archivedAt: null }, { phase: "READY" }, { stage: { gt: 0 } }] }, orderBy: { createdAt: "desc" }, take: 100 });
     return { main, ready: rest.filter((r) => isReady(goalViewOf(r, new Map(), now))).length, any: main !== null || rest.length > 0 };
   } catch (err) {
     if (!isMissingGoalTable(err)) console.error("goal day: the main goal failed to load.", err);
@@ -374,6 +478,7 @@ async function mainGoalOf(userId: string, g: GoalView, now: Date): Promise<MainG
   return {
     id: g.id,
     goal: g.goal,
+    own: g.own && { minutes: g.own.minutes, recurrence: g.own.recurrence },
     standing: standingOf(g),
     milestone: at && { key: at.m.key, name: at.m.name, n: at.n, of: at.of },
     stage: { n: (si < 0 ? Math.max(0, g.stages.length - 1) : si) + 1, of: Math.max(1, g.stages.length) },

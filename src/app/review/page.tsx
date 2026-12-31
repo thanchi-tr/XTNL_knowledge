@@ -44,8 +44,9 @@ export const metadata: Metadata = { title: "Review" };
  * the hub ("15 ready", Start, then Recent, encounters and what is in effect) and, on
  * the same route, the focus runner and the recap (WorkspaceView; ?view=run
  * in the URL). Its lead, above the workspace, is what moved here from Today
- * (IdeasLead): this week's roadmap quests or the aim line (or, with no aim,
- * one link to the roadmap), and the encounters ready.
+ * (IdeasLead): this week's roadmap quests or the aim line, and the encounters
+ * ready. With no card at all it is one invitation to write the first
+ * (FirstCard).
  *
  * One wave of reads, every one cached and shared with the pages that need
  * the same rows: the Field tree, the Boss roster, today's ledger counts (the
@@ -146,7 +147,7 @@ export default async function ReviewPage() {
 
   // The lead (moved from Today): the week quests card for an OPEN week with a quest, else the one quiet aim line
   // (roadmap-invite todayAimLineOf over the step, the prompt from aimPromptOf: the Settings switch and the "Not now"
-  // cookies; the page never branches on the prompt), else, with no goal open at all, one link to the roadmap.
+  // cookies; the page never branches on the prompt), else nothing.
   const aimCookie = jar.get(AIM_PROMPT_COOKIE)?.value;
   const aimLine = todayAimLineOf({
     step: aimStep,
@@ -158,12 +159,10 @@ export default async function ReviewPage() {
     goalsLive: roadmapGoalsLive(),
   });
   const weekQuests = quests && weekQuestsShownOnToday(quests.view) ? quests.view : null;
-  const noAim = aimStep != null && aimStep.open == null && !((aimStep.openCount ?? 0) > 0);
   const lead = (
     <IdeasLead
       quests={weekQuests}
       aimLine={weekQuests ? null : aimLine}
-      noAim={noAim}
       bossesReady={bosses.filter((b) => b.availability.status === "ready").map((b) => b.archetype.name)}
       today={today}
     />

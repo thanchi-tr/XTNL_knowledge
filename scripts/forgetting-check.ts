@@ -571,11 +571,13 @@ async function live(): Promise<void> {
     const allWeek = Array.from({ length: 7 }, (_, i) => after(lastWeek, i + 0.4));
     const mem = (globalThis as unknown as { prisma: Record<string, unknown> }).prisma;
     const debuffs: { reason: string; magnitude: number }[] = [];
-    let fields: { id: string; name: string; createdAt: Date; added: number }[] = [];
+    /** `held`: its cards as the week began (12 unless said); a Field with fewer than 10 owes nothing. */
+    let fields: { id: string; name: string; createdAt: Date; added: number; held?: number }[] = [];
     mem.field = {
       findMany: async ({ select }: { select: Record<string, unknown> }) =>
         fields.map((f) => ({ id: f.id, name: f.name, level: 0, ...(select.createdAt ? { createdAt: f.createdAt } : {}), domains: [{ level: 0, _count: { ideas: f.added } }] })),
     };
+    mem.domain = { findMany: async () => fields.map((f) => ({ fieldId: f.id, _count: { ideas: f.held ?? 12 } })) };
     mem.activeDebuff = {
       findFirst: async () => null,
       create: async ({ data }: { data: { reason: string; magnitude: number } }) => {
@@ -645,7 +647,38 @@ async function live(): Promise<void> {
       owing.map((q) => q.fieldId).join() === "old" && later.map((q) => q.fieldId).join() === "old,n",
       JSON.stringify({ owing, later })
     );
+
+    // A Field owes only once it has 10 cards, and a goal's never does: a first card, or a finished goal, opens no debt.
+    fields = [{ ...old, added: 0, held: 9 }, { ...old, id: "ten", name: "Ten", added: 0, held: 10 }, { ...old, id: "g", name: "The goal's", added: 0, held: 40 }];
+    let goalSet = after(lastWeek, -31);
+    mem.goalPlan = { findMany: async () => [{ fieldId: "g", createdAt: goalSet }] };
+    const bell = async () => {
+      invalidateAll();
+      return (await loadWeeklyQuotas(USER, tuesday)).map((q) => q.fieldId).join();
+    };
+    const asks = await bell();
+    const judged = await judge(fields);
+    check("quota: 9 cards owe nothing, 10 do, and a goal's Field never does: in the bell and in the judge alike", asks === "ten" && judged.got.status === "penalised" && judged.got.shortFields.join() === "Ten", JSON.stringify({ asks, judged }));
+    const spared = await judge(fields.filter((f) => f.id !== "ten"));
+    check("quota: with only small Fields and goals' the week passes, with no Stagnation", spared.got.status === "skipped" && spared.got.why === "no_fields" && spared.debuffs.length === 0 && db.events.some((e) => e.dedupeKey === quotaPassKey(dayKeyOf(lastWeek))), JSON.stringify(spared));
+    fields = [{ ...old, id: "g", name: "Finance", added: 0, held: 40 }];
+    goalSet = after(lastWeek, -3);
+    const kept = await bell();
+    const ruled = await judge(fields);
+    check("quota: a goal set on a Field you already had doesn't end what that Field owes, in the bell or in the judge", kept === "g" && ruled.got.status === "penalised" && ruled.got.shortFields.join() === "Finance", JSON.stringify({ kept, ruled }));
+    mem.goalPlan = {
+      findMany: async () => {
+        throw new Error("the GoalPlan table can't be read");
+      },
+    };
+    const { error } = console;
+    console.error = () => {};
+    const unread = await bell();
+    console.error = error;
+    check("quota: when the goals can't be read, the bell counts as it did before goals", unread === "g", unread);
     invalidateAll();
+    delete mem.goalPlan;
+    delete mem.domain;
     delete mem.field;
     delete mem.activeDebuff;
   }

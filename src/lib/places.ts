@@ -10,7 +10,8 @@
  *                                      quotes and dashes a phone keyboard types)
  *   kindOf(kind, ratings)            what sort of place a visit was (restaurant, scenery, other); a visit saved before
  *                                      kinds is read from its ratings
- *   KIND_RATINGS                     the four ratings each kind has: a scenery has its own (view, calm, access, worth)
+ *   KIND_RATINGS · LEAD_RATING       the four ratings each kind has: a scenery has its own (view, calm, access, worth);
+ *                                      and the one the form asks first
  *   cleanTags(raw) · addTags(…)      up to TAGS_MAX short tags, each once whatever its case or accents
  *   filterOf · tagsOf                the list's filters: a kind, favourites, a tag
  *   overallOf(ratings)               the mean of the given ratings to one decimal; null when none is given. Derived on
@@ -29,6 +30,9 @@
  *                                      place, which an edit renumbers), so a retried edit removes nothing more
  *   placeStartOf(visits, id)         what "Check in here again" starts the form from: the visit's place as it is known
  *   whereOf(visit, others)           a visit's location, or its place's from another visit, said to be that one's
+ *   mapLinksOf(…)                    a visit's two map links (a phone's maps app, Google Maps in a browser): every place
+ *                                      has them, by its location, its address or its name alone
+ *   newestWith(visits, has)          the newest visit that has a thing: a place's photo and its words in the list
  *   wallInputOf · instantOfWallInput the form's date and time (a datetime-local value) in the life zone, both ways
  *   instantsOfWallInput              every instant a wall time names (two in the hour a fall-back repeats)
  *   dayWordsOf · whenLineOf · …      the copy
@@ -102,6 +106,8 @@ export const KIND_PLURALS: Readonly<Record<PlaceKind, string>> = { restaurant: "
 const TABLE_RATINGS: readonly RatingKey[] = ["service", "food", "premises", "parking"];
 /** The four ratings a kind has, in the order the form and the page show them. */
 export const KIND_RATINGS: Readonly<Record<PlaceKind, readonly RatingKey[]>> = { restaurant: TABLE_RATINGS, scenery: ["view", "calm", "access", "worth"], other: TABLE_RATINGS };
+/** The one rating the form asks first (the other three wait under More): one tap is a whole answer, since the overall is the mean of what was given. */
+export const LEAD_RATING: Readonly<Record<PlaceKind, RatingKey>> = { restaurant: "food", scenery: "view", other: "premises" };
 export const RATING_MIN = 1;
 export const RATING_MAX = 5;
 /** What a number of stars says, beside the stars (never on its own). */
@@ -130,7 +136,7 @@ export const UPLOAD_MAX_BYTES = FULL_MAX_BYTES + THUMB_MAX_BYTES + 65_536;
 
 export const PLACES_NOT_READY = "Places need a one-time database update first.";
 export const PLACES_LOAD_FAILED = "Couldn't load your places. Try again.";
-export const PLACES_EMPTY = "No visits yet. Check in at a restaurant or a view to keep its photos, stars and a few words.";
+export const PLACES_EMPTY = "Your places will show here as photos.";
 export const SAVE_FAILED = "Couldn't save that. Try again.";
 export const VISIT_GONE = "That visit isn't here.";
 export const NAME_NEEDED = "Name the place.";
@@ -140,7 +146,7 @@ export const SUMMARY_TOO_LONG = `Keep the comment to ${SUMMARY_MAX} characters.`
 export const TAG_TOO_LONG = `Keep each tag to ${TAG_MAX} characters.`;
 export const TAGS_FULL = `Up to ${TAGS_MAX} tags.`;
 export const RATING_BAD = `Pick 1 to ${RATING_MAX} stars, or ${NOT_RATED}.`;
-export const LOCATION_BAD = "That location couldn't be read. Tap Use my location again.";
+export const LOCATION_BAD = "That location couldn't be read. Find it again.";
 export const WHEN_NEEDED = "Pick when you were there.";
 export const WHEN_LATER = "That time is later than now. Pick when you were there.";
 export const WHEN_EARLY = "Pick a time from the year 2000 on.";
@@ -294,12 +300,6 @@ export function starsLabelOf(score: number | null, whole = false): string {
   return `${scoreText(score)} out of ${RATING_MAX}`;
 }
 
-/** '3 visits · average 4.2', or '3 visits' when none is rated. */
-export function visitsLineOf(count: number, average: number | null): string {
-  const visits = count === 1 ? "1 visit" : `${count} visits`;
-  return average === null ? visits : `${visits} · average ${scoreText(average)}`;
-}
-
 /** '3 visits in all · average 3.8': a visit's page, over its other visits, counts this one too and says so. */
 export function visitsInAllLineOf(count: number, average: number | null): string {
   const visits = count === 1 ? "1 visit in all" : `${count} visits in all`;
@@ -361,7 +361,7 @@ export interface PlaceLocation {
   accuracyM: number | null;
 }
 
-/** A location from a "Use my location" tap: lat −90..90, lng −180..180 (to 6 decimals), accuracy 0..ACCURACY_MAX m. */
+/** A location from a "Pin where I am" tap: lat −90..90, lng −180..180 (to 6 decimals), accuracy 0..ACCURACY_MAX m. */
 export function cleanLocation(raw: unknown): PlacesResult<PlaceLocation | null> {
   if (raw === null || raw === undefined) return { ok: true, value: null };
   if (typeof raw !== "object" || Array.isArray(raw)) return { ok: false, error: LOCATION_BAD };
@@ -378,20 +378,37 @@ export function cleanLocation(raw: unknown): PlacesResult<PlaceLocation | null> 
   return { ok: true, value: { lat: six(lat), lng: six(lng), accuracyM: acc } };
 }
 
-/** '-33.868800, 151.209300 · within 12 m'. */
+/** 'Pinned within 12 m', 'Pinned within 3 km', or 'Pinned' when the reading gave no accuracy. The map link shows where: numbers say nothing to a reader. */
 export function locationLineOf(loc: PlaceLocation): string {
-  const at = `${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}`;
-  return loc.accuracyM === null ? at : `${at} · within ${loc.accuracyM} m`;
+  const m = loc.accuracyM;
+  if (m === null) return "Pinned";
+  return `Pinned within ${m < 1000 ? `${m} m` : `${Math.round(m / 1000)} km`}`;
 }
 
-/** A geo: link (Android opens a maps app; nothing is sent to a web service by the link itself). A computer has no app for one, so places.css hides it there. */
-export function geoHrefOf(loc: PlaceLocation): string {
-  return `geo:${loc.lat},${loc.lng}`;
+/** The two links to a place on a map, and whether they look it up (`find`) rather than open a pin. */
+export interface MapLinks {
+  /** A geo: link: a phone opens its maps app. */
+  geo: string;
+  /** Google Maps in a browser, for a computer, which has no app for a geo: link. */
+  web: string;
+  find: boolean;
 }
 
-/** The same for a place with only an address: the maps app is handed the name and the address to look up, on the tap. */
-export function addressHrefOf(name: string, address: string): string {
-  return `geo:0,0?q=${encodeURIComponent(`${name}, ${address}`)}`;
+/**
+ * A place on a map, whatever is known of it: its location (a named pin), else its address, else its name alone. The
+ * page draws both links and places.css shows one, by whether there is a mouse. Nothing is sent when the page is drawn:
+ * the name, the address or the location goes to the maps app, or to Google, only on the tap.
+ */
+export function mapLinksOf(name: string, address: string | null, location: PlaceLocation | null): MapLinks {
+  // A bracket in the name would end the pin's label early, and encodeURIComponent leaves both alone.
+  const enc = (s: string) => encodeURIComponent(s).replace(/\(/g, "%28").replace(/\)/g, "%29");
+  const web = (q: string) => `https://www.google.com/maps/search/?api=1&query=${enc(q)}`;
+  if (location) {
+    const at = `${location.lat},${location.lng}`;
+    return { geo: `geo:${at}?q=${at}(${enc(name)})`, web: web(at), find: false };
+  }
+  const q = address ? `${name}, ${address}` : name;
+  return { geo: `geo:0,0?q=${enc(q)}`, web: web(q), find: !address };
 }
 
 // ── When ────────────────────────────────────────────────────────────────
@@ -478,12 +495,6 @@ export function dayWordsOf(day: DayKey, today: DayKey): string {
   const [y, m, d] = day.split("-").map(Number);
   const short = `${WEEKDAYS[weekdayIndex(y, m, d)].slice(0, 3)} ${d} ${MONTHS[m - 1].slice(0, 3)}`;
   return y === ty ? short : `${short} ${y}`;
-}
-
-/** 'Last visit yesterday', 'Last visit today', 'Last visit Sat 31 Oct': a place's newest visit on its grouped card. */
-export function lastVisitLineOf(day: DayKey, today: DayKey): string {
-  const w = dayWordsOf(day, today);
-  return `Last visit ${w === "Today" || w === "Yesterday" ? w.toLowerCase() : w}`;
 }
 
 /** 'Saturday 31 October 2026, 13:05': the visit's own wall date and time in the life zone. */
@@ -691,6 +702,11 @@ export const NO_FILTER: PlacesFilter = { kind: null, favourites: false, tag: nul
 /** An entry's visits, newest first (a place visited once has one). */
 export function visitsOf(e: ListEntry): readonly VisitView[] {
   return e.kind === "visit" ? [e.visit] : e.visits;
+}
+
+/** The newest visit that has a thing (a photo, words), so a quick visit saved without one never hides the last good one; undefined when none has. */
+export function newestWith(visits: readonly VisitView[], has: (v: VisitView) => unknown): VisitView | undefined {
+  return [...visits].sort(byNewest).find((v) => !!has(v));
 }
 
 /** A place is a favourite when any visit to it says so. */

@@ -66,7 +66,7 @@ function dayCardsOrNull(board: BoardData | null, streak: DailyStreak | null): Da
 /**
  * You › Character (final-you.html), opened from the profile menu (the three
  * sections: Ideas, Tasks, Body; the game layer lives here): the hero (crest
- * with its track edges, title, level meter, purse), the Status card directly
+ * with its track edges, title, the main goal, level meter, purse), the Status card directly
  * under it (blueprint P1: the five attributes, Vitality, Intellect, Craft,
  * Duty and Care, read from the life tracks and Knowledge, and Capital as a
  * reading only; it replaced the Life tracks card; P4: each attribute's avatar
@@ -79,12 +79,17 @@ function dayCardsOrNull(board: BoardData | null, streak: DailyStreak | null): Da
  *
  * The roadmap's Aim card lives in Ideas › Roadmap now; the sheet keeps one
  * quiet link to it (the tour's "Give the character an aim" target). The main
- * goal and "This month" (what was really done, counted) sit under the hero at
- * every width: the plainest answer to "am I growing?" is near the top.
+ * goal is the first thing under the crest, and "Last 30 days" (what was really
+ * done, counted) sits under the hero at every width: the plainest answer to
+ * "am I growing?" is near the top.
+ *
+ * A part with nothing in it is left out: the purse, the radar before the first
+ * trait, the streak and the Full day (day-cards.ts), goals and mastery. An
+ * empty month's calendar is folded. The attributes stay (Edit avatar is there).
  *
  * The day cards load with the sheet in one wave, with no Suspense and no
- * skeleton, so nothing shifts in under the hero (loading.tsx is unchanged:
- * the swap from it to the page is a replacement, not a shift).
+ * skeleton, so nothing shifts in under the hero (the swap from loading.tsx to
+ * the page is a replacement, not a shift).
  */
 export default async function YouSheetPage() {
   const now = new Date();
@@ -124,12 +129,12 @@ export default async function YouSheetPage() {
   // The credits wallet (blueprint P16), the purse's Credits line: {live: false} with no read while CREDITS_LAUNCH_DAY is
   // not in force (no line), and a failed read shows none.
   const walletRead = loadWallet(userId, now).catch(() => null);
-  // "This month": what was really done, counted (growth.ts), under the hero and the main goal. A failed read shows no counts.
+  // "Last 30 days": what was really done, counted (growth.ts), under the hero and the main goal. A failed read shows no counts.
   const growthRead = loadGrowth(userId, now).catch((err) => {
-    console.error("[you] this month's counts unavailable", err);
+    console.error("[you] the last 30 days' counts unavailable", err);
     return null;
   });
-  // The main goal (Brain › Goals), under the hero; null when it could not be read. It never throws.
+  // The main goal (Brain › Goals), under the crest; null when it could not be read. It never throws.
   const goalRead = loadMainGoal(userId, now);
   const [s, board, streak] = await Promise.all([loadSheet(userId, now), loadTodayBoard(userId, today, now).catch(() => null), getDailyStreak(userId).catch(() => null)]);
   const month = await monthRead;
@@ -171,13 +176,16 @@ export default async function YouSheetPage() {
             mastered={s.mastered}
             owned={s.owned}
             poolSize={s.poolSize}
-          />
-          <GoalNow view={goal} />
+          >
+            <GoalNow view={goal} />
+          </CharacterHero>
           {growth && <GrowthLines view={growth} />}
         </div>
         <div className="you-stack">
           <StatusPanel panel={status} capital={capital} avatar={avatar ? { view: avatar, today, actions: AVATAR_ACTIONS } : null} />
-          <AttributeRadar radar={s.radar} hasGhost={s.hasGhost} top={s.top} life={{ launched, contributes: s.life.contributions.length > 0 }} {...(traitsLine ? { conditionLine: traitsLine } : {})} />
+          {s.top.length > 0 && (
+            <AttributeRadar radar={s.radar} hasGhost={s.hasGhost} top={s.top} life={{ launched, contributes: s.life.contributions.length > 0 }} {...(traitsLine ? { conditionLine: traitsLine } : {})} />
+          )}
           {day && <DayCards view={day} />}
           {s.ready && <ReadyCallout ready={s.ready} balance={s.balance} />}
           {s.lifeNote && <LifeNote />}
@@ -185,7 +193,7 @@ export default async function YouSheetPage() {
         <div className="you-stack">
           <MonthDoneCard today={today} initial={month && month.ok ? month.value : null} />
           <MasteryCard
-            ladder={s.goals && goal ? { ...s.goals, plans: goal.any } : s.goals}
+            ladder={s.goals}
             launched={launched}
             today={s.today}
             mastered={s.mastered}

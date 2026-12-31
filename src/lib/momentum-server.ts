@@ -136,6 +136,7 @@ import { restTokenFold, restTokenInputsOf, restTokenSpendFrom } from "./rest-tok
 import { dutyLaunchDay } from "./duty-economy";
 import { heldDaysOf, type RestRow } from "./duty-rule";
 import { isMissingRestDayTable } from "./rest-rules";
+import { goalTaskOf } from "./goal-day";
 import { readQuestSizes } from "./week-calibration-server";
 import type { CelebrationEvent, ProgressSnapshot } from "./celebration-types";
 
@@ -471,6 +472,8 @@ export interface QuestCandidate {
   raw: number;
   /** A work tab's template: never a candidate. Absent on the personal Board. */
   boardId?: string | null;
+  /** The main goal's practice (goal-day.ts, captureKey 'gl:…:p'): the day's plan before any other. Absent: not one. */
+  goalPractice?: true;
 }
 
 export interface PlanPractice {
@@ -752,6 +755,7 @@ export function questCandidatesOf(rows: readonly BoardRow[], ledger: DayLedger, 
       dueDay: t.dueDay,
       recurring: t.recurrence != null,
       raw,
+      ...(goalTaskOf(t.captureKey)?.kind === "p" ? { goalPractice: true as const } : {}),
     });
   }
   return out;
@@ -760,10 +764,20 @@ export function questCandidatesOf(rows: readonly BoardRow[], ledger: DayLedger, 
 const personalOpen = (c: QuestCandidate): boolean => c.boardId == null && c.open;
 const bySeat = (a: { seat: number; ord: number }, b: { seat: number; ord: number }): number => a.seat - b.seat || a.ord - b.ord;
 
-/** Every PLAN option, in §A.1's order: practices, steps, checkpoints, ADD, reviews (≥ 1 due), then one idea. */
+const GOAL_WHY = "Today's practice for your main goal";
+
+/**
+ * Every PLAN option: the main goal's practice first (it is on no roadmap, so its roadmapId is empty; an exercise one is
+ * left to BODY, which it fills better than "Move 20 min" would), then §A.1's order: practices, steps, checkpoints, ADD,
+ * reviews (≥ 1 due), then one idea.
+ */
 function planOptions(src: QuestSources): Quest[] {
   const out: Quest[] = [];
   const open = new Map(src.candidates.filter(personalOpen).map((c) => [c.templateId, c]));
+  for (const c of open.values()) {
+    if (!c.goalPractice || c.lane === "anytime" || c.category === "EXERCISE") continue;
+    out.push({ slot: "PLAN", kind: "TEMPLATE", role: "PRACTICE", templateId: c.templateId, roadmapId: "", title: c.title, why: GOAL_WHY });
+  }
   for (const role of ["PRACTICE", "STEP"] as const) {
     for (const p of src.plan.practices.filter((x) => x.role === role).sort((a, b) => bySeat(a, b) || a.templateId.localeCompare(b.templateId))) {
       const c = open.get(p.templateId);
@@ -795,14 +809,14 @@ function planOptions(src: QuestSources): Quest[] {
 const SIZED_NOTE = " · sized from last week's audit";
 
 /**
- * Every BODY option: a due EXERCISE template (not #play), then Move 20 (or 10 once the week's 150 is met). A calibrated
+ * Every BODY option: a due EXERCISE template (not #play; the main goal's practice first), then Move 20 (or 10 once the week's 150 is met). A calibrated
  * week (P32) moves 10, 20 or 30 instead, never over 10 once the 150 is met.
  */
 function bodyOptions(src: QuestSources): Quest[] {
   const out: Quest[] = [];
-  for (const c of src.candidates) {
+  for (const c of [...src.candidates].sort((a, b) => Number(!!b.goalPractice) - Number(!!a.goalPractice))) {
     if (!personalOpen(c) || c.lane === "anytime" || c.category !== "EXERCISE" || c.intrinsic) continue;
-    out.push({ slot: "BODY", kind: "TEMPLATE", templateId: c.templateId, title: c.title, why: "Your exercise today" });
+    out.push({ slot: "BODY", kind: "TEMPLATE", templateId: c.templateId, title: c.title, why: c.goalPractice ? GOAL_WHY : "Your exercise today" });
   }
   const minutes = bodyMoveMinutes(src.weekEffortMinutes, src.sizes?.move);
   const sized = src.sizes != null && minutes !== bodyMoveMinutes(src.weekEffortMinutes) ? SIZED_NOTE : "";

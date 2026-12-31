@@ -41,7 +41,8 @@ interface Props {
   off?: boolean;
   /**
    * The main goal of Brain › Goals (goal-day-server loadMainGoal), drawn first: where it stands and when its practice
-   * comes. With none, one line says how to choose it. Absent or null (it could not be read): nothing is said of it.
+   * comes. With goals but none in the day, a line says so and links on: none is the main one yet, or none has a plan.
+   * Absent or null (it could not be read): nothing is said of it.
    */
   mainGoal?: MainGoalView | null;
 }
@@ -108,22 +109,19 @@ export function GoalsStrip({ goals, busy, onProgress, launched = false, onClose,
   const list = HORIZON_ORDER.flatMap((h) => goals[h]);
   const main = mainGoal?.main ?? null;
   // It is not counted in "N open": those are the goals captured here.
-  const lead = main ? <MainGoalBlock g={main} /> : mainGoal && mainGoal.ready > 0 ? <PickMainGoal /> : null;
+  const lead = main ? <MainGoalBlock g={main} /> : mainGoal && mainGoal.ready > 0 ? <PickMainGoal /> : mainGoal?.any ? <NoGoalInDay /> : null;
 
   return (
     <section className="today-goals" aria-labelledby={GOALS_HEADING_ID}>
-      <SectionHeader id={GOALS_HEADING_ID} tabIndex={-1} title="Goals" aside={list.length > 0 ? `${list.length} open` : lead ? undefined : "none yet"} />
+      <SectionHeader id={GOALS_HEADING_ID} tabIndex={-1} title="Goals" aside={list.length > 0 ? `${list.length} open` : undefined} />
       <div className="card">
         {lead}
         {list.length === 0 && lead ? null : list.length === 0 ? (
-          <p className="goal goal-empty t-meta">
-            Capture one with <span className="t-mono">goal: read 12 books by dec</span>, then link steps to it with{" "}
-            <span className="t-mono">^read</span>. To plan something to learn, use{" "}
-            <Link href="/library/goals" className="link">
-              Brain › Goals
-            </Link>
-            .
-          </p>
+          mainGoal ? (
+            <GoalLine say="No goal yet. Set one and its practice comes up each day." link="Set a goal" />
+          ) : (
+            <GoalLine say="Your main goal's practice comes up here each day." link="Open your goals" />
+          )
         ) : (
           list.map((g) => {
             const copy = goalCardCopy(g, launched);
@@ -236,12 +234,16 @@ function MainGoalBlock({ g }: { g: MainGoal }) {
   );
 }
 
-function PickMainGoal() {
+const PickMainGoal = () => <GoalLine say="No main goal yet. Pick one and its practice comes up each day." link="Choose a main goal" />;
+/** There is a goal, but none that could be the main one: it has no plan yet, or it was reached or put away. */
+const NoGoalInDay = () => <GoalLine say="No goal is in your day yet. Give one a plan and its practice comes up each day." link="Open your goals" />;
+
+function GoalLine({ say, link }: { say: string; link: string }) {
   return (
     <p className="goal goal-empty t-meta">
-      No main goal yet. Pick one and its practice comes up each day.{" "}
+      {say}{" "}
       <Link href={GOALS_PATH} className="link">
-        Choose a main goal
+        {link}
       </Link>
     </p>
   );

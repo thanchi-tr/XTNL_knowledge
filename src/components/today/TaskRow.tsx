@@ -5,13 +5,12 @@ import { TaskIcon } from "@/components/task-style/TaskIcon";
 import { useLayoutEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import type { BoardRow } from "@/lib/today-board";
 import type { Receipt } from "@/lib/life-types";
-import { habitLine } from "@/lib/habit";
 import { Icon, Sigil } from "@/components/ui/Icon";
 import { PricePill } from "@/components/ui/PricePill";
 import { Tick, type TickState } from "@/components/ui/Tick";
 import { cx } from "@/components/ui/cx";
-import { TRACK_LABEL, TRACK_SIGIL, fmtMinutes, fmtXp } from "./format";
-import { hhmmOf, pendingMetaOf, rowAccentOf, tickNameOf, type RowMotion } from "./board-ui";
+import { TRACK_LABEL, TRACK_SIGIL, fmtMinutes } from "./format";
+import { hhmmOf, pendingMetaOf, rowAccentOf, runKeptOf, tickNameOf, type RowMotion } from "./board-ui";
 import { NamedTitle } from "./NamedTitle";
 import type { RestKind } from "@/lib/duty-economy";
 import { stepsLine } from "@/lib/subtasks";
@@ -58,8 +57,8 @@ interface Props {
   /** The row's tick sent every step: it waits for the answer, as it does for its own write. */
   tickBusy?: boolean;
   /**
-   * A work tab's row (work-boards.ts): work pays no XP, so no price pill, no 'paid' and no track (a game word); a
-   * done row reads 'Done 08:05'. Absent: the personal Board's row, exactly as before.
+   * A work tab's row (work-boards.ts): work pays no XP, so no price pill, and no track or run (game words). Absent:
+   * the personal Board's row.
    */
   work?: boolean;
   /**
@@ -97,8 +96,8 @@ function pressOff(e: PointerEvent<HTMLButtonElement>) {
  * --habit); a done tick rests kept whatever the row. The pill on the right is the
  * price, not a guess: "≈ 3.6" is the same `planCompletion` the server pays
  * with, against the same day's ledger, and once ticked it reads "+3.6" on
- * the life-XP wash and says "paid 3.6 exactly". Tapping it opens the
- * receipt. Unchecking a done row inside its ten-minute window is the undo,
+ * the life-XP wash (its name says "Paid 3.6 life XP exactly"). Tapping it
+ * opens the receipt. Unchecking a done row inside its ten-minute window is the undo,
  * which nets to zero.
  *
  * The tick's flourish (board-ui TICK_MOTION; ui-motion D10 as revised): the
@@ -126,6 +125,8 @@ export function TaskRow(props: Props) {
   const minimum = props.onMinimum && row.state === "open" && t.mvv ? props.onMinimum : null;
   const drawerId = `drawer-${row.key.replace(/[^A-Za-z0-9_-]/g, "-")}`;
   const pile = props.variant === "pile";
+  // The Undo's own line waits for Done today: added while the row still shows its result, it would move the lane. (The tick takes it back meanwhile.)
+  const undoHere = done && undoable && props.motion !== "hold" && props.motion !== "out";
   // Proof of work (P23): an open proof row's timer, on the row itself (one tap to start, one to stop); never on a
   // Record yesterday row, whose "Start timer" could only time today.
   const timer = props.timer && row.proof && row.state === "open" && !pile && row.lane !== "yesterday" ? props.timer : null;
@@ -184,10 +185,10 @@ export function TaskRow(props: Props) {
                 {props.justAdded && <span className="sr-only">, just added</span>}
               </span>
               <span className="r-meta">
-                {done ? <DoneMeta row={row} paidXp={props.work ? null : (paid?.xp ?? null)} study={study} work={props.work} /> : <OpenMeta row={row} restToday={props.restToday ?? null} work={props.work} />}
+                {done ? <DoneMeta row={row} study={study} work={props.work} /> : <OpenMeta row={row} restToday={props.restToday ?? null} work={props.work} />}
               </span>
             </button>
-            {(minimum || (done && undoable) || timer) && (
+            {(minimum || undoHere || timer) && (
               <div className="r-acts">
                 {timer && <TimerChip title={t.title} timer={row.proof?.timer ?? null} busy={busy || !!timer.busy} onStart={timer.onStart} onStop={timer.onStop} onDiscard={timer.onDiscard} />}
                 {minimum && (
@@ -195,7 +196,7 @@ export function TaskRow(props: Props) {
                     Minimum: {t.mvv}
                   </button>
                 )}
-                {done && undoable && (
+                {undoHere && (
                   <button type="button" className="r-act" onClick={props.onUndo} disabled={busy} aria-label={`Undo ${t.title}`}>
                     <Icon name="undo" size={16} />
                     Undo
@@ -234,19 +235,18 @@ export function TaskRow(props: Props) {
 
 const HELD_WORD: Record<RestKind, string> = { REST: "rest day", SICK: "sick day", VACATION: "vacation" };
 
-/** The one meta line of an open row: track sigil, rung or length, streak, goal, due with its clock. A work row has no track. */
+/**
+ * The one meta line of an open row, in plain words: how long it takes and, for a habit, its run ("20 min · 3 days
+ * kept"), then its goal and what is special about it, and its due words with their clock. The track is its sigil (said
+ * to a screen reader); a habit's rung is in the drawer. A work row has no track and no run.
+ */
 function OpenMeta({ row, restToday, work }: { row: BoardRow; restToday: RestKind | null; work?: boolean }) {
   const t = row.template;
-  const bits: string[] = work ? [] : [TRACK_LABEL[t.track]];
-  if (row.strength != null) bits.push(habitLine(row.strength));
-  else if (!row.auto) bits.push(fmtMinutes(row.estMinutes));
-  // A run that reaches the edge of the history read is a floor, and says so.
-  // M2: '12 days · repaired' after a restoring make-up, '12 days · held' after the minimum or an excused day.
-  // The work skin shows no streak (no game figures on a work tab).
-  if (!work && row.streak && row.streak.days > 0) {
-    const n = Math.round(row.streak.days);
-    bits.push(`${n} day${n === 1 ? "" : "s"}${row.streak.capped ? "+" : ""}${row.streakNote ? ` · ${row.streakNote}` : ""}`);
-  }
+  const bits: string[] = [];
+  if (!row.auto) bits.push(fmtMinutes(row.estMinutes));
+  // M2: 'repaired' after a restoring make-up, 'held' after the minimum or an excused day. No run on a work tab.
+  const run = work ? null : runKeptOf(row);
+  if (run) bits.push(run);
   if (row.progress) bits.push(row.progress.label);
   if (row.steps) bits.push(stepsLine(row.steps.done.length, row.steps.items.length));
   if (row.ruleLabel && row.strength == null) bits.push(row.ruleLabel);
@@ -269,6 +269,7 @@ function OpenMeta({ row, restToday, work }: { row: BoardRow; restToday: RestKind
     <>
       <span className="r-bit">
         {!work && <Sigil track={TRACK_SIGIL[t.track]} />}
+        {!work && <span className="sr-only">{TRACK_LABEL[t.track]}, </span>}
         {bits.join(" · ")}
       </span>
       {/* A side quest (P31) says so in ink with its own glyph ('Side quest · expires Fri'), never in a lane colour. */}
@@ -282,24 +283,23 @@ function OpenMeta({ row, restToday, work }: { row: BoardRow; restToday: RestKind
   );
 }
 
-/** "Kept 08:05 · paid 3.6 exactly": the receipt equals the price. A work row: "Done 08:05", nothing paid. */
-function DoneMeta({ row, paidXp, study, work }: { row: BoardRow; paidXp: number | null; study: boolean; work?: boolean }) {
+/** "Done 08:05 · 4 days kept": when, and the run with this tick in it (what it paid is the pill's). A work row: "Done 08:05". */
+function DoneMeta({ row, study, work }: { row: BoardRow; study: boolean; work?: boolean }) {
   const at = row.paid ? Date.parse(row.paid.occurredAt) : Number.NaN;
   const time = Number.isFinite(at) ? ` ${hhmmOf(at)}` : "";
-  const word = work ? (row.minimum ? "Minimum done" : "Done") : row.minimum ? "Minimum kept" : "Kept";
+  // The run a done row carries has today in it (today-board streak.ifDone). A minimum holds a run and adds nothing to
+  // it, and a day recorded late is not today's, so neither says one.
+  const run = work || row.minimum || row.lane === "yesterday" ? null : runKeptOf(row);
   // Pages proof (P24): the pages a reading task's tick recorded, from its receipt (none before the launch).
   const pages = row.paid?.receipt?.proof?.pages ?? null;
   return (
     <>
       <span className="r-bit kept-at">
-        {word}
+        {row.minimum ? "Minimum done" : "Done"}
         {time}
+        {run && ` · ${run}`}
       </span>
-      {study ? (
-        <span className="r-bit">paid by reviews</span>
-      ) : paidXp != null ? (
-        <span className="r-bit">paid {fmtXp(paidXp)} exactly</span>
-      ) : null}
+      {study && <span className="r-bit">paid by reviews</span>}
       {pages != null && !work && <span className="r-bit">{pagesLabelOf(pages)}</span>}
       {row.timesDone > 1 && <span className="r-bit">×{row.timesDone} today</span>}
     </>

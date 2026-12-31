@@ -24,6 +24,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -1487,7 +1488,10 @@ class DemoApi(
         reviewDone = n.coerceAtLeast(0)
     }
 
-    override suspend fun log(text: String, section: String, clientId: String): Outcome<LogResult> {
+    override suspend fun log(text: String, section: String, clientId: String): Outcome<LogResult> =
+        if (HEAVY.containsMatchIn(text)) needsPeople() else logAnyway(text, section, clientId)
+
+    override suspend fun logAnyway(text: String, section: String, clientId: String): Outcome<LogResult> {
         pause(320)
         if (text.length > 500) return bad("Keep the line to 500 characters.")
         if (text.trim().startsWith("aim:", ignoreCase = true)) return bad("An aim is set on the roadmap, in the web app.")
@@ -1579,13 +1583,15 @@ class DemoApi(
         "FORMULA" to setOf("question", "answer"),
     )
     private val contentKeys = setOf("question", "answer", "options", "listItems", "orderItems", "unit", "tolerance", "caseSensitive")
-    private val ideaKeys = contentKeys + setOf("type", "variants", "collection", "draftId", "clientId")
+    private val ideaKeys = contentKeys + setOf("type", "variants", "collection", "draftId", "clientId", "anyway")
 
     override suspend fun createIdea(body: JsonObject): Outcome<IdeaResult> {
         val type = (body["type"] as? JsonPrimitive)?.contentOrNull.orEmpty()
         val used = formatKeys[type] ?: return bad("type must be one of SHORT, CLOZE, NUMERIC, MCQ, LIST, ORDER or FORMULA.")
         body.keys.firstOrNull { it !in ideaKeys }?.let { return bad("$it isn't a field of a new idea.") }
         body.keys.firstOrNull { it in contentKeys && it !in used }?.let { return bad("$it isn't used by a $type idea.") }
+        val anyway = (body["anyway"] as? JsonPrimitive)?.booleanOrNull == true
+        if (!anyway && used.any { HEAVY.containsMatchIn(body[it]?.toString().orEmpty()) }) { pause(320); return needsPeople() }
         // Filing embeds and routes the idea on the server: a few seconds, as there (long enough to see all four stages).
         delay(5200)
         val clientId = (body["clientId"] as? JsonPrimitive)?.contentOrNull
@@ -1614,6 +1620,20 @@ class DemoApi(
     }
 
     private companion object {
+        /** A stand-in for the server's own rule (mind-support.ts), so the demo can show its answer. */
+        val HEAVY = Regex("""\b(?:want to die|kill myself)\b""", RegexOption.IGNORE_CASE)
+        fun needsPeople() = Outcome.Err("You don't have to sort it alone. Lifeline 13 11 14, or 000 in an emergency. Nothing was saved.", code = "conflict", status = 409, support = SUPPORT)
+        val SUPPORT = CheckSupport(
+            "You don't have to sort it alone.",
+            "A GP can help too, and can set up a Mental Health Treatment Plan with you.",
+            listOf(
+                CheckContact("Lifeline 13 11 14", "tel:131114"),
+                CheckContact("or text 0477 13 11 14", "sms:0477131114"),
+                CheckContact("Beyond Blue 1300 22 4636", "tel:1300224636"),
+                CheckContact("Suicide Call Back Service 1300 659 467", "tel:1300659467"),
+                CheckContact("000 in an emergency", "tel:000"),
+            ),
+        )
         const val TIRED = "For a low or tired day"
         /** A few of the app's own (src/lib/quotes-library.ts). */
         val DEMO_QUOTES = listOf(

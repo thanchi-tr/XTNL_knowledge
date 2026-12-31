@@ -5,32 +5,23 @@
  * and Enter does it. Nothing is saved before that. What is typed stays until it is saved: closing the box, a lost
  * connection, a reload all keep it.
  */
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { findAnything, type Found } from "@/app/actions/now";
-import { bareTask, dayOf, kindOf, many, readBox, spanOf, NO_EDITS, type BoxContext, type BoxEdits, type BoxKind, type Reading } from "@/lib/now-box";
+import { bareTask, canBeGoal, canBeMood, dayOf, kindOf, many, readBox, spanOf, NO_EDITS, TRIES, type BoxContext, type BoxEdits, type BoxKind, type Reading } from "@/lib/now-box";
 import { shiftReverted, type CaptureSpan } from "@/lib/capture-parse";
 import { PASS_WORDS, noExactLine, type SearchPass } from "@/lib/brain-search";
+import { needsPeople } from "@/lib/mind-support";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { newKeys, saveBox, type Saved, type SaveKeys, type SaveWith } from "./now-saves";
 
 const DRAFT_KEY = "xtnl:now:draft";
 const LABEL = "Write, do or find anything";
-/** A line for each thing the box can do; tapping one types it. */
-const TRIES = [
-  "call the bank tomorrow 15m",
-  "gym legs 60m every mon,thu !",
-  "Inflation is when prices rise over time",
-  "did the dishes",
-  "74.6",
-  "squat 3x8 60kg",
-  "feeling tired",
-  "at Pho Hung food 5 service 4",
-  "goal: hold a handstand for 30 seconds",
-  "find bond",
-];
-const SPECIAL: Partial<Record<BoxKind, string>> = { tick: "Tick off", weight: "Weight", lift: "Training", walk: "Training", mood: "Mood", place: "Place", goal: "Goal" };
+/** The same box, opened to write a card. */
+export const LEARN_TITLE = "What did you learn today?";
+/** Offered only when the line reads as one: what they need is in its words. */
+const SPECIAL: Partial<Record<BoxKind, string>> = { tick: "Tick off", weight: "Weight", lift: "Training", walk: "Training", mood: "Mood", place: "Place" };
 const FIND_WAIT_MS = 250;
 const FOUND_AS: Readonly<Record<Found["kind"], string>> = { card: "Card", note: "Note", task: "Task", goal: "Goal", place: "Place" };
 const DAYS = [
@@ -57,7 +48,7 @@ export const readDraft = (): Draft => {
     return NO_DRAFT;
   }
 };
-const keepDraft = ({ text, edits: { answers, drop, saved } }: Draft) => {
+export const keepDraft = ({ text, edits: { answers, drop, saved } }: Draft) => {
   try {
     if (text.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ text, answers, drop, saved }));
     else localStorage.removeItem(DRAFT_KEY);
@@ -116,11 +107,16 @@ function carryAnswer(was: Reading | null, now: Reading | null, edits: BoxEdits):
 
 export interface NowBoxProps {
   open: boolean;
+  /** Opened for a card: Card is picked, and it asks for one, until the box is emptied. */
+  learn: boolean;
+  onLearnOver: () => void;
   onClose: () => void;
   /** What the box holds; the screen owns it, so its + can show there is something in it. */
   draft: Draft;
   onDraft: (draft: Draft) => void;
   ctx: BoxContext;
+  /** People to talk to, for a line about wanting to die or self-harm (mind-support.ts). */
+  people: ReactNode;
   /** What a save needs from the screen (now-saves), without the keys, which are the text's own. */
   tools: Omit<SaveWith, "keys" | "anyway">;
   /** False when nothing may be sent now (the day has ended). */
@@ -134,11 +130,20 @@ export interface NowBoxProps {
   onFront: (taskId: string) => void;
 }
 
-export function NowBox({ open, onClose, draft, onDraft, ctx, tools, ready, onSaved, onFailed, canFront, onFront }: NowBoxProps) {
+export function NowBox({ open, learn, onLearnOver, onClose, draft, onDraft, ctx, people, tools, ready, onSaved, onFailed, canFront, onFront }: NowBoxProps) {
   const id = useId();
   const { text, edits } = draft;
   const area = useRef<HTMLTextAreaElement | null>(null);
-  const [forced, setForced] = useState<BoxKind | null>(null);
+  /** The kind that was tapped; "read": the line's own, whatever the box was opened for. */
+  const [forced, setForced] = useState<BoxKind | "read" | null>(null);
+  /** Card was tapped with the people to talk to on the screen. */
+  const [sure, setSure] = useState(false);
+  // Opened for a card, or no longer: what was tapped before is not about this line.
+  const [learnt, setLearnt] = useState(learn);
+  if (learnt !== learn) {
+    setLearnt(learn);
+    setForced(null);
+  }
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<{ text: string; owned?: boolean } | null>(null);
   /** Said over what a save left in the box. */
@@ -152,9 +157,15 @@ export function NowBox({ open, onClose, draft, onDraft, ctx, tools, ready, onSav
 
   const typed = text.trim();
   const auto = useMemo(() => (open && typed ? kindOf(typed, ctx) : null), [open, typed, ctx]);
-  // A kind that was picked holds only while it is one of the three always offered.
-  const kind = auto && (forced && !SPECIAL[forced] ? forced : auto);
+  // Shown whatever kind is picked, and before anything is saved. Opened for a card or not, such a line is none by itself.
+  const heavy = useMemo(() => open && needsPeople(typed), [open, typed]);
+  const pick = forced === "read" ? null : (forced ?? (learn && !heavy ? "card" : null));
+  const kind = auto && (pick ?? auto);
   const reading = useMemo(() => (kind ? readBox(typed, kind, ctx, edits) : null), [kind, typed, ctx, edits]);
+  const talk = heavy || (reading?.kind === "card" && reading.cards.some((c) => needsPeople(c.answer)));
+  // With them on the screen, a card is saved only once Card is tapped: one picked before that was picked for other words.
+  if (sure && !talk) setSure(false);
+  const waits = talk && !sure && reading?.kind === "card";
   const find = useFound(open && reading?.kind === "find" ? reading.q : "");
 
   useLayoutEffect(() => {
@@ -180,21 +191,24 @@ export function NowBox({ open, onClose, draft, onDraft, ctx, tools, ready, onSav
     setStays(null);
     if (!t) {
       setForced(null);
+      onLearnOver();
       dropKeys();
       put(NO_DRAFT);
       return;
     }
+    // A kind picked before the line said this was picked for another line.
+    if (!heavy && needsPeople(t)) setForced(null);
     // Words turned back into text stay so while the typing goes on around them.
     const cut = edits.cut.length > 0 ? shiftReverted(bareTask(text), bareTask(next), [...edits.cut]) : [];
     const answered = Object.keys(edits.answers).length > 0;
-    const now = answered ? readBox(t, forced && !SPECIAL[forced] ? forced : kindOf(t, ctx), ctx, edits) : null;
+    const now = answered ? readBox(t, pick ?? kindOf(t, ctx), ctx, edits) : null;
     put({ text: next, edits: { ...(answered ? carryAnswer(reading, now, edits) : edits), cut } });
   }
   const empty = () => write("");
   const focus = () => area.current?.focus({ preventScroll: true });
 
   async function save(anyway = false) {
-    if (!reading || reading.bad || busy.current || !ready()) return;
+    if (!reading || reading.bad || waits || busy.current || !ready()) return;
     busy.current = true;
     setSaving(true);
     setError(null);
@@ -232,11 +246,14 @@ export function NowBox({ open, onClose, draft, onDraft, ctx, tools, ready, onSav
     void save();
   }
 
-  const special = auto ? SPECIAL[auto] : undefined;
-  const kinds: [BoxKind, string][] = [...(auto && special ? [[auto, special] as [BoxKind, string]] : []), ["card", "Card"], ["task", "Task"], ["find", "Find"]];
+  const own = auto && SPECIAL[auto] ? auto : auto && canBeMood(typed) ? "mood" : null;
+  // Four at most in the row: a line with a kind of its own is no goal.
+  const goal = kind === "goal" || (own === null && auto !== "find" && canBeGoal(typed));
+  const kinds: [BoxKind, string][] = [...(own ? [[own, SPECIAL[own]] as [BoxKind, string]] : []), ["card", "Card"], ["task", "Task"], ...(goal ? [["goal", "Goal"] as [BoxKind, string]] : []), ["find", "Find"]];
+  const asks = learn ? LEARN_TITLE : LABEL;
 
   return (
-    <Sheet open={open} onClose={onClose} title={LABEL} className="nw-box" id="nw-box">
+    <Sheet open={open} onClose={onClose} title={asks} className="nw-box" id="nw-box">
       <div className="nw-box-in">
         <div className="nw-read">
           {stays && (
@@ -244,8 +261,15 @@ export function NowBox({ open, onClose, draft, onDraft, ctx, tools, ready, onSav
               {stays}
             </p>
           )}
-          {!reading && (
+          {talk && people}
+          {learn && !talk && <p className={reading ? "nw-will" : "nw-read-t nw-asks"}>{LEARN_TITLE}</p>}
+          {!reading && !learn && (
             <>
+              {/* A photo can't be typed. */}
+              <Link className="nw-row nw-box-place" href="/places/new" prefetch={false}>
+                <span className="nw-row-t">Check in at a place, with a photo</span>
+                <Icon name="chev" size={16} />
+              </Link>
               <p className="nw-will">Tap one to try it</p>
               <div className="nw-chips">
                 {TRIES.map((t) => (
@@ -267,7 +291,7 @@ export function NowBox({ open, onClose, draft, onDraft, ctx, tools, ready, onSav
           {reading && reading.kind !== "find" && (
             <>
               <p className="nw-will" data-tone={reading.tone} role="status">
-                {reading.will}
+                {waits && !reading.bad ? "Nothing is saved or sent. Tap Card to save it as a card" : reading.will}
               </p>
               {reading.title && <p className="nw-read-t">{reading.title}</p>}
               {reading.more && <p className="nw-read-m">{reading.more}</p>}
@@ -298,7 +322,8 @@ export function NowBox({ open, onClose, draft, onDraft, ctx, tools, ready, onSav
                 type="button"
                 aria-pressed={kind === k}
                 onClick={() => {
-                  setForced(SPECIAL[k] ? null : k);
+                  setForced(SPECIAL[k] && k === auto ? "read" : k);
+                  setSure(talk && k === "card");
                   setError(null);
                   focus();
                 }}
@@ -315,8 +340,8 @@ export function NowBox({ open, onClose, draft, onDraft, ctx, tools, ready, onSav
             className="nw-input"
             data-autofocus=""
             rows={1}
-            aria-label={LABEL}
-            placeholder={LABEL}
+            aria-label={asks}
+            placeholder={learn ? "Type it as it comes" : LABEL}
             enterKeyHint="done"
             value={text}
             readOnly={saving}
@@ -336,7 +361,7 @@ export function NowBox({ open, onClose, draft, onDraft, ctx, tools, ready, onSav
               <Icon name="x" size={18} />
             </button>
           )}
-          {reading && !reading.bad && (
+          {reading && !reading.bad && !waits && (
             <button type="button" className="nw-send" aria-label={saving ? "Saving" : "Save"} aria-busy={saving} disabled={saving} onClick={() => void save()}>
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M11 18V4M5 10l6-6 6 6" />

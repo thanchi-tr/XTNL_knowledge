@@ -28,7 +28,7 @@
  *   §8  the migration (additive only, BEGIN/COMMIT, the header, named CHECKs that match places.ts, its name, newest)
  *       and the schema;
  *   §9  the UI: the star groups (accessible radio groups of six, 44 px), 16 px inputs, the 12 px floor, tokens only, no
- *       motion, "Use my location" only on its tap, no EXIF passthrough (only the canvas's blobs are sent), the two file
+ *       motion, "Pin where I am" only on its tap, no EXIF passthrough (only the canvas's blobs are sent), the two file
  *       inputs, the list, the form, a visit, the fixtures and their audit, the shell's Places section, Tailwind;
  *       and what follows a write, run on a stand-in browser: a refresh waits for the server, and leaving a form or a
  *       deleted visit never leaves it in the history;
@@ -78,6 +78,7 @@ import {
   TAGS_FULL,
   TAGS_MAX,
   KIND_RATINGS,
+  LEAD_RATING,
   NO_FILTER,
   PLACE_KINDS,
   addTags,
@@ -102,7 +103,6 @@ import {
   WHEN_LATER,
   WHEN_NEEDED,
   averageOf,
-  addressHrefOf,
   againHref,
   blankDraft,
   cleanPhotoIds,
@@ -119,7 +119,9 @@ import {
   instantOfWallInput,
   instantsOfWallInput,
   knownPlacesOf,
-  lastVisitLineOf,
+  locationLineOf,
+  mapLinksOf,
+  newestWith,
   overallOf,
   photoOf,
   photoOrdOf,
@@ -132,7 +134,6 @@ import {
   stripInvisible,
   stripJpegMetadata,
   visitsInAllLineOf,
-  visitsLineOf,
   wallInputOf,
   whenLineOf,
   type PlacesResult,
@@ -160,7 +161,7 @@ import { ALL_TAGS } from "../src/lib/cache";
 import { SECTIONS, sectionById } from "../src/components/shell/nav";
 import { DETAIL_FIXTURES, FIXTURE_VISITS, LIST_FIXTURES, LUMEN_LATEST, PLACES_FIXTURE_NOW, PLACES_FIXTURE_STATES, PLACES_FIXTURE_TODAY, UNSENT_PICKS, fixturePhotos } from "../src/components/places/fixtures";
 import { StarInput } from "../src/components/places/StarInput";
-import { DRAFT_AGAIN, DRAFT_BACK, LOCATION_EARLIER, LOCATION_OFF, PlaceForm, STAY_FOR_PHOTOS, asideLineOf, clearedLineOf, formNow, otherLineOf } from "../src/components/places/PlaceForm";
+import { COUNT_FROM, DRAFT_AGAIN, DRAFT_BACK, LOCATION_EARLIER, LOCATION_OFF, PlaceForm, STAY_FOR_PHOTOS, TIME_IS_NOW, asideLineOf, clearedLineOf, formNow, hasOtherStars, otherLineOf } from "../src/components/places/PlaceForm";
 import { PLACE_ASIDE_KEY, PLACE_DRAFT_KEEP_MS, PLACE_DRAFT_KEY, clearDraftOf, draftFrom, isSameVisit, readDraft, setAside, takeAside, writeDraft, type FormDraft } from "../src/components/places/draft-store";
 import { SERVER_LOOK_MS, afterWrite } from "../src/components/places/after-write";
 import { NO_MATCH, PlacesList } from "../src/components/places/PlacesList";
@@ -408,7 +409,8 @@ console.log("— the overall");
   );
   eq("the figure is always one decimal", [scoreText(5), scoreText(4.25), scoreText(3)], ["5.0", "4.3", "3.0"]);
   eq("the stars' names: an overall, one rating with its word, and none", [starsLabelOf(4.3), starsLabelOf(4, true), starsLabelOf(1, true), starsLabelOf(null)], ["4.3 out of 5", "4 out of 5 stars, Very good", "1 out of 5 stars, Poor", NOT_RATED]);
-  eq("a place's line: its visits and its average", [visitsLineOf(3, 4.2), visitsLineOf(1, null), visitsLineOf(2, 5)], ["3 visits · average 4.2", "1 visit", "2 visits · average 5.0"]);
+  eq("the rating the form asks first is one of the kind's own, for every kind", PLACE_KINDS.map((k) => [k, LEAD_RATING[k], KIND_RATINGS[k].includes(LEAD_RATING[k])]), [["restaurant", "food", true], ["scenery", "view", true], ["other", "premises", true]]);
+  eq("…and one tap on it is a whole overall", PLACE_KINDS.map((k) => overallOf({ ...NO_RATINGS, [LEAD_RATING[k]]: 4 })), [4, 4, 4]);
 }
 
 // ── §4 The list ───────────────────────────────────────────────────────────
@@ -474,11 +476,6 @@ console.log("— the list");
     ["Today", "Yesterday", "Thu 29 Oct", "Sun 14 Dec 2025", "Yesterday"]
   );
   eq("a visit's own date and time, in the life zone", whenLineOf(LUMEN_LATEST.visitedAt), "Saturday 31 October 2026, 13:05");
-  eq(
-    "a grouped card's newest visit: 'Last visit' with today and yesterday in lower case, a day as its words",
-    [lastVisitLineOf("2026-10-31", "2026-11-01"), lastVisitLineOf("2026-11-01", "2026-11-01"), lastVisitLineOf("2026-10-31", "2026-11-03"), lastVisitLineOf("2025-12-14", "2026-11-01")],
-    ["Last visit yesterday", "Last visit today", "Last visit Sat 31 Oct", "Last visit Sun 14 Dec 2025"]
-  );
   eq("a visit's page counts every visit to the place, this one too, and says so", [visitsInAllLineOf(3, 3.8), visitsInAllLineOf(2, null), visitsInAllLineOf(1, 5)], ["3 visits in all · average 3.8", "2 visits in all", "1 visit in all · average 5.0"]);
   eq("the summary's first line (the card's)", [firstLineOf("\n  First  \nsecond"), firstLineOf(null), firstLineOf("   ")], ["First", null, null]);
   const d = draftOfVisit(LUMEN_LATEST, [...fixturePhotos(LUMEN_LATEST.id, 4)].reverse());
@@ -537,7 +534,19 @@ console.log("— kinds, tags and favourites");
     [whereOf(LUMEN_LATEST, [bare]), whereOf(bare, lumens), whereOf(lumens[1], [lumens[0], lumens[2]]), whereOf(bare, [lumens[1]])],
     [{ location: LUMEN_LATEST.location, from: "this" }, { location: LUMEN_LATEST.location, from: "earlier" }, { location: LUMEN_LATEST.location, from: "later" }, null]
   );
-  eq("a place with only an address: the maps app is handed the name and the address, encoded", addressHrefOf("Fish & Chips #1", "2/5 King St, Balmain"), "geo:0,0?q=Fish%20%26%20Chips%20%231%2C%202%2F5%20King%20St%2C%20Balmain");
+  const at = { lat: -33.8588, lng: 151.1801, accuracyM: 12 };
+  eq("on a map, by its location: a pin with the place's name (a bracket in it encoded, or it would end the label), and the same point on Google Maps", mapLinksOf("Joe's (Bar)", "2 King St", at), {
+    geo: "geo:-33.8588,151.1801?q=-33.8588,151.1801(Joe's%20%28Bar%29)",
+    web: "https://www.google.com/maps/search/?api=1&query=-33.8588%2C151.1801",
+    find: false,
+  });
+  eq("…by its address: the name and the address, encoded", mapLinksOf("Fish & Chips #1", "2/5 King St, Balmain", null), {
+    geo: "geo:0,0?q=Fish%20%26%20Chips%20%231%2C%202%2F5%20King%20St%2C%20Balmain",
+    web: "https://www.google.com/maps/search/?api=1&query=Fish%20%26%20Chips%20%231%2C%202%2F5%20King%20St%2C%20Balmain",
+    find: false,
+  });
+  eq("…by its name alone: every place has a map, said to be a search", mapLinksOf("Phở Hùng", null, null), { geo: "geo:0,0?q=Ph%E1%BB%9F%20H%C3%B9ng", web: "https://www.google.com/maps/search/?api=1&query=Ph%E1%BB%9F%20H%C3%B9ng", find: true });
+  eq("a location in words: how near, never its numbers", [12, 0, 999, 1000, 2600, null].map((m) => locationLineOf({ ...at, accuracyM: m })), ["Pinned within 12 m", "Pinned within 0 m", "Pinned within 999 m", "Pinned within 1 km", "Pinned within 3 km", "Pinned"]);
 }
 
 // ── §5 Photos ─────────────────────────────────────────────────────────────
@@ -1757,8 +1766,12 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   check("…each star named '1 star' … '5 stars'; the chosen one checked; the stars up to it filled; Not rated says so in words", ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"].every((n) => star.includes(`<span class="sr-only">${n}</span>`)) && radios.filter((r) => /checked=""/.test(r)).length === 1 && radios.some((r) => /checked=""/.test(r) && /value="3"/.test(r)) && (star.match(/class="pl-star" data-on=""/g) ?? []).length === 3 && star.includes(NOT_RATED));
   const none = html(createElement(StarInput, { name: "parking", label: "Parking", value: null, onChange: noop }));
   check("…with no rating, Not rated is the checked radio and no star is filled", /<input [^>]*checked="" value="0"\/>|<input [^>]*value="0" checked=""\/>/.test(none) && !/data-on/.test(none) && textOf(none).includes("Parking · Not rated"));
-  check("44 px targets: every star and Not rated (and a 28 px star inside), every Remove, Add, the group toggle; rows at least 44", px(bodyOf(".pl-star"), "width") >= 44 && px(bodyOf(".pl-star"), "height") >= 44 && px(bodyOf(".pl-none"), "min-height") >= 44 && px(bodyOf(".pl-tile .pl-remove"), "width") >= 44 && px(bodyOf(".pl-tile .pl-remove"), "height") >= 44 && px(bodyOf(".pl-add"), "min-height") >= 44 && px(bodyOf(".pl-toggle"), "min-height") >= 44 && px(bodyOf(".pl-row"), "min-height") >= 44 && px(bodyOf(".pl-input"), "min-height") >= 44 && px(bodyOf(".pl-geo"), "min-height") >= 44);
-  check("five stars fit 344 inside a card: 5 × 44 = 220 px, under the 312 px of content less a card's padding", 5 * px(bodyOf(".pl-star"), "width") <= 312 - 2 * 14 - 2);
+  check("44 px targets: every star and Not rated (and a 28 px star inside), every Remove, Add, the group toggle, the map link, More; rows at least 44", px(bodyOf(".pl-star"), "width") >= 44 && px(bodyOf(".pl-star"), "height") >= 44 && px(bodyOf(".pl-none"), "min-height") >= 44 && px(bodyOf(".pl-tile .pl-remove"), "width") >= 44 && px(bodyOf(".pl-tile .pl-remove"), "height") >= 44 && px(bodyOf(".pl-add"), "min-height") >= 44 && px(bodyOf(".pl-toggle"), "min-height") >= 44 && px(bodyOf(".pl-row"), "min-height") >= 44 && px(bodyOf(".pl-input"), "min-height") >= 44 && px(bodyOf(".pl-chip"), "min-height") >= 44 && px(bodyOf(".pl-more > summary"), "min-height") >= 44);
+  check("five stars fit 344: the larger ones of the rating asked first are 5 × 52 = 260 px, inside the page's 296", 5 * px(bodyOf(".pl-rate-lead .pl-star"), "width") <= 296 && px(bodyOf(".pl-rate-lead .pl-star"), "height") >= 44);
+  check(
+    "with nothing rated the keyboard still has somewhere to land: Not rated is not drawn, so its ring goes around the stars",
+    /class="pl-none pl-none-off"/.test(none) && !/class="pl-none pl-none-off"/.test(star) && /outline:\s*2px solid var\(--focus\)/.test(bodyOf(".pl-rate:has(.pl-none-off input:focus-visible) .pl-rate-stars"))
+  );
   check("inputs are 16 px at every width (the phone never zooms): .pl-input sets 16 px and nothing makes it smaller", /font:\s*500 16px/.test(bodyOf(".pl-input")) && !RULES.some((r) => /pl-input/.test(r.selector) && /font(?:-size)?\s*:[^;]*\b(1[0-5]|[0-9])px/.test(r.body)));
   const sizes = [...CSS.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/font(?:-size)?\s*:\s*(?:\d{3}\s+)?(?:italic\s+)?([\d.]+)px/g)].map((m) => Number(m[1]));
   check(`the 12 px floor: every font size in places.css is 12 px or more (${sizes.length} sizes)`, sizes.length > 10 && sizes.every((s) => s >= 12), sizes.filter((s) => s < 12).join(", "));
@@ -1769,11 +1782,33 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     "no hue says anything about a visit: never --owed, --kept, --warn, --held, --must or a currency's colour, but for the border of an input that is missing its value (its line says so in words)",
     raw.split(invalidRule).length === 2 && !/--(owed|kept|warn|held|must|habit|xp|pts|mp)\b/.test(raw.replace(invalidRule, ""))
   );
-  const mouse = RULES.filter((r) => r.selector === ".pl-geo" && r.at.some((a) => /@media \(hover: hover\) and \(pointer: fine\)/.test(a)));
-  check("the geo: link is not drawn where a mouse is (a computer has no app for it); the coordinates stay", mouse.length === 1 && /display:\s*none/.test(mouse[0].body));
+  const shown = (sel: string, mouse: boolean) => {
+    const own = RULES.filter((r) => r.selector === sel && r.at.some((a) => /@media/.test(a)) === mouse && (!mouse || r.at.some((a) => /@media \(hover: hover\) and \(pointer: fine\)/.test(a))));
+    return own.map((r) => /display:\s*([\w-]+)/.exec(r.body)?.[1] ?? "").filter(Boolean).join();
+  };
+  eq(
+    "one map link is drawn, never both and never neither: a phone the geo: one, a mouse the web one (display: none on the other, so Tab never reaches it)",
+    [shown("a.pl-geo", false), shown("a.pl-web", false), shown("a.pl-geo", true), shown("a.pl-web", true)],
+    ["", "none", "none", "inline-flex"]
+  );
+  const foot = bodyOf(".pl-foot");
+  check(
+    "Save stays in reach: the foot is sticky over the tab bar and the phone's own edge, a focused field stops clear of it, and from 600 (no tab bar) it sits at the bottom",
+    /position:\s*sticky/.test(foot) && /bottom:\s*calc\(var\(--tabbar-h\) \+ 8px \+ env\(safe-area-inset-bottom\)\)/.test(foot) && RULES.some((r) => r.selector === "html:has(.pl-foot)" && r.at.every((a) => !/@media/.test(a)) && /scroll-padding-bottom/.test(r.body)) &&
+      RULES.some((r) => r.selector === ".pl-foot" && r.at.some((a) => /min-width: 600px/.test(a)) && /bottom:\s*12px/.test(r.body)) && /\.app:has\(\.pl-foot\) nav\.tabbar::before \{ content: none; \}/.test(read("src/components/shell/chrome.css"))
+  );
+  const dock = RULES.filter((r) => r.selector === ".app:has(.pl-foot) ~ .dock");
+  eq(
+    "a toast rises over Save, never on it: 72 px clears its 8 (or 12) + 48 px, over the tab bar on a phone, and a Seal's card still stands over the toast",
+    dock.map((r) => [r.at.some((a) => /min-width: 600px/.test(a)), /bottom:\s*([^;]+)/.exec(r.body)?.[1].trim()]),
+    [
+      [false, "calc(var(--tabbar-h) + 72px + env(safe-area-inset-bottom) + var(--dock-lift, 0px))"],
+      [true, "calc(72px + var(--dock-lift, 0px))"],
+    ]
+  );
   check("a line drawn over a picture has its own backing", /background:\s*var\(--overlay\)/.test(bodyOf(".pl-tile img + .pl-tile-note > span")) && !/background/.test(bodyOf(".pl-tile-note")));
   check("nothing animates: no keyframes, animation or transition", !/@keyframes|animation|transition/.test(raw));
-  check("in @layer components after the layer order; every class namespaced pl-", raw.trimStart().startsWith("@layer theme, base, components, art, effects, utilities;") && /@layer components \{/.test(raw) && [...raw.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].every((m) => m[1].startsWith("pl-") || ["btn", "i", "card"].includes(m[1])));
+  check("in @layer components after the layer order; every class namespaced pl-", raw.trimStart().startsWith("@layer theme, base, components, art, effects, utilities;") && /@layer components \{/.test(raw) && [...raw.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].every((m) => m[1].startsWith("pl-") || ["btn", "i", "card", "app", "dock"].includes(m[1])));
   const pages = ["src/app/places/page.tsx", "src/app/places/new/page.tsx", "src/app/places/[id]/page.tsx", "src/app/places/[id]/edit/page.tsx", "src/app/dev/style/places/page.tsx"];
   check("the sheet is imported by the pages that draw it, never by a component (so the checks can render them)", pages.every((p) => read(p).includes('import "@/components/places/places.css";')) && filesUnder(join(ROOT, "src/components/places")).every((f) => !/\.css["']/.test(readFileSync(f, "utf8"))));
   check("every page reads the user's rows at request time (force-dynamic) and the routes too", [...pages.slice(0, 4), "src/app/places/photo/route.ts", "src/app/places/photo/[id]/route.ts"].every((p) => /export const dynamic = "force-dynamic";/.test(read(p))));
@@ -1783,7 +1818,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const form = code(read("src/components/places/PlaceForm.tsx"));
   const geoFiles = SRC_FILES.filter((f) => /\bgeolocation\b/.test(code(readFileSync(f, "utf8")))).map(rel);
   check(
-    "'Use my location' only on its tap: the one geolocation call is getCurrentPosition inside locate(), which only the button's onClick calls; no watchPosition, no effect asks, no other file asks",
+    "'Pin where I am' only on its tap: the one geolocation call is getCurrentPosition inside locate(), which only the button's onClick calls; no watchPosition, no effect asks, no other file asks",
     same(geoFiles, ["src/components/places/PlaceForm.tsx"]) && (form.match(/getCurrentPosition\(/g) ?? []).length === 1 && /function locate\(\) \{[\s\S]*navigator\.geolocation\.getCurrentPosition\(/.test(fnBody(form, "PlaceForm")) && (form.match(/\blocate\b/g) ?? []).length === 2 && /onClick=\{locate\}/.test(form) && !/watchPosition/.test(form) && !/useEffect\([^)]*geolocation/.test(form)
   );
   const up = code(read("src/components/places/upload.ts"));
@@ -1814,20 +1849,28 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const empty = html(createElement(PlaceForm, { mode: "new", draft: blankDraft(PLACES_FIXTURE_NOW), actions: FAKE, onDone: noop, cancelHref: "/places", knownPlaces: ["Café Lumen"] }));
   const field = (name: string) => new RegExp(`<(?:input|textarea)[^>]*name="${name}"[^>]*>`).exec(empty)?.[0] ?? "";
   check(
-    "the empty form: Place (required, at most 80), Address (optional, 160), When (a date and time, now), Comment (280, its count), the kind of place and its four ratings, Use my location, the photo inputs, Save",
+    "the empty form: Place (required, at most 80), Address (optional, 160), When (a date and time, now), Comment (280), the kind of place and its four ratings, Pin where I am, the photo inputs, Save",
     /required=""/.test(field("placeName")) && /maxLength="80"/.test(field("placeName")) && /maxLength="160"/.test(field("placeAddress")) && /type="datetime-local"[^>]*value="2026-11-01T12:30"/.test(field("visitedLocal")) && /maxLength="280"/.test(field("summary")) &&
-      (empty.match(/role="radiogroup"/g) ?? []).length === 5 && /name="placeTag"/.test(empty) && ["Service", "Food", "Premises", "Parking"].every((l) => empty.includes(`${l}<span`)) && textOf(empty).includes("Use my location") && (empty.match(/type="file"/g) ?? []).length === 2 && textOf(empty).includes("Save check-in") && textOf(empty).includes("0/280"),
+      (empty.match(/role="radiogroup"/g) ?? []).length === 5 && /name="placeTag"/.test(empty) && ["Service", "Food", "Premises", "Parking"].every((l) => empty.includes(`${l}<span`)) && textOf(empty).includes("Pin where I am") && (empty.match(/type="file"/g) ?? []).length === 2 && textOf(empty).includes("Save check-in") && !/\d+\/280/.test(textOf(empty)),
     textOf(empty).slice(0, 400)
   );
-  check("…the user's places offered as the name is typed (a datalist), no location until the tap, Overall not rated yet", /<datalist id="[^"]+"><option value="Café Lumen"><\/option><\/datalist>/.test(empty) && !/within \d+ m/.test(empty) && textOf(empty).includes(`Overall ${NOT_RATED}`));
+  check("…the user's places offered as the name is typed (a datalist), no location until the tap, no overall of nothing", /<datalist id="[^"]+"><option value="Café Lumen"><\/option><\/datalist>/.test(empty) && !/within \d+ m/.test(empty) && !textOf(empty).includes("Overall"));
+  {
+    const order = ['type="file"', 'aria-label="What sort of place"', 'name="placeName"', 'data-rating="food"', 'name="summary"', 'name="placeTag"', "Pin where I am", "<details", 'name="placeAddress"', 'name="visitedLocal"', 'data-rating="service"', 'data-rating="premises"', 'data-rating="parking"', "</details>", "pl-foot", "Save check-in"].map((x) => empty.indexOf(x));
+    check("…in the order it is done: the photo, the kind, the name, one row of stars, a line, tags, the pin; the address, the time and the other ratings folded under More; then Save", order.every((n, i) => n > (order[i - 1] ?? -1)), order.join(", "));
+    check("…More is closed on a new check-in", /<details class="pl-more"><summary>/.test(empty) && textOf(empty).includes("More Address, time, other ratings"));
+    check("…'Not rated' is seen once a row, never twice: beside the name, and to a screen reader on its radio", (empty.match(/<span class="sr-only">Not rated<\/span>/g) ?? []).length === 4 && (textOf(empty).match(/· Not rated/g) ?? []).length === 4);
+    const long = html(createElement(PlaceForm, { mode: "new", draft: { ...blankDraft(PLACES_FIXTURE_NOW), summary: "x".repeat(COUNT_FROM) }, actions: FAKE, onDone: noop, cancelHref: "/places" }));
+    check("…the comment's count comes only near its end, and the field is then described by it", textOf(long).includes(`${COUNT_FROM}/280`) && /name="summary"[^>]*aria-describedby="[^"]*-count"/.test(long) && !/name="summary"[^>]*aria-describedby/.test(empty));
+  }
   {
     // Enter never saves: the keyboard's Next moves on, and only the Save button's click saves.
     const src = code(read("src/components/places/PlaceForm.tsx"));
     const nextInputs = [...src.matchAll(/<input\b[\s\S]*?\/>/g)].map((m) => m[0]).filter((i) => /enterKeyHint="next"/.test(i));
     const moves = nextInputs.map((i) => /onKeyDown=\{enterMovesTo\(`\$\{id\}-(\w+)`\)\}/.exec(i)?.[1] ?? null);
     check(
-      "Enter never saves a half-filled check-in: every input with enterKeyHint=\"next\" (Place, Address) has an Enter onKeyDown that moves focus on (Address, When), skipping an IME's Enter",
-      nextInputs.length === 2 && same(moves, ["address", "at"]) && /if \(e\.key !== "Enter" \|\| e\.nativeEvent\.isComposing\) return;\s*e\.preventDefault\(\);\s*document\.getElementById\(nextId\)\?\.focus\(\);/.test(src) && /id=\{`\$\{id\}-address`\}/.test(src) && /id=\{`\$\{id\}-at`\}/.test(src),
+      "Enter never saves a half-filled check-in: every input with enterKeyHint=\"next\" (Place, Address) has an Enter onKeyDown that moves focus on (the comment, since Address may be folded away; When), skipping an IME's Enter",
+      nextInputs.length === 2 && same(moves, ["summary", "at"]) && /if \(e\.key !== "Enter" \|\| e\.nativeEvent\.isComposing\) return;\s*e\.preventDefault\(\);\s*document\.getElementById\(nextId\)\?\.focus\(\);/.test(src) && /<textarea id=\{`\$\{id\}-summary`\}/.test(src) && /id=\{`\$\{id\}-at`\}/.test(src),
       JSON.stringify(moves)
     );
     check(
@@ -1842,14 +1885,14 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   }
   const filled = html(createElement(PlaceForm, { mode: "edit", visitId: LUMEN_LATEST.id, draft: draftOfVisit(LUMEN_LATEST, fixturePhotos(LUMEN_LATEST.id, 4)), actions: FAKE, onDone: noop, cancelHref: "/places/x" }));
   check(
-    "the filled form (Edit): the visit's fields, its location line with Remove location, the ratings checked, the overall, four stored photos each with Remove, the inputs closed at four",
-    /value="Café Lumen"/.test(filled) && /-33\.858800, 151\.180100 · within 12 m/.test(filled) && textOf(filled).includes("Remove location") && (filled.match(/checked=""/g) ?? []).length === 5 && filled.includes('aria-label="Remove the tag coffee"') && textOf(filled).includes("Overall") && textOf(filled).includes("4.3") &&
+    "the filled form (Edit): the visit's fields with More open, its location in words with Remove location, the ratings checked, the overall, four stored photos each with Remove, the inputs closed at four",
+    /value="Café Lumen"/.test(filled) && /<details class="pl-more" open="">/.test(filled) && textOf(filled).includes("Pinned within 12 m") && !filled.includes("33.8588") && textOf(filled).includes("Remove location") && (filled.match(/checked=""/g) ?? []).length === 5 && filled.includes('aria-label="Remove the tag coffee"') && textOf(filled).includes("Overall") && textOf(filled).includes("4.3") &&
       [1, 2, 3, 4].every((n) => filled.includes(`aria-label="Remove photo ${n}"`)) && (filled.match(/<input type="file"[^>]*disabled=""/g) ?? []).length === 2 && textOf(filled).includes("Save changes"),
     textOf(filled).slice(0, 300)
   );
   check(
-    "…the location line is a flex row: the pin beside the coordinates (one span), never on a line of its own",
-    /<p class="pl-loc-line"><svg [^>]*>[\s\S]*?<\/svg><span>-33\.858800, 151\.180100 · within 12 m<\/span><\/p>/.test(filled) && /display:\s*flex/.test(bodyOf(".pl-loc-line")) && /align-items:\s*center/.test(bodyOf(".pl-loc-line")) && /min-width:\s*0/.test(bodyOf(".pl-loc-line"))
+    "…the location line is a flex row: the pin beside its words (one span), never on a line of its own",
+    /<p class="pl-loc-line"><svg [^>]*>[\s\S]*?<\/svg><span>Pinned within 12 m<\/span><\/p>/.test(filled) && /display:\s*flex/.test(bodyOf(".pl-loc-line")) && /align-items:\s*center/.test(bodyOf(".pl-loc-line")) && /min-width:\s*0/.test(bodyOf(".pl-loc-line"))
   );
 }
 {
@@ -1969,29 +2012,42 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   // The list.
   const l = (k: keyof typeof LIST_FIXTURES) => html(createElement(PlacesList, { view: LIST_FIXTURES[k] }));
   const grouped = l("list-grouped");
-  check("empty: one plain line and Check in", textOf(l("list-empty")).includes(PLACES_EMPTY) && /href="\/places\/new"/.test(l("list-empty")));
+  check("empty: one plain line and one button, Add your first place", textOf(l("list-empty")).includes(PLACES_EMPTY) && (l("list-empty").match(/href="\/places\/new"/g) ?? []).length === 1 && textOf(l("list-empty")).endsWith("Add your first place"));
+  check("every state keeps the heading for a screen reader (Try again hands it the focus), and never draws it: the top bar says Visits", (["list-empty", "list-grouped", "list-failed", "list-not-ready"] as const).every((k) => (l(k).match(/<h2 class="sr-only">Visits<\/h2>/g) ?? []).length === 1));
   check("not ready and failed: their own plain lines, never the empty list", textOf(l("list-not-ready")).includes(PLACES_NOT_READY) && textOf(l("list-failed")).includes(PLACES_LOAD_FAILED) && !textOf(l("list-failed")).includes(PLACES_EMPTY));
   check(
-    "grouped: Café Lumen once, with its 3 visits and their average, and Show the 3 visits (a 44 px button, aria-expanded); the rest their own cards; a search box",
-    (grouped.match(/data-place="cafe lumen"/g) ?? []).length === 1 && textOf(grouped).includes(visitsLineOf(3, averageOf(FIXTURE_VISITS.filter((v) => v.placeKey === "cafe lumen")))) && /aria-expanded="false"[^>]*>[\s\S]*?Show the 3 visits/.test(grouped) &&
+    "grouped: Café Lumen once, with its average, and '3 visits' (a 44 px button beside the card, named Show the 3 visits, aria-expanded); the rest their own cards; a search box",
+    (grouped.match(/data-place="cafe lumen"/g) ?? []).length === 1 && /<\/a><button [^>]*aria-expanded="false"[^>]*aria-label="Show the 3 visits"[^>]*><span>3 visits<\/span>/.test(grouped) &&
       ["fx-fish", "fx-pool", "fx-diner"].every((id) => grouped.includes(`href="/places/${id}"`)) && /type="search"/.test(grouped),
     textOf(grouped).slice(0, 300)
   );
   const imgs = [...grouped.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
-  check("the list loads thumbnails only (never a full image), each with its size and lazily", imgs.length > 0 && imgs.every((i) => /width="480" height="360"/.test(i) && /loading="lazy"/.test(i) && /alt=""/.test(i)));
+  check("the list loads thumbnails only (never a full image), each with its size; the first at once, the rest as they scroll in", imgs.length > 1 && imgs.every((i, n) => /width="480" height="360"/.test(i) && (n === 0 ? /loading="eager"/ : /loading="lazy"/).test(i) && /alt=""/.test(i)));
   const lumenAvg = averageOf(FIXTURE_VISITS.filter((v) => v.placeKey === "cafe lumen"));
   check(
     "each card: its stars named for the screen reader (a place's as its average), its day words, the summary's first line only",
-    grouped.includes(`aria-label="Average ${starsLabelOf(lumenAvg)}"`) && grouped.includes(`aria-label="${starsLabelOf(4)}"`) && textOf(grouped).includes("Last visit yesterday") && !textOf(grouped).includes("Last Yesterday") && textOf(grouped).includes("Thu 29 Oct") && textOf(grouped).includes("Sun 14 Dec 2025") &&
+    grouped.includes(`aria-label="Average ${starsLabelOf(lumenAvg)}"`) && grouped.includes(`aria-label="${starsLabelOf(4)}"`) && textOf(grouped).includes("Last visit Yesterday") && textOf(grouped).includes("Thu 29 Oct") && textOf(grouped).includes("Sun 14 Dec 2025") &&
       textOf(grouped).includes("Best chips in a while.") && !textOf(grouped).includes("The queue moves fast."),
     textOf(grouped)
   );
-  check("…and a place with no photo draws the pin, not an empty image", /class="pl-thumb pl-thumb-none"/.test(grouped));
-  const groupRing = bodyOf(".pl-group > a.pl-card:focus-visible");
-  check(
-    "a grouped card's focus ring is drawn inside its group (which clips it): a negative outline-offset, its top corners the card's inner rounding",
-    /outline-offset:\s*-2px/.test(groupRing) && /border-radius:\s*calc\(var\(--r-card\) - 1px\) calc\(var\(--r-card\) - 1px\) 0 0/.test(groupRing) && /overflow:\s*hidden/.test(bodyOf(".pl-group"))
-  );
+  check("…and a place with no photo draws no picture and no grey square, only its words", (grouped.match(/<img /g) ?? []).length === placesListOf(FIXTURE_VISITS).filter((e) => (e.kind === "visit" ? [e.visit] : e.visits).some((v) => v.thumb)).length && /data-visit="fx-pool"[^>]*><span class="pl-body">/.test(grouped) && !/pl-thumb-none/.test(CSS + grouped));
+  check("the photo is 4:3 and centred whatever its shape, and as wide as its card", /aspect-ratio:\s*4 \/ 3/.test(bodyOf(".pl-thumb")) && /object-fit:\s*cover/.test(bodyOf(".pl-thumb")) && /width:\s*100%/.test(bodyOf(".pl-thumb")));
+  {
+    // A quick visit saved from the box: no photo, no words. It must not hide the good ones.
+    const quick: VisitView = { ...LUMEN_LATEST, id: "fx-quick", visitedAt: "2026-11-01T01:00:00.000Z", day: "2026-11-01", ratings: { ...NO_RATINGS }, overall: null, summary: null, photoCount: 0, thumb: null };
+    const draw = (visits: VisitView[], filter = NO_FILTER) => html(createElement(PlacesList, { view: { ...LIST_FIXTURES["list-grouped"], visits }, initialFilter: filter }));
+    const one = draw([quick, ...FIXTURE_VISITS]);
+    const card = one.slice(one.indexOf('data-place="cafe lumen"'), one.indexOf("</button>", one.indexOf('data-place="cafe lumen"')));
+    check(
+      "a visit with no photo and no words never hides the last good ones: the place's card opens the newest visit, with the newest photo and the newest words there are, and words from an earlier visit say their day",
+      card.includes('href="/places/fx-quick"') && card.includes(`src="${LUMEN_LATEST.thumb!.src}"`) && textOf(card).includes(`${dayWordsOf(LUMEN_LATEST.day, "2026-11-01")}: Flat white was spot on`) && textOf(card).includes("Last visit Today") && !/sr-only[^>]*>Last visit/.test(card) && textOf(card).includes("4 visits"),
+      textOf(card)
+    );
+    eq("newestWith: the newest that has it, whatever the order given; none is undefined", [newestWith([LUMEN_LATEST, quick], (v) => v.thumb)?.id, newestWith([quick], (v) => v.thumb), newestWith([], () => true)], ["fx-lumen-3", undefined, undefined]);
+    const bare = draw([quick]);
+    check("a place with no stars says nothing of them on its card", !textOf(bare).includes(NOT_RATED) && !/<img /.test(bare));
+    check("the kind leaves the card once the list is narrowed to it, and a card holds at most two tags", !/<span>Restaurant<\/span>/.test(draw([...FIXTURE_VISITS], { ...NO_FILTER, kind: "restaurant" })) && /<span>Restaurant<\/span>/.test(grouped) && textOf(card).includes("coffee · window seats") && !card.includes("quiet before 10"));
+  }
 }
 {
   // A visit.
@@ -2004,8 +2060,8 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     fulls.length === 4 && fulls.every((f, i) => f.includes(`alt="Photo ${i + 1} of 4"`) && /width="1600" height="1200"/.test(f)) && /loading="eager"/.test(fulls[0]) && fulls.slice(1).every((f) => /loading="lazy"/.test(f))
   );
   check(
-    "…the four ratings with Not rated in words, the overall, the summary, where (the geo: link), Edit and Delete, its other visits with their count and average",
-    textOf(four).includes("Parking Not rated") && textOf(four).includes("Overall") && four.includes('aria-label="4.3 out of 5"') && textOf(four).includes("Busy after 10") && /href="geo:-33\.8588,151\.1801"/.test(four) && /href="\/places\/fx-lumen-3\/edit"/.test(four) && textOf(four).includes("Delete") &&
+    "…its overall, what each given star was for (and nothing of the one not given), the comment, the map, Edit and Delete, its other visits with their count and average",
+    !four.includes("<dt>Parking") && textOf(four).includes("Service 5 5 out of 5 stars, Excellent") && four.includes('aria-label="4.3 out of 5"') && textOf(four).includes("Busy after 10") && four.includes('href="geo:-33.8588,151.1801?q=-33.8588,151.1801(Caf%C3%A9%20Lumen)"') && /href="\/places\/fx-lumen-3\/edit"/.test(four) && textOf(four).includes("Delete") &&
       textOf(four).includes("Other visits to Café Lumen") && textOf(four).includes(visitsInAllLineOf(3, averageOf([LUMEN_LATEST, ...DETAIL_FIXTURES["visit-four-photos"].others]))) && textOf(four).includes("3 visits in all · average 3.8"),
     textOf(four).slice(0, 400)
   );
@@ -2014,17 +2070,27 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     /<h2 class="t-display-m pl-note pl-title">Café Lumen<\/h2>/.test(four) && !/<h2[^>]*pl-name/.test(four) && /overflow-wrap:\s*anywhere/.test(bodyOf(".pl-title")) && !/\b(font|color)\s*:/.test(bodyOf(".pl-title")) &&
       /<h2 className="t-display-m pl-note pl-title">\{detail\.visit\.placeName\}<\/h2>/.test(read("src/app/places/[id]/edit/page.tsx"))
   );
-  check("a visit with two ratings: the other two say Not rated, and the overall is the mean of the two (4.0)", (textOf(two).match(new RegExp(NOT_RATED, "g")) ?? []).length === 2 && two.includes('aria-label="4.0 out of 5"') && !textOf(two).includes("Other visits"));
+  {
+    const order = ['class="pl-hero', "<h2", 'aria-label="4.3 out of 5"', 'aria-label="Ratings"', "Flat white was", 'aria-label="Tags"', 'class="pl-chip pl-geo"', "Favourite", "Check in here again", "/edit"].map((x) => four.indexOf(x));
+    check("a visit reads as the memory it is: its photos first, then its name, its stars, the comment, its tags, the map; the actions last", order.every((n, i) => n > (order[i - 1] ?? -1)), order.join(", "));
+    const photoless = html(createElement(VisitDetail, { detail: { ...DETAIL_FIXTURES["visit-two-ratings"], photos: [] }, deleteVisit: FAKE_DELETE, setFavourite: FAKE_FAVOURITE, onDeleted: noop }));
+    check("with no photo, Add a photo stands where they would be, and opens the edit; with one it isn't there", /<div class="pl-acts"><a class="btn btn-secondary"[^>]*href="\/places\/fx-fish\/edit"[^>]*>[\s\S]*?Add a photo<\/a><\/div><header/.test(photoless) && !four.includes("Add a photo"));
+    const single = html(createElement(VisitDetail, { detail: { ...DETAIL_FIXTURES["visit-two-ratings"], photos: fixturePhotos("fx-fish", 1) }, deleteVisit: FAKE_DELETE, setFavourite: FAKE_FAVOURITE, onDeleted: noop }));
+    check("several photos are a strip the keyboard can reach and slide; one is not", /<ul class="pl-hero pl-hero-many"[^>]*tabindex="0"/.test(four) && /<ul class="pl-hero" /.test(single) && !/tabindex/.test(single));
+    check("the web link leaves the app only on its tap, in a tab of its own, and says where it goes", /<a class="pl-chip pl-web" href="https:\/\/www\.google\.com\/maps\/search\/\?api=1&amp;query=-33\.8588%2C151\.1801" target="_blank" rel="noreferrer">[\s\S]*?Open in Google Maps/.test(four));
+  }
+  check("a visit with two ratings: only those two are named, and the overall is their mean (4.0)", (two.match(/<dt>/g) ?? []).length === 2 && !textOf(two).includes(NOT_RATED) && two.includes('aria-label="4.0 out of 5"') && !textOf(two).includes("Other visits"));
   {
     // Going back, and a visit with no location of its own.
     const v = (visit: VisitView, others: VisitView[] = []) => html(createElement(VisitDetail, { detail: { ...DETAIL_FIXTURES["visit-two-ratings"], visit, others }, deleteVisit: FAKE_DELETE, setFavourite: FAKE_FAVOURITE, onDeleted: noop }));
     const [now, second, first] = [LUMEN_LATEST, ...DETAIL_FIXTURES["visit-four-photos"].others];
-    const links = (h: string) => [...h.matchAll(/class="pl-geo" href="([^"]+)"/g)].map((m) => m[1]);
+    const links = (h: string) => [...h.matchAll(/class="pl-chip pl-geo" href="([^"]+)"/g)].map((m) => m[1]);
     check("a visit offers Check in here again, a plain secondary button before Edit and Delete", /<a class="btn btn-secondary"[^>]*href="\/places\/new\?again=fx-lumen-3"[^>]*>Check in here again<\/a>[\s\S]*\/edit"[\s\S]*Delete/.test(four) && !/btn-primary/.test(four));
     const later = v({ ...now, id: "fx-later", visitedAt: "2026-10-31T09:00:00.000Z", location: null }, [now, second, first]);
-    check("no location of its own: the place's from an earlier visit, said to be that visit's, and its maps link", textOf(later).includes("From an earlier visit: -33.858800, 151.180100 · within 12 m") && same(links(later), ["geo:-33.8588,151.1801"]), textOf(later).slice(0, 400));
-    check("…from a visit after this one, it says so; a visit's own location says neither", textOf(v(second, [now, first])).includes("From a later visit: -33.858800") && !/From an? (?:earlier|later) visit/.test(textOf(four)));
-    eq("only an address: the maps link looks it up; neither: no Where at all", [links(d("visit-scenery")), links(two), /aria-label="Where"/.test(two)], [["geo:0,0?q=Bald%20Rock%20Lookout%2C%20End%20of%20Ridge%20Road"], [], false]);
+    check("no location of its own: the place's from an earlier visit, said to be that visit's, and its maps link", textOf(later).includes("Pinned within 12 m · From an earlier visit") && same(links(later), ["geo:-33.8588,151.1801?q=-33.8588,151.1801(Caf%C3%A9%20Lumen)"]), textOf(later).slice(0, 400));
+    check("…from a visit after this one, it says so; a visit's own location says neither", textOf(v(second, [now, first])).includes("Pinned within 12 m · From a later visit") && !/From an? (?:earlier|later) visit/.test(textOf(four)));
+    eq("only an address: the maps link looks it up; neither: it looks up the name, and says it is a search", [links(d("visit-scenery")), links(two), textOf(two).includes("Find on a map"), textOf(four).includes("Find on a map")], [["geo:0,0?q=Bald%20Rock%20Lookout%2C%20End%20of%20Ridge%20Road"], ["geo:0,0?q=Harbour%20Fish%20Bar"], true, false]);
+    check("no page prints a location's numbers", !textOf(four).includes("33.8588") && !textOf(later).includes("33.8588"));
   }
   check("not ready and gone: one plain line each, with the way back", textOf(d("visit-not-ready")).includes(PLACES_NOT_READY) && textOf(d("visit-gone")).includes(VISIT_GONE) && /href="\/places"/.test(d("visit-gone")));
   const all = [four, two, html(createElement(PlacesList, { view: LIST_FIXTURES["list-grouped"] }))].join("");
@@ -2051,7 +2117,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     );
     const unsent = fx("form-unsent");
     check("form-unsent: the visit saved, its one photo not sent: the line, Send them again and Go on without them (and no Save)", textOf(unsent).includes("1 photo didn't send. The visit is saved.") && textOf(unsent).includes("Send them again") && textOf(unsent).includes("Go on without them") && !textOf(unsent).includes("Save check-in") && textOf(unsent).includes("Not sent yet"));
-    check("form-location-off: the browser's refusal said in its line, Use my location still there; form-not-ready: the one-time update line over the form", textOf(fx("form-location-off")).includes(LOCATION_OFF) && textOf(fx("form-location-off")).includes("Use my location") && textOf(fx("form-not-ready")).includes(PLACES_NOT_READY));
+    check("form-location-off: the browser's refusal said in its line, Pin where I am still there; form-not-ready: the one-time update line over the form", textOf(fx("form-location-off")).includes(LOCATION_OFF) && textOf(fx("form-location-off")).includes("Pin where I am") && textOf(fx("form-not-ready")).includes(PLACES_NOT_READY));
     const filtered = fx("list-filtered");
     check(
       "list-filtered: Scenery and one tag on (aria-pressed), only the lookout left; the kinds there are, Favourites and the tags offered",
@@ -2065,9 +2131,9 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     const armed = fx("visit-delete-armed");
     check("visit-delete-armed: the confirm open (its question, Delete visit and Keep it), Edit gone", textOf(armed).includes(DELETE_CONFIRM) && textOf(armed).includes("Delete visit") && textOf(armed).includes("Keep it") && !/href="\/places\/fx-fish\/edit"/.test(armed));
     const open = fx("list-group-open");
-    check("list-group-open: Café Lumen's group opened (aria-expanded true, Hide the 3 visits) with its three rows", /aria-expanded="true"/.test(open) && textOf(open).includes("Hide the 3 visits") && (open.match(/class="pl-row"/g) ?? []).length === 3);
+    check("list-group-open: Café Lumen's group opened (aria-expanded true, Hide the 3 visits) with its three rows", /aria-expanded="true"[^>]*aria-label="Hide the 3 visits"/.test(open) && (open.match(/class="pl-row"/g) ?? []).length === 3);
     const none = fx("list-no-match");
-    check("list-no-match: the search holds a query nothing matches, and the list says so", textOf(none).includes(NO_MATCH) && /type="search"[^>]*value="zzz"|value="zzz"[^>]*type="search"/.test(none) && !/class="pl-list"/.test(none));
+    check("list-no-match: the search holds a query nothing matches, and the list says so", textOf(none).includes(NO_MATCH) && /type="search"[^>]*value="zzz"|value="zzz"[^>]*type="search"/.test(none) && !/class="pl-list/.test(none));
     const note = bodyOf(".pl-tile-note");
     const notePad = Number(/padding:\s*(\d+)px/.exec(note)?.[1] ?? 0);
     check("a tile's line sits at its foot, clear of the Remove on its corner (padding-top at least 4 + 44 px)", /place-items:\s*end center/.test(note) && notePad >= 4 + px(bodyOf(".pl-tile .pl-remove"), "height") && /top:\s*4px/.test(bodyOf(".pl-tile .pl-remove")));
@@ -2077,9 +2143,9 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     check("each Places route has its own loading.tsx at its own geometry (the list, the form, a visit, Edit's form), so nothing jumps at 344", loads.every((f) => existsSync(resolve(ROOT, f))));
     const sk = read("src/components/places/Skeletons.tsx");
     check(
-      "…the form's for Check in and Edit, the visit's for a visit; each aria-busy with an sr-only line, no shimmer",
+      "…the list's, the form's for Check in and Edit, the visit's for a visit; each aria-busy with an sr-only line, no shimmer",
       /<FormSkeleton label="Loading the form" \/>/.test(read(loads[1])) && /<VisitSkeleton \/>/.test(read(loads[2])) && /<FormSkeleton label="Loading the form" \/>/.test(read(loads[3])) &&
-        (sk.match(/aria-busy="true"/g) ?? []).length === 2 && (sk.match(/className="sr-only"/g) ?? []).length === 2 && !/shimmer|animation/.test(code(sk)) && /aspectRatio: "4 \/ 3"/.test(sk)
+        /<ListSkeleton \/>/.test(read(loads[0])) && (sk.match(/aria-busy="true"/g) ?? []).length === 3 && (sk.match(/className="sr-only"/g) ?? []).length === 3 && !/shimmer|animation/.test(code(sk)) && /aspectRatio: "4 \/ 3"/.test(sk)
     );
   }
   check("the fixture day is Sunday 1 November 2026", PLACES_FIXTURE_TODAY === "2026-11-01");
@@ -2092,7 +2158,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     /"\/places",\s*"\/places\/new",\s*\];/.test(audit) && !!listed && same([...listed[1].matchAll(/"([\w-]+)"/g)].map((m) => m[1]), [...PLACES_FIXTURE_STATES])
   );
   const places = SECTIONS.find((s) => s.id === "places");
-  check("the shell: Places is its own section after Body (/places, the pin), Visits and Check in its pages", !!places && SECTIONS.indexOf(places) === 3 && places.href === "/places" && places.icon === "pin" && same(sectionById("places").subs.map((s) => s.href), ["/places", "/places/new"]));
+  check("the shell: Places is its own section after Body (/places, the pin), Visits its one page (the + checks in)", !!places && SECTIONS.indexOf(places) === 3 && places.href === "/places" && places.icon === "pin" && same(sectionById("places").subs.map((s) => s.href), ["/places"]));
   const icon = read("src/components/ui/Icon.tsx");
   check("the pin is a kit icon: 'pin' in IconName (before the bag) and its own i-pin symbol", /\| "pin" \| "bag";/.test(icon) && /<symbol id="i-pin" viewBox="0 0 24 24">/.test(icon));
   const chrome = code(read("src/components/shell/Chrome.tsx"));
@@ -2177,6 +2243,65 @@ async function cancelChecks() {
   });
 }
 
+/** More, on the real form: folded for a quick check-in, and never over something the user gave or has to fix. */
+async function moreChecks() {
+  eq(
+    "stars that sit under More: any but the one asked first, and only the kind's own",
+    [hasOtherStars("restaurant", NO_RATINGS), hasOtherStars("restaurant", { ...NO_RATINGS, food: 4 }), hasOtherStars("restaurant", { ...NO_RATINGS, service: 4 }), hasOtherStars("restaurant", { ...NO_RATINGS, view: 4 }), hasOtherStars("scenery", { ...NO_RATINGS, view: 4 }), hasOtherStars("scenery", { ...NO_RATINGS, calm: 1 })],
+    [false, false, true, false, false, true]
+  );
+  const refuse = async () => ({ ok: false as const, error: refusal });
+  let refusal = WHEN_LATER;
+  const open = () => {
+    const m = mountHooks(PlaceForm as (p: Parameters<typeof PlaceForm>[0]) => unknown, { mode: "new", draft: blankDraft(NOW), actions: { saveVisit: refuse, updateVisit: refuse } as unknown as VisitFormActions, keepDraft: true, onDone: noop, onCancel: noop, cancelHref: "/places" }, () => null);
+    const by = (test: (p: Record<string, unknown>) => boolean) => elementWhere(m.tree(), (e) => test(e.props))!.props as Record<string, (e: unknown) => void>;
+    return {
+      m,
+      type: (name: string, value: string) => by((p) => p.name === name).onChange({ target: { value } }),
+      open: () => elementWhere(m.tree(), (e) => e.type === "details")!.props.open,
+      saysNow: () => {
+        const line = elementWhere(m.tree(), (e) => e.props.role === "status" && String(e.props.className).includes("pl-note"));
+        return line !== null && textOf(html(line)).includes(TIME_IS_NOW);
+      },
+      save: async () => {
+        by((p) => p.children === "Save check-in").onClick({ preventDefault() {} });
+        await new Promise((done) => setTimeout(done, 0));
+      },
+    };
+  };
+  await onDevice(async (store) => {
+    const a = open();
+    const first = a.open();
+    a.type("placeName", "Café Lumen");
+    a.type("summary", "Good");
+    a.m.unmount();
+    const b = open();
+    const quick = b.open();
+    const saysNow = [b.saysNow()];
+    b.type("placeAddress", "12 King St");
+    b.m.unmount();
+    const c = open();
+    eq("closed when new, and when a draft of a name and a line comes back; open when the draft has an address", [first, quick, c.open()], [false, false, true]);
+    c.type("visitedLocal", "2026-10-31T12:30");
+    saysNow.push(c.saysNow());
+    c.m.unmount();
+    const e = open();
+    saysNow.push(e.saysNow());
+    eq("a draft that comes back with no time of its own says the time is now and where to change it, until one is picked; one with its time doesn't, and More is open on it", [saysNow, e.open()], [[true, false, false], true]);
+    e.m.unmount();
+    store.clear();
+    for (const [error, want] of [[WHEN_LATER, true], ["Couldn't save.", false]] as const) {
+      refusal = error;
+      const d = open();
+      d.type("placeName", "Café Lumen");
+      await d.save();
+      check(`a save refused with "${error}" ${want ? "opens More, where its field is" : "leaves More closed"}`, d.open() === want && elementWhere(d.m.tree(), (e) => e.props.children === error) !== null);
+      d.m.unmount();
+      store.clear();
+    }
+  });
+}
+
 /** Check in here again, on a stand-in device: what it fills in, what it keeps, and a draft for another place. */
 async function againChecks() {
   console.log("— check in here again");
@@ -2207,18 +2332,18 @@ async function againChecks() {
   };
   await onDevice(async (store) => {
     const a = open(lumen);
-    eq("it opens with the place filled in, its location said to be from an earlier visit, and no comment", [a.value("placeName"), a.value("placeAddress"), a.value("summary"), a.loc()?.includes("-33.858800"), a.loc()?.includes(LOCATION_EARLIER), a.kept()], ["Café Lumen", LUMEN_LATEST.address, "", true, true, null]);
+    eq("it opens with the place filled in, its location said to be from an earlier visit, and no comment", [a.value("placeName"), a.value("placeAddress"), a.value("summary"), a.loc()?.includes("Pinned within 12 m"), a.loc()?.includes(LOCATION_EARLIER), a.kept()], ["Café Lumen", LUMEN_LATEST.address, "", true, true, null]);
     a.leave("placeName");
     check("nothing changed: no draft is kept, so the next plain Check in is blank", store.size === 0);
     a.type("placeName", "Northside Pool");
     a.leave("placeName");
-    eq("another name takes the place's address and location back", [a.value("placeAddress"), a.loc()?.includes("-33.858800"), a.loc()?.includes(LOCATION_EARLIER)], ["", false, false]);
+    eq("another name takes the place's address and location back", [a.value("placeAddress"), a.loc()?.includes("Pinned within 12 m"), a.loc()?.includes(LOCATION_EARLIER)], ["", false, false]);
     a.type("placeName", "cafe lumen");
     a.leave("placeName");
-    check("…and its own name brings them again", a.value("placeAddress") === LUMEN_LATEST.address && !!a.loc()?.includes("-33.858800"));
+    check("…and its own name brings them again", a.value("placeAddress") === LUMEN_LATEST.address && !!a.loc()?.includes("Pinned within 12 m"));
     a.tap("Remove location");
     a.leave("placeName");
-    check("…but not a location the user removed", !a.loc()?.includes("-33.858800") && a.has("Use my location"));
+    check("…but not a location the user removed", !a.loc()?.includes("Pinned within 12 m") && a.has("Pin where I am"));
     a.m.unmount();
     store.clear();
 
@@ -2246,7 +2371,7 @@ async function againChecks() {
     check("…Cancel leaves it: it was never asked for", readDraft()?.summary === "Half a thought");
     const e = open(lumen);
     e.tap("Start Café Lumen instead");
-    eq("…one tap starts the place that was tapped, its location too; the other is set aside, and the line says so", [e.value("placeName"), e.value("summary"), e.loc()?.includes("-33.858800"), e.kept()?.includes(asideLineOf("Harbour Fish Bar", 0)), store.has(PLACE_DRAFT_KEY), store.has(PLACE_ASIDE_KEY)], ["Café Lumen", "", true, true, false, true]);
+    eq("…one tap starts the place that was tapped, its location too; the other is set aside, and the line says so", [e.value("placeName"), e.value("summary"), e.loc()?.includes("Pinned within 12 m"), e.kept()?.includes(asideLineOf("Harbour Fish Bar", 0)), store.has(PLACE_DRAFT_KEY), store.has(PLACE_ASIDE_KEY)], ["Café Lumen", "", true, true, false, true]);
     e.tap("Put it back");
     eq("…which can be put back", [e.value("placeName"), e.value("summary"), readDraft()?.summary, store.has(PLACE_ASIDE_KEY), e.has("Start Café Lumen instead")], ["Harbour Fish Bar", "Half a thought", "Half a thought", false, true]);
     e.tap("Start Café Lumen instead");
@@ -2438,7 +2563,8 @@ function chainChecks() {
     check("the Cancel checks run", false, String(e));
   }
   try {
-    await againChecks();
+    await moreChecks();
+  await againChecks();
   } catch (e) {
     check("the Check in here again checks run", false, String(e));
   }

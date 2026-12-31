@@ -25,6 +25,7 @@ export function CheckInStrip({
   logged: initialLogged = null,
   holdUndo = false,
   open: initialOpen = false,
+  hasGoal,
   draft,
 }: {
   actions: CheckInActions;
@@ -34,6 +35,8 @@ export function CheckInStrip({
   holdUndo?: boolean;
   /** Fixtures: start with the sheet open. */
   open?: boolean;
+  /** A main goal is set (the sheet's goal question is worded for it); assumed when not said. */
+  hasGoal?: boolean;
   draft?: CheckInDraft;
 }) {
   const [open, setOpen] = useState(initialOpen);
@@ -113,6 +116,7 @@ export function CheckInStrip({
         undoing={pending}
         undoError={error}
         onFailed={setError}
+        hasGoal={hasGoal}
         draft={draft}
         onLogged={(v) => {
           // With an answer the sheet stays for it; with none it closes on the receipt.

@@ -537,11 +537,10 @@ export interface DutyStandingInput {
   strength: number;
 }
 
-/** One duty's standing: '31 in a row · Established', '4 weeks in a row, 1 held · Forming'. */
+/** One duty's standing: '31 kept · Established', '4 weeks kept, 1 held · Forming'. A count: a skipped day is stepped over, so never "in a row". */
 export function dutyStandingOf(s: DutyStandingInput): string {
   const k = s.streak.kept;
-  const run =
-    s.streak.unit === "week" ? `${plural(k, "week")} in a row` : s.streak.unit === "month" ? `${plural(k, "month")} in a row` : `${k} in a row`;
+  const run = `${s.streak.unit === "week" ? plural(k, "week") : s.streak.unit === "month" ? plural(k, "month") : k} kept`;
   const held = s.streak.held > 0 ? `, ${s.streak.held} held` : "";
   return `${run}${held} · ${rungOf(s.strength)}`;
 }

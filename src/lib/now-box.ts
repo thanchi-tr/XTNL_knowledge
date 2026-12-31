@@ -6,6 +6,12 @@
  *   kindOf(text, ctx)                 the kind a line reads as, on its own
  *   readBox(text, kind, ctx, edits)   the preview and what to save (Reading), or why it can't be saved yet (bad)
  *
+ *   canBeGoal(text)                   whether Goal is offered beside the other kinds
+ *   canBeMood(text)                   whether Mood is, on a line that is first of all something to do
+ *
+ * A line about wanting to die or self-harm (mind-support.ts) comes before every other reading: it is saved as nothing by
+ * itself, and the box shows the people to talk to.
+ *
  * A wrong guess costs one tap: the kinds under the preview switch it, and nothing is saved before Enter.
  */
 import { CAPTURE_BATCH_MAX, type ParsedCapture } from "./life-types";
@@ -14,7 +20,11 @@ import { addDays, daysBetween, type DayKey } from "./life-day";
 import { formatWeight, fromKg, MAX_KG, MIN_KG, type WeightUnit } from "./weight";
 import { weighInOf, weighInUnit } from "@/components/capture/weight-capture";
 import { splitPastedLines } from "@/components/capture/capture-ui";
-import { SPLIT_MAX_CARDS, SPLIT_MAX_CHARS, missingOf, savedState, splitIdea } from "./idea-split";
+import { SPLIT_MAX_CARDS, SPLIT_MAX_CHARS, isActing, missingOf, savedState, splitIdea, verbsIn } from "./idea-split";
+import { feelingIn, needsPeople, type FeltArea } from "./mind-support";
+import { NOTE_MAX_CHARS } from "./note-card";
+import { cardsOfNote } from "./note-split";
+import { escapeShortAnswer } from "./short-answer";
 import { contentOfAddState } from "./idea-edit";
 import type { AddContentState } from "./idea-handoff";
 import type { IdeaContent } from "./idea-payload";
@@ -81,13 +91,13 @@ interface Base {
   bad?: boolean;
 }
 
-export type FeltArea = "tense" | "excited" | "low" | "calm" | "middle";
 export type Reading = Base &
   (
     | { kind: "find"; q: string }
     | { kind: "weight"; line: string }
     | { kind: "goal"; goal: string }
-    | { kind: "mood"; word: string; valence: number; energy: number }
+    /** `line`: the whole line. `keep`: it says more than the word, so it is kept as a note as well. */
+    | { kind: "mood"; word: string; valence: number; energy: number; line: string; keep: boolean }
     | { kind: "lift"; lift: Lift | null; tick: TickRow | null }
     | { kind: "walk"; session: RawSessionInput; tick: TickRow | null }
     /** `ago`: days back, 0 for today. */
@@ -137,14 +147,34 @@ export function dayOf(day: DayKey, today: DayKey): string {
 
 const VERB =
   /^(call|ring|email|buy|book|pay|send|fix|clean|wash|write|finish|ask|meet|order|pick|return|cancel|check|text|go|get|make|message|renew|submit|reply|print|take|bring|visit|plan|prepare|organi[sz]e|tidy|cook|post|walk|feed|water|charge|collect|drop|update|review|reach|see|study|practi[sc]e|move|sort|read|install|replace|return|sign|file|start|set up|follow up)\b/i;
+/** What a person sets out to do ("drink more water", "be patient"): to do, and never the name of a thing. One word alone ("sleep") still is one. */
+const ACTION = /^(?:learn|drink|eat|stop|quit|save|sleep|lose|gain|be|become|improve|build|train|stretch|meditate|journal|wake|spend|try|do)\s+(?=\S)/i;
+/** Two words that open with one of these are as often a term: "sleep apnea", "train station". */
+const TERM_TOO = /^(?:sleep|train|stretch|drink|journal|gain|spend)\s+\S+$/i;
+/** "never split the difference": a rule to remember, not the name of a thing. */
+const RULE = /^(?:never|always|do\s+not|don['’]?t)\s+(?=\S)/i;
+const ACTION_WORDS_MAX = 8;
+/** Some of those name a thing as well: "Sleep debt builds up", "Journal entries need a debit" say what is so. */
+const NOUN_TOO = /^(?:sleep|train|journal|drink|stretch|stop|learn)$/i;
+const SMALL = /^(?:more|less|the|my|a|an|to|for|by|at|in|on|of|this|today|tonight|tomorrow|before|after|until|every|each|and|or|from|with|without|once|twice|how|what|why|well)$/i;
+function isFact(t: string): boolean {
+  const [first, name, next = "", after = ""] = t.split(/\s+/);
+  if (!after || !NOUN_TOO.test(first) || SMALL.test(name) || SMALL.test(next)) return false;
+  const one = !/[^s]s$/i.test(name);
+  return isActing(name) || isActing(next) || (one ? /[^s]s$/i.test(next) && !SMALL.test(after) : verbsIn(`they ${next}`) > 0);
+}
 const CLOCK = /\b\d{1,2}(:\d\d)?\s?(am|pm)\b/i;
 const DID = /^(?:i(?:['’]ve| have)?\s+)?(?:just\s+)?(?:did|done with|done|finished|completed|x)\s+(?=\S)/i;
 /** "did not run", "didn't", "did you call": nothing was done. */
 const DID_NOT = /^(?:i\s+)?(?:did\s+(?:not|you|i|we|they|he|she|it)\b|didn['’]?t\b)/i;
+/** "done is better than perfect": it says something about being done. */
+const DONE_IS = /^(?:done|finished|completed)\s+(?:is|are|was|were|beats?)\b/i;
 const ASKS = /^(?:what|who|whom|whose|why|how|when|where|which|do|does|did|is|are|was|were|can|should)\b[^]*\?\s*$/i;
 const DID_LAST = /\s+(?:is |are )?(?:done|finished)[.!]*$/i;
 const FIND = /^(?:find|search(?: for)?|look for)\b\s*|^\?\s*/i;
 const GOAL = /^(?:goal|aim)\s*:\s*/i;
+/** The words a wish opens with. What follows them is the goal; "I will learn" keeps its verb. */
+const WISH = /^(?:i\s+(?:really\s+)?want\s+to|i(?:['’]d|\s+would)\s+(?:really\s+)?like\s+to|my\s+goal\s+is(?:\s+to)?|i(?:['’]ll|\s+will)(?=\s+learn\b))(?:\s+|$)/i;
 const IDEA = /^(?:idea|card)\s*:\s*/i;
 const BARE_WEIGHT = /^\d{2,3}(?:[.,]\d+)?$/;
 const WEIGHED = /^(?:i\s+)?(?:weigh(?:ed)?|weight)\s*(?:is|was|in at|at|:)?\s*(\d{2,3}(?:[.,]\d+)?)\s*(kgs?|lbs?)?$/i;
@@ -175,22 +205,19 @@ function sceneOf(t: string): { name: string; ratings: Partial<Ratings> } {
 const SENTENCES = /[.?!]\s+\S/;
 const SAYS = /\b(is|are|was|were|means)\b/i;
 
-/** How each area of the mood grid is written down when only a word is given: two steps out from its centre. */
-const AREAS: Readonly<Record<FeltArea, { words: string; valence: number; energy: number; name: string }>> = {
-  tense: { words: "anxious irritated restless frustrated overwhelmed nervous stressed angry worried tense", valence: -2, energy: 2, name: "Tense, wired" },
-  excited: { words: "energetic focused motivated cheerful curious hopeful excited happy great", valence: 2, energy: 2, name: "Excited, upbeat" },
-  low: { words: "tired sad bored lonely flat exhausted down drained low", valence: -2, energy: -2, name: "Low, drained" },
-  calm: { words: "relaxed rested peaceful grateful comfortable mellow calm content good", valence: 2, energy: -2, name: "Calm, content" },
-  middle: { words: "okay ok fine neutral settled busy distracted unsure alright", valence: 0, energy: 0, name: "In the middle" },
-};
-const FELT = /^(?:i(?:'m| am)?\s+)?(?:feel|feeling|felt)\s+(?:a bit |a little |really |very |quite |so |pretty )?([a-z]+)[.!]*$/i;
+const ASKS_ANYTHING = /\?\s*$/;
 
-function feltOf(t: string): { word: string; area: FeltArea } | null {
-  const w = FELT.exec(t)?.[1].toLowerCase();
-  if (!w) return null;
-  const area = (Object.keys(AREAS) as FeltArea[]).find((k) => AREAS[k].words.split(" ").includes(w));
-  return area ? { word: capital(w), area } : null;
-}
+/** How each area of the mood grid is written down when only a word is given: two steps out from its centre. */
+const AREAS: Readonly<Record<FeltArea, { valence: number; energy: number; name: string }>> = {
+  tense: { valence: -2, energy: 2, name: "Tense, wired" },
+  excited: { valence: 2, energy: 2, name: "Excited, upbeat" },
+  low: { valence: -2, energy: -2, name: "Low, drained" },
+  calm: { valence: 2, energy: -2, name: "Calm, content" },
+  middle: { valence: 0, energy: 0, name: "In the middle" },
+};
+
+/** Mood is offered beside the other kinds for a line that says a feeling first. */
+export const canBeMood = (text: string): boolean => !!feelingIn(text)?.word;
 
 /** A day gone by, in words, and the text without it: "yesterday", "last night", "on monday", "last friday". Null when none is said. */
 function pastIn(t: string, today: DayKey): { day: DayKey; rest: string } | null {
@@ -309,16 +336,20 @@ function wentOf(t: string): { verb: string; km: number | null; min: number | nul
 
 // ── Tasks ─────────────────────────────────────────────────────────────────
 
-const ticksOf = (t: string) => DID.test(t) && !DID_NOT.test(t) && !/\?\s*$/.test(t) && !/^x\s+\d/i.test(t);
+/** A line that is about a feeling, or asks for people to talk to, is nothing finished whatever it opens with. */
+const isHeavy = (t: string) => needsPeople(t) || !!feelingIn(t);
+const ticksOf = (t: string) => DID.test(t) && !isHeavy(t) && !DID_NOT.test(t) && !DONE_IS.test(t) && !/\?\s*$/.test(t) && !/^x\s+\d/i.test(t);
 /** Nothing done says so itself in the parser's own words, so it is written its way before it is read and sent. */
 const asDone = (t: string) => `x ${t.replace(DID, "")}`;
 
 /** The words a task is read from: where the spans of BoxEdits.cut count. */
-export const bareTask = (t: string) => t.trim().replace(GOAL, "").replace(IDEA, "");
+export const bareTask = (t: string) => t.trim().replace(GOAL, "").replace(IDEA, "").replace(WISH, "");
 
 function taskLine(t: string, ctx: BoxContext, cut: readonly CaptureSpan[]): { text: string; reverted: CaptureSpan[] } {
   if (ticksOf(t)) return { text: asDone(t), reverted: [] };
-  // Asked for as a task, a goal or an idea loses its mark; a weight stays words.
+  // Asked for as a task all the same: every word stays a word.
+  if (needsPeople(t) || (DID.test(t) && isHeavy(t))) return { text: t, reverted: [{ start: 0, end: t.length }] };
+  // Asked for as a task, a goal, an idea or a wish loses its opening; a weight stays words.
   const bare = bareTask(t);
   if (weighInOf(bare, [], ctx.today, ctx.unit)) return { text: bare, reverted: [{ start: 0, end: bare.length }] };
   return { text: bare, reverted: [...cut] };
@@ -334,13 +365,34 @@ const parsedOf = (l: { text: string; reverted: CaptureSpan[] }, ctx: BoxContext)
 /** A bare number is a weight only where a person's is: "12" and "999" are not. */
 const likely = (n: number, unit: WeightUnit) => (unit === "kg" ? n >= 30 && n <= 250 : n >= 66 && n <= 550);
 
+/** The goal a line holds, in the user's own words but for "goal:" and "I want to". */
+const goalIn = (t: string) => capital(t.trim().replace(GOAL, "").replace(WISH, "").trim());
+const GOAL_CHARS = { min: 3, max: 300 } as const;
+/** Goal is offered beside the other kinds only for a line that could be one. */
+export function canBeGoal(text: string): boolean {
+  const n = goalIn(text).length;
+  return !text.trim().includes("\n") && !needsPeople(text) && n >= GOAL_CHARS.min && n <= GOAL_CHARS.max;
+}
+/** "I want to call mum tomorrow", "I want to walk every day" are for the list; "I want to read 12 books by december" is a goal. */
+function forTheList(t: string, ctx: BoxContext): boolean {
+  const p = parsedOf({ text: bareTask(t), reverted: [] }, ctx);
+  return CLOCK.test(t) || !!p.recurrence || (!!p.dueDay && p.dueKind !== "DEADLINE");
+}
+
+/** "I feel tired. Book a blood test on Monday at 9am": the feeling comes with something to do on a day, which belongs on the list. */
+const withATask = (t: string, ctx: BoxContext): boolean => t.split(/[.,;!?]\s+|\s+(?:and|so)\s+/).slice(1).some((x) => VERB.test(x)) && forTheList(t, ctx);
+
 export function kindOf(text: string, ctx: BoxContext): BoxKind {
   const t = text.trim();
+  if (needsPeople(t)) return "mood";
   if (FIND.test(t)) return "find";
   if (weighInOf(t, [], ctx.today, ctx.unit) || WEIGHED.test(t) || (BARE_WEIGHT.test(t) && likely(num(t), ctx.unit))) return "weight";
   if (GOAL.test(t) && t.replace(GOAL, "")) return "goal";
   if (IDEA.test(t)) return "card";
-  if (feltOf(t)) return "mood";
+  // Still a goal while only its opening is typed: then it says what is missing.
+  if (WISH.test(t) && !t.includes("\n") && goalIn(t).length <= GOAL_CHARS.max && !ASKS_ANYTHING.test(t)) return forTheList(t, ctx) ? "task" : "goal";
+  // What stands under a feeling is kept with it, as its note.
+  if (feelingIn(t)) return !t.includes("\n") && withATask(t, ctx) ? "task" : "mood";
   const lift = liftOf(pastIn(t, ctx.today)?.rest ?? t, ctx);
   if (lift && (lift.move || (lift.kg !== null && !VERB.test(t)))) return "lift";
   if (wentOf(t)) return "walk";
@@ -358,10 +410,25 @@ export function kindOf(text: string, ctx: BoxContext): BoxKind {
   // A question is one to learn, whatever the task grammar makes of its mark.
   if (DID_NOT.test(t) || SENTENCES.test(t) || t.includes("::") || ASKS.test(t)) return "card";
   if (VERB.test(t) || CLOCK.test(t)) return "task";
+  if (ACTION.test(t) && !RULE.test(t) && !SAYS.test(t) && !isFact(t) && !/[,;:=]/.test(t) && t.split(/\s+/).length <= ACTION_WORDS_MAX) return "task";
   const p = parsedOf({ text: t, reverted: [] }, ctx);
   // "The invoice is due Friday" is a task; "The Second World War was in 1939" is not.
   return p.tokens.length > 0 && (!SAYS.test(t) || /\bdue\b/i.test(t)) ? "task" : "card";
 }
+
+/** A line for each thing the box can do, the ones the app is for first: a feeling, a goal, a fact, a habit, a place. */
+export const TRIES: readonly string[] = [
+  "feeling tired",
+  "I want to learn guitar",
+  "Inflation is when prices rise over time",
+  "stretch 10m every day",
+  "at Pho Hung food 5 service 4",
+  "call the bank tomorrow 15m",
+  "walked 3 km in 40 min",
+  "squat 3x8 60kg",
+  "74.6 kg",
+  "find inflation",
+];
 
 // ── The preview ───────────────────────────────────────────────────────────
 
@@ -385,14 +452,28 @@ function faceOf(s: AddContentState): { type: string; question: string; answer: s
   }
 }
 
-/** A name on its own ("compound interest"): the question it stands for, or null. */
-function subjectOf(t: string): string | null {
-  if (DID_NOT.test(t) || t.split(/\s+/).length > 4 || /[.:=\n?!]/.test(t) || /\b(is|are|was|were|means|has|have)\b/i.test(t) || /^https?:/i.test(t)) return null;
+/**
+ * A few words that only name something ("compound interest"), so a card of them needs a question of its own. Words the
+ * rules for a note can cut a card from ("discipline equals freedom") are left to those.
+ */
+const isFewWords = (t: string): boolean =>
+  !(DID_NOT.test(t) || t.split(/\s+/).length > 4 || /[.:=\n?!]/.test(t) || /\b(is|are|was|were|means|has|have)\b/i.test(t) || /^https?:/i.test(t)) && cardsOfNote(t).kind !== "cards";
+
+/** The few words are a thing to do or a rule: "What is never split the difference?" would ask nothing. */
+const isThought = (t: string): boolean => RULE.test(t) || isHeavy(t) || (ACTION.test(t) && !TERM_TOO.test(t));
+/** So it is finished from its first words, as a note is (note-card.ts): “Never split…”. */
+function thoughtOf(t: string): string {
+  const words = t.split(/\s+/);
+  return `Finish the thought: “${words.slice(0, words.length > 3 ? 2 : 1).join(" ")}…”`;
+}
+
+/** The question a name stands for. */
+function subjectOf(t: string): string {
   const keep = (/^(?!The |An? )[A-Z][a-z]+ [A-Z]/.test(t) && !/^[A-Z][a-z]+ [A-Z]{2}/.test(t)) || /^[A-Z]{2}/.test(t);
   return `What is ${keep ? t : lowerFirst(t)}?`;
 }
 
-/** The key of the one card a bare subject makes: the subject's own, so another one never takes its answer. */
+/** The key of the one card a few words make: their own, so another one never takes its answer. */
 const subjectKey = (t: string) => `subject:${t.toLowerCase()}`;
 
 function cardReading(typed: string, edits: BoxEdits): Reading {
@@ -401,9 +482,15 @@ function cardReading(typed: string, edits: BoxEdits): Reading {
   if (t.length > SPLIT_MAX_CHARS) return { ...base, will: `That's ${t.length.toLocaleString("en-US")} characters. Keep it under ${SPLIT_MAX_CHARS.toLocaleString("en-US")}`, bad: true };
   // As typed: "e^x" and "pH" are wrong with a capital.
   const answerOf = (key: string) => (edits.answers[key] ?? "").trim();
-  const ask = subjectOf(t);
-  if (ask) {
+  if (!t) return { ...base, will: "Write it in a few words", bad: true };
+  if (isFewWords(t)) {
     const key = subjectKey(t);
+    if (isThought(t)) {
+      const whole = capital(t);
+      const question = thoughtOf(whole);
+      return { ...base, will: "Makes a card", cards: [{ key, type: FORMS.SHORT, question, answer: whole, content: { type: "SHORT", question, answer: escapeShortAnswer(whole), caseSensitive: false } }] };
+    }
+    const ask = subjectOf(t);
     const answer = answerOf(key);
     return { ...base, will: "Makes a card", cards: [{ key, type: FORMS.SHORT, question: ask, answer, content: answer ? { type: "SHORT", question: ask, answer, caseSensitive: false } : null }] };
   }
@@ -462,15 +549,21 @@ export function readBox(text: string, kind: BoxKind, ctx: BoxContext, edits: Box
       return { kind, line: typed, tone: "plain", will: `Saves your weight${read.day === ctx.today ? "" : " for yesterday"}`, title: formatWeight(read.kg, weighInUnit(read, ctx.unit)) };
     }
     case "goal": {
-      const goal = capital(t.replace(GOAL, "").trim());
-      if (goal.length < 3 || goal.length > 300) return { kind, goal, tone: "points", will: goal.length < 3 ? "Say the goal in a few words" : "Keep the goal under 300 characters", bad: true };
-      return { kind, goal, tone: "points", will: "Saves a goal. Its plan is made when you open it", title: goal };
+      const goal = goalIn(t);
+      if (goal.length < GOAL_CHARS.min || goal.length > GOAL_CHARS.max) return { kind, goal, tone: "points", will: goal.length < GOAL_CHARS.min ? "Say the goal in a few words" : `Keep the goal under ${GOAL_CHARS.max} characters`, bad: true };
+      return { kind, goal, tone: "points", will: "Saves a goal. Open it to add its steps", title: goal };
     }
     case "mood": {
-      const f = feltOf(t);
-      if (!f) return { kind, word: "", valence: 0, energy: 0, tone: "plain", will: "Say how you feel in one word", bad: true };
+      const no = (will: string): Reading => ({ kind, word: "", valence: 0, energy: 0, line: t, keep: false, tone: "plain", will, bad: true });
+      // No check-in and no quote for this one: the box shows the people to talk to.
+      if (needsPeople(t)) return no("Nothing is saved or sent. Your words stay in this box");
+      const f = feelingIn(t);
+      // One word it doesn't know ("feeling meh") is one word already: it says which ones it does.
+      if (!f?.word || !f.area) return no(f?.alone ? "Try a word like sad, worried, calm or happy" : "Say how you feel in one word");
+      if (t.length > NOTE_MAX_CHARS) return no(`Keep it under ${NOTE_MAX_CHARS.toLocaleString("en-US")} characters`);
       const a = AREAS[f.area];
-      return { kind, word: f.word, valence: a.valence, energy: a.energy, tone: "plain", will: "Logs how you feel", title: f.word, more: a.name };
+      const keep = !f.alone;
+      return { kind, word: f.word, valence: a.valence, energy: a.energy, line: t, keep, tone: "plain", will: keep ? "Logs how you feel, and keeps your words as a note" : "Logs how you feel", title: f.word, more: a.name };
     }
     case "lift": {
       const past = pastIn(t, ctx.today);
@@ -559,7 +652,7 @@ export function readBox(text: string, kind: BoxKind, ctx: BoxContext, edits: Box
       const base = { kind, lines, parsed, rest };
       if (all.some((x) => ticksOf(x) && pastIn(x, ctx.today))) return { ...base, tone: "kept", will: ANOTHER_DAY, bad: true };
       // The task grammar takes any "did" for done.
-      if (all.some((x) => DID_NOT.test(x))) return { ...base, tone: "plain", will: "That says it wasn't done. Write what there is to do", bad: true };
+      if (all.some((x) => DID_NOT.test(x) && !needsPeople(x))) return { ...base, tone: "plain", will: "That says it wasn't done. Write what there is to do", bad: true };
       if (already) return { ...base, tone: "kept", will: `${already.title} is ticked already`, bad: true };
       const tooLong = lines.find((l) => l.text.length > MAX_CAPTURE_CHARS);
       if (tooLong) return { ...base, tone: "plain", will: `That's too long for one task. Keep it under ${MAX_CAPTURE_CHARS} characters, or save it as a card`, bad: true };

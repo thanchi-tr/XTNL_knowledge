@@ -2,14 +2,17 @@
  * The main goal in the day: which tasks of a goal plan stand on Today. Pure and client-importable
  * (goal-day-server.ts writes them, scripts/goal-day-check.ts runs these rules).
  *
- *   sessionOf(…)        how long one practice is and how often: its hours spread over the milestone's own weeks
+ *   sessionOf(…)        how long one practice is and how often: its hours spread over the milestone's own weeks, or what
+ *                       the user said, for a goal of their own steps (goal-own.ts)
  *   wantedOf(…)         the tasks a goal wants on Today now: the practice, then its test too once it is earned
+ *   milestoneTasks(…)   what any milestone's practice and test are as tasks; rhythmStart(…) when a changed rhythm begins
  *   goalTaskKey(…)      the task's captureKey, 'gl:<goal>:<stage>-<milestone>:<p|t|n>'; goalTaskOf(key) reads it back
+ *   practiceMinutesOf(…) the minutes one tick of a practice counts as, on every page that adds them up
  *   practiceNow(…)      a practice written week by week, cut to the week you are in: one that was practised, not only waited for
  */
-import { HOURS_DEFAULT, type GoalView, type MilestoneView } from "./goal-view";
+import { HOURS_DEFAULT, rhythmWords, type GoalView, type MilestoneView, type OwnPlan } from "./goal-view";
 import { isBody, type GoalFamily } from "./goal-plan";
-import { daysBetween, type DayKey } from "./life-day";
+import { addDays, daysBetween, type DayKey } from "./life-day";
 import type { Track } from "./life-types";
 
 /** p: the practice, done again and again. t: the milestone's test. n: the next stage waits to be planned. */
@@ -32,14 +35,19 @@ export const isGoalTaskKey = (captureKey: string | null | undefined): boolean =>
 export const SESSION_MIN = 10;
 export const SESSION_MAX = 60;
 export const TEST_MINUTES = 30;
+/** The small version of a practice, for a hard day: it counts as this many minutes, whatever the tick recorded. */
+export const MIN_PRACTICE = 5;
 const PLAN_MINUTES = 5;
 
 export interface Session {
   minutes: number;
   recurrence: "DAILY" | "EVERY:2";
 }
+/** Only what it reads: a goal with no `own` was planned. */
+type Priced = Pick<GoalView, "size"> & { own?: OwnPlan | null };
 /** A practice every day, so it becomes a habit; every other day when it is the body's, which needs the rest. */
-export function sessionOf(goal: Pick<GoalView, "pace" | "size">, m: Pick<MilestoneView, "hours" | "practice">): Session {
+export function sessionOf(goal: Priced & Pick<GoalView, "pace">, m: Pick<MilestoneView, "hours" | "practice">): Session {
+  if (goal.own) return { minutes: goal.own.minutes, recurrence: goal.own.recurrence };
   const body = goal.size !== null && isBody(goal.size);
   const pace = goal.pace && goal.pace > 0 ? goal.pace : HOURS_DEFAULT;
   const days = Math.max(1, (m.hours / pace) * 7) / (body ? 2 : 1);
@@ -47,7 +55,13 @@ export function sessionOf(goal: Pick<GoalView, "pace" | "size">, m: Pick<Milesto
   return { minutes: Math.min(SESSION_MAX, Math.max(SESSION_MIN, minutes)), recurrence: body ? "EVERY:2" : "DAILY" };
 }
 /** "20 min every day". */
-export const sessionWords = (s: Session): string => `${s.minutes} min ${s.recurrence === "DAILY" ? "every day" : "every other day"}`;
+export const sessionWords = (s: Session): string => rhythmWords(s);
+
+/**
+ * The minutes one done tick of a practice counts as. The small version is always MIN_PRACTICE: the price of a tick is
+ * never under half its estimate, so what it recorded says more than was done. No minutes recorded: its estimate.
+ */
+export const practiceMinutesOf = (t: { status: string; minutes: number | null; estMinutes: number }): number => (t.status === "DONE_MVV" ? MIN_PRACTICE : t.minutes !== null && t.minutes > 0 ? t.minutes : t.estMinutes);
 
 /** The minutes of practice a milestone asks for. */
 export const practiceMinutes = (m: Pick<MilestoneView, "practice">): number => Math.ceil(m.practice.hours * 60 - 1e-9);
@@ -69,33 +83,46 @@ export interface GoalTask {
   sizeAs: string;
 }
 const SIZE_AS: Record<GoalFamily, string> = { KNOW: "study", LANGUAGE: "practise a language", PERFORM: "practise a skill", BUILD: "practise a skill" };
-const sizeAsOf = (g: Pick<GoalView, "size">): string => (g.size ? (isBody(g.size) ? "workout" : SIZE_AS[g.size.family]) : "study");
-const trackOf = (g: Pick<GoalView, "size">): Track => (g.size && isBody(g.size) ? "BODY" : "CRAFT");
+const OWN_AS: Record<OwnPlan["as"], string> = { BODY: "workout", STUDY: "study", SKILL: "practise a skill" };
+const sizeAsOf = (g: Priced): string => (g.own ? OWN_AS[g.own.as] : g.size ? (isBody(g.size) ? "workout" : SIZE_AS[g.size.family]) : "study");
+const trackOf = (g: Priced): Track => ((g.own ? g.own.as === "BODY" : g.size && isBody(g.size)) ? "BODY" : "CRAFT");
 const lines = (...parts: string[]): string => parts.filter(Boolean).join("\n");
 
 export const milestoneNow = (g: Pick<GoalView, "stages">): MilestoneView | null => g.stages.flatMap((s) => s.milestones ?? []).find((m) => m.state === "now") ?? null;
 
+/** What a milestone's practice and its test are as tasks. */
+export function milestoneTasks(g: GoalView, m: MilestoneView): { practice: GoalTask; test: GoalTask } {
+  const as = { track: trackOf(g), sizeAs: sizeAsOf(g) };
+  return {
+    practice: { key: goalTaskKey(g.id, m.key, "p"), kind: "p", title: `Practise: ${m.name}`, note: lines(m.practice.task, m.practice.check && `Right when: ${m.practice.check}`), ...as, ...sessionOf(g, m) },
+    test: { key: goalTaskKey(g.id, m.key, "t"), kind: "t", title: `Pass the test: ${m.name}`, note: lines(m.test.task, m.test.pass && `Passed: ${m.test.pass}`), minutes: TEST_MINUTES, recurrence: null, ...as },
+  };
+}
+
 /** `practised`: the minutes recorded on the current milestone's practice. A goal still being planned, put away or done wants nothing. */
 export function wantedOf(g: GoalView, practised: number): GoalTask[] {
   if (g.archived || g.finished || g.phase !== "READY") return [];
-  const as = { track: trackOf(g), sizeAs: sizeAsOf(g) };
   if (g.nextStage !== null) {
     const n = g.nextStage + 1;
-    return [{ key: goalTaskKey(g.id, `${g.nextStage}.0`, "n"), kind: "n", title: `Plan stage ${n}: ${g.stages[g.nextStage].name}`, note: `Stage ${n - 1} is done. Open the goal and tap Plan stage ${n}.`, minutes: PLAN_MINUTES, recurrence: null, ...as }];
+    return [{ key: goalTaskKey(g.id, `${g.nextStage}.0`, "n"), kind: "n", title: `Plan stage ${n}: ${g.stages[g.nextStage].name}`, note: `Stage ${n - 1} is done. Open the goal and tap Plan stage ${n}.`, minutes: PLAN_MINUTES, recurrence: null, track: trackOf(g), sizeAs: sizeAsOf(g) }];
   }
   const m = milestoneNow(g);
   if (!m) return [];
-  const out: GoalTask[] = [
-    { key: goalTaskKey(g.id, m.key, "p"), kind: "p", title: `Practise: ${m.name}`, note: lines(m.practice.task, m.practice.check && `Right when: ${m.practice.check}`), ...as, ...sessionOf(g, m) },
-  ];
-  if (testEarned(m, practised)) {
-    out.push({ key: goalTaskKey(g.id, m.key, "t"), kind: "t", title: `Pass the test: ${m.name}`, note: lines(m.test.task, m.test.pass && `Passed: ${m.test.pass}`), minutes: TEST_MINUTES, recurrence: null, ...as });
-  }
-  return out;
+  const { practice, test } = milestoneTasks(g, m);
+  return testEarned(m, practised) ? [practice, test] : [practice];
+}
+
+/**
+ * The first day of a practice whose rhythm changes. Every day: from today, or the days it rested would read as missed.
+ * Every other day: the days already kept stay kept, and today is one of its days.
+ */
+export function rhythmStart(to: Session["recurrence"], start: DayKey, today: DayKey): DayKey {
+  if (start >= today) return start;
+  return to === "DAILY" ? today : addDays(start, daysBetween(start, today) % 2);
 }
 
 /** The practices that make a week, by how often it is asked for: fewer than fall in one, so a missed day costs nothing. */
-const PER_WEEK: Record<string, number> = { DAILY: 5, "EVERY:2": 3 };
+export const PER_WEEK: Record<string, number> = { DAILY: 5, "EVERY:2": 3 };
 
 /** What was practised so far. `days` absent (it was not read) or a rhythm of the user's own: the weeks go by the calendar. */
 export interface Practised {

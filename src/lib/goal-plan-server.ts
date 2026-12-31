@@ -1,6 +1,6 @@
 /**
  * Goal plans: reads, writes and the Gemini steps (server only; goal-plan.ts has the prompts and readers, goal-view.ts
- * the stored shape). One step is one model call: runGoalStep moves the plan on by one phase, addCardsStep turns one
+ * the stored shape, goal-own.ts a plan of the user's own steps, which needs no call at all). One step is one model call: runGoalStep moves the plan on by one phase, addCardsStep turns one
  * milestone into ideas. The page asks for the next step until nothing is left to do, so no request is long and a page
  * that was closed carries on where it stopped.
  *
@@ -25,9 +25,12 @@ import { escapeShortAnswer } from "./short-answer";
 import { loadModifiers } from "./skill-effects";
 import { XP_BASE, graceEndsAt } from "./xp";
 import * as G from "./goal-plan";
+import { cleanOwn, GOAL_NEEDS_PEOPLE, ownPlanOf, sameOwn } from "./goal-own";
+import { needsPeople } from "./mind-support";
 import {
   GOAL_CALLS_PER_DAY,
   GOAL_MAX,
+  GOAL_PHASES,
   cleanInput,
   duesOf,
   fieldNameOf,
@@ -167,14 +170,64 @@ export async function loadGoal(userId: string, id: string, now = new Date()): Pr
 
 // ── What the user does ──────────────────────────────────────────────────────
 
+/** Whether any of what the user typed about a goal asks for people to talk to: then it is no goal, and goes nowhere. */
+const heavy = (g: { goal: string; level: string }, answers: readonly Answer[] = []): boolean => needsPeople([g.goal, g.level, ...answers.map((x) => x.a)].join("\n"));
+
 export async function createGoalCore(userId: string, raw: unknown): Promise<GoalResult<{ id: string }>> {
   const input = cleanInput(raw);
   if (!input.ok) return input;
+  if (heavy(input.value)) return { ok: false, error: GOAL_NEEDS_PEOPLE };
   try {
     const row = await prisma.goalPlan.create({ data: { userId, ...input.value, fieldName: fieldNameOf(input.value.goal) }, select: { id: true } });
     return { ok: true, value: row };
   } catch (err) {
     return goalSaveFailed("a new goal", err);
+  }
+}
+
+/** The same words sent again within this are the save whose answer was lost, or a second tap: one goal, not two. */
+const SAME_OWN_MS = 10 * 60_000;
+
+/** A goal of the user's own steps: READY as it is saved. */
+export async function createOwnGoalCore(userId: string, raw: unknown, now = new Date()): Promise<GoalResult<{ id: string }>> {
+  const input = cleanOwn(raw);
+  if (!input.ok) return input;
+  const { goal } = input.value;
+  const plan = ownPlanOf(input.value);
+  try {
+    const lately = await prisma.goalPlan.findMany({ where: { userId, goal, phase: "READY", archivedAt: null, createdAt: { gte: new Date(now.getTime() - SAME_OWN_MS) } }, select: { id: true, plan: true } });
+    const same = lately.find((r) => sameOwn(planOf(r), plan));
+    if (same) return { ok: true, value: { id: same.id } };
+    const row = await prisma.goalPlan.create({ data: { userId, goal, phase: "READY", plan: json(plan), fieldName: fieldNameOf(goal) }, select: { id: true } });
+    return { ok: true, value: row };
+  } catch (err) {
+    return goalSaveFailed("a new goal", err);
+  }
+}
+
+/**
+ * A goal that is not planned yet, or whose planning stopped, gets the user's own steps instead. Only before its first
+ * stage stands. A planning step still running holds `busyUntil` as its claim: with that gone its late answer is dropped,
+ * and the page's next request finds READY and stops.
+ */
+export async function ownStepsCore(userId: string, id: string, raw: unknown): Promise<GoalResult<{ id: string }>> {
+  if (!isId(id)) return { ok: false, error: GOAL_GONE };
+  const input = cleanOwn(raw);
+  if (!input.ok) return input;
+  const { goal } = input.value;
+  const plan = ownPlanOf(input.value);
+  try {
+    const { count } = await prisma.goalPlan.updateMany({
+      where: { id, userId, archivedAt: null, stage: 0, phase: { in: GOAL_PHASES.filter((p) => p !== "READY") } },
+      // The hours and weeks were for a plan by the week; these steps go by practices.
+      data: { goal, fieldName: fieldNameOf(goal), hoursPerWeek: null, weeks: null, answers: Prisma.DbNull, plan: json(plan), phase: "READY", error: null, busyUntil: null },
+    });
+    if (count) return { ok: true, value: { id } };
+    // Saved before, and only its answer was lost.
+    const row = await prisma.goalPlan.findFirst({ where: { id, userId, archivedAt: null } });
+    return row && sameOwn(planOf(row), plan) ? { ok: true, value: { id } } : { ok: false, error: GOAL_GONE };
+  } catch (err) {
+    return goalSaveFailed("a goal's own steps", err);
   }
 }
 
@@ -187,6 +240,7 @@ export async function reviseGoalCore(userId: string, id: string, raw: unknown, a
     .map((x) => ({ q: typeof x?.q === "string" ? x.q.trim().slice(0, 300) : "", a: typeof x?.a === "string" ? x.a.trim().slice(0, 300) : "" }))
     .filter((x) => x.q && x.a)
     .slice(0, 6);
+  if (heavy(input.value, said)) return { ok: false, error: GOAL_NEEDS_PEOPLE };
   try {
     const row = await prisma.goalPlan.findFirst({ where: { id, userId, archivedAt: null, phase: { in: ["SIZE", "ASK", "CONFIRM"] } } });
     if (!row) return { ok: false, error: GOAL_GONE };
@@ -288,16 +342,17 @@ export async function markMilestoneCore(userId: string, id: string, key: unknown
         const i = all.findIndex((m) => m.key === key);
         if (i < 0) return GOAL_GONE;
         const own = marks[key] ?? {};
+        const part = planOf(row).own ? "step" : "milestone";
         if (what === "undo") {
           if (all[i].state !== "done") return marks;
-          if (all[i + 1]?.state === "done") return "Take back the later milestone first.";
+          if (all[i + 1]?.state === "done") return `Take back the later ${part} first.`;
           const { passedAt: _p, skipped: _s, ...rest } = own;
           void _p;
           void _s;
           return { ...marks, [key]: rest };
         }
         if (all[i].state === "done") return marks;
-        if (all[i].state !== "now") return "Finish the milestone before it first.";
+        if (all[i].state !== "now") return `Finish the ${part} before it first.`;
         return { ...marks, [key]: { ...own, passedAt: now.toISOString(), ...(what === "known" ? { skipped: true } : {}) } };
       })
     );
@@ -352,6 +407,8 @@ async function ask<T>(
   deps: GoalDeps,
   now: Date
 ): Promise<{ kind: "value"; value: T } | { kind: "again"; error: string } | { kind: "stop"; error: string }> {
+  // Every call goes through here. A goal saved before its form asked is not sent either.
+  if (heavy(c.row, answersOf(c.row))) return { kind: "stop", error: GOAL_NEEDS_PEOPLE };
   const today = await prisma.goalPlanCall.count({ where: { userId, at: { gte: dayStartOf(todayKey(now)) } } });
   if (today >= GOAL_CALLS_PER_DAY) return { kind: "stop", error: CALLS_SPENT };
   const retry = planOf(c.row).retry;

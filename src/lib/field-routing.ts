@@ -2,6 +2,7 @@ import { prisma } from "./prisma";
 import { toVectorLiteral } from "./vector";
 import { ATTRIBUTES, emptyComposition, type Composition } from "./attributes";
 import { inferComposition, effectiveFieldComposition } from "./attribute-inference";
+import { GENERAL_FIELD, fieldNamed, goalFieldIds } from "./field-create";
 
 /**
  * Automatic Field selection.
@@ -24,12 +25,16 @@ import { inferComposition, effectiveFieldComposition } from "./attribute-inferen
  *     This is what lets a Field receive its first Idea on a new subject: it
  *     has no near neighbours yet, but it is demonstrably about statistics.
  *
- * **It never creates a Field.** Domains auto-create because they are cheap,
- * numerous and easily merged; Fields are the top of the taxonomy and the unit
- * the user deliberately designs. Silently minting them from a stray sentence
- * would sprawl the structure that the whole attribute substrate rests on. When
- * nothing fits, the best available Field is still returned along with a low
- * confidence, so the caller can offer to create one rather than pretend.
+ * **It never names a Field after a card.** Domains auto-create because they
+ * are cheap, numerous and easily merged; Fields are the top of the taxonomy
+ * and the unit the user deliberately designs, so minting them from a stray
+ * sentence would sprawl the structure that the attribute substrate rests on.
+ * The one exception is a single Field called General (field-create.ts), for a
+ * card with nowhere to go: an account with no Field yet, or one where the only
+ * thing on offer is a goal's own Field and nothing says the card is about it.
+ * `fieldForCard` decides that; nothing here writes, so whoever saves the card
+ * makes General at the last moment. When nothing fits otherwise, the best
+ * available Field is returned along with a low confidence, and the form says so.
  */
 
 /**
@@ -53,16 +58,19 @@ const SEMANTIC_MIN = 0.65;
  */
 const ATTRIBUTE_MIN = 0.45;
 
-export type FieldBasis = "SEMANTIC" | "ATTRIBUTE" | "ONLY" | "WEAK";
+export type FieldBasis = "SEMANTIC" | "ATTRIBUTE" | "ONLY" | "WEAK" | "GENERAL";
 
 export interface FieldChoice {
   fieldId: string;
   fieldName: string;
   /** How the choice was reached — the UI states this rather than implying certainty. */
   basis: FieldBasis;
-  /** 0–1. `WEAK` means nothing fitted well and the caller should offer to create a Field. */
+  /** 0–1. `WEAK` means nothing fitted well, and the form says so. */
   confidence: number;
 }
+
+/** Where a card would go. `fieldId` is null while General is still to be made: only saving the card makes it. */
+export type CardField = Omit<FieldChoice, "fieldId"> & { fieldId: string | null };
 
 /**
  * Correlation between two compositions, each centred on its own mean.
@@ -171,14 +179,18 @@ async function fieldProfiles(): Promise<{ id: string; name: string; composition:
  * already embedded the text for deduplication, and embedding twice would
  * double the only external API call on the write path.
  *
- * Returns `null` only when the account has no Fields at all — there is
- * nothing to choose, and the caller must ask. With no vector (the embedding
+ * Returns `null` only when the account has no Fields at all: there is
+ * nothing to choose, and `fieldForCard` answers with General. With no vector (the embedding
  * service is down and the caller files anyway) the words alone decide.
+ *
+ * `goals` are the Fields made for a goal. Only a close card already in one points there: a goal's name ("Learn
+ * guitar") often holds no word the inference knows, and the generic composition it falls back to resembles most texts.
  */
-export async function pickField(embedding: number[] | null, contentText: string): Promise<FieldChoice | null> {
+export async function pickField(embedding: number[] | null, contentText: string, goals: ReadonlySet<string> = new Set()): Promise<FieldChoice | null> {
   const profiles = await fieldProfiles();
   if (profiles.length === 0) return null;
-  if (profiles.length === 1) {
+  // A goal's Field alone still goes through the neighbours: a card it already holds must be found there.
+  if (profiles.length === 1 && !goals.has(profiles[0].id)) {
     return { fieldId: profiles[0].id, fieldName: profiles[0].name, basis: "ONLY", confidence: 1 };
   }
 
@@ -208,9 +220,11 @@ export async function pickField(embedding: number[] | null, contentText: string)
     return { fieldId: near.id, fieldName: near.name, basis: "WEAK", confidence: 0 };
   }
 
-  let best = profiles[0];
+  const own = profiles.filter((p) => !goals.has(p.id));
+  const open = own.length > 0 ? own : profiles;
+  let best = open[0];
   let bestScore = -Infinity;
-  for (const p of profiles) {
+  for (const p of open) {
     const score = correlation(composition, p.composition);
     if (score > bestScore) {
       bestScore = score;
@@ -228,4 +242,17 @@ export async function pickField(embedding: number[] | null, contentText: string)
     basis: bestScore >= ATTRIBUTE_MIN ? "ATTRIBUTE" : "WEAK",
     confidence,
   };
+}
+
+/**
+ * The Field a card goes to when no one named one: pickField's, or General when there is no Field at all, or when all
+ * that is on offer is a goal's own Field (an archived goal's too) and it holds no card close to this one. A shopping
+ * fact is not dropped into "Pass the bar exam" because that is the only Field there is. Read-only.
+ */
+export async function fieldForCard(userId: string, embedding: number[] | null, contentText: string): Promise<CardField> {
+  const goals = await goalFieldIds(userId);
+  const choice = await pickField(embedding, contentText, goals);
+  if (choice && (choice.basis === "SEMANTIC" || !goals.has(choice.fieldId))) return choice;
+  const general = await fieldNamed(GENERAL_FIELD);
+  return { fieldId: general?.id ?? null, fieldName: general?.name ?? GENERAL_FIELD, basis: "GENERAL", confidence: 0 };
 }

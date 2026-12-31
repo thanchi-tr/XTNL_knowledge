@@ -5,7 +5,7 @@ import "@/components/now/now.css";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { getCurrentUserId } from "@/lib/user";
-import { todayKey, type DayKey } from "@/lib/life-day";
+import { dayStartOf, todayKey, type DayKey } from "@/lib/life-day";
 import { prisma } from "@/lib/prisma";
 import { loadNotes } from "@/lib/brain-server";
 import { weekReviewKey } from "@/lib/duty-economy";
@@ -16,11 +16,13 @@ import { unrecordedStudyTasks } from "@/lib/today-board";
 import { getDailyStreak } from "@/lib/streak";
 import { loadNotifications } from "@/lib/notifications";
 import { maybeMaintainLife, settleForStreak } from "@/lib/settlement";
-import { settleMomentum } from "@/lib/momentum-server";
+import { loadMomentum, settleMomentum } from "@/lib/momentum-server";
 import { loadWeightView } from "@/lib/weight-server";
 import { loadMindView } from "@/lib/mind-server";
 import { loadDueWorkTasks, loadWorkDoneToday } from "@/lib/scheduled-tasks-server";
-import { loadNowCards } from "@/lib/now-server";
+import { loadGoalsBegun, loadNowCards, loadVisited } from "@/lib/now-server";
+import { lastShownOf } from "@/lib/quotes";
+import { loadQuotes } from "@/lib/quotes-server";
 import { loadOwnMovements } from "@/lib/training-server";
 import { asksFromNotices } from "@/components/shell/shell-types";
 import { loadMainGoal, syncGoalDaySafely } from "@/lib/goal-day-server";
@@ -67,7 +69,7 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
   const settled = await settleMomentum(userId, day, { now });
   await settleForStreak(userId, now);
 
-  const [board, cards, streak, feed, weight, mind, work, workDone, moves, mainGoal, weekReview, notes] = await Promise.all([
+  const [board, cards, streak, feed, weight, mind, work, workDone, moves, mainGoal, weekReview, notes, visited, goals, quotes, momentum] = await Promise.all([
     loadTodayBoard(userId, day, now),
     // No cards is better than no day: the rest of the screen still works, and says so.
     loadNowCards(userId, now).catch(() => null),
@@ -83,6 +85,11 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
     loadWeekReview(userId, day),
     // Empty when it fails.
     loadNotes(userId),
+    // Null when they fail.
+    loadVisited(userId),
+    loadGoalsBegun(userId),
+    loadQuotes(userId).catch(() => []),
+    loadMomentum(userId, day, { now }).catch(() => null),
   ]);
 
   const needsDayOpen = board.ledger.today.dayOpenQty === null;
@@ -97,13 +104,17 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
   after(() => sweepNotes(userId, { max: 3 }));
   if (mainGoal?.main?.testOwed) after(() => syncGoalDaySafely(userId, { restore: false }));
 
+  // The quote today's check-up got, for the finished screen. None beside people to talk to: a heavy week isn't answered with one.
+  const shown = mind?.low.show ? null : lastShownOf(quotes);
+  const quote = shown?.seenAt && Date.parse(shown.seenAt) >= dayStartOf(day).getTime() ? { text: shown.text, author: shown.author } : null;
+
   const mindOpen = mind != null && mind.live && mind.ready && !mind.paused;
   const data: NowData = {
     board,
-    cards: cards ?? { due: [], retries: [], dueTotal: 0, tomorrow: 0 },
+    cards: cards ?? { due: [], retries: [], dueTotal: 0, tomorrow: 0, total: 0, today: 0 },
     cardsFailed: cards === null,
     streak: streak.current,
-    mainGoal,
+    mainGoal: mainGoal && { ...mainGoal, any: mainGoal.any && goals?.begun !== false },
     mood: { ask: mindOpen && mind.todayCount === 0, done: mindOpen && mind.todayCount > 0, goal: mainGoal?.main && !mainGoal.main.finished ? mainGoal.main.goal : null },
     weight: {
       ask: weighInDueOf(weight),
@@ -118,6 +129,10 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
     asks: asksFromNotices(feed?.notices ?? []),
     weekReview,
     question: openQuestionOf(notes),
+    visited,
+    unplanned: goals?.unplanned ?? null,
+    quote,
+    chest: momentum?.live === true && momentum.chest.state === "ready",
   };
   return (
     <>

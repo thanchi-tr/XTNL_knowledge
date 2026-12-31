@@ -2466,6 +2466,19 @@ async function routes() {
     check("a clientId is the line's capture key ('mobile:<uuid>', one the sheet's key rule accepts)", key === `mobile:${UUID}` && cleanCaptureKey(key) === key);
     await got(handleLog(post("/log", { text: "milk", section: "task", clientId: UUID }), k.deps));
     check("a retried line on this instance replays (the capture key guards every other instance)", k.calls.createFromCapture.length === 1);
+    // A line about wanting to die: people to talk to in place of a save, which an app from before them reads as a plain refusal.
+    const heavy = fakes();
+    const say = async (extra: object = {}) => got(handleLog(post("/log", { text: "I want to die", section: "task", clientId: randomUUID(), ...extra }), heavy.deps));
+    const people = await say();
+    const said = people.json as unknown as { error: string; support: { title: string; note: string; contacts: { label: string; uri: string }[] } };
+    check("a line about wanting to die → 409 with who to talk to, nothing saved, and the wallet not read", isFail(people, "conflict") && heavy.calls.createFromCapture === undefined && heavy.calls.loadWallet === undefined);
+    eq("…its error alone says who to call, for an older app", said.error, "You don't have to sort it alone. Lifeline 13 11 14, or 000 in an emergency. Nothing was saved.");
+    eq("…`support` in the shape of a check-in's: each number as a link the phone opens", [Object.keys(said.support).sort(), said.support.title, said.support.contacts.length, said.support.contacts.every((c) => /^(?:tel|sms):\d+$/.test(c.uri) && c.label !== ""), said.support.contacts[0]], [["contacts", "note", "title"], "You don't have to sort it alone.", 5, true, { label: "Lifeline 13 11 14", uri: "tel:131114" }]);
+    check("…in every section, a weigh-in's too", (await Promise.all(["weight", "idea"].map((s) => say({ section: s })))).every((r) => isFail(r, "conflict")) && heavy.calls.createFromCapture === undefined);
+    const odd = await say({ anyway: "yes" });
+    const after = await say({ anyway: true });
+    check("…`anyway: true` saves it (createFromCapture reads it as its plain words); anything but true or false is bad", after.status === 200 && same(heavy.calls.createFromCapture.map((c) => c[0]), ["I want to die"]) && isFail(odd, "bad"));
+    check("…`anyway` on any other line changes nothing", (await got(handleLog(post("/log", { text: "milk", section: "task", anyway: true }), fakes().deps))).status === 200);
     const kinds = async (it: CapturedItem) => data(await got(handleLog(post("/log", { text: "x y", section: "task" }), fakes({ createFromCapture: async () => ({ ok: true, value: it }) }).deps)));
     const draft = await kinds(capturedItem({ id: "dr1", kind: "IDEA_DRAFT", mode: "IDEA", href: "/add?draft=dr1", where: { lane: "inbox", label: "Inbox" } }));
     const goal = await kinds(capturedItem({ id: "g1", kind: "GOAL", mode: "GOAL", where: { lane: "goals", label: "Goals" } }));
@@ -2587,6 +2600,22 @@ async function routes() {
         "400:not called:That's too long to save.",
       ]
     );
+    // Words about wanting to die: /log's answer, before the embedding model reads them.
+    const heavyIdea = fakes();
+    const file = async (body: object) => got(handleIdeaCreate(post("/ideas", { type: "SHORT", question: "What do I want?", answer: "i want to die", clientId: randomUUID(), ...body }), heavyIdea.deps));
+    const refused = await Promise.all([
+      file({}),
+      file({ answer: "A", variants: ["i want to die"] }),
+      file({ type: "CLOZE", question: "I want to {{die}}", answer: undefined }),
+      file({ type: "MCQ", question: undefined, options: ["sleep", "i want to die"], answer: "sleep" }),
+      file({ type: "LIST", question: "What I want", answer: undefined, listItems: ["sleep", "i want to die"] }),
+      file({ type: "ORDER", question: "What I want", answer: undefined, orderItems: ["sleep", "i want to die"] }),
+    ]);
+    check("words about wanting to die, in any field the card holds → 409 with who to talk to, and nothing is filed", refused.every((r) => isFail(r, "conflict") && (r.json as unknown as { support?: { contacts: unknown[] } }).support?.contacts.length === 5) && heavyIdea.calls.submitIdea === undefined, stableJson(refused.map((r) => r.json)));
+    const oddly = await file({ anyway: "yes" });
+    const filed = await file({ anyway: true });
+    check("…`anyway: true` files it as the form would, and is no part of the card; anything but true or false is bad", isFail(oddly, "bad") && filed.status === 200 && heavyIdea.calls.submitIdea.length === 1 && same(heavyIdea.calls.submitIdea[0][0], { collectionLabel: "BOOK", content: { type: "SHORT", question: "What do I want?", answer: "i want to die", caseSensitive: false } }));
+    check("…a field the format ignores is no reason to refuse, and `anyway` changes nothing on any other card", (await file({ type: "LIST", question: "Gases", listItems: ["He", "Ne"] })).status === 200 && (await file({ answer: "A", anyway: true })).status === 200);
     const created = data(await got(handleIdeaCreate(post("/ideas", { type: "SHORT", question: "Q", answer: "A" }), fakes().deps)));
     collectKeys(created);
     eq("created: the documented keys", keysOf(created), ["domain", "field", "ideaId", "line", "points", "status", "title"]);
@@ -4326,7 +4355,7 @@ function wiring() {
   check("the actions' couldn't-save lines are theirs", /return \{ ok: false, error: "Couldn't save that\. Try again\." \};/.test(code("src/app/actions/tasks.ts")) && /const UNSAVED = "Couldn't save that\. Try again\.";/.test(code("src/app/actions/scheduled-tasks.ts")) && /const SAVE_FAILED = "Couldn't save it\. Your line is kept — try again\.";/.test(code("src/app/actions/capture.ts")) && /"Couldn't undo the weigh-in\. Try again, or change it on Body\."/.test(code("src/app/actions/capture.ts")));
   const tasksLib = code("src/lib/tasks.ts");
   check("the gone lines are the cores'", /fail\("That task no longer exists\."\)/.test(tasksLib) && /fail\("That tick no longer exists\."\)/.test(tasksLib) && /"That capture is gone\."/.test(code("src/app/actions/capture.ts")));
-  check("submitIdea's no-Field throw starts 'Create a Field before adding ideas'", /throw new Error\("Create a Field before adding ideas/.test(code("src/app/actions/ideas.ts")));
+  check("submitIdea never throws for want of a Field: a first card from the phone makes General", !/Create a Field/.test(code("src/app/actions/ideas.ts")) && /const general = await ensureField\(field\.name\);\s*if \(!general\) return PLACE_FAILED;/.test(code("src/app/actions/ideas.ts")));
   check("the action's not-found for an idea is findUniqueOrThrow (P2025)", /prisma\.idea\.findUniqueOrThrow\(/.test(code("src/lib/srs.ts")));
 
   section("the Mall's cores (P18)");
@@ -4654,7 +4683,7 @@ function wiring() {
   );
   check(
     "P8 review: a line's day is fixed at the tap, before the send (a send that times out across 04:00 keeps the day it was typed on), and so is a Done's",
-    /val day = graph\.sendQueue\.today\(\)\s*when \(val r = graph\.api\.log\(text, u\.section\.wire, clientId\)\)/.test(read("android/app/src/main/java/com/xtnl/app/ui/log/LogViewModel.kt")) &&
+    /val day = graph\.sendQueue\.today\(\)\s*when \(val r = if \(anyway\) graph\.api\.logAnyway\(text, u\.section\.wire, clientId\) else graph\.api\.log\(text, u\.section\.wire, clientId\)\)/.test(read("android/app/src/main/java/com/xtnl/app/ui/log/LogViewModel.kt")) &&
       /val day = SendLine\.dayKey\(SendLine\.serverNow\(System\.currentTimeMillis\(\), offsetMs\(\)\)\)\s*viewModelScope\.launch \{\s*val r = graph\.api\.workDone\(item\.id, clientId\)/.test(checkVm)
   );
   check(
@@ -4680,7 +4709,7 @@ function wiring() {
   );
   check(
     "POST /log takes no day (so a line from an earlier day is kept back on the phone, never saved on the server's new day), read from /check before a pass that holds one",
-    /return write\("log", request, deps, \["text", "section"\]/.test(code("src/lib/mobile-api-server.ts")) &&
+    /return write\("log", request, deps, \["text", "section", "anyway"\]/.test(code("src/lib/mobile-api-server.ts")) &&
       /Kind\.LOG -> if \(d != s\) Plan\.KeepBack\(keptBack\(day\)\) else Plan\.Send/.test(sendLine) &&
       /when \(val r = api\.check\(\)\)/.test(queue)
   );

@@ -296,6 +296,36 @@ export function todayLaneNote(p: { templates: number; clear: boolean; todayRows:
   return null;
 }
 
+/** The tasks and habits among a board's templates: a captured goal, a note or an Inbox line is nothing planned yet. */
+export function plannedTemplatesOf(templates: readonly Pick<BoardTemplate, "kind" | "inbox">[]): number {
+  return templates.filter((t) => t.kind !== "GOAL" && t.kind !== "IDEA_DRAFT" && !t.inbox).length;
+}
+
+/**
+ * Nothing has begun on the personal Board: no task, no captured goal, nothing waiting in the Inbox, nothing done today,
+ * no streak, no points, and no run before this one (`begun`: finished tasks leave the board, so someone back after a
+ * few days has none of the rest). It then asks its one question (FirstHabit) and draws no scoreboard, no Inbox and no
+ * Close the day; a planned goal still shows.
+ */
+export function boardBareOf(p: { work: boolean; note: ReturnType<typeof todayLaneNote>; goals: number; inbox: number; done: number; streak: number; points: number; begun: boolean }): boolean {
+  return !p.work && p.note === "first-run" && p.goals === 0 && p.inbox === 0 && p.done === 0 && p.streak <= 0 && p.points <= 0 && !p.begun;
+}
+
+/**
+ * A habit's run in plain words, from two: "3 days kept" for a daily one, "3 kept" where the days between are not due,
+ * "3 weeks kept" for a weekly target. A count, never "in a row": a skipped day, a minimum and a yesterday still open
+ * are stepped over without breaking the run (habit.ts perDutyStreak). A run that reaches the edge of the history read
+ * is a floor ("400+"). M2's "repaired" and "held" ride along.
+ */
+export function runKeptOf(row: Pick<BoardRow, "streak" | "streakNote"> & { template: { recurrence: string | null } }): string | null {
+  const s = row.streak;
+  if (!s || s.kept <= 0) return null;
+  if (s.kept < 2) return row.streakNote ? `streak ${row.streakNote}` : null;
+  const rule = ruleOf(row.template);
+  const unit = s.unit === "week" ? " weeks" : s.unit === "month" ? " months" : rule?.kind === "DAILY" || (rule?.kind === "EVERY" && rule.n === 1) ? " days" : "";
+  return `${s.kept}${s.capped ? "+" : ""}${unit} kept${row.streakNote ? ` · ${row.streakNote}` : ""}`;
+}
+
 /**
  * The minutes a row is priced and ticked at: those picked in its drawer,
  * only while that drawer is open. Closing the drawer forgets them, so a
@@ -684,8 +714,9 @@ export function momentText(m: DayMoment, ctx: { streak: number; musts: number; d
 /**
  * A tick, quick but rich: the ring presses (scale .94), fills with the row's code (--must, --habit, else --kept), the
  * check draws, one ripple rings out and the title's strike sweeps across; then the row folds out of its lane into
- * Done today. `hold` is how long the ticked row stays in place, `out` how long it folds; the rest are the CSS
- * durations today.css writes (delay included). Full is 600 ms in all; Calm is a short, opacity-only version (no
+ * Done today. `hold` is how long the ticked row stays in place, saying what it earned ("Done 18:32 · 4 days kept",
+ * "+9.2"): long enough to read, so it is the same at Calm. `out` is how long it folds; the rest are the CSS durations
+ * today.css writes (delay included), all over within the first half second. Calm is an opacity-only version (no
  * press, ripple, sweep or fold: the row fades, then goes); Still is none (the row is in Done today at once, the
  * finished picture). Reduced motion (the OS asking, under an explicit Full) plays Calm's.
  */
@@ -699,8 +730,8 @@ export interface TickMotion {
   out: number;
 }
 export const TICK_MOTION: Readonly<Record<"full" | "calm" | "still", Readonly<TickMotion>>> = {
-  full: { press: 90, fill: 160, check: 260, ripple: 420, strike: 300, hold: 450, out: 150 },
-  calm: { press: 0, fill: 200, check: 200, ripple: 0, strike: 0, hold: 240, out: 120 },
+  full: { press: 90, fill: 160, check: 260, ripple: 420, strike: 300, hold: 1300, out: 150 },
+  calm: { press: 0, fill: 200, check: 200, ripple: 0, strike: 0, hold: 1300, out: 120 },
   still: { press: 0, fill: 0, check: 0, ripple: 0, strike: 0, hold: 0, out: 0 },
 };
 export function tickMotionOf(level: "full" | "calm" | "still", reducedMotion: boolean): Readonly<TickMotion> {

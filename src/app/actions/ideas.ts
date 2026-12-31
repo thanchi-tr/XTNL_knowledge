@@ -10,7 +10,8 @@ import { Prisma, type CollectionLabel, type Idea, type QuestionType } from "@pri
 import { prisma } from "@/lib/prisma";
 import { cleanModelDomainName, embedText, synthesizeNodeData, generateDistractors } from "@/lib/gemini";
 import { routeFromNearest, createNoveltyDomain, namedDomain, sameDomainName, countSimilarInDomain } from "@/lib/domain-discovery";
-import { pickField, type FieldChoice } from "@/lib/field-routing";
+import { ensureField } from "@/lib/field-create";
+import { fieldForCard, type CardField, type FieldChoice } from "@/lib/field-routing";
 import { topicDomainForIdea, type TopicDomainCandidate } from "@/lib/topic-idea-routing";
 import {
   analyzeCandidate,
@@ -43,7 +44,7 @@ import {
   EMBED_FAILED,
   IDEA_SYNTH_TIMEOUT_MS,
   NOTE_GONE,
-  NO_FIELD_MESSAGE,
+  PLACE_FAILED,
   embedOrError,
   fallbackDomainName,
   filingArchivesDraft,
@@ -191,6 +192,9 @@ async function claimNote(tx: Prisma.TransactionClient, userId: string, noteId: s
   const { count } = await tx.taskTemplate.updateMany({ where: { id: noteId, userId, kind: "IDEA_DRAFT", archivedAt: null }, data: { archivedAt: new Date() } });
   return count > 0;
 }
+
+/** The Topic chosen for the cards was deleted, or merged into another, meanwhile. Nothing was written. */
+const TOPIC_GONE: IdeaActionError = { status: "error", message: "That Topic is gone. Choose another one." };
 
 /** What a near-duplicate note is to its match when its words simply join that card. */
 const ATTACHES: ReadonlySet<Relation> = new Set<Relation>(["IDENTICAL", "REWORDED", "COVERED", "REFORMATTED"]);
@@ -367,22 +371,14 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
   const embedded = await embedOrError(() => embedText(contentText), "submitIdea: embedding");
   if (!Array.isArray(embedded)) return embedded;
 
-  // The Field is chosen automatically when the caller does not name one.
-  let fieldId = input.fieldId;
-  let routedField: FieldChoice | null = null;
-  if (!fieldId) {
-    routedField = await pickField(embedded, contentText);
-    if (!routedField) {
-      // Only reachable with zero Fields in the account. Thrown rather than
-      // returned because the result union describes where an Idea *went*,
-      // and there is no answer to give — the same treatment the other
-      // impossible-precondition paths here already get.
-      throw new Error("Create a Field before adding ideas. There is nowhere to file this yet.");
-    }
-    fieldId = routedField.fieldId;
-  }
+  // The Field is chosen automatically when the caller does not name one. The id
+  // is empty when that is General and it is still to be made: no Field has one,
+  // so nothing in it can match, and General is made further
+  // down, once nothing can stop the card any more.
+  const choice = input.fieldId ? null : await fieldForCard(userId, embedded, contentText);
+  let fieldId = input.fieldId ?? choice?.fieldId ?? "";
+  const field = { name: choice?.fieldName ?? (await prisma.field.findUniqueOrThrow({ where: { id: fieldId }, select: { name: true } })).name };
 
-  const field = await prisma.field.findUniqueOrThrow({ where: { id: fieldId } });
   const mergeThreshold = SIMILARITY_MERGE_MIN + modifiers.dedupThresholdDelta;
   const { decision, embedding, neighbours, targetDomainId } = await analyzeCandidate(
     fieldId,
@@ -423,6 +419,14 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
       decision,
     };
   }
+
+  // Every answer that writes nothing is behind us (a Topic can't be chosen in a Field that isn't there yet).
+  if (!fieldId && !input.domainId) {
+    const general = await ensureField(field.name);
+    if (!general) return PLACE_FAILED;
+    fieldId = general.id;
+  }
+  const routedField: FieldChoice | null = choice && { ...choice, fieldId };
 
   // Explicit placement short-circuits routing entirely.
   let domain;
@@ -717,15 +721,16 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
   const middle = known.length > 0 ? known[0].map((_, i) => known.reduce((n, v) => n + v[i], 0) / known.length) : null;
   const allText = open.map((c) => c.text).join("\n");
 
-  const fieldId = input.fieldId ?? (await pickField(middle, allText))?.fieldId;
-  const field = fieldId ? await prisma.field.findUnique({ where: { id: fieldId }, select: { id: true, name: true } }) : null;
-  if (!field) return { status: "error", message: input.fieldId ? "That Field is gone. Choose another one." : `${NO_FIELD_MESSAGE}. There is nowhere to put this yet.` };
+  const named = input.fieldId ? await prisma.field.findUnique({ where: { id: input.fieldId }, select: { id: true, name: true } }) : null;
+  if (input.fieldId && !named) return { status: "error", message: "That Field is gone. Choose another one." };
+  const chosen = named ? { fieldId: named.id, fieldName: named.name } : await fieldForCard(userId, middle, allText);
 
   await Promise.all(
     open.map(async (c) => {
       const v = vectorOf.get(c.id);
       if (!v || matches.has(c.id)) return;
-      const seen = await previewCandidate(field.id, c.cue ? { type: c.type, prompt: "", answer: c.words } : cardTextFromStored(c.type, c.question, c.answer), c.text, SIMILARITY_MERGE_MIN + modifiers.dedupThresholdDelta, v);
+      // No Field has an empty id: with General still to be made, only the cards in the other Fields are compared.
+      const seen = await previewCandidate(chosen.fieldId ?? "", c.cue ? { type: c.type, prompt: "", answer: c.words } : cardTextFromStored(c.type, c.question, c.answer), c.text, SIMILARITY_MERGE_MIN + modifiers.dedupThresholdDelta, v);
       if (seen.action === "CREATE_NEW_NODE" || !seen.verdict.match) return;
       const m = await prisma.idea.findUnique({ where: { id: seen.verdict.match.id }, select: { id: true, title: true, questionType: true, question: true, answer: true, corePremise: true, atomicPrompt: true } });
       if (m) matches.set(c.id, { ideaId: m.id, label: labelOf({ ...m, prompt: m.atomicPrompt }), relation: seen.verdict.relation, answer: displayAnswer(m.questionType, m.answer) });
@@ -762,6 +767,11 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
     return answer(already);
   }
 
+  // Every reason to refuse the cards but a lost Topic is behind us, so General is made now if it has to be. A Topic can't
+  // be chosen in a Field that isn't there yet, and a save refused above leaves no empty Field.
+  const field = chosen.fieldId ? { id: chosen.fieldId, name: chosen.fieldName } : input.domainId ? null : await ensureField(chosen.fieldName);
+  if (!field) return input.domainId ? TOPIC_GONE : PLACE_FAILED;
+
   // One place for the set: the Domain chosen, else the one named like the text's subject, else the nearest cards', else
   // a topic of an open goal, else a new one.
   const topic = cleanModelDomainName(input.topic ?? "");
@@ -769,7 +779,7 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
   let made = false;
   if (input.domainId) {
     domain = await prisma.domain.findFirst({ where: { id: input.domainId, fieldId: field.id }, select: { id: true, name: true } });
-    if (!domain) return { status: "error", message: "That Topic is gone. Choose another one." };
+    if (!domain) return TOPIC_GONE;
   }
   if (!domain && topic) domain = await prisma.domain.findFirst({ where: { fieldId: field.id, name: sameDomainName(topic) }, select: { id: true, name: true } });
   if (!domain && middle) {
@@ -880,11 +890,11 @@ export interface PreviewIdeaResult extends CandidatePreview {
    * focus included. An estimate: filing can land it beside other neighbours.
    */
   projectedPoints: number;
-  /** The Field the check ran against. */
-  fieldId: string;
+  /** The Field the check ran against; null when saving would make General, so nothing was there to check. */
+  fieldId: string | null;
   fieldName: string;
   /** Present when the Field was guessed: how, and how sure. */
-  routedField?: FieldChoice;
+  routedField?: CardField;
   /** Today's focus multiplier when this Field is today's focus, else null. */
   focusMultiplier: number | null;
 }
@@ -916,17 +926,13 @@ export async function previewIdea(input: PreviewIdeaInput): Promise<PreviewIdeaR
   if (!Array.isArray(embedded)) return embedded;
 
   // The same guess submitIdea makes when no Field is named.
-  let fieldId = input.fieldId;
-  let routedField: FieldChoice | null = null;
-  if (!fieldId) {
-    routedField = await pickField(embedded, contentText);
-    if (!routedField) throw new Error("Create a Field before adding ideas. There is nowhere to file this yet.");
-    fieldId = routedField.fieldId;
-  }
-  const field = await prisma.field.findUniqueOrThrow({ where: { id: fieldId }, select: { name: true } });
+  const routedField = input.fieldId ? null : await fieldForCard(userId, embedded, contentText);
+  const fieldId = input.fieldId ?? routedField?.fieldId ?? null;
+  const fieldName = routedField?.fieldName ?? (await prisma.field.findUniqueOrThrow({ where: { id: input.fieldId }, select: { name: true } })).name;
 
   const [preview, focus] = await Promise.all([
-    previewCandidate(fieldId, card, contentText, SIMILARITY_MERGE_MIN + modifiers.dedupThresholdDelta, embedded),
+    // As in submitIdea: no Field has an empty id, so with General still to be made only the other Fields are compared.
+    previewCandidate(fieldId ?? "", card, contentText, SIMILARITY_MERGE_MIN + modifiers.dedupThresholdDelta, embedded),
     loadDailyFocus(userId, progression.activeSkills),
   ]);
   const focusMultiplier = focus && focus.fieldId === fieldId && focus.multiplier > 1 ? focus.multiplier : null;
@@ -938,7 +944,7 @@ export async function previewIdea(input: PreviewIdeaInput): Promise<PreviewIdeaR
     projectedPoints:
       yieldXp(basePoints, preview.nSimilar, modifiers.lambda, modifiers.yieldFloorFraction) * (focusMultiplier ?? 1),
     fieldId,
-    fieldName: field.name,
+    fieldName,
     ...(routedField ? { routedField } : {}),
     focusMultiplier,
   };

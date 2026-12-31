@@ -6,7 +6,8 @@
  *                     needs a later one, every milestone has cards, a practice and a test, no text ends inside a word;
  *   §2 rules          due dates, field names, input limits, what a call costs, week lines, readable();
  *   §3 the server     on an in-memory client: the whole run from a typed goal to saved cards, the retry, the lock, the
- *                     daily limit, a goal reworded mid-step, undo, the next stage, cards never added twice;
+ *                     daily limit, a goal reworded mid-step, undo, the next stage, cards never added twice; a goal in
+ *                     the user's own steps, made with no call, once, and over a plan that isn't made; the first main goal;
  *   §4 guards         no points paid, no Gemini from a check, the route's origin check, the migration, the pages' states,
  *                     floors (44 px, 12 px, 16 px), the nav, enrolment.
  *
@@ -132,7 +133,7 @@ function rules() {
 
 // ── §3 ──────────────────────────────────────────────────────────────────────
 type Row = Record<string, unknown>;
-const tables: Record<string, Row[]> = { goalPlan: [], goalPlanCall: [], idea: [], field: [], domain: [] };
+const tables: Record<string, Row[]> = { goalPlan: [], goalPlanCall: [], idea: [], field: [], domain: [], taskTemplate: [], taskInstance: [] };
 let seq = 0;
 function hit(row: Row, where: Row = {}): boolean {
   return Object.entries(where).every(([k, w]) => {
@@ -143,7 +144,10 @@ function hit(row: Row, where: Row = {}): boolean {
     const o = w as Row;
     if ("in" in o) return (o.in as unknown[]).includes(v);
     if ("lt" in o) return v instanceof Date && v < (o.lt as Date);
+    if ("gt" in o) return typeof v === "number" && v > (o.gt as number);
     if ("gte" in o) return v instanceof Date && v >= (o.gte as Date);
+    if ("not" in o) return v !== o.not;
+    if ("startsWith" in o) return String(v).startsWith(String(o.startsWith));
     if ("equals" in o) return String(v).toLowerCase() === String(o.equals).toLowerCase();
     throw new Error(`stub: ${k}`);
   });
@@ -181,7 +185,7 @@ async function server() {
   const { prisma } = await import("../src/lib/prisma");
   const S = await import("../src/lib/goal-plan-server");
   const db: Record<string, unknown> = {
-    goalPlan: model("goalPlan", () => ({ phase: "SIZE", stage: 0, plan: {}, marks: {}, answers: null, busyUntil: null, error: null, archivedAt: null, fieldId: null, fieldName: null })),
+    goalPlan: model("goalPlan", () => ({ phase: "SIZE", stage: 0, plan: {}, marks: {}, answers: null, busyUntil: null, error: null, archivedAt: null, fieldId: null, fieldName: null, mainAt: null, level: "", hoursPerWeek: null, weeks: null, createdAt: new Date(clock) })),
     goalPlanCall: model("goalPlanCall", () => ({ ok: false, usd: null })),
     idea: model("idea", () => ({})),
     field: model("field", () => ({})),
@@ -358,6 +362,104 @@ async function server() {
   await S.addCardsStep(U, id6, "0.1", { now, later, call: async () => ({ ok: false, error: S.GEMINI_DOWN, usd: null }) });
   eq("cards that failed leave no error on a plan that is fine", row(id6).error, null);
 
+  // A goal in the user's own steps: no call, one row, and a way out of a plan that isn't made.
+  const D = await import("../src/lib/goal-day-server");
+  const paid = calls.length;
+  const form = { goal: "Run 5 km", steps: "Run 1 km\nRun 5 km", practice: "Run slowly", minutes: "20", often: "" };
+  const own = await S.createOwnGoalCore(U, form, now());
+  if (!own.ok) throw new Error(own.error);
+  g = await view(own.value.id);
+  eq("own steps: planned as it is saved, for no call", [g.phase, g.stages[0].milestones!.map((m) => `${m.name}: ${m.state}`), g.own, calls.length - paid], ["READY", ["Run 1 km: now", "Run 5 km: later"], { minutes: 20, recurrence: "EVERY:2", as: "BODY" }, 0]);
+  const goals = tables.goalPlan.length;
+  eq("own steps: sent again, the same goal answers; with other steps it is another", [await S.createOwnGoalCore(U, form, now()).then((r) => r.ok && r.value.id), (await S.createOwnGoalCore(U, { ...form, steps: "" }, now())).ok, tables.goalPlan.length - goals], [own.value.id, true, 1]);
+  row(own.value.id).archivedAt = new Date(clock);
+  eq("own steps: put away, the same words make a new one", [(await S.createOwnGoalCore(U, form, now())).ok, tables.goalPlan.length - goals], [true, 2]);
+  row(own.value.id).archivedAt = null;
+  eq("own steps: a refused form saves nothing", [(await S.createOwnGoalCore(U, { ...form, goal: "x" }, now())).ok, tables.goalPlan.length - goals], [false, 2]);
+  eq("own steps: the planner has nothing to do on it, and writes no cards", [await S.runGoalStep(U, own.value.id, { call: whole, now }), (await S.addCardsStep(U, own.value.id, "0.0", { call: whole, now, later })).ok, calls.length - paid], [{ ok: true, more: false }, false, 0]);
+  eq("own steps: a later one can't be passed first, said as a step", await S.markMilestoneCore(U, own.value.id, "0.1", "passed"), { ok: false, error: "Finish the step before it first." });
+  // A goal about wanting to die is refused before anything is saved, counted or sent.
+  const stands = [tables.goalPlan.length, tables.goalPlanCall.length, calls.length];
+  const { GOAL_NEEDS_PEOPLE } = await import("../src/lib/goal-own");
+  const no = { ok: false, error: GOAL_NEEDS_PEOPLE };
+  eq("wanting to die is no goal: not planned, not in the user's own steps, wherever it is typed", [await S.createGoalCore(U, { goal: "kill myself", level: "", hoursPerWeek: "", weeks: "" }), await S.createGoalCore(U, { goal: "Feel better", level: "I want to die", hoursPerWeek: "", weeks: "" }), await S.createOwnGoalCore(U, { ...form, goal: "kill myself" }, now()), await S.createOwnGoalCore(U, { ...form, practice: "I want to die" }, now())], [no, no, no, no]);
+  const heavy = await start("Feel better");
+  row(heavy).goal = "kill myself";
+  const first = await S.runGoalStep(U, heavy, { call, now });
+  row(heavy).goal = "Feel better";
+  row(heavy).answers = [{ q: "What is hard?", a: "I want to die" }];
+  row(heavy).busyUntil = null;
+  eq("… one that is there already is never sent, for its words or for an answer", [first, await S.runGoalStep(U, heavy, { call, now }), (await S.reviseGoalCore(U, heavy, { goal: "Feel better", level: "", hoursPerWeek: "", weeks: "" }, [{ q: "What is hard?", a: "I want to die" }]))], [no, no, no]);
+  tables.goalPlan = tables.goalPlan.filter((r) => r.id !== heavy);
+  eq("… and nothing was saved, counted or called for", [tables.goalPlan.length, tables.goalPlanCall.length, calls.length], stands);
+  // `any`: whether a goal was ever begun.
+  const begun = async (...rows: Row[]) => {
+    const kept = tables.goalPlan;
+    tables.goalPlan = rows.map((r, i) => ({ ...row(own.value.id), id: `any${i}`, userId: "w", mainAt: null, archivedAt: null, ...r }));
+    try { return (await D.loadMainGoal("w"))?.any; } finally { tables.goalPlan = kept; }
+  };
+  const gone = new Date(clock);
+  eq("a goal put away before it had any steps was never begun; one with steps, or not put away, was", [await begun(), await begun({ phase: "SIZE", stage: 0, plan: {}, archivedAt: gone }), await begun({ archivedAt: gone }), await begun({ phase: "OUTLINE", stage: 1, archivedAt: gone }), await begun({ phase: "SIZE", stage: 0, plan: {} })], [false, false, true, true, true]);
+  const id7 = await start("Run 10 km");
+  let took: unknown = null;
+  const late = await S.runGoalStep(U, id7, { now, call: async (r) => { took = await S.ownStepsCore(U, id7, { ...form, goal: "Run 10 km without stopping" }); return from("r12", "stoic")(r); } });
+  eq("own steps over a plan being read: they stand, and the late answer is dropped", [took, late, row(id7).phase, row(id7).goal, row(id7).hoursPerWeek, V.planOf(row(id7) as never).size ?? null], [{ ok: true, value: { id: id7 } }, { ok: true, more: true }, "READY", "Run 10 km without stopping", null, null]);
+  eq("…and the next request stops there", await S.runGoalStep(U, id7, { call: whole, now }), { ok: true, more: false });
+  eq("…sent again after a lost answer, the same steps are saved and others are refused", [(await S.ownStepsCore(U, id7, { ...form, goal: "Run 10 km without stopping" })).ok, (await S.ownStepsCore(U, id7, { ...form, minutes: "60" })).ok], [true, false]);
+  eq("…a goal with its plan made keeps it", (await S.ownStepsCore(U, id6, form)).ok, false);
+
+  // Changed once it has started: the words, the steps to come, the tasks that stand for them.
+  for (const t of ["taskTemplate", "taskInstance"]) Object.defineProperty(prisma, t, { value: (db[t] = model(t, () => ({}))), configurable: true });
+  const swim = await S.createOwnGoalCore(U, { goal: "Swmi 400 m", steps: "Swim 50 m\nSwim 100 m", practice: "Slowly", minutes: "20", often: "DAILY" }, now());
+  if (!swim.ok) throw new Error(swim.error);
+  const sid = swim.value.id;
+  Object.assign(row(sid), { mainAt: new Date(clock), marks: { "0.0": { passedAt: "x" } } });
+  const O = await import("../src/lib/goal-own");
+  const { dateColumn, addDays, keyOfDateColumn, todayKey } = await import("../src/lib/life-day");
+  const day0 = todayKey(new Date(clock));
+  const task = (tail: string, over: Row = {}): Row => {
+    const t = { id: `t${++seq}`, userId: U, captureKey: `gl:${sid}:${tail}`, title: "old", note: "Slowly", estMinutes: 20, recurrence: "DAILY", startDay: dateColumn(addDays(day0, -3)), dueDay: null, planDay: null, deferUntil: null, archivedAt: null, completedAt: null, gradeFrozenAt: null, track: "CRAFT", ...over };
+    tables.taskTemplate.push(t);
+    return t;
+  };
+  const doneTask = task("0-0:p", { archivedAt: new Date(clock) });
+  const live = task("0-1:p", { gradeFrozenAt: new Date(clock) });
+  const fresh = task("0-2:p", { archivedAt: new Date(clock) });
+  const opened = O.ownFormOf(await view(sid))!;
+  eq("change: the form as it opens", opened, { goal: "Swmi 400 m", steps: "Swim 50 m\nSwim 100 m", practice: "Slowly", minutes: "20", often: "DAILY" });
+  const marksWere = JSON.stringify(row(sid).marks);
+  const edit = { ...opened, goal: "Swim 400 m", steps: "Swim 50 m\nSwim 150 m\nSwim 200 m", practice: "Breathe out", minutes: "10", often: "EVERY:2" };
+  eq("change: saved", await D.changeOwnStepsCore(U, sid, edit, opened, now()), { ok: true, value: null });
+  g = await view(sid);
+  eq("change: … renamed, its done step and marks as they were, still in the day", [g.goal, g.fieldName, g.main, g.stages[0].milestones!.map((m) => `${m.name}: ${m.state}`), JSON.stringify(row(sid).marks) === marksWere], ["Swim 400 m", V.fieldNameOf("Swim 400 m"), true, ["Swim 50 m: done", "Swim 150 m: now", "Swim 200 m: later", "Swim 400 m: later"], true]);
+  const told = (t: Row) => [t.title, t.note, t.estMinutes, t.recurrence, keyOfDateColumn(t.startDay as Date), t.track];
+  eq("change: … the standing practice says so and keeps its price; one put away does too; a done step's does not", [told(live), told(fresh), told(doneTask)], [["Practise: Swim 150 m", "Breathe out", 10, "EVERY:2", addDays(day0, -2), "CRAFT"], ["Practise: Swim 200 m", "Breathe out", 10, "EVERY:2", addDays(day0, -2), "BODY"], ["old", "Slowly", 20, "DAILY", addDays(day0, -3), "CRAFT"]]);
+  eq("change: … no task was added or taken away", [tables.taskTemplate.length, live.archivedAt, fresh.archivedAt !== null], [3, null, true]);
+  eq("change: sent again after a lost answer it is saved; from a second tab's old form it is refused, and nothing is written over", [await D.changeOwnStepsCore(U, sid, edit, opened, now()), await D.changeOwnStepsCore(U, sid, { ...opened, minutes: "60" }, opened, now()), (await view(sid)).goal, live.estMinutes], [{ ok: true, value: null }, { ok: false, error: D.CHANGED_ELSEWHERE }, "Swim 400 m", 10]);
+  const nowForm = O.ownFormOf(await view(sid))!;
+  eq("change: a done step can't be reworded, and nothing is saved then", [(await D.changeOwnStepsCore(U, sid, { ...nowForm, steps: "Swim 60 m\nSwim 200 m" }, nowForm, now())).ok, O.ownFormOf(await view(sid))], [false, nowForm]);
+  await S.markMilestoneCore(U, sid, "0.1", "passed", now());
+  eq("change: a step done in another tab meanwhile stays done", [(await D.changeOwnStepsCore(U, sid, { ...nowForm, steps: "Swim 50 m\nSwim 150 m" }, nowForm, now())).ok, (await view(sid)).stages[0].milestones!.map((m) => `${m.name}: ${m.state}`)], [true, ["Swim 50 m: done", "Swim 150 m: done", "Swim 400 m: now"]]);
+  await S.markMilestoneCore(U, sid, "0.2", "passed", now());
+  const endForm = O.ownFormOf(await view(sid))!;
+  eq("change: not once it is reached, put away, planned by the app, or gone", [await D.changeOwnStepsCore(U, sid, { ...endForm, minutes: "30" }, endForm, now()), await S.archiveGoalCore(U, sid, true).then(() => D.changeOwnStepsCore(U, sid, edit, endForm, now())), await D.changeOwnStepsCore(U, id6, edit, endForm, now()), await D.changeOwnStepsCore(U, "none", edit, null, now())].map((r) => (r.ok ? "" : r.error)), [D.ALL_STEPS_DONE, S.GOAL_GONE, S.GOAL_GONE, S.GOAL_GONE]);
+
+  // The first main goal.
+  const mains = () => tables.goalPlan.filter((r) => r.mainAt !== null).map((r) => r.id);
+  for (const r of tables.goalPlan) r.mainAt = null;
+  await D.claimMainGoal(U, own.value.id, now());
+  eq("no main goal: the new one is it", mains(), [own.value.id]);
+  eq("one that stands is never replaced", [await D.claimMainGoal(U, id7, now()), mains()], [false, [own.value.id]]);
+  row(own.value.id).marks = { "0.0": { passedAt: "x" }, "0.1": { passedAt: "x" } };
+  await D.claimMainGoal(U, id7, now());
+  eq("…once it is finished, the next one takes its place", mains(), [id7]);
+  const readMain = (db.goalPlan as { findFirst: unknown }).findFirst;
+  row(id7).mainAt = null;
+  (db.goalPlan as { findFirst: unknown }).findFirst = async () => { throw new Error("down"); };
+  const blind = await D.claimMainGoal(U, id7, now());
+  (db.goalPlan as { findFirst: unknown }).findFirst = readMain;
+  eq("…and when it can't be read, nothing is changed", [blind, mains()], [false, []]);
+
   // Many stages, and the day's limit.
   const id4 = await start("Become a hedge fund manager");
   await drive(id4, from("r12", "hedge"));
@@ -393,7 +495,7 @@ async function guards() {
   const css = read("src/components/goals/goals.css");
   const px = [...css.matchAll(/font: \d+ (\d+)px/g)].map((m) => Number(m[1]));
   check("text is 12 px or more, and every class is gl-*", px.length > 5 && Math.min(...px) >= 12 && [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/^\s*\.([a-z][\w-]*)/gm)].every((m) => m[1].startsWith("gl-") || m[1] === "page"));
-  check("what is tapped is 44 px or more", ["gl-opt", "gl-row", "gl-fold > summary", "gl-topic > summary"].every((c) => { const m = new RegExp(`\\.${c}(?: \\{|\\s*\\{)[^}]*min-height: (\\d+)px`).exec(css); return m !== null && Number(m[1]) >= 44; }));
+  check("what is tapped is 44 px or more", ["gl-opt", "gl-chip", "gl-row", "gl-fold > summary", "gl-topic > summary"].every((c) => { const m = new RegExp(`\\.${c}(?: \\{|\\s*\\{)[^}]*min-height: (\\d+)px`).exec(css); return m !== null && Number(m[1]) >= 44; }));
   check("colours come from tokens", !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(css.replace(/\/\*[\s\S]*?\*\//g, "")));
   const nav = await import("../src/components/shell/nav");
   eq("nav: Goals sits in Brain after Review; a goal's page lights it", [nav.sectionById("ideas").subs.map((s) => s.label).slice(0, 3), nav.activeSub("/library/goals/abc"), nav.sectionOf("/library/goals/abc"), nav.titleFor("/library/goals").title, nav.titleFor("/library/goals/abc").title], [["Brain", "Review", "Goals"], "/library/goals", "ideas", "Goals", "Goal"]);

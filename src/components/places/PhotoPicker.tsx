@@ -3,9 +3,10 @@
 /**
  * The form's photos: up to PHOTOS_MAX, each resized and re-encoded in the browser the moment it is picked
  * (photo-encode.ts: so the preview is what will be sent, and the picked file itself never is), with its preview and
- * a 44 px Remove. Two ways to add: "Take a photo" (the camera: capture="environment") and "Choose photos" (the
- * gallery, several at once); both are image/* file inputs, visually hidden under a 44 px label, so the keyboard
- * reaches them and their focus ring shows on the label.
+ * a 44 px Remove. Two ways to add: "Take a photo" (the camera: capture="environment"), a large soft area while there is
+ * no photo, since it is where a check-in starts, and "Choose photos" (the gallery, several at once); both are image/*
+ * file inputs, visually hidden under a label of 44 px or more, so the keyboard reaches them and their focus ring shows
+ * on the label. One photo is drawn large; more share the row, and at PHOTOS_MAX both ways to add go.
  *
  *   usePickedPhotos(stored, encode, initial?)   the list: a visit's stored photos (Edit) and the new ones, with add,
  *                                     remove and patch (the form marks each upload); previews are object URLs,
@@ -16,6 +17,7 @@
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { PHOTOS_MAX, PHOTO_NOT_IMAGE, type PhotoImage, type VisitPhoto } from "@/lib/places";
+import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/Icon";
 import { Photo } from "./Photo";
 import type { EncodePhoto, EncodedPhoto } from "./types";
@@ -112,6 +114,16 @@ export function usePickedPhotos(stored: readonly VisitPhoto[], encode: EncodePho
   return { items, note, add, remove, patch };
 }
 
+/** The kit has no camera: drawn here in its stroke (svg.i). */
+function CameraIcon() {
+  return (
+    <svg className="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4.5 7.5h3l1.6-2.5h5.8l1.6 2.5h3A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V9a1.5 1.5 0 0 1 1.5-1.5z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  );
+}
+
 const TILE_NOTE: Partial<Record<NewPick["status"], string>> = { encoding: "Preparing…", uploading: "Sending…", unsent: "Not sent yet" };
 
 export function PhotoPicker({
@@ -146,8 +158,8 @@ export function PhotoPicker({
   const failed = items.filter((it): it is NewPick => it.kind === "new" && it.status === "failed");
   return (
     <div className="pl-field" ref={rootRef} role="group" aria-labelledby={`${id}-h`}>
-      <p id={`${id}-h`} className="pl-label">
-        Photos <span className="pl-opt">(up to {PHOTOS_MAX})</span>
+      <p id={`${id}-h`} className="sr-only">
+        Photos (up to {PHOTOS_MAX})
       </p>
       {items.length > 0 && (
         <ul className="pl-photos" data-photos={items.length}>
@@ -182,10 +194,10 @@ export function PhotoPicker({
           })}
         </ul>
       )}
-      <div className="pl-adds">
+      <div className={cx("pl-adds", items.length === 0 && "pl-adds-none", full && "pl-adds-full")}>
         <label className="pl-add">
           <input type="file" accept="image/*" capture="environment" multiple className="sr-only" onChange={pick} disabled={disabled || full} />
-          <Icon name="plus" />
+          <CameraIcon />
           Take a photo
         </label>
         <label className="pl-add">

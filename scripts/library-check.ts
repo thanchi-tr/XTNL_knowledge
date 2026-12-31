@@ -14,6 +14,8 @@
  *               found nothing as typed shows instead, and that it says so
  *   brain       the home (due, Recent, Connected?, Fields), the notes, an idea's thread, the archive, one link for a
  *               note and its card, the export's fields and files, /api/health and the error screen's words
+ *   first card  with no Field at all: the two forms on /add save where they are, and Review's home begins with it too;
+ *               Review with cards due leads with them and what an answer is worth, and names no encounter that can't be met
  *   wiring      the route, its title, the loader's sources, the topic → pop-up → page path (source guards)
  *
  * Run: npx tsx scripts/library-check.ts
@@ -49,6 +51,7 @@ import {
   whenWords,
   type BrainNote,
   type LibraryFilters,
+  type LibraryField,
   type LibraryIdea,
 } from "../src/components/library/library-model";
 import {
@@ -661,8 +664,8 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   eq("fix: only the two fixed names are a way back, and only one short id a card", [["now", "review", "/x", "https://example.com", ["now"], undefined].map(fixFromOf), [leadCardOf("c1"), leadCardOf(""), leadCardOf(["c1"]), leadCardOf("x".repeat(65))]], [["now", "review", null, null, null, null], ["c1", null, null, null]]);
 
   const cards = [idea({ id: "c1", createdAt: NOW - 3 * DAY }), idea({ id: "c2", createdAt: NOW - DAY }), idea({ id: "c3", createdAt: NOW, isArchived: true })];
-  eq("recent: thoughts and cards merged, newest first, no archived card, six at most", recentOf([{ id: "n1", text: "x", createdAt: NOW - 2 * DAY }], cards).map((r) => (r.kind === "note" ? r.note.id : r.idea.id)), ["c2", "n1", "c1"]);
-  eq("recent: six at most", recentOf([], Array.from({ length: 9 }, (_, i) => idea({ id: `k${i}`, createdAt: NOW - i }))).length, 6);
+  eq("recent: thoughts and cards merged, newest first, no archived card, four at most", recentOf([{ id: "n1", text: "x", createdAt: NOW - 2 * DAY }], cards).map((r) => (r.kind === "note" ? r.note.id : r.idea.id)), ["c2", "n1", "c1"]);
+  eq("recent: four at most", recentOf([], Array.from({ length: 9 }, (_, i) => idea({ id: `k${i}`, createdAt: NOW - i }))).length, 4);
   eq("due: later this life day counts, tomorrow doesn't, archived never", dueTodayOf([idea({ dueAt: NOW + 6 * 3_600_000 }), idea({ dueAt: NOW + 2 * DAY }), idea({ dueAt: NOW - DAY, isArchived: true })], NOW), { due: 1, nextAt: NOW + 2 * DAY });
   eq(
     "when: as you would say it (13:00 on a Wednesday in Sydney)",
@@ -696,7 +699,7 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
     /url\.searchParams\.delete\(EDIT_PARAM\);\s*window\.history\.replaceState\(/.test(detailPage) && /router\.replace\(from \? backToCards\(from, null, scope\) : "\/library"\)/.test(detailPage) && /backHref=\{from && backToCards\(from, idea\.id, scope\)\}/.test(detailPage)
   );
   const libPage = code(read("src/app/library/page.tsx"));
-  check("library: one wave of reads, and up to three notes filed after the response", /Promise\.all\(\[loadFieldInsights\(userId, now\), loadNotes\(userId\), loadSearchExtras\(\)\]\)/.test(libPage) && /after\(\(\) => sweepNotes\(getCurrentUserId\(\), \{ max: 3 \}\)\)/.test(libPage));
+  check("library: one wave of reads, and up to three notes filed after the response", /Promise\.all\(\[loadFieldInsights\(userId, now\), loadNotes\(userId\), loadSearchExtras\(\), goalFieldIds\(userId\)\]\)/.test(libPage) && /goal: goals\.has\(f\.id\)/.test(libPage) && /after\(\(\) => sweepNotes\(getCurrentUserId\(\), \{ max: 3 \}\)\)/.test(libPage));
 
   // The copy.
   check("export: wordings that couldn't be read stop the copy, rather than leave them out of it unsaid", /await variantsOf\(rows\.map/.test(act) && !/loadVariants/.test(act) && /if \(!isMissingVariantTable\(err\)\) throw err;/.test(read("src/lib/idea-variants-server.ts")));
@@ -1014,7 +1017,7 @@ async function rendered() {
   check("home: a Field says how many are due, how many it holds, and its level", homeText.includes("Statistics 1 due 3 ideas L8"), homeText);
   check("home: the chips carry their counts (Fading 1)", /Fading<span class="num">1<\/span>/.test(home), homeText);
   check(
-    "home: a question waits for its answer, a late statement for one tap; a link and a fresh note ask for nothing",
+    "home: a question waits for its answer, a statement for one tap; a link asks for nothing",
     homeText.includes("1 question needs an answer") && (home.match(/href="\/library\/n-q"/g) ?? []).length === 1 && /href="\/add\?draft=n-q"/.test(home) && (homeText.match(/Add an answer/g) ?? []).length === 1 && (homeText.match(/Make a card/g) ?? []).length === 2 && home.includes('href="/library/n-q"'),
     homeText
   );
@@ -1035,12 +1038,60 @@ async function rendered() {
     check("answers: the whole list of notes starts with them", inOrder(all, ["9 notes", "why do people decide worse on friday?", "compound interest", "Bonds fall when rates rise 0"]), all);
     const none = text(R(createElement(LibrarySearch, { ...props, notes: [notes[1]] })));
     check("answers: with none waiting nothing is said; a statement that hasn't filed yet is not one", !none.includes("need an answer") && !none.includes("needs an answer"), none);
+    const now = text(R(createElement(LibrarySearch, { ...props, ideas: [], notes: [{ id: "s", text: "Bonds fall when rates rise", createdAt: NOW - 1000 }] })));
+    check("recent: a statement kept a moment ago can be a card at once", inOrder(now, ["Recent", "Bonds fall when rates rise", "just now", "Make a card"]), now);
   }
   const quiet = text(R(createElement(LibrarySearch, { ...props, ideas: [nine], notes: [] })));
   check("home: with nothing due, one quiet line and no Start", quiet.includes(`Nothing due. Next: ${nextDayWords(nine.dueAt, NOW)}`) && !quiet.includes("Start"), quiet);
   const blank = text(R(createElement(LibrarySearch, { ...props, ideas: [], notes: [], fields: [], summaries: [] })));
-  check("home: empty, it says how to begin", blank.includes("Nothing here yet. Capture any thought with +.") && !blank.includes("due"), blank);
-  check("home: with no field it says what notes wait for and leads to adding one; with a field it does not", blank.includes("once you have a field") && blank.includes("Add a field") && !homeText.includes("Add a field"), blank);
+  check("home: empty, it is the search, why one sentence is worth it, and one button to the first card", blank.trim() === "Search everything Remember one thing Write one sentence, and it comes back just before you'd forget it. Write your first card", blank);
+  check("home: empty, the button writes a card and nothing asks for a field first", /class="[^"]*btn-primary[^"]*" href="\/add"/.test(R(createElement(LibrarySearch, { ...props, ideas: [], notes: [], fields: [], summaries: [] }))) && !/field|due/i.test(blank) && !homeText.includes("Write your first card"), blank);
+  {
+    const many: LibraryField[] = [...props.fields, ...["Empty one", "Empty two", "The goal"].map((name, i) => ({ id: `e${i}`, name, level: 1, domains: [], goal: name === "The goal" }))];
+    const listed = (fields: LibraryField[], qs = "") => text(R(createElement(LibrarySearch, { ...props, fields }), qs));
+    const crowd = listed(many);
+    check("fields: one that holds no idea waits behind 'All 4 fields', unless a goal owns it", crowd.includes("The goal 0 ideas") && !crowd.includes("Empty one") && !crowd.includes("Empty two") && crowd.includes("All 4 fields"), crowd);
+    const few = listed(many.slice(0, 3));
+    check("fields: with 3 or fewer, all of them are listed", few.includes("Empty one 0 ideas") && few.includes("Empty two 0 ideas") && !few.includes("All 3 fields"), few);
+    check("fields: a level is said once it has risen; L1 is where every Field starts", crowd.includes("Statistics 1 due 3 ideas L8") && !/\bL1\b/.test(crowd), crowd);
+    check("home: a list with nothing in it is no chip there; the list keeps them all", !homeText.includes("Struggling") && listed(props.fields, "view=all").includes("Struggling"), homeText);
+    check("home: one collection alone is every idea again, so it is not listed", !homeText.includes("Collections"), homeText);
+    const src = code(read("src/components/library/FieldSheet.tsx"));
+    check("the weekly ask: a Field that owes none says when one starts to (the Monday after, so 12 cards written this week are no contradiction), by the judge's own number", quotaText(null, false) === "None owed" && src.includes(`A field owes new ideas from the Monday after it reaches ${/QUOTA_MIN_CARDS = (\d+);/.exec(code(read("src/lib/field-quota.ts")))?.[1]} cards. One made for a goal never does.`));
+  }
+
+  {
+    const { SplitIdea } = await import("../src/components/SplitIdea");
+    const { AddIdeaForm } = await import("../src/components/AddIdeaForm");
+    const { WorkspaceView } = await import("../src/components/workspace/WorkspaceView");
+    const { StreakProvider } = await import("../src/components/StreakProvider");
+    const { IdeasLead } = await import("../src/app/review/IdeasLead");
+    const forms = (["none", "one"] as const).map((n) => {
+      const fields = n === "none" ? [] : props.fields;
+      return [createElement(SplitIdea, { fields, vocabulary: null, day: TODAY } as never), createElement(AddIdeaForm, { fields, vocabulary: null, day: TODAY } as never)].map((el) => R(el));
+    });
+    check("/add with no Field: both forms are there to type in, say the card goes to General, and offer no empty list to choose from", forms[0].every((h) => /<textarea/.test(h) && text(h).includes("Your first cards go to a field called General.") && !/>\s*Topic\s*</.test(h) && !/create a field/i.test(h)), forms[0].map(text).join(" || "));
+    const sad = [createElement(SplitIdea, { fields: props.fields, vocabulary: null, day: TODAY, noteText: "I want to die. Nothing helps." } as never), createElement(AddIdeaForm, { fields: props.fields, vocabulary: null, day: TODAY, initialQuestion: "I want to die", initialAnswer: "x" } as never)].map((el) => R(el));
+    check("/add with words about wanting to die: people to talk to in both forms, the words still there, and no save that a key can press", sad.every((h) => inOrder(text(h), ["You don't have to sort it alone.", "Lifeline 13 11 14", "000 in an emergency", "A GP can help too", "Nothing is saved or sent. Your words stay here."]) && h.includes("I want to die") && !/type="submit"|btn-primary/.test(h)) && !forms.flat().some((h) => h.includes("Lifeline")), sad.map(text).join(" || "));
+    check("…only a tap makes it a card: no card is shown in one form, and the other's button says what it does", text(sad[0]).includes("Make cards of it") && !/Save \d card/.test(text(sad[0])) && text(sad[1]).includes("Make it a card"));
+    check("/add with a Field: the lists are there, and General is not mentioned", forms[1].every((h) => />\s*Topic\s*</.test(h) && !h.includes("called General")), forms[1].map(text).join(" || "));
+
+    const boss = (fieldId: string, status: "ready" | "insufficient_material") => ({ fieldId, fieldName: fieldId, fieldLevel: 5, tier: 1, victories: 0, archetype: { name: `The ${fieldId} one` }, batchSize: 9, requiredAccuracy: 0.7, needCorrect: 7, masteryReward: 20, dueCount: 9, availability: status === "ready" ? { status } : { status, have: 1, need: 9 }, pendingBoon: null });
+    const due = { id: "c1", level: 2, questionType: "SHORT", question: "Q?", preview: "Q?", prompt: null, domainName: "D", domainId: "d", fieldName: "Finance", lastSeenDay: null, overdue: false, overdueDays: 0, label: null };
+    const review = (over: object) =>
+      text(R(createElement(StreakProvider, null, createElement(WorkspaceView, { fields: [], retries: [], recall: null, totalDue: 0, bosses: [], upcoming: null, scheduledCount: 0, quest: { done: 0, target: 0 }, loadedAt: NOW, today: TODAY, dayKept: false, dayStreak: 0, loadoutStrip: null, effects: { lines: [], boons: [], penalties: [] }, recent: [], ...over } as never))));
+    const asleep = [boss("far", "insufficient_material"), boss("off", "insufficient_material")];
+    const empty = review({ bosses: asleep });
+    check("review: with no card at all it is the same invitation, and nothing else", empty.trim() === "Remember one thing Write one sentence, and it comes back just before you'd forget it. Write your first card", empty);
+    const one = { fields: [{ id: "f", name: "Finance", cards: [due] }], totalDue: 1 };
+    const cards = review({ ...one, bosses: asleep });
+    check("review: what is ready leads, then what a right answer is worth and what one answer does today", inOrder(cards, ["1 ready", "Start", "Each right answer earns points, and that card waits longer before it comes back. One answer starts a day streak."]), cards);
+    check("review: a streak is kept by one answer; a day already kept says nothing of it", review({ ...one, dayStreak: 4 }).includes("One answer keeps your 4 day streak.") && !review({ ...one, dayStreak: 4, dayKept: true }).includes("day streak"));
+    check("review: encounters that can't be met yet are not named; one that can is", !/encounter/i.test(cards) && inOrder(review({ ...one, bosses: [...asleep, boss("near", "ready")] }), ["Encounters", "The near one", "Face it"]) && !review({ ...one, bosses: [...asleep, boss("near", "ready")] }).includes("not ready yet"), cards);
+    const rested = review({ scheduledCount: 3, upcoming: { days: 1, count: 3 } });
+    check("review: with nothing due it says when the next cards come, and promises no pay", rested.includes("Next: 3 tomorrow") && !rested.includes("Each right answer") && !rested.includes("Remember one thing"), rested);
+    check("review: with no goal, no quest and no encounter ready the lead says nothing", R(createElement(IdeasLead, { quests: null, aimLine: null, bossesReady: [] })) === "");
+  }
 
   const lib = R(createElement(LibrarySearch, props), "view=all");
   const libText = text(lib);

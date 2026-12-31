@@ -4,7 +4,8 @@
  * The Brain (/library): one search over everything, and what is behind it.
  *
  *   home      nothing searched or filtered: what is due, Recent, a suggested connection, Fields (BrainHome.tsx), then
- *             the ways into the whole list: All · Due · Fading · Mastered · Struggling, and Filters (a sheet)
+ *             the ways into the whole list: All, and those of Due · Fading · Mastered · Struggling that hold any, and
+ *             Filters (a sheet). With no idea and no note yet, only the search field and the first card (FirstCard.tsx)
  *   search    with a query: matching notes, "Best matches" (one flat ranked list, bestMatches), then "Elsewhere". When
  *             nothing holds the words as typed, close matches, and it says so (library-model searchBrain)
  *   list      with a status or a filter (or ?view=all): sections by Field, grouped by Topic (a Domain; foldable, with
@@ -36,7 +37,8 @@ import { Sheet } from "@/components/ui/Sheet";
 import { SectionHeader } from "@/components/ui/Tabs";
 import { useDayTurn } from "@/components/ui/useDayTurn";
 import { dayKeyOf } from "@/lib/life-day";
-import { AnswersWanted, Collections, Connected, DueToday, Fields, FirstField, Recent } from "./BrainHome";
+import { AnswersWanted, Collections, Connected, DueToday, Fields, Recent } from "./BrainHome";
+import { FirstCard } from "./FirstCard";
 import { Elsewhere } from "./Elsewhere";
 import { IdeaDetail, type Loaded } from "./IdeaDetail";
 import { IdeaRow } from "./IdeaRow";
@@ -354,13 +356,16 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
   }
 
   const tokens = activeTokens(filters, fields, (patch) => set(patch));
+  /** Nothing to search, list or review yet. */
+  const blank = counts.all === 0 && notes.length === 0;
   const goHome = () => write({ ...EMPTY_FILTERS }, null, null);
   /** A quick chip: All is a list of its own, not the home. */
   const show = (s: LibraryStatus) => write({ ...filters, q, status: s }, openId, s === "all" ? "all" : null);
 
   const chips = (
     <div className="lib-chips" role="group" aria-label="Show">
-      {QUICK.filter((s) => s !== "all" || screen !== "search" || !everything).map((s) => (
+      {/* On the home a list with nothing in it is no way in; the list itself keeps every chip. */}
+      {QUICK.filter((s) => (s === "all" ? screen !== "search" || !everything : screen !== "home" || counts[s] > 0)).map((s) => (
         <ChipButton key={s} pressed={screen === "list" || screen === "search" ? filters.status === s : undefined} onClick={() => show(s)}>
           {STATUS_NAME[s]}
           {(s !== "all" ? counts[s] > 0 : screen === "home") && <span className="num">{counts[s].toLocaleString("en-GB")}</span>}
@@ -403,19 +408,21 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
 
       {screen === "home" && (
         <>
-          {live.length > 0 && <DueToday due={due.due} nextAt={due.nextAt} now={now} />}
-          {orderedFields.length === 0 && <FirstField />}
+          {counts.all > 0 && <DueToday due={due.due} nextAt={due.nextAt} now={now} />}
+          {blank && <FirstCard />}
           <AnswersWanted waiting={waiting} now={now} onAll={() => write({ ...EMPTY_FILTERS }, null, "notes")} />
           <Recent notes={notes} ideas={live} now={now} above={waiting[0]?.id ?? null} onAllNotes={() => write({ ...EMPTY_FILTERS }, null, "notes")} />
           {live.length > 1 && <Connected />}
-          <Fields
-            fields={orderedFields}
-            counts={fieldCounts}
-            onOpen={(id) => {
-              setSheetField(id);
-              setFieldOpen(true);
-            }}
-          />
+          {!blank && (
+            <Fields
+              fields={orderedFields}
+              counts={fieldCounts}
+              onOpen={(id) => {
+                setSheetField(id);
+                setFieldOpen(true);
+              }}
+            />
+          )}
           <Collections
             rows={[...wholes.values()]}
             onOpen={(label) => window.history.pushState(null, "", urlOf({ ...EMPTY_FILTERS, cols: [label] }, null, null, true))}

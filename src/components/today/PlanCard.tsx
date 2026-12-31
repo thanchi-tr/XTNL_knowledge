@@ -24,9 +24,9 @@ export interface PlanCardProps {
 }
 
 /**
- * Today's plan card (the Tasks section): the day's planned time against its
- * capacity (a tap opens the Capacity sheet), the life XP the day's ticks have
- * paid (the landing cell of every tick's token, so a flight always lands, and
+ * Today's plan card (the Tasks section), one quiet line of figures and one
+ * row under it: the day's planned time against its capacity (a tap opens the
+ * Capacity sheet), the life XP the day's ticks have paid (the landing cell of every tick's token, so a flight always lands, and
  * the top bar's MiniLedger docks once it scrolls away), and Record yesterday,
  * always one tap away. The streak and the Full day live on Character (/you);
  * review points on Ideas.
@@ -41,11 +41,12 @@ export function PlanCard({ planned, onCapacity, xp, pts, yesterdayOpen, onYester
       <div className="plan-cells" ref={cellsRef}>
         <button type="button" className="plan-cell plan-cap" onClick={onCapacity} aria-haspopup="dialog" aria-label={capacityLabel(planned)}>
           <CapacityFigure planned={planned} />
-          <span className="k">{over ? `over by ${fmtMinutes(planned.over)}` : planned.chosen ? "planned of capacity" : "planned · set capacity"}</span>
+          <span className="k">{over ? `over by ${fmtMinutes(planned.over)}` : "planned"}</span>
+          <Icon name="chev" size={14} className="ink-2" />
         </button>
         <div className="plan-cell">
           <LedgerFigure kind="xp" value={xp} publishTarget={publish} />
-          <span className="k">life XP today</span>
+          <span className="k">XP today</span>
         </div>
       </div>
       {/* Always one tap away: what was due yesterday, and anything else forgotten (a tick counts on yesterday). */}

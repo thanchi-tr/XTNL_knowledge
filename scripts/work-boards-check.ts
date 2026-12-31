@@ -471,7 +471,7 @@ function ui(board: ReturnType<typeof scoping>) {
   check("/today?board=<id> (the reminder's tap URL) goes to that work tab, other parameters kept", /redirect\(`\$\{workBoardHref\(boardParam\)\}\$\{q \? `\?\$\{q\}` : ""\}`\)/.test(today) && /isBoardId\(boardParam\)/.test(today));
 
   const tb = code("src/components/today/TodayBoard.tsx");
-  check("work board: no plan card (life XP, capacity), no goals, no Close the day", /\{!isWork && \(\s*<div className="o2 ask-host">/.test(tb) && /<div className="o9">\s*<GoalsStrip\s*off=\{isWork\}/.test(tb) && /if \(off\) return null;/.test(code("src/components/today/GoalsStrip.tsx")) && /\{!isWork && \(\s*<section className="card today-close o11"/.test(tb));
+  check("work board: no plan card (life XP, capacity), no goals, no Close the day", /\{!isWork && !bare && \(\s*<div className="o2 ask-host">/.test(tb) && /<div className="o9">\s*<GoalsStrip\s*off=\{isWork \|\| \(bare && !hasGoal\)\}/.test(tb) && /if \(off\) return null;/.test(code("src/components/today/GoalsStrip.tsx")) && /\{!isWork && !bare && \(\s*<section className="card today-close o11"/.test(tb));
   check("work board: no card on the board (its name and menu are the work frame's header)", !/WorkBoardCard/.test(tb) && /<WorkTabMenu key=\{menuKey\} board=\{board\}/.test(code("src/components/work/WorkHeader.tsx")));
   check("work board: no day moments, no XP token (a calm check: words only), no price notice", /if \(isWork \|\| Date\.now\(\) - actedAt\.current > MOMENT_WINDOW_MS\) return;/.test(tb) && /if \(isWork\) \{\s*announce\(`Done: \$\{row\.template\.title\}`\);\s*return;\s*\}/.test(tb) && /else if \(!isWork && Math\.abs\(v\.receipt\.xp - shown\.xp\) > 0\.05\)/.test(tb));
   check("work board: no call backs slot (the tab's scheduled tasks are its Agenda)", !/CALL BACKS SLOT|work-callbacks|CallBacksSection/.test(read("src/components/today/TodayBoard.tsx")));
@@ -504,7 +504,7 @@ function ui(board: ReturnType<typeof scoping>) {
   const workHtml = html(true);
   const lifeHtml = html(false);
   check("TaskRow (work): no price pill, 'Done', nothing paid", !/class="price/.test(workHtml) && /Done/.test(workHtml) && !/paid /.test(workHtml), workHtml.slice(0, 200));
-  check("TaskRow (personal): the price pill and 'Kept' as before", /class="price/.test(lifeHtml) && /Kept/.test(lifeHtml));
+  check("TaskRow (personal): the price pill and 'Done'", /class="price/.test(lifeHtml) && /Done/.test(lifeHtml));
   const drawer = code("src/components/today/TaskDrawer.tsx");
   check("TaskDrawer (work): no '≈ XP' on any action, no Size panel", /const price = \(xp: number\) => \(props\.work \? "" : ` · ≈ \$\{fmtXp\(xp\)\}`\);/.test(drawer) && /\{!props\.work && \(\s*<div className="today-size">/.test(drawer) && !/· ≈ \{fmtXp/.test(drawer));
   check("InboxSheet (work): Today, Tomorrow, Anytime, Drop; no Idea, no Goal ^", /const choices = work \? CHOICES\.filter\(\(c\) => c\.choice !== "idea"\) : CHOICES;/.test(code("src/components/today/InboxSheet.tsx")) && /\{!work && goals\.length > 0 && \(/.test(code("src/components/today/InboxSheet.tsx")));

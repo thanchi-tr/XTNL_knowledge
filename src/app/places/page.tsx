@@ -10,8 +10,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Places" };
 
 /**
- * Places › Visits (the user's request of 2026-11-01): every check-in, newest first, a place visited more than once
- * grouped with its count and average, a search box, and Check in. A read only: loadPlacesView (cached under
+ * Places › Visits (the user's request of 2026-11-01): every check-in as a photo journal, newest first, a place visited
+ * more than once grouped with its count and average, a search box, and Check in. Wider than a form, for two columns. A read only: loadPlacesView (cached under
  * 'places', every write invalidates it) reads the visits and their thumbnails' sizes, never a photo's bytes, and
  * fails soft (not ready before the migration, a plain line when the read fails). A record, never a reward: nothing
  * here pays, and nothing in the economy reads it.
@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Places" };
 export default async function PlacesPage() {
   const view = await loadPlacesView(getCurrentUserId(), new Date());
   return (
-    <div className="page narrow">
+    <div className="page pl-wide">
       <PlacesListRoute view={view} />
     </div>
   );

@@ -9,14 +9,18 @@ import { deleteExercise, deleteSession, logSession, logWalk, type LogSessionInpu
 import { archiveGoal, createGoal } from "@/app/actions/goals";
 import { saveIdeaCards } from "@/app/actions/ideas";
 import { setIdeaArchived } from "@/app/actions/brain";
-import { deleteCheck, logCheck } from "@/app/actions/mind";
+import { deleteCheck } from "@/app/actions/mind";
 import { quickLift } from "@/app/actions/now";
 import { deleteVisit, saveVisit } from "@/app/actions/places";
+import { checkUp } from "@/app/actions/quotes";
 import { undoCapture, undoCompletion } from "@/app/actions/tasks";
 import { removeLiftEntry } from "@/app/actions/training";
+import { NOTE_PREFIX } from "@/lib/capture-parse";
 import { wallInputOf } from "@/lib/places";
+import { goalHref } from "@/lib/goal-view";
 import { CAPTURE_UNDO_MS } from "@/lib/life-types";
 import { capital, many, type BoxCard, type Reading } from "@/lib/now-box";
+import type { CheckAnswer } from "@/lib/quotes";
 import type { WeightUnit } from "@/lib/weight";
 import { reach } from "@/lib/reach";
 import { presentAll } from "@/components/celebrate/stage";
@@ -64,6 +68,13 @@ export interface Logged {
   name: string;
   what: string;
   href?: string;
+  /** A check-in: it is on the day's list, and is no work done. */
+  check?: true;
+}
+/** The next step for what was just saved, beside the line that says so. */
+export interface SavedLink {
+  label: string;
+  href: string;
 }
 export type Saved =
   | {
@@ -74,6 +85,9 @@ export type Saved =
       note?: string;
       /** Cards kept back because they are here already, by key: they stay in the box. */
       held?: string[];
+      link?: SavedLink;
+      /** What comes back for a feeling: a quote, or people to talk to. */
+      answer?: CheckAnswer | null;
       undo?: Omit<Undoable, "id" | "until"> & { ms: number }; log?: Omit<Logged, "id"> }
   | { ok: false; error: string; /** Every card is here already: it can be saved all the same. */ owned?: true };
 
@@ -219,12 +233,37 @@ export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
       const res = await reach(() => createGoal({ goal: r.goal, level: "", hoursPerWeek: "", weeks: "" }), "No reply from the server. Look in Goals before you save it again.");
       if (!res.ok) return no(res.error);
       const { id } = res.value;
-      return { ok: true, said: "Goal saved. Open it to make its plan", log: { name: r.goal, what: "New goal", href: `/library/goals/${id}` }, undo: { what: "the new goal", ms: ALL_DAY, run: async () => why(await reach(() => archiveGoal(id, true))) } };
+      return { ok: true, said: "Goal saved. Open it to add its steps", link: { label: "Open it", href: goalHref(id) }, log: { name: r.goal, what: "New goal", href: goalHref(id) }, undo: { what: "the new goal", ms: ALL_DAY, run: async () => why(await reach(() => archiveGoal(id, true))) } };
     }
     case "mood": {
-      const res = await reach(() => logCheck({ valence: r.valence, energy: r.energy, word: r.word, trigger: "self", via: "capture", clientId: w.keys.nonce }, REFRESH));
+      // A check-in holds one word. The rest is kept first, so a save that fails halfway loses nothing.
+      const note = r.keep ? await reach(() => createFromCapture(`${NOTE_PREFIX}${r.line}`, [], { captureKey: keyOf(w.keys, `note:${r.line}`) })) : null;
+      if (note && !note.ok) return no(note.error);
+      // The same save as the check-up's, so it gets the same answer (lib/quotes.ts).
+      const res = await reach(() => checkUp({ valence: r.valence, energy: r.energy, word: r.word, trigger: "self", via: "capture", clientId: w.keys.nonce }, REFRESH));
       if (!res.ok) return no(res.error);
-      return { ok: true, said: "Check-in saved", undo: { what: "the check-in", ms: ALL_DAY, run: async () => why(await reach(() => deleteCheck(res.value.id, REFRESH))) } };
+      let stays = false;
+      return {
+        ok: true,
+        said: note ? "Check-in saved, your words kept as a note" : "Check-in saved",
+        answer: res.value.answer,
+        log: { name: "Check-in", what: r.word, href: "/train/mind", check: true },
+        undo: {
+          what: "the check-in",
+          undone: () => (stays ? "Check-in undone. The note was kept in the Brain, and your words are back behind +" : "Undone. Your words are back behind +"),
+          ms: note ? CAPTURE_UNDO_MS : ALL_DAY,
+          run: async () => {
+            // A note that was "there already" is this save's own first try: its key is dropped once the check-in is saved too.
+            if (note?.ok) {
+              const back = await reach(() => undoCapture(note.value.id, REFRESH));
+              if (!back.ok && "unreached" in back) return back.error;
+              // Too old to take back (the first try was a while ago): the check-in still goes.
+              stays = !back.ok;
+            }
+            return why(await reach(() => deleteCheck(res.value.id, REFRESH)));
+          },
+        },
+      };
     }
     case "lift": {
       if (!r.lift) return no(r.will);
@@ -280,7 +319,7 @@ export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
       const res = await reach(() => saveVisit({ placeName: r.name, visitedLocal: wallInputOf(new Date(Date.now() - r.ago * ALL_DAY)), ratings: r.ratings, clientId: w.keys.nonce }, REFRESH));
       if (!res.ok) return no(res.error);
       const { id } = res.value;
-      return { ok: true, said: `${r.name} saved in Places`, log: { name: r.name, what: "Visited", href: `/places/${id}` }, undo: { what: r.name, ms: CAPTURE_UNDO_MS, run: async () => why(await reach(() => deleteVisit(id, REFRESH))) } };
+      return { ok: true, said: `${r.name} saved in Places`, link: { label: "Add a photo", href: `/places/${id}/edit` }, log: { name: r.name, what: "Visited", href: `/places/${id}` }, undo: { what: r.name, ms: CAPTURE_UNDO_MS, run: async () => why(await reach(() => deleteVisit(id, REFRESH))) } };
     }
     case "card":
       return saveCards(r.cards, r.topic, w);

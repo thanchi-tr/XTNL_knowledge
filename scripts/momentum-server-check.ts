@@ -397,6 +397,21 @@ async function main(): Promise<void> {
       questIdentity(shared[0]) === "PLAN:TEMPLATE:t-walk" && questIdentity(shared[1]) === "BODY:MOVE:20",
       j(shared.map(questIdentity))
     );
+    // The main goal's practice (Brain › Goals) is the day's plan, before a roadmap's; an exercise one is the day's body.
+    const goalCand = cand({ templateId: "t-goal", title: "Practise the song", category: "LEARNING", recurring: true, dueDay: null, dueKind: null, track: "CRAFT", goalPractice: true });
+    const noPlan = { hasRoadmap: false, practices: [], checkpoints: [], adds: [] };
+    const aimed = pickQuests(sourcesOf({ candidates: [...sourcesOf().candidates, goalCand] }), tie);
+    check(
+      "the main goal's practice fills PLAN before the roadmap's, says why in plain words, and is on no roadmap",
+      questIdentity(aimed[0]) === "PLAN:TEMPLATE:t-goal" && j(aimed[0]).includes("Today's practice for your main goal") && j(aimed[0]).includes('"roadmapId":""') && questIdentity(aimed[1]) === "BODY:TEMPLATE:t-walk",
+      j(aimed[0])
+    );
+    const alone = pickQuests(sourcesOf({ candidates: [goalCand], plan: noPlan }), tie);
+    check("with no roadmap at all it still fills PLAN, not 'Review cards'", questIdentity(alone[0]) === "PLAN:TEMPLATE:t-goal", j(alone.map(questIdentity)));
+    const gone = [{ ...goalCand, open: false }, { ...goalCand, lane: "anytime" as const }].map((c) => questIdentity(pickQuests(sourcesOf({ candidates: [c], plan: noPlan }), tie)[0]));
+    check("a goal's practice already done, or not due today (Anytime), is not the plan", gone.every((x) => x !== "PLAN:TEMPLATE:t-goal"), j(gone));
+    const bodily = pickQuests(sourcesOf({ candidates: [...sourcesOf().candidates, { ...goalCand, title: "Dead hang", category: "EXERCISE" }] }), tie);
+    check("a goal practised with the body fills BODY, before another exercise, and PLAN stays the roadmap's", questIdentity(bodily[0]) === "PLAN:TEMPLATE:t-practice" && questIdentity(bodily[1]) === "BODY:TEMPLATE:t-goal" && j(bodily[1]).includes("Today's practice for your main goal"), j(bodily.map(questIdentity)));
     const bare = pickQuests(sourcesOf({ candidates: [], plan: { hasRoadmap: false, practices: [], checkpoints: [], adds: [] }, reviewsDue: 3, weekEffortMinutes: 160 }), tie);
     check("fallbacks: 'Review 3 cards', 'Move 10 min' (150 met), 'Finish any 2 tasks'", j(bare.map((q) => q.title)) === j(["Review 3 cards", "Move 10 min", "Finish any 2 tasks"]), j(bare.map((q) => q.title)));
 
@@ -496,6 +511,8 @@ async function main(): Promise<void> {
     check("questCandidatesOf drops a row whose template carries a work board id, and prices the rest at rawBefore 0", cands.length === 1 && cands[0].templateId === "mine" && cands[0].raw > 0, j(cands));
     // Re-pinned for blueprint P31 (D35): a side quest's row asks nothing of the day, so it is never Today's TASK quest.
     const side = questCandidatesOf([row(tpl("mine")), { ...row(tpl("walk", { captureKey: "side:body:week:2026-W40" })), side: { expiresDay: TODAY } }], ledger, TODAY);
+    const goals = questCandidatesOf([row(tpl("mine")), row(tpl("prac", { captureKey: "gl:abc:1-2:p" }))], ledger, TODAY);
+    check("questCandidatesOf marks the main goal's practice by its key, and only it", goals.length === 2 && goals.find((c) => c.templateId === "prac")?.goalPractice === true && !("goalPractice" in goals.find((c) => c.templateId === "mine")!), j(goals));
     check("P31: questCandidatesOf drops a side quest's row (never a TASK candidate)", side.length === 1 && side[0].templateId === "mine", j(side));
     const src = read("src/lib/momentum-server.ts");
     check(

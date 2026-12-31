@@ -809,7 +809,7 @@ async function wiring() {
   check("work skin: no moments, no Board clear card, no lane colour or KEPT stamp", !/if \(isWork && ticked\)/.test(tb) && /!isWork && shown\.snapshot\.clear/.test(tb) && /must=\{!isWork\}/.test(tb) && /habit=\{!isWork\}/.test(tb) && /kept=\{!isWork && shown\.mustLaneKept\}/.test(tb) && /kept=\{!isWork && !!shown\.snapshot\.planned\}/.test(tb) && /kept=\{!isWork && !!shown\.snapshot\.habits\}/.test(tb));
   check("work skin: no call backs slot and no card on the board", !/CallBacksSection|work-callbacks|WorkBoardCard/.test(tb));
   const tr = code(read("src/components/today/TaskRow.tsx"));
-  check("work skin: a work row has no colour code and no diamond, and no streak", /const accent = props\.work \? null : rowAccentOf\(row\);/.test(tr) && /if \(!work && row\.streak && row\.streak\.days > 0\)/.test(tr));
+  check("work skin: a work row has no colour code and no diamond, and no streak", /const accent = props\.work \? null : rowAccentOf\(row\);/.test(tr) && /const run = work \? null : runKeptOf\(row\);/.test(tr));
   const files: string[] = [];
   const walk = (d: string) => {
     for (const f of readdirSync(d)) {

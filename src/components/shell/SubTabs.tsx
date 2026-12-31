@@ -11,7 +11,7 @@
  *                    a slot is free.
  *                    Rendered once by AppShell; nothing on a profile page, where
  *                    YouTabs (home/YouTabs.tsx) is the strip, nor where a section
- *                    has a single page, nor anywhere outside the three sections.
+ *                    has a single page (Places), nor anywhere outside the sections.
  *   <SubTabs/>       the strip itself, which YouTabs renders for the profile pages
  *                    (with the Emblems tab's ready dot).
  *

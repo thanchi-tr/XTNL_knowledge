@@ -697,7 +697,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 
 ## POST /log: quick log (a task, a weigh-in or an idea line)
 
-- Body: `{ "text": "gym legs 60m every mon,thu !", "section": "task" | "weight" | "idea", "clientId"?: "…" }`.
+- Body: `{ "text": "gym legs 60m every mon,thu !", "section": "task" | "weight" | "idea", "clientId"?: "…", "anyway"?: true }`.
 - It runs through the capture sheet's core (`createFromCapture`), with the same parsing. The clientId is the line's
   capture key, so a retried line is found, never saved twice.
 - `section` sets what the line is, as the capture sheet's section does: it starts the line with its words, `idea: `
@@ -741,6 +741,17 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 - `credits` (blueprint P16): as `/tasks/complete`'s, read before the save and fresh after it (a done-now line that
   finishes one of Today's three earns its 10; a plain new task earns nothing until it is done); null while credits are
   switched off or when a read failed.
+- A line about wanting to die or self-harm is not saved. The answer is a 409 that carries people to talk to, in the
+  shape of a check-in's `support` (`contacts[].uri` opens the dialer or a text):
+
+```json
+{ "ok": false, "code": "conflict", "error": "You don't have to sort it alone. Lifeline 13 11 14, or 000 in an emergency. Nothing was saved.",
+  "support": { "title": "…", "note": "…", "contacts": [{ "label": "…", "uri": "tel:…" | "sms:…" }] } }
+```
+
+  Show `support` and keep the words in the field; an app that doesn't know it shows `error`, which names two numbers.
+  `anyway: true` (with a new `clientId`), sent only when the user taps to save it all the same, saves the line as plain
+  words: a task with no day, never done and never a goal, or an idea draft in the `idea` section.
 
 ### POST /log/undo
 - Body: the `undo` object above, `{ "kind": "task" | "weight" | "draft", "id": "…", "clientId"?: "…" }`.
@@ -767,7 +778,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 ## POST /ideas: create a full idea
 
 - Body: the fields of the web New idea form, which go to `submitIdea` exactly as the form sends them:
-  `{ "type", "question"?, "answer"?, "options"?, "listItems"?, "orderItems"?, "unit"?, "tolerance"?, "caseSensitive"?, "variants"?, "collection"?, "draftId"?, "clientId"? }`.
+  `{ "type", "question"?, "answer"?, "options"?, "listItems"?, "orderItems"?, "unit"?, "tolerance"?, "caseSensitive"?, "variants"?, "collection"?, "draftId"?, "clientId"?, "anyway"?: true }`.
   - SHORT: `question`, `answer`, `caseSensitive`? (capitals must match; false when left out).
   - CLOZE: `question`, the sentence with `{{…}}` around each part to blank.
   - NUMERIC: `question`, `answer` (the value), `tolerance`? (± absolute; 0 when left out), `unit`?. The value and the
@@ -785,7 +796,9 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
     is refused (400); so are incomplete fields, with the form's own reason. Each text is at most 4,000 characters,
     each list at most 50 rows.
 - It runs through `submitIdea`, the same filing as the web form (the Field and the Domain are chosen automatically, as
-  the form does by default). It may take a few seconds, because it embeds and files the idea.
+  the form does by default). With no Field yet, or nothing but a goal's own Field and a card that isn't about it, the
+  card goes to a Field called General, made as the card is saved: the first card needs no set-up. It may take a few
+  seconds, because it embeds and files the idea.
 
 ```json
 { "ok": true, "data": { "status": "created" | "merged" | "duplicate", "ideaId": "…", "title": "…",
@@ -797,6 +810,9 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 - `duplicate`: something close is already here (`ideaId`), so nothing was written; the web form offers Link or
   Enrich. `points` 0.
 - When the embedding service doesn't answer, nothing is written and the reply is `500` with the form's own line.
+- Words about wanting to die or self-harm, in any field the card would hold, are not filed or sent to the embedding
+  service: the answer is `/log`'s 409 with `support`. Show it and keep the fields; `anyway: true` (with a new
+  `clientId`), sent only when the user taps to save it all the same, files the card.
 
 ## GET /quests: the main quest, its sprint and Today's three
 

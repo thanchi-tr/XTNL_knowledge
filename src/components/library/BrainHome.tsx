@@ -5,10 +5,13 @@
  *
  *   DueToday      "3 due today" and Start (/review?view=run), or one quiet line when nothing is due
  *   AnswersWanted how many questions wait for your answer, and the oldest with its Add an answer; nothing when none does
- *   Recent        the newest thoughts and cards, merged; a note that waits for you carries its one action
+ *   Recent        the newest thoughts and cards, merged; a note carries its one action, [Make a card] or [Add an answer]
  *   Connected     one pair of your own cards that read close: Link them, or Not related (kept on this device)
- *   Fields        plain rows: name, how many due, how many ideas, its level
- *   Collections   the same for Book, Actionable and Proposal: a tap lists its ideas
+ *   Fields        plain rows: name, how many due, how many ideas, its level once it has risen; the empty ones wait
+ *                 behind "All n fields", unless a goal owns them
+ *   Collections   the same for Book, Actionable and Proposal, once two of them hold ideas: a tap lists its ideas
+ *
+ * With nothing in it at all, the home is the search field and FirstCard.
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -29,18 +32,6 @@ export function DueToday({ due, nextAt, now }: { due: number; nextAt: number | n
       </h2>
       <Button variant="primary" size="lg" href="/review?view=run">
         Start
-      </Button>
-    </section>
-  );
-}
-
-/** With no Field at all a note has nowhere to file itself, so it would wait without a word: say so, with the way on. */
-export function FirstField() {
-  return (
-    <section className="br-due" aria-label="Your first field">
-      <p className="br-nodue">Notes turn into cards once you have a field to file them under.</p>
-      <Button variant="primary" size="lg" href="/structure">
-        Add a field
       </Button>
     </section>
   );
@@ -77,7 +68,7 @@ export function AnswersWanted({ waiting, now, onAll }: { waiting: readonly Brain
 /** `above`: the note already shown over this list. */
 export function Recent({ notes, ideas, now, above = null, onAllNotes }: { notes: readonly BrainNote[]; ideas: readonly LibraryIdea[]; now: number; above?: string | null; onAllNotes: () => void }) {
   const items = recentOf(notes.filter((n) => n.id !== above), ideas);
-  if (items.length === 0) return above ? null : <p className="br-nodue">Nothing here yet. Capture any thought with +.</p>;
+  if (items.length === 0) return null;
   const notesShown = items.filter((i) => i.kind === "note").length + (above ? 1 : 0);
   return (
     <section className="br-sec" aria-labelledby="br-recent">
@@ -98,7 +89,7 @@ export function Recent({ notes, ideas, now, above = null, onAllNotes }: { notes:
                   {it.kind === "note" ? noteKindWords(it.note) : it.idea.fieldName}, {whenWords(it.at, now)}
                 </span>
               </Link>
-              {it.kind === "note" && needsYou(it.note, now) && <NoteAction note={it.note} />}
+              {it.kind === "note" && needsYou(it.note) && <NoteAction note={it.note} />}
             </li>
           );
         })}
@@ -250,13 +241,19 @@ export function ConnectionView({
 // ─── Fields ─────────────────────────────────────────────────────────────────
 
 const FIELDS_CAP = 8;
+/** Up to this many Fields, all are shown: there is no crowd to cut. */
+const FIELDS_FEW = 3;
+/** Every Field starts at L1, so it says nothing until one has risen. */
+const risen = (level: number): boolean => level > 1;
 
 /** A tap opens the Field's pop-up (FieldSheet): its level and record, "Filter the list" and "Open the Field". */
 export function Fields({ fields, counts, onOpen }: { fields: readonly LibraryField[]; counts: ReadonlyMap<string, { ideas: number; due: number }>; onOpen: (id: string) => void }) {
   const [all, setAll] = useState(false);
   if (fields.length === 0) return null;
-  // One more than the cap is shown rather than hidden behind a button of the same height.
-  const shown = all || fields.length <= FIELDS_CAP + 1 ? fields : fields.slice(0, FIELDS_CAP);
+  const main = fields.length <= FIELDS_FEW ? fields : fields.filter((f) => f.goal || (counts.get(f.id)?.ideas ?? 0) > 0);
+  // The rest come after those already on screen, where the button was. One more than the cap is shown rather than
+  // hidden behind a button of the same height.
+  const shown = all ? [...main, ...fields.filter((f) => !main.includes(f))] : main.length <= FIELDS_CAP + 1 ? main : main.slice(0, FIELDS_CAP);
   return (
     <section className="br-sec" aria-labelledby="br-fields">
       <h2 className="br-h" id="br-fields">
@@ -272,7 +269,7 @@ export function Fields({ fields, counts, onOpen }: { fields: readonly LibraryFie
                 <span className="t-meta num">
                   {c.due > 0 && <b>{c.due.toLocaleString("en-GB")} due</b>}
                   <span>{plural(c.ideas, "idea")}</span>
-                  <span>{levelText(f.level)}</span>
+                  {risen(f.level) && <span>{levelText(f.level)}</span>}
                 </span>
               </button>
             </li>
@@ -291,10 +288,10 @@ export function Fields({ fields, counts, onOpen }: { fields: readonly LibraryFie
   );
 }
 
-/** Only the collections that hold an idea. */
+/** Only the collections that hold an idea; with one, it would be every idea again (All ideas has them). */
 export function Collections({ rows, onOpen }: { rows: readonly CollectionSummary[]; onOpen: (label: CollectionSummary["label"]) => void }) {
   const held = rows.filter((c) => c.ideas > 0);
-  if (held.length === 0) return null;
+  if (held.length < 2) return null;
   return (
     <section className="br-sec" aria-labelledby="br-collections">
       <h2 className="br-h" id="br-collections">
@@ -307,7 +304,7 @@ export function Collections({ rows, onOpen }: { rows: readonly CollectionSummary
               <span>{COLLECTION_NAME[c.label]}</span>
               <span className="t-meta num">
                 <span>{plural(c.ideas, "idea")}</span>
-                <span>{levelText(c.level)}</span>
+                {risen(c.level) && <span>{levelText(c.level)}</span>}
               </span>
             </button>
           </li>

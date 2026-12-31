@@ -167,15 +167,19 @@ import {
 } from "../src/components/home/sheet-math";
 import { characterRaw as characterRawOf } from "../src/lib/character";
 import { KeptWeeks, endLabelTops, keptCellLabel, trackLinesGeometry } from "../src/components/home/TrackCharts";
-import { StatusPanel, statusSeenKey } from "../src/components/home/StatusPanel";
+import { StatusPanel, statusLineOf, statusSeenKey } from "../src/components/home/StatusPanel";
 import { STATUS_ASIDE, STATUS_KEYS, STATUS_TITLE, capitalPanelOf, statusPanelOf, type CapitalDeal } from "../src/lib/status-panel";
-import { AttributeRadar, TRAITS_TITLE } from "../src/components/home/SheetSections";
+import { AttributeRadar, MasteryCard, TRAITS_TITLE } from "../src/components/home/SheetSections";
+import { fullDayAsks, fullNoteOf, idleRingsOf, type DayCardsView } from "../src/components/home/day-cards";
+import { fullDayOf, type FullDayInput } from "../src/lib/full-day";
+import { MonthDoneCard } from "../src/components/task-style/MonthDoneCard";
+import { isMissingCheckTable } from "../src/lib/growth-server";
 // Blueprint P28 (D24b): the Traits card's line while an attribute is below 100% condition.
 import { traitsConditionLineOf } from "../src/lib/skill-decay";
 import { CharacterHero } from "../src/components/home/CharacterHero";
 import { LegacyCapitalLine, legacyCapitalLineOf } from "../src/components/home/LegacyCapital";
 import { fixtures as celebrateFixtures, fixtureMoments } from "../src/app/dev/style/celebrate/fixtures";
-import { GoalLadder, goalRowCopy, measuredLabel, roadmapEntryOf, roadmapRowCopy, rungsLine } from "../src/components/home/GoalLadder";
+import { GoalLadder, ladderRows, goalRowCopy, measuredLabel, roadmapEntryOf, roadmapRowCopy, rungsLine } from "../src/components/home/GoalLadder";
 import { GoalNow } from "../src/components/home/GoalNow";
 import type { MainGoal, MainGoalView } from "../src/lib/goal-view";
 import { LIFE_NOTE_KEY, readNoteDismissed, writeNoteDismissed } from "../src/components/home/LifeNote";
@@ -185,6 +189,7 @@ import type { LifeTrackRow } from "../src/lib/life-tracks";
 import { momentMeta, momentMonths } from "../src/app/you/_lib/moments";
 import Module from "node:module";
 import { addDays, dayKeyOf, dayStartOf, daysBetween, todayKey, weekStartKeyOf, zonedToInstant, type DayKey } from "../src/lib/life-day";
+import { MIN_PRACTICE, practiceMinutesOf } from "../src/lib/goal-day";
 import { growthOf, growthSpanOf, hoursLabel, NOTHING_YET, type GrowthFacts, type GrowthTick, type GrowthView } from "../src/lib/growth";
 import { DELETED_IMPORT_KIND, isExerciseKind } from "../src/lib/exercise";
 import { GrowthLines } from "../src/components/task-style/GrowthLines";
@@ -274,6 +279,7 @@ function check(name: string, ok: boolean, detail = "") {
   if (ok) pass++;
   else fails.push(detail ? `${name} — ${detail}` : name);
 }
+const eq = (name: string, got: unknown, want: unknown) => check(name, JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got));
 /** A known difference another lane owns, printed and never failing. */
 const notes: string[] = [];
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
@@ -459,7 +465,7 @@ function scoresOf(v: (a: string, i: number) => number): AttributeScores {
   check("radar: niceMax is a round ceiling ≥ the max", niceMax([412, 388]) === 500 && niceMax([0]) === 1 && niceMax([9.5]) === 10);
   check("radar: polygon glyphs clamp to 3..8 sides", polygonPoints(2, 0, 0, 1).split(" ").length === 3 && polygonPoints(12, 0, 0, 1).split(" ").length === 8);
   const top = topAttributes(scores, null, () => "Stats");
-  check("top three: highest first, the first gives the epithet", top.length === 3 && top[0].value >= top[1].value && top[0].note.includes("epithet") && top[1].note === "from Stats");
+  check("top three: highest first, the first is said to be the strongest", top.length === 3 && top[0].value >= top[1].value && top[0].note === "your strongest" && top[1].note === "from Stats");
 
   // Radar labels are HTML placed by percentage over the scaled SVG (12 px at any width).
   const corners = [radarPercent(RADAR_VIEWBOX.x, RADAR_VIEWBOX.y), radarPercent(RADAR_VIEWBOX.x + RADAR_VIEWBOX.w, RADAR_VIEWBOX.y + RADAR_VIEWBOX.h), radarPercent(0, 0)];
@@ -474,17 +480,16 @@ function scoresOf(v: (a: string, i: number) => number): AttributeScores {
   const traitsOn = radarHtml({ launched: true, contributes: true });
   const traitsOff = radarHtml({ launched: false, contributes: false }, []);
   check(
-    "traits (P2): the radar is headed Traits, aside '13, from your Fields and life tracks' (or '13, from your Fields'), never Attributes",
+    "traits (P2): the radar is headed Traits, aside 'from what you study and do' (or 'from what you study'), never Attributes",
     TRAITS_TITLE === "Traits" &&
       /<h2[^>]*>Traits<\/h2>/.test(traitsOn) &&
-      traitsOn.includes("13, from your Fields and life tracks") &&
-      traitsOff.includes("13, from your Fields") &&
-      !traitsOff.includes("life tracks") &&
+      traitsOn.includes(">from what you study and do<") &&
+      traitsOff.includes(">from what you study<") &&
       !/Attribute/.test(traitsOn + traitsOff)
   );
   check(
-    "traits (P2): the plot is named 'Trait radar'; with nothing yet, 'Traits grow from every Topic you work…'",
-    /aria-label="Trait radar\. Top three: /.test(traitsOn) && traitsOff.includes("Traits grow from every Topic you work. Review an idea and the first one appears.") && radarHtml({ launched: true, contributes: false }, []).includes("Traits grow from every Topic you work and from life tracks.")
+    "traits (P2): the plot is named 'Trait radar'; with nothing yet it says how the first one comes; a legend only with last week's shape to tell apart",
+    /aria-label="Trait radar\. Top three: /.test(traitsOn) && traitsOff.includes("Review a card and your first trait appears.") && radarHtml({ launched: true, contributes: false }, []).includes("Traits grow from what you study and do.") && !traitsOn.includes("rlegend") && renderToStaticMarkup(createElement(AttributeRadar, { radar: layout, hasGhost: true, top })).includes("- - - 7 days ago")
   );
   // Blueprint P28 (D24b): the radar reads the traits at condition, so while an attribute is below 100% one quiet line
   // says so inside the card; while condition decay is off (no conditions, so no line) the card is exactly as before.
@@ -548,7 +553,7 @@ const BODY_SEED = comp({ PHYSICAL: 46, STUBBORNNESS: 24, SELF_RESPECT: 20, FAITH
   check("sheet: tracks join the Fields in one depth-first list", Math.abs(characterRaw([4, 9, 2], [3, 1]) - (9 ** 0.95 + 4 ** 0.95 / 2 + 3 ** 0.95 / 4 + 2 ** 0.95 / 8 + 1 / 16)) < 1e-12);
   check("sheet: titleDistance and knowledgeRow floor as the character level does (floor(raw + 1e-9))", titleDistance(15 - 1e-12).current === "Practitioner" && knowledgeRow([{ name: "A", level: 1 }], []).level === 1);
   const fourFields = [{ name: "A", level: 8 }, { name: "B", level: 2 }];
-  check("knowledge: the line says the best counts fully", knowledgeLine(knowledgeRow(fourFields, [])).startsWith("2 Fields, the best counts fully") && knowledgeLine(knowledgeRow([fourFields[0]], [])).startsWith("1 Field ·"));
+  eq("knowledge: the line says what it comes from, and this week only once there is a week-old figure (how the best counts is under How levels work)", [knowledgeLine(knowledgeRow(fourFields, [])), knowledgeLine(knowledgeRow([fourFields[0]], [])), knowledgeLine(knowledgeRow([fourFields[0]], [fourFields[0]])), knowledgeLine(knowledgeRow([fourFields[0]], [{ ...fourFields[0], level: 0 }]))], ["From 2 Fields.", "From 1 Field.", "From 1 Field. No change this week.", `From 1 Field. ${fourFields[0].name} grew most this week.`]);
 
   // A life row is named as the top-three source with its exact share; a Field keeps its name alone.
   const field = { name: "Stats", level: 4, composition: comp({ PHYSICAL: 10, MIND: 90 }) };
@@ -600,7 +605,7 @@ const BODY_SEED = comp({ PHYSICAL: 46, STUBBORNNESS: 24, SELF_RESPECT: 20, FAITH
     edge: 0.6,
     ...extra,
   });
-  const rows = [row("DUTY", "Duty", { atCap: true, now: 1, banked: 1 }), row("CRAFT", "Craft"), row("BODY", "Body"), row("CARE", "Care", { level: 0, xp: 0, weeks: [] })];
+  const rows = [row("DUTY", "Duty", { atCap: true, now: 1, banked: 1 }), row("CRAFT", "Craft"), row("BODY", "Body"), row("CARE", "Care", { level: 0, xp: 0, banked: 0, now: 0, weeks: [] })];
   const k = knowledgeRow([{ name: "A", level: 10 }], []);
   const on = statusPanelOf({ launched: true, rows }, k).rows;
   check(
@@ -640,9 +645,24 @@ const BODY_SEED = comp({ PHYSICAL: 46, STUBBORNNESS: 24, SELF_RESPECT: 20, FAITH
       htmlOff.includes('aria-label="Attributes"')
   );
   check("status: the blueprint's word beside a track's name only where it differs (Body · Vitality, Knowledge · Intellect)", /<h2[^>]*>Attributes<\/h2>/.test(htmlOn) && htmlOn.includes("· Vitality") && htmlOn.includes("· Intellect") && !htmlOn.includes("· Craft") && (htmlOn.match(/class="trk-sub"/g) ?? []).length === 2);
-  check("status: the aside never promises tracks before they count", htmlOn.includes("levels capped by kept weeks") && !htmlOff.includes("kept weeks") && htmlOff.includes("from your Fields"));
-  // U7: the rows carry the spec's lines; the aside says once that paid goals raise the cap too.
-  check("status (U7): the aside reads 'levels capped by kept weeks and paid goals'", STATUS_ASIDE === "levels capped by kept weeks and paid goals" && htmlOn.includes(STATUS_ASIDE) && !htmlOff.includes("paid goals"));
+  check("status: nothing promises tracks before they count", !htmlOff.includes("kept") && !htmlOff.includes("diamond") && htmlOff.includes("from your Fields"));
+  // The plain words (2027-01-01): a row says where it stands; the exact rule (U7: paid goals raise the cap too) and each
+  // track's figures are in the closed "How levels work", never in the open.
+  {
+    const fold = /<details class="you-fold"><summary>How levels work<\/summary>([\s\S]*?)<\/details>/;
+    const open = (h: string) => h.replace(fold, "");
+    const inside = fold.exec(htmlOn)?.[1] ?? "";
+    check(
+      "status: in the open a row is one plain sentence (Body on its way, Duty full, Care not started); no XP figure, cap or rule there",
+      ["On the way to level 4.", "Full for now. More steady weeks take it to level 4.", "Do a Care task to start.", "From 1 Field."].every((w) => open(htmlOn).includes(w)) && !/depth cap|kept week|snapshots|\d XP|paid goals/.test(open(htmlOn).replace(/aria-label="[^"]*"/g, "")),
+      open(htmlOn)
+    );
+    check(
+      "status (U7): 'How levels work' is closed and holds the exact rule, each track's own line and the way to all the rules",
+      STATUS_ASIDE === "levels capped by kept weeks and paid goals" && inside.replace(/<!-- -->/g, "").includes(`The exact rule: ${STATUS_ASIDE}.`) && (inside.match(/500 \/ 784 XP · depth cap 5 · 2 more kept weeks raise it/g) ?? []).length === 4 && inside.includes('href="/today/rules"') && !htmlOff.includes("paid goals") && fold.test(htmlOff) && htmlOff.includes("Your best Field counts fully")
+    );
+    eq("status: a track with some XP and no level yet is on its way, not unstarted", statusLineOf({ source: "BODY", name: "Body", level: 0, progress: 0.4, atCap: false, line: "" }), "On the way to level 1.");
+  }
   check("status: the meter's label names the attribute too ('Body (Vitality), level 3, 40% to level 4')", htmlOn.includes("Body (Vitality), level 3, 40% to level 4") && htmlOn.includes("Duty, level 3, capped at level 3"));
   check("status: the card carries the tour's you-status anchor, once", (htmlOn.match(/data-tour="you-status"/g) ?? []).length === 1);
   // Capital (D1): a reading only, the card's last row, never a level or a meter.
@@ -1363,20 +1383,31 @@ function literalText(body: string): string {
     })
   );
   check("ladder roadmap: the superseded goal's note renders once, with no % and no time", (supersededHtml.match(/replaced by Start again/g) ?? []).length === 1 && !/\d%/.test(supersededHtml) && !/measured \d/.test(supersededHtml));
-  // The ladder's empty row, and the main goal under the hero (Brain › Goals, goal-day-server loadMainGoal).
+  // The ladder with nothing in it, and the main goal under the crest (Brain › Goals, goal-day-server loadMainGoal).
   {
-    const ladderWith = (plans?: boolean) => renderToStaticMarkup(createElement(GoalLadder, { ladder: { open: [], closed: [], ...(plans === undefined ? {} : { plans }) }, launched: true, today, mastered: 0, tiers: { established: 0, highest: null, highestField: null }, rungs: null, pays: { points: 5, level: 12 } }));
-    check("ladder: 'No goals yet' only when there is none of any kind, with the way to plan one and to capture one", ladderWith(false).includes("No goals yet") && ladderWith(false).includes('href="/library/goals"') && ladderWith(false).includes("goal: read 12 books by dec") && !ladderWith(true).includes("No goals yet") && !ladderWith().includes("No goals yet"));
-    check("ladder: the captured goals are titled apart from the main goal", (html.match(/Goals from Today/g) ?? []).length === 1 && !ladderWith(true).includes("Goals from Today"));
+    const none = { ladder: { open: [], closed: [] }, mastered: 0, tiers: { established: 0, highest: null, highestField: null }, rungs: { Seeded: 0, Forming: 0, Established: 0, Automatic: 0 } };
+    const card = (over: Partial<typeof none>) => renderToStaticMarkup(createElement(MasteryCard, { ...none, ...over, launched: true, today, pays: { points: 5, level: 12 } })).replace(/<!-- -->/g, "");
+    check("ladder: with no goal, idea, Field tier or habit there is no card at all, read or not (the way to set a goal is under the crest)", card({}) === "" && renderToStaticMarkup(createElement(MasteryCard, { ...none, ladder: null, rungs: null, launched: true, today, pays: { points: 5, level: 12 } })) === "" && !ladderRows(none).any);
+    check(
+      "ladder: each row waits for its first; none reads 0 or 'No … yet'",
+      card({ mastered: 1 }).includes("<b>1 idea mastered</b>") && (card({ mastered: 1 }).match(/class="mo"/g) ?? []).length === 1 && card({ tiers: { established: 0, highest: "Familiar", highestField: "Maths" } as unknown as typeof none.tiers }).includes("Highest: Maths, Familiar.") && card({ rungs: { ...none.rungs, Seeded: 2, Automatic: 1 } }).includes("<b>3 habits</b>") && card({ rungs: { ...none.rungs, Seeded: 2, Automatic: 1 } }).includes("Automatic 1 · Seeded 2") &&
+        !/>0 |No Field|No goals|No habits/.test(card({ mastered: 1 }))
+    );
+    check("ladder: the captured goals are titled apart from the main goal", (html.match(/Goals from Today/g) ?? []).length === 1 && !card({ mastered: 1 }).includes("Goals from Today"));
     const main: MainGoal = { id: "g1", goal: "Ten pull-ups", standing: "Milestone 2 of 3: Hang", milestone: { key: "0.1", name: "Hang", n: 2, of: 3 }, stage: { n: 1, of: 1 }, passed: 1, known: 0, planned: 3, practised: 80, needed: 360, cards: { added: 12, learned: 8, planned: 12 }, earned: false, practice: null, test: null, practisedToday: false, testOwed: false, today, finished: false };
     const now = (view: MainGoalView | null) => renderToStaticMarkup(createElement(GoalNow, { view })).replace(/<!-- -->/g, "");
     const of = (over: Partial<MainGoal>) => now({ main: { ...main, ...over }, ready: 0, any: true });
     check("main goal: its words, where it stands, the practice, the cards and what is passed, one link to its page", ["Ten pull-ups", "Milestone 2 of 3: Hang", "1 h 20 min of 6 h practised. 8 of 12 cards learned.", "1 of 3 milestones passed.", 'href="/library/goals/g1"', 'role="meter"'].every((w) => of({}).includes(w)), of({}));
     const still = { milestone: null, practised: 0, needed: 0, cards: { added: 0, learned: 0, planned: 0 } };
     check("main goal: with no milestone under way it says why, and draws no meter", [of({ ...still, standing: "Stage 2 of 3 is ready to plan" }), of({ ...still, standing: "Being planned" }), of({ ...still, standing: "Done", finished: true })].every((h, i) => h.includes(["Stage 2 of 3 is ready to plan", "Being planned", "Goal reached. Choose the next one."][i]) && !h.includes('role="meter"')));
-    check("main goal: none is, but one could be; none at all; and a failed read says nothing", now({ main: null, ready: 1, any: true }).includes("Pick one and its practice joins your day.") && now({ main: null, ready: 0, any: false }).includes("No goals yet") && !now({ main: null, ready: 0, any: true }).includes("No goals yet") && now(null) === "");
+    check("main goal: none is, but one could be; none at all; and a failed read says nothing", now({ main: null, ready: 1, any: true }).includes("Pick one and its practice joins your day.") && now({ main: null, ready: 0, any: false }).includes("<b>No goal yet</b><span>Set one and its practice joins your day.</span>") && !now({ main: null, ready: 0, any: true }).includes("No goal yet") && now(null) === "");
     const page = codeOf(read("src/app/you/page.tsx"));
-    check("main goal: under the hero, read beside the one wave", /poolSize=\{s\.poolSize\}\s*\/>\s*<GoalNow view=\{goal\} \/>\s*\{growth && <GrowthLines view=\{growth\} \/>\}\s*<\/div>/.test(page) && page.indexOf("const goalRead = loadMainGoal(userId, now);") > 0 && page.indexOf("const goalRead = ") < page.indexOf("await Promise.all(["));
+    const heroed = renderToStaticMarkup(createElement(CharacterHero, { level: 3, progress: 0.4, title: "Novice", epithet: "", transcendent: false, dominant: null, distance: titleDistance(3), tracks: null, balance: 5, mastered: 1, owned: 0, poolSize: 10, seenKey: "check:goal" }, createElement(GoalNow, { view: { main, ready: 0, any: true } })));
+    const order = ['class="hc-top"', 'class="you-goal"', 'class="lvl-line"', 'class="purse"'].map((w) => heroed.indexOf(w));
+    check("main goal: the first thing after the crest, before the level and the purse, and no card inside the card", order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && (heroed.match(/class="card/g) ?? []).length === 1, order.join(", "));
+    const css = read("src/components/home/you.css");
+    check("main goal: larger than before (28 px), a 44 px target with its focus seen", /\.you-goal > b \{ font: 300 28px\/34px/.test(css) && /\.you-goal \{[^}]*min-height: 44px/.test(css) && /\.you-goal:focus-visible \{ outline: 2px solid var\(--focus\)/.test(css));
+    check("main goal: under the crest, read beside the one wave", /poolSize=\{s\.poolSize\}\s*>\s*<GoalNow view=\{goal\} \/>\s*<\/CharacterHero>\s*\{growth && <GrowthLines view=\{growth\} \/>\}\s*<\/div>/.test(page) && page.indexOf("const goalRead = loadMainGoal(userId, now);") > 0 && page.indexOf("const goalRead = ") < page.indexOf("await Promise.all(["));
   }
   const ladderSrc = codeOf(read("src/components/home/GoalLadder.tsx"));
   check("ladder roadmap: GoalLadder reads no roadmap module (only the entry goals-server attaches)", !/from "@\/lib\/roadmap-|from "@\/components\/roadmap\//.test(ladderSrc));
@@ -1422,11 +1453,12 @@ function literalText(body: string): string {
       cards > radar &&
       ready > cards &&
       !/<\/div>|<div/.test(youCode.slice(youCode.indexOf("/>", radar), cards)) &&
+      /\{s\.top\.length > 0 && \(\s*<AttributeRadar /.test(youCode) &&
       /\.you-hero \{ grid-column: 1 \/ -1;/.test(read("src/components/home/you.css"))
   );
   check(
     "status (P1): the Status card is the first card under the hero (the first column's first child), straight before the radar; the Life tracks card is gone",
-    /<\/div>\s*<div className="you-stack">\s*<StatusPanel panel=\{status\} capital=\{capital\} avatar=\{avatar \? \{ view: avatar, today, actions: AVATAR_ACTIONS \} : null\} \/>\s*<AttributeRadar /.test(youCode) &&
+    /<\/div>\s*<div className="you-stack">\s*<StatusPanel panel=\{status\} capital=\{capital\} avatar=\{avatar \? \{ view: avatar, today, actions: AVATAR_ACTIONS \} : null\} \/>\s*\{s\.top\.length > 0 && \(\s*<AttributeRadar /.test(youCode) &&
       youCode.indexOf('<div className="you-hero">') < status &&
       !/\bLifeTracks\b/.test(youCode)
   );
@@ -1454,7 +1486,7 @@ function literalText(body: string): string {
       /loadTodayBoard\(userId, today, now\)/.test(youCode) &&
       /<MonthDoneCard today=\{today\}/.test(youCode)
   );
-  check("day cards: you/loading.tsx is left as it was (no skeleton of its own to match)", !/aim/i.test(read("src/app/you/loading.tsx")));
+  check("loading: only the parts that are always there hold a place (the hero, the counts, the attributes): one card, no aim, no radar, calendar or mastery", !/aim/i.test(read("src/app/you/loading.tsx")) && (codeOf(read("src/app/you/loading.tsx")).match(/<SkeletonCard/g) ?? []).length === 1);
   {
     const sheet = read("src/app/you/_lib/sheet.ts");
     check("aim card (rev 4): _lib/sheet.ts is untouched by the aim (no invite, seed or switch read in it)", !/roadmap-invite|aimSuggestions|longGoalSeed|AIM_PROMPT/.test(sheet));
@@ -2987,7 +3019,6 @@ async function groundRulesChecks() {
 
 /** A failed save, a lost connection, a draft left behind and a day that turned: nothing typed is lost, and nothing untrue is said. */
 async function failureChecks() {
-  const eq = (name: string, got: unknown, want: unknown) => check(name, JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got));
   const code = (f: string) => read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
   // you-2: an action that throws inside a transition takes the whole page with it, so each one goes through reach().
   const throughReach: Record<string, number> = {
@@ -3140,16 +3171,43 @@ async function failureChecks() {
   const grid = code("src/components/skills/LoadoutGrid.tsx");
   check("loadout: with no emblem owned an empty slot says so and leads to the paths; 'every emblem you own' only when there is one", /localBench\.length === 0 && filled === 0 \? \([\s\S]*?You have no emblems yet\.[\s\S]*?href="\/skills"[\s\S]*?\) : localBench\.length === 0 \? \([\s\S]*?Every emblem you own is equipped\./.test(grid));
 
-  const purse = (mastered: number) => renderToStaticMarkup(createElement(CharacterHero, { level: 1, progress: 0, title: "Novice", epithet: "", transcendent: false, dominant: null, distance: titleDistance(1), tracks: null, balance: 0, mastered, owned: 0, poolSize: 10, seenKey: "check:one" }));
-  check("counts: one idea is mastered, two ideas are", purse(1).includes(">idea mastered<") && purse(2).includes(">ideas mastered<") && purse(0).includes(">ideas mastered<"));
+  const purse = (mastered: number, over: { balance?: number; owned?: number; lifeMp?: { used: number | null; cap: number; label: string } } = {}) => renderToStaticMarkup(createElement(CharacterHero, { level: 1, progress: 0, title: "Novice", epithet: "", transcendent: false, dominant: null, distance: titleDistance(1), tracks: null, balance: 0, mastered, owned: 0, poolSize: 10, seenKey: "check:one", ...over }));
+  check("counts: one idea is mastered, two ideas are", purse(1).includes(">idea mastered<") && purse(2).includes(">ideas mastered<") && purse(0, { balance: 3 }).includes(">ideas mastered<"));
+  check("counts: no purse while there are no points, no mastered idea and no emblem; the first of any brings it", !purse(0).includes("purse") && !purse(0, { lifeMp: { used: 0, cap: 8, label: "x" } }).includes("purse") && [purse(1), purse(0, { balance: 0.5 }), purse(0, { owned: 1 }), purse(0, { lifeMp: { used: 1.5, cap: 8, label: "x" } })].every((h) => /class="purse/.test(h)));
   const stats = code("src/app/you/stats/page.tsx");
   check("counts: Stats' totals name one Field, topic and idea as one", !/<small>Fields<|\} topics<|>ideas (?:tracked|mastered)<|\} active ideas/.test(stats) && ["s.fields, \"Field\"", "s.domains, \"topic\"", "s.ideas, \"idea\"", "s.mastered, \"idea\"", "queueTotal, \"idea\""].every((w) => stats.includes(`word(${w})`)));
 }
 
-// "This month" on You (growth.ts): counts of what was really done, by life day, against last month to the same day.
+// The day's cards and the month, with nothing in them and with something (2027-01-01: a new person meets no empty part). Loaded late: the
+// streak's module brings today.css, which the stub answers.
+async function emptyPartsChecks() {
+  (Module as unknown as { _extensions: Record<string, (m: { exports: unknown }) => void> })._extensions[".css"] = (m) => {
+    m.exports = {};
+  };
+  const { DayCards } = await import("../src/components/home/DayCards");
+  const input = (over: Partial<FullDayInput> = {}): FullDayInput => ({ musts: { kept: 0, total: 0 }, quest: { reviews: 0, target: 0, dueNow: 0 }, lifeDeeds: 0, ...over });
+  const view = (i: FullDayInput, over: Partial<DayCardsView> = {}): DayCardsView => ({ streak: { count: 2, capped: false, kept: true, broken: false }, caption: { lead: null, rest: "Kept today." }, freezes: null, heldNote: null, fullDay: fullDayOf(i), idle: idleRingsOf(i), settles: true, fullNote: fullNoteOf({ full: fullDayOf(i).full, settles: true, duty: null }), showStreak: true, showFull: fullDayAsks(i), yesterdayOpen: 0, ...over });
+  const html = (v: DayCardsView) => renderToStaticMarkup(createElement(DayCards, { view: v })).replace(/<!-- -->/g, "");
+  eq("full day: not drawn while nothing was due and nothing done; a must, a due card, a review or one deed brings it", [input(), input({ quest: { reviews: 0, target: null, dueNow: 0 } }), input({ musts: { kept: 0, total: 1 } }), input({ quest: { reviews: 0, target: 4 } }), input({ quest: { reviews: 0, target: null, dueNow: 3 } }), input({ quest: { reviews: 1, target: 0 } }), input({ lifeDeeds: 1 })].map(fullDayAsks), [false, false, true, true, true, true, true]);
+  const half = html(view(input({ musts: { kept: 1, total: 2 } })));
+  check("full day: a part that asks nothing has no tick, is not read as '0 of 1' and is not counted ('0 of 2', not '1 of 3')", (half.match(/class="pring closed/g) ?? []).length === 0 && /<div aria-hidden="true"><div class="pring[^"]*empty"/.test(half) && half.includes(">Nothing due<") && half.includes(">0 of 2<") && !half.includes("of 3"), half);
+  check("full day: a part that was asked and done keeps its tick", (html(view(input({ musts: { kept: 2, total: 2 } }))).match(/class="pring closed/g) ?? []).length === 1);
+  check("full day: what it earns is said once, in plain words", (half.match(/MP/g) ?? []).length === 1 && half.includes("Finish them all to earn up to 0.5 MP, paid on Wednesday when the week is counted.") && !/judged|Quest/.test(half));
+  eq("full day: a day that repairs yesterday says that instead; before it pays, no pay is named", [fullNoteOf({ full: false, settles: true, duty: "A Full day today repairs Tuesday · once a week." }), fullNoteOf({ full: true, settles: true, duty: "Full day. Up to +0.5 MP, paid when the week is judged (Wed)." }), fullNoteOf({ full: false, settles: false, duty: null }), fullNoteOf({ full: true, settles: false, duty: null })], ["A Full day today repairs Tuesday, once a week.", "All done. It earns up to 0.5 MP, paid on Wednesday when the week is counted.", "Finish them all for a Full day.", "All done."]);
+  check("day cards: the streak is left out at 0 with yesterday complete, and both are when neither has anything", html(view(input(), { showStreak: false })) === "" && !html(view(input({ lifeDeeds: 1 }), { showStreak: false })).includes("Day streak") && html(view(input())).includes("Day streak") && /showStreak: count > 0 \|\| yesterdayOpen > 0/.test(read("src/components/home/day-cards.ts")));
+
+  const task = (id: string, title: string) => ({ templateId: id, title, icon: null, colour: null }) as unknown as import("../src/lib/task-style").MonthDoneTask;
+  const month = (days: Record<string, ReturnType<typeof task>[]> | null) => renderToStaticMarkup(createElement(MonthDoneCard, { today: "2026-12-15", initial: days && { month: "2026-12", days }, load: async () => ({ ok: false as const, error: "" }) })).replace(/<!-- -->/g, "");
+  const twice = month({ "2026-12-01": [task("a", "Walk"), task("b", "walk "), task("c", "Read")], "2026-12-02": [task("a", "Walk")] });
+  const legend = /<ul class="tsk-legend"[\s\S]*?<\/ul>/.exec(twice)?.[0] ?? "";
+  check("month: a name made as two tasks is one line; the count is the days, from two on, and never wraps", (legend.match(/<li>/g) ?? []).length === 2 && legend.includes('Walk<span class="t-meta">× 2</span>') && !legend.includes("× 1") && twice.includes("4 done") && /\.tsk-legend \.t-meta \{ flex: none; white-space: nowrap; \}/.test(read("src/components/task-style/task-style.css")), legend);
+  check("month: with nothing done yet the whole of it is folded behind 'Calendar', arrows and all; with something, or while unread, it is open", /^<section class="card" aria-label="Calendar"><details class="you-fold"><summary>Calendar<\/summary>[\s\S]*Previous month/.test(month({})) && !month({}).includes("<details open") && !twice.includes("<details") && !month(null).includes("<details"));
+}
+
+// "Last 30 days" on You (growth.ts): counts of what was really done, by life day, against the 30 days before them.
 {
   const at = (day: DayKey, hour = 12): Date => new Date(dayStartOf(day).getTime() + (hour - 4) * 3_600_000);
-  const none: GrowthFacts = { ledger: [], ticks: [], cards: [], marks: [], sessions: [], visits: [] };
+  const none: GrowthFacts = { ledger: [], ticks: [], cards: [], marks: [], sessions: [], visits: [], checks: [] };
   const row = (day: DayKey, over: Partial<GrowthFacts["ledger"][number]> = {}): GrowthFacts["ledger"][number] => ({ id: `${day}${JSON.stringify(over)}`, source: "TASK", sourceId: null, day, occurredAt: at(day), detail: null, dedupeKey: null, countsForStreak: true, ...over });
   const review = (day: DayKey, card: string, right = true, hour = 12, id = `${day}:${card}:${hour}`) => row(day, { id, source: "REVIEW", sourceId: card, detail: right ? "advanced · L1 → L2" : "strike · L1", occurredAt: at(day, hour) });
   const tick = (day: DayKey, over: Partial<GrowthTick> = {}): GrowthTick => ({ day, status: "DONE", madeUp: false, completedAt: at(day), minutes: 30, template: { captureKey: "gl:abc:0-1:p", estMinutes: 20, mvvMinutes: null }, feedsSkill: false, ...over });
@@ -3157,44 +3215,49 @@ async function failureChecks() {
   const texts = (f: Partial<GrowthFacts>, day: DayKey = today) => growthOf({ ...none, ...f }, day).lines.map((l) => (l.last ? `${l.text} | ${l.last}` : l.text));
   const is = (name: string, got: unknown, want: unknown) => check(`growth: ${name}`, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
 
-  is("the 15th against the 1st to the 15th", growthSpanOf(today), { from: "2026-12-01", to: "2026-12-15", lastFrom: "2026-11-01", lastTo: "2026-11-15", lastWhole: false });
-  is("the 31st against a 30-day month: all of it, and it is said", [growthSpanOf("2026-12-31").lastTo, growthSpanOf("2026-12-31").lastWhole, growthOf({ ...none, cards: [at("2026-12-31"), at("2026-11-30")] }, "2026-12-31").note], ["2026-11-30", true, "Last month was shorter, so all of it is counted."]);
-  is("the 29th to 31st of March against February, plain and leap; the 28th is the same day", [growthSpanOf("2027-03-29").lastTo, growthSpanOf("2027-03-28").lastWhole, growthSpanOf("2028-03-29").lastTo, growthSpanOf("2028-03-29").lastWhole, growthSpanOf("2028-03-30").lastWhole], ["2027-02-28", false, "2028-02-29", false, true]);
-  is("January against December of the year before", [growthSpanOf("2027-01-31").lastFrom, growthSpanOf("2027-01-31").lastTo, growthSpanOf("2027-01-31").lastWhole], ["2026-12-01", "2026-12-31", false]);
-  is("a card added at 03:30 on the 1st belongs to the month before (04:00), one at 04:00 to this one", texts({ cards: [at("2026-12-01", 3.5), at("2026-12-01", 4)] }, "2026-12-31"), ["1 day with something done | last month 1", "1 new card | last month 1"]);
-  is("last month past the same day is not counted; with nothing by then it is not shown", texts({ cards: [at("2026-12-02"), at("2026-11-16")] }), ["1 day with something done", "1 new card"]);
-  is("nothing this month: no lines, whatever last month had", [growthOf(none, today), growthOf({ ...none, cards: [at("2026-11-02")] }, today)], [{ lines: [], note: null }, { lines: [], note: null }]);
+  is("the last 30 days with today, against the 30 before them, whatever the month's length", [growthSpanOf(today), growthSpanOf("2028-03-15")], [{ from: "2026-11-16", to: "2026-12-15", lastFrom: "2026-10-17", lastTo: "2026-11-15" }, { from: "2028-02-15", to: "2028-03-15", lastFrom: "2028-01-16", lastTo: "2028-02-14" }]);
+  is("the first of a month starts nothing over", texts({ cards: [at("2026-12-31")] }, "2027-01-01"), ["1 day with something done", "1 new card"]);
+  is("a card added at 03:30 on the first of the 30 days belongs to the days before (04:00), one at 04:00 to these", texts({ cards: [at("2026-11-16", 3.5), at("2026-11-16", 4)] }), ["1 day with something done | 1 before", "1 new card | 1 before"]);
+  is("a day more than 60 ago is not counted; with nothing in the days before they are not shown", texts({ cards: [at("2026-12-02"), at("2026-10-16")] }), ["1 day with something done", "1 new card"]);
+  is("nothing in these days: no lines, whatever the days before had", [growthOf(none, today), growthOf({ ...none, cards: [at("2026-11-02")], checks: ["2026-11-02"] }, today)], [{ lines: [], note: null }, { lines: [], note: null }]);
   is("a tick undone, skipped, missed or excused counts for nothing", texts({ ledger: [row(today), row(today, { source: "UNDO", countsForStreak: false })], ticks: ["UNDONE", "SKIPPED", "MISSED", "EXCUSED", "WRITTEN_OFF"].map((status) => tick(today, { status })) }), []);
   is("several things on one day are one day", texts({ ledger: [row(today), row(today, { id: "b" }), review(today, "a")], ticks: [tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })], sessions: [today] }), ["1 day with something done", "1 card review", "1 exercise session"]);
   is("a make-up counts on the day it was done, not the day it was missed", texts({ ticks: [tick("2026-11-10", { status: "MADE_UP", madeUp: true, completedAt: at("2026-12-01") })] }), ["1 day with something done", "30 min practised"]);
   is("time is a goal's practices and a skill's tasks, once each; a goal's test and any other task is not practice", texts({ ticks: [tick(today, { feedsSkill: true }), tick(today, { feedsSkill: true, template: { captureKey: null, estMinutes: 20, mvvMinutes: null } }), tick(today, { template: { captureKey: "gl:abc:0-1:t", estMinutes: 20, mvvMinutes: null } }), tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })] })[1], "1 h practised");
-  is("with no minutes noted the estimate counts (the minimum's own for a minimum) and the line says about", [texts({ ticks: [tick(today, { minutes: null })] })[1], texts({ ticks: [tick(today, { minutes: null, status: "DONE_MVV", template: { captureKey: "gl:abc:0-1:p", estMinutes: 20, mvvMinutes: 5 } })] })[1]], ["About 20 min practised", "About 5 min practised"]);
+  is("with no minutes noted the estimate counts (the minimum's own for a minimum) and the line says about", [texts({ ticks: [tick(today, { minutes: null })] })[1], texts({ ticks: [tick(today, { minutes: null, status: "DONE_MVV", feedsSkill: true, template: { captureKey: null, estMinutes: 20, mvvMinutes: 5 } })] })[1]], ["About 20 min practised", "About 5 min practised"]);
+  is("a goal's practice counts as its own page counts it: the small version is 5 minutes whatever the tick says, and is no guess", [texts({ ticks: [tick(today, { minutes: 30, status: "DONE_MVV" })] })[1], practiceMinutesOf({ status: "DONE_MVV", minutes: 30, estMinutes: 20 })], ["5 min practised", MIN_PRACTICE]);
+  is("days checked in are said on their own line, each day once, compared with nothing, and are no day with something done", [texts({ checks: [today, today, "2026-12-14", "2026-11-02"] }), texts({ cards: [at(today), at("2026-11-02")], checks: [today, "2026-11-02"] })], [["2 days checked in"], ["1 day with something done | 1 before", "1 new card | 1 before", "1 day checked in"]]);
   is("hours in words", [59, 60, 205].map(hoursLabel), ["59 min", "1 h", "3 h 25 min"]);
   is("a retry the same day is no second review; the same card on another day is", texts({ ledger: [review(today, "a", false, 9), review(today, "a", true, 10), review("2026-12-14", "a")] })[1], "2 card reviews");
   const many = (n: number) => Array.from({ length: n }, (_, i) => review("2026-12-10", `c${i}`, i >= 3));
   is("right first time only from 30 cards; a miss counted as right by hand is right", [texts({ ledger: many(29) })[1], texts({ ledger: many(30) })[1], texts({ ledger: [...many(30), row("2026-12-10", { source: "ADJUST", countsForStreak: false, dedupeKey: "review-override:2026-12-10:c0:12" })] })[1]], ["29 card reviews", "30 card reviews, 90% right first time", "30 card reviews, 93% right first time"]);
   is("a milestone counts on the day it was passed; one marked as already known, or taken back, does not", texts({ marks: [{ passedAt: at(today).toISOString() }, { passedAt: at(today).toISOString(), skipped: true }, { cards: ["x"] }, { passedAt: "soon" }] }), ["1 day with something done", "1 milestone passed"]);
-  is("places are places, not visits, and with sessions show only while there are some", [texts({ visits: [{ day: today, placeKey: "a" }, { day: "2026-12-02", placeKey: "a" }, { day: today, placeKey: "b" }] }), texts({ cards: [at(today)], sessions: ["2026-11-03"], visits: [{ day: "2026-11-04", placeKey: "a" }] })], [["2 places visited"], ["1 day with something done | last month 1", "1 new card | last month 0"]]);
-  is("a count that fell to none still shows", texts({ cards: [at("2026-11-02")], ticks: [tick(today)] }), ["1 day with something done | last month 1", "30 min practised | last month 0 min", "0 new cards | last month 1"]);
+  is("places are places, not visits, and with sessions show only while there are some", [texts({ visits: [{ day: today, placeKey: "a" }, { day: "2026-12-02", placeKey: "a" }, { day: today, placeKey: "b" }] }), texts({ cards: [at(today)], sessions: ["2026-11-03"], visits: [{ day: "2026-11-04", placeKey: "a" }] })], [["2 places visited"], ["1 day with something done | 1 before", "1 new card | 0 before"]]);
+  is("a count that fell to none still shows", texts({ cards: [at("2026-11-02")], ticks: [tick(today)] }), ["1 day with something done | 1 before", "30 min practised | 0 min before", "0 new cards | 1 before"]);
 
   const html = (v: GrowthView) => renderToStaticMarkup(createElement(GrowthLines, { view: v })).replace(/<!-- -->/g, "");
   const full = html(growthOf({ ...none, cards: [at(today), at("2026-11-02")] }, today));
-  check("growth: drawn as a plain list under 'This month', last month beside each figure and how it was counted once under it", full.includes(">This month</h2>") && full.includes('<li>1 new card<span class="t-meta"> · last month 1</span></li>') && full.includes("Last month is counted up to the same day.") && !/—|%|↑|↓/.test(full), full);
-  check("growth: nothing yet says so and how it starts", html({ lines: [], note: null }).includes(NOTHING_YET));
+  check("growth: drawn as a plain list under 'Last 30 days', the days before beside each figure and what before means once under it", full.includes(">Last 30 days</h2>") && full.includes('<li>1 new card<span class="t-meta"> · 1 before</span></li>') && (full.match(/Before is the 30 days before these\./g) ?? []).length === 1 && !/—|%|↑|↓/.test(full), full);
+  check("growth: nothing yet says so and how it starts, true for a first day and for a return", html({ lines: [], note: null }).includes(NOTHING_YET) && NOTHING_YET === "Nothing yet. A check-in, a done task or a card starts it.");
   const you = codeOf(read("src/app/you/page.tsx"));
   check(
-    "growth: You draws it in the hero, straight after the main goal and before the first column at every width, no card of its own; a failed read is caught and shows no counts",
-    /const growthRead = loadGrowth\(userId, now\)\.catch\(/.test(you) && you.indexOf("const growthRead") < you.indexOf("await Promise.all([") && /<GoalNow view=\{goal\} \/>\s*\{growth && <GrowthLines view=\{growth\} \/>\}\s*<\/div>\s*<div className="you-stack">/.test(you) && (you.match(/<GrowthLines/g) ?? []).length === 1 && !/className="card/.test(codeOf(read("src/components/task-style/GrowthLines.tsx")))
+    "growth: You draws it in the hero, straight after the hero card and before the first column at every width, no card of its own; a failed read is caught and shows no counts",
+    /const growthRead = loadGrowth\(userId, now\)\.catch\(/.test(you) && you.indexOf("const growthRead") < you.indexOf("await Promise.all([") && /<GoalNow view=\{goal\} \/>\s*<\/CharacterHero>\s*\{growth && <GrowthLines view=\{growth\} \/>\}\s*<\/div>\s*<div className="you-stack">/.test(you) && (you.match(/<GrowthLines/g) ?? []).length === 1 && !/className="card/.test(codeOf(read("src/components/task-style/GrowthLines.tsx")))
   );
   const css = read("src/components/task-style/task-style.css");
   check(
     "growth: one column on a phone and as many as fit when wide, no frame; the loading page holds its place, after the goal's",
-    /\.tsk-grow ul \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 280px\), 1fr\)\);/.test(css) && !/\.tsk-grow[^{]*\{[^}]*(?:border|background|box-shadow)/.test(css) && /<SkeletonCard lines=\{3\} height=\{130\} \/>\s*<\/div>\s*<div className="tsk-grow" aria-hidden="true">/.test(read("src/app/you/loading.tsx"))
+    /\.tsk-grow ul \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 280px\), 1fr\)\);/.test(css) && !/\.tsk-grow[^{]*\{[^}]*(?:border|background|box-shadow)/.test(css) && /<\/div>\s*<div className="tsk-grow" aria-hidden="true">/.test(read("src/app/you/loading.tsx"))
   );
   const server = codeOf(read("src/lib/growth-server.ts"));
   check(
     "growth: the read writes nothing, takes the personal Board's done ticks only, leaves out a lift still open, and throws past the cache when a read fails",
     !/\.(create|update|upsert|delete)(Many)?\(|\$execute/.test(server) && /status: \{ in: \[\.\.\.DONE_MARK_STATUSES\] \}, template: PERSONAL_BOARD/.test(server) && /s\.kind === "LIFT" && s\.startedAt !== null && s\.endedAt === null/.test(server) && /if \(!missing\(err\)\) throw err;/.test(server)
+  );
+  check(
+    "growth: of a check-in only its day is read, once a day, with no Mind module; the cache goes with it, and only a missing table reads as none",
+    /prisma\.moodCheck\.findMany\(\{ where: \{ userId, day \}, distinct: \["day"\], select: \{ day: true \} \}\)\.catch\(noneWhen\(isMissingCheckTable\)\)/.test(server) && (server.match(/moodCheck/g) ?? []).length === 1 && !/from "\.\/mind/.test(server) && /"places", "mind"\]/.test(server) &&
+      isMissingCheckTable(new Error('relation "MoodCheck" does not exist')) && isMissingCheckTable(new Error("42P01")) && !isMissingCheckTable(new Error("timeout"))
   );
   check(
     "growth: only what is still there counts: a deleted card (an archived row) is no new card, a deleted or doubled import is no session, as the exercise list has it",
@@ -3212,6 +3275,7 @@ async function failureChecks() {
 (async () => {
   await redirects();
   await dayCardsGuardChecks();
+  await emptyPartsChecks();
   await aimPageRenderChecks();
   await r2AimCardChecks(); // R2 (ui-motion.md §11.4 /you)
   await settingsRenderChecks();

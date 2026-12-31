@@ -69,7 +69,7 @@
   /* ---------- the row's icon ---------- */
   .tsk-row-ico { margin-right: 6px; }
 
-  /* ---------- the profile's counts of this month: a plain list, one column on a phone, as many as fit when wide ---------- */
+  /* ---------- the profile's counts of the last 30 days: a plain list, one column on a phone, as many as fit when wide ---------- */
   .tsk-grow { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
   .tsk-grow > :is(h2, p) { margin: 0; }
   .tsk-grow ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 4px 24px; margin: 0; padding: 0; list-style: none; }
@@ -90,6 +90,7 @@
   .tsk-more { font: 600 10px/18px var(--font-ui); color: var(--ink-1); }
   .tsk-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; }
   .tsk-legend li { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/18px var(--font-ui); color: var(--ink-1); }
+  .tsk-legend .t-meta { flex: none; white-space: nowrap; }
   .tsk-tip {
     position: fixed; z-index: 60; pointer-events: none; max-width: 240px; padding: 6px 10px; border-radius: 8px;
     background: var(--raised); color: var(--ink-0); font: 500 12px/16px var(--font-ui); box-shadow: 0 6px 18px rgb(0 0 0 / .35);
