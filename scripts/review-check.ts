@@ -89,6 +89,7 @@ import {
   bossView,
   headlineOf,
   ideaMovesOf,
+  leadWith,
   leftToRetry,
   lineAfter,
   lineOf,
@@ -895,12 +896,24 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
   // Where a rating is offered.
   const view = code(read("src/components/workspace/WorkspaceView.tsx"));
-  check("encounters stay checked: no reveal-and-rate wiring, and no answer side is read for one", /run\.boss\s*\? null\s*: \{\s*backs: backs\.byId/.test(view) && /mode === "run" && run && !run\.boss && !backs\.failed/.test(view) && /const rated = recall != null && card != null && card\.questionType !== "MULTI"/.test(runner));
+  check("encounters stay checked: no reveal-and-rate wiring, and no answer side is read for one", /run\.boss\s*\? null\s*: \{\s*scope: [^\n]*\s*backs: backs\.byId/.test(view) && /mode === "run" && run && !run\.boss && !backs\.failed/.test(view) && /const rated = recall != null && card != null && card\.questionType !== "MULTI"/.test(runner));
   check("runner: no combo, quest or points while a card is asked", !/rv-combo|rv-tally|Quest \{|comboView/.test(runner));
   check("runner: a double tap can neither rate a fresh answer nor open a fresh card (220 ms)", /const ARM_MS = 220;/.test(runner) && (runner.match(/settled\(\)/g) ?? []).length === 3);
   check("view: one tap in: ?view=run opens a run even while the hub is on screen", /if \(!wasIn && view === "run" && mode === "hub"\)/.test(view));
   const recall = code(read("src/components/workspace/RecallCard.tsx"));
   check("recall: the whole page shows the answer, a real button says so, and the answer region takes focus", /Tap anywhere for the answer/.test(recall) && /role="region" aria-label="Answer" tabIndex=\{-1\}/.test(recall) && /answerRef\.current\?\.focus\(\{ preventScroll: true \}\)/.test(recall));
+  check("recall: beside where the card came from, one quiet link opens its editor and comes back here", /<Link className="rv-from" href=\{fixHref\(card\.id, "review", scope\)\} prefetch=\{false\}>\s*\{FIX_LABEL\}/.test(recall));
+  {
+    const mk = (id: string, o: Partial<RunCard> = {}) => ({ id, level: 3, questionType: "SHORT", question: id, preview: id, prompt: null, domainName: "D", domainId: "d", fieldName: "F", lastSeenDay: null, overdue: false, ...o }) as RunCard;
+    const line = { queue: ["a", "b", "c"].map((id) => mk(id)), spares: [mk("s")], waiting: [mk("w", { retry: true })] };
+    const ids = (id: string | null) => {
+      const l = leadWith(line, id);
+      return [l.queue, l.spares, l.waiting].map((x) => x.map((c) => c.id).join(""));
+    };
+    check("fix: the card just fixed is asked first, once, wherever it stood; one answered or gone changes nothing", eq([ids("c"), ids("s"), ids("w"), ids("gone"), ids(null)], [["cab", "s", "w"], ["sabc", "", "w"], ["wabc", "s", ""], ["abc", "s", "w"], ["abc", "s", "w"]]));
+    check("fix: a run opened with ?card= starts with it", /leadWith\(next, leadCardOf\(params\.get\(LEAD_PARAM\)\)\)/.test(view));
+    check("fix: the hub's own way into such a run leaves the card out of the address too", /enter\(next, withoutLead\(window\.location\.search\), true\);/.test(view));
+  }
   const forms = code(read("src/components/workspace/FormatAnswer.tsx"));
   check("order: a sequence is kept by place, so a repeated step can be finished", /const \[chosen, setChosen\] = useState<number\[\]>\(\[\]\);/.test(forms) && !/sequence\.includes/.test(forms));
   check("fixtures: /dev/style/review reaches the question, the answer and a held Undo", /"front", "back", "undo"/.test(read("src/app/dev/style/review/states.ts")) && /"front", "back", "undo"/.test(read("scripts/ui-audit.mjs")) && fx.recall.backs[1].notes.length === 2);
@@ -1046,13 +1059,14 @@ async function workspaceChecks(): Promise<void> {
   let shown: ReturnType<typeof mountHooks<Page>> | null = null;
   const win = Object.assign(new EventTarget(), {
     setTimeout, clearTimeout, setInterval, clearInterval, scrollTo: () => undefined, localStorage: storage, sessionStorage: storage,
-    get location() { return { search: entries[entries.length - 1] }; },
     history: {
       pushState: (_: unknown, __: string, to: string) => { entries.push(to.startsWith("?") ? to : ""); shown?.again(); },
       replaceState: (_: unknown, __: string, to: string) => { entries[entries.length - 1] = to.startsWith("?") ? to : ""; shown?.again(); },
       back: () => void setTimeout(() => { entries.pop(); shown?.again(); }, 0),
     },
   });
+  // Read afresh each time (Object.assign would keep the first address).
+  Object.defineProperty(win, "location", { get: () => ({ search: entries[entries.length - 1], pathname: "/review", hash: "" }) });
   const bare = () => ({ style: {}, setAttribute: () => undefined, appendChild: () => undefined, classList: { add: () => undefined, remove: () => undefined }, dataset: {}, textContent: "" });
   const doc = Object.assign(new EventTarget(), { compatMode: "CSS1Compat", visibilityState: "visible", activeElement: null, body: bare(), documentElement: bare(), head: bare(), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: bare });
   Object.assign(g, { window: win, document: doc });
@@ -1078,7 +1092,7 @@ async function workspaceChecks(): Promise<void> {
     };
     const el = (name: string) => elementOf(shown?.tree(), name)?.props as Record<string, never> | undefined;
     const hub = () => el("SessionSummary") as unknown as { dueCount: number; quest: { done: number }; recall: { today: unknown } | null; selected: string; onStart: () => void; onSelect: (f: string) => void } | undefined;
-    const run = () => el("ReviewRunner") as unknown as { queue: RunCard[]; index: number; marks: Mark[]; note: string | null; phase: { kind: string }; recall: { failed: boolean; onShow: () => void; onRate: (s: string) => void; onReload: () => void } } | undefined;
+    const run = () => el("ReviewRunner") as unknown as { queue: RunCard[]; index: number; marks: Mark[]; note: string | null; phase: { kind: string }; recall: { scope: unknown; failed: boolean; onShow: () => void; onRate: (s: string) => void; onReload: () => void } } | undefined;
     const recap = () => el("SessionComplete") as unknown as { marks: Mark[]; results: CardResult[]; waiting: number; recall: Parameters<typeof recallTodayLine>[0]; questAfter: { done: number }; onNext: () => void; retryCount: number } | undefined;
     const rate = async (self: "got" | "not-yet") => {
       run()!.recall.onShow();
@@ -1154,6 +1168,24 @@ async function workspaceChecks(): Promise<void> {
     const none = [run() === undefined, hub()?.dueCount];
     leave();
     check("field: a session of one Field is that Field's after Back or a reload, and a Field with nothing due opens the hub", address === "?view=run&field=id-Bio" && eq(chosen, ["Bio", "Bio", "Bio", "Bio"]) && eq(again, ["Bio", "Bio", "Bio"]) && eq(none, [true, 12]), JSON.stringify([address, chosen, again, none]));
+
+    // A card fixed in the middle of a Field's session.
+    day([...stock("bix", 8, "Bix"), ...stock("lax", 9, "Lax")]);
+    page = pageNow();
+    open(page, "?view=run&field=id-Bix&card=bix05");
+    const led = [run()?.queue[0]?.id, asked().every((f) => f === "Bix"), run()?.queue.length, run()?.recall.scope];
+    await tick(10);
+    const after = entries[entries.length - 1];
+    await rate("not-yet");
+    leave();
+    open(page, after);
+    const order2 = run()!.queue.map((c) => c.id);
+    leave();
+    open(page, "?view=run&domain=d");
+    const topic = run()?.recall.scope;
+    leave();
+    check("fix: the way back asks that Field, the fixed card first, and Fix this card names the Field or topic again", eq(led, ["bix05", true, 8, { by: "field", id: "id-Bix" }]) && eq(topic, { by: "domain", id: "d" }), JSON.stringify([led, topic]));
+    check("fix: the card leads once: it leaves the address, and marked Not yet it is not asked first again after a reload", after === "?view=run&field=id-Bix" && order2.length === 8 && order2[7] === "bix05", JSON.stringify([after, order2]));
 
     // Cards done on another device.
     day(stock("old", 15));

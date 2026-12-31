@@ -5,10 +5,11 @@
  *
  *   home      nothing searched or filtered: what is due, Recent, a suggested connection, Fields (BrainHome.tsx), then
  *             the ways into the whole list: All · Due · Fading · Mastered · Struggling, and Filters (a sheet)
- *   search    with a query: matching notes, "Best matches" (one flat ranked list, bestMatches), then "Elsewhere"
+ *   search    with a query: matching notes, "Best matches" (one flat ranked list, bestMatches), then "Elsewhere". When
+ *             nothing holds the words as typed, close matches, and it says so (library-model searchBrain)
  *   list      with a status or a filter (or ?view=all): sections by Field, grouped by Topic (a Domain; foldable, with
  *             its level), most urgent first; or by collection (?by=collection), each with its level and recall
- *   notes     ?view=notes: every thought still kept as a note
+ *   notes     ?view=notes: every thought still kept as a note, the ones that wait for your answer first
  *
  * Every filter lives in the URL (library-model: parseFilters / filtersToParams), written with history.replaceState so
  * Back is not flooded; leaving the home pushes once, so Back returns to it. Opening an idea pushes ?idea=<id>, so Back
@@ -25,7 +26,8 @@ import type { CollectionLabel, QuestionType } from "@prisma/client";
 import { ideaHistory, ideaVariants } from "@/app/actions/ideas";
 import { DIFFICULTY_META, type DifficultyBand } from "@/lib/difficulty";
 import { QUESTION_TYPES } from "@/lib/idea-payload";
-import { matchesWords, wordsOf } from "@/lib/brain-search";
+import { PASS_WORDS, wordsOf } from "@/lib/brain-search";
+import { answersWanted, wantsAnswer } from "@/lib/note-card";
 import { foldText } from "@/lib/fold-text";
 import { Button, IconButton } from "@/components/ui/Button";
 import { ChipButton } from "@/components/ui/Chip";
@@ -34,7 +36,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { SectionHeader } from "@/components/ui/Tabs";
 import { useDayTurn } from "@/components/ui/useDayTurn";
 import { dayKeyOf } from "@/lib/life-day";
-import { Collections, Connected, DueToday, Fields, FirstField, Recent } from "./BrainHome";
+import { AnswersWanted, Collections, Connected, DueToday, Fields, FirstField, Recent } from "./BrainHome";
 import { Elsewhere } from "./Elsewhere";
 import { IdeaDetail, type Loaded } from "./IdeaDetail";
 import { IdeaRow } from "./IdeaRow";
@@ -55,7 +57,6 @@ import {
   STATUS_NAME,
   TYPE_NAME,
   URL_KEYS,
-  bestMatches,
   byUrgency,
   dueTodayOf,
   facetCount,
@@ -68,6 +69,7 @@ import {
   parseFilters,
   plural,
   rowSnippet,
+  searchBrain,
   searchText,
   statusCounts,
   toggle,
@@ -218,14 +220,18 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
   // A search reads every idea's text and every note's: each folded once, at the first keystroke.
   const haystacks = useMemo(() => new Map(searching ? ideas.map((i) => [i.id, searchText(i)] as const) : []), [ideas, searching]);
   const noteTexts = useMemo(() => new Map(searching ? notes.map((n) => [n.id, foldText(n.text)] as const) : []), [notes, searching]);
-  const results = useMemo(
-    () => (searching ? bestMatches(live, effective, now, haystacks) : live.filter((i) => matchesFilters(i, effective, now))),
-    [live, effective, now, haystacks, searching]
+  const found = useMemo(
+    () => (searching ? searchBrain(live, everything ? notes : [], effective, now, { ideas: haystacks, notes: noteTexts }) : null),
+    [searching, everything, live, notes, effective, now, haystacks, noteTexts]
   );
-  const noteHits = useMemo(
-    () => (searching && everything ? notes.filter((n) => matchesWords(noteTexts.get(n.id) ?? "", words)) : []),
-    [searching, everything, notes, noteTexts, words]
-  );
+  const listed = useMemo(() => (searching ? [] : live.filter((i) => matchesFilters(i, effective, now))), [searching, live, effective, now]);
+  const results = found?.ideas ?? listed;
+  const noteHits = found?.notes ?? [];
+  /** Nothing was found as typed: how these were found instead. */
+  const loose = found && found.pass !== "exact" ? found.pass : null;
+  /** Said of what was searched here only: tasks and places answer for themselves, and a filter hides the rest. */
+  const noExact = everything ? `No idea or note has exactly “${effective.q.trim()}”.` : "No exact match with these filters.";
+  const waiting = useMemo(() => answersWanted(notes), [notes]);
 
   // Fields ordered by level (the ladder the stripe describes), then name.
   const orderedFields = useMemo(
@@ -399,7 +405,8 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
         <>
           {live.length > 0 && <DueToday due={due.due} nextAt={due.nextAt} now={now} />}
           {orderedFields.length === 0 && <FirstField />}
-          <Recent notes={notes} ideas={live} now={now} onAllNotes={() => write({ ...EMPTY_FILTERS }, null, "notes")} />
+          <AnswersWanted waiting={waiting} now={now} onAll={() => write({ ...EMPTY_FILTERS }, null, "notes")} />
+          <Recent notes={notes} ideas={live} now={now} above={waiting[0]?.id ?? null} onAllNotes={() => write({ ...EMPTY_FILTERS }, null, "notes")} />
           {live.length > 1 && <Connected />}
           <Fields
             fields={orderedFields}
@@ -454,14 +461,30 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
         </>
       )}
 
-      {screen === "notes" && <NoteList notes={notes} now={now} cap={SECTION_CAP} heading={false} />}
+      {screen === "notes" && <NoteList notes={[...waiting, ...notes.filter((n) => !wantsAnswer(n))]} now={now} cap={SECTION_CAP} heading={false} />}
 
       {screen === "search" && (
         <>
-          <NoteList notes={noteHits} now={now} words={words} />
-          <BestMatches key={effective.q} rows={results} words={words} now={now} onOpen={openDetail} />
+          {loose && (
+            <p className="br-nodue">
+              {noExact} {PASS_WORDS[loose]}:
+            </p>
+          )}
+          {loose && !everything && (
+            <div className="lib-tokens">
+              <Button variant="secondary" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            </div>
+          )}
+          <NoteList notes={noteHits} now={now} words={found?.words} />
+          <BestMatches key={effective.q} title={loose ? "Ideas" : "Best matches"} rows={results} words={found?.words ?? words} now={now} onOpen={openDetail} />
           <p className="sr-only" aria-live="polite">
-            {plural(results.length + noteHits.length, "match", "matches")}
+            {loose === "some"
+              ? `${noExact} ${plural(results.length + noteHits.length, "result")} with some of your words`
+              : loose === "close"
+                ? `${noExact} ${plural(results.length + noteHits.length, "close match", "close matches")}`
+                : plural(results.length + noteHits.length, "match", "matches")}
           </p>
           {results.length + noteHits.length === 0 && (
             <div className="lib-empty">
@@ -650,14 +673,14 @@ export function LibrarySearch({ ideas, notes, fields, summaries, allTags, now }:
 }
 
 /** A search's one flat list, best first, each row saying where it was found when its headline doesn't. */
-function BestMatches({ rows, words, now, onOpen }: { rows: LibraryIdea[]; words: readonly string[]; now: number; onOpen: (id: string) => void }) {
+function BestMatches({ title, rows, words, now, onOpen }: { title: string; rows: LibraryIdea[]; words: readonly string[]; now: number; onOpen: (id: string) => void }) {
   const [all, setAll] = useState(false);
   if (rows.length === 0) return null;
   const shown = all ? rows : rows.slice(0, SECTION_CAP);
   return (
     <section className="br-sec" aria-labelledby="br-best">
       <h2 className="br-h" id="br-best">
-        Best matches
+        {title}
       </h2>
       <ul className="lib-list">
         {shown.map((i) => (
@@ -778,7 +801,7 @@ function FilterSheet({
             </ChipButton>
           ))}
         </div>
-        <p className="st-hint">Fading: past its grace, losing recall (and, left long enough, a level). Struggling: at least one strike since the last recall.</p>
+        <p className="st-hint">Fading: past its grace, losing recall (and, left long enough, a level). Struggling: at least one strike that a clean recall hasn&apos;t cleared.</p>
       </div>
 
       {fields.length > 0 && (

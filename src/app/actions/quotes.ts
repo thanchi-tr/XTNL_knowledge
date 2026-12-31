@@ -4,6 +4,7 @@
 import { refresh } from "next/cache";
 import { logCheck, type LogCheckInput } from "./mind";
 import { addQuoteCore, answerCheck, markQuoteCore, removeQuoteCore, type QuoteDeed, type QuoteResult } from "@/lib/quotes-server";
+import type { LoggedCheck } from "@/lib/mind-server";
 import type { CheckAnswer } from "@/lib/quotes";
 import { getCurrentUserId } from "@/lib/user";
 
@@ -12,12 +13,14 @@ const shown = <T>(r: QuoteResult<T>, page: boolean): QuoteResult<T> => {
   return r;
 };
 
-/** The daily check-up: the check-in saved (actions/mind.ts), and what comes back for it. The answer alone may be missing. */
-export async function checkUp(input: LogCheckInput, opts?: { refresh?: boolean }): Promise<QuoteResult<{ id: string; answer: CheckAnswer | null }>> {
+/** A check-in saved (actions/mind.ts), as it was stored, and what comes back for it. The answer alone may be missing. */
+export async function checkUp(input: LogCheckInput, opts?: { refresh?: boolean }): Promise<QuoteResult<LoggedCheck & { answer: CheckAnswer | null }>> {
   const saved = await logCheck(input, opts);
   if (!saved.ok) return saved;
   const { valence, energy, stress, life = null, goal = null } = saved.value;
-  return { ok: true, value: { id: saved.value.id, answer: await answerCheck(getCurrentUserId(), { valence, energy, stress, life, goal }) } };
+  // Saved by now: a fault past this point costs the quote, never the check-in.
+  const answer = await answerCheck(getCurrentUserId(), { valence, energy, stress, life, goal }).catch(() => null);
+  return { ok: true, value: { ...saved.value, answer } };
 }
 
 /** `page`: the quotes page redraws itself with the answer; a check-up does not. */

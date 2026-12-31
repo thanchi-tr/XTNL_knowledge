@@ -5,7 +5,7 @@
  *   sessionOf(…)        how long one practice is and how often: its hours spread over the milestone's own weeks
  *   wantedOf(…)         the tasks a goal wants on Today now: the practice, then its test too once it is earned
  *   goalTaskKey(…)      the task's captureKey, 'gl:<goal>:<stage>-<milestone>:<p|t|n>'; goalTaskOf(key) reads it back
- *   practiceNow(…)      a practice written week by week, cut to the week you are in
+ *   practiceNow(…)      a practice written week by week, cut to the week you are in: one that was practised, not only waited for
  */
 import { HOURS_DEFAULT, type GoalView, type MilestoneView } from "./goal-view";
 import { isBody, type GoalFamily } from "./goal-plan";
@@ -49,9 +49,12 @@ export function sessionOf(goal: Pick<GoalView, "pace" | "size">, m: Pick<Milesto
 /** "20 min every day". */
 export const sessionWords = (s: Session): string => `${s.minutes} min ${s.recurrence === "DAILY" ? "every day" : "every other day"}`;
 
+/** The minutes of practice a milestone asks for. */
+export const practiceMinutes = (m: Pick<MilestoneView, "practice">): number => Math.ceil(m.practice.hours * 60 - 1e-9);
+
 /** The hours are in, and every card it has is learned: nothing is left but the test. */
 export function testEarned(m: Pick<MilestoneView, "practice" | "added" | "learned">, practised: number): boolean {
-  return practised >= m.practice.hours * 60 && m.learned >= m.added;
+  return practised >= practiceMinutes(m) && m.learned >= m.added;
 }
 
 export interface GoalTask {
@@ -91,12 +94,25 @@ export function wantedOf(g: GoalView, practised: number): GoalTask[] {
   return out;
 }
 
+/** The practices that make a week, by how often it is asked for: fewer than fall in one, so a missed day costs nothing. */
+const PER_WEEK: Record<string, number> = { DAILY: 5, "EVERY:2": 3 };
+
+/** What was practised so far. `days` absent (it was not read) or a rhythm of the user's own: the weeks go by the calendar. */
+export interface Practised {
+  /** Days it was done before today (BoardTemplate.practiceDays). */
+  days: number | undefined;
+  recurrence: string | null;
+  /** Done today already: the line about what is left is not said. */
+  doneToday?: boolean;
+}
+
 /**
- * "Week 1: … Week 2 to 3: … Right when: …" on the day it is done: only the week that has come, counted from the day the
- * practice started. What follows the last week's own sentence ("Progress only when…") holds in every week and always
- * shows. Any other note is kept whole.
+ * "Week 1: … Week 2 to 3: … Right when: …" on the day it is done: only the week you are in. A week is over when seven
+ * days have passed since the practice started and enough of them were practised, so a gap never makes the next one harder.
+ * What follows the last week's own sentence ("Progress only when…") holds in every week and always shows. Any other note
+ * is kept whole.
  */
-export function practiceNow(note: string, startDay: DayKey, today: DayKey): string {
+export function practiceNow(note: string, startDay: DayKey, today: DayKey, done?: Practised): string {
   const [task, ...rest] = note.split("\n");
   const parts = task.split(/\s+(?=Week \d+[^.:]{0,24}:)/);
   const weeks = parts.flatMap((p) => {
@@ -104,11 +120,16 @@ export function practiceNow(note: string, startDay: DayKey, today: DayKey): stri
     return m ? [{ from: Number(m[1]), text: p }] : [];
   });
   if (weeks.length < 2) return note;
-  const at = weeks[0].from + Math.floor(Math.max(0, daysBetween(startDay, today)) / 7);
+  const passed = Math.floor(Math.max(0, daysBetween(startDay, today)) / 7);
+  const per = done?.days === undefined ? undefined : PER_WEEK[done.recurrence ?? ""];
+  const on = per === undefined ? passed : Math.min(passed, Math.floor(done!.days! / per));
+  const at = weeks[0].from + on;
   const last = weeks[weeks.length - 1];
   const [, dose, always] = /^(.*?[.!?])\s+(?=[A-Z])(.*)$/.exec(last.text) ?? [null, last.text, ""];
   const here = weeks.filter((w) => w.from <= at).pop() ?? weeks[0];
-  return lines(...parts.filter((p) => !weeks.some((w) => w.text === p)), here === last ? dose : here.text, always, ...rest);
+  const left = per !== undefined && on < passed && here !== last && !done!.doneToday ? per * (on + 1) - done!.days! : 0;
+  const held = left > 0 ? `You are on week ${at}. It moves on after ${left} more ${left === 1 ? "session" : "sessions"}.` : "";
+  return lines(...parts.filter((p) => !weeks.some((w) => w.text === p)), here === last ? dose : here.text, always, ...rest, held);
 }
 
 /** What the goal's page says about its place in the day. */
@@ -121,6 +142,8 @@ export interface GoalDay {
   practice: DayKey | null;
   /** The same for its test. */
   test: DayKey | null;
+  /** The test is earned but not on Today yet. */
+  testOwed: boolean;
   today: DayKey;
 }
 

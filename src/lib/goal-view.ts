@@ -6,7 +6,10 @@
  *   duesOf(cards, hours, …)    when each new card first comes up: a milestone's cards are spread over its own weeks
  *   usdOf(tokens, at)          what a call cost
  *   fieldNameOf(goal)          the topic its cards are kept under, from the user's words
+ *   standingOf(goal)           where it stands, in one line; placeOf its milestone's number
+ *   MainGoalView, GoalTick     the main goal on the other pages, and what one tick did for it
  */
+import type { DayKey } from "./life-day";
 import { paceOf, timeOf, weeksOf, type GoalFamily, type GoalTheme, type LadderReply, type MilestoneDraft, type Outline, type SizeReply, type StageDraft, type TimeLine } from "./goal-plan";
 
 export const GOALS_PATH = "/library/goals";
@@ -137,6 +140,98 @@ export interface GoalView {
   milestonesKnown: number;
   finished: boolean;
 }
+
+/** Where the main goal stands, for the pages that show it outside its own page (goal-day-server.ts loadMainGoal; the words: goal-words.ts). */
+export interface MainGoal {
+  id: string;
+  /** In the user's own words. */
+  goal: string;
+  /** standingOf: "Milestone 2 of 3: Hold a dead hang", "Stage 2 of 3 is ready to plan", "Done". */
+  standing: string;
+  /** The milestone under way: its number and how many its stage has. Null when none is (finished, still being planned, the next stage waits). */
+  milestone: { key: string; name: string; n: number; of: number } | null;
+  /** The stage it is in, of all of them; a goal with one stage has { n: 1, of: 1 }. */
+  stage: { n: number; of: number };
+  /** Milestones passed by their test, those marked as already known, and all that are planned so far. */
+  passed: number;
+  known: number;
+  planned: number;
+  /** Minutes practised on this milestone, and the minutes it asks for (0: none, so there is no meter to show). */
+  practised: number;
+  needed: number;
+  /** This milestone's cards: added so far, learned of those, and how many it has to add. */
+  cards: { added: number; learned: number; planned: number };
+  /** The hours are in and the cards learned: the test is what is left. */
+  earned: boolean;
+  /** The day its practice and its test next stand on Today; null when they do not. */
+  practice: DayKey | null;
+  test: DayKey | null;
+  /** The practice was done today. */
+  practisedToday: boolean;
+  /** The test is earned and does not stand on Today (its last card was learned in a review), and was not put away by hand: the page syncs after its response. */
+  testOwed: boolean;
+  today: DayKey;
+  finished: boolean;
+}
+/** The main goal, or with none, whether another could be it. A failed read is null in place of this, never "no goals". */
+export interface MainGoalView {
+  main: MainGoal | null;
+  /** Planned, unfinished goals that could be the main one. Counted only with no main goal or a finished one, else 0. */
+  ready: number;
+  /** There is a goal at all: planned or not, finished or put away. */
+  any: boolean;
+}
+
+/** What a tick of the main goal's own task did for the goal: completeTask's `value.goal` (null for any other task). */
+export interface GoalTick {
+  id: string;
+  goal: string;
+  /** p: a practice of the milestone under way. t: a test. */
+  kind: "p" | "t";
+  /** Of the milestone under way after the tick: after a passed test, the next one's. */
+  practised: number;
+  needed: number;
+  cardsLeft: number;
+  testReady: boolean;
+  testDay: DayKey | null;
+  today: DayKey;
+  /** The test this tick passed, and what comes now; null for a practice. */
+  passed: GoalPassed | null;
+}
+export interface GoalPassed {
+  milestone: { n: number; of: number; name: string };
+  stage: { n: number; of: number };
+  /** The milestone that is under way now, its practice's first day, and its cards: how many it has to add, and whether they are in. */
+  next: { name: string; practice: DayKey | null; cards: number; added: boolean } | null;
+  /** The stage is done and the next one waits to be planned: its number. */
+  planStage: number | null;
+  finished: boolean;
+}
+
+/** "Milestone 2 of 6: Sustain a steady pace". */
+export function standingOf(g: GoalView): string {
+  if (g.archived) return "Put away";
+  if (g.finished) return "Done";
+  if (isRunning(g.phase)) return g.error ? "Stopped while planning" : g.busy || g.size ? "Being planned" : "Open it to plan it";
+  if (g.phase === "ASK") return "Needs an answer from you";
+  if (g.phase === "CONFIRM") return "Check the outline to start";
+  if (g.nextStage !== null) return `Stage ${g.nextStage + 1} of ${g.stages.length} is ready to plan`;
+  const at = placeOf(g);
+  return at ? `${g.stages.length > 1 ? `Stage ${at.stage.n} of ${g.stages.length}, milestone` : "Milestone"} ${at.n} of ${at.of}: ${at.m.name}` : "";
+}
+
+/** Where a milestone stands: its number and how many its stage has. No key: the one under way. */
+export function placeOf(g: Pick<GoalView, "stages">, key?: string): { m: MilestoneView; n: number; of: number; stage: { n: number; of: number } } | null {
+  for (const [s, st] of g.stages.entries()) {
+    const list = st.milestones ?? [];
+    const i = list.findIndex((m) => (key === undefined ? m.state === "now" : m.key === key));
+    if (i >= 0) return { m: list[i], n: i + 1, of: list.length, stage: { n: s + 1, of: g.stages.length } };
+  }
+  return null;
+}
+
+/** A goal that can be the main one: planned, not finished, not put away. */
+export const isReady = (g: Pick<GoalView, "phase" | "finished" | "archived">): boolean => g.phase === "READY" && !g.finished && !g.archived;
 
 const weekSpan = (from: number, to: number, hoursPerWeek: number | null): string | null => {
   if (!hoursPerWeek) return null;

@@ -156,7 +156,7 @@ export function onDevice<T extends void | Promise<void>>(work: (store: Map<strin
   };
   const stand: Record<string, unknown> = {
     window: { ...quiet, localStorage, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, location: { search: "", hash: "" }, setTimeout, clearTimeout },
-    document: { ...quiet, visibilityState: "visible", activeElement: null, body: {}, getElementById: () => null, querySelector: () => null },
+    document: { ...quiet, visibilityState: "visible", activeElement: null, body: {}, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] },
     localStorage,
   };
   const was = Object.keys(stand).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)] as const);

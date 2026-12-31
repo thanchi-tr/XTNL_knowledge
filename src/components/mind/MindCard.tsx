@@ -5,7 +5,8 @@
  * XP, MP, streak, quest or celebration, nothing in the economy reads it, and every value gets the same words.
  *
  *   entry    "Check in" opens the sheet (CheckInSheet); the receipt "Logged 14:32 · Calm, content" with Undo for
- *            UNDO_MS under it; while paused, the paused line and "Resume now" instead
+ *            UNDO_MS under it, once the sheet closes (what comes back for it is in the sheet); while paused, the
+ *            paused line and "Resume now" instead
  *   safety   "Need to talk? Lifeline 13 11 14" (tel:), always on the card
  *   low      the low-pattern card when mind.ts lowPatternOf says so: the contacts as tel: links, the GP line, that it
  *            stays on this page, and "Hide for a week" (dismissLowPattern). Never a modal, never red
@@ -144,6 +145,8 @@ export function MindCard({
 }) {
   const id = useId();
   const [open, setOpen] = useState(sheetOpen);
+  /** The sheet is showing the last receipt itself: this one waits, so its Undo doesn't run out unseen behind it. */
+  const [inSheet, setInSheet] = useState(false);
   const [receipt, setReceipt] = useState<LoggedCheck | null>(initialReceipt);
   const [gone, setGone] = useState<readonly string[]>([]);
   const [lowHidden, setLowHidden] = useState(false);
@@ -157,6 +160,8 @@ export function MindCard({
   const [cleared, setCleared] = useState(0);
   const [pending, startTransition] = useTransition();
   const entryRef = useRef<HTMLDivElement | null>(null);
+  /** Counts the sheet's openings: an Undo still on its way never closes a sheet opened after it was tapped. */
+  const opening = useRef(0);
 
   // The server's pause wins once the page re-renders with it (adjusting state during render, not in an effect).
   if (seenPause !== view.pausedUntil) {
@@ -166,18 +171,55 @@ export function MindCard({
   const pausedUntil = pause ? pause.until : view.pausedUntil;
   const paused = isPaused(pausedUntil, view.today);
 
+  // Keyed, and drawn whatever the read says: a re-render after a save, even one that couldn't read, keeps the reply up.
+  const sheet = (
+    <CheckInSheet
+      open={open}
+      key="sheet"
+      onClose={() => {
+        setOpen(false);
+        setInSheet(false);
+      }}
+      via="web"
+      refresh
+      logCheck={actions.logCheck}
+      markQuote={actions.markQuote}
+      hideLow={async () => {
+        const res = await actions.dismissLowPattern(REFRESH);
+        if (res.ok) setLowHidden(true);
+        return res;
+      }}
+      onUndo={undo}
+      undoing={pending}
+      undoError={error}
+      onFailed={setError}
+      draft={draft}
+      onLogged={(v) => {
+        // With an answer the sheet stays for it; with none it closes on the receipt.
+        if (!v.answer) setOpen(false);
+        setInSheet(!!v.answer);
+        setReceipt(v);
+        setError(null);
+        setSaid(v.line);
+      }}
+    />
+  );
+
   if (!view.ready) {
     // Not read: the table isn't here yet, or the read failed (said plainly; never the empty card, its pause or delete).
     return (
-      <section className="card pad-l mind-card" aria-labelledby={`${id}-h`}>
-        <h2 id={`${id}-h`} className="t-eyebrow mind-eyebrow">
-          Mind
-        </h2>
-        <p className="t-body mind-lead">{view.failed ? MIND_LOAD_FAILED_LINE : MIND_NOT_READY_LINE}</p>
-        <p className="t-meta">{view.failed ? "What you logged is kept." : "Nothing can be logged until then."}</p>
-        {view.failed && retry}
-        <SafetyLine />
-      </section>
+      <>
+        <section className="card pad-l mind-card" aria-labelledby={`${id}-h`}>
+          <h2 id={`${id}-h`} className="t-eyebrow mind-eyebrow">
+            Mind
+          </h2>
+          <p className="t-body mind-lead">{view.failed ? MIND_LOAD_FAILED_LINE : MIND_NOT_READY_LINE}</p>
+          <p className="t-meta">{view.failed ? "What you logged is kept." : "Nothing can be logged until then."}</p>
+          {view.failed && retry}
+          <SafetyLine />
+        </section>
+        {sheet}
+      </>
     );
   }
 
@@ -199,13 +241,22 @@ export function MindCard({
     });
   }
 
+  function openSheet() {
+    opening.current++;
+    setOpen(true);
+  }
+
   function undo(check: LoggedCheck) {
+    const tappedAt = opening.current;
     write(
       () => actions.deleteCheck(check.id, REFRESH),
       (v) => {
-        setReceipt(null);
-        setGone((g) => [...g, check.id]);
+        gotGone(check.id);
         setSaid(v.deleted === 0 ? "Already deleted." : "Check-in taken back.");
+        // A sheet opened since is a new check-in: it stays, with the focus where it is.
+        if (opening.current !== tappedAt) return;
+        setOpen(false);
+        setInSheet(false);
         focusFirst(entryRef);
       }
     );
@@ -264,10 +315,10 @@ export function MindCard({
           </div>
         ) : (
           <div ref={entryRef} className="mind-entry">
-            <Button variant="primary" size="lg" icon="grid" block aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            <Button variant="primary" size="lg" icon="grid" block aria-haspopup="dialog" onClick={openSheet}>
               Check in
             </Button>
-            {shownReceipt && (
+            {shownReceipt && !(inSheet && open) && (
               <CheckInReceipt
                 key={shownReceipt.id}
                 line={shownReceipt.line}
@@ -334,20 +385,7 @@ export function MindCard({
         <p className="t-meta">A record for you, never graded. Not medical advice.</p>
       </section>
 
-      <CheckInSheet
-        open={open}
-        onClose={() => setOpen(false)}
-        via="web"
-        refresh
-        logCheck={actions.logCheck}
-        draft={draft}
-        onLogged={(v) => {
-          setOpen(false);
-          setReceipt(v);
-          setError(null);
-          setSaid(v.line);
-        }}
-      />
+      {sheet}
     </>
   );
 }

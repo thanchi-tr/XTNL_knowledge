@@ -246,6 +246,8 @@ export interface GoalLadderItem {
 export interface GoalLadder {
   open: GoalLadderItem[];
   closed: GoalLadderItem[];
+  /** There are goals in Brain › Goals (the page adds it from loadMainGoal). Absent: not known, so "No goals yet" is not claimed. */
+  plans?: boolean;
 }
 
 // ── Final helpers (lane 0) ────────────────────────────────────────────────

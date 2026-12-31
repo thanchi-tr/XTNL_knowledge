@@ -24,6 +24,12 @@
  * A form nobody has touched moves its time on when it comes back into view, and one whose time was never changed when
  * Back opens it again, so it still starts at now.
  *
+ * `again` (a visit's "Check in here again") starts the form with its place filled in: the name, and all a known place
+ * brings, with where it was last found, said to be from an earlier visit. All of it goes when the name becomes another
+ * place's. It is the place's and not yet the user's, so no draft is kept until something is changed. A draft for
+ * another place still on the device is shown first, with a line that names it and a tap to start this place instead,
+ * which sets that draft aside (draft-store.ts) and never throws it away.
+ *
  * Only the Save button saves (a type="button" with its own click): the form's submit is always cancelled, so the
  * keyboard's Enter, Next or Go in a one-line field never saves a half-filled check-in. Enter in Place moves to
  * Address and in Address to When (their enterKeyHint is "next").
@@ -58,6 +64,7 @@ import {
   type PlaceDraft,
   type PlaceKind,
   type PlaceLocation,
+  type PlaceStart,
   type RatingKey,
   type Ratings,
 } from "@/lib/places";
@@ -67,7 +74,7 @@ import { PhotoPicker, usePickedPhotos, type NewPick, type PickedPhoto } from "./
 import { StarInput } from "./StarInput";
 import { Stars } from "./Stars";
 import { TagInput } from "./TagInput";
-import { clearDraftOf, dropDraft, hasWords, isSameVisit, readDraft, writeDraft, type FormDraft } from "./draft-store";
+import { clearDraftOf, dropDraft, hasWords, isAsStarted, isSameVisit, readDraft, setAside, takeAside, writeDraft, type FormDraft } from "./draft-store";
 import { encodePhoto } from "./photo-encode";
 import { uploadPhoto } from "./upload";
 import type { EncodePhoto, SaveVisitInput, UploadPhoto, VisitFormActions } from "./types";
@@ -77,6 +84,7 @@ export const LOCATION_OFF = "Location is off for this site. Allow it in the brow
 export const LOCATION_FAILED = "Couldn't get a location. Try again.";
 export const LOCATION_NONE = "This browser can't share a location.";
 export const LOCATION_ADDED = "Location added.";
+export const LOCATION_EARLIER = "From an earlier visit.";
 export const STILL_LOCATING = "Still finding your location. Save again in a moment, or tap Stop looking.";
 export const STAY_FOR_PHOTOS = "Stay here until the photos are sent.";
 export const DRAFT_BACK = "What you typed before is back. Photos and your location aren't kept.";
@@ -102,6 +110,17 @@ export function unsentLineOf(n: number): string {
 /** The line once a kept draft is cleared: `photos` picked in this form stay (they can't be put back). */
 export function clearedLineOf(photos: number): string {
   return photos === 0 ? "Cleared." : photos === 1 ? "Cleared. Your photo is still here." : "Cleared. Your photos are still here.";
+}
+
+/** Before a draft's own line, when it isn't for the place just tapped. */
+export function otherLineOf(name: string): string {
+  return name.trim() ? `This is your check-in for ${name.trim()}.` : "This is another check-in.";
+}
+
+/** The line once that draft is set aside for the place that was tapped. */
+export function asideLineOf(name: string, photos: number): string {
+  const line = `Your check-in for ${name.trim() || "another place"} is kept for later.`;
+  return photos === 0 ? line : `${line} ${photos === 1 ? "The photo you picked is still here." : "The photos you picked are still here."}`;
 }
 
 /** When this browser first showed a form drawn at a time (a datetime-local value). Back shows an old one again. */
@@ -134,6 +153,11 @@ function stay(e: React.MouseEvent) {
   e.preventDefault();
 }
 
+/** What was in the form is out of it, and can be put back. */
+function isGone<T extends { is: string }>(kept: T): kept is Extract<T, { is: "cleared" | "aside" }> {
+  return kept.is === "cleared" || kept.is === "aside";
+}
+
 const UNTOUCHED = { kind: false, tags: false, address: false };
 
 /** Enter in a one-line field moves on to the field `nextId` names (never a submit; an IME's Enter is its own). */
@@ -149,6 +173,7 @@ export function PlaceForm({
   mode,
   visitId,
   draft,
+  again: againNow = null,
   actions,
   knownPlaces = [],
   placeFacts = [],
@@ -170,6 +195,8 @@ export function PlaceForm({
   /** Edit: the visit. */
   visitId?: string;
   draft: PlaceDraft;
+  /** Check in here again: the place to start with, over the blank draft. */
+  again?: PlaceStart | null;
   actions: VisitFormActions;
   /** The user's places, newest first, offered as the name is typed. */
   knownPlaces?: readonly string[];
@@ -198,14 +225,18 @@ export function PlaceForm({
   initialLocLine?: string | null;
 }) {
   const id = useId();
-  const [placeName, setPlaceName] = useState(draft.placeName);
-  const [address, setAddress] = useState(draft.address);
-  const [location, setLocation] = useState<PlaceLocation | null>(draft.location);
+  /** The place it started with, for as long as the form is open: a refresh that reads it differently changes nothing. */
+  const [again] = useState(againNow);
+  const [placeName, setPlaceName] = useState(again?.placeName ?? draft.placeName);
+  const [address, setAddress] = useState(again?.address ?? draft.address);
+  const [location, setLocation] = useState<PlaceLocation | null>(again?.location ?? draft.location);
+  /** The location is the user's own to keep or leave out, not the one `again` filled in. */
+  const [locOwn, setLocOwn] = useState(again === null);
   const [locLine, setLocLine] = useState<string | null>(initialLocLine);
   const [visitedLocal, setVisitedLocal] = useState(draft.visitedLocal);
-  const [kind, setKind] = useState<PlaceKind>(draft.kind);
+  const [kind, setKind] = useState<PlaceKind>(again?.kind ?? draft.kind);
   const [ratings, setRatings] = useState<Ratings>({ ...draft.ratings });
-  const [tags, setTags] = useState<string[]>(draft.tags);
+  const [tags, setTags] = useState<string[]>(again?.tags ?? draft.tags);
   const [tagTyped, setTagTyped] = useState("");
   const [tagError, setTagError] = useState<string | null>(null);
   /** Set by the user, so a known place's own never replaces it. An Edit's are all the visit's. */
@@ -234,13 +265,16 @@ export function PlaceForm({
   const [whenPicked, setWhenPicked] = useState(false);
   /** The save whose answer never came; `earlier`: sent before this form was opened. */
   const [sent, setSent] = useState<{ name: string; local: string | null; earlier: boolean } | null>(null);
-  /** The line over the form: a draft came back, or it was just cleared (and can be put back), or put back. */
-  const [kept, setKept] = useState<{ is: "typed" | "sent" | "again" } | { is: "cleared"; was: FormDraft } | null>(null);
+  /** The line over the form: a draft came back, or it was just cleared or set aside (and can be put back), or put back. */
+  const [kept, setKept] = useState<{ is: "typed" | "sent" | "again" } | { is: "cleared" | "aside"; was: FormDraft } | null>(null);
+  /** The place of the draft that came back in `again`'s stead; null when it is this place's, or there is none. */
+  const [otherPlace, setOtherPlace] = useState<string | null>(null);
   const typed = useMemo<Omit<FormDraft, "clientId">>(
     () => ({ placeName, address, kind, touched, ratings, tags, tagTyped, summary, visitedLocal: whenPicked ? visitedLocal : null, location, sentName: sent?.name ?? null, sentLocal: sent?.local ?? null }),
     [placeName, address, touched, kind, ratings, tags, tagTyped, summary, whenPicked, visitedLocal, location, sent]
   );
-  const words = hasWords(typed);
+  /** Something of the user's is in the form: words, or, started from a place, anything changed from it. */
+  const changed = again ? !isAsStarted(typed, again, draft.kind) : hasWords(typed);
 
   function fill(d: FormDraft) {
     setPlaceName(d.placeName);
@@ -253,6 +287,7 @@ export function PlaceForm({
     setTouched(d.touched);
     setSummary(d.summary);
     setLocation(d.location);
+    setLocOwn(true);
     if (d.visitedLocal !== null) setVisitedLocal(d.visitedLocal);
     setWhenPicked(d.visitedLocal !== null);
     setSent(d.sentName === null ? null : { name: d.sentName, local: d.sentLocal, earlier: true });
@@ -271,25 +306,28 @@ export function PlaceForm({
   useEffect(() => {
     if (!keepDraft || restored.current) return;
     restored.current = true;
-    const d = readDraft();
+    // One set aside waits for a check-in with no draft of its own; a place started again takes only its own.
+    const d = readDraft() ?? takeAside(again?.placeName);
     if (d) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       fill(d);
       // Changed to another place since it was sent: these words were never sent.
       setKept({ is: d.sentName === null || placeKeyOf(d.sentName) !== placeKeyOf(d.placeName) ? "typed" : "sent" });
+      setOtherPlace(otherThan(d));
     }
     if (!d || d.visitedLocal === null) setVisitedLocal(formNow(draft.visitedLocal));
     setLoaded(true);
     // `fill` is made again on every render and only sets state; this runs once (`restored`).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keepDraft, draft.visitedLocal]);
+  }, [keepDraft, draft.visitedLocal, again]);
 
   useEffect(() => {
     if (!loaded || phase !== "edit" || left.current) return;
-    writeDraft({ ...typed, clientId: clientId.current });
-  }, [loaded, phase, typed]);
+    if (changed) writeDraft({ ...typed, clientId: clientId.current });
+    else dropDraft();
+  }, [loaded, phase, typed, changed]);
 
-  const untouched = keepDraft && !locked && !words && !whenPicked && location === null && !looking && photos.items.length === 0;
+  const untouched = keepDraft && !locked && !changed && !whenPicked && (location === null || !locOwn) && !looking && photos.items.length === 0;
   useEffect(() => {
     if (!untouched) return;
     const look = () => {
@@ -299,17 +337,28 @@ export function PlaceForm({
     return () => document.removeEventListener("visibilitychange", look);
   }, [untouched, draft.visitedLocal]);
 
+  /** A draft's place, when `again` is another one. */
+  function otherThan(d: FormDraft): string | null {
+    return again && placeKeyOf(d.placeName) !== again.key ? d.placeName : null;
+  }
+
+  /** Clear it, or start `again`'s place in the draft's stead: the form as it opened, and what was in it can be put back. */
   function clearTyped() {
-    setKept({ is: "cleared", was: { ...typed, clientId: clientId.current } });
-    fill({ placeName: "", address: "", kind: null, touched: UNTOUCHED, ratings: { ...NO_RATINGS }, tags: [], tagTyped: "", summary: "", visitedLocal: null, location: null, sentName: null, sentLocal: null, clientId: null });
+    const was: FormDraft = { ...typed, clientId: clientId.current };
+    setKept({ is: otherPlace !== null && setAside(was) ? "aside" : "cleared", was });
+    setOtherPlace(null);
+    fill({ placeName: again?.placeName ?? "", address: again?.address ?? "", kind: again?.kind ?? null, touched: UNTOUCHED, ratings: { ...NO_RATINGS }, tags: again?.tags ?? [], tagTyped: "", summary: "", visitedLocal: null, location: again?.location ?? null, sentName: null, sentLocal: null, clientId: null });
+    setLocOwn(again === null);
     setVisitedLocal(formNow(draft.visitedLocal));
     lookNo.current++; // a location still being found is not added after the clear
     setLocLine(null);
     setError(null);
   }
 
-  function putBack(was: FormDraft) {
+  function putBack(was: FormDraft, aside: boolean) {
+    if (aside) takeAside(was.placeName);
     fill(was);
+    setOtherPlace(otherThan(was));
     setKept({ is: was.sentName === null ? "again" : "sent" });
   }
 
@@ -333,12 +382,17 @@ export function PlaceForm({
 
   const lookNo = useRef(0);
 
-  /** The name as typed: a place visited before brings its kind, tags and address, and another name takes them back. */
-  function factsNow(): { kind: PlaceKind; tags: string[]; address: string } {
-    if (mode !== "new" || placeFacts === null) return { kind, tags, address };
+  /**
+   * The name as typed: a place visited before brings its kind, tags and address, and another name takes them back. The
+   * location `again` filled in is its place's alone, so another name takes that too.
+   */
+  function factsNow(): { kind: PlaceKind; tags: string[]; address: string; location: PlaceLocation | null } {
+    if (mode !== "new" || placeFacts === null) return { kind, tags, address, location };
     const key = placeKeyOf(placeName);
-    const known = placeName.trim() ? placeFacts.find((p) => p.key === key) : undefined;
+    const started = again !== null && key === again.key;
+    const known = started ? again : placeName.trim() ? placeFacts.find((p) => p.key === key) : undefined;
     return {
+      location: locOwn ? location : started ? again.location : null,
       kind: touched.kind ? kind : (known?.kind ?? draft.kind),
       tags: touched.tags ? tags : (known?.tags ?? []),
       address: touched.address ? address : (known?.address ?? ""),
@@ -351,6 +405,7 @@ export function PlaceForm({
     setKind(now.kind);
     setTags(now.tags);
     setAddress(now.address);
+    setLocation(now.location);
   }
 
   /** "Use my location": the one place the browser is asked, and only on this tap. */
@@ -366,6 +421,7 @@ export function PlaceForm({
         if (no !== lookNo.current) return;
         const acc = Number.isFinite(pos.coords.accuracy) ? Math.min(ACCURACY_MAX, Math.round(pos.coords.accuracy)) : null;
         setLocation({ lat: Math.round(pos.coords.latitude * 1e6) / 1e6, lng: Math.round(pos.coords.longitude * 1e6) / 1e6, accuracyM: acc });
+        setLocOwn(true);
         moveInLoc.current = focusIsLostOr(locRef.current);
         doneLooking(LOCATION_ADDED);
       },
@@ -391,6 +447,7 @@ export function PlaceForm({
   function removeLocation() {
     moveInLoc.current = true;
     setLocation(null);
+    setLocOwn(true);
     setLocLine(null);
   }
 
@@ -461,6 +518,7 @@ export function PlaceForm({
     const saveRatings = ratingsFor(now.kind, ratings);
     setKind(now.kind);
     setAddress(now.address);
+    setLocation(now.location);
     setTags(allTags.value);
     setTagTyped("");
     setError(null);
@@ -473,8 +531,8 @@ export function PlaceForm({
     }
     clientId.current ??= newClientId();
     const key = clientId.current;
-    if (keepDraft) writeDraft({ ...typed, touched: nowTouched, kind: now.kind, address: now.address, tags: allTags.value, tagTyped: "", visitedLocal, location, sentName: placeName, sentLocal: visitedLocal, clientId: key });
-    const input: SaveVisitInput = { placeName, address: now.address, location, visitedLocal, kind: now.kind, ratings: saveRatings, tags: allTags.value, summary, clientId: key };
+    if (keepDraft) writeDraft({ ...typed, touched: nowTouched, kind: now.kind, address: now.address, tags: allTags.value, tagTyped: "", visitedLocal, location: now.location, sentName: placeName, sentLocal: visitedLocal, clientId: key });
+    const input: SaveVisitInput = { placeName, address: now.address, location: now.location, visitedLocal, kind: now.kind, ratings: saveRatings, tags: allTags.value, summary, clientId: key };
     // The stored photos removed in this form, by their full image's id: a retry sends the same ids, which the server
     // no longer holds, so it removes nothing more; a photo this page never drew is never named.
     const kept = new Set(photos.items.flatMap((it) => (it.kind === "stored" ? [it.fullId] : [])));
@@ -526,13 +584,14 @@ export function PlaceForm({
   return (
     <form className="pl-form" onSubmit={(e) => e.preventDefault()} noValidate data-form={mode}>
       {notice && <p className="t-meta pl-note">{notice}</p>}
-      {kept && !locked && !(kept.is === "cleared" && words) && (
+      {kept && !locked && !(isGone(kept) && changed) && (
         <div className="pl-kept">
           <p className="t-meta pl-note" role="status">
-            {kept.is === "cleared" ? clearedLineOf(newPhotos) : kept.is === "sent" ? DRAFT_SENT : kept.is === "again" ? DRAFT_AGAIN : DRAFT_BACK}
+            {otherPlace !== null && `${otherLineOf(otherPlace)} `}
+            {kept.is === "aside" ? asideLineOf(kept.was.placeName, newPhotos) : kept.is === "cleared" ? clearedLineOf(newPhotos) : kept.is === "sent" ? DRAFT_SENT : kept.is === "again" ? DRAFT_AGAIN : DRAFT_BACK}
           </p>
-          <Button variant="quiet" onClick={() => (kept.is === "cleared" ? putBack(kept.was) : clearTyped())}>
-            {kept.is === "cleared" ? "Put it back" : "Clear it"}
+          <Button variant="quiet" onClick={() => (isGone(kept) ? putBack(kept.was, kept.is === "aside") : clearTyped())}>
+            {isGone(kept) ? "Put it back" : again && otherPlace !== null ? `Start ${again.placeName} instead` : "Clear it"}
           </Button>
         </div>
       )}
@@ -639,7 +698,7 @@ export function PlaceForm({
             </Button>
           )}
           <p className="t-meta pl-note pl-loc-said" role="status">
-            {locLine}
+            {locLine ?? (location && !locOwn ? LOCATION_EARLIER : null)}
           </p>
         </div>
       </section>
@@ -752,7 +811,8 @@ export function PlaceForm({
               href={cancelHref}
               replace
               onNavigate={(e) => {
-                if (keepDraft && !sent) dropDraft();
+                // A draft shown in this place's stead was never asked for: Cancel leaves it.
+                if (keepDraft && !sent && otherPlace === null) dropDraft();
                 // The form stays up until the next page is ready: nothing it still hears may write the draft back.
                 left.current = true;
                 lookNo.current++;

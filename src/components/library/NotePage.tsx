@@ -7,7 +7,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { clarifyInbox } from "@/app/actions/tasks";
-import { planNote } from "@/lib/note-card";
+import { wantsAnswer } from "@/lib/note-card";
 import { dayKeyOf } from "@/lib/life-day";
 import { Button } from "@/components/ui/Button";
 import { useDayTurn } from "@/components/ui/useDayTurn";
@@ -20,7 +20,6 @@ export function NotePage({ note, now }: { note: BrainNote; now: number }) {
   const [armed, setArmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const plan = planNote(note.text);
   const focusNext = useFocusNext();
   useDayTurn(dayKeyOf(new Date(now)), armed || pending);
 
@@ -48,7 +47,7 @@ export function NotePage({ note, now }: { note: BrainNote; now: number }) {
       <div className="idea-acts">
         <NoteAction note={note} variant="primary" />
         {/* Adding an answer already opens the card form. */}
-        {!note.needsAnswer && !(plan.kind === "wait" && plan.why === "question") && (
+        {!wantsAnswer(note) && (
           <Button variant="secondary" href={`/add?draft=${encodeURIComponent(note.id)}`}>
             Edit as a card
           </Button>

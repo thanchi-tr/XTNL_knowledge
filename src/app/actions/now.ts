@@ -5,10 +5,9 @@ import { getCurrentUserId } from "@/lib/user";
 import { addEntryCore, entryOfSetCore, finishLiftCore, logSetCore, startLiftCore } from "@/lib/training-server";
 import { loadFieldInsights } from "@/lib/field-insight";
 import { loadNotes, loadSearchExtras } from "@/lib/brain-server";
-import { matchesWords, wordsOf } from "@/lib/brain-search";
-import { foldText } from "@/lib/fold-text";
+import { bestPassOf, type SearchPass } from "@/lib/brain-search";
 import { displayAnswer, displayQuestion } from "@/lib/idea-display";
-import { EMPTY_FILTERS, bestMatches } from "@/components/library/library-model";
+import { EMPTY_FILTERS, searchBrain } from "@/components/library/library-model";
 import { searchElsewhere } from "./brain";
 
 /**
@@ -75,23 +74,27 @@ export interface Found {
 const CARDS_SHOWN = 8;
 const NOTES_SHOWN = 4;
 
-export async function findAnything(q: string): Promise<{ ok: true; found: Found[]; more: number } | { ok: false }> {
+/** `pass`: how they were found. Words typed as they stand come alone; close matches only when nothing holds them. */
+export async function findAnything(q: string): Promise<{ ok: true; found: Found[]; more: number; pass: SearchPass } | { ok: false }> {
   const query = typeof q === "string" ? q.trim().slice(0, 200) : "";
-  if (query.length < 2) return { ok: true, found: [], more: 0 };
+  if (query.length < 2) return { ok: true, found: [], more: 0, pass: "exact" };
   const userId = getCurrentUserId();
   try {
-    const [insight, extras, notes, elsewhere] = await Promise.all([loadFieldInsights(userId, new Date()), loadSearchExtras(), loadNotes(userId), searchElsewhere(query)]);
-    const words = wordsOf(query);
+    const [insight, extras, notes, others] = await Promise.all([loadFieldInsights(userId, new Date()), loadSearchExtras(), loadNotes(userId), searchElsewhere(query)]);
     // As the Brain searches: the words added to a card later, and its other wordings, count too.
     const ideas = insight.ideas.map((i) => (extras.has(i.id) ? { ...i, extra: extras.get(i.id) } : i));
-    const all = bestMatches(ideas, { ...EMPTY_FILTERS, q: query }, Date.now());
-    const kept = notes.filter((n) => matchesWords(foldText(n.text), words));
+    const brain = searchBrain(ideas, notes, { ...EMPTY_FILTERS, q: query }, Date.now());
+    const here = brain.ideas.length + brain.notes.length > 0 ? brain.pass : null;
+    const there = others.length > 0 ? (others[0].near ?? "exact") : null;
+    const pass = bestPassOf([here, there]);
+    const [all, kept] = here === pass ? [brain.ideas, brain.notes] : [[], []];
+    const elsewhere = there === pass ? others : [];
     const found: Found[] = [
       ...all.slice(0, CARDS_SHOWN).map((c): Found => ({ kind: "card", id: c.id, title: displayQuestion(c.questionType, c.question), more: displayAnswer(c.questionType, c.answer), href: `/library/${c.id}` })),
       ...kept.slice(0, NOTES_SHOWN).map((n): Found => ({ kind: "note", id: n.id, title: n.text.slice(0, 200), more: null, href: `/library/${n.id}` })),
       ...elsewhere.map((h): Found => ({ kind: h.kind, id: h.id, title: h.title, more: h.done ? "Done" : h.snippet, href: h.href })),
     ];
-    return { ok: true, found, more: Math.max(0, all.length - CARDS_SHOWN) + Math.max(0, kept.length - NOTES_SHOWN) };
+    return { ok: true, found, more: Math.max(0, all.length - CARDS_SHOWN) + Math.max(0, kept.length - NOTES_SHOWN), pass };
   } catch (err) {
     console.error("findAnything failed:", err);
     return { ok: false };

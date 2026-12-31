@@ -113,10 +113,10 @@
   /* The line that says what the location is doing stays mounted, so a screen reader hears each change; with nothing to
      say it takes no room. */
   .pl-loc-said:empty { position: absolute; }
-  /* A draft that came back: its line, and Clear it (or Put it back). */
+  /* A draft that came back: its line, and Clear it (or Put it back, or Start a place instead, whose name may wrap). */
   .pl-kept { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
   .pl-kept .pl-note { flex: 1 1 200px; min-width: 0; }
-  .pl-kept .btn { min-height: 44px; }
+  .pl-kept .btn { min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; }
   /* The pin beside its coordinates (preflight makes the svg a block, so the line is a flex row and the text one span). */
   .pl-loc-line { display: flex; align-items: center; gap: 6px; margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; min-width: 0; }
 

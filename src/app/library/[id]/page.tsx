@@ -13,6 +13,7 @@ import { PageActions } from "@/components/ui/Tabs";
 import { IdeaDetailPage } from "@/components/library/IdeaDetail";
 import { NotePage } from "@/components/library/NotePage";
 import { historyOf, ideaHeadline, type LibraryIdea } from "@/components/library/library-model";
+import { BACK_LABEL, backToCards, fixFromOf, fixScopeOf } from "@/lib/fix-card";
 import "@/components/library/study.css";
 // Revision 5, lane 9 (contracts ruling 67): pv.named after a Domain Gemini named
 import { DomainName } from "@/components/glyph/NamedMark";
@@ -87,14 +88,19 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
  * Brain › an idea: question, answer (and its other wordings), what it connects
  * to, its memory (level, outlook, history), Edit, Archive and a quiet Delete;
  * or, while the id is still a note's, the note (NotePage). Review results and the recap link here.
- * The Library opens the same detail as a sheet; this is its deep link.
+ * The Library opens the same detail as a sheet; this is its deep link. A review's "Fix this card" adds ?edit=1&from=
+ * (fix-card.ts): the page opens in the editor, and its back button returns to the cards, still of
+ * the one Field or topic it names (&field= or &domain=).
  *
  * The top bar keeps the shell's own "Brain / Idea" (nav.titleFor, rendered on
  * the server), so nothing swaps after the first paint; the headline is said
  * once, below, under its Topic and Field.
  */
-export default async function IdeaPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function IdeaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const { id } = await params;
+  const query = await searchParams;
+  const from = fixFromOf(query.from);
+  const scope = fixScopeOf(query.field, query.domain);
   const row = await loadIdea(id);
   if (!row) {
     const kept = await loadKept(id);
@@ -150,8 +156,8 @@ export default async function IdeaPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="page narrow cq-main">
       <PageActions className="br-back">
-        <Button variant="quiet" href="/library" icon="back">
-          Brain
+        <Button variant="quiet" href={from ? backToCards(from, idea.id, scope) : "/library"} icon="back">
+          {from ? BACK_LABEL : "Brain"}
         </Button>
       </PageActions>
       <div className="idea-page">
@@ -161,7 +167,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ id: strin
           </div>
           <h2>{headline}</h2>
         </header>
-        <IdeaDetailPage idea={idea} now={now} history={historyOf(rows)} variants={variants ?? "failed"} />
+        <IdeaDetailPage idea={idea} now={now} history={historyOf(rows)} variants={variants ?? "failed"} from={from} scope={scope} />
       </div>
     </div>
   );

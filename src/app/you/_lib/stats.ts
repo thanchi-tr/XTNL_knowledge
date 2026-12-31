@@ -17,6 +17,7 @@
 import { isDue } from "@/lib/due";
 import { getCapitalBalance, pendingDividend } from "@/lib/capital";
 import { creditsLaunchDay, dividendRetiredOn } from "@/lib/credits";
+import { LEARNED_LEVEL } from "@/lib/goal-view";
 import { todayKey, type DayKey } from "@/lib/life-day";
 import type { TrackCurve } from "@/lib/life-economy";
 import { keptWeekGrid, levelSeries, notLaunchedView, type WeekMark } from "@/lib/life-tracks";
@@ -63,7 +64,10 @@ export interface StatsData {
   pointsAllTime: number;
   mastered: number;
   streak: number;
-  queue: { due: number; struggling: number; learned: number };
+  /** The review queue in three parts that never overlap; the third is only "not due yet", which says nothing about knowing it. */
+  queue: { due: number; struggling: number; notDue: number };
+  /** Ideas at LEARNED_LEVEL or above, the goals' own meaning of learned. Some of them are due too, so it is never a part of the bar. */
+  learned: number;
   fieldLevels: { name: string; level: number; delta: number | null; points: number; domains: number }[];
   nearest: { name: string; field: string; level: number; progress: number }[];
   levelBuckets: number[];
@@ -178,7 +182,8 @@ export async function loadStats(userId: string, now = new Date()): Promise<Stats
     pointsAllTime: fieldLevels.reduce((s, f) => s + f.points, 0),
     mastered: ideas.filter((i) => i.level >= MASTERY_LEVEL).length,
     streak: streak?.current ?? 0,
-    queue: { due, struggling, learned: Math.max(0, ideas.length - due - struggling) },
+    queue: { due, struggling, notDue: Math.max(0, ideas.length - due - struggling) },
+    learned: ideas.filter((i) => i.level >= LEARNED_LEVEL).length,
     fieldLevels,
     nearest,
     levelBuckets: buckets,

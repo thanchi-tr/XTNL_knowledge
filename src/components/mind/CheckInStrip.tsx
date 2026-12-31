@@ -7,9 +7,10 @@
  * hasn't paused them.
  *
  * Today is the Tasks section; this extends its ruling by one row and keeps its rules: never a count, never a value,
- * never red, never an Ask. The row says "Check in" and nothing about any check-in. After a save a second row reads
- * "Logged 14:32" with Undo for UNDO_MS (the time only: the words of the value stay in the sheet and on Body › Mind),
- * then folds away. The row stays put, so focus comes back to it when the sheet closes, and to it again when the
+ * never red, never an Ask. The row says "Check in" and nothing about any check-in. What comes back for a
+ * check-in (a quote, or people to talk to) is only ever in the open sheet. Once the sheet closes a second row reads
+ * "Logged 14:32" with Undo for UNDO_MS from then (the time only: the words of the value stay in the sheet and on
+ * Body › Mind), then folds away. The row stays put, so focus comes back to it when the sheet closes, and again when the
  * receipt goes (after a successful Undo, or when Undo times out while it had the focus), never to <body>. The action
  * is sent without refresh: nothing on Today changes with a check-in.
  */
@@ -41,10 +42,18 @@ export function CheckInStrip({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const btnRef = useRef<HTMLButtonElement | null>(null);
+  /** Counts the sheet's openings: an Undo still on its way never closes a sheet opened after it was tapped. */
+  const opening = useRef(0);
   /** The receipt (and its Undo) is about to go: the focus goes back to "Check in" on the next frame. */
   const refocus = () => requestAnimationFrame(() => btnRef.current?.focus());
 
+  function openSheet() {
+    opening.current++;
+    setOpen(true);
+  }
+
   function undo(check: LoggedCheck) {
+    const tappedAt = opening.current;
     setError(null);
     startTransition(async () => {
       try {
@@ -53,8 +62,11 @@ export function CheckInStrip({
           setError(res.error);
           return;
         }
-        setLogged(null);
+        setLogged((l) => (l && l.id === check.id ? null : l));
         setSaid(res.value.deleted === 0 ? "Already deleted." : "Check-in taken back.");
+        // A sheet opened since is a new check-in: it stays, with the focus where it is.
+        if (opening.current !== tappedAt) return;
+        setOpen(false);
         // Undo is reached only from the receipt, which this removes.
         refocus();
       } catch {
@@ -65,11 +77,11 @@ export function CheckInStrip({
 
   return (
     <div className="card mind-strip" data-wc-block="check-in">
-      <button ref={btnRef} type="button" className="mind-strip-btn" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button ref={btnRef} type="button" className="mind-strip-btn" aria-haspopup="dialog" onClick={openSheet}>
         <Icon name="grid" size={16} />
         <span>Check in</span>
       </button>
-      {logged && (
+      {logged && !open && (
         <CheckInReceipt
           key={logged.id}
           line={`Logged ${clockOf(logged.at)}`}
@@ -95,9 +107,16 @@ export function CheckInStrip({
         onClose={() => setOpen(false)}
         via="today"
         logCheck={actions.logCheck}
+        markQuote={actions.markQuote}
+        hideLow={actions.dismissLowPattern}
+        onUndo={undo}
+        undoing={pending}
+        undoError={error}
+        onFailed={setError}
         draft={draft}
         onLogged={(v) => {
-          setOpen(false);
+          // With an answer the sheet stays for it; with none it closes on the receipt.
+          if (!v.answer) setOpen(false);
           setLogged(v);
           setError(null);
           setSaid(`Logged at ${clockOf(v.at)}. Undo stays for ${UNDO_MS / 1000} seconds.`);

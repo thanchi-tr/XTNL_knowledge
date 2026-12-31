@@ -52,6 +52,8 @@ import {
 } from "./life-grade";
 import { critKey, momentumLaunchDay, momentumLive } from "./momentum";
 import { momentumRoll } from "./momentum-roll";
+import { loadNotes } from "./brain-server";
+import { wantsAnswer } from "./note-card";
 import { cleanCaptureKey, isNoteLine, matchParentGoal, parseCapture, type CaptureSpan } from "./capture-parse";
 import { saveFailureOf } from "./db-unavailable";
 import type { GoalProgressRow } from "./goals";
@@ -966,13 +968,17 @@ export async function loadTodayBoard(userId: string, day: DayKey, now: Date = ne
     // Each task's icon and colour (fails soft: none before the life_exercise_style migration).
     // Each task's steps and today's ticked ones (fails soft: none before the life_subtasks migration).
     // Proof of work (P23): the proof kinds and the open timers, read only while it is in force today (null otherwise).
-    const [read, dueNow, styles, subtasks, proof] = await Promise.all([
+    const [found, dueNow, styles, subtasks, proof] = await Promise.all([
       loadBoardCore(userId, day, now),
       loadDueNow(day, now),
       loadTaskStyles(userId),
       loadSubtasks(userId, day),
       loadBoardProof(userId, day),
     ]);
+    // The main goal's practice (goal-day.ts practiceNow): the days it was done, for the week its note is on. And the
+    // notes that wait for an answer, for the Inbox sheet.
+    const [practised, asking] = await Promise.all([withPracticeDays(userId, found.core.templates, day), notesAsking(userId, found.core.templates)]);
+    const read = { ...found, core: { ...found.core, templates: practised.map((t) => (asking.has(t.id) ? { ...t, needsAnswer: true as const } : t)) } };
     // M2: BoardData.duty (duty-view.ts DutyBoard), read in the same wave.
     // Roadmap (F16 seam 3): BoardData.roadmapGoals, the stored series of the open ROADMAP goals.
     const roadmapGoals = await loadBoardRoadmapGoals(userId, read.core.templates, day);
@@ -982,6 +988,32 @@ export async function loadTodayBoard(userId: string, day: DayKey, now: Date = ne
     const duty = read.duty ? withOwedProof(read.duty, proof.kinds, proof.proof.launchDay, day, read.core.ledger.today) : read.duty;
     return { ...read.core, templates, dueNow, duty, roadmapGoals, styles, subtasks, proof: proof.proof };
   });
+}
+
+/**
+ * The board's templates with the main goal's practice counted (BoardTemplate.practiceDays): the days before `day` it was
+ * done. One small query, only when such a practice stands; a failed one leaves the count out.
+ */
+async function withPracticeDays(userId: string, templates: BoardTemplate[], day: DayKey): Promise<BoardTemplate[]> {
+  const ids = templates.filter((t) => !t.completedAt && goalTaskOf(t.captureKey)?.kind === "p").map((t) => t.id);
+  if (ids.length === 0) return templates;
+  try {
+    const rows = await prisma.taskInstance.findMany({ where: { userId, templateId: { in: ids }, day: { lt: dateColumn(day) } }, select: { templateId: true, day: true, status: true } });
+    const done = rows.filter((i) => isDoneStatus(i.status));
+    return templates.map((t) => (ids.includes(t.id) ? { ...t, practiceDays: new Set(done.filter((i) => i.templateId === t.id).map((i) => keyOfDateColumn(i.day))).size } : t));
+  } catch (err) {
+    console.error("Today board: the goal practice's days failed to load; its note goes by the calendar.", err);
+    return templates;
+  }
+}
+
+/**
+ * The board's notes that wait for the user's own answer (BoardTemplate.needsAnswer), as the Brain reads them: from the
+ * words as typed, which a row's title may have lost. Read only when a note stands; a failed read names none.
+ */
+async function notesAsking(userId: string, templates: readonly BoardTemplate[]): Promise<ReadonlySet<string>> {
+  if (!templates.some((t) => t.kind === "IDEA_DRAFT")) return new Set();
+  return new Set((await loadNotes(userId)).filter(wantsAnswer).map((n) => n.id));
 }
 
 /** The board's templates with their proof kinds (P23): only those carrying one change; the rest are the same objects. */

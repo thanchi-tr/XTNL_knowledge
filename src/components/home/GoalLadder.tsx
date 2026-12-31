@@ -25,6 +25,9 @@
  *   item goals-server builds; no roadmap module is read here.
  *   Then ideas mastered, Field tiers and habits by rung. No PRs.
  *
+ * The empty row is drawn only when there is no goal of any kind (ladder.plans false): a goal planned in Brain › Goals is
+ * shown under the hero (GoalNow), and when that could not be read nothing is claimed.
+ *
  * Before life counts, nothing here states or previews MP: goals show their
  * progress only. Every figure comes from loadSheet; the copy is pure
  * (goalRowCopy, roadmapRowCopy, rungsLine) so scripts/you-check.ts holds it.
@@ -243,6 +246,8 @@ export function GoalLadder({
   const rungText = rungsLine(rungs);
   return (
     <>
+      {/* The goals captured with "goal:". The main goal and its plan are Brain › Goals' own (GoalNow, under the hero). */}
+      {open.length > 0 && <p className="t-eyebrow gl-sub">Goals from Today</p>}
       {open.map((g) => (
         <GoalRow key={g.id} item={g} launched={launched} today={today} />
       ))}
@@ -254,7 +259,7 @@ export function GoalLadder({
           ))}
         </>
       )}
-      {ladder && open.length === 0 && closed.length === 0 && (
+      {ladder?.plans === false && open.length === 0 && closed.length === 0 && (
         <div className="mo">
           <span className="art">
             <Icon name="flag" />
@@ -262,7 +267,10 @@ export function GoalLadder({
           <div className="mo-body">
             <b>No goals yet.</b>
             <span className="t-meta gl-line">
-              Capture one with <span className="t-mono">goal: read 12 books by dec</span>.
+              <Link className="link" href="/library/goals" style={{ minHeight: 44 }}>
+                Plan one
+              </Link>{" "}
+              or capture one with <span className="t-mono">goal: read 12 books by dec</span>.
             </span>
           </div>
         </div>

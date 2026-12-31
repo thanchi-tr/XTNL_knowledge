@@ -586,9 +586,11 @@ export function taskStatusOf(r: Pick<BoardRow, "state" | "minimum" | "heldToday"
 const isDone = (s: MobileTaskStatus) => s === "DONE" || s === "DONE_MVV";
 
 const GOAL_KINDS = { p: "practice", t: "test", n: "plan" } as const;
-function goalPartOf(t: BoardRow["template"], today: DayKey): Pick<MobileTask, "goal"> {
+function goalPartOf(t: BoardRow["template"], today: DayKey, doneToday: boolean): Pick<MobileTask, "goal"> {
   const ref = goalTaskOf(t.captureKey);
-  return ref ? { goal: { kind: GOAL_KINDS[ref.kind], note: practiceNow(t.note ?? "", t.startDay, today), path: goalHref(ref.goalId) } } : {};
+  if (!ref) return {};
+  const note = practiceNow(t.note ?? "", t.startDay, today, { days: t.practiceDays, recurrence: t.recurrence, doneToday });
+  return { goal: { kind: GOAL_KINDS[ref.kind], note, path: goalHref(ref.goalId) } };
 }
 
 /** One board row as the app reads it, in `lane`: Today's (checkTasksOf) and the Yesterday lane's (checkYesterdayOf, P7). */
@@ -610,7 +612,7 @@ function mobileTaskOf(r: BoardRow, lane: MobileLane, data: Pick<BoardData, "styl
     pages: r.pages ? { target: r.pages.target } : null,
     // Side quests (P31): only on a side quest's row.
     ...(r.side ? { side: true as const, expiresDay: r.side.expiresDay } : {}),
-    ...goalPartOf(r.template, data.today),
+    ...goalPartOf(r.template, data.today, isDone(status)),
   };
 }
 

@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { searchElsewhere } from "@/app/actions/brain";
+import { PASS_WORDS } from "@/lib/brain-search";
 
 export type ElsewhereHit = Awaited<ReturnType<typeof searchElsewhere>>[number];
 
@@ -42,6 +43,7 @@ export function ElsewhereList({ hits }: { hits: readonly ElsewhereHit[] }) {
   return (
     <section className="br-sec" aria-label="Elsewhere">
       <h2 className="br-h">Elsewhere</h2>
+      {hits[0].near && <p className="t-meta">{PASS_WORDS[hits[0].near]}</p>}
       <ul className="br-list">
         {hits.map((h) => {
           const body = (

@@ -35,8 +35,8 @@ export interface CloseReflection {
 
 /**
  * Close the day: Tomorrow / Anytime / Drop per open todo, "Do the minimum"
- * for an open must (or, without one, the honest line of what leaving it
- * open costs, with no choices), Skip today for a habit, Roll all, and (M2)
+ * for an open must, Skip today for a habit, Roll all, then whatever else is
+ * still open as the board's own rows (`rest`), and (M2)
  * a one-line note, a mood of 1–5 (never graded) and a 'Rest <weekday>'
  * switch.
  *
@@ -50,6 +50,7 @@ export function CloseDaySheet({
   onClose,
   description = "Optional. One minute. Nothing here changes XP or the streak.",
   items,
+  rest,
   chosen,
   onChoose,
   onRollAll,
@@ -66,6 +67,11 @@ export function CloseDaySheet({
   onClose: () => void;
   description?: string;
   items: CloseItem[];
+  /**
+   * The open rows with no move (a habit, a must without a minimum), drawn by the board's own row so each ticks here as
+   * it does there; `open` is how many still are (one just ticked stays, done). Absent: none.
+   */
+  rest?: { open: number; rows: ReactNode };
   chosen?: Record<string, string>;
   onChoose: (key: string, choice: string) => void;
   onRollAll?: () => void;
@@ -100,9 +106,8 @@ export function CloseDaySheet({
         ) : undefined
       }
     >
-      {items.length === 0 ? (
-        <p className="t-meta">Nothing is left open today.</p>
-      ) : (
+      {items.length === 0 && !rest?.open && <p className="t-meta">Nothing is left open today.</p>}
+      {items.length > 0 && (
         <div className="y-list">
           {items.map((it) => (
             <div key={it.key} className="y-row">
@@ -134,6 +139,14 @@ export function CloseDaySheet({
         <Button variant="secondary" block onClick={onRollAll} disabled={busy} className="y-roll">
           Roll all to tomorrow
         </Button>
+      )}
+      {rest && (
+        <section className="y-more" aria-labelledby="close-rest">
+          <p className="t-eyebrow" id="close-rest">
+            {rest.open > 0 ? "Still open" : "Done"}
+          </p>
+          <div className="card lane-body sheet-rows">{rest.rows}</div>
+        </section>
       )}
       {reflection && (
         <>

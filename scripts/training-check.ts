@@ -1620,10 +1620,14 @@ console.log("— readers");
                 ? "the view"
                 : /^\{ where, orderBy: \[\{ day: "desc" \}, \{ createdAt: "desc" \}\], select: HEADER_SELECT \}/.test(w)
                   ? "Repeat's source"
-                  : "OTHER";
+                  // Re-pinned for "This month" on You (growth-server.ts): sessions of every kind counted by their day alone,
+                  // so none is read as a walk; a lift still open is left out by its own two columns.
+                  : /^\{ where: \{ userId, day \}, select: \{ day: true, kind: true, startedAt: true, endedAt: true \} \}/.test(w)
+                    ? "counted by day"
+                    : "OTHER";
   const odd = reads.filter((r) => kindOf(r.what) === "OTHER");
   eq(
-    "every ExerciseSession read in src is walks only, lifts only, the record kinds only, keyed by id or clientId, Repeat's source, or the view's own (none reads a run as a walk, nor a lift as one)",
+    "every ExerciseSession read in src is walks only, lifts only, the record kinds only, keyed by id or clientId, Repeat's source, counted by day alone, or the view's own (none reads a run as a walk, nor a lift as one)",
     reads.map((r) => `${r.f}: ${kindOf(r.what)}`),
     [
       "src/lib/exercise-server.ts: the view",
@@ -1633,6 +1637,7 @@ console.log("— readers");
       "src/lib/exercise-server.ts: by id",
       // sessionByClientId, for a resent record session and a resent walk (logWalkCore checks the row is a WALK).
       "src/lib/exercise-server.ts: by clientId",
+      "src/lib/growth-server.ts: counted by day",
       "src/lib/health-ingest-server.ts: walks",
       "src/lib/health-ingest-server.ts: by clientId",
       "src/lib/health-ingest-server.ts: records",

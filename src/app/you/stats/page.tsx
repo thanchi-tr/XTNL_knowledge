@@ -78,7 +78,7 @@ export default async function StatsPage() {
   });
   const s = await loadStats(userId);
   const q = s.queue;
-  const queueTotal = q.due + q.struggling + q.learned;
+  const queueTotal = q.due + q.struggling + q.notDue;
   const maxBucket = Math.max(1, ...s.levelBuckets);
   const maxType = Math.max(1, ...s.questionTypes.map((t) => t.count));
   const maxField = Math.max(1, ...s.fieldLevels.map((f) => f.level));
@@ -208,14 +208,17 @@ export default async function StatsPage() {
                 <p className="t-meta">Nothing in the queue yet.</p>
               ) : (
                 <>
-                  <div className="qbar" role="img" aria-label={`${q.due} due, ${q.struggling} struggling, ${q.learned} learned`}>
+                  <div className="qbar" role="img" aria-label={`${q.due} due, ${q.struggling} struggling, ${q.notDue} not due yet`}>
                     {q.due > 0 && <i className="due" style={{ flex: q.due }} />}
                     {q.struggling > 0 && <i className="str" style={{ flex: q.struggling }} />}
-                    {q.learned > 0 && <i className="lrn" style={{ flex: q.learned }} />}
+                    {q.notDue > 0 && <i className="lrn" style={{ flex: q.notDue }} />}
                   </div>
                   <p className="t-meta" style={{ marginTop: 8 }}>
                     <b className="ink-0">{n(q.due)}</b> due · <b className="ink-0">{n(q.struggling)}</b> struggling (past grace) ·{" "}
-                    <b className="ink-0">{n(q.learned)}</b> learned
+                    <b className="ink-0">{n(q.notDue)}</b> not due yet
+                  </p>
+                  <p className="t-meta" style={{ marginTop: 4 }}>
+                    <b className="ink-0">{n(s.learned)}</b> of {n(queueTotal)} learned: recalled on two or more days
                   </p>
                 </>
               )}

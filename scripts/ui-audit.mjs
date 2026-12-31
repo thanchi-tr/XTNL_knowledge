@@ -233,6 +233,7 @@ const FIXTURE_ROUTES = [
     "form-photo-states",
     "form-unsent",
     "form-location-off",
+    "form-again",
     "visit-four-photos",
     "visit-two-ratings",
     "visit-scenery",
@@ -580,13 +581,16 @@ const AUDIT = `(() => {
   // ui-motion: GlyphButton (44; WeavePause is its 40 px size) and RouteRail rows are 44 px targets (§11.7).
   const PRIMARY = '.btn-primary, .tick, .tab-plus, [data-primary], .mg-gb:not(.mg-gb-40), .mg-rr-d > summary';
   const INTERACTIVE = 'a[href],button,input,select,textarea,[role=switch],[role=checkbox],[role=tab],.mg-rr-d > summary';
+  // checkVisibility is false inside a closed <details>, whose rows still answer getBoundingClientRect with stale boxes.
   const vis = (el) => {
+    if (!el.checkVisibility()) return false;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('[hidden],[aria-hidden="true"],.sr-only');
   };
   // On screen, whether or not a screen reader hears it (aria-hidden compact figures and chip labels are seen).
   const seen = (el) => {
+    if (!el.checkVisibility()) return false;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('[hidden],.sr-only');
@@ -602,8 +606,10 @@ const AUDIT = `(() => {
   document.querySelectorAll(INTERACTIVE).forEach((el) => {
     if (!vis(el) || el.closest('.skip-link') || el.classList.contains('skip-link')) return;
     let { width: w, height: h } = el.getBoundingClientRect();
-    const hit = el.closest('.switch-hit, .price, .tick');
+    const hit = el.closest('.switch-hit, .price, .tick') || (el.matches('input[type=checkbox], input[type=radio]') ? el.closest('label') : null);
     if (hit) { const q = hit.getBoundingClientRect(); w = Math.max(w, q.width); h = Math.max(h, q.height); }
+    // A link inside a running sentence takes the line's own height (WCAG 2.5.8's inline exception).
+    if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && (el.parentElement?.textContent || '').trim().length > (el.textContent || '').trim().length + 12) return;
     const min = el.matches(PRIMARY) ? 44 : 40;
     if (w < min - 0.5 || h < min - 0.5) out.small.push((el.className && el.className.baseVal === undefined ? el.className : el.tagName) + ' "' + (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 24) + '" ' + Math.round(w) + 'x' + Math.round(h) + ' (min ' + min + ')');
   });

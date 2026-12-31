@@ -38,6 +38,8 @@
  * liftMomentsOf at Finish), so the logger can be clicked through.
  */
 import { useMemo } from "react";
+import { GrowthLines } from "@/components/task-style/GrowthLines";
+import type { GrowthView } from "@/lib/growth";
 import { WeightCard } from "@/components/train/WeightCard";
 import {
   EXERCISE_FIXTURES,
@@ -86,6 +88,8 @@ import { CheckInStrip } from "@/components/mind/CheckInStrip";
 import type { MindActions } from "@/components/mind/types";
 import { zonedToInstant } from "@/lib/life-day";
 import { OLDER_PAGE, pauseUntilOf, receiptLineOf, type MoodCheckView, type OlderCursor } from "@/lib/mind";
+import { answerOf, quoteViews } from "@/lib/quotes";
+import { QUOTES } from "@/lib/quotes-library";
 
 const wait = () => new Promise<void>((r) => setTimeout(r, 400));
 const FAKE: WeightActions = {
@@ -146,6 +150,13 @@ for (let d = 1; d <= 8; d++) {
   MONTH_DAYS[key] = [WALK, ...(d % 2 ? [READ] : []), ...(d === 3 ? [BILLS] : []), ...(d % 3 ? [WATER] : []), ...(d === 6 ? [PLAIN] : [])];
 }
 const MONTH = { month: "2026-10", days: MONTH_DAYS };
+const GROWTH: GrowthView = {
+  lines: [
+    { key: "days", text: "12 days with something done", last: "last month 9" },
+    { key: "cards", text: "48 cards answered", last: null },
+  ],
+  note: null,
+};
 const TASK_MARKS = { "2026-10-01": "done", "2026-10-02": "done", "2026-10-03": "missed", "2026-10-04": "done", "2026-10-06": "done", "2026-10-07": "done" } as const;
 
 export function ExerciseStyleFixtures() {
@@ -182,6 +193,12 @@ export function ExerciseStyleFixtures() {
             <TaskStylePicker templateId="t1" style={{ icon: "walk", color: "teal" }} save={async (_id, st) => ({ ok: true, value: { icon: st.icon as never, color: st.color as never } })} />
           </div>
         </section>
+      </div>
+      <div data-fixture="growth">
+        <p className="t-eyebrow" style={{ margin: 0 }}>
+          You · this month, counted
+        </p>
+        <GrowthLines view={GROWTH} />
       </div>
       <div data-fixture="month-done">
         <p className="t-eyebrow" style={{ margin: "0 0 8px" }}>
@@ -380,8 +397,10 @@ const MIND_AT = (() => {
   return new Date(zonedToInstant(y, m, d, 14).getTime() + 32 * 60_000).toISOString();
 })();
 let mindSeq = 0;
-const FAKE_MIND: MindActions = {
-  logCheck: async (input) => {
+/** Saves nothing and answers as the server would: the app's own quotes by the same rules, or, in a heavy week, people to talk to. */
+const fakeLogCheck =
+  (heavy: boolean): MindActions["logCheck"] =>
+  async (input) => {
     await wait();
     const row = {
       id: `fixture-${++mindSeq}`,
@@ -390,12 +409,20 @@ const FAKE_MIND: MindActions = {
       valence: input.valence,
       energy: input.energy,
       stress: input.stress ?? null,
+      life: input.life ?? null,
+      goal: input.goal ?? null,
       word: input.word ?? null,
       tags: input.tags ?? [],
       trigger: input.trigger ?? "self",
       via: input.via ?? "web",
     };
-    return { ok: true, value: { ...row, line: receiptLineOf(row), replay: false } };
+    return { ok: true, value: { ...row, line: receiptLineOf(row), replay: false, answer: answerOf(quoteViews(QUOTES, []), row, MIND_FIXTURE_TODAY, heavy, new Date(MIND_AT)) } };
+  };
+const FAKE_MIND: MindActions = {
+  logCheck: fakeLogCheck(false),
+  markQuote: async () => {
+    await wait();
+    return { ok: true, value: null };
   },
   deleteCheck: async () => {
     await wait();
@@ -434,6 +461,7 @@ function mindActionsOf(f: MindFixture): MindActions {
   const stored = f.stored ?? f.view.storedCount;
   return {
     ...FAKE_MIND,
+    logCheck: fakeLogCheck(f.view.low.show),
     ...(f.older ? { loadOlderChecks: olderPager(f.older) } : {}),
     deleteAllChecks: async () => {
       await wait();
@@ -449,7 +477,7 @@ export function MindFixtures({ state = null }: { state?: string | null }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <p className="t-meta" style={{ margin: 0 }}>
-        Mind fixtures, on {MIND_FIXTURE_TODAY}. Check in opens the real sheet; Save answers with a receipt and saves nothing.
+        Mind fixtures, on {MIND_FIXTURE_TODAY}. Check in opens the real sheet; Save answers with a receipt and a quote, and saves nothing.
       </p>
       <div data-state="mind-sheet">
         <p className="t-eyebrow" style={{ margin: "0 0 8px" }}>

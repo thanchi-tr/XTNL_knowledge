@@ -17,6 +17,7 @@
  *   rowStatusOf(idea)             the row's chip: Fresh · Due · Fading · Forgetting · Mastered (forgetting.ts ideaOutlook)
  *   byUrgency(a, b)               forgetting → fading → due → fresh, then the oldest due first
  *   bestMatches(ideas, f, now)    a query's one flat list: rankOf, then urgency, archived matches last
+ *   searchBrain(ideas, notes, f)  that list and the notes of one search, and how they were found (as typed, or close)
  *   rowSnippet(idea, words)       the line that says where a match was, when the headline doesn't
  *   recentOf(notes, ideas)        the newest thoughts and cards, merged (the Brain home)
  *   dueTodayOf(ideas, now)        how many are due this life day, and when the next one is
@@ -36,7 +37,7 @@ import { labelOf } from "@/lib/idea-label";
 import { LIFE_TZ, dayKeyOf, daysBetween } from "@/lib/life-day";
 import { dueCutoff } from "@/lib/due";
 import { foldText } from "@/lib/fold-text";
-import { matchesWords, rankOf, snippetOf, wordsOf } from "@/lib/brain-search";
+import { looserMatches, matchesWords, rankOf, snippetOf, wordsOf, type SearchPass } from "@/lib/brain-search";
 import { QUESTION_TYPES, decodeStringArray } from "@/lib/idea-payload";
 import { EDIT_FORMATS } from "@/lib/idea-edit";
 import { parseReviewDetail } from "@/lib/roadmap-types";
@@ -388,6 +389,46 @@ export function bestMatches(ideas: readonly LibraryIdea[], f: LibraryFilters, no
       .sort((a, b) => a.rank - b.rank || byUrgency(a.idea, b.idea))
       .map((r) => r.idea);
   return f.status === "all" ? [...ranked("all"), ...ranked("archived")] : ranked(f.status);
+}
+
+export interface BrainFound {
+  /** How: every word as typed, or a looser reading, which has to be said (brain-search PASS_WORDS). */
+  pass: SearchPass;
+  /** What to mark in the snippets. */
+  words: readonly string[];
+  ideas: LibraryIdea[];
+  notes: BrainNote[];
+}
+
+/**
+ * One search over the cards and the notes. Only when nothing in either holds the words as typed are they read more
+ * loosely (looserMatches), over both together, archived cards still last. The texts are searchText's and the notes'
+ * folded words, when the caller has them.
+ */
+export function searchBrain(
+  ideas: readonly LibraryIdea[],
+  notes: readonly BrainNote[],
+  f: LibraryFilters,
+  now: number,
+  texts: { ideas?: ReadonlyMap<string, string>; notes?: ReadonlyMap<string, string> } = {}
+): BrainFound {
+  const words = wordsOf(f.q);
+  const noteText = (n: BrainNote) => texts.notes?.get(n.id) ?? foldText(n.text);
+  const best = bestMatches(ideas, f, now, texts.ideas);
+  const kept = words.length > 0 ? notes.filter((n) => matchesWords(noteText(n), words)) : [];
+  if (words.length === 0 || best.length + kept.length > 0) return { pass: "exact", words, ideas: best, notes: kept };
+
+  type Row = { idea: LibraryIdea } | { note: BrainNote };
+  const rows: Row[] = [...bestMatches(ideas, { ...f, q: "" }, now, texts.ideas).map((idea) => ({ idea })), ...notes.map((note) => ({ note }))];
+  const near = looserMatches(
+    rows,
+    f.q,
+    (r) => ("idea" in r ? (texts.ideas?.get(r.idea.id) ?? searchText(r.idea)) : noteText(r.note)),
+    (r) => ("idea" in r ? foldText(`${r.idea.title ?? ""} ${displayQuestion(r.idea.questionType, r.idea.question)}`) : noteText(r.note))
+  );
+  if (!near) return { pass: "exact", words, ideas: [], notes: [] };
+  const cards = near.rows.flatMap((r) => ("idea" in r ? [r.idea] : []));
+  return { pass: near.pass, words: near.words, ideas: [...cards.filter((i) => !i.isArchived), ...cards.filter((i) => i.isArchived)], notes: near.rows.flatMap((r) => ("note" in r ? [r.note] : [])) };
 }
 
 /** Where a match was, when a word of it is not in the headline: about 90 characters around it. Null when the headline says it all. */

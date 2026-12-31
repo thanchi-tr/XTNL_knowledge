@@ -17,10 +17,13 @@
    the board opens is portalled to <body>: ui/Sheet and the ToastDock).
    Today is the Tasks section: the streak and the Full day are Character's,
    Next up's review quest is Ideas'; what is due there is the strip.
-     compact  one column: Due elsewhere, the plan card, the lanes (Must,
-              Planned, Habits, Owed), Goals, Done today, Inbox, Close
-     ≥ 640    the lanes | Due elsewhere, Plan, Goals, Done today, Inbox, Close
-     ≥ 1100   Due elsewhere, Plan | lanes | Goals, Done today, Inbox, Close
+     compact  one column: notes and the streak (.c1), the lanes (Must,
+              Planned, Habits, Owed), the plan card, Due elsewhere and
+              Check in (.c1b), Goals, Done today, Inbox, Close
+     ≥ 640    the lanes | streak, Plan, Due elsewhere, Goals, Done today, Inbox, Close
+     ≥ 1100   streak, Plan, Due elsewhere | lanes | Goals, Done today, Inbox, Close
+   The page's own order is the compact one, so the keyboard and a screen
+   reader meet the tasks first at every width.
    The lanes carry the most weight (first, the largest headings);
    the goals the least (quieter). Calm (2026-12-27): no boxes, no
    hairlines; space separates the groups, and a fill marks only what acts. The Asks are badges with a radial
@@ -35,31 +38,38 @@
 /* ── The board: one DOM, three orders ─────────────────────────────────── */
 .today-board .board { display: flex; flex-direction: column; gap: 24px; }
 .today-board .board > .c1,
+.today-board .board > .c1b,
 .today-board .board > .c2,
 .today-board .board > .c3 { display: contents; }
-.today-board .o1 { order: 1; } .today-board .o2 { order: 2; }
-/* The day's tasks and habits come straight after the streak; Next up and the ledger follow them. */
+.today-board .o1 { order: 1; }
+/* The day's tasks and habits come straight after the streak; the plan card, what is due elsewhere and Check in (.o2) follow them. */
 .today-board .o5 { order: 3; } .today-board .o6 { order: 4; } .today-board .o7 { order: 5; } .today-board .o8 { order: 6; }
-.today-board .o3 { order: 7; } .today-board .o12 { order: 8; } .today-board .o4 { order: 9; }
+.today-board .o2 { order: 7; }
 /* Done today (.o13) sits after the goals, above Inbox and Anytime. */
 .today-board .o9 { order: 10; } .today-board .o13 { order: 11; } .today-board .o10 { order: 12; } .today-board .o11 { order: 13; }
-.today-board .o1, .today-board .o2, .today-board .o3, .today-board .o9, .today-board .o12 { min-width: 0; }
+.today-board .o1, .today-board .o2, .today-board .o9 { min-width: 0; }
 
 @container main (min-width: 640px) {
-  .today-board .board { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px 56px; align-items: start; }
+  .today-board .board { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 56px; align-items: start; }
   .today-board .board > .c1,
+  .today-board .board > .c1b,
   .today-board .board > .c2,
   .today-board .board > .c3 { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
-  /* The lanes take the wide column from the top; the streak, the ledger and Next up head the side column. */
-  .today-board .board > .c2 { grid-column: 1; grid-row: 1 / span 2; }
+  /* The lanes take the wide column from the top; the streak, then the plan card and the links, head the side column.
+     The last row is 1fr, so lanes taller than the side column stretch that row and open no gap between its blocks. */
+  .today-board .board > .c2 { grid-column: 1; grid-row: 1 / span 3; }
   .today-board .board > .c1 { grid-column: 2; grid-row: 1; }
-  .today-board .board > .c3 { grid-column: 2; grid-row: 2; }
+  .today-board .board > .c1b { grid-column: 2; grid-row: 2; }
+  .today-board .board > .c3 { grid-column: 2; grid-row: 3; }
+  /* The space between stacked blocks belongs to the block above: with no note and no streak there is none to leave. */
+  .today-board .board > :is(.c1, .c1b):not(:empty) { margin-bottom: 40px; }
 }
 @container main (min-width: 1100px) {
-  .today-board .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .9fr); }
+  .today-board .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .9fr); grid-template-rows: auto 1fr; }
   .today-board .board > .c1 { grid-column: 1; grid-row: 1; }
-  .today-board .board > .c2 { grid-column: 2; grid-row: 1; }
-  .today-board .board > .c3 { grid-column: 3; grid-row: 1; }
+  .today-board .board > .c1b { grid-column: 1; grid-row: 2; }
+  .today-board .board > .c2 { grid-column: 2; grid-row: 1 / span 2; }
+  .today-board .board > .c3 { grid-column: 3; grid-row: 1 / span 2; }
 }
 
 /* Information and failures, above everything on compact. */
@@ -84,6 +94,8 @@
 .y-more-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 4px 0; }
 .y-more-title { min-width: 0; font: 500 14px/18px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
 .y-more-btn { flex: none; }
+/* Close the day: what leaving a must open costs, under its row and its title. */
+.sheet-rows > .y-cost { margin: 0; padding: 0 12px 12px 54px; }
 :is(.today-day, .today-streak) .d-streak { min-width: 0; }
 :is(.today-day, .today-streak) .streak-line { display: flex; align-items: baseline; gap: 6px; }
 :is(.today-day, .today-streak) .streak-num { font: 300 36px/1 var(--font-display); letter-spacing: -.02em; display: inline-block; min-width: 1.1em; font-variant-numeric: tabular-nums lining-nums; }

@@ -10,7 +10,8 @@
  *   ordering     byUrgency: forgetting → fading → due → fresh, then the oldest due; rowStatusOf's chip
  *   level text   one line for the row and the detail ("L9 · mastery at 12", "L14 · past mastery")
  *   outlook      the detail's lines read off forgetting.ts ideaOutlook, its daily decay (the λ mapping, blueprint P13)
- *   search      a query's one flat ranked list and its snippets; without one, the groups by Domain
+ *   search      a query's one flat ranked list and its snippets; without one, the groups by Domain; what a search that
+ *               found nothing as typed shows instead, and that it says so
  *   brain       the home (due, Recent, Connected?, Fields), the notes, an idea's thread, the archive, one link for a
  *               note and its card, the export's fields and files, /api/health and the error screen's words
  *   wiring      the route, its title, the loader's sources, the topic → pop-up → page path (source guards)
@@ -42,6 +43,7 @@ import {
   recentOf,
   rowSnippet,
   rowStatusOf,
+  searchBrain,
   shortDate,
   statusCounts,
   whenWords,
@@ -80,9 +82,13 @@ import { addDays, todayKey } from "../src/lib/life-day";
 import { ideaPoints, movedPoints, repoint } from "../src/lib/topic-moves";
 import { GRACE_FLOOR_DAYS, MASTERY_LEVEL, MAX_LEVEL, domainLevel, graceDays } from "../src/lib/xp";
 import { activeSub, titleFor } from "../src/components/shell/nav";
-import { snippetOf, wordsOf } from "../src/lib/brain-search";
+import { looserMatches, noExactLine, snippetOf, stemOf, wordsOf } from "../src/lib/brain-search";
 import { EXPORT_EXCLUDED, EXPORT_FIELDS, EXPORT_SECTIONS, exportFileNames, exportJson, exportMarkdown, toPlain, type ExportData } from "../src/lib/brain-export";
-import { NOTE_FILING_LIVE } from "../src/lib/note-card";
+import { backToCards, fixFromOf, fixHref, fixScopeOf, leadCardOf, withoutLead } from "../src/lib/fix-card";
+import { foldText } from "../src/lib/fold-text";
+import { normTitleOf } from "../src/lib/life-lexicon";
+import { NOTE_FILING_LIVE, answersWanted, noteTextOf, wantsAnswer } from "../src/lib/note-card";
+import { needsAnswer } from "../src/lib/note-split";
 
 const ROOT = join(__dirname, "..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
@@ -569,6 +575,91 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   const length = long.reduce((n, p) => n + p.text.length, 0);
   check("snippet: about 90 characters around the first hit, cut at spaces", length > 60 && length <= 94 && long[0].text.startsWith("…word") && long[1].hit, JSON.stringify(long));
 
+  // A search that finds nothing as typed.
+  {
+    eq(
+      "stem: common endings go, never below four letters; y and ies are one word",
+      ["prices", "pricing", "costs", "rates", "rising", "planning", "losses", "policies", "studied", "analysis", "speed", "covid-19"].map((w) => stemOf(w).stem),
+      ["pric", "pric", "cost", "rate", "rising", "plan", "loss", "policy", "study", "analysis", "speed", "covid-19"]
+    );
+    const shelf = [
+      idea({ id: "bond", question: "Why does a bond's price fall when interest rates rise?", answer: "Its coupon is fixed" }),
+      idea({ id: "cost", question: "Opportunity cost", answer: "What you give up" }),
+      idea({ id: "infl", question: "What is inflation?", answer: "Money buys less" }),
+      idea({ id: "strat", question: "What is a strategy?", answer: "A plan" }),
+      idea({ id: "fed", question: "Who sets the policy?", answer: "The bank", isArchived: true }),
+    ];
+    const kept: BrainNote[] = [{ id: "n", text: "is a stagnation a recession", createdAt: NOW }];
+    const ask = (q: string, f: Partial<LibraryFilters> = {}, notes = kept) => {
+      const r = searchBrain(shelf, notes, { ...EMPTY_FILTERS, ...f, q }, NOW);
+      return [r.pass, ...r.ideas.map((i) => i.id), ...r.notes.map((n) => n.id)];
+    };
+    eq("search: found as typed, nothing looser is read", [ask("interest rates"), ask("what inflation")], [["exact", "bond"], ["exact", "infl"]]);
+    eq(
+      "search: another ending is a close match: 'bond prices', 'opportunity costs', 'policies'; an archived card still counts",
+      [ask("bond prices"), ask("opportunity costs"), ask("policies"), ask("recessions")],
+      [["close", "bond"], ["close", "cost"], ["close", "fed"], ["close", "n"]]
+    );
+    eq("search: 'rates rising' finds the card by half of its words, and says that", [ask("rates rising"), ask("bond yields")], [["some", "bond"], ["some", "bond"]]);
+    eq("search: 'what is deflation' does not list every 'What is' card, and neither do common words alone", [ask("what is deflation"), ask("why does the")], [["exact"], ["exact"]]);
+    eq("search: a stem is read at the start of a word only, and a short one with its own ending", [ask("rats"), ask("stages"), ask("trategies")], [["exact"], ["exact"], ["exact"]]);
+    eq("search: a match in the notes is a match: no looser cards beside it", ask("recession"), ["exact", "n"]);
+    eq("search: a filter holds for close matches too", [ask("bond prices", { types: ["CLOZE"] }), ask("bond prices", { status: "archived" })], [["exact"], ["exact"]]);
+    const many = Array.from({ length: 20 }, (_, i) => (i === 13 ? "gold hedge, inflation" : `gold ${i}`));
+    const half = looserMatches(many, "gold silver hedge copper", (t) => foldText(t), (t) => foldText(t));
+    eq("search: some of the words: at least half, most of them first, eight at most", [half?.pass, half?.rows, looserMatches(many, "gold silver", (t) => t, (t) => t)?.rows.length], ["some", ["gold hedge, inflation"], 8]);
+    const near = searchBrain(shelf, [], { ...EMPTY_FILTERS, q: "opportunity costs give" }, NOW);
+    check("snippet: a close match is marked where its word was", rowSnippet(near.ideas[0], near.words)?.some((p) => p.hit && p.text === "give") === true, JSON.stringify(near.words));
+    eq("search: the line says there was no exact match", noExactLine(" bond prices "), "No exact match for “bond prices”.");
+    const elsewhereSrc = code(read("src/app/actions/brain.ts")).slice(code(read("src/app/actions/brain.ts")).indexOf("export async function searchElsewhere"));
+    check(
+      "elsewhere: tasks, goals and places decide together, read loosely only when none holds the words, and each such hit says so",
+      /if \(found\.length > 0\) return found;\s*const near = looserMatches\(rows, query, /.test(elsewhereSrc) && /near\.pass\)/.test(elsewhereSrc) && /\{hits\[0\]\.near && <p className="t-meta">\{PASS_WORDS\[hits\[0\]\.near\]\}<\/p>\}/.test(read("src/components/library/Elsewhere.tsx"))
+    );
+  }
+
+  const inboxSrc = code(read("src/components/today/InboxSheet.tsx"));
+  check(
+    "inbox: a note that waits for an answer says so and offers to add it, from the board's flag; the sheet carries none of the rules",
+    inboxSrc.includes('{t.needsAnswer ? "Needs an answer · also in Brain" : "Note · also in Brain"}') && /\{t\.needsAnswer && \(\s*<Link href=\{`\/add\?draft=/.test(inboxSrc) && !/note-split|note-card/.test(inboxSrc)
+  );
+  const boardSrc = code(read("src/lib/tasks.ts"));
+  check(
+    "inbox: the board asks the Brain which notes wait, so the two never disagree; only when a note stands, and nothing read says nothing",
+    /if \(!templates\.some\(\(t\) => t\.kind === "IDEA_DRAFT"\)\) return new Set\(\);\s*return new Set\(\(await loadNotes\(userId\)\)\.filter\(wantsAnswer\)\.map\(\(n\) => n\.id\)\);/.test(boardSrc) &&
+      /asking\.has\(t\.id\) \? \{ \.\.\.t, needsAnswer: true as const \} : t/.test(boardSrc) &&
+      /console\.error\("Brain: the notes failed to load\.", err\);\s*return \[\];/.test(read("src/lib/brain-server.ts"))
+  );
+  for (const raw of ["difference between npv and irr ?", "in what year did vietnam unify ?", "any reason gold falls when rates rise ?", "which bond falls most when rates rise ?"]) {
+    // As the Inbox files it (tasks.ts noteTitleOf).
+    const title = raw.replace(/ \?$/, "");
+    const asksFor = (rawText: string | null) => {
+      const words = noteTextOf({ title, normTitle: normTitleOf(title), note: null, rawText });
+      return wantsAnswer({ text: words, needsAnswer: needsAnswer(words) });
+    };
+    eq(`inbox: '${raw}' waits for an answer by the words as typed, which its title has lost`, [asksFor(raw), asksFor(null)], [true, false]);
+  }
+
+  // "Fix this card" and back.
+  eq("fix: the way to the editor and back, with the card first", [fixHref("a b", "now"), backToCards("now", "a b"), backToCards("review", "c1"), backToCards("review", null), backToCards("now", null)], [
+    "/library/a%20b?edit=1&from=now",
+    "/now?card=a%20b",
+    "/review?view=run&card=c1",
+    "/review?view=run",
+    "/now",
+  ]);
+  const FIELD = { by: "field", id: "f1" } as const;
+  const TOPIC = { by: "domain", id: "d_1-a" } as const;
+  eq("fix: a review of one Field or topic keeps it there and back, and after a delete", [fixHref("c1", "review", FIELD), backToCards("review", "c1", FIELD), backToCards("review", "c1", TOPIC), backToCards("review", null, TOPIC)], [
+    "/library/c1?edit=1&from=review&field=f1",
+    "/review?view=run&field=f1&card=c1",
+    "/review?view=run&domain=d_1-a&card=c1",
+    "/review?view=run&domain=d_1-a",
+  ]);
+  eq("fix: a scope is one plain id, the topic's when an address has both", [fixScopeOf("f1", null), fixScopeOf("f1", "d_1-a"), fixScopeOf("a&b", undefined), fixScopeOf(["f1"], ""), fixScopeOf("x".repeat(65), null)], [FIELD, TOPIC, null, null, null]);
+  eq("fix: once the card has led, only it leaves the address", ["?view=run&field=f1&card=c1", "?card=c1&capture=1", "?card=c1", "?view=run", ""].map(withoutLead), ["?view=run&field=f1", "?capture=1", "", "?view=run", ""]);
+  eq("fix: only the two fixed names are a way back, and only one short id a card", [["now", "review", "/x", "https://example.com", ["now"], undefined].map(fixFromOf), [leadCardOf("c1"), leadCardOf(""), leadCardOf(["c1"]), leadCardOf("x".repeat(65))]], [["now", "review", null, null, null, null], ["c1", null, null, null]]);
+
   const cards = [idea({ id: "c1", createdAt: NOW - 3 * DAY }), idea({ id: "c2", createdAt: NOW - DAY }), idea({ id: "c3", createdAt: NOW, isArchived: true })];
   eq("recent: thoughts and cards merged, newest first, no archived card, six at most", recentOf([{ id: "n1", text: "x", createdAt: NOW - 2 * DAY }], cards).map((r) => (r.kind === "note" ? r.note.id : r.idea.id)), ["c2", "n1", "c1"]);
   eq("recent: six at most", recentOf([], Array.from({ length: 9 }, (_, i) => idea({ id: `k${i}`, createdAt: NOW - i }))).length, 6);
@@ -595,6 +686,15 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
   const idPage = code(read("src/app/library/[id]/page.tsx"));
   const steps = ["const row = await loadIdea(id);\n  if (!row) {", "if (kept?.note) {", "redirect(`/library/${kept.ideaId}`)", "notFound();"].map((t) => idPage.replace(/\r\n/g, "\n").indexOf(t));
   check("one link: /library/<id> is the idea, else the note, else the card its words were added to, else a 404", steps.every((at, i) => at > 0 && (i === 0 || at > steps[i - 1])), steps.join());
+  check(
+    "fix: the page reads where it came from, and its one back button leads there",
+    /const from = fixFromOf\(query\.from\);\s*const scope = fixScopeOf\(query\.field, query\.domain\);/.test(idPage) && /href=\{from \? backToCards\(from, idea\.id, scope\) : "\/library"\} icon="back"/.test(idPage) && /\{from \? BACK_LABEL : "Brain"\}/.test(idPage) && /from=\{from\} scope=\{scope\} \/>/.test(idPage)
+  );
+  const detailPage = code(read("src/components/library/IdeaDetail.tsx"));
+  check(
+    "fix: edit=1 leaves the address once it has opened the editor; a card deleted there goes on with the review",
+    /url\.searchParams\.delete\(EDIT_PARAM\);\s*window\.history\.replaceState\(/.test(detailPage) && /router\.replace\(from \? backToCards\(from, null, scope\) : "\/library"\)/.test(detailPage) && /backHref=\{from && backToCards\(from, idea\.id, scope\)\}/.test(detailPage)
+  );
   const libPage = code(read("src/app/library/page.tsx"));
   check("library: one wave of reads, and up to three notes filed after the response", /Promise\.all\(\[loadFieldInsights\(userId, now\), loadNotes\(userId\), loadSearchExtras\(\)\]\)/.test(libPage) && /after\(\(\) => sweepNotes\(getCurrentUserId\(\), \{ max: 3 \}\)\)/.test(libPage));
 
@@ -870,7 +970,34 @@ async function rendered() {
     eq("edit: … and so does one whose card changed while the editor was open", boxes(c.m).map((x) => x.value), ["What is pace?", "minutes per km"]);
     c.m.unmount();
     last.unmount();
+
+    // "Fix this card": straight into the editor, and after Save the way back to the review.
+    const words = (node: unknown): string => (Array.isArray(node) ? node.map(words).join("") : typeof node === "string" ? node : node && typeof node === "object" && "props" in node ? words((node as { props: { children?: unknown } }).props.children) : "");
+    const fix = (idea: LibraryIdea) => mountHooks(IdeaDetail as unknown as (p: object) => unknown, { idea, now: NOW, history: null, variants: [], startEditing: true, backHref: "/now?card=nine" }, () => router);
+    const back = (m: ReturnType<typeof fix>) => elementWhere(m.tree(), (e) => e.props["data-focus"] === "idea-back");
+    const f = fix(card({ id: "fix-1" }));
+    const form = elementOf(f.tree(), "IdeaEditForm");
+    check("fix: the card opens in its editor", form !== null && form.props.kept === null);
+    (form!.props.onSaved as (v: undefined) => void)(undefined);
+    check("fix: once saved it says so and offers the cards again, and the editor stays shut", elementOf(f.tree(), "IdeaEditForm") === null && back(f)?.props.href === "/now?card=nine" && words(f.tree()).includes("Saved. Level, due date and history are unchanged."), words(f.tree()));
+    f.unmount();
+    const drawn = fix(card({ id: "fix-2", questionType: "DIAGRAM" as const }));
+    check("fix: a diagram opens as it always did", elementOf(drawn.tree(), "IdeaEditForm") === null && back(drawn) === null);
+    drawn.unmount();
+    // An edit this device kept comes first: the editor must not open over it.
+    const typedIn = open(card({ id: "fix-3" }));
+    (elementWhere(typedIn.tree(), (e) => e.props["data-focus"] === "idea-edit")!.props.onClick as () => void)();
+    const half = editor(card({ id: "fix-3" }), typedIn);
+    boxes(half.m)[0].onChange({ target: { value: "What is pace?" } });
+    half.m.unmount();
+    typedIn.unmount();
+    const resumed = fix(card({ id: "fix-3" }));
+    const kept = elementOf(resumed.tree(), "IdeaEditForm")?.props.kept as { state: { shortQuestion: string } } | null;
+    eq("fix: an unsaved edit of that card comes back in it", kept?.state.shortQuestion, "What is pace?");
+    resumed.unmount();
   });
+  const missed = text(R(createElement(IdeaDetail, { idea: { ...nine, failedAttempts: 1 }, now: NOW, history: null, variants: null })));
+  check("strike: said as what clears it, since a right retry leaves it in place", missed.includes("1 strike, cleared by a clean recall") && !missed.includes("since the last recall"), missed);
   const props = {
     ideas: [nine, old5, m14],
     notes,
@@ -888,9 +1015,27 @@ async function rendered() {
   check("home: the chips carry their counts (Fading 1)", /Fading<span class="num">1<\/span>/.test(home), homeText);
   check(
     "home: a question waits for its answer, a late statement for one tap; a link and a fresh note ask for nothing",
-    /href="\/add\?draft=n-q"/.test(home) && (homeText.match(/Add an answer/g) ?? []).length === 1 && (homeText.match(/Make a card/g) ?? []).length === 2 && home.includes('href="/library/n-q"'),
+    homeText.includes("1 question needs an answer") && (home.match(/href="\/library\/n-q"/g) ?? []).length === 1 && /href="\/add\?draft=n-q"/.test(home) && (homeText.match(/Add an answer/g) ?? []).length === 1 && (homeText.match(/Make a card/g) ?? []).length === 2 && home.includes('href="/library/n-q"'),
     homeText
   );
+  {
+    const asked: BrainNote[] = [
+      ...Array.from({ length: 7 }, (_, i) => ({ id: `s${i}`, text: `Bonds fall when rates rise ${i}`, createdAt: NOW - i * 60_000 })),
+      { id: "q2", text: "compound interest", createdAt: NOW - 3 * DAY, needsAnswer: true },
+      { id: "q1", text: "why do people decide worse on friday?", createdAt: NOW - 9 * DAY },
+    ];
+    eq("answers: the notes that wait for one, the oldest first", answersWanted([...notes, ...asked]).map((n) => n.id), ["q1", "q2", "n-q"]);
+    const page = R(createElement(LibrarySearch, { ...props, notes: asked }));
+    check(
+      "answers: newer saves never push a question out of sight: the count, the oldest and its button stand above Recent",
+      inOrder(text(page), ["2 questions need an answer", "why do people decide worse on friday?", "Add an answer", "Recent"]) && page.includes('href="/add?draft=q1"') && !page.includes('href="/add?draft=q2"'),
+      text(page)
+    );
+    const all = text(R(createElement(LibrarySearch, { ...props, notes: asked }), "view=notes"));
+    check("answers: the whole list of notes starts with them", inOrder(all, ["9 notes", "why do people decide worse on friday?", "compound interest", "Bonds fall when rates rise 0"]), all);
+    const none = text(R(createElement(LibrarySearch, { ...props, notes: [notes[1]] })));
+    check("answers: with none waiting nothing is said; a statement that hasn't filed yet is not one", !none.includes("need an answer") && !none.includes("needs an answer"), none);
+  }
   const quiet = text(R(createElement(LibrarySearch, { ...props, ideas: [nine], notes: [] })));
   check("home: with nothing due, one quiet line and no Start", quiet.includes(`Nothing due. Next: ${nextDayWords(nine.dueAt, NOW)}`) && !quiet.includes("Start"), quiet);
   const blank = text(R(createElement(LibrarySearch, { ...props, ideas: [], notes: [], fields: [], summaries: [] })));
@@ -982,8 +1127,16 @@ async function rendered() {
   check("search: a word outside the headline is shown where it was found, marked", found.includes("<mark>median</mark>"), found.slice(0, 1500));
   const both = text(R(createElement(LibrarySearch, props), "q=RATES%20bonds"));
   check("search: matching notes come first, and tasks and places are asked for", both.includes("Notes · 1") && both.includes("Bonds fall when rates rise") && both.includes("Searching tasks and places…"), both);
+  const nearly = text(R(createElement(LibrarySearch, props), "q=bonds%20falling"));
+  check("search: a close match is said to be one, above the results", inOrder(nearly, ["No idea or note has exactly “bonds falling”. Close matches:", "Notes · 1", "Bonds fall when rates rise"]) && !nearly.includes("No ideas or notes match"), nearly);
+  const partly = text(R(createElement(LibrarySearch, props), "q=median%20yields"));
+  check("search: … and so are results with only some of the words, which are not called the best", inOrder(partly, ["No idea or note has exactly “median yields”. Matches some of your words:", "Ideas"]) && !partly.includes("Best matches"), partly);
+  const nowhere = text(R(createElement(LibrarySearch, props), "q=zebra"));
+  check("search: nothing close either, and it says nothing matches", nowhere.includes("No ideas or notes match.") && !nowhere.includes("No exact match") && !nowhere.includes("has exactly"), nowhere);
   const facet = text(R(createElement(LibrarySearch, props), "q=bonds&type=CLOZE"));
   check("search: a filter leaves notes, tasks and places out, and can be cleared", !facet.includes("Notes ·") && !facet.includes("Searching tasks") && facet.includes("Clear filters"), facet);
+  const hidden = text(R(createElement(LibrarySearch, props), "q=median%20yields&type=SHORT"));
+  check("search: behind a filter a loose match denies nothing the filter hides, and the filters can be cleared", inOrder(hidden, ["No exact match with these filters. Matches some of your words:", "Clear filters", "Ideas"]) && !hidden.includes("has exactly"), hidden);
 
   // An idea's thread: each part hides when it is empty; a linked row offers Unlink, a related one Link.
   const { IdeaThreadView } = await import("../src/components/library/IdeaThread");

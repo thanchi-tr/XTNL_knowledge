@@ -26,6 +26,8 @@
  *
  * Also here, for the actions and the host's route:
  *   listPendingFor(userId)   ackFor(userId, ids)   listMomentsFor(userId)
+ *   keepMoments(userId, drafts)   hideMoment(userId, key)   a moment no snapshot sees (a goal's milestone,
+ *                            goal-day-server.ts), and its Undo
  *   loadPrefsFor(userId)     savePrefsFor(userId, patch)
  */
 export { cleanPrefsPatch, rowIds } from "./celebration-detect";
@@ -220,6 +222,35 @@ export const detectCelebrations: DetectCelebrations = async (before, after, opts
     return [];
   }
 };
+
+// ─── Moments no snapshot sees ───────────────────────────────────────────────
+
+/** Written on a moment that was taken back: a tombstone no louder moment stands for. */
+const UNDONE = "undone";
+
+/**
+ * Stores moments a caller made itself, once each, and returns what should play. One that was taken back (hideMoment)
+ * is in Moments again, with its facts as they are now, but does not play a second time. Never throws.
+ */
+export async function keepMoments(userId: string, drafts: readonly CelebrationDraft[], now: Date = new Date()): Promise<CelebrationEvent[]> {
+  if (drafts.length === 0) return [];
+  try {
+    for (const d of drafts) await prisma.celebrationEvent.updateMany({ where: { userId, dedupeKey: d.dedupeKey, mergedInto: UNDONE }, data: { mergedInto: null, facts: json(d.facts), what: json(d.what) } });
+    return await persistDrafts(prismaStore, userId, drafts, now);
+  } catch (err) {
+    console.error("[celebrations] a moment was not kept; it plays on this device only", err);
+    return drafts.map((d) => draftToEvent(d, `draft:${d.dedupeKey}`));
+  }
+}
+
+/** What it says was taken back: Moments no longer claims it, and unseen it never plays. The row is kept. Never throws. */
+export async function hideMoment(userId: string, dedupeKey: string): Promise<void> {
+  try {
+    await prisma.celebrationEvent.updateMany({ where: { userId, dedupeKey, mergedInto: null }, data: { mergedInto: UNDONE } });
+  } catch (err) {
+    console.error("[celebrations] a moment that was taken back still stands in Moments", err);
+  }
+}
 
 // ─── Pending, ack, Moments ──────────────────────────────────────────────────
 

@@ -336,6 +336,17 @@ export function lineOf(due: readonly RunCard[], retries: readonly RunCard[], siz
   return { queue: fits ? [...main, ...retries] : main, spares: due.slice(size), waiting: fits ? [] : retries };
 }
 
+/**
+ * A line with one of its cards asked first: the one just fixed, on the way back from its editor (fix-card.ts). A card
+ * the line doesn't hold (answered already, or no longer due) changes nothing.
+ */
+export function leadWith(line: RunLine, id: string | null): RunLine {
+  const card = id === null ? undefined : [...line.queue, ...line.spares, ...line.waiting].find((c) => c.id === id);
+  if (!card) return line;
+  const rest = withoutCards(line, 0, (c) => c.id === id);
+  return { ...rest, queue: [card, ...rest.queue] };
+}
+
 /** This session's misses on one card so far. */
 export function missesOf(results: readonly Answered[], cardId: string): number {
   return results.reduce((n, r) => n + (r.card.id === cardId && !r.result.correct ? 1 : 0), 0);

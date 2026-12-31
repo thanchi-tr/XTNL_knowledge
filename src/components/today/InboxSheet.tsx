@@ -42,7 +42,7 @@ const noteHref = (templateId: string): string => `/library/${encodeURIComponent(
  * Capture is allowed to be careless — a trailing '?' or an 'idea:' line lands
  * here without a decision — so the decision has to be cheap when it comes:
  * each item gets its answers as chips, and nothing needs typing. A note has
- * two: Open (its Library page) and Drop. The kit's Sheet: a bottom sheet on a phone (thumb
+ * two: Open (its Library page) and Drop, and Add an answer first when that is what it waits for (the board says so, as the Brain reads it). The kit's Sheet: a bottom sheet on a phone (thumb
  * reach), a right drawer from 600; the app's one Escape stack, a focus
  * trap, focus back to the opener. Drop is undoable for ten seconds, in the
  * sheet. A failure is said there too, in the footer, beside the tap.
@@ -76,9 +76,14 @@ export function InboxSheet({ open, items, goals, busy, onClarify, onClose, undo,
               <li key={t.id} className="today-inbox-item">
                 <div className="n">
                   <b className="today-inbox-note">{t.note ? `${t.title}\n${t.note}` : t.title}</b>
-                  <span className="t-meta">Note · also in Brain</span>
+                  <span className="t-meta">{t.needsAnswer ? "Needs an answer · also in Brain" : "Note · also in Brain"}</span>
                 </div>
                 <div className="today-opts" role="group" aria-label={`Sort ${t.title}`}>
+                  {t.needsAnswer && (
+                    <Link href={`/add?draft=${encodeURIComponent(t.id)}`} className="chip btn-chip today-finish" aria-label={`Add an answer to ${t.title}`}>
+                      Add an answer
+                    </Link>
+                  )}
                   <Link href={noteHref(t.id)} className="chip btn-chip today-finish" aria-label={`Open ${t.title} in Brain`}>
                     Open
                   </Link>

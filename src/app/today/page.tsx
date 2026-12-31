@@ -24,6 +24,7 @@ import { dueElsewhereOf, questsOpenOf, weighInDueOf } from "@/components/today/d
 import { NamedMark } from "@/components/glyph/NamedMark";
 import { MainQuestCard } from "@/components/today/MainQuestCard";
 import { mainQuestCardOf } from "@/components/today/main-quest-card";
+import { loadMainGoal, syncGoalDaySafely } from "@/lib/goal-day-server";
 import { isBoardId, workBoardHref } from "@/lib/work-boards";
 import { loadMomentum, settleMomentum } from "@/lib/momentum-server";
 import { creditTagsOn } from "@/lib/credits";
@@ -105,6 +106,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const nextWeekLoad = weekdayOf(day) === 1 ? loadNextWeek(userId, now).catch(() => null) : Promise.resolve(null);
   // The check-in row (D3): started with the wave, awaited after it (cached; nothing read before launch; a failure reads as no row).
   const mindLoad = loadMindView(userId, now).catch(() => null);
+  // The main goal (Brain › Goals), first in the Goals strip: started with the wave, awaited after it. It never throws, and
+  // null (it could not be read) says nothing.
+  const mainGoalLoad = loadMainGoal(userId, now);
   const [board, streak, bosses, feed, quests, weight, momentum, questCard] = await Promise.all([
     loadTodayBoard(userId, day, now),
     getDailyStreak(userId),
@@ -120,6 +124,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const namedTitles = await namedTitlesLoad;
   const nextWeek = await nextWeekLoad;
   const mind = await mindLoad;
+  const mainGoal = await mainGoalLoad;
   const checkInOpen = mind != null && mind.live && mind.ready && !mind.paused;
 
   // Writes a render may owe, after the response and only when owed: the
@@ -133,6 +138,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       if (studyToRecord) await autoCompleteStudyTasks(userId, now);
     });
   }
+
+  // The goal's test was earned by the last card learned in a review, where no goal task was ticked: it goes on Today now.
+  if (mainGoal?.main?.testOwed) after(() => syncGoalDaySafely(userId, { restore: false }));
 
   // Roadmap F14: this week's quest set, frozen once (INSERT … ON CONFLICT DO
   // NOTHING). The life cron freezes it just after Monday 04:00; a render that
@@ -193,6 +201,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         momentum={momentum?.live ? momentum : null}
         momentumSettled={settled.wrote}
         credits={credits}
+        mainGoal={mainGoal}
       />
     </>
   );

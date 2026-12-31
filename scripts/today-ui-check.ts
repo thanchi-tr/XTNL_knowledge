@@ -73,6 +73,7 @@ import {
   UNDO_WINDOW_MS,
   asksToday,
   boardStreakOptionsOf,
+  applyOps,
   buildBoard,
   canUndo,
   isSettledOn,
@@ -264,7 +265,11 @@ import {
   askHostOf,
   asksShown,
   cancellableOf,
+  closeAboutOf,
   closeItemsOf,
+  closeLineOf,
+  closeRowsOf,
+  stillOpenOf,
   dayLedgerDutyOf,
   deferredNoticeOf,
   madeUpLineOf,
@@ -311,6 +316,7 @@ import {
   goalRescheduledNotice,
 } from "../src/components/today/board-ui";
 import { GoalsStrip } from "../src/components/today/GoalsStrip";
+import type { MainGoal, MainGoalView } from "../src/lib/goal-view";
 import { OffBoardLine } from "../src/components/today/OffBoardLine";
 import { SheetSay, hasSay } from "../src/components/today/SheetSay";
 import { closeDraftKey, parseCloseDraft, useCloseDraft } from "../src/components/today/close-draft";
@@ -2006,7 +2012,14 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   check("paste: into a note it is an ordinary paste, line breaks kept; a list on a task line offers one note", /if \(!editing && !intoNote\) \{\s*const split = splitPastedLines\(raw\);/.test(quick) && /onClick=\{keepPasteAsNote\}/.test(quick) && quick.includes("Keep as one note"));
   check("unsent: two or more failed lines get one 'Retry all'", /retryable\.length >= 2 && \(/.test(quick) && /const retryAll = \(\) => retryable\.forEach\(retry\);/.test(quick));
   const inbox = read("src/components/today/InboxSheet.tsx");
-  check("inbox: a note offers Open (its Brain page) and Drop, and says it is in Brain", inbox.includes("Note · also in Brain") && /const noteHref = \(templateId: string\): string => `\/library\//.test(inbox) && !inbox.includes("/add?draft"));
+  // Re-pinned (2026-12-31): one that waits for its answer says so and offers to add it, before Open; every other note is as before. The board says which (BoardTemplate.needsAnswer).
+  check(
+    "inbox: a note offers Open (its Brain page) and Drop, and says it is in Brain; only one that waits for an answer offers to add it",
+    inbox.includes("Note · also in Brain") &&
+      /const noteHref = \(templateId: string\): string => `\/library\//.test(inbox) &&
+      (inbox.match(/\/add\?draft/g) ?? []).length === 1 &&
+      /\{t\.needsAnswer && \(\s*<Link href=\{`\/add\?draft=\$\{encodeURIComponent\(t\.id\)\}`\}[\s\S]*?<\/Link>\s*\)\}\s*<Link href=\{noteHref\(t\.id\)\}/.test(inbox)
+  );
 }
 
 // ── Block-once: a Must with no day ────────────────────────────────────────
@@ -3104,6 +3117,50 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   check("close: before launch, the pre-M2 list exactly (a must's minimum, a one-off's Tomorrow)", preClose.map((i) => `${i.key.split(":")[0]}:${i.choices.map((c) => c.id).join("+")}`).join() === "cm:minimum,dl:tomorrow,pl:tomorrow");
   const restDay = buildBoard({ ...cd, duty: dutyOf({ rest: { yesterday: null, today: "REST", tomorrow: null, vacationUntil: null } }) });
   check("close: on a rest day a held must is not listed (nothing is owed)", !closeItemsOf({ must: restDay.must, todayRows: restDay.todayRows, today: TODAY, live: true }).some((i) => i.key.startsWith("cb:")));
+  // Close the day says what is really open (2026-12-31). Before launch the list above leaves out every habit and every
+  // must without a minimum; the card and the sheet count and show them all the same.
+  {
+    const closing = (d: BoardData, listed: string[] = [], isLive = false) => {
+      const b = buildBoard(d);
+      const items = closeItemsOf({ must: b.must, todayRows: b.todayRows, today: TODAY, live: isLive });
+      const open = stillOpenOf({ must: b.must, todayRows: b.todayRows, today: TODAY });
+      const rows = closeRowsOf({ open, items, listed, rowByKey: new Map([...b.must, ...b.todayRows].map((r) => [r.key, r])) });
+      return { open: open.length, line: closeLineOf(open.length, items), about: closeAboutOf(open.length, items), rows: rows.map((r) => `${r.template.id}:${r.state}`).join() };
+    };
+    const tick = (id: string) => ({ id: `op-${id}`, kind: "complete" as const, templateId: id, day: TODAY, slot: 0, at: new Date(at(TODAY, 21)).toISOString() });
+    const habitOnly = closing(board(TODAY, [hab]));
+    check("close: only a habit open: counted, listed to tick, never 'nothing left'", habitOnly.open === 1 && habitOnly.line === "1 still open. Nothing to move." && habitOnly.rows === "hb:open" && habitOnly.about === "Optional. Nothing here can move to tomorrow. Tick what you did.", JSON.stringify(habitOnly));
+    const bareOnly = closing(board(TODAY, [cBare]));
+    check("close: only a must without a minimum open: the same", bareOnly.open === 1 && bareOnly.line === "1 still open. Nothing to move." && bareOnly.rows === "cb:open", JSON.stringify(bareOnly));
+    const nothing = closing(applyOps(board(TODAY, [hab]), [tick("hb")]));
+    check("close: 'Nothing left open. Rest well.' only when nothing is", nothing.open === 0 && nothing.line === "Nothing left open. Rest well." && nothing.rows === "" && nothing.about === "Optional. There is nothing to move.", JSON.stringify(nothing));
+    const mixed = closing(cd);
+    check(
+      "close: with one-offs open too, every open row is counted, what can move is said, and a minimum only when one is on offer",
+      mixed.open === 5 && mixed.line === "5 still open. 2 can move to tomorrow. You can do a must's minimum." && mixed.rows === "cb:open,hb:open" && mixed.about === "Optional. Move what is left, do a must's minimum, or tick what you did. Moving changes nothing already paid." && !closing(board(TODAY, [plan, hab])).line.includes("minimum"),
+      JSON.stringify(mixed)
+    );
+    const minOnly = closing(board(TODAY, [cMvv]));
+    check("close: nothing to tick in the sheet, so its line does not say to", minOnly.about === "Optional. Nothing here can move to tomorrow. Do a must's minimum." && minOnly.rows === "", JSON.stringify(minOnly));
+    const ticked = closing(applyOps(board(TODAY, [hab, cBare]), [tick("hb")]), [`hb:${TODAY}`, `cb:${TODAY}`]);
+    check("close: a row ticked in the sheet stays in its place, done, with its Undo; it is no longer counted", ticked.rows === "hb:done,cb:open" && ticked.open === 1, JSON.stringify(ticked));
+    const held = closing({ ...board(TODAY, [cBare, hab]), duty: dutyOf({ rest: { yesterday: null, today: "REST", tomorrow: null, vacationUntil: null } }) });
+    check("close: what a rest day holds is not open", held.open === 0 && held.rows === "", JSON.stringify(held));
+    const liveMixed = closing(cd, [], true);
+    check("close: once Duty is live a habit has its Skip, so only the must without a minimum is a row to tick", liveMixed.open === 5 && liveMixed.rows === "cb:open", JSON.stringify(liveMixed));
+    const src = read("src/components/today/TodayBoard.tsx");
+    const sheet = read("src/components/today/CloseDaySheet.tsx");
+    check(
+      "close: the card and the sheet speak from the real count; the rows are the board's own (rowView), with one drawer open of the two drawn",
+      src.includes("<span>{closeLineOf(stillOpen.length, closeItems)}</span>") &&
+        src.includes("description={closeAboutOf(stillOpen.length, closeItems)}") &&
+        src.includes("{renderCloseRow(r)}") &&
+        src.includes("const renderCloseRow = (row: BoardRow) => rowView(row, false, true);") &&
+        src.includes("openKey === key && (inClose ? closeOpen : !(closeOpen && closeKeys.has(key)))") &&
+        !/Nothing left open/.test(src) &&
+        sheet.includes("{items.length === 0 && !rest?.open && <p className=\"t-meta\">Nothing is left open today.</p>}")
+    );
+  }
   // M2 review: a held row owes nothing today — not an open must for the bell or the nav badge, not tallied, never next up.
   check(
     "rest day: held musts and habits are not counted open (counts.musts / counts.due feed the bell and the nav badge)",
@@ -3267,14 +3324,39 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
       !/from "@\/components\/(today\/(NextUp|DayLedger)|roadmap\/(WeekQuests|AimLine|AimCard))"/.test(page) &&
       props.length > 0
   );
+  // Re-pinned (2026-12-31): the day's tasks come right after the streak on a phone, so the three .o2 blocks left .c1 for
+  // .c1b, after the lanes in the page itself, and the plan card is the first of them.
+  const inOrder = ['<div className="c1">', '<div className="c2"', '<div className="c1b">', '<div className="o2 ask-host">', '<div className="o2">{elsewhere}</div>', '<div className="o2">{checkIn}</div>', '<div className="c3">'].map((x) => boardSrc.indexOf(x));
   check(
-    "sections: the strip and the plan card head the side column (both .o2, the strip first), before the lanes on a phone; the plan card hosts Record yesterday",
-    boardSrc.indexOf('{elsewhere != null && elsewhere !== false && <div className="o2">{elsewhere}</div>}') >= 0 &&
-      boardSrc.indexOf('{elsewhere != null && elsewhere !== false && <div className="o2">{elsewhere}</div>}') < boardSrc.indexOf('<div className="o2 ask-host">') &&
-      boardSrc.indexOf('<div className="o2 ask-host">') < boardSrc.indexOf('<div className="c2"') &&
+    "sections: after the streak come the lanes, then the plan card, the strip and Check in (.c1b, all .o2), then the goals; in the page's own order, not by CSS alone; the plan card hosts Record yesterday",
+    inOrder.every((at, i) => at >= 0 && (i === 0 || at > inOrder[i - 1])) &&
+      (boardSrc.match(/className="o2[ "]/g) ?? []).length === 3 &&
+      boardSrc.includes('{elsewhere != null && elsewhere !== false && <div className="o2">{elsewhere}</div>}') &&
       /<PlanCard[\s\S]*?yesterdayOpen=\{yesterdayOpenCount\}\s*onYesterday=\{\(\) => openFresh\(setYesterdayOpen\)\}/.test(boardSrc) &&
       /onCapacity=\{\(\) => openFresh\(setCapacityOpen\)\}/.test(boardSrc)
   );
+  {
+    const css = code(read("src/components/today/today.css")).replace(/\r\n/g, "\n");
+    // Each block's place on a phone, and the page's own order of the same blocks: one order, twice.
+    const place = (o: number) => Number(new RegExp(`\\.today-board \\.o${o} \\{ order: (\\d+); \\}`).exec(css)?.[1] ?? NaN);
+    const phone = [1, 5, 6, 7, 8, 2, 9, 13, 10, 11].map(place);
+    check("layout: on a phone the streak, the lanes and what is owed, the plan and the links, the goals, Done today, Inbox, Close the day", phone.every((n, i) => Number.isFinite(n) && (i === 0 || n > phone[i - 1])), phone.join());
+    check("layout: .c1b is a column like the others (no box of its own on a phone, a stack from 640 px)", /> \.c1b,\n[^{]*\{ display: contents; \}/.test(css) && /> \.c1b,\n[^{]*\{ display: flex; flex-direction: column; gap: 40px; min-width: 0; \}/.test(css));
+    check(
+      "layout: beside tall lanes no gap opens under the streak: the lanes cross every row, the last row is 1fr, and an empty column leaves no space",
+      /grid-template-rows: auto auto 1fr; gap: 0 56px;/.test(css) &&
+        /> \.c2 \{ grid-column: 1; grid-row: 1 \/ span 3; \}/.test(css) &&
+        /> \.c1b \{ grid-column: 2; grid-row: 2; \}/.test(css) &&
+        /grid-template-rows: auto 1fr; \}/.test(css) &&
+        /> \.c1b \{ grid-column: 1; grid-row: 2; \}/.test(css) &&
+        /> \.c2 \{ grid-column: 2; grid-row: 1 \/ span 2; \}/.test(css) &&
+        /> \.c3 \{ grid-column: 3; grid-row: 1 \/ span 2; \}/.test(css) &&
+        /> :is\(\.c1, \.c1b\):not\(:empty\) \{ margin-bottom: 40px; \}/.test(css)
+    );
+    const skeleton = code(read("src/app/today/loading.tsx"));
+    const bones = ['<div className="c2">', '<div className="c1b">', "today-plan o2", "today-away o2", '<div className="c3">'].map((x) => skeleton.indexOf(x));
+    check("layout: the skeleton has the board's order (lanes, plan, links, goals), so nothing jumps", bones.every((at, i) => at >= 0 && (i === 0 || at > bones[i - 1])), bones.join());
+  }
   check(
     "sections: the page computes the strip from what it already loads (the board's due count, this week's open quests, the ready encounters, the Body section's weigh-in) and hands it to the board as a slot, none when empty",
     /reviewsDue: board\.dueNow \?\? null,/.test(page) &&
@@ -3470,8 +3552,9 @@ asyncChecks.push(
   }
   // Today's one slot now is the strip: it only renders, and never reaches buildBoard, the counts or the Asks.
   const slotLines = boardSrc.split(/\r?\n/).filter((l) => l.includes("elsewhere"));
-  // Re-pinned for blueprint P32: the props line now also takes the week's calibration slot (nextWeek), after mainQuest.
-  const allowed = [/^\s*elsewhere\?: ReactNode;\s*$/, /elsewhere = null, mainQuest = null(?:, nextWeek = null)? \}: Props\) \{\s*$/, /^\s*\{elsewhere != null && elsewhere !== false && <div className="o2">\{elsewhere\}<\/div>\}\s*$/];
+  // Re-pinned for blueprint P32: the props line now also takes the week's calibration slot (nextWeek), after mainQuest;
+  // and then the main goal the Goals strip draws (mainGoal).
+  const allowed = [/^\s*elsewhere\?: ReactNode;\s*$/, /elsewhere = null, mainQuest = null(?:, nextWeek = null)?(?:, mainGoal)? \}: Props\) \{\s*$/, /^\s*\{elsewhere != null && elsewhere !== false && <div className="o2">\{elsewhere\}<\/div>\}\s*$/];
   check(
     "due elsewhere: the board's strip slot is only typed, received and drawn (no count, no Ask, no buildBoard input)",
     slotLines.length === 3 && slotLines.every((l) => allowed.some((r) => r.test(l))),
@@ -5747,8 +5830,9 @@ asyncChecks.push(
     "P15 board: the Main quest slot is only typed, received and drawn in c3's .o9 before the goals, never on a work tab",
     slot.length === 3 &&
       /^\s*mainQuest\?: ReactNode;\s*$/.test(slot[0]) &&
-      // Re-pinned for blueprint P32: the props line now also takes the week's calibration slot (nextWeek), after it.
-      /mainQuest = null(?:, nextWeek = null)? \}: Props\) \{\s*$/.test(slot[1]) &&
+      // Re-pinned for blueprint P32: the props line now also takes the week's calibration slot (nextWeek), after it, and
+      // then the main goal (mainGoal).
+      /mainQuest = null(?:, nextWeek = null)?(?:, mainGoal)? \}: Props\) \{\s*$/.test(slot[1]) &&
       /^\s*\{!isWork && mainQuest != null && mainQuest !== false && <div className="o9">\{mainQuest\}<\/div>\}\s*$/.test(slot[2]) &&
       board.indexOf("<div className=\"o9\">{mainQuest}</div>") > board.indexOf('<div className="c3">') &&
       board.indexOf("<div className=\"o9\">{mainQuest}</div>") < board.indexOf("<GoalsStrip"),
@@ -5947,6 +6031,22 @@ asyncChecks.push(
   check("goals: +1 offers an Undo that takes back that very tap, on Today and in the weekly review", [boardSrc, read("src/components/home/WeekReview.tsx")].every((s) => /goalProgress\(goalId, 1, \{ \.\.\.REFRESH, opId \}\)/.test(s) && /undoGoalProgress\(goalId, opId, REFRESH\)/.test(s)));
   const empty = renderToStaticMarkup(createElement(GoalsStrip, { goals: { SHORT: [], MID: [], LONG: [] }, busy: false, onProgress: () => {} }));
   check("goals: with none, Today points to Brain › Goals for something to learn", empty.includes('href="/library/goals"') && empty.includes("Brain › Goals"));
+  {
+    // The main goal (goal-day-server loadMainGoal), first in the strip.
+    const main: MainGoal = { id: "g1", goal: "Do 10 strict pull-ups in a row", standing: "Milestone 2 of 3: Hold a dead hang", milestone: { key: "0.1", name: "Hold a dead hang", n: 2, of: 3 }, stage: { n: 1, of: 1 }, passed: 1, known: 0, planned: 3, practised: 180, needed: 540, cards: { added: 0, learned: 0, planned: 12 }, earned: false, practice: "2026-10-03", test: null, practisedToday: true, testOwed: false, today: "2026-10-02", finished: false };
+    const none = { SHORT: [], MID: [], LONG: [] };
+    const strip = (mainGoal: MainGoalView | null, list = none as typeof goals, off = false) => renderToStaticMarkup(createElement(GoalsStrip, { goals: list, busy: false, onProgress: () => {}, mainGoal, off })).replace(/<!-- -->/g, "");
+    const has = strip({ main, ready: 0, any: true });
+    check(
+      "goals: the main goal is drawn first, one link to its page, with its milestone, its hours and when its practice comes",
+      /<a class="goal"[^>]*href="\/library\/goals\/g1"/.test(has) && ["Do 10 strict pull-ups in a row", "Main goal. Milestone 2 of 3: Hold a dead hang", "3 h of 9 h practised. The practice comes tomorrow."].every((w) => has.includes(w)) && has.includes('role="meter"'),
+      has
+    );
+    check("goals: beside it the strip never says 'none yet' nor how to capture one, and it is not counted in 'N open'", !has.includes("none yet") && !has.includes("Capture one") && !/\d open/.test(has) && strip({ main, ready: 0, any: true }, goals).includes(`${all.length} open`));
+    check("goals: none is the main one but one is planned: a line says how to choose it", ["No main goal yet. Pick one and its practice comes up each day.", "Choose a main goal", 'href="/library/goals"'].every((w) => strip({ main: null, ready: 2, any: true }).includes(w)));
+    check("goals: a failed read says nothing of a main goal, and a work tab draws nothing", strip(null) === empty.replace(/<!-- -->/g, "") && strip({ main, ready: 0, any: true }, none as typeof goals, true) === "");
+    check("goals: the page loads the main goal beside the wave and hands it on", /const mainGoalLoad = loadMainGoal\(userId, now\);/.test(read("src/app/today/page.tsx")) && /mainGoal=\{mainGoal\}/.test(read("src/app/today/page.tsx")));
+  }
 
   // today-5 and the day's turn.
   check("yesterday: 'Did it yesterday' waits for its own answer, in the drawer and in the sheet", /yesterdayBusy=\{!!yesterdayWrites\[row\.template\.id\]\}/.test(boardSrc) && /disabled=\{busyTemplates\.has\(r\.template\.id\) \|\| !!yesterdayWrites\[r\.template\.id\]\}/.test(boardSrc) && /yesterdayBlocked \|\| !!props\.yesterdayBusy/.test(read("src/components/today/TaskDrawer.tsx")));

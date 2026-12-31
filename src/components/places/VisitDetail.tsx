@@ -3,8 +3,9 @@
 /**
  * One visit (/places/<id>): its photos large (the full images, the first loaded at once, the rest as they scroll in),
  * its kind and tags, Favourite (the whole place, every visit to it), its kind's four ratings (Not rated said in words)
- * and the overall, the comment, where (the address, and the location when
- * one was added, with a geo: link for a maps app), Edit, Delete behind a confirm (the visit and its photos go
+ * and the overall, the comment, where (the address, and the location when one was added, else the place's from another
+ * visit, said to be that one's; with a geo: link for a maps app, by the address when there is no location), Check in
+ * here again (the form with the place filled in), Edit, Delete behind a confirm (the visit and its photos go
  * together; it can't be undone), and the other visits to the same place with their count and average.
  *
  * States: not ready (the tables aren't on this database yet), the read failed, and a visit that isn't here, each one
@@ -20,6 +21,8 @@ import {
   PLACES_PATH,
   RATING_LABELS,
   VISIT_GONE,
+  addressHrefOf,
+  againHref,
   averageOf,
   editHref,
   geoHrefOf,
@@ -27,6 +30,7 @@ import {
   locationLineOf,
   visitsInAllLineOf,
   whenLineOf,
+  whereOf,
   type VisitDetail as VisitDetailView,
 } from "@/lib/places";
 import { Button } from "@/components/ui/Button";
@@ -37,6 +41,8 @@ import { VisitCard } from "./VisitCard";
 import type { DeleteVisit, SetFavourite } from "./types";
 
 export const DELETE_CONFIRM = "Delete this visit and its photos? It can't be undone.";
+/** A location that isn't this visit's says whose it is. */
+const LOCATION_FROM = { this: "", earlier: "From an earlier visit: ", later: "From a later visit: " } as const;
 const UNREACHABLE = "Couldn't reach the server. Try again.";
 
 function Back() {
@@ -63,6 +69,8 @@ export function VisitDetail({ detail, deleteVisit, setFavourite, onDeleted, retr
   }
   const name = visit.placeName;
   const all = [visit, ...detail.others];
+  const where = whereOf(visit, detail.others);
+  const mapHref = where ? geoHrefOf(where.location) : visit.address ? addressHrefOf(name, visit.address) : null;
   return (
     <article className="pl-page" data-visit={visit.id}>
       <header className="pl-body">
@@ -118,20 +126,26 @@ export function VisitDetail({ detail, deleteVisit, setFavourite, onDeleted, retr
         </section>
       )}
 
-      {(visit.address || visit.location) && (
+      {mapHref && (
         <section className="card pad-l pl-body" aria-label="Where">
           {visit.address && <p className="t-body pl-note">{visit.address}</p>}
-          {visit.location && (
-            <>
-              <p className="t-meta pl-note">{locationLineOf(visit.location)}</p>
-              <a className="pl-geo" href={geoHrefOf(visit.location)}>
-                Open in a maps app
-              </a>
-            </>
+          {where && (
+            <p className="t-meta pl-note">
+              {LOCATION_FROM[where.from]}
+              {locationLineOf(where.location)}
+            </p>
           )}
+          <a className="pl-geo" href={mapHref}>
+            Open in a maps app
+          </a>
         </section>
       )}
 
+      <div className="pl-acts">
+        <Button variant="secondary" href={againHref(visit.id)}>
+          Check in here again
+        </Button>
+      </div>
       <DeleteBar id={visit.id} deleteVisit={deleteVisit} onDeleted={onDeleted} initiallyArmed={initiallyArmed} />
 
       {detail.others.length > 0 && (

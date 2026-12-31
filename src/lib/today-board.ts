@@ -183,6 +183,13 @@ export interface BoardTemplate extends PricedTemplate {
   inbox: boolean;
   startDay: DayKey;
   /**
+   * The main goal's practice only (goal-day.ts practiceNow): the days it was done before the board's day, so a practice
+   * written week by week moves on when it was practised. Absent on every other task, and when it could not be read.
+   */
+  practiceDays?: number;
+  /** An IDEA_DRAFT only: the note waits for the user's own answer, as the Brain reads it. Absent when it doesn't, and when it could not be read. */
+  needsAnswer?: true;
+  /**
    * A one-off put off to this day ('Move to tomorrow' on a deadline): off
    * the board until then. It never touches dueDay, so a deadline keeps its
    * day and its late factor. Absent is the same as null.

@@ -22,6 +22,8 @@
   .nw-segs b { display: block; height: 100%; border-radius: 2px; background: var(--ink-0); transform-origin: left; transform: scaleX(0); }
   html[data-motion="full"] .nw-segs b { transition: transform .28s var(--ease-out); }
   .nw-top p { display: flex; justify-content: space-between; gap: 16px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  /* A full touch target on a line of text: it reaches over the space around the line. */
+  .nw-top .nw-stop { position: relative; z-index: 1; flex: none; margin: -12px -14px -12px 0; font-size: 14px; white-space: nowrap; }
 
   /* ── the thing ── */
   .nw-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; }
@@ -57,8 +59,11 @@
   .nw-act.yes { background: var(--ink-0); color: var(--page); }
   .nw-act:disabled { background: var(--tonal); color: var(--ink-2); cursor: default; }
   .nw-act:active:not(:disabled) { transform: scale(.985); }
-  .nw :is(button, a, input, [role="slider"]):focus-visible, .nw-list :is(button, a):focus-visible, .nw-box :is(button, a):focus-visible, .nw-days button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .nw-offer { min-height: 64px; padding: 8px 24px; border: 0; border-radius: 32px; background: var(--tonal); color: var(--ink-0); cursor: pointer; text-align: center; min-width: 0; }
+  /* A word and what it leads to under it, in the same height. */
+  .nw-act:has(> span) { flex-direction: column; padding-inline: 8px; line-height: 22px; }
+  .nw-act > span { font: 400 13px/18px var(--font-ui); }
+  .nw :is(button, a, input, summary, [role="slider"]):focus-visible, .nw-list :is(button, a, summary):focus-visible, .nw-box :is(button, a):focus-visible, .nw-days button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .nw-offer { display: flex; flex-direction: column; justify-content: center; text-decoration: none; min-height: 64px; padding: 8px 24px; border: 0; border-radius: 32px; background: var(--tonal); color: var(--ink-0); cursor: pointer; text-align: center; min-width: 0; }
   .nw-offer:hover { background: var(--tonal-hi); }
   .nw-offer span { display: block; font: 400 14px/18px var(--font-ui); color: var(--ink-2); }
   .nw-offer b { display: block; font: 600 16px/24px var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -116,15 +121,23 @@
   .nw-steps [aria-checked="true"] i { background: var(--kept); box-shadow: none; }
   .nw-steps [aria-checked="true"] span { color: var(--ink-2); text-decoration: line-through; }
 
+  /* ── how far the goal is ── */
+  .nw-far { display: grid; gap: 8px; }
+  .nw-far-g { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
   /* ── the end ── */
   .nw-item.nw-end { gap: 24px; }
   .nw-end h1:not(.sr-only) { font-size: 44px; line-height: 50px; letter-spacing: -.025em; }
   .nw-earned { margin-top: 8px !important; font: 400 16px/24px var(--font-ui); color: var(--pts); }
   .nw-log { display: flex; flex-direction: column; gap: 10px; font: 400 16px/24px var(--font-ui); }
-  .nw-log li { display: flex; justify-content: space-between; gap: 16px; min-width: 0; }
-  .nw-log span:first-child { min-width: 0; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .nw-log span:last-child { flex: none; max-width: 50%; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .nw-log > li { display: flex; justify-content: space-between; gap: 16px; min-width: 0; }
+  .nw-log > li > span:first-child { min-width: 0; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nw-log > li > span:last-child { flex: none; max-width: 50%; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .nw-log > .nw-log-more { display: block; }
   .nw-next { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  /* A line of text with a full touch target, which reaches over the space around it. */
+  .nw-goal-end { min-height: 44px; margin: -12px 0; display: flex; align-items: center; text-decoration: none; }
+  .nw-goal-end:hover { color: var(--ink-0); }
 
   /* ── a list row: Everything, what waits, the days ── */
   .nw-row { width: 100%; min-height: 56px; padding: 6px 0; border: 0; background: none; color: var(--ink-0); display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; text-decoration: none; cursor: pointer; font: 400 16px/24px var(--font-ui); }
@@ -134,6 +147,12 @@
   .nw-row-t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nw-row-s { display: block; font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nw-row-e { flex: none; max-width: 50%; font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* The day's cards: the line has a row of its own, so it fills in without moving anything. */
+  .nw-moves > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-content: center; gap: 0 12px; list-style: none; }
+  .nw-moves > summary::-webkit-details-marker { display: none; }
+  .nw-moves > summary .nw-row-s { grid-column: 1 / -1; white-space: normal; }
+  .nw-moves > summary .nw-row-e { max-width: none; }
+  .nw-moves[open] > summary svg.i { transform: rotate(90deg); }
   .nw-row-act { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--tonal); color: var(--ink-0); font: 400 14px/20px var(--font-ui); cursor: pointer; }
   .nw-row-act:hover { background: var(--tonal-hi); }
   .nw-waits { margin-top: 6px !important; }
@@ -223,6 +242,8 @@
     .nw-card .rv-ctx { margin-bottom: 6px; }
     .nw-acts { gap: 0; }
     .nw-act, .nw-offer { min-height: 48px; padding-block: 4px; }
+    .nw-act:has(> span) { line-height: 20px; }
+    .nw-act > span { line-height: 16px; }
     .nw-said { margin-top: 0 !important; height: 20px; line-height: 20px; }
     .nw-foot { margin-top: 0; }
     .nw-foot .nw-text { min-height: 44px; }

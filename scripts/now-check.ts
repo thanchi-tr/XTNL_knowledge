@@ -6,28 +6,51 @@ import "./_no-model";
  *   npx tsx scripts/now-check.ts
  */
 import { readFileSync, readdirSync } from "node:fs";
+import Module from "node:module";
 import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { elementOf, elementWhere, mountHooks } from "./_hooks";
 import { kindOf, readBox, type BoxContext, type BoxKind } from "../src/lib/now-box";
 import {
+  afterTomorrow,
   askedAgain,
+  broughtBack,
+  cardMovesOf,
   currentOf,
   daysOffered,
+  endOfferOf,
   itemsOf,
   leftOf,
+  notYetDay,
   noUndo,
   NOTHING_PUT,
+  openQuestionOf,
   parsePut,
   progressOf,
   putOff,
   putText,
   queueOf,
+  reviewName,
+  roseLine,
   untilItsTime,
   skipped,
+  stopped,
   taskId,
+  tomorrowLine,
+  tomorrowSaid,
+  tomorrowWay,
   undoOf,
+  weekdayName,
+  whenAsked,
   withUndo,
+  type NowItem,
   type Undoable,
 } from "../src/components/now/now-model";
+import { bestPassOf } from "../src/lib/brain-search";
+import type { CardResult } from "../src/components/workspace/review-model";
+import type { NowData } from "../src/components/now/NowScreen";
+import { fixtureBoardData } from "../src/app/dev/style/today/fixtures";
 import type { BoardRow } from "../src/lib/today-board";
 
 let passed = 0;
@@ -242,6 +265,18 @@ same("nothing is asked that rests, is a side quest, is done or is locked", rest.
 same("what was picked by hand comes first", itemsOf({ ...base, picked: [row({ id: "p" })], board: board([], []) })[0].id, "t:p");
 same("yesterday's row and today's are two things", [taskId(row({ id: "x", lane: "yesterday" })), taskId(row({ id: "x" }))], ["y:x", "t:x"]);
 
+// Yesterday's open rows are one thing, asked early: they can be answered only until the day turns.
+const yRow = (id: string, over: Partial<RowIn> = {}) => row({ id, habit: true, lane: "yesterday", ...over });
+const withYesterday = (yesterday: BoardRow[], picked: BoardRow[] = []) => itemsOf({ ...base, picked, yesterday, board: board([], [row({ id: "plan" })]) });
+const yItems = withYesterday([yRow("a"), yRow("b"), yRow("c", { state: "done" }), yRow("d", { held: true })]);
+same("yesterday comes after the check-in and the weigh-in and before the cards, as one thing", yItems.map((i) => i.id), ["mood", "weigh", "yesterday", "cards", "t:plan"]);
+same("…with the rows that can still be ticked", yItems.flatMap((i) => (i.kind === "yesterday" ? i.rows.map((r) => r.key) : [])), ["a", "b"]);
+same("nothing open, or all of it ticked: it isn't asked", [withYesterday([]), withYesterday([yRow("a", { state: "done" })])].map((l) => l.some((i) => i.kind === "yesterday")), [false, false]);
+same("a row picked on its own isn't in the list too", withYesterday([yRow("a")], [yRow("a")]).map((i) => i.id), ["y:a", "mood", "weigh", "cards", "t:plan"]);
+same("\"That's all\" leaves it out for today, over a reload too", queueOf(yItems, parsePut(putText(today, skipped(NOTHING_PUT, "yesterday")), today)).queue.some((i) => i.id === "yesterday"), false);
+same("Later keeps it, over a reload too", queueOf(yItems, parsePut(putText(today, putOff(NOTHING_PUT, "yesterday")), today)).waiting.map((i) => i.id), ["yesterday"]);
+same("a tick undone brings back the list it was in; one picked on its own, and any other row, itself", [broughtBack("y:a", new Set()), broughtBack("y:a", new Set(["y:a"])), broughtBack("t:a", new Set())], ["yesterday", "y:a", "t:a"]);
+
 // §3 Later, Skip, and what is left.
 let put = putOff(putOff(NOTHING_PUT, "cards"), "t:must");
 const q = queueOf(items, put);
@@ -263,6 +298,45 @@ same("the thing on screen stays while others land", currentOf(q.queue, "t:plan")
 same("gone: the next one comes", currentOf(q.queue, "gone")?.id, "mood");
 same("cards count one by one", leftOf(items, 3).n, 9);
 
+// "Stop for today": everything still asked is put off at once, and what each thing does on "Tomorrow".
+const jobsOf = (dueAt: string) => itemsOf({ ...base, askMood: false, askWeigh: false, cards: 0, board: board([], []), work: [job("x", dueAt)] });
+const wasPut = putOff(skipped(NOTHING_PUT, "weigh"), "t:plan");
+const stop = stopped(wasPut, queueOf(items, wasPut).queue);
+same("stopped: nothing is asked, all of it waits, what was put off first", [queueOf(items, stop).queue.length, queueOf(items, stop).waiting.map((i) => i.id)], [0, ["t:plan", "mood", "cards", "t:late", "t:must", "t:habit"]]);
+same("…what was skipped stays skipped, and it holds over a reload", [stop.skip, parsePut(putText(today, stop), today)], [["weigh"], stop]);
+same("…a call still to come waits only until its time", [stopped(NOTHING_PUT, jobsOf("2026-12-29T05:00:00Z")).later, stopped(NOTHING_PUT, jobsOf("2026-12-29T00:30:00Z")).later], [["s:x"], ["w:x"]]);
+const one = (r: RowIn): NowItem => itemsOf({ ...base, askMood: false, askWeigh: false, cards: 0, board: board(r.must ? [row(r)] : [], r.must ? [] : [row(r)]) })[0];
+const must = one({ id: "m", must: true, habit: true });
+const habit = one({ id: "h", habit: true });
+const task = one({ id: "o" });
+const cardsItem = items.find((i) => i.kind === "cards")!;
+const yItem = yItems.find((i) => i.kind === "yesterday")!;
+const any = itemsOf({ ...base, askMood: false, askWeigh: false, cards: 0, board: board([], []), picked: [row({ id: "any", lane: "anytime" })] })[0];
+const work = jobsOf("2026-12-29T00:30:00Z")[0];
+same("Tomorrow moves a task and a job, skips a habit, keeps a must, and puts the rest back", [task, work, habit, must, yItem, any, cardsItem].map((i) => tomorrowWay(i, today)), ["move", "move", "skip", "stay", "back", "back", "leave"]);
+const mixed = [task, habit, must, cardsItem, yItem];
+const after = afterTomorrow(stopped(NOTHING_PUT, mixed), mixed, today);
+same("a must stays put off, so it isn't asked again at once; the cards and yesterday are left out for today", after, { later: ["t:m"], skip: ["cards", "yesterday"] });
+same("what Tomorrow does is said first, only what applies", [tomorrowLine(mixed, today), tomorrowLine([habit], today), tomorrowLine([task, work], today), tomorrowLine([work], today), tomorrowLine([yItem, any], today)], [
+  "One-off tasks move to tomorrow. Habits are skipped for today and keep their streak. Musts stay. Cards stay due.",
+  "Habits are skipped for today and keep their streak.",
+  "One-off tasks and work move to tomorrow.",
+  "Work moves to tomorrow.",
+  "",
+]);
+same("only what moved is said to have moved", [[task], [task, habit], [habit], [yItem], [any], [yItem, any], [must, task], [must, habit], [must, any]].map((l) => tomorrowSaid(l, today)), [
+  "Moved to tomorrow",
+  "Tasks moved to tomorrow, habits skipped",
+  "Skipped for today",
+  "Left for today",
+  "Left for today",
+  "Left for today",
+  "1 must stays. The rest is for tomorrow",
+  "1 must stays. The rest is skipped",
+  "1 must stays. The rest is left for today",
+]);
+check("each of those fits its one line at 344 px", mixed.length > 0 && [[task, habit], [must, task], [must, any]].every((l) => tomorrowSaid(l, today).length <= 44));
+
 // §4 The cookie: this day only, and only what it wrote.
 same("kept over a reload", parsePut(putText(today, put), today), put);
 same("a new day starts clean", parsePut(putText(today, put), "2026-12-30"), NOTHING_PUT);
@@ -280,6 +354,7 @@ same("full when nothing is left", [end.done, end.part], [end.of, 0]);
 
 // §6 Another day, and Undo.
 same("the days offered", daysOffered(today, () => null).map((d) => d.day), ["2026-12-30", "2026-12-31", "2027-01-02", "2027-01-04"]);
+same("the day a test that wasn't passed comes back: three days on, four for the body's", [notYetDay({ track: "CRAFT" }, today), notYetDay({ track: "BODY" }, today), weekdayName(notYetDay({ track: "CRAFT" }, today), today)], ["2027-01-01", "2027-01-02", "Friday"]);
 same("a day that can't take it isn't offered", daysOffered(today, (d) => (d === "2026-12-30" ? "no" : null)).length, 3);
 const u = (id: string, until: number): Undoable => ({ id, what: id, until, run: async () => null });
 same("Undo takes the last thing done", undoOf([u("old", 100), u("card", 100)], 50)?.id, "card");
@@ -288,6 +363,27 @@ same("nor past something that can't be undone", undoOf(withUndo([u("weigh-in", 1
 same("two of those are one", withUndo(withUndo([u("a", 100)], noUndo("b")), noUndo("c")).length, 2);
 same("a job finished counts in the bar", progressOf({ workDone: 2, board: board([], []), left: [], moodDone: false, weighDone: false, cards: { done: 0, of: 0, before: false } }), { done: 2, of: 2, part: 0 });
 same("nothing left to undo", undoOf([u("card", 10)], 50), null);
+
+// The finished screen: one more thing at most, the week first.
+const end0 = { failed: false, cardsMore: 0, open: 0, review: true, question: true, spare: true };
+same("the week's review, then a question that waits, then one more task", [end0, { ...end0, review: false }, { ...end0, review: false, question: false }, { ...end0, review: false, question: false, spare: false }].map(endOfferOf), ["review", "question", "spare", null]);
+same("with cards left, a failed read or a must still open, only the review", [{ cardsMore: 2 }, { failed: true }, { open: 1 }].flatMap((h) => [endOfferOf({ ...end0, ...h }), endOfferOf({ ...end0, review: false, ...h })]), ["review", null, "review", null, "review", null]);
+same("the week is named as you would on the day", [reviewName("2026-12-28", "2027-01-02"), reviewName("2026-12-28", "2027-01-03"), reviewName("2026-12-28", "2027-01-04")], ["Look back at your week", "Look back at your week", "Look back at last week"]);
+const note = (id: string, text: string, at: string, needsAnswer?: boolean) => ({ id, text, createdAt: Date.parse(at), ...(needsAnswer ? { needsAnswer } : {}) });
+const kept = [note("new", "Why do cats purr?", "2026-12-28T05:00:00Z"), note("old", "What is a yield curve?", "2026-12-22T05:00:00Z"), note("card", "Inflation is when prices rise over time", "2026-12-20T05:00:00Z"), note("link", "https://example.com/a", "2026-12-19T05:00:00Z"), note("word", "inflation", "2026-12-18T05:00:00Z")];
+same("the oldest question is the one offered; a note that files itself, a link or a word never is", openQuestionOf(kept), { id: "old", text: "What is a yield curve?", day: "2026-12-22", asks: true });
+same("a few words that only name something wait too, and are not called a question", openQuestionOf([note("n", "bond yield curve", "2026-12-28T05:00:00Z", true)]), { id: "n", text: "bond yield curve", day: "2026-12-28", asks: false });
+same("none waits: nothing is offered", openQuestionOf(kept.slice(2)), null);
+same("when it was asked", ["2026-12-29", "2026-12-28", "2026-12-27", "2026-12-22"].map((d) => whenAsked(d, today)), ["earlier today", "yesterday", "on Sunday", "on Tue 22 Dec"]);
+
+// What the cards rated here did to their levels.
+const outcomeOf = (id: string, from: number, to: number, label: string | null = null, outcome = to > from ? "advanced" : "strike"): CardResult =>
+  ({ card: { id, level: from, questionType: "SHORT", question: "q", preview: `Q ${id}`, prompt: null, domainName: "D", fieldName: "F", lastSeenDay: null, overdue: false, label }, result: { correct: to > from, outcome: { outcome, previousLevel: from, newLevel: to, level: from, failedAttempts: 1, strikeLimit: 3 }, nextDueDay: "2027-01-04" }, answer: "" }) as unknown as CardResult;
+same("a level gained is named by its card, or as that card when the name is long or missing", [roseLine(outcomeOf("a", 3, 4, "Yield curve")), roseLine(outcomeOf("a", 3, 4, "A label that runs well past the line")), roseLine(outcomeOf("a", 3, 4)), roseLine(outcomeOf("a", 3, 3))], ["Yield curve: level 3 to 4", "That card went from level 3 to 4", "That card went from level 3 to 4", null]);
+check("that line fits a phone", [roseLine(outcomeOf("a", 11, 12, "x".repeat(26))), roseLine(outcomeOf("a", 11, 12))].every((l) => l !== null && l.length <= 44));
+const upTwo = [outcomeOf("a", 3, 4), outcomeOf("b", 1, 2)];
+same("while an answer is on its way it says Saving; one whose reply was lost is counted, one with nothing to do is not", [cardMovesOf({ results: upTwo, today, done: 3, unchanged: 0, saving: true })?.line, cardMovesOf({ results: upTwo, today, done: 3, unchanged: 1, saving: true })?.line.includes("Saving"), cardMovesOf({ results: upTwo, today, done: 3, unchanged: 0, saving: false })?.line.endsWith(", 1 not shown"), cardMovesOf({ results: [], today, done: 0, unchanged: 0, saving: false })], ["Saving", false, true, null]);
+same("two searches in one list keep to the closest reading either found", [bestPassOf(["close", "exact"]), bestPassOf([null, "some"]), bestPassOf(["some", "close"]), bestPassOf([null, null])], ["exact", "some", "close", "exact"]);
 
 // §7 The guards: no model on this path, and the app opens here.
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
@@ -302,7 +398,169 @@ const shared = (readdirSync(join(process.cwd(), "src"), { recursive: true }) as 
   .filter((f) => f.endsWith(".css") && !f.endsWith("now.css"))
   .flatMap((f) => [...classesOf(read(join("src", f)))].filter((c) => own.has(c)).map((c) => `${f}: .${c}`));
 same("no other sheet owns one of its classes", shared, []);
+const screen = read("src/components/now/NowScreen.tsx");
+const page = read("src/app/now/page.tsx");
+check("the week's review and a waiting question can be reached from See all, before the day is finished", /title: "Needs you",\s*rows: \[\s*\.\.\.\(lookBack \?[^\n]*href: WEEK_REVIEW_HREF/.test(screen) && /id: "question"[^\n]*"Needs your answer", href: questionHref/.test(screen));
+check("yesterday is no offer at the end any more, and its rows stay under See all", !/<Offer[^>]*yesterday/.test(screen) && /title: "Still open from yesterday"/.test(screen));
+check("\"Stop for today\" is on the top line in the evening, and in See all at any hour", /visible\.kind !== "cards" && closeDayProminent\(clock\) && \(/.test(screen) && /queue\.length > 0 \? \[\{ id: "stop"/.test(screen));
+check("a test has three answers, and Not yet is a move that Undo takes back", /no=\{retry !== null \? "Not yet" : "Later"\}/.test(screen) && /tasks\.move\(row, to, day, `Not yet is fine\. It comes back on \$\{day\}`\)/.test(screen));
+check("a failed read of the review's marker offers nothing", /return marker \? null : \{ monday: week\.monday \};\s*\} catch \{\s*return null;/.test(page));
+check("opening it files settled notes after the response, as the Brain and Review do", /after\(\(\) => sweepNotes\(userId, \{ max: 3 \}\)\)/.test(page));
 check("the app opens on it", /source: "\/",\s*destination: "\/now"/.test(read("next.config.ts")));
+check("the page reads the card just fixed from its address, and an earned test is put on Today after the response", /leadCardOf\(\(await searchParams\)\[LEAD_PARAM\]\)/.test(page) && /testOwed\) after\(\(\) => syncGoalDaySafely\(userId, \{ restore: false \}\)\);/.test(page));
+const finder = read("src/app/actions/now.ts");
+check("the box searches with the Brain's own search, and says how the results were found", /searchBrain\(ideas, notes, \{ \.\.\.EMPTY_FILTERS, q: query \}/.test(finder) && /there === pass \? others : \[\]/.test(finder) && /count === 0 \? `Nothing about/.test(read("src/components/now/NowBox.tsx")) && /noExactLine\(q\)\} \$\{PASS_WORDS\[find\.pass\]\}:/.test(read("src/components/now/NowBox.tsx")));
 
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+// §8 The screen itself, with the server's answers made up.
+async function screenChecks() {
+  const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+  type Answer = { ok: boolean; [k: string]: unknown };
+  const replies: Record<string, (...a: never[]) => Answer | Promise<Answer>> = {};
+  const calls: string[] = [];
+  const g = globalThis as unknown as Record<string, unknown>;
+  const bare = () => ({ style: {}, setAttribute: () => undefined, appendChild: () => undefined, classList: { add: () => undefined, remove: () => undefined }, dataset: {}, textContent: "" });
+  const store = new Map<string, string>();
+  const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+  g.window = Object.assign(new EventTarget(), { setTimeout, clearTimeout, setInterval, clearInterval, scrollTo: () => undefined, localStorage: storage, sessionStorage: storage, location: { search: "" }, matchMedia: () => ({ matches: true, addEventListener: () => undefined, removeEventListener: () => undefined }) });
+  g.document = Object.assign(new EventTarget(), { visibilityState: "visible", activeElement: null, cookie: "", body: bare(), documentElement: bare(), head: bare(), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: bare });
+  Object.defineProperty(globalThis, "navigator", { value: { onLine: true }, configurable: true });
+  globalThis.fetch = (async () => new Response(null)) as typeof fetch;
+  const actions = new Proxy({}, {
+    get: (_, name) => (name === "__esModule" ? true : async (...a: never[]) => {
+      calls.push(String(name));
+      return (await replies[String(name)]?.(...a)) ?? { ok: false, error: "Not saved" };
+    }),
+    has: () => true,
+  });
+  const mod = Module as unknown as { _load: (request: string, ...rest: unknown[]) => unknown };
+  const load = mod._load;
+  mod._load = (request, ...rest) => (/app[\\/]actions[\\/][a-z-]+(\.ts)?$/.test(request) ? actions : /\.css$/.test(request) ? {} : load.call(mod, request, ...rest));
+  const { NowScreen } = await import("../src/components/now/NowScreen");
+  const { MovesRow } = await import("../src/components/now/NowAll");
+  const { StreakProvider } = await import("../src/components/StreakProvider");
+  const { releaseGrades } = await import("../src/components/workspace/use-grade-outbox");
+  const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime");
+  const { SearchParamsContext } = await import("next/dist/shared/lib/hooks-client-context.shared-runtime");
+  let asked = "";
+  const router = { push: () => undefined, replace: () => undefined, refresh: () => undefined, prefetch: () => undefined, back: () => undefined, forward: () => undefined };
+
+  const board = fixtureBoardData();
+  const GOAL = "cm0goal000000000000000001";
+  const main = { id: GOAL, goal: "Ten strict pull-ups", standing: "", milestone: { key: "1.2", name: "Hang", n: 2, of: 3 }, stage: { n: 1, of: 1 }, passed: 1, known: 0, planned: 3, practised: 100, needed: 360, cards: { added: 0, learned: 0, planned: 0 }, earned: false, practice: board.today, test: null, practisedToday: false, testOwed: false, today: board.today, finished: false };
+  const plain = board.templates.find((t) => t.dueKind !== null && t.captureKey == null) ?? board.templates[0];
+  const goalRow = (kind: "p" | "t") => ({ ...plain, id: `goal-${kind}`, title: kind === "p" ? "Hang from the bar" : "Test: hang for a minute", note: null, captureKey: `gl:${GOAL}:1-2:${kind}`, kind: "TODO" as const, recurrence: null, practiceDays: 0, dueDay: board.today, planDay: null, dueKind: "PLANNED" as const, startDay: board.today, archivedAt: null, completedAt: null });
+  const card = (id: string) => ({ ...outcomeOf(id, 3, 4).card });
+  const dataOf = (over: { templates?: unknown[]; cards?: string[]; main?: Partial<typeof main> } = {}): NowData =>
+    ({
+      board: { ...board, templates: over.templates ?? [], instances: [], subtasks: {} },
+      cards: { due: (over.cards ?? []).map(card), retries: [], dueTotal: over.cards?.length ?? 0, tomorrow: 0 },
+      cardsFailed: false, streak: 3, mainGoal: { main: { ...main, ...over.main }, ready: 0, any: true },
+      mood: { ask: false, done: false, goal: main.goal }, weight: { ask: false, done: false, unit: "kg", kg: null, startKg: null },
+      work: [], workDone: [], moves: [], asks: [], weekReview: null, question: null,
+    }) as unknown as NowData;
+  const nowIso = `${board.today}T02:00:00.000Z`;
+  const propsOf = (data: NowData, lead: string | null = null) => ({ data, nowIso, put: { ...NOTHING_PUT, day: board.today }, settled: false, lead });
+  const contextOf = (ctx: unknown): unknown => (ctx === AppRouterContext ? router : ctx === SearchParamsContext ? new URLSearchParams(asked) : ((ctx as { _currentValue?: unknown })._currentValue ?? { streak: 0, best: 0, recordResult: () => undefined }));
+  const open = (data: NowData, lead: string | null = null, address = lead ? `card=${lead}` : "") => {
+    asked = address;
+    return mountHooks(NowScreen as unknown as (p: ReturnType<typeof propsOf>) => unknown, propsOf(data, lead), contextOf as never);
+  };
+  const html = (data: NowData) => renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router as never }, createElement(SearchParamsContext.Provider, { value: new URLSearchParams() as never }, createElement(StreakProvider, null, createElement(NowScreen, propsOf(data)))))).replace(/<!-- -->|<svg.*?<\/svg>/g, "");
+  const propsIn = (s: ReturnType<typeof open>, name: string) => elementOf(s.tree(), name)?.props as Record<string, never> | undefined;
+  const line = (s: ReturnType<typeof open>) => String(elementWhere(s.tree(), (e) => e.props.className === "nw-said")?.props.children ?? "");
+
+  // The practice, and the end of the day.
+  const practice = html(dataOf({ templates: [goalRow("p")] }));
+  check("the practice says which goal, how far, and what is left", practice.includes("Ten strict pull-ups") && /role="(?:meter|progressbar)"/.test(practice) && practice.includes("Milestone 2 of 3. 1 h 40 min of 6 h practised"), practice.slice(0, 1500));
+  check("any other task says nothing of it", !html(dataOf({ templates: [{ ...goalRow("p"), captureKey: null }] })).includes("nw-far"));
+  const ended = html(dataOf({ main: { practisedToday: true } }));
+  check("the finished day has one line for the goal, a way to it, only when it was practised today", ended.includes(`href="/library/goals/${GOAL}"`) && ended.includes("Your goal: 1 h 40 min of 6 h practised") && !html(dataOf()).includes("Your goal:"), ended.slice(0, 1500));
+
+  // The card just fixed comes up first, before anything else.
+  const fixed = open(dataOf({ templates: [goalRow("p")], cards: ["a", "b", "z"] }), "z");
+  check("back from the editor, the fixed card is asked first", (propsIn(fixed, "Card")?.cards as unknown as { card: { id: string } })?.card.id === "z");
+  fixed.unmount();
+  const back = open(dataOf({ templates: [goalRow("p")], cards: ["a", "b", "z"] }), "z", "");
+  check("...but not when Back brings the page up again after the address let go of it", (propsIn(back, "Card")?.cards as unknown as { card: { id: string } } | undefined)?.card.id !== "z");
+  back.unmount();
+
+  // It leads once: the address lets go of it, so tomorrow's page opens in the day's own order.
+  const at = (g.window as { location: { search: string; pathname?: string; hash?: string } }).location;
+  Object.assign(at, { search: "?card=z&capture=1", pathname: "/now", hash: "#x" });
+  const addresses: string[] = [];
+  Object.assign(g.window as object, { history: { replaceState: (_: unknown, __: string, to: string) => void addresses.push(to) } });
+  const once = open(dataOf({ cards: ["a", "z"] }), "z");
+  const early = addresses.length;
+  await tick(10);
+  once.unmount();
+  same("the fixed card leaves the address a beat after the page opens, and nothing else does", [early, addresses], [0, ["?capture=1#x"]]);
+  Object.assign(at, { search: "", hash: "" });
+  const none = open(dataOf({ cards: ["a", "z"] }));
+  await tick(10);
+  none.unmount();
+  same("...with no such card the address is left alone", addresses.length, 1);
+
+  // The level an answer raised, said once it is saved.
+  replies.loadBacks = (ids: string[]) => ({ ok: true, backs: ids.map((ideaId) => ({ ideaId, answer: "x", why: null, gotDay: "2027-01-04", againDay: "2027-01-02", label: `Card ${ideaId}` })) });
+  replies.reviewCard = (v: { ideaId: string; selfGrade?: string; self?: string }) => ({ ok: true, value: { ...outcomeOf(v.ideaId, 3, 4).result, celebrations: [], combo: { next: 1 }, trueFact: { text: "" }, quest: { done: 1, target: 15 }, streakSecured: false, expected: "x", explanation: null, judged: null } });
+  const deck = open(dataOf({ cards: ["a", "b"] }));
+  await tick(450);
+  const view = () => propsIn(deck, "Card") as unknown as { cards: { card: { id: string } | null; show: () => void; back: unknown }; onRate: (s: string) => void; onShow: () => void };
+  const answer = async () => {
+    view().onShow();
+    view().cards.show();
+    await tick(450);
+    view().onRate("got");
+    await tick(5);
+  };
+  await answer();
+  const before = line(deck);
+  releaseGrades();
+  await tick(30);
+  check("a level gained is said after its save, never before", before === "Got it" && line(deck) === "Card a: level 3 to 4", JSON.stringify([before, line(deck)]));
+  await tick(400);
+  await answer();
+  const saving = (elementWhere(deck.tree(), (e) => e.type === MovesRow)?.props ?? {}) as { moves?: { line: string } };
+  releaseGrades();
+  await tick(30);
+  const settledRow = (elementWhere(deck.tree(), (e) => e.type === MovesRow)?.props ?? {}) as { name?: string; moves?: { line: string; ideas: unknown[] } };
+  check("the finished screen counts the cards' levels once the last answer is saved", saving.moves?.line === "Saving" && settledRow.name === "2 cards" && settledRow.moves?.ideas.length === 2 && /2/.test(settledRow.moves?.line ?? ""), JSON.stringify([saving.moves?.line, settledRow]));
+  deck.unmount();
+  const row = renderToStaticMarkup(createElement(MovesRow, { name: "2 cards", end: "all right", moves: cardMovesOf({ results: upTwo, today, done: 2, unchanged: 0, saving: false })! }));
+  check("that row opens to its ideas, each a way to its page", /^<details class="nw-moves"><summary/.test(row) && (row.match(/href="\/library\/[ab]"/g) ?? []).length === 2);
+
+  // A passed test: Saving until it is saved, then its own screen; and back to the task when it isn't.
+  const goalTick = { id: GOAL, goal: main.goal, kind: "t", practised: 0, needed: 240, cardsLeft: 0, testReady: false, testDay: null, today: board.today, passed: { milestone: { n: 2, of: 3, name: "Hang" }, stage: { n: 1, of: 1 }, next: { name: "Pull", practice: null, cards: 0, added: true }, planStage: null, finished: false } };
+  let land: (a: Answer) => void = () => undefined;
+  replies.completeTask = () => new Promise<Answer>((r) => (land = r));
+  const run = async (reply: Answer, leaveFirst = false) => {
+    const s = open(dataOf({ templates: [goalRow("t")] }));
+    await tick(400);
+    (propsIn(s, "Task") as unknown as { onDone: () => void }).onDone();
+    await tick(5);
+    const wait = propsIn(s, "Passed") as { words?: unknown } | undefined;
+    if (leaveFirst) {
+      await tick(400);
+      (propsIn(s, "Passed") as unknown as { onNext: () => void }).onNext();
+    }
+    land(reply);
+    await tick(30);
+    const out = { waited: wait !== undefined && wait.words === null, words: (propsIn(s, "Passed") as { words?: { title: string } } | undefined)?.words ?? null, shown: propsIn(s, "Passed") !== undefined, task: propsIn(s, "Task") !== undefined, line: line(s) };
+    s.unmount();
+    return out;
+  };
+  const good = { ok: true, value: { instanceId: "i1", receipt: { xp: 20 }, celebrations: [], goal: goalTick } };
+  const pass = await run(good);
+  check("a passed test gets a screen of its own, once it is saved", pass.waited && pass.words !== null && pass.line === "Test passed, +20.0 XP", JSON.stringify(pass));
+  const lost = await run({ ok: false, error: "Not saved. Try again." });
+  check("one that wasn't saved says so, and the test is back", lost.waited && !lost.shown && lost.task && lost.line === "Not saved. Try again.", JSON.stringify(lost));
+  const left = await run(good, true);
+  check("left before its answer, nothing comes up later", left.waited && !left.shown && left.line === "Test passed, +20.0 XP", JSON.stringify(left));
+}
+
+void screenChecks()
+  .catch((err) => check("the screen's checks ran", false, err instanceof Error ? (err.stack ?? err.message) : String(err)))
+  .then(() => {
+    console.log(`\n${passed} passed, ${failed} failed`);
+    process.exit(failed ? 1 : 0);
+  });

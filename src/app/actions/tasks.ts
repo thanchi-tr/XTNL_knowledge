@@ -13,7 +13,8 @@ import { closeGoalCore, prepareRoadmapGoalClose, rescheduleGoalCore } from "@/li
 import { closeDecision, type GoalPayout } from "@/lib/goals";
 import { lifeWritesEnabled } from "@/lib/life-economy";
 import { recordPracticeForTemplate } from "@/lib/roadmap-readings";
-import { afterGoalTick } from "@/lib/goal-day-server";
+import { afterGoalTick, type AfterGoalTick } from "@/lib/goal-day-server";
+import type { GoalTick } from "@/lib/goal-view";
 import { createFromCapture, type CapturedItem } from "./capture";
 import {
   againCore,
@@ -80,7 +81,8 @@ import { TIMER_CLIENT_ID, cleanTickProof, isSessionSource, type SessionSource, t
  * reach its readings, Proficiency and week quests at once.
  *
  * Goals (goal-day-server.ts): a tick or Undo of the main goal's own task moves the goal before the response, so the
- * page that comes back already has what is next. One indexed read for any other task.
+ * page that comes back already has what is next. One indexed read for any other task. The tick answers with where the
+ * goal stands now (`goal`; goal-words.ts has the words) and, for a passed test, its moment among the `celebrations`.
  */
 
 export type TaskActionResult<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -148,6 +150,14 @@ function aroundTick<T>(
   });
 }
 
+/** What the tick did for the main goal; null for any other task, and when it could not be read. */
+export type WithGoal<T> = WithCelebrations<T> & { goal: GoalTick | null };
+
+/** The goal's part of a tick that stands: its figures, and a passed test's moment after the tick's own. */
+function withGoal<T>(res: { ok: true; value: WithCelebrations<T> }, after: AfterGoalTick | null): { ok: true; value: WithGoal<T> } {
+  return { ok: true, value: { ...res.value, celebrations: [...res.value.celebrations, ...(after?.celebrations ?? [])], goal: after?.goal ?? null } };
+}
+
 const isId = (s: unknown): s is string => typeof s === "string" && s.length > 0 && s.length <= 64;
 const noId = <T>(): TaskActionResult<T> => ({ ok: false, error: "No task given." });
 const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -203,7 +213,7 @@ export async function completeTask(
   templateId: string,
   input?: CompleteTaskInput,
   opts?: TaskActionOptions
-): Promise<TaskActionResult<WithCelebrations<Completion>>> {
+): Promise<TaskActionResult<WithGoal<Completion>>> {
   if (!isId(templateId)) return noId();
   const day = input?.day;
   const cleanDay = day === "yesterday" || day === "today" || (typeof day === "string" && DAY_KEY_RE.test(day)) ? day : "today";
@@ -221,11 +231,9 @@ export async function completeTask(
         }),
       (v) => !v.duplicate
     );
-    if (res.ok) {
-      recordPracticeAfter(userId, templateId);
-      await afterGoalTick(userId, templateId);
-    }
-    return res;
+    if (!res.ok) return res;
+    recordPracticeAfter(userId, templateId);
+    return withGoal(res, await afterGoalTick(userId, templateId));
   });
 }
 
@@ -238,7 +246,7 @@ export async function tickStep(
   stepId: string | null,
   done: boolean,
   opts?: TaskActionOptions
-): Promise<TaskActionResult<WithCelebrations<StepTick>>> {
+): Promise<TaskActionResult<WithGoal<StepTick>>> {
   if (!isId(templateId)) return noId();
   if (stepId !== null && !isId(stepId)) return { ok: false, error: "No step given." };
   return run("tickStep", opts, async (userId) => {
@@ -248,11 +256,9 @@ export async function tickStep(
       () => stepTickCore(userId, templateId, { stepId, done: done === true }),
       (v) => v.delta !== 0
     );
-    if (res.ok) {
-      recordPracticeAfter(userId, templateId);
-      await afterGoalTick(userId, templateId);
-    }
-    return res;
+    if (!res.ok) return res;
+    recordPracticeAfter(userId, templateId);
+    return withGoal(res, await afterGoalTick(userId, templateId));
   });
 }
 
@@ -300,7 +306,7 @@ export async function againTask(
   templateId: string,
   input?: Pick<CompleteTaskInput, "minutes" | "mvv" | "sessionId" | "proof">,
   opts?: TaskActionOptions
-): Promise<TaskActionResult<WithCelebrations<Completion>>> {
+): Promise<TaskActionResult<WithGoal<Completion>>> {
   if (!isId(templateId)) return noId();
   return run("againTask", opts, async (userId) => {
     const res = await aroundTick(
@@ -315,11 +321,9 @@ export async function againTask(
         }),
       (v) => !v.duplicate
     );
-    if (res.ok) {
-      recordPracticeAfter(userId, templateId);
-      await afterGoalTick(userId, templateId);
-    }
-    return res;
+    if (!res.ok) return res;
+    recordPracticeAfter(userId, templateId);
+    return withGoal(res, await afterGoalTick(userId, templateId));
   });
 }
 

@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { CardBack } from "@/app/actions/review";
+import { FIX_LABEL, fixHref, type FixScope } from "@/lib/fix-card";
 import { dayKeyOf, type DayKey } from "@/lib/life-day";
 import { DUR, EASE, play } from "@/lib/motion";
 import { MathText } from "@/components/math/MathText";
@@ -22,6 +23,8 @@ const NOTES_SHOWN = 3;
 
 export interface RecallProps {
   card: RunCard;
+  /** The one Field or topic being reviewed; null when it is everything due. */
+  scope: FixScope | null;
   today: DayKey;
   /** The answer side, once loaded. */
   back: CardBack | null;
@@ -40,7 +43,7 @@ export interface RecallProps {
   onType: () => void;
 }
 
-export function RecallCard({ card, today, back, backFailed, showing, again, comeback, firstTime, onShow, onRate, onReload, onType }: RecallProps) {
+export function RecallCard({ card, scope, today, back, backFailed, showing, again, comeback, firstTime, onShow, onRate, onReload, onType }: RecallProps) {
   const answerRef = useRef<HTMLDivElement | null>(null);
   const open = showing && back !== null;
 
@@ -109,12 +112,17 @@ export function RecallCard({ card, today, back, backFailed, showing, again, come
         <Answer back={back} />
         {back.why && <p className="rv-a-why">{back.why}</p>}
         {back.notes.length > 0 && <Notes notes={back.notes} today={today} />}
-        <Link className="rv-from" href={`/library/${card.id}`}>
-          {back.from.note ? "From your note" : "Added"}
-          {back.from.note ? ", " : " "}
-          {plainDay(back.from.day, today)}
-          <Icon name="chev" size={16} />
-        </Link>
+        <div className="rv-source">
+          <Link className="rv-from" href={`/library/${card.id}`}>
+            {back.from.note ? "From your note" : "Added"}
+            {back.from.note ? ", " : " "}
+            {plainDay(back.from.day, today)}
+            <Icon name="chev" size={16} />
+          </Link>
+          <Link className="rv-from" href={fixHref(card.id, "review", scope)} prefetch={false}>
+            {FIX_LABEL}
+          </Link>
+        </div>
       </div>
       <div className="rv-foot">
         {firstTime && <p className="rv-first">You rate yourself. Got it pays the full base; only checked answers build the combo.</p>}

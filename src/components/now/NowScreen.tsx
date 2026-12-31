@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { deleteCheck, dismissLowPattern } from "@/app/actions/mind";
 import { checkUp, markQuote } from "@/app/actions/quotes";
 import { deleteWeight, logWeight } from "@/app/actions/weight";
@@ -18,10 +19,10 @@ import { announce } from "@/lib/celebrate";
 import { autoAdvances } from "@/lib/celebration-types";
 import type { CardBack } from "@/app/actions/review";
 import { isCaptureHotkey } from "@/lib/capture-parse";
-import { addDays, dayEndOf } from "@/lib/life-day";
+import { addDays, dayEndOf, type DayKey } from "@/lib/life-day";
 import { LOW_CARD_GP, LOW_CARD_HIDE, LOW_CARD_TITLE, STRESS_LEVELS, STRESS_QUESTION, cellWordsOf } from "@/lib/mind";
 import { GOAL_LEVELS, GOAL_QUESTION, LIFE_LEVELS, LIFE_QUESTION, type CheckAnswer, type CheckUp } from "@/lib/quotes";
-import { MODAL_OPEN_SELECTOR } from "@/lib/shortcuts";
+import { MODAL_OPEN_SELECTOR, RECORD_YESTERDAY_HREF } from "@/lib/shortcuts";
 import type { NowCards } from "@/lib/now-server";
 import { dayOf, many, spanOf, type BoxContext, type OwnMovement, type Reading } from "@/lib/now-box";
 import { snoozePresetsOf } from "@/lib/scheduled-tasks";
@@ -33,44 +34,64 @@ import { refreshPending } from "@/components/celebrate/stage";
 import { MathText } from "@/components/math/MathText";
 import { Contacts } from "@/components/mind/Contacts";
 import { SafetyLine, newClientId } from "@/components/mind/CheckInSheet";
+import { useCheckReply } from "@/components/mind/use-check-reply";
 import { MindGrid, useOpenClock, type GridCell } from "@/components/mind/MindGrid";
 import type { ShellAsk } from "@/components/shell/shell-types";
-import { boardDayEnded, mergeSkew, upcomingOf } from "@/components/today/board-ui";
+import { WEEK_REVIEW_HREF, WEEK_REVIEW_NOTICE, boardDayEnded, closeDayProminent, mergeSkew, upcomingOf } from "@/components/today/board-ui";
 import { fmtXp } from "@/components/today/format";
 import { parseFigure } from "@/components/train/weight-copy";
+import { Meter } from "@/components/ui/Meter";
 import { useMotionPref } from "@/components/ui/MotionPrefs";
 import { Sheet } from "@/components/ui/Sheet";
 import { useDayTurn } from "@/components/ui/useDayTurn";
 import { CardAsk, SessionCard, lengthOf, multiOptionsOf } from "@/components/workspace/SessionCard";
 import { ResultPanel } from "@/components/workspace/ResultPanel";
-import { missLineOf, optionsShown } from "@/components/workspace/review-model";
+import { gotLineOf, missLineOf, notYetLineOf, optionsShown } from "@/components/workspace/review-model";
+import { useLeadOnce } from "@/components/workspace/use-lead-once";
+import { LEAD_PARAM, leadCardOf } from "@/lib/fix-card";
 import { useRefresh, useStaleRefresh } from "@/components/workspace/use-refresh";
+import { FIX_LABEL, fixHref } from "@/lib/fix-card";
 import { goalTaskOf, practiceNow } from "@/lib/goal-day";
-import { goalHref } from "@/lib/goal-view";
-import { NowAll, type AllRow, type AllSection } from "./NowAll";
+import { goalHref, type MainGoal, type MainGoalView } from "@/lib/goal-view";
+import { goalTodayWords, mainPracticeOf, placeWords, practiceLine, practisedShare, practisedWords, type PassedWords } from "@/lib/goal-words";
+import { MovesRow, NowAll, type AllRow, type AllSection } from "./NowAll";
 import { NO_DRAFT, NowBox, readDraft, type Draft } from "./NowBox";
 import type { Logged, Saved } from "./now-saves";
 import {
   PUT_COOKIE,
   SEGMENTS_MAX,
+  afterTomorrow,
   askedAgain,
+  broughtBack,
   currentOf,
   daysOffered,
+  endOfferOf,
   itemsOf,
+  laterId,
   leftOf,
+  listName,
   noUndo,
+  notYetDay,
   parsePut,
   progressOf,
   putOff,
   putText,
   queueOf,
-  untilItsTime,
+  reviewName,
   skipped,
+  stopped,
   taskId,
+  tomorrowLine,
+  tomorrowSaid,
+  tomorrowWay,
   undoOf,
+  untilItsTime,
+  weekdayName,
+  whenAsked,
   withUndo,
   type DueWork,
   type NowItem,
+  type OpenQuestion,
   type Progress,
   type Put,
   type Undoable,
@@ -84,7 +105,9 @@ export interface NowData {
   cardsFailed: boolean;
   /** The daily streak, in days. */
   streak: number;
-  /** `goal`: the main goal in the user's words, or null. */
+  /** The main goal, and how far its practice is; null when it could not be read, and then nothing is said of it. */
+  mainGoal: MainGoalView | null;
+  /** `goal`: the main goal in the user's words; null with none, and once it is reached. */
   mood: { ask: boolean; done: boolean; goal: string | null };
   weight: { ask: boolean; done: boolean; unit: WeightUnit; kg: number | null; startKg: number | null };
   work: DueWork[];
@@ -92,6 +115,9 @@ export interface NowData {
   workDone: { id: string; title: string }[];
   moves: OwnMovement[];
   asks: ShellAsk[];
+  /** The week waiting to be looked back at (rituals.ts reviewedWeek), by its Monday; null once it is done, or outside its days. */
+  weekReview: { monday: DayKey } | null;
+  question: OpenQuestion | null;
 }
 
 const REFRESH = { refresh: true } as const;
@@ -101,11 +127,13 @@ const CLOCK_MS = 30_000;
 const ALL_DAY = 86_400_000;
 const COMING_SHOWN = 8;
 const CARD_UNDO = "card";
+const GOT_IT = "Got it";
+const SAVING_CHECK = "Saving the check-up";
 
 const noSubscribe = () => () => undefined;
 const useMounted = () => useSyncExternalStore(noSubscribe, () => true, () => false);
 
-export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: NowData; nowIso: string; put: Put; settled: boolean }) {
+export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLead = null }: { data: NowData; nowIso: string; put: Put; settled: boolean; /** The card just fixed (fix-card.ts): the cards come up again with it first. */ lead?: string | null }) {
   const { board: boardData } = data;
   const { today } = boardData;
   const readMs = Date.parse(nowIso);
@@ -127,7 +155,11 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
 
   // ── What this screen holds ─────────────────────────────────────────────
   const [put, setPut] = useState(putAtRead);
-  const [currentId, setCurrentId] = useState<string | null>(null);
+  // Only while the address still names it: Back brings this page up again as it was first sent, the card with it.
+  const params = useSearchParams();
+  const [lead] = useState(() => (sentLead !== null && leadCardOf(params.get(LEAD_PARAM)) === sentLead ? sentLead : null));
+  const [currentId, setCurrentId] = useState<string | null>(() => ([...data.cards.due, ...data.cards.retries].some((c) => c.id === lead) ? "cards" : null));
+  useLeadOnce();
   /** Something about to join the list (a task moved to today): it comes first when it does. */
   const [front, setFront] = useState<string | null>(null);
   const [picked, setPicked] = useState<readonly string[]>([]);
@@ -138,6 +170,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   const [told, setTold] = useState<Told>(NOTHING_TOLD);
   /** What came back for the check-up, on screen until Next; "wait" while it is on its way. */
   const [reply, setReply] = useState<CheckAnswer | "wait" | null>(null);
+  /** A test's tick, on screen until Next: `words` null while it is being saved. */
+  const [passed, setPassed] = useState<{ id: string; words: PassedWords | null } | null>(null);
   const [figure, setFigure] = useState(() => (data.weight.startKg === null ? "" : fromKg(data.weight.startKg, data.weight.unit).toFixed(1)));
   const [said, setSaid] = useState("");
   const [undos, setUndos] = useState<readonly Undoable[]>([]);
@@ -151,10 +185,26 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   const say = setSaid;
   const addUndo = useCallback((u: Undoable) => setUndos((prev) => withUndo(prev, u)), []);
 
-  const tasks = useNowTasks({ data: boardData, work: data.work, workDone: data.workDone, clock, say, addUndo, serverNow });
+  /** The test the screen waits for. Next may be tapped before its answer: then nothing comes up over what is on screen. */
+  const awaited = useRef<string | null>(null);
+  useEffect(() => {
+    awaited.current = passed?.id ?? null;
+  }, [passed]);
+  const onAnswered = useCallback((id: string, words: PassedWords | null, back: string | null) => {
+    if (awaited.current !== id) return;
+    setPassed(words && { id, words });
+    if (back) setFront(back);
+  }, []);
+  const tasks = useNowTasks({ data: boardData, work: data.work, workDone: data.workDone, clock, say, addUndo, serverNow, onAnswered });
   const { board } = tasks;
   const refreshRef = useRef<() => void>(() => undefined);
-  const cards = useNowCards({ today, cards: data.cards, failed: data.cardsFailed, say, onChanged: useCallback(() => refreshRef.current(), []), onEnd: useCallback(() => setPut((p) => skipped(p, "cards")), []) });
+  /** The last "Got it" while no other answer has been shown: its level may still be said. */
+  const lastGot = useRef<string | null>(null);
+  const onRose = useCallback((key: string, line: string) => {
+    // It lands seconds after the tap: never over a newer line, nor beside the next card's answer.
+    if (lastGot.current === key) setSaid((was) => (was === "" || was === GOT_IT ? line : was));
+  }, []);
+  const cards = useNowCards({ today, cards: data.cards, failed: data.cardsFailed, lead, say, onRose, onChanged: useCallback(() => refreshRef.current(), []), onEnd: useCallback(() => setPut((p) => skipped(p, "cards")), []) });
   const { refresh, loading } = useRefresh(cards.settled && !tasks.busy);
   useEffect(() => {
     refreshRef.current = refresh;
@@ -203,7 +253,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   // A card being read after its check is behind the count already, and still on screen.
   const cardsLeft = cards.left;
   const items = useMemo(
-    () => itemsOf({ board, askMood: (data.mood.ask || moodDone === false) && !moodIs, askWeigh: (data.weight.ask || weighDone === false) && !weighIs, cards: cardsLeft, work: tasks.work, picked: pickedRows, nowMs: clock }),
+    () => itemsOf({ board, askMood: (data.mood.ask || moodDone === false) && !moodIs, askWeigh: (data.weight.ask || weighDone === false) && !weighIs, cards: cardsLeft, work: tasks.work, picked: pickedRows, yesterday: board.yesterdayRows, nowMs: clock }),
     [board, data.mood.ask, data.weight.ask, moodDone, weighDone, moodIs, weighIs, cardsLeft, tasks.work, pickedRows, clock]
   );
   const { queue, waiting } = queueOf(items, put);
@@ -218,14 +268,19 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   // screen since then has been seen, and needs none over it.
   const [met, setMet] = useState<readonly string[]>([]);
   const dueKey = (i: NowItem | null) => (i?.kind === "work" && new Date(i.work.dueAt).getTime() <= clock + CLOCK_MS ? `${i.work.id}@${i.work.dueAt}` : null);
-  // A quote over it: it is up next, not up.
-  const visible = reply === null ? current : null;
+  // A quote or a passed test over it: it is up next, not up.
+  const visible = reply === null && passed === null ? current : null;
   const onScreen = dueKey(visible);
   if (onScreen !== null && !met.includes(onScreen)) setMet([...met, onScreen]);
   const rings = onScreen === null && queue.some((i) => {
     const key = dueKey(i);
     return key !== null && !met.includes(key);
   });
+
+  // A must put off can't go to tomorrow: it is no reason to keep the day open, only to say so at its end.
+  const staying = waiting.filter((i) => tomorrowWay(i, today) === "stay");
+  const resting = !current && waiting.length > staying.length;
+  const ended = !current && !resting;
 
   const asked = [...queue, ...waiting];
   const left = leftOf(asked, cardsLeft);
@@ -241,6 +296,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   const bring = (id: string) => {
     setPut((p) => askedAgain(p, [id]));
     setReply(null);
+    setPassed(null);
     setCurrentId(id);
     setFront(null);
     setOpen(null);
@@ -264,22 +320,24 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
 
   // ── Undo ───────────────────────────────────────────────────────────────
   const undoable = undoOf(undos.map((u) => (u.id === CARD_UNDO && cards.held === null ? noUndo(CARD_UNDO) : u)), clock);
-  async function undo() {
-    if (!undoable || undoing) return;
-    if (undoable.id !== CARD_UNDO && stale()) return;
+  async function undo(what: Undoable | null) {
+    if (!what || undoing) return;
+    if (what.id !== CARD_UNDO && stale()) return;
     setUndoing(true);
     say("Undoing");
-    const why = await undoable.run().catch(() => "Couldn't undo that. Try again.");
+    const why = await what.run().catch(() => "Couldn't undo that. Try again.");
     setUndoing(false);
-    const { brings, undone } = undoable;
+    const { undone } = what;
+    const brings = what.brings && broughtBack(what.brings, picks.current);
     if (why === null && brings) {
       setPut((p) => askedAgain(p, [brings]));
       setPicked((p) => (picks.current.has(brings) && !p.includes(brings) ? [brings, ...p] : p));
       setFront(brings);
     }
-    if (why === null) setUndos((prev) => prev.filter((u) => u.id !== undoable.id));
-    else if (/nothing to undo/i.test(why)) setUndos((prev) => prev.filter((u) => u.id !== undoable.id));
-    say(why ?? undone ?? `Undone: ${undoable.what}`);
+    if (why === null) setPassed((was) => (was?.id === what.id ? null : was));
+    if (why === null) setUndos((prev) => prev.filter((u) => u.id !== what.id));
+    else if (/nothing to undo/i.test(why)) setUndos((prev) => prev.filter((u) => u.id !== what.id));
+    say(why ?? undone ?? `Undone: ${what.what}`);
   }
 
   // ── The check-in and the weigh-in ──────────────────────────────────────
@@ -290,11 +348,12 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
     const clientId = checkId.current;
     setMoodDone(true);
     setReply("wait");
-    say("Check-up saved");
+    say(SAVING_CHECK);
     const landed = reach(() => checkUp({ ...cell, stress, life, goal, trigger: "self", via: "today", clientId, ...(tookMs === null ? {} : { tookMs }) }, REFRESH)).then((res) => {
       // Next may have been tapped already: then nothing comes up over what is on screen.
       setReply((was) => (was === "wait" && res.ok ? res.value.answer : null));
       if (res.ok) {
+        setSaid((was) => (was === SAVING_CHECK ? "Check-up saved" : was));
         setTold(NOTHING_TOLD);
         setLogged((l) => [...l, { id: clientId, name: "Check-in", what: cellWordsOf(cell.valence, cell.energy), href: "/train/mind" }]);
         return res.value.id;
@@ -356,8 +415,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   // ── Cards ──────────────────────────────────────────────────────────────
   function rate(self: "got" | "not-yet") {
     if (stale()) return;
-    if (!cards.rate(self)) return;
-    say(self === "got" ? "Got it" : cards.comeback === "again" ? "It comes back in a few cards" : cards.comeback === "later" ? "You can try it again at the end" : "It comes back tomorrow");
+    const key = cards.rate(self);
+    if (key === null) return;
+    lastGot.current = self === "got" ? key : null;
+    say(self === "got" ? GOT_IT : cards.comeback === "again" ? "It comes back in a few cards" : cards.comeback === "later" ? "You can try it again at the end" : "It comes back tomorrow");
     // The card before it is out of reach by now, and so is all that came before that one.
     setUndos((prev) => prev.map((u) => (u.id === CARD_UNDO ? noUndo(`${CARD_UNDO}:${prev.length}`) : u)));
     addUndo({
@@ -378,6 +439,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
     addUndo(noUndo("option"));
     cards.pick(option);
   }
+  const clearCardLine = () => {
+    lastGot.current = null;
+    say("");
+  };
   const cardsRef = useRef(cards);
   useEffect(() => {
     cardsRef.current = cards;
@@ -385,11 +450,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
 
   // ── Later, another day ─────────────────────────────────────────────────
   /** Put off or skipped by mistake: Undo brings it back up. */
-  const undoPut = (item: NowItem, how: string) => addUndo({ id: `put:${item.id}`, what: `${item.title}, ${how}`, brings: item.id, until: serverNow() + ALL_DAY, run: async () => null });
+  const undoPut = (item: NowItem, how: string) => addUndo({ id: `put:${item.id}`, what: `${listName(item)}, ${how}`, brings: item.id, until: serverNow() + ALL_DAY, run: async () => null });
   const later = (item: NowItem) => {
     undoPut(item, "put off");
-    // A call set for 3 pm that is put off in the morning still comes up at 3.
-    setPut((p) => putOff(p, item.kind === "work" && !item.work.allDay && item.tone !== "late" ? untilItsTime(item.work) : item.id));
+    setPut((p) => putOff(p, laterId(item)));
     setCurrentId(null);
     setFront(null);
     say(queue.length > 1 ? "Later today" : "");
@@ -399,33 +463,68 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
     undoPut(item, "skipped");
     setPut((p) => skipped(p, item.id));
     setCurrentId(null);
-    say("Skipped for today");
+    say(item.kind === "yesterday" ? "Nothing more for yesterday" : "Skipped for today");
+  };
+  /** "Stop for today": everything still asked is put off at once, in this browser only. One Undo puts it all back. */
+  const stopForToday = () => {
+    const was = { put, id: current?.id ?? null };
+    addUndo({
+      id: `stop:${serverNow()}`,
+      what: "Stop for today",
+      undone: "Back to your list",
+      until: serverNow() + ALL_DAY,
+      run: async () => {
+        setPut(was.put);
+        setCurrentId(was.id);
+        return null;
+      },
+    });
+    setPut((p) => stopped(p, queue));
+    setReply(null);
+    setPassed(null);
+    setCurrentId(null);
+    setFront(null);
+    say("");
+    if (open !== null) {
+      setOpen(null);
+      setToStage((n) => n + 1);
+    }
   };
   const tick = (row: BoardRow, opts?: { mvv?: boolean }) => {
     if (stale()) return;
-    tasks.tick(row, opts);
+    const { id } = tasks.tick(row, opts);
+    if (goalTaskOf(row.template.captureKey)?.kind === "t") setPassed({ id, words: null });
     setPicked((p) => p.filter((x) => x !== taskId(row)));
   };
-  /** Everything put off goes to tomorrow, each in its own way; what can't be moved stays. */
+  /** A test tried and not passed: it comes back in a few days, and its practice stays. */
+  const notYet = (row: BoardRow, to: DayKey) => {
+    if (stale()) return;
+    const day = weekdayName(to, today);
+    tasks.move(row, to, day, `Not yet is fine. It comes back on ${day}`);
+  };
+  /** What was ticked for yesterday from its list, by row: a second tap on it takes it back. */
+  const yesterdayTicks = useRef(new Map<string, Undoable>());
+  const tickYesterday = (row: BoardRow, on: boolean) => {
+    if (stale()) return;
+    if (on) yesterdayTicks.current.set(row.key, tasks.tick(row));
+    else if (yesterdayTicks.current.has(row.key)) void undo(yesterdayTicks.current.get(row.key)!);
+    else say("Take it back on the board");
+  };
+  /** Everything put off goes to tomorrow, each in its own way (now-model tomorrowWay); a must stays put off. */
   function allTomorrow() {
     if (stale()) return;
-    const tomorrow = addDays(today, 1);
-    const stay: string[] = [];
-    const gone: string[] = [];
+    const going = (way: ReturnType<typeof tomorrowWay>) => waiting.filter((i) => tomorrowWay(i, today) === way);
     // Skips first: they can't be taken back, and what comes after them can.
-    const skips = (i: NowItem) => i.kind === "task" && !!i.row.template.recurrence;
-    for (const i of [...waiting].sort((a, b) => Number(skips(b)) - Number(skips(a)))) {
+    for (const i of going("skip")) if (i.kind === "task") tasks.skip(i.row);
+    for (const i of going("move")) {
       if (i.kind === "work") tasks.workLater(i.work, "tomorrow", "Moved to tomorrow");
-      else if (i.kind !== "task") gone.push(i.id);
-      else if (i.row.lane === "yesterday" || i.row.lane === "anytime") setPicked((p) => p.filter((x) => x !== i.id));
-      else if (moveBlockOf(i.row.template, tomorrow, today)) stay.push(i.id);
-      else if (i.row.template.recurrence && i.row.steps?.partial) gone.push(i.id);
-      else if (i.row.template.recurrence) tasks.skip(i.row);
-      else tasks.move(i.row, tomorrow, "tomorrow");
+      else if (i.kind === "task") tasks.move(i.row, addDays(today, 1), "tomorrow");
     }
-    setPut((p) => gone.reduce(skipped, askedAgain(p, waiting.map((i) => i.id))));
+    const back = going("back").map((i) => i.id);
+    setPicked((p) => p.filter((x) => !back.includes(x)));
+    setPut((p) => afterTomorrow(p, waiting, today));
     setCurrentId(null);
-    say(stay.length > 0 ? `${stay.length === 1 ? "A must" : many(stay.length, "must")} can't be moved. The rest is for tomorrow` : "Moved to tomorrow");
+    say(tomorrowSaid(waiting, today));
   }
 
   // ── The box ────────────────────────────────────────────────────────────
@@ -517,17 +616,23 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
     const onToday = new Set([...board.must, ...board.todayRows].map((r) => r.template.id).concat(board.deferred.map((d) => d.templateId)));
     return [...board.laterRows.map((r) => ({ id: r.templateId, title: r.title, day: r.day, once: true })), ...upcomingOf(boardData, onToday).map((u) => ({ id: u.templateId, title: u.title, day: u.next, once: false }))].sort((a, b) => a.day.localeCompare(b.day));
   }, [board, boardData]);
+  // The figures are whole only for cards all rated since the page opened, and once they are behind you.
+  const cardsHere = reviewedToday <= cards.done;
   const doneRows = [...board.must, ...board.todayRows, ...board.anytime, ...board.yesterdayRows].filter((r) => r.state === "done");
   const log: AllRow[] = [
     ...logged.map((l) => ({ id: l.id, name: l.name, end: l.what })),
     ...tasks.workKept.map((w) => ({ id: `w:${w.id}`, name: w.title, end: "done" })),
     ...(typeof weighDone === "number" ? [{ id: "weigh", name: "Weigh-in", end: formatWeight(weighDone, data.weight.unit) }] : []),
-    ...(reviewedToday > 0 ? [{ id: "cards", name: many(reviewedToday, "card"), end: reviewedToday > cards.done ? "reviewed" : cards.right === cards.done ? "all right" : `${cards.right} right` }] : []),
+    ...(reviewedToday > 0 ? [{ id: "cards", name: many(reviewedToday, "card"), end: !cardsHere ? "reviewed" : cards.right === cards.done ? "all right" : `${cards.right} right`, moves: cardsHere && current?.kind !== "cards" ? cards.moves : null }] : []),
     ...doneRows.map((r) => ({ id: r.key, name: r.template.title, end: r.paid && r.paid.xp > 0 ? `+${fmtXp(r.paid.xp)} XP` : "done" })),
   ];
   const yesterday = board.yesterdayRows.filter((r) => r.state === "open" && !picked.includes(taskId(r)));
   const anytime = board.anytime.filter((r) => r.state === "open" && !r.side && !picked.includes(taskId(r)));
   const spare = anytime[0] ?? null;
+  const { weekReview, question } = data;
+  const lookBack = weekReview && reviewName(weekReview.monday, today);
+  const questionHref = question && `/add?draft=${encodeURIComponent(question.id)}`;
+  const endOffer = endOfferOf({ failed: data.cardsFailed, cardsMore, open: staying.length, review: weekReview !== null, question: question !== null, spare: spare !== null });
   const cardsRow: AllRow[] = cardsMore > 0 ? [{ id: "more", name: `${many(cardsMore, "more card")} to review`, sub: spanOf(cardsMore / 3), go: moreCards }] : [];
   const sections: AllSection[] = [
     {
@@ -536,16 +641,27 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
         ...(data.cardsFailed ? [{ id: "failed", name: "Your cards didn't load", sub: "Try again", go: refresh }] : []),
         ...asked.map((i) => ({
           id: i.id,
-          name: i.kind === "mood" ? "Check in" : i.kind === "weigh" ? "Weigh-in" : i.title,
+          name: listName(i),
           sub: [i.kind === "mood" ? "5 seconds" : i.kind === "weigh" ? null : i.note, waiting.includes(i) ? "later" : null].filter(Boolean).join(", ") || null,
           tone: i.tone,
           go: () => bring(i.id),
         })),
         ...cardsRow,
+        ...(queue.length > 0 ? [{ id: "stop", name: "Stop for today", sub: "Puts off everything still to do", go: stopForToday }] : []),
       ],
     },
     { title: "Still open from yesterday", rows: yesterday.map((r) => ({ id: r.key, name: r.template.title, sub: "Did you do it?", tone: "late" as const, go: () => pick(r) })) },
-    { title: "Needs you", rows: data.asks.filter((a) => a.href && !["/today", "/review", "/now", "/"].includes(a.href)).slice(0, 5).map((a) => ({ id: a.id, name: a.title, sub: a.detail, href: a.href })) },
+    {
+      title: "Needs you",
+      rows: [
+        ...(lookBack ? [{ id: "week", name: lookBack, sub: "A few minutes, any step can be skipped", href: WEEK_REVIEW_HREF }] : []),
+        ...data.asks
+          .filter((a) => a.href && !["/today", "/review", "/now", "/"].includes(a.href) && !(lookBack && a.id === WEEK_REVIEW_NOTICE))
+          .slice(0, 5)
+          .map((a) => ({ id: a.id, name: a.title, sub: a.detail, href: a.href })),
+        ...(question && questionHref ? [{ id: "question", name: question.text, sub: "Needs your answer", href: questionHref }] : []),
+      ],
+    },
     {
       title: "Coming up",
       rows: coming.slice(0, COMING_SHOWN).map((c) => ({
@@ -586,7 +702,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
   ];
 
   // ── Focus, and the double tap ──────────────────────────────────────────
-  const shownKey = reply !== null ? (reply === "wait" ? "reply:wait" : "reply") : current ? (current.kind === "cards" && cards.card ? `cards:${cards.at}:${cards.card.id}` : current.id) : waiting.length > 0 ? "waiting" : "end";
+  const shownKey = passed !== null ? (passed.words ? "passed" : "passed:wait") : reply !== null ? (reply === "wait" ? "reply:wait" : "reply") : current ? (current.kind === "cards" && cards.card ? `cards:${cards.at}:${cards.card.id}` : current.id) : resting ? "waiting" : "end";
   const stage = useRef<HTMLDivElement | null>(null);
   const shownAt = useRef(0);
   const first = useRef(true);
@@ -612,7 +728,11 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
 
   const lineLeft = left.n > 0 ? `${left.n} left, about ${spanOf(left.minutes)}` : progress.done > 0 ? "All done" : "Nothing due";
   const earned = board.lifeXpToday;
+  const main = data.mainGoal?.main ?? null;
+  const goalToday = main && goalTodayWords(main);
   const nextDay = [cards_(data.cards.tomorrow), tasks_(coming.filter((c) => c.day === tomorrow).length)].filter(Boolean).join(" and ");
+
+  const tomorrowWords = resting ? tomorrowLine(waiting, today) : "";
 
   const frame: FrameProps = { stage, shownKey };
   return (
@@ -627,20 +747,38 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
                 Card {cards.at} of {cards.of}
               </span>
             )}
+            {visible !== null && visible.kind !== "cards" && closeDayProminent(clock) && (
+              <button type="button" className="nw-text nw-stop" onClick={stopForToday}>
+                Stop for today
+              </button>
+            )}
           </p>
         </header>
 
-        {reply !== null ? (
+        {passed !== null ? (
+          <Passed {...frame} words={passed.words} onNext={() => armed(() => setPassed(null))} />
+        ) : reply !== null ? (
           <Reply {...frame} reply={reply} onNext={() => armed(() => setReply(null))} say={say} />
         ) : (
           <>
             {current?.kind === "mood" && <Mood key="mood" {...frame} cell={cell} onCell={setCell} told={told} onTold={setTold} goal={data.mood.goal} onSave={saveMood} onSkip={() => armed(() => skip(current))} armed={armed} />}
             {current?.kind === "weigh" && <Weigh key="weigh" {...frame} weight={data.weight} figure={figure} onFigure={setFigure} onSave={saveWeight} onSkip={() => armed(() => skip(current))} armed={armed} />}
+            {current?.kind === "yesterday" && (
+              <Yesterday
+                key="yesterday"
+                {...frame}
+                item={current}
+                rows={board.yesterdayRows}
+                onTick={(row, on) => armed(() => tickYesterday(row, on))}
+                onLater={() => armed(() => later(current))}
+                onAll={() => armed(() => skip(current))}
+              />
+            )}
             {current?.kind === "cards" && cards.card && (
-              <Card key={shownKey} {...frame} cards={cards} today={today} onShow={() => say("")} onRate={rate} onPick={pickOption} onLater={() => armed(() => later(current))} armed={armed} onTyping={setTyping} sheetOpen={open !== null} />
+              <Card key={shownKey} {...frame} cards={cards} today={today} onShow={clearCardLine} onRate={rate} onPick={pickOption} onLater={() => armed(() => later(current))} armed={armed} onTyping={setTyping} sheetOpen={open !== null} />
             )}
             {(current?.kind === "task" || current?.kind === "ideas") && (
-              <Task key={current.id} {...frame} item={current} tasks={tasks} onDone={(opts) => armed(() => tick(current.row, opts))} onStep={(id, on) => !stale() && tasks.step(current.row, id, on)} onLater={() => armed(() => later(current))} onDay={() => setOpen("day")} onSkip={() => armed(() => !stale() && tasks.skip(current.row))} onBox={() => openBox()} today={today} />
+              <Task key={current.id} {...frame} item={current} tasks={tasks} mainGoal={data.mainGoal} onDone={(opts) => armed(() => tick(current.row, opts))} onStep={(id, on) => !stale() && tasks.step(current.row, id, on)} onLater={() => armed(() => later(current))} onDay={() => setOpen("day")} onNotYet={(to) => armed(() => notYet(current.row, to))} onSkip={() => armed(() => !stale() && tasks.skip(current.row))} onBox={() => openBox()} today={today} />
             )}
             {current?.kind === "work" && (
               <Item key={current.id} {...frame} note={current.note} tone={current.tone} title={current.title} extra={<TextButton onClick={() => setOpen("day")}>Another day</TextButton>}>
@@ -648,31 +786,23 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
               </Item>
             )}
 
-            {!current && waiting.length > 0 && (
+            {resting && (
               <div className="nw-scroll" key="waiting">
                 <div className="nw-item" ref={stage} tabIndex={-1}>
                   <h1 data-len="s">The rest is for later</h1>
-                  <ul className="nw-waits">
-                    {waiting.map((i) => (
-                      <li key={i.id}>
-                        <button type="button" className="nw-row" onClick={() => bring(i.id)}>
-                          <span className="nw-row-w">
-                            <span className="nw-row-t">{i.title}</span>
-                            <span className="nw-row-s" data-tone={i.tone}>
-                              {i.note}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                  <Waits items={waiting} onPick={bring} />
                 </div>
               </div>
             )}
-            {!current && waiting.length > 0 && (
+            {resting && (
               <div className="nw-acts">
+                {tomorrowWords && (
+                  <p className="nw-note" id="nw-tomorrow">
+                    {tomorrowWords}
+                  </p>
+                )}
                 <div className="nw-pair">
-                  <button type="button" className="nw-act" onClick={() => armed(allTomorrow)}>
+                  <button type="button" className="nw-act" aria-describedby={tomorrowWords ? "nw-tomorrow" : undefined} onClick={() => armed(allTomorrow)}>
                     Tomorrow
                   </button>
                   <button
@@ -689,33 +819,53 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
               </div>
             )}
 
-            {!current && waiting.length === 0 && (
+            {ended && (
               <div className="nw-scroll" key="end">
                 <div className="nw-item nw-end" ref={stage} tabIndex={-1}>
                   <div>
-                    <h1>{data.cardsFailed ? "Your cards didn't load." : yesterday.length > 0 || cardsMore > 0 ? "That's the list." : "That's today."}</h1>
+                    <h1>{data.cardsFailed ? "Your cards didn't load." : staying.length > 0 || cardsMore > 0 ? "That's the list." : "That's today."}</h1>
                     {(earned > 0 || data.streak > 0) && <p className="nw-earned">{[earned > 0 && `+${fmtXp(earned)} XP`, data.streak > 0 && `${data.streak}-day streak`].filter(Boolean).join(", ")}</p>}
                   </div>
+                  {staying.length > 0 && (
+                    <div>
+                      <p className="nw-sub">
+                        {many(staying.length, "must")} {staying.length === 1 ? "is" : "are"} still open
+                      </p>
+                      <Waits items={staying} onPick={bring} />
+                    </div>
+                  )}
                   {log.length > 0 && (
                     <ul className="nw-log" aria-label="Done today">
-                      {log.map((l) => (
-                        <li key={l.id}>
-                          <span>{l.name}</span>
-                          <span>{l.end}</span>
-                        </li>
-                      ))}
+                      {log.map((l) =>
+                        l.moves ? (
+                          <li key={l.id} className="nw-log-more">
+                            <MovesRow name={l.name} end={l.end} moves={l.moves} />
+                          </li>
+                        ) : (
+                          <li key={l.id}>
+                            <span>{l.name}</span>
+                            <span>{l.end}</span>
+                          </li>
+                        )
+                      )}
                     </ul>
+                  )}
+                  {main && goalToday && (
+                    <Link className="nw-next nw-goal-end" href={goalHref(main.id)} prefetch={false}>
+                      {goalToday}
+                    </Link>
                   )}
                   {nextDay && <p className="nw-next">Tomorrow: {nextDay}</p>}
                 </div>
               </div>
             )}
-            {!current && waiting.length === 0 && (
+            {ended && (
               <div className="nw-acts">
                 {data.cardsFailed && <Offer lead="Check the connection" name={loading ? "Loading" : "Try again"} onClick={refresh} />}
-                {yesterday[0] && <Offer lead="From yesterday. Did you do it?" name={yesterday[0].template.title} onClick={() => armed(() => pick(yesterday[0]))} />}
                 {cardsMore > 0 && <Offer lead={`${many(cardsMore, "more card")} to review`} name={loading ? "Loading" : "Keep going"} onClick={() => armed(moreCards)} />}
-                {spare && !yesterday[0] && cardsMore === 0 && !data.cardsFailed && <Offer lead="Time for one more?" name={spare.template.title} onClick={() => armed(() => pick(spare))} />}
+                {endOffer === "review" && lookBack && <Offer lead="A few minutes, any step can be skipped" name={lookBack} href={WEEK_REVIEW_HREF} />}
+                {endOffer === "question" && question && questionHref && <Offer lead={`You ${question.asks ? "asked" : "wrote"} this ${whenAsked(question.day, today)}`} name={question.text} href={questionHref} />}
+                {endOffer === "spare" && spare && <Offer lead="Time for one more?" name={spare.template.title} onClick={() => armed(() => pick(spare))} />}
               </div>
             )}
           </>
@@ -725,7 +875,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled }: { data: Now
           {cards.stalled ? "Waiting for the connection. Your ratings are kept" : said}
         </p>
         <nav className="nw-foot" aria-label="Screen">
-          <button type="button" className="nw-text" onClick={() => void undo()} aria-disabled={!undoable || undoing} aria-label={undoable ? `Undo ${undoable.what}` : "Undo, nothing to take back"}>
+          <button type="button" className="nw-text" onClick={() => void undo(undoable)} aria-disabled={!undoable || undoing} aria-label={undoable ? `Undo ${undoable.what}` : "Undo, nothing to take back"}>
             Undo
           </button>
           <button type="button" className="nw-plus" aria-label={mounted && draft.text.trim() ? "Write, do or find anything. It holds what you typed" : "Write, do or find anything"} aria-haspopup="dialog" onClick={() => openBox()}>
@@ -874,25 +1024,75 @@ function TextButton({ onClick, children }: { onClick: () => void; children: Reac
   );
 }
 
-function Pair({ no, yes, onNo, onYes, off }: { no: string; yes: string; onNo: () => void; onYes: () => void; off?: boolean }) {
+/** `noLine`, `yesLine`: a small line under the word, what that answer leads to. */
+function Pair({ no, yes, noLine, yesLine, onNo, onYes, off }: { no: string; yes: string; noLine?: string | null; yesLine?: string | null; onNo: () => void; onYes: () => void; off?: boolean }) {
   return (
     <div className="nw-pair">
       <button type="button" className="nw-act" onClick={onNo}>
         {no}
+        {noLine && <span>{noLine}</span>}
       </button>
       <button type="button" className="nw-act yes" onClick={onYes} disabled={off}>
         {yes}
+        {yesLine && <span>{yesLine}</span>}
       </button>
     </div>
   );
 }
 
-function Offer({ lead, name, onClick }: { lead: string; name: string; onClick: () => void }) {
-  return (
-    <button type="button" className="nw-offer" onClick={onClick}>
+function Offer({ lead, name, ...to }: { lead: string; name: string } & ({ onClick: () => void } | { href: string })) {
+  const words = (
+    <>
       <span>{lead}</span>
       <b>{name}</b>
+    </>
+  );
+  if ("href" in to)
+    return (
+      <Link className="nw-offer" href={to.href} prefetch={false}>
+        {words}
+      </Link>
+    );
+  return (
+    <button type="button" className="nw-offer" onClick={to.onClick}>
+      {words}
     </button>
+  );
+}
+
+/** What was put off, a row each: a tap brings it up. */
+function Waits({ items, onPick }: { items: readonly NowItem[]; onPick: (id: string) => void }) {
+  return (
+    <ul className="nw-waits">
+      {items.map((i) => (
+        <li key={i.id}>
+          <button type="button" className="nw-row" onClick={() => onPick(i.id)}>
+            <span className="nw-row-w">
+              <span className="nw-row-t">{listName(i)}</span>
+              <span className="nw-row-s" data-tone={i.tone}>
+                {i.note}
+              </span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A list of ticks: a task's steps, or what was open yesterday. */
+function Ticks({ items, onTick }: { items: readonly { id: string; title: string; done: boolean }[]; onTick: (id: string, on: boolean) => void }) {
+  return (
+    <ul className="nw-steps">
+      {items.map((s) => (
+        <li key={s.id}>
+          <button type="button" role="checkbox" aria-checked={s.done} onClick={() => onTick(s.id, !s.done)}>
+            <i aria-hidden="true" />
+            <span>{s.title}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -999,24 +1199,45 @@ function Mood({ cell, onCell, told, onTold, goal, onSave, onSkip, armed, ...fram
   );
 }
 
-/** What comes back for a check-up: a quote that fits, or people to talk to when the week has been heavy. */
-function Reply({ reply, onNext, say, ...frame }: FrameProps & { reply: CheckAnswer | "wait"; onNext: () => void; say: (line: string) => void }) {
-  const [at, setAt] = useState(0);
-  const [kept, setKept] = useState<Readonly<Record<string, boolean>>>({});
-  // "Another" draws a new quote with new buttons: the focus goes to it, so it is read out.
-  const { stage } = frame;
-  const was = useRef(at);
-  useEffect(() => {
-    if (was.current !== at) stage.current?.focus({ preventScroll: true });
-    was.current = at;
-  }, [at, stage]);
-  const next = (
-    <button type="button" className="nw-act yes" onClick={onNext}>
-      Next
-    </button>
+const NextButton = ({ onNext }: { onNext: () => void }) => (
+  <button type="button" className="nw-act yes" onClick={onNext}>
+    Next
+  </button>
+);
+
+/** A test passed: what is done and what comes next. Nothing is claimed before the save has landed. Its moment plays over it, and the focus comes back here. */
+function Passed({ words, onNext, ...frame }: FrameProps & { words: PassedWords | null; onNext: () => void }) {
+  return (
+    <Item
+      {...frame}
+      note={words ? "Test passed" : "Your goal"}
+      tone="plain"
+      title={words?.title ?? "Saving"}
+      len={words ? undefined : "m"}
+      body={words?.lines.map((l) => (
+        <p key={l} className="nw-sub">
+          {l}
+        </p>
+      ))}
+      extra={
+        words && (
+          <Link className="nw-text" href={words.link.href} prefetch={false}>
+            {words.link.label}
+          </Link>
+        )
+      }
+    >
+      <NextButton onNext={onNext} />
+    </Item>
   );
-  if (reply === "wait") return <Item {...frame} note="Check-up" tone="plain" title="Saved" len="m">{next}</Item>;
-  if (reply.kind === "support") {
+}
+
+/** What comes back for a check-up: a quote that fits, or people to talk to when the week has been heavy (use-check-reply.ts). */
+function Reply({ reply, onNext, say, ...frame }: FrameProps & { reply: CheckAnswer | "wait"; onNext: () => void; say: (line: string) => void }) {
+  const view = useCheckReply({ reply, markQuote, hideLow: dismissLowPattern, say, onNext, stage: frame.stage });
+  const next = <NextButton onNext={onNext} />;
+  if (view.kind === "wait") return <Item {...frame} note="Check-up" tone="plain" title="Saving" len="m">{next}</Item>;
+  if (view.kind === "support") {
     return (
       <Item
         {...frame}
@@ -1030,29 +1251,13 @@ function Reply({ reply, onNext, say, ...frame }: FrameProps & { reply: CheckAnsw
             <p className="nw-sub">{LOW_CARD_GP}</p>
           </>
         }
-        extra={
-          <TextButton
-            onClick={() => {
-              void reach(() => dismissLowPattern()).then((r) => !r.ok && say(r.error));
-              onNext();
-            }}
-          >
-            {LOW_CARD_HIDE}
-          </TextButton>
-        }
+        extra={<TextButton onClick={view.hide}>{LOW_CARD_HIDE}</TextButton>}
       >
         {next}
       </Item>
     );
   }
-  const q = reply.quotes[at];
-  const isKept = kept[q.key] ?? q.kept;
-  const mark = async (deed: "seen" | "keep" | "unkeep", key: string) => {
-    const r = await reach(() => markQuote(key, deed));
-    if (r.ok || deed === "seen") return;
-    setKept((k) => ({ ...k, [key]: deed !== "keep" }));
-    say(r.error);
-  };
+  const { quote: q } = view;
   return (
     <Item
       key={q.key}
@@ -1063,38 +1268,14 @@ function Reply({ reply, onNext, say, ...frame }: FrameProps & { reply: CheckAnsw
       body={<p className="nw-sub">{[q.author, q.source].filter(Boolean).join("\n")}</p>}
       extra={
         <>
-          {!q.own && (
-            <TextButton
-              onClick={() => {
-                setKept((k) => ({ ...k, [q.key]: !isKept }));
-                say(isKept ? "Not kept" : "Kept");
-                void mark(isKept ? "unkeep" : "keep", q.key);
-              }}
-            >
-              {isKept ? "Kept" : "Keep it"}
-            </TextButton>
-          )}
+          {view.keep && <TextButton onClick={view.keep}>{view.kept ? "Kept" : "Keep it"}</TextButton>}
           <Link className="nw-text" href="/train/mind/quotes" prefetch={false}>
             Your quotes
           </Link>
         </>
       }
     >
-      {reply.quotes.length > 1 ? (
-        <Pair
-          no="Another"
-          yes="Next"
-          onNo={() => {
-            const to = (at + 1) % reply.quotes.length;
-            setAt(to);
-            say("");
-            void mark("seen", reply.quotes[to].key);
-          }}
-          onYes={onNext}
-        />
-      ) : (
-        next
-      )}
+      {view.another ? <Pair no="Another" yes="Next" onNo={view.another} onYes={onNext} /> : next}
     </Item>
   );
 }
@@ -1159,13 +1340,74 @@ function Weigh({ weight, figure, onFigure, onSave, onSkip, armed, ...frame }: Fr
   );
 }
 
+/** Why a row can't be ticked here: its minutes or pages have to be shown, which the board's own form does. */
+const elsewhereOf = (row: BoardRow) => (row.proof ? "It asks for its minutes, on the board" : row.pages ? "It asks for its pages, on the board" : null);
+
+/** What was open yesterday, ticked in one list while it still can be. A row ticked here stays in it, ticked, until the list is left. */
+function Yesterday({ item, rows, onTick, onLater, onAll, ...frame }: FrameProps & { item: Extract<NowItem, { kind: "yesterday" }>; /** All of yesterday's, those done too. */ rows: readonly BoardRow[]; onTick: (row: BoardRow, on: boolean) => void; onLater: () => void; onAll: () => void }) {
+  const [first] = useState(() => item.rows.map((r) => r.key));
+  const shown = [...first.flatMap((k) => rows.find((r) => r.key === k && (r.state === "done" || item.rows.includes(r))) ?? []), ...item.rows.filter((r) => !first.includes(r.key))];
+  return (
+    <Item
+      {...frame}
+      note={item.note}
+      tone={item.tone}
+      title={item.title}
+      len="m"
+      body={
+        <>
+          <Ticks
+            items={shown.filter((r) => !elsewhereOf(r)).map((r) => ({ id: r.key, title: r.template.title, done: r.state === "done" }))}
+            onTick={(key, on) => {
+              const row = shown.find((r) => r.key === key);
+              if (row) onTick(row, on);
+            }}
+          />
+          {shown.some(elsewhereOf) && (
+            <ul>
+              {shown.filter(elsewhereOf).map((r) => (
+                <li key={r.key}>
+                  <Link className="nw-row" href={RECORD_YESTERDAY_HREF} prefetch={false}>
+                    <span className="nw-row-w">
+                      <span className="nw-row-t">{r.template.title}</span>
+                      <span className="nw-row-s">{elsewhereOf(r)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      }
+    >
+      <Pair no="Later" yes="That's all" onNo={onLater} onYes={onAll} />
+    </Item>
+  );
+}
+
+/** How far the main goal is, under its practice: the goal, the hours so far, and what is left until the test. */
+function HowFar({ g }: { g: MainGoal }) {
+  const share = practisedShare(g);
+  return (
+    <div className="nw-far">
+      <p className="nw-note nw-far-g">{g.goal}</p>
+      {share !== null && <Meter value={share} thin label="Practised" valueText={practisedWords(g) ?? "Hours done"} />}
+      <p className="nw-note">
+        {placeWords(g)}. {practiceLine(g)}
+      </p>
+    </div>
+  );
+}
+
 function Task({
   item,
   tasks,
+  mainGoal,
   onDone,
   onStep,
   onLater,
   onDay,
+  onNotYet,
   onSkip,
   onBox,
   today,
@@ -1173,10 +1415,13 @@ function Task({
 }: FrameProps & {
   item: Extract<NowItem, { row: BoardRow }>;
   tasks: NowTasks;
+  mainGoal: MainGoalView | null;
   onDone: (opts?: { mvv?: boolean }) => void;
   onStep: (id: string, on: boolean) => void;
   onLater: () => void;
   onDay: () => void;
+  /** A test tried and not passed: the day it comes back. */
+  onNotYet: (to: DayKey) => void;
   onSkip: () => void;
   onBox: () => void;
   today: string;
@@ -1193,31 +1438,24 @@ function Task({
   }
   const moves = row.lane !== "yesterday" && row.lane !== "anytime";
   const canMove = moves && !t.recurrence && daysOffered(today, (d) => moveBlockOf(t, d, today)).length > 0;
-  // Its minutes or pages have to be shown, which the board's own form does.
-  const elsewhere = row.proof ? "It asks for its minutes, on the board" : row.pages ? "It asks for its pages, on the board" : null;
+  const elsewhere = elsewhereOf(row);
   const steps = row.steps && row.steps.items.length > 0 && !elsewhere ? row.steps.items : null;
   const done = tasks.stepsDone(row);
   const goal = goalTaskOf(t.captureKey);
-  const note = goal && t.note ? practiceNow(t.note, t.startDay, today) : t.note;
+  // A test has a third answer: tried, and not passed yet. Where it can't be moved, Later stands in its place.
+  const back = goal?.kind === "t" && canMove ? notYetDay(t, today) : null;
+  const retry = back !== null && moveBlockOf(t, back, today) === null ? back : null;
+  const note = goal && t.note ? practiceNow(t.note, t.startDay, today, { days: t.practiceDays, recurrence: t.recurrence }) : t.note;
+  const far = mainPracticeOf(mainGoal, t.captureKey);
   return (
     <Item
       {...common}
       body={
         <>
           {note && <p className="nw-sub">{note}</p>}
+          {far && <HowFar g={far} />}
           {elsewhere && <p className="nw-sub">{elsewhere}</p>}
-          {steps && (
-            <ul className="nw-steps">
-              {steps.map((s) => (
-                <li key={s.id}>
-                  <button type="button" role="checkbox" aria-checked={done.has(s.id)} onClick={() => onStep(s.id, !done.has(s.id))}>
-                    <i aria-hidden="true" />
-                    <span>{s.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          {steps && <Ticks items={steps.map((s) => ({ id: s.id, title: s.title, done: done.has(s.id) }))} onTick={onStep} />}
         </>
       }
       extra={
@@ -1227,6 +1465,7 @@ function Task({
               Open the goal
             </Link>
           )}
+          {retry !== null && <TextButton onClick={onLater}>Later</TextButton>}
           {canMove && <TextButton onClick={onDay}>Another day</TextButton>}
           {moves && t.recurrence && !t.compulsory && !row.steps?.partial && <TextButton onClick={onSkip}>Skip today</TextButton>}
           {t.mvv && row.lane !== "yesterday" && !elsewhere && !partDone(row) && <TextButton onClick={() => onDone({ mvv: true })}>Just the minimum</TextButton>}
@@ -1238,12 +1477,12 @@ function Task({
           <button type="button" className="nw-act" onClick={onLater}>
             Later
           </button>
-          <Link className="nw-act yes" href={goal?.kind === "n" ? goalHref(goal.goalId) : `/today#t-${t.id}`}>
+          <Link className="nw-act yes" href={goal?.kind === "n" ? goalHref(goal.goalId) : row.lane === "yesterday" ? RECORD_YESTERDAY_HREF : `/today#t-${t.id}`}>
             Open it
           </Link>
         </div>
       ) : (
-        <Pair no="Later" yes={goal?.kind === "t" ? "I passed" : "Done"} onNo={onLater} onYes={() => onDone()} />
+        <Pair no={retry !== null ? "Not yet" : "Later"} yes={goal?.kind === "t" ? "I passed" : "Done"} onNo={retry !== null ? () => onNotYet(retry) : onLater} onYes={() => onDone()} />
       )}
     </Item>
   );
@@ -1361,8 +1600,8 @@ function Card({ cards, today, onShow, onRate, onPick, onLater, armed, onTyping, 
           {!showing && answer === null && <TextButton onClick={() => setAnswer("")}>Type my answer</TextButton>}
           {!showing && laterLink}
           {showing && back && (
-            <Link className="nw-text" href={`/library/${card.id}`} prefetch={false}>
-              Fix this card
+            <Link className="nw-text" href={fixHref(card.id, "now")} prefetch={false}>
+              {FIX_LABEL}
             </Link>
           )}
         </div>
@@ -1371,7 +1610,14 @@ function Card({ cards, today, onShow, onRate, onPick, onLater, armed, onTyping, 
             Show the answer
           </button>
         ) : back ? (
-          <Pair no="Not yet" yes="Got it" onNo={() => onRate("not-yet")} onYes={() => onRate("got")} />
+          <Pair
+            no="Not yet"
+            noLine={notYetLineOf(cards.comeback)}
+            yes="Got it"
+            yesLine={gotLineOf(cards.again ? back.againDay : back.gotDay, cards.again ? null : back.gotAbout, today)}
+            onNo={() => onRate("not-yet")}
+            onYes={() => onRate("got")}
+          />
         ) : (
           <button type="button" className="nw-act yes" onClick={cards.reload} disabled={!cards.backFailed}>
             {cards.backFailed ? "Try again" : "Loading"}

@@ -6,7 +6,8 @@
  *   needsOf(check)        what the check-up asks for, most needed first. A tense, tired or hard moment is never answered
  *                         with a push: only steady, comfort and hope are in its list
  *   quotesFor(…)          every quote that fits, in the order "Another one" shows them: the first need before the next,
- *                         inside a need the ones not seen for longest, and among equals the day decides
+ *                         inside a need the ones not seen for longest, and among equals the day decides. A line kept
+ *                         or added comes back on top of the first need a week after it was last seen, one at a time
  *   answerOf(…)           what comes back: people to talk to when the week has been heavy (mind.ts lowPatternOf), else quotes
  *
  * A record, never a reward, as in mind.ts: nothing here pays, costs or counts, whatever the answer.
@@ -124,13 +125,37 @@ export interface Matched {
   /** The need it answers here. */
   need: Need;
 }
-export function quotesFor(all: readonly QuoteView[], check: CheckUp, day: DayKey): Matched[] {
+
+const DAY_MS = 86_400_000;
+/** A line kept or added comes back once it was last seen this long ago… */
+const BACK_AFTER_MS = 7 * DAY_MS;
+/** …and not this soon after another of them, so the rest still get their turn. */
+const BACK_GAP_MS = 2 * DAY_MS;
+
+/** The one line of the user's own choosing that is due back: of `fit` (longest unseen first), or none. */
+function dueBack(all: readonly QuoteView[], fit: readonly QuoteView[], now: Date): QuoteView | undefined {
+  const chosen = (q: QuoteView) => q.own || q.kept;
+  const since = (q: QuoteView) => (q.seenAt === null ? null : now.getTime() - Date.parse(q.seenAt));
+  if (all.some((q) => chosen(q) && (since(q) ?? Infinity) < BACK_GAP_MS)) return undefined;
+  // A kept one never shown is among the first anyway; one of the user's own is new to them here, and goes ahead.
+  return fit.find((q) => chosen(q) && (since(q) ?? (q.own ? Infinity : 0)) >= BACK_AFTER_MS);
+}
+
+export function quotesFor(all: readonly QuoteView[], check: CheckUp, day: DayKey, now: Date): Matched[] {
   const used = new Set<string>();
-  return needsOf(check).flatMap((need) => {
+  return needsOf(check).flatMap((need, i) => {
     const fit = all.filter((q) => !q.hidden && !used.has(q.key) && !jars(q, check) && q.needs.includes(need));
     for (const q of fit) used.add(q.key);
-    return fit.sort((a, b) => (a.seenAt ?? "").localeCompare(b.seenAt ?? "") || mix(day + a.key) - mix(day + b.key)).map((quote) => ({ quote, need }));
+    fit.sort((a, b) => (a.seenAt ?? "").localeCompare(b.seenAt ?? "") || mix(day + a.key) - mix(day + b.key));
+    const back = i === 0 ? dueBack(all, fit, now) : undefined;
+    return (back ? [back, ...fit.filter((q) => q !== back)] : fit).map((quote) => ({ quote, need }));
   });
+}
+
+/** The quote shown last, or null when none has been, or when it was hidden since. */
+export function lastShownOf(all: readonly QuoteView[]): QuoteView | null {
+  const last = all.reduce<QuoteView | null>((top, q) => (q.seenAt !== null && q.seenAt > (top?.seenAt ?? "") ? q : top), null);
+  return last && !last.hidden ? last : null;
 }
 
 /** A quote as a check-up answers it. */
@@ -149,9 +174,9 @@ export type CheckAnswer = { kind: "support" } | { kind: "quotes"; quotes: Answer
 export const ANSWER_MAX = 12;
 
 /** `heavy`: the last days have been low (mind.ts lowPatternOf, not hidden by the user). Null when every quote is hidden. */
-export function answerOf(all: readonly QuoteView[], check: CheckUp, day: DayKey, heavy: boolean): CheckAnswer | null {
+export function answerOf(all: readonly QuoteView[], check: CheckUp, day: DayKey, heavy: boolean, now: Date): CheckAnswer | null {
   if (heavy) return { kind: "support" };
-  const quotes = quotesFor(all, check, day).slice(0, ANSWER_MAX).map(({ quote: q, need }): AnswerQuote => ({ key: q.key, text: q.text, author: q.author, source: q.source, when: NEED_LINE[need], own: q.own, kept: q.kept }));
+  const quotes = quotesFor(all, check, day, now).slice(0, ANSWER_MAX).map(({ quote: q, need }): AnswerQuote => ({ key: q.key, text: q.text, author: q.author, source: q.source, when: NEED_LINE[need], own: q.own, kept: q.kept }));
   return quotes.length > 0 ? { kind: "quotes", quotes } : null;
 }
 

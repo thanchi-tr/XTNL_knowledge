@@ -2,25 +2,32 @@
  * The opening screen's list, as pure rules (scripts/now-check.ts runs them): what is asked today, one thing at a time.
  *
  *   itemsOf(input)            everything today still asks for, in order: a work job whose time has come, the check-in,
- *                             the weigh-in, the cards, what is late, the main goal, then the rest as the board has it (musts, planned, work, habits)
+ *                             the weigh-in, yesterday's open rows, the cards, what is late, the main goal, then the rest as the board has it (musts, planned, work, habits)
  *   queueOf(items, put)       the same without what was put off or skipped, and what was put off, kept apart
+ *   stopped(put, queue)       everything still asked put off at once: "Stop for today"
+ *   tomorrowWay(item)         what "Tomorrow" does with one thing put off, and what it is said to do before and after
+ *   endOfferOf(…)             the one thing the finished screen may still offer
+ *   roseLine / cardMovesOf    what the cards rated here did to their levels: one card's line, and the whole of it
  *   progressOf(…)             the bar: done today against everything today asked for, the same after a reload
  *   parsePut / putText        what was put off or skipped today, as one short cookie (nothing about it is stored elsewhere)
  *
  * The rows come from the board itself (today-board buildBoard), so this never decides what is due.
  */
-import type { Board, BoardRow } from "@/lib/today-board";
+import { moveBlockOf, type Board, type BoardRow } from "@/lib/today-board";
 import type { ScheduledView } from "@/lib/scheduled-tasks";
-import { addDays, dayKeyOf, daysBetween, type DayKey } from "@/lib/life-day";
+import { addDays, dayKeyOf, daysBetween, weekStartKeyOf, type DayKey } from "@/lib/life-day";
 import { rowAccentOf, splitTodayLane } from "@/components/today/board-ui";
 import { isGoalTaskKey } from "@/lib/goal-day";
+import { answersWanted, planNote } from "@/lib/note-card";
 import { dateOf, dayOf, many, spanOf } from "@/lib/now-box";
+import { ideaMovesOf, movesLineOf, type CardResult, type IdeaMove } from "@/components/workspace/review-model";
 
 export type DueWork = ScheduledView & { boardName: string };
 export type Tone = "late" | "must" | "habit" | "plain";
 
 export type NowItem = { id: string; title: string; minutes: number; tone: Tone; note: string } & (
   | { kind: "mood" | "weigh" | "cards" }
+  | { kind: "yesterday"; rows: BoardRow[] }
   | { kind: "task" | "ideas"; row: BoardRow }
   | { kind: "work"; work: DueWork }
 );
@@ -28,11 +35,16 @@ export type TaskItem = Extract<NowItem, { row: BoardRow }>;
 
 export const MOOD_MIN = 0.2;
 export const WEIGH_MIN = 0.3;
+const YESTERDAY_MIN = 0.3;
 /** 20 seconds a card, as the rest of the app counts it. */
 export const CARD_MIN = 1 / 3;
 const WORK_MIN = 10;
 
 export const taskId = (row: Pick<BoardRow, "template" | "lane">) => `${row.lane === "yesterday" ? "y" : "t"}:${row.template.id}`;
+/** Yesterday's open rows are asked together, as one thing. */
+export const YESTERDAY_ID = "yesterday";
+/** What comes back up when a tick is undone: one of yesterday's rows is in the list of them, unless it was picked on its own. */
+export const broughtBack = (id: string, pickedByHand: ReadonlySet<string>): string => (id.startsWith("y:") && !pickedByHand.has(id) ? YESTERDAY_ID : id);
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -73,13 +85,15 @@ export interface ItemsInput {
   work: readonly DueWork[];
   /** Rows not asked today that were picked by hand (from Anytime, or yesterday's), first. */
   picked: readonly BoardRow[];
+  /** Yesterday's rows, recordable until the day turns. */
+  yesterday?: readonly BoardRow[];
   nowMs: number;
 }
 
 /** Whether a row of today is asked here at all: open, and not one that rests or is a side quest. */
 const asked = (r: BoardRow) => r.state === "open" && !r.heldToday && !r.side;
 
-export function itemsOf({ board, askMood, askWeigh, cards, work, picked, nowMs }: ItemsInput): NowItem[] {
+export function itemsOf({ board, askMood, askWeigh, cards, work, picked, yesterday = [], nowMs }: ItemsInput): NowItem[] {
   const { planned, habits } = splitTodayLane(board.todayRows);
   const row = (r: BoardRow) => taskItem(r, board.today);
   const jobs = work.map((w) => workItem(w, board.today, nowMs));
@@ -91,6 +105,9 @@ export function itemsOf({ board, askMood, askWeigh, cards, work, picked, nowMs }
   const first: NowItem[] = [];
   if (askMood) first.push({ id: "mood", kind: "mood", title: "How do you feel right now?", minutes: MOOD_MIN, tone: "plain", note: "Check-up, four taps" });
   if (askWeigh) first.push({ id: "weigh", kind: "weigh", title: "What do you weigh today?", minutes: WEIGH_MIN, tone: "plain", note: "Weigh-in" });
+  // Early: it can be answered only until the day turns, and it is no use behind a full list.
+  const open = yesterday.filter((r) => r.state === "open" && !r.heldToday && !picked.some((p) => taskId(p) === taskId(r)));
+  if (open.length > 0) first.push({ id: YESTERDAY_ID, kind: "yesterday", title: "Did you do any of these yesterday?", minutes: YESTERDAY_MIN, tone: "plain", note: "Yesterday, until 4 am", rows: open });
   if (cards > 0) first.push({ id: "cards", kind: "cards", title: `${many(cards, "card")} to review`, minutes: cards * CARD_MIN, tone: "plain", note: spanOf(cards * CARD_MIN) });
   // A call set for 10:00 is why the reminder rang: it can't wait behind the cards.
   const rang = jobs.filter((i) => i.kind === "work" && !i.work.allDay && i.tone === "late" && dayKeyOf(new Date(i.work.dueAt)) === board.today);
@@ -99,6 +116,9 @@ export function itemsOf({ board, askMood, askWeigh, cards, work, picked, nowMs }
   const [goal, others] = [true, false].map((g) => rest.filter((i) => i.tone !== "late" && (i.kind === "task" && isGoalTaskKey(i.row.template.captureKey)) === g));
   return [...picked.filter((r) => r.state === "open").map(row), ...rang, ...first, ...late, ...goal, ...others, ...ideas];
 }
+
+/** What a thing is called in a list, where the question over it doesn't fit. */
+export const listName = (i: NowItem): string => (i.kind === "mood" ? "Check in" : i.kind === "weigh" ? "Weigh-in" : i.kind === "yesterday" ? "What you did yesterday" : i.title);
 
 // ── Put off, and skipped ──────────────────────────────────────────────────
 
@@ -111,7 +131,7 @@ export interface Put {
 export const NOTHING_PUT: Put = { later: [], skip: [] };
 export const PUT_COOKIE = "xtnl_now";
 const PUT_MAX = 60;
-const ID = /^(?:mood|weigh|cards|[tyws]:[A-Za-z0-9_-]{1,64})$/;
+const ID = /^(?:mood|weigh|yesterday|cards|[tyws]:[A-Za-z0-9_-]{1,64})$/;
 
 export function putText(day: DayKey, put: Put): string {
   return [day, put.later.slice(-PUT_MAX).join(","), put.skip.slice(-PUT_MAX).join(",")].join("|");
@@ -131,12 +151,124 @@ export const skipped = (p: Put, id: string): Put => ({ later: without(p.later, [
 export const askedAgain = (p: Put, ids: readonly string[]): Put => ({ later: without(p.later, ids), skip: without(p.skip, ids) });
 /** How a job with a time still to come is put off: until then. */
 export const untilItsTime = (w: { id: string }) => `s:${w.id}`;
+/** How a thing is put off: a call set for 3 pm that is put off in the morning still comes up at 3. */
+export const laterId = (i: NowItem): string => (i.kind === "work" && !i.work.allDay && i.tone !== "late" ? untilItsTime(i.work) : i.id);
+/** "Stop for today": everything still asked is put off, behind what already was. Nothing is sent. */
+export const stopped = (p: Put, queue: readonly NowItem[]): Put => queue.reduce((x, i) => putOff(x, laterId(i)), p);
 
 export function queueOf(items: readonly NowItem[], put: Put): { queue: NowItem[]; waiting: NowItem[] } {
   const left = items.filter((i) => !put.skip.includes(i.id));
   const waiting = put.later.flatMap((id) => left.find((i) => i.id === bareId(id) && !(id !== i.id && i.tone === "late")) ?? []);
   const queue = left.filter((i) => !waiting.includes(i));
   return { queue, waiting };
+}
+
+// ── "Tomorrow", for everything put off ────────────────────────────────────
+
+/**
+ *   move   goes to tomorrow            skip   a habit, skipped for today
+ *   stay   a must: can't be moved      back   yesterday's, or from Anytime: put back where it was
+ *   leave  left out for today: a check-in, a weigh-in, the cards, a habit part done
+ */
+export type TomorrowWay = "move" | "skip" | "stay" | "back" | "leave";
+export function tomorrowWay(i: NowItem, today: DayKey): TomorrowWay {
+  if (i.kind === "work") return "move";
+  if (i.kind === "yesterday") return "back";
+  if (i.kind !== "task") return "leave";
+  if (i.row.lane === "yesterday" || i.row.lane === "anytime") return "back";
+  if (moveBlockOf(i.row.template, addDays(today, 1), today)) return "stay";
+  if (!i.row.template.recurrence) return "move";
+  return i.row.steps?.partial ? "leave" : "skip";
+}
+
+/** What was put off once "Tomorrow" is tapped: a must stays put off, or it would be asked again at once. */
+export function afterTomorrow(p: Put, waiting: readonly NowItem[], today: DayKey): Put {
+  const gone = waiting.filter((i) => tomorrowWay(i, today) !== "stay");
+  const out = gone.filter((i) => tomorrowWay(i, today) === "leave").map((i) => i.id);
+  // Yesterday's can't wait for tomorrow: it is not asked again today, and its rows stay under "See all".
+  if (gone.some((i) => i.kind === "yesterday" || (i.kind === "task" && i.row.lane === "yesterday"))) out.push(YESTERDAY_ID);
+  return out.reduce(skipped, askedAgain(p, gone.map((i) => i.id)));
+}
+
+/** What "Tomorrow" will do, said before it is tapped: a skip can't be taken back. Only what applies. */
+export function tomorrowLine(waiting: readonly NowItem[], today: DayKey): string {
+  const has = (way: TomorrowWay, kind?: NowItem["kind"]) => waiting.some((i) => tomorrowWay(i, today) === way && (!kind || i.kind === kind));
+  const moves = [has("move", "task") && "one-off tasks", has("move", "work") && "work"].filter(Boolean).join(" and ");
+  return [
+    moves && `${cap(moves)} ${moves === "work" ? "moves" : "move"} to tomorrow.`,
+    has("skip") && "Habits are skipped for today and keep their streak.",
+    has("stay") && "Musts stay.",
+    has("leave", "cards") && "Cards stay due.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** What it did, on one short line. Nothing that only went back is said to have moved. */
+export function tomorrowSaid(waiting: readonly NowItem[], today: DayKey): string {
+  const n = (way: TomorrowWay) => waiting.filter((i) => tomorrowWay(i, today) === way).length;
+  const stay = n("stay");
+  const out = n("skip") + n("leave");
+  if (stay > 0) return `${many(stay, "must")} ${stay === 1 ? "stays" : "stay"}. The rest is ${n("move") > 0 ? "for tomorrow" : out > 0 ? "skipped" : "left for today"}`;
+  if (n("move") > 0) return n("skip") > 0 ? "Tasks moved to tomorrow, habits skipped" : "Moved to tomorrow";
+  return out > 0 ? "Skipped for today" : "Left for today";
+}
+
+// ── The finished screen ───────────────────────────────────────────────────
+
+/** What the cards rated since the page opened did: "9 ideas went up, 4 held, 2 went down", and each of them. */
+export interface CardMoves {
+  line: string;
+  ideas: IdeaMove[];
+}
+/**
+ * `done`: the answers given; `unchanged`: those the server had nothing to do for. The last answer lands a few seconds after
+ * the batch is over, so until then it says "Saving"; one whose reply was lost is counted as not shown. Null with nothing to say.
+ */
+export function cardMovesOf(p: { results: readonly CardResult[]; today: DayKey; done: number; unchanged: number; saving: boolean }): CardMoves | null {
+  const ideas = ideaMovesOf(p.results, p.today);
+  const missing = Math.max(0, p.done - p.unchanged - p.results.length);
+  if (missing > 0 && p.saving) return { line: "Saving", ideas };
+  const line = movesLineOf(ideas);
+  return line === null ? null : { line: missing > 0 ? `${line}, ${missing} not shown` : line, ideas };
+}
+const LABEL_FITS = 26;
+/** A level gained, on one line of a phone; null when the answer raised none. */
+export function roseLine(r: CardResult): string | null {
+  const o = r.result.outcome;
+  if (o.outcome !== "advanced" || o.newLevel <= o.previousLevel) return null;
+  const { label } = r.card;
+  return `${label && label.length <= LABEL_FITS ? `${label}:` : "That card went from"} level ${o.previousLevel} to ${o.newLevel}`;
+}
+
+/** The week a review covers, as you would call it: on the weekend it is this one, from Monday the one before. */
+export const reviewName = (monday: DayKey, today: DayKey): string => (monday === weekStartKeyOf(today) ? "Look back at your week" : "Look back at last week");
+
+export type EndOffer = "review" | "question" | "spare";
+/** After "Try again" and "Keep going", one thing at most: the week's review, a question that waits for its answer, then one more task. */
+export function endOfferOf(h: { failed: boolean; cardsMore: number; /** Musts put off and still open. */ open: number; review: boolean; question: boolean; spare: boolean }): EndOffer | null {
+  if (h.review) return "review";
+  if (h.failed || h.cardsMore > 0 || h.open > 0) return null;
+  return h.question ? "question" : h.spare ? "spare" : null;
+}
+
+/** `asks`: it is a question, not a few words that only name something. */
+export interface OpenQuestion {
+  id: string;
+  text: string;
+  day: DayKey;
+  asks: boolean;
+}
+/** The oldest note that waits for the user's answer. One that only hasn't become a card yet, a link or a single word waits for nobody. */
+export function openQuestionOf(notes: readonly { id: string; text: string; createdAt: number; needsAnswer?: boolean }[]): OpenQuestion | null {
+  const n = answersWanted(notes)[0] ?? null;
+  return n && { id: n.id, text: n.text.trim().split("\n")[0].slice(0, 200), day: dayKeyOf(new Date(n.createdAt)), asks: planNote(n.text).kind !== "words" };
+}
+
+/** "earlier today", "yesterday", "on Tuesday", "on Sat 3 Oct". */
+export function whenAsked(day: DayKey, today: DayKey): string {
+  const n = daysBetween(day, today);
+  return n <= 0 ? "earlier today" : n === 1 ? "yesterday" : `on ${n < 7 ? weekdayName(day, today) : dateOf(day, today)}`;
 }
 
 /** The thing on screen stays there whatever lands around it, until it is done, moved or put off. */
@@ -184,11 +316,16 @@ export function daysOffered(today: DayKey, blocked: (day: DayKey) => string | nu
   return [1, 2, 4, 6].flatMap((n) => {
     const day = addDays(today, n);
     if (blocked(day)) return [];
-    const name = dayOf(day, today);
-    return [{ day, name: n === 1 ? name : (LONG[name.slice(0, 3)] ?? name), sub: dateOf(day, today) }];
+    return [{ day, name: n === 1 ? dayOf(day, today) : weekdayName(day, today), sub: dateOf(day, today) }];
   });
 }
 const LONG: Readonly<Record<string, string>> = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
+export function weekdayName(day: DayKey, today: DayKey): string {
+  const date = dateOf(day, today);
+  return LONG[date.slice(0, 3)] ?? date;
+}
+/** When a test you did not pass comes back: in three days, in four when it is the body's, which needs the rest. */
+export const notYetDay = (t: { track: string }, today: DayKey): DayKey => addDays(today, t.track === "BODY" ? 4 : 3);
 
 // ── Undo ──────────────────────────────────────────────────────────────────
 

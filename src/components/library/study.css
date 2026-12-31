@@ -44,7 +44,7 @@
   .br-due h2 { display: flex; align-items: baseline; gap: 8px; margin: 0; font: 300 26px/52px var(--font-ui); letter-spacing: -.018em; color: var(--ink-0); white-space: nowrap; }
   .br-due b { font-weight: 300; font-size: 48px; letter-spacing: -.03em; }
   .br-due .btn { flex: none; padding: 0 24px; }
-  .br-nodue { margin: 32px 0 0; font: 400 16px/24px var(--font-ui); color: var(--ink-2); }
+  .br-nodue { margin: 32px 0 0; font: 400 16px/24px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
 
   /* ---------- the Brain: sections and rows ---------- */
   .br-sec { margin-top: 40px; }

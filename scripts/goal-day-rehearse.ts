@@ -24,7 +24,9 @@ async function main() {
   const S = await import("../src/lib/goal-day-server");
   const P = await import("../src/lib/goal-plan-server");
   const T = await import("../src/lib/tasks");
+  const X = await import("../src/lib/task-decisions-server");
   const { addDays, todayKey, keyOfDateColumn } = await import("../src/lib/life-day");
+  const { parseCapture } = await import("../src/lib/capture-parse");
   const U = getCurrentUserId();
   const today = todayKey(new Date());
   const milestone = (n: string) => ({ name: n, topics: [], buildsOn: [], hours: 2, cards: 0, practice: { hours: 0.5, task: `Do ${n}.`, check: "It is clean." }, test: { task: `Show ${n}.`, pass: "Once" } });
@@ -35,6 +37,7 @@ async function main() {
   const goal = await prisma.goalPlan.create({ data: { userId: U, goal: "Rehearsal goal", hoursPerWeek: 7, phase: "READY", plan } });
   const other = await prisma.goalPlan.create({ data: { userId: U, goal: "Rehearsal other", hoursPerWeek: 7, phase: "READY", plan } });
   const ids = [goal.id, other.id];
+  const notes: string[] = [];
   const mine = { userId: U, OR: ids.map((id) => ({ captureKey: { startsWith: `gl:${id}:` } })) };
   const live = async (id = goal.id) =>
     (await prisma.taskTemplate.findMany({ where: { userId: U, captureKey: { startsWith: `gl:${id}:` }, archivedAt: null, completedAt: null }, orderBy: { captureKey: "asc" } })).map((t) => `${t.captureKey!.split(":").slice(2).join(":")} ${t.recurrence ? keyOfDateColumn(t.startDay) : keyOfDateColumn(t.dueDay!)}`);
@@ -61,7 +64,7 @@ async function main() {
     eq("a practice tick pays XP", tick.value.receipt !== null && Number((tick.value.receipt as { xp?: number }).xp ?? 1) > 0, true);
     await S.afterGoalTick(U, p);
     eq("the hours are in: the test comes tomorrow", await live(), [`0-0:p ${today}`, `0-0:t ${addDays(today, 1)}`]);
-    eq("…the page knows", await S.loadGoalDay(U, await view()), { practised: 30, session: { minutes: 15, recurrence: "DAILY" }, practice: addDays(today, 1), test: addDays(today, 1), today });
+    eq("…the page knows", await S.loadGoalDay(U, await view()), { practised: 30, session: { minutes: 15, recurrence: "DAILY" }, practice: addDays(today, 1), test: addDays(today, 1), testOwed: false, today });
     const back = await T.undoCompletionCore(U, tick.value.instanceId);
     if (!back.ok) throw new Error(back.error);
     await S.afterGoalTick(U, p);
@@ -70,6 +73,11 @@ async function main() {
     if (!retick.ok) throw new Error(retick.error);
     await S.afterGoalTick(U, p);
     eq("…and ticked again it is back", await live(), [`0-0:p ${today}`, `0-0:t ${addDays(today, 1)}`]);
+    // "Not yet" on the opening screen is a move: the practice goes on, and doesn't pull the test back.
+    const notYet = await T.rescheduleCore(U, await idOf("0-0:t"), addDays(today, 3));
+    if (!notYet.ok) throw new Error(notYet.error);
+    await S.afterGoalTick(U, p);
+    eq("a test not passed yet keeps its new day after a practice tick", await live(), [`0-0:p ${today}`, `0-0:t ${addDays(today, 3)}`]);
     await T.archiveCore(U, p);
     await S.syncGoalDay(U, { restore: false });
     eq("a practice taken off by hand stays off after a tick", (await live()).length, 1);
@@ -92,6 +100,68 @@ async function main() {
     await S.afterGoalTick(U, t);
     eq("undone: the milestone is open again with its practice and test", [await states(), (await live()).map((x) => x.split(" ")[0])], ["now,later", ["0-0:p", "0-0:t"]]);
 
+    // "I passed the test" on the goal's page, then "Not done after all" (actions/goals.ts markMilestone, in its order).
+    const names = async () => (await live()).map((x) => x.split(" ")[0]);
+    const xpOf = async () => Math.round(((await prisma.activityEvent.aggregate({ where: { userId: U, templateId: t }, _sum: { xp: true } }))._sum.xp ?? 0) * 100) / 100;
+    const takeBack = async (now = new Date()) => {
+      const r = await P.markMilestoneCore(U, goal.id, "0.0", "undo");
+      if (!r.ok) throw new Error(r.error);
+      await S.untickTest(U, goal.id, "0.0", now);
+      await S.syncGoalDay(U, { restore: true });
+    };
+    eq("nothing is paid for the test so far", await xpOf(), 0);
+    eq("passed on the page: its test is ticked and pays", [(await S.passMilestone(U, goal.id, "0.0")) !== null, await states(), (await xpOf()) > 0], [true, "done,now", true]);
+    await takeBack();
+    eq("…taken back: no XP and no tick are left, and the test stands", [await states(), await names(), await xpOf(), await prisma.taskInstance.count({ where: { templateId: t, status: { startsWith: "DONE" } } })], ["now,later", ["0-0:p", "0-0:t"], 0, 0]);
+    eq("passed again", (await S.passMilestone(U, goal.id, "0.0")) !== null, true);
+    const once = await xpOf();
+    await takeBack(new Date(Date.now() + 11 * 60_000));
+    eq("…taken back too late to undo: open again, its XP stays", [await states(), await names(), once > 0, (await xpOf()) === once], ["now,later", ["0-0:p", "0-0:t"], true, true]);
+    eq("…and passed once more it is only marked, not ticked", await S.passMilestone(U, goal.id, "0.0"), null);
+    await P.markMilestoneCore(U, goal.id, "0.0", "passed");
+    await S.syncGoalDay(U, { restore: true });
+    eq("…so nothing is paid a second time", [await states(), (await xpOf()) === once], ["done,now", true]);
+    await takeBack();
+
+    // A page load runs the sync only for a test that is owed (today, now and the goal's page).
+    const pageLoad = async () => {
+      const owed = (await S.loadMainGoal(U))?.main?.testOwed ?? null;
+      if (owed) await S.syncGoalDay(U, { restore: false });
+      return owed;
+    };
+    await T.archiveCore(U, t);
+    eq("a test archived by hand stays away through a page load", [await pageLoad(), await names(), await pageLoad(), await names()], [false, ["0-0:p"], false, ["0-0:p"]]);
+    await S.syncGoalDay(U, { restore: true });
+    eq("…and comes back when the goal is acted on", await names(), ["0-0:p", "0-0:t"]);
+    const unpractise = await T.undoCompletionCore(U, retick.value.instanceId);
+    if (!unpractise.ok) throw new Error(unpractise.error);
+    await S.afterGoalTick(U, p);
+    eq("the hours taken back: the sync takes the test off, and it is not owed", [await pageLoad(), await names()], [false, ["0-0:p"]]);
+
+    // A practice put off is not said to be on Today.
+    eq("the practice is on Today", (await S.loadGoalDay(U, await view())).practice, today);
+    const put = await X.deferCore(U, p, { reason: "Rehearsal", until: new Date(Date.now() + 2 * 86_400_000).toISOString() });
+    if (!put.ok) throw new Error(put.error);
+    eq("deferred two days: it is not on Today, it comes on that day", [(await S.loadGoalDay(U, await view())).practice, (await S.loadMainGoal(U))?.main?.practice], [addDays(today, 2), addDays(today, 2)]);
+    const unput = await X.undoDecisionCore(U, put.value.decisionId);
+    if (!unput.ok) throw new Error(unput.error);
+    eq("…the defer undone: on Today again", (await S.loadGoalDay(U, await view())).practice, today);
+
+    // Earned again with no sync after it, as a review's last card does it.
+    const third = await T.completeInstanceCore(U, p, { minutes: 30 });
+    if (!third.ok) throw new Error(third.error);
+    eq("a test the sync took off comes back on a page load", [await pageLoad(), await names(), await pageLoad()], [true, ["0-0:p", "0-0:t"], false]);
+
+    // The Inbox sheet: a note reads as the Brain reads it, by the words as typed.
+    for (const rawText of ["difference between npv and irr ?", "bonds fall when rates rise ?"]) {
+      const line = await T.createTemplateCore(U, parseCapture(rawText, { today }), { rawText, captureSource: "quick" });
+      notes.push(line.id);
+      const sent = await T.clarifyInboxCore(U, line.id, "idea");
+      if (!sent.ok) throw new Error(sent.error);
+    }
+    const listed = (await T.loadTodayBoard(U, today)).templates;
+    eq("the board says which notes wait for an answer", notes.map((id) => listed.find((x) => x.id === id)?.needsAnswer ?? null), [true, null]);
+
     // The goal's own page.
     await P.markMilestoneCore(U, goal.id, "0.0", "passed");
     await S.syncGoalDay(U, { restore: true });
@@ -113,8 +183,9 @@ async function main() {
   } finally {
     const made = (await prisma.taskTemplate.findMany({ where: mine, select: { id: true } })).map((x) => x.id);
     await prisma.activityEvent.deleteMany({ where: { userId: U, templateId: { in: made } } });
+    await prisma.taskDecision.deleteMany({ where: { userId: U, templateId: { in: made } } });
     await prisma.taskInstance.deleteMany({ where: { templateId: { in: made } } });
-    await prisma.taskTemplate.deleteMany({ where: { id: { in: made } } });
+    await prisma.taskTemplate.deleteMany({ where: { id: { in: [...made, ...notes] } } });
     await prisma.goalPlan.deleteMany({ where: { id: { in: ids } } });
     if (was) await S.setMainGoalCore(U, was.id, true);
     await prisma.$disconnect();

@@ -150,6 +150,7 @@ import {
   weeksOf,
   type MoodCheckView,
 } from "../src/lib/mind";
+import { GOAL_LEVELS, GOAL_QUESTION, LIFE_LEVELS, LIFE_QUESTION } from "../src/lib/quotes";
 import {
   MIND_NOT_READY,
   deleteAllChecksCore,
@@ -167,11 +168,13 @@ import {
 import { prisma } from "../src/lib/prisma";
 import { ALL_TAGS } from "../src/lib/cache";
 import { MIND_DRAFT, MIND_FIXTURES, MIND_FIXTURE_TODAY, type MindFixtureName } from "../src/components/train/fixtures";
-import { CheckInForm, newClientId, ownTagOf, tagsToSend, type CheckInDraft } from "../src/components/mind/CheckInSheet";
+import { CheckInForm, CheckInReceipt, newClientId, ownTagOf, tagsToSend, type CheckInDraft } from "../src/components/mind/CheckInSheet";
 import { CheckInStrip } from "../src/components/mind/CheckInStrip";
+import { CheckReply } from "../src/components/mind/CheckReply";
 import { MIND_EMPTY_COPY, MIND_LOAD_FAILED_LINE, MIND_NOT_READY_LINE, MIND_OFF_LINE, MIND_OLD_ONLY_COPY, MindCard, MindOff, olderLineOf } from "../src/components/mind/MindCard";
 import { MindStrip, MindWeeks, WEEKS_SHOWN, axisFigure, calibratingLine } from "../src/components/mind/MindTrend";
 import type { MindActions } from "../src/components/mind/types";
+import { elementOf, elementWhere, mountHooks } from "./_hooks";
 
 const ROOT = resolve(__dirname, "..");
 /** A file as text, line endings as LF (a Windows checkout may hold CRLF). */
@@ -923,15 +926,15 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   eq("mind.ts imports only ./life-day (pure, client-safe)", specsOf(mindSrc).map((s) => s.spec), ["./life-day"]);
   eq("mind-server.ts imports Prisma, the client, the cache, life-day and mind only", specsOf(serverSrc).map((s) => s.spec), ["@prisma/client", "./prisma", "./cache", "./life-day", "./mind"]);
   eq("the actions import refresh, the user, life-day, mind and mind-server only", specsOf(actionsSrc).map((s) => s.spec), ["next/cache", "@/lib/user", "@/lib/life-day", "@/lib/mind", "@/lib/mind-server"]);
-  const ALLOWED_SPECS = /^(react|next\/link|@\/lib\/mind|@\/lib\/quotes|@\/lib\/life-day|@\/components\/ui\/[\w-]+|\.\/[\w.-]+|@\/app\/actions\/mind)$/;
+  const ALLOWED_SPECS = /^(react|next\/link|@\/lib\/mind|@\/lib\/quotes|@\/lib\/life-day|@\/lib\/reach|@\/components\/ui\/[\w-]+|\.\/[\w.-]+|@\/app\/actions\/(?:mind|quotes))$/;
   const stray: string[] = [];
   for (const f of MIND_COMPONENTS.filter((n) => /\.tsx?$/.test(n))) {
     for (const s of specsOf(componentSrc(f))) {
       if (s.spec === "@/lib/mind-server" && s.typeOnly) continue;
-      if (!ALLOWED_SPECS.test(s.spec) || (s.spec === "@/app/actions/mind" && !s.typeOnly && f !== "CheckInSlot.tsx")) stray.push(`${f}: ${s.spec}${s.typeOnly ? " (type)" : ""}`);
+      if (!ALLOWED_SPECS.test(s.spec) || (s.spec.startsWith("@/app/actions/") && !s.typeOnly && f !== "CheckInSlot.tsx")) stray.push(`${f}: ${s.spec}${s.typeOnly ? " (type)" : ""}`);
     }
   }
-  check("the components import React, the link, mind, the check-up's words, life-day, the ui kit and each other; the server only as types; the actions only in CheckInSlot", stray.length === 0, stray.join(", "));
+  check("the components import React, the link, mind, the check-up's words, life-day, reach (a lost connection said, no import of its own), the ui kit and each other; the server only as types; the actions only in CheckInSlot", stray.length === 0, stray.join(", "));
 }
 {
   // No value in a URL, a push payload, /check or a log line.
@@ -1178,6 +1181,10 @@ const FAKE: MindActions = {
     FAKE_CALLS.push("logCheck");
     return { ok: false, error: "fake" };
   },
+  markQuote: async () => {
+    FAKE_CALLS.push("markQuote");
+    return { ok: true, value: null };
+  },
   deleteCheck: async () => {
     FAKE_CALLS.push("deleteCheck");
     return { ok: true, value: { deleted: 1 } };
@@ -1204,7 +1211,19 @@ const textOf = (html: string) => decode(html.replace(/<[^>]+>/g, " ")).replace(/
 /** The words a screen reader or a tooltip says: aria-label, aria-valuetext, placeholder, title. */
 const spokenOf = (html: string) => [...html.matchAll(/ (?:aria-label|aria-valuetext|aria-roledescription|placeholder|title)="([^"]*)"/g)].map((m) => decode(m[1]));
 const sheetOf = (draft?: CheckInDraft, via: "web" | "today" = "web") =>
-  renderToStaticMarkup(createElement(CheckInForm, { onLogged: () => {}, logCheck: FAKE.logCheck, via, draft }));
+  renderToStaticMarkup(createElement(CheckInForm, { onLogged: () => {}, onDone: () => {}, onUndo: () => {}, logCheck: FAKE.logCheck, markQuote: FAKE.markQuote, hideLow: FAKE.dismissLowPattern, via, draft }));
+/** What takes the form's place once saved: a plain line stands in for the quote, so the copy sweep reads Mind's own words. */
+const replyOf = (reply: Parameters<typeof CheckReply>[0]["reply"]) =>
+  renderToStaticMarkup(
+    createElement(CheckReply, { reply, stage: { current: null }, receipt: reply === "wait" ? null : createElement(CheckInReceipt, { line: "Logged 14:32 · Calm, content", onUndo: () => {} }), markQuote: FAKE.markQuote, hideLow: FAKE.dismissLowPattern, onHideFailed: () => {}, onNext: () => {} })
+  );
+const LINE = { key: "b:x-1", text: "A line that fits.", author: "Someone", source: "A book", when: "For a tense moment", own: false, kept: false };
+const REPLIES = {
+  wait: replyOf("wait"),
+  quotes: replyOf({ kind: "quotes", quotes: [LINE, { ...LINE, key: "b:x-2" }] }),
+  ownOnly: replyOf({ kind: "quotes", quotes: [{ ...LINE, key: "own:1", source: null, own: true, kept: true }] }),
+  support: replyOf({ kind: "support" }),
+};
 const SHEET = { blank: sheetOf(), picked: sheetOf(MIND_DRAFT) };
 const CARDS = {} as Record<MindFixtureName, string>;
 for (const k of Object.keys(MIND_FIXTURES) as MindFixtureName[]) {
@@ -1218,7 +1237,7 @@ const STRIPS = {
   plain: renderToStaticMarkup(createElement(CheckInStrip, { actions: FAKE })),
   logged: renderToStaticMarkup(createElement(CheckInStrip, { actions: FAKE, logged: loggedReceipt, holdUndo: true })),
 };
-const ALL_HTML = [...Object.values(SHEET), ...Object.values(CARDS), ...Object.values(STRIPS)];
+const ALL_HTML = [...Object.values(SHEET), ...Object.values(REPLIES), ...Object.values(CARDS), ...Object.values(STRIPS)];
 check("rendering every state called no action", FAKE_CALLS.length === 0, FAKE_CALLS.join(", "));
 {
   const links = ALL_HTML.flatMap((h) => [...h.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]));
@@ -1308,8 +1327,8 @@ function walk(html: string, visit: (stack: El[]) => void) {
   // else was added; the grid alone is the grid and Save. Wiring pins: the stress tap's path to save() has nothing between.
   const form = code(fnBody(sheetSrc, "CheckInForm"));
   check(
-    "the tap budget: once the grid is picked and no word or tag added, a stress tap saves with that level (1 + 2 from Today and Body › Mind)",
-    /const extras = word !== null \|\| ownWordOn \|\| tags\.length > 0 \|\| tagText !== null;/.test(form) && /const stressSaves = cell !== null && !extras;/.test(form) &&
+    "the tap budget: once the grid is picked and no word, tag, life or goal added, a stress tap saves with that level (1 + 2 from Today and Body › Mind)",
+    /const extras = word !== null \|\| ownWordOn \|\| tags\.length > 0 \|\| tagText !== null \|\| life !== null \|\| goal !== null;/.test(form) && /const stressSaves = cell !== null && !extras;/.test(form) &&
       /function tapStress\(value: number\) \{\s*if \(stressSaves\) \{\s*setStress\(value\);\s*save\(value\);\s*return;\s*\}\s*setStress\(\(cur\) => \(cur === value \? null : value\)\);\s*\}/.test(form) &&
       /onClick=\{\(\) => tapStress\(s\.value\)\}/.test(form) && /function save\(stressNow: number \| null = stress\)/.test(form) && /stress: stressNow,/.test(form)
   );
@@ -1348,6 +1367,36 @@ function walk(html: string, visit: (stack: El[]) => void) {
     "…a range sets its own axis and keeps the other (the centre's 0 before any pick), held in −4..+4",
     /const from = value \?\? CENTRE;\s*onChange\(\{ \.\.\.from, \[axis\]: Math\.min\(GRID_MAX, Math\.max\(GRID_MIN, n\)\) \}\);/.test(grid) && /onChange=\{\(e\) => onAxis\(axis, e\)\}/.test(grid) && /tabIndex=\{-1\}/.test(grid)
   );
+}
+{
+  // What comes back, in the same sheet: "Saving…" claims nothing, then the receipt with Undo first, then the answer.
+  const sheetSrc = read("src/components/mind/CheckInSheet.tsx");
+  const form = code(fnBody(sheetSrc, "CheckInForm"));
+  const card = code(read("src/components/mind/MindCard.tsx"));
+  eq("while the save is on its way the sheet says Saving, never Saved", textOf(REPLIES.wait), "Saving…");
+  eq(
+    "saved: the receipt with Undo, when the quote is for, the quote, who said it and where, Keep it, Another",
+    textOf(REPLIES.quotes),
+    "Logged 14:32 · Calm, content Undo For a tense moment A line that fits. Someone A book Keep it Another"
+  );
+  eq("the user's own, alone: nothing to keep and no other to bring", textOf(REPLIES.ownOnly), "Logged 14:32 · Calm, content Undo For a tense moment A line that fits. Someone");
+  eq("a heavy week: people to talk to and the GP line, as links, no quote", [textOf(REPLIES.support), [...REPLIES.support.matchAll(/<a [^>]*href="/g)].length], [`Logged 14:32 · Calm, content Undo ${LOW_CARD_TITLE} ${LOW_CARD_CONTACTS.map((c) => c.label).join(" ")} ${LOW_CARD_GP} ${LOW_CARD_HIDE}`, LOW_CARD_CONTACTS.length]);
+  check(
+    "the reply is up from the tap (nothing to wait for before closing), and stays only when something came back",
+    /const replying = saved !== null \|\| pending;/.test(form) && /onLogged\(res\.value\);\s*if \(res\.value\.answer\) setSaved\(res\.value\);/.test(form) && /reply=\{saved\?\.answer \?\? "wait"\}/.test(form)
+  );
+  check("…with the Lifeline line still under it, beside Done", /<Button variant="primary" size="lg" onClick=\{onDone\} disabled=\{!saved\}>\s*Done\s*<\/Button>\s*<SafetyLine \/>/.test(form));
+  check("…a save that failed brings the form back with why, or the opener says it when the sheet was closed", /if \(line && !hereRef\.current\) onFailed\?\.\(line\);/.test(form) && [card, code(read("src/components/mind/CheckInStrip.tsx"))].every((s) => /onFailed=\{setError\}/.test(s)));
+  check(
+    "Body › Mind: the re-render after a save keeps the sheet and its reply (one keyed sheet, drawn whatever the read says), and the page's receipt waits for it to close",
+    /<CheckInSheet\s+open=\{open\}\s+key="sheet"/.test(card) && (card.match(/\{sheet\}/g) ?? []).length === 2 && /\{shownReceipt && !\(inSheet && open\) && \(/.test(card)
+  );
+  const more = /<details class="mind-more">([\s\S]*?)<\/details>/.exec(SHEET.blank)?.[1] ?? "";
+  const rows = [...more.matchAll(/<div class="mind-stress-row">([\s\S]*?)<\/div>/g)].map((m) => [...m[1].matchAll(/aria-pressed="false">([^<]+)</g)].map((x) => x[1]));
+  eq("life and the goal: two optional rows folded under Add context, none picked, sent with the save", [rows, textOf(more).includes(LIFE_QUESTION) && textOf(more).includes(GOAL_QUESTION), /stress: stressNow, life, goal, word: sentWord/.test(form)], [[[...LIFE_LEVELS], [...GOAL_LEVELS]], true, true]);
+  const label = (h: string) => /A tap on a level saves the check-in/.test(h);
+  const cell = { valence: 1, energy: 1 };
+  eq("…picking one is an extra, as a tag is: the stress tap then only picks, and the fold counts it", [label(sheetOf({ cell })), label(sheetOf({ cell, life: 0 })), label(sheetOf({ cell, goal: 4 })), textOf(sheetOf({ cell, life: 0, goal: 4, tags: ["Work"] })).includes("Optional · 3 picked")], [true, false, false, true]);
 }
 {
   // Every value is drawn the same way: the sheet's markup for all 81 picks differs only in its words and the dot's place.
@@ -1465,7 +1514,7 @@ function walk(html: string, visit: (stack: El[]) => void) {
       "when Undo times out with the focus on it, the focus moves to Check in (the card and Today's strip), and after the strip's Undo too",
       /const hadFocus = !!boxRef\.current\?\.contains\(document\.activeElement\);\s*setExpired\(true\);\s*expireRef\.current\?\.\(hadFocus\);/.test(sheetCode) && /<div ref=\{boxRef\} className="mind-receipt">/.test(sheetCode) &&
         /onExpire=\{\(hadFocus\) => \{\s*if \(hadFocus\) focusFirst\(entryRef\);\s*\}\}/.test(card) &&
-        /onExpire=\{\(hadFocus\) => \{\s*setLogged\(null\);\s*if \(hadFocus\) refocus\(\);\s*\}\}/.test(strip) && /setLogged\(null\);\s*setSaid\([^;]*\);\s*refocus\(\);/.test(strip) &&
+        /onExpire=\{\(hadFocus\) => \{\s*setLogged\(null\);\s*if \(hadFocus\) refocus\(\);\s*\}\}/.test(strip) && /if \(opening\.current !== tappedAt\) return;\s*setOpen\(false\);\s*refocus\(\);/.test(strip) &&
         /const refocus = \(\) => requestAnimationFrame\(\(\) => btnRef\.current\?\.focus\(\)\);/.test(strip) && /<button ref=\{btnRef\} type="button" className="mind-strip-btn"/.test(strip)
     );
   }
@@ -1501,7 +1550,11 @@ function walk(html: string, visit: (stack: El[]) => void) {
     /const mindLoad = loadMindView\(userId, now\)\.catch\(\(\) => null\);/.test(today) && /const checkInOpen = mind != null && mind\.live && mind\.ready && !mind\.paused;/.test(today) && /checkIn=\{checkInOpen \? <CheckInSlot \/> : null\}/.test(today) &&
       (code(today).match(/\bmind\.(?!css\b)/g) ?? []).length === 3 && /import "@\/components\/mind\/mind\.css";/.test(today)
   );
-  check("CheckInSlot wires the strip to log and Undo, nothing else", /<CheckInStrip actions=\{\{ logCheck, deleteCheck \}\} \/>/.test(read("src/components/mind/CheckInSlot.tsx")));
+  check(
+    "the strip keeps what comes back to the open sheet: no quote, line or contact of its own, and its receipt waits for the sheet to close (Undo never runs out behind it)",
+    !/\bquote\b|\.answer\.|\bwhen\b|Contacts|CheckReply/.test(strip) && /\{logged && !open && \(\s*<CheckInReceipt/.test(strip) && /if \(!v\.answer\) setOpen\(false\);/.test(strip)
+  );
+  check("CheckInSlot wires the strip to the answered save (checkUp), Undo, the quote's taps and Hide for a week, nothing else", /<CheckInStrip actions=\{\{ logCheck: checkUp, deleteCheck, markQuote, dismissLowPattern \}\} \/>/.test(read("src/components/mind/CheckInSlot.tsx")));
 }
 {
   const page = read("src/app/train/mind/page.tsx");
@@ -1510,8 +1563,8 @@ function walk(html: string, visit: (stack: El[]) => void) {
     /import "@\/components\/mind\/mind\.css";/.test(page) && /const view = await loadMindView\(userId, now\);/.test(page) && /getCurrentUserId\(\)/.test(page) && /export const dynamic = "force-dynamic";/.test(page)
   );
   check(
-    "…MindCard with the six server actions while live, else MindOff with the stored count and Delete all (both carry the Lifeline line)",
-    /\{view\.live \? \(\s*<MindCard view=\{view\} actions=\{\{ logCheck, deleteCheck, deleteAllChecks, pauseChecks, dismissLowPattern, loadOlderChecks \}\} retry=\{<LoadAgain \/>\} \/>\s*\) : \(\s*<MindOff stored=\{stored\} deleteAllChecks=\{deleteAllChecks\} \/>\s*\)\}/.test(page)
+    "…MindCard with the seven server actions while live (the save is checkUp, so it is answered), else MindOff with the stored count and Delete all (both carry the Lifeline line)",
+    /\{view\.live \? \(\s*<MindCard view=\{view\} actions=\{\{ logCheck: checkUp, markQuote, deleteCheck, deleteAllChecks, pauseChecks, dismissLowPattern, loadOlderChecks \}\} retry=\{<LoadAgain \/>\} \/>\s*\) : \(\s*<MindOff stored=\{stored\} deleteAllChecks=\{deleteAllChecks\} \/>\s*\)\}/.test(page)
   );
   check(
     "…while off, the page reads only how many are stored (countChecks: no value), and only then",
@@ -2199,7 +2252,86 @@ function chainChecks() {
   );
 }
 
+/** Undo on the receipt, its answer still on the way, over the real strip and card. */
+async function undoChecks() {
+  const frames = Object.getOwnPropertyDescriptor(globalThis, "requestAnimationFrame");
+  let moved = 0;
+  Object.defineProperty(globalThis, "requestAnimationFrame", { value: () => ++moved, configurable: true, writable: true });
+  const first: LoggedCheck = { ...loggedReceipt, id: "ck_first" };
+  const second: LoggedCheck = { ...loggedReceipt, id: "ck_second" };
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  let answer: () => void = () => {};
+  const actions: MindActions = { ...FAKE, deleteCheck: () => new Promise((r) => (answer = () => r({ ok: true, value: { deleted: 1 } }))) };
+  const surfaces = {
+    "Today's strip": () => mountHooks(CheckInStrip as unknown as (p: object) => unknown, { actions, logged: first, holdUndo: true }, () => null),
+    "Body › Mind": () => mountHooks(MindCard as unknown as (p: object) => unknown, { view: MIND_FIXTURES.empty.view, actions, receipt: first, holdUndo: true }, () => null),
+  };
+  try {
+    for (const [name, mount] of Object.entries(surfaces)) {
+      const start = () => {
+        moved = 0;
+        const m = mount();
+        const sheet = () => elementOf(m.tree(), "CheckInSheet")!.props as { open: boolean; onClose: () => void; onUndo: (c: LoggedCheck) => void; onLogged: (c: LoggedCheck & { answer: null }) => void };
+        const receipt = () => elementOf(m.tree(), "CheckInReceipt")?.props as { onUndo: () => void } | undefined;
+        const checkIn = () => (elementWhere(m.tree(), (e) => e.props["aria-haspopup"] === "dialog")!.props.onClick as () => void)();
+        return { m, sheet, receipt, checkIn };
+      };
+      const answered = async () => {
+        answer();
+        await settle();
+      };
+
+      const a = start();
+      a.receipt()!.onUndo();
+      a.checkIn();
+      await answered();
+      eq(`${name}: Undo on the receipt, then Check in at once: the new sheet stays open, keeps the focus, and the old receipt is gone`, [a.sheet().open, moved, a.receipt()], [true, 0, undefined]);
+      a.sheet().onClose();
+      check(`…${name}: and once closed, no receipt comes back`, !a.sheet().open && a.receipt() === undefined);
+      a.m.unmount();
+
+      const b = start();
+      b.checkIn();
+      b.sheet().onUndo(first);
+      await answered();
+      eq(`${name}: Undo tapped inside the sheet closes it, with the focus back on Check in`, [b.sheet().open, moved], [false, 1]);
+      b.m.unmount();
+
+      const c = start();
+      c.checkIn();
+      c.sheet().onUndo(first);
+      c.sheet().onClose();
+      c.checkIn();
+      await answered();
+      check(`${name}: …unless it was closed with Done and opened again while the Undo was on its way`, c.sheet().open && moved === 0);
+      c.m.unmount();
+
+      const d = start();
+      d.receipt()!.onUndo();
+      d.checkIn();
+      d.sheet().onLogged({ ...second, answer: null });
+      await answered();
+      check(`${name}: a check-in saved meanwhile keeps its own receipt and Undo`, d.receipt() !== undefined && !d.sheet().open);
+      d.m.unmount();
+
+      const e = start();
+      e.receipt()!.onUndo();
+      await answered();
+      eq(`${name}: Undo on the receipt alone: it goes, and the focus is back on Check in`, [e.receipt(), moved], [undefined, 1]);
+      e.m.unmount();
+    }
+  } finally {
+    if (frames) Object.defineProperty(globalThis, "requestAnimationFrame", frames);
+    else delete (globalThis as Record<string, unknown>).requestAnimationFrame;
+  }
+}
+
 (async () => {
+  try {
+    await undoChecks();
+  } catch (e) {
+    check("the Undo checks run", false, String(e));
+  }
   const logged: string[] = [];
   const realError = console.error;
   const realWarn = console.warn;

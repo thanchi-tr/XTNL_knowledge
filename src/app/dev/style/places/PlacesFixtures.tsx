@@ -4,14 +4,14 @@
  * Places' fixture views (src/components/places/fixtures.ts): the list empty, grouped (a place visited three times,
  * its name typed three ways), with that group opened, with a search that matches nothing, not ready and failed; the
  * form empty, filled (Edit, with four stored photos), not ready, its photo tiles (preparing, refused twice, not sent),
- * the unsent footer, and the location refused; a visit with four photos and its other visits, one with only two
+ * the unsent footer, the location refused, and started from an earlier visit; a visit with four photos and its other visits, one with only two
  * ratings, the same with the Delete confirm open, not ready, and gone. The fakes save nothing: Save
  * answers ok after a moment and says so in a line, a picked photo is resized by the browser's own encoder and its
  * "upload" answers ok without sending anything, Delete answers ok, and the views never change. `state` (the page's
  * ?state=) draws one state alone; none draws them all.
  */
 import { useState } from "react";
-import { NO_FILTER, PLACES_NOT_READY, blankDraft, draftOfVisit, placeFactsOf, tagsOf, type VisitPhoto } from "@/lib/places";
+import { NO_FILTER, PLACES_NOT_READY, blankDraft, draftOfVisit, placeFactsOf, placeStartOf, tagsOf, type VisitPhoto } from "@/lib/places";
 import { LOCATION_OFF, PlaceForm } from "@/components/places/PlaceForm";
 import { PlacesList } from "@/components/places/PlacesList";
 import { VisitDetail } from "@/components/places/VisitDetail";
@@ -82,6 +82,7 @@ const TITLES: Record<PlacesFixtureState, string> = {
   "form-photo-states": "Check in · photos preparing, refused and not sent",
   "form-unsent": "Check in · saved, a photo not sent",
   "form-location-off": "Check in · location refused",
+  "form-again": "Check in · again at a place, with where it was last found",
   "visit-four-photos": "A visit · four photos, other visits",
   "visit-two-ratings": "A visit · two ratings",
   "visit-scenery": "A visit · scenery",
@@ -98,7 +99,9 @@ function Done({ line }: { line: string | null }) {
   ) : null;
 }
 
-type FormState = "form-empty" | "form-filled" | "form-scenery" | "form-not-ready" | "form-photo-states" | "form-unsent" | "form-location-off";
+type FormState = "form-empty" | "form-filled" | "form-scenery" | "form-not-ready" | "form-photo-states" | "form-unsent" | "form-location-off" | "form-again";
+
+const AGAIN = placeStartOf(FIXTURE_VISITS, LUMEN_LATEST.id);
 
 function FormFixture({ state }: { state: FormState }) {
   const [line, setLine] = useState<string | null>(null);
@@ -110,6 +113,7 @@ function FormFixture({ state }: { state: FormState }) {
         mode={filled || state === "form-scenery" ? "edit" : "new"}
         visitId={filled ? LUMEN_LATEST.id : state === "form-scenery" ? LOOKOUT.id : undefined}
         draft={draft}
+        again={state === "form-again" ? AGAIN : null}
         actions={FAKE_ACTIONS}
         knownPlaces={["Café Lumen", "Harbour Fish Bar", "Northside Pool"]}
         placeFacts={placeFactsOf(FIXTURE_VISITS)}
@@ -155,6 +159,7 @@ function One({ state }: { state: PlacesFixtureState }) {
     case "form-photo-states":
     case "form-unsent":
     case "form-location-off":
+    case "form-again":
       return <FormFixture state={state} />;
     default:
       return <DetailFixture state={state} />;

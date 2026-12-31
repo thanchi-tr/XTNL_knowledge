@@ -4,7 +4,7 @@ import { TodayFooter } from "./TodayFooter";
 import "./today.css";
 import "./momentum.css";
 import "./decisions.css";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -122,7 +122,11 @@ import {
   cancellableOf,
   capacityChosen,
   closeDayProminent,
+  closeAboutOf,
   closeItemsOf,
+  closeLineOf,
+  closeRowsOf,
+  stillOpenOf,
   dayMomentsOf,
   deferredNoticeOf,
   donePileOf,
@@ -205,6 +209,8 @@ import { namedOfTitle, type TodayNamedTitles } from "./NamedTitle";
 import { Chip } from "@/components/ui/Chip";
 import { HeldGlyph } from "@/components/ui/Icon";
 import { captureExampleOf } from "@/components/capture/capture-ui";
+import type { GoalTick, MainGoalView } from "@/lib/goal-view";
+import { goalTickWords, passedWords } from "@/lib/goal-words";
 
 interface Props {
   data: BoardData;
@@ -224,7 +230,7 @@ interface Props {
   /**
    * The three sections: Today is the Tasks section. What is due in the other two (Ideas: reviews, this week's
    * roadmap quests, ready encounters; Body: a weigh-in) is the page's one slim strip (<DueElsewhere/> over
-   * due-elsewhere.ts), drawn first in the side column. Only drawn: it adds no Ask, no count and no row to the
+   * due-elsewhere.ts), drawn under the plan card. Only drawn: it adds no Ask, no count and no row to the
    * board; buildBoard and todayCountsOf never see it. Absent or null: no strip.
    */
   elsewhere?: ReactNode;
@@ -247,6 +253,11 @@ interface Props {
    * todayCountsOf never see it. A work tab never shows it. Absent or null: no card (always, while the audit is off).
    */
   nextWeek?: ReactNode;
+  /**
+   * The main goal (Brain › Goals; goal-view.ts MainGoalView) for the Goals strip, which draws it. Null: it could not be
+   * read, so the strip says nothing of it. Absent: the strip as before. A work tab draws no goals.
+   */
+  mainGoal?: MainGoalView | null;
   /**
    * The live fix (contracts §22.11, ruling 67): a plan-born template's Gemini-named Domain names, by template id
    * (roadmap-quests-server loadTodayNamedTitles), and the mark the page renders (<NamedMark/>, passed as a node like
@@ -611,7 +622,7 @@ function LaneChipView({ chip }: { chip: LaneChip }) {
   );
 }
 
-export function TodayBoard({ data, streak, nowIso, notices, footClock, launched = false, namedTitles, work: workTab = null, momentum = null, momentumSettled = false, credits = null, checkIn = null, elsewhere = null, mainQuest = null, nextWeek = null }: Props) {
+export function TodayBoard({ data, streak, nowIso, notices, footClock, launched = false, namedTitles, work: workTab = null, momentum = null, momentumSettled = false, credits = null, checkIn = null, elsewhere = null, mainQuest = null, nextWeek = null, mainGoal }: Props) {
   /** A work tab: nothing of the game (no XP, no moments, no goals, no plan card). */
   const isWork = workTab !== null;
   const router = useRouter();
@@ -631,6 +642,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   const [yesterdayOpen, setYesterdayOpen] = useState(false);
   const [capacityOpen, setCapacityOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
+  /** The rows Close the day listed when it opened, by key: one ticked there stays in its place, done, with its Undo. */
+  const [closeListed, setCloseListed] = useState<string[]>([]);
   const [anytimeOpen, setAnytimeOpen] = useState(false);
   const [busyGoals, setBusyGoals] = useState(false);
   /** The Close sheet (M5, launched only) and whether its close is in flight. */
@@ -1264,6 +1277,11 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     return rows.find((r) => r.dataset.rowKey === rowKey && !!r.closest(".today-done") === pile);
   }
 
+  /** The same in the sheet over the board (Record yesterday's and Close the day's rows), which is not inside it. */
+  function sheetRowElOf(rowKey: string): HTMLElement | undefined {
+    return Array.from(document.querySelectorAll<HTMLElement>(".sheet.show .sheet-rows .t-row")).find((r) => r.dataset.rowKey === rowKey);
+  }
+
   /** Where focus goes once this row has left its place, if focus is on it now (Refocus): the next row still there, else its lane's heading. */
   function refocusAfter(rowKey: string): Refocus | null {
     const el = rowElOf(rowKey);
@@ -1305,7 +1323,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   useEffect(() => {
     if (!chipFocus) return;
     const raf = window.requestAnimationFrame(() => {
-      rowElOf(chipFocus)?.querySelector<HTMLButtonElement>("[data-chips] button:not(:disabled)")?.focus();
+      (sheetRowElOf(chipFocus) ?? rowElOf(chipFocus))?.querySelector<HTMLButtonElement>("[data-chips] button:not(:disabled)")?.focus();
       setChipFocus(null);
     });
     return () => window.cancelAnimationFrame(raf);
@@ -1364,6 +1382,13 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     });
   }
 
+  /** The main goal's own task was ticked: how far it is now, or what its passed test leads to, in the words Now uses. */
+  function sayGoal(goal: GoalTick | null, xp: number) {
+    if (!goal) return;
+    const passed = passedWords(goal);
+    setNotice(passed ? [`${passed.title}.`, ...passed.lines].join(" ") : `${goalTickWords(goal, xp > 0 ? `+${fmtXp(xp)} XP` : null)}.`);
+  }
+
   // ── Writes ──────────────────────────────────────────────────────────────
 
   /**
@@ -1402,6 +1427,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         if (v.delta > 0) {
           markTick(row, v.delta, from);
           markMomentum(row, v.receipt);
+          if (v.full) sayGoal(v.goal, v.delta);
         }
         else if (v.delta < 0) announce(`${fmtXp(-v.delta)} life XP taken back with that step.`);
       },
@@ -1563,7 +1589,10 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
             setNotice(`${row.template.title} paid ${fmtXp(v.receipt.xp)} XP, not ≈ ${fmtXp(shown.xp)}: its size or today's total changed since the board loaded.`);
           }
         }
-        if (!v.duplicate) markMomentum(row, v.receipt);
+        if (!v.duplicate) {
+          markMomentum(row, v.receipt);
+          sayGoal(v.goal, v.receipt.xp);
+        }
         return { instanceId: v.instanceId, receipt: v.receipt };
       }
     );
@@ -1591,7 +1620,10 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     dispatch(op, () => againTask(row.template.id, { ...(timer ? { sessionId: timer.sessionId } : { minutes }), ...(row.pages ? pagesProofOf(pages) : {}) }, REFRESH), (v) => {
       presentAll(v.celebrations);
       playMomentumT1(v.celebrations);
-      if (!v.duplicate) markMomentum(row, v.receipt);
+      if (!v.duplicate) {
+        markMomentum(row, v.receipt);
+        sayGoal(v.goal, v.receipt.xp);
+      }
       return { instanceId: v.instanceId, receipt: v.receipt, slot: v.slot };
     });
   }
@@ -2147,10 +2179,14 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     return steps ? Object.fromEntries(Object.entries(steps).map(([id, w]) => [id, w.done])) : null;
   };
 
-  /** A row in a lane (or Anytime, or Record yesterday); `pile` draws it compact in Done today. */
-  const rowView = (row: BoardRow, pile: boolean) => {
+  /**
+   * A row in a lane (or Anytime, or Record yesterday); `pile` draws it compact in Done today, `inClose` in Close the
+   * day. That sheet lists rows the board behind it draws too, so only one of the two opens its drawer, and a row ticked
+   * in the sheet stays where it is (no way out to play).
+   */
+  const rowView = (row: BoardRow, pile: boolean, inClose = false) => {
     const key = row.key;
-    const drawerOpen = openKey === key;
+    const drawerOpen = openKey === key && (inClose ? closeOpen : !(closeOpen && closeKeys.has(key)));
     const minutes = rowMinutes(key, openKey, drawerMinutes);
     // Pages proof (P24): the pages picked in this row's open drawer (a reading task's), as its minutes are.
     const pagesPicked = rowMinutes(key, openKey, drawerPages);
@@ -2187,7 +2223,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         onStep={(stepId, done, from) => tickSteps(row, stepId, done, from)}
         stepWrites={stepsShownOf(row.template.id)}
         tickBusy={!!wholeSteps[row.template.id]}
-        motion={motionOf(row, pile)}
+        motion={inClose ? null : motionOf(row, pile)}
         variant={pile ? "pile" : undefined}
         timer={row.proof ? { busy: w?.kind === "timer", onStart: () => startTimer(row), onStop: () => stopTimer(row), onDiscard: () => discardTimer(row) } : null}
         work={isWork}
@@ -2221,12 +2257,14 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           work={isWork}
           proof={row.proof ? { timer: row.proof.timer, project: (m) => projectRow(current, row, { minutes: m, wall: m }) } : null}
           pages={row.pages ? { target: row.pages.target, picked: pagesPicked, onPick: setDrawerPages } : null}
+          mainGoal={mainGoal}
         />
       </TaskRow>
     );
   };
   const renderRow = (row: BoardRow) => rowView(row, false);
   const renderPileRow = (row: BoardRow) => rowView(row, true);
+  const renderCloseRow = (row: BoardRow) => rowView(row, false, true);
 
   const openCount = (rows: BoardRow[]) => rows.filter((r) => r.state === "open" || r.state === "locked").length;
   const goalsForInbox = useMemo(
@@ -2671,6 +2709,23 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   // P21 review: what today's open musts can count on from the Rest Token bank (FreezeState.forToday), so the line is honest.
   const closeItems = closeItemsOf({ must: board.must, todayRows: board.todayRows, today: current.today, live, tokens: live ? (duty?.freezes.forToday ?? duty?.freezes.banked ?? 0) : null });
   const rowByKey = new Map(lanes.map((r) => [r.key, r]));
+  // Everything still open, whether or not it can be moved: what the card counts, and the sheet's rows that have no move.
+  const stillOpen = stillOpenOf({ must: board.must, todayRows: board.todayRows, today: current.today });
+  const closeRows = closeRowsOf({ open: stillOpen, items: closeItems, listed: closeListed, rowByKey });
+  const closeKeys = new Set(closeRows.map((r) => r.key));
+  /** What leaving a must open costs (closeItemsOf, once Duty is live): said under its row. */
+  const closeCosts = new Map(closeItems.filter((i) => i.choices.length === 0).map((i) => [i.key, i.meta]));
+  /** A drawer opened on one of those rows is not carried from the board into the sheet, or back. */
+  const shutCloseDrawer = () => setOpenKey((k) => (k != null && closeKeys.has(k) ? null : k));
+  const openClose = () => {
+    setCloseListed(closeRows.filter((r) => r.state === "open").map((r) => r.key));
+    shutCloseDrawer();
+    openFresh(setCloseOpen);
+  };
+  const shutClose = () => {
+    shutCloseDrawer();
+    setCloseOpen(false);
+  };
   const onCloseChoice = (key: string, choice: string) => {
     const r = rowByKey.get(key);
     if (!r) return;
@@ -2685,13 +2740,14 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   const rollAll = () => moveRows(rollKeys.flatMap((key) => rowByKey.get(key) ?? []));
   const closeDone = () => {
     const clean = note.trim();
-    if (!live || (!clean && mood == null)) return setCloseOpen(false);
+    if (!live || (!clean && mood == null)) return shutClose();
     // The sheet closes once the line is saved: a failure is said in it, with the line still there to send again.
     dutyWrite(
       () => saveReflection(current.today, clean, mood, REFRESH),
       () => {
         draftClose({ note: "", mood: null });
         setCloseOpen(false);
+        shutCloseDrawer();
         announce("Noted. Never graded.");
       }
     );
@@ -2918,32 +2974,11 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
             </div>
           )}
 
-          {/* The three sections: what is due in Ideas and Body, one slim strip of links out (the page's slot). */}
-          {elsewhere != null && elsewhere !== false && <div className="o2">{elsewhere}</div>}
-          {/* The check-in (D3): one "Check in" row under the strip that opens the sheet; never a count or a value. */}
-          {!isWork && checkIn != null && checkIn !== false && <div className="o2">{checkIn}</div>}
-
           {/* A work tab (work-boards.ts) draws no card here: its name and menu are the work frame's header (the Office
               workspace, 2026-10-20). Nothing of the game: no capacity, no life XP, no Asks. */}
-
-          {/* The day's plan (capacity, the life XP the ticks paid, Record yesterday), before the lanes on a phone; what
-              waits on the Tasks section (record yesterday, the weekly review) is a badge in its corner. */}
-          {!isWork && (
-            <div className="o2 ask-host">
-              <PlanCard
-                planned={{ minutes: board.planned, capacity: board.capacity, chosen: chosenCapacity, over: board.over }}
-                onCapacity={() => openFresh(setCapacityOpen)}
-                xp={board.lifeXpToday}
-                pts={board.reviewXpToday}
-                yesterdayOpen={yesterdayOpenCount}
-                onYesterday={() => openFresh(setYesterdayOpen)}
-              >
-                <AskBadge asks={taskAsks} label="today's tasks" onAction={askAction} />
-              </PlanCard>
-            </div>
-          )}
         </div>
 
+        {/* The day's tasks come straight after the streak on a phone; what is not one of them (.c1b) follows. */}
         <div className="c2" data-tour="today-lanes">
           {/* P29: no musts and no debts hide the lane, but the streak multiplier still prices every full tick: its chip alone. */}
           {!mustView.show && mustView.solo && (
@@ -3028,6 +3063,32 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           )}
         </div>
 
+        {/* After the lanes in the page as well as on a phone, so the keyboard and a screen reader go the way the eye does;
+            from 640 px it sits under .c1, beside the lanes (today.css). */}
+        <div className="c1b">
+          {/* The day's plan (capacity, the life XP the ticks paid, Record yesterday); what waits on the Tasks section
+              (record yesterday, the weekly review) is a badge in its corner. */}
+          {!isWork && (
+            <div className="o2 ask-host">
+              <PlanCard
+                planned={{ minutes: board.planned, capacity: board.capacity, chosen: chosenCapacity, over: board.over }}
+                onCapacity={() => openFresh(setCapacityOpen)}
+                xp={board.lifeXpToday}
+                pts={board.reviewXpToday}
+                yesterdayOpen={yesterdayOpenCount}
+                onYesterday={() => openFresh(setYesterdayOpen)}
+              >
+                <AskBadge asks={taskAsks} label="today's tasks" onAction={askAction} />
+              </PlanCard>
+            </div>
+          )}
+
+          {/* The three sections: what is due in Ideas and Body, one slim strip of links out (the page's slot). */}
+          {elsewhere != null && elsewhere !== false && <div className="o2">{elsewhere}</div>}
+          {/* The check-in (D3): one "Check in" row under the strip that opens the sheet; never a count or a value. */}
+          {!isWork && checkIn != null && checkIn !== false && <div className="o2">{checkIn}</div>}
+        </div>
+
         <div className="c3">
           {/* The week's calibration (blueprint P32), Mondays only: only drawn; never on a work tab. */}
           {!isWork && nextWeek != null && nextWeek !== false && <div className="o9">{nextWeek}</div>}
@@ -3038,6 +3099,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           <div className="o9">
             <GoalsStrip
               off={isWork}
+              mainGoal={mainGoal}
               goals={board.goals}
               busy={busyGoals || goalClosing || reschedBusy}
               onProgress={progressGoal}
@@ -3141,19 +3203,13 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
 
           {!isWork && (
             <section className="card today-close o11" data-prominent={prominent ? "1" : undefined}>
-              <button type="button" className="close-day" onClick={() => openFresh(setCloseOpen)} aria-haspopup="dialog">
+              <button type="button" className="close-day" onClick={openClose} aria-haspopup="dialog">
                 <span className="ic">
                   <Icon name="moon" />
                 </span>
                 <span className="close-txt">
                   <b>Close the day</b>
-                  <span>
-                    {closeItems.length > 0
-                      ? live
-                        ? `${closeItems.length} still open: move it, do a minimum, or leave it.`
-                        : `${closeItems.length} still open: move it, or do a must's minimum.`
-                      : "Nothing left open. Rest well."}
-                  </span>
+                  <span>{closeLineOf(stillOpen.length, closeItems)}</span>
                 </span>
                 <Icon name="chev" size={16} className="ink-2" />
               </button>
@@ -3349,9 +3405,22 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
 
       <CloseDaySheet
         open={closeOpen}
-        onClose={() => setCloseOpen(false)}
-        description="Optional. Move what is left, or do a must's minimum. Moving changes nothing already paid."
-        items={closeItems}
+        onClose={shutClose}
+        description={closeAboutOf(stillOpen.length, closeItems)}
+        items={closeItems.filter((i) => i.choices.length > 0)}
+        rest={
+          closeRows.length > 0
+            ? {
+                open: closeRows.filter((r) => r.state === "open").length,
+                rows: closeRows.map((r) => (
+                  <Fragment key={r.key}>
+                    {renderCloseRow(r)}
+                    {r.state === "open" && closeCosts.has(r.key) && <p className="t-meta y-cost">{closeCosts.get(r.key)}</p>}
+                  </Fragment>
+                )),
+              }
+            : undefined
+        }
         onChoose={onCloseChoice}
         onRollAll={rollKeys.length > 0 ? rollAll : undefined}
         reflection={reflection}

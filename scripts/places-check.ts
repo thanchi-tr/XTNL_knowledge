@@ -85,6 +85,8 @@ import {
   filterOf,
   kindOf,
   placeFactsOf,
+  placeStartOf,
+  whereOf,
   tagsOf,
   type PlacesFilter,
   SAVE_FAILED,
@@ -100,6 +102,8 @@ import {
   WHEN_LATER,
   WHEN_NEEDED,
   averageOf,
+  addressHrefOf,
+  againHref,
   blankDraft,
   cleanPhotoIds,
   cleanRatings,
@@ -156,8 +160,8 @@ import { ALL_TAGS } from "../src/lib/cache";
 import { SECTIONS, sectionById } from "../src/components/shell/nav";
 import { DETAIL_FIXTURES, FIXTURE_VISITS, LIST_FIXTURES, LUMEN_LATEST, PLACES_FIXTURE_NOW, PLACES_FIXTURE_STATES, PLACES_FIXTURE_TODAY, UNSENT_PICKS, fixturePhotos } from "../src/components/places/fixtures";
 import { StarInput } from "../src/components/places/StarInput";
-import { DRAFT_AGAIN, LOCATION_OFF, PlaceForm, STAY_FOR_PHOTOS, clearedLineOf, formNow } from "../src/components/places/PlaceForm";
-import { PLACE_DRAFT_KEEP_MS, PLACE_DRAFT_KEY, clearDraftOf, draftFrom, isSameVisit, readDraft, writeDraft, type FormDraft } from "../src/components/places/draft-store";
+import { DRAFT_AGAIN, DRAFT_BACK, LOCATION_EARLIER, LOCATION_OFF, PlaceForm, STAY_FOR_PHOTOS, asideLineOf, clearedLineOf, formNow, otherLineOf } from "../src/components/places/PlaceForm";
+import { PLACE_ASIDE_KEY, PLACE_DRAFT_KEEP_MS, PLACE_DRAFT_KEY, clearDraftOf, draftFrom, isSameVisit, readDraft, setAside, takeAside, writeDraft, type FormDraft } from "../src/components/places/draft-store";
 import { SERVER_LOOK_MS, afterWrite } from "../src/components/places/after-write";
 import { NO_MATCH, PlacesList } from "../src/components/places/PlacesList";
 import { DELETE_CONFIRM, VisitDetail } from "../src/components/places/VisitDetail";
@@ -519,6 +523,21 @@ console.log("— kinds, tags and favourites");
   const lumens = FIXTURE_VISITS.filter((v) => v.placeKey === "cafe lumen");
   const newest = { ...lumens[0], id: "fx-new", visitedAt: "2099-01-01T00:00:00.000Z", kind: "other" as const, kindGuessed: true as const, tags: [], address: null };
   eq("…each from the newest visit that has it: a kind that was only guessed, and no tags, say nothing", [placeFactsOf([newest, ...lumens])[0], placeFactsOf([newest])[0]], [facts, { key: "cafe lumen", kind: null, tags: [], address: null }]);
+  // Check in here again.
+  const bare = { ...lumens[1], id: "fx-bare", placeName: "CAFE LUMEN", visitedAt: "2099-01-01T00:00:00.000Z", address: null, location: null };
+  eq(
+    "Check in here again starts from the place: its newest name, what it is known for, and its newest location, whichever of its visits was open",
+    [placeStartOf([bare, ...FIXTURE_VISITS], "fx-lumen-1"), placeStartOf([bare, ...FIXTURE_VISITS], "fx-bare")?.location, placeStartOf(FIXTURE_VISITS, "fx-pool")],
+    [{ ...facts, tags: ["coffee"], placeName: "CAFE LUMEN", location: LUMEN_LATEST.location }, LUMEN_LATEST.location, { key: "northside pool", kind: "other", tags: [], address: null, placeName: "Northside Pool", location: null }]
+  );
+  eq("…an id that isn't one of the visits starts nothing", [placeStartOf(FIXTURE_VISITS, "fx-gone"), placeStartOf([], "fx-pool")], [null, null]);
+  eq("…its link carries the visit's id and nothing else", againHref("fx-pool"), "/places/new?again=fx-pool");
+  eq(
+    "where a visit was: its own location; else the newest another visit has, and whether that visit was before it or after; else nothing",
+    [whereOf(LUMEN_LATEST, [bare]), whereOf(bare, lumens), whereOf(lumens[1], [lumens[0], lumens[2]]), whereOf(bare, [lumens[1]])],
+    [{ location: LUMEN_LATEST.location, from: "this" }, { location: LUMEN_LATEST.location, from: "earlier" }, { location: LUMEN_LATEST.location, from: "later" }, null]
+  );
+  eq("a place with only an address: the maps app is handed the name and the address, encoded", addressHrefOf("Fish & Chips #1", "2/5 King St, Balmain"), "geo:0,0?q=Fish%20%26%20Chips%20%231%2C%202%2F5%20King%20St%2C%20Balmain");
 }
 
 // ── §5 Photos ─────────────────────────────────────────────────────────────
@@ -1482,7 +1501,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     const r = resolveSpec(f, s.spec);
     return r !== null && PLACES_SET.has(r);
   })).map(rel);
-  check("only Places' own files import a Places module, but for Brain's search, which lists the visits that match, and the opening screen's box, which reads and saves one (now-box.ts, now-saves.ts), the export, which names its ratings (brain-export.ts), and the phone's routes (places-mobile-cores.ts) (the shell links /places by its path; no other page, route or job reads a visit)", importers.join() === "src/app/actions/brain.ts,src/components/now/now-saves.ts,src/lib/brain-export.ts,src/lib/now-box.ts,src/lib/places-mobile-cores.ts", importers.join(", "));
+  check("only Places' own files import a Places module, but for Brain's search, which lists the visits that match, and the opening screen's box, which reads and saves one (now-box.ts, now-saves.ts), the export, which names its ratings (brain-export.ts), \"This month\" on You, which counts the places visited and pays nothing (growth-server.ts), and the phone's routes (places-mobile-cores.ts) (the shell links /places by its path; no other page, route or job reads a visit)", importers.join() === "src/app/actions/brain.ts,src/components/now/now-saves.ts,src/lib/brain-export.ts,src/lib/growth-server.ts,src/lib/now-box.ts,src/lib/places-mobile-cores.ts", importers.join(", "));
   // The other way: Places imports nothing from the economy, directly or through anything it reaches.
   const ECON_IMPORT = new RegExp(`from\\s+["'](?:\\./|@/lib/)(?:${ECONOMY.join("|")})["']`);
   const direct = PLACES_CODE.filter((f) => ECON_IMPORT.test(read(f)));
@@ -1838,7 +1857,7 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const routes = code(read("src/components/places/PlacesRoutes.tsx"));
   const after = fnBody(routes, "useAfterWrite");
   check("every write on a page ends in afterWrite (its behaviour is in afterWriteChecks); no page refreshes on its own but Try again", /return \(to\) => afterWrite\(router, to, \(\) => here\.current\);/.test(after) && (routes.match(/router\.(?:refresh|replace|push|back)\(/g) ?? []).length === 1 && /router\.refresh\(\)/.test(fnBody(routes, "RetryLoad")));
-  check("a saved form, a cancelled one and a deleted visit all leave the history: Back can't reopen them", !/router\.push\(/.test(routes) && /onDone=\{\(id\) => after\(visitHref\(id\)\)\}/.test(routes) && /onDeleted=\{\(\) => after\(PLACES_PATH\)\}/.test(routes) && /onCancel=\{\(\) => after\(props\.cancelHref\)\}/.test(routes) && /href=\{cancelHref\}\s*replace\s*onNavigate=\{\(e\) => \{\s*if \(keepDraft && !sent\) dropDraft\(\);\s*left\.current = true;\s*lookNo\.current\+\+;\s*if \(!onCancel\) return;\s*e\.preventDefault\(\);\s*onCancel\(\);/.test(code(read("src/components/places/PlaceForm.tsx"))));
+  check("a saved form, a cancelled one and a deleted visit all leave the history: Back can't reopen them", !/router\.push\(/.test(routes) && /onDone=\{\(id\) => after\(visitHref\(id\)\)\}/.test(routes) && /onDeleted=\{\(\) => after\(PLACES_PATH\)\}/.test(routes) && /onCancel=\{\(\) => after\(props\.cancelHref\)\}/.test(routes) && /href=\{cancelHref\}\s*replace\s*onNavigate=\{\(e\) => \{\s*if \(keepDraft && !sent && otherPlace === null\) dropDraft\(\);\s*left\.current = true;\s*lookNo\.current\+\+;\s*if \(!onCancel\) return;\s*e\.preventDefault\(\);\s*onCancel\(\);/.test(code(read("src/components/places/PlaceForm.tsx"))));
   check(
     "a user who left while it was sent is never pulled back: the navigation needs the page still there (a ref set by the effect, cleared by its cleanup); the refresh runs either way, and after a photo that didn't send",
     /here\.current = true;\s*return \(\) => \{\s*here\.current = false;/.test(after) && /onUnsent=\{\(\) => after\(null\)\}/.test(routes) && (code(read("src/components/places/PlaceForm.tsx")).match(/setPhase\("unsent"\);\s*onUnsent\?\.\(\);/g) ?? []).length === 2
@@ -1883,6 +1902,12 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
     writeDraft(typed);
     writeDraft({ ...typed, placeName: " ", summary: "", tags: [], tagTyped: "", ratings: { ...typed.ratings, service: null } });
     check("a form with nothing typed keeps nothing", store.size === 0);
+    writeDraft(sent);
+    const pool = { ...typed, placeName: "Northside Pool" };
+    eq("a draft set aside leaves the form's place in storage free, and is kept as it was, its key too", [setAside(sent), setAside(pool), store.has(PLACE_DRAFT_KEY)], [true, true, false]);
+    eq("…one place's own can be asked for; without a name the last one is taken; each comes back once", [takeAside("Elsewhere"), takeAside("cafe  lumen"), takeAside(), takeAside(), store.size], [null, sent, { ...pool, location: null, clientId: null }, null, 0]);
+    setAside(typed, 0);
+    eq("…and is gone after a week, as any draft", [takeAside(null, PLACE_DRAFT_KEEP_MS + 1), store.size], [null, 0]);
     const lookout = { ...typed, kind: "scenery" as const, ratings: { ...NO_RATINGS, view: 5 } };
     eq("a kind a known place filled in comes back as shown, and as filled in; an older draft without it reads the stars", [draftFrom(lookout)?.kind, draftFrom(lookout)?.touched.kind, draftFrom({ ...lookout, kind: null, touched: undefined })?.kind], ["scenery", false, "scenery"]);
     const T0 = Date.UTC(2026, 10, 1);
@@ -1990,6 +2015,17 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
       /<h2 className="t-display-m pl-note pl-title">\{detail\.visit\.placeName\}<\/h2>/.test(read("src/app/places/[id]/edit/page.tsx"))
   );
   check("a visit with two ratings: the other two say Not rated, and the overall is the mean of the two (4.0)", (textOf(two).match(new RegExp(NOT_RATED, "g")) ?? []).length === 2 && two.includes('aria-label="4.0 out of 5"') && !textOf(two).includes("Other visits"));
+  {
+    // Going back, and a visit with no location of its own.
+    const v = (visit: VisitView, others: VisitView[] = []) => html(createElement(VisitDetail, { detail: { ...DETAIL_FIXTURES["visit-two-ratings"], visit, others }, deleteVisit: FAKE_DELETE, setFavourite: FAKE_FAVOURITE, onDeleted: noop }));
+    const [now, second, first] = [LUMEN_LATEST, ...DETAIL_FIXTURES["visit-four-photos"].others];
+    const links = (h: string) => [...h.matchAll(/class="pl-geo" href="([^"]+)"/g)].map((m) => m[1]);
+    check("a visit offers Check in here again, a plain secondary button before Edit and Delete", /<a class="btn btn-secondary"[^>]*href="\/places\/new\?again=fx-lumen-3"[^>]*>Check in here again<\/a>[\s\S]*\/edit"[\s\S]*Delete/.test(four) && !/btn-primary/.test(four));
+    const later = v({ ...now, id: "fx-later", visitedAt: "2026-10-31T09:00:00.000Z", location: null }, [now, second, first]);
+    check("no location of its own: the place's from an earlier visit, said to be that visit's, and its maps link", textOf(later).includes("From an earlier visit: -33.858800, 151.180100 · within 12 m") && same(links(later), ["geo:-33.8588,151.1801"]), textOf(later).slice(0, 400));
+    check("…from a visit after this one, it says so; a visit's own location says neither", textOf(v(second, [now, first])).includes("From a later visit: -33.858800") && !/From an? (?:earlier|later) visit/.test(textOf(four)));
+    eq("only an address: the maps link looks it up; neither: no Where at all", [links(d("visit-scenery")), links(two), /aria-label="Where"/.test(two)], [["geo:0,0?q=Bald%20Rock%20Lookout%2C%20End%20of%20Ridge%20Road"], [], false]);
+  }
   check("not ready and gone: one plain line each, with the way back", textOf(d("visit-not-ready")).includes(PLACES_NOT_READY) && textOf(d("visit-gone")).includes(VISIT_GONE) && /href="\/places"/.test(d("visit-gone")));
   const all = [four, two, html(createElement(PlacesList, { view: LIST_FIXTURES["list-grouped"] }))].join("");
   check("plain words: no exclamation mark anywhere Places draws, and none in its copy", !/!/.test(textOf(all)) && !PLACES_CODE.some((f) => [...code(read(f)).matchAll(/"([^"\n]*)"|`([^`\n]*)`/g)].some((m) => /[A-Za-z]!(\s|$)/.test(m[1] ?? m[2] ?? ""))));
@@ -1999,9 +2035,9 @@ const px = (b: string, prop: string) => Number(new RegExp(`(?:^|;|\\s)${prop}\\s
   const fx = read("src/app/dev/style/places/page.tsx");
   check("the fixtures page reads ?state= as one of PLACES_FIXTURE_STATES (a fixed name, never a value), gated like every /dev/style page", /if \(!devStyleEnabled\(\)\) notFound\(\);/.test(fx) && /const state = isPlacesFixtureState\(raw\) \? raw : null;/.test(fx));
   eq(
-    "the fixture states: the list (empty, grouped, a group opened, no match, a filter on, not ready, failed), the form (empty, filled, scenery, not ready, its photo tiles, the unsent footer, the location refused), a visit (four photos, two ratings, scenery, the Delete confirm open, not ready, gone)",
+    "the fixture states: the list (empty, grouped, a group opened, no match, a filter on, not ready, failed), the form (empty, filled, scenery, not ready, its photo tiles, the unsent footer, the location refused, started from a visit), a visit (four photos, two ratings, scenery, the Delete confirm open, not ready, gone)",
     [...PLACES_FIXTURE_STATES],
-    ["list-empty", "list-grouped", "list-group-open", "list-no-match", "list-filtered", "list-not-ready", "list-failed", "form-empty", "form-filled", "form-scenery", "form-not-ready", "form-photo-states", "form-unsent", "form-location-off", "visit-four-photos", "visit-two-ratings", "visit-scenery", "visit-delete-armed", "visit-not-ready", "visit-gone"]
+    ["list-empty", "list-grouped", "list-group-open", "list-no-match", "list-filtered", "list-not-ready", "list-failed", "form-empty", "form-filled", "form-scenery", "form-not-ready", "form-photo-states", "form-unsent", "form-location-off", "form-again", "visit-four-photos", "visit-two-ratings", "visit-scenery", "visit-delete-armed", "visit-not-ready", "visit-gone"]
   );
   {
     // Each new state draws what the 344 audit should measure (the fixtures page itself, its fake actions).
@@ -2139,6 +2175,117 @@ async function cancelChecks() {
     eq("…but not one whose answer never came: it comes back with its key, so that visit is never saved twice", [said, key !== null, readDraft()?.clientId === key, c.field("placeName").value], [true, true, true, "Harbour Fish Bar"]);
     c.m.unmount();
   });
+}
+
+/** Check in here again, on a stand-in device: what it fills in, what it keeps, and a draft for another place. */
+async function againChecks() {
+  console.log("— check in here again");
+  const lumen = placeStartOf(FIXTURE_VISITS, "fx-lumen-3")!;
+  const sentNow: { placeName?: string; location?: unknown; address?: unknown; tags?: unknown; kind?: unknown }[] = [];
+  const save = async (input: (typeof sentNow)[number]) => {
+    sentNow.push(input);
+    return { ok: true, value: { id: "fx-new", replay: false, photoCount: 0 } };
+  };
+  const open = (again: typeof lumen | null) => {
+    const m = mountHooks(PlaceForm as (p: Parameters<typeof PlaceForm>[0]) => unknown, { mode: "new", draft: blankDraft(NOW), again, placeFacts: placeFactsOf(FIXTURE_VISITS), actions: { saveVisit: save, updateVisit: save } as unknown as VisitFormActions, keepDraft: true, onDone: noop, onCancel: noop, cancelHref: "/places" }, () => null);
+    const at = (name: string) => elementWhere(m.tree(), (e) => e.props.name === name)!.props as { value: string; onChange: (e: unknown) => void; onBlur?: () => void };
+    const button = (label: string) => elementWhere(m.tree(), (e) => e.props.children === label);
+    const said = (cls: string) => {
+      const e = elementWhere(m.tree(), (x) => typeof x.props.className === "string" && x.props.className.split(" ").includes(cls));
+      return e ? textOf(html(e)) : null;
+    };
+    return {
+      m,
+      value: (name: string) => at(name).value,
+      type: (name: string, value: string) => at(name).onChange({ target: { value } }),
+      leave: (name: string) => at(name).onBlur?.(),
+      has: (label: string) => button(label) !== null,
+      tap: (label: string, how: "onClick" | "onNavigate" = "onClick") => (button(label)!.props[how] as (e: unknown) => void)({ preventDefault() {} }),
+      kept: () => said("pl-kept"),
+      loc: () => said("pl-loc"),
+    };
+  };
+  await onDevice(async (store) => {
+    const a = open(lumen);
+    eq("it opens with the place filled in, its location said to be from an earlier visit, and no comment", [a.value("placeName"), a.value("placeAddress"), a.value("summary"), a.loc()?.includes("-33.858800"), a.loc()?.includes(LOCATION_EARLIER), a.kept()], ["Café Lumen", LUMEN_LATEST.address, "", true, true, null]);
+    a.leave("placeName");
+    check("nothing changed: no draft is kept, so the next plain Check in is blank", store.size === 0);
+    a.type("placeName", "Northside Pool");
+    a.leave("placeName");
+    eq("another name takes the place's address and location back", [a.value("placeAddress"), a.loc()?.includes("-33.858800"), a.loc()?.includes(LOCATION_EARLIER)], ["", false, false]);
+    a.type("placeName", "cafe lumen");
+    a.leave("placeName");
+    check("…and its own name brings them again", a.value("placeAddress") === LUMEN_LATEST.address && !!a.loc()?.includes("-33.858800"));
+    a.tap("Remove location");
+    a.leave("placeName");
+    check("…but not a location the user removed", !a.loc()?.includes("-33.858800") && a.has("Use my location"));
+    a.m.unmount();
+    store.clear();
+
+    const b = open(lumen);
+    b.type("summary", "Quiet today");
+    check("once something is changed the draft is kept, with its place", readDraft()?.placeName === "Café Lumen" && readDraft()?.summary === "Quiet today");
+    b.type("summary", "");
+    check("…and put back as it was, it is not", store.size === 0);
+    b.type("placeName", "Somewhere New");
+    b.tap("Save check-in");
+    await new Promise((done) => setTimeout(done, 0));
+    eq("Save pressed with the name just changed never sends the old place's location or address", [sentNow.at(-1)?.placeName, sentNow.at(-1)?.location, sentNow.at(-1)?.address, sentNow.at(-1)?.tags, sentNow.at(-1)?.kind], ["Somewhere New", null, "", [], "restaurant"]);
+    b.m.unmount();
+    store.clear();
+
+    // A draft for another place is still on the device.
+    const c = open(null);
+    c.type("placeName", "Harbour Fish Bar");
+    c.type("summary", "Half a thought");
+    c.m.unmount();
+    const d = open(lumen);
+    eq("a draft for another place is shown first, and the line says which place it is", [d.value("placeName"), d.value("summary"), d.kept()?.includes(`${otherLineOf("Harbour Fish Bar")} ${DRAFT_BACK}`)], ["Harbour Fish Bar", "Half a thought", true]);
+    d.tap("Cancel", "onNavigate");
+    d.m.unmount();
+    check("…Cancel leaves it: it was never asked for", readDraft()?.summary === "Half a thought");
+    const e = open(lumen);
+    e.tap("Start Café Lumen instead");
+    eq("…one tap starts the place that was tapped, its location too; the other is set aside, and the line says so", [e.value("placeName"), e.value("summary"), e.loc()?.includes("-33.858800"), e.kept()?.includes(asideLineOf("Harbour Fish Bar", 0)), store.has(PLACE_DRAFT_KEY), store.has(PLACE_ASIDE_KEY)], ["Café Lumen", "", true, true, false, true]);
+    e.tap("Put it back");
+    eq("…which can be put back", [e.value("placeName"), e.value("summary"), readDraft()?.summary, store.has(PLACE_ASIDE_KEY), e.has("Start Café Lumen instead")], ["Harbour Fish Bar", "Half a thought", "Half a thought", false, true]);
+    e.tap("Start Café Lumen instead");
+    e.type("summary", "Back again");
+    e.tap("Save check-in");
+    await new Promise((done) => setTimeout(done, 0));
+    eq("…the new visit is saved with the place's location", [sentNow.at(-1)?.placeName, sentNow.at(-1)?.location, store.has(PLACE_DRAFT_KEY)], ["Café Lumen", LUMEN_LATEST.location, false]);
+    e.m.unmount();
+    const f = open(null);
+    eq("…and the draft set aside is back at the next plain Check in", [f.value("placeName"), f.value("summary"), f.kept()?.includes(DRAFT_BACK), store.has(PLACE_ASIDE_KEY)], ["Harbour Fish Bar", "Half a thought", true, false]);
+    f.m.unmount();
+    const g = open(placeStartOf(FIXTURE_VISITS, "fx-fish"));
+    check("a draft for the same place is simply back, with Clear it", g.value("summary") === "Half a thought" && g.has("Clear it") && !g.kept()?.includes("This is"));
+    g.tap("Clear it");
+    check("…and clearing it leaves the place filled in", g.value("placeName") === "Harbour Fish Bar" && g.value("summary") === "" && !store.has(PLACE_DRAFT_KEY));
+    g.m.unmount();
+  });
+  await onDevice((store) => {
+    // A refresh brings another answer: the places couldn't be read, or could for the first time. The form is the same one.
+    const props = (again: typeof lumen | null): Parameters<typeof PlaceForm>[0] => ({ mode: "new", draft: blankDraft(NOW), again, actions: { saveVisit: save, updateVisit: save } as unknown as VisitFormActions, keepDraft: true, onDone: noop, onCancel: noop, cancelHref: "/places" });
+    const nameIn = (m: { tree: () => unknown }) => elementWhere(m.tree(), (e) => e.props.name === "placeName")!.props.value;
+    const run = (p: Parameters<typeof PlaceForm>[0]) => mountHooks(PlaceForm as (p: Parameters<typeof PlaceForm>[0]) => unknown, p, () => null);
+    const lost = run(props(lumen));
+    lost.render(props(null));
+    const keptAfterLost = store.size;
+    const lostName = nameIn(lost);
+    lost.unmount();
+    store.clear();
+    const found = run(props(null));
+    found.render(props(lumen));
+    eq("a refresh that reads the place differently changes nothing under an open form, and keeps no draft nobody typed", [lostName, keptAfterLost, nameIn(found), store.size], ["Café Lumen", 0, "", 0]);
+    found.unmount();
+  });
+  const page = read("src/app/places/new/page.tsx");
+  check("the form is keyed on the address alone, so a refresh whose read fails keeps it, with the photos not sent yet", /<PlaceFormRoute\s+key=\{from \?\? "blank"\}/.test(page));
+  check(
+    "the page reads ?again= as a visit's id only, looks it up in the user's own visits, and Cancel goes back to that visit",
+    /const from = isVisitId\(raw\) \? raw : null;\s*const again = from \? placeStartOf\(view\.visits, from\) : null;/.test(page) && /again=\{again\}/.test(page) && /cancelHref=\{again && from \? visitHref\(from\) : PLACES_PATH\}/.test(page)
+  );
 }
 
 async function afterWriteChecks() {
@@ -2289,6 +2436,11 @@ function chainChecks() {
     await cancelChecks();
   } catch (e) {
     check("the Cancel checks run", false, String(e));
+  }
+  try {
+    await againChecks();
+  } catch (e) {
+    check("the Check in here again checks run", false, String(e));
   }
   try {
     await afterWriteChecks();

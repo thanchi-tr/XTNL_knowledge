@@ -10,18 +10,22 @@
  * location, exactly as sent: the visit may already be saved, and sending the same again answers that one visit.
  * `sentLocal` is the time it was sent with, whatever the form's time is changed to later (isSameVisit).
  *
- * It goes on Cancel (unless it was sent and not answered), and by itself after PLACE_DRAFT_KEEP_MS untouched.
+ * It goes on Cancel (unless it was sent and not answered, or came up when another place was started), and by itself after PLACE_DRAFT_KEEP_MS untouched.
  *
  *   draftFrom(raw)            stored data checked field by field, or null when it holds nothing typed
+ *   isAsStarted(d, start, …)  whether "Check in here again" is still as it was filled in: nothing typed, so no draft
  *   readDraft · writeDraft    the stored draft (writing one with nothing typed removes it)
+ *   setAside · takeAside      a draft for another place, put by while a place is started again, and brought back at the
+ *                             next check-in with no draft of its own (a week, as a draft)
  *   dropDraft()               removes it (Cancel)
  *   clearDraftOf(clientId)    removes the draft that save sent, and no other
  *   isSameVisit(sent, …)      whether what the form says now is still the visit that was sent
  */
 import { dayKeyOf } from "@/lib/life-day";
-import { ADDRESS_MAX, NAME_MAX, SUMMARY_MAX, TAG_MAX, NO_RATINGS, cleanLocation, cleanRatings, cleanTags, givenRatings, instantOfWallInput, isClientId, isPlaceKind, kindOf, placeKeyOf, type PlaceKind, type PlaceLocation, type Ratings } from "@/lib/places";
+import { ADDRESS_MAX, NAME_MAX, SUMMARY_MAX, TAG_MAX, NO_RATINGS, cleanLocation, cleanRatings, cleanTags, givenRatings, instantOfWallInput, isClientId, isPlaceKind, kindOf, placeKeyOf, type PlaceKind, type PlaceLocation, type PlaceStart, type Ratings } from "@/lib/places";
 
 export const PLACE_DRAFT_KEY = "xtnl:places:checkin";
+export const PLACE_ASIDE_KEY = "xtnl:places:checkin:aside";
 /** As long as a work sheet's draft (work-draft.ts). */
 export const PLACE_DRAFT_KEEP_MS = 7 * 86_400_000;
 
@@ -51,6 +55,24 @@ export interface FormDraft {
 /** Something typed or rated: what makes a draft worth keeping. */
 export function hasWords(d: Pick<FormDraft, "placeName" | "address" | "summary" | "ratings" | "tags" | "tagTyped">): boolean {
   return `${d.placeName}${d.address}${d.summary}${d.tags.join("")}${d.tagTyped}`.trim().length > 0 || givenRatings(d.ratings).length > 0;
+}
+
+/**
+ * A form that "Check in here again" filled in and nobody has changed: there is nothing of the user's to keep. The
+ * location is left out (no draft keeps it). `kind` is the form's own when the place's isn't known.
+ */
+export function isAsStarted(d: Omit<FormDraft, "clientId">, start: PlaceStart, kind: PlaceKind): boolean {
+  return (
+    d.placeName === start.placeName &&
+    d.address === (start.address ?? "") &&
+    d.kind === (start.kind ?? kind) &&
+    d.tags.length === start.tags.length &&
+    d.tags.every((t, i) => t === start.tags[i]) &&
+    `${d.tagTyped}${d.summary}`.trim() === "" &&
+    givenRatings(d.ratings).length === 0 &&
+    d.visitedLocal === null &&
+    d.sentName === null
+  );
 }
 
 /**
@@ -121,16 +143,54 @@ export function readDraft(now: number = Date.now()): FormDraft | null {
   }
 }
 
+/** A draft as it is stored: the location, the sent name and time and the key only with a save that was sent. */
+function storedOf(d: FormDraft, now: number) {
+  const sent = d.sentName !== null && d.clientId !== null;
+  return { ...d, ...(sent ? {} : { location: null, sentName: null, sentLocal: null, clientId: null }), at: now };
+}
+
 export function writeDraft(d: FormDraft, now: number = Date.now()): void {
   try {
     if (!hasWords(d)) {
       window.localStorage.removeItem(PLACE_DRAFT_KEY);
       return;
     }
-    const sent = d.sentName !== null && d.clientId !== null;
-    window.localStorage.setItem(PLACE_DRAFT_KEY, JSON.stringify({ ...d, ...(sent ? {} : { location: null, sentName: null, sentLocal: null, clientId: null }), at: now }));
+    window.localStorage.setItem(PLACE_DRAFT_KEY, JSON.stringify(storedOf(d, now)));
   } catch {
     // Storage off or full: nothing is lost from the screen.
+  }
+}
+
+/** The drafts set aside and still in their week, oldest first, as stored. */
+function asideRows(now: number): unknown[] {
+  const rows: unknown = JSON.parse(window.localStorage.getItem(PLACE_ASIDE_KEY) ?? "[]");
+  if (!Array.isArray(rows)) return [];
+  return rows.filter((r: { at?: unknown } | null) => typeof r?.at === "number" && now - r.at <= PLACE_DRAFT_KEEP_MS && draftFrom(r) !== null);
+}
+
+/** Puts a draft by, beside any others; the form's own place in storage is then free. False when it couldn't be kept. */
+export function setAside(d: FormDraft, now: number = Date.now()): boolean {
+  try {
+    window.localStorage.setItem(PLACE_ASIDE_KEY, JSON.stringify([...asideRows(now), storedOf(d, now)]));
+    dropDraft();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Takes back the draft set aside last (with a name, that place's own), or null. */
+export function takeAside(placeName: string | null = null, now: number = Date.now()): FormDraft | null {
+  try {
+    const rows = asideRows(now);
+    const key = placeName === null ? null : placeKeyOf(placeName);
+    const at = rows.findLastIndex((r) => key === null || placeKeyOf(draftFrom(r)?.placeName ?? "") === key);
+    const rest = rows.filter((_, i) => i !== at);
+    if (rest.length > 0) window.localStorage.setItem(PLACE_ASIDE_KEY, JSON.stringify(rest));
+    else window.localStorage.removeItem(PLACE_ASIDE_KEY);
+    return at < 0 ? null : draftFrom(rows[at]);
+  } catch {
+    return null;
   }
 }
 

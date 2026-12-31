@@ -5,25 +5,10 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createGoal } from "@/app/actions/goals";
-import { goalHref, isRunning, type GoalView } from "@/lib/goal-view";
+import { goalHref, isReady, standingOf, type GoalView } from "@/lib/goal-view";
 import { Button } from "@/components/ui/Button";
 import { useFocusNext } from "@/components/library/focus";
 import { GoalForm } from "./GoalForm";
-
-/** "Milestone 2 of 6: Sustain a steady pace". */
-export function standingOf(g: GoalView): string {
-  if (g.archived) return "Put away";
-  if (g.finished) return "Done";
-  if (isRunning(g.phase)) return g.error ? "Stopped while planning" : g.busy || g.size ? "Being planned" : "Open it to plan it";
-  if (g.phase === "ASK") return "Needs an answer from you";
-  if (g.phase === "CONFIRM") return "Check the outline to start";
-  if (g.nextStage !== null) return `Stage ${g.nextStage + 1} of ${g.stages.length} is ready to plan`;
-  const si = g.stages.findIndex((s) => s.state === "now");
-  const ms = g.stages[si]?.milestones ?? [];
-  const mi = ms.findIndex((m) => m.state === "now");
-  if (mi < 0) return "";
-  return `${g.stages.length > 1 ? `Stage ${si + 1} of ${g.stages.length}, milestone` : "Milestone"} ${mi + 1} of ${ms.length}: ${ms[mi].name}`;
-}
 
 export function GoalsHome({ goals, canPlan }: { goals: GoalView[]; canPlan: boolean }) {
   const router = useRouter();
@@ -94,6 +79,7 @@ export function GoalsHome({ goals, canPlan }: { goals: GoalView[]; canPlan: bool
             Your goals
           </h2>
           {rows(live)}
+          {!live.some((g) => g.main && !g.finished) && live.some(isReady) && <p className="gl-meta">Open a planned goal and tap Make it my main goal to get its practice in your day.</p>}
         </section>
       )}
       {archived.length > 0 && (

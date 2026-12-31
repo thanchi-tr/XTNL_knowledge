@@ -230,11 +230,13 @@ function checkIn(): void {
   const strip = code(read("src/components/mind/CheckInStrip.tsx"));
   const card = code(read("src/components/mind/MindCard.tsx"));
   const sheet = code(read("src/components/mind/CheckInSheet.tsx"));
+  const reply = code(read("src/components/mind/CheckReply.tsx"));
   const grid = code(read("src/components/mind/MindGrid.tsx"));
   check(
     `web (wiring): Today's strip and Body › Mind's Check in open the sheet in ${CHECK_IN_OPEN_TAPS} tap (no confirm, no screen between)`,
-    /<button ref=\{btnRef\} type="button" className="mind-strip-btn" aria-haspopup="dialog" onClick=\{\(\) => setOpen\(true\)\}>/.test(strip) &&
-      /<Button variant="primary" size="lg" icon="grid" block aria-haspopup="dialog" onClick=\{\(\) => setOpen\(true\)\}>/.test(card) &&
+    /<button ref=\{btnRef\} type="button" className="mind-strip-btn" aria-haspopup="dialog" onClick=\{openSheet\}>/.test(strip) &&
+      /<Button variant="primary" size="lg" icon="grid" block aria-haspopup="dialog" onClick=\{openSheet\}>/.test(card) &&
+      [strip, card].every((s) => /function openSheet\(\) \{\s*opening\.current\+\+;\s*setOpen\(true\);\s*\}/.test(s)) &&
       /<CheckInSheet\s+open=\{open\}/.test(strip) && /<CheckInSheet\s+open=\{open\}/.test(card)
   );
   check(
@@ -247,8 +249,10 @@ function checkIn(): void {
       /<Button variant="primary" size="lg" onClick=\{\(\) => save\(\)\} disabled=\{!cell \|\| pending\}>/.test(sheet)
   );
   check(
-    "web (wiring): the save is the save: logCheck in the same tap (no timer, no second sheet), and the opener shows the receipt",
-    /startTransition\(async \(\) => \{\s*try \{\s*const res = await logCheck\(/.test(sheet) && !/setTimeout|setInterval/.test(/export function CheckInForm[\s\S]*$/.exec(sheet)?.[0] ?? "x setTimeout")
+    "web (wiring): the save is the save: logCheck in the same tap (no timer, no second sheet: what comes back takes the form's place in this one, and it can be closed at once), and the opener shows the receipt",
+    /startTransition\(async \(\) => \{\s*try \{\s*const res = await logCheck\(/.test(sheet) && !/setTimeout|setInterval/.test(/export function CheckInForm[\s\S]*$/.exec(sheet)?.[0] ?? "x setTimeout") &&
+      /if \(replying\) \{\s*return \(\s*<>\s*<CheckReply\b/.test(sheet) && !/<Sheet\b|logCheck|setTimeout|setInterval/.test(reply) && /onClose=\{onClose\}/.test(sheet) &&
+      [strip, card].every((s) => /onLogged=\{\(v\) => \{\s*if \(!v\.answer\) setOpen\(false\);/.test(s))
   );
 }
 

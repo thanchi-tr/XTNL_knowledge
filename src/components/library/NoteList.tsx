@@ -12,7 +12,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { makeCardFromNote } from "@/app/actions/notes";
-import { NOTE_FILING_LIVE, noteStateLine, planNote } from "@/lib/note-card";
+import { NOTE_FILING_LIVE, noteStateLine, planNote, wantsAnswer } from "@/lib/note-card";
 import { noteLabelOf } from "@/lib/idea-label";
 import { snippetOf } from "@/lib/brain-search";
 import { foldText } from "@/lib/fold-text";
@@ -25,10 +25,8 @@ import { whenWords, type BrainNote } from "./library-model";
 const FILES_WITHIN_MS = 24 * 3_600_000;
 
 export function needsYou(note: BrainNote, now: number): boolean {
-  const plan = planNote(note.text);
-  if (note.needsAnswer) return true;
-  if (plan.kind !== "wait") return !NOTE_FILING_LIVE || now - note.createdAt > FILES_WITHIN_MS;
-  return plan.why === "question";
+  if (wantsAnswer(note)) return true;
+  return planNote(note.text).kind !== "wait" && (!NOTE_FILING_LIVE || now - note.createdAt > FILES_WITHIN_MS);
 }
 
 /** What a note is in a mixed list: on its way to a card, or just kept. */
@@ -83,7 +81,7 @@ export function NoteAction({ note, variant = "quiet" }: { note: BrainNote; varia
     );
   }
   if (plan.kind === "wait" || note.needsAnswer) {
-    return note.needsAnswer || (plan.kind === "wait" && plan.why === "question") ? (
+    return wantsAnswer(note) ? (
       <Button variant={variant} href={`/add?draft=${encodeURIComponent(note.id)}`}>
         Add an answer
       </Button>

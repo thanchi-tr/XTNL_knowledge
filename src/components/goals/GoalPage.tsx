@@ -11,8 +11,11 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { archiveGoal, confirmGoal, markMilestone, openStage, pickGoal, reviseGoal, setMainGoal } from "@/app/actions/goals";
 import type { GoalResult } from "@/lib/goal-plan-server";
-import { HOURS_MAX, STEP_WORDS, isRunning, kindLine, paceWords, type GoalPhase, type GoalView, type MilestoneView, type StageView } from "@/lib/goal-view";
-import { comesWords, sessionOf, sessionWords, type GoalDay } from "@/lib/goal-day";
+import { GOALS_PATH, HOURS_MAX, STEP_WORDS, isRunning, kindLine, paceWords, type GoalPhase, type GoalView, type MilestoneView, type StageView, goalHref } from "@/lib/goal-view";
+import { comesWords, practiceMinutes, sessionOf, sessionWords, testEarned, type GoalDay } from "@/lib/goal-day";
+import { practisedWords, spanOf } from "@/lib/goal-words";
+import type { CelebrationEvent } from "@/lib/celebration-types";
+import { presentAll } from "@/components/celebrate/stage";
 import { BODY_HOURS_MAX, isBody } from "@/lib/goal-plan";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -36,7 +39,10 @@ interface InDayProps {
   main: string | null;
 }
 
-export function GoalPage({ goal, usd, day, main }: { goal: GoalView; usd: number } & InDayProps) {
+/** The other goals that could be the main one, once this one is reached; null when that is not asked or didn't load. */
+type Others = { id: string; goal: string }[] | null;
+
+export function GoalPage({ goal, usd, day, main, others }: { goal: GoalView; usd: number; others?: Others } & InDayProps) {
   // A plan that stopped waits for a tap; any other unfinished one carries on by itself.
   const auto = isRunning(goal.phase) && !goal.error && !goal.archived;
   const runner = useGoalRunner(goal.id, auto);
@@ -65,7 +71,7 @@ export function GoalPage({ goal, usd, day, main }: { goal: GoalView; usd: number
         </h2>
         {goal.size?.status === "OK" && <p className="gl-meta" style={{ marginTop: 6 }}>{kindLine(goal.size)}</p>}
       </header>
-      {goal.archived ? <PutAway goal={goal} /> : isRunning(goal.phase) ? <Planning goal={goal} runner={runner} /> : goal.phase === "ASK" ? <Ask goal={goal} runner={runner} /> : goal.phase === "CONFIRM" ? <Confirm goal={goal} runner={runner} /> : <Ready goal={goal} runner={runner} day={day} main={main} />}
+      {goal.archived ? <PutAway goal={goal} /> : isRunning(goal.phase) ? <Planning goal={goal} runner={runner} /> : goal.phase === "ASK" ? <Ask goal={goal} runner={runner} /> : goal.phase === "CONFIRM" ? <Confirm goal={goal} runner={runner} /> : <Ready goal={goal} runner={runner} day={day} main={main} others={others ?? null} />}
       {!goal.archived && <Foot goal={goal} usd={usd} />}
     </>
   );
@@ -88,7 +94,7 @@ function useSwap(opener: string): [boolean, (on: boolean) => void] {
 function useSave() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  async function save(work: () => Promise<GoalResult>): Promise<boolean> {
+  async function save(work: () => Promise<GoalResult<unknown>>): Promise<boolean> {
     setSaving(true);
     setError(null);
     const r = await work().catch((): GoalResult => ({ ok: false, error: "Couldn't reach the server. Try again." }));
@@ -97,6 +103,12 @@ function useSave() {
     return r.ok;
   }
   return { saving, error, save };
+}
+/** A milestone's mark, with the moment it plays: a passed test's, once. */
+async function marked(goalId: string, key: string, what: "passed" | "known" | "undo"): Promise<GoalResult<{ celebrations: CelebrationEvent[] }>> {
+  const r = await markMilestone(goalId, key, what);
+  if (r.ok) presentAll(r.value.celebrations);
+  return r;
 }
 const Err = ({ text }: { text: string | null }) =>
   text ? (
@@ -333,7 +345,48 @@ function Confirm({ goal, runner }: { goal: GoalView; runner: GoalRunner }) {
 
 // ─── The plan ───────────────────────────────────────────────────────────────
 
-function Ready({ goal, runner, day, main }: { goal: GoalView; runner: GoalRunner } & InDayProps) {
+/** After a reached goal: the next one to put in the day, or the way to a new one. */
+function ChooseNext({ others }: { others: NonNullable<Others> }) {
+  const router = useRouter();
+  const { saving, error, save } = useSave();
+  if (others.length === 0) {
+    return (
+      <div className="gl-acts">
+        <Button variant="secondary" href={GOALS_PATH}>
+          Set your next goal
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="gl-part" role="group" aria-labelledby="gl-next">
+      <p className="gl-h" id="gl-next">
+        Choose your next main goal
+      </p>
+      <div className="gl-opts">
+        {others.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            className="gl-opt"
+            disabled={saving}
+            onClick={() =>
+              void save(() => setMainGoal(g.id, true)).then((ok) => {
+                // Straight after a server action a push can be lost to the refresh it brings.
+                if (ok) setTimeout(() => router.push(goalHref(g.id)), 0);
+              })
+            }
+          >
+            {g.goal}
+          </button>
+        ))}
+      </div>
+      <Err text={error} />
+    </div>
+  );
+}
+
+function Ready({ goal, runner, day, main, others }: { goal: GoalView; runner: GoalRunner; others: Others } & InDayProps) {
   const { saving, error, save } = useSave();
   const si = goal.stages.findIndex((s) => s.state === "now");
   const now = goal.stages[si]?.milestones?.find((m) => m.state === "now") ?? null;
@@ -344,6 +397,7 @@ function Ready({ goal, runner, day, main }: { goal: GoalView; runner: GoalRunner
         <section className="gl-card" aria-label="Done">
           <h2>Goal reached</h2>
           <p className="gl-text">Every milestone is passed.{cardsLeft(goal) && " Its cards stay in your reviews."}</p>
+          {others && <ChooseNext others={others} />}
         </section>
       )}
       {now && <Current key={now.key} goal={goal} m={now} stage={many ? si : null} count={goal.stages[si].milestones!.length} runner={runner} day={day} main={main} />}
@@ -447,7 +501,7 @@ function TakeBack({ goalId, m }: { goalId: string; m: MilestoneView }) {
     <div className="gl-part">
       <Err text={error} />
       <div className="gl-acts">
-        <Button variant="quiet" disabled={saving} onClick={() => void save(() => markMilestone(goalId, m.key, "undo"))}>
+        <Button variant="quiet" disabled={saving} onClick={() => void save(() => marked(goalId, m.key, "undo"))}>
           Not done after all
         </Button>
       </div>
@@ -516,16 +570,12 @@ function Inside({ m }: { m: MilestoneView }) {
   );
 }
 
-const spanOf = (minutes: number): string => {
-  const h = Math.floor(minutes / 60);
-  return [h > 0 && `${h} h`, (minutes % 60 > 0 || h === 0) && `${minutes % 60} min`].filter(Boolean).join(" ");
-};
-
 /** The main goal's practice in the day, or the tap that makes this the main goal. */
 function InDay({ goal, m, day, main }: { goal: GoalView; m: MilestoneView } & InDayProps) {
   const { saving, error, save } = useSave();
   const words = sessionWords(sessionOf(goal, m));
-  const all = m.practice.hours * 60;
+  const all = practiceMinutes(m);
+  const said = day && practisedWords({ practised: day.practised, needed: all });
   if (!goal.main) {
     return (
       <div className="gl-part">
@@ -547,11 +597,11 @@ function InDay({ goal, m, day, main }: { goal: GoalView; m: MilestoneView } & In
       <p className="gl-h">Your main goal, {words}</p>
       {day && (
         <>
-          <Meter value={Math.min(1, day.practised / all)} thin label="Practised" valueText={`${spanOf(day.practised)} of ${spanOf(all)}`} />
+          {all > 0 && <Meter value={Math.min(1, day.practised / all)} thin label="Practised" valueText={said ?? `${spanOf(all)}, done`} />}
           <p className="gl-meta">
-            {spanOf(day.practised)} of {spanOf(all)} practised.{" "}
+            {said ? `${said}. ` : all > 0 ? "The hours are in. " : ""}
             {day.practice ? `The practice ${comesWords(day.practice, day.today)}.` : "The practice is not in your day."}{" "}
-            {day.test ? `The test ${comesWords(day.test, day.today)}: ticking it passes this milestone.` : day.practice && `The test joins it when the hours are in${m.hasCards ? " and the cards are learned" : ""}.`}
+            {day.test ? `The test ${comesWords(day.test, day.today)}: ticking it passes this milestone.` : testEarned(m, day.practised) ? "The test comes next." : day.practice && `The test joins it when ${[said && "the hours are in", m.hasCards && "the cards are learned"].filter(Boolean).join(" and ")}.`}
           </p>
           {!day.practice && (
             <div className="gl-acts">
@@ -610,11 +660,11 @@ function Current({ goal, m, stage, count, runner, day, main }: { goal: GoalView;
       <Inside m={m} />
       <Err text={error ?? runner.error} />
       <div className="gl-acts">
-        <Button variant={m.hasCards && m.learned >= m.added ? "primary" : "secondary"} disabled={busy} onClick={() => void save(() => markMilestone(goal.id, m.key, "passed"))}>
+        <Button variant={m.hasCards && m.learned >= m.added ? "primary" : "secondary"} disabled={busy} onClick={() => void save(() => marked(goal.id, m.key, "passed"))}>
           I passed the test
         </Button>
         {!m.hasCards && (
-          <Button variant="quiet" disabled={busy} onClick={() => void save(() => markMilestone(goal.id, m.key, "known"))}>
+          <Button variant="quiet" disabled={busy} onClick={() => void save(() => marked(goal.id, m.key, "known"))}>
             I know this already
           </Button>
         )}
@@ -647,7 +697,7 @@ function Foot({ goal, usd }: { goal: GoalView; usd: number }) {
       {usd > 0 && <p className="gl-meta">Planned by Gemini, so check anything that matters. About US${usd < 0.01 ? "0.01" : usd.toFixed(2)} so far.</p>}
       <Err text={error} />
       <div className="gl-acts" style={{ marginLeft: -12 }}>
-        {goal.main && (
+        {goal.main && !goal.finished && (
           <Button variant="quiet" disabled={saving} onClick={() => void save(() => setMainGoal(goal.id, false))}>
             Take it out of my day
           </Button>

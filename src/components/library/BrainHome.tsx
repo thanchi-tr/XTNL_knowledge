@@ -4,6 +4,7 @@
  * The Brain home (/library with nothing searched or filtered), under the search field:
  *
  *   DueToday      "3 due today" and Start (/review?view=run), or one quiet line when nothing is due
+ *   AnswersWanted how many questions wait for your answer, and the oldest with its Add an answer; nothing when none does
  *   Recent        the newest thoughts and cards, merged; a note that waits for you carries its one action
  *   Connected     one pair of your own cards that read close: Link them, or Not related (kept on this device)
  *   Fields        plain rows: name, how many due, how many ideas, its level
@@ -45,10 +46,39 @@ export function FirstField() {
   );
 }
 
-export function Recent({ notes, ideas, now, onAllNotes }: { notes: readonly BrainNote[]; ideas: readonly LibraryIdea[]; now: number; onAllNotes: () => void }) {
-  const items = recentOf(notes, ideas);
-  if (items.length === 0) return <p className="br-nodue">Nothing here yet. Capture any thought with +.</p>;
-  const notesShown = items.filter((i) => i.kind === "note").length;
+/** A question kept without its answer is never asked, so it is named here until it has one. `waiting`: oldest first. */
+export function AnswersWanted({ waiting, now, onAll }: { waiting: readonly BrainNote[]; now: number; onAll: () => void }) {
+  const note = waiting[0];
+  if (!note) return null;
+  return (
+    <section className="br-sec" aria-labelledby="br-answers">
+      <h2 className="br-h" id="br-answers">
+        {waiting.length === 1 ? (
+          "1 question needs an answer"
+        ) : (
+          <Button variant="quiet" className="br-more" onClick={onAll}>
+            {plural(waiting.length, "question")} need an answer
+          </Button>
+        )}
+      </h2>
+      <ul className="br-list">
+        <li className="br-item">
+          <Link href={`/library/${note.id}`} prefetch={false} className="br-row">
+            <span className="br-t">{note.text}</span>
+            <span className="t-meta">Note, {whenWords(note.createdAt, now)}</span>
+          </Link>
+          <NoteAction note={note} />
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+/** `above`: the note already shown over this list. */
+export function Recent({ notes, ideas, now, above = null, onAllNotes }: { notes: readonly BrainNote[]; ideas: readonly LibraryIdea[]; now: number; above?: string | null; onAllNotes: () => void }) {
+  const items = recentOf(notes.filter((n) => n.id !== above), ideas);
+  if (items.length === 0) return above ? null : <p className="br-nodue">Nothing here yet. Capture any thought with +.</p>;
+  const notesShown = items.filter((i) => i.kind === "note").length + (above ? 1 : 0);
   return (
     <section className="br-sec" aria-labelledby="br-recent">
       <h2 className="br-h" id="br-recent">

@@ -9,7 +9,8 @@
  * with the native history API, which Next's router syncs into
  * useSearchParams without a server round trip or a remount — so the run's
  * state survives, and the browser's Back button exits the run. A run of one
- * Field names it (?view=run&field=<id>). A reload of
+ * Field names it (?view=run&field=<id>). &card=<id> asks that card first, on
+ * the way back from fixing it, and leaves the address (fix-card.ts). A reload of
  * ?view=run starts the same run again (the order is seeded by the life day
  * and the scope, so the server render and the browser agree); a reload of
  * ?view=recap has nothing to show and lands on the hub.
@@ -41,6 +42,7 @@ import type { BossResolution, BossState } from "@/lib/bosses";
 import { BOON_KINDS, BOON_META, type BoonKind } from "@/lib/boon-meta";
 import { autoAdvances, type CelebrationEvent } from "@/lib/celebration-types";
 import { announce, closeRun, enqueue, mark, openRun } from "@/lib/celebrate";
+import { LEAD_PARAM, fixScopeOf, leadCardOf, withoutLead } from "@/lib/fix-card";
 import { addDays, todayKey, type DayKey } from "@/lib/life-day";
 import { UNREACHABLE, reach } from "@/lib/reach";
 import { formatExpiry } from "@/lib/format-date";
@@ -60,6 +62,7 @@ import { waitingLine, type SelfGrade } from "./grade-outbox";
 import { TYPED_KEY, setFlag, useFlag } from "./review-prefs";
 import { addSeen, dropSeen, figuresOn, freshest, keepFigures, leaveToRetry, setReturn, useFigures, useReturns, useSeen, useToRetry } from "./seen-today";
 import { gradesLanded, rateCard, releaseGrades, undoGrade, useGradeOutbox } from "./use-grade-outbox";
+import { useLeadOnce } from "./use-lead-once";
 import { useOnline, useRefresh, useStaleRefresh } from "./use-refresh";
 import { ReviewRunner, type BossRun, type RunPhase } from "./ReviewRunner";
 import { SessionComplete } from "./SessionComplete";
@@ -73,6 +76,7 @@ import {
   dayKeptOf,
   encounterTallyOf,
   leftToRetry,
+  leadWith,
   lineAfter,
   lineOf,
   markOf,
@@ -319,7 +323,10 @@ export function WorkspaceView(props: Props) {
   const domainParam = params.get("domain");
   const fieldParam = params.get("field");
   /** The run the address asks for. */
-  const askedRun = () => (domainParam ? topicRun(stock, domainParam) : fieldParam ? fieldRun(stock, fieldParam) : newRun(stock, ALL_FIELDS));
+  const askedRun = (): Run => {
+    const next = domainParam ? topicRun(stock, domainParam) : fieldParam ? fieldRun(stock, fieldParam) : newRun(stock, ALL_FIELDS);
+    return { ...next, ...leadWith(next, leadCardOf(params.get(LEAD_PARAM))) };
+  };
   const { streak, recordResult } = useStreak();
   /** An "I was right" on its way for the card on screen, or its refusal. */
   const [override, setOverride] = useState<{ busy: boolean; error: string | null } | null>(null);
@@ -513,6 +520,7 @@ export function WorkspaceView(props: Props) {
     // Mount only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useLeadOnce();
 
   function toHub() {
     const r = runRef.current;
@@ -543,7 +551,7 @@ export function WorkspaceView(props: Props) {
     if (!wasIn && view === "run" && mode === "hub") {
       const next = askedRun();
       if (next.queue.length > 0 && !dayOver()) {
-        enter(next, window.location.search, true);
+        enter(next, withoutLead(window.location.search), true);
         pushedRef.current = true;
       } else window.history.replaceState(null, "", pathname);
     }
@@ -931,6 +939,7 @@ export function WorkspaceView(props: Props) {
             run.boss
               ? null
               : {
+                  scope: fixScopeOf(fieldParam, domainParam),
                   backs: backs.byId,
                   failed: backs.failed || backs.missing.has(shownId),
                   onReload: () => setBacks((b) => ({ ...b, missing: NONE, failed: false })),

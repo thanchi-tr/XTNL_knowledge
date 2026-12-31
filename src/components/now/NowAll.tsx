@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import type { NowItem } from "./now-model";
+import type { CardMoves, NowItem } from "./now-model";
 
 export interface AllRow {
   id: string;
@@ -18,6 +18,8 @@ export interface AllRow {
   href?: string;
   /** At the end of a row that is only a fact. */
   end?: string;
+  /** The day's cards: how their levels moved, the ideas behind it one tap away. */
+  moves?: CardMoves | null;
   /** One small button of its own, on a row that isn't one. */
   act?: { name: string; say: string; go: () => void };
 }
@@ -53,7 +55,29 @@ export function NowAll({ sections, onFind, heading }: { sections: readonly AllSe
   );
 }
 
+/** A fact that opens to the ideas it counts, each a way to its own page. */
+export function MovesRow({ name, end, moves }: { name: string; end?: string; moves: CardMoves }) {
+  return (
+    <details className="nw-moves">
+      <summary className="nw-row">
+        <span className="nw-row-t">{name}</span>
+        <span className="nw-row-e">{end}</span>
+        <Icon name="chev" size={16} />
+        <span className="nw-row-s">{moves.line}</span>
+      </summary>
+      <ul>
+        {moves.ideas.map((m) => (
+          <li key={m.id}>
+            <Row row={{ id: m.id, name: m.title, sub: m.line, href: `/library/${m.id}` }} />
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function Row({ row }: { row: AllRow }) {
+  if (row.moves) return <MovesRow name={row.name} end={row.end} moves={row.moves} />;
   const words = (
     <span className="nw-row-w">
       <span className="nw-row-t">{row.name}</span>

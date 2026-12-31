@@ -1,16 +1,19 @@
 "use client";
 
 /**
- * Body › Mind › Quotes: what the user kept and added, one form to add another, and every quote by the moment it is for.
- * A check-up (Now) picks from these by fixed rules (src/lib/quotes.ts). Nothing here counts or pays.
+ * Body › Mind › Quotes: the last one a check-in brought, to read again, what the user kept and added, one form to add another, and every quote by the moment it is for.
+ * A check-in picks from these by fixed rules (src/lib/quotes.ts). Nothing here counts or pays.
  */
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addQuote, markQuote, removeQuote } from "@/app/actions/quotes";
 import type { QuoteResult } from "@/lib/quotes-server";
-import { AUTHOR_MAX, NEEDS, NEED_CHOICE, NEED_LINE, QUOTE_MAX, type Need, type QuoteView } from "@/lib/quotes";
+import { addDays, dayKeyOf, type DayKey } from "@/lib/life-day";
+import { dayLabelOf } from "@/lib/mind";
+import { AUTHOR_MAX, NEEDS, NEED_CHOICE, NEED_LINE, QUOTE_MAX, lastShownOf, type Need, type QuoteView } from "@/lib/quotes";
 import { newClientId } from "@/components/mind/CheckInSheet";
 import { Button } from "@/components/ui/Button";
+import { useDayTurn } from "@/components/ui/useDayTurn";
 
 function useSave() {
   const [saving, setSaving] = useState(false);
@@ -81,11 +84,13 @@ const List = ({ quotes }: { quotes: readonly QuoteView[] }) => (
   </ul>
 );
 
-function Add() {
+function Add({ today }: { today: DayKey }) {
   const { saving, error, save } = useSave();
   const [text, setText] = useState("");
   const [author, setAuthor] = useState("");
   const [needs, setNeeds] = useState<readonly Need[]>([]);
+  // Today and Yesterday turn over at 04:00: left open past it, the page asks for the new day, but never while words wait here.
+  useDayTurn(today, saving || text !== "" || author !== "" || needs.length > 0);
   const id = useRef<string | null>(null);
   const add = async () => {
     // One id for one quote: a retry after a lost answer adds it once.
@@ -145,18 +150,27 @@ export function QuotesFailed({ line }: { line: string }) {
   );
 }
 
-export function QuotesPage({ quotes }: { quotes: readonly QuoteView[] }) {
+export function QuotesPage({ quotes, today }: { quotes: readonly QuoteView[]; today: DayKey }) {
+  const last = lastShownOf(quotes);
+  const lastDay = last?.seenAt ? dayKeyOf(new Date(last.seenAt)) : today;
   const kept = quotes.filter((q) => q.kept);
   const hidden = quotes.filter((q) => q.hidden);
   return (
     <div className="qt-page">
+      {last && (
+        <section aria-label="Last one you got">
+          <h2>Last one you got</h2>
+          <p className="qt-by">{lastDay === today ? "Today" : lastDay === addDays(today, -1) ? "Yesterday" : dayLabelOf(lastDay)}</p>
+          <List quotes={[last]} />
+        </section>
+      )}
       <section aria-label="Kept">
         <h2>Kept</h2>
-        {kept.length > 0 ? <List quotes={kept} /> : <p className="gl-text">Nothing yet. After a check-up, tap Keep it on a line you like.</p>}
+        {kept.length > 0 ? <List quotes={kept} /> : <p className="gl-text">Nothing yet. Tap Keep it on a line you like and it comes back on a day it fits.</p>}
       </section>
       <section aria-label="Add your own">
         <h2>Add your own</h2>
-        <Add />
+        <Add today={today} />
       </section>
       <section aria-label="All of them">
         <h2>All of them</h2>

@@ -21,6 +21,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReviewAnswer } from "@/lib/verification";
 import type { DayKey } from "@/lib/life-day";
+import type { FixScope } from "@/lib/fix-card";
 import { isTypingTarget } from "@/lib/capture-parse";
 import { normalizeKey, shortcutOf } from "@/lib/shortcuts";
 import { announce, chime, mark } from "@/lib/celebrate";
@@ -56,6 +57,8 @@ export interface BossRun {
 
 /** Everything reveal-and-rate needs. Null in an encounter, which is always checked. */
 export interface RecallWiring {
+  /** The one Field or topic this run asks: "Fix this card" comes back to it. */
+  scope?: FixScope | null;
   backs: ReadonlyMap<string, CardBack>;
   /** The answer sides couldn't be read. */
   failed: boolean;
@@ -328,6 +331,7 @@ export function ReviewRunner({
             <RecallCard
               key={`${card.id}:${index}`}
               card={card}
+              scope={recall.scope ?? null}
               today={today}
               back={back}
               backFailed={recall.failed}

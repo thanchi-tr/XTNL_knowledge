@@ -20,6 +20,7 @@
  *   plus quiet Done. Momentum's ceremonies (momentum.md §A.8, §E.5: a milestone,
  *   a capstone) are the other way round: Done is the gold primary and the place
  *   is the quiet secondary ("See the roadmap", "See Life perks"), from facts.href.
+ *   A milestone of a goal in Brain › Goals leads to that goal ("See the goal").
  *   Still: the final tableau at once, identical words. Calm: fades only.
  *   Full: art flies from the tapped node 640 ms, rims draw 760, notches or
  *   crest edges pop at 32 ms each, then at 1.0 s the flash, one shockwave
@@ -72,7 +73,8 @@ export function defaultPrimary(ev: Pick<CelebrationEvent, "kind">): CurtainActio
 export function defaultSecondary(ev: Pick<CelebrationEvent, "kind" | "facts">): CurtainAction | null {
   switch (ev.kind) {
     case "milestone":
-      return { label: "See the roadmap", href: ev.facts.href ?? "/you/roadmap" };
+      // Written out: goal-view.ts would bring the goal plans into the root layout's chunk.
+      return ev.facts.href?.startsWith("/library/goals") ? { label: "See the goal", href: ev.facts.href } : { label: "See the roadmap", href: ev.facts.href ?? "/you/roadmap" };
     case "capstone":
       return { label: "See Life perks", href: ev.facts.href ?? "/skills/life" };
     default:

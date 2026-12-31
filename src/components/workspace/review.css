@@ -163,7 +163,8 @@
   .rv-notes ul { outline: 0; margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
   .rv-notes p { margin: 0; font-size: 17px; line-height: 25px; white-space: pre-line; overflow-wrap: anywhere; }
   .rv-notes li span { font-size: 14px; line-height: 20px; color: var(--ink-2); }
-  .rv-from { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 20px; font-size: 14px; line-height: 20px; color: var(--ink-2); text-decoration: none; }
+  .rv-source { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 20px; }
+  .rv-from { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; line-height: 20px; color: var(--ink-2); text-decoration: none; }
   .rv-from:hover { color: var(--ink-0); }
   .rv-first { margin: 0 4px 8px; font-size: 14px; line-height: 20px; color: var(--ink-1); text-align: center; text-wrap: pretty; }
 

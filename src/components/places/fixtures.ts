@@ -6,7 +6,7 @@
  *   PLACES_FIXTURE_STATES   the ?state= names (each drawn alone; no state draws them all), so the audit measures
  *                           every state at 344: the list (empty, grouped, a group opened, no match, a filter on, not
  *                           ready, failed), the form (empty, filled, scenery, not ready, its photo tiles preparing, refused and not
- *                           sent, the unsent footer, the location refused) and a visit (four photos, two ratings, scenery, the
+ *                           sent, the unsent footer, the location refused, started from a visit) and a visit (four photos, two ratings, scenery, the
  *                           Delete confirm open, not ready, gone)
  *   PLACES_FIXTURE_NOW      the fixtures' instant (Sunday 1 November 2026, 12:30 in Sydney)
  *   PHOTO_STATE_PICKS · UNSENT_PICKS   the form's new-photo tiles for those states (a fixture's only)
@@ -47,6 +47,7 @@ export const PLACES_FIXTURE_STATES = [
   "form-photo-states",
   "form-unsent",
   "form-location-off",
+  "form-again",
   "visit-four-photos",
   "visit-two-ratings",
   "visit-scenery",

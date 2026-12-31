@@ -85,7 +85,8 @@
   .mind-stress-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   .mind-stress-btn[aria-pressed="true"] { background: var(--ink-0); color: var(--page); border-color: var(--ink-0); }
 
-  /* ---------- the word and the tags ---------- */
+  /* ---------- the word, the tags, and life and the goal under them ---------- */
+  .mind-level { margin-top: 14px; }
   .mind-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .mind-chips .chip.btn-chip { min-height: 44px; }
   .mind-chips .chip.btn-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -109,6 +110,18 @@
   }
   .mind-input::placeholder { color: var(--ink-2); }
   .mind-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+  /* ---------- what comes back, in place of the form ---------- */
+  /* Tall enough from "Saving…" on that the second tap of a double tap lands on the sheet, not outside it. */
+  .mind-reply { display: flex; flex-direction: column; gap: 10px; min-height: 200px; }
+  .mind-answer { display: flex; flex-direction: column; gap: 8px; }
+  .mind-answer:focus-visible { outline: none; }
+  .mind-answer-when, .mind-answer-by { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); white-space: pre-line; overflow-wrap: anywhere; }
+  .mind-answer-text { margin: 0; font: 400 18px/27px var(--font-ui); color: var(--ink-0); white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
+  .mind-answer-acts { display: flex; flex-wrap: wrap; margin-left: -12px; }
+  .mind-answer-acts .btn { min-height: 44px; }
+  /* The question under the title goes with the form it asks for. */
+  .mind-sheet:has(.mind-reply) .sheet-h .sub { display: none; }
 
   /* ---------- the safety line (always visible) and the receipt ---------- */
   .mind-safety { margin: 0; }

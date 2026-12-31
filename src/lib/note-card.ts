@@ -238,6 +238,18 @@ export function planNote(text: string): NotePlan {
   return { kind: "card", front: cutFront(cueFor(whole)), back: whole, exactFront: false };
 }
 
+/** Does this note wait for the user's own answer: a question, or a few words that only name something (`needsAnswer`)? */
+export function wantsAnswer(note: { text: string; needsAnswer?: boolean }): boolean {
+  if (note.needsAnswer) return true;
+  const plan = planNote(note.text);
+  return plan.kind === "wait" && plan.why === "question";
+}
+
+/** The notes that wait for an answer, the one asked longest ago first. */
+export function answersWanted<T extends { text: string; needsAnswer?: boolean; createdAt: number }>(notes: readonly T[]): T[] {
+  return notes.filter(wantsAnswer).sort((a, b) => a.createdAt - b.createdAt);
+}
+
 /** One line under a note: what happens to it next. */
 export function noteStateLine(text: string, live: boolean = NOTE_FILING_LIVE): string {
   const plan = planNote(text);

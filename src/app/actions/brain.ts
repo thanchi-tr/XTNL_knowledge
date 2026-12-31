@@ -8,7 +8,8 @@
  *   linkIdeas(from, to, on)           links or unlinks two ideas (one stored id, read both ways)
  *   loadConnections()                 pairs of the user's own cards that read close and are not linked (the Brain home)
  *   setIdeaArchived(ideaId, archived) out of review and back; a card brought back is due now, not charged for the time away
- *   searchElsewhere(q)                personal tasks, habits, goals and places. Never a work tab or a customer
+ *   searchElsewhere(q)                personal tasks, habits, goals and places. Never a work tab or a customer. When
+ *                                     nothing holds the words as typed, close matches, each marked `near`
  *   exportPage(section, cursor)       one page of the copy (brain-export.ts names every column)
  */
 import { Prisma, type QuestionType } from "@prisma/client";
@@ -24,7 +25,7 @@ import { SIMILARITY_NOVELTY_MAX, graceEndsAt } from "@/lib/xp";
 import { foldText } from "@/lib/fold-text";
 import { visitHref } from "@/lib/places";
 import { isMissingPlacesTable } from "@/lib/places-server";
-import { matchesWords, rankOf, snippetOf, wordsOf } from "@/lib/brain-search";
+import { looserMatches, matchesWords, rankOf, snippetOf, wordsOf, type LoosePass } from "@/lib/brain-search";
 import { EXPORT_FIELDS, EXPORT_LIVE, EXPORT_PAGE, EXPORT_SECTIONS, selectOf, toPlain, type ExportRow, type ExportSection } from "@/lib/brain-export";
 import { variantsOf } from "@/lib/idea-variants-server";
 
@@ -199,6 +200,8 @@ export interface ElsewhereHit {
   snippet: string | null;
   href: string | null;
   done: boolean;
+  /** Nothing here held the words as typed: how every hit of this search was found instead. */
+  near?: LoosePass;
 }
 
 const ELSEWHERE_EACH = 10;
@@ -240,6 +243,13 @@ const readVisits = (userId: string) =>
     ELSEWHERE_TTL_MS
   );
 
+/** What a found row says under its title: where the words that are not in the title were. */
+function under(row: { body: string }, head: string, words: readonly string[]): string | null {
+  const missing = words.filter((w) => !head.includes(w));
+  const parts = missing.length > 0 ? snippetOf(row.body, missing) : null;
+  return parts ? parts.map((p) => p.text).join("") : null;
+}
+
 /** The best of a kind: every word somewhere in it, a title match first. */
 function pick<T extends { title: string; body: string }>(rows: T[], words: string[]): (T & { snippet: string | null })[] {
   return rows
@@ -248,11 +258,7 @@ function pick<T extends { title: string; body: string }>(rows: T[], words: strin
     .map((r) => ({ ...r, rank: rankOf({ head: r.head, answer: "", rest: r.rest }, words) }))
     .sort((a, b) => a.rank - b.rank)
     .slice(0, ELSEWHERE_EACH)
-    .map(({ row, head }) => {
-      const missing = words.filter((w) => !head.includes(w));
-      const parts = missing.length > 0 ? snippetOf(row.body, missing) : null;
-      return { ...row, snippet: parts ? parts.map((p) => p.text).join("") : null };
-    });
+    .map(({ row, head }) => ({ ...row, snippet: under(row, head, words) }));
 }
 
 /** Throws when the database can't be read: the caller says so, rather than "nothing found". */
@@ -262,16 +268,23 @@ export async function searchElsewhere(q: string): Promise<ElsewhereHit[]> {
   const words = [...wordsOf(query)];
   const userId = getCurrentUserId();
   const [tasks, places] = await Promise.all([personalTasks(userId), visits(userId)]);
-  const task = (t: (typeof tasks)[number]) => ({ id: t.id, title: t.title, body: t.note ?? "", done: t.completedAt !== null });
-  const found = (kind: "task" | "goal", rows: typeof tasks): ElsewhereHit[] =>
-    pick(rows.map(task), words).map(({ id, title, snippet, done }) => ({ kind, id, title, snippet, done, href: done ? null : kind === "goal" ? "/today" : `/today#t-${id}` }));
-  return [
-    ...found("task", tasks.filter((t) => t.kind !== "GOAL")),
-    ...found("goal", tasks.filter((t) => t.kind === "GOAL")),
-    ...pick(places.map((p) => ({ id: p.id, title: p.placeName, body: [p.address, p.summary].filter(Boolean).join(". ") })), words).map(
-      ({ id, title, snippet }): ElsewhereHit => ({ kind: "place", id, title, snippet, href: visitHref(id), done: false })
-    ),
+  type Row = Omit<ElsewhereHit, "snippet" | "near"> & { body: string };
+  const rows: Row[] = [
+    ...tasks.map((t): Row => {
+      const kind = t.kind === "GOAL" ? "goal" : "task";
+      const done = t.completedAt !== null;
+      return { kind, id: t.id, title: t.title, body: t.note ?? "", done, href: done ? null : kind === "goal" ? "/today" : `/today#t-${t.id}` };
+    }),
+    ...places.map((p): Row => ({ kind: "place", id: p.id, title: p.placeName, body: [p.address, p.summary].filter(Boolean).join(". "), href: visitHref(p.id), done: false })),
   ];
+  const hit = ({ kind, id, title, href, done }: Row, snippet: string | null, near?: LoosePass): ElsewhereHit => ({ kind, id, title, snippet, href, done, ...(near ? { near } : {}) });
+  const kinds = ["task", "goal", "place"] as const;
+  const found = kinds.flatMap((kind) => pick(rows.filter((r) => r.kind === kind), words).map((r) => hit(r, r.snippet)));
+  if (found.length > 0) return found;
+  // Nothing holds the words as typed, in any of them: the same words with other endings, or some of them.
+  const near = looserMatches(rows, query, (r) => foldText(`${r.title} ${r.body}`), (r) => foldText(r.title));
+  if (!near) return [];
+  return kinds.flatMap((kind) => near.rows.filter((r) => r.kind === kind).slice(0, ELSEWHERE_EACH).map((r) => hit(r, under(r, foldText(r.title), near.words), near.pass)));
 }
 
 // ─── Keep a copy ────────────────────────────────────────────────────────────

@@ -1,0 +1,67 @@
+/**
+ * The rows "This month" on You is counted from (server only; growth.ts counts them). Reads only.
+ *
+ *   loadGrowth(userId, now?)   → GrowthView
+ *
+ * It throws when a read fails, and the page then shows no counts: a figure with a part missing would be a wrong one. A
+ * table its migration has not reached yet reads as none. Only what is still there counts: a deleted card stays as an
+ * archived row, and a deleted or doubled import as a DELETED one.
+ */
+import { prisma } from "./prisma";
+import { cached } from "./cache";
+import { isMissingSkillSchema, prismaSkillReads } from "./competency-server";
+import { MAKE_UP_SOURCE } from "./duty-economy";
+import { isExerciseKind } from "./exercise";
+import { isMissingExerciseTable, isMissingSessionColumns } from "./exercise-server";
+import { isMissingGoalTable } from "./goal-plan-server";
+import { marksOf } from "./goal-view";
+import { growthOf, growthSpanOf, type GrowthView } from "./growth";
+import { dateColumn, dayEndOf, dayStartOf, keyOfDateColumn, todayKey } from "./life-day";
+import { isMissingPlacesTable } from "./places-server";
+import { OVERRIDE_KEY } from "./recall-score";
+import { DONE_MARK_STATUSES } from "./task-style";
+import { PERSONAL_BOARD } from "./work-boards";
+
+/** A table that is not there yet reads as no rows; any other failure is thrown on. */
+const noneWhen =
+  (missing: (err: unknown) => boolean) =>
+  (err: unknown): never[] => {
+    if (!missing(err)) throw err;
+    return [];
+  };
+
+export function loadGrowth(userId: string, now: Date = new Date()): Promise<GrowthView> {
+  const today = todayKey(now);
+  return cached(`growth:${userId}:${today}`, ["activity", "life", "ideas", "exercise", "places"], async () => {
+    const { lastFrom } = growthSpanOf(today);
+    const day = { gte: dateColumn(lastFrom), lte: dateColumn(today) };
+    const [ledger, ticks, fed, ideas, goals, sessions, visits] = await Promise.all([
+      prisma.activityEvent.findMany({
+        where: { userId, day, OR: [{ countsForStreak: true }, { source: { in: ["UNDO", "REVIEW"] } }, { source: "ADJUST", dedupeKey: { startsWith: OVERRIDE_KEY } }] },
+        select: { id: true, source: true, sourceId: true, day: true, occurredAt: true, detail: true, dedupeKey: true, countsForStreak: true },
+      }),
+      prisma.taskInstance.findMany({
+        where: { userId, day, status: { in: [...DONE_MARK_STATUSES] }, template: PERSONAL_BOARD },
+        select: { day: true, status: true, source: true, completedAt: true, minutes: true, templateId: true, template: { select: { captureKey: true, estMinutes: true, mvvMinutes: true } } },
+      }),
+      prismaSkillReads.templates(userId).catch(noneWhen(isMissingSkillSchema)),
+      prisma.idea.findMany({ where: { isArchived: false, createdAt: { gte: dayStartOf(lastFrom), lt: dayEndOf(today) } }, select: { createdAt: true } }),
+      prisma.goalPlan.findMany({ where: { userId }, select: { marks: true } }).catch(noneWhen(isMissingGoalTable)),
+      prisma.exerciseSession.findMany({ where: { userId, day }, select: { day: true, kind: true, startedAt: true, endedAt: true } }).catch(noneWhen((err) => isMissingExerciseTable(err) || isMissingSessionColumns(err))),
+      prisma.locationCheckin.findMany({ where: { userId, day }, select: { day: true, placeKey: true } }).catch(noneWhen(isMissingPlacesTable)),
+    ]);
+    const skillTasks = new Set(fed.map((t) => t.id));
+    return growthOf(
+      {
+        ledger: ledger.map((r) => ({ ...r, day: keyOfDateColumn(r.day) })),
+        ticks: ticks.map((t) => ({ day: keyOfDateColumn(t.day), status: t.status, madeUp: t.source === MAKE_UP_SOURCE, completedAt: t.completedAt, minutes: t.minutes, template: t.template, feedsSkill: skillTasks.has(t.templateId) })),
+        cards: ideas.map((i) => i.createdAt),
+        marks: goals.flatMap((g) => Object.values(marksOf(g))),
+        // As the exercise list counts them (exercise-server.ts): a DELETED import is no session, nor is a lift still open.
+        sessions: sessions.filter((s) => isExerciseKind(s.kind) && !(s.kind === "LIFT" && s.startedAt !== null && s.endedAt === null)).map((s) => keyOfDateColumn(s.day)),
+        visits: visits.map((v) => ({ day: keyOfDateColumn(v.day), placeKey: v.placeKey })),
+      },
+      today
+    );
+  });
+}

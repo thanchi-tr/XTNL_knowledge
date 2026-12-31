@@ -370,7 +370,7 @@ async function tryLast(userId: string, noteId: string): Promise<void> {
 }
 
 /**
- * Turns settled notes into cards: from after() on a Review or Library open
+ * Turns settled notes into cards: from after() on a Now, Review or Library open
  * (max 3) and from the nightly job (max 10). Never throws; does nothing
  * while NOTE_FILING_LIVE is false, or before there is a Field to file into.
  */

@@ -16,6 +16,8 @@ import { LifeNote } from "@/components/home/LifeNote";
 import { lifeMpCell } from "@/components/home/sheet-math";
 import { AttributeRadar, MasteryCard, ReadyCallout } from "@/components/home/SheetSections";
 import { StatusPanel } from "@/components/home/StatusPanel";
+import { GoalNow } from "@/components/home/GoalNow";
+import { loadMainGoal } from "@/lib/goal-day-server";
 import { capitalPanelOf, statusPanelOf } from "@/lib/status-panel";
 import { loadCapitalDeals } from "@/lib/status-panel-server";
 import { loadAvatar } from "@/lib/avatar-server";
@@ -31,6 +33,8 @@ import { ROADMAP_HREF } from "@/components/roadmap/roadmap-links";
 import { loadSheet } from "./_lib/sheet";
 import { loadMonthDoneCore } from "@/lib/task-style-server";
 import { monthKeyOf } from "@/lib/task-style";
+import { loadGrowth } from "@/lib/growth-server";
+import { GrowthLines } from "@/components/task-style/GrowthLines";
 import { MonthDoneCard } from "@/components/task-style/MonthDoneCard";
 import { settleMomentum } from "@/lib/momentum-server";
 import { loadWallet } from "@/lib/credits-server";
@@ -74,7 +78,9 @@ function dayCardsOrNull(board: BoardData | null, streak: DailyStreak | null): Da
  * one place material shows by default, because everything on it was earned.
  *
  * The roadmap's Aim card lives in Ideas › Roadmap now; the sheet keeps one
- * quiet link to it (the tour's "Give the character an aim" target).
+ * quiet link to it (the tour's "Give the character an aim" target). The main
+ * goal and "This month" (what was really done, counted) sit under the hero at
+ * every width: the plainest answer to "am I growing?" is near the top.
  *
  * The day cards load with the sheet in one wave, with no Suspense and no
  * skeleton, so nothing shifts in under the hero (loading.tsx is unchanged:
@@ -118,13 +124,22 @@ export default async function YouSheetPage() {
   // The credits wallet (blueprint P16), the purse's Credits line: {live: false} with no read while CREDITS_LAUNCH_DAY is
   // not in force (no line), and a failed read shows none.
   const walletRead = loadWallet(userId, now).catch(() => null);
+  // "This month": what was really done, counted (growth.ts), under the hero and the main goal. A failed read shows no counts.
+  const growthRead = loadGrowth(userId, now).catch((err) => {
+    console.error("[you] this month's counts unavailable", err);
+    return null;
+  });
+  // The main goal (Brain › Goals), under the hero; null when it could not be read. It never throws.
+  const goalRead = loadMainGoal(userId, now);
   const [s, board, streak] = await Promise.all([loadSheet(userId, now), loadTodayBoard(userId, today, now).catch(() => null), getDailyStreak(userId).catch(() => null)]);
   const month = await monthRead;
   const deals = await capitalRead;
   const avatar = await avatarRead;
   const skills = await skillsRead;
   const wallet = await walletRead;
+  const growth = await growthRead;
   const basis = await conditionRead;
+  const goal = await goalRead;
   const day = dayCardsOrNull(board, streak);
   // The five attributes from the sheet's own life view and Knowledge row: the levels the hero counts; each with its
   // targets, its skills counted and (P28) its condition.
@@ -157,6 +172,8 @@ export default async function YouSheetPage() {
             owned={s.owned}
             poolSize={s.poolSize}
           />
+          <GoalNow view={goal} />
+          {growth && <GrowthLines view={growth} />}
         </div>
         <div className="you-stack">
           <StatusPanel panel={status} capital={capital} avatar={avatar ? { view: avatar, today, actions: AVATAR_ACTIONS } : null} />
@@ -168,7 +185,7 @@ export default async function YouSheetPage() {
         <div className="you-stack">
           <MonthDoneCard today={today} initial={month && month.ok ? month.value : null} />
           <MasteryCard
-            ladder={s.goals}
+            ladder={s.goals && goal ? { ...s.goals, plans: goal.any } : s.goals}
             launched={launched}
             today={s.today}
             mastered={s.mastered}

@@ -1533,6 +1533,53 @@ export function rollAllKeysOf(items: readonly CloseChoiceItem[]): string[] {
   return items.filter((i) => i.roll && i.choices.some((c) => c.id === "tomorrow")).map((i) => i.key);
 }
 
+/**
+ * Every row of today still open: what Close the day counts. closeItemsOf lists only what has a move; an evening habit
+ * or a must with no minimum has none, and is open all the same. A row a rest day holds and a side quest ask nothing.
+ */
+export function stillOpenOf(p: { must: readonly BoardRow[]; todayRows: readonly BoardRow[]; today: DayKey }): BoardRow[] {
+  return [...p.must, ...p.todayRows].filter((r) => r.state === "open" && r.day === p.today && !r.heldToday && !r.side);
+}
+
+/**
+ * The rows Close the day draws as the board does, to tick there: the open ones with no choice. `listed` is what it
+ * listed when it opened: one of those ticked since stays in its place, done, so its Undo is where the tap was.
+ */
+export function closeRowsOf(p: { open: readonly BoardRow[]; items: readonly CloseChoiceItem[]; listed: readonly string[]; rowByKey: ReadonlyMap<string, BoardRow> }): BoardRow[] {
+  const chosen = new Set(p.items.filter((i) => i.choices.length > 0).map((i) => i.key));
+  const open = p.open.filter((r) => !chosen.has(r.key));
+  const openKeys = new Set(open.map((r) => r.key));
+  const kept = p.listed.flatMap((key) => {
+    const r = p.rowByKey.get(key);
+    return r && (r.state === "done" || openKeys.has(key)) ? [r] : [];
+  });
+  return [...kept, ...open.filter((r) => !p.listed.includes(r.key))];
+}
+
+const offers = (items: readonly CloseChoiceItem[], id: CloseChoiceItem["choices"][number]["id"]): number => items.filter((i) => i.choices.some((c) => c.id === id)).length;
+
+/** The Close the day card's line: what is really open, how much of it can move, and a must's minimum only when one is on offer. */
+export function closeLineOf(open: number, items: readonly CloseChoiceItem[]): string {
+  if (open === 0) return "Nothing left open. Rest well.";
+  const move = offers(items, "tomorrow");
+  return [`${open} still open.`, move > 0 ? `${move} can move to tomorrow.` : "Nothing to move.", ...(offers(items, "minimum") > 0 ? ["You can do a must's minimum."] : [])].join(" ");
+}
+
+/** The sheet's own line: only what can be done in it (ticking, only when a row is there to tick). */
+export function closeAboutOf(open: number, items: readonly CloseChoiceItem[]): string {
+  if (open === 0) return "Optional. There is nothing to move.";
+  const move = offers(items, "tomorrow") > 0;
+  const can = [
+    ...(move ? ["move what is left"] : []),
+    ...(offers(items, "minimum") > 0 ? ["do a must's minimum"] : []),
+    ...(open > items.filter((i) => i.choices.length > 0).length ? ["tick what you did"] : []),
+  ];
+  const last = can.pop();
+  const said = last ? (can.length > 0 ? `${can.join(", ")}, or ${last}` : last) : null;
+  const ask = said ? ` ${said.charAt(0).toUpperCase()}${said.slice(1)}.` : "";
+  return move ? `Optional.${ask} Moving changes nothing already paid.` : `Optional. Nothing here can move to tomorrow.${ask}`;
+}
+
 // ── Time off (F9 controls, F13 switch) ────────────────────────────────────
 
 export interface RestOptionView {

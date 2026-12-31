@@ -41,7 +41,7 @@ export const loadQuotes = async (userId: string): Promise<QuoteView[]> => (await
 /** What a check-up just logged gets back; the quote on top counts as shown. Null when nothing fits. Never throws. */
 export async function answerCheck(userId: string, check: CheckUp, now = new Date()): Promise<CheckAnswer | null> {
   const [all, view] = await Promise.all([loadQuotes(userId), loadMindView(userId, now)]);
-  const answer = answerOf(all, check, todayKey(now), view.low.show);
+  const answer = answerOf(all, check, todayKey(now), view.low.show, now);
   if (answer?.kind === "quotes") await markQuoteCore(userId, answer.quotes[0].key, "seen", now);
   return answer;
 }

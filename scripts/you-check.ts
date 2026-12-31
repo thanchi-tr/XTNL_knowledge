@@ -176,13 +176,18 @@ import { CharacterHero } from "../src/components/home/CharacterHero";
 import { LegacyCapitalLine, legacyCapitalLineOf } from "../src/components/home/LegacyCapital";
 import { fixtures as celebrateFixtures, fixtureMoments } from "../src/app/dev/style/celebrate/fixtures";
 import { GoalLadder, goalRowCopy, measuredLabel, roadmapEntryOf, roadmapRowCopy, rungsLine } from "../src/components/home/GoalLadder";
+import { GoalNow } from "../src/components/home/GoalNow";
+import type { MainGoal, MainGoalView } from "../src/lib/goal-view";
 import { LIFE_NOTE_KEY, readNoteDismissed, writeNoteDismissed } from "../src/components/home/LifeNote";
 import { goalPercent, statedPayoutCopy, statedPayoutLine, type GoalLadderItem, type GoalPayout, type RoadmapGoalEntry } from "../src/lib/goals";
 import { GOAL_RULES } from "../src/lib/life-economy";
 import type { LifeTrackRow } from "../src/lib/life-tracks";
 import { momentMeta, momentMonths } from "../src/app/you/_lib/moments";
 import Module from "node:module";
-import { addDays, dayKeyOf, daysBetween, todayKey, weekStartKeyOf, zonedToInstant, type DayKey } from "../src/lib/life-day";
+import { addDays, dayKeyOf, dayStartOf, daysBetween, todayKey, weekStartKeyOf, zonedToInstant, type DayKey } from "../src/lib/life-day";
+import { growthOf, growthSpanOf, hoursLabel, NOTHING_YET, type GrowthFacts, type GrowthTick, type GrowthView } from "../src/lib/growth";
+import { DELETED_IMPORT_KIND, isExerciseKind } from "../src/lib/exercise";
+import { GrowthLines } from "../src/components/task-style/GrowthLines";
 import {
   AIM_MAX,
   AIM_PROMPT_COOKIE,
@@ -1358,6 +1363,21 @@ function literalText(body: string): string {
     })
   );
   check("ladder roadmap: the superseded goal's note renders once, with no % and no time", (supersededHtml.match(/replaced by Start again/g) ?? []).length === 1 && !/\d%/.test(supersededHtml) && !/measured \d/.test(supersededHtml));
+  // The ladder's empty row, and the main goal under the hero (Brain › Goals, goal-day-server loadMainGoal).
+  {
+    const ladderWith = (plans?: boolean) => renderToStaticMarkup(createElement(GoalLadder, { ladder: { open: [], closed: [], ...(plans === undefined ? {} : { plans }) }, launched: true, today, mastered: 0, tiers: { established: 0, highest: null, highestField: null }, rungs: null, pays: { points: 5, level: 12 } }));
+    check("ladder: 'No goals yet' only when there is none of any kind, with the way to plan one and to capture one", ladderWith(false).includes("No goals yet") && ladderWith(false).includes('href="/library/goals"') && ladderWith(false).includes("goal: read 12 books by dec") && !ladderWith(true).includes("No goals yet") && !ladderWith().includes("No goals yet"));
+    check("ladder: the captured goals are titled apart from the main goal", (html.match(/Goals from Today/g) ?? []).length === 1 && !ladderWith(true).includes("Goals from Today"));
+    const main: MainGoal = { id: "g1", goal: "Ten pull-ups", standing: "Milestone 2 of 3: Hang", milestone: { key: "0.1", name: "Hang", n: 2, of: 3 }, stage: { n: 1, of: 1 }, passed: 1, known: 0, planned: 3, practised: 80, needed: 360, cards: { added: 12, learned: 8, planned: 12 }, earned: false, practice: null, test: null, practisedToday: false, testOwed: false, today, finished: false };
+    const now = (view: MainGoalView | null) => renderToStaticMarkup(createElement(GoalNow, { view })).replace(/<!-- -->/g, "");
+    const of = (over: Partial<MainGoal>) => now({ main: { ...main, ...over }, ready: 0, any: true });
+    check("main goal: its words, where it stands, the practice, the cards and what is passed, one link to its page", ["Ten pull-ups", "Milestone 2 of 3: Hang", "1 h 20 min of 6 h practised. 8 of 12 cards learned.", "1 of 3 milestones passed.", 'href="/library/goals/g1"', 'role="meter"'].every((w) => of({}).includes(w)), of({}));
+    const still = { milestone: null, practised: 0, needed: 0, cards: { added: 0, learned: 0, planned: 0 } };
+    check("main goal: with no milestone under way it says why, and draws no meter", [of({ ...still, standing: "Stage 2 of 3 is ready to plan" }), of({ ...still, standing: "Being planned" }), of({ ...still, standing: "Done", finished: true })].every((h, i) => h.includes(["Stage 2 of 3 is ready to plan", "Being planned", "Goal reached. Choose the next one."][i]) && !h.includes('role="meter"')));
+    check("main goal: none is, but one could be; none at all; and a failed read says nothing", now({ main: null, ready: 1, any: true }).includes("Pick one and its practice joins your day.") && now({ main: null, ready: 0, any: false }).includes("No goals yet") && !now({ main: null, ready: 0, any: true }).includes("No goals yet") && now(null) === "");
+    const page = codeOf(read("src/app/you/page.tsx"));
+    check("main goal: under the hero, read beside the one wave", /poolSize=\{s\.poolSize\}\s*\/>\s*<GoalNow view=\{goal\} \/>\s*\{growth && <GrowthLines view=\{growth\} \/>\}\s*<\/div>/.test(page) && page.indexOf("const goalRead = loadMainGoal(userId, now);") > 0 && page.indexOf("const goalRead = ") < page.indexOf("await Promise.all(["));
+  }
   const ladderSrc = codeOf(read("src/components/home/GoalLadder.tsx"));
   check("ladder roadmap: GoalLadder reads no roadmap module (only the entry goals-server attaches)", !/from "@\/lib\/roadmap-|from "@\/components\/roadmap\//.test(ladderSrc));
   // Fix round 2 (lane T's handoff): one rule for a goal's "measured …" on Today and on the ladder.
@@ -3124,6 +3144,69 @@ async function failureChecks() {
   check("counts: one idea is mastered, two ideas are", purse(1).includes(">idea mastered<") && purse(2).includes(">ideas mastered<") && purse(0).includes(">ideas mastered<"));
   const stats = code("src/app/you/stats/page.tsx");
   check("counts: Stats' totals name one Field, topic and idea as one", !/<small>Fields<|\} topics<|>ideas (?:tracked|mastered)<|\} active ideas/.test(stats) && ["s.fields, \"Field\"", "s.domains, \"topic\"", "s.ideas, \"idea\"", "s.mastered, \"idea\"", "queueTotal, \"idea\""].every((w) => stats.includes(`word(${w})`)));
+}
+
+// "This month" on You (growth.ts): counts of what was really done, by life day, against last month to the same day.
+{
+  const at = (day: DayKey, hour = 12): Date => new Date(dayStartOf(day).getTime() + (hour - 4) * 3_600_000);
+  const none: GrowthFacts = { ledger: [], ticks: [], cards: [], marks: [], sessions: [], visits: [] };
+  const row = (day: DayKey, over: Partial<GrowthFacts["ledger"][number]> = {}): GrowthFacts["ledger"][number] => ({ id: `${day}${JSON.stringify(over)}`, source: "TASK", sourceId: null, day, occurredAt: at(day), detail: null, dedupeKey: null, countsForStreak: true, ...over });
+  const review = (day: DayKey, card: string, right = true, hour = 12, id = `${day}:${card}:${hour}`) => row(day, { id, source: "REVIEW", sourceId: card, detail: right ? "advanced · L1 → L2" : "strike · L1", occurredAt: at(day, hour) });
+  const tick = (day: DayKey, over: Partial<GrowthTick> = {}): GrowthTick => ({ day, status: "DONE", madeUp: false, completedAt: at(day), minutes: 30, template: { captureKey: "gl:abc:0-1:p", estMinutes: 20, mvvMinutes: null }, feedsSkill: false, ...over });
+  const today: DayKey = "2026-12-15";
+  const texts = (f: Partial<GrowthFacts>, day: DayKey = today) => growthOf({ ...none, ...f }, day).lines.map((l) => (l.last ? `${l.text} | ${l.last}` : l.text));
+  const is = (name: string, got: unknown, want: unknown) => check(`growth: ${name}`, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
+
+  is("the 15th against the 1st to the 15th", growthSpanOf(today), { from: "2026-12-01", to: "2026-12-15", lastFrom: "2026-11-01", lastTo: "2026-11-15", lastWhole: false });
+  is("the 31st against a 30-day month: all of it, and it is said", [growthSpanOf("2026-12-31").lastTo, growthSpanOf("2026-12-31").lastWhole, growthOf({ ...none, cards: [at("2026-12-31"), at("2026-11-30")] }, "2026-12-31").note], ["2026-11-30", true, "Last month was shorter, so all of it is counted."]);
+  is("the 29th to 31st of March against February, plain and leap; the 28th is the same day", [growthSpanOf("2027-03-29").lastTo, growthSpanOf("2027-03-28").lastWhole, growthSpanOf("2028-03-29").lastTo, growthSpanOf("2028-03-29").lastWhole, growthSpanOf("2028-03-30").lastWhole], ["2027-02-28", false, "2028-02-29", false, true]);
+  is("January against December of the year before", [growthSpanOf("2027-01-31").lastFrom, growthSpanOf("2027-01-31").lastTo, growthSpanOf("2027-01-31").lastWhole], ["2026-12-01", "2026-12-31", false]);
+  is("a card added at 03:30 on the 1st belongs to the month before (04:00), one at 04:00 to this one", texts({ cards: [at("2026-12-01", 3.5), at("2026-12-01", 4)] }, "2026-12-31"), ["1 day with something done | last month 1", "1 new card | last month 1"]);
+  is("last month past the same day is not counted; with nothing by then it is not shown", texts({ cards: [at("2026-12-02"), at("2026-11-16")] }), ["1 day with something done", "1 new card"]);
+  is("nothing this month: no lines, whatever last month had", [growthOf(none, today), growthOf({ ...none, cards: [at("2026-11-02")] }, today)], [{ lines: [], note: null }, { lines: [], note: null }]);
+  is("a tick undone, skipped, missed or excused counts for nothing", texts({ ledger: [row(today), row(today, { source: "UNDO", countsForStreak: false })], ticks: ["UNDONE", "SKIPPED", "MISSED", "EXCUSED", "WRITTEN_OFF"].map((status) => tick(today, { status })) }), []);
+  is("several things on one day are one day", texts({ ledger: [row(today), row(today, { id: "b" }), review(today, "a")], ticks: [tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })], sessions: [today] }), ["1 day with something done", "1 card review", "1 exercise session"]);
+  is("a make-up counts on the day it was done, not the day it was missed", texts({ ticks: [tick("2026-11-10", { status: "MADE_UP", madeUp: true, completedAt: at("2026-12-01") })] }), ["1 day with something done", "30 min practised"]);
+  is("time is a goal's practices and a skill's tasks, once each; a goal's test and any other task is not practice", texts({ ticks: [tick(today, { feedsSkill: true }), tick(today, { feedsSkill: true, template: { captureKey: null, estMinutes: 20, mvvMinutes: null } }), tick(today, { template: { captureKey: "gl:abc:0-1:t", estMinutes: 20, mvvMinutes: null } }), tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })] })[1], "1 h practised");
+  is("with no minutes noted the estimate counts (the minimum's own for a minimum) and the line says about", [texts({ ticks: [tick(today, { minutes: null })] })[1], texts({ ticks: [tick(today, { minutes: null, status: "DONE_MVV", template: { captureKey: "gl:abc:0-1:p", estMinutes: 20, mvvMinutes: 5 } })] })[1]], ["About 20 min practised", "About 5 min practised"]);
+  is("hours in words", [59, 60, 205].map(hoursLabel), ["59 min", "1 h", "3 h 25 min"]);
+  is("a retry the same day is no second review; the same card on another day is", texts({ ledger: [review(today, "a", false, 9), review(today, "a", true, 10), review("2026-12-14", "a")] })[1], "2 card reviews");
+  const many = (n: number) => Array.from({ length: n }, (_, i) => review("2026-12-10", `c${i}`, i >= 3));
+  is("right first time only from 30 cards; a miss counted as right by hand is right", [texts({ ledger: many(29) })[1], texts({ ledger: many(30) })[1], texts({ ledger: [...many(30), row("2026-12-10", { source: "ADJUST", countsForStreak: false, dedupeKey: "review-override:2026-12-10:c0:12" })] })[1]], ["29 card reviews", "30 card reviews, 90% right first time", "30 card reviews, 93% right first time"]);
+  is("a milestone counts on the day it was passed; one marked as already known, or taken back, does not", texts({ marks: [{ passedAt: at(today).toISOString() }, { passedAt: at(today).toISOString(), skipped: true }, { cards: ["x"] }, { passedAt: "soon" }] }), ["1 day with something done", "1 milestone passed"]);
+  is("places are places, not visits, and with sessions show only while there are some", [texts({ visits: [{ day: today, placeKey: "a" }, { day: "2026-12-02", placeKey: "a" }, { day: today, placeKey: "b" }] }), texts({ cards: [at(today)], sessions: ["2026-11-03"], visits: [{ day: "2026-11-04", placeKey: "a" }] })], [["2 places visited"], ["1 day with something done | last month 1", "1 new card | last month 0"]]);
+  is("a count that fell to none still shows", texts({ cards: [at("2026-11-02")], ticks: [tick(today)] }), ["1 day with something done | last month 1", "30 min practised | last month 0 min", "0 new cards | last month 1"]);
+
+  const html = (v: GrowthView) => renderToStaticMarkup(createElement(GrowthLines, { view: v })).replace(/<!-- -->/g, "");
+  const full = html(growthOf({ ...none, cards: [at(today), at("2026-11-02")] }, today));
+  check("growth: drawn as a plain list under 'This month', last month beside each figure and how it was counted once under it", full.includes(">This month</h2>") && full.includes('<li>1 new card<span class="t-meta"> · last month 1</span></li>') && full.includes("Last month is counted up to the same day.") && !/—|%|↑|↓/.test(full), full);
+  check("growth: nothing yet says so and how it starts", html({ lines: [], note: null }).includes(NOTHING_YET));
+  const you = codeOf(read("src/app/you/page.tsx"));
+  check(
+    "growth: You draws it in the hero, straight after the main goal and before the first column at every width, no card of its own; a failed read is caught and shows no counts",
+    /const growthRead = loadGrowth\(userId, now\)\.catch\(/.test(you) && you.indexOf("const growthRead") < you.indexOf("await Promise.all([") && /<GoalNow view=\{goal\} \/>\s*\{growth && <GrowthLines view=\{growth\} \/>\}\s*<\/div>\s*<div className="you-stack">/.test(you) && (you.match(/<GrowthLines/g) ?? []).length === 1 && !/className="card/.test(codeOf(read("src/components/task-style/GrowthLines.tsx")))
+  );
+  const css = read("src/components/task-style/task-style.css");
+  check(
+    "growth: one column on a phone and as many as fit when wide, no frame; the loading page holds its place, after the goal's",
+    /\.tsk-grow ul \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 280px\), 1fr\)\);/.test(css) && !/\.tsk-grow[^{]*\{[^}]*(?:border|background|box-shadow)/.test(css) && /<SkeletonCard lines=\{3\} height=\{130\} \/>\s*<\/div>\s*<div className="tsk-grow" aria-hidden="true">/.test(read("src/app/you/loading.tsx"))
+  );
+  const server = codeOf(read("src/lib/growth-server.ts"));
+  check(
+    "growth: the read writes nothing, takes the personal Board's done ticks only, leaves out a lift still open, and throws past the cache when a read fails",
+    !/\.(create|update|upsert|delete)(Many)?\(|\$execute/.test(server) && /status: \{ in: \[\.\.\.DONE_MARK_STATUSES\] \}, template: PERSONAL_BOARD/.test(server) && /s\.kind === "LIFT" && s\.startedAt !== null && s\.endedAt === null/.test(server) && /if \(!missing\(err\)\) throw err;/.test(server)
+  );
+  check(
+    "growth: only what is still there counts: a deleted card (an archived row) is no new card, a deleted or doubled import is no session, as the exercise list has it",
+    /prisma\.idea\.findMany\(\{ where: \{ isArchived: false, createdAt: /.test(server) && /sessions\.filter\(\(s\) => isExerciseKind\(s\.kind\) && !\(/.test(server) && isExerciseKind("LIFT") && !isExerciseKind(DELETED_IMPORT_KIND)
+  );
+  // "Learned" means one thing: level LEARNED_LEVEL or above, as the goals' pages say it. Not due is only not due.
+  const statsRead = codeOf(read("src/app/you/_lib/stats.ts"));
+  const statsPage = codeOf(read("src/app/you/stats/page.tsx"));
+  check(
+    "stats: the queue's third part is 'not due yet'; learned is its own line, from LEARNED_LEVEL, never a part of the bar",
+    /notDue: Math\.max\(0, ideas\.length - due - struggling\)/.test(statsRead) && /learned: ideas\.filter\(\(i\) => i\.level >= LEARNED_LEVEL\)\.length/.test(statsRead) && /\$\{q\.notDue\} not due yet`/.test(statsPage) && /<\/b> not due yet/.test(statsPage) && !/q\.learned/.test(statsPage) && /\{n\(s\.learned\)\}<\/b> of \{n\(queueTotal\)\} learned: recalled on two or more days/.test(statsPage)
+  );
 }
 
 (async () => {

@@ -23,6 +23,7 @@ const eq = (name: string, got: unknown, want: unknown) => check(name, JSON.strin
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
 const DAY = "2026-12-31";
+const NOW = new Date("2026-12-31T00:00:00.000Z"); // 11:00 in Sydney
 const up = (over: Partial<Q.CheckUp> = {}): Q.CheckUp => ({ valence: 0, energy: 0, stress: null, life: null, goal: null, ...over });
 
 // ── The library ──
@@ -49,7 +50,7 @@ const LEVELS = [null, 0, 1, 2, 3, 4];
     const key = JSON.stringify(needs);
     if (seen.has(key)) continue;
     seen.add(key);
-    const list = Q.quotesFor(all, c, DAY);
+    const list = Q.quotesFor(all, c, DAY, NOW);
     if (list.length < 8 || new Set(list.map((x) => x.quote.key)).size !== list.length) empty++;
     if (list.some((x) => !x.quote.needs.includes(x.need)) || list[0]?.need !== needs[0]) wrongNeed++;
   }
@@ -62,7 +63,7 @@ eq("moving, on a good day: drive", Q.needsOf(up({ valence: 2, goal: 4 }))[0], "d
 eq("tired: comfort; tense: steady; life hard with an even mood: hope", [up({ valence: -3, energy: -3 }), up({ stress: 4 }), up({ life: 0 })].map((c) => Q.needsOf(c)[0]), ["comfort", "steady", "hope"]);
 
 eq("very low, or life is hard: never told it is only their judgement; sleep only when energy is low", (() => {
-  const keys = (c: Q.CheckUp) => Q.quotesFor(all, c, DAY).map((x) => x.quote.key);
+  const keys = (c: Q.CheckUp) => Q.quotesFor(all, c, DAY, NOW).map((x) => x.quote.key);
   const mild = ["b:aurelius-1", "b:epictetus-1", "b:seneca-1"];
   return [mild.filter((k) => keys(up({ valence: -4, energy: 2, stress: 4 })).includes(k)), mild.filter((k) => keys(up({ life: 0, stress: 4 })).includes(k)), mild.filter((k) => keys(up({ stress: 3, valence: 1 })).includes(k)), keys(up({ valence: -4 })).includes("b:young-1"), keys(up({ valence: -2, energy: -3 })).includes("b:young-1")];
 })(), [[], [], mild3(), false, true]);
@@ -71,34 +72,54 @@ eq("a little low, or worn out, and stuck: comfort first, never keep going", [up(
 // ── Order, keeping and hiding ──
 {
   const c = up({ goal: 0 });
-  const first = Q.quotesFor(all, c, DAY).map((x) => x.quote.key);
-  eq("the same check-up on the same day gives the same order", Q.quotesFor(all, c, DAY).map((x) => x.quote.key), first);
-  check("another day starts elsewhere", new Set(["2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"].map((d) => Q.quotesFor(all, c, d)[0].quote.key)).size > 1);
+  const first = Q.quotesFor(all, c, DAY, NOW).map((x) => x.quote.key);
+  eq("the same check-up on the same day gives the same order", Q.quotesFor(all, c, DAY, NOW).map((x) => x.quote.key), first);
+  check("another day starts elsewhere", new Set(["2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"].map((d) => Q.quotesFor(all, c, d, NOW)[0].quote.key)).size > 1);
   const mark = (key: string, over: Partial<Q.QuoteMark>): Q.QuoteMark => ({ key, text: null, author: null, needs: [], kept: false, hiddenAt: null, seenAt: null, ...over });
   const persist = QUOTES.filter((q) => q.needs.includes("persist")).length;
-  const shown = Q.quotesFor(Q.quoteViews(QUOTES, [mark(first[0], { seenAt: new Date() })]), c, DAY).map((x) => x.quote.key);
+  const shown = Q.quotesFor(Q.quoteViews(QUOTES, [mark(first[0], { seenAt: new Date() })]), c, DAY, NOW).map((x) => x.quote.key);
   eq("one just shown goes to the back of its moment, and stays in it", shown.indexOf(first[0]), persist - 1);
-  check("one hidden is never offered", !Q.quotesFor(Q.quoteViews(QUOTES, [mark(first[0], { hiddenAt: new Date() })]), c, DAY).some((x) => x.quote.key === first[0]));
+  check("one hidden is never offered", !Q.quotesFor(Q.quoteViews(QUOTES, [mark(first[0], { hiddenAt: new Date() })]), c, DAY, NOW).some((x) => x.quote.key === first[0]));
   const own = Q.quoteViews(QUOTES, [mark("own:1", { text: "Mine.", needs: ["persist", "nonsense"], kept: true })]);
-  check("one of the user's own is offered in its moments, and an unknown moment is dropped", own[0].own && own[0].kept && JSON.stringify(own[0].needs) === '["persist"]' && Q.quotesFor(own, c, DAY).slice(0, persist + 1).some((x) => x.quote.key === "own:1"));
+  check("one of the user's own is offered in its moments, and an unknown moment is dropped", own[0].own && own[0].kept && JSON.stringify(own[0].needs) === '["persist"]' && Q.quotesFor(own, c, DAY, NOW).slice(0, persist + 1).some((x) => x.quote.key === "own:1"));
   eq("thirty days of the same answer show every fitting quote before one comes back", (() => {
     const marks: Q.QuoteMark[] = [];
     const got: string[] = [];
     for (let i = 0; i < persist; i++) {
-      const key = Q.quotesFor(Q.quoteViews(QUOTES, marks), c, `2027-02-${String(i + 1).padStart(2, "0")}`)[0].quote.key;
+      const key = Q.quotesFor(Q.quoteViews(QUOTES, marks), c, `2027-02-${String(i + 1).padStart(2, "0")}`, new Date(Date.UTC(2027, 1, i + 1)))[0].quote.key;
       got.push(key);
       marks.push(mark(key, { seenAt: new Date(Date.UTC(2027, 1, i + 1)) }));
     }
     return new Set(got).size;
   })(), persist);
+
+  // A line kept or added comes back: on top of the first need, a week after it was last seen, one at a time.
+  const ago = (days: number) => new Date(NOW.getTime() - days * 86_400_000);
+  const keys = (marks: Q.QuoteMark[], check: Q.CheckUp = c) => Q.quotesFor(Q.quoteViews(QUOTES, marks), check, DAY, NOW).map((x) => x.quote.key);
+  const [a, b] = first;
+  const back = keys([mark(a, { kept: true, seenAt: ago(7) })]);
+  eq("a kept line last seen 7 days ago is on top again, and the rest keep their order", [back[0], back.slice(1)], [a, first.filter((k) => k !== a)]);
+  eq("…not a day sooner, and not one that was only shown: both wait behind the unseen ones", [keys([mark(a, { kept: true, seenAt: ago(6.9) })]).indexOf(a), keys([mark(a, { seenAt: ago(60) })]).indexOf(a)], [persist - 1, persist - 1]);
+  eq("…of two that are due the one seen longest ago, and only that one", (() => {
+    const both = keys([mark(a, { kept: true, seenAt: ago(8) }), mark(b, { kept: true, seenAt: ago(20) })]);
+    return [both[0], both.indexOf(a)];
+  })(), [b, persist - 1]);
+  eq("…and none within 2 days of another the user chose, whatever it was for", [1.9, 2].map((d) => keys([mark(a, { kept: true, seenAt: ago(9) }), mark("own:2", { text: "Mine.", needs: ["savour"], kept: true, seenAt: ago(d) })])[0] === a), [false, true]);
+  eq("one of the user's own comes up first when it was never shown", keys([mark("own:1", { text: "Mine.", needs: ["persist"], kept: true })])[0], "own:1");
+  eq("only the first need brings one back", keys([mark("own:1", { text: "Mine.", needs: ["begin"], kept: true, seenAt: ago(30) })]).indexOf("own:1") > persist - 1, true);
+  const lowDay = keys([mark("b:epictetus-1", { kept: true, seenAt: ago(30) })], up({ valence: -4, energy: 2, stress: 4 }));
+  check("a kept line that would jar on a very low day stays away, and one hidden too", !lowDay.includes("b:epictetus-1") && !keys([mark(a, { kept: true, hiddenAt: NOW, seenAt: ago(30) })]).includes(a));
+
+  const last = (marks: Q.QuoteMark[]) => Q.lastShownOf(Q.quoteViews(QUOTES, marks))?.key ?? null;
+  eq("the last one shown is the newest seen, the user's own too; none before the first, and none once it was hidden", [last([]), last([mark(a, { seenAt: ago(2) }), mark(b, { seenAt: ago(1) })]), last([mark(a, { seenAt: ago(2) }), mark("own:1", { text: "Mine.", seenAt: ago(1) })]), last([mark(a, { seenAt: ago(2) }), mark(b, { seenAt: ago(1), hiddenAt: NOW })])], [null, b, "own:1", null]);
 }
 
 // ── The answer ──
 {
-  const a = Q.answerOf(all, up({ goal: 0 }), DAY, false);
+  const a = Q.answerOf(all, up({ goal: 0 }), DAY, false, NOW);
   check("up to 12 quotes, each with its line", a?.kind === "quotes" && a.quotes.length === Q.ANSWER_MAX && a.quotes[0].when === Q.NEED_LINE.persist);
-  eq("a heavy week: people to talk to, no quote", Q.answerOf(all, up({ valence: 4, goal: 4 }), DAY, true), { kind: "support" });
-  eq("everything hidden: nothing, not a crash", Q.answerOf(all.map((q) => ({ ...q, hidden: true })), up(), DAY, false), null);
+  eq("a heavy week: people to talk to, no quote", Q.answerOf(all, up({ valence: 4, goal: 4 }), DAY, true, NOW), { kind: "support" });
+  eq("everything hidden: nothing, not a crash", Q.answerOf(all.map((q) => ({ ...q, hidden: true })), up(), DAY, false, NOW), null);
   const low = (day: string): MoodCheckView => ({ id: day, day, at: `${day}T01:00:00.000Z`, valence: -4, energy: -3, stress: 4, life: 0, goal: 0, word: null, tags: [], trigger: "self", via: "today" });
   check("mind.ts still calls a run of very low days heavy, and one alone not", lowPatternOf([low("2026-12-31"), low("2026-12-30"), low("2026-12-29"), low("2026-12-28"), low("2026-12-27")], DAY, null).show && !lowPatternOf([low("2026-12-31")], DAY, null).show);
   check("the contacts carry their numbers", SAFETY.lifeline.tel === "131114");
@@ -122,9 +143,21 @@ eq("a little low, or worn out, and stuck: comfort first, never keep going", [up(
   check("every write is held to the user", (server.match(/prisma\.quote\.\w+\(/g) ?? []).length === (server.match(/where: \{ (?:userId[,_ ])/g) ?? []).length, `${(server.match(/prisma\.quote\.\w+\(/g) ?? []).length} / ${(server.match(/where: \{ (?:userId[,_ ])/g) ?? []).length}`);
   check("only an own quote can be removed", /if \(typeof key !== "string" \|\| !key\.startsWith\(OWN_PREFIX\)\) return/.test(server));
   check("the check-up saves first, and a refused save answers no quote", /const saved = await logCheck\(input, opts\);\s*if \(!saved\.ok\) return saved;/.test(actions));
+  check("…a saved one answers with the row as it was stored, and a fault while picking the quote costs only the quote", /const answer = await answerCheck\([^;]*\)\.catch\(\(\) => null\);\s*return \{ ok: true, value: \{ \.\.\.saved\.value, answer \} \};/.test(actions));
+  check("the answer is picked at the save's own clock (a kept line's week is counted from it)", /answerOf\(all, check, todayKey\(now\), view\.low\.show, now\)/.test(server) && !/new Date\(\)|Date\.now/.test(pure));
+  {
+    const hook = code(read("src/components/mind/use-check-reply.ts"));
+    check("the check-in sheet's quote: a keep that didn't save goes back and says why; Another counts as shown and takes the focus; the user's own has no Keep it", /if \(r\.ok \|\| deed === "seen"\) return;\s*setKept\(\(k\) => \(\{ \.\.\.k, \[key\]: deed !== "keep" \}\)\);\s*say\(r\.error, true\);/.test(hook) && /setAt\(to\);\s*say\(""\);\s*void send\("seen", quotes\[to\]\.key\);/.test(hook) && /if \(was\.current !== at\) stage\.current\?\.focus\(/.test(hook) && /keep: quote\.own\s*\? null/.test(hook));
+    const page = read("src/components/quotes/QuotesPage.tsx");
+    check("the quotes page starts with the last one shown, and its empty line says what keeping does", page.indexOf("Last one you got</h2>") > 0 && page.indexOf("Last one you got</h2>") < page.indexOf("<h2>Kept</h2>") && /\{last && \(/.test(page) && page.includes("Nothing yet. Tap Keep it on a line you like and it comes back on a day it fits."));
+  }
   check("Now: a retry of the same check-up is the same row, and an answer after Next doesn't come up", /checkUp\(\{ \.\.\.cell, stress, life, goal, [^;]*clientId[^;]*\}, REFRESH\)/.test(now) && /setReply\(\(was\) => \(was === "wait" && res\.ok \? res\.value\.answer : null\)\)/.test(now));
   check("Now: a failed save keeps the answers for one more tap, and only a saved one or an Undo lets them go", (now.match(/setTold\(NOTHING_TOLD\)/g) ?? []).length === 2 && /setMoodDone\(false\);\s*setCurrentId\("mood"\);\s*say\(res\.error\);/.test(now));
   check("the quotes page says when the user's own couldn't be read, never 'nothing yet'", /failed \? <QuotesFailed line=\{failed\} \/>/.test(read("src/app/train/mind/quotes/page.tsx")));
+  {
+    const page = code(read("src/app/train/mind/quotes/page.tsx"));
+    check("the quotes page left open past 04:00 asks for the new day, so 'Today' is never yesterday's quote: it watches the day its words are read against", /const today = todayKey\(\);/.test(page) && /<Add today=\{today\} \/>/.test(read("src/components/quotes/QuotesPage.tsx")) && /useDayTurn\(today, saving \|\| text !== "" \|\| author !== "" \|\| needs\.length > 0\);/.test(read("src/components/quotes/QuotesPage.tsx")) && /<QuotesPage quotes=\{quotes\} today=\{today\} \/>/.test(page));
+  }
   check("removing an own quote asks first", /Remove it for good/.test(read("src/components/quotes/QuotesPage.tsx")));
 }
 

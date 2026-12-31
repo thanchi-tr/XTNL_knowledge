@@ -5,7 +5,8 @@
  * says it; its other wordings behind "+n wordings") and answer, what it connects to (IdeaThread), then Edit (any written
  * format, the format and the collection too; an edit that isn't saved is kept on this device and opens again with the
  * card, idea-edit-draft.ts), Move (to another Topic), Archive or Bring back, and a quiet two-step
- * Delete.
+ * Delete. Opened by a review's "Fix this card" it starts in the editor, and once something is saved it offers the way
+ * back to the cards (fix-card.ts).
  *
  * Its memory is one line that opens: the level (mastery is a fixed target: 12) in the words the Library's rows speak
  * ("L9 · mastery at 12"), the outlook (forgetting.ts ideaOutlook: what the next level needs, when it is due, when it
@@ -13,9 +14,9 @@
  * ledger. History arrives as `history` (null while it loads, "failed" when it didn't; the sheet fetches it on open). Nothing here is estimated:
  * every figure is read from the row or the ledger, and the strip says when older misses were never recorded.
  */
-import { useEffect, useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { setIdeaArchived } from "@/app/actions/brain";
 import { deleteIdea, editIdea } from "@/app/actions/ideas";
 import type { EditIdeaResult } from "@/app/actions/ideas";
@@ -27,6 +28,7 @@ import { encodeIdeaContent } from "@/lib/idea-payload";
 import { EDIT_FORMATS, EDIT_ROWS_MAX, contentOfAddState, editStateOf, plainNumberProblem, switchEditFormat } from "@/lib/idea-edit";
 import { carryEdit, clearEditDraft, isEdited, readEditDraft, writeEditDraft, type EditFields, type StoredCard } from "@/lib/idea-edit-draft";
 import type { AddContentState } from "@/lib/idea-handoff";
+import { BACK_LABEL, EDIT_PARAM, backToCards, type FixFrom, type FixScope } from "@/lib/fix-card";
 import { dayKeyOf } from "@/lib/life-day";
 import { reach } from "@/lib/reach";
 import { VARIANTS_MAX, VARIANT_MAX_CHARS, moreWordingsLabel, promptOfContent, variantsAllowed, variantsEdit } from "@/lib/idea-variants";
@@ -83,9 +85,13 @@ interface IdeaDetailProps {
   onArchived?: (id: string) => void;
   /** Whether something is open or being saved here, so the owner doesn't refresh under it. */
   onBusy?: (busy: boolean) => void;
+  /** Open in the editor, when the card has one. */
+  startEditing?: boolean;
+  /** The review this card was opened from: offered once something was saved. */
+  backHref?: string | null;
 }
 
-export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMoved, onArchived, onBusy }: IdeaDetailProps) {
+export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMoved, onArchived, onBusy, startEditing = false, backHref = null }: IdeaDetailProps) {
   const router = useRouter();
   /** Archived or brought back here, before the refresh says so. */
   const [archivedAs, setArchivedAs] = useState<boolean | null>(null);
@@ -106,11 +112,22 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
     if (found && isEdited(found, storedOf(row))) {
       setKept(found);
       setEditing(true);
-    } else if (found) setSpent(row.id);
+    } else {
+      if (found) setSpent(row.id);
+      // Only now: an editor opened before the kept edit was looked for would write over it.
+      if (startEditing && EDITABLE_TYPES.includes(row.questionType)) setEditing(true);
+    }
   }
   useEffect(() => {
     if (spent !== null) clearEditDraft(spent);
   }, [spent]);
+  /** Opened by a link, not a tap on Edit: the form takes the focus once. Its fields come next, and a phone's keyboard waits. */
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (!startEditing || !editing || arrived.current) return;
+    arrived.current = true;
+    document.querySelector<HTMLElement>('[data-focus="idea-edit-form"]')?.focus({ preventScroll: true });
+  }, [startEditing, editing]);
   const [moving, setMoving] = useState(false);
   const focusNext = useFocusNext();
   const [armed, setArmed] = useState(false);
@@ -188,7 +205,7 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
         onSaved={(v) => {
           setEditing(false);
           setKept(null);
-          focusNext("idea-edit");
+          focusNext(backHref ? "idea-back" : "idea-edit");
           setSaid("Saved. Level, due date and history are unchanged.");
           if (v && "saved" in v) setSavedVariants(v.saved);
           // The edit stands; its wordings didn't save (the table not there yet, or a failed write): say so.
@@ -268,7 +285,8 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
           <Chip>{TYPE_NAME[idea.questionType]}</Chip>
           <Chip>{COLLECTION_NAME[idea.collectionLabel]}</Chip>
           {band && <Chip title={`Difficulty ${idea.difficulty} of 100: ${band.blurb}`}>{band.label}</Chip>}
-          {idea.failedAttempts > 0 && <Chip>{plural(idea.failedAttempts, "strike")} since the last recall</Chip>}
+          {/* A right answer after a miss keeps the strike: only a recall with no miss before it takes it away (srs.ts passPlanOf). */}
+          {idea.failedAttempts > 0 && <Chip>{plural(idea.failedAttempts, "strike")}, cleared by a clean recall</Chip>}
           {idea.isArchived && <Chip>Archived</Chip>}
         </div>
 
@@ -302,6 +320,13 @@ export function IdeaDetail({ idea: row, now, history, variants, onDeleted, onMov
         <p className="st-note" role="status">
           {said}
         </p>
+      )}
+      {said && backHref && (
+        <div className="st-row">
+          <Button variant="primary" href={backHref} data-focus="idea-back">
+            {BACK_LABEL}
+          </Button>
+        </div>
       )}
       {error && (
         <p className="st-error" role="alert">
@@ -796,10 +821,32 @@ function EditRows({
   );
 }
 
-/** The /library/[id] page's client half: the same detail, and a delete that leaves for the Library. */
-export function IdeaDetailPage({ idea, now, history, variants }: { idea: LibraryIdea; now: number; history: IdeaHistory; variants: Loaded<string[]> }) {
+/**
+ * The /library/[id] page's client half: the same detail, and a delete that leaves for the Library, or for the review it
+ * was opened from. ?edit=1 opens the editor once and leaves the address, so a refresh or Back doesn't open it again.
+ */
+export function IdeaDetailPage({ idea, now, history, variants, from = null, scope = null }: { idea: LibraryIdea; now: number; history: IdeaHistory; variants: Loaded<string[]>; from?: FixFrom | null; scope?: FixScope | null }) {
   const router = useRouter();
+  const params = useSearchParams();
+  const [startEditing] = useState(params.get(EDIT_PARAM) === "1");
   const [busy, setBusy] = useState(false);
   useDayTurn(dayKeyOf(new Date(now)), busy);
-  return <IdeaDetail idea={idea} now={now} history={history} variants={variants} onDeleted={() => router.replace("/library")} onBusy={setBusy} />;
+  useEffect(() => {
+    if (!startEditing) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete(EDIT_PARAM);
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [startEditing]);
+  return (
+    <IdeaDetail
+      idea={idea}
+      now={now}
+      history={history}
+      variants={variants}
+      onDeleted={() => router.replace(from ? backToCards(from, null, scope) : "/library")}
+      onBusy={setBusy}
+      startEditing={startEditing}
+      backHref={from && backToCards(from, idea.id, scope)}
+    />
+  );
 }

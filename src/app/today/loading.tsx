@@ -13,29 +13,6 @@ export default function TodayLoading() {
         Loading today&apos;s board
       </p>
       <div className="board" aria-hidden="true">
-        <div className="c1">
-          {/* Due elsewhere: one slim row (the board draws none when nothing is due in Ideas or Body). */}
-          <div className="card today-away o2">
-            <div className="away-row">
-              <Skeleton w="60%" h={14} />
-            </div>
-          </div>
-          {/* The plan card: capacity, life XP today, Record yesterday. */}
-          <div className="card today-plan o2">
-            <div className="plan-cells">
-              {[0, 1].map((i) => (
-                <div key={i} className="plan-cell" style={{ display: "grid", gap: 6 }}>
-                  <Skeleton w="60%" h={20} />
-                  <Skeleton w="50%" h={12} />
-                </div>
-              ))}
-            </div>
-            <div style={{ minHeight: 44, display: "grid", alignItems: "center", marginTop: 10 }}>
-              <Skeleton w={150} h={14} />
-            </div>
-          </div>
-        </div>
-
         <div className="c2">
           {[3, 3].map((rows, lane) => (
             <div key={lane} className={`today-lane o${5 + lane}`}>
@@ -60,6 +37,29 @@ export default function TodayLoading() {
               </div>
             </div>
           ))}
+        </div>
+
+        <div className="c1b">
+          {/* The plan card: capacity, life XP today, Record yesterday. */}
+          <div className="card today-plan o2">
+            <div className="plan-cells">
+              {[0, 1].map((i) => (
+                <div key={i} className="plan-cell" style={{ display: "grid", gap: 6 }}>
+                  <Skeleton w="60%" h={20} />
+                  <Skeleton w="50%" h={12} />
+                </div>
+              ))}
+            </div>
+            <div style={{ minHeight: 44, display: "grid", alignItems: "center", marginTop: 10 }}>
+              <Skeleton w={150} h={14} />
+            </div>
+          </div>
+          {/* Due elsewhere: one slim row (the board draws none when nothing is due in Ideas or Body). */}
+          <div className="card today-away o2">
+            <div className="away-row">
+              <Skeleton w="60%" h={14} />
+            </div>
+          </div>
         </div>
 
         <div className="c3">

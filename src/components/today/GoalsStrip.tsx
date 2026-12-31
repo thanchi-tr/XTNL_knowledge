@@ -4,6 +4,9 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import type { Horizon } from "@/lib/life-types";
 import type { GoalCard } from "@/lib/today-board";
+import { GOALS_PATH, goalHref, type MainGoal, type MainGoalView } from "@/lib/goal-view";
+import { comesWords } from "@/lib/goal-day";
+import { hoursDoneWords, practisedShare, practisedWords } from "@/lib/goal-words";
 import { Chip, ChipButton } from "@/components/ui/Chip";
 import { CurrencyGlyph, Sigil } from "@/components/ui/Icon";
 import { Meter } from "@/components/ui/Meter";
@@ -36,6 +39,11 @@ interface Props {
   namedTitles?: TodayNamedTitles | null;
   /** A work tab (work-boards.ts): goals are the game's, so the strip draws nothing there. */
   off?: boolean;
+  /**
+   * The main goal of Brain › Goals (goal-day-server loadMainGoal), drawn first: where it stands and when its practice
+   * comes. With none, one line says how to choose it. Absent or null (it could not be read): nothing is said of it.
+   */
+  mainGoal?: MainGoalView | null;
 }
 
 const HORIZON_ORDER: Horizon[] = ["SHORT", "MID", "LONG"];
@@ -95,15 +103,19 @@ function PaysText({ text }: { text: string }) {
  * and its place belong to its roadmap, so it has no Edit either: every other
  * goal opens to Rename and Archive.
  */
-export function GoalsStrip({ goals, busy, onProgress, launched = false, onClose, onReschedule, onRename, onArchive, justAdded = null, namedTitles, off = false }: Props) {
+export function GoalsStrip({ goals, busy, onProgress, launched = false, onClose, onReschedule, onRename, onArchive, justAdded = null, namedTitles, off = false, mainGoal }: Props) {
   if (off) return null;
   const list = HORIZON_ORDER.flatMap((h) => goals[h]);
+  const main = mainGoal?.main ?? null;
+  // It is not counted in "N open": those are the goals captured here.
+  const lead = main ? <MainGoalBlock g={main} /> : mainGoal && mainGoal.ready > 0 ? <PickMainGoal /> : null;
 
   return (
     <section className="today-goals" aria-labelledby={GOALS_HEADING_ID}>
-      <SectionHeader id={GOALS_HEADING_ID} tabIndex={-1} title="Goals" aside={list.length === 0 ? "none yet" : `${list.length} open`} />
+      <SectionHeader id={GOALS_HEADING_ID} tabIndex={-1} title="Goals" aside={list.length > 0 ? `${list.length} open` : lead ? undefined : "none yet"} />
       <div className="card">
-        {list.length === 0 ? (
+        {lead}
+        {list.length === 0 && lead ? null : list.length === 0 ? (
           <p className="goal goal-empty t-meta">
             Capture one with <span className="t-mono">goal: read 12 books by dec</span>, then link steps to it with{" "}
             <span className="t-mono">^read</span>. To plan something to learn, use{" "}
@@ -194,6 +206,44 @@ export function GoalsStrip({ goals, busy, onProgress, launched = false, onClose,
         )}
       </div>
     </section>
+  );
+}
+
+/** The main goal, the whole block one link to its page. */
+function MainGoalBlock({ g }: { g: MainGoal }) {
+  const share = practisedShare(g);
+  const said = practisedWords(g);
+  const line = g.finished
+    ? "You reached it. Choose the next one on its page."
+    : g.milestone
+      ? `${said ? `${said}. ` : `${hoursDoneWords(g)} `}${g.practice ? `The practice ${comesWords(g.practice, g.today)}.` : "The practice is not in your day."}`
+      : null;
+  return (
+    <Link href={goalHref(g.id)} prefetch={false} className="goal" style={{ display: "block", color: "inherit", textDecoration: "none" }}>
+      <span className="gh">
+        <b>{g.goal}</b>
+      </span>
+      <span className="t-meta" style={{ display: "block", marginTop: 4, overflowWrap: "anywhere" }}>
+        Main goal. {g.standing}
+      </span>
+      {!g.finished && share !== null && <Meter value={share} thin label="Practised" valueText={said ?? "Hours done"} />}
+      {line && (
+        <span className="t-meta" style={{ display: "block" }}>
+          {line}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function PickMainGoal() {
+  return (
+    <p className="goal goal-empty t-meta">
+      No main goal yet. Pick one and its practice comes up each day.{" "}
+      <Link href={GOALS_PATH} className="link">
+        Choose a main goal
+      </Link>
+    </p>
   );
 }
 

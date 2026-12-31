@@ -5,7 +5,12 @@ import "@/components/now/now.css";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { getCurrentUserId } from "@/lib/user";
-import { todayKey } from "@/lib/life-day";
+import { todayKey, type DayKey } from "@/lib/life-day";
+import { prisma } from "@/lib/prisma";
+import { loadNotes } from "@/lib/brain-server";
+import { weekReviewKey } from "@/lib/duty-economy";
+import { sweepNotes } from "@/lib/idea-filing";
+import { reviewedWeek } from "@/lib/rituals";
 import { autoCompleteStudyTasks, loadTodayBoard, recordDayOpen } from "@/lib/tasks";
 import { unrecordedStudyTasks } from "@/lib/today-board";
 import { getDailyStreak } from "@/lib/streak";
@@ -18,10 +23,11 @@ import { loadDueWorkTasks, loadWorkDoneToday } from "@/lib/scheduled-tasks-serve
 import { loadNowCards } from "@/lib/now-server";
 import { loadOwnMovements } from "@/lib/training-server";
 import { asksFromNotices } from "@/components/shell/shell-types";
-import { mainGoalName } from "@/lib/goal-day-server";
+import { loadMainGoal, syncGoalDaySafely } from "@/lib/goal-day-server";
+import { LEAD_PARAM, leadCardOf } from "@/lib/fix-card";
 import { FocusMode } from "@/components/shell/FocusMode";
 import { weighInDueOf } from "@/components/today/due-elsewhere";
-import { PUT_COOKIE, parsePut } from "@/components/now/now-model";
+import { PUT_COOKIE, openQuestionOf, parsePut } from "@/components/now/now-model";
 import { NowScreen, type NowData } from "@/components/now/NowScreen";
 
 // The list turns on the clock (the 04:00 day edge) and on every tick: never statically cached.
@@ -29,21 +35,39 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Now" };
 
+/** The week that waits to be looked back at. The review runs with or without Duty (rituals.ts); a failed read offers nothing. */
+async function loadWeekReview(userId: string, day: DayKey): Promise<{ monday: DayKey } | null> {
+  const week = reviewedWeek(day);
+  if (!week) return null;
+  try {
+    const marker = await prisma.activityEvent.findUnique({
+      where: { userId_dedupeKey: { userId, dedupeKey: weekReviewKey(week.weekKey) } },
+      select: { id: true },
+    });
+    return marker ? null : { monday: week.monday };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The opening screen: one thing at a time, from the same board, cards, check-in and weigh-in the other pages show. It is
  * the first page of the day, so it does what Today does on opening, in the same order (today/page.tsx): the day's lazy
- * settling before the board is read, and the writes a render may owe after the response.
+ * settling before the board is read, and the writes a render may owe after the response. Like the Brain and Review, it
+ * also files up to three settled notes then, and puts the main goal's test on Today when a review earned it.
+ * `card`: the card just fixed, on the way back from its editor (fix-card.ts); it is asked first.
  */
-export default async function NowPage() {
+export default async function NowPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const now = new Date();
   const userId = getCurrentUserId();
   const day = todayKey(now);
   const jar = await cookies();
+  const lead = leadCardOf((await searchParams)[LEAD_PARAM]);
 
   const settled = await settleMomentum(userId, day, { now });
   await settleForStreak(userId, now);
 
-  const [board, cards, streak, feed, weight, mind, work, workDone, moves, goal] = await Promise.all([
+  const [board, cards, streak, feed, weight, mind, work, workDone, moves, mainGoal, weekReview, notes] = await Promise.all([
     loadTodayBoard(userId, day, now),
     // No cards is better than no day: the rest of the screen still works, and says so.
     loadNowCards(userId, now).catch(() => null),
@@ -54,7 +78,11 @@ export default async function NowPage() {
     loadDueWorkTasks(userId, now).catch(() => []),
     loadWorkDoneToday(userId, now).catch(() => []),
     loadOwnMovements(userId).catch(() => []),
-    mainGoalName(userId),
+    // Null when it fails.
+    loadMainGoal(userId, now),
+    loadWeekReview(userId, day),
+    // Empty when it fails.
+    loadNotes(userId),
   ]);
 
   const needsDayOpen = board.ledger.today.dayOpenQty === null;
@@ -66,6 +94,8 @@ export default async function NowPage() {
     });
   }
   after(() => maybeMaintainLife(userId));
+  after(() => sweepNotes(userId, { max: 3 }));
+  if (mainGoal?.main?.testOwed) after(() => syncGoalDaySafely(userId, { restore: false }));
 
   const mindOpen = mind != null && mind.live && mind.ready && !mind.paused;
   const data: NowData = {
@@ -73,7 +103,8 @@ export default async function NowPage() {
     cards: cards ?? { due: [], retries: [], dueTotal: 0, tomorrow: 0 },
     cardsFailed: cards === null,
     streak: streak.current,
-    mood: { ask: mindOpen && mind.todayCount === 0, done: mindOpen && mind.todayCount > 0, goal },
+    mainGoal,
+    mood: { ask: mindOpen && mind.todayCount === 0, done: mindOpen && mind.todayCount > 0, goal: mainGoal?.main && !mainGoal.main.finished ? mainGoal.main.goal : null },
     weight: {
       ask: weighInDueOf(weight),
       done: weight?.loggedToday ?? false,
@@ -85,11 +116,13 @@ export default async function NowPage() {
     workDone,
     moves,
     asks: asksFromNotices(feed?.notices ?? []),
+    weekReview,
+    question: openQuestionOf(notes),
   };
   return (
     <>
       <FocusMode />
-      <NowScreen key={day} data={data} nowIso={now.toISOString()} put={parsePut(jar.get(PUT_COOKIE)?.value, day)} settled={settled.wrote} />
+      <NowScreen key={day} data={data} nowIso={now.toISOString()} put={parsePut(jar.get(PUT_COOKIE)?.value, day)} settled={settled.wrote} lead={lead} />
     </>
   );
 }

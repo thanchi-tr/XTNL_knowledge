@@ -210,8 +210,11 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
   - `goal` (step 1 of the 2026-12-31 vision): the row is the main goal's own task (`src/lib/goal-day.ts`), an ordinary
     task in every other way: its price, tick and Undo are the board's. `kind` is `practice` (a habit), `test` (ticking
     it passes the milestone, its Undo takes that back; the app's button says "I passed") or `plan` (the next stage waits
-    to be planned, which the web does: the app opens `path`). `note` is what to do, a practice written week by week cut
-    to the week that has come. Absent on every other row.
+    to be planned, which the web does: the app opens `path`). `note` is what to do. A practice written week by week is
+    cut to the week the user is on: a week is over when seven days have passed and enough of it was practised (5 days
+    of a daily practice, 3 of one every other day), so a gap never brings the harder week. While that holds it back the
+    note ends with a line of its own ("You are on week 2. It moves on after 2 more sessions."). Absent on every other
+    row.
 - `tasksSummary`: the board's own counts: `open` the Must and Today rows still open or locked (a held row and a side
   quest are not open), `done` the rows above done today, `allDone` the web's "Board clear" (nothing open, at least one
   done).

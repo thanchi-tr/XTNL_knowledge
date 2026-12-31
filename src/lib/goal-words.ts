@@ -1,0 +1,156 @@
+/**
+ * The words for how far the main goal is, said the same on Now, Today, Character and the goal's own page. Pure and
+ * client-importable (scripts/goal-day-check.ts runs them).
+ *
+ *   spanOf(minutes)            "1 h 20 min"
+ *   practisedWords(f)          "1 h 20 min of 6 h practised"; null once the hours are in, or with none to do
+ *   practiceLine(f)            the quiet line under a practice, before it is done: what is left until the test
+ *   mainPracticeOf(view, key)  the main goal, when that task is its practice
+ *   placeWords(g)              "Milestone 2 of 3"
+ *   goalTickWords(t, paid)     what a practice just ticked did, with its XP: "Practised, 1 h 40 min of 6 h, +8 XP"
+ *   goalTickLine(t, paid)      the same on one line of a phone, for Now
+ *   goalTodayWords(g)          the finished day's line, when it was practised today: "Your goal: 1 h 40 min of 6 h practised"
+ *   passedWords(t)             a passed test: what is done, what comes next, and the way there
+ *   passedCountWords(g)        "1 of 3 milestones passed. 1 already known."
+ *   goalMomentOf(view, …)      the moment a passed test plays and You › Moments keeps, as a draft
+ */
+import type { CelebrationDraft } from "./celebration-detect";
+import type { DayKey } from "./life-day";
+import { comesWords, goalTaskOf } from "./goal-day";
+import { GOALS_PATH, goalHref, placeOf, type GoalTick, type GoalView, type MainGoal, type MainGoalView } from "./goal-view";
+
+const plural = (n: number, one: string): string => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
+
+/** "1 h 20 min", "6 h", "0 min". */
+export const spanOf = (minutes: number): string => {
+  const h = Math.floor(minutes / 60);
+  return [h > 0 && `${h} h`, (minutes % 60 > 0 || h === 0) && `${minutes % 60} min`].filter(Boolean).join(" ");
+};
+
+type Hours = Pick<MainGoal, "practised" | "needed">;
+export type GoalFigures = Hours & Pick<MainGoal, "cards" | "test" | "today" | "earned">;
+
+/** How much of the practice is in, 0 to 1, for a meter; null when the milestone asks for none. */
+export const practisedShare = (f: Hours): number | null => (f.needed > 0 ? Math.min(1, f.practised / f.needed) : null);
+
+/** Never "6 h 20 min of 6 h": once the hours are in it is null, and hoursDoneWords says so. */
+export const practisedWords = (f: Hours): string | null => (f.needed > 0 && f.practised < f.needed ? `${spanOf(f.practised)} of ${spanOf(f.needed)} practised` : null);
+
+const cardsToLearn = (n: number): string => `${plural(n, "card")} still to learn before the test`;
+/** "The test is on Today", "The test comes tomorrow", or that it comes next when its day is not known yet. */
+const testWords = (day: DayKey | null, today: DayKey): string => (day ? `The test ${comesWords(day, today)}` : "The test comes next");
+
+/** The hours are in: what is left. Null before that. With no hours to do it says only what is left. */
+export function hoursDoneWords(f: GoalFigures): string | null {
+  if (f.practised < f.needed) return null;
+  const left = f.cards.added - f.cards.learned;
+  return `${f.needed > 0 ? "Hours done. " : ""}${left > 0 ? cardsToLearn(left) : testWords(f.test, f.today)}.`;
+}
+
+/** The main goal, when the task with this captureKey is the practice of the milestone it is on; else null. */
+export function mainPracticeOf(view: MainGoalView | null | undefined, captureKey: string | null | undefined): MainGoal | null {
+  const ref = goalTaskOf(captureKey);
+  const g = view?.main;
+  return g && ref?.kind === "p" && ref.goalId === g.id && ref.milestone === g.milestone?.key ? g : null;
+}
+
+/** Under a practice that is still to do: "1 h 20 min of 6 h practised. Then the test." */
+export function practiceLine(f: GoalFigures): string {
+  const said = practisedWords(f);
+  if (!said) return hoursDoneWords(f) ?? "";
+  return f.cards.learned < f.cards.added ? `${said}, ${cardsLearnedWords(f)}.` : `${said}. Then the test.`;
+}
+
+/** "Milestone 2 of 3", "Stage 1, milestone 2 of 4"; empty with none under way. */
+export const placeWords = (g: Pick<MainGoal, "milestone" | "stage">): string => (g.milestone ? `${g.stage.of > 1 ? `Stage ${g.stage.n}, milestone` : "Milestone"} ${g.milestone.n} of ${g.milestone.of}` : "");
+
+/** Null unless it was practised today, and for a milestone that asks for no practice. */
+export const goalTodayWords = (g: Hours & Pick<MainGoal, "practisedToday">): string | null => (g.practisedToday && g.needed > 0 ? `Your goal: ${practisedWords(g) ?? "hours done"}` : null);
+
+/** "8 of 12 cards learned"; null with no cards added. */
+export const cardsLearnedWords = (f: Pick<MainGoal, "cards">): string | null => (f.cards.added > 0 ? `${f.cards.learned} of ${plural(f.cards.added, "card")} learned` : null);
+
+/** "from today", "from tomorrow": the first day a task is on the list. Later than that is said as comesWords does. */
+const onYourList = (day: DayKey, today: DayKey): string => {
+  const w = comesWords(day, today);
+  return w === "is on Today" ? "is on your list today" : w === "comes tomorrow" ? "is on your list from tomorrow" : w;
+};
+
+/**
+ * What the line says after a practice was ticked, in place of the task's name. `paid`: what the tick paid as the caller
+ * writes it ("+8 XP"), or null. Not for a passed test: that is passedWords.
+ */
+export function goalTickWords(t: GoalTick, paid: string | null): string {
+  const xp = paid ? `, ${paid}` : "";
+  if (t.practised < t.needed) return `Practised, ${spanOf(t.practised)} of ${spanOf(t.needed)}${xp}`;
+  const lead = `${t.needed > 0 ? "Hours done" : "Practised"}${xp}`;
+  if (t.cardsLeft > 0) return `${lead}. ${cardsToLearn(t.cardsLeft)}`;
+  return t.testDay ? `${lead}. The test ${onYourList(t.testDay, t.today)}` : lead;
+}
+
+/** goalTickWords for a line that can't wrap: what comes next first, what it paid last. */
+export function goalTickLine(t: GoalTick, paid: string | null): string {
+  if (t.practised < t.needed) return goalTickWords(t, paid);
+  const next = t.cardsLeft > 0 ? `. ${plural(t.cardsLeft, "card")} left to learn` : t.testDay ? `. The test ${comesWords(t.testDay, t.today).replace("is on Today", "is on your list")}` : "";
+  return `${t.needed > 0 ? "Hours done" : "Practised"}${next}${paid ? `, ${paid}` : ""}`;
+}
+
+export interface PassedWords {
+  title: string;
+  lines: string[];
+  link: { label: string; href: string };
+}
+
+const startsWords = (day: DayKey, today: DayKey): string => comesWords(day, today).replace(/^is on Today$/, "starts today").replace(/^comes/, "starts");
+
+/** After a passed test. Null when this tick passed none. */
+export function passedWords(t: GoalTick): PassedWords | null {
+  const p = t.passed;
+  if (!p) return null;
+  const open = { label: "Open the goal", href: goalHref(t.id) };
+  if (p.finished) return { title: `Goal reached: ${t.goal}`, lines: ["Every milestone is done."], link: { label: "Choose the next one", href: GOALS_PATH } };
+  if (p.planStage !== null) return { title: `Stage ${p.stage.n} of ${p.stage.of} done`, lines: [`Next: plan stage ${p.planStage}.`], link: open };
+  const lines = p.next
+    ? [`Next: ${p.next.name}.${p.next.practice ? ` Its practice ${startsWords(p.next.practice, t.today)}.` : ""}`, ...(p.next.added || p.next.cards === 0 ? [] : [`Its ${plural(p.next.cards, "card")} ${p.next.cards === 1 ? "is" : "are"} not added yet.`])]
+    : [];
+  return { title: `Milestone ${p.milestone.n} of ${p.milestone.of} passed`, lines, link: open };
+}
+
+/** "1 of 3 milestones passed. 1 already known." A goal in stages counts the milestones planned so far, and says so. */
+export function passedCountWords(g: Pick<MainGoal, "passed" | "known" | "planned" | "stage">): string {
+  const soFar = g.stage.of > 1 ? " so far" : "";
+  return `${g.passed} of ${plural(g.planned, "milestone")} passed${soFar}.${g.known > 0 ? ` ${g.known} already known.` : ""}`;
+}
+
+export const goalMomentKey = (goalId: string, milestone: string): string => `goal-step:${goalId}:${milestone}`;
+
+/**
+ * The Ascension a passed test plays: the milestone by name, or the goal itself when it was the last one. It states what
+ * was practised and learned, never XP: the tick says what it paid. Null when that milestone is not passed.
+ */
+export function goalMomentOf(g: GoalView, key: string, practised: number): CelebrationDraft | null {
+  const at = placeOf(g, key);
+  if (!at || at.m.state !== "done" || at.m.skipped) return null;
+  const known = g.stages.some((s) => s.milestones?.some((m) => m.skipped));
+  const place = at.stage.of > 1 ? `Stage ${at.stage.n}, milestone ${at.n} of ${at.of}` : known ? `Milestone ${at.n} of ${at.of}` : `${at.n} of ${plural(at.of, "milestone")} passed`;
+  const did = [practised > 0 && `${spanOf(practised)} practised`, at.m.learned > 0 && `${plural(at.m.learned, "card")} learned`].filter((x): x is string => Boolean(x));
+  const what = g.finished ? "Goal reached" : "Milestone passed";
+  return {
+    kind: "milestone",
+    tier: 3,
+    dedupeKey: goalMomentKey(g.id, key),
+    facts: {
+      eyebrow: what,
+      kicker: what,
+      title: g.finished ? g.goal : at.m.name,
+      epithet: g.finished ? at.m.name : g.goal,
+      lines: [place, ...(did.length > 0 ? [did.join(", ")] : [])],
+      numeral: { from: at.n - 1, to: at.n },
+      material: "gold",
+      cause: "You passed its test.",
+      href: goalHref(g.id),
+    },
+    what: [],
+    claims: [],
+  };
+}

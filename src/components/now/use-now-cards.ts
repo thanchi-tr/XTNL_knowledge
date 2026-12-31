@@ -25,7 +25,9 @@ import {
   missesOf,
   answeredOf,
   celebrationRoute,
+  leadWith,
   withoutCards,
+  type CardResult,
   type Comeback,
   type Mark,
   type RunCard,
@@ -33,6 +35,7 @@ import {
 } from "@/components/workspace/review-model";
 import { addSeen, dropSeen, leaveToRetry, retryOn, seenOn, setReturn, useSeen } from "@/components/workspace/seen-today";
 import { gradesLanded, rateCard, releaseGrades, undoGrade, useGradeOutbox } from "@/components/workspace/use-grade-outbox";
+import { cardMovesOf, roseLine, type CardMoves } from "./now-model";
 
 interface Run extends RunLine {
   index: number;
@@ -80,13 +83,15 @@ export interface NowCardsView {
   /** Rated since the page opened, every batch of it. */
   done: number;
   right: number;
+  /** What those did to their levels, every batch of it. */
+  moves: CardMoves | null;
   /** Due and not in this batch. */
   more: number;
   /** Missed, with no other cards left to space another try. */
   retry: number;
   show: () => void;
-  /** False when the tap was not taken (too soon, or the answer isn't here yet). */
-  rate: (self: SelfGrade) => boolean;
+  /** The rating's key; null when the tap was not taken (too soon, or the answer isn't here yet). */
+  rate: (self: SelfGrade) => string | null;
   pick: (option: string) => void;
   next: () => void;
   reload: () => void;
@@ -100,13 +105,13 @@ export interface NowCardsView {
   stalled: boolean;
 }
 
-export function useNowCards({ today, cards, failed, say, onChanged, onEnd }: { today: DayKey; cards: NowCards; /** The page has no cards because reading them failed. */ failed: boolean; say: (text: string) => void; onChanged: () => void; /** The batch is behind you. */ onEnd: () => void }): NowCardsView {
+export function useNowCards({ today, cards, failed, lead, say, onRose, onChanged, onEnd }: { today: DayKey; cards: NowCards; /** The page has no cards because reading them failed. */ failed: boolean; /** The card to ask first: the one just fixed. */ lead: string | null; say: (text: string) => void; /** A saved rating raised its card's level. */ onRose: (key: string, line: string) => void; onChanged: () => void; /** The batch is behind you. */ onEnd: () => void }): NowCardsView {
   const seen = useSeen(today);
   const tomorrow = addDays(today, 1);
   const { streak: combo, recordResult } = useStreak();
   const [run, setRun] = useState<Run>(() => {
     const { due, retries } = stockOf(cards, today);
-    return runOf(lineOf(due, retries));
+    return runOf(leadWith(lineOf(due, retries), lead));
   });
   const runRef = useRef(run);
   useEffect(() => {
@@ -125,7 +130,7 @@ export function useNowCards({ today, cards, failed, say, onChanged, onEnd }: { t
     } else if (run.queue.length === 0 || (run.marks.length === 0 && phase.kind === "ask")) {
       const { due, retries } = stockOf(cards, today);
       const at = run.queue[run.index]?.id;
-      setRun(runOf(lineOf([...due.filter((c) => c.id === at), ...due.filter((c) => c.id !== at)], retries)));
+      setRun(runOf(leadWith(lineOf([...due.filter((c) => c.id === at), ...due.filter((c) => c.id !== at)], retries), at ?? lead)));
     } else if (cards.dueTotal <= cards.due.length) {
       const keep = new Set([...cards.due, ...cards.retries].map((c) => c.id).concat(run.marks.map((m) => m.cardId)));
       const gone = (c: RunCard) => !keep.has(c.id);
@@ -135,6 +140,10 @@ export function useNowCards({ today, cards, failed, say, onChanged, onEnd }: { t
   const [kept, setKept] = useState<RunCard[]>([]);
   /** The batches before this one. */
   const [behind, setBehind] = useState({ done: 0, right: 0 });
+  /** What each saved answer did, by its key, every batch of it; and how many the server had nothing to do for. */
+  const [results, setResults] = useState<ReadonlyMap<string, CardResult>>(new Map());
+  const [unchanged, setUnchanged] = useState(0);
+  const rated = useRef(new Map<string, RunCard>());
   const [backs, setBacks] = useState<{ byId: ReadonlyMap<string, CardBack>; missing: ReadonlySet<string>; failed: boolean }>({ byId: new Map(), missing: new Set(), failed: false });
   const shownAt = useRef(0);
   const ratedAt = useRef("");
@@ -154,8 +163,16 @@ export function useNowCards({ today, cards, failed, say, onChanged, onEnd }: { t
       setReturn(today, grade.ideaId, value.nextDueDay);
       for (const ev of value.celebrations) if (celebrationRoute(ev) === "enqueue") enqueue(ev);
       if (value.streakSecured) chime({ kind: "day-kept", id: `day-kept:${today}`, text: "Today is kept." });
+      // One an earlier page left is not among the answers counted here.
+      const its = rated.current.get(grade.key);
+      if (!its) return;
+      const result: CardResult = { card: its, result: value, answer: "" };
+      setResults((prev) => new Map(prev).set(grade.key, result));
+      const rose = roseLine(result);
+      if (rose) onRose(grade.key, rose);
     },
     onRefused: (grade) => {
+      if (rated.current.has(grade.key)) setUnchanged((n) => n + 1);
       addSeen(today, [grade.ideaId]);
       say("That card wasn't due any more, so nothing changed");
       onChanged();
@@ -215,10 +232,10 @@ export function useNowCards({ today, cards, failed, say, onChanged, onEnd }: { t
     setPhase({ kind: "back" });
   }
 
-  function rate(self: SelfGrade): boolean {
-    if (!card || phase.kind !== "back" || !backs.byId.has(card.id) || performance.now() - shownAt.current < ARM_MS) return false;
+  function rate(self: SelfGrade): string | null {
+    if (!card || phase.kind !== "back" || !backs.byId.has(card.id) || performance.now() - shownAt.current < ARM_MS) return null;
     const at = `${run.index}:${run.marks.length}:${card.id}`;
-    if (ratedAt.current === at) return false;
+    if (ratedAt.current === at) return null;
     ratedAt.current = at;
     const key = newKey();
     const correct = self === "got";
@@ -229,12 +246,13 @@ export function useNowCards({ today, cards, failed, say, onChanged, onEnd }: { t
     }
     const marks = [...run.marks, markOf(card, correct, key)];
     const back = backs.byId.get(card.id);
+    rated.current.set(key, { ...card, label: card.label ?? back?.label });
     addSeen(today, [card.id]);
     setReturn(today, card.id, correct ? ((card.retry ? back?.againDay : back?.gotDay) ?? null) : tomorrow);
     // Held even on the last card: the next thing is on screen by then, and Undo is still there.
     rateCard({ key, ideaId: card.id, self }, { hold: true });
     advance({ ...run, ...lineAfter(run, marks, card, { correct }), marks, before: { key, line: lineIn(run) }, index: run.index + 1 });
-    return true;
+    return key;
   }
 
   function undo() {
@@ -279,6 +297,7 @@ export function useNowCards({ today, cards, failed, say, onChanged, onEnd }: { t
       for (const ev of result.celebrations) if (celebrationRoute(ev) === "enqueue") enqueue(ev);
       if (result.correct) void mark({ kind: "correct", id: `rated:${key}`, text: "Right." });
       else announce(`Not this time. The answer is ${result.expected}.`);
+      setResults((prev) => new Map(prev).set(key, { card, result, answer: picked }));
       const marks = [...run.marks, markOf(card, result.correct, key)];
       setRun({ ...run, ...lineAfter(run, marks, card, { correct: result.correct, level: result.outcome.outcome === "degraded" ? result.outcome.newLevel : card.level }), marks, before: null });
       setPhase({ kind: "answered", picked, result });
@@ -309,6 +328,9 @@ export function useNowCards({ today, cards, failed, say, onChanged, onEnd }: { t
 
   // While a checked answer is being read, its mark is in already but its card is still the one on screen.
   const reading = phase.kind === "answered" ? 1 : 0;
+  const settled = outbox.waiting === 0 && !outbox.held;
+  const done = behind.done + run.marks.length - reading;
+  const moves = useMemo(() => cardMovesOf({ results: [...results.values()], today, done, unchanged, saving: !settled }), [results, today, done, unchanged, settled]);
   return {
     card,
     phase,
@@ -320,8 +342,9 @@ export function useNowCards({ today, cards, failed, say, onChanged, onEnd }: { t
     at: run.index + 1,
     of: run.queue.length,
     left: Math.max(0, run.queue.length - run.index),
-    done: behind.done + run.marks.length - reading,
+    done,
     right: behind.right + rightIn(run.marks),
+    moves,
     more,
     retry: kept.length,
     show,
@@ -334,7 +357,7 @@ export function useNowCards({ today, cards, failed, say, onChanged, onEnd }: { t
     start,
     held: outbox.held?.key ?? null,
     undo,
-    settled: outbox.waiting === 0 && !outbox.held,
+    settled,
     stalled: outbox.stalled,
   };
 }

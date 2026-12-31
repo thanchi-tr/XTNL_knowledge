@@ -282,7 +282,7 @@ export async function markMilestoneCore(userId: string, id: string, key: unknown
   const at = parseKey(key);
   if (!isId(id) || !at || typeof key !== "string") return { ok: false, error: GOAL_GONE };
   try {
-    return await prisma.$transaction((tx) =>
+    const out = await prisma.$transaction((tx) =>
       editMarks(tx, userId, id, (marks, row) => {
         const all = goalViewOf(row, new Map(), now).stages.flatMap((s) => s.milestones ?? []);
         const i = all.findIndex((m) => m.key === key);
@@ -301,6 +301,9 @@ export async function markMilestoneCore(userId: string, id: string, key: unknown
         return { ...marks, [key]: { ...own, passedAt: now.toISOString(), ...(what === "known" ? { skipped: true } : {}) } };
       })
     );
+    // "This month" on You counts milestones passed.
+    if (out.ok) invalidate("activity");
+    return out;
   } catch (err) {
     return goalSaveFailed("a milestone's mark", err);
   }

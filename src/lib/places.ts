@@ -27,6 +27,8 @@
  *   photoPlanOf(ords, keep)          an edit's photo moves: the removed ones, and the kept ones closed up from 0
  *   cleanPhotoIds(raw)               the stored photos an edit removes, named by their full image's id (never by a
  *                                      place, which an edit renumbers), so a retried edit removes nothing more
+ *   placeStartOf(visits, id)         what "Check in here again" starts the form from: the visit's place as it is known
+ *   whereOf(visit, others)           a visit's location, or its place's from another visit, said to be that one's
  *   wallInputOf · instantOfWallInput the form's date and time (a datetime-local value) in the life zone, both ways
  *   instantsOfWallInput              every instant a wall time names (two in the hour a fall-back repeats)
  *   dayWordsOf · whenLineOf · …      the copy
@@ -52,6 +54,10 @@ export function visitHref(id: string): string {
 }
 export function editHref(id: string): string {
   return `${PLACES_PATH}/${id}/edit`;
+}
+/** Check in at a visit's place again: the visit's id, never the place's name or where it is. */
+export function againHref(id: string): string {
+  return `${PLACES_NEW_PATH}?again=${id}`;
 }
 export function photoSrcOf(id: string): string {
   return `${PHOTO_PATH}/${id}`;
@@ -381,6 +387,11 @@ export function locationLineOf(loc: PlaceLocation): string {
 /** A geo: link (Android opens a maps app; nothing is sent to a web service by the link itself). A computer has no app for one, so places.css hides it there. */
 export function geoHrefOf(loc: PlaceLocation): string {
   return `geo:${loc.lat},${loc.lng}`;
+}
+
+/** The same for a place with only an address: the maps app is handed the name and the address to look up, on the tap. */
+export function addressHrefOf(name: string, address: string): string {
+  return `geo:0,0?q=${encodeURIComponent(`${name}, ${address}`)}`;
 }
 
 // ── When ────────────────────────────────────────────────────────────────
@@ -757,6 +768,27 @@ export function placeFactsOf(visits: readonly VisitView[], max = 200): KnownPlac
     } else if (out.size < max) out.set(v.placeKey, { key: v.placeKey, kind: v.kindGuessed ? null : v.kind, tags: v.tags, address: v.address });
   }
   return [...out.values()];
+}
+
+/** What "Check in here again" starts from: the place as it is known, by its newest name, with where it was last found. */
+export interface PlaceStart extends KnownPlace {
+  placeName: string;
+  location: PlaceLocation | null;
+}
+
+/** The place of the visit `id`, to check in at again (each part from its newest visit that has it); null when there is no such visit. */
+export function placeStartOf(visits: readonly VisitView[], id: string): PlaceStart | null {
+  const from = visits.find((v) => v.id === id);
+  if (!from) return null;
+  const here = visits.filter((v) => v.placeKey === from.placeKey).sort(byNewest);
+  return { ...placeFactsOf(here)[0], placeName: here[0].placeName, location: here.find((v) => v.location)?.location ?? null };
+}
+
+/** Where a visit was: its own location, else the newest one another visit to the place has, and whether that visit came before or after. */
+export function whereOf(visit: VisitView, others: readonly VisitView[]): { location: PlaceLocation; from: "this" | "earlier" | "later" } | null {
+  if (visit.location) return { location: visit.location, from: "this" };
+  const other = [...others].sort(byNewest).find((v) => v.location);
+  return other?.location ? { location: other.location, from: byNewest(visit, other) < 0 ? "earlier" : "later" } : null;
 }
 
 // ── The form's draft ────────────────────────────────────────────────────

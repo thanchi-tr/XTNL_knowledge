@@ -10,6 +10,7 @@ import Link from "next/link";
 import { findAnything, type Found } from "@/app/actions/now";
 import { bareTask, dayOf, kindOf, many, readBox, spanOf, NO_EDITS, type BoxContext, type BoxEdits, type BoxKind, type Reading } from "@/lib/now-box";
 import { shiftReverted, type CaptureSpan } from "@/lib/capture-parse";
+import { PASS_WORDS, noExactLine, type SearchPass } from "@/lib/brain-search";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { newKeys, saveBox, type Saved, type SaveKeys, type SaveWith } from "./now-saves";
@@ -432,7 +433,7 @@ function Cards({ reading, edits, onEdits, onKey }: { reading: Extract<Reading, {
   );
 }
 
-type Find = { q: string; found: Found[]; more: number } | { q: string; failed: true } | null;
+type Find = { q: string; found: Found[]; more: number; pass: SearchPass } | { q: string; failed: true } | null;
 
 /** The answer to the last words typed, a moment after the typing stops. */
 function useFound(q: string): Find {
@@ -444,7 +445,7 @@ function useFound(q: string): Find {
       void findAnything(q)
         .catch(() => ({ ok: false as const }))
         .then((res) => {
-          if (live) setState(res.ok ? { q, found: res.found, more: res.more } : { q, failed: true });
+          if (live) setState(res.ok ? { q, found: res.found, more: res.more, pass: res.pass } : { q, failed: true });
         });
     }, FIND_WAIT_MS);
     return () => {
@@ -468,7 +469,7 @@ function Results({ q, will, find, canFront, onFront }: { q: string; will: string
   return (
     <>
       <p className="nw-will" role="status">
-        {find.q !== q ? "Looking…" : count > 0 ? many(count, "result") : `Nothing about “${q}” yet`}
+        {find.q !== q ? "Looking…" : count === 0 ? `Nothing about “${q}” yet` : find.pass === "exact" ? many(count, "result") : `${noExactLine(q)} ${PASS_WORDS[find.pass]}:`}
       </p>
       <ul className="nw-cards">
         {find.found.map((f) => (
