@@ -1382,7 +1382,7 @@ function literalText(body: string): string {
     const counts = { lines: [{ key: "tasks", text: "9 tasks done", last: null }], note: null } as never;
     const days = (d: Parameters<typeof YouDays>[0]["days"], g: Parameters<typeof YouDays>[0]["growth"] = null) => renderToStaticMarkup(createElement(YouDays, { days: d, growth: g })).replace(/<!-- -->/g, "");
     const kept = days(daysOf("ddrd..."), counts);
-    check("days: 'Day 12', the week, its medal and what is left to the next, then the last 30 days", [">Day 12</h2>", 'class="rw-week"', 'data-medal="bronze"', "Bronze week.", "Last 30 days", "9 tasks done"].every((w, i, all) => kept.includes(w) && (i === 0 || kept.indexOf(w) > kept.indexOf(all[i - 1]))), kept);
+    check("days: 'Day 12', the week, its medal and what is left to the next, then the last 30 days", [">Day 12</h2>", 'class="rw-week"', 'data-kind="medal-bronze"', "Bronze week.", "Last 30 days", "9 tasks done"].every((w, i, all) => kept.includes(w) && (i === 0 || kept.indexOf(w) > kept.indexOf(all[i - 1]))), kept);
     check("days: nothing before the first deed, and no word of a run, a miss or a streak", days(daysOf("...o...", { total: 0, count: 0 })) === "" && days(null, { lines: [], note: null } as never) === "" && !/streak|run|miss|lost|broken|in a row/i.test(kept.replace(/aria-label="[^"]*"/g, "")));
 
     const purse = (balance: number, owned: number) => renderToStaticMarkup(createElement(YouPurse, { balance, owned })).replace(/<!-- -->/g, "");

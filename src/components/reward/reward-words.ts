@@ -6,7 +6,7 @@
  *   paidXp(xp)              "+18 XP": the one way an amount paid is written, on Now and Today; paidFigure(xp) its number
  *   chestDayWords(day, t)   whose chest one opened by the app is: "Yesterday's chest", "Wednesday's chest"
  *   weekWords(days)         the seven dots for a screen reader; a missed day is never named
- *   chestLines(receipt)     what an opened chest held, a line each; giftWords() what the first one holds, said before
+ *   chestLines(receipt)     what an opened chest held, a line each (chestHero: the one that rises out of it); giftWords() what the first one holds, said before
  *   chestOddsWords(chest)   the odds, a line each
  *
  * Nothing here counts days in a row, and a missed day has no word of its own.
@@ -64,7 +64,8 @@ export function weekWords(d: DaysView): string {
 
 // ── The chest ─────────────────────────────────────────────────────────────
 
-export type ChestLine = { kind: "xp" | "mp" | "rest" | "trim"; text: string } | { kind: "flame"; text: string; id: string };
+/** `n` is the amount alone, for the one set large; `why` says what it stands in for; `id` is a look's own. */
+export type ChestLine = { kind: "xp" | "mp"; text: string; n: number; why?: string } | { kind: "rest"; text: string } | { kind: "trim" | "flame"; text: string; id: string };
 
 export const chestTier = (r: ChestReceipt): string => cap(r.tier.toLowerCase());
 
@@ -73,14 +74,21 @@ export const chestDayWords = (day: DayKey, today: DayKey): string => `${day === 
 
 export function chestLines(r: ChestReceipt): ChestLine[] {
   const out: ChestLine[] = [];
-  if (r.xp > 0) out.push({ kind: "xp", text: `+${figure(r.xp)} XP` });
+  if (r.xp > 0) out.push({ kind: "xp", text: `+${figure(r.xp)} XP`, n: r.xp });
   const inPlace = r.item === "FREEZE" && !r.freeze ? "Rest days are full" : r.item === "COSMETIC" && !r.cosmetic ? "You have every look" : null;
-  if (r.mp > 0) out.push({ kind: "mp", text: inPlace ? `${inPlace}, so ${figure(r.mp)} MP` : `+${figure(r.mp)} MP` });
-  else if (inPlace && r.xp > 0) out[0] = { kind: "xp", text: `${inPlace}, so ${figure(r.xp)} XP` };
+  if (r.mp > 0) out.push({ kind: "mp", text: inPlace ? `${inPlace}, so ${figure(r.mp)} MP` : `+${figure(r.mp)} MP`, n: r.mp, ...(inPlace ? { why: inPlace } : {}) });
+  else if (inPlace && r.xp > 0) out[0] = { kind: "xp", text: `${inPlace}, so ${figure(r.xp)} XP`, n: r.xp, why: inPlace };
   if (r.freeze) out.push({ kind: "rest", text: "One rest day" });
   const look = cosmeticById(r.cosmetic);
-  if (look) out.push(look.kind === "FLAME" ? { kind: "flame", text: `${look.name} flame`, id: look.id } : { kind: "trim", text: `${look.name} chest` });
+  if (look) out.push(look.kind === "FLAME" ? { kind: "flame", text: `${look.name} flame`, id: look.id } : { kind: "trim", text: `${look.name} chest`, id: look.id });
   return out;
+}
+
+const FIRST: readonly ChestLine["kind"][] = ["trim", "flame", "rest", "xp", "mp"];
+/** The one that rises out of the chest, and what lies beside it: a thing to keep comes before an amount. */
+export function chestHero(lines: readonly ChestLine[]): { hero: ChestLine | null; rest: ChestLine[] } {
+  const hero = [...lines].sort((a, b) => FIRST.indexOf(a.kind) - FIRST.indexOf(b.kind))[0] ?? null;
+  return { hero, rest: lines.filter((l) => l !== hero) };
 }
 
 /** The first chest of all is the only one said beforehand: it is not a matter of luck. */

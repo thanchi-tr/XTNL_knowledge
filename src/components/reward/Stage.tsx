@@ -11,14 +11,16 @@ export interface StageProps {
   heading?: "h1" | "h2";
 }
 
-export function Stage({ stage, heading: H = "h1", note, tone, title, children, acts, className }: StageProps & { note: string; tone?: string; title: string; children: ReactNode; acts: ReactNode; className?: string }) {
+export function Stage({ stage, heading: H = "h1", note, tone, title, children, acts, className }: StageProps & { note: string | null; tone?: string; title: string; children: ReactNode; acts: ReactNode; className?: string }) {
   return (
     <div className={["rw-stage", className].filter(Boolean).join(" ")}>
       <div className="rw-scroll">
         <div className="rw-item" ref={stage} tabIndex={-1}>
-          <p className="rw-note" data-tone={tone}>
-            {note}
-          </p>
+          {note !== null && (
+            <p className="rw-note" data-tone={tone}>
+              {note}
+            </p>
+          )}
           <H className="rw-t">{title}</H>
           {children}
         </div>

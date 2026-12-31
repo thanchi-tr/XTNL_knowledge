@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The finished screen, which is the day's reward: the sky, what the day came to, the level and the week, then the day's
+ * The finished screen, which is the day's reward: what the day came to in light, the level and the week, then the day's
  * quote and what was done. On an account where something basic was never begun,
  * and nothing was done today, it is a start instead (now-model startsOf): a goal in one field (GoalStart.tsx), and a few
  * smaller rows, each the first of its kind.
@@ -16,7 +16,7 @@ import { Icon } from "@/components/ui/Icon";
 import { GoalStart, type GoalStartProps } from "./GoalStart";
 import { MovesRow, type AllRow } from "./NowAll";
 import type { NowItem, Start } from "./now-model";
-import { EndReward, EndSky, type DayReward } from "./NowRewards";
+import { DayWon, EndLight, EndReward, type DayReward } from "./NowRewards";
 import { Waits, settled } from "./pieces";
 
 /** The day's quote as it stays here: its words and who said them. */
@@ -56,19 +56,21 @@ export interface NowEndProps {
 
 export function NowEnd({ stage, title, earned, reward, quote, starts, ask, since, onLine, onLearn, armed, staying, onPick, log, goal, nextDay, children }: NowEndProps) {
   const begin = starts.length > 0;
+  /** The amount is the day's headline, but on a hard day, which is not about amounts. */
+  const big = earned !== "" && !begin && !reward?.plain;
   const asks = ask !== undefined && starts.includes("goal");
   const said = since && <p className="nw-since">{since}</p>;
   return (
     <>
       <div className="nw-scroll">
-        {reward && !begin && <EndSky level={reward.level} />}
+        {reward && !begin && <EndLight />}
         <div className={begin ? "nw-item nw-start" : "nw-item nw-end"} ref={stage} tabIndex={-1}>
           {asks ? (
             said
           ) : (
-            <div>
+            <div data-won={big ? "" : undefined}>
               <h1>{begin ? "Start with one small thing" : title}</h1>
-              {earned && !begin && <p className="nw-earned">{earned}</p>}
+              {big ? <DayWon words={earned} /> : earned && !begin && <p className="nw-earned">{earned}</p>}
               {said}
             </div>
           )}

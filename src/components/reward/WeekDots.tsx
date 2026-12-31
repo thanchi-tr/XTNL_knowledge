@@ -9,9 +9,10 @@
  *   <DayLine days={days} plain?/>     "Day 12" and the week's medal; `plain`: the day's number alone
  *   <MedalGlyph medal="silver"/>
  */
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { EASE, play } from "@/lib/motion";
 import type { DaysView, Medal } from "@/lib/reward-types";
+import { PrizeArt } from "./ChestArt";
 import { DAY_NAMES, dayWords, weekWords } from "./reward-words";
 
 const EACH = 40;
@@ -39,7 +40,7 @@ export function WeekDots({ days, animate = false }: { days: DaysView; animate?: 
   );
 }
 
-export function DayLine({ days, plain = false, animate = false }: { days: DaysView; plain?: boolean; animate?: boolean }) {
+export function DayLine({ days, plain = false, animate = false, large = false }: { days: DaysView; plain?: boolean; animate?: boolean; /** The medal as the coin it is, the words beside it. */ large?: boolean }) {
   const medal = useRef<HTMLSpanElement | null>(null);
   const played = useRef(false);
   useEffect(() => {
@@ -51,34 +52,21 @@ export function DayLine({ days, plain = false, animate = false }: { days: DaysVi
   const words = dayWords(days, plain);
   if (!words) return null;
   return (
-    <p className="rw-day">
+    <p className="rw-day" data-large={large && days.medal && !plain ? "" : undefined}>
       {days.medal && !plain && (
         <span ref={medal} className="rw-day-m">
-          <MedalGlyph medal={days.medal} />
+          <MedalGlyph medal={days.medal} size={large ? 52 : 20} />
         </span>
       )}
-      <b>{words.week ? `${words.day}.` : words.day}</b>
-      {words.week && ` ${words.week}`}
+      <span>
+        <b>{words.week ? `${words.day}.` : words.day}</b>
+        {words.week && ` ${words.week}`}
+      </span>
     </p>
   );
 }
 
-/** A coin on two short ribbons, in its own metal. */
+/** The week's medal: a struck coin in its own metal. */
 export function MedalGlyph({ medal, size = 20 }: { medal: Medal; size?: number }) {
-  const id = useId();
-  return (
-    <svg className="rw-medal" data-medal={medal} viewBox="0 0 20 20" width={size} height={size} aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--mt-a)" />
-          <stop offset=".5" stopColor="var(--mt-m)" />
-          <stop offset="1" stopColor="var(--mt-b)" />
-        </linearGradient>
-      </defs>
-      <path d="M5.4 .8h3.4l2 5.4H7.6zM14.6 .8h-3.4l-2 5.4h3.2z" fill="var(--mt-b)" />
-      <circle cx="10" cy="12.4" r="6.8" fill={`url(#${id})`} />
-      <circle cx="10" cy="12.4" r="4.7" fill="none" stroke="var(--mt-b)" strokeOpacity=".55" strokeWidth=".9" />
-      <path d="M10 9.6l.86 1.8 1.96.26-1.43 1.37.36 1.95L10 14.03l-1.75.95.36-1.95-1.43-1.37 1.96-.26z" fill="var(--mt-b)" />
-    </svg>
-  );
+  return <PrizeArt kind={`medal-${medal}`} size={size} className="rw-medal" />;
 }

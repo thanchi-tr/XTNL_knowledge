@@ -152,13 +152,22 @@
   /* The sky reaches the edges: here the sides are the parts' own. */
   .nw-main:has(.nw-sky) { padding: 0 0 calc(16px + env(safe-area-inset-bottom)); }
   .nw-main:has(.nw-sky) :is(.nw-acts, .nw-line, .nw-foot), .nw-sky + .nw-item { padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right)); }
-  .nw-sky { flex: none; height: 220px; }
-  .nw-sky + .nw-item { position: relative; margin: -52px 0 auto; padding-top: 0; }
+  .nw-main:has(.nw-sky) { --dawn: var(--xp); }
+  :root[data-theme="vellum"] .nw-main:has(.nw-sky) { --dawn: #eb9a24; }
+  .nw-sky { flex: none; height: 168px; background: radial-gradient(var(--dawn-w, 92%) 100% at var(--dawn-x, 16%) 100%, color-mix(in srgb, var(--dawn) 21%, transparent), color-mix(in srgb, var(--dawn) 7%, transparent) 46%, transparent 74%); mask-image: linear-gradient(transparent, #000 60%, #000); }
+  .nw-sky + .nw-item { position: relative; margin: -92px 0 auto; padding-top: 0; }
+  /* The light goes on behind the words, and ends softly under them. */
+  .nw-sky + .nw-item::before { content: ""; position: absolute; inset: 92px 0 auto; height: 190px; pointer-events: none; background: radial-gradient(var(--dawn-w, 92%) 100% at var(--dawn-x, 16%) 0, color-mix(in srgb, var(--dawn) 21%, transparent), color-mix(in srgb, var(--dawn) 7%, transparent) 46%, transparent 74%); }
+  .nw-sky + .nw-item > * { position: relative; }
   .nw-reward { display: grid; gap: 18px; margin-top: -8px; }
   .nw-reward .rw-day { margin-top: -6px; }
   .nw-seals { display: grid; gap: 4px; font: 400 16px/24px var(--font-ui); color: var(--ink-0); }
   .nw-seals [data-tone="plain"] { color: var(--ink-1); }
   :is(.nw-end, .nw-big) h1:not(.sr-only) { font-size: 44px; line-height: 50px; letter-spacing: -.025em; }
+  /* The amount leads, the words are over it. */
+  .nw-end [data-won] > h1:not(.sr-only) { font: 400 20px/28px var(--font-ui); letter-spacing: 0; color: var(--ink-1); }
+  .nw-won { display: flex; align-items: center; gap: 12px; margin: 6px 0 0 -6px !important; }
+  .nw-won > .rw-solid { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .4)) drop-shadow(0 0 18px color-mix(in srgb, var(--xp) 34%, transparent)); }
   .nw-earned { margin-top: 8px !important; font: 600 16px/24px var(--font-ui); color: var(--xp); }
   .nw-what[open] > summary { margin-bottom: 8px; }
   .nw-log { display: flex; flex-direction: column; gap: 10px; font: 400 16px/24px var(--font-ui); }
@@ -298,7 +307,8 @@
     .nw-foot .nw-see { visibility: hidden; }
     .sheet.nw-box { right: 304px; width: calc(100vw - 304px); max-width: 640px; }
   }
-  @media (min-width: 1280px) { .nw-sky { height: 280px; } }
+  /* A column with room beside it: the light ends before its edge. */
+  @media (min-width: 700px) { .nw-main:has(.nw-sky) { --dawn-w: 36%; --dawn-x: 27%; } .nw-sky { height: 210px; } }
   /* A phone on its side: the thing gets the height, the buttons and the foot give it. */
   @media (max-height: 440px) {
     .nw-main { padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: calc(6px + env(safe-area-inset-bottom)); }

@@ -27,6 +27,7 @@ import { landsIn, motionLevel } from "@/lib/motion";
 import type { ChestView, QuestView } from "@/lib/momentum-server";
 import { questLabelOf } from "@/lib/momentum";
 import type { DaysView, EmblemOffer, LevelView, PerkOffer, PointsView } from "@/lib/reward-types";
+import { fetchChest } from "@/components/reward/ChestArt";
 import { CHEST_FAILED, ChestStage } from "@/components/reward/ChestStage";
 import { LevelBar } from "@/components/reward/LevelBar";
 import { PickStage, pickTitle } from "@/components/reward/PickStage";
@@ -510,6 +511,12 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const staying = waiting.filter((i) => tomorrowWay(i, today) === "stay");
   const resting = !current && waiting.length > staying.length;
   const ended = !current && !resting;
+
+  // One thing short of the chest, or it is waiting: its pictures are on their way before it comes up.
+  const nearChest = !heavy && data.chest !== null && (data.chest.yesterday !== null || (data.chest.state !== "opened" && data.chest.done >= data.chest.of - 1));
+  useEffect(() => {
+    if (nearChest) fetchChest(data.trim);
+  }, [nearChest, data.trim]);
 
   // Today's chest: straight after the tap that earned it, else once the thing on screen is behind you. Never twice by itself.
   // One the app opened comes the same way, when a late tick of yesterday's was its third. On a hard day neither does.

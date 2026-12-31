@@ -5,7 +5,7 @@ import "./_no-model";
  *
  *   npx tsx scripts/now-check.ts
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import Module from "node:module";
 import { join } from "node:path";
 import { createElement, type ReactElement } from "react";
@@ -90,7 +90,7 @@ import { fixtureBoardData } from "../src/app/dev/style/today/fixtures";
 import type { BoardRow } from "../src/lib/today-board";
 import { EMBLEMS, PERK_OFFERS, RECEIPTS, THREE, chestOf, daysOf } from "../src/app/dev/style/reward/fixtures";
 import { levelOf, levelStart } from "../src/lib/level";
-import { barWords, chestLines, chestOddsWords, chestDayWords, dayWords, giftWords, paidXp, toGoWords, weekWords } from "../src/components/reward/reward-words";
+import { barWords, chestHero, chestLines, chestOddsWords, chestDayWords, dayWords, giftWords, paidXp, toGoWords, weekWords } from "../src/components/reward/reward-words";
 
 let passed = 0;
 let failed = 0;
@@ -1205,6 +1205,15 @@ async function screenChecks() {
     const opened = stageOf({ opened: RECEIPTS.first });
     check("open, it has its lines and one Next, all there with nothing moving", ["Rare", "+20 XP", "+8 MP", "Ember flame", ">Next<"].every((w) => opened.includes(w)) && !opened.includes(">Later<") && !/opacity:0/.test(opened));
     check("yesterday's is named so, and has no odds to look at", ((h) => h.includes("Yesterday&#x27;s chest") && !h.includes("What can be inside"))(stageOf({ of: "yesterday", chest: chestOf() })));
+    const { ChestArt, FRAMES, prizeSrc, chestSheet } = await import("../src/components/reward/ChestArt");
+    const { COSMETICS } = await import("../src/lib/momentum");
+    const there = (src: string) => existsSync(`public${src}`);
+    check("every look has its large and small pictures, and every prize and medal its own", [null, ...COSMETICS.filter((c) => c.kind === "TRIM").map((c) => c.id)].every((t) => there(chestSheet(t)) && there(chestSheet(t).replace(".webp", "-s.webp")) && (t === null || chestSheet(t).includes(t))) && ["xp", "mp", "rest", "medal-bronze", "medal-silver", "medal-gold", ...COSMETICS.filter((c) => c.kind === "FLAME").map((c) => c.id)].every((k) => there(prizeSrc(k)) && prizeSrc(k).includes(k)));
+    const drawn = (more: object) => renderToStaticMarkup(createElement(ChestArt, more as never));
+    check("the lid is a sheet of sixteen: closed is the first of them, open the last, and small is two", FRAMES === 16 && /--fx:0%;--fy:0%/.test(drawn({ big: true })) && /--fx:100%;--fy:100%/.test(drawn({ big: true, open: true })) && /plain-s\.webp/.test(drawn({ open: true })));
+    same("what rises out of the chest: a thing to keep before an amount, the rest beside it", [RECEIPTS.first, RECEIPTS.common, RECEIPTS.full, RECEIPTS.look].map((x) => { const { hero, rest } = chestHero(chestLines(x)); return [hero?.text, rest.map((l) => l.text)]; }), [["Ember flame", ["+20 XP", "+8 MP"]], ["+20 XP", []], ["Rest days are full, so 8 MP", []], ["Star chest", []]]);
+    const common = stageOf({ chest: chestOf(), opened: RECEIPTS.common });
+    check("an amount is set large, said whole to a screen reader, and an ordinary chest is not called common", /<span class="sr-only">\+20 XP<\/span>/.test(common) && /<b data-n="20">20<\/b>/.test(common) && !/Common/.test(common) && /Rare/.test(stageOf({ chest: chestOf(), opened: RECEIPTS.rest })));
     same("what a chest held, in plain words", [RECEIPTS.rest, RECEIPTS.full, RECEIPTS.look, RECEIPTS.uncommon].map((x) => chestLines(x).map((l) => l.text)), [["One rest day"], ["Rest days are full, so 8 MP"], ["Star chest"], ["+8 MP"]]);
     check("the odds are published, and no word of a freeze, a hoard or a crit", ((w) => w.length >= 4 && /%/.test(w.join()) && !/freeze|hoard|crit/i.test(w.join()))(chestOddsWords(chestOf())) && giftWords().startsWith("Ember flame"));
     const picks = renderToStaticMarkup(createElement(PickStage, { kind: "perk", level: 5, offers: PERK_OFFERS, onPick: async () => ({ ok: true as const }), onKeep: () => undefined }));

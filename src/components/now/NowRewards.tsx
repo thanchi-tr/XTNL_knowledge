@@ -5,13 +5,11 @@
  * part of the finished screen that is the reward itself. The chest and the choices are components/reward's own.
  */
 import type { RefObject } from "react";
-import dynamic from "next/dynamic";
+import { PrizeArt } from "@/components/reward/ChestArt";
 import { DayLine, WeekDots } from "@/components/reward/WeekDots";
 import { LevelBar } from "@/components/reward/LevelBar";
 import { many } from "@/lib/now-box";
 import type { DaysView, LevelView } from "@/lib/reward-types";
-
-const SkyBand = dynamic(() => import("@/components/reward/SkyBand").then((m) => m.SkyBand), { ssr: false });
 
 type Stage = RefObject<HTMLDivElement | null>;
 
@@ -78,13 +76,21 @@ export interface DayReward {
   lastWeek: string | null;
 }
 
-export function EndSky({ level }: { level: LevelView }) {
+/** "+46 XP", as large as the day deserves, with the thing itself beside it. */
+export function DayWon({ words }: { words: string }) {
+  const [amount, unit] = words.split(" ");
   return (
-    <div className="nw-sky">
-      <SkyBand level={level.level} progress={level.progress} height="100%" />
-    </div>
+    <p className="nw-won">
+      <PrizeArt kind="xp" size={58} />
+      <span className="rw-won">
+        {amount} <small>{unit}</small>
+      </span>
+    </p>
   );
 }
+
+/** Warm light from behind the amount, up the top of the screen; the sky you stand under is on You, where it has room. */
+export const EndLight = () => <div className="nw-sky" aria-hidden="true" />;
 
 export function EndReward({ level, xp, from, days, plain, seals, lastWeek }: DayReward) {
   const counted = days !== null && days.total > 0;
@@ -92,7 +98,7 @@ export function EndReward({ level, xp, from, days, plain, seals, lastWeek }: Day
     <div className="nw-reward">
       <LevelBar view={level} xp={xp} from={from} quiet={plain} />
       {counted && <WeekDots days={days} animate />}
-      {counted && <DayLine days={days} plain={plain} animate />}
+      {counted && <DayLine days={days} plain={plain} animate large />}
       {(seals.length > 0 || lastWeek) && (
         <ul className="nw-seals" aria-label="Today brought">
           {seals.map((s) => (

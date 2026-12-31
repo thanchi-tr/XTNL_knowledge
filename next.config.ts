@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     return LEGACY_REDIRECTS.map((r) => ({ ...r }));
   },
+  async headers() {
+    // The chest's pictures never change under their name: a new set gets a new folder (v2).
+    return [{ source: "/chest/v1/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+  },
   async rewrites() {
     return [
       {
