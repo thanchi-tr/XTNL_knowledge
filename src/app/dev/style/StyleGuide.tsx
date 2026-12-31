@@ -286,7 +286,7 @@ export function StyleGuide() {
           epithet: "of the Deep Archive",
           lore: "Knowledge used, not merely stored.",
           grants: ["The crest is re-forged in bronze everywhere in the shell."],
-          cause: "Character level 15, reached when Statistics reached level 9.",
+          cause: "Level 15, reached with today's last task.",
           numeral: { from: 14, to: 15 },
           material: "bronze",
           art: { type: "crest", level: 15, material: "bronze" },
@@ -581,7 +581,7 @@ export function StyleGuide() {
               </tr>
               <tr>
                 <td>2 · Seal</td>
-                <td>domain / field / track / character level in band, idea mastered, habit rung, streak 7·30·100·365, kept week, PR, boss won, Short or Mid goal</td>
+                <td>domain / field / track level in band, idea mastered, habit rung, streak 7·30·100·365, kept week, PR, boss won, Short or Mid goal</td>
                 <td>medallion in the band&apos;s material, rolling numeral, 14 motes, the exact points, &quot;What moved&quot;</td>
                 <td>hold ≤ 1.4 s (mastery 2.2 s), then dismissible; merges into the recap</td>
                 <td>3 notes · 14-50-22-50-40</td>

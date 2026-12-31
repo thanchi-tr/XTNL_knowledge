@@ -35,7 +35,8 @@ import {
 } from "@/components/workspace/review-model";
 import { addSeen, dropSeen, leaveToRetry, retryOn, seenOn, setReturn, useSeen } from "@/components/workspace/seen-today";
 import { gradesLanded, rateCard, releaseGrades, undoGrade, useGradeOutbox } from "@/components/workspace/use-grade-outbox";
-import { cardMovesOf, roseLine, type CardMoves } from "./now-model";
+import { playSmall } from "@/components/reward/moments";
+import { cardMovesOf, cardXpOf, roseLine, type CardMoves } from "./now-model";
 
 interface Run extends RunLine {
   index: number;
@@ -83,6 +84,8 @@ export interface NowCardsView {
   /** Rated since the page opened, every batch of it. */
   done: number;
   right: number;
+  /** What the ones saved added to the level, in XP, before the day's limit for cards. Another try of a card pays nothing. */
+  paid: number;
   /** What those did to their levels, every batch of it. */
   moves: CardMoves | null;
   /** Due and not in this batch. */
@@ -162,6 +165,7 @@ export function useNowCards({ today, cards, failed, lead, say, onRose, onChanged
     onSaved: (grade, value) => {
       setReturn(today, grade.ideaId, value.nextDueDay);
       for (const ev of value.celebrations) if (celebrationRoute(ev) === "enqueue") enqueue(ev);
+      playSmall(value.celebrations);
       if (value.streakSecured) chime({ kind: "day-kept", id: `day-kept:${today}`, text: "Today is kept." });
       // One an earlier page left is not among the answers counted here.
       const its = rated.current.get(grade.key);
@@ -298,6 +302,7 @@ export function useNowCards({ today, cards, failed, lead, say, onRose, onChanged
       recordResult(result.combo.next);
       setReturn(today, card.id, result.nextDueDay);
       for (const ev of result.celebrations) if (celebrationRoute(ev) === "enqueue") enqueue(ev);
+      playSmall(result.celebrations);
       if (result.correct) void mark({ kind: "correct", id: `rated:${key}`, text: "Right." });
       else announce(`Not this time. The answer is ${result.expected}.`);
       setResults((prev) => new Map(prev).set(key, { card, result, answer: picked }));
@@ -329,6 +334,7 @@ export function useNowCards({ today, cards, failed, lead, say, onRose, onChanged
     return true;
   }
 
+  const paid = useMemo(() => cardXpOf([...results.values()]), [results]);
   // While a checked answer is being read, its mark is in already but its card is still the one on screen.
   const reading = phase.kind === "answered" ? 1 : 0;
   const settled = outbox.waiting === 0 && !outbox.held;
@@ -347,6 +353,7 @@ export function useNowCards({ today, cards, failed, lead, say, onRose, onChanged
     left: Math.max(0, run.queue.length - run.index),
     done,
     right: behind.right + rightIn(run.marks),
+    paid,
     moves,
     more,
     retry: kept.length,

@@ -514,7 +514,7 @@ export type LifeMintReason = LifeMpReason | MomentumMpReason;
 export const MOMENTUM_MP_REASON_LABEL: Readonly<Record<MomentumMpReason, string>> = {
   LIFE_PLAN_WEEK: "Plan week kept",
   LIFE_CHEST: "Daily chest",
-  LIFE_MILESTONE: "Roadmap milestone reached",
+  LIFE_MILESTONE: "Milestone reached",
   LIFE_CHECKPOINT: "Checkpoint taken",
 };
 

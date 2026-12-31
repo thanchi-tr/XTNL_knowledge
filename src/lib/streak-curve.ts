@@ -110,9 +110,10 @@ export const STREAK_SOURCES: ReadonlySet<AnyActivitySource> = new Set<AnyActivit
  * fact: neither may make a past day active.
  *
  * Momentum's decision rows join them (momentum.md §D.2): a frozen quest set, a
- * chest, a milestone (dated its reach day, written lazily), a plan week (dated
- * its Sunday), a perk, a respec and the nudge's claim are bookkeeping or after
- * the fact. PR stays out of both lists: its writer always writes false. The
+ * chest, a plan week (dated its Sunday), a perk, a respec and the nudge's claim
+ * are bookkeeping or after the fact. PR and MILESTONE stay out of both lists,
+ * so their writers decide: a PR never counts, a milestone only when it is a
+ * goal's last one, paid as it is passed (momentum-server planMilestone). The
  * weekly audit's frozen copy (AUDIT, dated its Sunday, written on the Monday)
  * is after the fact too.
  */
@@ -135,7 +136,6 @@ export const NEVER_STREAK_SOURCES: ReadonlySet<AnyActivitySource> = new Set<AnyA
   // Momentum (momentum.md §D.2): decision rows, never an action. Written only from MOMENTUM_LAUNCH_DAY.
   "QUEST_SET",
   "CHEST",
-  "MILESTONE",
   "PLAN_WEEK",
   "PERK",
   "RESPEC",

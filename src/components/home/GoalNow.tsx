@@ -1,12 +1,12 @@
 /**
- * The main goal on You › Character, the first thing under the crest (CharacterHero's children) and the largest words
- * there: where it stands, how far its practice is and the cards learned, one link to its page. With none, the way to
- * choose or set one. `view` null: it could not be read, so nothing is said. The words are goal-words.ts's, the same as
- * on Today and Now.
+ * The main goal on You, under the level: where it stands, how far its practice is and the cards learned, one link to its
+ * page; then what comes next, the road just around it, and what passing pays. With none, the way to choose or set one.
+ * `view` null: it could not be read, so nothing is said. The words are goal-words.ts's, the same as on Today and Now.
  */
 import Link from "next/link";
 import { GOALS_PATH, goalHref, type MainGoal, type MainGoalView } from "@/lib/goal-view";
-import { cardsLearnedWords, hoursDoneWords, passedCountWords, practisedShare, practisedWords } from "@/lib/goal-words";
+import { cardsLearnedWords, comesNext, hoursDoneWords, payBeforeLine, practisedShare, practisedWords } from "@/lib/goal-words";
+import { ShortRoad } from "@/components/goals/GoalRoad";
 import { Meter } from "@/components/ui/Meter";
 
 export function GoalNow({ view }: { view: MainGoalView | null }) {
@@ -26,18 +26,25 @@ function Main({ g }: { g: MainGoal }) {
   const said = practisedWords(g);
   const cards = cardsLearnedWords(g);
   const line = g.milestone && [said ? `${said}.` : hoursDoneWords(g), cards && `${cards}.`].filter(Boolean).join(" ");
+  const next = comesNext(g, null)?.text ?? null;
+  const pays = g.finished ? null : payBeforeLine(g.pays);
+  const road = g.milestone && g.near && !g.finished;
   return (
-    <Link className="you-goal" href={goalHref(g.id)} prefetch={false}>
-      <span className="t-eyebrow">Main goal</span>
-      <b>{g.goal}</b>
-      <span>{g.finished ? "Goal reached. Choose the next one." : g.standing}</span>
-      {share !== null && (
-        <span className="you-goal-m">
-          <Meter value={share} thin label="Practised" valueText={said ?? "Hours done"} />
-        </span>
-      )}
-      {line && <span className="t-meta">{line}</span>}
-      {g.planned > 0 && <span className="t-meta">{passedCountWords(g)}</span>}
-    </Link>
+    <section className="you-main" aria-label="Main goal">
+      <Link className="you-goal" href={goalHref(g.id)} prefetch={false}>
+        <span className="t-eyebrow">Main goal</span>
+        <b>{g.goal}</b>
+        <span>{g.finished ? "Goal reached. Choose the next one." : g.standing}</span>
+        {share !== null && (
+          <span className="you-goal-m">
+            <Meter value={share} thin label="Practised" valueText={said ?? "Hours done"} />
+          </span>
+        )}
+        {line && <span className="t-meta">{line}</span>}
+        {next && <span className="t-meta">{next}</span>}
+      </Link>
+      {road && <ShortRoad goal={g} />}
+      {pays && <p className="you-pays">{pays}</p>}
+    </section>
   );
 }

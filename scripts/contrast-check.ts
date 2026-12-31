@@ -215,6 +215,27 @@ runTheme("Vellum", vellum, !strictVellum);
   }
 }
 
+// The reward pieces (reward.css, momentum.css, you.css) on the page, on the ground of a sheet and on the tonal of an offer.
+for (const [label, theme] of [
+  ["Night", night],
+  ["Vellum", vellum],
+] as const) {
+  for (const s of ["--page", "--card"] as const) {
+    const bg = solid(theme, s);
+    const mix = /^color-mix\(in srgb, var\((--[a-z0-9-]+)\) (\d+)%, transparent\)$/.exec(resolve(theme, "--tonal"));
+    if (!mix) throw new Error(`--tonal is no longer a wash: ${theme["--tonal"]}`);
+    const tonal = composite({ rgb: solid(theme, mix[1]), a: Number(mix[2]) / 100 }, bg);
+    const at = (token: string, over: Rgb = bg) => contrast(solid(theme, token, over), over);
+    for (const t of ["--xp", "--ink-0", "--ink-1", "--ink-2"]) check(`${label}: reward words in ${t} on ${s} ≥ ${TEXT_MIN}`, at(t) >= TEXT_MIN, at(t).toFixed(2));
+    // The bar's fill on its own track, a done dot and ring, today's ring, a day with nothing.
+    check(`${label}: the level bar (--xp) on its track over ${s} ≥ ${MARK_MIN}`, at("--xp", tonal) >= MARK_MIN, at("--xp", tonal).toFixed(2));
+    for (const t of ["--kept", "--line-ctl", "--ink-2"]) check(`${label}: a dot or ring in ${t} on ${s} (non-text) ≥ ${MARK_MIN}`, at(t) >= MARK_MIN, at(t).toFixed(2));
+    check(`${label}: an offer's words (--ink-0) on the tonal over ${s} ≥ ${TEXT_MIN}`, at("--ink-0", tonal) >= TEXT_MIN, at("--ink-0", tonal).toFixed(2));
+  }
+  const check3 = contrast(solid(theme, "--on-kept"), solid(theme, "--kept"));
+  check(`${label}: a done thing's check (--on-kept) on its ring ≥ ${MARK_MIN}`, check3 >= MARK_MIN, check3.toFixed(2));
+}
+
 // The gold button label on its darkest stop (components.css .btn-gold).
 {
   const label = parseColor("#2a1d00")!.rgb;

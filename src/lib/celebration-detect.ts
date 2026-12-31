@@ -19,15 +19,18 @@
  *   - Deterministic: no randomness, no Date.now(). Same snapshots, same drafts.
  *   - The tier is KIND_TIER[kind], exactly the reward ladder.
  *   - One moment per cause: level events from one diff merge into the
- *     broadest (domain → field → character → title/band), and an unlock
+ *     broadest (domain → field → level → title/band), and an unlock
  *     absorbs the title and band it caused. The claimed keys are written as
  *     tombstones (mergedInto) so they can never play on their own later.
- *     Life (M5): a track level-up folds into the character or title moment
- *     it lifted; otherwise into the week Seal of the same diff; otherwise it
- *     plays alone. So one kept week is at most one week Seal plus one
- *     character or title moment.
- *   - The character counts track levels only when BOTH snapshots carry them
- *     (LevelsPart.tracks): a stale or pre-launch read never invents a level.
+ *     Life (M5): a track level-up folds into the level or title Seal of the
+ *     same diff; otherwise into its week Seal; otherwise it plays alone. So
+ *     one kept week is at most one week Seal plus one level or title moment.
+ *   - The level (level.ts, from all XP) is read only when BOTH snapshots carry
+ *     its total (LevelsPart.total): a failed read never invents a level. An
+ *     ordinary level is a chime (level-up), every fifth a Seal
+ *     (character-level), a title or a band an Ascension. Each level plays once
+ *     ever, under 'level:<n>', the chime too (ONCE_KINDS): an undo and a redo
+ *     never play it again.
  *   - Every amount is what was paid (a goal's decision row, a week's mints),
  *     never what was promised. M2: the week Seal also states the full days
  *     the judge minted with the week's DUTY row ('+1.0 MP from 2 full days.',
@@ -102,10 +105,12 @@ import { PB_TITLE, durationLabel, paceLabel, weekdayWord } from "./exercise";
 import { TRACKS, type Horizon } from "./life-types";
 import { MATERIALS, crestBandStarts, crestMaterial, medallionMaterial, rankMaterial, type Material } from "./materials";
 import { depthOf } from "./skill-form";
+import { needsTrait } from "./skill-gates";
 import { getSkill, type SkillRank } from "./skill-pool";
 import { TITLE_BANDS, bandForLevel, computeTitle } from "./titles";
 import { MASTERY_LEVEL, fieldLevelRaw } from "./xp";
-import { characterLevelOf, trackLevelsOf } from "../components/shell/shell-types";
+import { levelOf, picksOf, skyIndexOf } from "./level";
+import { SKY_LADDER } from "./sky";
 import { hoursText, skillSealKey, tierRangeLabel, type SkillTier } from "./competency";
 import { crFigure } from "./credits";
 
@@ -114,8 +119,8 @@ import { crFigure } from "./credits";
 export const SNAPSHOT_VERSION = 1 as const;
 
 /**
- * levels    Field and Domain levels, owned Ultimates (they replace the title),
- *           and the track levels once life is launched (the character counts them)
+ * levels    all XP (your level), Field and Domain levels, owned Ultimates (they
+ *           replace the title), and the track levels once life is launched
  * mastered  IDEA_MASTERED ledger rows: idea → MP paid
  * streak    the daily streak (a 400-day window, so 100 and 365 are reachable)
  * skills    owned emblems and the MP balance
@@ -165,7 +170,7 @@ export const SNAPSHOT_PARTS: readonly SnapshotPart[] = [
 
 /** What each kind of action reads. Take the same scope before and after. */
 export const SNAPSHOT_SCOPES = {
-  /** A review answer or a session: domain, field and character levels, mastery, the day kept. */
+  /** A review answer or a session: domain and field levels and yours, mastery, the day kept. */
   review: ["levels", "mastered", "streak"],
   /** A new Idea: its points can lift a Domain. */
   idea: ["levels", "streak"],
@@ -173,8 +178,7 @@ export const SNAPSHOT_SCOPES = {
   boss: ["levels", "mastered", "streak", "bosses"],
   /**
    * A tick, a make-up or a record-yesterday. Pass templateIds for the rung.
-   * A tick pays track XP, so it reads the tracks and the levels (the
-   * character counts tracks once life is launched). Momentum: the run and
+   * A tick pays track XP, so it reads the tracks and the levels. Momentum: the run and
    * Today's three, so the day's first momentum action and a quest done chime
    * on the tick itself (nothing is read before MOMENTUM_LAUNCH_DAY). Skills (blueprint P5): a tick's minutes can
    * move its skill across an hour tier.
@@ -185,7 +189,7 @@ export const SNAPSHOT_SCOPES = {
   /**
    * The week judge (M5), M2's settlement and momentum's writes (settleMomentum's milestones,
    * checkpoints and auto-opened chests; a chest opened; a perk learned: momentum-server
-   * MOMENT_SCOPE): kept weeks, PRs, rungs, goals, tracks and the character they lift, plus the
+   * MOMENT_SCOPE): kept weeks, PRs, rungs, goals, tracks and your level, plus the
    * run and the CHEST, MILESTONE, CHECKPOINT, PLAN_WEEK and PERK rows.
    */
   settle: ["streak", "ledger", "habits", "goals", "tracks", "levels", "momentum", "momentumRows"],
@@ -207,11 +211,9 @@ export interface LevelsPart {
   domains: { id: string; name: string; fieldId: string; level: number }[];
   /** Owned ULTIMATE emblems. One or more replaces the level title with a Transcendent rank. */
   ultimates: number;
-  /**
-   * BODY | DUTY | CRAFT | CARE → track level, present only once life is
-   * launched. The character counts them only when both snapshots carry them.
-   * Optional, so snapshots stored before M5 still parse.
-   */
+  /** All XP (level-server.ts readLevelXp): your level is levelOf(total), read only when both snapshots carry it. */
+  total?: number;
+  /** BODY | DUTY | CRAFT | CARE → track level, present only once life is launched. No moment reads it here (TracksPart does). */
   tracks?: Record<string, number>;
   /** The curve `tracks` was read on (blueprint P3). Absent reads SQUARE (every snapshot before it). */
   trackCurve?: TrackCurve;
@@ -389,13 +391,10 @@ export interface PerkRow {
   cost: number;
 }
 
-/** One branch's Life Skill Points now (§B.2). */
+/** One branch's points now: one pool, so `earned` is the level less what the other branches took. */
 export interface BranchNow {
   earned: number;
   spent: number;
-  countedXp: number;
-  /** The counted XP the next point needs. */
-  nextAt: number;
 }
 
 /** Momentum's paying rows since the launch day. Present only once momentum is live. */
@@ -550,13 +549,11 @@ function fieldRaw(fieldId: string, domains: LevelsPart["domains"]): number {
 const fieldFraction = (raw: number) => Math.max(0, raw - Math.floor(raw));
 
 /**
- * Domain, field, character, title and band: one moment per diff, the broadest one.
+ * Domain, field, your level, title and band: one Seal or Ascension per diff, the broadest one.
  *
- * The character counts the track levels only when BOTH snapshots carry them;
- * otherwise both sides are Fields-only, so a stale or pre-launch read never
- * invents a level. When the moment is a title, a band or a character level,
- * the diff's track level-ups (`trackUps`, from detectTracks) fold in as
- * lower drafts, and a track that lifted the character is named as the cause.
+ * An ordinary level is only a chime, so it swallows nothing: a Field or topic Seal of the same diff still plays beside
+ * it. From a fifth level up the moment is a Seal or more, and the diff's domain, field and track level-ups
+ * (`trackUps`, from detectTracks) fold into it as rows.
  */
 function detectLevels(b: LevelsPart, a: LevelsPart, trackUps: readonly CelebrationDraft[] = []): CelebrationDraft[] {
   const prevDomain = new Map(b.domains.map((d) => [d.id, d]));
@@ -617,15 +614,9 @@ function detectLevels(b: LevelsPart, a: LevelsPart, trackUps: readonly Celebrati
     );
   }
 
-  const withTracks = b.tracks != null && a.tracks != null;
-  const tracksB = withTracks ? trackLevelsOf(b.tracks) : [];
-  const tracksA = withTracks ? trackLevelsOf(a.tracks) : [];
-  const cb = characterLevelOf(b.fields.map((f) => f.level), tracksB);
-  const ca = characterLevelOf(a.fields.map((f) => f.level), tracksA);
-  // Tracks whose whole level rose (TRACKS order), for the cause line.
-  const movedTracks = TRACKS.map((t, i) => ({ name: trackLabel(t), from: Math.floor(tracksB[i] ?? 0), to: Math.floor(tracksA[i] ?? 0) })).filter((t) => withTracks && t.to > t.from);
-  const rawB = cb.level + cb.progress;
-  const rawA = ca.level + ca.progress;
+  const known = b.total != null && a.total != null;
+  const cb = levelOf(known ? b.total! : 0);
+  const ca = levelOf(known ? a.total! : 0);
   const transB = b.ultimates > 0;
   const transA = a.ultimates > 0;
   const rankB = rankAt(cb.level, b.ultimates);
@@ -637,21 +628,16 @@ function detectLevels(b: LevelsPart, a: LevelsPart, trackUps: readonly Celebrati
   const titleChanged = upward && rankA !== rankB;
   const bandUp = upward && MAT_INDEX(bandA) > MAT_INDEX(bandB);
   const levelClaims = levelUp ? range(cb.level, ca.level + 1).map((l) => `level:${l}`) : [];
-  const charRows: WhatMoved[] = levelUp
+  const xpWords = (xp: number) => fmtInt(Math.floor(xp + 1e-6));
+  const levelRows: WhatMoved[] = levelUp
     ? [
-        { label: "Character", value: `${cb.level} → ${ca.level}` },
-        { label: "Raw level", value: `${fmt(rawB, 2)} → ${fmt(rawA, 2)}` },
+        { label: "Level", value: `${cb.level} → ${ca.level}` },
+        { label: "XP", value: `${xpWords(cb.xp)} → ${xpWords(ca.xp)}` },
       ]
     : [];
-  // A track names the cause only when no Field moved and the character really rose.
-  const trackCause = !movedFields.length && levelUp && movedTracks.length ? movedTracks[0] : null;
-  const causeLine = movedFields.length
-    ? `${movedFields[0].name} reached level ${movedFields[0].to}, which lifted your character level`
-    : trackCause
-      ? `${trackCause.name} reached level ${trackCause.to}, which lifted your character level`
-      : transA && !transB
-        ? "An Ultimate emblem is yours, so the level ladder no longer names you"
-        : null;
+  // Every fifth level: a free emblem to pick, and a new sky while the ladder has one.
+  const pickUp = levelUp && picksOf(ca.level) > picksOf(cb.level);
+  const newSky = pickUp && skyIndexOf(ca.level) > skyIndexOf(cb.level) ? SKY_LADDER[skyIndexOf(ca.level)].name : null;
 
   let main: CelebrationDraft | null = null;
   if (titleChanged || bandUp) {
@@ -662,13 +648,15 @@ function detectLevels(b: LevelsPart, a: LevelsPart, trackUps: readonly Celebrati
     const span = (bnd: (typeof TITLE_BANDS)[number], next: (typeof TITLE_BANDS)[number] | null | undefined) =>
       next ? `${bnd.name} ${bnd.min}–${next.min - 1}` : `${bnd.name} ${bnd.min}+`;
     const grants = [
-      causeLine,
+      transA && !transB ? "An Ultimate emblem is yours, so the level ladder no longer names you" : null,
       bandUp ? `Your crest is ${bandA} now, across the app` : null,
+      newSky ? `New sky: ${newSky}` : null,
+      pickUp ? "A free emblem to pick" : null,
       nextBand ? `Next title: ${nextBand.name}, at level ${nextBand.min}` : null,
     ].filter((g): g is string => Boolean(g));
     const facts: CelebrationFacts = {
       eyebrow: bandUp ? "Band re-forge" : "New title",
-      kicker: transA && !transB ? "Transcendent rank" : `Character level ${ca.level}`,
+      kicker: transA && !transB ? "Transcendent rank" : `Level ${ca.level}`,
       title: rankA,
       lore: transA ? undefined : band.blurb,
       grants,
@@ -684,41 +672,38 @@ function detectLevels(b: LevelsPart, a: LevelsPart, trackUps: readonly Celebrati
     const ownKey = bandUp ? `band:${bandA}` : `title:${rankA}`;
     const claims = [...new Set([...(titleChanged ? [`title:${rankA}`] : []), ...passedTitles, ...passedBands, ...levelClaims])].filter((k) => k !== ownKey);
     main = bandUp
-      ? draft("band", `band:${bandA}`, facts, [...charRows], claims)
-      : draft("title", `title:${rankA}`, facts, [...charRows], claims);
+      ? draft("band", `band:${bandA}`, facts, [...levelRows], claims)
+      : draft("title", `title:${rankA}`, facts, [...levelRows], claims);
     if (!levelUp && main.what.length === 0) main.what.push({ label: "Title", value: `${rankB} → ${rankA}` });
   } else if (levelUp) {
     const nextBand = transA ? null : (TITLE_BANDS.find((t) => t.min > ca.level) ?? null);
     const lines = [
-      trackCause ? `${causeLine}.` : null,
+      newSky ? `New sky: ${newSky}.` : null,
+      pickUp ? "A free emblem to pick." : null,
       nextBand ? `${nextBand.name} at level ${nextBand.min}: ${plural(nextBand.min - ca.level, "level")} to go.` : null,
     ].filter((l): l is string => Boolean(l));
     main = draft(
-      "character-level",
+      pickUp ? "character-level" : "level-up",
       `level:${ca.level}`,
       {
-        eyebrow: "Character level",
-        title: `Level ${ca.level} · still ${rankA}`,
+        eyebrow: "Level",
+        title: `Level ${ca.level}`,
         numeral: { from: cb.level, to: ca.level },
         material: bandA,
         lines: lines.length ? lines : undefined,
         href: "/you",
       },
-      [...charRows],
+      [...levelRows],
       levelClaims.filter((k) => k !== `level:${ca.level}`)
     );
   }
 
-  // Merge: the broadest event is the moment; the rest become its What-moved rows.
-  // Track level-ups fold only into a character, title or band moment (one cause, one moment).
-  const lower = [...domainUps, ...fieldUps, ...(main ? trackUps : [])];
-  if (!main) {
-    if (fieldUps.length) main = fieldUps[0];
-    else if (domainUps.length) main = domainUps[0];
-    else return [];
-  }
-  const folded = lower.filter((d) => d !== main);
-  return [fold(main, folded)];
+  // Merge: the broadest Seal or Ascension is the moment; the rest become its What-moved rows.
+  // Track level-ups fold only into a level, title or band Seal (one cause, one moment).
+  if (main && main.tier >= 2) return [fold(main, [...domainUps, ...fieldUps, ...trackUps])];
+  const lower = [...fieldUps, ...domainUps];
+  const seal = lower.length ? [fold(lower[0], [...domainUps, ...fieldUps].filter((d) => d !== lower[0]))] : [];
+  return main ? [main, ...seal] : seal;
 }
 
 /** Folds lower drafts into `main`: their keys become claims, their rows lead the What-moved list. */
@@ -795,7 +780,7 @@ function detectStreak(b: StreakPart, a: StreakPart): CelebrationDraft[] {
   if (b.today === a.today && !b.todayActive && a.todayActive) {
     out.push(
       draft("day-kept", `day:${a.today}`, { eyebrow: "Day kept", title: `Day ${a.current} kept`, numeral: { from: b.current, to: a.current } }, [
-        { label: "Streak", value: `${b.current} → ${a.current}` },
+        { label: "In a row", value: `${b.current} → ${a.current}` },
       ])
     );
   }
@@ -808,14 +793,14 @@ function detectStreak(b: StreakPart, a: StreakPart): CelebrationDraft[] {
       a.held === 0 && a.todayActive
         ? [`Every day since ${longDay(addDays(a.today, -(a.current - 1)))} had at least one real deed.`]
         : a.held > 0
-          ? [`${plural(a.held, "held day")} (rest, a freeze or a repair) carried it along the way.`]
+          ? [`${plural(a.held, "held day")} (rest, or set aside as ill or away) carried it along the way.`]
           : undefined;
     out.push(
       draft(
         "streak-milestone",
         `streak:${m}`,
-        { eyebrow: "Streak milestone", title: `${m} days kept`, numeral: { from: m - 1, to: m }, material: STREAK_MATERIAL[m], lines, href: "/today" },
-        next ? [{ label: "Next milestone", value: `${next} days` }] : [{ label: "Streak", value: `${a.current} days` }],
+        { eyebrow: "In a row", title: `${m} days in a row`, numeral: { from: m - 1, to: m }, material: STREAK_MATERIAL[m], lines, href: "/today" },
+        next ? [{ label: "Next milestone", value: `${next} days` }] : [{ label: "In a row", value: `${a.current} days` }],
         crossed.slice(0, -1).map((c) => `streak:${c}`)
       )
     );
@@ -855,7 +840,7 @@ function detectSkills(b: SkillsPart, a: SkillsPart): CelebrationDraft[] {
           lore: skill.flavour ? skill.flavour.charAt(0).toUpperCase() + skill.flavour.slice(1) : undefined,
           grants: [skill.effectText],
           cost: `Spent ${fmtInt(paid)} MP · ${fmtInt(a.mp)} left`,
-          cause: unlockCause(skill.rank, attrs, skill.requiredScore, skill.prerequisites.length),
+          cause: needsTrait(skill) ? unlockCause(skill.rank, attrs, skill.requiredScore, skill.prerequisites.length) : `Unlocked with ${fmtInt(paid)} MP.`,
           amounts: [{ kind: "mp", value: -paid, label: "MP spent" }],
           material: rankMaterial(skill.rank),
           art: { type: "emblem", code: skill.code, rank: skill.rank, depth },
@@ -1087,7 +1072,7 @@ function detectLedger(b: LedgerPart, a: LedgerPart): CelebrationDraft[] {
           eyebrow: "Personal record",
           title: p.detail ?? "A personal record",
           lines: [`Recorded ${longDay(p.day)} from a sensor session.`],
-          amounts: hasXp ? [{ kind: "xp", value: round2(p.xp), label: "life XP" }] : undefined,
+          amounts: hasXp ? [{ kind: "xp", value: round2(p.xp), label: "XP" }] : undefined,
           numeral: hasXp ? undefined : { from: null, to: p.qty ?? 0 },
           material: "bronze",
           href: "/train",
@@ -1309,7 +1294,7 @@ function walkPrDraft(p: LedgerRow): CelebrationDraft | null {
 const BRANCH_LABEL: Record<string, string> = { DISCIPLINE: "Discipline", PATHFINDER: "Pathfinder", VITALITY: "Vitality" };
 const TIER_LABEL: Record<number, string> = { 1: "I", 2: "II", 3: "III", 4: "Capstone" };
 const RUN_MATERIAL: Record<number, Material> = { 7: "iron", 30: "bronze", 100: "silver", 365: "gold" };
-const freezeWords = (n: number) => plural(n, "freeze");
+const restWords = (n: number) => plural(n, "rest day");
 const MOMENTUM_HREF = "/today#momentum";
 const ROADMAP_HREF = "/you/roadmap";
 const roadmapHref = (roadmapId: string | null, anchor = "") => (roadmapId ? `${ROADMAP_HREF}?goal=${encodeURIComponent(roadmapId)}${anchor}` : `${ROADMAP_HREF}${anchor}`);
@@ -1334,13 +1319,13 @@ function detectMomentum(b: MomentumPart, a: MomentumPart): CelebrationDraft[] {
         "momentum-kept",
         MOMENT_KEYS.momentumKept(a.today),
         {
-          eyebrow: "Momentum kept",
-          title: a.run <= 1 ? "Momentum started" : `${a.run}-day run`,
+          eyebrow: "First of the day",
+          title: "Today counts",
           numeral: { from: b.run, to: a.run },
-          lines: [`${freezeWords(a.bank)} banked · the next in ${plural(a.nextFreezeIn, "momentum day")}.`],
+          lines: [`${restWords(a.bank)} in hand. The next one after ${plural(a.nextFreezeIn, "more day", "more days")}.`],
           href: MOMENTUM_HREF,
         },
-        [{ label: "Run", value: `${b.run} → ${a.run}` }]
+        [{ label: "In a row", value: `${b.run} → ${a.run}` }]
       )
     );
   }
@@ -1355,13 +1340,13 @@ function detectMomentum(b: MomentumPart, a: MomentumPart): CelebrationDraft[] {
         "freeze-held",
         MOMENT_KEYS.freezeHeld(d),
         {
-          eyebrow: "Freeze held",
-          title: "A freeze kept your run",
+          eyebrow: "Rest day",
+          title: `A rest day covered ${weekdayWord(d)}`,
           numeral: { from: null, to: a.run },
-          lines: [`${weekdayWord(d)} was covered · ${freezeWords(a.bank)} left.`],
+          lines: [`${restWords(a.bank)} left.`],
           href: MOMENTUM_HREF,
         },
-        [{ label: "Run", value: `${a.run} days` }]
+        [{ label: "In a row", value: plural(a.run, "day") }]
       )
     );
   }
@@ -1380,13 +1365,13 @@ function detectMomentum(b: MomentumPart, a: MomentumPart): CelebrationDraft[] {
           "quest-done",
           MOMENT_KEYS.questDone(a.today, q.slot),
           {
-            eyebrow: "Quest done",
+            eyebrow: "One of the three",
             title: q.title,
             numeral: { from: doneNow - newlyDone.length, to: doneNow },
-            lines: [doneNow >= total && !a.chestOpen ? `${doneNow} of ${total} · the chest is ready.` : `${doneNow} of ${total} of today's three.`],
+            lines: [doneNow >= total && !a.chestOpen ? "All three are done. The chest is ready." : `${doneNow} of ${total} done for the chest.`],
             href: MOMENTUM_HREF,
           },
-          [{ label: "Today's three", value: `${doneNow} of ${total}` }]
+          [{ label: "Three things", value: `${doneNow} of ${total}` }]
         )
       );
     }
@@ -1402,20 +1387,20 @@ function detectMomentum(b: MomentumPart, a: MomentumPart): CelebrationDraft[] {
         "momentum-run",
         MOMENT_KEYS.momentumRun(m),
         {
-          eyebrow: "Momentum run",
-          title: `${m}-day run`,
+          eyebrow: "In a row",
+          title: `${m} days in a row`,
           numeral: { from: m - 1, to: m },
           material: RUN_MATERIAL[m] ?? "gold",
           lines: [
             a.heldInRun > 0
               ? a.heldInRun === 1
-                ? "A freeze covered a missed day along the way."
-                : `${a.heldInRun} freezes covered missed days along the way.`
-              : `Every day since ${longDay(start)} had a task, a walk or a checkpoint.`,
+                ? "A rest day covered a missed day along the way."
+                : `${a.heldInRun} rest days covered missed days along the way.`
+              : `Every day since ${longDay(start)} had something done.`,
           ],
           href: MOMENTUM_HREF,
         },
-        [next ? { label: "Next milestone", value: `${next} days` } : { label: "Run", value: `${a.run} days` }, { label: "Freezes banked", value: String(a.bank) }],
+        [next ? { label: "Next milestone", value: `${next} days` } : { label: "In a row", value: `${a.run} days` }, { label: "Rest days left", value: String(a.bank) }],
         crossed.slice(0, -1).map((c) => MOMENT_KEYS.momentumRun(c))
       )
     );
@@ -1439,29 +1424,31 @@ function chestFacts(c: ChestRow, all: readonly ChestRow[]): { title: string; lin
   if (r.tier === "RARE") {
     if (r.item === "FREEZE") {
       if (r.freeze) {
-        title = "+1 freeze";
+        title = "One rest day";
         numeral = { from: null, to: 1 };
       } else {
-        title = pay.join(" · ") || "+1 freeze";
-        lines.push(`Freeze bank full: the freeze became ${fmtMp(r.mp + (r.overflowMp ?? 0))} MP.`);
+        title = pay.join(" · ") || "One rest day";
+        lines.push(`Rest days are full, so ${fmtMp(r.mp + (r.overflowMp ?? 0))} MP.`);
       }
-      what.push({ label: "Rare", value: "Freeze" });
+      what.push({ label: "Rare", value: "Rest day" });
     } else if (r.item === "COSMETIC") {
       const cos = cosmeticById(r.cosmetic);
       const owned = ownedCosmeticIndexes(all.filter((x) => x.day < c.day || (x.day === c.day && x.key <= c.key)).map((x) => x.receipt.cosmetic)).size;
       if (cos) {
         title = `${cos.name} ${cos.kind === "FLAME" ? "flame" : "chest trim"}`;
         numeral = { from: Math.max(0, owned - 1), to: owned };
-        what.push({ label: "Cosmetics", value: `${owned} of 12` });
+        what.push({ label: "Looks", value: `${owned} of 12` });
       } else {
-        lines.push(`Every cosmetic is yours: this one became ${fmtMp(r.mp + (r.overflowMp ?? 0))} MP.`);
-        what.push({ label: "Rare", value: "Cosmetic" });
+        lines.push(`Every look is yours, so ${fmtMp(r.mp + (r.overflowMp ?? 0))} MP.`);
+        what.push({ label: "Rare", value: "Look" });
       }
     } else what.push({ label: "Rare", value: "Hoard" });
-    if (r.pity) lines.push("Ten chests without a rare: this one was sure to be.");
+    if (r.gift === "first") lines.push("Your first chest: what was in it was set.");
+    else if (r.gift === "gold") lines.push("After a gold week, the first chest is a rare one.");
+    else if (r.pity) lines.push("Ten chests without a rare: this one was sure to be.");
   } else what.push({ label: "Chest", value: r.tier === "COMMON" ? "Common" : "Uncommon" });
-  if ((r.overflowMp ?? 0) > 0) lines.push(`Chest pool full · ${fmtMp(r.overflowMp ?? 0)} MP paid as ${fmtAuto(round2((r.overflowMp ?? 0) * 4))} XP.`);
-  if (r.auto) lines.push(`Opened for you: ${weekdayWord(c.day)}'s three were done.`);
+  if ((r.overflowMp ?? 0) > 0) lines.push(`This week's chest MP is full, so ${fmtMp(r.overflowMp ?? 0)} MP came as ${fmtAuto(round2((r.overflowMp ?? 0) * 4))} XP.`);
+  if (r.auto) lines.push(`Opened for you: ${weekdayWord(c.day)}'s three things were done.`);
   return { title: title || "Chest opened", lines, amounts, numeral, what };
 }
 
@@ -1491,7 +1478,7 @@ function chestDraft(c: ChestRow, all: readonly ChestRow[], today: DayKey | null)
 }
 
 /** §A.8's ceremony: kicker, the milestone, its aim, stage and days, the readings' date, and what it paid. */
-function milestoneDraft(m: MilestoneRow, pathfinder: BranchNow | undefined, summit: ChestRow | null, all: readonly ChestRow[]): CelebrationDraft {
+function milestoneDraft(m: MilestoneRow, summit: ChestRow | null, all: readonly ChestRow[]): CelebrationDraft {
   const track = trackLabel(m.track);
   const xp = round2(Math.max(0, m.xp));
   const mp = paidMp(m);
@@ -1501,7 +1488,6 @@ function milestoneDraft(m: MilestoneRow, pathfinder: BranchNow | undefined, summ
   const grants = [
     `+${fmtAuto(xp)} XP → ${track}`,
     mp == null ? null : mp > 0 ? `+${fmtMp(mp)} MP` : `+0 MP · ${mpWhyWords(m.mpWhy) || "the 30-day limit is reached"}`,
-    pathfinder ? `Pathfinder · ${fmtInt(Math.floor(pathfinder.countedXp))} of ${fmtInt(pathfinder.nextAt)} to point ${pathfinder.earned + 1}` : null,
     ...(summit ? [`Summit chest · ${chestFacts(summit, all).title}`] : []),
   ].filter((g): g is string => Boolean(g));
   const amounts: CelebrationFacts["amounts"] = [
@@ -1590,10 +1576,10 @@ function perkDraft(p: PerkRow, all: readonly PerkRow[], branches: MomentumRowsPa
   const cost = Math.max(0, Math.round(p.cost || perk.cost));
   const now = branches?.[perk.branch];
   const left = now ? Math.max(0, now.earned - now.spent) : null;
-  const spentLine = `Spent ${plural(cost, `${branch} point`)}${left != null ? ` · ${left} left` : ""}.`;
+  const spentLine = `Spent ${plural(cost, "skill point")}${left != null ? ` · ${left} left` : ""}.`;
   const what: WhatMoved[] = [
     { label: `${branch} tier`, value: TIER_LABEL[perk.tier] ?? String(perk.tier) },
-    ...(now ? [{ label: `${branch} points`, value: `${now.spent} spent · ${left} left` }] : []),
+    ...(now ? [{ label: "Skill points left", value: String(left) }] : []),
   ];
   const learnedBefore = all.some((x) => x.code === p.code && x.key !== p.key && epochOfPerkKey(x.key) < epochOfPerkKey(p.key));
   if (perk.tier === 4 && !learnedBefore) {
@@ -1653,7 +1639,7 @@ function detectMomentumRows(b: MomentumRowsPart, a: MomentumRowsPart, today: Day
     if (hadMs.has(m.key)) continue;
     const summit = freshChests.find((c) => c.key === summitChestRowKey(m.ref)) ?? null;
     if (summit) folded.add(summit.key);
-    out.push(milestoneDraft(m, a.branches?.PATHFINDER, summit, a.chests));
+    out.push(milestoneDraft(m, summit, a.chests));
   }
   const hadPerks = keysOf(b.perks);
   const perkDrafts = a.perks.filter((p) => !hadPerks.has(p.key)).map((p) => perkDraft(p, a.perks, a.branches)).filter((d): d is CelebrationDraft => d !== null);
@@ -1688,14 +1674,14 @@ export function diffProgress(beforeRead: ProgressData, after: ProgressData, opts
   const out: CelebrationDraft[] = [];
 
   const skills = both("skills") ? detectSkills(before.skills!, after.skills!) : [];
-  // Track level-ups: folded into the character or title moment they lifted,
+  // Track level-ups: folded into the level or title Seal of the same diff,
   // else into the latest week Seal of this diff, else they play alone.
   const trackUps = both("tracks") ? detectTracks(before.tracks!, after.tracks!) : [];
   let levels = both("levels") ? detectLevels(before.levels!, after.levels!, trackUps) : [];
   // An unlock absorbs the title and band it caused: one curtain for one tap.
   const unlock = skills.find((s) => s.tier === 3);
-  if (unlock && levels.length && levels[0].tier === 3) {
-    const lv = levels[0];
+  const lv = levels.find((d) => d.tier === 3);
+  if (unlock && lv) {
     const extra = (lv.facts.grants ?? []).filter((g) => !g.startsWith("An Ultimate emblem is yours"));
     const absorbed: CelebrationDraft = {
       ...unlock,
@@ -1705,7 +1691,7 @@ export function diffProgress(beforeRead: ProgressData, after: ProgressData, opts
       },
     };
     skills[skills.indexOf(unlock)] = fold(absorbed, [lv]);
-    levels = [];
+    levels = levels.filter((d) => d !== lv);
   }
   out.push(...skills, ...levels);
   const taken = new Set(out.flatMap((d) => [d.dedupeKey, ...d.claims]));
@@ -1733,6 +1719,20 @@ export function diffProgress(beforeRead: ProgressData, after: ProgressData, opts
     const momentum = detectMomentum(before.momentum!, after.momentum!);
     if (momentum.some((d) => d.kind === "momentum-kept")) {
       for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === "day-kept") out.splice(i, 1);
+    }
+    // The run and the older daily count reach a round number on one tick: one Seal, the larger number's, which claims both.
+    const at = momentum.findIndex((d) => d.kind === "momentum-run");
+    const run = momentum[at];
+    const daily = out.find((d) => d.kind === "streak-milestone");
+    if (run && daily && after.streak!.current > after.momentum!.run) {
+      daily.claims = [...daily.claims, run.dedupeKey, ...run.claims];
+      momentum.splice(at, 1);
+    } else if (run) {
+      for (let i = out.length - 1; i >= 0; i--) {
+        if (out[i].kind !== "streak-milestone") continue;
+        run.claims = [...run.claims, out[i].dedupeKey, ...out[i].claims];
+        out.splice(i, 1);
+      }
     }
     out.push(...momentum);
   }
@@ -1763,7 +1763,7 @@ const curveOf = (c: TrackCurve | undefined): TrackCurve => c ?? PRE_CURVE_TRACK_
 /**
  * Blueprint P3 (D5): every track level is recomputed on read, so a before side read on another curve than the
  * after side (TRACK_CURVE_LAUNCH_DAY between them, or a before part cached from the day before) takes the after
- * side's track levels and curve. What the flip moved then never plays, and the character reads one set of tracks;
+ * side's track levels and curve. What the flip moved then never plays;
  * Fields, weeks, goals and the rest diff as ever. The same curve on both sides returns `before` itself.
  */
 export function alignTrackCurve(before: ProgressData, after: ProgressData): ProgressData {
@@ -1817,15 +1817,19 @@ export interface CelebrationStore {
   findByKeys(userId: string, keys: string[]): Promise<StoredCelebration[]>;
 }
 
-/** The rows a set of drafts writes: each T2/T3 once, plus a shown tombstone per claimed key. */
+/** T1 kinds whose key is stored, already shown: they play once ever, in place, and never wait in the queue or list in Moments. */
+const ONCE_KINDS: ReadonlySet<CelebrationKind> = new Set<CelebrationKind>(["level-up"]);
+const isStored = (d: CelebrationDraft): boolean => d.tier >= 2 || ONCE_KINDS.has(d.kind);
+
+/** The rows a set of drafts writes: each T2/T3 (and each T1 of ONCE_KINDS) once, plus a shown tombstone per claimed key. */
 export function rowsFor(drafts: readonly CelebrationDraft[], now: Date): NewCelebrationRow[] {
   const rows = new Map<string, NewCelebrationRow>();
   for (const d of drafts) {
-    if (d.tier < 2) continue;
-    rows.set(d.dedupeKey, { tier: d.tier, kind: d.kind, dedupeKey: d.dedupeKey, facts: d.facts, what: d.what, mergedInto: null, shownAt: null });
+    if (!isStored(d)) continue;
+    rows.set(d.dedupeKey, { tier: d.tier, kind: d.kind, dedupeKey: d.dedupeKey, facts: d.facts, what: d.what, mergedInto: null, shownAt: d.tier >= 2 ? null : now });
   }
   for (const d of drafts) {
-    if (d.tier < 2) continue;
+    if (!isStored(d)) continue;
     for (const key of d.claims) {
       if (rows.has(key)) continue;
       rows.set(key, {
@@ -1844,17 +1848,19 @@ export function rowsFor(drafts: readonly CelebrationDraft[], now: Date): NewCele
 
 /**
  * Writes the T2/T3 drafts idempotently and returns what the caller should
- * play: the T1 drafts (never stored), every T2/T3 this call inserted, and any
+ * play: the T1 drafts (not stored; a level-up only the first time its key is
+ * written, ONCE_KINDS), every T2/T3 this call inserted, and any
  * T2/T3 an earlier call inserted but no device has shown yet (a retried
  * action still gets its Seal). A key that exists and was shown, or was
  * claimed by a louder moment, returns nothing: a moment plays once.
  */
 export async function persistDrafts(store: CelebrationStore, userId: string, drafts: readonly CelebrationDraft[], now: Date = new Date()): Promise<CelebrationEvent[]> {
-  const t1 = drafts.filter((d) => d.tier < 2).map((d) => draftToEvent(d, `t1:${d.dedupeKey}`));
+  const stored = drafts.filter(isStored);
+  const inserted = stored.length ? await store.insertNew(userId, rowsFor(stored, now)) : [];
+  const insertedKeys = new Set(inserted.map((r) => r.dedupeKey));
+  const t1 = drafts.filter((d) => d.tier < 2 && (!isStored(d) || insertedKeys.has(d.dedupeKey))).map((d) => draftToEvent(d, `t1:${d.dedupeKey}`));
   const mains = drafts.filter((d) => d.tier >= 2);
   if (mains.length === 0) return t1;
-  const inserted = await store.insertNew(userId, rowsFor(mains, now));
-  const insertedKeys = new Set(inserted.map((r) => r.dedupeKey));
   const missing = mains.map((d) => d.dedupeKey).filter((k) => !insertedKeys.has(k));
   const existing = missing.length ? await store.findByKeys(userId, missing) : [];
   const rows = [

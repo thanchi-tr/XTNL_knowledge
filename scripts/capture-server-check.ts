@@ -129,6 +129,7 @@ import {
   planUndoMove,
   linkedGoalFields,
   linkedParentOf,
+  sizePricedAs,
   toBoardTemplate,
   type CaptureLink,
   type TemplateRow,
@@ -856,7 +857,7 @@ async function doneNowTickChecks(): Promise<void> {
     /\{heavy && <People \/>\}\s*\{chips\}/.test(sheet) && /const primaryBtn = heavy \? null :/.test(sheet) && /if \(!opts\.note && !opts\.task\) return;/.test(sheet) && /stampLine\(asTyped\(plain\)/.test(sheet) &&
       /if \(paste\.lines\.some\(\(l\) => needsPeople\(l\)\) && !opts\.task\) return;/.test(sheet) && sheet.indexOf("if (needsPeople(line.text)) {") < sheet.indexOf("aimCaptureOf(line.text", sheet.indexOf("const submit"))
   );
-  check("P6 review moments: the sheet presents a ticked line's Seals and Ascensions (presentAll), as the board does", /if \(item\.ticked && item\.celebrations\) presentAll\(item\.celebrations\);/.test(sheet));
+  check("P6 review moments: the sheet presents a ticked line's Seals and Ascensions (presentAll), as the board does, and plays its ordinary level", /if \(item\.ticked && item\.celebrations\) \{\s*presentAll\(item\.celebrations\);\s*playLevel\(item\.celebrations\);\s*\}/.test(sheet));
   check("P6 vocabulary: the sheet's titles carry each one's tick, never the row ids", /list\.map\(\(a\) => \(\{ normTitle: a\.normTitle, title: a\.title, where: a\.where, \.\.\.\(a\.tick \? \{ tick: a\.tick \} : \{\}\) \}\)\)/.test(actions));
 }
 
@@ -1143,6 +1144,16 @@ async function doneNowTickChecks(): Promise<void> {
       insert.indexOf(".create({ data, select: TEMPLATE_SELECT })") > 0,
     insert.length ? "" : "insertCapture not found"
   );
+  // A goal's practice (goal-day.ts priceAs): the band and the machine minutes make the price, so only they are taken over.
+  const hints = { tagTrack: "CRAFT", minutes: 20 } as const;
+  const [plain, asked, study] = [sizePricedAs("practise a skill", undefined, hints), sizePricedAs("practise a skill", "study", hints), sizePricedAs("study", undefined, hints)];
+  check(
+    "goal practice: priceAs gives a task the price of those words and leaves it its own category, track and attributes; without it nothing changes",
+    plain.band !== study.band && asked.band === study.band && asked.machineMinutes === study.machineMinutes && asked.category === plain.category && asked.track === plain.track && JSON.stringify(asked.composition) === JSON.stringify(plain.composition),
+    JSON.stringify({ plain, asked, study })
+  );
+  check("goal practice: insertCapture sizes by the link's words and its price words", /sizePricedAs\(opts\.trigger\?\.sizeAs \?\? opts\.link\?\.sizeAs \?\? title, opts\.link\?\.priceAs, /.test(insert));
+  check("a day set aside as away is not a repair to the board's Duty reads", /\.then\(\(rows\) => rows\.filter\(\(r\) => !\(r\.source === "REPAIR" && r\.dedupeKey\?\.startsWith\(AWAY_KEY_PREFIX\)\)\)\)/.test(tasks));
   const loader = tasks.slice(tasks.indexOf("export async function loadTodayBoard("), tasks.indexOf("export interface TodayCounts"));
   check(
     "roadmap seam 3: the board loader attaches BoardData.roadmapGoals (cached under 'roadmap'): one query, only for open ROADMAP goals, a failure reads as none",

@@ -51,6 +51,7 @@ import {
   canUndoDecision,
   cleanReason,
   decisionOpOf,
+  abortLineOf,
   decisionToastOf,
   deferLineOf,
   deferNoteOf,
@@ -239,7 +240,12 @@ const WED9 = at("2026-10-14", 9);
   check("work tab: a must there has no stakes, so it may come back later today", plan(tpl({ id: "wm", compulsory: true, boardId: "b1", recurrence: "DAILY" }), at(TUE, 18)).ok);
 
   eq("shapes: must, repeating, deadline, one-off", [deferShapeOf({ compulsory: true, recurrence: null, dueKind: null, dueDay: null }), deferShapeOf({ compulsory: false, recurrence: "DAILY", dueKind: null, dueDay: null }), deferShapeOf({ compulsory: false, recurrence: null, dueKind: "DEADLINE", dueDay: TUE }), deferShapeOf({ compulsory: false, recurrence: null, dueKind: "PLANNED", dueDay: TUE })], ["must", "repeating", "deadline", "one-off"]);
-  check("words: a must's defer says its day counts as not kept and nothing is skipped", /not kept/.test(deferLineOf("must", { recurring: true })) && /nothing is skipped/.test(deferLineOf("must")) && /streak holds/.test(deferLineOf("repeating")) && /late/.test(deferLineOf("deadline", { dueLabel: "by Thu" })));
+  check("words: a must's defer says its day counts as not kept and nothing is skipped", /not kept/.test(deferLineOf("must", { recurring: true })) && /nothing is skipped/.test(deferLineOf("must")) && deferLineOf("repeating") === "Skipped until then: 0 XP, and it costs nothing." && /late/.test(deferLineOf("deadline", { dueLabel: "by Thu" })));
+  {
+    const once = { decisionId: "d", templateId: "t", title: "Gym", kind: "ABORT" as const, scope: "ONCE" as const, untilAt: null, skipped: 1, notKept: false, defers: 0, nudge: null, archive: null, work: false };
+    const said = [false, true].flatMap((work) => [deferLineOf("repeating", { work }), abortLineOf({ recurring: true, must: false, scope: "ONCE", work }), decisionToastOf({ ...once, work }, 0, TZ).body, decisionToastOf({ ...once, kind: "DEFER", scope: null, skipped: 3, work }, 0, TZ).body]);
+    check("words: a repeating task put off or skipped costs nothing, and no line of it says streak", said.every((s) => !/streak/i.test(s)) && said[1] === "Today is skipped: 0 XP, and it costs nothing." && said[2] === "Gym · skipped today" && said[3] === "Gym · 3 skipped", said.join(" | "));
+  }
   eq("the nudge: from the third defer of one task", [deferNudgeOf(2), deferNudgeOf(3)], [null, "Deferred 3 times — break it into steps or abort it?"]);
 }
 
@@ -662,7 +668,7 @@ function boardChecks() {
   check("drawer: 'Defer…' and 'Abort…' at full touch height, and the nudge", /class="today-pill td-act"[^>]*>Defer…</.test(withActs) && /class="today-pill td-act"[^>]*>Abort…</.test(withActs) && withActs.includes("Deferred 3 times — break it into steps or abort it?"));
   check("drawer: without the handlers (fixtures), neither", !drawer({}).includes("Defer…"));
   const metaRow = { ...row!, deferNote: "Deferred until Tue 18:00 · 2×" };
-  const rowHtml = renderToStaticMarkup(createElement(TaskRow, { row: metaRow, projection: metaRow.projection, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "r", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {} }));
+  const rowHtml = renderToStaticMarkup(createElement(TaskRow, { row: metaRow, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "r", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {} }));
   check("row: the meta says 'Deferred until Tue 18:00 · 2×' on the day it is back", rowHtml.includes("Deferred until Tue 18:00 · 2×"));
   const target = (p: Partial<DecisionTarget>): DecisionTarget => ({ title: "Meds", shape: "must", recurring: true, must: true, work: false, dueLabel: null, defers: 0, endsOn: null, ...p });
   const form = (mode: "defer" | "abort", t: DecisionTarget) => renderToStaticMarkup(createElement(DecisionForm, { mode, target: t, nowMs: NOW.getTime(), busy: false, error: null, onSubmit: () => {} }));

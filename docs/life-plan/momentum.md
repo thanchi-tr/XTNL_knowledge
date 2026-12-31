@@ -364,7 +364,7 @@ The default values reproduce the un-perked rules exactly (`lifeModsOf(∅)`).
 | D_SPARE | Spare flame | II | 2 | Freezes held 2 → 3 | momentum.ts `foldMomentum` |
 | D_LUCK | Lucky strike | II | 2 | Crit chance 8% → 10% | momentum.ts `critOf` |
 | D_CHAIN | Long chain | II | 2 | Chain cap 5 → 7 links (×1.15 → ×1.21) | momentum.ts `chainMult` |
-| D_FROG | Frog eater | III | 3 | The TASK quest's completion raw ×1.15 | `priceTask` S, given the frozen quest |
+| D_FROG | Frog eater | III | 3 | The TASK quest's completion raw ×1.15, when it names one task | `priceTask` S, given the frozen quest |
 | D_DEEP | Deep work | III | 3 | DEMANDING and SEVERE task raw ×1.08 | `priceTask` S |
 | D_MASS | Critical mass | Cap | 5 | Crits pay ×2.5 | momentum.ts `critOf` |
 
@@ -373,14 +373,14 @@ The default values reproduce the un-perked rules exactly (`lifeModsOf(∅)`).
 | Code | Name | Tier | Cost | Effect | Applied in |
 |---|---|---|---|---|---|
 | P_PRACTICE | Practice makes | I | 1 | Roadmap practice and step task raw ×1.06 | `priceTask` S |
-| P_WAYMARK | Waymarker | I | 1 | Checkpoint XP 40 → 60 | momentum-server `settleMomentum` |
+| P_WAYMARK | Waymarker | I | 1 | Checkpoint, or a goal's milestone, XP 40 → 60 | momentum-server `settleMomentum` |
 | P_SCOUT | Scout | I | 1 | The PLAN quest may be swapped once a day | `swapQuestCore` |
 | P_SURVEY | Surveyor | II | 2 | Plan-week XP ×1.25 (30 → 37.5) | life-weeks `planWeeks` |
 | P_RATIONS | Trail rations | II | 2 | Plan-week MP +2 (judge pool) | life-weeks `planWeeks` |
 | P_WINDS | Fair winds | II | 2 | On a day the PLAN quest is done, chest RARE weight +4 (from COMMON) | momentum.ts `chestDrop` |
 | P_CAMP | Forward camp | III | 3 | A plan week with ≥ 80% of its quests done counts as kept | life-weeks `planWeeks` |
-| P_SUMMIT | Summit fire | III | 3 | Milestone XP 120 → 150 | `settleMomentum` |
-| P_CHEST | Summit chest | Cap | 5 | Each paid milestone also opens a rare chest | `settleMomentum` |
+| P_SUMMIT | Summit fire | III | 3 | Goal finished, or a roadmap milestone, XP 120 → 150 | `settleMomentum` |
+| P_CHEST | Summit chest | Cap | 5 | Finishing a goal, or a roadmap milestone, also opens a rare chest | `settleMomentum` |
 
 **Vitality**
 

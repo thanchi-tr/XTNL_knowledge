@@ -25,12 +25,14 @@ import type { CelebrationEvent } from "@/lib/celebration-types";
 import type { QuestSlot } from "@/lib/momentum";
 import {
   buyPerkCore,
+  markAwayCore,
   momentsAround,
   openChestCore,
   respecCore,
   setFlameSkinCore,
   setNudgeCore,
   swapQuestCore,
+  type AwayResult,
   type ChestOpenResult,
   type MomentumResult,
   type PerkBuyResult,
@@ -82,8 +84,14 @@ export async function openChest(opts?: MomentumActionOptions & { day?: DayKey })
 
 /** Swaps one of today's quests (§A.1): TASK once a day (twice with Second look), PLAN once with Scout, never BODY. */
 export async function swapQuest(slot: QuestSlot, opts?: MomentumActionOptions): Promise<MomentumActionResult<SwapResult>> {
-  if (!isSlot(slot)) return { ok: false, error: "Pick a quest to swap." };
+  if (!isSlot(slot)) return { ok: false, error: "Pick one to swap." };
   return run("swapQuest", opts, (userId) => swapQuestCore(userId, slot));
+}
+
+/** "I was ill or away": sets missed days aside, at most the last 14, none with something done. A second tap answers `duplicate`. */
+export async function markAway(days: DayKey[], opts?: MomentumActionOptions): Promise<MomentumActionResult<AwayResult>> {
+  if (!Array.isArray(days) || days.length === 0 || days.length > 14 || !days.every(isDay)) return { ok: false, error: "Pick a day." };
+  return run("markAway", opts, (userId) => markAwayCore(userId, days));
 }
 
 /** Learns a perk on the Life tab (§B.4). A double tap answers with the perk already owned (`duplicate: true`). */

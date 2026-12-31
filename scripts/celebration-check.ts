@@ -77,9 +77,8 @@ import {
   type SnapshotPart,
   type StoredCelebration,
 } from "../src/lib/celebration-detect";
-import { MOMENTUM_LAUNCH_DAY, momentumLaunchDay, momentumLive, lspThreshold, type ChestReceipt } from "../src/lib/momentum";
-import { characterLevelOf, trackLevelsOf } from "../src/components/shell/shell-types";
-import { CHARACTER_EXPONENT } from "../src/lib/character";
+import { MOMENTUM_LAUNCH_DAY, momentumLaunchDay, momentumLive, perkOf, type ChestReceipt } from "../src/lib/momentum";
+import { levelStart } from "../src/lib/level";
 import { emptyLifeLedger, lifeTracksView, type LifeLedger } from "../src/lib/life-tracks";
 import type { TrackCurve } from "../src/lib/life-economy";
 import {
@@ -189,14 +188,18 @@ for (const k of MOMENTUM_T1_KINDS) check(`coverage: momentum's T1 ${k} has a det
   const field = byName.get("field-level")!.drafts[0];
   check("merge: a field level folds its domain (claim + What-moved row)", field.claims.includes("domain:d-prob:7") && field.what[0]?.label === "Probability topic");
   const char = byName.get("character-level")!.drafts[0];
-  check("merge: an in-band character level folds field and domain", char.kind === "character-level" && char.claims.includes("field:f-phil:5") && char.claims.includes("domain:d-eth:4"));
-  check("merge: in-band title says 'still' and the next title", char.facts.title === "Level 16 · still Practitioner" && (char.facts.lines ?? [])[0] === "Scholar at level 21: 5 levels to go.");
+  check("merge: a fifth level folds field and domain", char.kind === "character-level" && char.tier === 2 && char.claims.includes("field:f-phil:5") && char.claims.includes("domain:d-eth:4"));
+  check("level 5: its sky, its free emblem and the next title", char.facts.title === "Level 5" && (char.facts.lines ?? []).join(" ") === "New sky: Datastream. A free emblem to pick. Student at level 6: 1 level to go.", (char.facts.lines ?? []).join(" "));
+  check("level 5: What moved has the level and its XP, and names no cause", char.what.some((w) => w.label === "Level" && w.value === "4 → 5") && char.what.some((w) => w.label === "XP" && w.value === "112 → 131") && !/lifted/.test(JSON.stringify(char)), JSON.stringify(char.what));
+  const small = byName.get("level-up")!.drafts[0];
+  check("level 4: a chime (T1), keyed level:4", small.kind === "level-up" && small.tier === 1 && small.dedupeKey === "level:4" && small.facts.title === "Level 4");
   const band = byName.get("band")!.drafts[0];
   check("merge: the 15 re-forge claims title:Practitioner and level:15", band.kind === "band" && band.claims.includes("title:Practitioner") && band.claims.includes("level:15"));
-  check("band: kicker, crest art and bronze material", band.facts.kicker === "Character level 15" && band.facts.art?.type === "crest" && band.facts.material === "bronze");
+  check("band: kicker, crest art and bronze material", band.facts.kicker === "Level 15" && band.facts.art?.type === "crest" && band.facts.material === "bronze");
   check("band: the title-band line", band.facts.cost === "Title bands: Adept 10–14 → Practitioner 15–20", band.facts.cost ?? "");
   const title = byName.get("title")!.drafts[0];
   check("title: 9 → 10 is Adept, iron, claims level:10", title.kind === "title" && title.facts.title === "Adept" && title.facts.material === "iron" && title.claims.includes("level:10"));
+  check("title: level 10 is also a fifth: the new sky and the free emblem are grants", (title.facts.grants ?? []).join(" | ") === "New sky: Orbital | A free emblem to pick | Next title: Practitioner, at level 15", (title.facts.grants ?? []).join(" | "));
   const ult = byName.get("first-ultimate")!.drafts;
   check("merge: the first Ultimate is ONE curtain", ult.length === 1 && ult[0].kind === "first-ultimate", keys(ult).join(", "));
   check(
@@ -205,7 +208,8 @@ for (const k of MOMENTUM_T1_KINDS) check(`coverage: momentum's T1 ${k} has a det
     ult[0].claims.join(", ")
   );
   const streak = byName.get("streak-milestone")!.drafts;
-  check("streak: the first deed is a T1 (unpersisted), the 30 a T2", streak[0].tier === 1 && streak[1].tier === 2 && streak[1].facts.title === "30 days kept");
+  check("streak: the first deed is a T1 (unpersisted), the 30 a T2", streak[0].tier === 1 && streak[1].tier === 2 && streak[1].facts.title === "30 days in a row");
+  check("streak: no word of it says streak", streak.every((d) => !/streak/i.test(`${d.facts.eyebrow} ${d.facts.title} ${d.what.map((w) => w.label).join(" ")}`)));
   check("streak: the fact line names the first day", (streak[1].facts.lines ?? [])[0] === "Every day since 2 September had at least one real deed.", (streak[1].facts.lines ?? [])[0] ?? "");
   const unlock = byName.get("emblem-unlock")!.drafts[0];
   check("unlock: states what it cost and what is left", /^Spent [\d,]+ MP · 146 left$/.test(unlock.facts.cost ?? ""), unlock.facts.cost ?? "");
@@ -218,8 +222,7 @@ for (const k of MOMENTUM_T1_KINDS) check(`coverage: momentum's T1 ${k} has a det
 
 // A jump across several bands (a stale before) is one moment that claims every title and band it passed.
 {
-  // One Field whose level gives character `level` + 0.5 (character.ts: a lone Field counts as L^0.95).
-  const lv = (level: number) => ({ parts: ["levels"], levels: { fields: [{ id: "f", name: "F", level: Math.pow(level + 0.5, 1 / CHARACTER_EXPONENT) }], domains: [], ultimates: 0 } }) as ProgressData;
+  const lv = (level: number) => ({ parts: ["levels"], levels: { total: levelStart(level) + 1, fields: [], domains: [], ultimates: 0 } }) as ProgressData;
   const d = diffProgress(lv(13), lv(29));
   const c = d[0]?.claims ?? [];
   check(
@@ -227,6 +230,18 @@ for (const k of MOMENTUM_T1_KINDS) check(`coverage: momentum's T1 ${k} has a det
     d.length === 1 && d[0].dedupeKey === "band:silver" && ["title:Practitioner", "title:Scholar", "title:Savant", "band:bronze"].every((k) => c.includes(k)) && !c.includes("band:silver"),
     `${keys(d).join(",")} | ${c.join(",")}`
   );
+  const past = diffProgress(lv(71), lv(75))[0];
+  check("level 75: a fifth past the last sky still pays its emblem, and claims no new sky", past?.kind === "character-level" && (past.facts.lines ?? [])[0] === "A free emblem to pick.", JSON.stringify(past?.facts));
+  const two = diffProgress(lv(6), lv(8));
+  check("levels 6 → 8 in one go: one chime for 8, claiming 7", same(keys(two), ["level:8"]) && two[0].tier === 1 && two[0].claims.join() === "level:7", keys(two).join());
+}
+
+// An ordinary level swallows nothing: the Field's Seal of the same answer still plays.
+{
+  const f = fixtures().find((x) => x.name === "field-level")!;
+  const at = (p: ProgressData, total: number): ProgressData => ({ ...p, levels: { ...p.levels!, total } });
+  const d = diffProgress(at(f.before, 78), at(f.after, 84));
+  check("level-up: beside a Field's Seal, both play", same(keys(d), ["level:4", "field:f-stats:7"]) && d[1].claims.includes("domain:d-prob:7"), keys(d).join());
 }
 
 // Streak crossings: several milestones at once play the highest, claiming the rest.
@@ -370,6 +385,15 @@ async function persistence() {
   const firstDeed: ProgressData = { parts: ["streak"], streak: { today: "2026-10-01", current: 4, todayActive: true, held: 0 } };
   const t1Only = await persistDrafts(store, "u1", diffProgress(morning, firstDeed));
   check("persist: a T1 is returned with a client id and never stored", t1Only.length === 1 && t1Only[0].id === "t1:day:2026-10-01" && store.rows.every((r) => !r.dedupeKey.startsWith("day:")));
+  // An ordinary level is a T1 whose key is kept: undo and redo play it once, and it never waits or lists.
+  const xpAt = (total: number): ProgressData => ({ parts: ["levels"], levels: { total, fields: [], domains: [], ultimates: 0 } });
+  const up = await persistDrafts(store, "u3", diffProgress(xpAt(71), xpAt(89)), new Date(1_000));
+  check("level-up: played the first time, with a client id", up.length === 1 && up[0].id === "t1:level:4" && up[0].tier === 1);
+  check("level-up: its row is shown at once, so it is never pending and never a Moment", store.rows.some((r) => r.userId === "u3" && r.dedupeKey === "level:4" && r.shownAt != null) && store.pending("u3").length === 0 && store.moments("u3").length === 0);
+  check("level-up: undone (nothing) and done again (nothing)", diffProgress(xpAt(89), xpAt(71)).length === 0 && (await persistDrafts(store, "u3", diffProgress(xpAt(71), xpAt(89)), new Date(2_000))).length === 0);
+  const jumped = await persistDrafts(store, "u4", diffProgress(xpAt(levelStart(6)), xpAt(levelStart(8))), new Date(3_000));
+  const later = await persistDrafts(store, "u4", diffProgress(xpAt(levelStart(6)), xpAt(levelStart(7))), new Date(4_000));
+  check("level-up: a level jumped over never plays on its own later", jumped.length === 1 && later.length === 0);
   check("rows: a draft set writes each key once", (() => {
     const rows = rowsFor(drafts, new Date(0));
     return new Set(rows.map((r) => r.dedupeKey)).size === rows.length;
@@ -709,22 +733,21 @@ function life() {
   check("week: a backfill week fires nothing", run(empty, ledger([week("BODY", { detail: "backfill · Kept · 4 days · 52.0 raw XP" })])).length === 0);
   check("week: a not-kept week (qty 0) fires nothing", run(empty, ledger([week("BODY", { qty: 0, detail: "Not kept · 2 of 3 days" })])).length === 0);
 
-  // Tracks and the character.
-  const levels = (fieldLevels: number[], tracks?: Record<string, number>): LevelsPart => ({
+  // Tracks and your level (all XP: level.ts).
+  const levels = (fieldLevels: number[], tracks?: Record<string, number>, total?: number): LevelsPart => ({
+    ...(total != null ? { total } : {}),
     fields: fieldLevels.map((level, i) => ({ id: `f${i}`, name: `F${i}`, level })),
     domains: [],
     ultimates: 0,
     ...(tracks ? { tracks } : {}),
   });
   const T = (body: number, duty = 5, craft = 0, care = 0) => ({ BODY: body, DUTY: duty, CRAFT: craft, CARE: care });
-  const settle = (fields: number[], tracks: Record<string, number>, weeks: LedgerRow[]): ProgressData => ({
+  const settle = (fields: number[], tracks: Record<string, number>, weeks: LedgerRow[], total = 0): ProgressData => ({
     parts: ["ledger", "tracks", "levels"],
     ledger: { weeks, prs: [] },
     tracks: { levels: tracks },
-    levels: levels(fields, tracks),
+    levels: levels(fields, tracks, total),
   });
-  const charOf = (fields: number[], tracks: Record<string, number>) => characterLevelOf(fields, trackLevelsOf(tracks)).level;
-  check("fixture sanity: Body 3 → 4 keeps the character at 6; Body 4 → 5 lifts it 6 → 7", charOf([2], T(3)) === 6 && charOf([2], T(4)) === 6 && charOf([2], T(5)) === 7);
   const keptWeek = [week("BODY", { mp: 1.5 }), week("DUTY", { mp: 1.5, key: `week:DUTY:${W}` })];
   const folded = run(settle([2], T(3), []), settle([2], T(4), keptWeek));
   check(
@@ -732,18 +755,20 @@ function life() {
     folded.length === 1 && folded[0].dedupeKey === "week:2026-W40" && folded[0].claims.includes("track:BODY:4") && folded[0].what[0]?.label === "Body track" && folded[0].what[0]?.value === "L3 → L4",
     `${keys(folded).join()} | ${folded[0]?.claims.join()} | ${JSON.stringify(folded[0]?.what)}`
   );
-  const lifted = run(settle([2], T(4), []), settle([2], T(5), keptWeek));
-  check("settle: a track level-up that lifts the character folds into the character moment; the week Seal stays separate (2 moments)", same(keys(lifted), ["level:7", "week:2026-W40"]) && lifted[0].claims.includes("track:BODY:5") && !lifted[1].claims.includes("track:BODY:5"), `${keys(lifted).join()} | ${lifted[0]?.claims.join()}`);
-  check("settle: the character moment names the track as its cause", (lifted[0]?.facts.lines ?? [])[0] === "Body reached level 5, which lifted your character level.", (lifted[0]?.facts.lines ?? []).join(" / "));
-  check("settle: one kept week is at most one week Seal plus one character or title moment", lifted.filter((d) => d.kind === "week-kept").length === 1 && lifted.length <= 2);
+  const lifted = run(settle([2], T(4), [], 120), settle([2], T(5), keptWeek, 160));
+  check("settle: a track level-up beside level 5 folds into the level's Seal; the week Seal stays separate (2 moments)", same(keys(lifted), ["level:5", "week:2026-W40"]) && lifted[0].claims.includes("track:BODY:5") && !lifted[1].claims.includes("track:BODY:5"), `${keys(lifted).join()} | ${lifted[0]?.claims.join()}`);
+  check("settle: a track never lifts your level: no cause names one", !/lifted your/.test(JSON.stringify(lifted)));
+  check("settle: one kept week is at most one week Seal plus one level or title moment", lifted.filter((d) => d.kind === "week-kept").length === 1 && lifted.length <= 2);
+  const chimed = run(settle([2], T(4), [], 78), settle([2], T(5), keptWeek, 84));
+  check("settle: beside an ordinary level the track folds into the week Seal", same(keys(chimed), ["level:4", "week:2026-W40"]) && chimed[1].claims.includes("track:BODY:5"), keys(chimed).join());
   const alone = run({ parts: ["tracks"], tracks: { levels: T(3) } }, { parts: ["tracks"], tracks: { levels: T(4) } });
-  check("tracks: a level-up with no week and no character change plays alone", same(keys(alone), ["track:BODY:4"]));
+  check("tracks: a level-up with no week and no level change plays alone", same(keys(alone), ["track:BODY:4"]));
 
-  // Asymmetric tracks: the character counts them only when both snapshots carry them.
-  const asym = run({ parts: ["levels"], levels: levels([3]) }, { parts: ["levels"], levels: levels([3], T(10, 10, 10, 10)) });
-  check("levels: before without tracks, after with them: no character moment", asym.length === 0, keys(asym).join());
-  const stale = run({ parts: ["levels"], levels: levels([3], T(10, 10, 10, 10)) }, { parts: ["levels"], levels: levels([3]) });
-  check("levels: before with tracks, after without: nothing either", stale.length === 0, keys(stale).join());
+  // The level is read only when both snapshots carry its XP; tracks and Fields never make one.
+  const asym = run({ parts: ["levels"], levels: levels([3]) }, { parts: ["levels"], levels: levels([3], T(10, 10, 10, 10), 5000) });
+  check("levels: before without its XP, after with it: no level moment", asym.length === 0, keys(asym).join());
+  const stale = run({ parts: ["levels"], levels: levels([3], undefined, 0) }, { parts: ["levels"], levels: levels([3], T(10, 10, 10, 10)) });
+  check("levels: before with it, after without: nothing either", stale.length === 0, keys(stale).join());
 
   // A tick reads levels and tracks now; Body 1 → 2 alone is one track-level Seal.
   check("scopes: tick reads streak, habits, goals, levels and tracks", (["streak", "habits", "goals", "levels", "tracks"] as SnapshotPart[]).every((p) => partsOf("tick").includes(p)));
@@ -756,20 +781,18 @@ function life() {
     levels: levels([3], T(body, 0)),
     tracks: { levels: T(body, 0) },
   });
-  check("fixture sanity: the tick keeps the character at 3", charOf([3], T(1, 0)) === 3 && charOf([3], T(2, 0)) === 3);
   const ticked = run(tick(1), tick(2));
   check("tick: Body L1 → L2 alone is one track-level Seal", ticked.length === 1 && ticked[0].kind === "track-level" && ticked[0].dedupeKey === "track:BODY:2" && ticked[0].tier === 2, keys(ticked).join());
 
   // The launch moment: every track 0 before; one Ascension with the tracks folded in.
-  const launchAfter: ProgressData = { parts: ["levels", "tracks"], levels: levels([12, 8], T(3, 4, 2, 1)), tracks: { levels: T(3, 4, 2, 1) } };
-  const launchBefore: ProgressData = { parts: ["levels", "tracks"], levels: levels([12, 8], T(0, 0, 0, 0)), tracks: { levels: T(0, 0, 0, 0) } };
+  const launchAfter: ProgressData = { parts: ["levels", "tracks"], levels: levels([12, 8], T(3, 4, 2, 1), levelStart(15)), tracks: { levels: T(3, 4, 2, 1) } };
+  const launchBefore: ProgressData = { parts: ["levels", "tracks"], levels: levels([12, 8], T(0, 0, 0, 0), levelStart(14)), tracks: { levels: T(0, 0, 0, 0) } };
   const launch = run(launchBefore, launchAfter);
   check(
     "launch: one moment (14 → 15, the bronze re-forge) claiming every track level-up",
     launch.length === 1 && launch[0].dedupeKey === "band:bronze" && ["track:BODY:3", "track:DUTY:4", "track:CRAFT:2", "track:CARE:1"].every((k) => launch[0].claims.includes(k)),
     `${keys(launch).join()} | ${launch[0]?.claims.join()}`
   );
-  check("launch: the grants name the track that lifted the character", (launch[0]?.facts.grants ?? [])[0] === "Body reached level 3, which lifted your character level", (launch[0]?.facts.grants ?? []).join(" / "));
 
   // Goals: what was paid, never what was promised; a missed goal never gets a Seal.
   const goal = (g: Partial<GoalRow>): GoalRow => ({ id: "goal-x", title: "Read 12 books", horizon: "MID", goalMp: 6, closedScore: 0.8, krTarget: 12, krUnit: "books", ...g });
@@ -828,7 +851,7 @@ function life() {
     readLifeBody.length > 0 && !/loadLifeTracks/.test(snap) && /lifeTracksView\(await loadLifeLedger\(userId\), today\)/.test(readLifeBody) && /notLaunchedView\(today\)/.test(readLifeBody),
     readLifeBody.slice(0, 200)
   );
-  check("snapshot: levels and tracks read life at the snapshot's own instant", /readLevels\(userId, now\)/.test(snap) && /tracks: \(\) => readTracks\(userId, now\)/.test(snap) && /readLife\(userId, now\)/.test(snap));
+  check("snapshot: levels and tracks read life at the snapshot's own instant", /readLevels\(userId, now, levelXp\)/.test(snap) && /tracks: \(\) => readTracks\(userId, now\)/.test(snap) && /readLife\(userId, now\)/.test(snap));
   check("snapshot: React cache() wraps nothing on the progress path (only the ghost radar's getGhostLevelsFromDaysAgo)", (snap.match(/\bcache\(/g) ?? []).length === 1 && /getGhostLevelsFromDaysAgo = cache\(/.test(snap));
   // The diff itself: a judged week that lifts Body from L1 to L2, both snapshots at the same `now`.
   const EPOCH = "2026-10-05";
@@ -881,18 +904,10 @@ function life() {
   const unmarked = diffProgress(curveSnap(onSquare, undefined), curveSnap(onPower, "POWER"));
   check("P3: a before part stored with no curve reads SQUARE, so it is lined up too", unmarked.length === 0, keys(unmarked).join());
   const withField = diffProgress(curveSnap(onSquare, "SQUARE", [3]), curveSnap(onPower, "POWER", [9]));
-  const afterTracks = trackLevelsOf({ ...onPower.levels });
-  // The character moment (here folded into the title it reached) reads its raw level from the after side's tracks on both sides.
-  const charMoment = withField.find((d) => d.claims.some((c) => c.startsWith("level:")) || d.dedupeKey.startsWith("level:"));
-  const c3 = characterLevelOf([3], afterTracks);
-  const c9 = characterLevelOf([9], afterTracks);
-  const rawRow = charMoment?.what.find((w) => w.label === "Raw level")?.value;
   check(
-    "P3: an action across the flip that lifts a Field plays only that: no track moment, and the character reads the after side's tracks on both sides",
-    withField.every((d) => !d.dedupeKey.startsWith("track:") && !d.claims.some((c) => c.startsWith("track:"))) &&
-      charMoment != null &&
-      rawRow === `${(c3.level + c3.progress).toFixed(2)} → ${(c9.level + c9.progress).toFixed(2)}`,
-    `${keys(withField).join()} | ${rawRow}`
+    "P3: an action across the flip that lifts a Field plays only that: no track moment and no level (the curve moves no XP)",
+    same(keys(withField), ["field:f0:9"]) && !withField[0].claims.some((c) => c.startsWith("track:") || c.startsWith("level:")),
+    keys(withField).join()
   );
   const sameBefore = curveSnap(onSquare, "SQUARE");
   check(
@@ -926,7 +941,8 @@ function life() {
     attrBody.length > 0 && /loadLifeRows\(userId, new Date\(\)\)/.test(attrBody) && !/loadLifeRows\(userId\)/.test(attrBody),
     attrBody.slice(0, 240)
   );
-  check("snapshot: the levels part is invalidated by 'life'", /levels: \[[^\]]*"life"[^\]]*\]/.test(snap));
+  check("snapshot: the levels part is invalidated by 'life' and by 'activity' (a card's XP clears that alone)", /levels: \[[^\]]*"life", "activity"\]/.test(snap));
+  check("snapshot: your level's XP is the uncached read, once per snapshot", /const levelXp = \(\) => \(xp \?\?= readLevelXp\(userId, now\)\);/.test(snap) && !/loadLevel/.test(snap));
   check("snapshot: backfill is detail?.startsWith('backfill') (isBackfillDetail), never an exact match", /isBackfillDetail\(r\.detail\)/.test(snap) && !/=== "backfill"/.test(snap));
   check("snapshot: kept weeks carry their mint (weekKeptMintKey) and goals their decision row (goalIdOfMintKey)", /weekKeptMintKey\(/.test(snap) && /goalIdOfMintKey\(/.test(snap) && /closedScore: \{ not: null \}/.test(snap));
   const celebrations = strip(read(join(ROOT, "src/lib/celebrations.ts")));
@@ -1066,7 +1082,7 @@ async function duty() {
   // The streak milestone names what held its gaps, now that rest days hold too.
   const s = (current: number, held: number) => ({ parts: ["streak"], streak: { today: "2026-10-21", current, todayActive: true, held } }) as ProgressData;
   const thirty = diffProgress(s(29, 2), s(30, 2));
-  check("streak: held days in the run are named as rest, a freeze or a repair", (thirty[0]?.facts.lines ?? [])[0] === "2 held days (rest, a freeze or a repair) carried it along the way.", (thirty[0]?.facts.lines ?? []).join(" / "));
+  check("streak: held days in the run are named as rest, or set aside", (thirty[0]?.facts.lines ?? [])[0] === "2 held days (rest, or set aside as ill or away) carried it along the way.", (thirty[0]?.facts.lines ?? []).join(" / "));
 
   // The server half: the ledger part reads the WEEK mark structurally and collects the full-day mints.
   const snap = read(join(ROOT, "src/lib/snapshot.ts"));
@@ -1098,7 +1114,7 @@ function momentumFixtures(): MomentumFixture[] {
   const rows = (o: Partial<MomentumRowsPart> = {}): ProgressData => ({ parts: ["momentumRows"], momentumRows: { chests: [], milestones: [], checkpoints: [], planWeeks: [], perks: [], ...o } });
   const receipt = (o: Partial<ChestReceipt>): ChestReceipt => ({ v: "chest-1", u1: 0.1, u2: 0.2, tier: "COMMON", item: null, xp: 20, mp: 0, freeze: false, cosmetic: null, pity: false, sinceRare: 2, ...o });
   const chest = (o: Partial<ChestReceipt>, day = D, key = `chest:${day}`): ChestRow => ({ key, day, track: "CRAFT", receipt: receipt(o) });
-  const branches = { PATHFINDER: { earned: 4, spent: 2, countedXp: 412, nextAt: 600 }, DISCIPLINE: { earned: 6, spent: 4, countedXp: 1900, nextAt: 2520 } };
+  const branches = { PATHFINDER: { earned: 4, spent: 2 }, DISCIPLINE: { earned: 6, spent: 4 } };
   const milestone: MilestoneRow = {
     key: "ms:lin-a2",
     ref: "lin-a2",
@@ -1163,14 +1179,13 @@ function momentum() {
   check("ceremony: kicker 'Milestone reached', the milestone's title, the aim verbatim as the epithet", ms.kind === "milestone" && ms.tier === 3 && ms.facts.kicker === "Milestone reached" && ms.facts.title === "Read A2 texts" && ms.facts.epithet === "Read Spanish novels without a dictionary by June", JSON.stringify(ms.facts));
   check("ceremony: lines 'Stage 2 of 5 · 34 days' and 'Confirmed on your readings, 12 Oct'", (ms.facts.lines ?? []).join(" | ") === "Stage 2 of 5 · 34 days | Confirmed on your readings, 12 Oct", (ms.facts.lines ?? []).join(" | "));
   check(
-    "ceremony: grants '+120 XP → Craft', '+50 MP', 'Pathfinder · 412 of 600 to point 5', then the Summit chest",
-    (ms.facts.grants ?? []).join(" | ") === "+120 XP → Craft | +50 MP | Pathfinder · 412 of 600 to point 5 | Summit chest · +40 XP → Craft · +12 MP",
+    "ceremony: grants '+120 XP → Craft', '+50 MP', then the Summit chest",
+    (ms.facts.grants ?? []).join(" | ") === "+120 XP → Craft | +50 MP | Summit chest · +40 XP → Craft · +12 MP",
     (ms.facts.grants ?? []).join(" | ")
   );
   check("ceremony: the exact amounts are the row's 120 XP and the mint's 50 MP", JSON.stringify(ms.facts.amounts?.map((a) => [a.kind, a.value])) === JSON.stringify([["xp", 120], ["mp", 50]]), JSON.stringify(ms.facts.amounts));
   check("ceremony: honest (honestyProblem null), and 'See the roadmap' has the goal's link", honestyProblem(draftToEvent(ms, "x")) === null && ms.facts.href === "/you/roadmap?goal=rm1");
   check("ceremony: the Summit chest is folded in and claimed (it never plays alone)", ms.claims.includes("chest:ms:lin-a2") && (fx.get("milestone (with a Summit chest)") ?? []).length === 1);
-  check("ceremony: Pathfinder's next point is lspThreshold (600 for point 5)", lspThreshold("PATHFINDER", 5) === 600);
   const zero = diffProgress(
     { parts: ["momentumRows"], momentumRows: { chests: [], milestones: [], checkpoints: [], planWeeks: [], perks: [] } },
     { parts: ["momentumRows"], momentumRows: { chests: [], milestones: [{ key: "ms:x", ref: "x", day: "2026-10-12", track: "BODY", xp: 150, detail: "Run 5 km", roadmapId: null, mp: 0, mpWhy: "2 milestones paid in the last 30 days" }], checkpoints: [], planWeeks: [], perks: [] } }
@@ -1183,8 +1198,8 @@ function momentum() {
 
   // T1s: the chime words, and the replacement of day-kept.
   const kept = fx.get("momentum-kept")!;
-  check("momentum-kept: T1 '13-day run', 12 → 13, the freezes line", kept[0].tier === 1 && kept[0].facts.title === "13-day run" && kept[0].facts.numeral?.from === 12 && kept[0].facts.numeral?.to === 13 && (kept[0].facts.lines ?? [])[0] === "1 freeze banked · the next in 4 momentum days.", JSON.stringify(kept[0].facts));
-  check("quest-done: T1 names the quest and the count ('1 of 3 of today's three.')", kept[1].facts.title === "Tax return" && (kept[1].facts.lines ?? [])[0] === "1 of 3 of today's three.", JSON.stringify(kept[1].facts));
+  check("momentum-kept: T1 'Today counts', 12 → 13 in a row, the rest days line", kept[0].tier === 1 && kept[0].facts.title === "Today counts" && kept[0].facts.numeral?.from === 12 && kept[0].facts.numeral?.to === 13 && (kept[0].facts.lines ?? [])[0] === "1 rest day in hand. The next one after 4 more days.", JSON.stringify(kept[0].facts));
+  check("quest-done: T1 names the quest and the count", kept[1].facts.title === "Tax return" && (kept[1].facts.lines ?? [])[0] === "1 of 3 done for the chest.", JSON.stringify(kept[1].facts));
   const both = (todayActive: boolean, todayKept: boolean): ProgressData => ({
     parts: ["streak", "momentum"],
     streak: { today: "2026-10-20", current: todayActive ? 31 : 30, todayActive, held: 0 },
@@ -1192,6 +1207,17 @@ function momentum() {
   });
   const tick = diffProgress(both(false, false), both(true, true));
   check("momentum-kept replaces the day-kept chime when both fire on one tick", keys(tick).join() === "momentum-day:2026-10-20" && !tick.some((d) => d.kind === "day-kept"), keys(tick).join());
+  // Finding 41: the run and the daily count reach 7 on the same tick.
+  const seven = (n: number): ProgressData => ({
+    parts: ["streak", "momentum"],
+    streak: { today: "2026-10-20", current: n, todayActive: n === 7, held: 0 },
+    momentum: { today: "2026-10-20", run: n, bank: 1, nextFreezeIn: 4, todayKept: n === 7, heldInRun: 0, held: [], quests: [], chestOpen: false },
+  });
+  const seals = diffProgress(seven(6), seven(7)).filter((d) => d.tier === 2);
+  check("7 days in a row is one Seal, the run's, and it claims the daily count's", seals.length === 1 && seals[0].dedupeKey === "momentum:7" && seals[0].claims.includes("streak:7"), JSON.stringify(seals.map((d) => [d.dedupeKey, d.claims])));
+  const apart = (daily: number, run: number): ProgressData => ({ parts: ["streak", "momentum"], streak: { ...seven(7).streak!, current: daily, todayActive: run === 7 }, momentum: { ...seven(7).momentum!, run, todayKept: run === 7 } });
+  const longer = diffProgress(apart(29, 6), apart(30, 7)).filter((d) => d.tier === 2);
+  check("the daily count reaching 30 on the tick that makes 7 in a row is one Seal, the 30, and it claims the 7", longer.length === 1 && longer[0].dedupeKey === "streak:30" && longer[0].claims.includes("momentum:7"), JSON.stringify(longer.map((d) => [d.dedupeKey, d.claims])));
   const review = diffProgress(both(false, false), both(true, false));
   check("a review (day kept, no momentum action) keeps its day-kept chime", keys(review).join() === "day:2026-10-20", keys(review).join());
   const swap = diffProgress(
@@ -1203,7 +1229,7 @@ function momentum() {
     { parts: ["momentum"], momentum: { ...(both(false, true).momentum as MomentumPart), quests: [{ slot: "PLAN", identity: "p", title: "P", done: true }, { slot: "BODY", identity: "b", title: "B", done: false }] } },
     { parts: ["momentum"], momentum: { ...(both(false, true).momentum as MomentumPart), quests: [{ slot: "PLAN", identity: "p", title: "P", done: true }, { slot: "BODY", identity: "b", title: "B", done: true }] } }
   );
-  check("quest-done: the last of the three says the chest is ready", (ready[0]?.facts.lines ?? [])[0] === "2 of 2 · the chest is ready.", JSON.stringify(ready[0]?.facts.lines));
+  check("quest-done: the last of the three says the chest is ready", (ready[0]?.facts.lines ?? [])[0] === "All three are done. The chest is ready.", JSON.stringify(ready[0]?.facts.lines));
   const run30 = diffProgress({ parts: ["momentum"], momentum: { ...(both(false, false).momentum as MomentumPart), run: 6 } }, { parts: ["momentum"], momentum: { ...(both(false, false).momentum as MomentumPart), run: 31, todayKept: true } });
   check("momentum-run: a stale before crossing 7 and 30 plays 30, claiming 7", keys(run30).includes("momentum:30") && !keys(run30).includes("momentum:7") && run30.find((d) => d.kind === "momentum-run")!.claims.includes("momentum:7"), keys(run30).join());
   check("momentum-run: nothing on a run that does not cross (12 → 13)", !keys(kept).some((k) => k.startsWith("momentum:")));
@@ -1211,22 +1237,36 @@ function momentum() {
   // Chests: the sheet's words, exact contents.
   check("chest: T1 common '+20 XP → Craft'", one("chest (common)")?.tier === 1 && one("chest (common)")?.facts.title === "+20 XP → Craft", JSON.stringify(one("chest (common)")?.facts));
   check("chest-rare: T2 hoard '+40 XP → Craft · +12 MP', amounts 40 XP and 12 MP", one("chest-rare (hoard)")?.tier === 2 && one("chest-rare (hoard)")?.facts.title === "+40 XP → Craft · +12 MP" && JSON.stringify(one("chest-rare (hoard)")?.facts.amounts?.map((a) => a.value)) === "[40,12]");
-  check("chest-rare: a freeze is '+1 freeze' with the numeral 1", one("chest-rare (freeze)")?.facts.title === "+1 freeze" && one("chest-rare (freeze)")?.facts.numeral?.to === 1);
+  check("chest-rare: a rest day is 'One rest day' with the numeral 1", one("chest-rare (freeze)")?.facts.title === "One rest day" && one("chest-rare (freeze)")?.facts.numeral?.to === 1);
   check("chest-rare: a cosmetic names it ('Cobalt flame')", one("chest-rare (cosmetic)")?.facts.title === "Cobalt flame", one("chest-rare (cosmetic)")?.facts.title ?? "");
   const full = diffProgress(
     { parts: ["momentumRows"], momentumRows: { chests: [], milestones: [], checkpoints: [], planWeeks: [], perks: [] } },
     { parts: ["momentumRows"], momentumRows: { chests: [{ key: "chest:2026-10-19", day: "2026-10-19", track: "DUTY", receipt: { v: "chest-1", u1: 0.95, u2: 0.1, tier: "RARE", item: "FREEZE", xp: 0, mp: 8, freeze: false, cosmetic: null, pity: true, sinceRare: 9, auto: true } }], milestones: [], checkpoints: [], planWeeks: [], perks: [] } }
   )[0];
   check(
-    "chest-rare: a full bank says the freeze became 8 MP; pity and the auto-open are said",
-    full?.facts.title === "+8 MP" && (full.facts.lines ?? []).includes("Freeze bank full: the freeze became 8 MP.") && (full.facts.lines ?? []).some((l) => /sure to be/.test(l)) && (full.facts.lines ?? []).includes("Opened for you: Mon's three were done.") && honestyProblem(draftToEvent(full, "x")) === null,
+    "chest-rare: full rest days say so, and 8 MP; pity and the auto-open are said",
+    full?.facts.title === "+8 MP" && (full.facts.lines ?? []).includes("Rest days are full, so 8 MP.") && (full.facts.lines ?? []).some((l) => /sure to be/.test(l)) && (full.facts.lines ?? []).includes("Opened for you: Mon's three things were done.") && honestyProblem(draftToEvent(full, "x")) === null,
     JSON.stringify(full?.facts)
   );
   const overflow = diffProgress(
     { parts: ["momentumRows"], momentumRows: { chests: [], milestones: [], checkpoints: [], planWeeks: [], perks: [] } },
     { parts: ["momentumRows"], momentumRows: { chests: [{ key: "chest:2026-10-20", day: "2026-10-20", track: "CRAFT", receipt: { v: "chest-1", u1: 0.7, u2: 0.1, tier: "UNCOMMON", item: null, xp: 32, mp: 0, freeze: false, cosmetic: null, pity: false, sinceRare: 3, overflowMp: 8 } }], milestones: [], checkpoints: [], planWeeks: [], perks: [] } }
   )[0];
-  check("chest: a full chest pool says so ('8 MP paid as 32 XP')", overflow?.facts.title === "+32 XP → Craft" && (overflow.facts.lines ?? []).includes("Chest pool full · 8 MP paid as 32 XP."), JSON.stringify(overflow?.facts));
+  check("chest: a full chest pool says so ('8 MP came as 32 XP')", overflow?.facts.title === "+32 XP → Craft" && (overflow.facts.lines ?? []).includes("This week's chest MP is full, so 8 MP came as 32 XP."), JSON.stringify(overflow?.facts));
+
+  const gifted = (gift: "first" | "gold") =>
+    diffProgress(
+      { parts: ["momentumRows"], momentumRows: { chests: [], milestones: [], checkpoints: [], planWeeks: [], perks: [] } },
+      { parts: ["momentumRows"], momentumRows: { chests: [{ key: "chest:2026-10-20", day: "2026-10-20", track: "CRAFT", receipt: { v: "chest-1", u1: 0.95, u2: 0.9, tier: "RARE", item: "COSMETIC", xp: 20, mp: 8, freeze: false, cosmetic: "flame-ember", pity: false, sinceRare: 0, gift } }], milestones: [], checkpoints: [], planWeeks: [], perks: [] } }
+    )[0]?.facts;
+  check(
+    "chest: a chest that was not rolled says so (the first ever; the first after a gold week), with what it paid",
+    (gifted("first")?.lines ?? []).join() === "Your first chest: what was in it was set." && (gifted("gold")?.lines ?? []).join() === "After a gold week, the first chest is a rare one." && gifted("first")?.title === "Ember flame" && gifted("first")?.amounts?.length === 2,
+    JSON.stringify(gifted("first"))
+  );
+  // Spec 2: one name for each thing, on every moment.
+  const words = JSON.stringify([...fx.values()].flat().map((d) => [d.facts, d.what]));
+  check("momentum's moments use the screen's words: no freeze, quest, momentum, crit or cosmetic", !/freeze|\bmomentum\b|crit\b|cosmetic/i.test(words.replace(/"href":"[^"]*"/g, "").replace(/Plan week kept[^"]*|\d of \d quests[^"]*/g, "")), (words.match(/.{30}(freeze|crit\b|cosmetic).{20}/i) ?? [""])[0]);
 
   // Checkpoint, plan week, perk, capstone.
   const cp = one("checkpoint")!;
@@ -1234,9 +1274,9 @@ function momentum() {
   const pw = one("plan-week")!;
   check("plan-week: the roadmap and '5 of 5 quests done the week of 12 October.', 30 XP and 10 MP", pw.facts.title === "Spanish" && (pw.facts.lines ?? [])[0] === "5 of 5 quests done the week of 12 October." && JSON.stringify(pw.facts.amounts?.map((a) => a.value)) === "[30,10]", JSON.stringify(pw.facts));
   const perk = one("perk")!;
-  check("perk: T2 'Steady hand', its effect, 'Spent 1 Discipline point · 2 left.'", perk.tier === 2 && perk.facts.title === "Steady hand" && (perk.facts.lines ?? []).join(" | ") === "Full task completions pay ×1.04. | Spent 1 Discipline point · 2 left.", (perk.facts.lines ?? []).join(" | "));
+  check("perk: T2 'Steady hand', its effect, 'Spent 1 skill point · 2 left.'", perk.tier === 2 && perk.facts.title === "Steady hand" && (perk.facts.lines ?? []).join(" | ") === "Tasks done in full pay 4% more. | Spent 1 skill point · 2 left.", (perk.facts.lines ?? []).join(" | "));
   const cap = one("capstone")!;
-  check("capstone: T3 'Critical mass', claiming its perk key", cap.tier === 3 && cap.facts.title === "Critical mass" && cap.claims.includes("perk:D_MASS:0") && (cap.facts.grants ?? [])[0] === "Crits pay ×2.5 instead of ×2.");
+  check("capstone: T3 'Critical mass', claiming its perk key", cap.tier === 3 && cap.facts.title === "Critical mass" && cap.claims.includes("perk:D_MASS:0") && (cap.facts.grants ?? [])[0] === `${perkOf("D_MASS")?.effect}.`);
   const relearn = diffProgress(
     { parts: ["momentumRows"], momentumRows: { chests: [], milestones: [], checkpoints: [], planWeeks: [], perks: [{ key: "perk:D_MASS:0", code: "D_MASS", day: "2026-10-01", cost: 5 }] } },
     { parts: ["momentumRows"], momentumRows: { chests: [], milestones: [], checkpoints: [], planWeeks: [], perks: [{ key: "perk:D_MASS:0", code: "D_MASS", day: "2026-10-01", cost: 5 }, { key: "perk:D_MASS:1", code: "D_MASS", day: "2026-11-02", cost: 5 }] } }
@@ -1314,7 +1354,7 @@ function momentum() {
     (snapSrc.match(/const launch = liveLaunch\(today\);\s*if \(launch == null\) return null;/g) ?? []).length === 2 &&
       /const launch = momentumLaunchDay\(\);\s*if \(launch == null \|\| !momentumLive\(today, launch\)\) return null;/.test(snapSrc) &&
       /momentum: \(\) => readMomentum\(userId, now\)/.test(snapSrc) &&
-      /momentumRows: \(\) => readMomentumRows\(userId, now\)/.test(snapSrc)
+      /momentumRows: \(\) => readMomentumRows\(userId, now, levelXp\)/.test(snapSrc)
   );
   check(
     "launched: MOMENTUM_LAUNCH_DAY is 2026-10-12, so liveLaunch's gate opens from that day (not the day before; never with no launch day)",

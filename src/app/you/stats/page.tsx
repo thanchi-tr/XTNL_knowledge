@@ -88,7 +88,7 @@ export default async function StatsPage() {
       <section className="tiles" aria-label="Totals" style={{ marginBottom: 16 }}>
         <div className="card tile">
           <div className="v num">{s.level}</div>
-          <div className="k">character level · {s.title}</div>
+          <div className="k">level · {s.title}</div>
         </div>
         <div className="card tile">
           <div className="v num">
@@ -112,13 +112,6 @@ export default async function StatsPage() {
         <div className="card tile">
           <div className="v num">{n(s.mastered)}</div>
           <div className="k">{word(s.mastered, "idea")} mastered</div>
-        </div>
-        <div className="card tile">
-          <div className="v num">
-            {s.streak}
-            <small>{s.streak === 1 ? "day" : "days"}</small>
-          </div>
-          <div className="k">day streak</div>
         </div>
       </section>
 

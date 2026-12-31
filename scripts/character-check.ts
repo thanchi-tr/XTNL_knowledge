@@ -76,6 +76,7 @@ import { FULL_DAY_MP } from "../src/lib/full-day";
 import {
   MASTERY_DECAY_RATE,
   MASTERY_DECAY_RULE,
+  MASTERY_IDLE_DECAY,
   MASTERY_IDLE_GRACE_DAYS,
   countedIdleDays,
   lifeMintData,
@@ -622,7 +623,7 @@ console.log("\n§3 one character level, depth first");
     check(`characterLevel(${tag}) equals the shell's characterLevelOf exactly`, shell.level === mine.level && shell.progress === mine.progress);
     check(`characterRaw(${tag}) equals sheet-math's characterRaw exactly`, sheetCharacterRaw(levels) === characterRaw(levels));
     const fromRaw = characterLevelFromRaw(characterRaw(levels));
-    check(`characterLevelFromRaw(characterRaw(${tag})) is characterLevel(${tag}) exactly (the sheet and stats read it)`, fromRaw.level === mine.level && fromRaw.progress === mine.progress);
+    check(`characterLevelFromRaw(characterRaw(${tag})) is characterLevel(${tag}) exactly (Knowledge reads it)`, fromRaw.level === mine.level && fromRaw.progress === mine.progress);
   }
   const expected = 9 ** 0.95 + 4 ** 0.95 / 2 + 3 ** 0.95 / 4 + 2 ** 0.95 / 8 + 1 / 16;
   check(
@@ -732,8 +733,8 @@ console.log("\n§3 one character level, depth first");
   );
   const stats = src3("src/app/you/_lib/stats.ts");
   check(
-    "the sheet and stats read the level through characterLevelFromRaw (no floor of their own)",
-    /characterLevelFromRaw\(raw\)/.test(sheet) && /characterLevelFromRaw\(raw\)/.test(stats) && !/Math\.floor\(raw\)/.test(sheet + stats)
+    "the sheet and stats read the one level (level-server loadLevel; level-check), not this formula, and floor nothing of their own",
+    [sheet, stats].every((s) => /loadLevel\(userId\)/.test(s) && /titleDistance\(levelsAt\(levelView\)/.test(s) && !/characterLevelFromRaw|Math\.floor\(raw\)/.test(s))
   );
 }
 
@@ -2796,8 +2797,8 @@ async function roadmapClosePath(): Promise<void> {
     check(`idle MP: the day stated is the night the job would charge (${name})`, said <= real && real - said < HOUR && said > now.getTime() - HOUR, `${new Date(said).toISOString()} vs ${new Date(real).toISOString()}`);
   }
   check(
-    "idle MP: the notice and the rule carry the rate and the grace the charge uses, in words",
-    masteryDecayNotice("8 Jan") === `Unspent MP: ${MASTERY_DECAY_RATE * 100}% goes on 8 Jan unless you unlock something.` && MASTERY_DECAY_RULE.includes(`every ${MASTERY_IDLE_GRACE_DAYS} days until you unlock one`) && !/\bnightly\b|—/.test(MASTERY_DECAY_RULE)
+    "idle MP: the charge is off (MASTERY_IDLE_DECAY) and the rule says MP is kept; the notice still carries the rate, for a day it is on",
+    masteryDecayNotice("8 Jan") === `Unspent MP: ${MASTERY_DECAY_RATE * 100}% goes on 8 Jan unless you unlock something.` && !MASTERY_IDLE_DECAY && MASTERY_DECAY_RULE === "Unspent MP is kept: it never goes down by itself."
   );
   const screen = readFileSync(join(process.cwd(), "src/components/skills/SkillsScreen.tsx"), "utf8");
   const header = readFileSync(join(process.cwd(), "src/components/skills/PathHeader.tsx"), "utf8");

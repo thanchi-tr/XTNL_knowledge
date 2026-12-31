@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import "@/components/mind/mind.css";
 import "@/components/workspace/review.css";
 import "@/components/now/now.css";
+import "@/components/reward/reward.css";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { getCurrentUserId } from "@/lib/user";
-import { dayStartOf, todayKey, type DayKey } from "@/lib/life-day";
+import { addDays, dayStartOf, todayKey, weekKeyOf, weekdayOf, type DayKey } from "@/lib/life-day";
 import { prisma } from "@/lib/prisma";
 import { loadNotes } from "@/lib/brain-server";
 import { weekReviewKey } from "@/lib/duty-economy";
@@ -13,10 +14,14 @@ import { sweepNotes } from "@/lib/idea-filing";
 import { reviewedWeek } from "@/lib/rituals";
 import { autoCompleteStudyTasks, loadTodayBoard, recordDayOpen } from "@/lib/tasks";
 import { unrecordedStudyTasks } from "@/lib/today-board";
-import { getDailyStreak } from "@/lib/streak";
 import { loadNotifications } from "@/lib/notifications";
 import { maybeMaintainLife, settleForStreak } from "@/lib/settlement";
 import { loadMomentum, settleMomentum } from "@/lib/momentum-server";
+import { loadLevel } from "@/lib/level-server";
+import { levelOf } from "@/lib/level";
+import { TRACKS } from "@/lib/life-types";
+import { weekKeptMintKey } from "@/lib/life-economy";
+import { loadEmblemPicks } from "@/lib/skill-effects";
 import { loadWeightView } from "@/lib/weight-server";
 import { loadMindView } from "@/lib/mind-server";
 import { loadDueWorkTasks, loadWorkDoneToday } from "@/lib/scheduled-tasks-server";
@@ -52,6 +57,25 @@ async function loadWeekReview(userId: string, day: DayKey): Promise<{ monday: Da
   }
 }
 
+/** What last week's kept areas paid, on the day the week is judged (Wednesday); null on any other, and when it was nothing. */
+async function loadLastWeekMp(userId: string, day: DayKey): Promise<number | null> {
+  if (weekdayOf(day) !== 3) return null;
+  try {
+    const week = weekKeyOf(addDays(day, -7));
+    const { _sum } = await prisma.activityEvent.aggregate({ where: { userId, dedupeKey: { in: TRACKS.map((t) => weekKeptMintKey(t, week)) } }, _sum: { qty: true } });
+    return _sum.qty && _sum.qty > 0 ? _sum.qty : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The level, and the emblems it may pick from: nothing is read for those while there is none to pick. */
+async function loadLevelAndPicks(userId: string) {
+  const level = await loadLevel(userId).catch(() => levelOf(0));
+  const { offer } = await loadEmblemPicks(userId, level.level).catch(() => ({ offer: [] }));
+  return { level, emblemOffer: offer };
+}
+
 /**
  * The opening screen: one thing at a time, from the same board, cards, check-in and weigh-in the other pages show. It is
  * the first page of the day, so it does what Today does on opening, in the same order (today/page.tsx): the day's lazy
@@ -69,11 +93,11 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
   const settled = await settleMomentum(userId, day, { now });
   await settleForStreak(userId, now);
 
-  const [board, cards, streak, feed, weight, mind, work, workDone, moves, mainGoal, weekReview, notes, visited, goals, quotes, momentum] = await Promise.all([
+  const [board, cards, { level, emblemOffer }, feed, weight, mind, work, workDone, moves, mainGoal, weekReview, notes, visited, goals, quotes, momentum, lastWeekMp] = await Promise.all([
     loadTodayBoard(userId, day, now),
     // No cards is better than no day: the rest of the screen still works, and says so.
     loadNowCards(userId, now).catch(() => null),
-    getDailyStreak(userId),
+    loadLevelAndPicks(userId),
     loadNotifications(userId, now).catch(() => null),
     loadWeightView(userId, now).catch(() => null),
     loadMindView(userId, now).catch(() => null),
@@ -90,6 +114,7 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
     loadGoalsBegun(userId),
     loadQuotes(userId).catch(() => []),
     loadMomentum(userId, day, { now }).catch(() => null),
+    loadLastWeekMp(userId, day),
   ]);
 
   const needsDayOpen = board.ledger.today.dayOpenQty === null;
@@ -108,12 +133,12 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
   const shown = mind?.low.show ? null : lastShownOf(quotes);
   const quote = shown?.seenAt && Date.parse(shown.seenAt) >= dayStartOf(day).getTime() ? { text: shown.text, author: shown.author } : null;
 
+  const reward = momentum?.live ? momentum : null;
   const mindOpen = mind != null && mind.live && mind.ready && !mind.paused;
   const data: NowData = {
     board,
     cards: cards ?? { due: [], retries: [], dueTotal: 0, tomorrow: 0, total: 0, today: 0 },
     cardsFailed: cards === null,
-    streak: streak.current,
     mainGoal: mainGoal && { ...mainGoal, any: mainGoal.any && goals?.begun !== false },
     mood: { ask: mindOpen && mind.todayCount === 0, done: mindOpen && mind.todayCount > 0, goal: mainGoal?.main && !mainGoal.main.finished ? mainGoal.main.goal : null },
     weight: {
@@ -132,7 +157,17 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
     visited,
     unplanned: goals?.unplanned ?? null,
     quote,
-    chest: momentum?.live === true && momentum.chest.state === "ready",
+    level,
+    days: reward?.days ?? null,
+    three: reward?.quests ?? [],
+    fullTasks: reward?.fullTasks,
+    chest: reward?.chest ?? null,
+    trim: reward?.trim ?? null,
+    points: reward?.points ?? { total: 0, spent: 0, left: 0 },
+    perkOffer: reward?.perkOffer ?? [],
+    emblemOffer,
+    lastWeekMp,
+    heavy: mind?.low.show ?? false,
   };
   return (
     <>

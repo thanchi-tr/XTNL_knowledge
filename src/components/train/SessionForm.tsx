@@ -26,6 +26,7 @@
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { addDays, type DayKey } from "@/lib/life-day";
 import { announce } from "@/lib/celebrate";
+import type { CelebrationEvent } from "@/lib/celebration-types";
 import { reach } from "@/lib/reach";
 import { Button } from "@/components/ui/Button";
 import { ChipButton } from "@/components/ui/Chip";
@@ -69,7 +70,8 @@ export interface SessionSend {
   countsAs?: string | null;
 }
 
-export type LogSessionAction = (input: SessionSend) => Promise<ExerciseResult<LoggedSession>>;
+/** `celebrations`: what a "Counts as" tick brought; the card plays its level, this form none of it. */
+export type LogSessionAction = (input: SessionSend) => Promise<ExerciseResult<LoggedSession & { celebrations?: CelebrationEvent[] }>>;
 
 /** The form's fields as typed: the distance in the kind's own unit (km, or m for a swim and a row). */
 export interface SessionDraft {

@@ -229,7 +229,7 @@ console.log("\n§3 rest days and the edges");
 console.log("\n§4 the read");
 async function reads(): Promise<void> {
   const calls: string[] = [];
-  const events = [
+  const events: { day: Date; source: string; dedupeKey?: string; receipt: unknown; detail: string | null; occurredAt: Date; qty: number | null }[] = [
     { day: dateColumn(d(1)), source: "FREEZE_USE", receipt: null, detail: "manual", occurredAt: new Date(dayEndOf(d(1)).getTime() - 1000), qty: 1 },
     { day: dateColumn(d(0)), source: "CHEST", receipt: { v: "chest-1", u1: 0.95, u2: 0.2, tier: "RARE", item: "FREEZE", xp: 0, mp: 0, freeze: true, cosmetic: null, pity: false, sinceRare: 0 }, detail: null, occurredAt: new Date(dayEndOf(d(0)).getTime() - 1000), qty: null },
   ];
@@ -246,6 +246,11 @@ async function reads(): Promise<void> {
     "Duty off: no RestDay read, and no FREEZE_USE row counts (P21 review: the spends count from the Duty launch day, so the bank is momentum's fold whatever a stray row says)",
     !calls.includes("rest") && !!off && off.rest.size === 0 && off.spent.size === 0 && off.extra.get(d(0)) === 1 && off.active.has(d(0))
   );
+  // Away days (the reward system, 3.5): "I was ill or away" holds with no token, whether or not Duty is on.
+  events.push({ day: dateColumn(d(2)), source: "REPAIR", dedupeKey: `away:${d(2)}`, receipt: null, detail: "ill or away", occurredAt: new Date(dayEndOf(d(2)).getTime() - 1000), qty: null }, { day: dateColumn(d(1)), source: "REPAIR", dedupeKey: `repair:${d(1)}`, receipt: null, detail: null, occurredAt: new Date(dayEndOf(d(1)).getTime() - 1000), qty: null });
+  const gone = await readRestTokens(client, "u", d(3), { launch: L, dutyLaunch: null });
+  check("Duty off: a day set aside as away holds with no token; settlement's own repair is not one", !!gone && [...gone.rest].join() === d(2), JSON.stringify([...(gone?.rest ?? [])]));
+  events.length = 2;
   const on = await readRestTokens(client, "u", d(3), { launch: L, dutyLaunch: L });
   check("Duty on: the RestDay rows from its launch day, through duty-rule heldDaysOf (a valid declaration holds), and the FREEZE_USE rows from it", calls.includes("rest") && !!on && on.rest.has(d(2)) && on.spent.has(d(1)));
   const later = await readRestTokens(client, "u", d(3), { launch: L, dutyLaunch: d(2) });
@@ -254,12 +259,13 @@ async function reads(): Promise<void> {
   check("before the bank's launch, or with no launch day: null, and nothing read", (await readRestTokens(client, "u", d(-1), { launch: L })) === null && (await readRestTokens(client, "u", d(3), { launch: null })) === null);
   const server = read("src/lib/momentum-server.ts");
   const own = read("src/lib/rest-tokens-server.ts");
-  const unitsSql = (src: string) => /SUM\(CASE WHEN "countsForStreak" AND "source" IN \('TASK', 'WORKOUT', 'CHECKPOINT'\) THEN 1 WHEN "source" = 'UNDO' THEN -1 ELSE 0 END\)/.test(src) && /"source" IN \('TASK', 'WORKOUT', 'CHECKPOINT', 'UNDO'\)/.test(src);
-  check("the units query is momentum-server's own (the same CASE, the same sources)", unitsSql(server) && unitsSql(own));
+  // Re-pinned 2027-01 (the reward system, 3.5): the sources are one list, MOMENTUM_STREAK_SOURCES, so there is no copy to drift.
+  const unitsSql = (src: string) => /SUM\(CASE WHEN "countsForStreak" AND "source" IN \(\$\{Prisma\.join\(\[\.\.\.MOMENTUM_STREAK_SOURCES\]\)\}\) THEN 1 WHEN "source" = 'UNDO' THEN -1 ELSE 0 END\)/.test(src) && /"source" IN \(\$\{Prisma\.join\(\[\.\.\.MOMENTUM_STREAK_SOURCES, "UNDO"\]\)\}\)/.test(src);
+  check("the units query is momentum-server's own (the same CASE, the one list of sources)", unitsSql(server) && unitsSql(own));
   check(
-    "every fold reads the spends: momentum-server's readLedger and snapshot's read FREEZE_USE and the rest days; rest-tokens-server CHEST, PERK, RESPEC, FREEZE_USE",
-    /sources: \["CHEST", "PERK", "RESPEC", "MILESTONE", "CHECKPOINT", "FREEZE_USE"\]/.test(server) &&
-      /readRestHeld\(ctx\.store, userId, launch, through\)/.test(server) &&
+    "every fold reads the spends: momentum-server's readLedger and snapshot's read FREEZE_USE, the rest days and the away days; rest-tokens-server CHEST, PERK, RESPEC, FREEZE_USE",
+    /sources: \["CHEST", "PERK", "RESPEC", "MILESTONE", "CHECKPOINT", "FREEZE_USE", "REPAIR"\]/.test(server) &&
+      /readDeclaredRest\(ctx\.store, userId, launch, through\)/.test(server) &&
       /sources: \["CHEST", "PERK", "RESPEC", "FREEZE_USE"\]/.test(read("src/lib/snapshot.ts")) &&
       /m\.readRestHeld\(store, userId, launch, today\)/.test(read("src/lib/snapshot.ts")) &&
       /REST_TOKEN_SOURCES = \["CHEST", "PERK", "RESPEC", "FREEZE_USE"\] as const/.test(own)
@@ -310,14 +316,14 @@ async function reads(): Promise<void> {
 // ── §5 the surfaces ─────────────────────────────────────────────────────
 async function surfaces(): Promise<void> {
   console.log("\n§5 the surfaces");
-  check("the chip's words: 'Rest tokens 2', 0 said as it is", restTokensText(2) === "Rest tokens 2" && restTokensText(0) === "Rest tokens 0" && restTokensText(-1) === "Rest tokens 0" && REST_TOKENS_WORD === "Rest tokens");
+  check("the chip's words: 'Rest days 2', 0 said as it is", restTokensText(2) === "Rest days 2" && restTokensText(0) === "Rest days 0" && restTokensText(-1) === "Rest days 0" && REST_TOKENS_WORD === "Rest days");
   (Module as unknown as { _extensions: Record<string, (m: { exports: unknown }) => void> })._extensions[".css"] = (m) => {
     m.exports = {};
   };
   const { StreakCard } = await import("../src/components/today/DayLedger");
   const html = renderToStaticMarkup(createElement(StreakCard, { streak: { count: 9, kept: true }, caption: "Kept today.", freezes: { banked: 2 }, heldNote: null }));
   const none = renderToStaticMarkup(createElement(StreakCard, { streak: { count: 9, kept: true }, caption: "Kept today.", freezes: null, heldNote: null }));
-  check("Character's streak card draws the held chip 'Rest tokens 2' (the freeze glyph and the words), none without a bank", /<div class="rest-tokens"><span class="chip held">/.test(html) && html.includes("Rest tokens 2") && !none.includes("Rest tokens"), html.slice(0, 400));
+  check("Character's streak card draws the held chip 'Rest days 2' (the freeze glyph and the words), none without a bank", /<div class="rest-tokens"><span class="chip held">/.test(html) && html.includes("Rest days 2") && !none.includes("Rest days"), html.slice(0, 400));
   // At 344 px the words need the streak column's width (the crystals' right edge squeezed the caption): under the caption.
   check(
     "…under the caption, inside the streak's column (not at the card's right edge)",
@@ -329,7 +335,7 @@ async function surfaces(): Promise<void> {
     "Character before Duty: the chip whenever the bank is live, 0 included (dayLedgerDutyOf reads streak.restTokens)",
     /const live = p\.streak\.restTokens;\s*const freezes = live != null \? \{ banked: live \}/.test(ui)
   );
-  check("Today: the Daily quests' chip is the Momentum card's run.bank, on the personal Board only", /const restTokens = !isWork && momentum\?\.live \? momentum\.run\.bank : null;/.test(read("src/components/today/TodayBoard.tsx")));
+  check("Today: the bank is said once, in the days' sheet (run.bank of run.freezeMax), never as a chip on a lane", !/restTokens/.test(read("src/components/today/TodayBoard.tsx")) && /Rest days <b>\{run\.bank\}<\/b> of \{run\.freezeMax\}/.test(read("src/components/today/MomentumCard.tsx")));
   const rules = read("src/app/today/rules/page.tsx");
   const card = rules.slice(rules.indexOf("function RestTokenRules"), rules.indexOf("function MomentumRules"));
   check(
@@ -360,6 +366,7 @@ async function surfaces(): Promise<void> {
   const gradle = read("android/app/build.gradle");
   check(
     "Android: StreakInfo.restTokens (null from an older server), the demo's 2, the line's words, and the chip in the check's header (both displays draw the header)",
+    // The phone still says 'Rest tokens' until its next build; the web says 'Rest days' (One Level).
     // Re-pinned by blueprint P29: StreakInfo also carries the streak multiplier (null from an older server), one field a line.
     /data class StreakInfo\(\s*val days: Int = 0,\s*val keptToday: Boolean = false,\s*val freezes: Int = 0,\s*val restTokens: Int\? = null,\s*val multiplier: StreakMultiplier\? = null,\s*\)/.test(models) &&
       /StreakInfo\(12, keptToday = false, freezes = 2, restTokens = 2, multiplier = DEMO_STREAK_MULT\)/.test(read("android/app/src/main/java/com/xtnl/app/data/DemoApi.kt")) &&

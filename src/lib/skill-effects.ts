@@ -19,11 +19,15 @@ import {
   foldDebuffs,
   foldBoons,
   attenuateModifiers,
+  keepWhole,
   meetsRequirements,
   resolveWardAnchor,
   NEUTRAL_MODIFIERS,
   type ActiveModifiers,
 } from "./skill-gates";
+import { emblemOffer, freeCodesOf, picksLeft, type HeldRow } from "./free-emblems";
+import { picksOf } from "./level";
+import type { EmblemOffer } from "./reward-types";
 import { resolveResonance, foldSetGrants, type LoadoutResonance } from "./loadout-sets";
 import { loadAugments, computeRate, type CapitalRate } from "./capital";
 import { weekStartOf } from "./life-day";
@@ -72,7 +76,7 @@ export {
 export interface EquippedEntry {
   slot: number;
   skill: Skill;
-  /** False when equipped but the attribute requirements are no longer met. */
+  /** False when equipped but the attribute requirements are no longer met (never for a free one). */
   active: boolean;
   /**
    * Blueprint P28 (D24b): its line ("Frozen · Body 12 days idle · a Body tick thaws it (Physical 120)") when it is
@@ -91,6 +95,8 @@ export interface ProgressionState {
    */
   fullScores: AttributeScores;
   ownedCodes: string[];
+  /** The owned ones a level gave (free-emblems.ts), oldest first: in effect in their slot whatever the traits say. */
+  freeCodes: string[];
   /** Slot -> skill, for the loadout bar. Sparse; length is always LOADOUT_SLOTS. */
   loadout: (EquippedEntry | null)[];
   /** Equipped AND requirements met — the only skills that fold into `modifiers`. */
@@ -315,7 +321,8 @@ export function conditionedRows(rows: readonly FieldRow[], lifeRows: readonly Fi
 export interface ProgressionReads {
   rows: readonly FieldRow[];
   streakBonuses: Record<string, number>;
-  owned: readonly { skillCode: string; equippedSlot: number | null }[];
+  /** Oldest first. */
+  owned: readonly HeldRow[];
   debuffs: ActiveDebuffRow[];
   boons: ActiveBoonRow[];
   augments: OwnedAugment[];
@@ -339,6 +346,9 @@ export function resolveProgression({ rows, streakBonuses, owned, debuffs, boons,
     }
   }
   const equippedSkills = ownedSkills.filter((s) => slotOf.has(s.code));
+  const freeCodes = freeCodesOf(owned);
+  const free = new Set(freeCodes);
+  const isFree = (s: Skill) => free.has(s.code);
 
   // Augment lookups, built once and shared by both folding passes.
   const amplified = new Set(augments.filter((a) => a.kind === "AMPLIFY").map((a) => a.skillCode));
@@ -349,7 +359,7 @@ export function resolveProgression({ rows, streakBonuses, owned, debuffs, boons,
   const penalty = foldDebuffs(NEUTRAL_MODIFIERS, debuffs).attributePenaltyPercent;
 
   // The traits at full condition: exactly the scores before blueprint P28, and the only ones while it is off.
-  const full = bootstrapScores(rows, streakBonuses, lifeRows, equippedSkills, amplified, grafted, penalty);
+  const full = bootstrapScores(rows, streakBonuses, lifeRows, equippedSkills, amplified, grafted, penalty, isFree);
   // P28 (D24b): the traits now, each source at its attribute's condition, through the same two passes on the lowered
   // rows (so a frozen emblem's RESONANCE leaves the bootstrap with it; a level guard the full first pass opened stays,
   // since a guard never freezes). While decay is off this is `full` itself.
@@ -358,14 +368,14 @@ export function resolveProgression({ rows, streakBonuses, owned, debuffs, boons,
   const fullFirst = new Set(full.firstPass.map((s) => s.code));
   const loweredBy = (t: TraitScale) => {
     const c = conditionedRows(rows, lifeRows, t);
-    return bootstrapScores(c.rows, streakBonuses, c.lifeRows, equippedSkills, amplified, grafted, penalty, (s) => guardsLevels(s) && fullFirst.has(s.code));
+    return bootstrapScores(c.rows, streakBonuses, c.lifeRows, equippedSkills, amplified, grafted, penalty, (s) => isFree(s) || (guardsLevels(s) && fullFirst.has(s.code)));
   };
   const lowered = scale ? loweredBy(scale) : full;
   const scores = lowered.scores;
-  const meetsFull = (s: Skill) => meetsRequirements(s, full.scores, full.resonancePercent, penalty);
+  const meetsFull = (s: Skill) => isFree(s) || meetsRequirements(s, full.scores, full.resonancePercent, penalty);
   // P28 (D24: levels never drop): a level guard is in effect whenever the full traits meet it. While decay is off the
   // two sides are one, so this is the gate it always was.
-  const isActive = (s: Skill) => meetsRequirements(s, scores, lowered.resonancePercent, penalty) || (guardsLevels(s) && meetsFull(s));
+  const isActive = (s: Skill) => isFree(s) || meetsRequirements(s, scores, lowered.resonancePercent, penalty) || (guardsLevels(s) && meetsFull(s));
   const activeSkills = equippedSkills.filter(isActive);
   const fullActiveSkills = scale ? equippedSkills.filter(meetsFull) : activeSkills;
   const dormantSkills = equippedSkills.filter((s) => !isActive(s));
@@ -376,7 +386,7 @@ export function resolveProgression({ rows, streakBonuses, owned, debuffs, boons,
   // trait back. Nothing is written either way, so a thaw is never a new unlock. Its line names the idle attributes
   // feeding the trait it missed (idleFeedersOf), so it says what thaws it.
   const frozen: Record<string, string> =
-    scale && conditions ? frozenEmblemsOf(ownedSkills, lowered, full, penalty, (trait) => idleFeedersOf(trait, { fields: rows, life: lifeRows }, conditions)) : {};
+    scale && conditions ? frozenEmblemsOf(ownedSkills.filter((s) => !isFree(s)), lowered, full, penalty, (trait) => idleFeedersOf(trait, { fields: rows, life: lifeRows }, conditions)) : {};
   const frozenSkills = dormantSkills.filter((s) => frozen[s.code] != null);
 
   const loadout: (EquippedEntry | null)[] = Array.from({ length: LOADOUT_SLOTS }, () => null);
@@ -393,14 +403,17 @@ export function resolveProgression({ rows, streakBonuses, owned, debuffs, boons,
   // then debuffs cut it. Applying debuffs last means a penalty bites the
   // state you actually have rather than being cancelled out by a fresh
   // buff.
+  // A free emblem's whole number is kept under the attenuation (keepWhole), so the sets and boons still add to it.
+  const freePower = foldEffects(equippedSkills.filter(isFree));
   const foldOf = (active: Skill[], r: LoadoutResonance) =>
-    foldDebuffs(foldBoons(foldSetGrants(attenuateModifiers(foldEffects(active, amplified, grafted), r.powerShare), r.sets), boons), debuffs);
+    foldDebuffs(foldBoons(foldSetGrants(keepWhole(attenuateModifiers(foldEffects(active, amplified, grafted), r.powerShare), freePower), r.sets), boons), debuffs);
   const folded = foldOf(activeSkills, resonance);
 
   return {
     scores,
     fullScores: full.scores,
     ownedCodes: owned.map((o) => o.skillCode),
+    freeCodes,
     loadout,
     activeSkills,
     fullActiveSkills,
@@ -423,7 +436,7 @@ async function loadProgressionUncached(userId: string, now: Date): Promise<Progr
   const [rows, streakBonuses, owned, debuffs, boons, augments, lifeRows, basis] = await Promise.all([
     loadFieldRows(),
     loadFieldStreakBonuses(userId),
-    prisma.unlockedSkill.findMany({ where: { userId }, select: { skillCode: true, equippedSlot: true } }),
+    prisma.unlockedSkill.findMany({ where: { userId }, select: { skillCode: true, equippedSlot: true, masteryPaid: true }, orderBy: { unlockedAt: "asc" } }),
     loadActiveDebuffs(userId, now),
     loadActiveBoons(userId, now),
     loadAugments(userId),
@@ -460,6 +473,14 @@ export const loadProgression = cache(async (userId: string): Promise<Progression
 /** Bypasses both cache layers. For write paths that must not act on a stale balance or skill list. */
 export function loadProgressionFresh(userId: string, now: Date = new Date()): Promise<ProgressionState> {
   return loadProgressionUncached(userId, now);
+}
+
+/** The free emblem to choose now: how many picks are left and the three on offer (none without a pick). For Now and You. */
+export async function loadEmblemPicks(userId: string, level: number): Promise<{ left: number; offer: EmblemOffer[] }> {
+  if (picksOf(level) === 0) return { left: 0, offer: [] };
+  const held = await loadProgression(userId);
+  const left = picksLeft(level, held);
+  return { left, offer: left > 0 ? emblemOffer(held) : [] };
 }
 
 /** Modifiers alone — the hot path for the review engine. */

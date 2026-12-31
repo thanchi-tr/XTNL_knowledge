@@ -14,6 +14,9 @@
  *   burst(x, y, n, seedId, opts?)                   seeded motes (T1 8, T2 14, T3 ≤ 26). Full only.
  *   countTo(els, fromLastSeen, to, opts?)           number ticker from the LAST-SEEN value, never 0
  *   roll(el, text)                                  numeral rolls old → new (stamp ease)
+ *   flyCheck(from, to)                              a 22 px green check from a button's box to the level bar, 420 ms
+ *   expectLanding(ms) / landsIn()                   how long until what is in the air arrives: the bar grows then
+ *   sparks(x, y, n, seedId)                         a level gained: small sparks off the end of the bar, 700 ms, once
  *   bump(el)                                        glyph bump 320 ms
  *   floater(near, text, kind?)                      the static "+4.2 life XP" under a target
  *   center(el), seededRandom(seed), hashSeed(seed)
@@ -239,6 +242,93 @@ export function floater(near: Element | null | undefined, text: string, kind: Cu
   f.style.top = `${r.bottom + 6}px`;
   layer.appendChild(f);
   window.setTimeout(() => f.remove(), 1800);
+}
+
+// ─── flyCheck: a task done lands on the level bar ───────────────────────────
+
+/** When what is in the air arrives (performance.now ms). The level bar and the line under it wait for it. */
+let landing = 0;
+
+/** Something is on its way to the bar and lands in `ms`. Full only: under Calm and Still nothing flies, so nothing waits. */
+export function expectLanding(ms: number): void {
+  if (isBrowser() && motionLevel() === "full") landing = performance.now() + ms;
+}
+export function landsIn(): number {
+  return isBrowser() ? Math.max(0, landing - performance.now()) : 0;
+}
+
+const CHECK = 22;
+
+/** `from` is a box, not an element: the button is gone by the next render. Full only. */
+export function flyCheck(from: DOMRect | null | undefined, to: Element | null | undefined): Promise<void> {
+  if (!isBrowser() || !from || !to || motionLevel() !== "full") return Promise.resolve();
+  const layer = fx();
+  if (!layer) return Promise.resolve();
+  const ns = "http://www.w3.org/2000/svg";
+  const node = document.createElement("div");
+  node.className = "fx-check";
+  node.style.cssText = `position:absolute;left:0;top:0;width:${CHECK}px;height:${CHECK}px;border-radius:50%;background:var(--kept);color:var(--on-kept)`;
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "3");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  const tick = document.createElementNS(ns, "path");
+  tick.setAttribute("d", "M7 12.5l3.5 3.5L17 9");
+  svg.appendChild(tick);
+  node.appendChild(svg);
+  layer.appendChild(node);
+  const [x0, y0] = [from.left + from.width / 2, from.top + from.height / 2];
+  const [x1, y1] = center(to);
+  const cx = (x0 + x1) / 2 - 60;
+  const cy = Math.min(y0, y1) - 50;
+  const frames: Keyframe[] = [];
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16;
+    const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+    const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+    frames.push({ transform: `translate(${x - CHECK / 2}px,${y - CHECK / 2}px) scale(${1 - 0.5 * t * t})`, opacity: t > 0.92 ? 0 : 1 });
+  }
+  return node
+    .animate(frames, { duration: DUR.slow, easing: "cubic-bezier(.55,0,.25,1)", fill: "both" })
+    .finished.catch(() => undefined)
+    .then(() => node.remove());
+}
+
+/**
+ * A level gained: they leave the end of the bar sideways and up, and hardly fall, so they stay clear of the words under
+ * it. Seeded, Full only, gone after 700 ms.
+ */
+export function sparks(x: number, y: number, n: number, seedId: string, color = "var(--xp)"): void {
+  if (!isBrowser() || motionLevel() !== "full" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = fx();
+  if (!layer) return;
+  const count = Math.max(0, Math.min(18, Math.round(n)));
+  const r = seededRandom(seedId);
+  for (let i = 0; i < count; i++) {
+    const size = 3 + r() * 2.5;
+    const m = document.createElement("div");
+    m.style.cssText = `position:absolute;left:0;top:0;width:${size}px;height:${size}px;border-radius:50%;background:${color}`;
+    layer.appendChild(m);
+    // A flat fan: most of the way round to the left and right, a little over the bar, and at most 12 px under it.
+    const a = (i / count) * Math.PI * 2 + r() * 0.4;
+    const d = 40 + r() * 50;
+    const dx = Math.cos(a) * d;
+    const dy = Math.sin(a) * (Math.sin(a) < 0 ? d * 0.6 : 12);
+    const [x0, y0] = [x - size / 2, y - size / 2];
+    m.animate(
+      [
+        { transform: `translate(${x0}px,${y0}px) scale(.5)`, opacity: 1 },
+        { transform: `translate(${x0 + dx * 0.8}px,${y0 + dy * 0.9}px) scale(1)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${x0 + dx}px,${y0 + dy}px) scale(.2)`, opacity: 0 },
+      ],
+      { duration: 700, delay: r() * 60, easing: EASE.out, fill: "both" }
+    )
+      .finished.catch(() => undefined)
+      .then(() => m.remove());
+  }
 }
 
 // ─── burst ──────────────────────────────────────────────────────────────────

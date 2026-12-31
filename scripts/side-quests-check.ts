@@ -266,12 +266,14 @@ const sideTpl = (id: string, expires: DayKey, over: Partial<BoardTemplate> = {})
   eq("sideTagExpiryOf: the day named (today at the earliest), else 2 days on", [sideTagExpiryOf(WED, FRI), sideTagExpiryOf(WED, MON), sideTagExpiryOf(WED, null)], [FRI, WED, FRI]);
   const ins = code("src/lib/tasks.ts");
   // Re-pinned for blueprint P31 review: the stored key is sideStoreOf's (a resent line finds its first send's row first).
+  // Re-pinned for One Level (2027-01-01): the size goes through sizePricedAs, which also keeps a goal test's price; the
+  // words it is sized by are the same.
   check(
     "tasks.ts insertCapture: '#side' only on the personal Board and only while fewer than SIDE_OPEN_MAX are open (else an ordinary task, never a must, with SIDE_CAP_LINE); a resent line first finds its first send's row under either key; a detector's trigger writes its own key, note and size",
     /const sideAsked = !!parsed\.side && !boardId && !opts\.trigger;/.test(ins) &&
       /if \(opts\.trigger\) captureKey = opts\.trigger\.key;\s*else if \(sideAsked\) \{\s*const earlier = lineKey \? await prisma\.taskTemplate\.findFirst\(\{ where: \{ userId, captureKey: \{ in: sideSendKeysOf\(lineKey\) \} \}, select: \{ captureKey: true \} \}\) : null;\s*const store = sideStoreOf\(lineKey, earlier\?\.captureKey \?\? null, earlier \? 0 : await countOpenSideQuests\(userId, today, opts\.replacing\)\);/.test(ins) &&
       /\} else captureKey = storedCaptureKeyOf\(lineKey, false\);/.test(ins) &&
-      /sizeLexically\(opts\.trigger\?\.sizeAs \?\? opts\.link\?\.sizeAs \?\? title,/.test(ins) &&
+      /sizePricedAs\(opts\.trigger\?\.sizeAs \?\? opts\.link\?\.sizeAs \?\? title, opts\.link\?\.priceAs,/.test(ins) &&
       /sideNote: duplicate \|\| !sideCapped \? null : \{ capped: true, line: SIDE_CAP_LINE \}/.test(ins) &&
       /captureKey: \{ in: \[captureKey, sideTagKeyOf\(captureKey\)\] \}/.test(ins)
   );

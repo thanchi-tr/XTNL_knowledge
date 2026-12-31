@@ -116,7 +116,7 @@ export function Icon({ name, size, className, style, label }: IconProps) {
   );
 }
 
-const CURRENCY_LABEL: Record<CurrencyKind, string> = { xp: "life XP", pts: "review points", mp: "mastery points" };
+const CURRENCY_LABEL: Record<CurrencyKind, string> = { xp: "XP", pts: "review points", mp: "mastery points" };
 
 export function CurrencyGlyph({ kind, size, className, label }: { kind: CurrencyKind; size?: number; className?: string; label?: boolean }) {
   return (

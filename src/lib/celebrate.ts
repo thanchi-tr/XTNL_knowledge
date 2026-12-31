@@ -7,11 +7,15 @@
  *        each tick within TICK_RUN_MS of the last (E5 → E6 at most, then it stays; tickStepOf).
  *        Flies "+N" from opts.from to its OWN ledger (ledgerTarget(kind) by default) and
  *        resolves when it lands, so the ledger owner can countTo() + bump().
+ *        With `fromRect` (the tapped button's box) a green check flies to the level bar instead of a
+ *        number, and the bar grows as it lands (motion.ts landsIn): the amount is said in words.
  *        Momentum's T0 kinds (momentum.md §E.3): `crit` is the gold numeral in place
  *        ("Crit ×2 · +24"), its tone a fifth above the ladder's top (1976 Hz); `chain` ("Chain 3")
  *        is the same static label in the life-XP hue. Neither flies: the tick already did.
  *   chime(opts)                     Tier 1. In place, < 1 s: sweep + seeded burst of 8.
  *        If opts.ringEl is off-screen, the ToastDock carries a closing mini ring.
+ *        A level between the fifths (`level-up`) is one of these: the sound and the words, no toast;
+ *        the level bar rolls its own number.
  *        Once per id per tab: a second chime with the same id (an effect run
  *        twice, a re-render, an undo and redo) does nothing, as a moment plays once.
  *   enqueue(event)                  Tier 2 / 3. One at a time, highest tier first.
@@ -43,7 +47,7 @@ import {
   type T0Kind,
   type T1Kind,
 } from "./celebration-types";
-import { burst, center, floater, fly, formatFigure, inViewport, motionLevel } from "./motion";
+import { DUR, burst, center, expectLanding, floater, fly, flyCheck, formatFigure, inViewport, motionLevel } from "./motion";
 import { pushToast } from "../components/ui/toast-store";
 
 const isBrowser = (): boolean => typeof window !== "undefined" && typeof document !== "undefined";
@@ -284,6 +288,12 @@ export function ledgerTarget(kind: CurrencyKind): Element | null {
   return null;
 }
 
+/** Where a done task lands: the end of the level bar on screen (LevelBar's data-bar-end), else the XP cell. */
+export function barEnd(): Element | null {
+  if (!isBrowser()) return null;
+  return Array.from(document.querySelectorAll("[data-bar-end]")).find((e) => inViewport(e)) ?? ledgerTarget("xp");
+}
+
 /** "+4.2" for a credit, "−3.8" for a debit (a true minus). */
 export function signedFigure(value: number, dp = 1): string {
   const f = formatFigure(Math.abs(value), dp);
@@ -292,7 +302,7 @@ export function signedFigure(value: number, dp = 1): string {
   return f;
 }
 
-const CURRENCY_WORD: Record<CurrencyKind, string> = { xp: "life XP", pts: "review pts", mp: "MP" };
+const CURRENCY_WORD: Record<CurrencyKind, string> = { xp: "XP", pts: "review pts", mp: "MP" };
 
 // ─── Tier 0 · Mark ──────────────────────────────────────────────────────────
 
@@ -311,6 +321,8 @@ export interface MarkOptions {
   amount?: AmountFact;
   /** Where it was earned (the price pill, the answer). */
   from?: Element | null;
+  /** The tapped button's box: a check flies from it to the level bar, and no number does. */
+  fromRect?: DOMRect | null;
   /** Override the landing target; default ledgerTarget(amount.kind). */
   to?: Element | null;
   /** Announce the fact (default true). */
@@ -347,6 +359,12 @@ export function mark(o: MarkOptions): Promise<void> {
   if (o.kind === "crit" || o.kind === "chain") {
     momentumLabel(o.from ?? o.to ?? null, o.text, crit);
     return Promise.resolve();
+  }
+  if (o.fromRect && isBrowser()) {
+    const { fromRect, to } = o;
+    expectLanding(DUR.slow);
+    // After the next render: the last tick of a day changes the screen the bar is on.
+    return new Promise((resolve) => requestAnimationFrame(() => void flyCheck(fromRect, to ?? barEnd()).then(resolve)));
   }
   if (!o.amount || !isBrowser()) return Promise.resolve();
   const target = o.to !== undefined ? o.to : ledgerTarget(o.amount.kind);

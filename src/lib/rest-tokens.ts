@@ -18,7 +18,7 @@
  * store (runOf), so Today's Momentum card, the chip and settlement read one number.
  *
  * Exports:
- *   REST_TOKENS_PER_DAY 1 · REST_TOKENS_WORD 'Rest tokens' · restTokensText(n)
+ *   REST_TOKENS_PER_DAY 1 · REST_TOKENS_WORD 'Rest days' · restTokensText(n)
  *   RestTokenRows · RestTokenInputs · restTokenInputsOf(rows)
  *   restTokenMaxOn(t, day) · restTokenFold(t, today, through?) · RestTokenDay · restTokenBefore(t, day) · withSpent(t, day)
  *   restTokenFreeOn(t, day, today) · RestTokenCover · RestTokenSummary · restTokenSummaryOf(t, today)
@@ -36,7 +36,7 @@ import { MOMENTUM, MOMENTUM_START_FREEZES, foldMomentum, isChestReceipt, lifeMod
 export const REST_TOKENS_PER_DAY = 1;
 
 /** The bank's name wherever it is shown (Today's Daily quests, Character's streak card, the phone's check). */
-export const REST_TOKENS_WORD = "Rest tokens";
+export const REST_TOKENS_WORD = "Rest days";
 
 /** The chip's words: 'Rest tokens 2'. */
 export function restTokensText(n: number): string {

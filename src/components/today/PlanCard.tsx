@@ -5,12 +5,13 @@ import { useMiniLedger } from "@/components/shell/MiniLedger";
 import { Icon } from "@/components/ui/Icon";
 import { CapacityFigure, LedgerFigure, capacityLabel, type DayLedgerProps } from "./DayLedger";
 import { fmtMinutes } from "./format";
+import { paidFigure } from "@/components/reward/reward-words";
 
 export interface PlanCardProps {
   planned: DayLedgerProps["planned"];
   /** Opens the Capacity sheet. */
   onCapacity: () => void;
-  /** Life XP paid today: the ticks' "+N" tokens land on this cell ([data-ledger-target="xp"]). */
+  /** What today added to the level, cards included: the ticks' "+N" tokens land on this cell ([data-ledger-target="xp"]). */
   xp: number;
   /** Review points today: published to the top bar's MiniLedger only (Today draws no review cell). */
   pts: number;
@@ -26,15 +27,16 @@ export interface PlanCardProps {
 /**
  * Today's plan card (the Tasks section), one quiet line of figures and one
  * row under it: the day's planned time against its capacity (a tap opens the
- * Capacity sheet), the life XP the day's ticks have paid (the landing cell of every tick's token, so a flight always lands, and
+ * Capacity sheet), the XP the day has added to the level (the landing cell of every tick's token, so a flight always lands, and
  * the top bar's MiniLedger docks once it scrolls away), and Record yesterday,
- * always one tap away. The streak and the Full day live on Character (/you);
+ * always one tap away. The days and the Full day live on Character (/you);
  * review points on Ideas.
  */
 export function PlanCard({ planned, onCapacity, xp, pts, yesterdayOpen, onYesterday, publish = true, children }: PlanCardProps) {
   const cellsRef = useRef<HTMLDivElement | null>(null);
   const noWatch = useRef<HTMLDivElement | null>(null);
-  useMiniLedger(publish ? { xp, pts } : null, publish ? cellsRef : noWatch);
+  const shown = paidFigure(xp);
+  useMiniLedger(publish ? { xp: shown, pts } : null, publish ? cellsRef : noWatch);
   const over = planned.chosen && planned.over > 0;
   return (
     <section className="card today-plan" aria-label="Today's plan">
@@ -45,7 +47,7 @@ export function PlanCard({ planned, onCapacity, xp, pts, yesterdayOpen, onYester
           <Icon name="chev" size={14} className="ink-2" />
         </button>
         <div className="plan-cell">
-          <LedgerFigure kind="xp" value={xp} publishTarget={publish} />
+          <LedgerFigure kind="xp" value={shown} dp={Number.isInteger(shown) ? 0 : 1} publishTarget={publish} />
           <span className="k">XP today</span>
         </div>
       </div>

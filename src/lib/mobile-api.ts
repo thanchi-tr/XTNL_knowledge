@@ -12,6 +12,7 @@
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { QuestionType } from "@prisma/client";
+import { labelLeaks } from "./idea-label";
 import { addDays, type DayKey } from "./life-day";
 import { buildBoard, partDone, shortDate, weekdayName, type Board, type BoardData, type BoardRow } from "./today-board";
 import { boardClearOf, madeUpLineOf, makeUpViewOf, recordByLabel, rowAccentOf, splitTodayLane, yesterdaySheetOf } from "../components/today/board-ui";
@@ -761,6 +762,8 @@ export interface ReviewTreeIdea {
   questionType: QuestionType;
   question: string;
   atomicPrompt: string | null;
+  /** Read here only to keep it out of the topic shown over the question. */
+  answer?: string;
   dueDate: Date;
   /** Idea.ease, its own spacing (the fading read's curve); absent reads as the baseline. */
   ease?: number | null;
@@ -1939,7 +1942,8 @@ export function dueCardsOf(fields: readonly ReviewTreeField[], now: Date): Queue
           question: idea.question,
           preview: displayQuestion(idea.questionType, idea.question),
           prompt: idea.questionType === "MULTI" ? idea.atomicPrompt?.trim() || null : null,
-          domainName: domain.name,
+          // A topic named with the answer in it stays off the question.
+          domainName: idea.answer !== undefined && labelLeaks(domain.name, { ...idea, answer: idea.answer, prompt: idea.atomicPrompt }) ? "" : domain.name,
           fieldName: field.name,
           overdueDays: Math.max(0, -daysUntilDue(idea.dueDate, now)),
         }))

@@ -896,9 +896,9 @@ async function nudges() {
       check("nudge: it claims before it sends", claimAt >= 0 && sendAt > claimAt, log.join(" | "));
       check("nudge: the reminders' counts are untouched (claimed 0, more false)", r.claimed === 0 && r.delivered === 0 && r.more === false);
       const payload = JSON.parse(sent.find((x) => x.endpoint.endsWith("/s-u-risk"))!.payload);
-      check("nudge words: 'Keep your 12-day run' / 'Move 20 min · 1 freeze banked · until 04:00', one tag a day, Today's Momentum card on a tap", payload.title === "Keep your 12-day run" && payload.body === "Move 20 min · 1 freeze banked · until 04:00" && payload.tag === `momentum-${DAY}` && payload.url === "/today#momentum", JSON.stringify(payload));
+      check("nudge words: '12 days in a row so far' / 'Move 20 min · 1 rest day in hand · until 04:00', one tag a day, Today's Momentum card on a tap", payload.title === "12 days in a row so far" && payload.body === "Move 20 min · 1 rest day in hand · until 04:00" && payload.tag === `momentum-${DAY}` && payload.url === "/today#momentum", JSON.stringify(payload));
       const two = JSON.parse(sent.find((x) => x.endpoint.endsWith("/s-u-two"))!.payload);
-      check("nudge words: with no quest left to name, any task keeps it ('· 0 freezes banked')", two.title === "Keep your 2-day run" && two.body === "Any task, a 10-minute walk or a checkpoint · 0 freezes banked · until 04:00", JSON.stringify(two));
+      check("nudge words: with no quest left to name, any task keeps it ('· 0 rest days in hand')", two.title === "2 days in a row so far" && two.body === "Any task, a 10-minute walk or a checkpoint · 0 rest days in hand · until 04:00", JSON.stringify(two));
       check("nudge: the push's topic is 'momentum'", sent.every((x) => x.options.topic === NUDGE_TOPIC) && NUDGE_TOPIC === "momentum");
       const again = await runMomentumNudges(at("21:10"), { store, push, sender, env: ENV, timeZone: TZ, launchDay: LAUNCH });
       check("nudge: a later run the same evening sends nothing (the claim stands)", again.claimed === 0 && sent.length === 3, JSON.stringify(again));
@@ -959,7 +959,7 @@ async function nudges() {
     {
       check("nudgeDue: run 2+, nothing kept, not claimed, toggle not off, live", nudgeDue(facts(), null) && nudgeDue(facts({ run: 2 }), "on") && !nudgeDue(facts({ run: 1 }), null) && !nudgeDue(facts({ actionDone: true }), null) && !nudgeDue(facts({ claimed: true }), null) && !nudgeDue(facts(), "off") && !nudgeDue(facts({ live: false }), null));
       const words = nudgePayload(facts({ run: 7, bank: 2, quest: { slot: "TASK", kind: "TEMPLATE", templateId: "t", track: "DUTY", raw: 20, score: 30, title: "Tax return" } }));
-      check("nudgePayload: names the run, the first undone quest and the freezes", words.title === "Keep your 7-day run" && words.body === "Tax return · 2 freezes banked · until 04:00", JSON.stringify(words));
+      check("nudgePayload: names the run, the first undone quest and the freezes", words.title === "7 days in a row so far" && words.body === "Tax return · 2 rest days in hand · until 04:00", JSON.stringify(words));
       // Blueprint P32 (D36): a calibrated week's fallbacks are named as stored ('Move 30 min', 'Finish any 3 tasks'); the
       // push states no rate, no target and no basis, only the quest.
       const sized = [
@@ -967,8 +967,8 @@ async function nudges() {
         nudgePayload(facts({ quest: { slot: "TASK", kind: "ANY", count: 3, title: "Finish any 3 tasks" } })),
       ];
       check(
-        "P32 nudge words: a calibrated quest by its stored title ('Move 30 min · 1 freeze banked · until 04:00', 'Finish any 3 tasks · …'), never its why",
-        sized[0].body === "Move 30 min · 1 freeze banked · until 04:00" && sized[1].body === "Finish any 3 tasks · 1 freeze banked · until 04:00" && sized.every((w) => !/%|sized|audit/.test(`${w.title} ${w.body}`)),
+        "P32 nudge words: a calibrated quest by its stored title ('Move 30 min · 1 rest day in hand · until 04:00', 'Finish any 3 tasks · …'), never its why",
+        sized[0].body === "Move 30 min · 1 rest day in hand · until 04:00" && sized[1].body === "Finish any 3 tasks · 1 rest day in hand · until 04:00" && sized.every((w) => !/%|sized|audit/.test(`${w.title} ${w.body}`)),
         JSON.stringify(sized)
       );
       const data = nudgeClaimData("u1", DAY, EVENING);

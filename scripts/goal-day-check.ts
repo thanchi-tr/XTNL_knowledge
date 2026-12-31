@@ -20,6 +20,14 @@ import { defaultSecondary } from "../src/components/celebrate/AscensionCurtain";
 import { cleanCaptureKey } from "../src/lib/capture-parse";
 import { sizeLexically } from "../src/lib/life-lexicon";
 import { itemsOf } from "../src/components/now/now-model";
+import * as Pay from "../src/lib/goal-pay";
+import { GoalRoad, ROAD_MAX, roadParts, shortRoad } from "../src/components/goals/GoalRoad";
+import { Prisma } from "@prisma/client";
+import { activityData } from "../src/lib/activity";
+import type { ActivityInput } from "../src/lib/life-types";
+import { parseMintDetail } from "../src/lib/life-economy";
+import { lifeMintData } from "../src/lib/mastery";
+import type { EventQuery, LedgerRow, MomentumStore, MomentumWrite } from "../src/lib/momentum-server";
 
 let passed = 0;
 let failed = 0;
@@ -64,6 +72,9 @@ const [p, t] = D.wantedOf(g(), 540);
 eq("the practice in words", [p.title, p.note], ["Practise: Hold a dead hang", "Hang.\nRight when: Shoulders low."]);
 eq("the test in words", [t.title, t.note], ["Pass the test: Hold a dead hang", "Hang for 60 seconds.\nPassed: 60 seconds, once"]);
 eq("priced as what it is, not by the milestone's name", (["workout", "study", "practise a language", "practise a skill"] as const).map((s) => sizeLexically(s, { tagTrack: null, minutes: 30 } as never).category), ["EXERCISE", "STUDY", "STUDY", "CREATIVE"]);
+const LANG = g([m()], { ...KNOW, size: { family: "LANGUAGE", theme: "Languages" } });
+const SKILLED = g([m()], { ...KNOW, size: { family: "PERFORM", theme: "Performing arts" } });
+eq("the same time is priced the same for every goal but the body's, practice and test; its attributes stay its own", [g([m()], KNOW), LANG, SKILLED, g()].map((v) => D.wantedOf(v, 540).map((w) => [w.sizeAs, w.priceAs ?? null])), [[["study", "study"], ["study", "study"]], [["practise a language", "study"], ["practise a language", "study"]], [["practise a skill", "study"], ["practise a skill", "study"]], [["workout", null], ["workout", null]]]);
 eq("…body is a workout, knowledge is study", [p.sizeAs, p.track, D.wantedOf(g([m()], KNOW), 0)[0].sizeAs, D.wantedOf(g([m()], KNOW), 0)[0].track], ["workout", "BODY", "study", "CRAFT"]);
 
 // ── the week it is ──
@@ -114,7 +125,7 @@ eq("after a practice", [W.goalTickWords(tick(), "+8 XP"), W.goalTickWords(tick()
   "Hours done. The test is on your list today",
   "Practised, +3 XP. The test is on your list from tomorrow",
 ]);
-const pass = (over: object = {}) => W.passedWords(tick({ kind: "t", passed: { milestone: { n: 2, of: 3, name: "Hang" }, stage: { n: 1, of: 1 }, next: { name: "Pull", practice: T1, cards: 24, added: false }, planStage: null, finished: false, ...over } }));
+const pass = (over: object = {}) => W.passedWords(tick({ kind: "t", passed: { milestone: { n: 2, of: 3, name: "Hang" }, stage: { n: 1, of: 1 }, next: { name: "Pull", practice: T1, cards: 24, added: false }, planStage: null, finished: false, pay: null, ...over } }));
 eq("a passed test: what is next, and that its cards are not in", pass(), { title: "Milestone 2 of 3 passed", lines: ["Next: Pull. Its practice starts tomorrow.", "Its 24 cards are not added yet."], link: { label: "Open the goal", href: `/library/goals/${ID}` } });
 eq("…with its cards in, and no practice in the day", pass({ next: { name: "Pull", practice: null, cards: 24, added: true } })?.lines, ["Next: Pull."]);
 eq("…the stage done", pass({ stage: { n: 1, of: 3 }, next: null, planStage: 2 }), { title: "Stage 1 of 3 done", lines: ["Next: plan stage 2."], link: { label: "Open the goal", href: `/library/goals/${ID}` } });
@@ -136,6 +147,20 @@ eq("the last one is the goal itself", [reached.facts.kicker, reached.facts.title
 eq("honest: a number and its cause, and no XP or MP claimed", [moment, reached].map((d) => [honestyProblem(draftToEvent(d, "x")), d.facts.amounts ?? null, d.facts.grants ?? null]), [[null, null, null], [null, null, null]]);
 eq("no moment for one still open, already known, or not there", [W.goalMomentOf(three, "0.2", 0), W.goalMomentOf(g([done("Hang", 0, { skipped: true })]), "0.0", 0), W.goalMomentOf(three, "4.4", 0)], [null, null, null]);
 eq("its second button goes to the goal; a roadmap milestone's to the roadmap", [defaultSecondary({ kind: "milestone", facts: moment.facts }), defaultSecondary({ kind: "milestone", facts: { eyebrow: "", title: "", href: "/you/roadmap?goal=1" } })?.label], [{ label: "See the goal", href: `/library/goals/${ID}` }, "See the roadmap"]);
+
+// ── what it pays, in words ──
+const paid40 = { xp: 40, mp: 12, early: false };
+eq("paid: the XP and the MP; no MP left this month: the XP alone; too early: said; paid before: nothing", [paid40, { xp: 40, mp: 0, early: false }, { xp: 0, mp: 0, early: true }, null].map(W.payLine), ["+40 XP, +12 MP", "+40 XP", "Passed early, so no extra pay.", null]);
+eq("said beforehand, with the practice it waits for", [{ xp: 40, mp: 12, after: 0 }, { xp: 120, mp: 50, after: 90 }, { xp: 40, mp: 0, after: 0 }, null, undefined].map(W.payBeforeLine), ["Passing pays 40 XP and 12 MP.", "Passing pays 120 XP and 50 MP, after 1 h 30 min of practice.", "Passing pays 40 XP.", null, null]);
+eq("the passed test's words carry it", [pass({ pay: paid40 })?.pay, "pay" in pass()!], [paid40, false]);
+const paidMoment = W.goalMomentOf(three, "0.1", 360, paid40)!;
+eq("…and the moment's lines end with it", [paidMoment.facts.lines, W.goalMomentOf(three, "0.0", 0, { xp: 0, mp: 0, early: true })?.facts.lines], [["2 of 3 milestones passed", "6 h practised, 12 cards learned", "+40 XP, +12 MP"], ["1 of 3 milestones passed", "Passed early, so no extra pay."]]);
+eq("…where the goal's page reads it", [W.paidIn([draftToEvent(paidMoment, "x")]), W.paidIn([draftToEvent(moment, "x")]), W.paidIn([])], ["+40 XP, +12 MP", null, null]);
+eq("paid after half of the time, and an hour of it, or all of it when it asks for less", [540, 100, 60, 30, 0].map(D.payAfter), [270, 60, 60, 30, 0]);
+eq("the last one is the one that finishes the goal, never before the next stage is planned", [D.lastOf(three, "0.2"), D.lastOf(g([m({ key: "0.0" }), m({ key: "0.1", state: "later" })]), "0.0"), D.lastOf(g([m()], { stages: [{ milestones: [m()] }, { milestones: null }] }), "0.1")], [true, false, false]);
+const FACTS: Pay.PayFacts = { paid: [], xp: { LIFE_CHECKPOINT: 40, LIFE_MILESTONE: 120 }, mp: { LIFE_CHECKPOINT: 12, LIFE_MILESTONE: 0 } };
+const open3 = g([done("Hang", 0), m(), m({ key: "0.2", state: "later" })]);
+eq("the page's figures: this milestone, the last one, one paid before, and with nothing read", [Pay.goalPaysOf(open3, 0, FACTS), Pay.goalPaysOf(open3, 270, FACTS), Pay.goalPaysOf(three, 540, FACTS), Pay.goalPaysOf(open3, 540, { ...FACTS, paid: [`cp:goal.${ID}.0.1`] }), Pay.goalPaysOf(open3, 540, { ...FACTS, paid: [`ms:goal.${ID}.0.1`] }), Pay.goalPaysOf(open3, 540, null)], [{ xp: 40, mp: 12, after: 270 }, { xp: 40, mp: 12, after: 0 }, { xp: 120, mp: 0, after: 0 }, null, null, null]);
 
 // ── where it stands, one wording for every page ──
 const stored = goalViewOf({ id: ID, goal: "Ten pull-ups", level: "", hoursPerWeek: 3, weeks: null, phase: "READY", stage: 0, plan: { stages: [{ name: "One", hours: 9, teaches: [], reaches: [], uses: [] }], ladders: [{ milestones: [m({ name: "Hang" }), m({ name: "Pull" })].map((x) => ({ ...x, topics: [], buildsOn: [], cards: 0 })) }] }, marks: { "0.0": { passedAt: "2026-12-30T00:00:00Z" } }, fieldName: null, fieldId: null, busyUntil: null, error: null, archivedAt: null, mainAt: new Date() }, new Map(), new Date());
@@ -180,7 +205,7 @@ eq("own: no hours no one can read, no week and no card on any step", steps.stage
 const ownMain = { minutes: 20, recurrence: "DAILY" as const };
 eq("own: where it stands under a practice", [W.placeWords({ own: ownMain, milestone: { key: "0.1", name: "x", n: 2, of: 3 }, stage: { n: 1, of: 1 } }), W.placeWords({ own: ownMain, milestone: { key: "0.0", name: "x", n: 1, of: 1 }, stage: { n: 1, of: 1 } }), W.placeWords({ own: ownMain, milestone: null, stage: { n: 1, of: 1 } })], ["Step 2 of 3", "20 min every day", ""]);
 eq("own: steps done, counted; its own only step is not counted", [3, 1].map((planned) => W.passedCountWords({ own: ownMain, passed: 1, known: 0, planned, stage: { n: 1, of: 1 } })), ["1 of 3 steps done.", ""]);
-const ownPass = (n: number, of: number, finished: boolean) => W.passedWords(tick({ own: true, kind: "t", passed: { milestone: { n, of, name: "Run" }, stage: { n: 1, of: 1 }, next: finished ? null : { name: "Run 3 km", practice: T1, cards: 0, added: false }, planStage: null, finished } }));
+const ownPass = (n: number, of: number, finished: boolean) => W.passedWords(tick({ own: true, kind: "t", passed: { milestone: { n, of, name: "Run" }, stage: { n: 1, of: 1 }, next: finished ? null : { name: "Run 3 km", practice: T1, cards: 0, added: false }, planStage: null, finished, pay: null } }));
 eq("own: a step done says so, with no cards to add, and the last one reaches the goal", [ownPass(1, 3, false), ownPass(3, 3, true), ownPass(1, 1, true)].map((x) => [x!.title, x!.lines]), [["Step 1 of 3 done", ["Next: Run 3 km. Its practice starts tomorrow."]], ["Goal reached: Ten pull-ups", ["Every step is done."]], ["Goal reached: Ten pull-ups", []]]);
 const ownMoments = [W.goalMomentOf(ownView({}, { "0.0": at1 }), "0.0", 120)!, W.goalMomentOf(ownView({ steps: "" }, { "0.0": at1 }), "0.0", 240)!];
 eq("own: the moment of a step, and of a goal with no steps, which is not named twice", ownMoments.map((x) => [x.facts.kicker, x.facts.title, x.facts.epithet, x.facts.lines, x.facts.cause]), [["Step done", "Run 1 km", "Run 5 km", ["1 of 3 steps done", "2 h practised"], "You did it for real."], ["Goal reached", "Run 5 km", "20 min every other day", ["4 h practised"], "You did it for real."]]);
@@ -252,10 +277,17 @@ check("…and never fails the tick", /export async function afterGoalTick[\s\S]*
 const goals = read("src/app/actions/goals.ts");
 check("marking a milestone, putting a goal away and picking the main one bring Today in line", (goals.match(/syncGoalDaySafely\(|setMainGoalCore\(/g) ?? []).length === 3);
 check("no model sizes a goal's task: not on the board, not by Resize, not by the job", [read("src/lib/tasks.ts"), read("src/lib/life-sizing.ts"), read("src/components/today/TaskDrawer.tsx")].every((s) => /isGoalTaskKey\(/.test(s)) && (read("src/lib/tasks.ts").match(/isGoalTaskKey\(/g) ?? []).length === 2);
-check("passed on the goal's page while its test stands on Today: the test is ticked, and only a mark is the way when it can't be", /const ticked = mark === "passed" \? await passMilestone\(userId, id, key\) : null;\s*if \(ticked\) return shown/.test(goals) && /completeInstanceCore\(userId, t\.id/.test(server) && /return after\?\.goal\?\.passed \? \{ celebrations \} : null;/.test(server));
+check("passed on the goal's page while its test stands on Today: the test is ticked, and only a mark is the way when it can't be", /const ticked = mark === "passed" \? await passMilestone\(userId, id, key\) : null;\s*if \(ticked\) return shown/.test(goals) && /completeInstanceCore\(userId, t\.id/.test(server) && /return after\?\.goal\?\.passed \? \{ celebrations, pay: after\.goal\.passed\.pay, tick: ticked\.value\.receipt\?\.xp \?\? 0 \} : null;/.test(server));
 check("taken back on the page: the tick that passed it is undone, after the mark (which can be refused) and before the sync", /if \(!r\.ok\) return r;\s*\/\/[^\n]*\s*if \(mark === "undo"\) await untickTest\(userId, id, key\);\s*await syncGoalDaySafely/.test(goals) && /if \(tick\) await undoCompletionCore\(userId, tick, now\);/.test(server));
 check("…and a tick that could not be undone is not paid a second time", /if \(!t \|\| \(await doneTickOf\(userId, t\.id\)\)\) return null;/.test(server));
-check("a milestone marked as known has no moment", /mark === "known" \? \[\] : await goalStepMoments/.test(goals));
+check("…a pass is paid before its moment is made, which says so; taken back, only the moment goes", /const paid = await payWithMoments\(userId, \{ goal, key, practised: practised\.minutes \}, now\);\s*const draft = goalMomentOf\(goal, key, practised\.minutes, paid\.pay\);/.test(server) && !/payMilestone|passStep/.test(/export async function untickTest[\s\S]*?\n\}/.exec(server)![0]));
+check("one moment only: a snapshot never reads the pay's own rows, whichever tap takes it", /const rows = all\.filter\(\(r\) => !\[milestoneRowKey\(GOAL_LINEAGE\), checkpointRowKey\(GOAL_LINEAGE\)\]\.some\(\(k\) => r\.dedupeKey\?\.startsWith\(k\)\)\);/.test(read("src/lib/snapshot.ts")));
+check("the price words reach the row, and a changed goal's open tasks", /priceAs: w\.priceAs/.test(server) && /sizePricedAs\(t\.sizeAs, t\.priceAs, /.test(server));
+check("a milestone marked as known has no moment and no pay; one passed here says what it paid", /if \(mark === "passed"\) return shown\(\{ ok: true, value: await passStep\(userId, id, key\) \}\);\s*return shown\(\{ ok: true, value: \{ celebrations: mark === "undo" \? await goalStepMoments\(userId, id, key, false\) : \[\] \} \}\);/.test(goals));
+eq("paid before: the milestone under way, whatever its words are now", [Pay.paidBefore(open3, { ...FACTS, paid: [`cp:goal.${ID}.0.1`] }), Pay.paidBefore(open3, FACTS), Pay.paidBefore(open3, null)], [true, false, false]);
+check("a step written anew in a paid place has a moment of its own; the same words keep the one key", W.goalMomentKey(ID, "0.1", "Run 2 km") !== W.goalMomentKey(ID, "0.1", "Run 3 km") && W.goalMomentKey(ID, "0.1", "Run 2 km").startsWith(`${W.goalMomentKey(ID, "0.1")}:`) && /if \(draft\) await ownWords\(userId, goalId, key, draft\);/.test(server) && /title !== draft\.facts\.title\) draft\.dedupeKey = goalMomentKey\(goalId, key, draft\.facts\.title\)/.test(server) && /startsWith: `\$\{goalMomentKey\(goalId, key\)\}:`/.test(server));
+const reset = read("src/app/actions/reset.ts");
+check("a reset frees the level's own moments, so they play again from 0", /await freeLevelMoments\(userId, new Date\(\)\);/.test(reset) && ["level:%", "title:%", "band:%"].every((k) => reset.includes(k)));
 const kept = read("src/lib/celebrations.ts");
 check("an undone pass is hidden, not deleted, and passed again it does not play twice", /await hideMoment\(userId, goalMomentKey\(goalId, key\)\)/.test(server) && /data: \{ mergedInto: UNDONE \}/.test(kept) && /mergedInto: UNDONE \}, data: \{ mergedInto: null/.test(kept) && /return await persistDrafts\(prismaStore/.test(kept) && !/celebrationEvent\.delete/.test(kept));
 check("Today, Now and the goal's page put an earned test on Today after their response", ["src/app/today/page.tsx", "src/app/now/page.tsx", "src/app/library/goals/[id]/page.tsx"].every((f) => /testOwed\) after\(\(\) => syncGoalDaySafely\(userId, \{ restore: false \}\)\);/.test(read(f))));
@@ -275,6 +307,7 @@ const sql = read("prisma/migrations/20270107000000_goal_main/migration.sql").rep
 check("the migration adds one nullable column and one index, one main goal a user", /ADD COLUMN "mainAt" TIMESTAMPTZ\(3\);/.test(sql) && /CREATE UNIQUE INDEX[^;]*\("userId"\) WHERE "mainAt" IS NOT NULL;/.test(sql) && !/\b(DROP|DELETE|UPDATE|TRUNCATE|NOT NULL DEFAULT)\b/.test(sql) && (sql.match(/;/g) ?? []).length === 4);
 check("change: under the row's lock, never over another tab's change, and its tasks in the same transaction", /changeOwnStepsCore[\s\S]*?\$transaction\([\s\S]*?FOR UPDATE[\s\S]*?began\[k\] !== stands\[k\][\s\S]*?tx\.goalPlan\.update\([\s\S]*?await retellTasks\(tx,/.test(server) && !/marks|mainAt|phase:/.test(/const changed = [\s\S]*?await retellTasks/.exec(server)![0]));
 const goalPage = read("src/components/goals/GoalPage.tsx");
+check("the road's styles: no motion of its own, and its marks stand in forced colours", !/animation|transition/.test(/the road \(GoalRoad[\s\S]*?what a passed milestone paid/.exec(read("src/components/goals/goals.css"))![0]) && /forced-colors: active/.test(read("src/components/goals/goals.css")));
 check("a planning call that has just answered keeps its screen until the page it made is there", /goal\.phase === "SIZE" && !auto && !goal\.error && !runner\.began && !runner\.error;/.test(goalPage) && /run: \(cards\) => \{\s*setBegan\(true\);/.test(read("src/components/goals/useGoalRunner.ts")) && !/setBegan\(false\)/.test(read("src/components/goals/useGoalRunner.ts")));
 check("change: saved over what the form opened with, and what is typed is kept until then", /const \[was\] = useState\(form\);/.test(goalPage) && /changeOwnSteps\(goal\.id, d, was\)/.test(goalPage) && /:change`\}/.test(goalPage));
 check("a goal put away is no longer the main one", /archived \? \{ mainAt: null \} : \{\}/.test(read("src/lib/goal-plan-server.ts")));
@@ -283,6 +316,67 @@ check("the first goal claims the day only when no unfinished one is the main goa
 check("…at confirm, after the save, which stands whatever comes of it; and for a goal of the user's own", /if \(r\.ok\) await claimMainGoal\(userId, id\);\s*return shown\(r\);/.test(goals) && /main: await claimMainGoal\(userId, r\.value\.id, now\)/.test(server));
 check("a practice has a small version and a test has none", /mvv: t\.kind === "p" \? `\$\{MIN_PRACTICE\} minutes of it` : null,/.test(server) && /practiceMinutesOf\(\{ \.\.\.i, estMinutes: task\.estMinutes \}\)/.test(server));
 check("the goals page puts an earned test on Today too", /testOwed\) after\(\(\) => syncGoalDaySafely\(userId, \{ restore: false \}\)\);/.test(read("src/app/library/goals/page.tsx")));
+
+// ── the pay itself, on a ledger in memory ──
+class Ledger {
+  rows: LedgerRow[] = [];
+  /** Answers one commit as another write getting in between would. */
+  stale = 0;
+  async events(_u: string, q: EventQuery): Promise<LedgerRow[]> {
+    return this.rows.filter((r) => q.sources.includes(r.source) && (!q.from || r.day >= q.from) && (!q.to || r.day <= q.to) && (!q.keyPrefixes?.length || q.keyPrefixes.some((p) => r.dedupeKey?.startsWith(p))));
+  }
+  async units() {
+    return new Map<string, number>();
+  }
+  async commit(userId: string, w: MomentumWrite): Promise<void> {
+    if (this.stale-- > 0) throw new Error("division by zero");
+    for (const x of w.guards) {
+      if (x.kind !== "mintPaying") continue;
+      const n = this.rows.filter((r) => r.source === "MP_MINT" && (r.qty ?? 0) > 0 && parseMintDetail(r.detail).reason === x.reason && r.day >= x.from && r.day <= x.to).length;
+      if (n !== x.paying) throw new Error("division by zero");
+    }
+    const all: ActivityInput[] = [...w.events, ...w.mints.map((mint) => lifeMintData(userId, mint).event)];
+    if (all.some((e) => this.rows.some((r) => r.dedupeKey === e.dedupeKey))) throw new Prisma.PrismaClientKnownRequestError("Unique constraint failed", { code: "P2002", clientVersion: "fake" });
+    for (const e of all) {
+      const d = activityData(userId, e);
+      this.rows.push({ id: `r${this.rows.length}`, day: (d.day as Date).toISOString().slice(0, 10), occurredAt: d.occurredAt as Date, source: d.source, sink: d.sink ?? "NONE", track: d.track ?? null, templateId: null, sourceId: d.sourceId ?? null, xp: Number(d.xp ?? 0), rawXp: null, qty: d.qty ?? null, countsForStreak: Boolean(d.countsForStreak), receipt: null, detail: d.detail ?? null, dedupeKey: d.dedupeKey ?? null });
+    }
+  }
+}
+async function pays() {
+  const at = new Date("2026-12-31T01:00:00Z");
+  const L = new Ledger();
+  const payOf = (goal: GoalView, k: string, practised: number, store = L, now = at) => Pay.payMilestone("u", { goal, key: k, practised }, now, { store: store as unknown as MomentumStore, launchDay: "2026-10-12", moments: false });
+  const first = g([done("Hang", 0), m({ key: "0.1", name: "Pull" })]);
+  const both = g([done("Hang", 0), done("Pull", 1)], { finished: true });
+  const keysOf = () => L.rows.map((r) => r.dedupeKey).join(" ");
+  eq("pay: passed too early: no pay, no row", [await payOf(first, "0.0", 269), L.rows.length], [{ xp: 0, mp: 0, early: true }, 0]);
+  eq("pay: …taken back, practised and passed again it is paid", await payOf(first, "0.0", 270), { xp: 40, mp: 12, early: false });
+  const row1 = L.rows[0];
+  eq("pay: its row says the milestone, counts for the day and belongs to the body", [row1.source, row1.sink, row1.track, row1.xp, row1.detail, row1.countsForStreak, row1.day, keysOf()], ["CHECKPOINT", "TRACK", "BODY", 40, "Hang", true, "2026-12-31", `cp:goal.${ID}.0.0 mp:LIFE_CHECKPOINT:goal.${ID}.0.0`]);
+  eq("pay: paid once for ever: passed again, today or in a year, and never 'early' after it", [await payOf(first, "0.0", 540), await payOf(first, "0.0", 0), await payOf(first, "0.0", 540, L, new Date("2027-12-31T01:00:00Z")), L.rows.length], [null, null, null, 2]);
+  eq("pay: the last one is the goal", [await payOf(both, "0.1", 540), L.rows[2].source, L.rows[2].detail], [{ xp: 120, mp: 50, early: false }, "MILESTONE", "Ten pull-ups"]);
+  eq("pay: …the same milestone is not paid again when a step was added after it", await payOf(g([done("Hang", 0), done("Pull", 1), m({ key: "0.2" })]), "0.1", 540), null);
+  eq("pay: …nor the first one when it is the last now", await payOf(g([done("Hang", 0)], { finished: true }), "0.0", 540), null);
+  eq("pay: one still open, already known, or of a goal before momentum: nothing", [await payOf(first, "0.1", 540), await payOf(g([done("Hang", 0, { skipped: true })]), "0.0", 540, new Ledger()), await Pay.payMilestone("u", { goal: first, key: "0.0", practised: 540 }, at, { store: new Ledger() as unknown as MomentumStore, launchDay: null })], [null, null, null]);
+  const five = g([0, 1, 2, 3].map((i) => done(`S${i}`, i)).concat(m({ key: "0.4" })));
+  const W2 = new Ledger();
+  const got: unknown[] = [];
+  for (const i of [0, 1, 2]) got.push(await payOf(five, `0.${i}`, 540, W2));
+  got.push(await payOf(five, "0.3", 540, W2, new Date("2027-01-31T01:00:00Z")));
+  eq("pay: two in 30 days pay MP, a third only XP, and after 30 days MP again", got, [paid40, paid40, { xp: 40, mp: 0, early: false }, paid40]);
+  const twice = new Ledger();
+  const two = await Promise.all([payOf(first, "0.0", 540, twice), payOf(first, "0.0", 540, twice)]);
+  eq("pay: two tabs at once: one pays, the other says nothing", [two.filter(Boolean).length, twice.rows.length], [1, 2]);
+  const busy = new Ledger();
+  busy.stale = 1;
+  eq("pay: a write that got in between: it reads again and pays", await payOf(first, "0.0", 540, busy), paid40);
+  const { sizePricedAs } = await import("../src/lib/tasks");
+  const priced = (as: string, price?: string) => sizePricedAs(as, price, { tagTrack: "CRAFT", minutes: 20 });
+  const [skill, study] = [priced("practise a skill", "study"), priced("study")];
+  eq("price: a skill practised is priced as study is, its category and attributes its own", [[skill.band, skill.machineMinutes], skill.category, JSON.stringify(skill.composition) === JSON.stringify(priced("practise a skill").composition)], [[study.band, study.machineMinutes], "CREATIVE", true]);
+  check("price: … which was half of it before", priced("practise a skill").band !== study.band);
+}
 
 // ── the pages ──
 async function pages() {
@@ -312,6 +406,40 @@ async function pages() {
   const page = (goal: GoalView, over: object = {}, qs = "") => text(html(createElement(GoalPage, { goal, usd: 0, day: day() as never, main: goal.goal, canPlan: true, ...over }), qs));
   const mine = page(steps);
   check("a goal of the user's own: its step, how far, the way to today's practice, what is done each time", has(mine, ["Run 5 km", "Step 1 of 3", "Run 1 km", "Your main goal, 20 min every other day", "40 min of 2 h practised.", "The practice is on Today.", "Go to Now", "Each time", "Run slowly", "as soon as you can do it", "I can do this now", "The whole road: 3 steps", "You are here · 2 h"]), mine);
+  // ── the road ──
+  const road = (goal: GoalView, over: object = {}) => {
+    const h = html(createElement(GoalPage, { goal, usd: 0, day: day() as never, main: goal.goal, canPlan: true, ...over }));
+    return h.slice(h.indexOf('<ol class="gl-road"'), h.indexOf("</ol>", h.indexOf('<ol class="gl-road"')) + 5);
+  };
+  const states = (h: string) => [...h.matchAll(/<li class="gl-stop([^"]*)" data-s="(\w+)"/g)].map((x) => `${x[2]}${x[1].includes("gl-flag") ? " flag" : ""}`);
+  const r1 = road(ownView({}, { "0.0": at1 }), { day: day({ practised: 30 }) });
+  eq("road: a stop for each step; the last is the goal, under the flag, in the user's own words and only once", [states(r1), (text(r1).match(/run 5 ?km/gi) ?? []).join()], [["done", "now", "later flag"], "Run 5 km"]);
+  check("road: a list with its heading; the step you are on is the current one and its ring is as full as its practice", /<ol class="gl-road" aria-labelledby="gl-road">/.test(r1) && (r1.match(/aria-current="step"/g) ?? []).length === 1 && /data-s="now" aria-current="step"><span class="gl-node" aria-hidden="true" style="--v:0.25"/.test(r1), r1);
+  check("road: what is drawn is also said, a done step opens to its way back, and the one open above does not open twice", has(text(r1), ["Run 1 km", "Done · 2 h", "Not done after all", "Run 3 km", "You are here · 2 h", "Run 5 km"]) && (r1.match(/<details/g) ?? []).length === 2);
+  const r2 = road(stored);
+  eq("road: a planned goal has its milestones, then the goal itself after them", [states(r2), has(text(r2), ["Hang", "Pull", "Ten pull-ups"])], [["done", "now", "later flag"], true]);
+  const staged = { ...stored, stages: [stored.stages[0], { name: "Two", hours: 30, weeks: null, uses: [{ stage: 1, what: "grip" }], teaches: ["swing", "hold"], state: "later", milestones: null }] } as GoalView;
+  const r3 = text(road(staged));
+  check("road: stages: each named over its milestones, one not planned yet is a stop with what it teaches", has(r3, ["Stage 1: One", "Hang", "Pull", "Two", "Stage 2 · 30 hours", "Uses stage 1 (grip)", "swing, hold. Its milestones are planned when you reach it.", "Ten pull-ups"]), r3);
+  const twelve = (at: number) => ownView({ steps: Array.from({ length: 11 }, (_, i) => `Step number ${i + 1}`).join("\n") }, Object.fromEntries(Array.from({ length: at }, (_, i) => [`0.${i}`, at1])));
+  const long = road(twelve(5));
+  check("road: over seven, the far ones fold and say how many they are; the goal always shows", has(text(long), ["3 before, done", "Step number 4", "Step number 5", "Step number 6", "Step number 7", "Step number 8", "3 more to come", "Run 5 km"]) && !text(long).includes("Step number 3") && page(twelve(5)).includes("Show all 12") && /aria-expanded="false"/.test(html(createElement(GoalPage, { goal: twelve(5), usd: 0, day: null, main: null }))), text(long));
+  eq("road: which stops show: five round where you are, whole when it is short or asked for, and never one alone folded", [roadParts(ROAD_MAX, 3), roadParts(12, 0), roadParts(12, 3), roadParts(12, 11), roadParts(12, 5, true), roadParts(0, 0)].map((ps) => ps.map((p) => `${p.folded ? "~" : ""}${p.from}-${p.to}`).join(" ")), ["0-6", "0-4 ~5-11", "0-5 ~6-11", "~0-6 7-11", "0-11", ""]);
+  const eight = road(ownView({ steps: Array.from({ length: 8 }, (_, i) => `Step number ${i + 1}`).join("\n") }));
+  check("road: eight steps, the last one the goal: the far ones fold here too", has(text(eight), ["more to come"]) && !text(eight).includes("Step number 7"), text(eight));
+  const short = (over: Partial<MainGoal>) => html(createElement(GoalRoad, shortRoad(mainOf({ practised: 180, ...over }))));
+  const s1 = short({ milestone: { key: "0.1", name: "Pull", n: 2, of: 3 }, near: { before: "Hang", after: "Ten" } });
+  const s2 = short({ milestone: { key: "0.2", name: "Ten", n: 3, of: 3 }, near: { before: "Pull", after: null } });
+  eq("road, short: the stop before, the one under way, the next; with none after it, the goal", [[states(s1), text(s1).trim()], [states(s2), text(s2).trim()]], [[["done", "now", "later"], "Hang Done Pull You are here Ten Next"], [["done", "now", "later flag"], "Pull Done Ten You are here Ten pull-ups"]]);
+  const s3 = short({ milestone: { key: "0.2", name: "Ten", n: 3, of: 3 }, near: { before: "Pull", after: null }, stage: { n: 1, of: 3 } });
+  eq("road, short: the last milestone of a stage that is not the last: the next stage comes next, not the goal", [states(s3), text(s3).trim()], [["done", "now", "later"], "Pull Done Ten You are here Stage 2 Next"]);
+  check("…named, with nothing to open", /<ol class="gl-road" aria-label="Where you are on the road">/.test(s1) && !/<details|<button/.test(s1) && /--v:0\.5/.test(s1));
+  // ── what it pays ──
+  const paysPage = (pays: object | null) => page(steps, { day: day({ pays }) });
+  check("the goal's page says what passing pays under the step you are on, and nothing when it was paid before", has(paysPage({ xp: 40, mp: 12, after: 60 }), ["Step 1 of 3", "Run 1 km", "Passing pays 40 XP and 12 MP, after 1 h of practice.", "Your main goal"]) && !paysPage(null).includes("Passing pays"));
+  check("…and one that was paid before says so", page(steps, { day: { ...day({ pays: null }), paidBefore: true } }).includes("This step was paid before, so passing it pays no extra."));
+  const goalPage = read("src/components/goals/GoalPage.tsx");
+  check("a pass on the goal's page plays its new level too, and says what the test's own tick paid", /presentAll\(r\.value\.celebrations\);\s*playSmall\(r\.value\.celebrations\);/.test(goalPage) && /r\.value\.tick \? `Test, \$\{paidXp\(r\.value\.tick\)\}`/.test(goalPage));
   const offers = (x: string) => x.includes("Change the steps");
   check("…its steps can be changed until the last is done; a planned goal's can't", offers(mine) && offers(page(whole)) && offers(page(ownView({}, { "0.0": at1 }))) && !offers(page(ownView({ steps: "" }, { "0.0": at1 }))) && !offers(page({ ...steps, archived: true })) && !offers(page(stored)));
   const { OwnGoalForm } = await import("../src/components/goals/OwnGoalForm");
@@ -341,7 +469,11 @@ async function pages() {
   check("…and beside a question or a suggested goal", asked.includes("Use my own steps") && asked.includes("Reword the goal"), asked);
 }
 
-void pages().catch((e) => check("the pages draw", false, String((e as Error).stack ?? e))).then(finish);
+void pays()
+  .catch((e) => check("the pay runs", false, String((e as Error).stack ?? e)))
+  .then(pages)
+  .catch((e) => check("the pages draw", false, String((e as Error).stack ?? e)))
+  .then(finish);
 function finish() {
   console.log(`\ngoal-day-check: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

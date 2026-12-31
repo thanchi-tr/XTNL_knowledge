@@ -473,7 +473,7 @@ function ui(board: ReturnType<typeof scoping>) {
   const tb = code("src/components/today/TodayBoard.tsx");
   check("work board: no plan card (life XP, capacity), no goals, no Close the day", /\{!isWork && !bare && \(\s*<div className="o2 ask-host">/.test(tb) && /<div className="o9">\s*<GoalsStrip\s*off=\{isWork \|\| \(bare && !hasGoal\)\}/.test(tb) && /if \(off\) return null;/.test(code("src/components/today/GoalsStrip.tsx")) && /\{!isWork && !bare && \(\s*<section className="card today-close o11"/.test(tb));
   check("work board: no card on the board (its name and menu are the work frame's header)", !/WorkBoardCard/.test(tb) && /<WorkTabMenu key=\{menuKey\} board=\{board\}/.test(code("src/components/work/WorkHeader.tsx")));
-  check("work board: no day moments, no XP token (a calm check: words only), no price notice", /if \(isWork \|\| Date\.now\(\) - actedAt\.current > MOMENT_WINDOW_MS\) return;/.test(tb) && /if \(isWork\) \{\s*announce\(`Done: \$\{row\.template\.title\}`\);\s*return;\s*\}/.test(tb) && /else if \(!isWork && Math\.abs\(v\.receipt\.xp - shown\.xp\) > 0\.05\)/.test(tb));
+  check("work board: no day moments, no XP token (a calm check: words only), no price notice", /if \(isWork \|\| Date\.now\(\) - actedAt\.current > MOMENT_WINDOW_MS\) return;/.test(tb) && /if \(isWork\) \{\s*announce\(`Done: \$\{row\.template\.title\}`\);\s*return;\s*\}/.test(tb) && /function playAnswer\([^)]*\) \{\s*if \(!isWork\) playSmall\(evs\);\s*\}/.test(tb) && /else if \(!isWork && opts\.minutes != null && Math\.abs\(v\.receipt\.xp - shown\.xp\) > 0\.05\)/.test(tb));
   check("work board: no call backs slot (the tab's scheduled tasks are its Agenda)", !/CALL BACKS SLOT|work-callbacks|CallBacksSection/.test(read("src/components/today/TodayBoard.tsx")));
   check("work board: rows and drawers in work mode; the inbox offers no idea, no goal", /work=\{isWork\}\n\s*>/.test(tb) && (tb.match(/work=\{isWork\}/g) ?? []).length === 3);
   const card = code("src/components/work/WorkTabMenu.tsx");
@@ -488,7 +488,6 @@ function ui(board: ReturnType<typeof scoping>) {
     renderToStaticMarkup(
       createElement(TaskRow, {
         row: done as BoardRow,
-        projection: done.projection,
         drawerOpen: false,
         undoable: false,
         busy: false,

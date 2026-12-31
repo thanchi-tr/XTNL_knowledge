@@ -7,7 +7,7 @@ import { loadFieldTree } from "./queries";
 import { displayQuestion } from "./idea-display";
 import { pickCardWording } from "./idea-variants";
 import { loadVariants } from "./idea-variants-server";
-import { cueOf } from "./idea-label";
+import { cueOf, labelLeaks } from "./idea-label";
 import { geminiNamedOf } from "./roadmap-types";
 import { lapsedJustNow } from "./srs";
 import { daysUntilDue, isDue } from "./due";
@@ -63,7 +63,9 @@ export async function loadNowCards(userId: string, now: Date): Promise<NowCards>
   const asked = (c: RunCard): RunCard => {
     const card = pickCardWording(c, variants.get(c.id), displayQuestion);
     const idea = ideas.get(c.id);
-    return { ...card, label: idea ? cueOf({ ...idea, prompt: idea.atomicPrompt }, card.question) : null };
+    if (!idea) return { ...card, label: null };
+    const of = { ...idea, prompt: idea.atomicPrompt, question: card.question };
+    return { ...card, label: cueOf(of), ...(labelLeaks(card.domainName, of) ? { topicLeaks: true } : {}) };
   };
   return {
     due: due.map(asked),

@@ -1025,8 +1025,8 @@ console.log("\n── (j) The board keys (P6): j/k or ↓/↑, x, m, u");
       undoKeyRefusalOf(row("done"), true) === null
   );
   check(
-    "board-ui (P6 review): the last tick taken back by u is named ('Undone: Gym · 8.3 life XP taken back.'; a work tab: 'Undone: Gym is open again.')",
-    undoneByKeyLine("Gym", "8.3", false) === "Undone: Gym · 8.3 life XP taken back." && undoneByKeyLine("Gym", "8.3", true) === "Undone: Gym is open again."
+    "board-ui (P6 review): the last tick taken back by u is named ('Undone: Gym · 8.3 XP taken back.'; a work tab: 'Undone: Gym is open again.')",
+    undoneByKeyLine("Gym", "8.3", false) === "Undone: Gym · 8.3 XP taken back." && undoneByKeyLine("Gym", "8.3", true) === "Undone: Gym is open again."
   );
   const shell = code(read("src/components/shell/Shortcuts.tsx"));
   check("help: the arrows are spoken ('Down arrow', 'Up arrow')", /"↓": "Down arrow", "↑": "Up arrow"/.test(shell));

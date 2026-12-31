@@ -2,8 +2,8 @@
  * You › Stats reads (server only): the old Overview and Dashboard merged into
  * one honest set of figures. Everything is counted from real rows.
  *
- * Once life counts, the character level includes the track levels (as on
- * the sheet and in the shell), and `life` carries the track levels at each
+ * The level is the one level (level-server.ts loadLevel), as on the sheet and
+ * in the shell. Once life counts, `life` carries the track levels at each
  * judged Sunday and the kept-weeks grid, both read from the WEEK rows the
  * judge wrote (life-tracks.ts levelSeries, keptWeekGrid). Before launch
  * `life.launched` is false and nothing life-shaped is read or shown.
@@ -22,15 +22,14 @@ import { todayKey, type DayKey } from "@/lib/life-day";
 import type { TrackCurve } from "@/lib/life-economy";
 import { keptWeekGrid, levelSeries, notLaunchedView, type WeekMark } from "@/lib/life-tracks";
 import { loadLifeLedger, loadLifeTracks } from "@/lib/life-tracks-server";
-import { TRACKS } from "@/lib/life-types";
 import { loadFieldTree } from "@/lib/queries";
 import { loadProgression } from "@/lib/skill-effects";
 import { getSkill } from "@/lib/skill-pool";
 import { getGhostLevelsFromDaysAgo } from "@/lib/snapshot";
-import { getDailyStreak } from "@/lib/streak";
 import { domainLevelProgress, MASTERY_LEVEL } from "@/lib/xp";
-import { characterLevelFromRaw } from "@/lib/character";
-import { characterRaw, shortDayLabel, titleDistance, type TitleDistance } from "@/components/home/sheet-math";
+import { levelsAt } from "@/lib/level";
+import { loadLevel } from "@/lib/level-server";
+import { shortDayLabel, titleDistance, type TitleDistance } from "@/components/home/sheet-math";
 import type { TrackSeries } from "@/components/home/TrackCharts";
 
 /** Judged weeks the Stats charts cover at most. */
@@ -63,7 +62,6 @@ export interface StatsData {
   ideas: number;
   pointsAllTime: number;
   mastered: number;
-  streak: number;
   /** The review queue in three parts that never overlap; the third is only "not due yet", which says nothing about knowing it. */
   queue: { due: number; struggling: number; notDue: number };
   /** Ideas at LEARNED_LEVEL or above, the goals' own meaning of learned. Some of them are due too, so it is never a part of the bar. */
@@ -112,11 +110,11 @@ export async function loadStats(userId: string, now = new Date()): Promise<Stats
   // P17: the day credits started, once the dividend is retired on today's life day (null while it runs).
   const creditsLaunch = creditsLaunchDay();
   const retiredSince = creditsLaunch != null && dividendRetiredOn(todayKey(now), creditsLaunch) ? creditsLaunch : null;
-  const [tree, progression, ghosts, streak, balance, life] = await Promise.all([
+  const [tree, progression, levelView, ghosts, balance, life] = await Promise.all([
     loadFieldTree(),
     loadProgression(userId),
+    loadLevel(userId),
     getGhostLevelsFromDaysAgo(7),
-    getDailyStreak(userId).catch(() => null),
     getCapitalBalance(userId).catch(() => null),
     loadLifeTracks(userId).catch(() => notLaunchedView(todayKey(now))),
   ]);
@@ -132,14 +130,8 @@ export async function loadStats(userId: string, now = new Date()): Promise<Stats
       ? { retired: true, since: retiredSince, balance }
       : { retired: false, amount: pending?.amount ?? 0, perHour: pending?.perHour ?? 0, capped: pending?.capped ?? false, balance: balance ?? 0 };
 
-  // Track levels in TRACKS order, as the shell and the sheet sum them.
-  const raw = characterRaw(
-    tree.map((f) => f.level),
-    TRACKS.map((t) => life.levels[t])
-  );
-  const { level } = characterLevelFromRaw(raw);
   const ultimates = progression.ownedCodes.filter((c) => getSkill(c)?.rank === "ULTIMATE").length;
-  const distance = titleDistance(raw, ultimates > 0);
+  const distance = titleDistance(levelsAt(levelView), ultimates > 0);
 
   const ideas = tree.flatMap((f) => f.domains.flatMap((d) => d.ideas));
   let due = 0;
@@ -173,7 +165,7 @@ export async function loadStats(userId: string, now = new Date()): Promise<Stats
     .map((d) => ({ name: d.name, field: d.field, level: d.level, progress: d.progress }));
 
   return {
-    level,
+    level: levelView.level,
     title: distance.current,
     distance,
     fields: tree.length,
@@ -181,7 +173,6 @@ export async function loadStats(userId: string, now = new Date()): Promise<Stats
     ideas: ideas.length,
     pointsAllTime: fieldLevels.reduce((s, f) => s + f.points, 0),
     mastered: ideas.filter((i) => i.level >= MASTERY_LEVEL).length,
-    streak: streak?.current ?? 0,
     queue: { due, struggling, notDue: Math.max(0, ideas.length - due - struggling) },
     learned: ideas.filter((i) => i.level >= LEARNED_LEVEL).length,
     fieldLevels,

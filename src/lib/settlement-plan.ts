@@ -87,6 +87,7 @@ import {
   isDutyLaunched,
   repairKey,
 } from "./duty-economy";
+import { AWAY_KEY_PREFIX } from "./momentum";
 import { restTokenBefore, restTokenFreeOn, withSpent, type RestTokenInputs } from "./rest-tokens";
 import { DEBT_OPEN_PER_TEMPLATE, DEBT_OPEN_TOTAL_CAP, debtFor } from "./life-grade";
 import { targetUnits } from "./habit";
@@ -392,6 +393,8 @@ class Working {
   private readonly undoCount = new Map<string, number>();
   private readonly freezeDays = new Set<DayKey>();
   private readonly repairDays = new Set<DayKey>();
+  /** Days set aside as ill or away: held, and never in the way of a repair. */
+  private readonly awayDays = new Set<DayKey>();
   private readonly rest: Set<DayKey>;
   private readonly openPerTpl = new Map<string, number>();
   private openTotal = 0;
@@ -413,7 +416,7 @@ class Working {
       else this.rowsByDay.set(r.day, [r]);
       if (r.dedupeKey) this.keys.add(r.dedupeKey);
       if (r.source === "FREEZE_USE") this.freezeDays.add(r.day);
-      if (r.source === "REPAIR") this.repairDays.add(r.day);
+      if (r.source === "REPAIR") (r.dedupeKey?.startsWith(AWAY_KEY_PREFIX) ? this.awayDays : this.repairDays).add(r.day);
       if (r.source === "UNDO" && r.sourceId) this.undoCount.set(r.sourceId, (this.undoCount.get(r.sourceId) ?? 0) + 1);
     }
     for (const f of s.days) this.facts.set(f.day, f);
@@ -434,9 +437,9 @@ class Working {
     return (this.facts.get(d)?.streakUnits ?? 0) > 0;
   }
 
-  /** Held for the daily streak: a valid rest declaration, a freeze, or a repair. */
+  /** Held for the daily streak: a valid rest declaration, a freeze, a repair, or a day set aside. */
   private isHeld(d: DayKey): boolean {
-    return this.rest.has(d) || this.freezeDays.has(d) || this.repairDays.has(d);
+    return this.rest.has(d) || this.freezeDays.has(d) || this.repairDays.has(d) || this.awayDays.has(d);
   }
 
   private instancesOf(templateId: string): SettlementInstance[] {

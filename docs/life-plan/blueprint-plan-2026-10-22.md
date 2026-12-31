@@ -475,6 +475,7 @@ Source: `C:\Users\Thanc\OneDrive\Desktop\XTNL-idea\docs\life-plan\blueprint-2026
 - **Changes:**
   - run `scripts/duty-launch.ts` as a dry run with the user (every must and the debt it would carry), then `--apply`;
   - set `DUTY_LAUNCH_DAY` to a Monday on or after the deploy;
+  - first, skip the REPAIR rows whose key starts with `away:` (a day the user set aside as "ill or away", not a repair) in `src/lib/duty-view.ts` (`repairedDay`) and `src/lib/settlement-plan.ts` (`repairDays`), or they use up the one repair in 7 days. The Today board's own read (`src/lib/tasks.ts`) skips them already;
   - optional copy "Willpower −4.2".
 - **Mobile + Android:** `/check` gains `owed[]`, plus `POST /tasks/makeup` and make-up cards.
 - **Re-pins:** duty-check:377, settle-check, duty-actions-check, rituals-check live cases, streak-check, today-ui-check (Time off, Owed card), mobile-api-check. balance-horizon 3b-m (92.5 > 91, trimmed).

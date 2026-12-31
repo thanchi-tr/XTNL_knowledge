@@ -14,6 +14,8 @@ export interface LevelView {
   progress: number;
   startXp: number;
   nextXp: number;
+  /** How much of `xp` the current life day brought (level.ts dayXp). Absent when it was not read. */
+  today?: number;
 }
 
 /** A day of the week: done, covered by a rest day, set aside as away, open (today, nothing yet), missed, or still ahead. */
@@ -31,10 +33,14 @@ export interface DaysView {
   /** Null when the week has fewer than three free days: no medal then. */
   need: Record<Medal, number> | null;
   medal: Medal | null;
-  /** Days missed since the last deed, oldest first, at most 14. */
+  /** Days missed since the last deed, oldest first, at most 14: the gap "Welcome back" speaks of. Empty once today has a deed. */
   missedBefore: DayKey[];
+  /** Every missed day of the last 14 that can still be set aside as ill or away, oldest first, whatever was done since. */
+  canSetAside: DayKey[];
   /** They are already set aside as away. */
   awayToday: boolean;
+  /** Yesterday is one of the days set aside: it is not asked about again. */
+  awayYesterday?: boolean;
 }
 
 /** One pool: a level gives one point. */

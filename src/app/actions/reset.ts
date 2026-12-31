@@ -54,6 +54,25 @@ function lifeDeleteOp(table: LifeResetTable, userId: string) {
   }
 }
 
+/** Put on a moment's key by a reset: what follows is when. */
+const RESET_KEY_MARK = ":before-";
+
+/**
+ * The level starts from 0 again, so each level, title and crest can be reached and said again: the moments kept so far
+ * stay in the list (You, Moments) under a key of their own. A failure is logged: the reset stands, and those are silent.
+ */
+async function freeLevelMoments(userId: string, now: Date): Promise<void> {
+  const mark = `${RESET_KEY_MARK}${now.toISOString()}`;
+  try {
+    await prisma.$executeRaw`
+      UPDATE "public"."CelebrationEvent" SET "dedupeKey" = "dedupeKey" || ${mark}::text
+      WHERE "userId" = ${userId} AND ("dedupeKey" LIKE 'level:%' OR "dedupeKey" LIKE 'title:%' OR "dedupeKey" LIKE 'band:%')
+        AND "dedupeKey" NOT LIKE '%:before-%'`;
+  } catch (err) {
+    console.error("reset: the levels reached before stay silent the second time.", err);
+  }
+}
+
 /**
  * Every life table's rows for this user, deleted together and in foreign-key
  * order (reset-scopes.ts LIFE_RESET_ORDER): instances before the templates
@@ -70,7 +89,7 @@ function lifeDeleteOp(table: LifeResetTable, userId: string) {
  * rows whose delete cascades to the rest of it) are retried away the same
  * way while life_roadmap is not applied (isMissingRoadmapTable). Each retry
  * drops one missing group, so the loop ends within three runs, and a skipped
- * table reports 0.
+ * table reports 0. The levels are said again on the way up (freeLevelMoments).
  */
 async function deleteLifeRows(userId: string): Promise<Record<string, number>> {
   const run = async (tables: readonly LifeResetTable[]) => {
@@ -88,6 +107,7 @@ async function deleteLifeRows(userId: string): Promise<Record<string, number>> {
       const deleted = await run(lifeResetOrder(withRestDays, withRoadmaps));
       if (!withRestDays) deleted.restDays = 0;
       if (!withRoadmaps) for (const table of ROADMAP_RESET_TABLES) deleted[table] = 0;
+      await freeLevelMoments(userId, new Date());
       return deleted;
     } catch (err) {
       if (withRestDays && isMissingRestDayTable(err)) withRestDays = false;

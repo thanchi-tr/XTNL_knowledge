@@ -243,7 +243,7 @@ function idea(over: Partial<LibraryIdea> & { status?: IdeaOutlook["status"]; ret
     ["None now · best 12", { current: 4, best: 4, today: true }, "None yet"]
   );
   const m = summarizeField(field, { ...extras, maintained: true });
-  eq("aggregate: in maintenance there is no quota and no Boss", [m.quota, m.boss, quotaText(m.quota, m.maintained), m.maintained], [null, { kind: "maintenance" }, "No quota in maintenance", true]);
+  eq("aggregate: in maintenance there is no quota and no Boss", [m.quota, m.boss, quotaText(m.quota, m.maintained), m.maintained], [null, { kind: "maintenance" }, "None in maintenance", true]);
   const empty = summarizeField({ ...field, level: 0, droppedFrom: null, droppedAt: null, domains: [] }, { ...extras, levelWeekAgo: null, streak: null, boss: null, composition: null });
   eq(
     "aggregate: an empty Field reads empty, never as zero health",
@@ -1057,7 +1057,7 @@ async function rendered() {
     check("home: a list with nothing in it is no chip there; the list keeps them all", !homeText.includes("Struggling") && listed(props.fields, "view=all").includes("Struggling"), homeText);
     check("home: one collection alone is every idea again, so it is not listed", !homeText.includes("Collections"), homeText);
     const src = code(read("src/components/library/FieldSheet.tsx"));
-    check("the weekly ask: a Field that owes none says when one starts to (the Monday after, so 12 cards written this week are no contradiction), by the judge's own number", quotaText(null, false) === "None owed" && src.includes(`A field owes new ideas from the Monday after it reaches ${/QUOTA_MIN_CARDS = (\d+);/.exec(code(read("src/lib/field-quota.ts")))?.[1]} cards. One made for a goal never does.`));
+    check("the weekly ask: a Field that owes none says when one starts to (the Monday after, so 12 cards written this week are no contradiction), by the judge's own number", quotaText(null, false) === "None asked for" && src.includes(`From the Monday after it reaches ${/QUOTA_MIN_CARDS = (\d+);/.exec(code(read("src/lib/field-quota.ts")))?.[1]} cards, a field asks for a few new ideas a week. One made for a goal never does.`));
   }
 
   {

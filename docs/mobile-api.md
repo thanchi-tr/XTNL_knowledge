@@ -137,7 +137,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
       "detail": "2 ideas fading in it. Reviewing them brings the level back." } ] } | null,
     "side"?: { "done": 1, "offered": 2 } } | null,
   "calibration"?: { "weekKey": "2026-W45", "label": "Week of 2 Nov",
-    "sizes": { "move": 30, "any": 3, "line": "Move 30 min · Finish any 3 tasks", "basis": "Nearly every daily quest was kept last week: a little more." },
+    "sizes": { "move": 30, "any": 3, "line": "Move 30 min · Finish any 3 tasks", "basis": "Nearly every must was kept last week: a little more." },
     "capacityNote": "…: your 240 min a day stands." | null,
     "changes": [ { "id": "capacity" | "ease:…" | "step:…", "kind": "capacity" | "ease" | "step-up", "title": "Plan 195 min a day",
       "basis": "A median of 230 tracked min a day over 4 weeks, …", "state": "open" | "accepted" | "gone", "line": "…" | null } ] },
@@ -232,7 +232,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
   - Empty `tasks` and `open` 0 when nothing is left to record, and once yesterday is settled or a rest token covers it.
     Settling yesterday, its rest token and the sheet's "Something else you did yesterday?" list stay on the web.
 - `daily`: the daily quests (the user's musts, at most 5 due on a day; decisions D14 and D15), as the web's Must
-  lane counts and draws them ("Daily quests · 3 of 4 kept" and its strip). Binary is a status only: XP stays graded.
+  lane counts and draws them ("Musts · 3 of 4 kept" and its strip). Binary is a status only: XP stays graded.
   - `quests`: one cell per quest, in the lane's order: the musts that ask today (a held or skipped one asks nothing),
     then today's musts a defer or an abort hid (each not kept). `kept` is true once it is done, the minimum version
     included; `minimum` is true when it was kept at the minimum.
@@ -311,7 +311,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
     day (the median of the daily tracked minutes over up to 4 frozen weeks, scaled by the share kept against the
     audit's target, in 15-minute steps, at least 120 and never above the capacity the user set); `ease` makes a daily
     quest kept under the target two frozen weeks running not a must (once Duty is live it waits 7 days, as any change
-    that eases a must); `step-up` makes one Established habit a must (from today, never past 5 daily quests a day).
+    that eases a must); `step-up` makes one Established habit a must (from today, never past 5 musts a day).
     `state` is `open` (on offer), `accepted` (it stands now, `line` says how: "Not a must from Mon 9 Nov.") or `gone`
     (its task left the board). What an Accept would do is said before the tap: an open `ease`'s `title` names the day
     it would take effect once Duty is live ("Floss: not a must from Mon 9 Nov"), and an open `step-up`'s `basis` ends
@@ -368,10 +368,11 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
   failed. The app shows it as "Body 81% · 13 days idle".
 - `work`: the open scheduled tasks across the open work tabs that are overdue or due today, in the Agenda's order
   (Overdue first, then Today; soonest first, an all-day task before the timed ones of its day), at most 30.
-- `level` (the character level, as the top bar shows it) and `streak` (the daily streak) are null when they couldn't be
+- `level` (your one level, as the top bar shows it: level n starts at 5n² XP, from everything done, cards counting half
+  and at most 60 a day) and `streak` (the daily streak) are null when they couldn't be
   read; so is `work` an empty list. The board, the Field tree or today's review count failing fails the whole check
   (500).
-  - `restTokens` (blueprint 3.2c, P21; decision D19): the one Rest Token bank, the web's "Rest tokens 2" chip on Today's
+  - `restTokens` (blueprint 3.2c, P21; decision D19): the one Rest Token bank, the web's "Rest days 2" chip on Today's
     Daily quests and on Character. It is the momentum freezes, under one name: 1 to start, one more every 10 momentum
     days (a chest's rare freeze and a kept Body week with Recovery add one too), at most 2 banked (3 with the Spare flame
     perk). A day spends at most one: a past day with nothing that keeps the momentum run, while a run is alive, spends
@@ -499,8 +500,10 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
   today reached the day's cap of 300 XP. Ticks still count; they add no more XP today." It changes no price (the `xp`
   already carries the knee), and it is never a penalty.
 - `allDone`: the board is clear after this tick (false when the board couldn't be read again).
-- `celebrations`: L3's moments for the tick (a streak milestone, a habit rung, a finished goal …), every tier.
-- `level`: the character's level after this tick, as `/check`'s `level` (null when it couldn't be read). The app steps
+- `celebrations`: L3's moments for the tick (a streak milestone, a habit rung, a finished goal …), every tier. A new
+  level is `level-up` (tier 1: no Seal; the level seal's step is its moment), every fifth `character-level` (tier 2), a
+  new title or crest tier 3. Each plays once, so a tick undone and done again brings none.
+- `level`: your level after this tick, as `/check`'s `level` (null when it couldn't be read). The app steps
   its level seal by the difference, and plays a level up on the tick that earns it; with no `level` it refreshes
   `/check` instead.
 - `competency` (blueprint 1.5; decisions D7 to D9): the skill this task's ticks count toward, as it stands after the
@@ -521,7 +524,7 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 ### POST /tasks/undo
 - Body: `{ "instanceId": "…", "clientId"?: "…" }`.
 - It runs `undoCompletion` and returns `{ "xp": -8.3, "level": { … } | null }` (the life XP taken back, 0 when it
-  was already undone; and the character's level after it, as `/tasks/complete`'s).
+  was already undone; and your level after it, as `/tasks/complete`'s).
   Past the ten-minute window, or on a day already settled, it is refused (409).
 
 ### POST /tasks/start
@@ -719,8 +722,8 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 - `line`: the capture sheet's toast as one line ("Added (not a Must)" for a must with no day; "Already saved" for a
   retried line; "Idea in Inbox" for an idea draft; "Weight logged. 72.4 kg → Body · was 73.0 kg" for a weigh-in).
   - Daily quests: a must that would be the sixth due on one of its days is saved as an ordinary task, never refused:
-    "Added (not a Must). Pay the rent → Planned · ≈ 3 · Five daily quests is the cap. Soften one first." The 4th or
-    5th adds the warning: "… · 4 of 5 daily quests" ("… on Mon 26 Oct" when that day is not today).
+    "Added (not a Must). Pay the rent → Planned · ≈ 3 · Five musts a day is the most. Make one an ordinary task first." The 4th or
+    5th adds the warning: "… · 4 of 5 musts" ("… on Mon 26 Oct" when that day is not today).
   - A done-now line that names a row on today's board (blueprint P6, decision D33: `x gym 45m` with a "Gym" habit due
     today) ticks that row with the line's minutes, as the web's capture sheet does, and saves nothing new: "Ticked. Gym
     (Habits) · +8.3". `id` and `title` are that row's. The row is a personal task or habit on today's Must, Planned,
@@ -876,9 +879,10 @@ quest's key results, the daily quests stay the musts, and Today's three stay mom
   ticked with `POST /tasks/complete` like any task. `state` `HELD` (a held week) and `PAST_DUE` (the milestone is past
   its day: Today's card shows no sprint line then) have no rows.
 - `three`: Today's three (momentum's daily set), read only: each quest's `slot`, `title`, whether it is `done` (from
-  the day's own rows, so an undone tick reopens it) and, for a task quest, its `templateId` (ticked with
-  `POST /tasks/complete`). `frozen` is false while the day's set is still a preview; `chest` is today's chest. Null
-  before momentum's launch, or when it couldn't be read.
+  the day's own rows, so an undone tick reopens it; a run, a ride or any other session closes `Move n min` too) and,
+  for a task quest, its `templateId` (ticked with `POST /tasks/complete`). A quest the day can no longer close (its
+  task put away, skipped or moved, its cards gone) is replaced by the app. `frozen` is false while the day's set is
+  still a preview; `chest` is today's chest. Null before momentum's launch, or when it couldn't be read.
 - It writes nothing and owes nothing after the reply; each read is the web's own cached one.
 
 ## GET /status: the five attributes, Capital, the avatar targets and the skills

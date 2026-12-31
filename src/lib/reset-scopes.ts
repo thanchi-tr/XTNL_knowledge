@@ -132,24 +132,24 @@ export const RESET_SCOPES: Record<ResetScope, { label: string; phrase: string; b
     label: "Ideas only",
     phrase: "DELETE IDEAS",
     blurb:
-      "Removes every idea and its enrichments, and zeroes each topic's points and level. The reviews, new ideas, attestations and boss fights recorded in your activity history go with them. Fields and topics stay, so the structure you built is still there to file into. It archives your roadmap, since its measures count those cards; its history stays.",
+      "Removes every idea and its enrichments, and zeroes each topic's points and level. The reviews, new ideas, attestations and boss fights recorded in your activity history go with them. Fields and topics stay, so the structure you built is still there to file into. It archives your roadmap, since its measures count those cards; its history stays. Your level is counted from what is stored, so it goes down too.",
   },
   knowledge: {
     label: "Ideas, topics and fields",
     phrase: "DELETE KNOWLEDGE",
     blurb:
-      "The above, plus every field and topic with their trait compositions, snapshots and streaks. It archives your roadmap too. Emblems, mastery points, titles and your tasks survive.",
+      "The above, plus every field and topic with their trait compositions, snapshots and streaks. It archives your roadmap too. Emblems, mastery points and your tasks survive. Your level is counted from what is stored, so it goes down too.",
   },
   life: {
     label: "Life only",
     phrase: "DELETE LIFE",
     blurb:
-      "Removes every task, habit and goal, their completions and XP, your rest and vacation days, the whole activity history (so the daily streak starts again) and your life settings. It deletes your roadmap and its history. It also deletes the notes still waiting in Brain, and the tasks on each work tab's Tasks page. Ideas, fields and topics, emblems and mastery points are untouched, and so are your customers and scheduled tasks.",
+      "Removes every task, habit and goal, their completions and XP, your rest and vacation days, the whole activity history (so your level and your days start again) and your life settings. It deletes your roadmap and its history. It also deletes the notes still waiting in Brain, and the tasks on each work tab's Tasks page. Ideas, fields and topics, emblems and mastery points are untouched, and so are your customers and scheduled tasks.",
   },
   everything: {
     label: "Everything, including progression",
     phrase: "DELETE EVERYTHING",
     blurb:
-      "Removes every field and topic, every idea and note, every task and habit (those on work tabs too), your rest days, the activity history, and all progression: unlocked emblems, the mastery ledger, capital and augments, boss encounters, boons and debuffs. It deletes your roadmap, your learning goals and your life settings too. Places, body records, check-ins, moments, avatar targets, skills and mall rewards stay. So do work tabs with their customers and scheduled tasks, and your theme, sound and notification settings.",
+      "Removes every field and topic, every idea and note, every task and habit (those on work tabs too), your rest days, the activity history your level is counted from, and all progression: unlocked emblems, the mastery ledger, capital and augments, boss encounters, boons and debuffs. It deletes your roadmap, your learning goals and your life settings too. Places, body records, check-ins, moments, avatar targets, skills and mall rewards stay. So do work tabs with their customers and scheduled tasks, and your theme, sound and notification settings.",
   },
 };

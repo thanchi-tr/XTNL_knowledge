@@ -341,9 +341,10 @@ function rest(LoadoutStrip: typeof import("../src/components/skills/LoadoutStrip
 
   // Levels never drop (D24 over D24b's pause): a level guard never freezes, and the guards in force are the full fold's.
   console.log("— §6b the level guards (D24: an idle attribute never costs a card a level) —");
-  const tier1 = (kind: string) => SKILL_POOL.find((x) => x.rank === "PURE" && x.tier === 1 && x.effect.kind === kind && x.prerequisites.length === 0) as Skill;
-  const guards = ["GRACE_EXTENSION", "DEGRADATION_WARD", "INTERVAL_DILATION", "STRIKE_TOLERANCE"].map(tier1);
-  const yieldEmblem = tier1("REVIEW_YIELD");
+  // Tier II: a first emblem asks for no trait (skill-gates needsTrait), so nothing about it can freeze.
+  const tier2 = (kind: string) => SKILL_POOL.find((x) => x.rank === "PURE" && x.tier === 2 && x.effect.kind === kind) as Skill;
+  const guards = ["GRACE_EXTENSION", "DEGRADATION_WARD", "INTERVAL_DILATION", "STRIKE_TOLERANCE"].map(tier2);
+  const yieldEmblem = tier2("REVIEW_YIELD");
   const kit = [...guards, yieldEmblem];
   check(
     "the guards: a ward, grace before forgetting, longer intervals and strike tolerance (guardsLevels); a review-yield emblem is not one",
@@ -443,8 +444,8 @@ function rest(LoadoutStrip: typeof import("../src/components/skills/LoadoutStrip
     panelOn.rows.every((r) => r.condition != null && r.condition.condition === conds[r.key].condition) && panelOff.rows.every((r) => r.condition === null) &&
       panelOn.rows.every((r, i) => r.level === panelOff.rows[i].level && r.progress === panelOff.rows[i].progress && r.line === panelOff.rows[i].line)
   );
-  const htmlOn = renderToStaticMarkup(createElement(StatusPanel, { panel: panelOn, capital: null }));
-  const htmlOff = renderToStaticMarkup(createElement(StatusPanel, { panel: panelOff, capital: null }));
+  const htmlOn = renderToStaticMarkup(createElement(StatusPanel, { panel: panelOn }));
+  const htmlOff = renderToStaticMarkup(createElement(StatusPanel, { panel: panelOff }));
   const bodyLine = conditionNoteOf({ kind: "attribute", key: "VITALITY", attribute: "VITALITY", name: "Body", ...conds.VITALITY });
   check(
     `the Status card says the plan's words under an idle row: "${bodyLine}"; nothing at 100%, nothing while off`,
@@ -600,11 +601,11 @@ function rest(LoadoutStrip: typeof import("../src/components/skills/LoadoutStrip
   const effects = code("src/lib/skill-effects.ts");
   check(
     "skill-effects: the full traits are the two passes before P28; the lowered ones only with a basis; the frozen emblems leave the fold; nothing is written",
-    /const full = bootstrapScores\(rows, streakBonuses, lifeRows, equippedSkills, amplified, grafted, penalty\);/.test(effects) &&
+    /const full = bootstrapScores\(rows, streakBonuses, lifeRows, equippedSkills, amplified, grafted, penalty, isFree\);/.test(effects) &&
       /const conditions = basis \? attributeConditionsOf\(basis\) : null;\s*const scale = conditions \? traitScaleOf\(conditions\) : null;/.test(effects) &&
       /const lowered = scale \? loweredBy\(scale\) : full;/.test(effects) &&
-      /const isActive = \(s: Skill\) => meetsRequirements\(s, scores, lowered\.resonancePercent, penalty\) \|\| \(guardsLevels\(s\) && meetsFull\(s\)\);/.test(effects) &&
-      /scale && conditions \? frozenEmblemsOf\(ownedSkills, lowered, full, penalty, \(trait\) => idleFeedersOf\(trait, \{ fields: rows, life: lifeRows \}, conditions\)\) : \{\};/.test(effects) &&
+      /const isActive = \(s: Skill\) => isFree\(s\) \|\| meetsRequirements\(s, scores, lowered\.resonancePercent, penalty\) \|\| \(guardsLevels\(s\) && meetsFull\(s\)\);/.test(effects) &&
+      /scale && conditions \? frozenEmblemsOf\(ownedSkills\.filter\(\(s\) => !isFree\(s\)\), lowered, full, penalty, \(trait\) => idleFeedersOf\(trait, \{ fields: rows, life: lifeRows \}, conditions\)\) : \{\};/.test(effects) &&
       /modifiers: scale \? withLevelGuards\(folded, foldOf\(fullActiveSkills, resolveResonance\(fullActiveSkills\)\)\) : folded,/.test(effects) &&
       /return resolveProgression\(\{ rows, streakBonuses, owned, debuffs, boons, augments, lifeRows, basis \}\);/.test(effects) &&
       /fullScores: full\.scores,/.test(effects) &&

@@ -7,9 +7,13 @@
  *   stopped(put, queue)       everything still asked put off at once: "Stop for today"
  *   tomorrowWay(item)         what "Tomorrow" does with one thing put off, and what it is said to do before and after
  *   endOfferOf(…)             the one thing the finished screen may still offer; goalOfferOf(…) its words for a goal
+ *   doneLineOf(…)             the line under Done: what this tap is about to bring; closesThree(…) whether it is the chest
+ *   cardXpOf / cardRoomOf     what the cards answered here added to the level, and how much of that today still takes
+ *   chestReady(…)             whether today's chest waits; welcomeDays(…) the days missed, for the first screen after them
+ *   sealLines(evs)            what the day brought that waited for its end, a line each
  *   startsOf(…)               what was never begun, offered in place of that on a day with nothing in it
  *   roseLine / cardMovesOf    what the cards rated here did to their levels: one card's line, and the whole of it
- *   progressOf(…)             the bar: done today against everything today asked for, the same after a reload
+ *   progressOf(…)             done today against everything today asked for, the same after a reload
  *   parsePut / putText        what was put off or skipped today, as one short cookie (nothing about it is stored elsewhere)
  *
  * The rows come from the board itself (today-board buildBoard), so this never decides what is due.
@@ -23,6 +27,10 @@ import { GOALS_PATH, goalHref, type MainGoalView } from "@/lib/goal-view";
 import { answersWanted, planNote } from "@/lib/note-card";
 import { dateOf, dayOf, many, spanOf } from "@/lib/now-box";
 import { ideaMovesOf, movesLineOf, type CardResult, type IdeaMove } from "@/components/workspace/review-model";
+import type { ChestView, QuestView } from "@/lib/momentum-server";
+import type { DaysView, LevelView } from "@/lib/reward-types";
+import { CARD_DAY_MAX, CARD_SHARE } from "@/lib/level";
+import type { CelebrationEvent } from "@/lib/celebration-types";
 
 export type DueWork = ScheduledView & { boardName: string };
 export type Tone = "late" | "must" | "habit" | "plain";
@@ -61,7 +69,7 @@ export function noteOf(row: BoardRow, today: DayKey): string {
     parts.push(n > 0 ? `${many(n, "day")} late` : "late");
   } else if (row.dueLabel) parts.push(row.dueLabel);
   else if (row.progress && !row.auto) parts.push(row.progress.label);
-  else if (run) parts.push(run);
+  else if (run && !run.startsWith("streak")) parts.push(run);
   return parts.join(", ");
 }
 
@@ -128,13 +136,15 @@ export const listName = (i: NowItem): string => (i.kind === "mood" ? "Check in" 
 export interface Put {
   /** Put off for later today, in the order it was. A work job as "s:" waits only until its time comes, as "w:" until it is asked for. */
   later: readonly string[];
-  /** Left out for today: a check-in, a weigh-in, the cards after a batch. */
+  /** Left out for today: a check-in, a weigh-in, the cards after a batch, a chest or a choice kept for later. And HARD_DAY. */
   skip: readonly string[];
 }
 export const NOTHING_PUT: Put = { later: [], skip: [] };
-export const PUT_COOKIE = "xtnl_now";
+export const PUT_COOKIE = "xtnl_put";
+/** Something typed today asked for people to talk to: no light, no chest by itself and nothing to pick until tomorrow. Only that, never the words. */
+export const HARD_DAY = "hard";
 const PUT_MAX = 60;
-const ID = /^(?:mood|weigh|yesterday|cards|[tyws]:[A-Za-z0-9_-]{1,64})$/;
+const ID = /^(?:mood|weigh|yesterday|cards|chest|chest-y|welcome|hard|(?:emblem|perk):\d{1,4}|[tyws]:[A-Za-z0-9_-]{1,64})$/;
 
 export function putText(day: DayKey, put: Put): string {
   return [day, put.later.slice(-PUT_MAX).join(","), put.skip.slice(-PUT_MAX).join(",")].join("|");
@@ -199,7 +209,7 @@ export function tomorrowLine(waiting: readonly NowItem[], today: DayKey): string
   const moves = [has("move", "task") && "one-off tasks", has("move", "work") && "work"].filter(Boolean).join(" and ");
   return [
     moves && `${cap(moves)} ${moves === "work" ? "moves" : "move"} to tomorrow.`,
-    has("skip") && "Habits are skipped for today and keep their streak.",
+    has("skip") && "Habits are skipped for today, and that costs nothing.",
     has("stay") && "Musts stay.",
     has("leave", "cards") && "Cards stay due.",
   ]
@@ -215,6 +225,46 @@ export function tomorrowSaid(waiting: readonly NowItem[], today: DayKey): string
   if (stay > 0) return `${many(stay, "must")} ${stay === 1 ? "stays" : "stay"}. The rest is ${n("move") > 0 ? "for tomorrow" : out > 0 ? "skipped" : "left for today"}`;
   if (n("move") > 0) return n("skip") > 0 ? "Tasks moved to tomorrow, habits skipped" : "Moved to tomorrow";
   return out > 0 ? "Skipped for today" : "Left for today";
+}
+
+// ── What a tap brings ─────────────────────────────────────────────────────
+
+/** What these answers added to the level: a card answered again after a miss pays about a third, another try of it nothing. */
+export const cardXpOf = (results: readonly CardResult[]): number =>
+  results.reduce((sum, { card, result: { correct, outcome } }) => sum + (correct && !card.retry && outcome.outcome === "advanced" ? outcome.pointsAwarded * CARD_SHARE : 0), 0);
+/** How much more cards can add today: `track` is what else the day's level XP is made of. */
+export const cardRoomOf = (level: Pick<LevelView, "today">, track: number): number => Math.max(0, CARD_DAY_MAX - (level.today === undefined ? 0 : Math.max(0, level.today - Math.max(0, track))));
+
+/** Today's chest is there to be opened. */
+export const chestReady = (chest: Pick<ChestView, "state"> | null | undefined): boolean => chest?.state === "ready";
+
+/**
+ * This row's tick closes the last of the day's three. `tasksDone`: the tasks done in full today, for "any two tasks", which a
+ * `minimum` is none of. What only the server can tell (minutes moved, cards reviewed) is never promised.
+ */
+export function closesThree(three: readonly Pick<QuestView, "quest" | "done">[], row: Pick<BoardRow, "template" | "lane">, tasksDone: number, minimum = false): boolean {
+  const open = three.filter((q) => !q.done);
+  if (open.length === 0 || row.lane === "yesterday") return false;
+  return open.every(({ quest: q }) => (q.kind === "TEMPLATE" ? q.templateId === row.template.id : q.kind === "ANY" && !minimum && tasksDone + 1 >= q.count));
+}
+/** Done in full: not the minimum, and paid by itself. A habit a logged walk ticked is not one of "any two tasks". */
+export const doneInFull = (rows: readonly Pick<BoardRow, "state" | "minimum" | "paid">[]): number => rows.filter((r) => r.state === "done" && !r.minimum && (r.paid?.xp ?? 0) > 0).length;
+
+/** The first that is true. Never an amount: what it pays is said once it is paid. */
+export function doneLineOf(p: { test: boolean; chest: boolean; level: number; levelAfter: number }): string | null {
+  return p.test ? "Then your test" : p.chest ? "Opens the chest" : p.levelAfter > p.level ? `Level ${p.levelAfter}` : null;
+}
+
+/** Two days or more missed, and nothing done yet today: the first screen says that nothing is gone. */
+export const WELCOME_AFTER = 2;
+export const welcomeDays = (days: DaysView | null, put: Put): DayKey[] | null => (days && days.total > 0 && !days.todayDone && days.missedBefore.length >= WELCOME_AFTER && !put.skip.includes("welcome") ? days.missedBefore : null);
+
+export const SEALS_SHOWN = 3;
+/** A level first, then the newest: up to three, each once. */
+export function sealLines(evs: readonly Pick<CelebrationEvent, "kind" | "facts">[]): string[] {
+  const level = (e: Pick<CelebrationEvent, "kind">) => Number(e.kind === "character-level");
+  const words = [...evs].reverse().sort((a, b) => level(b) - level(a)).map((e) => (e.kind === "habit-rung" ? e.facts.title.replace(/ is ([A-Z])/, (w) => w.toLowerCase()) : e.facts.title));
+  return [...new Set(words)].slice(0, SEALS_SHOWN);
 }
 
 // ── The finished screen ───────────────────────────────────────────────────
@@ -326,7 +376,7 @@ export function whenAsked(day: DayKey, today: DayKey): string {
 /** The thing on screen stays there whatever lands around it, until it is done, moved or put off. */
 export const currentOf = (queue: readonly NowItem[], id: string | null): NowItem | null => queue.find((i) => i.id === id) ?? queue[0] ?? null;
 
-// ── The line and the bar over it ──────────────────────────────────────────
+// ── The line at the top, and how far the day is ───────────────────────────
 
 export function leftOf(items: readonly NowItem[], cards: number): { n: number; minutes: number } {
   return { n: items.reduce((n, i) => n + (i.kind === "cards" ? cards : 1), 0), minutes: items.reduce((m, i) => m + i.minutes, 0) };
@@ -362,8 +412,8 @@ export function progressOf({ board, workDone, left, moodDone, weighDone, cards }
   return { done, of: done + left.length, part: under && cards.of > 0 ? cards.done / cards.of : 0 };
 }
 
-/** Past this many the bar is one piece: its pieces would be thinner than the gaps between them. */
-export const SEGMENTS_MAX = 16;
+/** How much of today's list is behind you, 0 to 1: the light at the top of the screen. */
+export const shareOf = ({ done, of, part }: Progress): number => (of > 0 ? Math.min(1, (done + part) / of) : 0);
 
 // ── Another day ───────────────────────────────────────────────────────────
 

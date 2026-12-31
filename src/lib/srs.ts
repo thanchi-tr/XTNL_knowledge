@@ -17,7 +17,7 @@ import {
   heldIntervalDays,
   easedBaseDays,
   baseIntervalDays,
-  GRACE_FLOOR_DAYS,
+  graceDays,
   MAX_LEVEL,
   MASTERY_BONUS,
   MASTERY_LEVEL,
@@ -133,15 +133,17 @@ export function lapsedJustNow(idea: Pick<Idea, "lapseDay" | "dueDate" | "cycleMi
  * recorded, and failedAttempts (lapsed cycles in a row) goes up by one; "degrade" when that reaches the limit or the
  * card is past its grace (missGraceEndOf: the 72 h floor of D23 holds here too). `runs` (nightly-runs.ts) counts the
  * lateness as the nightly job does: a day it did not run moves the grace end a day later. Null reads the calendar.
+ * `graceExtraDays` is the GRACE_EXTENSION hook in effect now, as the nightly job reads it.
  */
 export function missKindOf(
-  idea: Pick<Idea, "lapseDay" | "failedAttempts" | "graceEndsAt" | "dueDate" | "cycleMissed">,
+  idea: Pick<Idea, "lapseDay" | "failedAttempts" | "graceEndsAt" | "dueDate" | "cycleMissed" | "level">,
   now: Date,
   strikeLimit: number,
-  runs: readonly Date[] | null = null
+  runs: readonly Date[] | null = null,
+  graceExtraDays = 0
 ): "retry" | "lapse" | "degrade" {
   if (lapsedJustNow(idea, now)) return "retry";
-  const graceEnd = missGraceEndOf(idea);
+  const graceEnd = missGraceEndOf(idea, graceExtraDays);
   const awayMs = countedDueDate(idea.dueDate, now, runs).getTime() - idea.dueDate.getTime();
   const pastGrace = graceEnd !== null && now.getTime() > graceEnd.getTime() + awayMs;
   return idea.failedAttempts + 1 >= strikeLimit || pastGrace ? "degrade" : "lapse";
@@ -153,13 +155,14 @@ export function missKindOf(
  * end were written together, by passPlanOf). Every row written before the floor shipped keeps its shorter L1–L3 grace
  * end (due + level − 1 days) until its next pass or degrade rewrites it; this reads it at the floor meanwhile, as the
  * nightly pass and ideaOutlook already do, so a wrong answer within 72 h of falling due never takes a level. A row
- * written since is at or past the floor already (unchanged), as is every L4+ row. A lapsed cycle (a strike or a ward
- * moved its due date to tomorrow and kept the cycle's grace end) reads the column as it stands.
+ * written since is at or past the floor already (unchanged), as is every L4+ row. `graceExtraDays` reaches a row written
+ * before its emblem was picked the same way: the card is judged as the nightly job and its outlook read it. A lapsed
+ * cycle (a strike or a ward moved its due date to tomorrow and kept the cycle's grace end) reads the column as it stands.
  */
-export function missGraceEndOf(idea: Pick<Idea, "graceEndsAt" | "dueDate" | "cycleMissed">): Date | null {
+export function missGraceEndOf(idea: Pick<Idea, "graceEndsAt" | "dueDate" | "cycleMissed" | "level">, graceExtraDays = 0): Date | null {
   if (idea.graceEndsAt === null || idea.cycleMissed) return idea.graceEndsAt;
-  const floor = addDays(idea.dueDate, GRACE_FLOOR_DAYS);
-  return floor.getTime() > idea.graceEndsAt.getTime() ? floor : idea.graceEndsAt;
+  const live = addDays(idea.dueDate, graceDays(idea.level) + Math.max(0, graceExtraDays));
+  return live.getTime() > idea.graceEndsAt.getTime() ? live : idea.graceEndsAt;
 }
 
 /**
@@ -462,7 +465,8 @@ async function attemptDegradation(
   missRow: MissRowOf
 ): Promise<ReviewOutcome> {
   // P28 (D24): the ward reads the emblems the full traits open, so an idle attribute's condition never costs a level.
-  const anchor = await tryConsumeWardCharge(userId, progression.fullActiveSkills, now);
+  // Level 1 has nothing to lose, so it never spends the week's charge.
+  const anchor = idea.level > 1 ? await tryConsumeWardCharge(userId, progression.fullActiveSkills, now) : null;
   const before = clampEase(idea.ease);
 
   if (anchor) {
@@ -752,7 +756,7 @@ export async function applyReviewResult(
 
   const failedAttempts = idea.failedAttempts + 1;
   const strikeLimit = STRIKE_LIMIT + modifiers.extraStrikes;
-  const kind = missKindOf(idea, now, strikeLimit, runs ?? []);
+  const kind = missKindOf(idea, now, strikeLimit, runs ?? [], modifiers.graceExtraDays);
   // COMBO_ANCHOR: a wrong answer no longer necessarily zeroes the run.
   const nextCombo = Math.floor(combo * modifiers.comboRetained);
 
@@ -895,6 +899,12 @@ export function cleanStateBefore(outcome: string, failedAttemptsNow: number, bro
 }
 
 /**
+ * The key of a level a ward held for one card's due date: `ward-held:<ideaId>:<dueDate>:<n>`. Its own prefix, so
+ * readForgotten and the job's count of levels taken never see it.
+ */
+const wardHeldPrefix = (ideaId: string, dueDate: Date): string => `ward-held:${ideaId}:${dueDate.toISOString()}:`;
+
+/**
  * Daily Cron target: forgetting (forgetting.ts). Every card past its grace with a level to lose is read against the
  * forgetting curve (Ebbinghaus, at the card's own ease): from the level it fell due at and the days it has been
  * overdue since, how many levels it has forgotten by now. Only nights this job ran count as overdue (nightly-runs.ts
@@ -903,8 +913,9 @@ export function cleanStateBefore(outcome: string, failedAttemptsNow: number, bro
  * Domain (never below 0), and one FORGET row per level on the ledger (sink DOMAIN, xp negative, keyed per card, due
  * date and level, so a second run the same day, or the next, takes nothing twice). The due date is left as it is:
  * it is the anchor the curve is read from, and a review moves it. Routed through the same DEGRADATION_WARD gate as a
- * manual degradation, highest levels first. A card reviewed or edited while this runs is skipped (the update is held
- * to the level and due date it was read at). Levels, then the Field's and the character's, follow (recalculateLeveling, once per Domain).
+ * manual degradation, highest levels first. A level a ward holds stays held until the card is reviewed: it leaves an
+ * xp-0 row (wardHeldPrefix), and later nights take only what was forgotten beyond it. A card reviewed or edited while
+ * this runs is skipped (the update is held to the level and due date it was read at). Levels, then the Field's and the character's, follow (recalculateLeveling, once per Domain).
  *
  * Progression is loaded once for the whole batch: an unattended run is one moment. It never calls
  * recordFieldActivity: forgetting for neglect is the opposite of what a streak measures.
@@ -920,7 +931,7 @@ export async function degradeOverdueIdeas(now: Date = new Date()): Promise<{ ide
   const [progression, applied, runs] = await Promise.all([
     loadProgressionFresh(userId, now),
     prisma.activityEvent.findMany({
-      where: { userId, source: "FORGET", sourceId: { in: overdue.map((i) => i.id) } },
+      where: { userId, sourceId: { in: overdue.map((i) => i.id) }, OR: [{ source: "FORGET" }, { source: "ADJUST", dedupeKey: { startsWith: "ward-held:" } }] },
       select: { dedupeKey: true },
     }),
     readNightlyRuns(userId),
@@ -936,21 +947,35 @@ export async function degradeOverdueIdeas(now: Date = new Date()): Promise<{ ide
     const done = keys.filter((k) => k.startsWith(prefix)).length;
     const anchor = idea.level + done;
     const want = levelsForgotten(anchor, reachableDays(idea.dueDate, now, runs), graceExtra, idea.ease);
-    if (want <= done) continue;
+    // Of those, the levels a ward already held in this overdue spell: kept, and never charged for again.
+    const heldPrefix = wardHeldPrefix(idea.id, idea.dueDate);
+    const held = keys.filter((k) => k.startsWith(heldPrefix)).length;
+    const owed = want - held;
+    if (owed <= done) continue;
 
     // P28 (D24): as a manual degrade, the ward reads the full traits' emblems (and `graceExtra` is their fold).
     const anchorWard = await tryConsumeWardCharge(userId, progression.fullActiveSkills, now);
     if (anchorWard) {
+      try {
+        await prisma.$transaction(
+          Array.from({ length: owed - done }, (_, i) =>
+            activityOp(userId, { source: "ADJUST", sink: "NONE", occurredAt: now, sourceId: idea.id, xp: 0, countsForStreak: false, detail: `ward held · L${idea.level - i}`, dedupeKey: `${heldPrefix}${held + i + 1}` })
+          )
+        );
+      } catch (err) {
+        // Another run held these levels first.
+        if (!isDuplicateActivity(err)) throw err;
+      }
       results.push({ ideaId: idea.id, outcome: { outcome: "shielded", level: idea.level, skillName: anchorWard.name, nextCombo: 0, nextDue: idea.dueDate.toISOString() } });
       continue;
     }
 
-    const newLevel = anchor - want;
+    const newLevel = anchor - owed;
     // A forgotten level starts its clean recalls afresh. A miss in the cycle it fell due in stays (Idea.cycleMissed): the
     // next right answer relearns it, and gives nothing back (restoredLevelOf).
     const ops: Prisma.PrismaPromise<unknown>[] = [prisma.idea.update({ where: { id: idea.id, level: idea.level, dueDate: idea.dueDate }, data: { level: newLevel, cleanStreak: 0 } })];
     let taken = 0;
-    for (let n = done + 1; n <= want; n++) {
+    for (let n = done + 1; n <= owed; n++) {
       const from = anchor - n + 1;
       const points = levelLossPoints(from);
       taken += points;

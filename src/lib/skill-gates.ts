@@ -117,6 +117,20 @@ export function attenuateModifiers(m: ActiveModifiers, share: number): ActiveMod
 }
 
 /**
+ * A free emblem (free-emblems.ts) does what its sentence says: its whole number is a floor under the attenuated fold.
+ * Without it a lone Crescendo I would add one answer of its two, and raising a tier would often change nothing.
+ */
+export function keepWhole(m: ActiveModifiers, free: ActiveModifiers): ActiveModifiers {
+  return {
+    ...m,
+    wardCharges: Math.max(m.wardCharges, free.wardCharges),
+    graceExtraDays: Math.max(m.graceExtraDays, free.graceExtraDays),
+    comboCap: Math.max(m.comboCap, free.comboCap),
+    extraStrikes: Math.max(m.extraStrikes, free.extraStrikes),
+  };
+}
+
+/**
  * Applies AMPLIFY to one emblem's printed effect.
  *
  * Scales the *delta from neutral*, not the value, so direction is preserved
@@ -303,6 +317,14 @@ export function effectiveScoreFactor(resonancePercent = 0, attributePenaltyPerce
 }
 
 /**
+ * A first ordinary emblem (Pure, tier I) asks for no trait: its gate of 1.2 took weeks to reach, so the first chest's
+ * MP would have bought nothing. Every other emblem keeps its gate.
+ */
+export function needsTrait(skill: Pick<Skill, "rank" | "tier">): boolean {
+  return !(skill.rank === "PURE" && skill.tier === 1);
+}
+
+/**
  * Both gates an ULTIMATE carries are checked here, not just the primary
  * one: its own attributes must clear `requiredScore`, and every entry in
  * `breadthRequirement` — attributes it does *not* train — must clear its
@@ -316,6 +338,7 @@ export function meetsRequirements(
   resonancePercent = 0,
   attributePenaltyPercent = 0
 ): boolean {
+  if (!needsTrait(skill)) return true;
   const factor = effectiveScoreFactor(resonancePercent, attributePenaltyPercent);
   const primary = skill.attributes.every((a: Attribute) => scores[a] * factor >= skill.requiredScore);
   if (!primary) return false;
@@ -370,7 +393,7 @@ export function unlockBlockers(
   const factor = effectiveScoreFactor(modifiers.resonancePercent, modifiers.attributePenaltyPercent);
   const scoreOf = (a: Attribute) => Math.round(scores[a] * factor * 100) / 100;
 
-  for (const a of skill.attributes) {
+  for (const a of needsTrait(skill) ? skill.attributes : []) {
     const have = scoreOf(a);
     if (have < skill.requiredScore) {
       blockers.push({ reason: "ATTRIBUTE", attribute: a, have, need: skill.requiredScore });

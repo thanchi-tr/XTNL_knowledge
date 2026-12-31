@@ -37,7 +37,11 @@ import { assignIdeaAttribution } from "@/lib/attribute-assignment";
 import { getCurrentUserId } from "@/lib/user";
 import { levelsAfterMove, recalculateLeveling } from "@/lib/leveling";
 import { invalidate } from "@/lib/cache";
-import { isDuplicateActivity, recordActivity } from "@/lib/activity";
+import { activityData, isDuplicateActivity } from "@/lib/activity";
+import { captureSnapshot, detectCelebrations } from "@/lib/celebrations";
+import { dataOf } from "@/lib/celebration-detect";
+import type { CelebrationEvent, ProgressSnapshot } from "@/lib/celebration-types";
+import { CARD_SHARE } from "@/lib/level";
 import { dayKeyOf } from "@/lib/life-day";
 import { COLLECTION_LABELS, type HistoryRow } from "@/components/library/library-model";
 import {
@@ -117,6 +121,9 @@ export type SubmitIdeaResult =
       routedField?: FieldChoice;
       /** The exact review points this creation credited to the Domain (its yield, focus included). */
       points: number;
+      /** What it added to the level, and the moments that brought (momentsOfCards). */
+      xp: number;
+      celebrations: CelebrationEvent[];
       /** Set when today's focus Field paid more for it: the multiplier actually applied. */
       focus: { fieldName: string; multiplier: number } | null;
       fieldName: string;
@@ -141,36 +148,52 @@ export type SubmitIdeaResult =
   | { status: "error"; message: string };
 
 /**
- * One IDEA_CREATE row in the life ledger (activity.ts) for a new Idea: the
+ * One IDEA_CREATE row in the life ledger (activity.ts) for each new Idea: the
  * points its creation credited, and a day that counts toward the streak
  * (unless the app filed a note captured on an earlier day: nothing was done
- * today). Keyed by the Idea, so it can only ever be recorded once.
+ * today). Keyed by the Idea, so it can only ever be recorded once. Written in
+ * the Ideas' own transaction, so a saved card is always paid, and the page
+ * asked for on the answer has it. Its sink is DOMAIN: the yield is credited to
+ * the Domain and is never paid again as life XP.
  */
-async function recordIdeaCreated(userId: string, ideaId: string, yieldPoints: number, at: Date, countsForStreak = true): Promise<void> {
-  await recordActivity(userId, {
-    source: "IDEA_CREATE",
-    sink: "DOMAIN",
-    xp: yieldPoints,
-    sourceId: ideaId,
-    occurredAt: at,
-    countsForStreak,
-    dedupeKey: `idea:${ideaId}`,
+async function recordIdeasCreated(tx: Prisma.TransactionClient, userId: string, ideas: readonly { ideaId: string; yieldPoints: number }[], at: Date, countsForStreak = true): Promise<void> {
+  await tx.activityEvent.createMany({
+    data: ideas.map(
+      ({ ideaId, yieldPoints }) =>
+        activityData(userId, { source: "IDEA_CREATE", sink: "DOMAIN", xp: yieldPoints, sourceId: ideaId, occurredAt: at, countsForStreak, dedupeKey: `idea:${ideaId}` }) as Prisma.ActivityEventCreateManyInput
+    ),
+    skipDuplicates: true,
   });
+}
+
+/**
+ * What new cards brought: the XP they added to the level (cards count CARD_SHARE of their points, up to a day's most),
+ * and the moments of it, a new level first. `before` is read while the save is still being worked out and settled before
+ * it is written; this runs after the write and its levels. Decoration: it never fails a card that is saved.
+ */
+async function momentsOfCards(userId: string, before: ProgressSnapshot, points: number, now: Date): Promise<{ xp: number; celebrations: CelebrationEvent[] }> {
+  const after = await captureSnapshot(userId, { scope: "idea" });
+  const [was, is] = [dataOf(before).levels?.total, dataOf(after).levels?.total];
+  // Never more than the cards themselves: another deed can land in between.
+  const xp = was === undefined || is === undefined ? 0 : Math.round(Math.max(0, Math.min(points * CARD_SHARE, is - was)) * 100) / 100;
+  return { xp, celebrations: await detectCelebrations(before, after, { cause: "idea", now }) };
 }
 
 /** Room for the pooler on a cold start; the default 5 s can run out there. */
 const WRITE_LIMITS = { maxWait: 10_000, timeout: 15_000 };
 
 /**
- * The three writes a new Idea is, in the caller's transaction: the row, its
+ * The writes a new Idea is, in the caller's transaction: the row, its
  * embedding (Prisma Client has no typed API for vector columns, so a raw
- * UPDATE), and its yield on the Domain. All of it lands, or none.
+ * UPDATE), its yield on the Domain, and the ledger's record of it. All of it
+ * lands, or none.
  */
-async function writeIdea(tx: Prisma.TransactionClient, data: Prisma.IdeaUncheckedCreateInput, embedding: number[], yieldPoints: number): Promise<Idea> {
+async function writeIdea(tx: Prisma.TransactionClient, userId: string, data: Prisma.IdeaUncheckedCreateInput, embedding: number[], yieldPoints: number): Promise<Idea> {
   const idea = await tx.idea.create({ data });
   const literal = toVectorLiteral(embedding);
   await tx.$executeRaw`UPDATE "Idea" SET embedding = ${literal}::vector WHERE id = ${idea.id}`;
   await tx.domain.update({ where: { id: idea.domainId }, data: { totalPoints: { increment: yieldPoints } } });
+  await recordIdeasCreated(tx, userId, [{ ideaId: idea.id, yieldPoints }], idea.createdAt);
   return idea;
 }
 
@@ -420,6 +443,7 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
     };
   }
 
+  const snapshot = captureSnapshot(userId, { scope: "idea" });
   // Every answer that writes nothing is behind us (a Topic can't be chosen in a Field that isn't there yet).
   if (!fieldId && !input.domainId) {
     const general = await ensureField(field.name);
@@ -505,12 +529,13 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
     tags: node?.tags ?? [],
   };
 
+  const before = await snapshot;
   const idea = await prisma.$transaction(async (tx) => {
     // A note finished on /add is its card too: same id, so its link keeps working and Undo can tell.
     if (noteId && (await claimNote(tx, userId, noteId))) data.id = noteId;
-    return writeIdea(tx, data, embedding, yieldPoints);
+    return writeIdea(tx, userId, data, embedding, yieldPoints);
   }, WRITE_LIMITS);
-  if (noteId) invalidate("life", "activity");
+  invalidate("activity", ...(noteId ? (["life"] as const) : []));
 
   // Attribution is derived data: it must never be able to lose a submission
   // the user actually typed, and nothing in the response depends on it. So
@@ -518,14 +543,9 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
   after(async () => {
     await assignIdeaAttribution(idea.id, domain.id, contentText, questionType);
   });
-  // The life ledger's record of it: sink DOMAIN, because the yield was just
-  // credited to the Domain above and must never be paid again as life XP.
-  // A separate after() so a failed attribution cannot drop the streak row.
-  after(async () => {
-    await recordIdeaCreated(userId, idea.id, yieldPoints, idea.createdAt);
-  });
   if (!node) refillNodeDataLater(idea.id, field.name, contentText, { questionType, question, answer });
   await levelAfterWrite(domain.id);
+  const brought = await momentsOfCards(userId, before, yieldPoints, idea.createdAt);
 
   // Other wordings of the question (fail soft: the idea stands without them, and the form says why).
   let variants: WordingsResult | undefined;
@@ -542,6 +562,7 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
     decision,
     ...(routedField ? { routedField } : {}),
     points: yieldPoints,
+    ...brought,
     focus: focusMultiplier > 1 && focus ? { fieldName: focus.fieldName, multiplier: focusMultiplier } : null,
     fieldName: field.name,
     domainName: domain.name,
@@ -586,6 +607,9 @@ export type SaveIdeaCardsResult =
       cards: SavedIdeaCard[];
       /** Points credited to the Domain by this save. */
       points: number;
+      /** What the cards written now added to the level, 0 when none, and the moments that brought (momentsOfCards). */
+      xp: number;
+      celebrations: CelebrationEvent[];
       focus: { fieldName: string; multiplier: number } | null;
       /** Where they went; null when nothing was saved. */
       place: { fieldId: string; fieldName: string; domainId: string; domainName: string; made: boolean } | null;
@@ -698,13 +722,15 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
   const open = cards.filter((c) => !results.has(c.id));
   const was = earlier[0]?.domain;
   /** What the earlier try wrote, when this one writes nothing. */
-  const already = { points: earlier.reduce((n, x) => n + x.yieldPoints, 0), focus: null, place: was ? { fieldId: was.field.id, fieldName: was.field.name, domainId: was.id, domainName: was.name, made: false } : null };
+  const already = { xp: 0, celebrations: [], points: earlier.reduce((n, x) => n + x.yieldPoints, 0), focus: null, place: was ? { fieldId: was.field.id, fieldName: was.field.name, domainId: was.id, domainName: was.name, made: false } : null };
   if (open.length === 0) {
     // All of it was written before: a note opened again since then only has to leave the Inbox.
     if (note) await archiveIdeaDraft(userId, input.draftId);
     return answer(already);
   }
 
+  // Read while the rest is worked out: what the level is before these cards.
+  const snapshot = captureSnapshot(userId, { scope: "idea" });
   const [progression, vectors] = await Promise.all([
     loadProgression(userId),
     Promise.all(open.map(async (c) => {
@@ -834,6 +860,9 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
     if (made) await prisma.domain.deleteMany({ where: { id: domainId, ideas: { none: {} } } }).catch(() => undefined);
   };
 
+  // A note from an earlier day keeps no day: nothing was done today.
+  const sameDay = !note || dayKeyOf(note.createdAt) === dayKeyOf(now);
+  const levelBefore = await snapshot;
   const ids = await prisma.$transaction(async (tx) => {
     // The note becomes a card: the one that asked for its id, else the first. Undo and the note's link look for it there.
     const claimed = noteId !== null && (await claimNote(tx, userId, noteId));
@@ -843,6 +872,7 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
     const embedded = written.flatMap((w, i) => { const v = vectorOf.get(fresh[i].id); return v ? [Prisma.sql`(${w.id}, ${toVectorLiteral(v)})`] : []; });
     if (embedded.length > 0) await tx.$executeRaw`UPDATE "Idea" AS i SET embedding = v.e::vector FROM (VALUES ${Prisma.join(embedded)}) AS v(id, e) WHERE i.id = v.id`;
     await tx.domain.update({ where: { id: domainId }, data: { totalPoints: { increment: points } } });
+    await recordIdeasCreated(tx, userId, written.map((w, i) => ({ ideaId: w.id, yieldPoints: rows[i].yieldPoints })), now, sameDay);
     await attach(tx, [...repeats, ...underFirst(written[0].id)]);
     return written.map((w) => w.id);
   }, WRITE_LIMITS).catch(async (err) => {
@@ -855,21 +885,17 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
     return NOTE_GONE;
   }
   fresh.forEach((c, i) => results.set(c.id, { id: c.id, status: "saved", ideaId: ids[i] }));
-  invalidate("ideas", "fields", ...(noteId ? (["life", "activity"] as const) : []));
+  invalidate("ideas", "fields", "activity", ...(noteId ? (["life"] as const) : []));
 
   after(async () => {
     // One after another: each blends into the Domain's own split.
     for (const [i, c] of fresh.entries()) await assignIdeaAttribution(ids[i], domainId, c.text, c.type).catch((err) => console.error("saveIdeaCards: attribute", err));
   });
-  // A note from an earlier day keeps no day: nothing was done today.
-  const sameDay = !note || dayKeyOf(note.createdAt) === dayKeyOf(now);
-  after(async () => {
-    for (const [i, r] of rows.entries()) await recordIdeaCreated(userId, ids[i], r.yieldPoints, now, sameDay).catch((err) => console.error("saveIdeaCards: ledger", err));
-  });
   if (known.length < open.length) after(() => repairEmbeddings(SPLIT_MAX_CARDS));
   await levelAfterWrite(domainId);
 
   return answer({
+    ...(await momentsOfCards(userId, levelBefore, points, now)),
     points: points + earlier.reduce((n, x) => n + x.yieldPoints, 0),
     focus: pays > 1 && focus ? { fieldName: focus.fieldName, multiplier: pays } : null,
     place: { fieldId: field.id, fieldName: field.name, domainId, domainName: domain.name, made },
@@ -1014,6 +1040,9 @@ export interface LinkIdeaResult {
   domainId: string;
   /** The exact review points this creation credited to the Domain. */
   points: number;
+  /** What it added to the level, and the moments that brought (momentsOfCards); 0 and none for a link made before. */
+  xp: number;
+  celebrations: CelebrationEvent[];
   fieldName: string;
   domainName: string;
   /** Present when wordings were sent. The card stands either way; `error` says they didn't save. */
@@ -1061,6 +1090,8 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
       ideaId: made.id,
       domainId: made.domainId,
       points: made.yieldPoints,
+      xp: 0,
+      celebrations: [],
       fieldName: made.domain.field.name,
       domainName: made.domain.name,
       ...(saved ? { variants: { saved, error: null } } : {}),
@@ -1073,7 +1104,8 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
   // node data as one created through submitIdea, or it would be invisible
   // to title/tag search and unusable as a dedup target later.
   const userId = getCurrentUserId();
-  const [embedding, node, modifiers] = await Promise.all([
+  const [snapshot, embedding, node, modifiers] = await Promise.all([
+    captureSnapshot(userId, { scope: "idea" }),
     embedOrError(() => embedText(contentText), "linkIdea: embedding"),
     modelOr(() => synthesizeNodeData(domain.field.name, contentText), IDEA_SYNTH_TIMEOUT_MS, () => null, "linkIdea: node synthesis"),
     loadModifiers(userId),
@@ -1112,21 +1144,19 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
     first = await linkedAlready(tx, card, existing.id);
     if (first) return null;
     if (noteId && (await claimNote(tx, userId, noteId))) data.id = noteId;
-    return writeIdea(tx, data, embedding, yieldPoints);
+    return writeIdea(tx, userId, data, embedding, yieldPoints);
   }, WRITE_LIMITS);
   if (!idea) return answerWith(first!);
-  if (noteId) invalidate("life", "activity");
+  invalidate("activity", ...(noteId ? (["life"] as const) : []));
 
   // A linked Idea is a node in its own right, so it earns the same
-  // attribution and the same ledger row as one created through submitIdea.
+  // attribution as one created through submitIdea.
   after(async () => {
     await assignIdeaAttribution(idea.id, existing.domainId, contentText, questionType);
   });
-  after(async () => {
-    await recordIdeaCreated(userId, idea.id, yieldPoints, idea.createdAt);
-  });
   if (!node) refillNodeDataLater(idea.id, domain.field.name, contentText, { questionType, question, answer });
   await levelAfterWrite(existing.domainId);
+  const brought = await momentsOfCards(userId, snapshot, yieldPoints, idea.createdAt);
 
   // Other wordings of the question, as submitIdeaCore saves them (fail soft: the card stands without them, and the form says why).
   let variants: LinkIdeaResult["variants"];
@@ -1140,6 +1170,7 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
     ideaId: idea.id,
     domainId: existing.domainId,
     points: yieldPoints,
+    ...brought,
     fieldName: domain.field.name,
     domainName: domain.name,
     ...(variants ? { variants } : {}),

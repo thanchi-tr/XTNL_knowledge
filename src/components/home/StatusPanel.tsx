@@ -6,9 +6,8 @@
  * beside the track's name where it differs ("Body · Vitality", "Knowledge · Intellect"). The meters keep the Life
  * tracks card's last-seen keys (you:track:<track>, you:track:knowledge), so nothing replays on the swap.
  *
- * Capital is a reading only (D1), the card's last row when a deal was won in the last three months
- * (capitalPanelOf): AUD won this month, how many deals, and the two months before. No level, no meter, no XP, and
- * nothing here writes. Before life counts the card holds Intellect alone and promises nothing (as the Life tracks
+ * Capital has no reading here any more (the reward system's 4.8: what is not yours to do today is not drawn); the phone's
+ * GET /status still answers it. Its avatar targets keep a row of their own. Before life counts the card holds Intellect alone and promises nothing (as the Life tracks
  * card did). Every figure is read from the page; fixtures render on /dev/style/art/you only.
  *
  * Words: a row says where it stands in a sentence a new person can read (statusLineOf). The exact figures and the rule
@@ -16,8 +15,7 @@
  * link to all the rules.
  *
  * Avatar targets (blueprint P4, decisions D3 and D4): under each attribute's line, its targets, one line each, as
- * avatar.ts targetLine words them ("Weight 82.4 → 75 kg · 38% of the way · on pace"); Capital's under the Capital row
- * (shown for its targets even in a quarter with no deal won); a target whose attribute has no row yet (a track's,
+ * avatar.ts targetLine words them ("Weight 82.4 → 75 kg · 38% of the way · on pace"); Capital's under a Capital row; a target whose attribute has no row yet (a track's,
  * before life counts) in a row of its own at the end. A target is a record: it pays nothing and moves no level. The
  * card ends with the Edit avatar sheet (AvatarEditor) when the page passes it.
  *
@@ -37,11 +35,9 @@ import { conditionNoteOf, conditionShows } from "@/lib/skill-decay";
 import { TASK_ICONS } from "@/lib/task-style";
 import {
   CAPITAL_NAME,
-  CAPITAL_SUB,
   STATUS_ASIDE,
   STATUS_ASIDE_FIELDS,
   STATUS_TITLE,
-  type CapitalPanel,
   type StatusPanel as StatusPanelData,
   type StatusRow,
 } from "@/lib/status-panel";
@@ -57,9 +53,6 @@ import { AvatarEditor, type AvatarActions } from "./AvatarEditor";
 export function statusSeenKey(r: Pick<StatusRow, "source">, prefix: string = "you"): string {
   return `${prefix}:track:${r.source === "KNOWLEDGE" ? "knowledge" : r.source.toLowerCase()}`;
 }
-
-/** Capital's line in a quarter with no deal won, shown only beside a Capital target. */
-export const CAPITAL_NONE_LINE = "No deal won in the last three months";
 
 /** A row's line in plain words: Knowledge's own, or a track's from its figures (the exact ones are under How levels work). */
 export function statusLineOf(r: Pick<StatusRow, "source" | "name" | "level" | "progress" | "atCap" | "line">): string {
@@ -133,8 +126,8 @@ export function ConditionNote({ row }: { row: Pick<StatusRow, "key" | "name" | "
   return <div className="t-meta status-cond">{conditionNoteOf({ kind: "attribute", key: row.key, attribute: row.key, name: row.name, condition: c.condition, idleDays: c.idleDays })}</div>;
 }
 
-/** Capital's row: a reading, never a level (no meter, no pips, no cap). With no deal won, it shows only for its targets. */
-function CapitalRow({ capital, targets }: { capital: CapitalPanel | null; targets: readonly AvatarTargetView[] }) {
+/** Capital's targets: no figure, no level, no meter. */
+function CapitalRow({ targets }: { targets: readonly AvatarTargetView[] }) {
   return (
     <div className="trk-row status-cap">
       <svg className="sig" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -143,11 +136,7 @@ function CapitalRow({ capital, targets }: { capital: CapitalPanel | null; target
       <div>
         <div className="trk-h">
           <b>{CAPITAL_NAME}</b>
-          <span className="trk-sub">· {CAPITAL_SUB}</span>
-          {capital && <span className="status-cap-v">{capital.won}</span>}
         </div>
-        <div className="t-meta">{capital ? capital.line : CAPITAL_NONE_LINE}</div>
-        {capital?.history && <div className="t-meta">{capital.history}</div>}
         <TargetLines targets={targets} />
       </div>
     </div>
@@ -172,24 +161,35 @@ function UnplacedRow({ targets }: { targets: readonly AvatarTargetView[] }) {
   );
 }
 
+/** An attribute with something in it has a row; one with nothing is only named, in a line under them. */
+const begun = (r: StatusRow): boolean => r.level > 0 || r.progress > 0 || r.targets.length > 0 || r.skills > 0;
+
+/** The attributes with nothing in them yet, in one line: never a row of zeros. */
+export function notBegunLine(rows: readonly StatusRow[]): string | null {
+  const names = rows.map((r) => r.name);
+  if (names.length === 0) return null;
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return names.length === 1 ? `${list} starts with its first task.` : `${list} each start with the first thing you do for them.`;
+}
+
 export function StatusPanel({
   panel,
-  capital,
   seenPrefix = "you",
   avatar = null,
 }: {
   panel: StatusPanelData;
-  capital: CapitalPanel | null;
   seenPrefix?: string;
   /** The Edit avatar sheet's view, today and actions (the page's); none on a fixture, or when the avatar couldn't be read. */
   avatar?: { view: AvatarView; today: DayKey; actions: AvatarActions } | null;
 }) {
   const tracks = panel.rows.length > 1;
+  const rows = panel.rows.filter(begun);
+  const rest = notBegunLine(panel.rows.filter((r) => !begun(r)));
   return (
     <div data-tour="you-status">
       <SectionHeader title={STATUS_TITLE} aside={tracks ? undefined : STATUS_ASIDE_FIELDS} />
       <section className="card status-c" aria-label={tracks ? "Five attributes" : STATUS_TITLE}>
-        {panel.rows.map((r) => (
+        {rows.map((r) => (
           <TrackRow
             key={r.key}
             sigil={r.sigil}
@@ -212,7 +212,8 @@ export function StatusPanel({
             }
           />
         ))}
-        {(capital || panel.capitalTargets.length > 0) && <CapitalRow capital={capital} targets={panel.capitalTargets} />}
+        {rest && <p className="status-rest">{rest}</p>}
+        {panel.capitalTargets.length > 0 && <CapitalRow targets={panel.capitalTargets} />}
         {panel.unplaced.length > 0 && <UnplacedRow targets={panel.unplaced} />}
         {avatar && <AvatarEditor view={avatar.view} today={avatar.today} actions={avatar.actions} />}
         <HowLevels rows={panel.rows} />

@@ -220,7 +220,7 @@ const at = (base: Date, days: number, minutes = 0) => new Date(base.getTime() + 
 {
   const today = todayKey(T0);
   // Due yesterday, its grace three days on (an L5's, written with its due date: the 72 h floor of D23 changes nothing here).
-  const fresh = { lapseDay: null, failedAttempts: 0, dueDate: at(T0, -1), cycleMissed: false, graceEndsAt: at(T0, 3) };
+  const fresh = { level: 5, lapseDay: null, failedAttempts: 0, dueDate: at(T0, -1), cycleMissed: false, graceEndsAt: at(T0, 3) };
   check("lapse: a retry minutes after a miss stays one when 04:00 falls between them; six hours later it is a new miss", missKindOf({ ...fresh, cycleMissed: true, lapseDay: dateColumn(todayKey(at(T0, -1))), failedAttempts: 1, dueDate: at(T0, 1, -10) }, T0, 2) === "retry" && missKindOf({ ...fresh, cycleMissed: true, lapseDay: dateColumn(todayKey(at(T0, -1))), failedAttempts: 1, dueDate: at(T0, 1, -361) }, T0, 2) === "degrade");
   check("lapse: the first miss of a life day is the lapse", missKindOf(fresh, T0, 2) === "lapse");
   check("lapse: a miss on a card that already lapsed today is a retry (nothing changes)", missKindOf({ ...fresh, lapseDay: dateColumn(today), failedAttempts: 1 }, at(T0, 0, 20), 2) === "retry");
@@ -498,7 +498,7 @@ function resultOf(kind: "pass" | "relearn" | "strike" | "retry" | "degraded"): S
   const retryBlock = apply.slice(apply.indexOf('if (kind === "retry") {'), apply.indexOf('const missReceipt: MissReceipt = { v: "review-miss/1"'));
   check(
     "srs: a miss is classified by missKindOf; a retry only touches the card, for the encounter's count (its row still lands, 'retry · L5', no receipt)",
-    /const kind = missKindOf\(idea, now, strikeLimit, runs \?\? \[\]\);/.test(apply) &&
+    /const kind = missKindOf\(idea, now, strikeLimit, runs \?\? \[\], modifiers\.graceExtraDays\);/.test(apply) &&
       retryBlock.length > 0 &&
       (retryBlock.match(/prisma\.idea\.update/g) ?? []).length === 1 && /data: \{ updatedAt: new Date\(\) \}/.test(retryBlock) &&
       /lateOutcome = `retry · L\$\{idea\.level\}`;/.test(retryBlock) &&

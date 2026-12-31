@@ -8,15 +8,15 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { findAnything, type Found } from "@/app/actions/now";
-import { bareTask, canBeGoal, canBeMood, dayOf, kindOf, many, readBox, spanOf, NO_EDITS, TRIES, type BoxContext, type BoxEdits, type BoxKind, type Reading } from "@/lib/now-box";
+import { bareTask, canBeGoal, canBeMood, dayOf, kindOf, many, readBox, spanOf, TRIES, type BoxContext, type BoxEdits, type BoxKind, type Reading } from "@/lib/now-box";
 import { shiftReverted, type CaptureSpan } from "@/lib/capture-parse";
 import { PASS_WORDS, noExactLine, type SearchPass } from "@/lib/brain-search";
 import { needsPeople } from "@/lib/mind-support";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
+import { DRAFT_KEY, NO_DRAFT, type Draft } from "./now-draft";
 import { newKeys, saveBox, type Saved, type SaveKeys, type SaveWith } from "./now-saves";
 
-const DRAFT_KEY = "xtnl:now:draft";
 const LABEL = "Write, do or find anything";
 /** The same box, opened to write a card. */
 export const LEARN_TITLE = "What did you learn today?";
@@ -29,33 +29,6 @@ const DAYS = [
   ["Tomorrow", " tomorrow"],
   ["Every day", " every day"],
 ] as const;
-
-/** What the box holds: the words, and what was changed about their reading (answers, cards left out). */
-export interface Draft {
-  text: string;
-  edits: BoxEdits;
-}
-export const NO_DRAFT: Draft = { text: "", edits: NO_EDITS };
-export const readDraft = (): Draft => {
-  try {
-    const raw: unknown = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null");
-    const { text, answers, drop, saved } = (raw ?? {}) as Record<string, unknown>;
-    if (typeof text !== "string") return NO_DRAFT;
-    const words = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
-    const pairs = answers && typeof answers === "object" ? Object.entries(answers).filter((e): e is [string, string] => typeof e[1] === "string") : [];
-    return { text, edits: { cut: [], drop: words(drop), saved: words(saved), answers: Object.fromEntries(pairs) } };
-  } catch {
-    return NO_DRAFT;
-  }
-};
-export const keepDraft = ({ text, edits: { answers, drop, saved } }: Draft) => {
-  try {
-    if (text.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ text, answers, drop, saved }));
-    else localStorage.removeItem(DRAFT_KEY);
-  } catch {
-    // Private browsing: the text is kept while the page is open.
-  }
-};
 
 /** The keys of a save that hasn't been answered, next to the words it was for. */
 const KEYS_KEY = `${DRAFT_KEY}:keys`;
@@ -110,10 +83,13 @@ export interface NowBoxProps {
   /** Opened for a card: Card is picked, and it asks for one, until the box is emptied. */
   learn: boolean;
   onLearnOver: () => void;
-  onClose: () => void;
-  /** What the box holds; the screen owns it, so its + can show there is something in it. */
+  /** `lookUp`: what is in it is read as a search. */
+  onClose: (lookUp: boolean) => void;
+  /** What the box holds; the screen owns it and keeps it on the device (now-draft), so its + can show there is something in it. */
   draft: Draft;
   onDraft: (draft: Draft) => void;
+  /** A save is answered: `sent` leaves the box, and `left` of it stays. The box may be closed by then, or hold more. */
+  onLanded: (sent: Draft, left: Draft) => void;
   ctx: BoxContext;
   /** People to talk to, for a line about wanting to die or self-harm (mind-support.ts). */
   people: ReactNode;
@@ -123,14 +99,14 @@ export interface NowBoxProps {
   ready: () => boolean;
   /** `more`: part of it stays in the box, which stays open. */
   onSaved: (reading: Reading, saved: Extract<Saved, { ok: true }>, more: boolean) => void;
-  /** A save that failed after the box was closed. */
-  onFailed: (error: string) => void;
+  /** A save that failed after the box was closed, and what it was for. */
+  onFailed: (error: string, sent: Draft) => void;
   /** Bring a found task to the front; false when it isn't on this screen (then its page opens). */
   canFront: (taskId: string) => boolean;
   onFront: (taskId: string) => void;
 }
 
-export function NowBox({ open, learn, onLearnOver, onClose, draft, onDraft, ctx, people, tools, ready, onSaved, onFailed, canFront, onFront }: NowBoxProps) {
+export function NowBox({ open, learn, onLearnOver, onClose, draft, onDraft, onLanded, ctx, people, tools, ready, onSaved, onFailed, canFront, onFront }: NowBoxProps) {
   const id = useId();
   const { text, edits } = draft;
   const area = useRef<HTMLTextAreaElement | null>(null);
@@ -154,6 +130,13 @@ export function NowBox({ open, learn, onLearnOver, onClose, draft, onDraft, ctx,
   useEffect(() => {
     openNow.current = open;
   }, [open]);
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
 
   const typed = text.trim();
   const auto = useMemo(() => (open && typed ? kindOf(typed, ctx) : null), [open, typed, ctx]);
@@ -175,25 +158,26 @@ export function NowBox({ open, learn, onLearnOver, onClose, draft, onDraft, ctx,
     el.style.height = `${el.scrollHeight}px`;
   }, [text, open]);
 
-  const put = (next: Draft) => {
-    onDraft(next);
-    keepDraft(next);
-  };
-  const setEdits = (next: BoxEdits) => put({ text, edits: next });
+  const setEdits = (next: BoxEdits) => onDraft({ text, edits: next });
   /** What is typed from here on is another save, whatever it says. */
   function dropKeys() {
+    // Left while its save was on its way: the words may be in the next page's box. Sent from there they are still the same save.
+    if (gone.current) return;
     keys.current = null;
     keepKeys(null);
+  }
+  function over() {
+    setForced(null);
+    onLearnOver();
+    dropKeys();
   }
   function write(next: string) {
     const t = next.trim();
     setError(null);
     setStays(null);
     if (!t) {
-      setForced(null);
-      onLearnOver();
-      dropKeys();
-      put(NO_DRAFT);
+      over();
+      onDraft(NO_DRAFT);
       return;
     }
     // A kind picked before the line said this was picked for another line.
@@ -202,7 +186,7 @@ export function NowBox({ open, learn, onLearnOver, onClose, draft, onDraft, ctx,
     const cut = edits.cut.length > 0 ? shiftReverted(bareTask(text), bareTask(next), [...edits.cut]) : [];
     const answered = Object.keys(edits.answers).length > 0;
     const now = answered ? readBox(t, pick ?? kindOf(t, ctx), ctx, edits) : null;
-    put({ text: next, edits: { ...(answered ? carryAnswer(reading, now, edits) : edits), cut } });
+    onDraft({ text: next, edits: { ...(answered ? carryAnswer(reading, now, edits) : edits), cut } });
   }
   const empty = () => write("");
   const focus = () => area.current?.focus({ preventScroll: true });
@@ -216,6 +200,7 @@ export function NowBox({ open, learn, onLearnOver, onClose, draft, onDraft, ctx,
     const of = `${reading.kind}\n${typed}`;
     if (keys.current?.of !== of) keys.current = keysFor(of, keys.current);
     keepKeys(keys.current);
+    const sent = draft;
     const saved = await saveBox(reading, { ...tools, keys: keys.current.keys, anyway }).catch((): Saved => ({ ok: false, error: "Couldn't save that. Try again." }));
     busy.current = false;
     setSaving(false);
@@ -225,19 +210,23 @@ export function NowBox({ open, learn, onLearnOver, onClose, draft, onDraft, ctx,
         // What was saved leaves the preview; what is here already waits for a word about it.
         const { held } = saved;
         const kept = reading.kind === "card" ? reading.cards.map((c) => c.key).filter((k) => !held.includes(k)) : [];
-        setEdits({ ...edits, saved: [...edits.saved, ...kept] });
+        onLanded(sent, { text, edits: { ...edits, saved: [...edits.saved, ...kept] } });
         setError({ text: held.length === 1 ? "You have this card already" : "You have these cards already", owned: true });
       } else if (rest) {
         dropKeys();
-        write(rest);
+        onLanded(sent, { text: rest, edits: { ...edits, cut: [] } });
         setStays(saved.said ? `${saved.said}. This is still to save` : "This is still to save");
         if (saved.note) setError({ text: saved.note });
-      } else empty();
+      } else {
+        over();
+        setStays(null);
+        onLanded(sent, NO_DRAFT);
+      }
       onSaved(reading, saved, saved.held !== undefined || rest !== "");
       return;
     }
     setError({ text: saved.error, owned: saved.owned });
-    if (!openNow.current) onFailed(saved.error);
+    if (!openNow.current) onFailed(saved.error, sent);
   }
 
   function onKey(e: KeyboardEvent) {
@@ -253,7 +242,7 @@ export function NowBox({ open, learn, onLearnOver, onClose, draft, onDraft, ctx,
   const asks = learn ? LEARN_TITLE : LABEL;
 
   return (
-    <Sheet open={open} onClose={onClose} title={asks} className="nw-box" id="nw-box">
+    <Sheet open={open} onClose={() => onClose(kind === "find")} title={asks} className="nw-box" id="nw-box">
       <div className="nw-box-in">
         <div className="nw-read">
           {stays && (
@@ -298,7 +287,7 @@ export function NowBox({ open, learn, onLearnOver, onClose, draft, onDraft, ctx,
             </>
           )}
           {reading?.kind === "task" && <TaskChips reading={reading} cut={edits.cut} onCut={(cut) => setEdits({ ...edits, cut })} onAdd={(w) => write(`${text.trimEnd()}${w}`)} today={ctx.today} />}
-          {reading?.kind === "card" && <Cards reading={reading} edits={edits} onEdits={setEdits} onKey={onKey} />}
+          {reading?.kind === "card" && <Cards reading={reading} edits={edits} onEdits={setEdits} onKey={onKey} saving={saving} />}
           {reading?.kind === "find" && <Results q={reading.q} will={reading.will} find={find} canFront={canFront} onFront={(id) => {
             empty();
             onFront(id);
@@ -414,7 +403,7 @@ function TaskChips({ reading, cut, onCut, onAdd, today }: { reading: Extract<Rea
   );
 }
 
-function Cards({ reading, edits, onEdits, onKey }: { reading: Extract<Reading, { kind: "card" }>; edits: BoxEdits; onEdits: (e: BoxEdits) => void; onKey: (e: KeyboardEvent) => void }) {
+function Cards({ reading, edits, onEdits, onKey, saving }: { reading: Extract<Reading, { kind: "card" }>; edits: BoxEdits; onEdits: (e: BoxEdits) => void; onKey: (e: KeyboardEvent) => void; saving: boolean }) {
   const { cards, gone, left } = reading;
   return (
     <>
@@ -432,6 +421,7 @@ function Cards({ reading, edits, onEdits, onKey }: { reading: Extract<Reading, {
                     aria-label={`The answer to: ${c.question}`}
                     placeholder="Add the answer, or leave it for later"
                     value={edits.answers[c.key] ?? ""}
+                    readOnly={saving}
                     onChange={(e) => onEdits({ ...edits, answers: { ...edits.answers, [c.key]: e.target.value } })}
                     onKeyDown={onKey}
                   />

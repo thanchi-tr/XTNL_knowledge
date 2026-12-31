@@ -2,7 +2,7 @@
 
 import { MUST_STEPS_NOTE, PART_STEPS_NOTE, stepsLine } from "@/lib/subtasks";
 import type { RowSteps } from "@/lib/today-board";
-import { fmtXp } from "./format";
+import { paidFigure } from "@/components/reward/reward-words";
 
 /**
  * A row's steps under its title (today's rows only): one checkbox per step, ticked today or not. A tick goes to the
@@ -58,7 +58,7 @@ export function StepsList({
       </ul>
       <p className="t-steps-note">
         <span className="num">{stepsLine(n, steps.items.length)}</span>
-        {paidXp != null && paidXp > 0 && steps.partial && <span> · paid {fmtXp(paidXp)} {steps.before ? "today" : "so far"}</span>}
+        {paidXp != null && paidXp > 0 && steps.partial && <span> · paid {paidFigure(paidXp)} XP {steps.before ? "today" : "so far"}</span>}
         {!!steps.before && <span> · a part was paid on an earlier day</span>}
         <span> · {note}</span>
       </p>

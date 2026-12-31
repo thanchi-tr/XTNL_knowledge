@@ -147,7 +147,7 @@ export const MOMENTUM_NOTICE_ID = "momentum";
 /** The bell's chest-ready notice. */
 export const MOMENTUM_CHEST_NOTICE_ID = "momentum-chest";
 
-const freezeWords = (n: number) => `${n} ${n === 1 ? "freeze" : "freezes"}`;
+const restDayWords = (n: number) => `${n} rest ${n === 1 ? "day" : "days"} in hand`;
 
 /**
  * The run's facts for the bell (momentum-server loadNudgeFacts) with the push's own gates taken
@@ -162,9 +162,9 @@ const bellStore: MomentumStore = {
 };
 
 /**
- * Momentum's bell (momentum.md §E.7, §F): from 18:00 until the life day turns, 'Momentum at risk'
- * while the run is 2+ and nothing that keeps it is done today, naming the run, the freezes banked
- * and the first undone quest; and, any time, 'Chest ready' while today's three are done and the
+ * Momentum's bell (momentum.md §E.7, §F): from 18:00 until the life day turns, 'Nothing done yet today'
+ * while the run is 2+ and nothing that keeps it is done today, naming the days in a row, the rest days
+ * in hand and the first undone quest; and, any time, 'Chest ready' while today's three are done and the
  * chest is shut. Nothing before MOMENTUM_LAUNCH_DAY (no read at all). A failed read is a missing
  * line, never a missing bell.
  */
@@ -177,15 +177,15 @@ async function loadMomentumNotices(userId: string, now: Date): Promise<Notice[]>
     try {
       const f = await loadNudgeFacts(userId, now, { store: bellStore, write: false });
       if (f.live && f.run >= MOMENTUM_NUDGE.MIN_RUN && !f.actionDone) {
-        const keeps = f.quest ? `${f.quest.title} keeps it (or any task, a 10-minute walk or a checkpoint)` : "any task, a 10-minute walk or a checkpoint keeps it";
+        const counts = f.quest ? `${f.quest.title} counts, and so does any task or a 10-minute walk` : "any task or a 10-minute walk counts";
         out.push({
           id: MOMENTUM_NOTICE_ID,
           group: "Due",
           tone: "warn",
-          title: "Momentum at risk",
-          detail: `${f.run}-day run · ${freezeWords(f.bank)} banked · ${keeps} until ${DAY_EDGE}.`,
+          title: "Nothing done yet today",
+          detail: `${f.run} days in a row so far · ${restDayWords(f.bank)} · ${counts} until ${DAY_EDGE}.`,
           href: "/today#momentum",
-          action: "Keep it",
+          action: "Open Today",
         });
       }
     } catch {
@@ -433,7 +433,7 @@ async function buildFeed(userId: string, now: Date): Promise<NotificationFeed> {
   }
 
   // ── Momentum (momentum.md §E.7) ──────────────────────
-  // 'Momentum at risk' is a warning (counted); 'Chest ready' is good news that asks a tap (listed).
+  // 'Nothing done yet today' asks (counted); 'Chest ready' is good news that asks a tap (listed).
   notices.push(...momentum);
 
   // ── Duty (M2, decision 27) ───────────────────────────
@@ -480,11 +480,11 @@ async function buildFeed(userId: string, now: Date): Promise<NotificationFeed> {
       id: "quota",
       group: "Due",
       tone: "warn",
-      title: `${owed} new idea${owed === 1 ? "" : "s"} owed this week`,
+      title: `${owed} new idea${owed === 1 ? "" : "s"} to go this week`,
       detail:
         shortFields.length === 1
-          ? `${shortFields[0].fieldName} needs ${shortFields[0].short} more (${shortFields[0].added}/${shortFields[0].quota}).`
-          : `${shortFields.length} fields short: ${shortFields.map((q) => `${q.fieldName} ${q.added}/${q.quota}`).join(", ")}.`,
+          ? `${shortFields[0].fieldName} has ${shortFields[0].added} of ${shortFields[0].quota}.`
+          : `${shortFields.map((q) => `${q.fieldName} has ${q.added} of ${q.quota}`).join(", ")}.`,
       href: "/add",
       action: "Add idea",
     });
@@ -493,8 +493,8 @@ async function buildFeed(userId: string, now: Date): Promise<NotificationFeed> {
       id: "quota-met",
       group: "Due",
       tone: "good",
-      title: "Weekly quota met",
-      detail: `Every field that owes ideas this week has them in. ${quotas.length} field${quotas.length === 1 ? "" : "s"} clear.`,
+      title: "This week's new ideas are in",
+      detail: quotas.length === 1 ? `${quotas[0].fieldName} has ${quotas[0].added} of ${quotas[0].quota}.` : `All ${quotas.length} fields have theirs.`,
     });
   }
 

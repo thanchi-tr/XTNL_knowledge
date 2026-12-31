@@ -105,6 +105,7 @@ import { deferNoteOf, isDeferredNow, type DeferredItem, type TemplateDecisions }
 import { pagesGated, pagesTargetOf, priceProofOf, proofGated, timerBelongsTo, type ProofFacts, type ProofKind, type TimerView } from "./proof";
 import { streakLive, streakRunOn, streakViewOf, type BoardStreak, type StreakView } from "./streak-mult";
 import { completesItself } from "./life-types";
+import { goalTaskOf } from "./goal-day";
 import { SIDE_LABEL, sideExpiredOn, sideExpiredRefusalOf, sideExpiresOf, sideLabelOf, sideMoveRefusalOf } from "./side-quests";
 
 // ── Constants ─────────────────────────────────────────────────────────────
@@ -690,13 +691,13 @@ function momentumOf(p: PlanInput, mom: PlanMomentum, mode: LifePayMode): { price
   const mods: LifeMods = lifeModsOf(new Set(mom.perks));
 
   // S (§B.3): Steady hand on every paying tick; Deep work on DEMANDING and SEVERE; Frog eater on today's TASK quest
-  // when it completes it; Practice makes on a roadmap practice or step.
+  // when it completes it; Practice makes on a roadmap practice or step, and on a goal's practice.
   const parts: [PerkCode, number][] = [];
   if (mods.taskFullMult !== 1) parts.push(["D_STEADY", mods.taskFullMult]);
   const band = effBand(t.band, t.bandOverride);
   if ((band === "DEMANDING" || band === "SEVERE") && mods.deepMult !== 1) parts.push(["D_DEEP", mods.deepMult]);
   if (reach.qualifies && p.day === p.today && p.slot === 0 && !!mom.frogTemplateId && mom.frogTemplateId === t.id && mods.frogMult !== 1) parts.push(["D_FROG", mods.frogMult]);
-  if (isRoadmapItemKey(t.captureKey) && mods.practiceMult !== 1) parts.push(["P_PRACTICE", mods.practiceMult]);
+  if (mods.practiceMult !== 1 && (isRoadmapItemKey(t.captureKey) || goalTaskOf(t.captureKey)?.kind === "p")) parts.push(["P_PRACTICE", mods.practiceMult]);
   const perks = parts.length > 0 ? { mult: parts.reduce((m, [, x]) => m * x, 1), names: parts.map(([code]) => perkOf(code)?.name ?? code) } : null;
   if (!reach.qualifies) return { price: perks ? { perks } : null, ledger: undefined };
 

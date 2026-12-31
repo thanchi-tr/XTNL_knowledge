@@ -156,14 +156,17 @@ const PENALTY_PER_FIELD = 0.08;
 /** Hard ceiling, mirroring `DEBUFF_META.STAGNATION.maxMagnitude`. */
 const PENALTY_CAP = 0.3;
 
+/** Off: a missed week costs nothing. The standings above still say what a Field could use. */
+export const STAGNATION_ON: boolean = false;
+
 export type QuotaEnforcement =
-  | { status: "skipped"; why: "already_run" | "no_fields" | "not_running" }
+  | { status: "skipped"; why: "off" | "already_run" | "no_fields" | "not_running" }
   | { status: "clear"; fields: number }
   | { status: "penalised"; shortFields: string[]; magnitude: number };
 
 /**
  * Judges the week that just ended and, if any Field came up short, applies a
- * single Stagnation debuff.
+ * single Stagnation debuff. While STAGNATION_ON is false it judges nothing and writes nothing.
  *
  * One debuff for the whole account rather than one per Field: `foldDebuffs`
  * keeps only the worst magnitude per kind, so per-Field rows would silently
@@ -201,8 +204,10 @@ export function weekJudged(runs: readonly Date[] | null | undefined, from: Date,
 export async function enforceWeeklyQuotas(
   userId: string,
   now: Date = new Date(),
-  runs?: readonly Date[] | null
+  runs?: readonly Date[] | null,
+  on: boolean = STAGNATION_ON
 ): Promise<QuotaEnforcement> {
+  if (!on) return { status: "skipped", why: "off" };
   const weekStart = currentWeekAnchor(now);
 
   const alreadyRun = await prisma.activeDebuff.findFirst({

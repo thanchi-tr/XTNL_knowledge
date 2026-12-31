@@ -8,6 +8,7 @@
  *   linkIdeas(from, to, on)           links or unlinks two ideas (one stored id, read both ways)
  *   loadConnections()                 pairs of the user's own cards that read close and are not linked (the Brain home)
  *   setIdeaArchived(ideaId, archived) out of review and back; a card brought back is due now, not charged for the time away
+ *   undoNewCard(id)                   the Undo of a card just written: put away, and what writing it paid is taken back
  *   searchElsewhere(q)                personal tasks, habits, goals and places. Never a work tab or a customer. When
  *                                     nothing holds the words as typed, close matches, each marked `near`
  *   exportPage(section, cursor)       one page of the copy (brain-export.ts names every column)
@@ -20,6 +21,7 @@ import { displayQuestion } from "@/lib/idea-display";
 import { labelOf } from "@/lib/idea-label";
 import { findNearestAnywhere } from "@/lib/dedup";
 import { levelsAfterMove } from "@/lib/leveling";
+import { CAPTURE_UNDO_MS } from "@/lib/life-types";
 import { loadModifiers } from "@/lib/skill-effects";
 import { SIMILARITY_NOVELTY_MAX, graceEndsAt } from "@/lib/xp";
 import { foldText } from "@/lib/fold-text";
@@ -188,6 +190,37 @@ export async function setIdeaArchived(ideaId: string, archived: boolean): Promis
   } catch (err) {
     console.error("Brain: an idea was not archived or brought back.", err);
     return { ok: false, error: "Couldn't save that. Try again." };
+  }
+}
+
+export type ActionResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * The Undo of a card just written, within CAPTURE_UNDO_MS: the card is put away, and what writing it paid goes with it
+ * (its ledger row, so its XP and its day, and the same points off its Topic). Reviews of it since then stay paid. The
+ * row is what is taken back, so a second tap takes nothing more; a card brought back later has none, and holds no yield.
+ */
+export async function undoNewCard(id: string): Promise<ActionResult> {
+  const gone = { ok: false as const, error: "That card no longer exists." };
+  if (!isId(id)) return gone;
+  const userId = getCurrentUserId();
+  const dedupeKey = `idea:${id}`;
+  try {
+    const card = await prisma.idea.findUnique({ where: { id }, select: { domainId: true, createdAt: true } });
+    if (!card) return gone;
+    if (Date.now() - card.createdAt.getTime() > CAPTURE_UNDO_MS) return { ok: false, error: "Too late to undo it here. You can archive the card in the Brain." };
+    await prisma.$transaction(async (tx) => {
+      const paid = await tx.activityEvent.findUnique({ where: { userId_dedupeKey: { userId, dedupeKey } }, select: { xp: true } });
+      const { count } = await tx.activityEvent.deleteMany({ where: { userId, dedupeKey } });
+      await tx.idea.update({ where: { id }, data: { isArchived: true, yieldPoints: 0 } });
+      if (paid && count > 0) await tx.$executeRaw`UPDATE "public"."Domain" SET "totalPoints" = GREATEST(0, "totalPoints" - ${paid.xp}) WHERE "id" = ${card.domainId}`;
+    });
+    invalidate("activity", "ideas", "fields");
+    await levelsAfterMove([card.domainId]);
+    return { ok: true };
+  } catch (err) {
+    console.error("Brain: a new card was not undone.", err);
+    return { ok: false, error: "Couldn't undo that. Try again." };
   }
 }
 

@@ -86,7 +86,7 @@ check("formats: the written-prompt formats take variants; cloze, multiple choice
   check("form: 'Other ways to ask it' shows for the formats that take variants, and is sent with the idea", /\{variantsAllowed\(questionType\) && \(\s*<fieldset className="add-items add-variants"/.test(form) && /variants: variantsAllowed\(questionType\) \? variants : undefined,/.test(form));
   const ideas = read("src/app/actions/ideas.ts");
   const core = ideas.slice(ideas.indexOf("async function submitIdeaCore"), ideas.indexOf("export interface PreviewIdeaInput"));
-  check("create: variants are saved after the idea, fail soft, never fed to dedup, the embedding or difficulty", core.indexOf("writeIdea(tx, data") > 0 && core.indexOf("writeIdea(tx, data") < core.indexOf("saveVariantsCore(idea.id") && !/embedText\([^)]*variants|estimateDifficulty\([^)]*variants|analyzeCandidate\([^)]*variants/.test(core));
+  check("create: variants are saved after the idea, fail soft, never fed to dedup, the embedding or difficulty", core.indexOf("writeIdea(tx, userId, data") > 0 && core.indexOf("writeIdea(tx, userId, data") < core.indexOf("saveVariantsCore(idea.id") && !/embedText\([^)]*variants|estimateDifficulty\([^)]*variants|analyzeCandidate\([^)]*variants/.test(core));
   const edit = ideas.slice(ideas.indexOf("export async function editIdea"), ideas.indexOf("export async function ideaHistory"));
   check("edit: the idea editor changes them too, saved against the edited question (idea-edit-check has the rest)", /saveVariantsCore\(existing\.id, input\.variants, promptOfQuestion\(questionType, question\)\)/.test(edit) && !/embedText\([^)]*variants|estimateDifficulty\([^)]*variants/.test(edit));
   const page = read("src/app/review/page.tsx");

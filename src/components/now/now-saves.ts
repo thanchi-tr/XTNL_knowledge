@@ -8,7 +8,7 @@ import { createFromCapture, createManyFromCapture, undoWeightCapture, type Captu
 import { deleteExercise, deleteSession, logSession, logWalk, type LogSessionInput } from "@/app/actions/exercise";
 import { archiveGoal, createGoal } from "@/app/actions/goals";
 import { saveIdeaCards } from "@/app/actions/ideas";
-import { setIdeaArchived } from "@/app/actions/brain";
+import { undoNewCard } from "@/app/actions/brain";
 import { deleteCheck } from "@/app/actions/mind";
 import { quickLift } from "@/app/actions/now";
 import { deleteVisit, saveVisit } from "@/app/actions/places";
@@ -24,8 +24,9 @@ import type { CheckAnswer } from "@/lib/quotes";
 import type { WeightUnit } from "@/lib/weight";
 import { reach } from "@/lib/reach";
 import { presentAll } from "@/components/celebrate/stage";
-import { fmtXp } from "@/components/today/format";
-import { playSmall } from "./use-now-tasks";
+import { playSmall } from "@/components/reward/moments";
+import { paidXp } from "@/components/reward/reward-words";
+import { needsPeople } from "@/lib/mind-support";
 import { newKey } from "./use-now-cards";
 import type { Undoable } from "./now-model";
 
@@ -114,7 +115,7 @@ function undoOfItem(item: CapturedItem, refresh: () => void): (Omit<Undoable, "i
 }
 
 function saidOf(item: CapturedItem): string {
-  const xp = item.projectedXp > 0 ? `, +${fmtXp(item.projectedXp)} XP` : "";
+  const xp = item.projectedXp > 0 ? `, ${paidXp(item.projectedXp)}` : "";
   if (item.weight) return `${item.title}, saved`;
   if (item.ticked) return item.ticked.earlier ? `${item.title} was ticked already` : `${item.title}${xp}`;
   if (item.duplicate) return `${item.title} was saved already`;
@@ -133,6 +134,10 @@ async function saveCards(cards: readonly BoxCard[], topic: string | null, w: Sav
   const notes: string[] = [];
   const held: string[] = [];
   let bad: string | null = null;
+  let xp = 0;
+  let level: string | undefined;
+  // Words that ask for people are kept as they are, and answered with no sound and no amount.
+  const quiet = cards.some((c) => needsPeople(c.question) || needsPeople(c.answer));
   if (whole.length > 0) {
     const res = await reach(() => saveIdeaCards({ cards: whole, topic, collectionLabel: "BOOK" }));
     if ("ok" in res) return no(res.error);
@@ -141,6 +146,12 @@ async function saveCards(cards: readonly BoxCard[], topic: string | null, w: Sav
       if (c.status === "saved") ideas.push(c.ideaId);
       else if (c.status === "owned") held.push(asKey.get(c.id) ?? "");
       else bad = c.message;
+    }
+    if (!quiet) {
+      xp = res.xp;
+      level = res.celebrations.find((e) => e.kind === "level-up")?.facts.title;
+      presentAll(res.celebrations);
+      playSmall(res.celebrations);
     }
   }
   // A question whose answer isn't known yet waits in the Brain as a note.
@@ -156,6 +167,8 @@ async function saveCards(cards: readonly BoxCard[], topic: string | null, w: Sav
   const said = [
     ideas.length > 0 && `Saved ${ideas.length === 1 ? "the card" : many(ideas.length, "card")}`,
     notes.length > 0 && `${notes.length === 1 ? "Kept the question" : `Kept ${many(notes.length, "question")}`} for later`,
+    paidXp(xp),
+    level,
   ].filter(Boolean);
   return {
     ok: true,
@@ -166,8 +179,9 @@ async function saveCards(cards: readonly BoxCard[], topic: string | null, w: Sav
       what: ideas.length + notes.length === 1 ? "the new card" : "the new cards",
       ms: CAPTURE_UNDO_MS,
       run: async () => {
-        // Put away, not deleted: it can still be brought back from the Brain.
-        const put = await Promise.all(ideas.map((id) => reach(() => setIdeaArchived(id, true))));
+        // Put away with what it paid, not deleted: it can still be brought back from the Brain.
+        const put = [];
+        for (const id of ideas) put.push(await reach(() => undoNewCard(id)));
         const back = [];
         for (const id of notes) back.push(await reach(() => undoCapture(id, REFRESH)));
         window.setTimeout(w.refresh, 0);
@@ -199,6 +213,8 @@ export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
         const items = res.results.flatMap((x) => (x.ok ? [x.item] : []));
         const failed = res.results.find((x) => !x.ok);
         for (const i of items) presentAll(i.celebrations);
+        // Once for the whole list, and never over a line that asks for people.
+        if (!r.lines.some((l) => needsPeople(l.text))) playSmall(items.flatMap((i) => i.celebrations ?? []));
         if (items.length === 0) return no(failed && !failed.ok ? failed.error : "Couldn't save that. Try again.");
         // The ones that didn't land stay in the box; the ones that did leave it, so they are never saved twice.
         const undone = r.lines.flatMap((l, i) => (res.results[i]?.ok ? [] : [l.text]));
@@ -226,7 +242,8 @@ export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
       const res = await reach(() => createFromCapture(line.text, line.reverted, { refresh: true, captureKey: w.keys.nonce, weightUnit: w.unit, ...("asNew" in line && line.asNew ? { asNew: true } : {}) }));
       if (!res.ok) return no(res.error);
       presentAll(res.value.celebrations);
-      playSmall(res.value.celebrations);
+      // A line that asks for people is not answered with a sound.
+      if (!needsPeople(line.text)) playSmall(res.value.celebrations);
       return { ok: true, said: saidOf(res.value), undo: undoOfItem(res.value, w.refresh) };
     }
     case "goal": {
@@ -296,7 +313,7 @@ export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
         const xp = pay?.kind === "PAID" ? pay.xp : 0;
         return {
           ok: true,
-          said: `${r.title} logged${xp > 0 ? `, +${fmtXp(xp)} XP` : ""}`,
+          said: `${r.title} logged${xp > 0 ? `, ${paidXp(xp)}` : ""}`,
           log: { name: r.title ?? "Walk", what, href: "/train/exercise" },
           // The walk itself did the tick, which pays nothing of its own and can't be undone apart from it.
           undo: { what: "the walk", ...(r.tick ? { undone: `Walk taken back. ${r.tick.title} stays ticked` } : {}), ms: CAPTURE_UNDO_MS, run: async () => why(await reach(() => deleteExercise(id))) },

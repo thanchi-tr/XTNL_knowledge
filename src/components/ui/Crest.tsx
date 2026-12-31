@@ -9,7 +9,7 @@
  *     (upper-left Body, upper-right Duty, lower-right Craft, lower-left Care),
  *     lit in light at 92% in proportion to level ÷ depth cap (0..1 each).
  *     Sizes: 24 tab · 34 rail · 38 top bar · 48 sidebar · 96 sheet hero · 168 ceremony.
- *     level null draws an unnumbered iron crest (no data yet; never a fake number).
+ *     level null draws an unnumbered iron crest (no data yet; never a fake number), and so does 0.
  *     The numeral never renders under the 12 px floor: it grows to 12 px where
  *     the hex still holds it (34 rail), and is left off where it cannot (24 tab,
  *     20 inline), where the level lives in the accessible name and the caption.
@@ -128,7 +128,7 @@ export function Crest({ level, size = 38, material, tracks, label, className }: 
             </g>
           );
         })}
-      {level != null && fs != null && (
+      {level != null && level > 0 && fs != null && (
         <text x="50" y={52 + fs * 0.36} textAnchor="middle" fontSize={fs}>
           {level}
         </text>

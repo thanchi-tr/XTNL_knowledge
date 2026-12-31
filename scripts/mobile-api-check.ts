@@ -869,7 +869,7 @@ function fakes(over: Partial<MobileDeps> = {}): { deps: MobileDeps; calls: Calls
     createFromCapture: async (text) => ({ ok: true, value: capturedItem({ title: text }) }),
     undoCapture: async () => ({ ok: true, value: null }),
     undoWeightCapture: async () => ({ ok: true, value: { restoredKg: 73 } }),
-    submitIdea: async () => ({ status: "created", ideaId: "new-idea", domainId: "d1", classification: "EXPANSION", decision: decision(), points: 9.5, focus: null, fieldName: "Chemistry", domainName: "Acids" }) as SubmitIdeaResult,
+    submitIdea: async () => ({ status: "created", ideaId: "new-idea", domainId: "d1", classification: "EXPANSION", decision: decision(), points: 9.5, xp: 4.75, celebrations: [], focus: null, fieldName: "Chemistry", domainName: "Acids" }) as SubmitIdeaResult,
     loadMainQuest: async () => null,
     loadSprintWeek: async () => null,
     loadMomentum: async (_userId, day) => ({ live: false, day }),
@@ -2498,8 +2498,8 @@ async function routes() {
     // Daily quests (P9, D14): a sixth must is saved as an ordinary task, never refused; the 4th and 5th say how near the cap.
     const sixth = await got(handleLog(post("/log", { text: "gym daily !", section: "task" }), fakes({ createFromCapture: async () => ({ ok: true, value: capturedItem({ kind: "HABIT", mustNote: { capped: true, line: MUST_CAP_LINE } }) }) }).deps));
     check("a sixth must: 200, 'Added (not a Must)' with the cap's line", sixth.status === 200 && String(data(sixth).line).startsWith("Added (not a Must). ") && String(data(sixth).line).endsWith(` · ${MUST_CAP_LINE}`), String(data(sixth).line));
-    const fourth = await got(handleLog(post("/log", { text: "gym daily !", section: "task" }), fakes({ createFromCapture: async () => ({ ok: true, value: capturedItem({ kind: "HABIT", mustNote: { capped: false, line: "4 of 5 daily quests" } }) }) }).deps));
-    check("the 4th must: 'Added' with the warning", String(data(fourth).line).startsWith("Added. ") && String(data(fourth).line).endsWith(" · 4 of 5 daily quests"), String(data(fourth).line));
+    const fourth = await got(handleLog(post("/log", { text: "gym daily !", section: "task" }), fakes({ createFromCapture: async () => ({ ok: true, value: capturedItem({ kind: "HABIT", mustNote: { capped: false, line: "4 of 5 musts" } }) }) }).deps));
+    check("the 4th must: 'Added' with the warning", String(data(fourth).line).startsWith("Added. ") && String(data(fourth).line).endsWith(" · 4 of 5 musts"), String(data(fourth).line));
     const refused = await got(handleLog(post("/log", { text: "x y", section: "task" }), fakes({ createFromCapture: async () => ({ ok: false, error: "Couldn't save it. Your line is kept — try again." }) }).deps));
     check("the sheet's couldn't-save → 500 with its line", isFail(refused, "server") && refused.json.error === "Couldn't save it. Your line is kept — try again.");
     const away = await got(handleLog(post("/log", { text: "x y", section: "task" }), fakes({ createFromCapture: async () => ({ ok: false, error: "Kept on this device. It sends itself.", code: "unavailable" as const }) }).deps));
@@ -2625,7 +2625,7 @@ async function routes() {
     const dup = data(await got(handleIdeaCreate(post("/ideas", { type: "SHORT", question: "Q", answer: "A" }), fakes({ submitIdea: async () => ({ status: "saturated", matchedIdeaId: "old1", domainId: "d1", similarity: 0.9, decision: decision(match) }) }).deps)));
     eq("merged: the idea it was folded into, nothing paid", merged, { status: "merged", ideaId: "old1", title: "Acid paper", field: "Chemistry", domain: "Acids", points: 0, line: IDEA_MERGED_LINE });
     eq("saturated is 'duplicate': the close idea, nothing written", dup, { status: "duplicate", ideaId: "old1", title: "Acid paper", field: "Chemistry", domain: "Acids", points: 0, line: IDEA_DUPLICATE_LINE });
-    const noTitle = fakes({ submitIdea: async () => ({ status: "created", ideaId: "n2", domainId: "d1", classification: "NOVELTY", decision: { ...(decision() as object), node_data: null } as never, points: 10, focus: null, fieldName: "Physics", domainName: "Waves" }) });
+    const noTitle = fakes({ submitIdea: async () => ({ status: "created", ideaId: "n2", domainId: "d1", classification: "NOVELTY", decision: { ...(decision() as object), node_data: null } as never, points: 10, xp: 5, celebrations: [], focus: null, fieldName: "Physics", domainName: "Waves" }) });
     const nt = data(await got(handleIdeaCreate(post("/ideas", { type: "LIST", question: "Noble gases", listItems: ["He", "Ne"] }), noTitle.deps)));
     const stored = encodeIdeaContent({ type: "LIST", prompt: "Noble gases", items: ["He", "Ne"] });
     check("created with no synthesised title: the question's own preview; a new domain says so", nt.title === displayQuestion(stored.questionType, stored.question) && nt.line === "Opened a new topic, Waves, in Physics.");
@@ -4178,13 +4178,13 @@ function wiring() {
     // Re-pinned for P4: the panel takes the avatar as its third input, read on the same won deals. Re-pinned for P5:
     // the skills are its fourth (a failed read counts none). Re-pinned for P28: the conditions are its fifth (null while
     // condition decay is off, and on a failed read).
-    "status (P1, P4, P5, P28): /you draws the same panel from its sheet's own life view and Knowledge row, the avatar, the skills and the conditions (statusPanelOf(s.life, s.knowledge, avatar, skills, conditions)), Capital from loadCapitalDeals(userId, today), and the avatar from loadAvatar on those deals",
+    "status (P1, P4, P5, P28): /you draws the same panel from its sheet's own life view and Knowledge row, the avatar, the skills and the conditions (statusPanelOf(s.life, s.knowledge, avatar, skills, conditions)), the avatar from loadAvatar; Capital's reading is the phone's alone",
     /const status = statusPanelOf\(s\.life, s\.knowledge, avatar, skills \? skills\.skills : null, basis \? attributeConditionsOf\(basis\) : null\);/.test(code("src/app/you/page.tsx")) &&
       /const conditionRead = loadConditionBasis\(userId, now\)\.catch\(\(\) => null\);/.test(code("src/app/you/page.tsx")) &&
       /const skillsRead = loadSkills\(userId, \{ fields: false \}\)\.catch\(\(\) => null\);/.test(code("src/app/you/page.tsx")) &&
-      /loadCapitalDeals\(userId, today\)/.test(code("src/app/you/page.tsx")) &&
-      /const avatarRead = capitalRead\.then\(\(deals\) => loadAvatar\(userId, now, \{ deals \}\)\)\.catch\(\(\) => null\);/.test(code("src/app/you/page.tsx")) &&
-      /<StatusPanel panel=\{status\} capital=\{capital\} avatar=\{avatar \? \{ view: avatar, today, actions: AVATAR_ACTIONS \} : null\} \/>/.test(code("src/app/you/page.tsx"))
+      !/loadCapitalDeals/.test(code("src/app/you/page.tsx")) &&
+      /const avatarRead = loadAvatar\(userId, now\)\.catch\(\(\) => null\);/.test(code("src/app/you/page.tsx")) &&
+      /<StatusPanel panel=\{status\} avatar=\{avatar \? \{ view: avatar, today, actions: AVATAR_ACTIONS \} : null\} \/>/.test(code("src/app/you/page.tsx"))
   );
   check(
     "quests (P15): Today's page reads the main quest through the same two (one pick, one week rule for the card and the phone)",
@@ -4277,12 +4277,12 @@ function wiring() {
       !/owe\(deps, [^\n]*settleMomentum/.test(checkSrc)
   );
   const tb = code("src/components/today/TodayBoard.tsx");
-  // Blueprint P9 (D14): the personal Board's Must lane is titled Daily quests (a work tab's stays Must); the order holds.
+  // The reward system: the lane is titled Must on every board; the order holds.
   check(
-    "the board's lanes: Must (Daily quests), then Planned and Habits from splitTodayLane(board.todayRows)",
+    "the board's lanes: Must, then Planned and Habits from splitTodayLane(board.todayRows)",
     /const \{ planned, habits \} = splitTodayLane\(board\.todayRows\);/.test(tb) &&
-      tb.indexOf('title={daily ? DAILY_QUESTS_TITLE : "Must"}') > 0 &&
-      tb.indexOf('title={daily ? DAILY_QUESTS_TITLE : "Must"}') < tb.indexOf('title="Planned"') &&
+      tb.indexOf('title="Must"') > 0 &&
+      tb.indexOf('title="Must"') < tb.indexOf('title="Planned"') &&
       tb.indexOf('title="Planned"') < tb.indexOf('title="Habits"')
   );
   check("the board's daily quests are /check's: dailyQuestsOf(board) on the personal Board", /const daily = isWork \? null : dailyQuestsOf\(board\);/.test(tb) && /daily: checkDailyOf\(board\),/.test(code("src/lib/mobile-api-server.ts")));

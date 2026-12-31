@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { equipSkill } from "@/app/actions/skills";
 import { ATTRIBUTE_META } from "@/lib/attributes";
 import { mark } from "@/lib/celebrate";
+import type { FreeLevels } from "@/lib/free-emblems";
 import { RANK_MATERIAL } from "@/lib/materials";
 import { depthOf } from "@/lib/skill-form";
 import type { Skill } from "@/lib/skill-pool";
@@ -41,7 +42,7 @@ const haveOf = (r: Requirement) => (r.kind === "mastery" ? mpFigure(r.have) : fi
 
 interface DetailProps {
   skill: Skill;
-  ctx: LadderContext;
+  ctx: LadderContext & FreeLevels;
   /** 0-based slot when equipped. */
   equippedSlot?: number;
   /** The first empty slot, for Equip. */
@@ -61,6 +62,7 @@ export function EmblemDetail({ skill, ctx, equippedSlot, freeSlot, onDone, showN
   const depth = depthOf(skill);
   const material = RANK_MATERIAL[skill.rank];
   const paths = skill.attributes.map((a) => ATTRIBUTE_META[a].label).join(" and ");
+  const freeLevel = state === "owned" ? ctx.free?.[skill.code] : undefined;
   const frozen = state === "owned" ? (ctx.frozen?.[skill.code] ?? null) : null;
 
   function equip() {
@@ -104,6 +106,11 @@ export function EmblemDetail({ skill, ctx, equippedSlot, freeSlot, onDone, showN
           <Chip tone="kept" icon="check">
             {equippedSlot !== undefined ? `Owned · in slot ${equippedSlot + 1}` : "Owned · on the bench"}
           </Chip>
+          {freeLevel !== undefined && (
+            <p className="t-meta" style={{ marginTop: 6 }}>
+              Yours for level {freeLevel}. {equippedSlot !== undefined ? "Always on." : "Always on once it has a slot."}
+            </p>
+          )}
           {frozen && (
             <div style={{ marginTop: 8 }}>
               <Chip tone="held" held="freeze" className="frozen-chip">

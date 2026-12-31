@@ -99,15 +99,15 @@ check("the constants: at most 5 a day, a warning from 4, counted over 7 life day
 check("Thursday 22 October 2026 is a Thursday (the fixtures' weekdays hold)", weekdayOf(TODAY) === 4);
 eq("capDaysOf: today and the six days after it", capDaysOf(NEW_DAILY, TODAY), Array.from({ length: 7 }, (_, i) => addDays(TODAY, i)));
 eq("two standing: a third says nothing", mustCapOf(dailies(2), NEW_DAILY, TODAY), { peak: 3, day: TODAY, capped: false, line: null });
-eq("three standing: the 4th warns '4 of 5 daily quests'", mustCapOf(dailies(3), NEW_DAILY, TODAY), { peak: 4, day: TODAY, capped: false, line: "4 of 5 daily quests" });
-eq("four standing: the 5th warns, the cap reached", mustCapOf(dailies(4), NEW_DAILY, TODAY), { peak: 5, day: TODAY, capped: false, line: "5 of 5 daily quests, the cap" });
+eq("three standing: the 4th warns '4 of 5 musts'", mustCapOf(dailies(3), NEW_DAILY, TODAY), { peak: 4, day: TODAY, capped: false, line: "4 of 5 musts" });
+eq("four standing: the 5th warns, the cap reached", mustCapOf(dailies(4), NEW_DAILY, TODAY), { peak: 5, day: TODAY, capped: false, line: "5 of 5 musts, the cap" });
 eq("five standing: a 6th is capped, with the line", mustCapOf(dailies(5), NEW_DAILY, TODAY), { peak: 6, day: TODAY, capped: true, line: MUST_CAP_LINE });
-check("the cap's line, word for word", MUST_CAP_LINE === "Five daily quests is the cap. Soften one first.");
+check("the cap's line, word for word", MUST_CAP_LINE === "Five musts a day is the most. Make one an ordinary task first.");
 {
   // Four dailies and one Monday must: Monday 26 Oct holds 5, the other days 4.
   const standing = [...dailies(4), T("mon", { recurrence: "DOW:1" })];
   eq("the 7-day look-ahead: a new Monday must is the 6th on Mon 26 Oct", mustCapOf(standing, T("x", { recurrence: "DOW:1" }), TODAY), { peak: 6, day: "2026-10-26", capped: true, line: MUST_CAP_LINE });
-  eq("…a new Tuesday must is the 5th on Tue 27 Oct, named", mustCapOf(standing, T("x", { recurrence: "DOW:2" }), TODAY), { peak: 5, day: "2026-10-27", capped: false, line: "5 of 5 daily quests on Tue 27 Oct, the cap" });
+  eq("…a new Tuesday must is the 5th on Tue 27 Oct, named", mustCapOf(standing, T("x", { recurrence: "DOW:2" }), TODAY), { peak: 5, day: "2026-10-27", capped: false, line: "5 of 5 musts on Tue 27 Oct, the cap" });
   eq("…a new daily peaks on the Monday (the busiest of its days)", mustCapOf(standing, NEW_DAILY, TODAY), { peak: 6, day: "2026-10-26", capped: true, line: MUST_CAP_LINE });
 }
 {
@@ -142,7 +142,7 @@ check("the cap's line, word for word", MUST_CAP_LINE === "Five daily quests is t
   // (today-board), so it takes a slot on every day: the cap holds for it as for a daily one (D14's hard cap of 5).
   const target = (id: string, over: Partial<DutyTemplate> = {}) => T(id, { recurrence: "TARGET:3/W", ...over });
   eq("a TARGET must is a daily quest: five dailies standing, a 6th as '3× a week' is capped, with the line", mustCapOf(dailies(5), target("t"), TODAY), { peak: 6, day: TODAY, capped: true, line: MUST_CAP_LINE });
-  eq("…the 4th as a target warns, as a daily would", mustCapOf(dailies(3), target("t"), TODAY), { peak: 4, day: TODAY, capped: false, line: "4 of 5 daily quests" });
+  eq("…the 4th as a target warns, as a daily would", mustCapOf(dailies(3), target("t"), TODAY), { peak: 4, day: TODAY, capped: false, line: "4 of 5 musts" });
   eq("…a standing target takes its slot every day: four dailies and a target, a new daily is the 6th", mustCapOf([...dailies(4), target("t")], NEW_DAILY, TODAY), { peak: 6, day: TODAY, capped: true, line: MUST_CAP_LINE });
   eq("…a monthly target too ('4× a month!')", mustCapOf(dailies(5), target("m", { recurrence: "TARGET:4/M" }), TODAY).capped, true);
   eq("…a target that starts later is counted from its start", mustCapOf(dailies(4), target("s", { startDay: "2026-10-26" }), TODAY).day, "2026-10-26");
@@ -171,38 +171,38 @@ check("the cap's line, word for word", MUST_CAP_LINE === "Five daily quests is t
 }
 // A must brought back (unarchive) is never demoted: past the cap it stays a must and says how many that day holds.
 eq(
-  "restoredMustNoteOf: past the cap 'n of 5 daily quests, over the cap' (never capped: it stays a must), the day named when not today; the 4th and 5th warn as a new must; none below",
+  "restoredMustNoteOf: past the cap 'n of 5 musts, over the cap' (never capped: it stays a must), the day named when not today; the 4th and 5th warn as a new must; none below",
   [
     restoredMustNoteOf(mustCapOf(dailies(5), NEW_DAILY, TODAY), TODAY),
     restoredMustNoteOf(mustCapOf([...dailies(4), T("mon", { recurrence: "DOW:1" })], T("x", { recurrence: "DOW:1" }), TODAY), TODAY),
     restoredMustNoteOf(mustCapOf(dailies(3), NEW_DAILY, TODAY), TODAY),
     restoredMustNoteOf(mustCapOf(dailies(1), NEW_DAILY, TODAY), TODAY),
   ],
-  [{ capped: false, line: "6 of 5 daily quests, over the cap" }, { capped: false, line: "6 of 5 daily quests on Mon 26 Oct, over the cap" }, { capped: false, line: "4 of 5 daily quests" }, null]
+  [{ capped: false, line: "6 of 5 musts, over the cap" }, { capped: false, line: "6 of 5 musts on Mon 26 Oct, over the cap" }, { capped: false, line: "4 of 5 musts" }, null]
 );
 eq(
   "the notices: a clarify past the cap, near it; an Undo or a Restore with and without a note; mustNoteIn reads a loose answer",
   [
     mustNoticeOf("Floss", { capped: true, line: MUST_CAP_LINE }),
-    mustNoticeOf("Floss", { capped: false, line: "4 of 5 daily quests" }),
-    restoredNoticeOf("Floss", { capped: false, line: "6 of 5 daily quests, over the cap" }),
+    mustNoticeOf("Floss", { capped: false, line: "4 of 5 musts" }),
+    restoredNoticeOf("Floss", { capped: false, line: "6 of 5 musts, over the cap" }),
     restoredNoticeOf("Floss", null),
-    mustNoteIn({ mustNote: { capped: false, line: "5 of 5 daily quests, the cap" } }),
+    mustNoteIn({ mustNote: { capped: false, line: "5 of 5 musts, the cap" } }),
     [mustNoteIn(null), mustNoteIn({}), mustNoteIn({ mustNote: { line: 5 } })],
   ],
   [
     `Floss is an ordinary task. ${MUST_CAP_LINE}`,
-    "Floss: 4 of 5 daily quests.",
-    "Floss is back. 6 of 5 daily quests, over the cap.",
+    "Floss: 4 of 5 musts.",
+    "Floss is back. 6 of 5 musts, over the cap.",
     "Floss is back.",
-    { capped: false, line: "5 of 5 daily quests, the cap" },
+    { capped: false, line: "5 of 5 musts, the cap" },
     [null, null, null],
   ]
 );
-eq("mustWarnLineOf: today, another day, the cap", [mustWarnLineOf(4, null), mustWarnLineOf(4, "2026-10-26"), mustWarnLineOf(5, null)], ["4 of 5 daily quests", "4 of 5 daily quests on Mon 26 Oct", "5 of 5 daily quests, the cap"]);
+eq("mustWarnLineOf: today, another day, the cap", [mustWarnLineOf(4, null), mustWarnLineOf(4, "2026-10-26"), mustWarnLineOf(5, null)], ["4 of 5 musts", "4 of 5 musts on Mon 26 Oct", "5 of 5 musts, the cap"]);
 eq("mustNoteOf: none below the warning, the warning, the cap", [mustNoteOf(mustCapOf(dailies(1), NEW_DAILY, TODAY)), mustNoteOf(mustCapOf(dailies(3), NEW_DAILY, TODAY)), mustNoteOf(mustCapOf(dailies(5), NEW_DAILY, TODAY)), mustNoteOf(null)], [
   null,
-  { capped: false, line: "4 of 5 daily quests" },
+  { capped: false, line: "4 of 5 musts" },
   { capped: true, line: MUST_CAP_LINE },
   null,
 ]);
@@ -223,11 +223,11 @@ const row = (id: string, state: BoardRow["state"], over: Partial<BoardRow> = {},
   const d = dailyQuestsOf({ must, deferred });
   eq("one cell per quest asking today, in the lane's order, then a hidden must (not kept); skipped, held and non-musts left out", d.quests.map((q) => `${q.templateId}:${q.kept ? 1 : 0}${q.minimum ? "m" : ""}`), ["gym:1m", "meds:1", "rent:0", "call:0"]);
   eq("kept of total is the lane's count (the minimum counts 1); 1 at minimum; not full; cap 5; none over", [d.kept, d.total, d.minimum, d.full, d.cap, d.over], [2, 4, 1, false, 5, 0]);
-  eq("its words", dailyQuestsLabel(d), "Daily quests · 2 of 4 kept · 1 at minimum");
+  eq("its words", dailyQuestsLabel(d), "Musts · 2 of 4 kept · 1 at minimum");
   const html = renderToStaticMarkup(createElement(DailyStrip, { daily: d }));
   check(
     "DailyStrip: an <ol> named in words, a cell per quest with its bit, the minimum marked, each cell named",
-    html.startsWith('<ol class="dq-strip" aria-label="Daily quests · 2 of 4 kept · 1 at minimum">') &&
+    html.startsWith('<ol class="dq-strip" aria-label="Musts · 2 of 4 kept · 1 at minimum">') &&
       (html.match(/<li class="dq-cell"/g) ?? []).length === 4 &&
       html.includes('data-bit="1" data-min="" title="GYM: kept at the minimum"') &&
       html.includes('data-bit="0" title="RENT: not kept yet"') &&
@@ -238,16 +238,16 @@ const row = (id: string, state: BoardRow["state"], over: Partial<BoardRow> = {},
   const all = dailyQuestsOf({ must: [row("a", "done"), row("b", "done", { minimum: true })] });
   eq("full: every quest kept, the minimum included", [all.full, all.kept, all.total, dailyQuestsOf({ must: [] }).full], [true, 2, 2, false]);
   const six = dailyQuestsOf({ must: Array.from({ length: 7 }, (_, i) => row(`m${i}`, "open")) });
-  eq("a day already over the cap: '2 over the cap'", [six.total, six.over, dailyQuestsLabel(six)], [7, 2, "Daily quests · 0 of 7 kept · 2 over the cap"]);
+  eq("a day already over the cap: '2 over the cap'", [six.total, six.over, dailyQuestsLabel(six)], [7, 2, "Musts · 0 of 7 kept · 2 over the cap"]);
   // "n over the cap" counts as the cap counts (takesQuestSlotOn), so the chip and the cap never disagree.
   const fiveDailies = Array.from({ length: 5 }, (_, i) => row(`m${i}`, "open"));
   const carried = dailyQuestsOf({ must: [...fiveDailies, row("late", "open", {}, { kind: "TASK", recurrence: null, dueDay: "2026-10-20", dueKind: "DEADLINE" })] });
-  eq("a must carried from an earlier day (a deadline gone by) is a cell in the strip, but takes no slot today: none over the cap", [carried.total, carried.over, dailyQuestsLabel(carried)], [6, 0, "Daily quests · 0 of 6 kept"]);
+  eq("a must carried from an earlier day (a deadline gone by) is a cell in the strip, but takes no slot today: none over the cap", [carried.total, carried.over, dailyQuestsLabel(carried)], [6, 0, "Musts · 0 of 6 kept"]);
   const withTarget = dailyQuestsOf({ must: [...fiveDailies, row("swim", "open", {}, { recurrence: "TARGET:3/W" })] });
   eq("five dailies and a target must standing: the target takes a slot as the cap counts it, '1 over the cap' (a new one would be saved as an ordinary task, §1)", [withTarget.total, withTarget.over], [6, 1]);
   const withHidden = dailyQuestsOf({ must: fiveDailies, deferred: [{ templateId: "call", title: "CALL", must: true, held: false }] });
   eq("a must due today that a defer hid takes its slot too", [withHidden.total, withHidden.over], [6, 1]);
-  check("the lane's name", DAILY_QUESTS_TITLE === "Daily quests");
+  check("the lane's name", DAILY_QUESTS_TITLE === "Musts");
 }
 
 // ═══ §3 The week ══════════════════════════════════════════════════════════
@@ -325,8 +325,8 @@ eq(
   eq("opts.start: last week read on Monday 26 Oct — its Sunday (yesterday) still open, the earlier days 0 unless kept", [lastWeek.start, lastWeek.rows[0].cells.join("")], ["2026-10-19", "000001o"]);
   const html = renderToStaticMarkup(createElement(QuestWeek, { week, today: TODAY }));
   check(
-    "QuestWeek: a card titled 'Daily quests · this week' with '5 of 7 kept · 1 at minimum · 1 skipped · 1 held · 1 still open', a table row per must, each cell named",
-    html.includes(">Daily quests · this week</h2>") &&
+    "QuestWeek: a card titled 'Musts · this week' with '5 of 7 kept · 1 at minimum · 1 skipped · 1 held · 1 still open', a table row per must, each cell named",
+    html.includes(">Musts · this week</h2>") &&
       html.includes('<p class="hh-rule">5 of 7 kept · 1 at minimum · 1 skipped · 1 held · 1 still open</p>') &&
       html.includes('<span class="hh-q" data-q="s" aria-hidden="true"></span><span class="sr-only">skipped, left out</span>') &&
       html.includes('<span class="hh-q" data-q="h" aria-hidden="true"></span><span class="sr-only">held, left out</span>') &&
@@ -414,8 +414,8 @@ console.log("— §4 the writes —");
     ({ id: "t1", title: "Pay the rent", projectedXp: 3, kind: "TASK", doneNow: false, doneNowError: null, duplicate: false, href: null, where: { lane: "planned", label: "Planned" }, ...over }) as CapturedItem;
   const capped = toastCopy(item({ mustNote: { capped: true, line: MUST_CAP_LINE } }));
   eq("toast: a sixth must saved as an ordinary task", [capped.head, capped.body], ["Added (not a Must)", `Pay the rent → Planned · ≈ 3 · ${MUST_CAP_LINE}`]);
-  const warned = toastCopy(item({ mustNote: { capped: false, line: "4 of 5 daily quests" } }));
-  eq("toast: the 4th says how near the cap it is", [warned.head, warned.body], ["Added", "Pay the rent → Planned · ≈ 3 · 4 of 5 daily quests"]);
+  const warned = toastCopy(item({ mustNote: { capped: false, line: "4 of 5 musts" } }));
+  eq("toast: the 4th says how near the cap it is", [warned.head, warned.body], ["Added", "Pay the rent → Planned · ≈ 3 · 4 of 5 musts"]);
   const noDay = toastCopy(item(), { notMust: true });
   eq("toast: a must with no day still reads as before", [noDay.head, noDay.tail], ["Added (not a Must)", NOT_MUST_TAIL]);
   const doneNow = toastCopy(item({ doneNow: true, mustNote: { capped: true, line: MUST_CAP_LINE } }));

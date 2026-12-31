@@ -58,6 +58,7 @@ export const T1_KINDS = [
   "field-cleared", // a field's due cards cleared
   "quota-met", // the weekly new-idea quota met
   "domain-created", // a new domain from /add
+  "level-up", // a level between the fifths: the bar's number changes; once ever a level (celebration-detect ONCE_KINDS)
   "board-clear", // the last open row on a Board done, with something done on it (Today, a work tab): "Board clear"
 ] as const;
 
@@ -66,7 +67,7 @@ export const T2_KINDS = [
   "domain-level",
   "field-level",
   "track-level",
-  "character-level", // a level inside a band ("still Practitioner · Scholar at 21")
+  "character-level", // every fifth level: a new sky and a free emblem to pick
   "idea-mastered", // 2.2 s hold
   "habit-rung", // Forming → Established → Automatic
   "streak-milestone", // 7 / 30 / 100 / 365

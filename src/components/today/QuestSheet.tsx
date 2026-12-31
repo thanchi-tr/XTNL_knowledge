@@ -1,13 +1,11 @@
 "use client";
 
 /**
- * The Quest sheet (docs/life-plan/momentum.md §E.1; lane E), opened from a pip of Today's three.
+ * The three things that open the chest, opened from the strip's rings.
  *
- * Three rows (≥ 56 px), each with its icon, the full title, why it was picked ("Your biggest due task
- * · ≈ 23 XP": the row's own price, already on the board, never a total), its state, Go (seeks the
- * task's row on the board, opens Train › Exercise, the roadmap, Review or capture) and Swap with the
- * count left (the task quest once a day, twice with Second look; the plan quest once with Scout; a
- * done quest never). Footer: "1 of 3 keeps your run · 3 of 3 opens the chest".
+ * Three rows (≥ 56 px), each with its ring, its name, the full title, why it was picked, Go (seeks the task's row on the
+ * board, opens Train › Exercise, the roadmap, Review or capture) and Swap with the count left (the task once a day, twice
+ * with Second look; the goal's once with Scout; a done one never). What it pays is not said: that is the drawer's.
  *
  * Credits (blueprint P16): once CREDITS_LAUNCH_DAY is in force each row carries its price tag ("+10 cr", "+10 cr
  * earned" once done on a day whose set is fixed) and the footer says what 3 of 3 adds; while it is null `credits` is
@@ -19,7 +17,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { QuestView } from "@/lib/momentum-server";
-import type { QuestSlot } from "@/lib/momentum";
+import { questLabelOf, type QuestSlot } from "@/lib/momentum";
 import type { CreditTags } from "@/lib/credits";
 import { seekTemplate } from "@/components/roadmap/roadmap-events";
 import { ROADMAP_CHECKPOINT_HREF } from "@/components/roadmap/roadmap-links";
@@ -27,15 +25,12 @@ import { openCapture } from "@/components/capture/events";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { IDEAS_HREF } from "./due-elsewhere";
-import { fmtXp } from "./format";
-import { SLOT_NAME, SlotGlyph, type MomentumCardActions } from "./MomentumCard";
+import { DoneRing, type MomentumCardActions } from "./MomentumCard";
 
-/** Why a quest was picked, with the board's own "≈ N XP" on an open task quest. */
-export function questWhyOf(q: QuestView, prices: Readonly<Record<string, number>>): string {
+/** Why it was picked. "Any n tasks" counts full ones only, and says so. */
+export function questWhyOf(q: QuestView): string {
   const why = q.quest.why ?? "";
-  if (q.quest.kind !== "TEMPLATE" || q.done) return why;
-  const price = prices[q.quest.templateId];
-  return price != null && price > 0 ? `${why}${why ? " · " : ""}≈ ${fmtXp(price)} XP` : why;
+  return q.quest.kind === "ANY" && !q.done ? [why && (/[.!?]$/.test(why) ? why : `${why}.`), "A minimum doesn't count here."].filter(Boolean).join(" ") : why;
 }
 
 /** Where Go leads: a template seeks its row on the board; the rest open their own place. */
@@ -60,7 +55,8 @@ export function questGoOf(q: QuestView): QuestGo {
   }
 }
 
-export const QUEST_FOOTER = "1 of 3 keeps your run · 3 of 3 opens the chest";
+export const QUEST_TITLE = "Three things open the chest";
+export const QUEST_FOOTER = "One of them is enough for the day to count. All three open the chest.";
 
 /**
  * A quest row's price tag once credits count (blueprint P16): '+10 cr' while open, '+10 cr earned' once done on a day
@@ -85,7 +81,6 @@ export function questCreditFootOf(credits: CreditTags | null | undefined, frozen
 
 export function QuestRows({
   quests,
-  prices,
   focus = null,
   busy = null,
   onGo,
@@ -94,7 +89,6 @@ export function QuestRows({
   frozen = false,
 }: {
   quests: readonly QuestView[];
-  prices: Readonly<Record<string, number>>;
   focus?: QuestSlot | null;
   busy?: QuestSlot | null;
   onGo?: (q: QuestView) => void;
@@ -111,13 +105,14 @@ export function QuestRows({
         const tag = questCreditTagOf(q, credits, frozen);
         return (
           <li key={q.slot} className="mo-qrow" data-focus={focus === q.slot ? "" : undefined} data-done={q.done ? "" : undefined}>
-            <SlotGlyph slot={q.slot} />
+            <DoneRing done={q.done} />
             <div className="mo-qtext">
-              <span className="mo-qslot t-eyebrow">
-                {SLOT_NAME[q.slot]} · {q.done ? "done" : "open"}
+              <span className="mo-qslot">
+                {questLabelOf(q.quest)}
+                <span className="sr-only">, {q.done ? "done" : "not done yet"}</span>
               </span>
               <b>{q.quest.title}</b>
-              <span className="t-meta">{questWhyOf(q, prices)}</span>
+              <span className="t-meta">{questWhyOf(q)}</span>
               {tag && (
                 <span className="mo-cr" data-done={q.done ? "" : undefined}>
                   {tag}
@@ -153,7 +148,6 @@ export function QuestSheet({
   onClose,
   focus,
   quests,
-  prices,
   frozen,
   swap,
   credits = null,
@@ -162,7 +156,6 @@ export function QuestSheet({
   onClose: () => void;
   focus: QuestSlot | null;
   quests: readonly QuestView[];
-  prices: Readonly<Record<string, number>>;
   frozen: boolean;
   swap: MomentumCardActions["swapQuest"];
   /** Today's credit tags; null while credits are off. */
@@ -197,8 +190,8 @@ export function QuestSheet({
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Today's three" description={frozen ? "Picked once for the day from what is due" : "A preview: the day's set is fixed once it is written"}>
-      <QuestRows quests={quests} prices={prices} focus={focus} busy={busy} onGo={go} onSwap={(q) => void swapOne(q)} credits={credits} frozen={frozen} />
+    <Sheet open={open} onClose={onClose} title={QUEST_TITLE} description={frozen ? "Picked for today from what is due" : "They can still change today"}>
+      <QuestRows quests={quests} focus={focus} busy={busy} onGo={go} onSwap={(q) => void swapOne(q)} credits={credits} frozen={frozen} />
       {error && (
         <p role="alert" className="t-meta mo-error">
           {error}
@@ -214,8 +207,8 @@ export function QuestSheet({
         </p>
       )}
       <p className="t-meta">
-        <Link className="link" href="/today/rules#momentum">
-          How Today&apos;s three are picked
+        <Link className="link" href="/today/rules#rewards">
+          How the three are picked
         </Link>
       </p>
     </Sheet>

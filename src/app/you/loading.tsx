@@ -1,39 +1,40 @@
 import { Skeleton, SkeletonCard } from "@/components/ui/Tabs";
+import { LevelBarFrame } from "@/components/reward/LevelBar";
 
 /**
- * Static blocks at the sheet's geometry, no shimmer: the hero with the main goal in it, the counts, then the attributes.
- * The rest (traits, the day, the calendar, mastery) is there only once it has something in it, so it is not promised here.
+ * Static blocks at the sheet's geometry, no shimmer: the crest and title, the level, the main goal and the days, then the
+ * attributes. The rest (traits, the calendar, mastery) is there only once it has something in it, so it is not promised here.
  */
 export default function Loading() {
   return (
-    <div className="you-grid" aria-busy="true">
+    <div className="you-sheet" aria-busy="true">
       <span className="sr-only">Loading your character sheet</span>
       <div className="you-hero">
-        <div className="skel-card" style={{ minHeight: 300 }}>
-          <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-            <Skeleton w={96} h={100} r={20} />
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
-              <Skeleton w="60%" h={30} />
-              <Skeleton w="45%" h={16} />
-            </div>
+        <div className="yh-who">
+          <Skeleton w={96} h={100} r={20} />
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
+            <Skeleton w="70%" h={30} />
+            <Skeleton w="50%" h={18} />
           </div>
-          <Skeleton w="70%" h={34} />
-          <Skeleton w="85%" h={22} />
-          <Skeleton h={8} r={4} />
-          <Skeleton w="70%" h={16} />
         </div>
-        <div className="tsk-grow" aria-hidden="true">
-          <Skeleton w={90} h={20} />
-          <ul>
-            {["70%", "60%", "50%"].map((w, i) => (
-              <li key={i}>
-                <Skeleton w={w} h={22} />
-              </li>
-            ))}
-          </ul>
+        <div className="yh-level">
+          <LevelBarFrame />
+          <Skeleton w="50%" h={14} />
+          <Skeleton w="60%" h={14} />
         </div>
       </div>
-      <div className="you-stack">
+      <div className="you-col">
+        <div className="you-main">
+          <Skeleton w={80} h={14} />
+          <Skeleton w="80%" h={30} />
+          <Skeleton w="60%" h={16} />
+        </div>
+        <div className="you-days">
+          <Skeleton w={90} h={26} />
+          <Skeleton h={34} />
+        </div>
+      </div>
+      <div className="you-col">
         <SkeletonCard lines={5} height={380} />
       </div>
     </div>

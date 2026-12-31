@@ -326,10 +326,10 @@ function StreakNumber({ value, capped }: { value: number; capped: boolean }) {
  * changes it waits for any flight in the air, then counts from the last
  * shown value and bumps the glyph once.
  */
-export function LedgerFigure({ kind, value, publishTarget = true }: { kind: CurrencyKind; value: number; publishTarget?: boolean }) {
+export function LedgerFigure({ kind, value, dp = 1, publishTarget = true }: { kind: CurrencyKind; value: number; dp?: number; publishTarget?: boolean }) {
   const numRef = useRef<HTMLElement | null>(null);
   const glyphRef = useRef<HTMLSpanElement | null>(null);
-  const [initial] = useState(() => formatFigure(value));
+  const [initial] = useState(() => formatFigure(value, dp));
   const shown = useRef(value);
   const seq = useRef(0);
   useEffect(() => {
@@ -339,12 +339,12 @@ export function LedgerFigure({ kind, value, publishTarget = true }: { kind: Curr
     const gate = ledgerGate(kind);
     const run = () => {
       if (mine !== seq.current) return;
-      countTo(el, shown.current, value);
+      countTo(el, shown.current, value, { dp });
       shown.current = value;
       if (gate) bump(glyphRef.current);
     };
     void (gate ?? Promise.resolve()).then(run, run);
-  }, [value, kind]);
+  }, [value, kind, dp]);
   return (
     <span className="v">
       <span ref={glyphRef} className="gl">

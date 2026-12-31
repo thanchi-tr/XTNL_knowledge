@@ -2,6 +2,7 @@
 
 import { TodayFooter } from "./TodayFooter";
 import "./today.css";
+import "@/components/reward/reward.css";
 import "./momentum.css";
 import "./decisions.css";
 import "./first-habit.css";
@@ -29,7 +30,7 @@ import {
 // The server's DailyStreak (streak-curve's plus M2's endedOn, endedAfter, freezeWillCover); type-only, erased from the client bundle.
 import type { DailyStreak } from "@/lib/streak";
 import { fullDayInputOf, fullDayOf } from "@/lib/full-day";
-import { announce, chime, mark, type MomentumT1Kind } from "@/lib/celebrate";
+import { announce, chime, mark } from "@/lib/celebrate";
 import type { CelebrationEvent, T1Kind } from "@/lib/celebration-types";
 import type { PlaceLane, Receipt } from "@/lib/life-types";
 import type { MomentumView } from "@/lib/momentum-server";
@@ -101,7 +102,7 @@ import { UndoToast, focusUndoOnce } from "./UndoToast";
 import { PlanCard } from "./PlanCard";
 import { Lane } from "./Lane";
 import { DailyStrip } from "./DailyStrip";
-import { DAILY_QUESTS_TITLE, dailyQuestsOf, mustNoticeOf, restoredNoticeOf } from "@/lib/daily-quests";
+import { dailyQuestsOf, mustNoticeOf, restoredNoticeOf } from "@/lib/daily-quests";
 import { DonePile } from "./DonePile";
 import { BoardClearCard } from "./BoardClearCard";
 import { AskBadge } from "./AskBadge";
@@ -203,7 +204,7 @@ import {
   type MakeUpResult,
 } from "@/app/actions/duty";
 import { saveReflection } from "@/app/actions/rituals";
-import { openChest, setFlameSkin, swapQuest } from "@/app/actions/momentum";
+import { markAway, openChest, setFlameSkin, swapQuest } from "@/app/actions/momentum";
 import { MomentumCard, momentumMarkOf, paidDiffersFromShown, type MomentumCardActions } from "./MomentumCard";
 import { MakeUpCard, OwedSummary, type MakeUpReport } from "./m2/MakeUpCard";
 import { RestBannerCard, YesterdaySettled, type SettledChip as NoticeChip } from "./m2/Notices";
@@ -215,7 +216,10 @@ import { Chip } from "@/components/ui/Chip";
 import { HeldGlyph } from "@/components/ui/Icon";
 import { captureExampleOf } from "@/components/capture/capture-ui";
 import type { GoalTick, MainGoalView } from "@/lib/goal-view";
-import { goalTickWords, passedWords } from "@/lib/goal-words";
+import { goalTickWords, passedWords, payLine } from "@/lib/goal-words";
+import type { LevelView } from "@/lib/reward-types";
+import { playSmall } from "@/components/reward/moments";
+import { paidXp } from "@/components/reward/reward-words";
 
 interface Props {
   data: BoardData;
@@ -280,32 +284,26 @@ interface Props {
    */
   work?: WorkBoardView | null;
   /**
-   * Momentum (momentum.md §E.1; the page's loadMomentum after settleMomentum): the Momentum card, after the lanes on a
-   * phone and at the top of the side column beside them. `{live: false}` (before MOMENTUM_LAUNCH_DAY), absent or
-   * null: no card, and the board is exactly as before. A work tab never shows it.
+   * Momentum (the page's loadMomentum after settleMomentum): the level, the days, the three things and the chest in one
+   * strip, after the lanes on a phone and on a line above them from 640 px. `{live: false}` (before MOMENTUM_LAUNCH_DAY),
+   * absent or null: no strip. A work tab never shows it.
    */
   momentum?: MomentumView | null;
   /** The render's settleMomentum wrote rows: the card asks the celebration host to pull their moments now. */
   momentumSettled?: boolean;
+  /** The one level (level-server.ts loadLevel), as the page has it; the strip adds what was ticked since. */
+  level?: LevelView | null;
   /**
-   * Credits (blueprint P16; credits.ts creditTagsOn, from the model in force today): the Momentum card's Quest sheet
-   * price tags. Absent or null (CREDITS_LAUNCH_DAY not in force): no tag, and the card is exactly as before.
+   * Credits (blueprint P16; credits.ts creditTagsOn, from the model in force today): the three things' price tags. Absent or null (CREDITS_LAUNCH_DAY not in force): no tag, and the card is exactly as before.
    */
   credits?: CreditTags | null;
 }
 
-/** The Momentum card's writes (actions/momentum), passed down so the card imports no server code. */
-const MOMENTUM_ACTIONS: MomentumCardActions = { openChest, swapQuest, setFlameSkin };
+/** The strip's writes (actions/momentum), passed down so it imports no server code. */
+const MOMENTUM_ACTIONS: MomentumCardActions = { openChest, swapQuest, setFlameSkin, markAway };
 
-/** Momentum's tick T1s the board plays from the server's answer (celebration-detect detectMomentum), loudest first. */
-const MOMENTUM_TICK_T1: readonly MomentumT1Kind[] = ["momentum-kept", "quest-done", "freeze-held"];
-
-/** Each template's open-row price ("≈ N XP") on the board: the Quest sheet's why names the task quest's own. */
-function openPricesOf(rows: readonly BoardRow[]): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const r of rows) if (r.state === "open" && !(r.template.id in out)) out[r.template.id] = r.projection.xp;
-  return out;
-}
+/** The Full day and its rings are drawn only while Duty counts: without it they have no moment either. */
+const DUTY_MOMENTS: ReadonlySet<DayMoment> = new Set<DayMoment>(["ring-musts", "ring-quest", "ring-life", "full-day"]);
 
 /** The work tab a board is (TodayBoard's `work`). */
 export interface WorkBoardView {
@@ -632,7 +630,7 @@ function LaneChipView({ chip }: { chip: LaneChip }) {
   );
 }
 
-export function TodayBoard({ data, streak, nowIso, notices, footClock, launched = false, namedTitles, work: workTab = null, momentum = null, momentumSettled = false, credits = null, checkIn = null, elsewhere = null, mainQuest = null, nextWeek = null, mainGoal }: Props) {
+export function TodayBoard({ data, streak, nowIso, notices, footClock, launched = false, namedTitles, work: workTab = null, momentum = null, momentumSettled = false, level = null, credits = null, checkIn = null, elsewhere = null, mainQuest = null, nextWeek = null, mainGoal }: Props) {
   /** A work tab: nothing of the game (no XP, no moments, no goals, no plan card). */
   const isWork = workTab !== null;
   const router = useRouter();
@@ -1195,7 +1193,6 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   // ── The board's clock ───────────────────────────────────────────────────
 
   const lanes = useMemo(() => [...board.must, ...board.todayRows, ...board.yesterdayRows, ...board.anytime], [board]);
-  const questPrices = useMemo(() => openPricesOf(lanes), [lanes]);
   // A hidden task's return and a decision's Undo closing move the board's clock too (task-decisions.ts).
   const decisionTimes = useMemo(
     () => [...board.deferred, ...Object.values(current.decisions ?? {}).flatMap((f) => (f.last ? [{ until: "", decidedAt: f.last.at }] : []))],
@@ -1264,7 +1261,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
 
   // ── Tier 0: the tick's own feedback ─────────────────────────────────────
 
-  /** Marks a completion in place and flies its "+N" to the life-XP cell (or the MiniLedger). */
+  /** Marks a completion in place: its check flies to the end of the level bar, which grows as it lands. */
   function markTick(row: BoardRow, xp: number, from: Element | null | undefined) {
     actedAt.current = tapTime();
     tickedAt.current = actedAt.current;
@@ -1273,15 +1270,16 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       announce(`Done: ${row.template.title}`);
       return;
     }
-    const paid = xp;
+    // Yesterday's pays into yesterday: nothing here moves for it until the page has it.
+    const late = row.lane === "yesterday";
+    const at = from?.matches("button") ? from : ((from ?? sheetRowElOf(row.key) ?? rowElOf(row.key))?.querySelector("button.tick") ?? from);
     const flight = mark({
       kind: "tick",
       id: `tick:${row.key}:${row.slot}`,
-      text: `Kept ${row.template.title} · paid ${fmtXp(xp)} exactly`,
-      amount: paid > 0 ? { kind: "xp", value: paid } : undefined,
-      from: from ?? null,
+      text: late || xp <= 0 ? `Done: ${row.template.title}` : `Done: ${row.template.title}. ${paidXp(xp)}`,
+      fromRect: late || xp <= 0 ? null : at?.getBoundingClientRect(),
     });
-    if (paid > 0) holdLedger("xp", flight);
+    if (!late && xp > 0) holdLedger("xp", flight);
   }
 
   /** The row element a key names on the board (a lane's or Anytime's; Done today's when `pile`). */
@@ -1374,10 +1372,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     return () => window.cancelAnimationFrame(raf);
   }, [refocus]);
 
-  /**
-   * Momentum's Tier 0 once the server has paid (momentum.md §A.4, §E.3): a crit's gold "Crit ×2 · +24" (receiptCritOf
-   * on the paid receipt; never projected), or a chain link's "Chain 3", in place on the row. A work tab pays nothing.
-   */
+  /** A double, once the server has paid (receiptCritOf on the paid receipt; never projected): "Double, +36 XP" on the row. */
   function markMomentum(row: BoardRow, receipt: Receipt | null | undefined) {
     if (isWork) return;
     const m = momentumMarkOf(receipt);
@@ -1387,35 +1382,20 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   }
 
   /**
-   * Momentum's Tier 1 from the server's answer to a tap (momentum.md §G.1; ids 't1:<key>'): the run kept today
-   * (it replaces the board's own day-kept chime, which the moments effect holds back while the run is still open),
-   * a quest of Today's three done, a freeze that held. One chime per tap, the loudest; the others ride in its sentence.
-   * The T2/T3s of the same answer are presentAll's.
+   * The small moments the server's answer brings (a level, the day's first deed, one of the three): one sound a tap, the
+   * loudest. momentum-kept takes the place of the board's own day-kept, which the moments effect holds back while today is
+   * still open. The larger ones of the same answer are presentAll's.
    */
-  function playMomentumT1(evs: readonly CelebrationEvent[] | null | undefined) {
-    if (isWork) return;
-    const ones = (evs ?? [])
-      .filter((e) => e.tier === 1 && (MOMENTUM_TICK_T1 as readonly string[]).includes(e.kind))
-      .sort((a, b) => MOMENTUM_TICK_T1.indexOf(a.kind as MomentumT1Kind) - MOMENTUM_TICK_T1.indexOf(b.kind as MomentumT1Kind));
-    const lead = ones[0];
-    if (!lead) return;
-    const words = (e: CelebrationEvent) => [e.facts.eyebrow, e.facts.title].filter(Boolean).join(" · ");
-    const said = (e: CelebrationEvent) => e.facts.say ?? [e.facts.eyebrow, e.facts.title, ...(e.facts.lines ?? [])].filter(Boolean).join(". ");
-    chime({
-      kind: lead.kind as MomentumT1Kind,
-      id: lead.id,
-      text: words(lead),
-      say: ones.map(said).join(" "),
-      sweepEl: document.getElementById("momentum"),
-      ringEl: null,
-    });
+  function playAnswer(evs: readonly CelebrationEvent[] | null | undefined) {
+    if (!isWork) playSmall(evs);
   }
 
   /** The main goal's own task was ticked: how far it is now, or what its passed test leads to, in the words Now uses. */
   function sayGoal(goal: GoalTick | null, xp: number) {
     if (!goal) return;
     const passed = passedWords(goal);
-    setNotice(passed ? [`${passed.title}.`, ...passed.lines].join(" ") : `${goalTickWords(goal, xp > 0 ? `+${fmtXp(xp)} XP` : null)}.`);
+    const pay = payLine(goal.passed?.pay);
+    setNotice(passed ? [`${passed.title}.`, ...passed.lines, pay && (/[.!?]$/.test(pay) ? pay : `${pay}.`)].filter(Boolean).join(" ") : `${goalTickWords(goal, paidXp(xp) || null)}.`);
   }
 
   // ── Writes ──────────────────────────────────────────────────────────────
@@ -1452,13 +1432,13 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       (v) => {
         answered(true);
         presentAll(v.celebrations);
-        playMomentumT1(v.celebrations);
+        playAnswer(v.celebrations);
         if (v.delta > 0) {
           markTick(row, v.delta, from);
           markMomentum(row, v.receipt);
           if (v.full) sayGoal(v.goal, v.delta);
         }
-        else if (v.delta < 0) announce(`${fmtXp(-v.delta)} life XP taken back with that step.`);
+        else if (v.delta < 0) announce(`${fmtXp(-v.delta)} XP taken back with that step.`);
       },
       () => answered(false)
     );
@@ -1556,12 +1536,12 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       },
       (v) => {
         presentAll(v.celebrations);
-        playMomentumT1(v.celebrations);
+        playAnswer(v.celebrations);
         if (!v.duplicate) markMomentum(row, v.receipt);
         setNotice(
           isWork
             ? `Recorded for yesterday: ${row.template.title}.`
-            : `Recorded for yesterday: ${row.template.title} · paid ${fmtXp(v.receipt.xp)}. Undo it from Record yesterday.`
+            : `Added to yesterday: ${[row.template.title, paidXp(v.receipt.xp)].filter(Boolean).join(", ")}. Undo it from Record yesterday.`
         );
       }
     );
@@ -1609,11 +1589,11 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         // rung, a finished goal): Seals and Ascensions only, since
         // presentAll skips T1 and the board chimes its own.
         presentAll(v.celebrations);
-        playMomentumT1(v.celebrations);
+        playAnswer(v.celebrations);
         if (v.duplicate) setNotice(isWork ? `${row.template.title} was already done.` : `${row.template.title} was already recorded. Nothing is paid twice.`);
-        else if (!isWork && Math.abs(v.receipt.xp - shown.xp) > 0.05) {
-          // A crit (X) and the chain (M, which depends on when the tap lands) are luck: the difference they explain is not
-          // a notice (momentum.md §A.4, §A.5).
+        else if (!isWork && opts.minutes != null && Math.abs(v.receipt.xp - shown.xp) > 0.05) {
+          // Only where a price was on the button (the drawer's minutes). A double and the chain are luck: the difference
+          // they explain is not a notice (momentum.md §A.4, §A.5).
           if (paidDiffersFromShown(v.receipt, shown)) {
             setNotice(`${row.template.title} paid ${fmtXp(v.receipt.xp)} XP, not ≈ ${fmtXp(shown.xp)}: its size or today's total changed since the board loaded.`);
           }
@@ -1648,7 +1628,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     // A reading task's Again (P24) brings its pages, as its first tick did.
     dispatch(op, () => againTask(row.template.id, { ...(timer ? { sessionId: timer.sessionId } : { minutes }), ...(row.pages ? pagesProofOf(pages) : {}) }, REFRESH), (v) => {
       presentAll(v.celebrations);
-      playMomentumT1(v.celebrations);
+      playAnswer(v.celebrations);
       if (!v.duplicate) {
         markMomentum(row, v.receipt);
         sayGoal(v.goal, v.receipt.xp);
@@ -1679,7 +1659,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     }
     dispatch({ id: nextOpId(), kind: "undo", instanceId }, () => undoCompletion(instanceId, REFRESH));
     if (byKey) announce(undoneByKeyLine(row.template.title, fmtXp(xp), isWork));
-    else announce(isWork ? `Undone. ${row.template.title} is open again.` : `Undone. ${fmtXp(xp)} life XP taken back; nothing else changed.`);
+    else announce(`Undone. ${row.template.title} is open again.`);
   }
 
   function skip(row: BoardRow) {
@@ -2060,6 +2040,13 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   // Done today: every done row of the lanes and Anytime (presentation only; every count above reads the lanes).
   const dayRows = [...board.must, ...board.todayRows, ...board.anytime];
   const doneToday = donePileOf(dayRows, { work: isWork });
+  const doneKey = dayRows.flatMap((r) => (r.state === "done" ? [r.template.id] : [])).join("|");
+  const doneNow = useMemo(() => new Set(doneKey.split("|")), [doneKey]);
+
+  // The level's total with what was ticked since the page was read, and what of it is today's, cards included. With no
+  // level to read, what the ticks paid.
+  const levelXp = level ? Math.max(0, level.xp + (board.lifeXpToday - data.ledger.today.lifeXp)) : undefined;
+  const xpToday = level?.today !== undefined && levelXp !== undefined ? Math.max(0, level.today + (levelXp - level.xp)) : board.lifeXpToday;
 
   const snapshot: DaySnapshot = {
     kept: keptToday,
@@ -2080,9 +2067,9 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   const momentumOpen = !isWork && !!momentum?.live && !momentum.run.todayKept;
   const shownKey = `${shown.snapshot.kept}|${shown.snapshot.rings.musts}|${shown.snapshot.rings.quest}|${shown.snapshot.rings.life}|${shown.snapshot.full}|${shown.snapshot.mustLane}|${!!shown.snapshot.planned}|${!!shown.snapshot.habits}|${!!shown.snapshot.clear}`;
   const workId = workTab?.id ?? null;
-  const momentCtx = useRef({ streak: shown.streakNow, musts: mustTally.total, planned: plannedTally.total, habits: habitTally.total, done: doneToday.count, today: data.today, workId });
+  const momentCtx = useRef({ musts: mustTally.total, planned: plannedTally.total, habits: habitTally.total, done: doneToday.count, today: data.today, workId });
   useEffect(() => {
-    momentCtx.current = { streak: shown.streakNow, musts: mustTally.total, planned: plannedTally.total, habits: habitTally.total, done: doneToday.count, today: data.today, workId };
+    momentCtx.current = { musts: mustTally.total, planned: plannedTally.total, habits: habitTally.total, done: doneToday.count, today: data.today, workId };
   });
   /** A lane on the board, by its id: its header (where its stamp lands and its burst starts) and its card. */
   const laneEl = (lane: string, part: ".lane-h" | ".lane-body") => boardRef.current?.querySelector<HTMLElement>(`.today-lane[data-lane="${lane}"] ${part}`) ?? null;
@@ -2145,9 +2132,9 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               : primary === "habits-kept"
                 ? `Habits kept, ${ctx.habits} of ${ctx.habits}`
                 : primary === "day-kept"
-                  ? `Day ${ctx.streak} kept`
+                  ? "The day is kept"
                   : primary === "ring-quest"
-                    ? "Quest ring closed"
+                    ? "Reviews ring closed"
                     : primary === "ring-musts"
                       ? "Musts ring closed"
                       : "Life ring closed";
@@ -2178,7 +2165,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     if (isWork || Date.now() - actedAt.current > MOMENT_WINDOW_MS) return;
     // Momentum (§G.1): while today's run is still open, the tap's server answer brings momentum-kept, which replaces
     // the day-kept chime (one chime for one tick); the board holds its own back.
-    const moments = dayMomentsOf(prev, next).filter((m) => !(m === "day-kept" && momentumOpen));
+    const moments = dayMomentsOf(prev, next).filter((m) => !(m === "day-kept" && momentumOpen) && (board.dutyLive || !DUTY_MOMENTS.has(m)));
     const played = moments.filter((m) => ticked || !TICK_MOMENTS.has(m));
     if (played.length === 0) return;
     playMoments(played);
@@ -2231,7 +2218,6 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       <TaskRow
         key={key}
         row={row}
-        projection={projection}
         drawerOpen={drawerOpen}
         undoable={undoable}
         busy={busy}
@@ -2480,8 +2466,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
       ? boardClearViewOf({
           done: doneToday.count,
           work: isWork,
-          lifeXp: board.lifeXpToday,
-          momentum: !isWork && momentum?.live ? { run: momentum.run.current, quests: momentum.quests.length, questsDone: momentum.done } : null,
+          lifeXp: xpToday,
           tomorrow: firstTomorrowOf({ tomorrow: addDays(current.today, 1), later: board.laterRows, upcoming }),
         })
       : null;
@@ -2524,12 +2509,9 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   );
   // Daily quests (D14, D15): the personal Board's Must lane is the Daily Quests, with its 1/0 strip; a work tab's stays "Must".
   const daily = isWork ? null : dailyQuestsOf(board);
-  // Blueprint P21 (D19): the one Rest Token bank, the Momentum card's own number, as the Daily quests' 'Rest tokens 2' chip.
-  // An empty bank covers nothing, so it gets no chip here; the Momentum card shows it.
-  const restTokens = !isWork && momentum?.live ? momentum.run.bank : null;
   // Blueprint P29 (D25): the streak multiplier's chip, 'Streak ×1.16 · day 3', only while the server sends it.
   const streakChip = !isWork && board.streak ? board.streak : null;
-  const mustView = mustLaneOf({ must: board.must, owed: laneCards, restToday: board.restToday, live, launchDay, today: current.today, deferred: board.deferred, ...(daily ? { daily } : {}), restTokens: restTokens || null, ...(streakChip ? { streak: streakChip } : {}) });
+  const mustView = mustLaneOf({ must: board.must, owed: laneCards, restToday: board.restToday, live, launchDay, today: current.today, deferred: board.deferred, ...(daily ? { daily } : {}), ...(streakChip ? { streak: streakChip } : {}) });
   const hiddenMusts = board.deferred.filter((i) => i.must);
   const hiddenOther = board.deferred.filter((i) => !i.must);
   const owedTotal = owedTotalOf(openOwed);
@@ -2708,7 +2690,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   const restSwitch = restSwitchOf({ today: current.today, launchDay, declared });
   const tomorrow = addDays(current.today, 1);
   const vacationMin = launchDay && launchDay > tomorrow ? launchDay : tomorrow;
-  const heldSaid = (day: DayKey) => `${fullWeekday(day)} is held: nothing is owed and the streak holds.`;
+  const heldSaid = (day: DayKey) => `${fullWeekday(day)} is held: nothing is owed.`;
   function restAction(kind: "rest" | "sick" | "away", day: DayKey | null) {
     if (kind === "away") {
       setVacationOpen((o) => !o);
@@ -2999,6 +2981,23 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               workspace, 2026-10-20). Nothing of the game: no capacity, no life XP, no Asks. */}
         </div>
 
+        {/* What the day has earned: the level, the days, the three things and the chest; never on a work tab. It heads
+            the board at every width, slim, so what a tick moves is in sight of the tick (today.css .strip). */}
+        {!isWork && !bare && momentum?.live && (
+          <div className="strip o3">
+            <MomentumCard
+              view={momentum}
+              actions={MOMENTUM_ACTIONS}
+              level={level}
+              xp={levelXp}
+              doneNow={doneNow}
+              activeNow={board.activeToday}
+              settled={momentumSettled}
+              credits={credits}
+            />
+          </div>
+        )}
+
         {/* The day's tasks come first; what is not one of them (.c1b) follows. */}
         <div className="c2" data-tour="today-lanes">
           {/* P29: no musts and no debts hide the lane, but the streak multiplier still prices every full tick: its chip alone. */}
@@ -3010,7 +3009,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
           {mustView.show && (
             <Lane
               id="must"
-              title={daily ? DAILY_QUESTS_TITLE : "Must"}
+              title="Must"
               must={!isWork}
               kept={!isWork && shown.mustLaneKept}
               landing={!!beat?.lanes.includes("must")}
@@ -3090,12 +3089,6 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
         {/* After the lanes in the page as well as on a phone, so the keyboard and a screen reader go the way the eye does;
             from 640 px it sits under .c1, beside the lanes (today.css). */}
         <div className="c1b">
-          {/* Momentum (momentum.md §E.1): the first thing after the day's tasks, only once it is live; never on a work tab. */}
-          {!isWork && !bare && momentum?.live && (
-            <div className="o2">
-              <MomentumCard view={momentum} nowIso={nowIso} actions={MOMENTUM_ACTIONS} prices={questPrices} settled={momentumSettled} credits={credits} />
-            </div>
-          )}
           {/* M2: how yesterday was judged, one line until Got it (board-ui.ts o1CardOf); never owed-toned. */}
           {o1 === "settled" && settled && (
             <div className="o2">
@@ -3109,7 +3102,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
               <PlanCard
                 planned={{ minutes: board.planned, capacity: board.capacity, chosen: chosenCapacity, over: board.over }}
                 onCapacity={() => openFresh(setCapacityOpen)}
-                xp={board.lifeXpToday}
+                xp={xpToday}
                 pts={board.reviewXpToday}
                 yesterdayOpen={yesterdayOpenCount}
                 onYesterday={() => openFresh(setYesterdayOpen)}

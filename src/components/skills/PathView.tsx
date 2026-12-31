@@ -13,13 +13,14 @@
 import { useMemo } from "react";
 import type { Attribute } from "@prisma/client";
 import { SKILL_POOL, type Skill } from "@/lib/skill-pool";
+import type { FreeLevels } from "@/lib/free-emblems";
 import { meetsRequirements, unlockBlockers } from "@/lib/skill-gates";
 import { SkillTree, type SkillStatus } from "./SkillTree";
 import type { LadderContext } from "./ladder";
 
 interface Props {
   attribute: Attribute;
-  ctx: LadderContext;
+  ctx: LadderContext & FreeLevels;
   equippedByCode: Record<string, number>;
   masteryPerDay: number | null;
   scorePerDay: Record<string, number> | null;
@@ -40,7 +41,8 @@ export function PathView({ attribute, ctx, equippedByCode, masteryPerDay, scoreP
       }
       map.set(
         skill.code,
-        meetsRequirements(skill, ctx.scores, ctx.modifiers.resonancePercent, ctx.modifiers.attributePenaltyPercent) ? "active" : "dormant"
+        // A free one is always on (free-emblems.ts).
+        ctx.free?.[skill.code] !== undefined || meetsRequirements(skill, ctx.scores, ctx.modifiers.resonancePercent, ctx.modifiers.attributePenaltyPercent) ? "active" : "dormant"
       );
     }
     return (code: string): SkillStatus => map.get(code) ?? "locked";

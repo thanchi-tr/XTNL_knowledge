@@ -227,6 +227,9 @@ for (const [text, want] of [
   ["The five stages of grief are denial, anger, bargaining, depression and acceptance.", "Grief"],
   ["Steps to change a tyre:\n- Loosen the nuts\n- Jack up the car", "Change a tyre"],
   ["What are the primary colours?\n- red\n- yellow", null],
+  ["Walking for 25 minutes raises mood for about two hours", "Walking"],
+  ["Sleep under 6 hours raises blood sugar", "Sleep"],
+  ["World War 2 ended in 1945", "World War 2"],
 ] as const) check(`topic: ${text.replace(/\n/g, " / ")}`, splitIdea(text).topic === want, splitIdea(text).topic);
 
 // ── What must hold for any text ────────────────────────────────────────────

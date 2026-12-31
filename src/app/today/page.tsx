@@ -27,6 +27,7 @@ import { mainQuestCardOf } from "@/components/today/main-quest-card";
 import { loadMainGoal, syncGoalDaySafely } from "@/lib/goal-day-server";
 import { isBoardId, workBoardHref } from "@/lib/work-boards";
 import { loadMomentum, settleMomentum } from "@/lib/momentum-server";
+import { loadLevel } from "@/lib/level-server";
 import { creditTagsOn } from "@/lib/credits";
 import { loadNextWeek } from "@/lib/week-calibration-server";
 import { NextWeekCard } from "@/components/home/NextWeekCard";
@@ -110,7 +111,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   // The main goal (Brain › Goals), first in the Goals strip: started with the wave, awaited after it. It never throws, and
   // null (it could not be read) says nothing.
   const mainGoalLoad = loadMainGoal(userId, now);
-  const [board, streak, bosses, feed, quests, weight, momentum, questCard] = await Promise.all([
+  const [board, streak, bosses, feed, quests, weight, momentum, questCard, level] = await Promise.all([
     loadTodayBoard(userId, day, now),
     getDailyStreak(userId),
     loadBossStates(userId).catch(() => []),
@@ -121,6 +122,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     loadMomentum(userId, day, { now }).catch(() => null),
     // The Main quest (P15): its Aim card (loadAimCards, cached per life day; it writes nothing); a failure reads as no card.
     loadMainQuestCard(userId, now).catch(() => null),
+    // The one level (cached until the next deed); a failure reads as no bar.
+    loadLevel(userId).catch(() => null),
   ]);
   const namedTitles = await namedTitlesLoad;
   const nextWeek = await nextWeekLoad;
@@ -182,8 +185,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   // With no main quest there is no card: "No main quest yet" would stand right above the goal the day is built on
   // (Brain › Goals). Setting one stays on You › Aim and roadmap.
   const mainQuestView = questCard && mainQuest.state !== "NONE" ? mainQuestCardOf(mainQuest, questWeek?.rows ?? null) : null;
-  // Credits (blueprint P16): the Quest sheet's price tags, from the model in force today (no read). Null while
-  // CREDITS_LAUNCH_DAY is not in force, so the card is exactly as before.
+  // Credits (blueprint P16): the three things' price tags, from the model in force today (no read). Null while
+  // CREDITS_LAUNCH_DAY is not in force: no tag.
   const credits = creditTagsOn(day);
 
   return (
@@ -203,6 +206,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         namedTitles={Object.keys(namedTitles).length > 0 ? { names: namedTitles, mark: <NamedMark /> } : null}
         momentum={momentum?.live ? momentum : null}
         momentumSettled={settled.wrote}
+        level={level}
         credits={credits}
         mainGoal={mainGoal}
       />

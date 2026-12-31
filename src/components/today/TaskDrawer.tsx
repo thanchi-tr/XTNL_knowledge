@@ -309,7 +309,7 @@ export function TaskDrawer(props: Props) {
 
       <div className="today-drawer-row">
         {open && recurring && !partHabit && !t.compulsory && row.lane !== "yesterday" && row.state !== "skipped" && (
-          <button type="button" className="today-pill" disabled={busy} onClick={props.onSkip} title={props.work ? "Not today; its streak holds" : "0 XP; the streak holds"}>
+          <button type="button" className="today-pill" disabled={busy} onClick={props.onSkip} title={props.work ? "Not today" : "Not today: 0 XP, and it costs nothing"}>
             Skip today
           </button>
         )}

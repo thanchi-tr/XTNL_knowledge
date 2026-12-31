@@ -175,10 +175,10 @@ export function sizesOf(rate: number | null, target: number, calibrating = false
   const [, more] = QUEST.ANY_SIZES;
   const std = { move: QUEST.MOVE_MINUTES, any: QUEST.ANY_TASKS };
   if (calibrating) return { level: "standard", ...std, basis: "The audit was still calibrating last week, so the standard sizes." };
-  if (rate == null) return { level: "standard", ...std, basis: "No daily quests were due last week, so the standard sizes." };
-  if (rate < target) return { level: "lighter", move: lighter, any: std.any, basis: "Last week's daily quests were kept under the audit's target: lighter sizes." };
-  if (rate >= CALIBRATION.STEP_UP_FROM) return { level: "more", move: larger, any: more, basis: "Nearly every daily quest was kept last week: a little more." };
-  return { level: "standard", ...std, basis: "Last week's daily quests met the audit's target: the standard sizes." };
+  if (rate == null) return { level: "standard", ...std, basis: "No musts were due last week, so the standard sizes." };
+  if (rate < target) return { level: "lighter", move: lighter, any: std.any, basis: "Last week's musts were kept under the audit's target: lighter sizes." };
+  if (rate >= CALIBRATION.STEP_UP_FROM) return { level: "more", move: larger, any: more, basis: "Nearly every must was kept last week: a little more." };
+  return { level: "standard", ...std, basis: "Last week's musts met the audit's target: the standard sizes." };
 }
 
 /** The median of a list (the mean of the middle two for an even count); 0 for none. */
@@ -201,7 +201,7 @@ export function capacityOf(tracked: readonly number[], weeks: number, rate: numb
   const stepped = Math.round((medianOf(tracked) * factor) / CALIBRATION.CAPACITY_STEP) * CALIBRATION.CAPACITY_STEP;
   const suggested = Math.min(declared, Math.max(CALIBRATION.CAPACITY_FLOOR, stepped));
   // The arithmetic in words (median × rate ÷ target), never the rate or the target's number (D17).
-  const read = `A median of ${median} tracked min a day over ${plural(weeks, "week")}${scaled ? ", scaled by how last week's daily quests compare with the audit's target" : ""}`;
+  const read = `A median of ${median} tracked min a day over ${plural(weeks, "week")}${scaled ? ", scaled by how last week's musts compare with the audit's target" : ""}`;
   return {
     suggested,
     declared,
@@ -277,7 +277,7 @@ function stepUpOf(rate: number | null, facts: CalibrationFacts, eased: boolean, 
     kind: "step-up",
     templateId: pick.templateId,
     name: pick.title,
-    basis: `Nearly every daily quest was kept last week, and each is Established; ${pick.title} is ${rungOf(pick.strength)}.`,
+    basis: `Nearly every must was kept last week, and each is Established; ${pick.title} is ${rungOf(pick.strength)}.`,
   };
 }
 
@@ -435,11 +435,11 @@ export function calibrationRuleLines(): string[] {
   const [, more] = QUEST.ANY_SIZES;
   const C = CALIBRATION;
   return [
-    `Once ${C.MIN_AUDITS} weekly audits are frozen, each Monday's copy calibrates the week that starts, from the audited week's daily quests and the last ${C.WEEKS} frozen weeks.`,
+    `Once ${C.MIN_AUDITS} weekly audits are frozen, each Monday's copy calibrates the week that starts, from the audited week's musts and the last ${C.WEEKS} frozen weeks.`,
     `Today's three, by itself: kept under the audit's target, Move ${lighter} min and any ${QUEST.ANY_TASKS} tasks; at the target, the standard Move ${QUEST.MOVE_MINUTES} min and any ${QUEST.ANY_TASKS}; from ${C.STEP_UP_FROM}% kept, Move ${larger} min and any ${more}. Once the week's ${BODY_EFFORT_MINUTES} effort minutes are met, Move is never over ${QUEST.MOVE_EASY_MINUTES} min, and a set already picked keeps its sizes.`,
     `Capacity, as a suggestion: the median of your daily tracked minutes, scaled by the share kept against the audit's target, in ${C.CAPACITY_STEP}-minute steps, at least ${C.CAPACITY_FLOOR} and never above the capacity you set. One tap plans it; Keep leaves yours.`,
-    `A daily quest kept under the audit's target ${C.EASE_WEEKS} frozen weeks running is offered as not a must (at most ${C.EASE_MAX} a week). It is one tap, and once Duty is live it waits ${AKRASIA_DAYS} days, like any change that eases a must; the card names the day before the tap.`,
-    `From ${C.STEP_UP_FROM}% kept with every daily quest Established, one Established habit may be offered as a must: one tap, from today, never past ${MUSTS_PER_DAY_MAX} daily quests a day. Once Duty is live the card says what a must costs before the tap.`,
+    `A must kept under the audit's target ${C.EASE_WEEKS} frozen weeks running is offered as not a must (at most ${C.EASE_MAX} a week). It is one tap, and once Duty is live it waits ${AKRASIA_DAYS} days, like any change that eases a must; the card names the day before the tap.`,
+    `From ${C.STEP_UP_FROM}% kept with every must Established, one Established habit may be offered as a must: one tap, from today, never past ${MUSTS_PER_DAY_MAX} musts a day. Once Duty is live the card says what a must costs before the tap.`,
     "A calibration set from one of the audit's calibrating weeks (its first, before the target applies) keeps the standard sizes and the capacity unscaled, and offers no must or habit change.",
     "It never changes a price, a band or a kept-week floor, and it pays nothing.",
   ];

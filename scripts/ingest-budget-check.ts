@@ -82,7 +82,7 @@ console.log("── 1. A tick is 1 interaction");
   const board = read("src/components/today/TodayBoard.tsx");
   check(
     "web (wiring): the row's Tick calls its tick in the one tap (no confirm, no sheet)",
-    /onClick=\{done \? props\.onUndo : \(\) => props\.onTick\(pillRef\.current\)\}/.test(row)
+    /onClick=\{done \? props\.onUndo : \(e: MouseEvent<HTMLButtonElement>\) => props\.onTick\(e\.currentTarget\)\}/.test(row)
   );
   check(
     "web (wiring): an ordinary row's tick is the tick itself (tickRow → complete); only a proof or reading row asks for its minutes or pages",

@@ -18,6 +18,8 @@ export interface AllRow {
   href?: string;
   /** At the end of a row that is a fact, or the way to one. */
   end?: string;
+  /** One of the day's three: a green check once it is done. */
+  check?: boolean;
   /** The day's cards: how their levels moved, the ideas behind it one tap away. */
   moves?: CardMoves | null;
   /** One small button of its own, on a row that isn't one. */
@@ -76,6 +78,13 @@ export function MovesRow({ name, end, moves }: { name: string; end?: string; mov
   );
 }
 
+const CheckMark = ({ on }: { on: boolean }) => (
+  <span className="nw-row-c" data-on={on ? "" : undefined}>
+    <span className="sr-only">{on ? "Done" : "Not done yet"}</span>
+    {on && <Icon name="check" size={12} />}
+  </span>
+);
+
 function Row({ row }: { row: AllRow }) {
   if (row.moves) return <MovesRow name={row.name} end={row.end} moves={row.moves} />;
   const words = (
@@ -100,13 +109,14 @@ function Row({ row }: { row: AllRow }) {
     return (
       <button type="button" className="nw-row" onClick={row.go}>
         {words}
-        <Icon name="chev" size={16} />
+        {row.check === undefined ? <Icon name="chev" size={16} /> : <CheckMark on={row.check} />}
       </button>
     );
   return (
     <div className="nw-row still">
       {words}
       {row.end && <span className="nw-row-e">{row.end}</span>}
+      {row.check !== undefined && <CheckMark on={row.check} />}
       {row.act && (
         <button type="button" className="nw-row-act" onClick={row.act.go} aria-label={row.act.say}>
           {row.act.name}

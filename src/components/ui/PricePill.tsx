@@ -5,7 +5,7 @@
  *              expanded={open} controls="receipt-id" subject="Morning meds"/>
  *
  *   A 30 px pill inside a 44 hit area. Open: "≈ 8.3" + spark. Paid: "+8.3" on
- *   the currency wash, and it pays exactly that (the receipt equals the price).
+ *   the currency wash, and that is what it paid (whole on Today; the receipt keeps the exact figure).
  *   Tap opens the Receipt. Pass `ref` to use it as the origin of a T0 flight.
  */
 import type { ComponentProps } from "react";
@@ -14,7 +14,7 @@ import { cx } from "./cx";
 import { approx, formatAmount, formatNumber } from "./format";
 import { CurrencyGlyph } from "./Icon";
 
-const WORD: Record<CurrencyKind, string> = { xp: "life XP", pts: "review points", mp: "mastery points" };
+const WORD: Record<CurrencyKind, string> = { xp: "XP", pts: "review points", mp: "mastery points" };
 
 interface PricePillProps extends Omit<ComponentProps<"button">, "children"> {
   value: number;
@@ -32,7 +32,7 @@ interface PricePillProps extends Omit<ComponentProps<"button">, "children"> {
 export function PricePill({ value, paid, kind = "xp", expanded, controls, subject, dp = 1, className, type = "button", ...rest }: PricePillProps) {
   const figure = paid ? formatAmount(value, { dp }) : approx(value, dp);
   const name = paid
-    ? `Paid ${formatNumber(value, dp)} ${WORD[kind]} exactly${subject ? ` for ${subject}` : ""}. Open the receipt`
+    ? `Paid ${formatNumber(value, dp)} ${WORD[kind]}${subject ? ` for ${subject}` : ""}. Open the receipt`
     : `Pays about ${formatNumber(value, dp)} ${WORD[kind]}${subject ? ` for ${subject}` : ""}. Open the receipt`;
   return (
     <button

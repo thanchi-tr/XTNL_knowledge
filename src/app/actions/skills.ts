@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/user";
 import { getSkill } from "@/lib/skill-pool";
@@ -15,6 +16,9 @@ import { invalidate } from "@/lib/cache";
 import { ATTRIBUTE_META } from "@/lib/attributes";
 import { formatExpiry } from "@/lib/format-date";
 import { SKILL_POOL } from "@/lib/skill-pool";
+import { SLOTS_FULL, planPick } from "@/lib/free-emblems";
+import { levelOf } from "@/lib/level";
+import { readLevelXp } from "@/lib/level-server";
 import { captureSnapshot, detectCelebrations } from "@/lib/celebrations";
 import type { CelebrationEvent, ProgressSnapshot } from "@/lib/celebration-types";
 import { opensAfter, requirementsOf } from "@/components/skills/ladder";
@@ -159,6 +163,58 @@ export async function unlockSkill(skillCode: string): Promise<SkillActionResult<
       firstOfDepth: firstOfDepth(skill, progression.ownedCodes),
     },
   };
+}
+
+const PICK_FAILED = "Couldn't save your pick. Try again.";
+
+export interface FreeEmblemPick {
+  code: string;
+  name: string;
+  says: string;
+  /** 0-based; null on the bench, and `note` says why. */
+  slot: number | null;
+  note: string | null;
+  /** Picks still to choose after this one. */
+  left: number;
+  /** Taken before (a double tap, the other tab): nothing to play. */
+  duplicate: boolean;
+}
+
+/**
+ * Takes one of the free emblems on offer (free-emblems.ts) and puts it on. Picks and offer are decided again from the
+ * rows read under the player's life lock (tasks.ts lifeLockOp's key), so two devices never take two for one level.
+ */
+export async function pickFreeEmblem(code: string, opts?: { refresh?: boolean }): Promise<SkillActionResult<FreeEmblemPick>> {
+  if (typeof code !== "string" || !getSkill(code)) return { ok: false, error: "That emblem does not exist." };
+  const userId = getCurrentUserId();
+  try {
+    const { level } = levelOf(await readLevelXp(userId));
+    const plan = await prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`life-complete:${userId}`}::text))`;
+        const rows = await tx.unlockedSkill.findMany({
+          where: { userId },
+          select: { skillCode: true, equippedSlot: true, masteryPaid: true },
+          orderBy: { unlockedAt: "asc" },
+        });
+        const p = planPick(code, level, rows);
+        if (!p.ok || p.duplicate) return p;
+        // The lower tier it takes the place of goes to the bench: a slot holds one.
+        if (p.slot !== null) await tx.unlockedSkill.updateMany({ where: { userId, equippedSlot: p.slot }, data: { equippedSlot: null } });
+        await tx.unlockedSkill.create({ data: { userId, skillCode: code, masteryPaid: 0, equippedSlot: p.slot } });
+        return p;
+      },
+      { maxWait: 10_000, timeout: 15_000 }
+    );
+    if (!plan.ok) return plan;
+    if (!plan.duplicate) invalidate("progress");
+    if (opts?.refresh === true) refresh();
+    const { offer, slot, left, duplicate } = plan;
+    return { ok: true, value: { code, name: offer.name, says: offer.says, slot, note: slot === null ? SLOTS_FULL : null, left, duplicate } };
+  } catch (err) {
+    console.error("pickFreeEmblem failed:", err);
+    return { ok: false, error: PICK_FAILED };
+  }
 }
 
 export async function submitMasteryAttestation(

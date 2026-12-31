@@ -11,7 +11,10 @@
  *   goalTickWords(t, paid)     what a practice just ticked did, with its XP: "Practised, 1 h 40 min of 6 h, +8 XP"
  *   goalTickLine(t, paid)      the same on one line of a phone, for Now
  *   goalTodayWords(g)          the finished day's line, when it was practised today: "Your goal: 1 h 40 min of 6 h practised"
- *   passedWords(t)             a passed test: what is done, what comes next, and the way there
+ *   passedWords(t)             a passed test: what is done, what it paid, what comes next, and the way there
+ *   payLine(pay)               "+40 XP, +12 MP", or that it was passed early
+ *   payBeforeLine(pays)        the same said beforehand: "Passing pays 40 XP and 12 MP."
+ *   paidIn(events)             the pay line of the moment a passed test just brought
  *   passedCountWords(g)        "1 of 3 milestones passed. 1 already known."
  *   goalMomentOf(view, …)      the moment a passed test plays and You › Moments keeps, as a draft
  *
@@ -20,7 +23,9 @@
  */
 import type { CelebrationDraft } from "./celebration-detect";
 import type { DayKey } from "./life-day";
-import { comesWords, goalTaskOf } from "./goal-day";
+import type { CelebrationEvent } from "./celebration-types";
+import { comesWords, goalTaskOf, type GoalPays } from "./goal-day";
+import type { GoalPay } from "./reward-types";
 import { GOALS_PATH, goalHref, isOneStep, placeOf, rhythmWords, type GoalTick, type GoalView, type MainGoal, type MainGoalView } from "./goal-view";
 
 const plural = (n: number, one: string): string => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
@@ -121,10 +126,27 @@ export function goalTickLine(t: GoalTick, paid: string | null): string {
   return `${t.needed > 0 ? "Hours done" : "Practised"}${next}${paid ? `, ${paid}` : ""}`;
 }
 
+const xpWords = (xp: number): string => `${Math.round(xp * 10) / 10} XP`;
+
+/** Null when it paid nothing and there is nothing to say of it: paid before, or it could not be paid. */
+export function payLine(pay: GoalPay | null | undefined): string | null {
+  if (!pay) return null;
+  if (pay.early) return "Passed early, so no extra pay.";
+  return [pay.xp > 0 && `+${xpWords(pay.xp)}`, pay.mp > 0 && `+${pay.mp} MP`].filter(Boolean).join(", ") || null;
+}
+
+/** "Passing pays 40 XP and 12 MP.", with the practice it still waits for: "…, after 1 h of practice." */
+export function payBeforeLine(pays: GoalPays | null | undefined): string | null {
+  if (!pays || pays.xp <= 0) return null;
+  return `Passing pays ${xpWords(pays.xp)}${pays.mp > 0 ? ` and ${pays.mp} MP` : ""}${pays.after > 0 ? `, after ${spanOf(pays.after)} of practice` : ""}.`;
+}
+
 export interface PassedWords {
   title: string;
   lines: string[];
   link: { label: string; href: string };
+  /** What the milestone paid, on top of the tick (payLine says it); absent when nothing is said of it. */
+  pay?: GoalPay;
 }
 
 const startsWords = (day: DayKey, today: DayKey): string => comesWords(day, today).replace(/^is on Today$/, "starts today").replace(/^comes/, "starts");
@@ -134,12 +156,13 @@ export function passedWords(t: GoalTick): PassedWords | null {
   const p = t.passed;
   if (!p) return null;
   const open = { label: "Open the goal", href: goalHref(t.id) };
-  if (p.finished) return { title: `Goal reached: ${t.goal}`, lines: t.own ? (p.milestone.of > 1 ? ["Every step is done."] : []) : ["Every milestone is done."], link: { label: "Choose the next one", href: GOALS_PATH } };
-  if (p.planStage !== null) return { title: `Stage ${p.stage.n} of ${p.stage.of} done`, lines: [`Next: plan stage ${p.planStage}.`], link: open };
+  const pay = p.pay ? { pay: p.pay } : {};
+  if (p.finished) return { title: `Goal reached: ${t.goal}`, lines: t.own ? (p.milestone.of > 1 ? ["Every step is done."] : []) : ["Every milestone is done."], link: { label: "Choose the next one", href: GOALS_PATH }, ...pay };
+  if (p.planStage !== null) return { title: `Stage ${p.stage.n} of ${p.stage.of} done`, lines: [`Next: plan stage ${p.planStage}.`], link: open, ...pay };
   const lines = p.next
     ? [`Next: ${p.next.name}.${p.next.practice ? ` Its practice ${startsWords(p.next.practice, t.today)}.` : ""}`, ...(p.next.added || p.next.cards === 0 ? [] : [`Its ${plural(p.next.cards, "card")} ${p.next.cards === 1 ? "is" : "are"} not added yet.`])]
     : [];
-  return { title: t.own ? `Step ${p.milestone.n} of ${p.milestone.of} done` : `Milestone ${p.milestone.n} of ${p.milestone.of} passed`, lines, link: open };
+  return { title: t.own ? `Step ${p.milestone.n} of ${p.milestone.of} done` : `Milestone ${p.milestone.n} of ${p.milestone.of} passed`, lines, link: open, ...pay };
 }
 
 /** "1 of 3 milestones passed. 1 already known." A goal in stages counts the milestones planned so far, and says so. "1 of 3 steps done.", and nothing for a goal that is its own only step. */
@@ -149,18 +172,23 @@ export function passedCountWords(g: Pick<MainGoal, "passed" | "known" | "planned
   return `${g.passed} of ${plural(g.planned, "milestone")} passed${soFar}.${g.known > 0 ? ` ${g.known} already known.` : ""}`;
 }
 
-export const goalMomentKey = (goalId: string, milestone: string): string => `goal-step:${goalId}:${milestone}`;
+/** `words`: the step's, when its place has a moment under other words already (goal-day-server.ts passStep). */
+export const goalMomentKey = (goalId: string, milestone: string, words = ""): string => `goal-step:${goalId}:${milestone}${words && `:${shortHash(words)}`}`;
+/** FNV-1a: a few letters that stand for the words in a key. */
+const shortHash = (s: string): string => [...s].reduce((h, c) => Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0, 2166136261).toString(36);
 
 /**
  * The Ascension a passed test plays: the milestone by name, or the goal itself when it was the last one. It states what
- * was practised and learned, never XP: the tick says what it paid. Null when that milestone is not passed.
+ * was practised and learned, then what the milestone paid (`pay`), never the tick's own XP. Null when that milestone is
+ * not passed.
  */
-export function goalMomentOf(g: GoalView, key: string, practised: number): CelebrationDraft | null {
+export function goalMomentOf(g: GoalView, key: string, practised: number, pay: GoalPay | null = null): CelebrationDraft | null {
   const at = placeOf(g, key);
   if (!at || at.m.state !== "done" || at.m.skipped) return null;
   const known = g.stages.some((s) => s.milestones?.some((m) => m.skipped));
   const place = g.own ? (isOneStep(g) ? null : `${at.n} of ${plural(at.of, "step")} done`) : at.stage.of > 1 ? `Stage ${at.stage.n}, milestone ${at.n} of ${at.of}` : known ? `Milestone ${at.n} of ${at.of}` : `${at.n} of ${plural(at.of, "milestone")} passed`;
   const did = [practised > 0 && `${spanOf(practised)} practised`, at.m.learned > 0 && `${plural(at.m.learned, "card")} learned`].filter((x): x is string => Boolean(x));
+  const paid = payLine(pay);
   const what = g.finished ? "Goal reached" : g.own ? "Step done" : "Milestone passed";
   // A goal that is its own only step would say its name twice.
   const last = g.own && isOneStep(g) ? rhythmWords(g.own) : at.m.name;
@@ -173,7 +201,7 @@ export function goalMomentOf(g: GoalView, key: string, practised: number): Celeb
       kicker: what,
       title: g.finished ? g.goal : at.m.name,
       epithet: g.finished ? last : g.goal,
-      lines: [...(place ? [place] : []), ...(did.length > 0 ? [did.join(", ")] : [])],
+      lines: [...(place ? [place] : []), ...(did.length > 0 ? [did.join(", ")] : []), ...(paid ? [paid] : [])],
       numeral: { from: at.n - 1, to: at.n },
       material: "gold",
       cause: g.own ? "You did it for real." : "You passed its test.",
@@ -182,4 +210,10 @@ export function goalMomentOf(g: GoalView, key: string, practised: number): Celeb
     what: [],
     claims: [],
   };
+}
+
+/** What the milestone just passed paid, from its moment; null with no such moment, or one that says nothing of it. */
+export function paidIn(events: readonly CelebrationEvent[]): string | null {
+  const last = events.find((e) => e.dedupeKey?.startsWith("goal-step:"))?.facts.lines?.at(-1);
+  return last && /^(\+\d|Passed early)/.test(last) ? last : null;
 }

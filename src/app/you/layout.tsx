@@ -3,6 +3,10 @@ import { DayTurn } from "@/components/home/DayTurn";
 import { YouTabs } from "@/components/home/YouTabs";
 import { YouTabsSlot } from "@/components/home/YouTabsSlot";
 import { todayKey } from "@/lib/life-day";
+import "../skies.css";
+import "@/components/reward/reward.css";
+import "@/components/today/today.css"; // the Full day card
+import "@/components/goals/goals.css";
 import "@/components/home/you.css";
 import "@/components/skills/skills.css";
 import "@/components/task-style/task-style.css";

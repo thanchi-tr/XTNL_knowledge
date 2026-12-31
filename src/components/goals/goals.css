@@ -69,23 +69,60 @@
   .gl-bul { margin: 0; padding: 0 0 0 18px; list-style: disc; display: grid; gap: 4px; font: 400 16px/24px var(--font-ui); color: var(--ink-1); }
   .gl-bul li { overflow-wrap: anywhere; }
 
-  /* ---------- stages and milestones ---------- */
-  .gl-stages { list-style: none; margin: 8px 0 0; padding: 0; }
-  .gl-stage + .gl-stage { margin-top: 4px; }
-  .gl-fold > summary {
-    display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; min-height: 56px; padding: 10px 8px; margin-inline: -8px;
-    border-radius: 16px; cursor: pointer; list-style: none;
-  }
+  /* ---------- the road (GoalRoad.tsx) ----------
+     The line is drawn stop by stop: ::before from a node down, ::after from the stop above to it. --gl-bg is what the
+     road lies on, for the hole of the ring. */
+  .gl-road { list-style: none; margin: 12px 0 0; padding: 0; }
+  .gl-stop { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; --gl-line: var(--line-2); }
+  .gl-stop::before, .gl-stop::after { content: ""; position: absolute; left: 13px; width: 2px; background: var(--gl-line); }
+  .gl-stop::before { top: 22px; bottom: 0; }
+  .gl-stop::after { top: 0; height: 22px; }
+  .gl-stop:has(> .gl-head)::before { top: 0; }
+  .gl-stop:has(> .gl-head)::after { content: none; }
+  .gl-stop:first-child::after, .gl-stop:last-child::before { content: none; }
+  .gl-stop:first-child:has(> .gl-head)::before { top: 22px; }
+  .gl-stop[data-s="done"] { --gl-line: var(--kept); }
+  /* The way to where you are is walked; the way on from there is not. */
+  .gl-stop[data-s="now"]::after { background: var(--kept); }
+  .gl-far::before, .gl-far::after { background: repeating-linear-gradient(var(--gl-line) 0 4px, transparent 4px 8px); }
+  .gl-head { grid-column: 2; padding: 12px 0 4px; }
+  .gl-node { grid-column: 1; position: relative; z-index: 1; align-self: start; justify-self: center; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 10px; border-radius: 50%; }
+  .gl-node svg.i { position: relative; width: 16px; height: 16px; }
+  .gl-stop[data-s="done"] > .gl-node { background: var(--kept); color: var(--on-kept); }
+  .gl-stop[data-s="later"] > .gl-node { width: 10px; height: 10px; margin-top: 17px; background: var(--gl-bg, var(--page)); border: 2px solid var(--line-ctl); }
+  .gl-stop[data-s="now"] > .gl-node { width: 28px; height: 28px; margin-top: 8px; color: var(--ink-0); background: conic-gradient(var(--kept) calc(var(--v, 0) * 1turn), var(--line-ctl) 0); }
+  .gl-stop[data-s="now"] > .gl-node::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: radial-gradient(circle, var(--ink-0) 0 4px, var(--gl-bg, var(--page)) 4.5px); }
+  .gl-stop.gl-far > .gl-node { width: 0; height: 0; border: 0; background: none; }
+  .gl-far .gl-meta { grid-column: 2; padding: 12px 0; }
+  .gl-stop.gl-flag > .gl-node { width: 28px; height: 28px; margin-top: 8px; }
+  .gl-stop.gl-flag[data-s="later"] > .gl-node { border: 0; color: var(--ink-1); background: var(--gl-bg, var(--page)); }
+  .gl-stop.gl-flag[data-s="later"] > .gl-node svg.i { width: 24px; height: 24px; }
+  .gl-stop.gl-flag[data-s="now"] > .gl-node::before { background: var(--gl-bg, var(--page)); }
+  .gl-stop.gl-flag[data-s="now"] > .gl-node svg.i { width: 14px; height: 14px; }
+  .gl-plain, .gl-fold { grid-column: 2; min-width: 0; }
+  .gl-plain, .gl-fold > summary { min-height: 44px; padding: 10px 0 12px; }
+  .gl-fold > summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 44px; border-radius: 8px; cursor: pointer; list-style: none; }
   .gl-fold > summary::-webkit-details-marker { display: none; }
-  .gl-fold > summary:hover { background: var(--tonal); }
-  .gl-fold > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  .gl-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 13px/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink-1); background: var(--tonal); }
-  .gl-n svg.i { width: 16px; height: 16px; }
-  .gl-n[data-s="now"] { background: var(--ink-0); color: var(--page); }
-  .gl-t { display: block; font: 400 17px/24px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
-  .gl-later .gl-t { color: var(--ink-1); }
-  .gl-in { padding: 4px 0 16px 28px; display: grid; gap: 16px; }
-  .gl-in .gl-stages { margin-top: 0; }
+  .gl-fold > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .gl-fold > summary > svg.i { flex: none; width: 18px; height: 18px; margin-top: 3px; color: var(--ink-2); transform: rotate(90deg); }
+  .gl-fold[open] > summary > svg.i { transform: rotate(-90deg); }
+  .gl-said { display: block; min-width: 0; }
+  .gl-said .gl-meta { display: block; }
+  .gl-t { display: block; font: 400 16px/24px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
+  .gl-stop[data-s="now"] .gl-t { font: 400 19px/26px var(--font-ui); color: var(--ink-0); }
+  .gl-stop[data-s="later"] .gl-t { font: 400 15px/24px var(--font-ui); color: var(--ink-2); }
+  .gl-stop.gl-flag .gl-t { margin-top: -3px; font: 350 24px/30px var(--font-ui); letter-spacing: -.016em; color: var(--ink-0); text-wrap: balance; }
+  .gl-all { margin: 4px 0 0 28px; padding-inline: 12px; }
+  .gl-in { padding: 0 0 20px; display: grid; gap: 16px; }
+  @media (forced-colors: active) {
+    .gl-stop::before, .gl-stop::after { background: CanvasText; }
+    .gl-node { border: 2px solid CanvasText; }
+  }
+
+  /* ---------- what a passed milestone paid ---------- */
+  .gl-paid { margin: 0; font: 600 20px/28px var(--font-ui); color: var(--ink-0); }
+  .gl-paid b { font-weight: 600; color: var(--xp); }
+
   .gl-topics { list-style: none; margin: 0; padding: 0; display: grid; }
   .gl-topic > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 0; cursor: pointer; list-style: none; font: 400 16px/22px var(--font-ui); color: var(--ink-0); }
   .gl-topic > summary::-webkit-details-marker { display: none; }

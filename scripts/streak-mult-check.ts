@@ -370,8 +370,8 @@ const laneBase = { must: [] as BoardRow[], owed: [], restToday: null, live: true
 const laneOn = mustLaneOf({ ...laneBase, streak: on.streak });
 const laneOff = mustLaneOf(laneBase);
 check(
-  "Today's Daily quests chip: 'Streak ×1.16 · day 3' (quiet, words not colour) just before 'Rest tokens 2'; no chip without it",
-  same(laneOn.chips.map((c) => c.text), ["Streak ×1.16 · day 3", "Rest tokens 2"]) && laneOn.chips[0].tone === "quiet" && same(laneOff.chips.map((c) => c.text), ["Rest tokens 2"]) && same(mustLaneOf({ ...laneBase, streak: null }), laneOff)
+  "Today's Daily quests chip: 'Streak ×1.16 · day 3' (quiet, words not colour) just before 'Rest days 2'; no chip without it",
+  same(laneOn.chips.map((c) => c.text), ["Streak ×1.16 · day 3", "Rest days 2"]) && laneOn.chips[0].tone === "quiet" && same(laneOff.chips.map((c) => c.text), ["Rest days 2"]) && same(mustLaneOf({ ...laneBase, streak: null }), laneOff)
 );
 check(
   "the chip's words: day 0 'Streak ×1.00' (a count, never a warning), day 12 'Streak ×1.20 · day 12'; a screen reader hears what it pays",

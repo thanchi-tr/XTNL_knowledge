@@ -8,45 +8,40 @@
  * layout never awaits uncached data and every loading.tsx fallback shows. The
  * chrome renders at once without numbers and fills in when this resolves.
  *
- * Composes reads that are already cached and tag-invalidated (progression,
- * field levels, the notification feed with its counts), under one key with
- * every tag, so a tick, a review or an unlock refreshes the shell on the next
- * render. Fails to null: the shell must never take a page down.
+ * Composes reads that are already cached and tag-invalidated (progression, the
+ * level, the notification feed with its counts), under one key with every tag,
+ * so a tick, a review or an unlock refreshes the shell on the next render.
+ * Fails to null: the shell must never take a page down.
  *
- * M5: the character level counts the four life tracks once life is
- * launched (loadLifeTracks; before launch every track is 0 and nothing
- * changes), the crest edges are each track's level ÷ depth cap, and the
- * title's epithet reads scores that include life (loadProgression).
+ * The level is the one level (level.ts, from all XP), as on Now, Today and
+ * You. M5: the crest edges are each track's level ÷ depth cap, and the title's
+ * epithet reads scores that include life (loadProgression).
  *
  * M2: owed.count is the open debts (the feed's counts.owed, read with the
  * bell's rows), so the Sidebar's pill and the bell's 'Owed' row agree.
  */
 import { ALL_TAGS, cached } from "./cache";
+import { loadLevel } from "./level-server";
 import { loadLifeTracks } from "./life-tracks-server";
 import { crestMaterial } from "./materials";
 import { loadNotifications, type Notice } from "./notifications";
-import { loadFieldLevels } from "./queries";
 import { loadProgression } from "./skill-effects";
 import { getSkill } from "./skill-pool";
 import { TITLE_BANDS, computeTitle } from "./titles";
-import { askCount, asksFromNotices, characterLevelOf, owedOf, trackLevelsOf, type ShellData, type ShellWorkTabs } from "../components/shell/shell-types";
+import { askCount, asksFromNotices, owedOf, type ShellData, type ShellWorkTabs } from "../components/shell/shell-types";
 import { listOpenWorkBoards } from "./work-boards-server";
 import { canAddWorkBoard } from "./work-boards";
 
 async function build(userId: string): Promise<ShellData> {
-  const [progression, fields, feed, life, work] = await Promise.all([
+  const [progression, { level, progress }, feed, life, work] = await Promise.all([
     loadProgression(userId),
-    loadFieldLevels(),
+    loadLevel(userId),
     loadNotifications(userId).catch(() => null),
     loadLifeTracks(userId).catch(() => null),
     // Work tabs: the Tasks strip's tabs and its '+'. A failed read (the table missing) draws neither.
     loadWorkTabs(userId),
   ]);
   const launched = life?.launched === true;
-  const { level, progress } = characterLevelOf(
-    fields.map((f) => f.level),
-    launched ? trackLevelsOf(life?.levels) : []
-  );
   // Owned, not equipped: a title is earned once (titles.ts), so the crest and
   // the sidebar agree with /you, /you/stats and the title detectors even
   // while the Ultimate sits on the bench. Its epithet reads the traits at full condition (blueprint P28: a title never

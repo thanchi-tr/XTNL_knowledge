@@ -29,7 +29,7 @@ export function returnsOf(idea: ReturnIdea, forgotten: readonly string[], now: D
   const level = restoredLevelOf(idea, forgotten);
   const got = passReturn({ ...idea, level }, now, rules, level > idea.level);
   // After a "Not yet": the card as the day's lapse leaves it, then relearned.
-  const kind = missKindOf(idea, now, REACH_STRIKE_LIMIT + rules.extraStrikes, runs);
+  const kind = missKindOf(idea, now, REACH_STRIKE_LIMIT + rules.extraStrikes, runs, rules.graceExtraDays);
   const lapsedTo = (after: number): ReturnIdea => ({ ...idea, ...lapseData(idea, now, after), level: after, dueDate: new Date(now.getTime() + DAY_MS) });
   const held = passReturn(kind === "retry" ? idea : lapsedTo(idea.level), now, rules).day;
   // A miss that costs a level may be held by a ward instead: a day is given only when both agree.

@@ -99,7 +99,7 @@ import "./_no-model";
 import { elementWhere, mountHooks, onDevice } from "./_hooks";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ATTRIBUTES, type AttributeScores } from "../src/lib/attributes";
 import { honestyProblem, type CelebrationEvent } from "../src/lib/celebration-types";
@@ -118,7 +118,6 @@ import {
   YESTERDAY_MUSTS_NOTICE_ID,
   askCount,
   asksFromNotices,
-  characterLevelOf,
 } from "../src/components/shell/shell-types";
 import { askSectionsOf, inPlaceEventOf } from "../src/components/shell/AsksSheet";
 import { RECORD_YESTERDAY_EVENT, RECORD_YESTERDAY_HREF } from "../src/lib/shortcuts";
@@ -146,12 +145,10 @@ import {
   knowledgeLine,
   knowledgeRow,
   lifeCompositions,
-  lifeMpCell,
   lifeNoteDue,
   longDayLabel,
   mainSource,
   mainSourceOf,
-  mondayOfWeekKey,
   mpFigure,
   niceMax,
   pendingWeek,
@@ -166,9 +163,10 @@ import {
   type FieldComposition,
 } from "../src/components/home/sheet-math";
 import { characterRaw as characterRawOf } from "../src/lib/character";
+import { levelOf, levelsAt } from "../src/lib/level";
 import { KeptWeeks, endLabelTops, keptCellLabel, trackLinesGeometry } from "../src/components/home/TrackCharts";
 import { StatusPanel, statusLineOf, statusSeenKey } from "../src/components/home/StatusPanel";
-import { STATUS_ASIDE, STATUS_KEYS, STATUS_TITLE, capitalPanelOf, statusPanelOf, type CapitalDeal } from "../src/lib/status-panel";
+import { STATUS_ASIDE, STATUS_KEYS, STATUS_TITLE, statusPanelOf } from "../src/lib/status-panel";
 import { AttributeRadar, MasteryCard, TRAITS_TITLE } from "../src/components/home/SheetSections";
 import { fullDayAsks, fullNoteOf, idleRingsOf, type DayCardsView } from "../src/components/home/day-cards";
 import { fullDayOf, type FullDayInput } from "../src/lib/full-day";
@@ -176,7 +174,10 @@ import { MonthDoneCard } from "../src/components/task-style/MonthDoneCard";
 import { isMissingCheckTable } from "../src/lib/growth-server";
 // Blueprint P28 (D24b): the Traits card's line while an attribute is below 100% condition.
 import { traitsConditionLineOf } from "../src/lib/skill-decay";
-import { CharacterHero } from "../src/components/home/CharacterHero";
+import { CharacterHero, YouPurse } from "../src/components/home/CharacterHero";
+import { YouDays } from "../src/components/home/YouDays";
+import { YouOffers } from "../src/components/home/YouOffers";
+import { EMBLEMS, PERK_OFFERS, daysOf } from "../src/app/dev/style/reward/fixtures";
 import { LegacyCapitalLine, legacyCapitalLineOf } from "../src/components/home/LegacyCapital";
 import { fixtures as celebrateFixtures, fixtureMoments } from "../src/app/dev/style/celebrate/fixtures";
 import { GoalLadder, ladderRows, goalRowCopy, measuredLabel, roadmapEntryOf, roadmapRowCopy, rungsLine } from "../src/components/home/GoalLadder";
@@ -188,6 +189,7 @@ import { GOAL_RULES } from "../src/lib/life-economy";
 import type { LifeTrackRow } from "../src/lib/life-tracks";
 import { momentMeta, momentMonths } from "../src/app/you/_lib/moments";
 import Module from "node:module";
+import { needOf, smallStart } from "../src/lib/days";
 import { addDays, dayKeyOf, dayStartOf, daysBetween, todayKey, weekStartKeyOf, zonedToInstant, type DayKey } from "../src/lib/life-day";
 import { MIN_PRACTICE, practiceMinutesOf } from "../src/lib/goal-day";
 import { growthOf, growthSpanOf, hoursLabel, NOTHING_YET, type GrowthFacts, type GrowthTick, type GrowthView } from "../src/lib/growth";
@@ -417,11 +419,6 @@ function scoresOf(v: (a: string, i: number) => number): AttributeScores {
 
 // ── 4. The sheet's arithmetic ───────────────────────────────────────────────
 {
-  const levels = [8.4, 3, 12.5, 0, 1];
-  const shell = characterLevelOf(levels);
-  const raw = characterRaw(levels);
-  check("sheet: character level and progress agree with the shell", Math.floor(raw) === shell.level && Math.abs(raw - Math.floor(raw) - shell.progress) < 1e-9);
-
   let prev = -1;
   let prevCurrent = "";
   let mono = true;
@@ -539,10 +536,11 @@ const comp = (w: Partial<Record<string, number>>) => Object.fromEntries(ATTRIBUT
 const BODY_SEED = comp({ PHYSICAL: 46, STUBBORNNESS: 24, SELF_RESPECT: 20, FAITH: 10 });
 {
   const levels = [8.4, 3, 12.5, 0, 1];
-  const tracks = [3, 1, 0, 7];
-  const shell = characterLevelOf(levels, tracks);
-  const raw = characterRaw(levels, tracks);
-  check("sheet: character level and progress agree with the shell, with tracks", Math.floor(raw) === shell.level && Math.abs(raw - Math.floor(raw) - shell.progress) < 1e-9);
+  // The level on the sheet, in the shell and on Now is the one of every XP (level.ts), never made of the Fields.
+  check(
+    "sheet: the level is the one level (loadLevel's view), and its title is read from it",
+    /const \[[^\]]*\blevelView\b[^\]]*\] = await Promise\.all/.test(read("src/app/you/_lib/sheet.ts")) && /distance: titleDistance\(levelsAt\(levelView\), transcendent\)/.test(read("src/app/you/_lib/sheet.ts")) && levelOf(0).level === 0 && levelsAt(levelOf(165)) >= levelOf(165).level && levelsAt(levelOf(165)) < levelOf(165).level + 1
+  );
   // Depth first (2026-10-11): each level as L^0.95, highest first, the best fully, the next half, the next a quarter …
   const fieldsOnly = characterRawOf(levels);
   const byHand = levels.map((l) => Math.pow(Math.max(0, l), 0.95)).sort((a, b) => b - a).reduce((sum, c, i) => sum + c * 0.5 ** i, 0);
@@ -622,13 +620,13 @@ const BODY_SEED = comp({ PHYSICAL: 46, STUBBORNNESS: 24, SELF_RESPECT: 20, FAITH
       statusSeenKey(on[0], "fixture") === "fixture:track:body"
   );
   const count = (html: string) => (html.match(/class="trk-row"/g) ?? []).length;
-  const htmlOn = renderToStaticMarkup(createElement(StatusPanel, { panel: statusPanelOf({ launched: true, rows }, k), capital: null }));
-  const htmlOff = renderToStaticMarkup(createElement(StatusPanel, { panel: statusPanelOf({ launched: false, rows: [] }, k), capital: null }));
-  check("status: renders 5 rows when launched and 1 when not", count(htmlOn) === 5 && count(htmlOff) === 1, `${count(htmlOn)} / ${count(htmlOff)}`);
+  const htmlOn = renderToStaticMarkup(createElement(StatusPanel, { panel: statusPanelOf({ launched: true, rows }, k) }));
+  const htmlOff = renderToStaticMarkup(createElement(StatusPanel, { panel: statusPanelOf({ launched: false, rows: [] }, k) }));
+  check("status: a row for each of the four with something in it, the untouched one only named; 1 before life counts", count(htmlOn) === 4 && htmlOn.includes('<p class="status-rest">Care starts with its first task.</p>') && count(htmlOff) === 1 && !/class="lv">0</.test(htmlOn), `${count(htmlOn)} / ${count(htmlOff)}`);
   // Blueprint P28 (D24): with the conditions (only while DECAY_LAUNCH_DAY is in force) an idle row says so under its line;
   // without them (every read while the switch is off) the card is exactly as before.
   const idle = { VITALITY: { condition: Math.exp(-0.18), idleDays: 12 }, INTELLECT: { condition: 1, idleDays: 1 }, CRAFT: { condition: 1, idleDays: 0 }, DUTY: { condition: 1, idleDays: 0 }, CARE: { condition: 1, idleDays: 0 } };
-  const htmlIdle = renderToStaticMarkup(createElement(StatusPanel, { panel: statusPanelOf({ launched: true, rows }, k, null, null, idle), capital: null }));
+  const htmlIdle = renderToStaticMarkup(createElement(StatusPanel, { panel: statusPanelOf({ launched: true, rows }, k, null, null, idle) }));
   check(
     "status (P28): an idle row's condition under its line ('Body 83% · 12 days idle · a Body tick restores it'), nothing at 100%; with no conditions the card is the card before P28",
     htmlIdle.includes("Body 83% · 12 days idle · a Body tick restores it") && (htmlIdle.match(/status-cond/g) ?? []).length === 1 && !htmlOn.includes("status-cond") &&
@@ -653,8 +651,8 @@ const BODY_SEED = comp({ PHYSICAL: 46, STUBBORNNESS: 24, SELF_RESPECT: 20, FAITH
     const open = (h: string) => h.replace(fold, "");
     const inside = fold.exec(htmlOn)?.[1] ?? "";
     check(
-      "status: in the open a row is one plain sentence (Body on its way, Duty full, Care not started); no XP figure, cap or rule there",
-      ["On the way to level 4.", "Full for now. More steady weeks take it to level 4.", "Do a Care task to start.", "From 1 Field."].every((w) => open(htmlOn).includes(w)) && !/depth cap|kept week|snapshots|\d XP|paid goals/.test(open(htmlOn).replace(/aria-label="[^"]*"/g, "")),
+      "status: in the open a row is one plain sentence (Body on its way, Duty full); no XP figure, cap or rule there",
+      ["On the way to level 4.", "Full for now. More steady weeks take it to level 4.", "From 1 Field."].every((w) => open(htmlOn).includes(w)) && !/depth cap|kept week|snapshots|\d XP|paid goals/.test(open(htmlOn).replace(/aria-label="[^"]*"/g, "")),
       open(htmlOn)
     );
     check(
@@ -665,27 +663,13 @@ const BODY_SEED = comp({ PHYSICAL: 46, STUBBORNNESS: 24, SELF_RESPECT: 20, FAITH
   }
   check("status: the meter's label names the attribute too ('Body (Vitality), level 3, 40% to level 4')", htmlOn.includes("Body (Vitality), level 3, 40% to level 4") && htmlOn.includes("Duty, level 3, capped at level 3"));
   check("status: the card carries the tour's you-status anchor, once", (htmlOn.match(/data-tour="you-status"/g) ?? []).length === 1);
-  // Capital (D1): a reading only, the card's last row, never a level or a meter.
-  const deals: CapitalDeal[] = [
-    { stage: "WON", valueCents: 1_240_000, closedAt: "2026-10-12T02:00:00.000Z" },
-    { stage: "WON", valueCents: 820_000, closedAt: "2026-09-03T02:00:00.000Z" },
-  ];
-  const capital = capitalPanelOf(deals, "2026-10-23");
-  const withCapital = renderToStaticMarkup(createElement(StatusPanel, { panel: statusPanelOf({ launched: true, rows }, k), capital }));
-  const capRow = withCapital.slice(withCapital.indexOf('class="trk-row status-cap"'));
-  check(
-    "status: Capital is the last row, 'Capital · reading only $12,400', with its month line and the months before; no meter, no level, no pips",
-    capital !== null &&
-      withCapital.indexOf('class="trk-row status-cap"') > withCapital.lastIndexOf('class="trk-row"') &&
-      /<b>Capital<\/b><span class="trk-sub">· (?:<!-- -->)?reading only<\/span><span class="status-cap-v">\$12,400<\/span>/.test(capRow) &&
-      capRow.includes("1 deal won in October") &&
-      capRow.includes("September $8,200 · August $0") &&
-      !/role="meter"|class="lv"|class="wk"|progressbar/.test(capRow),
-    capRow.slice(0, 400)
-  );
-  check("status: no Capital row without a deal won in the window", !renderToStaticMarkup(createElement(StatusPanel, { panel: statusPanelOf({ launched: true, rows }, k), capital: capitalPanelOf([], "2026-10-23") })).includes("status-cap"));
+  // The reward system (4.8): You reads no Capital; its avatar targets alone keep a row.
+  const goalsOnly = renderToStaticMarkup(createElement(StatusPanel, { panel: { ...statusPanelOf({ launched: true, rows }, k), capitalTargets: [{ id: "t", attribute: "CAPITAL", line: "A$3,000 a month" } as never] } }));
+  check("status: no Capital reading; its targets keep their own row", !htmlOn.includes("status-cap") && goalsOnly.includes('class="trk-row status-cap"') && goalsOnly.includes("A$3,000 a month") && !/reading only|deal/.test(goalsOnly));
+  const blank = renderToStaticMarkup(createElement(StatusPanel, { panel: statusPanelOf({ launched: true, rows: rows.map((r) => ({ ...r, level: 0, xp: 0, banked: 0, now: 0, weeks: [], atCap: false })) }, knowledgeRow([], [])) }));
+  check("status: an empty account sees no row and no zero, one line names the five", count(blank) === 0 && blank.includes("Body, Knowledge, Craft, Duty and Care each start with the first thing you do for them.") && !/>0</.test(blank));
   const art = read("src/app/dev/style/art/you/page.tsx");
-  check("status (U7): the art fixture draws the Status card with fixture lines carrying no '(or a paid Mid goal)' clause", !/or a paid Mid goal/.test(art) && /<StatusPanel panel=\{STATUS_FIXTURE\} capital=\{CAPITAL_FIXTURE\} seenPrefix="fixture" \/>/.test(art) && !/you:track:/.test(art));
+  check("status (U7): the art fixture draws the Status card with fixture lines carrying no '(or a paid Mid goal)' clause", !/or a paid Mid goal/.test(art) && /<StatusPanel panel=\{STATUS_FIXTURE\} seenPrefix="fixture" \/>/.test(art) && !/you:track:/.test(art));
 }
 
 // ── 4f. The goal ladder's copy ─────────────────────────────────────────────
@@ -820,53 +804,8 @@ const BODY_SEED = comp({ PHYSICAL: 46, STUBBORNNESS: 24, SELF_RESPECT: 20, FAITH
   check("first week: an old epoch is due now", firstWeekJudgement("2026-06-01", "2026-10-01").due);
 }
 
-// ── 4k. The hero's life MP cell is the last judged week (U1) ──────────────
-{
-  // Thursday 1 October 2026: this week began 28 Sep (W40); last week is W39 (21 Sep).
-  const today = "2026-10-01";
-  check("life MP (U1): week keys map to their Mondays", mondayOfWeekKey("2026-W39") === "2026-09-21" && mondayOfWeekKey("2026-W01") === "2025-12-29" && mondayOfWeekKey("2026-W53") === "2026-12-28" && mondayOfWeekKey("2025-W53") === null && mondayOfWeekKey("nope") === null);
-  const last = lifeMpCell({ used: 6, cap: 8, weekKey: "2026-W39" }, today);
-  check("life MP (U1): the week that just ended reads 'life MP last week' with its figure", last.used === 6 && last.cap === 8 && last.label === "life MP last week", JSON.stringify(last));
-  // Monday 5 October: W40 is not judged until Wednesday, so the cell still shows W39, named by its week.
-  const monday = lifeMpCell({ used: 6, cap: 8, weekKey: "2026-W39" }, "2026-10-05");
-  check("life MP (U1): on Monday the week before last is named, never called 'last week'", monday.used === 6 && monday.label === "life MP, week of 21 Sep", monday.label);
-  const none = lifeMpCell({ used: 0, cap: 8, weekKey: null }, today);
-  check("life MP (U1): before any judged week, no figure (not a 0 that reads as a verdict)", none.used === null && none.label === "life MP · no week judged yet", JSON.stringify(none));
-  const hero = (lifeMp: ReturnType<typeof lifeMpCell> | null) =>
-    renderToStaticMarkup(
-      createElement(CharacterHero, {
-        level: 14,
-        progress: 0.5,
-        title: "Adept",
-        epithet: "of the Deep Archive",
-        transcendent: false,
-        dominant: null,
-        distance: titleDistance(14.5),
-        tracks: null,
-        lifeMp,
-        balance: 100,
-        mastered: 3,
-        owned: 3,
-        poolSize: 10,
-        seenKey: "check:level",
-      })
-    );
-  const onHtml = hero(lifeMpCell({ used: 4.5, cap: 8, weekKey: "2026-W39" }, today));
-  check("life MP (U1): the hero labels the cell 'life MP last week', never 'this week'", onHtml.includes("life MP last week") && !onHtml.includes("this week") && onHtml.includes("4.5"));
-  const noneHtml = hero(none);
-  check("life MP (U1): the hero before any judged week shows a dash and says so", noneHtml.includes("no week judged yet") && noneHtml.includes("—") && !/<\/svg>0<small>/.test(noneHtml));
-  check("life MP (U1): before life counts the hero has no life MP cell", !hero(null).includes("life MP"));
-  // From launch until the first week that can pay is judged, the last judged week is a backfill
-  // week: it paid nothing by rule, so its 0 is no verdict either (phase B review).
-  const backfill = lifeMpCell({ used: 0, cap: 8, weekKey: "2026-W39", backfill: true }, today);
-  check("life MP: a backfill last week shows no figure, 'life MP · first paid week not judged yet'", backfill.used === null && backfill.cap === 8 && backfill.label === "life MP · first paid week not judged yet", JSON.stringify(backfill));
-  const backfillHtml = hero(backfill);
-  check("life MP: the hero on a backfill last week shows a dash and says so, never '0 / 8 life MP last week'", backfillHtml.includes("first paid week not judged yet") && backfillHtml.includes("—") && !backfillHtml.includes("life MP last week") && !/<\/svg>0<small>/.test(backfillHtml));
-  const paid = lifeMpCell({ used: 0, cap: 8, weekKey: "2026-W39", backfill: false }, today);
-  check("life MP: a paid week that minted nothing still reads its honest 0 'life MP last week'", paid.used === 0 && paid.label === "life MP last week", JSON.stringify(paid));
-  const page = read("src/app/you/page.tsx");
-  check("life MP (U1): the sheet passes lifeMpCell(s.life.mpLastWeek, …), not mpThisWeek", /lifeMp=\{launched \? lifeMpCell\(s\.life\.mpLastWeek, s\.today\) : null\}/.test(page) && !/mpThisWeek/.test(page));
-}
+// ── 4k. You says no life MP (the week's MP is told on Now and in Stats; the cell that said it is gone) ──
+check("life MP: You says no life MP", !/lifeMp/.test(read("src/app/you/page.tsx")) && !/lifeMpCell/.test(read("src/components/home/sheet-math.ts")));
 
 // ── 4l. /today/week: the week still to be judged, and the review to come (U8, U9) ──
 {
@@ -1397,17 +1336,65 @@ function literalText(body: string): string {
     const main: MainGoal = { id: "g1", goal: "Ten pull-ups", standing: "Milestone 2 of 3: Hang", milestone: { key: "0.1", name: "Hang", n: 2, of: 3 }, stage: { n: 1, of: 1 }, passed: 1, known: 0, planned: 3, practised: 80, needed: 360, cards: { added: 12, learned: 8, planned: 12 }, earned: false, practice: null, test: null, practisedToday: false, testOwed: false, today, finished: false };
     const now = (view: MainGoalView | null) => renderToStaticMarkup(createElement(GoalNow, { view })).replace(/<!-- -->/g, "");
     const of = (over: Partial<MainGoal>) => now({ main: { ...main, ...over }, ready: 0, any: true });
-    check("main goal: its words, where it stands, the practice, the cards and what is passed, one link to its page", ["Ten pull-ups", "Milestone 2 of 3: Hang", "1 h 20 min of 6 h practised. 8 of 12 cards learned.", "1 of 3 milestones passed.", 'href="/library/goals/g1"', 'role="meter"'].every((w) => of({}).includes(w)), of({}));
+    check("main goal: its words, where it stands, the practice and the cards, what comes next, one link to its page", ["Ten pull-ups", "Milestone 2 of 3: Hang", "1 h 20 min of 6 h practised. 8 of 12 cards learned.", "The practice is not in your day.", 'href="/library/goals/g1"', 'role="meter"'].every((w) => of({}).includes(w)), of({}));
     const still = { milestone: null, practised: 0, needed: 0, cards: { added: 0, learned: 0, planned: 0 } };
     check("main goal: with no milestone under way it says why, and draws no meter", [of({ ...still, standing: "Stage 2 of 3 is ready to plan" }), of({ ...still, standing: "Being planned" }), of({ ...still, standing: "Done", finished: true })].every((h, i) => h.includes(["Stage 2 of 3 is ready to plan", "Being planned", "Goal reached. Choose the next one."][i]) && !h.includes('role="meter"')));
     check("main goal: none is, but one could be; none at all; and a failed read says nothing", now({ main: null, ready: 1, any: true }).includes("Pick one and its practice joins your day.") && now({ main: null, ready: 0, any: false }).includes("<b>No goal yet</b><span>Set one and its practice joins your day.</span>") && !now({ main: null, ready: 0, any: true }).includes("No goal yet") && now(null) === "");
     const page = codeOf(read("src/app/you/page.tsx"));
-    const heroed = renderToStaticMarkup(createElement(CharacterHero, { level: 3, progress: 0.4, title: "Novice", epithet: "", transcendent: false, dominant: null, distance: titleDistance(3), tracks: null, balance: 5, mastered: 1, owned: 0, poolSize: 10, seenKey: "check:goal" }, createElement(GoalNow, { view: { main, ready: 0, any: true } })));
-    const order = ['class="hc-top"', 'class="you-goal"', 'class="lvl-line"', 'class="purse"'].map((w) => heroed.indexOf(w));
-    check("main goal: the first thing after the crest, before the level and the purse, and no card inside the card", order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && (heroed.match(/class="card/g) ?? []).length === 1, order.join(", "));
+    const road = of({ milestone: { key: "0.1", name: "Hang", n: 2, of: 3 }, near: { before: "Grip", after: "Pull" }, pays: { xp: 40, mp: 12, after: 0 } });
+    check(
+      "main goal: the road just around it (before, here, next) under the link, and what passing pays; neither on a finished goal",
+      (road.match(/class="gl-stop"/g) ?? []).length === 3 && road.indexOf("gl-road") > road.indexOf("</a>") && ["Grip", "You are here", "Pull"].every((w) => road.includes(w)) && road.includes('<p class="you-pays">Passing pays 40 XP and 12 MP.</p>') && !/gl-road|you-pays/.test(of({ ...still, finished: true, near: { before: "Grip", after: null }, pays: { xp: 40, mp: 12, after: 0 } }))
+    );
     const css = read("src/components/home/you.css");
-    check("main goal: larger than before (28 px), a 44 px target with its focus seen", /\.you-goal > b \{ font: 300 28px\/34px/.test(css) && /\.you-goal \{[^}]*min-height: 44px/.test(css) && /\.you-goal:focus-visible \{ outline: 2px solid var\(--focus\)/.test(css));
-    check("main goal: under the crest, read beside the one wave", /poolSize=\{s\.poolSize\}\s*>\s*<GoalNow view=\{goal\} \/>\s*<\/CharacterHero>\s*\{growth && <GrowthLines view=\{growth\} \/>\}\s*<\/div>/.test(page) && page.indexOf("const goalRead = loadMainGoal(userId, now);") > 0 && page.indexOf("const goalRead = ") < page.indexOf("await Promise.all(["));
+    check("main goal: large (28 px), a 44 px target with its focus seen", /\.you-goal > b \{ font: 300 28px\/34px/.test(css) && /\.you-goal \{[^}]*min-height: 44px/.test(css) && /\.you-goal:focus-visible \{ outline: 2px solid var\(--focus\)/.test(css));
+    check("main goal: the first thing under the hero, read beside the one wave", /<\/CharacterHero>\s*<div className="you-col">\s*<GoalNow view=\{goal\} \/>\s*<YouDays /.test(page) && page.indexOf("const goalRead = loadMainGoal(userId, now);") > 0 && page.indexOf("const goalRead = ") < page.indexOf("await Promise.all(["));
+  }
+
+  // The reward system (4.8): the hero, the offers, the days and the purse.
+  {
+    const heroOf = (xp: number, over: Partial<Parameters<typeof CharacterHero>[0]> = {}, kids: ReactNode = null) => {
+      const level = levelOf(xp);
+      return renderToStaticMarkup(createElement(CharacterHero, { level, title: "Apprentice", epithet: "of the Open Page", transcendent: false, distance: titleDistance(levelsAt(level)), tracks: null, ...over }, kids)).replace(/<!-- -->/g, "");
+    };
+    const five = heroOf(165);
+    const order = ['class="you-sky"', 'class="crest', '<h2 id="who">Apprentice</h2>', "of the Open Page", 'data-size="you"', "XP to level 6", "Student at level 6"].map((w) => five.indexOf(w));
+    check("hero: the sky, the crest at 96, the title and epithet, the level bar with the XP to go, then the next title", order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])) && /class="crest[^>]*width="96"/.test(five) && five.includes('aria-label="Level 5'), order.join(", "));
+    check("hero: one level, said in XP; no percent, no life MP, no card around it", !/% to level|life MP|Character level|class="card/.test(five.replace(/aria-valuetext="[^"]*"/, "")) && (five.match(/role="meter"/g) ?? []).length === 1);
+    const none = heroOf(0, { title: "Novice" });
+    check("hero: before the first XP there is no sky, no number and no zero; one line says what fills the bar", !/you-sky|role="meter"|>0<|to level|at level/.test(none.replace(/<div class="rw-lv-row" aria-hidden="true">[\s\S]*?<\/div>/, "")) && none.includes("Anything you do fills this bar."), none);
+    check("hero: an Ultimate says so in place of a next title", heroOf(165, { transcendent: true }).includes("Beyond the level ladder: an Ultimate emblem is yours."));
+
+    const page = codeOf(read("src/app/you/page.tsx"));
+    const order2 = ["<CharacterHero ", "<YouOffers ", "<GoalNow ", "<YouDays ", "<YouPurse ", "<ReadyCallout ", "<StatusPanel ", "<AttributeRadar ", "<LifeNote ", "<MasteryCard", "you-aim-link"].map((w) => page.indexOf(w));
+    check("order: the hero with its offers, the goal, the days, what you hold; then the attributes, the traits, and goals and mastery", order2.every((n, i) => n > 0 && (i === 0 || n > order2[i - 1])), order2.join(", "));
+    const css = read("src/components/home/you.css");
+    check(
+      "order: on a phone one list with the month between the traits and the mastery, read in the order it shows; from 760 px two columns under a hero across both",
+      /\.you-sheet \{ display: flex; flex-direction: column;[^}]*reading-flow: flex-visual;/.test(css) && /\.you-col \{ display: contents; \}/.test(css) && /\.you-month \{ order: 1; \}/.test(css) && /\.you-after \{ order: 2;/.test(css) && /\.you-hero \{ position: relative; grid-column: 1 \/ -1;/.test(css) &&
+        /@container main \(min-width: 760px\) \{\s*\.you-sheet \{ display: grid; grid-template-columns:/.test(css) && /<div className="you-month">\s*<MonthDoneCard/.test(page) && /<div className="you-after">\s*<MasteryCard/.test(page)
+    );
+
+    const inert = { learnPerk: async () => ({ ok: true as const }), pickFreeEmblem: async () => ({ ok: true as const }) };
+    const offers = (p: number, e: number) => renderToStaticMarkup(createElement(YouOffers, { points: p, perks: p > 0 ? PERK_OFFERS : [], picks: e, emblems: e > 0 ? EMBLEMS : [], ...inert }));
+    check("offers: only when there is one to take, counted in plain words, each a 56 px button that opens a sheet", offers(0, 0).indexOf("you-offer") < 0 && offers(1, 1).includes("1 skill point: pick a perk") && offers(1, 1).includes("A free emblem: pick one") && offers(3, 2).includes("3 skill points: pick a perk") && offers(3, 2).includes("2 free emblems: pick one") && (offers(1, 1).match(/<button type="button" class="you-offer" aria-haspopup="dialog"/g) ?? []).length === 2 && /\.you-offer \{[^}]*min-height: 56px/.test(css));
+    check("offers: points with nothing to buy offer nothing", !renderToStaticMarkup(createElement(YouOffers, { points: 2, perks: [], picks: 0, emblems: [], ...inert })).includes("you-offer"));
+    const offersSrc = codeOf(read("src/components/home/YouOffers.tsx"));
+    check("offers: the choice is PickStage, writing through learnPerk and pickFreeEmblem with a refresh; what it offers holds still while it is open", /<PickStage key=\{up\.kind\} \{\.\.\.up\}/.test(offersSrc) && /pickFreeEmblem\(code, REFRESH\) : learnPerk\(code, REFRESH\)/.test(offersSrc) && /REFRESH = \{ refresh: true \}/.test(offersSrc));
+    check("offers: they come from loadMomentum's own days, points and offer, and loadEmblemPicks at the one level", /<YouOffers points=\{live\?\.points\.left \?\? 0\} perks=\{live\?\.perkOffer \?\? \[\]\} picks=\{picks\?\.left \?\? 0\} emblems=\{picks\?\.offer \?\? \[\]\} \{\.\.\.OFFER_ACTIONS\} \/>/.test(page) && /loadMomentum\(userId, today, \{ now \}\)\.catch\(\(\) => null\)/.test(page) && /loadLevel\(userId\)\s*\.then\(\(l\) => loadEmblemPicks\(userId, l\.level\)\)/.test(page));
+
+    const counts = { lines: [{ key: "days", text: "9 days with something logged", last: null }], note: null } as never;
+    const days = (d: Parameters<typeof YouDays>[0]["days"], g: Parameters<typeof YouDays>[0]["growth"] = null) => renderToStaticMarkup(createElement(YouDays, { days: d, growth: g })).replace(/<!-- -->/g, "");
+    const kept = days(daysOf("ddrd..."), counts);
+    check("days: 'Day 12', the week, its medal and what is left to the next, then the last 30 days", [">Day 12</h2>", 'class="rw-week"', 'data-medal="bronze"', "Bronze week.", "Last 30 days", "9 days with something logged"].every((w, i, all) => kept.includes(w) && (i === 0 || kept.indexOf(w) > kept.indexOf(all[i - 1]))), kept);
+    check("days: nothing before the first deed, and no word of a run, a miss or a streak", days(daysOf("...o...", { total: 0, count: 0 })) === "" && days(null, { lines: [], note: null } as never) === "" && !/streak|run|miss|lost|broken|in a row/i.test(kept.replace(/aria-label="[^"]*"/g, "")));
+
+    const purse = (balance: number, owned: number) => renderToStaticMarkup(createElement(YouPurse, { balance, owned })).replace(/<!-- -->/g, "");
+    check("purse: one line, the MP and the emblems, each only once there is any; nothing with neither", purse(0, 0) === "" && purse(46, 2).includes("46</b> MP") && purse(46, 2).includes("2</b> emblems") && purse(0, 1).includes("1</b> emblem<") && !purse(0, 1).includes("MP") && !purse(3, 0).includes("emblem") && /class="purse" href="\/skills"/.test(purse(3, 0)));
+
+    const mine = ["CharacterHero.tsx", "YouLevel.tsx", "YouOffers.tsx", "YouDays.tsx", "GoalNow.tsx", "DayCards.tsx", "StatusPanel.tsx"].map((n) => codeOf(read(`src/components/home/${n}`))).join("\n");
+    const said = [...mine.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)<|"([A-Z][^"\n]*)"|`([^`\n]*)`/g)].map((m) => m[1] ?? m[2] ?? m[3]).join("\n");
+    check("words: You never says streak, momentum, quest, lost, failed or broken", !/\b(?:streak|momentum|quest|lost|failed|broken)\b/i.test(said), (/.*\b(?:streak|momentum|quest|lost|failed|broken)\b.*/i.exec(said) ?? [""])[0]);
   }
   const ladderSrc = codeOf(read("src/components/home/GoalLadder.tsx"));
   check("ladder roadmap: GoalLadder reads no roadmap module (only the entry goals-server attaches)", !/from "@\/lib\/roadmap-|from "@\/components\/roadmap\//.test(ladderSrc));
@@ -1418,8 +1405,8 @@ function literalText(body: string): string {
   );
 }
 
-// 9b. The three sections (Ideas, Tasks, Body): the Aim card moved to Ideas › Roadmap, and Character draws the streak
-// and the Full day moved off Today (day-cards.ts): one wave, under the attributes, no Suspense, never an error page.
+// 9b. The three sections (Ideas, Tasks, Body): the Aim card moved to Ideas › Roadmap, and Character draws
+// the Full day moved off Today (day-cards.ts): one wave, under the attributes, no Suspense, never an error page.
 {
   const you = read("src/app/you/page.tsx");
   const youCode = codeOf(you);
@@ -1430,7 +1417,7 @@ function literalText(body: string): string {
       (youCode.match(/data-tour="you-aim"/g) ?? []).length === 1
   );
   check(
-    "day cards: loadSheet and the day cards' reads (Today's cached board, the streak; each caught to none) load in one Promise.all",
+    "day cards: loadSheet and the Full day's reads (Today's cached board and its streak; each caught to none) load in one Promise.all",
     /Promise\.all\(\[\s*loadSheet\(userId, now\),\s*loadTodayBoard\(userId, today, now\)\.catch\(\(\) => null\),\s*getDailyStreak\(userId\)\.catch\(\(\) => null\)\s*\]\)/.test(youCode) &&
       (youCode.match(/Promise\.all\(/g) ?? []).length === 1
   );
@@ -1439,44 +1426,28 @@ function literalText(body: string): string {
   const radar = youCode.indexOf("<AttributeRadar");
   const cards = youCode.indexOf("{day && <DayCards view={day} />}");
   const ready = youCode.indexOf("{s.ready && <ReadyCallout");
-  // Re-pinned for blueprint P1: the Status card sits directly under the hero (the first card of the first column, where
-  // the Life tracks card's place went), and the 13-trait radar moves below it. P4: the card also takes the avatar (its
-  // targets and the Edit avatar sheet).
-  const STATUS_TAG = "<StatusPanel panel={status} capital={capital} avatar={avatar ? { view: avatar, today, actions: AVATAR_ACTIONS } : null} />";
+  // Re-pinned for the reward system (4.8, 1280 px): two columns under the hero, the goal, the days and the month left, and
+  // right the attributes, the traits and the Full day. The card also takes the avatar (its targets and the Edit avatar sheet).
+  const STATUS_TAG = "<StatusPanel panel={status} avatar={avatar ? { view: avatar, today, actions: AVATAR_ACTIONS } : null} />";
   const status = youCode.indexOf(STATUS_TAG);
+  const second = youCode.indexOf('<div className="you-col">', youCode.indexOf("<GoalNow "));
   check(
-    "day cards: the order of weight, the level (the hero, across the grid) > the five attributes (Status) > the 13 traits > the day: drawn only when read, directly under AttributeRadar and before the ready callout",
-    /<div className="you-hero">\s*<CharacterHero/.test(youCode) &&
-      hero >= 0 &&
-      status > hero &&
-      radar > status &&
-      cards > radar &&
-      ready > cards &&
-      !/<\/div>|<div/.test(youCode.slice(youCode.indexOf("/>", radar), cards)) &&
-      /\{s\.top\.length > 0 && \(\s*<AttributeRadar /.test(youCode) &&
-      /\.you-hero \{ grid-column: 1 \/ -1;/.test(read("src/components/home/you.css"))
-  );
-  check(
-    "status (P1): the Status card is the first card under the hero (the first column's first child), straight before the radar; the Life tracks card is gone",
-    /<\/div>\s*<div className="you-stack">\s*<StatusPanel panel=\{status\} capital=\{capital\} avatar=\{avatar \? \{ view: avatar, today, actions: AVATAR_ACTIONS \} : null\} \/>\s*\{s\.top\.length > 0 && \(\s*<AttributeRadar /.test(youCode) &&
-      youCode.indexOf('<div className="you-hero">') < status &&
-      !/\bLifeTracks\b/.test(youCode)
+    "day cards: the second column is the attributes, then the traits once there is one, then the Full day; what is ready to unlock stands with what you hold, before them",
+    hero >= 0 && ready > hero && second > ready && status > second && radar > status && cards > radar && /\{s\.top\.length > 0 && \(\s*<AttributeRadar /.test(youCode) && youCode.slice(second + 26, status).trim() === "" && !/\bLifeTracks\b/.test(youCode)
   );
   check(
     // Re-pinned for blueprint P5: the skills are the panel's fourth input, read beside the wave (a failed read counts none).
     // Re-pinned for P28: the conditions are its fifth, read beside the wave too (null at once while DECAY_LAUNCH_DAY is
     // off, and on a failed read: then no row carries a condition).
-    "status (P1, P4, P5, P28): its rows come from the sheet's own life view and Knowledge row with the avatar's targets, the skills and the conditions (statusPanelOf(s.life, s.knowledge, avatar, skills, conditions)), Capital from the won Deals read beside the one wave, and the avatar on those deals (a failed read: no Capital row, no targets, no skill counted, no condition, never an error page)",
+    "status (P1, P4, P5, P28): its rows come from the sheet's own life view and Knowledge row with the avatar's targets, the skills and the conditions (statusPanelOf(s.life, s.knowledge, avatar, skills, conditions)), and the avatar beside the one wave, which reads the won deals itself when a target needs them (a failed read: no targets, no skill counted, no condition, never an error page)",
     /const status = statusPanelOf\(s\.life, s\.knowledge, avatar, skills \? skills\.skills : null, basis \? attributeConditionsOf\(basis\) : null\);/.test(youCode) &&
       /const conditionRead = loadConditionBasis\(userId, now\)\.catch\(\(\) => null\);/.test(youCode) &&
       youCode.indexOf("const conditionRead = ") < youCode.indexOf("await Promise.all([") &&
       /const skillsRead = loadSkills\(userId, \{ fields: false \}\)\.catch\(\(\) => null\);/.test(youCode) &&
       youCode.indexOf("const skillsRead = ") < youCode.indexOf("await Promise.all([") &&
-      /const avatarRead = capitalRead\.then\(\(deals\) => loadAvatar\(userId, now, \{ deals \}\)\)\.catch\(\(\) => null\);/.test(youCode) &&
+      /const avatarRead = loadAvatar\(userId, now\)\.catch\(\(\) => null\);/.test(youCode) &&
       youCode.indexOf("const avatarRead = ") < youCode.indexOf("await Promise.all([") &&
-      /const capitalRead = loadCapitalDeals\(userId, today\)\.catch\(\(\) => null\);/.test(youCode) &&
-      youCode.indexOf("const capitalRead = ") < youCode.indexOf("await Promise.all([") &&
-      /const capital = deals \? capitalPanelOf\(deals, today\) : null;/.test(youCode)
+      !/loadCapitalDeals|capitalPanelOf/.test(youCode)
   );
   check("day cards: no Suspense on /you (the cards arrive with the sheet; nothing shifts)", !/Suspense/.test(youCode));
   check(
@@ -1486,7 +1457,7 @@ function literalText(body: string): string {
       /loadTodayBoard\(userId, today, now\)/.test(youCode) &&
       /<MonthDoneCard today=\{today\}/.test(youCode)
   );
-  check("loading: only the parts that are always there hold a place (the hero, the counts, the attributes): one card, no aim, no radar, calendar or mastery", !/aim/i.test(read("src/app/you/loading.tsx")) && (codeOf(read("src/app/you/loading.tsx")).match(/<SkeletonCard/g) ?? []).length === 1);
+  check("loading: only the parts that are always there hold a place (the hero, the goal, the days, the attributes): one card, no aim, no radar, calendar or mastery", !/aim/i.test(read("src/app/you/loading.tsx")) && (codeOf(read("src/app/you/loading.tsx")).match(/<SkeletonCard/g) ?? []).length === 1);
   {
     const sheet = read("src/app/you/_lib/sheet.ts");
     check("aim card (rev 4): _lib/sheet.ts is untouched by the aim (no invite, seed or switch read in it)", !/roadmap-invite|aimSuggestions|longGoalSeed|AIM_PROMPT/.test(sheet));
@@ -2712,6 +2683,13 @@ async function momentumChecks() {
   const body = mr.slice(mr.indexOf("return ("));
   // A formula's own digits (n(n + 1) / 2, 1 − e^…) are its shape, not a figure; everything else comes from the code.
   const typed = [...literalText(body.replace(/<Formula>[\s\S]*?<\/Formula>/g, "")).replace(/className="[^"]*"|kind="[^"]*"/g, "").matchAll(/\d+/g)].map((m) => m[0]);
+  {
+    const flat = rulesCode.replace(/\s+/g, " ");
+    check(
+      "rules: the first days are published: the small sizes, how long they last, the shorter first week and what is set, from the code",
+      (flat.match(/QUEST\.SMALL\.MOVE\}/g) ?? []).length === 2 && (flat.match(/QUEST\.SMALL\.ANY\}/g) ?? []).length === 2 && /while \(smallStart\(done, today\)\)/.test(flat) && /Your first days ask for less\./.test(flat) && /with fewer than three days left it has no medal/.test(flat) && needOf(2) === null && needOf(3) !== null && !smallStart(new Set([1, 2, 3, 4, 5, 6, 7].map((n) => addDays("2026-01-31", -n))), "2026-01-31") && smallStart(new Set([4, 5, 6, 7, 8, 9, 10].map((n) => addDays("2026-01-31", -n))), "2026-01-31")
+    );
+  }
   check("rules momentum: the Momentum cards type no number by hand (outside their formulas)", mr.length > 3000 && typed.length === 0, typed.join(", "));
   check(
     "rules momentum: crit odds, chain and chest odds are published from the code (critP, CRIT_MULT, CRIT_DAY_MAX, chestOdds, PITY_AFTER, the pools)",
@@ -2723,7 +2701,7 @@ async function momentumChecks() {
     "rules momentum: the cards show only once momentum is live (launched 2026-10-12, they show from that day; before it, or with no launch day, the page is unchanged), with #momentum and #life-tree anchors",
     /const momentumOn = momentumLive\(today, momentumLaunch\);/.test(rulesCode) &&
       /\{momentumOn && momentumLaunch && \(\s*<section aria-labelledby="rules-momentum"/.test(rulesCode) &&
-      /<Card id="momentum" title="Momentum: the run and its freezes"/.test(mr) &&
+      /<Card id="momentum" title="Days with something done"/.test(mr) &&
       // Re-pinned for blueprint P2 (D6): the Life tree's card is "Life perks"; its #life-tree anchor stays.
       /<Card id="life-tree" title="Life perks"/.test(mr) &&
       rulesCode.indexOf("<MomentumRules") < rulesCode.indexOf("<RoadmapRules") &&
@@ -2804,7 +2782,7 @@ async function momentumChecks() {
       /<a class="pchip" aria-current="page" aria-label="Life perks" href="\/skills\/life">(?:<svg[\s\S]*?<\/svg>)Life<\/a>/.test(shown) && !/Life skill tree/.test(shown),
       (/<li><a class="pchip"[\s\S]*?<\/a>/.exec(shown) ?? [""])[0].slice(0, 300)
     );
-    const { LifeTree, branchLinesOf } = await import("../src/components/skills/LifeTree");
+    const { LifeTree, pointLinesOf } = await import("../src/components/skills/LifeTree");
     const pts = (earned: number, spent: number, countedXp: number) => ({ earned, spent, available: earned - spent, countedXp, nextAt: M.lspThreshold("DISCIPLINE", earned + 1), weekCounted: 640, weekCap: 700 });
     const owned = new Set<string>(["D_STEADY", "D_LINK"]);
     const earned = { DISCIPLINE: 5, PATHFINDER: 0, VITALITY: 0 } as const;
@@ -2832,10 +2810,10 @@ async function momentumChecks() {
     };
     const noop = async () => ({ ok: false as const, error: "fixture" });
     const html = renderToStaticMarkup(createElement(LifeTree, { tree: tree as never, learn: noop, respec: noop })).replace(/<!-- -->/g, "");
-    const lines = branchLinesOf("DISCIPLINE", tree.branches.DISCIPLINE as never);
+    const lines = pointLinesOf(tree as never);
     check(
-      "life tab: the branch header says '3 to spend · 5 earned', 'Next point: 1,712 of 1,890 task XP' and the week's counted XP against its cap",
-      lines.spend === "3 to spend · 5 earned" && lines.next === "Next point: 1,712 of 1,890 task XP" && lines.week === "This week counts 640 of 700" && html.includes(lines.next),
+      "life tab: one pool, said once over the branches: '3 skill points' and '1 more at level 6'; no task XP, no week",
+      lines.have === "3 skill points" && lines.next === "1 more at level 6" && html.includes(lines.have) && html.includes(lines.next) && !/This week counts|Next point/.test(html),
       JSON.stringify(lines)
     );
     check(
@@ -3171,9 +3149,6 @@ async function failureChecks() {
   const grid = code("src/components/skills/LoadoutGrid.tsx");
   check("loadout: with no emblem owned an empty slot says so and leads to the paths; 'every emblem you own' only when there is one", /localBench\.length === 0 && filled === 0 \? \([\s\S]*?You have no emblems yet\.[\s\S]*?href="\/skills"[\s\S]*?\) : localBench\.length === 0 \? \([\s\S]*?Every emblem you own is equipped\./.test(grid));
 
-  const purse = (mastered: number, over: { balance?: number; owned?: number; lifeMp?: { used: number | null; cap: number; label: string } } = {}) => renderToStaticMarkup(createElement(CharacterHero, { level: 1, progress: 0, title: "Novice", epithet: "", transcendent: false, dominant: null, distance: titleDistance(1), tracks: null, balance: 0, mastered, owned: 0, poolSize: 10, seenKey: "check:one", ...over }));
-  check("counts: one idea is mastered, two ideas are", purse(1).includes(">idea mastered<") && purse(2).includes(">ideas mastered<") && purse(0, { balance: 3 }).includes(">ideas mastered<"));
-  check("counts: no purse while there are no points, no mastered idea and no emblem; the first of any brings it", !purse(0).includes("purse") && !purse(0, { lifeMp: { used: 0, cap: 8, label: "x" } }).includes("purse") && [purse(1), purse(0, { balance: 0.5 }), purse(0, { owned: 1 }), purse(0, { lifeMp: { used: 1.5, cap: 8, label: "x" } })].every((h) => /class="purse/.test(h)));
   const stats = code("src/app/you/stats/page.tsx");
   check("counts: Stats' totals name one Field, topic and idea as one", !/<small>Fields<|\} topics<|>ideas (?:tracked|mastered)<|\} active ideas/.test(stats) && ["s.fields, \"Field\"", "s.domains, \"topic\"", "s.ideas, \"idea\"", "s.mastered, \"idea\"", "queueTotal, \"idea\""].every((w) => stats.includes(`word(${w})`)));
 }
@@ -3186,7 +3161,7 @@ async function emptyPartsChecks() {
   };
   const { DayCards } = await import("../src/components/home/DayCards");
   const input = (over: Partial<FullDayInput> = {}): FullDayInput => ({ musts: { kept: 0, total: 0 }, quest: { reviews: 0, target: 0, dueNow: 0 }, lifeDeeds: 0, ...over });
-  const view = (i: FullDayInput, over: Partial<DayCardsView> = {}): DayCardsView => ({ streak: { count: 2, capped: false, kept: true, broken: false }, caption: { lead: null, rest: "Kept today." }, freezes: null, heldNote: null, fullDay: fullDayOf(i), idle: idleRingsOf(i), settles: true, fullNote: fullNoteOf({ full: fullDayOf(i).full, settles: true, duty: null }), showStreak: true, showFull: fullDayAsks(i), yesterdayOpen: 0, ...over });
+  const view = (i: FullDayInput, over: Partial<DayCardsView> = {}): DayCardsView => ({ fullDay: fullDayOf(i), idle: idleRingsOf(i), settles: true, fullNote: fullNoteOf({ full: fullDayOf(i).full, settles: true, duty: null }), showFull: fullDayAsks(i), ...over });
   const html = (v: DayCardsView) => renderToStaticMarkup(createElement(DayCards, { view: v })).replace(/<!-- -->/g, "");
   eq("full day: not drawn while nothing was due and nothing done; a must, a due card, a review or one deed brings it", [input(), input({ quest: { reviews: 0, target: null, dueNow: 0 } }), input({ musts: { kept: 0, total: 1 } }), input({ quest: { reviews: 0, target: 4 } }), input({ quest: { reviews: 0, target: null, dueNow: 3 } }), input({ quest: { reviews: 1, target: 0 } }), input({ lifeDeeds: 1 })].map(fullDayAsks), [false, false, true, true, true, true, true]);
   const half = html(view(input({ musts: { kept: 1, total: 2 } })));
@@ -3194,7 +3169,7 @@ async function emptyPartsChecks() {
   check("full day: a part that was asked and done keeps its tick", (html(view(input({ musts: { kept: 2, total: 2 } }))).match(/class="pring closed/g) ?? []).length === 1);
   check("full day: what it earns is said once, in plain words", (half.match(/MP/g) ?? []).length === 1 && half.includes("Finish them all to earn up to 0.5 MP, paid on Wednesday when the week is counted.") && !/judged|Quest/.test(half));
   eq("full day: a day that repairs yesterday says that instead; before it pays, no pay is named", [fullNoteOf({ full: false, settles: true, duty: "A Full day today repairs Tuesday · once a week." }), fullNoteOf({ full: true, settles: true, duty: "Full day. Up to +0.5 MP, paid when the week is judged (Wed)." }), fullNoteOf({ full: false, settles: false, duty: null }), fullNoteOf({ full: true, settles: false, duty: null })], ["A Full day today repairs Tuesday, once a week.", "All done. It earns up to 0.5 MP, paid on Wednesday when the week is counted.", "Finish them all for a Full day.", "All done."]);
-  check("day cards: the streak is left out at 0 with yesterday complete, and both are when neither has anything", html(view(input(), { showStreak: false })) === "" && !html(view(input({ lifeDeeds: 1 }), { showStreak: false })).includes("Day streak") && html(view(input())).includes("Day streak") && /showStreak: count > 0 \|\| yesterdayOpen > 0/.test(read("src/components/home/day-cards.ts")));
+  check("day cards: the Full day alone, and only while Duty counts: no streak card on You", html(view(input())) === "" && html(view(input({ lifeDeeds: 1 }))).includes("Full day") && !/streak/i.test(html(view(input({ lifeDeeds: 1 })))) && /showFull: duty\.settles && fullDayAsks\(/.test(read("src/components/home/day-cards.ts")) && !/StreakCard/.test(read("src/components/home/DayCards.tsx")));
 
   const task = (id: string, title: string) => ({ templateId: id, title, icon: null, colour: null }) as unknown as import("../src/lib/task-style").MonthDoneTask;
   const month = (days: Record<string, ReturnType<typeof task>[]> | null) => renderToStaticMarkup(createElement(MonthDoneCard, { today: "2026-12-15", initial: days && { month: "2026-12", days }, load: async () => ({ ok: false as const, error: "" }) })).replace(/<!-- -->/g, "");
@@ -3216,24 +3191,24 @@ async function emptyPartsChecks() {
   const is = (name: string, got: unknown, want: unknown) => check(`growth: ${name}`, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
 
   is("the last 30 days with today, against the 30 before them, whatever the month's length", [growthSpanOf(today), growthSpanOf("2028-03-15")], [{ from: "2026-11-16", to: "2026-12-15", lastFrom: "2026-10-17", lastTo: "2026-11-15" }, { from: "2028-02-15", to: "2028-03-15", lastFrom: "2028-01-16", lastTo: "2028-02-14" }]);
-  is("the first of a month starts nothing over", texts({ cards: [at("2026-12-31")] }, "2027-01-01"), ["1 day with something done", "1 new card"]);
-  is("a card added at 03:30 on the first of the 30 days belongs to the days before (04:00), one at 04:00 to these", texts({ cards: [at("2026-11-16", 3.5), at("2026-11-16", 4)] }), ["1 day with something done | 1 before", "1 new card | 1 before"]);
-  is("a day more than 60 ago is not counted; with nothing in the days before they are not shown", texts({ cards: [at("2026-12-02"), at("2026-10-16")] }), ["1 day with something done", "1 new card"]);
+  is("the first of a month starts nothing over", texts({ cards: [at("2026-12-31")] }, "2027-01-01"), ["1 day with something logged", "1 new card"]);
+  is("a card added at 03:30 on the first of the 30 days belongs to the days before (04:00), one at 04:00 to these", texts({ cards: [at("2026-11-16", 3.5), at("2026-11-16", 4)] }), ["1 day with something logged | 1 before", "1 new card | 1 before"]);
+  is("a day more than 60 ago is not counted; with nothing in the days before they are not shown", texts({ cards: [at("2026-12-02"), at("2026-10-16")] }), ["1 day with something logged", "1 new card"]);
   is("nothing in these days: no lines, whatever the days before had", [growthOf(none, today), growthOf({ ...none, cards: [at("2026-11-02")], checks: ["2026-11-02"] }, today)], [{ lines: [], note: null }, { lines: [], note: null }]);
   is("a tick undone, skipped, missed or excused counts for nothing", texts({ ledger: [row(today), row(today, { source: "UNDO", countsForStreak: false })], ticks: ["UNDONE", "SKIPPED", "MISSED", "EXCUSED", "WRITTEN_OFF"].map((status) => tick(today, { status })) }), []);
-  is("several things on one day are one day", texts({ ledger: [row(today), row(today, { id: "b" }), review(today, "a")], ticks: [tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })], sessions: [today] }), ["1 day with something done", "1 card review", "1 exercise session"]);
-  is("a make-up counts on the day it was done, not the day it was missed", texts({ ticks: [tick("2026-11-10", { status: "MADE_UP", madeUp: true, completedAt: at("2026-12-01") })] }), ["1 day with something done", "30 min practised"]);
+  is("several things on one day are one day", texts({ ledger: [row(today), row(today, { id: "b" }), review(today, "a")], ticks: [tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })], sessions: [today] }), ["1 day with something logged", "1 card review", "1 exercise session"]);
+  is("a make-up counts on the day it was done, not the day it was missed", texts({ ticks: [tick("2026-11-10", { status: "MADE_UP", madeUp: true, completedAt: at("2026-12-01") })] }), ["1 day with something logged", "30 min practised"]);
   is("time is a goal's practices and a skill's tasks, once each; a goal's test and any other task is not practice", texts({ ticks: [tick(today, { feedsSkill: true }), tick(today, { feedsSkill: true, template: { captureKey: null, estMinutes: 20, mvvMinutes: null } }), tick(today, { template: { captureKey: "gl:abc:0-1:t", estMinutes: 20, mvvMinutes: null } }), tick(today, { template: { captureKey: null, estMinutes: 20, mvvMinutes: null } })] })[1], "1 h practised");
   is("with no minutes noted the estimate counts (the minimum's own for a minimum) and the line says about", [texts({ ticks: [tick(today, { minutes: null })] })[1], texts({ ticks: [tick(today, { minutes: null, status: "DONE_MVV", feedsSkill: true, template: { captureKey: null, estMinutes: 20, mvvMinutes: 5 } })] })[1]], ["About 20 min practised", "About 5 min practised"]);
   is("a goal's practice counts as its own page counts it: the small version is 5 minutes whatever the tick says, and is no guess", [texts({ ticks: [tick(today, { minutes: 30, status: "DONE_MVV" })] })[1], practiceMinutesOf({ status: "DONE_MVV", minutes: 30, estMinutes: 20 })], ["5 min practised", MIN_PRACTICE]);
-  is("days checked in are said on their own line, each day once, compared with nothing, and are no day with something done", [texts({ checks: [today, today, "2026-12-14", "2026-11-02"] }), texts({ cards: [at(today), at("2026-11-02")], checks: [today, "2026-11-02"] })], [["2 days checked in"], ["1 day with something done | 1 before", "1 new card | 1 before", "1 day checked in"]]);
+  is("days checked in are said on their own line, each day once, compared with nothing, and are no day with something done", [texts({ checks: [today, today, "2026-12-14", "2026-11-02"] }), texts({ cards: [at(today), at("2026-11-02")], checks: [today, "2026-11-02"] })], [["2 days checked in"], ["1 day with something logged | 1 before", "1 new card | 1 before", "1 day checked in"]]);
   is("hours in words", [59, 60, 205].map(hoursLabel), ["59 min", "1 h", "3 h 25 min"]);
   is("a retry the same day is no second review; the same card on another day is", texts({ ledger: [review(today, "a", false, 9), review(today, "a", true, 10), review("2026-12-14", "a")] })[1], "2 card reviews");
   const many = (n: number) => Array.from({ length: n }, (_, i) => review("2026-12-10", `c${i}`, i >= 3));
   is("right first time only from 30 cards; a miss counted as right by hand is right", [texts({ ledger: many(29) })[1], texts({ ledger: many(30) })[1], texts({ ledger: [...many(30), row("2026-12-10", { source: "ADJUST", countsForStreak: false, dedupeKey: "review-override:2026-12-10:c0:12" })] })[1]], ["29 card reviews", "30 card reviews, 90% right first time", "30 card reviews, 93% right first time"]);
-  is("a milestone counts on the day it was passed; one marked as already known, or taken back, does not", texts({ marks: [{ passedAt: at(today).toISOString() }, { passedAt: at(today).toISOString(), skipped: true }, { cards: ["x"] }, { passedAt: "soon" }] }), ["1 day with something done", "1 milestone passed"]);
-  is("places are places, not visits, and with sessions show only while there are some", [texts({ visits: [{ day: today, placeKey: "a" }, { day: "2026-12-02", placeKey: "a" }, { day: today, placeKey: "b" }] }), texts({ cards: [at(today)], sessions: ["2026-11-03"], visits: [{ day: "2026-11-04", placeKey: "a" }] })], [["2 places visited"], ["1 day with something done | 1 before", "1 new card | 0 before"]]);
-  is("a count that fell to none still shows", texts({ cards: [at("2026-11-02")], ticks: [tick(today)] }), ["1 day with something done | 1 before", "30 min practised | 0 min before", "0 new cards | 1 before"]);
+  is("a milestone counts on the day it was passed; one marked as already known, or taken back, does not", texts({ marks: [{ passedAt: at(today).toISOString() }, { passedAt: at(today).toISOString(), skipped: true }, { cards: ["x"] }, { passedAt: "soon" }] }), ["1 day with something logged", "1 milestone passed"]);
+  is("places are places, not visits, and with sessions show only while there are some", [texts({ visits: [{ day: today, placeKey: "a" }, { day: "2026-12-02", placeKey: "a" }, { day: today, placeKey: "b" }] }), texts({ cards: [at(today)], sessions: ["2026-11-03"], visits: [{ day: "2026-11-04", placeKey: "a" }] })], [["2 places visited"], ["1 day with something logged | 1 before", "1 new card | 0 before"]]);
+  is("a count that fell to none still shows", texts({ cards: [at("2026-11-02")], ticks: [tick(today)] }), ["1 day with something logged | 1 before", "30 min practised | 0 min before", "0 new cards | 1 before"]);
 
   const html = (v: GrowthView) => renderToStaticMarkup(createElement(GrowthLines, { view: v })).replace(/<!-- -->/g, "");
   const full = html(growthOf({ ...none, cards: [at(today), at("2026-11-02")] }, today));
@@ -3241,13 +3216,13 @@ async function emptyPartsChecks() {
   check("growth: nothing yet says so and how it starts, true for a first day and for a return", html({ lines: [], note: null }).includes(NOTHING_YET) && NOTHING_YET === "Nothing yet. A check-in, a done task or a card starts it.");
   const you = codeOf(read("src/app/you/page.tsx"));
   check(
-    "growth: You draws it in the hero, straight after the hero card and before the first column at every width, no card of its own; a failed read is caught and shows no counts",
-    /const growthRead = loadGrowth\(userId, now\)\.catch\(/.test(you) && you.indexOf("const growthRead") < you.indexOf("await Promise.all([") && /<GoalNow view=\{goal\} \/>\s*<\/CharacterHero>\s*\{growth && <GrowthLines view=\{growth\} \/>\}\s*<\/div>\s*<div className="you-stack">/.test(you) && (you.match(/<GrowthLines/g) ?? []).length === 1 && !/className="card/.test(codeOf(read("src/components/task-style/GrowthLines.tsx")))
+    "growth: You draws it with the days, under the week and its medal, no card of its own; a failed read is caught and shows no counts",
+    /const growthRead = loadGrowth\(userId, now\)\.catch\(/.test(you) && you.indexOf("const growthRead") < you.indexOf("await Promise.all([") && /<YouDays days=\{live\?\.days \?\? null\} growth=\{growth\} \/>/.test(you) && !/<GrowthLines/.test(you) && !/className="card/.test(codeOf(read("src/components/task-style/GrowthLines.tsx")))
   );
   const css = read("src/components/task-style/task-style.css");
   check(
-    "growth: one column on a phone and as many as fit when wide, no frame; the loading page holds its place, after the goal's",
-    /\.tsk-grow ul \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 280px\), 1fr\)\);/.test(css) && !/\.tsk-grow[^{]*\{[^}]*(?:border|background|box-shadow)/.test(css) && /<\/div>\s*<div className="tsk-grow" aria-hidden="true">/.test(read("src/app/you/loading.tsx"))
+    "growth: one column on a phone and as many as fit when wide, no frame; the loading page holds the days' place, after the goal's",
+    /\.tsk-grow ul \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 280px\), 1fr\)\);/.test(css) && !/\.tsk-grow[^{]*\{[^}]*(?:border|background|box-shadow)/.test(css) && /<div className="you-main">[\s\S]*?<\/div>\s*<div className="you-days">/.test(read("src/app/you/loading.tsx"))
   );
   const server = codeOf(read("src/lib/growth-server.ts"));
   check(
@@ -3266,6 +3241,7 @@ async function emptyPartsChecks() {
   // "Learned" means one thing: level LEARNED_LEVEL or above, as the goals' pages say it. Not due is only not due.
   const statsRead = codeOf(read("src/app/you/_lib/stats.ts"));
   const statsPage = codeOf(read("src/app/you/stats/page.tsx"));
+  check("stats: days in a row are the day sheet's alone: no tile and no read of them here", !/streak/i.test(statsPage + statsRead) && (statsPage.match(/card tile/g) ?? []).length === 5);
   check(
     "stats: the queue's third part is 'not due yet'; learned is its own line, from LEARNED_LEVEL, never a part of the bar",
     /notDue: Math\.max\(0, ideas\.length - due - struggling\)/.test(statsRead) && /learned: ideas\.filter\(\(i\) => i\.level >= LEARNED_LEVEL\)\.length/.test(statsRead) && /\$\{q\.notDue\} not due yet`/.test(statsPage) && /<\/b> not due yet/.test(statsPage) && !/q\.learned/.test(statsPage) && /\{n\(s\.learned\)\}<\/b> of \{n\(queueTotal\)\} learned: recalled on two or more days/.test(statsPage)

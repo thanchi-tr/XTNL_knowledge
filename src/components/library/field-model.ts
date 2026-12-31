@@ -264,10 +264,10 @@ export interface QuotaLine {
   met: boolean;
 }
 
-/** "2 of 3 new ideas" · "3 of 3 new ideas · met" · "No quota in maintenance" · "None owed". */
+/** "2 of 3 new ideas" · "3 of 3 new ideas · done" · "None in maintenance" · "None asked for". */
 export function quotaText(q: QuotaLine | null, maintained: boolean): string {
-  if (!q) return maintained ? "No quota in maintenance" : "None owed";
-  return `${q.added.toLocaleString("en-GB")} of ${q.quota.toLocaleString("en-GB")} new ideas${q.met ? " · met" : ""}`;
+  if (!q) return maintained ? "None in maintenance" : "None asked for";
+  return `${q.added.toLocaleString("en-GB")} of ${q.quota.toLocaleString("en-GB")} new ideas${q.met ? " · done" : ""}`;
 }
 
 // ─── Attributes ─────────────────────────────────────────────────────────────

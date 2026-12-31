@@ -1311,11 +1311,11 @@ async function avatarChecks(): Promise<void> {
   );
   const card = readCode("src/components/home/StatusPanel.tsx");
   check(
-    "the card draws each row's targets under its line, Capital's under the Capital row (shown for them with no deal won), the unplaced in their own row, and the Edit avatar sheet",
+    "the card draws each row's targets under its line, Capital's in a row of their own with no reading (the reward system, 4.8), the unplaced in their own row, and the Edit avatar sheet",
     // Re-pinned for P5: the skill count joins the targets under the line. Re-pinned for P28: the row's condition note
     // (nothing at 100% or while DECAY_LAUNCH_DAY is off) comes first, straight under the line.
     /extra=\{\s*<>\s*<ConditionNote row=\{r\} \/>\s*<TargetLines targets=\{r\.targets\} \/>\s*<SkillCount count=\{r\.skills\} \/>\s*<\/>\s*\}/.test(card) &&
-      /\{\(capital \|\| panel\.capitalTargets\.length > 0\) && <CapitalRow capital=\{capital\} targets=\{panel\.capitalTargets\} \/>\}/.test(card) &&
+      /\{panel\.capitalTargets\.length > 0 && <CapitalRow targets=\{panel\.capitalTargets\} \/>\}/.test(card) &&
       /\{panel\.unplaced\.length > 0 && <UnplacedRow targets=\{panel\.unplaced\} \/>\}/.test(card) &&
       /<AvatarEditor view=\{avatar\.view\} today=\{avatar\.today\} actions=\{avatar\.actions\} \/>/.test(card)
   );

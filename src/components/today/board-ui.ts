@@ -46,6 +46,7 @@ import { mustCountOf, type DeferredItem } from "../../lib/task-decisions";
 import type { DailyQuests } from "../../lib/daily-quests";
 import { restTokensText } from "../../lib/rest-tokens";
 import { STREAK_RULES_HREF, streakDescribe, type StreakView } from "../../lib/streak-mult";
+import { paidXp } from "../reward/reward-words";
 import { RECORD_YESTERDAY_EVENT, RECORD_YESTERDAY_HREF, RECORD_YESTERDAY_PARAM } from "../../lib/shortcuts";
 import { OWED_NOTICE_ID, WEEK_AUDIT_NOTICE_ID, WEEK_REVIEW_NOTICE_ID, YESTERDAY_MUSTS_NOTICE_ID } from "../shell/shell-types";
 import {
@@ -320,7 +321,7 @@ export function boardBareOf(p: { work: boolean; note: ReturnType<typeof todayLan
 export function runKeptOf(row: Pick<BoardRow, "streak" | "streakNote"> & { template: { recurrence: string | null } }): string | null {
   const s = row.streak;
   if (!s || s.kept <= 0) return null;
-  if (s.kept < 2) return row.streakNote ? `streak ${row.streakNote}` : null;
+  if (s.kept < 2) return row.streakNote ?? null;
   const rule = ruleOf(row.template);
   const unit = s.unit === "week" ? " weeks" : s.unit === "month" ? " months" : rule?.kind === "DAILY" || (rule?.kind === "EVERY" && rule.n === 1) ? " days" : "";
   return `${s.kept}${s.capped ? "+" : ""}${unit} kept${row.streakNote ? ` · ${row.streakNote}` : ""}`;
@@ -385,7 +386,7 @@ export function undoKeyRefusalOf(
  * name (it may be folded away in Done today), and what went back. `xp` is the board's own figure (fmtXp).
  */
 export function undoneByKeyLine(title: string, xp: string, work: boolean): string {
-  return work ? `Undone: ${title} is open again.` : `Undone: ${title} · ${xp} life XP taken back.`;
+  return work ? `Undone: ${title} is open again.` : `Undone: ${title} · ${xp} XP taken back.`;
 }
 
 /** 'HH:MM' of an instant in the life zone ("Kept 08:05"). */
@@ -489,38 +490,6 @@ export function questMinutesOf(next: Pick<Extract<NextUp, { kind: "quest" }>, "c
   return minutesFor(Math.max(0, next.cards - Math.min(next.reviews, next.cards)));
 }
 
-// ── The streak's caption: when the day was kept ───────────────────────────
-
-/**
- * When today was kept ("Kept today, 08:05."): the earliest live tick of the
- * day, as an ISO instant. Only when the board can stand behind it: every
- * deed today is a tick whose paid record it holds. A review or a new idea
- * may have kept the day first, and the board does not read their times, so
- * then (or with nothing kept) it is null and the caption says no time.
- */
-export function keptAtOf(data: Pick<BoardData, "paid" | "ledger">): string | null {
-  const day = data.ledger.today;
-  if (day.reviews > 0 || day.ideas > 0 || day.completions.length === 0) return null;
-  const at = new Map<string, string>();
-  for (const p of Object.values(data.paid)) if (!p.undone) at.set(p.eventId, p.occurredAt);
-  let first: string | null = null;
-  for (const c of day.completions) {
-    const t = at.get(c.eventId);
-    if (t === undefined || !Number.isFinite(Date.parse(t))) return null;
-    if (first === null || Date.parse(t) < Date.parse(first)) first = t;
-  }
-  return first;
-}
-
-/**
- * The streak's caption under the numeral (Character's streak card): "Kept today, 08:05." in bold, from keptAtOf,
- * with the plain "Kept today." as its fallback, then " Safe until 04:00."; else the line that says what keeps it.
- * Duty's own sentence (dayLedgerDutyOf's caption) replaces it when there is one.
- */
-export function streakCaptionOf(p: { kept: boolean; keptAt: string | null; count: number }): { lead: string | null; rest: string } {
-  if (p.kept) return { lead: p.keptAt ? `Kept today, ${hhmmOf(Date.parse(p.keptAt))}.` : "Kept today.", rest: " Safe until 04:00." };
-  return { lead: null, rest: p.count > 0 ? "Not kept yet. Any tick or review keeps it." : "Any tick or review starts a streak." };
-}
 
 // ── Asks: what waits on you that the board does not already show ──────────
 
@@ -685,15 +654,15 @@ export function primaryMomentOf(moments: readonly DayMoment[]): DayMoment | null
   return MOMENT_PRIORITY.find((m) => moments.includes(m)) ?? moments[0] ?? null;
 }
 
-/** The live-region sentence of each moment. `streak` is the day streak once the day is kept; `done` is Done today's count. */
-export function momentText(m: DayMoment, ctx: { streak: number; musts: number; done?: number }): string {
+/** The live-region sentence of each moment. `done` is Done today's count. */
+export function momentText(m: DayMoment, ctx: { musts: number; done?: number }): string {
   switch (m) {
     case "day-kept":
-      return `Day ${ctx.streak} kept. Your streak is safe until 4 a.m.`;
+      return "The day is kept.";
     case "ring-musts":
       return ctx.musts > 0 ? `Musts kept, ${ctx.musts} of ${ctx.musts}.` : "Musts ring closed.";
     case "ring-quest":
-      return "Quest ring closed.";
+      return "Reviews ring closed.";
     case "ring-life":
       return "Life deed done. The Life ring closed.";
     case "lane-kept":
@@ -705,7 +674,7 @@ export function momentText(m: DayMoment, ctx: { streak: number; musts: number; d
     case "board-clear":
       return ctx.done != null && ctx.done > 0 ? `Board clear: ${ctx.done} done today.` : "Board clear.";
     case "full-day":
-      return "Full day. Musts, quest and a life deed, all kept.";
+      return "Full day. Musts, reviews and a life deed, all kept.";
   }
 }
 
@@ -751,18 +720,13 @@ export interface DonePile {
   count: number;
   /** Σ the life XP each row's pill says it paid (an undone payment pays nothing). Work: 0. */
   xp: number;
-  /** "Done today · 5 · +23.4 XP"; a work tab "Done today · 3" (work pays no XP). */
+  /** "Done today · 5 · +23 XP"; a work tab "Done today · 3" (work pays no XP). */
   label: string;
-  /** The header's figures after its name ("5 · +23.4 XP"; work "3"). */
+  /** The header's figures after its name ("5 · +23 XP"; work "3"). */
   figures: string;
-  /** Its spoken form ("Done today: 5 tasks, 23.4 life XP"). */
+  /** Its spoken form ("Done today: 5 tasks, 23 XP"). */
   speech: string;
 }
-
-const xpFigure = (xp: number): string => {
-  const v = Math.round(xp * 10) / 10;
-  return (Object.is(v, -0) ? 0 : v).toFixed(1);
-};
 
 /**
  * Done today: every row of the day's lanes and Anytime that is done (presentation only: a lane still counts its kept
@@ -783,7 +747,8 @@ export function donePileOf(rows: readonly BoardRow[], p: { work?: boolean; leavi
   done.sort((a, b) => at(b) - at(a) || a.key.localeCompare(b.key));
   const xp = p.work ? 0 : done.reduce((s, r) => s + (r.paid && !r.paid.undone ? r.paid.xp : 0), 0);
   const n = done.length;
-  const figures = p.work ? `${n}` : `${n} · +${xpFigure(xp)} XP`;
+  const paid = paidXp(xp);
+  const figures = [`${n}`, paid].filter(Boolean).join(" · ");
   const tasks = `${n} task${n === 1 ? "" : "s"}`;
   return {
     rows: done,
@@ -791,7 +756,7 @@ export function donePileOf(rows: readonly BoardRow[], p: { work?: boolean; leavi
     xp: p.work ? 0 : Math.round(xp * 10) / 10,
     label: `Done today · ${figures}`,
     figures,
-    speech: p.work ? `Done today: ${tasks}` : `Done today: ${tasks}, ${xpFigure(xp)} life XP`,
+    speech: p.work ? `Done today: ${tasks}` : [`Done today: ${tasks}`, paid.replace("+", "")].filter(Boolean).join(", "),
   };
 }
 
@@ -832,25 +797,21 @@ export function firstTomorrowOf(p: {
 
 export interface BoardClearView {
   title: "Board clear";
-  /** One line each: "5 tasks done", "+23.4 life XP today", "Run 12 days · 2 of 3 quests", "Tomorrow: Groceries · 1 more". */
+  /** One line each: "5 tasks done", "+23 XP today", "Tomorrow: Groceries · 1 more". */
   lines: string[];
 }
 
-/** The Board clear card (once per life day, dismissible): the tasks done, then (the personal Board only) the day's life XP, momentum when live, and tomorrow's first thing. */
+/** The Board clear card (once per life day, dismissible): the tasks done, then (the personal Board only) the day's XP and tomorrow's first thing. */
 export function boardClearViewOf(p: {
   done: number;
   work?: boolean;
   lifeXp?: number;
-  momentum?: { run: number; quests: number; questsDone: number } | null;
   tomorrow?: { title: string; more: number } | null;
 }): BoardClearView {
   const lines = [`${p.done} task${p.done === 1 ? "" : "s"} done`];
   if (!p.work) {
-    if (p.lifeXp != null) lines.push(`+${xpFigure(p.lifeXp)} life XP today`);
-    if (p.momentum) {
-      const run = p.momentum.run === 1 ? "1 day" : `${p.momentum.run} days`;
-      lines.push(p.momentum.quests > 0 ? `Run ${run} · ${p.momentum.questsDone} of ${p.momentum.quests} quests` : `Run ${run}`);
-    }
+    const paid = paidXp(p.lifeXp ?? 0);
+    if (paid) lines.push(`${paid} today`);
     if (p.tomorrow) lines.push(`Tomorrow: ${p.tomorrow.title}${p.tomorrow.more > 0 ? ` · ${p.tomorrow.more} more` : ""}`);
   }
   return { title: "Board clear", lines };
@@ -1553,7 +1514,7 @@ export function closeItemsOf(p: { must: readonly BoardRow[]; todayRows: readonly
     for (const r of habits) {
       // One whose steps paid a part today is kept already: the server refuses its skip.
       if (r.state !== "open" || r.template.compulsory || r.heldToday || r.auto || r.day !== p.today || r.steps?.partial) continue;
-      out.push({ key: r.key, title: r.template.title, meta: "Habit · a skip holds its streak, 0 XP", choices: [{ id: "skip", label: "Skip today" }] });
+      out.push({ key: r.key, title: r.template.title, meta: "Habit · a skip costs nothing", choices: [{ id: "skip", label: "Skip today" }] });
     }
   }
   return out;

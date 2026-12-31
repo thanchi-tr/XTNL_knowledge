@@ -606,14 +606,14 @@ async function withoutDuty() {
     "step 1 before Duty: no settled figure (no musts tally, days or Duty XP), no chip; each must's streak and the last judged week",
     noFacts.length > 100 && !/mustTallyLine|dutyXpLine|shownUp|freezesUsed|<Chip\b/.test(noFacts) && /<DutyStandings duties=\{duties\} live=\{live\} \/>/.test(noFacts) && /\{lastWeek && <LastWeekCard week=\{lastWeek\} today=\{today\} \/>\}/.test(noFacts)
   );
-  // While Duty is off the musts are the daily quests (D14; Today's lane says so): the review names them so, not "duties".
+  // While Duty is off the musts are musts, as Today's lane says: the review names them so, not "duties".
   const standings = page.slice(page.indexOf("function DutyStandings("), page.indexOf("function DutyStandings(") + 900);
   check(
-    "step 1 names the musts as Today does: 'Each daily quest, as of today' before Duty, 'Each duty' only once it is live; the steps list says 'each daily quest's streak'",
-    /aria-label=\{live \? "Each duty's streak" : "Each daily quest's streak"\}/.test(standings) &&
-      /\{live \? "Each duty, as of today" : "Each daily quest, as of today"\}/.test(standings) &&
+    "step 1 names the musts as Today does: 'Each must, as of today' before Duty, 'Each duty' only once it is live; the steps list says 'each must's streak'",
+    /aria-label=\{live \? "Each duty's streak" : "Each must's streak"\}/.test(standings) &&
+      /\{live \? "Each duty, as of today" : "Each must, as of today"\}/.test(standings) &&
       /audit=\{audit\} today=\{today\} live=\{dutyLive\} \/>\}/.test(page) &&
-      /"The last judged week, kept or not per track with the reason; each daily quest's streak\."/.test(page) &&
+      /"The last judged week, kept or not per track with the reason; each must's streak\."/.test(page) &&
       !/each duty's streak/.test(page)
   );
   // Re-pinned for the P15 review: the Sprint row only when the main quest's sprint has something to show (sprintStepOf).

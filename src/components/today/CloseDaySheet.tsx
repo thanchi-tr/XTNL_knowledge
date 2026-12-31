@@ -17,7 +17,7 @@ export interface CloseItem {
   choices: { id: string; label: string }[];
 }
 
-/** M2: the day's reflection. Never graded; nothing here changes XP or the streak. */
+/** M2: the day's reflection. Never graded; nothing here changes XP or the days. */
 export interface CloseReflection {
   note: string;
   onNote: (v: string) => void;
@@ -48,7 +48,7 @@ export interface CloseReflection {
 export function CloseDaySheet({
   open,
   onClose,
-  description = "Optional. One minute. Nothing here changes XP or the streak.",
+  description = "Optional. One minute. Nothing here changes your XP or your days.",
   items,
   rest,
   chosen,
@@ -176,7 +176,7 @@ export function CloseDaySheet({
               <HeldGlyph kind="rest" size={22} className="held" />
               <div className="n">
                 {reflection.restLabel ?? "Rest tomorrow"}
-                <span>{reflection.restDisabledReason ?? "Declared the day before. Nothing is owed on a rest day, and the streak holds."}</span>
+                <span>{reflection.restDisabledReason ?? "Declared the day before. Nothing is owed on a rest day, and it counts against nothing."}</span>
               </div>
               <Switch
                 checked={reflection.restTomorrow}

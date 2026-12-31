@@ -342,6 +342,7 @@ export const DEV_STYLE_PAGES: readonly SubPage[] = [
   { href: "/dev/style/fx", label: "Shader" },
   // Places (2026-11-01): the list, the form, a visit and the not-ready line on fixtures.
   { href: "/dev/style/places", label: "Places fixtures" },
+  { href: "/dev/style/reward", label: "Reward fixtures" },
 ];
 
 /**

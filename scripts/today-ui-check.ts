@@ -104,7 +104,6 @@ import {
   receiptIdOf,
   recordByLabel,
   rowMinutes,
-  streakCaptionOf,
   tickLabelOf,
   todayLaneNote,
   tomorrowOffer,
@@ -248,8 +247,7 @@ import { REVIEW_QUEST_CARDS, minutesFor, questTargetOf } from "../src/lib/review
 import {
   closeDayProminent,
   dayMomentsOf,
-  hhmmOf,
-  keptAtOf,
+
   laneTally,
   nextUpOf,
   questMinutesOf,
@@ -350,6 +348,7 @@ import { NextWeekBody } from "../src/components/home/NextWeekBody";
 import { calibrationOf, nextWeekViewOf, type CalibrationWeek } from "../src/lib/week-calibration";
 import { Lane } from "../src/components/today/Lane";
 import { rowAccentOf } from "../src/components/today/board-ui";
+import { paidFigure, paidXp } from "../src/components/reward/reward-words";
 import { SEEK_TEMPLATE_EVENT, onSeekTemplate, seekTemplate } from "../src/components/roadmap/roadmap-events";
 import { AIM_INVITE_SINCE, AIM_LATER_DAYS, AIM_STEP_COOKIE, aimPromptOf, hideCookieValue, laterCookieValue, stepCookieValue } from "../src/lib/roadmap-invite";
 import {
@@ -868,22 +867,6 @@ const row = (state: BoardRow["state"], paid: PaidRecord | null = null) => ({ sta
 // ── Review fixes (F1): the kept time, the quest estimate and target ───────
 
 {
-  const done = (eventId: string, iso: string, undone = false): PaidRecord => ({ eventId, instanceId: `i-${eventId}`, receipt: null, occurredAt: iso, xp: 3, undone });
-  const comp = (eventId: string) => ({ eventId, templateId: "t", groupKey: "t", intro: false, raw: 3, xp: 3, sink: "TRACK" as const });
-  const day = (p: Partial<DayLedger>): Pick<BoardData, "paid" | "ledger"> & { paid: Record<string, PaidRecord> } => ({
-    paid: {},
-    ledger: { today: { ...ledger(TODAY), ...p }, yesterday: ledger(WED) },
-  });
-  const t0805 = new Date(at(TODAY, 8, 5)).toISOString();
-  const t0930 = new Date(at(TODAY, 9, 30)).toISOString();
-  const two = { ...day({ completions: [comp("b"), comp("a")] }), paid: { i1: done("a", t0930), i2: done("b", t0805) } };
-  check("kept at: the earliest live tick of the day", keptAtOf(two) === t0805 && hhmmOf(Date.parse(t0805), TZ) === "08:05", String(keptAtOf(two)));
-  check("kept at: no time when a review may have kept the day first", keptAtOf({ ...two, ledger: { ...two.ledger, today: { ...two.ledger.today, reviews: 1 } } }) === null);
-  check("kept at: no time when a new idea may have kept it first", keptAtOf({ ...two, ledger: { ...two.ledger, today: { ...two.ledger.today, ideas: 1 } } }) === null);
-  check("kept at: an undone tick is not the time", keptAtOf({ ...day({ completions: [comp("a")] }), paid: { i1: done("a", t0805, true) } }) === null);
-  check("kept at: a deed the board cannot time says no time", keptAtOf({ ...day({ completions: [comp("a"), comp("x")] }), paid: { i1: done("a", t0805) } }) === null);
-  check("kept at: nothing kept, nothing said", keptAtOf(day({})) === null);
-
   check("quest estimate: the hub's own rate for the cards still to go", questMinutesOf({ cards: 15, reviews: 0 }) === minutesFor(15) && questMinutesOf({ cards: 15, reviews: 12 }) === minutesFor(3));
   check("quest estimate: never 0 min, never negative past the target", questMinutesOf({ cards: 15, reviews: 40 }) === minutesFor(0) && minutesFor(0) >= 1);
   check("quest cap: the Quest ring's cap is the /review hub's (review-facts REVIEW_QUEST_CARDS)", QUEST_CAP === REVIEW_QUEST_CARDS);
@@ -1155,27 +1138,8 @@ function cssValue(css: string, selector: string, prop: string, media?: string): 
     presents.length === 6 && boardSrc.includes('from "@/components/celebrate/stage"'),
     String(presents.length)
   );
-  // The three sections: the streak moved to Character (/you). Its caption is board-ui's streakCaptionOf, fed keptAtOf
-  // over Today's own board data by day-cards.ts, and the board itself draws no streak.
-  {
-    const uiSrc = code(read("src/components/today/board-ui.ts"));
-    const cardsSrc = code(read("src/components/home/day-cards.ts"));
-    const at = new Date(Date.UTC(2026, 9, 1, 6, 5)).toISOString(); // a first tick; the caption says it in the life zone (hhmmOf)
-    const kept = streakCaptionOf({ kept: true, keptAt: at, count: 4 });
-    check(
-      "streak caption (Character): 'Kept today, 08:05.' from keptAtOf, with the plain line as its fallback, then 'Safe until 04:00.'",
-      uiSrc.includes("`Kept today, ${hhmmOf(") &&
-        uiSrc.includes('"Kept today."') &&
-        /keptAt: kept \? keptAtOf\(data\) : null/.test(cardsSrc) &&
-        kept.lead === `Kept today, ${hhmmOf(Date.parse(at))}.` &&
-        kept.rest === " Safe until 04:00." &&
-        streakCaptionOf({ kept: true, keptAt: null, count: 4 }).lead === "Kept today." &&
-        streakCaptionOf({ kept: false, keptAt: null, count: 4 }).rest === "Not kept yet. Any tick or review keeps it." &&
-        streakCaptionOf({ kept: false, keptAt: null, count: 0 }).rest === "Any tick or review starts a streak." &&
-        !/keptAtOf|<StreakCard|streakCaption/.test(boardSrc),
-      JSON.stringify(kept)
-    );
-  }
+  // The reward system: no streak is said on Today or You; the day's number and the week stand in the strip and on You.
+  check("no streak: neither the board nor You's day card reads the caption, a count or the card", !/keptAtOf|<StreakCard|streakCaption/.test(boardSrc) && !/keptAtOf|StreakCard|streakCaption|showStreak/.test(code(read("src/components/home/day-cards.ts")) + code(read("src/components/home/DayCards.tsx"))));
   check(
     "asks: the badge's pop-over passes the Ask's clock to the card",
     read("src/components/today/AskBadge.tsx").includes("clock={a.clock}") && read("src/components/today/AskCard.tsx").includes('<Icon name="clock"')
@@ -2717,34 +2681,33 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   {
     const tb = read("src/components/today/TodayBoard.tsx").replace(/\r\n/g, "\n");
     check(
-      "must lane (daily quests): the personal Board titles it 'Daily quests' with its 1/0 strip under the header (from two on; an empty Rest Token bank gets no chip); a work tab keeps 'Must', no strip",
+      "must lane (daily quests): it is titled 'Must' on every board, with its 1/0 strip under the header on the personal one (from two on); no Rest Token chip",
       /const daily = isWork \? null : dailyQuestsOf\(board\);/.test(tb) &&
-        /title=\{daily \? DAILY_QUESTS_TITLE : "Must"\}/.test(tb) &&
+        /id="must"\s*title="Must"/.test(tb) &&
         /strip=\{daily \? <DailyStrip daily=\{daily\} \/> : undefined\}/.test(tb) &&
         // Re-pinned by blueprint P29: the lane also takes the streak multiplier's chip (absent while it is off).
-        /deferred: board\.deferred, \.\.\.\(daily \? \{ daily \} : \{\}\), restTokens: restTokens \|\| null, \.\.\.\(streakChip \? \{ streak: streakChip \} : \{\}\) \}\);/.test(tb)
+        /deferred: board\.deferred, \.\.\.\(daily \? \{ daily \} : \{\}\), \.\.\.\(streakChip \? \{ streak: streakChip \} : \{\}\) \}\);/.test(tb)
     );
     // Blueprint P21 (D19): the one Rest Token bank as the Daily quests' held chip, the Momentum card's own number.
     const tokens = mustLaneOf({ must: [], owed: [stretch], restToday: null, live: true, launchDay: LAUNCH, today: TODAY, restTokens: 2 });
     check(
-      "P21 must lane: 'Rest tokens 2' is the last chip, held, with the freeze glyph (the word and the glyph, never colour alone); 0 is said as it is",
-      JSON.stringify(tokens.chips[tokens.chips.length - 1]) === JSON.stringify({ tone: "held", held: "freeze", text: "Rest tokens 2" }) &&
-        mustLaneOf({ must: [], owed: [stretch], restToday: null, live: true, launchDay: LAUNCH, today: TODAY, restTokens: 0 }).chips.some((c) => c.text === "Rest tokens 0"),
+      "P21 must lane: 'Rest days 2' is the last chip, held, with the freeze glyph (the word and the glyph, never colour alone); 0 is said as it is",
+      JSON.stringify(tokens.chips[tokens.chips.length - 1]) === JSON.stringify({ tone: "held", held: "freeze", text: "Rest days 2" }) &&
+        mustLaneOf({ must: [], owed: [stretch], restToday: null, live: true, launchDay: LAUNCH, today: TODAY, restTokens: 0 }).chips.some((c) => c.text === "Rest days 0"),
       JSON.stringify(tokens.chips)
     );
     check(
-      "P21 must lane: no chip without a live bank (null or absent), and the board passes momentum's run.bank on the personal Board only, an empty bank as none",
-      !mustLaneOf({ must: [], owed: [stretch], restToday: null, live: true, launchDay: LAUNCH, today: TODAY, restTokens: null }).chips.some((c) => /Rest tokens/.test(c.text)) &&
-        !lane.chips.some((c) => /Rest tokens/.test(c.text)) &&
-        /const restTokens = !isWork && momentum\?\.live \? momentum\.run\.bank : null;/.test(tb) &&
-        tb.includes("restTokens: restTokens || null")
+      "P21 must lane: no chip without a live bank (null or absent), and the board passes none: the rest days are said in the days' sheet and the chest",
+      !mustLaneOf({ must: [], owed: [stretch], restToday: null, live: true, launchDay: LAUNCH, today: TODAY, restTokens: null }).chips.some((c) => /Rest days/.test(c.text)) &&
+        !lane.chips.some((c) => /Rest days/.test(c.text)) &&
+        !/restTokens/.test(tb)
     );
     // Blueprint P29 (D25): the streak multiplier as the Daily quests' quiet chip, 'Streak ×1.16 · day 3', before the Rest
     // tokens one; only while the server sends Board.streak (the multiplier in force), and on the personal Board only.
     const streakLane = mustLaneOf({ must: [], owed: [stretch], restToday: null, live: true, launchDay: LAUNCH, today: TODAY, restTokens: 2, streak: streakViewOf({ days: 3, floor: false }) });
     check(
-      "P29 must lane: 'Streak ×1.16 · day 3' is a quiet chip just before 'Rest tokens 2' (words, never colour alone); none without Board.streak, and the board passes it on the personal Board only",
-      streakLane.chips.map((c) => `${c.tone}:${c.text}`).slice(-2).join("|") === "quiet:Streak ×1.16 · day 3|held:Rest tokens 2" &&
+      "P29 must lane: 'Streak ×1.16 · day 3' is a quiet chip just before 'Rest days 2' (words, never colour alone); none without Board.streak, and the board passes it on the personal Board only",
+      streakLane.chips.map((c) => `${c.tone}:${c.text}`).slice(-2).join("|") === "quiet:Streak ×1.16 · day 3|held:Rest days 2" &&
         !tokens.chips.some((c) => /Streak/.test(c.text)) &&
         /const streakChip = !isWork && board\.streak \? board\.streak : null;/.test(tb),
       JSON.stringify(streakLane.chips)
@@ -3067,7 +3030,7 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
   // P21 review: once Duty is live the chip still says 0 as it is (as before Duty, Today's chip and the phone's).
   const zeroLive = dayLedgerDutyOf({ duty: dutyOf({ freezes: { banked: 0, willCover: false } }), streak: streakOf({ restTokens: 0 }), kept: false, full: false, today: TODAY, yesterdayActive: false });
   const zeroOld = dayLedgerDutyOf({ duty: dutyOf({ freezes: { banked: 0, willCover: false } }), streak: streakOf(), kept: false, full: false, today: TODAY, yesterdayActive: false });
-  check("P21 review: day ledger with Duty live: 'Rest tokens 0' while the bank is live; a pre-P21 streak still hides 0", zeroLive.freezes?.banked === 0 && zeroOld.freezes === null, JSON.stringify(zeroLive.freezes));
+  check("P21 review: day ledger with Duty live: 'Rest days 0' while the bank is live; a pre-P21 streak still hides 0", zeroLive.freezes?.banked === 0 && zeroOld.freezes === null, JSON.stringify(zeroLive.freezes));
   const warn = dayLedgerDutyOf({ duty: dutyOf(), streak: streakOf(), kept: false, full: false, today: TODAY, yesterdayActive: false });
   check("day ledger: without a freeze, when yesterday must be recorded by", warn.caption === "Wednesday had nothing yet; record it by Fri 04:00 or the streak ends." && warn.heldNote === null, warn.caption ?? "");
   const ended = dayLedgerDutyOf({ duty: dutyOf(), streak: streakOf({ current: 0, endedOn: TUE, endedAfter: 23 }), kept: false, full: false, today: TODAY, yesterdayActive: false });
@@ -3338,13 +3301,12 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
       !/from "@\/components\/(today\/(NextUp|DayLedger)|roadmap\/(WeekQuests|AimLine|AimCard))"/.test(page) &&
       props.length > 0
   );
-  // Re-pinned (2027-01-01): the day's tasks come first, with Done today right under them; Momentum and the settled day
-  // left .c1 for .c1b, after the lanes in the page itself, before the plan card and the links.
-  const inOrder = ['<div className="c1">', '<div className="c2"', "<DonePile ", '<div className="c1b">', "<MomentumCard ", "<YesterdaySettled ", '<div className="o2 ask-host">', '<div className="o2">{elsewhere}</div>', '<div className="o2">{checkIn}</div>', '<div className="c3">'].map((x) => boardSrc.indexOf(x));
+  // Re-pinned for the reward system: the strip is one slim block of its own, over the lanes at every width.
+  const inOrder = ['<div className="c1">', '<div className="strip o3">', "<MomentumCard", '<div className="c2"', "<DonePile ", '<div className="c1b">', "<YesterdaySettled ", '<div className="o2 ask-host">', '<div className="o2">{elsewhere}</div>', '<div className="o2">{checkIn}</div>', '<div className="c3">'].map((x) => boardSrc.indexOf(x));
   check(
-    "sections: the lanes and Done today come first, then Momentum, the settled day, the plan card, the strip and Check in (.c1b, all .o2), then the goals; in the page's own order, not by CSS alone; the plan card hosts Record yesterday",
+    "sections: the day's strip heads the board, then the lanes and Done today, the settled day, the plan card, the links and Check in (.c1b, all .o2), then the goals; in the page's own order, not by CSS alone; the plan card hosts Record yesterday",
     inOrder.every((at, i) => at >= 0 && (i === 0 || at > inOrder[i - 1])) &&
-      (boardSrc.match(/className="o2[ "]/g) ?? []).length === 5 &&
+      (boardSrc.match(/className="o2[ "]/g) ?? []).length === 4 &&
       boardSrc.includes('{elsewhere != null && elsewhere !== false && <div className="o2">{elsewhere}</div>}') &&
       /<PlanCard[\s\S]*?yesterdayOpen=\{yesterdayOpenCount\}\s*onYesterday=\{\(\) => openFresh\(setYesterdayOpen\)\}/.test(boardSrc) &&
       /onCapacity=\{\(\) => openFresh\(setCapacityOpen\)\}/.test(boardSrc)
@@ -3353,23 +3315,24 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
     const css = code(read("src/components/today/today.css")).replace(/\r\n/g, "\n");
     // Each block's place on a phone, and the page's own order of the same blocks: one order, twice.
     const place = (o: number) => Number(new RegExp(`\\.today-board \\.o${o} \\{ order: (\\d+); \\}`).exec(css)?.[1] ?? NaN);
-    const phone = [1, 5, 6, 7, 8, 2, 9, 10, 11].map(place);
-    check("layout: on a phone the notices, the lanes and Done today, the plan and the links, the goals, Inbox, Close the day", phone.every((n, i) => Number.isFinite(n) && (i === 0 || n > phone[i - 1])), phone.join());
+    const phone = [1, 3, 5, 6, 7, 8, 2, 9, 10, 11].map(place);
+    check("layout: on a phone the notices, the strip, the lanes and Done today, the plan and the links, the goals, Inbox, Close the day", phone.every((n, i) => Number.isFinite(n) && (i === 0 || n > phone[i - 1])), phone.join());
     check("layout: .c1b is a column like the others (no box of its own on a phone, a stack from 640 px)", /> \.c1b,\n[^{]*\{ display: contents; \}/.test(css) && /> \.c1b,\n[^{]*\{ display: flex; flex-direction: column; gap: 40px; min-width: 0; \}/.test(css));
     check(
-      "layout: beside tall lanes no gap opens under the notices: the lanes cross every row, the last row is 1fr, and an empty column leaves no space",
-      /grid-template-rows: auto auto 1fr; gap: 0 56px;/.test(css) &&
-        /> \.c2 \{ grid-column: 1; grid-row: 1 \/ span 3; \}/.test(css) &&
-        /> \.c1b \{ grid-column: 2; grid-row: 2; \}/.test(css) &&
-        /grid-template-rows: auto 1fr; \}/.test(css) &&
-        /> \.c1b \{ grid-column: 1; grid-row: 2; \}/.test(css) &&
-        /> \.c2 \{ grid-column: 2; grid-row: 1 \/ span 2; \}/.test(css) &&
-        /> \.c3 \{ grid-column: 3; grid-row: 1 \/ span 2; \}/.test(css) &&
+      "layout: beside tall lanes no gap opens under the notices: the strip has the first row and the lanes cross the rest, the last row is 1fr, and an empty column leaves no space",
+      /grid-template-rows: auto auto auto 1fr; gap: 0 56px;/.test(css) &&
+        /> \.strip \{ grid-column: 1 \/ -1; grid-row: 1; margin-bottom: 36px; \}/.test(css) &&
+        /> \.c2 \{ grid-column: 1; grid-row: 2 \/ span 3; \}/.test(css) &&
+        /> \.c1b \{ grid-column: 2; grid-row: 3; \}/.test(css) &&
+        /grid-template-rows: auto auto 1fr; \}/.test(css) &&
+        /> \.c1b \{ grid-column: 1; grid-row: 3; \}/.test(css) &&
+        /> \.c2 \{ grid-column: 2; grid-row: 2 \/ span 2; \}/.test(css) &&
+        /> \.c3 \{ grid-column: 3; grid-row: 2 \/ span 2; \}/.test(css) &&
         /> :is\(\.c1, \.c1b\):not\(:empty\) \{ margin-bottom: 40px; \}/.test(css)
     );
     const skeleton = code(read("src/app/today/loading.tsx"));
-    const bones = ['<div className="c2">', '<div className="c1b">', "today-plan o2", "today-away o2", '<div className="c3">'].map((x) => skeleton.indexOf(x));
-    check("layout: the skeleton has the board's order (lanes, plan, links, goals), so nothing jumps", bones.every((at, i) => at >= 0 && (i === 0 || at > bones[i - 1])), bones.join());
+    const bones = ["mo-strip", '<div className="c2">', '<div className="c1b">', "today-plan o2", "today-away o2", '<div className="c3">'].map((x) => skeleton.indexOf(x));
+    check("layout: the skeleton has the board's order (strip, lanes, plan, links, goals), so nothing jumps", bones.every((at, i) => at >= 0 && (i === 0 || at > bones[i - 1])), bones.join());
   }
   check(
     "sections: the page computes the strip from what it already loads (the board's due count, this week's open quests, the ready encounters, the Body section's weigh-in) and hands it to the board as a slot, none when empty",
@@ -3455,35 +3418,23 @@ function addedEntry(id: string, at: number, line = { text: `line ${id}`, reverte
       boardSrc.includes('if (!lane && primary !== "board-clear") pushToast({ title: text, ring: true, holdMs: 5000, key: `chime:${id}` });') &&
       /const laneBurstEl = \(lane: string\) => \{\s*const h = laneEl\(lane, "\.lane-h"\);\s*return h\?\.querySelector<HTMLElement>\("\.lane-stamp"\)/.test(boardSrc)
   );
-  // Character's day cards: the streak and the Full day, by Today's own rules over Today's own data.
+  // You's day card: the Full day, by Today's own rules over Today's own data.
   {
     const must = tpl({ id: "meds", title: "Morning meds", compulsory: true, dueKind: "DEADLINE", dueDay: TODAY });
     const streak = { current: 3, last7Days: [true, true, true, true, true, true, false], held7Days: [false, false, false, false, false, false, false], bankedFreezes: 0 };
     const v = dayCardsOf(board(TODAY, [must]), streak);
     check(
-      "Character: the streak card reads Today's board and the streak (3, not kept yet, its caption), and the Full day its rings (the Must open, 0 of 3 met before any deed)",
-      v.streak.count === 3 &&
-        !v.streak.kept &&
-        !v.streak.broken &&
-        v.caption.lead === null &&
-        v.caption.rest === "Not kept yet. Any tick or review keeps it." &&
-        v.fullDay.rings.length === 3 &&
-        v.fullDay.rings[0].kind === "musts" &&
-        !v.fullDay.rings[0].met &&
-        !v.fullDay.full &&
-        !v.settles &&
-        v.freezes === null &&
-        v.yesterdayOpen === 0,
-      JSON.stringify({ streak: v.streak, caption: v.caption, met: v.fullDay.met })
+      "You: the Full day reads Today's board (the Must open, 0 of 3 met before any deed), and stays away while Duty is off",
+      v.fullDay.rings.length === 3 && v.fullDay.rings[0].kind === "musts" && !v.fullDay.rings[0].met && !v.fullDay.full && !v.settles && !v.showFull,
+      JSON.stringify({ met: v.fullDay.met, shown: v.showFull })
     );
     const you = code(read("src/app/you/page.tsx"));
     check(
-      "Character: /you draws the day cards (DayCards over dayCardsOf, Today's cached board and the streak in its one wave), and the cards link Record yesterday to Today's sheet",
+      "Character: /you draws the day cards (DayCards over dayCardsOf, Today's cached board and the streak in its one wave); recording yesterday is Today's own sheet",
       /\{day && <DayCards view=\{day\} \/>\}/.test(you) &&
         /await Promise\.all\(\[loadSheet\(userId, now\), loadTodayBoard\(userId, today, now\)\.catch\(\(\) => null\), getDailyStreak\(userId\)\.catch\(\(\) => null\)\]\);/.test(you) &&
         /const day = dayCardsOrNull\(board, streak\);/.test(you) &&
         /return dayCardsOf\(board, streak\);/.test(you) &&
-        /href=\{RECORD_YESTERDAY_HREF\}/.test(read("src/components/home/DayCards.tsx")) &&
         RECORD_YESTERDAY_HREF === "/today?sheet=yesterday"
     );
   }
@@ -3675,8 +3626,8 @@ asyncChecks.push(
     createElement(NextUp, { next: nextUpOf({ quest: { reviews: 6, target: 26, dueNow: 20, met: false, cap: 15 }, must: [] }), focus: null, bosses: [], quota: null, reviewHref: "/review" })
   );
   const NEXT_UP_QUEST_HTML =
-    '<section class="card today-hero" aria-labelledby="nu-h"><div class="hero-top"><span class="t-eyebrow">Next up · Quest</span><span class="t-meta num">about 3 min</span></div><h2 id="nu-h" class="t-display-m">Clear the review quest</h2><p class="t-meta">6 of 15 done · 15 cards of 26 due · paid in review points, 0 life XP</p><div class="segs hero-segs" role="img" aria-label="Quest: 6 of 15 reviewed"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><a class="btn btn-primary lg btn-block" aria-keyshortcuts="r" href="/review"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-study"></use></svg>Start review<span class="kbd" aria-hidden="true">R</span></a></section>';
-  check("review quest: Next up's quest card renders byte for byte as before the roadmap", nuHtml === NEXT_UP_QUEST_HTML, nuHtml.slice(0, 120));
+    '<section class="card today-hero" aria-labelledby="nu-h"><div class="hero-top"><span class="t-eyebrow">Next up · Quest</span><span class="t-meta num">about 3 min</span></div><h2 id="nu-h" class="t-display-m">Clear the review quest</h2><p class="t-meta">6 of 15 done · 15 cards of 26 due · paid in review points</p><div class="segs hero-segs" role="img" aria-label="Quest: 6 of 15 reviewed"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><a class="btn btn-primary lg btn-block" aria-keyshortcuts="r" href="/review"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-study"></use></svg>Start review<span class="kbd" aria-hidden="true">R</span></a></section>';
+  check("review quest: Next up's quest card renders byte for byte (re-pinned for One Level: no '0 life XP')", nuHtml === NEXT_UP_QUEST_HTML, nuHtml.slice(0, 120));
   const ring = fullDayOf({ musts: { kept: 1, total: 2 }, quest: { reviews: 6, target: 26, dueNow: 20 }, lifeDeeds: 1 }).rings.find((r) => r.kind === "quest");
   check("review quest: the Full-day ring still reads 'Quest · 6 of 15'", ring?.label === "Quest" && ring.caption === "6 of 15", `${ring?.label} ${ring?.caption}`);
   check(
@@ -4758,7 +4709,6 @@ asyncChecks.push(
     renderToStaticMarkup(
       createElement(TaskRow, {
         row: r,
-        projection: r.projection,
         drawerOpen: false,
         undoable: false,
         busy: false,
@@ -4845,32 +4795,30 @@ asyncChecks.push(
   check("colour code css: the code's rules hold no literal colour (#…, rgb(), hsl())", codeRules.length >= 8 && codeRules.every((b) => !/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i.test(b)), String(codeRules.length));
 }
 
-// ═══ Momentum on Today (momentum.md §E.1–§E.3, §G.1 lane E; ui-motion D10) ═══════════════════
-// The Momentum card, its chest sheet and the crit's T0, rendered over fixtures (the card takes its actions as props,
-// so nothing here reaches a server). Critical pins only: inert before launch (no card, Today's markup unchanged),
-// every card target ≥ 44 px at 344, no XP total or meter on the strip, a static flame, the odds in the chest sheet,
-// the crit's gold mark and the notice that ignores what a crit explains, and never a work tab.
+// ═══ The strip on Today (the reward system, 4.7) ═══════════════════════════════════════════════
+// The strip, its three sheets and a double's mark, rendered over fixtures (the card takes its actions as props, so
+// nothing here reaches a server). Critical pins only: inert before launch, what the strip says and in which order,
+// every target ≥ 44 px at 344, no price on an open row, no chain, no streak, and never a work tab.
 asyncChecks.push(
   (async () => {
     const { default: NodeModule } = await import("node:module");
     const ext = (NodeModule as unknown as { _extensions: Record<string, (m: { exports: unknown }) => void> })._extensions;
     if (!ext[".css"]) ext[".css"] = (m) => void (m.exports = {});
     const mc = await import("../src/components/today/MomentumCard");
-    const { ChestBody } = await import("../src/components/today/ChestSheet");
-    const { QuestRows, QUEST_FOOTER, questWhyOf } = await import("../src/components/today/QuestSheet");
+    const { ChestBody, ChestLocked } = await import("../src/components/today/ChestSheet");
+    const { QuestRows, QUEST_FOOTER, QUEST_TITLE, questWhyOf } = await import("../src/components/today/QuestSheet");
     const M = await import("../src/lib/momentum");
     const { TONES, TICK_LADDER } = await import("../src/lib/celebrate");
     const { kneePay } = await import("../src/lib/life-grade");
-    const { FLAME_PATH } = await import("../src/components/glyph/paths/flame");
+    const { levelOf } = await import("../src/lib/level");
+    const { daysOf } = await import("../src/app/dev/style/reward/fixtures");
     type View = import("../src/lib/momentum-server").MomentumView;
     type Live = Extract<View, { live: true }>;
     const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
     const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     const DAY = "2026-10-19" as DayKey;
-    const NOW = "2026-10-19T03:00:00.000Z";
     const noop = async () => ({ ok: false as const, error: "fixture" });
-    const actions = { openChest: noop, swapQuest: noop, setFlameSkin: noop };
-    const points = { earned: 5, spent: 3, available: 2, countedXp: 1712, nextAt: 1890, weekCounted: 640, weekCap: 700 };
+    const actions = { openChest: noop, swapQuest: noop, setFlameSkin: noop, markAway: noop };
     const grid = Array.from({ length: 35 }, (_, i) => ({ day: addDays(DAY, i - 34), mark: (i === 34 ? "active" : i === 33 ? "held" : i < 10 ? "before" : "active") as "active" | "held" | "before" }));
     const live = (over: Partial<Live> = {}): Live => ({
       live: true,
@@ -4878,22 +4826,25 @@ asyncChecks.push(
       frozen: true,
       writesOff: false,
       done: 1,
+      fullTasks: 0,
       quests: [
         { slot: "PLAN", quest: { slot: "PLAN", kind: "REVIEWS", count: 10, title: "Review 10 cards", why: "40 cards due" }, identity: "PLAN:REVIEWS", done: false, swapsLeft: 0 },
         { slot: "BODY", quest: { slot: "BODY", kind: "MOVE", minutes: 20, title: "Move 20 min", why: "60 of 150 effort min this week" }, identity: "BODY:MOVE:20", done: true, swapsLeft: 0 },
         { slot: "TASK", quest: { slot: "TASK", kind: "TEMPLATE", templateId: "t1", track: "CRAFT", raw: 23, score: 34.5, title: "Write the report", why: "Your biggest due task" }, identity: "TASK:TEMPLATE:t1", done: false, swapsLeft: 1 },
       ],
-      chest: { state: "locked", done: 1, of: 3, receipt: null, track: "CRAFT", sinceRare: 3, pityIn: 7, rareBonus: 0, odds: M.chestOdds(0), yesterday: null },
+      chest: { state: "locked", done: 1, of: 3, receipt: null, track: "CRAFT", sinceRare: 3, pityIn: 7, rareBonus: 0, odds: M.chestOdds(0), yesterday: null, gift: null },
       run: { current: 12, longest: 41, bank: 2, freezeMax: 2, nextFreezeIn: 4, earned: 3, used: 2, heldInRun: 1, heldYesterday: true, todayKept: true, atRisk: false, grid },
       chain: { links: 2, mult: 1.06, nextMult: 1.09, lastAt: "2026-10-19T02:40:00.000Z", until: "2026-10-19T03:25:00.000Z", windowMin: 45 },
-      lsp: { DISCIPLINE: points, PATHFINDER: points, VITALITY: points },
+      days: daysOf("ddrd..."),
+      points: { total: 5, spent: 3, left: 2 },
+      perkOffer: [],
       perks: [],
       flameSkin: null,
       trim: null,
       cosmetics: [],
       ...over,
     });
-    const card = (view: View) => renderToStaticMarkup(createElement(mc.MomentumCard, { view, nowIso: NOW, actions, prices: { t1: 23.4 } }));
+    const card = (view: View, over: Partial<Parameters<typeof mc.MomentumCard>[0]> = {}) => renderToStaticMarkup(createElement(mc.MomentumCard, { view, actions, level: levelOf(165), ...over })).replace(/<!-- -->/g, "");
 
     // Inert before launch: no card, nothing drawn; the page passes a view only when live; a work tab never shows one.
     const boardSrc = code(read("src/components/today/TodayBoard.tsx"));
@@ -4917,7 +4868,7 @@ asyncChecks.push(
     );
     check(
       "momentum inert: the board draws the card only when the view is live, never on a work tab nor where nothing has begun; the page passes a view only when live",
-      /\{!isWork && !bare && momentum\?\.live && \(\s*<div className="o2">\s*<MomentumCard /.test(boardSrc) &&
+      /\{!isWork && !bare && momentum\?\.live && \(\s*<div className="strip o3">\s*<MomentumCard\b/.test(boardSrc) &&
         (boardSrc.match(/<MomentumCard\b/g) ?? []).length === 1 &&
         /momentum=\{momentum\?\.live \? momentum : null\}/.test(pageSrc) &&
         !/momentum/i.test(code(read("src/app/today/work/[boardId]/page.tsx")))
@@ -4930,138 +4881,84 @@ asyncChecks.push(
         /momentumSettled=\{settled\.wrote\}/.test(pageSrc)
     );
     check(
-      "momentum: the card sits at the top of the side column (.o1), after the notices and before the Duty card and the strip",
-      boardSrc.indexOf("<MomentumCard") > boardSrc.indexOf('<div role="alert" className="card today-note o1"') &&
-        boardSrc.indexOf("<MomentumCard") < boardSrc.indexOf('{o1 === "settled" && settled && (') &&
-        boardSrc.indexOf("<MomentumCard") < boardSrc.indexOf("{elsewhere != null && elsewhere !== false")
+      "strip: it stands over the lanes, in sight of the tick that moves it; the board gives it the one level, with what was ticked since",
+      boardSrc.indexOf("<MomentumCard") > 0 &&
+        boardSrc.indexOf("<MomentumCard") < boardSrc.indexOf('<div className="c2"') &&
+        /level\.xp \+ \(board\.lifeXpToday - data\.ledger\.today\.lifeXp\)/.test(boardSrc) &&
+        /loadLevel\(userId\)\.catch\(\(\) => null\)/.test(pageSrc) &&
+        /level=\{level\}/.test(pageSrc)
     );
 
-    // Targets at 344 px: the card's content box is 278 px (16 px gutter, 16 px padding).
+    // Targets at 344 px: the page's content is 296 px (24 px a side).
     const css = strip(read("src/components/today/momentum.css"));
     const v = (sel: string, prop: string) => cssValue(css, sel, prop);
-    check("momentum css: the card pads 16 px sideways (278 px content at 344)", /\.mo-card \{[^}]*padding: 12px 16px;/.test(css));
-    check("momentum touch target: the flame button ≥ 104 × 44 px", (v(".mo-flame", "min-width") ?? 0) >= 104 && (v(".mo-flame", "min-height") ?? 0) >= 44);
-    check("momentum touch target: the chest button 44 × 44 px", [v(".mo-chest", "width"), v(".mo-chest", "min-width"), v(".mo-chest", "height"), v(".mo-chest", "min-height")].every((x) => (x ?? 0) >= 44));
-    const gap = v(".mo-pips", "gap") ?? 99;
-    const pipW = (278 - 2 * gap) / 3;
-    check(
-      "momentum touch target: three pips in one row at 344, each ≥ 44 px tall and ≥ 87 px wide (3 columns, gap 8)",
-      /\.mo-pips \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/.test(css) && gap === 8 && pipW >= 87 && (v(".mo-pip", "min-height") ?? 0) >= 44,
-      `${pipW.toFixed(1)} px`
-    );
-    const rowOne = 104 + (3 * 18 + 2 * 2) + 44 + 44 + 3 * 8; // flame, three freezes (Spare flame), "3 of 3" (≈ 44), chest, three gaps
-    check("momentum touch target: row 1 fits 278 px even with three freezes", rowOne <= 278 && (v(".mo-fz svg", "width") ?? 99) <= 18, String(rowOne));
-    check("momentum touch target: flame skins 44 × 44, the odds disclosure 44 tall", (v(".mo-skin", "min-width") ?? 0) >= 44 && (v(".mo-skin", "min-height") ?? 0) >= 44 && (v(".mo-odds summary", "min-height") ?? 0) >= 44);
+    check("strip touch targets: the bar, the day, each of the three and the chest are 44 px or more", [v(".mo-bar", "min-height"), v(".mo-day", "min-height"), v(".mo-lock", "min-height"), v(".mo-chest", "width"), v(".mo-chest", "height")].every((x) => (x ?? 0) >= 44), [v(".mo-bar", "min-height"), v(".mo-day", "min-height"), v(".mo-lock", "min-height"), v(".mo-chest", "width"), v(".mo-chest", "height")].join());
+    check("strip touch targets: a flame look in the sheet is 44 × 44 px", (v(".mo-skin", "width") ?? v(".mo-skin", "min-width") ?? 0) >= 44 && (v(".mo-skin", "height") ?? v(".mo-skin", "min-height") ?? 0) >= 44);
+    check("strip focus: every button and link of it draws its focus", /:is\([^)]*\.mo-bar[^)]*\):focus-visible|\.mo-bar:focus-visible/.test(css) && /outline: 2px solid var\(--focus\)/.test(css));
     const sizes = [...css.matchAll(/font(?:-size)?:\s*(?:\d{3}\s+)?(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
     check("momentum type: nothing under 12 px in momentum.css", sizes.length > 0 && sizes.every((n) => n >= 12), sizes.join(","));
     check("momentum css: tokens only (no hex, rgb() or hsl())", !/#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(/i.test(css));
 
-    // No XP total, fill or meter on the strip (§E.1: Today's three is not the dropped daily XP bar).
-    const states = [
-      live(),
-      live({ done: 3, quests: live().quests.map((q) => ({ ...q, done: true, swapsLeft: 0 })), chest: { ...live().chest, state: "ready", done: 3 } }),
-      live({
-        done: 3,
-        quests: live().quests.map((q) => ({ ...q, done: true, swapsLeft: 0 })),
-        chest: { ...live().chest, state: "opened", done: 3, receipt: { v: "chest-1", u1: 0.1, u2: 0.2, tier: "COMMON", item: null, xp: 20, mp: 0, freeze: false, cosmetic: null, pity: false, sinceRare: 3 } },
-      }),
-    ];
-    const htmls = states.map(card);
-    check(
-      "momentum strip: no XP total, no fill and no meter in any state (no 'XP', no <meter>, no progressbar, no width style)",
-      htmls.every((h) => !/XP/.test(h) && !/<meter|role="progressbar"|class="[^"]*\bmeter\b|style="[^"]*width:\s*[\d.]+%/.test(h)),
-      htmls.map((h) => (/.{0,40}XP.{0,20}/.exec(h) ?? [""])[0]).join(" | ")
-    );
-    check(
-      "momentum strip: Today's three are three named, binary pips (Task, Plan, Body) with the run, the freezes and 'n of 3'",
-      (htmls[0].match(/class="mo-pip"/g) ?? []).length === 3 &&
-        /Task<\/span>[\s\S]*Plan<\/span>[\s\S]*Body<\/span>/.test(htmls[0]) &&
-        htmls[0].includes("12 days") &&
-        htmls[0].includes('aria-label="2 freezes banked"') &&
-        />1 of 3</.test(htmls[0].replace(/<!-- -->/g, "")) &&
-        htmls[0].includes("Chain 2 · keep it within 45 min")
-    );
-    check(
-      "momentum strip: collapses to row 1 once 3 of 3 are done and the chest is opened (no pips, no chain)",
-      htmls[2].includes("data-collapsed") && !htmls[2].includes('class="mo-pip"') && !htmls[2].includes("mo-chain") && htmls[1].includes('class="mo-pip"')
-    );
-    check(
-      "momentum strip: the chest reads locked, ready (a lit edge) or opened",
-      htmls[0].includes('data-state="locked"') && htmls[1].includes('data-state="ready"') && htmls[2].includes('data-state="opened"') && /\.mo-chest\[data-state="ready"\]/.test(css)
-    );
+    // What the strip says, in its order: the level, the day, the three things, the chest.
+    const allDone = live().quests.map((q) => ({ ...q, done: true, swapsLeft: 0 }));
+    const receipt = { v: "chest-1" as const, u1: 0.1, u2: 0.2, tier: "COMMON" as const, item: null, xp: 20, mp: 0, freeze: false, cosmetic: null, pity: false, sinceRare: 3 };
+    const states = [live(), live({ done: 3, quests: allDone, chest: { ...live().chest, state: "ready", done: 3 } }), live({ done: 3, quests: allDone, chest: { ...live().chest, state: "opened", done: 3, receipt } })];
+    const htmls = states.map((s) => card(s));
+    const text = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/ ([,.])/g, "$1").trim();
+    {
+      const at = ['class="mo-bar"', 'class="mo-day"', 'class="mo-locks"', 'class="mo-chest"'].map((w) => htmls[0].indexOf(w));
+      check("strip: the level, then 'Day 12' and its week, then Mind, Body, Task, then the chest; nothing else is said", at.every((n, i) => n > 0 && (i === 0 || n > at[i - 1])) && text(htmls[0]).replace(/\b[MTWFS] /g, "") === "5 6 Day 12 Mind Body Task", text(htmls[0]));
+      const names = [...htmls[0].matchAll(/<(?:a|button)[^>]* aria-label="([^"]*)"/g)].map((m) => m[1]);
+      check("strip names: the bar, the day with its week, each thing with what it is and whether it is done, the chest with what is left", names.length === 6 && /^Level 5, .*Open You$/.test(names[0]) && /^Day 12\. .*Open your days$/.test(names[1]) && names[2] === "Mind: Review 10 cards. Not done yet" && names[3] === "Body: Move 20 min. Done" && names[4] === "Task: Write the report. Not done yet" && names[5] === "Today&#x27;s chest. Still to do: Mind and Task", names.join(" | "));
+    }
+    check("strip: no price, no run, no chain, no rest day bank, and none of the old words", htmls.every((h) => !/XP|Chain|streak|run|momentum|quest|freeze|token|of 3/i.test(text(h))), htmls.map(text).join(" | "));
+    check("strip: a done thing's ring is filled with a check, an open one is empty", (htmls[0].match(/class="mo-ring" data-on=""/g) ?? []).length === 1 && (htmls[1].match(/class="mo-ring" data-on=""/g) ?? []).length === 3);
+    check("strip: all done and the chest opened, only the bar, the days and the open chest are left", htmls[2].includes("data-collapsed") && !htmls[2].includes("mo-lock") && htmls[2].includes('class="mo-day"') && htmls[1].includes('class="mo-lock"'));
+    check("strip: the chest is locked, ready (a still light behind it) or opened, and yesterday's waits its turn", htmls[0].includes('data-state="locked"') && htmls[1].includes('data-state="ready"') && htmls[1].includes("Today&#x27;s chest is ready. Open it") && htmls[2].includes('data-state="opened"') && /\.mo-chest:is\(\[data-state="ready"\], \[data-state="yesterday"\]\) \{ background: radial-gradient/.test(css) && mc.chestButtonOf({ ...live().chest, yesterday: { day: addDays(DAY, -1), receipt } as never }, false) === "yesterday" && mc.chestButtonOf({ ...live().chest, state: "ready", yesterday: { day: addDays(DAY, -1), receipt } as never }, false) === "ready");
+    const first = card(live({ quests: live().quests.map((q) => ({ ...q, done: false })), days: daysOf("...o...", { total: 0, count: 0, medal: null, todayDone: false }) }), { level: levelOf(0) });
+    check("strip: before the first deed no day, no dots and no number: 'Three things open the chest' and the empty bar", text(first) .replace(/^0 1 /, "") === "Three things open the chest Mind Body Task" && !first.includes("rw-week") && !/role="meter"/.test(first), text(first));
+    check("strip: an account with nothing planned and nothing done draws nothing at all", card(live({ quests: [], days: daysOf("...o...", { total: 0, count: 0, medal: null }) })) === "");
+    check("strip: a task ticked here fills its ring, its day and the bar at once, before the server's page", (() => {
+      const h = card(live({ days: daysOf("ddro...") }), { doneNow: new Set(["t1"]), activeNow: true, xp: 165 + 23 });
+      return (h.match(/data-on=""/g) ?? []).length === 2 && text(h).includes("Day 13") && !h.includes('data-state="open"') && mc.daysNow(daysOf("ddrd..."), true).total === 12 && mc.daysNow(daysOf("dddo...", { medal: "bronze" }), true).medal === "bronze" && mc.daysNow(daysOf("ddddo.."), true).medal === "silver";
+    })());
 
-    // A static flame: the kit's path, no <animate>, and nothing in momentum.css animates it; the one keyframe is a chest's
-    // contents fading in (opacity only), after a tap, never a loop.
-    const flameCss = [...css.matchAll(/([^{}]*\.mo-flame[^{}]*)\{([^}]*)\}/g)].map((m) => m[2]).join(" ");
-    const keyframes = [...css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)];
-    check(
-      "momentum flame: static (the kit's flame path, no <animate>, no animation or transition on any flame rule, no loop anywhere)",
-      htmls[0].includes(`<path d="${FLAME_PATH}"`) && !/<animate|animation/.test(htmls[0]) && flameCss.length > 0 && !/animation|transition/.test(flameCss) && !/infinite/.test(css)
-    );
-    check(
-      "momentum flame: hollow at a run of 0",
-      card(live({ run: { ...live().run, current: 0, heldYesterday: false } })).includes("data-hollow")
-    );
-    check(
-      "momentum motion: the one keyframe animates opacity only, and only a chest's revealed contents use it",
-      keyframes.length === 1 &&
-        [...keyframes[0][2].matchAll(/([a-z-]+)\s*:/g)].every((d) => d[1] === "opacity") &&
-        (css.match(/animation:/g) ?? []).length === 1 &&
-        /\.mo-contents\[data-reveal\] \{ animation:/.test(css)
-    );
+    const keyframes = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
+    check("strip motion: nothing loops or moves on arrival; the one keyframe is a ring's check, under Full alone, and reduced motion drops it", keyframes.join() === "mo-check" && !/infinite/.test(css) && [...css.matchAll(/[^{}]*\{[^}]*animation: mo-check/g)].every((m) => m[0].includes('html[data-motion="full"]')) && /@media \(prefers-reduced-motion: reduce\) \{ html\[data-motion="full"\] \.mo-ring \{ transition: none; \}/.test(css) && !/<animate/.test(htmls[0]));
 
-    // The chest sheet: Open, the published odds and the pity count; reveal only on a tap.
-    const chest = live().chest;
-    const run = live().run;
-    const body = (c: typeof chest) => renderToStaticMarkup(createElement(ChestBody, { chest: c, run, trim: null, onOpen: () => {} })).replace(/<!-- -->/g, "");
-    const locked = body(chest);
-    const ready = body({ ...chest, state: "ready", done: 3 });
-    const winds = body({ ...chest, state: "ready", done: 3, rareBonus: 4, odds: M.chestOdds(4) });
+    // The three sheets.
+    const day = renderToStaticMarkup(createElement(mc.DayBody, { view: live(), days: live().days, onAway: () => {}, onSkin: () => {} })).replace(/<!-- -->/g, "");
     check(
-      "chest sheet: the Odds are shown, every figure from chestOdds and MOMENTUM.CHEST, with the pity count ('rare in ≤ n')",
-      locked.includes("60% · 20 XP · 28% · 8 MP · 12% rare (freeze 4.8%, hoard 4.2%, cosmetic 3.0%) · a rare at least every 10 chests · rare in ≤ 7 · 3 chests since your last rare") &&
-        /<details class="mo-odds" open="">/.test(locked) &&
-        mc.chestOddsLine(chest) === "60% · 20 XP · 28% · 8 MP · 12% rare (freeze 4.8%, hoard 4.2%, cosmetic 3.0%) · a rare at least every 10 chests · rare in ≤ 7 · 3 chests since your last rare",
-      mc.chestOddsLine(chest)
+      "day sheet: the week, its medal and what it takes, the row of days once, the last 35, the rest days and 'I was ill or away'",
+      ["Bronze week.", "3 days with something done is bronze, 5 silver, 7 gold.", "In a row 12, longest 41", "Rest days 2 of 2", "I was ill or away", "More come from chests."].every((w) => text(day).includes(w)) && (day.match(/<li data-mark=/g) ?? []).length === 35 && day.includes('href="/today/rules#rewards"') && !/streak|momentum|freeze|token|lost|broken|failed/i.test(text(day)),
+      text(day)
     );
-    check("chest sheet: Fair winds shows today's odds (16% rare, from Common)", winds.includes("56% · 20 XP · 28% · 8 MP · 16% rare (freeze 6.4%, hoard 5.6%, cosmetic 4.0%)") && winds.includes("Fair winds"));
-    const openTag = (h: string) => /<button([^>]*)>Open<\/button>/.exec(h)?.[1] ?? "";
-    check(
-      "chest sheet: Open is a full-width primary, enabled only when ready; locked says what is left and that missing it costs nothing",
-      /class="btn btn-primary btn-block"/.test(openTag(locked)) &&
-        /disabled=""/.test(openTag(locked)) &&
-        locked.includes("1 of 3 done") &&
-        locked.includes("missing it costs nothing") &&
-        /class="btn btn-primary btn-block"/.test(openTag(ready)) &&
-        !/disabled/.test(openTag(ready)),
-      `${openTag(locked)} | ${openTag(ready)}`
-    );
+    {
+      // Something was done today, after four days away: the days before it can still be set aside (fault 40).
+      const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+      const four = [2, 3, 4, 5].map((n) => addDays(DAY, -n));
+      const back = daysOf("mmmmd..", { canSetAside: four });
+      const sheet = (over: object) => text(renderToStaticMarkup(createElement(mc.DayBody, { view: live(), days: back, ...over })).replace(/<!-- -->/g, ""));
+      check("day sheet: days missed before a day with something done can still be set aside, and are named first", same(mc.asideOf(back, []), { left: four, away: false }) && sheet({ aside: four, onAway: () => {} }).includes(`It sets aside ${mc.dateWords(four[3])} to ${mc.dateWords(four[0])}. A day set aside counts against nothing.`));
+      check("day sheet: once sent they are said to be set aside, and a later missed day asks again", same(mc.asideOf(back, four), { left: [], away: true }) && same(mc.asideOf({ canSetAside: [DAY], awayToday: false }, four), { left: [DAY], away: false }) && same(mc.asideOf({ canSetAside: [], awayToday: false }, []), { left: [], away: false }) && sheet({ away: true }).includes("Those days are set aside."));
+      check("day sheet: days apart are named apart", mc.stretchWords(["2026-12-23", "2026-12-24", "2026-12-29"]) === "Wed 23 Dec to Thu 24 Dec and Tue 29 Dec");
+      check("chest: one the app opened is named by its own day", mc.chestLabelOf("yesterday", { ...live().chest, yesterday: { day: "2026-12-30", receipt } }, [], "2026-12-31") === "Yesterday's chest is waiting. Open it" && mc.chestLabelOf("yesterday", { ...live().chest, yesterday: { day: "2026-12-30", receipt } }, [], "2027-01-01") === "Wednesday's chest is waiting. Open it");
+    }
+    check("day sheet: a day before you started is not drawn and says so to a screen reader; a missed one is a small point, never red", day.includes("before you started") && /\.mo-grid li\[data-mark="missed"\]::before \{[^}]*background: var\(--ink-2\); \}/.test(css));
+    const lockedHtml = renderToStaticMarkup(createElement(ChestLocked, { chest: live().chest, quests: live().quests, trim: null })).replace(/<!-- -->/g, "");
+    check("chest sheet: locked, it says what opens it and what is still to do, and keeps what can be inside a tap away", text(lockedHtml).includes("Three things open it: your goal, your body, one task") && text(lockedHtml).includes("Still to do: Mind and Task") && lockedHtml.includes('aria-expanded="false"') && !/%/.test(text(lockedHtml)), text(lockedHtml));
+    const readyHtml = renderToStaticMarkup(createElement(ChestBody, { chest: { ...live().chest, state: "ready", done: 3 }, today: DAY, quests: allDone, trim: null, state: "ready", onDone: () => {}, onRevealYesterday: () => {}, openChest: noop }));
     const sheetSrc = code(read("src/components/today/ChestSheet.tsx"));
+    check("chest sheet: ready, it is the opening screen's own stage with Open; it opens on a tap alone, never on arrival", />Open<\/button>/.test(readyHtml) && /open=\{\(\) => openChest\(\{ refresh: true \}\)\}/.test(sheetSrc) && !/useEffect/.test(sheetSrc) && (sheetSrc.match(/<ChestStage\b/g) ?? []).length === 2);
+    check("chest sheet: yesterday's is shown on a tap, remembered on this device, and today's follows it", /onRevealYesterday\(\);/.test(sheetSrc) && /chest\.state === "ready" \? setAt\("ready"\) : onDone\(\)/.test(sheetSrc) && /writeRevealed\(yesterdayDay\);/.test(code(read("src/components/today/MomentumCard.tsx"))));
+    const older = (day: string) => renderToStaticMarkup(createElement(ChestBody, { chest: { ...live().chest, yesterday: { day, receipt } }, today: "2027-01-01", quests: allDone, trim: null, state: "yesterday", onDone: () => {}, onRevealYesterday: () => {}, openChest: noop }));
+    check("chest sheet: one the app opened is named by its own day there too", older("2026-12-31").includes("Yesterday&#x27;s chest") && older("2026-12-30").includes("Wednesday&#x27;s chest") && !older("2026-12-30").includes("Yesterday"));
+    const rows = renderToStaticMarkup(createElement(QuestRows, { quests: mc.questsInStripOrder(live().quests), onSwap: () => {}, onGo: () => {} })).replace(/<!-- -->/g, "");
     check(
-      "chest sheet: it opens only on a tap (Open's handler), never on arrival (no effect), and renders ChestBody with ChestOdds",
-      /onOpen=\{\(\) => void openToday\(\)\}/.test(sheetSrc) && (sheetSrc.match(/openChest\(/g) ?? []).length === 1 && !/useEffect/.test(sheetSrc) && /<ChestBody\b/.test(sheetSrc) && /<ChestOdds chest=\{chest\} \/>/.test(sheetSrc)
-    );
-    const rare = { v: "chest-1" as const, u1: 0.95, u2: 0.6, tier: "RARE" as const, item: "HOARD" as const, xp: 40, mp: 12, freeze: false, cosmetic: null, pity: false, sinceRare: 3 };
-    const full = { ...rare, u2: 0.1, item: "FREEZE" as const, xp: 0, mp: 8 };
-    check(
-      "chest sheet: exact contents ('+40 XP → Craft', '+12 MP'; 'Freeze bank full · +8 MP'), and the next hook",
-      JSON.stringify(mc.chestLinesOf(rare, "CRAFT")) === JSON.stringify(["+40 XP → Craft", "+12 MP"]) &&
-        JSON.stringify(mc.chestLinesOf(full, "CRAFT")) === JSON.stringify(["Freeze bank full · +8 MP"]) &&
-        mc.chestTierLabel(rare) === "Rare · Hoard" &&
-        mc.nextHookOf(run) === "Run 12 → 13 tomorrow · freeze bank full" &&
-        mc.nextHookOf({ ...run, bank: 1, todayKept: false, current: 4 }) === "Run 5 → 6 tomorrow · freeze in 4 days",
-      `${mc.chestLinesOf(rare, "CRAFT").join(" | ")} · ${mc.nextHookOf(run)}`
-    );
-
-    // The quest sheet: the row's own price as its why, swaps left, the footer.
-    const rows = renderToStaticMarkup(createElement(QuestRows, { quests: mc.questsInStripOrder(live().quests), prices: { t1: 23.4 } })).replace(/<!-- -->/g, "");
-    check(
-      "quest sheet: why with the row's own '≈ N XP', Go for open quests, Swap with the count left, and the footer",
-      questWhyOf(live().quests[2], { t1: 23.4 }) === "Your biggest due task · ≈ 23.4 XP" &&
-        rows.includes("Swap · 1 left") &&
-        (rows.match(/>Go</g) ?? []).length === 2 &&
-        QUEST_FOOTER === "1 of 3 keeps your run · 3 of 3 opens the chest" &&
-        /\.mo-qrow \{[^}]*min-height: 56px;/.test(css)
+      "three things sheet: each with its ring, name, title and why, Go while open, Swap with the count left, no price anywhere, and the footer",
+      questWhyOf(live().quests[2]) === "Your biggest due task" && questWhyOf({ ...live().quests[2], quest: { slot: "TASK", kind: "ANY", count: 2, title: "Finish any 2 tasks" } }) === "A minimum doesn't count here." && rows.includes("Swap · 1 left") && (rows.match(/>Go</g) ?? []).length === 2 && !/XP|≈/.test(text(rows)) &&
+        QUEST_TITLE === "Three things open the chest" && QUEST_FOOTER === "One of them is enough for the day to count. All three open the chest." && /\.mo-qrow \{[^}]*min-height: 56px;/.test(css),
+      text(rows)
     );
 
     // The crit (§A.5, §E.3): a gold T0 in place, the mark's tone up a fifth; the notice ignores what X explains.
@@ -5080,10 +4977,10 @@ asyncChecks.push(
     };
     const plain = { ...crit, v: "life-1", factors: crit.factors.filter((f) => f.key === "B"), raw: 12, xp: 12 };
     check(
-      "crit: the mark reads 'Crit ×2 · +24.0' (with the chain), a link alone 'Chain 2', a plain tick nothing",
+      "double: the mark reads 'Double, +24 XP'; a link of the chain and a plain tick are not marked",
       mc.momentumMarkOf(crit)?.kind === "crit" &&
-        mc.momentumMarkOf(crit)?.text === "Crit ×2 · +24.0 · Chain 2" &&
-        mc.momentumMarkOf({ ...crit, factors: crit.factors.filter((f) => f.key !== "X") })?.text === "Chain 2" &&
+        mc.momentumMarkOf(crit)?.text === "Double, +24 XP" &&
+        mc.momentumMarkOf({ ...crit, factors: crit.factors.filter((f) => f.key !== "X") }) === null &&
         mc.momentumMarkOf(plain) === null,
       JSON.stringify(mc.momentumMarkOf(crit))
     );
@@ -5107,9 +5004,9 @@ asyncChecks.push(
         /"--tok", "var\(--gold-m\)"/.test(celebrateSrc)
     );
     check(
-      "crit: the board marks it after the server pays (a tick, Again, a step that finishes, yesterday recorded), and keeps the old notice gate",
+      "double: the board marks it after the server pays (a tick, Again, a step that finishes, yesterday recorded); paid and shown are compared only where a figure was shown (minutes given)",
       (boardSrc.match(/markMomentum\(row, v\.receipt\)/g) ?? []).length === 4 &&
-        /else if \(!isWork && Math\.abs\(v\.receipt\.xp - shown\.xp\) > 0\.05\) \{[^}]*?if \(paidDiffersFromShown\(v\.receipt, shown\)\)/.test(boardSrc) &&
+        /else if \(!isWork && opts\.minutes != null && Math\.abs\(v\.receipt\.xp - shown\.xp\) > 0\.05\) \{[^}]*?if \(paidDiffersFromShown\(v\.receipt, shown\)\)/.test(boardSrc) &&
         /function markMomentum\(row: BoardRow, receipt: Receipt \| null \| undefined\) \{\s*if \(isWork\) return;/.test(boardSrc)
     );
   })()
@@ -5127,25 +5024,16 @@ asyncChecks.push(
     const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     const boardSrc = code(read("src/components/today/TodayBoard.tsx"));
     check(
-      "momentum T1: every tap's answer (a tick, Again, a step, yesterday recorded) plays the server's momentum-kept, quest-done and freeze-held, loudest first, as one chime",
-      (boardSrc.match(/playMomentumT1\(v\.celebrations\);/g) ?? []).length === 4 &&
-        /const MOMENTUM_TICK_T1: readonly MomentumT1Kind\[\] = \["momentum-kept", "quest-done", "freeze-held"\];/.test(boardSrc) &&
-        /function playMomentumT1\([^)]*\) \{\s*if \(isWork\) return;/.test(boardSrc) &&
-        (boardSrc.slice(boardSrc.indexOf("function playMomentumT1("), boardSrc.indexOf("function playMomentumT1(") + 1600).match(/chime\(/g) ?? []).length === 1
+      "small moments: every tap's answer (a tick, Again, a step, yesterday recorded) plays the server's through reward/moments, and never on a work tab",
+      (boardSrc.match(/playAnswer\(v\.celebrations\);/g) ?? []).length === 4 && /import \{ playSmall \} from "@\/components\/reward\/moments";/.test(boardSrc) && /function playAnswer\([^)]*\) \{\s*if \(!isWork\) playSmall\(evs\);\s*\}/.test(boardSrc) && !/MOMENTUM_TICK_T1|playMomentumT1/.test(boardSrc)
     );
+    check("small moments: a level that a ticked line of the capture sheet brings plays there", /presentAll\(item\.celebrations\);\s*playLevel\(item\.celebrations\);/.test(code(read("src/components/capture/QuickCapture.tsx"))));
     check(
       "momentum T1: while today's run is open the board holds its own day-kept back (the server's momentum-kept replaces it); otherwise day-kept is as before",
       /const momentumOpen = !isWork && !!momentum\?\.live && !momentum\.run\.todayKept;/.test(boardSrc) &&
-        /const moments = dayMomentsOf\(prev, next\)\.filter\(\(m\) => !\(m === "day-kept" && momentumOpen\)\);/.test(boardSrc)
+        /const moments = dayMomentsOf\(prev, next\)\.filter\(\(m\) => !\(m === "day-kept" && momentumOpen\) && \(board\.dutyLive \|\| !DUTY_MOMENTS\.has\(m\)\)\);/.test(boardSrc)
     );
-    const sheetSrc = code(read("src/components/today/ChestSheet.tsx"));
-    check(
-      "chest moments: the sheet presents the server's chest-rare (T2) and chimes its chest (T1, its own id), once; a double tap plays nothing",
-      /presentAll\(v\.celebrations\);/.test(sheetSrc) &&
-        /const t1 = v\.celebrations\.find\(\(e\) => e\.tier === 1 && e\.kind === "chest"\);/.test(sheetSrc) &&
-        /chime\(\{ kind: "chest", id: t1\.id,/.test(sheetSrc) &&
-        /else if \(!v\.duplicate && v\.receipt\.tier !== "RARE"/.test(sheetSrc)
-    );
+    // What a chest plays is reward/ChestStage's, the same here and on Now (now-check pins it).
     const { AscensionCurtain, defaultPrimary, defaultSecondary } = await import("../src/components/celebrate/AscensionCurtain");
     const ev = (kind: string, href?: string) =>
       ({
@@ -5312,8 +5200,8 @@ asyncChecks.push(
         pile.rows.map((r) => r.template.id).join() === "dp-read,dp-floss,dp-call,dp-meds" &&
         pile.xp === paidSum &&
         pile.xp > 0 &&
-        pile.label === `Done today · 4 · +${paidSum.toFixed(1)} XP` &&
-        pile.speech === `Done today: 4 tasks, ${paidSum.toFixed(1)} life XP`,
+        pile.label === `Done today · 4 · ${paidXp(paidSum)}` &&
+        pile.speech === `Done today: 4 tasks, ${paidXp(paidSum).slice(1)}`,
       `${pile.label} · ${pile.rows.map((r) => r.template.id).join()}`
     );
     const undone = { ...pile.rows[0], key: "x:undone", paid: pile.rows[0].paid ? { ...pile.rows[0].paid, undone: true } : null };
@@ -5401,8 +5289,9 @@ asyncChecks.push(
         ui.boardClearOf({ clear: true, done: 1 }) &&
         ui.boardClearKey(TODAY) === `board-clear:${TODAY}` &&
         ui.boardClearKey(TODAY, "wb1") === `board-clear:work:wb1:${TODAY}` &&
-        ui.momentText("board-clear", { streak: 3, musts: 2, done: 5 }) === "Board clear: 5 done today." &&
-        ui.momentText("planned-kept", { streak: 3, musts: 2 }) === "Planned lane kept."
+        ui.momentText("board-clear", { musts: 2, done: 5 }) === "Board clear: 5 done today." &&
+        ui.momentText("planned-kept", { musts: 2 }) === "Planned lane kept." &&
+        ui.momentText("day-kept", { musts: 2 }) === "The day is kept."
     );
     check(
       "board clear: a T1 kind on the ladder ('board-clear'), its chime id 'board-clear:<day>' (a work tab's 'work:<id>:…'); every moment of a tap is marked fired, so each plays once per life day",
@@ -5429,15 +5318,15 @@ asyncChecks.push(
         /if \(isWork \|\| Date\.now\(\) - actedAt\.current > MOMENT_WINDOW_MS\) return;/.test(boardSrc) &&
         /tickedAt\.current = actedAt\.current;/.test(boardSrc)
     );
-    const view = ui.boardClearViewOf({ done: 5, lifeXp: 34.44, momentum: { run: 12, quests: 3, questsDone: 2 }, tomorrow: { title: "Book the dentist", more: 1 } });
-    const workView = ui.boardClearViewOf({ done: 1, work: true, lifeXp: 9, momentum: { run: 3, quests: 3, questsDone: 1 }, tomorrow: { title: "x", more: 0 } });
+    const view = ui.boardClearViewOf({ done: 5, lifeXp: 34.44, tomorrow: { title: "Book the dentist", more: 1 } });
+    const workView = ui.boardClearViewOf({ done: 1, work: true, lifeXp: 9, tomorrow: { title: "x", more: 0 } });
     const clearHtml = renderToStaticMarkup(createElement(BoardClearCard, { view, onDismiss: () => {} }));
     check(
-      "Board clear card: 'Board clear', the tasks done, the day's life XP, the run and the quests when live, and tomorrow's first thing; a work tab the tasks done only",
-      view.lines.join(" | ") === "5 tasks done | +34.4 life XP today | Run 12 days · 2 of 3 quests | Tomorrow: Book the dentist · 1 more" &&
+      "Board clear card: 'Board clear', the tasks done, the day's XP and tomorrow's first thing; a work tab the tasks done only",
+      view.lines.join(" | ") === "5 tasks done | +34 XP today | Tomorrow: Book the dentist · 1 more" &&
         workView.lines.join(" | ") === "1 task done" &&
         clearHtml.includes('<h2 id="board-clear-h">Board clear</h2>') &&
-        clearHtml.includes("<li>+34.4 life XP today</li>") &&
+        clearHtml.includes("<li>+34 XP today</li>") &&
         /aria-label="OK, put Board clear away for today"/.test(clearHtml) &&
         !/data-fresh/.test(clearHtml),
       view.lines.join(" | ")
@@ -5456,7 +5345,6 @@ asyncChecks.push(
       renderToStaticMarkup(
         createElement(TaskRow, {
           row: floss,
-          projection: floss.projection,
           drawerOpen: false,
           undoable: true,
           busy: false,
@@ -5490,8 +5378,8 @@ asyncChecks.push(
         /\{!pile && row\.steps && props\.onStep && row\.state !== "locked" && \(/.test(rowSrc)
     );
     check(
-      "a tick: the live region still says 'Kept <title> · paid N exactly' (a work tab 'Done: <title>', and no mark: a calm check); the row then leaves its lane (yesterday's rows stay)",
-      boardSrc.includes("text: `Kept ${row.template.title} · paid ${fmtXp(xp)} exactly`,") &&
+      "a tick: the live region says 'Done: <title>. +18 XP', and no pay for yesterday's (a work tab 'Done: <title>', and no mark: a calm check); the row then leaves its lane (yesterday's rows stay)",
+      boardSrc.includes("text: late || xp <= 0 ? `Done: ${row.template.title}` : `Done: ${row.template.title}. ${paidXp(xp)}`,") &&
         /if \(isWork\) \{\s*announce\(`Done: \$\{row\.template\.title\}`\);\s*return;\s*\}/.test(boardSrc) &&
         /markTick\(row, shown\.xp, from\);\s*if \(row\.lane !== "yesterday"\) leaveLane\(row\);\s*dispatch\(/.test(boardSrc)
     );
@@ -5872,7 +5760,7 @@ asyncChecks.push(
   const row = (id: string) => [...b.todayRows, ...b.anytime].find((r) => r.template.id === id)!;
   const html = (r: BoardRow) =>
     renderToStaticMarkup(
-      createElement(TaskRow, { row: r, projection: r.projection, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "rcpt", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {} })
+      createElement(TaskRow, { row: r, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "rcpt", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {} })
     );
   const side = html(row("sq-walk"));
   const chore = html(row("sq-chore"));
@@ -6112,12 +6000,12 @@ asyncChecks.push(
     const [walk, , , stretch] = STARTERS.map((s) => s.line);
     const got = [
       opened(walk, { text: stretch }), opened(walk), opened(walk, { mode: "task" }), opened(walk, { mode: "idea" }), opened(walk, { text: walk }), opened("idea: ", { text: walk }), opened("", { text: walk }),
-      opened("Buy milk", { text: walk }), opened("Walk 25m every day", { text: stretch }), opened("Buy milk"), opened("Buy milk", { mode: "idea" }), opened("Buy milk", { text: "x", source: "link" }),
+      opened("Buy milk", { text: walk }), opened("Walk 40m every day", { text: stretch }), opened("Buy milk"), opened("Buy milk", { mode: "idea" }), opened("Buy milk", { text: "x", source: "link" }),
       opened(walk, undefined, true), opened("idea: ", { mode: "task" }), opened("weight ", { mode: "idea" }),
     ];
     const want = [
       `${stretch}|`, "|", "|", "idea: |", `${walk}|`, `${walk}|`, `${walk}|`,
-      `Buy milk|${START_BUSY_NOTE}`, `Walk 25m every day|${START_BUSY_NOTE}`, "Buy milk|", "Buy milk|", `Buy milk|${FRAGMENT_BUSY_NOTE}`,
+      `Buy milk|${START_BUSY_NOTE}`, `Walk 40m every day|${START_BUSY_NOTE}`, "Buy milk|", "Buy milk|", `Buy milk|${FRAGMENT_BUSY_NOTE}`,
       `${walk}|`, "|", "idea: |",
     ];
     check("capture: a starter left in the closed sheet is no draft (the next one tapped, or an empty line, takes its place); a line of the user's own stays, and says why", JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got));
@@ -6144,11 +6032,20 @@ asyncChecks.push(
     const paid = Object.fromEntries(history.map((i) => [i.id, paidAt(at(i.day, 18, 32))]));
     const b = buildBoard(board(TODAY, [walk], history, { paid }));
     const r = [...b.must, ...b.todayRows].find((x) => x.template.id === "walk")!;
-    return text(renderToStaticMarkup(createElement(TaskRow, { row: r, projection: r.projection, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "r", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {}, work })));
+    return text(renderToStaticMarkup(createElement(TaskRow, { row: r, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "r", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {}, work })));
   };
   const open = drawn(past);
   const done = drawn([...past, kept(TODAY)]);
   check("an open habit row: '20 min · 3 days kept', the track only to a screen reader, no rung", open.includes("20 min · 3 days kept") && open.includes("Body, ") && !/Seeded|Forming|Rooted|more to/.test(open), open);
+  check("an open row says no price: what it pays is in its drawer; a done row says what it paid", !/XP|≈|\+\d/.test(open) && /\+\d/.test(done), `${open} / ${done}`);
+  check("an amount paid is written one way: whole, half up, a tenth only under one, and nothing for nothing", [9.5, 23.4, 0.3, 0.02, 0.97, 1234.4, 0, -2].map(paidXp).join("|") === "+10 XP|+23 XP|+0.3 XP|+0.1 XP|+1 XP|+1,234 XP||", [9.5, 23.4, 0.3, 0.02, 0.97, 1234.4, 0, -2].map(paidXp).join("|"));
+  check("a row's pill, the pile and the board clear card round as the row did while it moved", /value=\{paidFigure\(paid\.xp\)\}/.test(read("src/components/today/TaskRow.tsx")) && paidFigure(9.5) === 10 && !/xpFigure|toFixed\(1\)\} XP/.test(read("src/components/today/board-ui.ts")));
+  {
+    const boardSrc = read("src/components/today/TodayBoard.tsx").replace(/\r\n/g, "\n");
+    check("XP today is what the day added to the level, cards included, with what was ticked since; the board clear card says the same", boardSrc.includes("Math.max(0, level.today + (levelXp - level.xp)) : board.lifeXpToday;") && boardSrc.includes("xp={xpToday}") && boardSrc.includes("lifeXp: xpToday,") && boardSrc.includes("xp={levelXp}"));
+    check("a skip and a run on Today have no word of a streak", runKeptOf({ streak: { days: 1, unit: "day", kept: 1, capped: false } as unknown as BoardRow["streak"], streakNote: "held", template: { recurrence: "DAILY" } }) === "held" && !/title=\{[^}]*streak/i.test(read("src/components/today/TaskDrawer.tsx")) && !/description = "[^"]*streak/i.test(read("src/components/today/CloseDaySheet.tsx")));
+  }
+  check("a row leaving its lane says what it paid where its details were, and no pill moves beside it", (() => { const row = read("src/components/today/TaskRow.tsx"); return row.includes("pay={moving && !props.work && paid ? paidXp(paid.xp) : null}") && row.includes("{!props.work && paid && !moving && (") && row.includes('<span className="r-bit r-paid">{pay}</span>'); })());
   check("a done habit row: 'Done 18:32 · 4 days kept', today's tick counted, never 'Kept' or 'paid … exactly'", done.includes("Done 18:32 · 4 days kept") && !/Kept|exactly/.test(done), done);
   {
     // Done, done, skipped, the minimum, done, done: four kept days, two of them in a row.
@@ -6158,7 +6055,7 @@ asyncChecks.push(
     check("a run that steps over a skip, a minimum or a yesterday still open is a count, never 'in a row'", gaps.includes("4 days kept") && missedYesterday.includes("5 days kept") && !/in a row/.test(gaps + missedYesterday), `${gaps} / ${missedYesterday}`);
   }
   check("a work tab's row says no run", !/days kept/.test(drawn(past, true)) && !/days kept/.test(drawn([...past, kept(TODAY)], true)));
-  check("a ticked row's Undo line waits for Done today, so the lane does not jump while it shows its result", read("src/components/today/TaskRow.tsx").includes('const undoHere = done && undoable && props.motion !== "hold" && props.motion !== "out";'));
+  check("a ticked row's Undo line waits for Done today, so the lane does not jump while it shows its result", read("src/components/today/TaskRow.tsx").includes("const undoHere = done && undoable && !moving;") && read("src/components/today/TaskRow.tsx").includes('const moving = props.motion === "hold" || props.motion === "out";'));
 
   // What used to be said twice.
   check("one daily quest needs no strip of its own (the lane's count says it)", /if \(daily\.total < 2\) return null;/.test(read("src/components/today/DailyStrip.tsx")));

@@ -21,7 +21,7 @@
  * Momentum (momentum.md §G.1, lane D): two parts, `momentum` (the run and
  * Today's three) and `momentumRows` (CHEST, MILESTONE, CHECKPOINT, PLAN_WEEK
  * and PERK rows with their mints, the milestone ceremony's roadmap facts and
- * the Life Skill Points), read through momentum-server's own store and fold
+ * the skill points), read through momentum-server's own store and fold
  * (loaded on first use: momentum-server reaches celebrations.ts, which reaches
  * this file). Both read nothing and are left out before MOMENTUM_LAUNCH_DAY,
  * so nothing momentum-shaped can fire while it is null. A WALK PR row carries
@@ -79,11 +79,14 @@ import {
   weekKeptMintKey,
 } from "./life-economy";
 import {
+  GOAL_LINEAGE,
   MOMENTUM,
   checkpointMintKey,
+  checkpointRowKey,
   chestRowKey,
   isChestReceipt,
   milestoneMintKey,
+  milestoneRowKey,
   momentumLaunchDay,
   momentumLive,
   planWeekMintKey,
@@ -93,6 +96,8 @@ import { isMissingRoadmapTable } from "./roadmap-types";
 import type { LedgerRow as MomentumRow, MomentumLedger } from "./momentum-server";
 import { dutyLaunchDay, fullDayMintKey, isDutyLaunched } from "./duty-economy";
 import { heldDaysOf } from "./duty-rule";
+import { levelOf } from "./level";
+import { readLevelXp } from "./level-server";
 import { loadLifeLedger } from "./life-tracks-server";
 import { lifeTracksView, notLaunchedView, weekMarkOf, type LifeTracksView } from "./life-tracks";
 import { TRACKS, type Track } from "./life-types";
@@ -125,8 +130,8 @@ const STREAK_READ_DAYS = 400;
 const LEDGER_READ_DAYS = 63;
 
 const PART_TAGS: Record<SnapshotPart, CacheTag[]> = {
-  // 'life': the levels part carries the track levels once life is launched.
-  levels: ["fields", "ideas", "progress", "life"],
+  // 'activity': your level counts every XP row, a card's too. 'life': the part carries the track levels once life is launched.
+  levels: ["fields", "ideas", "progress", "life", "activity"],
   mastered: ["progress", "ideas", "activity"],
   streak: ["activity"],
   skills: ["progress"],
@@ -154,7 +159,7 @@ const round2 = (v: number) => Math.round(v * 100) / 100;
  * wrapped in React cache(), which keys a Date argument by identity: when a
  * before and an after snapshot share one `now` (the week judge passes its
  * clock to both), the after snapshot would get the before one's view back,
- * miss every track level-up and character change the write caused, and
+ * miss every track level-up the write caused, and
  * cache that stale part under celebrate:* (the rule at the top of this file;
  * M5 review C1).
  */
@@ -163,8 +168,8 @@ async function readLife(userId: string, now: Date): Promise<LifeTracksView> {
   return isLaunched(today) ? lifeTracksView(await loadLifeLedger(userId), today) : notLaunchedView(today);
 }
 
-async function readLevels(userId: string, now: Date): Promise<LevelsPart> {
-  const [fields, owned, life] = await Promise.all([
+async function readLevels(userId: string, now: Date, levelXp: () => Promise<number>): Promise<LevelsPart> {
+  const [fields, owned, life, total] = await Promise.all([
     prisma.field.findMany({
       relationLoadStrategy: "join",
       orderBy: { name: "asc" },
@@ -172,13 +177,14 @@ async function readLevels(userId: string, now: Date): Promise<LevelsPart> {
     }),
     prisma.unlockedSkill.findMany({ where: { userId }, select: { skillCode: true } }),
     readLife(userId, now),
+    levelXp(),
   ]);
   return {
     fields: fields.map((f) => ({ id: f.id, name: f.name, level: f.level })),
     domains: fields.flatMap((f) => f.domains.map((d) => ({ id: d.id, name: d.name, fieldId: f.id, level: d.level }))),
     ultimates: owned.filter((o) => getSkill(o.skillCode)?.rank === "ULTIMATE").length,
-    // Only once launched: the character counts tracks only when both snapshots carry them. With the curve
-    // they were read on (blueprint P3), so a diff across TRACK_CURVE_LAUNCH_DAY lines them up (alignTrackCurve).
+    total,
+    // Only once launched, with the curve they were read on (blueprint P3), so a diff across TRACK_CURVE_LAUNCH_DAY lines them up (alignTrackCurve).
     ...(life.launched ? { tracks: { ...life.levels }, trackCurve: life.curve } : {}),
   };
 }
@@ -444,22 +450,25 @@ const MOMENTUM_MINT_PREFIXES = [milestoneMintKey(""), checkpointMintKey(""), pla
 /**
  * Momentum's paying rows since the launch day (§D.2): CHEST, MILESTONE, CHECKPOINT, PLAN_WEEK and
  * PERK rows, each MILESTONE/CHECKPOINT/PLAN_WEEK with what its mint paid (and why it paid 0), the
- * milestones' ceremony facts and each branch's Life Skill Points now.
+ * milestones' ceremony facts and each branch's points now (one pool: a level gives one).
  */
-async function readMomentumRows(userId: string, now: Date): Promise<MomentumRowsPart | null> {
+async function readMomentumRows(userId: string, now: Date, levelXp: () => Promise<number>): Promise<MomentumRowsPart | null> {
   const today = todayKey(now);
   const launch = liveLaunch(today);
   if (launch == null) return null;
   const m = await import("./momentum-server");
   const store = m.prismaMomentumStore;
-  const [rows, mints, branchRows] = await Promise.all([
+  const [all, mints, branchRows, xp] = await Promise.all([
     store.events(userId, { sources: ["CHEST", "MILESTONE", "CHECKPOINT", "PLAN_WEEK", "PERK", "RESPEC"], from: launch }),
     store.events(userId, { sources: ["MP_MINT"], from: launch, keyPrefixes: MOMENTUM_MINT_PREFIXES }),
     store.branchXp(userId, launch).catch((err: unknown) => {
       console.error("[celebrations] branch XP unreadable; the moments go without the points", err);
       return null;
     }),
+    levelXp(),
   ]);
+  // A goal's milestone has its own moment (goal-words.ts goalMomentOf), so the roadmap's words are never found for one.
+  const rows = all.filter((r) => ![milestoneRowKey(GOAL_LINEAGE), checkpointRowKey(GOAL_LINEAGE)].some((k) => r.dedupeKey?.startsWith(k)));
   const minted = new Map(mints.map((r) => [r.dedupeKey ?? "", r]));
   const keyOf = (r: MomentumRow) => r.dedupeKey ?? r.id;
   const refOf = (r: MomentumRow, prefix: string) => (keyOf(r).startsWith(prefix) ? keyOf(r).slice(prefix.length) : keyOf(r));
@@ -498,8 +507,8 @@ async function readMomentumRows(userId: string, now: Date): Promise<MomentumRows
   const perks: PerkRow[] = rows.flatMap((r) => (r.source === "PERK" && r.detail ? [{ key: keyOf(r), code: r.detail, day: r.day, cost: r.qty ?? 0 }] : []));
   let branches: Partial<Record<string, BranchNow>> | undefined;
   if (branchRows) {
-    const points = m.branchPointsOf(branchRows, today, m.perksAt(perkRows, now));
-    branches = Object.fromEntries(Object.entries(points).map(([b, p]) => [b, { earned: p.earned, spent: p.spent, countedXp: p.countedXp, nextAt: p.nextAt }]));
+    const points = m.branchPointsOf(branchRows, today, m.perksAt(perkRows, now), levelOf(xp).level);
+    branches = Object.fromEntries(Object.entries(points).map(([b, p]) => [b, { earned: p.earned, spent: p.spent }]));
   }
   return { chests, milestones, checkpoints, planWeeks, perks, ...(branches ? { branches } : {}) };
 }
@@ -597,8 +606,11 @@ export async function readProgress(userId: string, opts: ReadProgressOptions = {
   const namedHabits = Boolean(opts.templateIds && opts.templateIds.length);
   const wanted = partsOf(opts.scope).filter((p): p is ReadablePart => !(p === "habits" && opts.scope == null && !namedHabits));
   const idsKey = opts.templateIds && opts.templateIds.length ? [...opts.templateIds].sort().join(",") : "all";
+  // One read of the level's XP, shared by the two parts that use it.
+  let xp: Promise<number> | null = null;
+  const levelXp = () => (xp ??= readLevelXp(userId, now));
   const loaders: Record<ReadablePart, () => Promise<unknown>> = {
-    levels: () => readLevels(userId, now),
+    levels: () => readLevels(userId, now, levelXp),
     mastered: () => readMastered(userId),
     streak: () => readStreak(userId, now),
     skills: () => readSkills(userId),
@@ -609,7 +621,7 @@ export async function readProgress(userId: string, opts: ReadProgressOptions = {
     tracks: () => readTracks(userId, now),
     ready: () => readReady(userId),
     momentum: () => readMomentum(userId, now),
-    momentumRows: () => readMomentumRows(userId, now),
+    momentumRows: () => readMomentumRows(userId, now, levelXp),
     competencies: () => readSkillsPart(userId),
     mall: () => readMall(userId, now),
   };

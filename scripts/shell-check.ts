@@ -519,7 +519,7 @@ check(
   check("profile menu: AppShell mounts the one menu", (shell.match(/<ProfileMenu \/>/g) ?? []).length === 1);
   eq("profile button: its name holds the visible words ('You', the title)", [crestLabel(null), crestLabel({ level: 14, progress: 0.5, material: "iron", title: "Adept", epithet: "of the Deep Archive", nextTitle: null, nextTitleAt: null, tracks: null, transcendent: false })], [
     "You",
-    "You: character level 14, Adept of the Deep Archive",
+    "You: level 14, Adept of the Deep Archive",
   ]);
 
   const css = cssRules(read("src/components/shell/chrome.css"));
@@ -724,14 +724,14 @@ eq("receipt: base × factors to one decimal", receiptTotal(20, [1, 1.1, 1, 1]), 
   // Depth first since 2026-10-11: each level as L^0.95, the best counting fully, the next half … (character.ts).
   const goldens: [number[], number][] = [[[], 0], [[1], 1], [[4, 9, 2], 10], [[16, 16], 20], [[30, 1, 7, 12, 3], 32]];
   for (const [levels, golden] of goldens) {
-    eq(`character level for [${levels}] is ${golden}, the one formula's (character.ts characterLevel)`, [characterLevelOf(levels).level, characterLevel(levels).level], [golden, golden]);
+    eq(`the depth-first level for [${levels}] is ${golden} (character.ts characterLevel; Knowledge's, not yours: level-check)`, [characterLevelOf(levels).level, characterLevel(levels).level], [golden, golden]);
   }
   const p = characterLevelOf([4, 9, 2]).progress;
-  check("character progress is the fraction toward the next level", p >= 0 && p < 1);
-  // M5: one character level over Fields and life tracks (a compatible extension): one depth-first list.
+  check("its progress is the fraction toward the next level", p >= 0 && p < 1);
+  // M5: the same rule over Fields and life tracks (a compatible extension): one depth-first list.
   const both = 9 ** 0.95 + 4 ** 0.95 / 2 + 3 ** 0.95 / 4 + 2 ** 0.95 / 8 + 1 / 16;
   const withTracks = characterLevelOf([4, 9, 2], [3, 1]);
-  check("character level over Fields and tracks: characterLevelOf([4,9,2], [3,1]).level = floor(depth first over both) = 10", withTracks.level === Math.floor(both) && withTracks.level === 10, `${withTracks.level} vs ${both}`);
+  check("the depth-first level over Fields and tracks: characterLevelOf([4,9,2], [3,1]).level = floor(depth first over both) = 10", withTracks.level === Math.floor(both) && withTracks.level === 10, `${withTracks.level} vs ${both}`);
   check("  with progress in [0, 1)", withTracks.progress >= 0 && withTracks.progress < 1 && Math.abs(withTracks.level + withTracks.progress - characterRaw([4, 9, 2], [3, 1])) < 1e-12);
   for (const [levels] of goldens) {
     const a = characterLevelOf(levels);
@@ -779,8 +779,8 @@ eq("receipt: base × factors to one decimal", receiptTotal(20, [1, 1.1, 1, 1]), 
   check("shell title counts OWNED Ultimates (titles are earned once), not equipped ones", /ownedCodes\.filter\(/.test(shellData) && !/activeSkills/.test(shellData));
   check("shell bell count comes from the listed rows (askCount), not the feed's own tally", /askCount\(/.test(shellData) && !/feed\??\.actionable/.test(shellData));
   check(
-    "shell: the life read never takes the shell down, and tracks count only once launched",
-    /loadLifeTracks\(userId\)\.catch\(\(\) => null\)/.test(shellData) && /launched \? trackLevelsOf\(life\?\.levels\) : \[\]/.test(shellData)
+    "shell: the life read never takes the shell down, and the level is the one level (level-server loadLevel), not the Fields' or the tracks'",
+    /loadLifeTracks\(userId\)\.catch\(\(\) => null\)/.test(shellData) && /const \[progression, \{ level, progress \}, feed/.test(shellData) && /loadLevel\(userId\)/.test(shellData) && !/characterLevelOf|trackLevelsOf|loadFieldLevels/.test(shellData)
   );
   check("shell: crest edges only once launched (null before)", /tracks: launched \? \(life\?\.edges \?\? null\) : null/.test(shellData));
   // Re-pinned for blueprint P28 (D24): the traits at full condition (the same scores as before while DECAY_LAUNCH_DAY is

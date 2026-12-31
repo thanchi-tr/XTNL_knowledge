@@ -34,7 +34,7 @@ import type { DeferredItem } from "./task-decisions";
 // ── The cap ───────────────────────────────────────────────────────────────
 
 /** What a sixth must says as it is saved as an ordinary task (capture, an inbox clarify, the phone's log). */
-export const MUST_CAP_LINE = "Five daily quests is the cap. Soften one first.";
+export const MUST_CAP_LINE = "Five musts a day is the most. Make one an ordinary task first.";
 
 /** How far past the window a must due on none of its days is looked for (a monthly rule's next day). */
 const CAP_FIRST_DAY_SPAN = 62;
@@ -103,7 +103,7 @@ export interface MustCap {
 /** "4 of 5 daily quests", "5 of 5 daily quests, the cap", with " on Mon 26 Oct" when the peak is not today. */
 export function mustWarnLineOf(peak: number, day: DayKey | null): string {
   const on = day ? ` on ${weekdayName(day)} ${shortDate(day)}` : "";
-  return `${peak} of ${MUSTS_PER_DAY_MAX} daily quests${on}${peak >= MUSTS_PER_DAY_MAX ? ", the cap" : ""}`;
+  return `${peak} of ${MUSTS_PER_DAY_MAX} musts${on}${peak >= MUSTS_PER_DAY_MAX ? ", the cap" : ""}`;
 }
 
 /**
@@ -149,7 +149,7 @@ export function restoredMustNoteOf(cap: MustCap | null | undefined, today: DayKe
   if (!cap?.line) return null;
   if (!cap.capped) return { capped: false, line: cap.line };
   const on = cap.day && cap.day !== today ? ` on ${weekdayName(cap.day)} ${shortDate(cap.day)}` : "";
-  return { capped: false, line: `${cap.peak} of ${MUSTS_PER_DAY_MAX} daily quests${on}, over the cap` };
+  return { capped: false, line: `${cap.peak} of ${MUSTS_PER_DAY_MAX} musts${on}, over the cap` };
 }
 
 /** The note an unarchive's answer carries, read off a loosely typed value (the roadmap's runtime answers `unknown`); null with none. */
@@ -171,7 +171,7 @@ export function restoredNoticeOf(title: string, note: MustNote | null | undefine
 // ── Today: the strip ──────────────────────────────────────────────────────
 
 /** The personal Board's Must lane, by its blueprint name (a work tab's lane stays "Must"); the phone's header too. */
-export const DAILY_QUESTS_TITLE = "Daily quests";
+export const DAILY_QUESTS_TITLE = "Musts";
 
 /** One daily quest on today's strip. */
 export interface DailyQuest {

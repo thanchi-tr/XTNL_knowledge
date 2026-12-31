@@ -41,6 +41,7 @@ import {
 } from "./fixtures";
 import { DoneFixtures } from "./DoneFixtures";
 import { SideFixtures } from "./SideFixtures";
+import { StripFixtures } from "./StripFixtures";
 
 /**
  * Blueprint P32: the Next week card's states over made-up frozen weeks (week-calibration's own rules, as the freeze
@@ -225,6 +226,9 @@ export function TodayFixtures() {
 
       {/* The tick's flourish and Done today (ui-motion D10 as revised): first, so a 344 px screenshot starts on it. */}
       <DoneFixtures />
+
+      <SectionHeader title="The day's strip" aside="the level, the days, the three things and the chest" />
+      <StripFixtures />
 
       <SectionHeader title="Day ledger" aside="morning · kept · full · broken (M2: freezes, settles)" />
       <div className="dev-grid">

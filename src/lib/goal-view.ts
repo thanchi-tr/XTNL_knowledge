@@ -12,6 +12,8 @@
  *   MainGoalView, GoalTick     the main goal on the other pages, and what one tick did for it
  */
 import type { DayKey } from "./life-day";
+import type { GoalPays } from "./goal-day";
+import type { GoalPay } from "./reward-types";
 import { paceOf, timeOf, weeksOf, type GoalFamily, type GoalTheme, type LadderReply, type MilestoneDraft, type Outline, type SizeReply, type StageDraft, type TimeLine } from "./goal-plan";
 
 export const GOALS_PATH = "/library/goals";
@@ -185,6 +187,10 @@ export interface MainGoal {
   practisedToday: boolean;
   /** The test is earned and does not stand on Today (its last card was learned in a review), and was not put away by hand: the page syncs after its response. */
   testOwed: boolean;
+  /** What passing the milestone under way pays (goal-words.ts payBeforeLine). Absent or null: nothing more, or it is not known. */
+  pays?: GoalPays | null;
+  /** The names just before and just after the milestone under way, for a short road (components/goals/GoalRoad.tsx). */
+  near?: { before: string | null; after: string | null };
   today: DayKey;
   finished: boolean;
 }
@@ -223,6 +229,8 @@ export interface GoalPassed {
   /** The stage is done and the next one waits to be planned: its number. */
   planStage: number | null;
   finished: boolean;
+  /** What passing it paid; null when it was paid before, or could not be. */
+  pay: GoalPay | null;
 }
 
 /** "20 min every day". */

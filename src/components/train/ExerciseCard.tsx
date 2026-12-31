@@ -48,6 +48,7 @@ import { reach } from "@/lib/reach";
 import type { CelebrationEvent } from "@/lib/celebration-types";
 import { Button } from "@/components/ui/Button";
 import { ChipButton } from "@/components/ui/Chip";
+import { playLevel, playSmall } from "@/components/reward/moments";
 import {
   ANGLE_MAX,
   EXERCISE_KINDS,
@@ -120,6 +121,12 @@ export interface ExerciseCardInitial {
   confirm?: string;
   /** The lift logger's opening state. */
   lift?: LiftLoggerInitial;
+}
+
+/** An answer passed on as it came, once the level it brought is on its way. */
+function withLevel<R extends { ok: true; value: { celebrations?: CelebrationEvent[] } } | { ok: false }>(res: R): R {
+  if (res.ok) playLevel(res.value.celebrations);
+  return res;
 }
 
 /** The picker's words: one short word a kind. */
@@ -243,6 +250,10 @@ export function ExerciseCard({
   const walkAgain = kinds ? againDraftOf(listed, "WALK", today) : null;
   const walkOffer = kinds && draft.ok ? kindOfferOf("WALK", sessionRefusalOf({ ...draft.value, kind: "WALK", poolM: null, avgWatts: null, variant: null })) : null;
 
+  // A record that counts as a habit ticks it, and that can bring a level: played here, the forms say the rest themselves.
+  const logRecord: LogSessionAction = (input) => actions.logSession(input).then(withLevel);
+  const liftWrites = useMemo<LiftActions | undefined>(() => liftActions && { ...liftActions, finishLift: (input) => liftActions.finishLift(input).then(withLevel) }, [liftActions]);
+
   const askAgain = () => setAsks((n) => n + 1);
   /** True when the page's day is over (the page is asked for again): nothing meant for "today" is sent from it. */
   function dayOver(): boolean {
@@ -323,7 +334,10 @@ export function ExerciseCard({
         if (pay.kind === "PAID" && pay.xp > 0) {
           void mark({ kind: "tick", id: `walk:${res.value.id}`, text: `Walked ${km(v.distanceKm)} · paid ${xpText(pay.xp)} XP exactly`, amount: { kind: "xp", value: pay.xp }, from, say: false });
         }
-        announce(line);
+        // An ordinary level plays here or nowhere: it is stored as shown. One sentence is read out, so it names the level too.
+        const level = (res.value.celebrations ?? []).filter((ev) => ev.kind === "level-up" && ev.tier === 1);
+        playSmall(level);
+        announce(level.length > 0 ? `${line}. ${level[0].facts.title}.` : line);
         for (const ev of res.value.celebrations ?? []) if (ev.tier >= 2) enqueue(ev);
       } else {
         const said = `Logged a ${km(v.distanceKm)} walk, ${durationLabel(v.durationMin)} at ${v.angleDeg}°.`;
@@ -508,7 +522,7 @@ export function ExerciseCard({
           today={today}
           sessions={listed}
           link={view.live ? (view.link ?? null) : null}
-          logSession={actions.logSession}
+          logSession={logRecord}
           initial={seed.draft}
           saved={seed.saved ?? null}
           onOffer={carry}
@@ -518,9 +532,9 @@ export function ExerciseCard({
           more={seed.n === 0 && initial?.more === true}
         />
       )}
-      {liftReady && lift && liftActions && (
+      {liftReady && lift && liftWrites && (
         <div hidden={kind !== "LIFT"}>
-          <LiftLogger view={lift} today={today} link={view.live ? (view.link ?? null) : null} actions={liftActions} initial={initial?.lift} onStale={watchDay ? askAgain : undefined} />
+          <LiftLogger view={lift} today={today} link={view.live ? (view.link ?? null) : null} actions={liftWrites} initial={initial?.lift} onStale={watchDay ? askAgain : undefined} />
         </div>
       )}
 

@@ -294,7 +294,7 @@ check("proof_qty is the one migration after task_proof (the plan's timestamp), a
 section("8. the web: 'Done · 30 pages'; a chore still ticks in one tap");
 const rowHtml = (r: BoardRow) =>
   renderToStaticMarkup(
-    createElement(TaskRow, { row: r, projection: r.projection, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "rcpt", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {} })
+    createElement(TaskRow, { row: r, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "rcpt", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {} })
   );
 check("a reading row says 'log 30 pages'; a chore row draws exactly as with proof off", /log 30 pages/.test(rowHtml(on("read"))) && rowHtml(on("dishes")) === rowHtml(offOf("dishes")) && !/pages/.test(rowHtml(on("dishes"))));
 const doneReceipt: Receipt = { ...pagesReceipt };

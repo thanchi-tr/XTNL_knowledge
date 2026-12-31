@@ -215,7 +215,7 @@ void (async () => {
   eq(
     "the capacity's basis says the arithmetic in words (median × rate ÷ target: 210 at 100% → 240, above the median), never 'scaled by the share kept', and names no rate or target number",
     [basis.suggested, basis.basis, capacityOf([210], 2, 71, AUDIT_TARGET, 300)?.suggested],
-    [240, "A median of 210 tracked min a day over 2 weeks, scaled by how last week's daily quests compare with the audit's target. You set 300.", 180]
+    [240, "A median of 210 tracked min a day over 2 weeks, scaled by how last week's musts compare with the audit's target. You set 300.", 180]
   );
   const stands = calibrationOf(W43(), [W42()], facts({ declared: 120 }));
   check("a suggestion equal to the declared capacity is no change, only a reading ('…stands')", !!stands && !stands.changes.some((c) => c.kind === "capacity") && /your 120 min a day stands\.$/.test(stands.capacity?.basis ?? ""), JSON.stringify(stands?.capacity));
@@ -223,14 +223,14 @@ void (async () => {
   // ═══ §4 the suggestions ═══════════════════════════════════════════════════
   console.log("— §4 the suggestions —");
   const eased = calibrationOf(W43([row("gym", 3), row("floss", 7)]), [W42([row("gym", 5), row("floss", 7)])], facts());
-  eq("ease: a daily quest kept under the target two frozen weeks running (Gym 3 of 7, then 5 of 7) is offered 'not a must'", eased?.changes.filter((c) => c.kind === "ease").map((c) => [c.id, changeTitleOf(c), c.basis]), [["ease:gym", "Gym: not a must", "Kept 3 of 7 last week and 5 of 7 the week before: under the audit's target both weeks."]]);
+  eq("ease: a must kept under the target two frozen weeks running (Gym 3 of 7, then 5 of 7) is offered 'not a must'", eased?.changes.filter((c) => c.kind === "ease").map((c) => [c.id, changeTitleOf(c), c.basis]), [["ease:gym", "Gym: not a must", "Kept 3 of 7 last week and 5 of 7 the week before: under the audit's target both weeks."]]);
   check("…not after one week under (the week before at 6 of 7 = 85%)", !calibrationOf(W43([row("gym", 3), row("floss", 7)]), [W42([row("gym", 6), row("floss", 7)])], facts())?.changes.some((c) => c.kind === "ease"));
   check("…not when the week before is not frozen (a gap: the copy two weeks back does not run on)", !calibrationOf(W43([row("gym", 3), row("floss", 7)]), [W41([row("gym", 2), row("floss", 7)])], facts())?.changes.some((c) => c.kind === "ease"));
   check("…not when it is no longer a must, or its 'Not a must' is already pending", !calibrationOf(W43([row("gym", 3)]), [W42([row("gym", 2)])], facts({ musts: [] }))?.changes.some((c) => c.kind === "ease") && !calibrationOf(W43([row("gym", 3)]), [W42([row("gym", 2)])], facts({ musts: [{ templateId: "gym", title: "Gym", strength: 0.3, pending: true }] }))?.changes.some((c) => c.kind === "ease"));
   const three = calibrationOf(W43([row("a", 1), row("b", 3), row("c", 2)]), [W42([row("a", 1), row("b", 1), row("c", 0)])], facts({ musts: ["a", "b", "c"].map((id) => ({ templateId: id, title: id, strength: 0.2, pending: false })), declared: 120 }));
   eq("…at most 2 a week, the least kept last week first (then the week before)", three?.changes.map((c) => c.id), ["ease:a", "ease:c"]);
   const up = calibrationOf(W43(), [W42()], facts({ habits: [{ templateId: "read", title: "Read", strength: 0.72, capped: false }, { templateId: "walk", title: "Walk", strength: 0.95, capped: false }, { templateId: "yoga", title: "Yoga", strength: 0.99, capped: true }] }));
-  eq("step up: at 100% with every daily quest Established, the strongest Established habit the cap allows (Walk; Yoga is capped)", up?.changes.filter((c) => c.kind === "step-up").map((c) => [c.id, changeTitleOf(c), c.basis]), [["step:walk", "Walk: make it a must", "Nearly every daily quest was kept last week, and each is Established; Walk is Automatic."]]);
+  eq("step up: at 100% with every daily quest Established, the strongest Established habit the cap allows (Walk; Yoga is capped)", up?.changes.filter((c) => c.kind === "step-up").map((c) => [c.id, changeTitleOf(c), c.basis]), [["step:walk", "Walk: make it a must", "Nearly every must was kept last week, and each is Established; Walk is Automatic."]]);
   check("…one at most", (up?.changes.filter((c) => c.kind === "step-up").length ?? 0) === 1);
   check("…none at 94%", !calibrationOf(W43([row("gym", 15, 16)]), [W42()], facts({ musts: [{ templateId: "gym", title: "Gym", strength: 0.9, pending: false }] }))?.changes.some((c) => c.kind === "step-up"));
   check("…none while a daily quest is under Established, or with no daily quest at all", !calibrationOf(W43(), [W42()], facts({ musts: [{ templateId: "gym", title: "Gym", strength: 0.59, pending: false }] }))?.changes.some((c) => c.kind === "step-up") && !calibrationOf(W43([]), [W42([])], facts({ musts: [] }))?.changes.some((c) => c.kind === "step-up"));
@@ -348,7 +348,7 @@ void (async () => {
   check("the rules hold no Prisma, no clock and no randomness (week-calibration.ts)", !/from "\.\/prisma"|@prisma\/client|new Date\(\)|Date\.now|Math\.random/.test(code("src/lib/week-calibration.ts")));
   const priced = ["src/lib/life-grade.ts", "src/lib/today-board.ts", "src/lib/settlement-plan.ts", "src/lib/life-weeks.ts", "src/lib/credits.ts", "src/lib/streak-mult.ts", "src/lib/proof.ts"].filter((f) => /\bsizes\b|QuestSizes|calibration/i.test(code(f)));
   check("…and no pay path names the sizes or the calibration (life-grade, today-board, settlement-plan, life-weeks, credits, streak-mult, proof)", priced.length === 0, priced.join(", "));
-  check("in momentum-server the sizes reach only the BODY and TASK fallbacks and the set's record", /function bodyOptions[\s\S]*?bodyMoveMinutes\(src\.weekEffortMinutes, src\.sizes\?\.move\)[\s\S]*?function taskOptions[\s\S]*?const any = src\.sizes\?\.any \?\? QUEST\.ANY_TASKS;/.test(ms) && (ms.match(/src\.sizes/g) ?? []).length === 3);
+  check("in momentum-server the sizes reach only the BODY and TASK fallbacks and the set's record", /function bodyOptions[\s\S]*?bodyMoveMinutes\(src\.weekEffortMinutes, src\.sizes\?\.move\)[\s\S]*?function taskOptions[\s\S]*?const any = src\.small \? QUEST\.SMALL\.ANY : \(src\.sizes\?\.any \?\? QUEST\.ANY_TASKS\);/.test(ms) && (ms.match(/src\.sizes/g) ?? []).length === 3);
 
   // ═══ §6 the frozen copy ═══════════════════════════════════════════════════
   console.log("— §6 the frozen copy —");
@@ -414,7 +414,7 @@ void (async () => {
   eq(
     "said before the tap (H13): an open ease names the day it would take effect once Duty is live, as the drawer's pill; an open step-up says what a must costs",
     [preTap.items.find((i) => i.kind === "ease")?.title, upTap.items.find((i) => i.kind === "step-up")?.basis, view.items.find((i) => i.kind === "ease")?.title],
-    ["Gym: not a must from Mon 2 Nov", "Nearly every daily quest was kept last week, and each is Established; Walk is Automatic. As a must, ≈ −4.2 if missed.", "Gym: not a must"]
+    ["Gym: not a must from Mon 2 Nov", "Nearly every must was kept last week, and each is Established; Walk is Automatic. As a must, ≈ −4.2 if missed.", "Gym: not a must"]
   );
   check(
     "loadNextWeek reads them by the drawer's own rule (classifyChange, akrasiaEffectiveDay) and the Must chip's (debtFor while Duty is live, the stakes line while announced); nothing while Duty is off",
@@ -438,7 +438,7 @@ void (async () => {
       lines.join(" ").includes("Move 30 min and any 3") &&
       lines.join(" ").includes("in 15-minute steps, at least 120") &&
       lines.join(" ").includes("it waits 7 days") &&
-      lines.join(" ").includes("never past 5 daily quests a day") &&
+      lines.join(" ").includes("never past 5 musts a day") &&
       lines.includes("A calibration set from one of the audit's calibrating weeks (its first, before the target applies) keeps the standard sizes and the capacity unscaled, and offers no must or habit change.") &&
       !/\b85\b/.test(lines.join(" ")),
     lines.join(" | ")

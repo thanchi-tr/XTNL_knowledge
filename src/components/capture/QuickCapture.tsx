@@ -25,6 +25,7 @@ import type { CaptureToken, ParsedCapture } from "@/lib/life-types";
 import { normTitleOf } from "@/lib/life-lexicon";
 import { mark } from "@/lib/celebrate";
 import { presentAll } from "@/components/celebrate/stage";
+import { playLevel } from "@/components/reward/moments";
 import { MODAL_OPEN_SELECTOR } from "@/lib/shortcuts";
 import { SHEET_DRAFT_CLEARED_EVENT, writeIdeaHandoff, type SheetDraftCleared } from "@/lib/idea-handoff";
 import { writeAimHandoff } from "@/lib/roadmap-handoff";
@@ -945,7 +946,10 @@ export function QuickCapture({ dutyLaunchDay }: { dutyLaunchDay?: DayKey | null 
       }
       // P6 review: the Seals and Ascensions a tick of the named row crossed play as the board's tick's do (its T1s are
       // in place there; the server stored the rest unseen, so one not played here plays from the pending queue).
-      if (item.ticked && item.celebrations) presentAll(item.celebrations);
+      if (item.ticked && item.celebrations) {
+        presentAll(item.celebrations);
+        playLevel(item.celebrations);
+      }
     } else if (res === null || res.code === "unavailable") {
       // The network, or a database out of reach, not a refusal: queued, and it retries on its own until it is saved.
       setUnsent((list) => settleUnsent(list, line, "network", now, automatic));

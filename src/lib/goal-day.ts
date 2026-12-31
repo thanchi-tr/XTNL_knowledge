@@ -8,6 +8,7 @@
  *   milestoneTasks(…)   what any milestone's practice and test are as tasks; rhythmStart(…) when a changed rhythm begins
  *   goalTaskKey(…)      the task's captureKey, 'gl:<goal>:<stage>-<milestone>:<p|t|n>'; goalTaskOf(key) reads it back
  *   practiceMinutesOf(…) the minutes one tick of a practice counts as, on every page that adds them up
+ *   payAfter(…)         the minutes of practice after which passing a milestone pays (goal-pay.ts); lastOf(…) it is the goal's last
  *   practiceNow(…)      a practice written week by week, cut to the week you are in: one that was practised, not only waited for
  */
 import { HOURS_DEFAULT, rhythmWords, type GoalView, type MilestoneView, type OwnPlan } from "./goal-view";
@@ -71,6 +72,22 @@ export function testEarned(m: Pick<MilestoneView, "practice" | "added" | "learne
   return practised >= practiceMinutes(m) && m.learned >= m.added;
 }
 
+/** A milestone passed with less than an hour of practice, or less than half of what it asks, pays nothing extra. */
+const PAY_MIN = 60;
+export const payAfter = (asked: number): number => Math.max(Math.ceil(asked / 2), Math.min(PAY_MIN, asked));
+
+/** Every other milestone is done and no stage waits to be planned: passing this one finishes the goal. */
+export const lastOf = (g: Pick<GoalView, "stages">, key: string): boolean => g.stages.length > 0 && g.stages.every((s) => s.milestones !== null && s.milestones.every((m) => m.key === key || m.state === "done"));
+
+/** What passing the milestone under way pays, as its page says beforehand. */
+export interface GoalPays {
+  xp: number;
+  /** 0 when two were already paid in MP this month. */
+  mp: number;
+  /** The practice it still waits for, in minutes; 0 once enough is in. */
+  after: number;
+}
+
 export interface GoalTask {
   key: string;
   kind: GoalTaskKind;
@@ -79,20 +96,24 @@ export interface GoalTask {
   minutes: number;
   recurrence: Session["recurrence"] | null;
   track: Track;
-  /** The words it is priced and shared out among the attributes as: a milestone's name would be read as a chore or an art. */
+  /** The words it is shared out among the attributes as, and priced as unless `priceAs` says: a milestone's name would be read as a chore or an art. */
   sizeAs: string;
+  /** The same time pays the same for every goal that is not the body's, which has its own price. */
+  priceAs?: string;
 }
 const SIZE_AS: Record<GoalFamily, string> = { KNOW: "study", LANGUAGE: "practise a language", PERFORM: "practise a skill", BUILD: "practise a skill" };
 const OWN_AS: Record<OwnPlan["as"], string> = { BODY: "workout", STUDY: "study", SKILL: "practise a skill" };
 const sizeAsOf = (g: Priced): string => (g.own ? OWN_AS[g.own.as] : g.size ? (isBody(g.size) ? "workout" : SIZE_AS[g.size.family]) : "study");
-const trackOf = (g: Priced): Track => ((g.own ? g.own.as === "BODY" : g.size && isBody(g.size)) ? "BODY" : "CRAFT");
+const isBodys = (g: Priced): boolean => (g.own ? g.own.as === "BODY" : g.size !== null && isBody(g.size));
+export const trackOf = (g: Priced): Track => (isBodys(g) ? "BODY" : "CRAFT");
+const PRICE_AS = "study";
 const lines = (...parts: string[]): string => parts.filter(Boolean).join("\n");
 
 export const milestoneNow = (g: Pick<GoalView, "stages">): MilestoneView | null => g.stages.flatMap((s) => s.milestones ?? []).find((m) => m.state === "now") ?? null;
 
 /** What a milestone's practice and its test are as tasks. */
 export function milestoneTasks(g: GoalView, m: MilestoneView): { practice: GoalTask; test: GoalTask } {
-  const as = { track: trackOf(g), sizeAs: sizeAsOf(g) };
+  const as = { track: trackOf(g), sizeAs: sizeAsOf(g), ...(isBodys(g) ? {} : { priceAs: PRICE_AS }) };
   return {
     practice: { key: goalTaskKey(g.id, m.key, "p"), kind: "p", title: `Practise: ${m.name}`, note: lines(m.practice.task, m.practice.check && `Right when: ${m.practice.check}`), ...as, ...sessionOf(g, m) },
     test: { key: goalTaskKey(g.id, m.key, "t"), kind: "t", title: `Pass the test: ${m.name}`, note: lines(m.test.task, m.test.pass && `Passed: ${m.test.pass}`), minutes: TEST_MINUTES, recurrence: null, ...as },
@@ -171,6 +192,10 @@ export interface GoalDay {
   test: DayKey | null;
   /** The test is earned but not on Today yet. */
   testOwed: boolean;
+  /** Null when passing it pays nothing more: it was paid before, or it could not be read. */
+  pays: GoalPays | null;
+  /** It was paid before (goal-pay.ts paidBefore), so passing it again pays nothing. */
+  paidBefore?: true;
   today: DayKey;
 }
 

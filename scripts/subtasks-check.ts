@@ -111,7 +111,7 @@ const read = (f: string) => readFileSync(join(__dirname, "..", f), "utf8");
   const steps = { items: [{ id: "s1", title: "Milk", ord: 0 }, { id: "s2", title: "Bread", ord: 1 }], done: ["s1"], partial: true, checklist: false };
   const list = renderToStaticMarkup(createElement(StepsList, { steps, compulsory: false, paidXp: 4.5, busy: false, onStep: () => {} }));
   check("list: a checkbox per step, ticked as today", (list.match(/type="checkbox"/g) ?? []).length === 2 && (list.match(/checked=""/g) ?? []).length === 1 && list.includes("Milk") && list.includes("Bread"));
-  check("list: says the share and what it paid so far", list.includes("1 of 2 steps") && list.includes("paid 4.5 so far") && list.includes("Each step you tick pays its share"));
+  check("list: says the share and what it paid so far", list.includes("1 of 2 steps") && list.includes("paid 5 XP so far") && list.includes("Each step you tick pays its share"));
   const sending = renderToStaticMarkup(createElement(StepsList, { steps, compulsory: false, paidXp: null, busy: false, writing: { s1: false, s2: true }, onStep: () => {} }));
   check(
     "list: a step on its way shows what it was just set to, counts so, says it is busy and is never greyed out",

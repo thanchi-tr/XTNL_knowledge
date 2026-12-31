@@ -34,8 +34,8 @@
  *   runMomentumNudges(now, deps)   from 20:00 to 22:00 Australia/Sydney (LIFE_TZ; nothing after 22:00, even late),
  *                                  for each user with a push subscription whose UserPrefs.nudge is not 'off' and whose
  *                                  run is 2+ with nothing that keeps it done today, it CLAIMS 'nudge:<day>' (a NUDGE row,
- *                                  sink NONE; P2002 = another run claimed it) and only then sends "Keep your 12-day run"
- *                                  / "<first undone quest> · <n> freezes banked · until 04:00", tap /today. At most one a
+ *                                  sink NONE; P2002 = another run claimed it) and only then sends "12 days in a row so far"
+ *                                  / "<first undone quest> · <n> rest days in hand · until 04:00", tap /today. At most one a
  *                                  life day under any number of concurrent runs; never un-claimed (a refusal or crash
  *                                  after the claim loses that nudge rather than risk two). Nothing at all before
  *                                  MOMENTUM_LAUNCH_DAY: it returns before listing anyone. Its count is its own
@@ -231,12 +231,12 @@ export function nudgeDue(f: Pick<NudgeFacts, "live" | "run" | "actionDone" | "cl
   return f.live && nudgeOn(pref) && f.run >= MOMENTUM_NUDGE.MIN_RUN && !f.actionDone && !f.claimed;
 }
 
-/** "Keep your 12-day run" / "Move 20 min · 1 freeze banked · until 04:00"; one tag a life day; Today on a tap. */
+/** "12 days in a row so far" / "Move 20 min · 1 rest day in hand · until 04:00"; one tag a life day; Today on a tap. */
 export function nudgePayload(f: Pick<NudgeFacts, "day" | "run" | "bank" | "quest">): PushPayload {
   const keeps = f.quest?.title?.trim() || "Any task, a 10-minute walk or a checkpoint";
   return {
-    title: `Keep your ${f.run}-day run`,
-    body: [keeps, `${f.bank} ${f.bank === 1 ? "freeze" : "freezes"} banked`, `until ${DAY_EDGE}`].join(" · "),
+    title: `${f.run} days in a row so far`,
+    body: [keeps, `${f.bank} rest ${f.bank === 1 ? "day" : "days"} in hand`, `until ${DAY_EDGE}`].join(" · "),
     tag: `momentum-${f.day}`,
     // The Momentum card (TodayBoard, id="momentum"), as the bell links it.
     url: "/today#momentum",

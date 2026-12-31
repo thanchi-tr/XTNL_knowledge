@@ -42,14 +42,14 @@ import { planFieldLevels, type LevelingField } from "../src/lib/forgetting";
 import { countedField, recomputeAllLevels } from "../src/lib/leveling";
 import { countedDueDate, reachableDays, readNightlyRuns, recordNightlyRun } from "../src/lib/nightly-runs";
 import { countedIdleDays } from "../src/lib/mastery";
-import { enforceWeeklyQuotas, loadWeeklyQuotas, quotaPassKey, weekJudged } from "../src/lib/field-quota";
+import { STAGNATION_ON, enforceWeeklyQuotas, loadWeeklyQuotas, quotaPassKey, weekJudged } from "../src/lib/field-quota";
 import { invalidateAll } from "../src/lib/cache";
 import { maybeJudgeWeeks } from "../src/lib/life-weeks-server";
 import { runLifeCron } from "../src/lib/settlement";
 import { doubtAllowed } from "../src/lib/field-streaks";
 import { getCurrentUserId } from "../src/lib/user";
 import { reviewCard, submitReview } from "../src/app/actions/review";
-import { addDays, dateColumn, dayKeyOf, dayStartOf, weekStartKeyOf } from "../src/lib/life-day";
+import { addDays, dateColumn, dayKeyOf, dayStartOf, weekStartKeyOf, weekStartOf } from "../src/lib/life-day";
 import { loadProgressionFresh } from "../src/lib/skill-effects";
 import { readReviewIdea } from "../src/lib/srs";
 import { workAsyncStorage } from "next/dist/server/app-render/work-async-storage.external";
@@ -212,7 +212,7 @@ const near = (a: number, b: number, eps = 1e-9) => Math.abs(a - b) <= eps;
   );
   // A wrong answer (srs.ts missKindOf): every row written before the floor stored grace end due + (L − 1) days, so an
   // L2's ended a day past due. The miss path reads it at the floor (missGraceEndOf) until the row's next write.
-  const oldL2 = { lapseDay: null, failedAttempts: 0, dueDate: due, cycleMissed: false, graceEndsAt: at(1) };
+  const oldL2 = { level: 2, lapseDay: null, failedAttempts: 0, dueDate: due, cycleMissed: false, graceEndsAt: at(1) };
   check(
     "floor (L2 pin, a wrong answer): an L2 row with its pre-floor grace end (due + 1 day), answered wrong 2 days past due, is a lapse, never a level lost; at 3.5 days it degrades",
     missKindOf(oldL2, at(2), 3) === "lapse" && missKindOf(oldL2, at(2.99), 3) === "lapse" && missKindOf(oldL2, at(3.5), 3) === "degrade" && missGraceEndOf(oldL2)!.getTime() === at(3).getTime()
@@ -227,6 +227,13 @@ const near = (a: number, b: number, eps = 1e-9) => Math.abs(a - b) <= eps;
   check(
     "floor (a wrong answer): a lapsed cycle (a strike or a ward moved its due date to tomorrow, its grace end kept) reads the column as it stands",
     missGraceEndOf({ ...oldL2, cycleMissed: true, dueDate: at(2) })!.getTime() === at(1).getTime() && missKindOf({ ...oldL2, cycleMissed: true, dueDate: at(2) }, at(2), 3) === "degrade"
+  );
+  // An emblem picked after the card was scheduled: its extra day reaches a wrong answer too, as it reaches the job.
+  const oldL3 = { ...oldL2, level: 3, graceEndsAt: graceEndsAt(due, 3) };
+  check(
+    "grace extension: an L3 scheduled before the emblem, answered wrong 3.5 days past due, is a lapse as the nightly job reads it; past the extra day it degrades; a missed cycle reads the column",
+    levelsForgotten(3, 3.5, 1) === 0 && missKindOf(oldL3, at(3.5), 3, null, 1) === "lapse" && missKindOf(oldL3, at(3.5), 3) === "degrade" && missKindOf(oldL3, at(4.5), 3, null, 1) === "degrade" &&
+      missGraceEndOf({ ...oldL3, graceEndsAt: graceEndsAt(due, 3, 1) }, 1)!.getTime() === at(4).getTime() && missGraceEndOf({ ...oldL3, cycleMissed: true }, 1)!.getTime() === oldL3.graceEndsAt.getTime()
   );
   check(
     "status: ideaStatusOf is ideaOutlook's status (fresh before due, without reading the curve)",
@@ -475,7 +482,7 @@ async function live(): Promise<void> {
   const differs: string[] = [];
   for (const hour of [0, 3, 9, 15, 23.9]) for (const L of [1, 2, 4, 5, 8, 12, 20]) for (const cycleMissed of [false, true]) {
     const d = new Date(Date.UTC(2026, 2, 1) + hour * 3_600_000);
-    const c = { lapseDay: null, failedAttempts: 0, dueDate: d, cycleMissed, graceEndsAt: graceEndsAt(d, L) };
+    const c = { level: L, lapseDay: null, failedAttempts: 0, dueDate: d, cycleMissed, graceEndsAt: graceEndsAt(d, L) };
     for (let o = -1; o < 260; o += 0.37) {
       const at = after(d, o);
       const every = Array.from({ length: 400 }, (_, i) => new Date(Date.UTC(2026, 1, 1 + i))).filter((r) => r <= at);
@@ -483,8 +490,52 @@ async function live(): Promise<void> {
     }
   }
   check("a wrong answer with the job running every night is judged exactly as by the calendar, at any level and hour", differs.length === 0, differs.slice(0, 4).join(" | "));
-  const longLate = { lapseDay: null, failedAttempts: 0, dueDate: due, cycleMissed: false, graceEndsAt: graceEndsAt(due, 6) };
+  const longLate = { level: 6, lapseDay: null, failedAttempts: 0, dueDate: due, cycleMissed: false, graceEndsAt: graceEndsAt(due, 6) };
   check("a wrong answer: no recorded run is no lateness; null reads the calendar", missKindOf(longLate, now, 3, []) === "lapse" && missKindOf(longLate, now, 3, null) === "degrade");
+
+  // A free Ward (one charge a week) on the real job and the real miss.
+  {
+    const mem = (globalThis as unknown as { prisma: Record<string, unknown> }).prisma;
+    const own = { skillCode: "P_WARD_STUBBORNNESS_T1", equippedSlot: 0, masteryPaid: 0, augment: null, unlockedAt: due, usesThisWeek: 0, weekAnchor: new Date(0) };
+    let spent = 0;
+    mem.unlockedSkill = {
+      findMany: async () => [own],
+      findUnique: async () => own,
+      upsert: async ({ update }: { update: { usesThisWeek: number; weekAnchor: Date } }) => {
+        spent++;
+        return Object.assign(own, update);
+      },
+    };
+    const fresh = () => Object.assign(own, { usesThisWeek: 0, weekAnchor: new Date(0) });
+    const monday = after(dayStartOf(weekStartKeyOf(dayKeyOf(first))), 0.5);
+    const levelAt = () => db.ideas[0].level as number;
+    const heldRows = () => db.events.filter((e) => String(e.dedupeKey).startsWith("ward-held:"));
+
+    world([idea("c", 3, after(monday, -3.5))]);
+    for (let d = 3; d >= 1; d--) await recordNightlyRun(USER, after(monday, -d));
+    const nights: number[] = [];
+    for (let d = 0; d < 6 && levelsForgotten(3, 3.5 + d) < 2; d++) {
+      await night(after(monday, d));
+      nights.push(levelAt());
+    }
+    check("ward: a level it holds stays held the nights after, for one charge, one xp-0 row and no point", nights.length >= 2 && nights.every((l) => l === 3) && spent === 1 && heldRows().length === 1 && heldRows()[0].xp === 0 && heldRows()[0].sink === "NONE" && heldRows()[0].countsForStreak === false && forgets().length === 0 && db.domains[0].totalPoints === 5000, JSON.stringify({ nights, spent, held: heldRows() }));
+    // The second level goes with the charge spent; the held one never does.
+    let d = nights.length;
+    for (; levelsForgotten(3, 3.5 + d) < 2; d++) await recordNightlyRun(USER, after(monday, d));
+    Object.assign(own, { usesThisWeek: 1, weekAnchor: weekStartOf(after(monday, d)) });
+    await night(after(monday, d));
+    check("ward: …and the next level forgotten is taken alone: one level under the held one", levelAt() === 2 && forgets().length === 1 && spent === 1 && near(5000 - (db.domains[0].totalPoints as number), levelLossPoints(3), 1e-6), JSON.stringify({ level: levelAt(), forgets: forgets().length, spent }));
+
+    fresh();
+    spent = 0;
+    world([idea("c", 1, after(first, -0.5), { failedAttempts: 5 }), idea("e", 4, after(first, -0.5), { failedAttempts: 5 })]);
+    const low = await review("c", false, now);
+    const none = spent;
+    const high = await review("e", false, now);
+    check("ward: a miss at level 1 has nothing to lose, so it leaves the week's charge for a card that has", low.outcome === "degraded" && low.newLevel === 1 && low.pointsTaken === 0 && none === 0 && high.outcome === "shielded" && spent === 1 && db.ideas[1].level === 4, JSON.stringify({ low, high, none, spent }));
+    delete mem.unlockedSkill;
+    invalidateAll();
+  }
 
   // One key, one change to the card, ever: the real reviewCard and submitReview.
   const real = new Date();
@@ -560,7 +611,11 @@ async function live(): Promise<void> {
   const late: LevelingField = { id: "f", level: 0, droppedFrom: null, domains: [{ id: "d", level: 0, totalPoints: 1e6, droppedFrom: null, ideas: Array.from({ length: 6 }, () => ({ level: 6, dueDate: due })) }] };
   const levelOf = (f: LevelingField) => planFieldLevels(f, first).domainLevels.get("d")!;
   check("levels: an outage holds a Domain's level; unknown runs leave the read as it was", levelOf(countedField(late, first, [first])) > levelOf(late) && countedField(late, first, null) === late);
-  const quota = await enforceWeeklyQuotas(USER, first, [first]);
+  // Re-pinned 2027-01 (the reward system, 3.7): a missed week costs nothing now. The judge's own rules are pinned with it on.
+  const eventsBefore = db.events.length;
+  const off = await enforceWeeklyQuotas(USER, first, [first]);
+  check("quota: a missed week costs nothing: the nightly job judges none and writes nothing", !STAGNATION_ON && JSON.stringify(off) === '{"status":"skipped","why":"off"}' && db.events.length === eventsBefore);
+  const quota = await enforceWeeklyQuotas(USER, first, [first], true);
   check("quota: the week before the first run is skipped as not_running", quota.status === "skipped" && quota.why === "not_running");
 
   // A Field is judged only on a week it existed for from the start (2026-12-28: each new Field drew Stagnation).
@@ -589,7 +644,7 @@ async function live(): Promise<void> {
       fields = next;
       debuffs.length = 0;
       db.events = db.events.filter((e) => e.dedupeKey !== quotaPassKey(dayKeyOf(lastWeek)));
-      return { got: await enforceWeeklyQuotas(USER, tuesday, allWeek), debuffs: [...debuffs] };
+      return { got: await enforceWeeklyQuotas(USER, tuesday, allWeek, true), debuffs: [...debuffs] };
     };
     const old = { id: "old", name: "Finance", createdAt: after(lastWeek, -30), added: 5 };
     const sunday = await judge([old, { id: "s", name: "Sunday's", createdAt: after(lastWeek, 6.5), added: 1 }]);
@@ -610,7 +665,7 @@ async function live(): Promise<void> {
     const wednesday = after(weekStart, 2.4);
     const again = async (next: typeof fields) => {
       fields = next;
-      return enforceWeeklyQuotas(USER, wednesday, allWeek);
+      return enforceWeeklyQuotas(USER, wednesday, allWeek, true);
     };
     const met = await judge([{ ...old, added: 2 }]);
     const archived = await again([{ ...old, added: 0 }]);
@@ -633,7 +688,7 @@ async function live(): Promise<void> {
     );
     fields = [{ ...old, added: 0 }];
     debuffs.length = 0;
-    const nextWeek = await enforceWeeklyQuotas(USER, after(tuesday, 7), Array.from({ length: 7 }, (_, i) => after(weekStart, i + 0.4)));
+    const nextWeek = await enforceWeeklyQuotas(USER, after(tuesday, 7), Array.from({ length: 7 }, (_, i) => after(weekStart, i + 0.4)), true);
     check("quota: the record is that week's alone: the next week is judged on its own", nextWeek.status === "penalised" && debuffs.length === 1, JSON.stringify(nextWeek));
 
     // What the bell and the Library read: the same Fields the judge will count.

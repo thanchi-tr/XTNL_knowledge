@@ -5,19 +5,24 @@
  *
  *   Loaders (never write; inert values before launch)
  *     loadMomentum(userId, day?, deps?)       → MomentumView: Today's three with done state, the
- *                                               chest, the run and freezes, the chain chip, LSP per
- *                                               branch, the flame skin. {live: false} before launch.
+ *                                               chest, the run and freezes, the days (days.ts), the
+ *                                               skill points and the perks on offer, the chain chip,
+ *                                               the flame skin. {live: false} before launch.
  *     loadLifeTree(userId, deps?)             → LifeTreeView: /skills/life (points, perks, respec).
  *     loadNudgeFacts(userId, now?, deps?)     → NudgeFacts: the evening push's facts (§F).
  *   Writers (each checks momentumLive first and writes nothing before launch)
  *     ensureQuestSet(userId, day, deps?)      → QuestSet | null: write-once 'quests:<day>' (quests-2 with a
- *                                               calibrated week's sizes, blueprint P32; else quests-1).
+ *                                               calibrated week's sizes, blueprint P32; else quests-1). Not
+ *                                               before there is anything to do; a main goal set later the
+ *                                               same day takes an untouched Mind lock by itself.
  *     swapQuestCore(userId, slot, deps?)      → a swap row 'quests:<day>:swap:<SLOT>:<n>'.
  *     openChestCore(userId, deps & {day?})    → one $transaction: lifeLockOp, the chest-pool guard,
  *                                               the CHEST row and its LIFE_CHEST mint.
  *     settleMomentum(userId, today?, opts?)   → auto-opens past ready chests, pays milestones and
  *                                               checkpoints (writes on read: lifeWritesEnabled() or
  *                                               force), inside the snapshot → write → detect pattern.
+ *     commitGoalPay(userId, fact, deps?)      → a goal's milestone paid (goal-pay.ts), once by its key.
+ *     markAwayCore(userId, days, deps?)       → a REPAIR row 'away:<day>' per missed day set aside.
  *     buyPerkCore(userId, code, deps?)        → lifeLockOp + a PERK/RESPEC count guard + the PERK row.
  *     respecCore(userId, deps?)               → once per 30 life days: the RESPEC row.
  *     setFlameSkinCore · setNudgeCore         → UserPrefs.flameSkin / UserPrefs.nudge (fail soft).
@@ -48,7 +53,9 @@ import { prisma } from "./prisma";
 import { invalidate } from "./cache";
 import { activityOp, invalidateActivity, isDuplicateActivity } from "./activity";
 import { lifeMintData, mintLifeMasteryOps, type LifeMint } from "./mastery";
-import { LIFE_TZ, addDays, dateColumn, dayEndOf, daysBetween, keyOfDateColumn, todayKey, weekStartKeyOf, type DayKey } from "./life-day";
+import { LIFE_TZ, addDays, dateColumn, dayEndOf, dayKeyOf, daysBetween, keyOfDateColumn, todayKey, weekStartKeyOf, type DayKey } from "./life-day";
+import { dueCutoff } from "./due";
+import { EXERCISE_KINDS, isExerciseKind, sessionRefusalOf } from "./exercise";
 import { reviewsOn } from "./recall-score";
 import { MINT_DETAIL_SEP, ROADMAP_MP_WINDOWS, effortWeightOfB, lifeWritesEnabled, parseMintDetail, round2, type MomentumMpReason } from "./life-economy";
 import { estEff, isTrack, roundTo } from "./life-grade";
@@ -60,14 +67,20 @@ import { PERSONAL_BOARD, PERSONAL_SCOPE } from "./work-boards";
 import { isMissingRoadmapTable, type AddQuestSpec, type CheckpointQuestSpec } from "./roadmap-types";
 import { momentumRoll } from "./momentum-roll";
 import {
+  AWAY_KEY_PREFIX,
   BRANCHES,
   COSMETICS,
+  FIRST_CHEST,
+  GOAL_LINEAGE,
   MOMENTUM,
   MOMENTUM_NUDGE,
+  MOMENTUM_STREAK_SOURCES,
   QUEST,
   QUEST_PICK_ORDER,
   SUMMIT_CHEST_U1,
   PERKS,
+  autoSwapNo,
+  awayRowKey,
   bodyMoveMinutes,
   branchOfRow,
   chainMult,
@@ -104,6 +117,7 @@ import {
   perkOf,
   perkRowKey,
   questIdentity,
+  questLabelOf,
   questSetKey,
   questSwapKey,
   questTieKey,
@@ -120,6 +134,7 @@ import {
   swapsAllowed,
   taskQuestScore,
   type Branch,
+  type ChestDrop,
   type ChestReceipt,
   type LifeMods,
   type MomentumFold,
@@ -136,7 +151,11 @@ import { restTokenFold, restTokenInputsOf, restTokenSpendFrom } from "./rest-tok
 import { dutyLaunchDay } from "./duty-economy";
 import { heldDaysOf, type RestRow } from "./duty-rule";
 import { isMissingRestDayTable } from "./rest-rules";
-import { goalTaskOf } from "./goal-day";
+import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf } from "./goal-day";
+import { AWAY_BACK_DAYS, lastWeekGold, smallStart, weekOf, type DaysInput } from "./days";
+import { levelOf } from "./level";
+import { loadLevel, readLevelXp } from "./level-server";
+import type { ChestGift, DaysView, GoalPay, PerkOffer, PointsView } from "./reward-types";
 import { readQuestSizes } from "./week-calibration-server";
 import type { CelebrationEvent, ProgressSnapshot } from "./celebration-types";
 
@@ -151,7 +170,7 @@ const ok = <T>(value: T): MomentumResult<T> => ({ ok: true, value });
 const fail = <T>(error: string): MomentumResult<T> => ({ ok: false, error });
 
 /** The refusal every writer gives before MOMENTUM_LAUNCH_DAY (and always while it is null). */
-export const MOMENTUM_NOT_LIVE = "Momentum hasn't started yet.";
+export const MOMENTUM_NOT_LIVE = "This hasn't started yet.";
 /** A guard found the ledger changed between the read and the write: nothing was written. */
 export const MOMENTUM_STALE = "Something changed; try again.";
 
@@ -161,8 +180,7 @@ export const MOMENTUM_GRID_DAYS = 35;
 export const MOMENT_SCOPE = "settle" as const;
 
 const BRANCH_NAME: Readonly<Record<Branch, string>> = { DISCIPLINE: "Discipline", PATHFINDER: "Pathfinder", VITALITY: "Vitality" };
-const DONE_STATUSES: ReadonlySet<string> = new Set(["DONE", "DONE_LATE"]);
-/** Any done status (a walk-linked instance reads done however it was recorded). */
+/** Any done status: a task done at its minimum closes its own lock too. */
 const ANY_DONE: ReadonlySet<string> = new Set(["DONE", "DONE_LATE", "DONE_MVV", "MADE_UP"]);
 /** Far enough ahead that every stored row is at or before it. */
 const END_OF_TIME = new Date(8.64e15);
@@ -186,7 +204,8 @@ export interface QuestView {
 
 export type ChestState = "locked" | "ready" | "opened";
 
-export interface ChestView {
+/** `gift`: today's chest is not rolled, or the opened one was not: the first ever, or the first after a gold week. */
+export interface ChestView extends ChestGift {
   state: ChestState;
   /** Quests done of `of` (3). */
   done: number;
@@ -203,7 +222,10 @@ export interface ChestView {
   rareBonus: number;
   /** The published odds, in percent, with today's Fair winds. */
   odds: ReturnType<typeof chestOdds>;
-  /** Yesterday's chest when settleMomentum opened it (receipt.auto): Today reveals it as "Yesterday's chest". */
+  /**
+   * The newest earlier day's chest that settleMomentum opened today (receipt.auto), with the day it belongs to: yesterday,
+   * or longer ago when the app was not opened in between. The screens reveal it once.
+   */
   yesterday: { day: DayKey; receipt: ChestReceipt } | null;
 }
 
@@ -245,13 +267,13 @@ export interface ChainView {
   windowMin: number;
 }
 
-/** One branch's Life Skill Points (§B.2). */
+/** One branch's skill points. The pool is one, a point a level: a branch has what the other two have not spent. */
 export interface BranchPoints {
-  /** Points earned (never lost), spent on the perks owned now, and available. */
+  /** The level less the points spent in the other branches; spent on this branch's perks; and what is left of the pool. */
   earned: number;
   spent: number;
   available: number;
-  /** Counted branch XP (each life week up to its cap), and the counted XP the next point needs. */
+  /** The branch's own XP by the old weekly caps, a record only: it earns no point any more. */
   countedXp: number;
   nextAt: number;
   /** This life week: counted so far, against the weekly cap. */
@@ -264,6 +286,7 @@ export type MomentumView =
   | {
       live: true;
       day: DayKey;
+      /** The three; none while there is nothing to do yet (no task, no habit, no main goal, no deed today). */
       quests: QuestView[];
       /** false: no 'quests:<day>' row yet, so these are a live preview (settleMomentum freezes them). */
       frozen: boolean;
@@ -271,10 +294,17 @@ export type MomentumView =
       writesOff: boolean;
       /** Quests done of quests.length. */
       done: number;
+      /** Tasks done in full today, as 'Finish any n tasks' counts them: never one at its minimum. */
+      fullTasks: number;
       chest: ChestView;
       run: RunView;
+      /** The day number, this week's dots and its medal. */
+      days: DaysView;
+      /** One pool, a point a level. */
+      points: PointsView;
+      /** At most one perk a branch, all of them affordable and open; empty when there is nothing to choose. */
+      perkOffer: PerkOffer[];
       chain: ChainView | null;
-      lsp: Record<Branch, BranchPoints>;
       /** The perks owned now. */
       perks: PerkCode[];
       /** UserPrefs.flameSkin when it is an owned FLAME, else null (the default flame). */
@@ -433,15 +463,16 @@ export interface BranchXpRow {
 /** What a day's quests are judged on (all derived from that life day's rows). */
 export interface DayFacts {
   day: DayKey;
-  /** Templates with an instance that day DONE or DONE_LATE (a minimum version does not count). */
+  /** Templates done that day, at the minimum too. A goal's passed test makes its practice one: nothing is left to practise. */
   doneTemplates: ReadonlySet<string>;
   /** EXERCISE templates a logged walk completed that day (instance source auto:workout). */
   walkLinked: ReadonlySet<string>;
-  /** Each live WORKOUT row's session minutes and each live EXERCISE TASK row's receipt minutes. */
+  /** Each live WORKOUT row's session minutes, each live EXERCISE TASK row's receipt minutes, and any other session's own. */
   moveMinutes: readonly number[];
   /** Live FULL TASK rows (K = 1). */
   fullTasks: number;
   reviews: number;
+  /** New cards that count for the day: one the app made of an older note does not. */
   ideas: number;
   /** The Domains of the ideas created that day. */
   ideaDomains: readonly string[];
@@ -519,7 +550,13 @@ export interface QuestSources {
   /** BODY's effort minutes so far this life week. */
   weekEffortMinutes: number;
   reviewsDue: number;
+  /** The cards due could not be counted: 0 above says nothing. */
+  dueUnread?: true;
   plan: PlanFacts;
+  /** Nothing to do yet: no live task or habit and no main goal. With no deed today either, no set is written. */
+  bare?: true;
+  /** Small to begin with (days.ts smallStart): the fallbacks ask QUEST.SMALL, over a calibration's sizes too. */
+  small?: true;
   /**
    * Blueprint P32 (D36): the week's calibrated sizes (week-calibration-server readQuestSizes), the set then written as
    * quests-2. Absent while no calibration is in force (AUDIT_LAUNCH_DAY off, or fewer than two frozen audits): the
@@ -586,6 +623,18 @@ export interface MomentumStore {
   /** The personal Board's candidates and the roadmap's plan facts for `day` (work tabs are never read). */
   questSources(userId: string, day: DayKey, now: Date): Promise<QuestSources>;
   roadmapPay(userId: string, from: DayKey): Promise<RoadmapPayFacts>;
+  /** The one level (level-server.ts); `fresh` skips its cache, for a write. Absent: 0. */
+  level?(userId: string, now: Date, fresh: boolean): Promise<number>;
+  /** A roadmap is active: three perks do something only then. */
+  hasRoadmap?(userId: string): Promise<boolean>;
+  /** The main goal's practice came to be, or its goal became the main one, at or after `since` (never a body's: BODY takes that). */
+  goalSince?(userId: string, since: Date): Promise<boolean>;
+  /**
+   * The slots whose lock may no longer be closable, asked cheaply before the board is read again: never too few. Its task was
+   * changed after `since`, put away or skipped, its cards are gone, its roadmap moved on; or a task of `first`, which a
+   * lock was about before the app changed it, is back. Absent: none.
+   */
+  suspects?(userId: string, day: DayKey, now: Date, since: Date, inForce: readonly Quest[], first: readonly Quest[]): Promise<ReadonlySet<QuestSlot>>;
   /**
    * Blueprint P21: RestDay rows dated [from, to] (duty-rule heldDaysOf decides which hold the run). Absent: no rest
    * day is read (a store with no RestDay table, or the checks' in-memory ledger).
@@ -794,7 +843,7 @@ function planOptions(src: QuestSources): Quest[] {
     out.push({ slot: "PLAN", kind: "CHECKPOINT", itemLineageId: k.itemLineageId, roadmapId: k.roadmapId, label: k.label, title: `Take the checkpoint · ${k.label}`, why: "Due this week on your roadmap" });
   }
   for (const a of [...src.plan.adds].filter((x) => x.open).sort(bySeat)) {
-    out.push({ slot: "PLAN", kind: "ADD", domainIds: [...a.domainIds], domainLabel: a.domainLabel, title: `Add 1 card to ${a.domainLabel}`, why: "This week's roadmap quest" });
+    out.push({ slot: "PLAN", kind: "ADD", domainIds: [...a.domainIds], domainLabel: a.domainLabel, title: `Add 1 card to ${a.domainLabel}`, why: "On your roadmap this week" });
   }
   if (src.reviewsDue >= 1) {
     const count = Math.min(QUEST.REVIEWS_MAX, Math.floor(src.reviewsDue));
@@ -807,6 +856,7 @@ function planOptions(src: QuestSources): Quest[] {
 
 /** The words a calibrated size adds to its quest's why (blueprint P32), only when it is not the standard one. */
 const SIZED_NOTE = " · sized from last week's audit";
+const SMALL_WHY = "Small to begin with.";
 
 /**
  * Every BODY option: a due EXERCISE template (not #play; the main goal's practice first), then Move 20 (or 10 once the week's 150 is met). A calibrated
@@ -817,6 +867,10 @@ function bodyOptions(src: QuestSources): Quest[] {
   for (const c of [...src.candidates].sort((a, b) => Number(!!b.goalPractice) - Number(!!a.goalPractice))) {
     if (!personalOpen(c) || c.lane === "anytime" || c.category !== "EXERCISE" || c.intrinsic) continue;
     out.push({ slot: "BODY", kind: "TEMPLATE", templateId: c.templateId, title: c.title, why: c.goalPractice ? GOAL_WHY : "Your exercise today" });
+  }
+  if (src.small) {
+    out.push({ slot: "BODY", kind: "MOVE", minutes: QUEST.SMALL.MOVE, title: `Move ${QUEST.SMALL.MOVE} min`, why: SMALL_WHY });
+    return out;
   }
   const minutes = bodyMoveMinutes(src.weekEffortMinutes, src.sizes?.move);
   const sized = src.sizes != null && minutes !== bodyMoveMinutes(src.weekEffortMinutes) ? SIZED_NOTE : "";
@@ -856,8 +910,8 @@ function taskOptions(src: QuestSources, tie: (templateId: string) => number): Qu
       why: c.compulsory ? "Your biggest must today" : "Your biggest due task",
     })
   );
-  const any = src.sizes?.any ?? QUEST.ANY_TASKS;
-  out.push({ slot: "TASK", kind: "ANY", count: any, title: `Finish any ${any} tasks`, why: `Nothing big is due today${any !== QUEST.ANY_TASKS ? SIZED_NOTE : ""}` });
+  const any = src.small ? QUEST.SMALL.ANY : (src.sizes?.any ?? QUEST.ANY_TASKS);
+  out.push({ slot: "TASK", kind: "ANY", count: any, title: `Finish any ${plural(any, "task")}`, why: src.small ? SMALL_WHY : `Nothing big is due today${any !== QUEST.ANY_TASKS ? SIZED_NOTE : ""}` });
   return out;
 }
 
@@ -883,6 +937,49 @@ export function nextQuestFor(slot: QuestSlot, src: QuestSources, tie: (templateI
   return optionsOf(slot, src, tie).find((q) => !shown.has(questIdentity(q)) && !(q.kind === "TEMPLATE" && taken.has(q.templateId))) ?? null;
 }
 
+/** Its task is on the personal Board of the day and open, whatever lane it is in. */
+const isOpen = (src: QuestSources, templateId: string): boolean => src.candidates.some((c) => c.templateId === templateId && personalOpen(c));
+
+/**
+ * An open lock that nothing done today can close any more. A task lock when its task left the day: put away (a goal's
+ * practice once its step is marked or the goal changed), skipped, put off, moved. A checkpoint or 'Add 1 card' the roadmap no
+ * longer asks. 'Review n cards' with fewer than that left. A card, minutes and 'any n tasks' can always be done.
+ */
+export function lockStuck(q: Quest, src: QuestSources, f: DayFacts): boolean {
+  if (questDone(q, f)) return false;
+  switch (q.kind) {
+    case "TEMPLATE":
+      return !isOpen(src, q.templateId);
+    case "CHECKPOINT":
+      return !src.plan.checkpoints.some((k) => k.itemLineageId === q.itemLineageId && k.open);
+    case "ADD":
+      return !src.plan.adds.some((a) => a.open && a.domainIds.some((d) => q.domainIds.includes(d)));
+    case "REVIEWS":
+      return !src.dueUnread && f.reviews + src.reviewsDue < q.count;
+    case "IDEA":
+    case "MOVE":
+    case "ANY":
+      return false;
+  }
+}
+
+/** Part of what it asks is done today: a change now would throw that away. */
+const begun = (q: Quest, f: DayFacts): boolean => (q.kind === "REVIEWS" ? f.reviews > 0 : q.kind === "ANY" ? f.fullTasks > 0 : q.kind === "MOVE" ? f.moveMinutes.some((m) => m > 0) : false);
+
+/**
+ * What takes an open lock's place, or null when it stays. `first`: what it was about before the app changed it; its task
+ * back on the board takes the lock back while nothing is done for the new one yet; done after all, always. A stuck one gives way to the slot's next option, one not
+ * shown today when there is one; the cards there were are enough for 'Review n cards'.
+ */
+export function lockInstead(q: Quest, first: Quest | null, src: QuestSources, f: DayFacts, tie: (templateId: string) => number, shown: ReadonlySet<string>, taken: ReadonlySet<string>): Quest | null {
+  if (questDone(q, f)) return null;
+  if (first?.kind === "TEMPLATE" && questIdentity(first) !== questIdentity(q) && !taken.has(first.templateId) && (questDone(first, f) || (!begun(q, f) && isOpen(src, first.templateId)))) return first;
+  if (!lockStuck(q, src, f)) return null;
+  const left = f.reviews + src.reviewsDue;
+  if (q.kind === "REVIEWS" && left > 0) return { ...q, count: left, title: `Review ${plural(left, "card")}` };
+  return nextQuestFor(q.slot, src, tie, shown, taken) ?? nextQuestFor(q.slot, src, tie, new Set([questIdentity(q)]), taken);
+}
+
 // ── The ledger fold ───────────────────────────────────────────────────────
 
 /** The rows the run, the chest and the tree fold over (all dated on or after the launch day). */
@@ -906,6 +1003,8 @@ export interface MomentumLedger {
    */
   spent?: ReadonlySet<DayKey>;
   rest?: ReadonlySet<DayKey>;
+  /** The days set aside as ill or away: they are in `rest` too, so the run holds and no rest day is spent on them. */
+  away?: ReadonlySet<DayKey>;
 }
 
 const byDayThenTime = (a: LedgerRow, b: LedgerRow): number => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.occurredAt.getTime() - b.occurredAt.getTime() || a.id.localeCompare(b.id));
@@ -933,7 +1032,23 @@ function chestReceiptsOf(L: MomentumLedger): { row: LedgerRow; r: ChestReceipt }
 
 /** Chests opened since the last RARE (sinceRareOf over the stored receipts). */
 export function sinceRareIn(L: MomentumLedger): number {
-  return sinceRareOf(chestReceiptsOf(L).map((x) => ({ tier: x.r.tier, summit: !!x.r.summit })));
+  return sinceRareOf(chestReceiptsOf(L).map((x) => ({ tier: x.r.tier, summit: !!x.r.summit, gift: x.r.gift })));
+}
+
+/** What days.ts reads, from the ledger and its own fold through `today`. */
+export function daysInputOf(L: MomentumLedger, today: DayKey, fold: MomentumFold): DaysInput {
+  const away = L.away ?? new Set<DayKey>();
+  const active = new Set<DayKey>();
+  for (const [d, n] of L.units) if (n > 0 && d >= L.launch && d <= today) active.add(d);
+  return { today, active, held: new Set([...fold.heldDays, ...fold.coveredDays]), away, declared: new Set(fold.restDays.filter((d) => !away.has(d))) };
+}
+
+/** `day`'s chest is not rolled: no chest was ever opened, or none was opened yet in the week after a gold one. */
+export function chestGiftOf(L: MomentumLedger, day: DayKey, fold: MomentumFold): ChestGift["gift"] {
+  if (L.chests.length === 0) return "first";
+  const monday = weekStartKeyOf(day);
+  if (chestReceiptsOf(L).some((x) => !x.r.summit && weekStartKeyOf(x.row.day) === monday)) return null;
+  return lastWeekGold(daysInputOf(L, day, fold)) ? "gold" : null;
 }
 
 /** Σ MP of a reason's paying mints dated [from, to]. */
@@ -978,14 +1093,31 @@ function absorb(L: MomentumLedger, userId: string, w: MomentumWrite, now: Date):
     else if (e.source === "PERK" || e.source === "RESPEC") L.perkRows.push(row);
     else if (e.source === "MILESTONE" || e.source === "CHECKPOINT") {
       L.paid.push(row);
-      if (e.source === "CHECKPOINT" && e.countsForStreak) L.units.set(row.day, (L.units.get(row.day) ?? 0) + 1);
+      if (e.countsForStreak) L.units.set(row.day, (L.units.get(row.day) ?? 0) + 1);
     }
   }
   for (const m of w.mints) L.mints.push(rowOfInput(lifeMintData(userId, m).event, now));
 }
 
-/** Branch XP → points (§B.2): each life week's XP up to the weekly cap; the n-th point costs S·n(n+1)/2. */
-export function branchPointsOf(rows: readonly BranchXpRow[], today: DayKey, owned: ReadonlySet<string>): Record<Branch, BranchPoints> {
+/** The one pool: a point a level. A level an undo took back leaves the perks owned; the next choice then waits. */
+export function pointsOf(owned: ReadonlySet<string>, level: number): PointsView {
+  const spent = BRANCHES.reduce((n, b) => n + spentIn(b, owned), 0);
+  return { total: level, spent, left: Math.max(0, level - spent) };
+}
+
+/** They do something only with an active roadmap. */
+const ROADMAP_PERKS: ReadonlySet<PerkCode> = new Set<PerkCode>(["P_SURVEY", "P_RATIONS", "P_CAMP"]);
+
+/** The cheapest perk of each branch that can be taken now, in PERKS' order. One that needs a roadmap is not offered without one: the Life perks page still has it. */
+export function perkOfferOf(owned: ReadonlySet<string>, level: number, roadmap: boolean): PerkOffer[] {
+  if (pointsOf(owned, level).left === 0) return [];
+  const earned = Object.fromEntries(BRANCHES.map((b) => [b, level - BRANCHES.reduce((n, x) => n + (x === b ? 0 : spentIn(x, owned)), 0)])) as Record<Branch, number>;
+  return BRANCHES.flatMap((b) => PERKS.filter((p) => p.branch === b && (roadmap || !ROADMAP_PERKS.has(p.code)) && learnCheck(p.code, owned, earned).ok).sort((x, y) => x.cost - y.cost).slice(0, 1)).map((p) => ({ code: p.code, name: p.name, effect: p.effect, cost: p.cost,
+  }));
+}
+
+/** Each branch's points out of the one pool (`level`), and its own XP by week for the record. */
+export function branchPointsOf(rows: readonly BranchXpRow[], today: DayKey, owned: ReadonlySet<string>, level: number): Record<Branch, BranchPoints> {
   const weeks: Record<Branch, Map<DayKey, number>> = { DISCIPLINE: new Map(), PATHFINDER: new Map(), VITALITY: new Map() };
   for (const r of rows) {
     // An UNDO counts for the branch of the row it undoes: a task's (it carries the template) or a walk's.
@@ -996,18 +1128,18 @@ export function branchPointsOf(rows: readonly BranchXpRow[], today: DayKey, owne
     weeks[branch].set(monday, (weeks[branch].get(monday) ?? 0) + r.xp);
   }
   const thisWeek = weekStartKeyOf(today);
+  const pool = pointsOf(owned, level);
   const out = {} as Record<Branch, BranchPoints>;
   for (const b of BRANCHES) {
     const countedXp = roundTo(countedBranchXp(b, weeks[b].values()), 1);
-    const earned = lspOf(b, countedXp);
     const spent = spentIn(b, owned);
     const cap = MOMENTUM.LSP_WEEK_XP_CAP[b];
     out[b] = {
-      earned,
+      earned: Math.max(0, pool.total - (pool.spent - spent)),
       spent,
-      available: Math.max(0, earned - spent),
+      available: pool.left,
       countedXp,
-      nextAt: lspThreshold(b, earned + 1),
+      nextAt: lspThreshold(b, lspOf(b, countedXp) + 1),
       weekCounted: roundTo(Math.min(cap, Math.max(0, weeks[b].get(thisWeek) ?? 0)), 1),
       weekCap: cap,
     };
@@ -1059,7 +1191,7 @@ function chestDetail(r: ChestReceipt): string {
   const parts = [what];
   if (r.xp > 0) parts.push(`+${r.xp} XP`);
   if (r.mp > 0) parts.push(`+${r.mp} MP`);
-  if (r.freeze) parts.push("+1 freeze");
+  if (r.freeze) parts.push("+1 rest day");
   if (r.cosmetic) parts.push(cosmeticById(r.cosmetic)?.name ?? r.cosmetic);
   if (r.auto) parts.push("auto");
   return parts.join(" · ");
@@ -1080,7 +1212,10 @@ interface ChestPlanInput {
   summit?: { lineageId: string; track: Track } | null;
 }
 
-/** A chest's rows: the CHEST row and, when the drop has MP, its LIFE_CHEST mint trimmed to the chest pool, guarded on that pool. */
+/**
+ * A chest's rows: the CHEST row and, when the drop has MP, its LIFE_CHEST mint trimmed to the chest pool, guarded on that
+ * pool. A gift (chestGiftOf) is not rolled, and is guarded on the count of chests too, so two at once give one.
+ */
 export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: ChestReceipt; track: Track } {
   const at = new Date(Math.min(p.now.getTime(), lastInstantOf(p.day).getTime()));
   const mods = lifeModsOf(perksAt(p.L.perkRows, at));
@@ -1088,15 +1223,19 @@ export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: C
   const owned = ownedCosmeticIndexes(chestReceiptsOf(p.L).map((x) => x.r.cosmetic));
   const sinceRare = sinceRareIn(p.L);
   const summit = p.summit ?? null;
-  const u1 = summit ? SUMMIT_CHEST_U1 : p.roll(chestKey(p.userId, p.day, 1));
-  const u2 = summit ? p.roll(summitChestRollKey(p.userId, summit.lineageId)) : p.roll(chestKey(p.userId, p.day, 2));
-  const drop = chestDrop(u1, u2, {
-    // A Summit chest is RARE by its u1, never by pity, and neither counts nor resets the pity count.
-    sinceRare: summit ? 0 : sinceRare,
-    freezeBankFull: run.bank >= mods.freezeMax,
-    owned,
-    rareBonus: !summit && p.planDone ? mods.windsRareBonus : 0,
-  });
+  const gift = summit ? null : chestGiftOf(p.L, p.day, run);
+  const u1 = summit || gift ? SUMMIT_CHEST_U1 : p.roll(chestKey(p.userId, p.day, 1));
+  const u2 = gift === "first" ? 0 : summit ? p.roll(summitChestRollKey(p.userId, summit.lineageId)) : p.roll(chestKey(p.userId, p.day, 2));
+  const drop: ChestDrop =
+    gift === "first"
+      ? { tier: "RARE", item: "COSMETIC", xp: FIRST_CHEST.xp, mp: FIRST_CHEST.mp, freeze: false, cosmetic: cosmeticById(FIRST_CHEST.flame)?.index ?? null, pity: false }
+      : chestDrop(u1, u2, {
+          // A Summit chest or a gift is RARE by its u1, never by pity, and neither counts nor resets the pity count.
+          sinceRare: summit || gift ? 0 : sinceRare,
+          freezeBankFull: run.bank >= mods.freezeMax,
+          owned,
+          rareBonus: !summit && p.planDone ? mods.windsRareBonus : 0,
+        });
   const monday = weekStartKeyOf(p.day);
   const sunday = addDays(monday, 6);
   const used = mintSum(p.L, "LIFE_CHEST", monday, sunday);
@@ -1117,6 +1256,7 @@ export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: C
     ...(pay.overflowMp > 0 ? { overflowMp: round2(pay.overflowMp) } : {}),
     ...(p.auto ? { auto: true } : {}),
     ...(summit ? { summit: true } : {}),
+    ...(gift ? { gift } : {}),
   };
   const key = summit ? summitChestRowKey(summit.lineageId) : chestRowKey(p.day);
   const event: ActivityInput = {
@@ -1147,8 +1287,10 @@ export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: C
           },
         ]
       : [];
+  const guards: MomentumGuard[] = [{ kind: "mintSum", reason: "LIFE_CHEST", from: monday, to: sunday, sum: used }];
+  if (gift) guards.push({ kind: "rows", sources: ["CHEST"], count: p.L.chests.length });
   return {
-    write: { lock: true, guards: [{ kind: "mintSum", reason: "LIFE_CHEST", from: monday, to: sunday, sum: used }], events: [event], mints },
+    write: { lock: true, guards, events: [event], mints },
     receipt,
     track,
   };
@@ -1181,7 +1323,8 @@ export function planMilestone(userId: string, m: MilestoneFact, L: MomentumLedge
     sourceId: m.roadmapId,
     xp: mods.milestoneXp,
     rawXp: null,
-    countsForStreak: false,
+    // A goal's last one is paid as it is passed, a deed of its day; a roadmap's is written later, by settlement.
+    countsForStreak: m.lineageId.startsWith(GOAL_LINEAGE),
     detail: m.title,
     dedupeKey: milestoneRowKey(m.lineageId),
   };
@@ -1223,12 +1366,23 @@ export function planCheckpoint(c: CheckpointFact, L: MomentumLedger, now: Date):
 
 const MOMENTUM_MINT_PREFIXES = ["mp:LIFE_CHEST:", "mp:LIFE_MILESTONE:", "mp:LIFE_CHECKPOINT:"];
 
+/** The days set aside as ill or away (markAwayCore), among REPAIR rows: settlement's repairs carry another key. */
+export function awayDaysOf(rows: readonly Pick<LedgerRow, "source" | "day" | "dedupeKey">[]): Set<DayKey> {
+  return new Set(rows.filter((r) => r.source === "REPAIR" && r.dedupeKey?.startsWith(AWAY_KEY_PREFIX)).map((r) => r.day));
+}
+
+/** Every day that holds the run with no token: the declared rest days, and the days set aside as away (Duty on or off). */
+export async function readRestHeld(store: MomentumStore, userId: string, launch: DayKey, through: DayKey): Promise<Set<DayKey>> {
+  const [declared, rows] = await Promise.all([readDeclaredRest(store, userId, launch, through), store.events(userId, { sources: ["REPAIR"], from: launch, to: through, keyPrefixes: [AWAY_KEY_PREFIX] })]);
+  return new Set([...declared, ...awayDaysOf(rows)]);
+}
+
 /**
  * Blueprint P21 (D19): the rest days that hold the run with no token: RestDay rows from the Duty launch day (they
  * exist only from it), through duty-rule heldDaysOf, as settlement and the streak read them. None without a Duty
  * launch day or a store that reads them.
  */
-export async function readRestHeld(store: MomentumStore, userId: string, launch: DayKey, through: DayKey): Promise<Set<DayKey>> {
+async function readDeclaredRest(store: MomentumStore, userId: string, launch: DayKey, through: DayKey): Promise<Set<DayKey>> {
   const from = restTokenSpendFrom(launch, dutyLaunchDay());
   if (from == null || !store.restDays) return new Set();
   if (from > through) return new Set();
@@ -1249,11 +1403,13 @@ async function readLedger(ctx: Ctx, userId: string, launch: DayKey, through: Day
   const [units, rows, weeks, mints, rest] = await Promise.all([
     ctx.store.units(userId, launch, through),
     // FREEZE_USE (blueprint P21): each is its day's one Rest Token, so the run and the bank read settlement's spends.
-    ctx.store.events(userId, { sources: ["CHEST", "PERK", "RESPEC", "MILESTONE", "CHECKPOINT", "FREEZE_USE"], from: launch }),
+    // REPAIR: the days set aside as away.
+    ctx.store.events(userId, { sources: ["CHEST", "PERK", "RESPEC", "MILESTONE", "CHECKPOINT", "FREEZE_USE", "REPAIR"], from: launch }),
     ctx.store.events(userId, { sources: ["WEEK"], from: launch, to: through, keyPrefixes: ["week:BODY:"] }),
     ctx.store.events(userId, { sources: ["MP_MINT"], from: addDays(launch, -40), keyPrefixes: MOMENTUM_MINT_PREFIXES }),
-    readRestHeld(ctx.store, userId, launch, through),
+    readDeclaredRest(ctx.store, userId, launch, through),
   ]);
+  const away = awayDaysOf(rows);
   return {
     launch,
     units,
@@ -1263,12 +1419,23 @@ async function readLedger(ctx: Ctx, userId: string, launch: DayKey, through: Day
     bodyKept: new Set(weeks.filter((w) => (w.qty ?? 0) > 0).map((w) => w.day)),
     mints,
     spent: spentDaysOf(rows, launch),
-    rest,
+    rest: away.size > 0 ? new Set([...rest, ...away]) : rest,
+    away,
   };
 }
 
 async function readQuestRows(ctx: Ctx, userId: string, day: DayKey) {
-  return questRowsOf(await ctx.store.events(userId, { sources: ["QUEST_SET"], from: day, to: day }), day);
+  const rows = await ctx.store.events(userId, { sources: ["QUEST_SET"], from: day, to: day });
+  /** `setAt`: when the three were fixed. */
+  return { ...questRowsOf(rows, day), setAt: rows.find((r) => r.dedupeKey === questSetKey(day))?.occurredAt ?? null };
+}
+
+/** What the three are picked from now, small on a day that begins small; `hold`: nothing to do yet, so nothing is picked. */
+async function readSources(ctx: Ctx, userId: string, day: DayKey, units?: ReadonlyMap<DayKey, number>): Promise<{ sources: QuestSources; hold: boolean }> {
+  const [sources, byDay] = await Promise.all([ctx.store.questSources(userId, day, ctx.now), units ?? ctx.store.units(userId, ctx.launch as DayKey, day)]);
+  const active = new Set<DayKey>();
+  for (const [d, n] of byDay) if (n > 0) active.add(d);
+  return { sources: smallStart(active, day) ? { ...sources, small: true } : sources, hold: sources.bare === true && !active.has(day) };
 }
 
 const tieOf = (ctx: Ctx, userId: string, day: DayKey) => {
@@ -1295,6 +1462,21 @@ const questSetEvent = (set: QuestSet, now: Date): ActivityInput => ({
   dedupeKey: questSetKey(set.day),
 });
 
+const questSwapEvent = (swap: QuestSwap, now: Date): ActivityInput => ({
+  source: "QUEST_SET",
+  sink: "NONE",
+  day: swap.day,
+  occurredAt: now,
+  xp: 0,
+  countsForStreak: false,
+  receipt: asReceipt(swap),
+  detail: `swap ${swap.slot} ${swap.n} · ${swap.quest.title}`,
+  dedupeKey: questSwapKey(swap.day, swap.slot, swap.n),
+});
+
+/** The user's own swaps of a slot: the app's is not one. */
+const swapsUsed = (swaps: readonly QuestSwap[], slot: QuestSlot): number => swaps.filter((s) => s.slot === slot && !s.auto).length;
+
 // ════════════════════════════════════════════════════════════════════════════
 // Today's three
 // ════════════════════════════════════════════════════════════════════════════
@@ -1305,15 +1487,21 @@ const questSetEvent = (set: QuestSet, now: Date): ActivityInput => ({
  * loser's P2002 is swallowed and the stored set returned. A set is only ever picked on its own
  * day (a past day without one has no chest). Null before launch, and for a past day with none.
  * In a calibrated week (blueprint P32, D36: its sources carry the sizes) the set is quests-2 and
- * records them; otherwise quests-1, exactly as before.
+ * records them; otherwise quests-1, exactly as before. Null too while there is nothing to do yet
+ * (readSources hold): the first habit, goal or deed of the day lets the next read write it.
  */
 export async function ensureQuestSet(userId: string, day: DayKey, deps: MomentumDeps = {}): Promise<QuestSet | null> {
   const ctx = ctxOf(deps);
   if (!momentumLive(day, ctx.launch)) return null;
   const existing = await readQuestRows(ctx, userId, day);
-  if (existing.set) return existing.set;
-  if (day !== todayKey(ctx.now)) return null;
-  const sources = await ctx.store.questSources(userId, day, ctx.now);
+  const onDay = day === todayKey(ctx.now);
+  if (existing.set) {
+    if (onDay) await renewLocks(ctx, userId, day, existing);
+    return existing.set;
+  }
+  if (!onDay) return null;
+  const { sources, hold } = await readSources(ctx, userId, day);
+  if (hold) return null;
   const set: QuestSet = sources.sizes
     ? { v: "quests-2", day, quests: pickQuests(sources, tieOf(ctx, userId, day)), sizes: sources.sizes }
     : { v: "quests-1", day, quests: pickQuests(sources, tieOf(ctx, userId, day)) };
@@ -1323,6 +1511,76 @@ export async function ensureQuestSet(userId: string, day: DayKey, deps: Momentum
   } catch (err) {
     if (!isDuplicateActivity(err)) throw err;
     return (await readQuestRows(ctx, userId, day)).set ?? set;
+  }
+}
+
+type QuestRows = Awaited<ReturnType<typeof readQuestRows>>;
+
+/** What the app itself changes in today's three once they are fixed. True when it wrote. Never throws. */
+const renewLocks = async (ctx: Ctx, userId: string, day: DayKey, rows: QuestRows): Promise<boolean> => (await swapInGoal(ctx, userId, day, rows)) || (await swapStuck(ctx, userId, day, rows));
+
+/** What a slot was about before the app changed it: the user's latest swap, else the set's own. */
+const firstOf = (rows: QuestRows, slot: QuestSlot): Quest | null =>
+  rows.swaps.filter((s) => s.slot === slot && !s.auto).sort((a, b) => b.n - a.n)[0]?.quest ?? rows.set?.quests.find((q) => q.slot === slot) ?? null;
+
+/**
+ * A lock the day can no longer close gives way by itself (lockInstead), so the chest can always still be opened. It uses
+ * none of the user's swaps. One small read a day page (store.suspects); the board is read only when that finds something.
+ */
+async function swapStuck(ctx: Ctx, userId: string, day: DayKey, rows: QuestRows): Promise<boolean> {
+  if (!rows.setAt || !ctx.store.suspects) return false;
+  try {
+    const first = new Map(rows.inForce.map((q) => [q.slot, firstOf(rows, q.slot)]));
+    const back = rows.inForce.flatMap((q) => {
+      const was = first.get(q.slot);
+      return was?.kind === "TEMPLATE" && questIdentity(was) !== questIdentity(q) ? [was] : [];
+    });
+    const slots = await ctx.store.suspects(userId, day, ctx.now, rows.setAt, rows.inForce, back);
+    if (slots.size === 0) return false;
+    const facts = (await ctx.store.dayFacts(userId, [day])).get(day) ?? emptyDayFacts(day);
+    const open = rows.inForce.filter((q) => slots.has(q.slot) && !questDone(q, facts));
+    if (open.length === 0) return false;
+    const { sources } = await readSources(ctx, userId, day);
+    const shown = new Set([...(rows.set?.quests ?? []), ...rows.swaps.map((s) => s.quest)].map(questIdentity));
+    const now = new Map(rows.inForce.map((q) => [q.slot, q]));
+    const events: ActivityInput[] = [];
+    for (const q of open) {
+      const taken = new Set([...now.values()].flatMap((x) => (x.slot !== q.slot && x.kind === "TEMPLATE" ? [x.templateId] : [])));
+      const quest = lockInstead(q, first.get(q.slot) ?? null, sources, facts, tieOf(ctx, userId, day), shown, taken);
+      if (!quest) continue;
+      now.set(q.slot, quest);
+      events.push(questSwapEvent({ v: "quest-swap-1", day, slot: q.slot, n: autoSwapNo(rows.swaps, q.slot), quest, auto: true }, ctx.now));
+    }
+    if (events.length === 0) return false;
+    await ctx.store.commit(userId, { lock: false, guards: [], events, mints: [] });
+    return true;
+  } catch (err) {
+    if (!isDuplicateActivity(err)) console.error("[momentum] a lock that can't be closed any more was not changed", err);
+    return false;
+  }
+}
+
+/**
+ * A main goal set after today's three were fixed takes the Mind's place by itself while nothing was done for it: an auto
+ * swap row, which uses none of the user's swaps and gives way to one by hand. One small read a day page, and only
+ * while a Mind lock is open. True when it wrote. Never throws: the three stand as they were.
+ */
+async function swapInGoal(ctx: Ctx, userId: string, day: DayKey, rows: QuestRows): Promise<boolean> {
+  const cur = rows.inForce.find((q) => q.slot === "PLAN");
+  if (!cur || !rows.setAt || questLabelOf(cur) !== "Mind" || rows.swaps.some((s) => s.slot === "PLAN" && !s.auto) || !ctx.store.goalSince) return false;
+  try {
+    if (!(await ctx.store.goalSince(userId, rows.setAt))) return false;
+    const [facts, { sources }] = await Promise.all([ctx.store.dayFacts(userId, [day]), readSources(ctx, userId, day)]);
+    const today = facts.get(day) ?? emptyDayFacts(day);
+    if (questDone(cur, today) || (cur.kind === "REVIEWS" && today.reviews > 0)) return false;
+    const taken = new Set(rows.inForce.flatMap((q) => (q.kind === "TEMPLATE" ? [q.templateId] : [])));
+    const quest = planOptions(sources).find((q) => q.slot === "PLAN" && q.kind === "TEMPLATE" && q.roadmapId === "" && !taken.has(q.templateId));
+    if (!quest) return false;
+    await ctx.store.commit(userId, { lock: false, guards: [], events: [questSwapEvent({ v: "quest-swap-1", day, slot: "PLAN", n: autoSwapNo(rows.swaps, "PLAN"), quest, auto: true }, ctx.now)], mints: [] });
+    return true;
+  } catch (err) {
+    if (!isDuplicateActivity(err)) console.error("[momentum] the new main goal didn't take its place in today's three", err);
+    return false;
   }
 }
 
@@ -1336,42 +1594,31 @@ export async function swapQuestCore(userId: string, slot: QuestSlot, deps: Momen
   const ctx = ctxOf(deps);
   const today = todayKey(ctx.now);
   if (!momentumLive(today, ctx.launch)) return fail(MOMENTUM_NOT_LIVE);
-  if (slot !== "PLAN" && slot !== "BODY" && slot !== "TASK") return fail("Pick a quest to swap.");
+  if (slot !== "PLAN" && slot !== "BODY" && slot !== "TASK") return fail("Pick one to swap.");
   const set = await ensureQuestSet(userId, today, deps);
-  if (!set) return fail("There are no quests today yet.");
+  if (!set) return fail("Today's three aren't set yet.");
   const [rows, factsMap, perkRows] = await Promise.all([
     readQuestRows(ctx, userId, today),
     ctx.store.dayFacts(userId, [today]),
     ctx.store.events(userId, { sources: ["PERK", "RESPEC"] }),
   ]);
   const cur = rows.inForce.find((q) => q.slot === slot);
-  if (!cur) return fail("There is no quest in that slot.");
-  if (questDone(cur, factsMap.get(today))) return fail("That quest is done already.");
+  if (!cur) return fail("There is nothing there to swap.");
+  if (questDone(cur, factsMap.get(today))) return fail("That one is done already.");
   const mods = lifeModsOf(perksAt(perkRows, ctx.now));
   const allowed = swapsAllowed(slot, mods);
-  const used = rows.swaps.filter((s) => s.slot === slot).length;
-  if (allowed === 0) return fail(slot === "PLAN" ? "Learn Scout to swap the plan quest." : "The body quest can't be swapped.");
+  const used = swapsUsed(rows.swaps, slot);
+  if (allowed === 0) return fail(slot === "PLAN" ? "The Scout perk lets you swap this one." : "The Body one can't be swapped.");
   if (used >= allowed) return fail(`No swaps left today (${plural(allowed, "swap")} a day).`);
-  const sources = await ctx.store.questSources(userId, today, ctx.now);
+  const { sources } = await readSources(ctx, userId, today);
   const shown = new Set([...(rows.set?.quests ?? []), ...rows.swaps.map((s) => s.quest)].map(questIdentity));
   const taken = new Set(rows.inForce.filter((q) => q.slot !== slot).flatMap((q) => (q.kind === "TEMPLATE" ? [q.templateId] : [])));
   const next = nextQuestFor(slot, sources, tieOf(ctx, userId, today), shown, taken);
   if (!next) return fail("Nothing else to swap in today.");
   const n = used + 1;
   const swap: QuestSwap = { v: "quest-swap-1", day: today, slot, n, quest: next };
-  const event: ActivityInput = {
-    source: "QUEST_SET",
-    sink: "NONE",
-    day: today,
-    occurredAt: ctx.now,
-    xp: 0,
-    countsForStreak: false,
-    receipt: asReceipt(swap),
-    detail: `swap ${slot} ${n} · ${next.title}`,
-    dedupeKey: questSwapKey(today, slot, n),
-  };
   try {
-    await ctx.store.commit(userId, { lock: false, guards: [], events: [event], mints: [] });
+    await ctx.store.commit(userId, { lock: false, guards: [], events: [questSwapEvent(swap, ctx.now)], mints: [] });
   } catch (err) {
     if (!isDuplicateActivity(err)) throw err;
     // Another device swapped first: answer with what is now in force.
@@ -1393,6 +1640,16 @@ function storedChest(row: LedgerRow, day: DayKey): ChestOpenResult | null {
   return { day, receipt: r, xp: r.xp, mp: r.mp, track: trackOr(row.track, "CRAFT"), duplicate: true };
 }
 
+/** The first chest's flame is put on at once, unless another was chosen. Fails soft: it can still be picked by hand. */
+async function wearFirstFlame(ctx: Ctx, userId: string, r: ChestReceipt): Promise<void> {
+  if (r.gift !== "first") return;
+  try {
+    if ((await ctx.store.prefs(userId))?.flameSkin == null) await ctx.store.savePrefs(userId, { flameSkin: r.cosmetic });
+  } catch (err) {
+    console.error("[momentum] the first chest's flame wasn't put on", err);
+  }
+}
+
 /** Opens a ready chest of `day` (shared by the tap and the auto-open). A stored chest comes back as a duplicate. */
 async function openChestOn(ctx: Ctx, userId: string, day: DayKey, auto: boolean): Promise<MomentumResult<ChestOpenResult>> {
   const launch = ctx.launch as DayKey;
@@ -1403,13 +1660,14 @@ async function openChestOn(ctx: Ctx, userId: string, day: DayKey, auto: boolean)
       const res = storedChest(stored, day);
       return res ? ok(res) : fail("That chest is already open.");
     }
-    if (!rows.set || rows.inForce.length === 0) return fail("No quests were set that day, so there is no chest.");
+    if (!rows.set || rows.inForce.length === 0) return fail("There were no three things that day, so there is no chest.");
     const facts = factsMap.get(day) ?? emptyDayFacts(day);
     const done = rows.inForce.filter((q) => questDone(q, facts)).length;
-    if (done < rows.inForce.length) return fail(`${done} of ${rows.inForce.length} done: finish all three to open the chest.`);
+    if (done < rows.inForce.length) return fail(`${done} of ${rows.inForce.length} done. All three open the chest.`);
     const plan = planChest({ userId, day, now: ctx.now, L, inForce: rows.inForce, planDone: rows.inForce.some((q) => q.slot === "PLAN" && questDone(q, facts)), auto, roll: ctx.roll });
     try {
       await ctx.store.commit(userId, plan.write);
+      await wearFirstFlame(ctx, userId, plan.receipt);
       return ok({ day, receipt: plan.receipt, xp: plan.receipt.xp, mp: plan.receipt.mp, track: plan.track, duplicate: false });
     } catch (err) {
       if (isDuplicateActivity(err) || isStaleGuard(err)) {
@@ -1495,10 +1753,9 @@ type SettleItem = { day: DayKey; order: number; kind: "chest"; chestDay: DayKey 
 async function settleRun(ctx: Ctx, userId: string, today: DayKey, opts: SettleOptions): Promise<SettleResult> {
   const launch = ctx.launch as DayKey;
   const out = NOTHING(true);
-  const hadSet = (await readQuestRows(ctx, userId, today)).set != null;
-  const set = hadSet ? null : await ensureQuestSet(userId, today, { ...opts, now: ctx.now });
-  out.questSet = set != null;
-  out.wrote = out.questSet;
+  const stored = await readQuestRows(ctx, userId, today);
+  if (stored.set) out.wrote = await renewLocks(ctx, userId, today, stored);
+  else out.questSet = out.wrote = (await ensureQuestSet(userId, today, { ...opts, now: ctx.now })) != null;
 
   const from = launch > addDays(today, -MOMENTUM_GRID_DAYS) ? launch : addDays(today, -MOMENTUM_GRID_DAYS);
   const yesterday = addDays(today, -1);
@@ -1541,6 +1798,7 @@ async function settleRun(ctx: Ctx, userId: string, today: DayKey, opts: SettleOp
           const plan = planChest({ userId, day: item.chestDay, now: ctx.now, L, inForce: rows.inForce, planDone: rows.inForce.some((q) => q.slot === "PLAN" && questDone(q, f)), auto: true, roll: ctx.roll });
           await ctx.store.commit(userId, plan.write);
           absorb(L, userId, plan.write, ctx.now);
+          await wearFirstFlame(ctx, userId, plan.receipt);
           out.chests.push(item.chestDay);
         } else if (item.kind === "checkpoint") {
           const w = planCheckpoint(item.fact, L, ctx.now);
@@ -1571,17 +1829,97 @@ async function settleRun(ctx: Ctx, userId: string, today: DayKey, opts: SettleOp
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// The Life skill tree: learn and respec
+// A goal's milestone, and the days set aside
 // ════════════════════════════════════════════════════════════════════════════
 
-async function readTree(ctx: Ctx, userId: string, launch: DayKey, today: DayKey) {
-  const [perkRows, branchRows] = await Promise.all([ctx.store.events(userId, { sources: ["PERK", "RESPEC"] }), ctx.store.branchXp(userId, launch)]);
-  const owned = perksAt(perkRows, ctx.now);
-  return { perkRows, owned, points: branchPointsOf(branchRows, today, owned) };
+/** What commitGoalPay answers: the stored pay and `duplicate` when it was paid before. */
+export type GoalPaid = GoalPay & { duplicate: boolean };
+
+/**
+ * Pays a goal's milestone (goal-pay.ts says when): a CheckpointFact as a checkpoint, a MilestoneFact, for the goal's last
+ * one, as a milestone. The same rows, perks, monthly MP window and guards as a roadmap's, once ever by the fact's lineage
+ * id. A user's own action, so it writes wherever momentum is live. Null before the launch day, or when another write kept
+ * getting in between (nothing was written: safe to run again).
+ */
+export async function commitGoalPay(userId: string, fact: CheckpointFact | MilestoneFact, deps: MomentumDeps = {}): Promise<GoalPaid | null> {
+  const ctx = ctxOf(deps);
+  const last = "lineageId" in fact;
+  const day = last ? fact.reachedDay : fact.firstLogDay;
+  if (!momentumLive(day, ctx.launch)) return null;
+  const key = last ? milestoneRowKey(fact.lineageId) : checkpointRowKey(fact.itemLineageId);
+  const mintKey = last ? milestoneMintKey(fact.lineageId) : checkpointMintKey(fact.itemLineageId);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const L = await readLedger(ctx, userId, ctx.launch as DayKey, day);
+    const paid = L.paid.find((r) => r.dedupeKey === key);
+    if (paid) return { xp: paid.xp, mp: L.mints.find((m) => m.dedupeKey === mintKey)?.qty ?? 0, early: false, duplicate: true };
+    const w = last ? planMilestone(userId, fact, L, ctx.now, ctx.roll) : planCheckpoint(fact, L, ctx.now);
+    try {
+      await ctx.store.commit(userId, w);
+      return { xp: w.events[0].xp ?? 0, mp: w.mints[0].delta, early: false, duplicate: false };
+    } catch (err) {
+      if (!isDuplicateActivity(err) && !isStaleGuard(err)) throw err;
+    }
+  }
+  return null;
+}
+
+export interface AwayResult {
+  /** The days set aside now, oldest first; none was new when `duplicate`. */
+  days: DayKey[];
+  duplicate: boolean;
 }
 
 /**
- * Learns a perk (§B.4): refused when unknown, owned, its tier gate is not met or the branch has
+ * "I was ill or away": one REPAIR row 'away:<day>' for each missed day, at most AWAY_BACK_DAYS back. The day then needs no
+ * rest day, holds the run and lowers its week's medals. A day with a deed counts by itself, so it is left out; today, a
+ * later day or an older one refuses the whole call.
+ */
+export async function markAwayCore(userId: string, days: readonly DayKey[], deps: MomentumDeps = {}): Promise<MomentumResult<AwayResult>> {
+  const ctx = ctxOf(deps);
+  const today = todayKey(ctx.now);
+  if (!momentumLive(today, ctx.launch)) return fail(MOMENTUM_NOT_LIVE);
+  const asked = [...new Set(days)].sort();
+  if (asked.length === 0) return fail("Pick a day.");
+  const oldest = addDays(today, -AWAY_BACK_DAYS);
+  if (asked.some((d) => d >= today || d < oldest || !momentumLive(d, ctx.launch))) return fail(`Only the last ${AWAY_BACK_DAYS} days, before today, can be set aside.`);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const [units, rows] = await Promise.all([
+      ctx.store.units(userId, asked[0], asked[asked.length - 1]),
+      ctx.store.events(userId, { sources: ["REPAIR"], from: asked[0], to: asked[asked.length - 1], keyPrefixes: [AWAY_KEY_PREFIX] }),
+    ]);
+    const missed = asked.filter((d) => (units.get(d) ?? 0) <= 0);
+    if (missed.length === 0) return fail("Something was done on that day, so it counts already.");
+    const stored = awayDaysOf(rows);
+    const fresh = missed.filter((d) => !stored.has(d));
+    if (fresh.length === 0) return ok({ days: missed, duplicate: true });
+    const events = fresh.map((day): ActivityInput => ({ source: "REPAIR", sink: "NONE", day, occurredAt: ctx.now, xp: 0, countsForStreak: false, detail: "ill or away", dedupeKey: awayRowKey(day) }));
+    try {
+      await ctx.store.commit(userId, { lock: true, guards: [], events, mints: [] });
+      return ok({ days: missed, duplicate: false });
+    } catch (err) {
+      if (!isDuplicateActivity(err)) throw err;
+    }
+  }
+  return fail(MOMENTUM_STALE);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// The Life skill tree: learn and respec
+// ════════════════════════════════════════════════════════════════════════════
+
+/** `fresh`: the level is read again, not from its cache, for a buy. */
+async function readTree(ctx: Ctx, userId: string, launch: DayKey, today: DayKey, fresh: boolean) {
+  const [perkRows, branchRows, level] = await Promise.all([
+    ctx.store.events(userId, { sources: ["PERK", "RESPEC"] }),
+    ctx.store.branchXp(userId, launch),
+    ctx.store.level?.(userId, ctx.now, fresh) ?? 0,
+  ]);
+  const owned = perksAt(perkRows, ctx.now);
+  return { perkRows, owned, points: branchPointsOf(branchRows, today, owned, level) };
+}
+
+/**
+ * Learns a perk (§B.4): refused when unknown, owned, its tier gate is not met or the pool has
  * too few points. One $transaction: lifeLockOp, a guard that the PERK + RESPEC count is still the
  * one read, and the PERK row (sink NONE, qty = cost, detail = code, 'perk:<code>:<epoch>'). A buy
  * racing another (a stale count) is refused, unless it was this very perk (a double tap).
@@ -1592,7 +1930,7 @@ export async function buyPerkCore(userId: string, code: string, deps: MomentumDe
   if (!momentumLive(today, ctx.launch)) return fail(MOMENTUM_NOT_LIVE);
   const perk = perkOf(code);
   if (!perk) return fail("That perk doesn't exist.");
-  const t = await readTree(ctx, userId, ctx.launch as DayKey, today);
+  const t = await readTree(ctx, userId, ctx.launch as DayKey, today, true);
   const epoch = respecEpochOf(t.perkRows);
   const chk = learnCheck(perk.code, t.owned, earnedOf(t.points));
   if (!chk.ok) {
@@ -1751,19 +2089,19 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
   if (!momentumLive(today, ctx.launch)) return { live: false, day: today };
   const launch = ctx.launch as DayKey;
   const yesterday = addDays(today, -1);
-  const [rows, factsMap, L, branchRows, prefs] = await Promise.all([
+  const [rows, factsMap, L, level, prefs] = await Promise.all([
     readQuestRows(ctx, userId, today),
     ctx.store.dayFacts(userId, [today]),
     readLedger(ctx, userId, launch, today),
-    ctx.store.branchXp(userId, launch),
+    ctx.store.level?.(userId, ctx.now, false) ?? 0,
     ctx.store.prefs(userId).catch(() => null),
   ]);
   let inForce = rows.inForce;
   let swaps = rows.swaps;
   const frozen = rows.set != null;
   if (!frozen) {
-    const sources = await ctx.store.questSources(userId, today, ctx.now);
-    inForce = pickQuests(sources, tieOf(ctx, userId, today));
+    const { sources, hold } = await readSources(ctx, userId, today, L.units);
+    inForce = hold ? [] : pickQuests(sources, tieOf(ctx, userId, today));
     swaps = [];
   }
   const facts = factsMap.get(today) ?? emptyDayFacts(today);
@@ -1771,31 +2109,36 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
   const mods = lifeModsOf(owned);
   const quests: QuestView[] = inForce.map((q) => {
     const done = questDone(q, facts);
-    const used = swaps.filter((s) => s.slot === q.slot).length;
-    return { slot: q.slot, quest: q, identity: questIdentity(q), done, swapsLeft: done || !frozen ? 0 : Math.max(0, swapsAllowed(q.slot, mods) - used) };
+    return { slot: q.slot, quest: q, identity: questIdentity(q), done, swapsLeft: done || !frozen ? 0 : Math.max(0, swapsAllowed(q.slot, mods) - swapsUsed(swaps, q.slot)) };
   });
   const done = quests.filter((q) => q.done).length;
   const chestRow = L.chests.find((r) => r.dedupeKey === chestRowKey(today));
   const planDone = quests.some((q) => q.slot === "PLAN" && q.done);
   const rareBonus = planDone ? mods.windsRareBonus : 0;
   const sinceRare = sinceRareIn(L);
-  const yRow = L.chests.find((r) => r.dedupeKey === chestRowKey(yesterday) && isChestReceipt(r.receipt) && r.receipt.auto);
+  const fold = runOf(L, today);
+  const opened = chestRow && isChestReceipt(chestRow.receipt) ? chestRow.receipt : null;
+  // The newest first: L.chests is oldest first.
+  const yRow = [...L.chests].reverse().find((r) => r.day <= yesterday && r.day >= addDays(today, -AWAY_BACK_DAYS) && r.dedupeKey === chestRowKey(r.day) && isChestReceipt(r.receipt) && r.receipt.auto && dayKeyOf(r.occurredAt) === today);
   const chest: ChestView = {
     state: chestRow ? "opened" : frozen && quests.length > 0 && done === quests.length ? "ready" : "locked",
     done,
     of: quests.length,
-    receipt: chestRow && isChestReceipt(chestRow.receipt) ? chestRow.receipt : null,
+    receipt: opened,
+    gift: chestRow ? (opened?.gift ?? null) : chestGiftOf(L, today, fold),
     track: chestTrackOf(inForce.find((q) => q.slot === "TASK")),
     sinceRare,
     pityIn: Math.max(1, MOMENTUM.CHEST.PITY_AFTER - sinceRare),
     rareBonus,
     odds: chestOdds(rareBonus),
-    yesterday: yRow && isChestReceipt(yRow.receipt) ? { day: yesterday, receipt: yRow.receipt } : null,
+    yesterday: yRow && isChestReceipt(yRow.receipt) ? { day: yRow.day, receipt: yRow.receipt } : null,
   };
-  const fold = runOf(L, today);
   const receipts = chestReceiptsOf(L);
   const ownedCos = ownedCosmeticIndexes(receipts.map((x) => x.r.cosmetic));
   const trims = receipts.map((x) => cosmeticById(x.r.cosmetic)).filter((c) => c?.kind === "TRIM");
+  // Whether a roadmap is active is read only when it would change what is on offer.
+  let perkOffer = perkOfferOf(owned, level, false);
+  if (ctx.store.hasRoadmap && JSON.stringify(perkOffer) !== JSON.stringify(perkOfferOf(owned, level, true)) && (await ctx.store.hasRoadmap(userId))) perkOffer = perkOfferOf(owned, level, true);
   return {
     live: true,
     day: today,
@@ -1803,10 +2146,13 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
     frozen,
     writesOff: !ctx.writesOn,
     done,
+    fullTasks: facts.fullTasks,
     chest,
     run: runViewOf(fold, L, today, mods.freezeMax),
+    days: weekOf(daysInputOf(L, today, fold)),
+    points: pointsOf(owned, level),
+    perkOffer,
     chain: chainViewOf(facts, mods, ctx.now),
-    lsp: branchPointsOf(branchRows, today, owned),
     perks: [...owned].sort(),
     flameSkin: flameSkinOf(prefs?.flameSkin ?? null, ownedCos),
     trim: trims.length > 0 ? (trims[trims.length - 1]?.id ?? null) : null,
@@ -1819,7 +2165,7 @@ export async function loadLifeTree(userId: string, deps: MomentumDeps = {}): Pro
   const ctx = ctxOf(deps);
   const today = todayKey(ctx.now);
   if (!momentumLive(today, ctx.launch)) return { live: false, today };
-  const t = await readTree(ctx, userId, ctx.launch as DayKey, today);
+  const t = await readTree(ctx, userId, ctx.launch as DayKey, today, false);
   const earned = earnedOf(t.points);
   const branches = {} as Record<Branch, BranchPoints & { perks: PerkView[] }>;
   for (const b of BRANCHES) {
@@ -1887,7 +2233,7 @@ export async function loadNudgeFacts(userId: string, now: Date = new Date(), dep
   let inForce = (await readQuestRows(ctx, userId, day)).inForce;
   if (inForce.length === 0) {
     const set = (deps.write ?? ctx.writesOn) ? await ensureQuestSet(userId, day, { ...deps, now }) : null;
-    inForce = set ? (await readQuestRows(ctx, userId, day)).inForce : pickQuests(await ctx.store.questSources(userId, day, now), tieOf(ctx, userId, day));
+    inForce = set ? (await readQuestRows(ctx, userId, day)).inForce : pickQuests((await readSources(ctx, userId, day, L.units)).sources, tieOf(ctx, userId, day));
   }
   const dayFacts = (await ctx.store.dayFacts(userId, [day])).get(day) ?? emptyDayFacts(day);
   facts.quest = NUDGE_ORDER.map((s) => inForce.find((q) => q.slot === s)).find((q): q is Quest => !!q && !questDone(q, dayFacts)) ?? null;
@@ -1988,18 +2334,28 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
   const out = new Map<DayKey, DayFacts>();
   if (days.length === 0) return out;
   const cols = days.map(dateColumn);
-  const [events, reviews, instances, logs] = await Promise.all([
+  const [events, reviews, instances, logs, records] = await Promise.all([
     prisma.activityEvent.findMany({
       where: { userId, day: { in: cols }, source: { in: ["TASK", "UNDO", "WORKOUT", "IDEA_CREATE"] } },
-      select: { id: true, day: true, source: true, sink: true, templateId: true, sourceId: true, occurredAt: true, receipt: true, dedupeKey: true },
+      select: { id: true, day: true, source: true, sink: true, templateId: true, sourceId: true, occurredAt: true, countsForStreak: true, receipt: true, dedupeKey: true },
     }),
     prisma.activityEvent.groupBy({ by: ["day", "sourceId"], where: { userId, day: { in: cols }, source: "REVIEW" }, _count: { _all: true } }),
-    prisma.taskInstance.findMany({ where: { userId, day: { in: cols }, template: PERSONAL_BOARD }, select: { id: true, templateId: true, day: true, status: true, source: true } }),
+    prisma.taskInstance.findMany({ where: { userId, day: { in: cols }, template: PERSONAL_BOARD }, select: { id: true, templateId: true, day: true, status: true, source: true, template: { select: { captureKey: true } } } }),
     prisma.roadmapReading
       .findMany({ where: { userId, source: "SELF", measureKey: { startsWith: CHECKPOINT_LOG_PREFIX }, day: { in: cols } }, select: { measureKey: true, day: true } })
       .catch((err: unknown) => {
         if (!isMissingRoadmapTable(err)) throw err;
         return [] as { measureKey: string; day: Date }[];
+      }),
+    // A session that is no walk pays nothing, but it moved the body: 'Move n min' takes it. A walk counts by its WORKOUT row.
+    prisma.exerciseSession
+      .findMany({
+        where: { userId, day: { in: cols }, kind: { in: EXERCISE_KINDS.filter((k) => k !== "WALK") } },
+        select: { day: true, kind: true, durationMin: true, distanceKm: true, angleDeg: true, variant: true, poolM: true, avgWatts: true, startedAt: true, endedAt: true },
+      })
+      .catch((err: unknown) => {
+        console.error("[momentum] exercise records unreadable; only walks and tasks move the body", err);
+        return [];
       }),
   ]);
   const templateIds = [...new Set(events.filter((e) => e.source === "TASK" && e.templateId).map((e) => e.templateId as string))];
@@ -2019,11 +2375,22 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
   const sessionMin = new Map(sessions.map((s) => [s.id, s.durationMin]));
   const domainOf = new Map(ideas.map((i) => [i.id, i.domainId]));
   const instOf = new Map(instances.map((i) => [i.id, i]));
+  // A goal's test passed: its practice is put away with it, and the lock it was is done.
+  const passed = instances.flatMap((i) => {
+    const ref = ANY_DONE.has(i.status) ? goalTaskOf(i.template?.captureKey) : null;
+    return ref?.kind === "t" ? [{ day: keyOfDateColumn(i.day), key: goalTaskKey(ref.goalId, ref.milestone, "p") }] : [];
+  });
+  const practices = passed.length ? await prisma.taskTemplate.findMany({ where: { userId, captureKey: { in: passed.map((p) => p.key) } }, select: { id: true, captureKey: true } }) : [];
   const undone = new Set(events.filter((e) => isUndoKey(e.dedupeKey)).map((e) => (e.dedupeKey as string).slice(5)));
   for (const day of days) {
     const evs = events.filter((e) => keyOfDateColumn(e.day) === day && !isUndoKey(e.dedupeKey) && !undone.has(e.id));
     const insts = instances.filter((i) => keyOfDateColumn(i.day) === day);
-    const moveMinutes: number[] = [];
+    // A lift still open is the logger's until it is finished.
+    const moveMinutes: number[] = records.flatMap((r) =>
+      isExerciseKind(r.kind) && r.kind !== "WALK" && keyOfDateColumn(r.day) === day && !(r.kind === "LIFT" && r.startedAt !== null && r.endedAt === null) && sessionRefusalOf({ ...r, kind: r.kind }) === null
+        ? [Math.min(MOMENTUM.EX_SESSION_MINUTES_CAP, r.durationMin)]
+        : []
+    );
     let fullTasks = 0;
     const links: { at: Date; estEff: number }[] = [];
     for (const e of evs) {
@@ -2048,7 +2415,7 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
     const ideaRows = evs.filter((e) => e.source === "IDEA_CREATE");
     out.set(day, {
       day,
-      doneTemplates: new Set(insts.filter((i) => DONE_STATUSES.has(i.status)).map((i) => i.templateId)),
+      doneTemplates: new Set([...insts.filter((i) => ANY_DONE.has(i.status)).map((i) => i.templateId), ...practices.filter((t) => passed.some((p) => p.day === day && p.key === t.captureKey)).map((t) => t.id)]),
       walkLinked: new Set(insts.filter((i) => i.source === "auto:workout" && ANY_DONE.has(i.status)).map((i) => i.templateId)),
       moveMinutes,
       fullTasks,
@@ -2056,7 +2423,7 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
         day,
         reviews.filter((r) => keyOfDateColumn(r.day) === day).map((r) => ({ sourceId: r.sourceId, answers: r._count._all }))
       ),
-      ideas: ideaRows.length,
+      ideas: ideaRows.filter((e) => e.countsForStreak).length,
       ideaDomains: ideaRows.flatMap((e) => {
         const d = domainOf.get(e.sourceId ?? "");
         return d ? [d] : [];
@@ -2138,10 +2505,20 @@ async function readPlanFacts(userId: string, day: DayKey): Promise<PlanFacts> {
         ord: q.ord,
         domainIds: [...ids2],
         domainLabel: names.length === 0 ? "your roadmap" : names.length <= 2 ? names.join(" or ") : `${names[0]} or ${plural(names.length - 1, "other")}`,
-        open: q.from <= day && day <= q.to && added < (Number(q.count) || 1),
+        // A Domain deleted since takes no card.
+        open: names.length > 0 && q.from <= day && day <= q.to && added < (Number(q.count) || 1),
       };
     }),
   };
+}
+
+/** A habit or an open task anywhere on the personal Board (one not due today is on no lane), or a main goal. */
+async function hasSomethingToDo(userId: string): Promise<boolean> {
+  const [task, goal] = await Promise.all([
+    prisma.taskTemplate.findFirst({ where: { userId, archivedAt: null, kind: { in: ["TASK", "HABIT"] }, OR: [{ recurrence: { not: null } }, { completedAt: null }], ...PERSONAL_BOARD }, select: { id: true } }),
+    prisma.goalPlan.findFirst({ where: { userId, mainAt: { not: null }, archivedAt: null }, select: { id: true } }),
+  ]);
+  return task !== null || goal !== null;
 }
 
 /** The default store: Prisma, the personal Board (loadTodayBoard with PERSONAL_SCOPE) and the roadmap tables, read only. */
@@ -2164,9 +2541,9 @@ export const prismaMomentumStore: MomentumStore = {
   async units(userId, from, to) {
     const rows = await prisma.$queryRaw<{ day: Date; units: number }[]>`
       SELECT "day",
-             COALESCE(SUM(CASE WHEN "countsForStreak" AND "source" IN ('TASK', 'WORKOUT', 'CHECKPOINT') THEN 1 WHEN "source" = 'UNDO' THEN -1 ELSE 0 END), 0)::int AS units
+             COALESCE(SUM(CASE WHEN "countsForStreak" AND "source" IN (${Prisma.join([...MOMENTUM_STREAK_SOURCES])}) THEN 1 WHEN "source" = 'UNDO' THEN -1 ELSE 0 END), 0)::int AS units
       FROM "ActivityEvent"
-      WHERE "userId" = ${userId} AND "day" >= ${from}::date AND "day" <= ${to}::date AND "source" IN ('TASK', 'WORKOUT', 'CHECKPOINT', 'UNDO')
+      WHERE "userId" = ${userId} AND "day" >= ${from}::date AND "day" <= ${to}::date AND "source" IN (${Prisma.join([...MOMENTUM_STREAK_SOURCES, "UNDO"])})
       GROUP BY "day"
     `;
     return new Map(rows.map((r) => [keyOfDateColumn(r.day), Number(r.units)]));
@@ -2237,14 +2614,65 @@ export const prismaMomentumStore: MomentumStore = {
     const catOf = new Map(cats.map((c) => [c.id, c.category]));
     // On the read's own clock: a task deferred until later is off the board, so never a quest (task-decisions.ts).
     const board = buildBoard(data, [], now.getTime());
+    const candidates = questCandidatesOf([...board.must, ...board.todayRows, ...board.anytime], data.ledger.today, day);
     return {
       day,
-      candidates: questCandidatesOf([...board.must, ...board.todayRows, ...board.anytime], data.ledger.today, day),
+      candidates,
+      ...(candidates.length === 0 && !(await hasSomethingToDo(userId)) ? { bare: true as const } : {}),
       weekEffortMinutes: weekEffortOf(effortRows.map((r) => ({ ...r, receipt: r.receipt as unknown, category: r.templateId ? (catOf.get(r.templateId) ?? null) : null }))),
       reviewsDue: data.dueNow ?? 0,
+      ...(data.dueNow === null ? { dueUnread: true as const } : {}),
       plan,
       ...(sizes ? { sizes } : {}),
     };
+  },
+
+  async level(userId, now, fresh) {
+    return fresh ? levelOf(await readLevelXp(userId, now)).level : (await loadLevel(userId)).level;
+  },
+
+  async hasRoadmap(userId) {
+    try {
+      return (await prisma.roadmap.findFirst({ where: { userId, status: "ACTIVE" }, select: { id: true } })) !== null;
+    } catch (err) {
+      if (!isMissingRoadmapTable(err)) throw err;
+      return false;
+    }
+  },
+
+  async goalSince(userId, since) {
+    const t = await prisma.taskTemplate.findFirst({
+      where: { userId, captureKey: { startsWith: GOAL_TASK_PREFIX, endsWith: ":p" }, archivedAt: null, completedAt: null, category: { not: "EXERCISE" } },
+      select: { captureKey: true, createdAt: true },
+    });
+    if (!t) return false;
+    if (t.createdAt >= since) return true;
+    const goalId = goalTaskOf(t.captureKey)?.goalId;
+    return goalId !== undefined && (await prisma.goalPlan.findFirst({ where: { id: goalId, userId, mainAt: { gte: since } }, select: { id: true } })) !== null;
+  },
+
+  async suspects(userId, day, now, since, inForce, first) {
+    const idsOf = (qs: readonly Quest[]) => qs.flatMap((q) => (q.kind === "TEMPLATE" ? [q.templateId] : []));
+    const ids = [...idsOf(inForce), ...idsOf(first)];
+    const cards = inForce.some((q) => q.kind === "REVIEWS");
+    const onRoadmap = inForce.some((q) => q.kind === "CHECKPOINT" || q.kind === "ADD");
+    const [templates, skipped, due, asked, plan] = await Promise.all([
+      ids.length ? prisma.taskTemplate.findMany({ where: { userId, id: { in: ids }, archivedAt: null }, select: { id: true, updatedAt: true } }) : [],
+      ids.length ? prisma.taskInstance.findMany({ where: { userId, templateId: { in: ids }, day: dateColumn(day), status: "SKIPPED" }, select: { templateId: true } }) : [],
+      cards ? prisma.idea.count({ where: { isArchived: false, dueDate: { lte: dueCutoff(now) } } }) : 0,
+      cards ? prisma.activityEvent.groupBy({ by: ["sourceId"], where: { userId, day: dateColumn(day), source: "REVIEW" }, _count: { _all: true } }) : [],
+      onRoadmap ? readPlanFacts(userId, day) : EMPTY_PLAN,
+    ]);
+    const there = new Map(templates.map((t) => [t.id, t.updatedAt]));
+    const off = (id: string): boolean => !there.has(id) || skipped.some((s) => s.templateId === id);
+    const answered = reviewsOn(day, asked.map((r) => ({ sourceId: r.sourceId, answers: r._count._all })));
+    const maybe = (q: Quest): boolean => {
+      if (q.kind === "TEMPLATE") return off(q.templateId) || there.get(q.templateId)! >= since;
+      if (q.kind === "REVIEWS") return answered + due < q.count;
+      if (q.kind === "CHECKPOINT") return !plan.checkpoints.some((k) => k.itemLineageId === q.itemLineageId && k.open);
+      return q.kind === "ADD" && !plan.adds.some((a) => a.open && a.domainIds.some((d) => q.domainIds.includes(d)));
+    };
+    return new Set([...inForce.filter(maybe), ...first.filter((q) => q.kind === "TEMPLATE" && !off(q.templateId))].map((q) => q.slot));
   },
 
   async roadmapPay(userId, from) {

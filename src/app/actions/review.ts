@@ -273,14 +273,21 @@ export async function overrideReview(input: OverrideReviewInput): Promise<{ ok: 
     const undone = await undoMissCore(userId, input.ideaId, now);
     if (!undone.ok) return undone;
 
-    const [idea, progression, historyRows, day, forgotten] = await Promise.all([
+    // The before snapshot is read once the miss is taken back, so a level given back is not a new one.
+    const [idea, progression, historyRows, day, forgotten, before] = await Promise.all([
       readReviewIdea(input.ideaId),
       loadProgressionFresh(userId, now),
       readIdeaHistory(userId, input.ideaId),
       readReviewDay(userId, today),
       readForgotten(userId, input.ideaId),
+      captureSnapshot(userId, { scope: "review" }).catch(() => null),
     ]);
     const outcome = await applyReviewResult(idea.id, true, now, combo, { idea, progression, forgotten });
+    const celebrations: CelebrationEvent[] = before
+      ? await captureSnapshot(userId, { scope: "review" })
+          .then((afterSnap) => detectCelebrations(before, afterSnap, { cause: "review", now }))
+          .catch(() => [])
+      : [];
     const advanced = outcome.outcome === "advanced" ? outcome : null;
     const levelAfter = advanced ? advanced.newLevel : idea.level;
     if (levelAfter !== idea.level) {
@@ -326,7 +333,7 @@ export async function overrideReview(input: OverrideReviewInput): Promise<{ ok: 
         quest: { done: day.reviews, target: day.dayOpenQty == null ? null : questTargetOf(day.dayOpenQty, 0, 0) },
         streakSecured: false,
         nextDueDay: dayKeyOf(new Date(outcome.nextDue)),
-        celebrations: [],
+        celebrations,
       },
     };
   } catch (err) {

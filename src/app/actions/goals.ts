@@ -6,7 +6,8 @@
  */
 import { refresh } from "next/cache";
 import type { CelebrationEvent } from "@/lib/celebration-types";
-import { changeOwnStepsCore, claimMainGoal, goalStepMoments, passMilestone, setMainGoalCore, startOwnGoal, syncGoalDaySafely, untickTest } from "@/lib/goal-day-server";
+import type { GoalPay } from "@/lib/reward-types";
+import { changeOwnStepsCore, claimMainGoal, goalStepMoments, passMilestone, passStep, setMainGoalCore, startOwnGoal, syncGoalDaySafely, untickTest } from "@/lib/goal-day-server";
 import { archiveGoalCore, confirmGoalCore, createGoalCore, markMilestoneCore, openStageCore, pickGoalCore, reviseGoalCore, type GoalResult } from "@/lib/goal-plan-server";
 import { getCurrentUserId } from "@/lib/user";
 
@@ -57,8 +58,9 @@ export async function openStage(id: string): Promise<GoalResult> {
 /**
  * A milestone passed, already known, or that taken back. One whose test stands on Today is passed by ticking that test,
  * so it pays the same from here as from there; taken back, that tick is undone too. `celebrations`: the moments the page plays, none for "known".
+ * `pay`: what the milestone paid; `tick`: the XP its test's tick paid beside that.
  */
-export async function markMilestone(id: string, key: string, what: "passed" | "known" | "undo"): Promise<GoalResult<{ celebrations: CelebrationEvent[] }>> {
+export async function markMilestone(id: string, key: string, what: "passed" | "known" | "undo"): Promise<GoalResult<{ celebrations: CelebrationEvent[]; pay?: GoalPay | null; tick?: number }>> {
   const userId = getCurrentUserId();
   const mark = what === "undo" || what === "known" ? what : "passed";
   const ticked = mark === "passed" ? await passMilestone(userId, id, key) : null;
@@ -68,7 +70,8 @@ export async function markMilestone(id: string, key: string, what: "passed" | "k
   // After the mark, which can be refused: the XP must not go while the milestone stays passed.
   if (mark === "undo") await untickTest(userId, id, key);
   await syncGoalDaySafely(userId, { restore: true });
-  return shown({ ok: true, value: { celebrations: mark === "known" ? [] : await goalStepMoments(userId, id, key, mark === "passed") } });
+  if (mark === "passed") return shown({ ok: true, value: await passStep(userId, id, key) });
+  return shown({ ok: true, value: { celebrations: mark === "undo" ? await goalStepMoments(userId, id, key, false) : [] } });
 }
 /** The one goal whose practice is on Today, or no longer that. */
 export async function setMainGoal(id: string, on: boolean): Promise<GoalResult> {

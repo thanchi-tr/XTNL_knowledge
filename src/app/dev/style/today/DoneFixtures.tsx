@@ -44,7 +44,6 @@ export function DoneFixtures() {
     <TaskRow
       key={r.key}
       row={r}
-      projection={r.projection}
       drawerOpen={false}
       undoable={r.state === "done" && r.key === latest}
       busy={p.motion === "hold"}
@@ -67,7 +66,6 @@ export function DoneFixtures() {
   const clear = boardClearViewOf({
     done: pile.count,
     lifeXp: pile.xp,
-    momentum: { run: 12, quests: 3, questsDone: 2 },
     tomorrow: firstTomorrowOf({ tomorrow: addDays(FIXTURE_TODAY, 1), later: day.laterRows, upcoming: [] }),
   });
   return (

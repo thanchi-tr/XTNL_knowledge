@@ -1296,7 +1296,9 @@ function topicName(about: string | null): string | null {
     .replace(/[\s:.?]+$/, "")
     .replace(/^[^\p{L}\p{N}]+/u, "")
     .replace(/^(?:(?:the|a|an|my|our|its|all|\d+|two|three|four|five|six|seven|eight|nine|ten)\s+)+/i, "")
-    .replace(/^(?:steps?|stages?|how)\s+(?:to|of|in)\s+/i, "");
+    .replace(/^(?:steps?|stages?|how)\s+(?:to|of|in)\s+/i, "")
+    // "Walking for 25 minutes" is about walking: an amount is a fact of one card, and often its answer.
+    .replace(/(\p{L}{3,})\s+(?:for|of|in|at|by|over|under|after|about|with|within|every)\s+(?:about\s+)?\d.*$/iu, "$1");
   let name = words4(t);
   while (/\s\S+$/.test(name) && (PREPOSITIONS.has(low(name.split(" ").pop()!)) || DETERMINERS.has(low(name.split(" ").pop()!)) || JOINERS.has(low(name.split(" ").pop()!)))) name = name.replace(/\s\S+$/, "");
   return name.length >= 3 && name.length <= 60 ? raise(name) : null;

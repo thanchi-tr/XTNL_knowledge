@@ -4,9 +4,9 @@
  * query of its own (Field compositions, for the radar's sources and ghost)
  * is cached under the same tags as the attribute scores it explains.
  *
- * Life (life-tracks-server.ts) joins in one place each: the character level
- * counts the track levels (character.ts characterLevelFromRaw, as the shell
- * counts them through characterLevelOf: one formula), the radar's
+ * The level is the one level (level-server.ts loadLevel), the shell's and Now's.
+ *
+ * Life (life-tracks-server.ts) joins in one place each: the radar's
  * sources and its 7-days-ago ghost include the life rows ('Life · Body'),
  * and the Life tracks, goal ladder and purse read the same view. Before
  * launch that view is the not-launched one (every level 0, no rows), so the
@@ -25,7 +25,6 @@ import { addDays, todayKey, type DayKey } from "@/lib/life-day";
 import { isLaunched, lifeLaunchDay, type TrackCurve } from "@/lib/life-economy";
 import { emptyLifeLedger, lifeContributionsAt, notLaunchedView, type LifeTracksView } from "@/lib/life-tracks";
 import { loadLifeLedger, loadLifeTracks } from "@/lib/life-tracks-server";
-import { TRACKS } from "@/lib/life-types";
 import { getMasteryBalance } from "@/lib/mastery";
 import { loadFieldTree } from "@/lib/queries";
 import { loadProgression } from "@/lib/skill-effects";
@@ -33,14 +32,15 @@ import { SKILL_POOL, getSkill } from "@/lib/skill-pool";
 import { getGhostLevelsFromDaysAgo, readProgress } from "@/lib/snapshot";
 import { computeTitle, dominantAttribute } from "@/lib/titles";
 import { MASTERY_LEVEL, fieldBreadth } from "@/lib/xp";
-import { characterLevelFromRaw } from "@/lib/character";
+import { levelsAt } from "@/lib/level";
+import { loadLevel } from "@/lib/level-server";
+import type { LevelView } from "@/lib/reward-types";
 import { crestMaterial, type Material } from "@/lib/materials";
 import { themeFor } from "@/lib/attribute-themes";
 import { sidesFor } from "@/lib/skill-form";
 import { readyEmblems } from "@/components/skills/ladder";
 import type { RungCounts } from "@/components/home/GoalLadder";
 import {
-  characterRaw,
   ghostScores,
   knowledgeRow,
   lifeCompositions,
@@ -100,6 +100,8 @@ export interface SheetData {
   level: number;
   /** 0..1 toward level + 1. */
   progress: number;
+  /** The same level with its XP, for the level bar. */
+  levelView: LevelView;
   material: Material;
   title: string;
   epithet: string;
@@ -146,8 +148,9 @@ async function lifeRowsOn(userId: string, day: DayKey, curve: TrackCurve): Promi
 }
 
 export async function loadSheet(userId: string, now: Date = new Date()): Promise<SheetData> {
-  const [progression, balance, tree, ghosts, compositions, life, goals, habits] = await Promise.all([
+  const [progression, levelView, balance, tree, ghosts, compositions, life, goals, habits] = await Promise.all([
     loadProgression(userId),
+    loadLevel(userId),
     getMasteryBalance(userId),
     loadFieldTree(),
     getGhostLevelsFromDaysAgo(7),
@@ -167,12 +170,7 @@ export async function loadSheet(userId: string, now: Date = new Date()): Promise
   const today = life.today;
   const fieldRows = tree.map((f) => ({ name: f.name, level: f.level }));
   const weekAgo: FieldLevelRow[] = ghosts.map((g) => ({ name: g.fieldName, level: g.level }));
-  // Track levels in TRACKS order (Body, Duty, Craft, Care), as the shell sums them: the same floats.
-  const raw = characterRaw(
-    fieldRows.map((f) => f.level),
-    TRACKS.map((t) => life.levels[t])
-  );
-  const { level, progress } = characterLevelFromRaw(raw);
+  const { level, progress } = levelView;
   // Titles are earned once: counted from the Ultimates you own, not the ones equipped.
   const ultimates = progression.ownedCodes.filter((c) => getSkill(c)?.rank === "ULTIMATE").length;
   // Blueprint P28: the title and its epithet read the traits at full condition (titles never drop); the radar, the
@@ -204,12 +202,13 @@ export async function loadSheet(userId: string, now: Date = new Date()): Promise
   return {
     level,
     progress,
+    levelView,
     material: crestMaterial(level, transcendent),
     title: title.rank,
     epithet: title.epithet,
     transcendent,
     dominant: dominantAttribute(progression.fullScores),
-    distance: titleDistance(raw, transcendent),
+    distance: titleDistance(levelsAt(levelView), transcendent),
     balance,
     mastered,
     owned: progression.ownedCodes.length,

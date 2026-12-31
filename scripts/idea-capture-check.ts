@@ -104,6 +104,7 @@ import { parseCapture } from "../src/lib/capture-parse";
 import { noteTitleOf } from "../src/lib/tasks";
 import { makeCardFromNote } from "../src/app/actions/notes";
 import { enrichIdea, linkIdea, previewIdea, saveIdeaCards, submitIdea, type SaveIdeaCardsInput } from "../src/app/actions/ideas";
+import { undoNewCard } from "../src/app/actions/brain";
 import { inferComposition } from "../src/lib/attribute-inference";
 import { ATTRIBUTES } from "../src/lib/attributes";
 import { fieldForCard } from "../src/lib/field-routing";
@@ -112,6 +113,7 @@ import { autocorrectAtCaret, isBoundaryKey } from "../src/lib/autocorrect";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
 import { getCurrentUserId } from "../src/lib/user";
+import { invalidateAll } from "../src/lib/cache";
 import { workAsyncStorage } from "next/dist/server/app-render/work-async-storage.external";
 
 const ROOT = join(__dirname, "..");
@@ -280,9 +282,28 @@ async function filingWorld(): Promise<void> {
       },
       createMany: async ({ data }: { data: Row[] }) => void added.push(...data.map((d, i) => ({ id: `e${added.length + i}`, ...d }))),
     }),
-    // Neighbours, nearest first; the count of close ones reads as none.
-    $queryRaw: async (sql: TemplateStringsArray) => (/COUNT/i.test(sql.join("")) ? [{ n: 0 }] : near),
-    $executeRaw: async (sql: TemplateStringsArray) => {
+    activityEvent: over("activityEvent", {
+      createMany: async ({ data }: { data: Row[] }) => void db.events.push(...data.filter((d) => !db.events.some((e) => e.dedupeKey === d.dedupeKey))),
+      deleteMany: async ({ where }: Args) => {
+        const had = db.events.length;
+        db.events = db.events.filter((e) => !hit(e, where));
+        return { count: had - db.events.length };
+      },
+    }),
+    celebrationEvent: over("celebrationEvent", {
+      createManyAndReturn: async ({ data }: { data: Row[] }) => data.map((d, i) => ({ id: `moment${i}`, createdAt: new Date(), ...d })),
+    }),
+    // The level's days (level-server.ts), else neighbours, nearest first; the count of close ones reads as none.
+    $queryRaw: async (sql: TemplateStringsArray) => {
+      const q = sql.join("");
+      if (q.includes('AS "cards"')) return db.events.length ? [{ day: new Date(), track: 0, cards: db.events.reduce((n, e) => n + Number(e.xp), 0) }] : [];
+      return /COUNT/i.test(q) ? [{ n: 0 }] : near;
+    },
+    $executeRaw: async (sql: TemplateStringsArray, ...values: unknown[]) => {
+      if (sql.join("").includes('UPDATE "public"."Domain"')) {
+        const d = db.domains.find((x) => x.id === values[1])!;
+        d.totalPoints = Math.max(0, Number(d.totalPoints) - Number(values[0]));
+      }
       if (!sql.join("").includes("pg_advisory_xact_lock")) return 1;
       const ahead = lock;
       let free = () => {};
@@ -303,13 +324,14 @@ async function filingWorld(): Promise<void> {
     },
   });
   async function rolledBack(work: (tx: unknown) => unknown) {
-    const before = { ideas: [...db.ideas], points: db.domains.map((d) => d.totalPoints), notes: notes.map((n) => ({ ...n })) };
+    const before = { ideas: [...db.ideas], points: db.domains.map((d) => d.totalPoints), notes: notes.map((n) => ({ ...n })), events: [...db.events] };
     try {
       return await work(prisma);
     } catch (err) {
       db.ideas = before.ideas;
       db.domains.forEach((d, i) => (d.totalPoints = before.points[i]));
       notes = before.notes;
+      db.events = before.events;
       throw err;
     }
   }
@@ -329,6 +351,7 @@ async function filingWorld(): Promise<void> {
   let texts = 0;
   /** `n` settled notes, oldest first, each with words of its own (the embedding is cached by text). */
   const world = (n: number, state: Partial<{ down: typeof down; levelsDown: boolean; near: Row[]; words: string }> = {}) => {
+    invalidateAll();
     resetDb({ fields: [{ id: "f1", name: "Finance", level: 0, createdAt: OLD, attributes: [] }] });
     down = state.down ?? [];
     levelsDown = state.levelsDown ?? false;
@@ -548,13 +571,36 @@ async function filingWorld(): Promise<void> {
     await quiet(async () => {
       for (const run of later) await run();
     });
-    check("real filing: … and its ledger row and attribution still run", later.length >= 2 && db.events.some((e) => e.source === "IDEA_CREATE" && e.sourceId === "note0"), `${later.length} later, ${db.events.length} rows`);
+    check("real filing: … its ledger row is written with it, and its attribution still runs", later.length >= 1 && db.events.some((e) => e.source === "IDEA_CREATE" && e.sourceId === "note0"), `${later.length} later, ${db.events.length} rows`);
 
     world(0, { down: ["synth"], levelsDown: true });
     const typed = await inRequest(() => submitIdea({ content: { type: "SHORT", question: "Why start early?", answer: "Interest compounds" }, collectionLabel: "BOOK" }));
     check("real filing: a card typed on /add is still filed with its question's writer down, and with the levels failing", typed.status === "created" && db.ideas.length === 1 && db.ideas[0].question === "Why start early?" && db.ideas[0].title == null, JSON.stringify(typed.status));
     const linked = await inRequest(() => linkIdea({ content: { type: "SHORT", question: "And why not wait?", answer: "Less time to grow" }, collectionLabel: "BOOK", existingIdeaId: db.ideas[0].id as string }));
     check("real filing: a linked card is answered as made when the levels fail after it", "ideaId" in linked && db.ideas.length === 2, JSON.stringify(linked));
+
+    // The first card of an empty account is its first win: told with the save, its row written with the card.
+    world(0);
+    const firstCard = { collectionLabel: "BOOK" as const, cards: [{ id: "first-card", content: { type: "SHORT", question: "What compounds?", answer: "Interest" } as IdeaContent }] };
+    const first = await inRequest(() => saveIdeaCards(firstCard));
+    const paid = db.events.filter((e) => e.source === "IDEA_CREATE").map((e) => [e.dedupeKey, e.sink]);
+    check(
+      "first card: the answer says the XP it added and brings its level, before anything left for later has run",
+      first.status === "done" && Math.abs(first.xp - first.points / 2) < 0.01 && first.xp >= 5 && first.celebrations.some((e) => e.kind === "level-up" && e.facts.title === "Level 1") && eq(paid, [["idea:first-card", "DOMAIN"]]),
+      JSON.stringify({ first, paid })
+    );
+    const resent = await inRequest(() => saveIdeaCards(firstCard));
+    check("first card: … sent again, it adds nothing", resent.status === "done" && resent.xp === 0 && resent.celebrations.length === 0 && db.events.length === 1, JSON.stringify(resent));
+    const undone = await inRequest(() => undoNewCard("first-card"));
+    check("undo of a new card: it is put away, and its row and its Topic's points go with it", undone.ok && db.ideas[0].isArchived === true && db.ideas[0].yieldPoints === 0 && db.events.length === 0 && Number(db.domains.find((d) => d.id === db.ideas[0].domainId)?.totalPoints) === 0, JSON.stringify({ undone, ideas: db.ideas, domains: db.domains }));
+    Object.assign(db.domains[0], { totalPoints: 30 });
+    const undoneAgain = await inRequest(() => undoNewCard("first-card"));
+    Object.assign(db.ideas[0], { isArchived: false, createdAt: OLD });
+    const late = await inRequest(() => undoNewCard("first-card"));
+    check("undo of a new card: a second tap takes nothing more, and an old card is not undone", undoneAgain.ok && db.domains[0].totalPoints === 30 && !late.ok && db.ideas[0].isArchived === false && !(await inRequest(() => undoNewCard("no-such"))).ok, JSON.stringify({ undoneAgain, late }));
+    world(0);
+    const typedFirst = await inRequest(() => submitIdea({ content: { type: "SHORT", question: "Why start early?", answer: "Interest compounds" }, collectionLabel: "BOOK" }));
+    check("first card: typed step by step, the same", typedFirst.status === "created" && typedFirst.xp >= 5 && typedFirst.celebrations.some((e) => e.kind === "level-up") && db.events.length === 1, JSON.stringify(typedFirst));
 
     // Keep both, sent again because its answer never arrived.
     const pair = { id: "old", domainId: "d-old", questionType: "SHORT", question: "What compounds?", answer: "Interest", answerCaseSensitive: false, isArchived: false, endorsements: 0, tags: [], title: null };
@@ -1278,8 +1324,8 @@ async function main() {
     );
     check("ideas.ts: linked and enriched archive the draft too", /await archiveIdeaDraft\(userId, input\.draftId\);\n\n  return \{\n    ideaId: idea\.id,/.test(actions) && /if \(res\.status === "enriched"\) await archiveIdeaDraft/.test(actions));
     check(
-      "ideas.ts: an idea, its embedding and its Domain's points are written together or not at all",
-      /const idea = await tx\.idea\.create\(\{ data \}\);[\s\S]{0,300}await tx\.\$executeRaw`UPDATE "Idea" SET embedding[\s\S]{0,200}await tx\.domain\.update\(/.test(actions) && (actions.match(/writeIdea\(tx, data, embedding, yieldPoints\)/g) ?? []).length === 2 && !/prisma\.idea\.create\(/.test(actions)
+      "ideas.ts: an idea, its embedding, its Domain's points and its ledger row are written together or not at all",
+      /const idea = await tx\.idea\.create\(\{ data \}\);[\s\S]{0,300}await tx\.\$executeRaw`UPDATE "Idea" SET embedding[\s\S]{0,200}await tx\.domain\.update\([\s\S]{0,200}await recordIdeasCreated\(tx, userId, /.test(actions) && (actions.match(/writeIdea\(tx, userId, data, embedding, yieldPoints\)/g) ?? []).length === 2 && !/prisma\.idea\.create\(/.test(actions)
     );
     const saves = actions.slice(actions.indexOf("async function saveIdeaCardsCore"), actions.indexOf("export interface PreviewIdeaInput"));
     check(
@@ -1288,13 +1334,19 @@ async function main() {
     );
     check("ideas.ts: saving cards, a note's too, reaches no language model", !/synthesize|nameNewDomain|createNoveltyDomain|refillNodeDataLater|generateContent|generateDistractors|analyzeCandidate|submitIdea/.test(saves.replace(/\/\*[\s\S]*?\*\//g, "")));
     check("ideas.ts: a repeat that says nothing new is attached, any other close match is linked", /new Set<Relation>\(\["IDENTICAL", "REWORDED", "COVERED", "REFORMATTED"\]\)/.test(actions) && /ATTACHES\.has\(seen\.verdict\.relation\) && saysAlready\(c\.words, m\.questionType, m\.question, m\.answer\)\) held\.add\(c\.id\)/.test(saves) && /!note \|\| held\.has\(c\.id\)/.test(saves));
-    check("ideas.ts: a note filed on a later day keeps no day", /const sameDay = !note \|\| dayKeyOf\(note\.createdAt\) === dayKeyOf\(now\);/.test(saves) && /recordIdeaCreated\(userId, ids\[i\], r\.yieldPoints, now, sameDay\)/.test(saves));
+    check("ideas.ts: a note filed on a later day keeps no day", /const sameDay = !note \|\| dayKeyOf\(note\.createdAt\) === dayKeyOf\(now\);/.test(saves) && /recordIdeasCreated\(tx, userId, [^\n]*, now, sameDay\)/.test(saves));
     check("ideas.ts: a merge keeps any different wording, before it returns", core.indexOf("await keepMergedWording(") > 0 && core.indexOf("await keepMergedWording(") < core.indexOf("await mergeIntoNode("));
     check("ideas.ts: a linked idea is scored for difficulty too", (actions.match(/difficulty: estimateDifficulty\(questionType, question, answer\)\.score/g) ?? []).length === 3);
     const filing = read("src/lib/idea-filing.ts");
     check("idea-filing.ts: the sweep does nothing while the switch is off, and takes only settled notes", /if \(!NOTE_FILING_LIVE \|\| sweeping \|\|/.test(filing) && /createdAt: settled, updatedAt: settled/.test(filing));
     check("idea-filing.ts: never \"use server\", and no static import of the database client", !/^["']use server["']/m.test(filing) && !/^import[^;]*from "\.\/prisma"/m.test(filing));
     const form = read("src/components/AddIdeaForm.tsx");
+    const split = read("src/components/SplitIdea.tsx");
+    const reward = read("src/components/card-reward.ts");
+    check(
+      "/add: both ways of saving play the moments and say the XP, and words that ask for people are answered with neither",
+      /playBrought\(res, people\)/.test(split) && /saved\.brought/.test(split) && /playBrought\(brought, brought\.quiet\)/.test(form) && (form.match(/celebrations: res\.celebrations, quiet: heavy/g) ?? []).length === 2 && /if \(quiet\) return;\n\s+presentAll\(b\.celebrations\);\n\s+playSmall\(b\.celebrations\);/.test(reward)
+    );
     check("AddIdeaForm: an error status is shown as the form error, the fields untouched", /if \(res\.status === "error"\) \{\n\s+\/\/[^\n]*\n\s+setPendingContent\(null\);\n\s+setFormError\(res\.message\);\n\s+return;/.test(form));
     check("AddIdeaForm: submit, link and enrich all carry the draftId", (form.match(/draftId,?\s*\}\)/g) ?? []).length >= 2 && /linkIdea\(\{[^}]*draftId \}\)/.test(form) && /enrichIdea\(\{[^}]*draftId \}\)/.test(form));
     check("AddIdeaForm: after a create from a draft, ?draft is dropped", /router\.replace\("\/add"/.test(form));

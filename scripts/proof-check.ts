@@ -585,7 +585,6 @@ void (async () => {
     renderToStaticMarkup(
       createElement(TaskRow, {
         row: r,
-        projection: r.projection,
         drawerOpen: false,
         undoable: false,
         busy: false,
@@ -632,7 +631,7 @@ void (async () => {
     const stopped = { sessionId: "ts1", templateId: "thesis", day: TODAY, startedAt: at(60).toISOString(), endedAt: at(26).toISOString(), running: false, priorMinutes: 0 };
     const stoppedRow = { ...row("thesis"), proof: { timer: stopped } } as BoardRow;
     const stoppedHtml = renderToStaticMarkup(
-      createElement(TaskRow, { row: stoppedRow, projection: stoppedRow.projection, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "r", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {}, timer: { onStart: () => {}, onStop: () => {}, onDiscard: () => {} } })
+      createElement(TaskRow, { row: stoppedRow, drawerOpen: false, undoable: false, busy: false, receiptOpen: false, receiptId: "r", onTick: () => {}, onUndo: () => {}, onToggleDrawer: () => {}, onToggleReceipt: () => {}, timer: { onStart: () => {}, onStop: () => {}, onDiscard: () => {} } })
     );
     check(
       "a stopped timer draws 'Timed 34 min', then Resume and Discard, each a 44 px button with its own name (three items that wrap one by one at 344 px)",

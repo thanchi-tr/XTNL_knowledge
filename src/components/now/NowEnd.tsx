@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * The finished screen: what the day came to, with the day's quote. On an account where something basic was never begun,
+ * The finished screen, which is the day's reward: the sky, what the day came to, the level and the week, then the day's
+ * quote and what was done. On an account where something basic was never begun,
  * and nothing was done today, it is a start instead (now-model startsOf): a few rows, each the first of its kind.
  * What it still offers under that is the screen's own (NowScreen), handed in as `children`.
  */
@@ -13,6 +14,7 @@ import { many } from "@/lib/now-box";
 import { Icon } from "@/components/ui/Icon";
 import { MovesRow, type AllRow } from "./NowAll";
 import type { NowItem, Start } from "./now-model";
+import { EndReward, EndSky, type DayReward } from "./NowRewards";
 import { Waits } from "./pieces";
 
 /** The day's quote as it stays here: its words and who said them. */
@@ -24,8 +26,10 @@ export interface EndQuote {
 export interface NowEndProps {
   stage: RefObject<HTMLDivElement | null>;
   title: string;
-  /** What the day paid and the days in a row, on one line; empty for none. */
+  /** What the day paid; empty for nothing. */
   earned: string;
+  /** Null before the first XP of all, and on the start of an account. */
+  reward: DayReward | null;
   quote: EndQuote | null;
   /** Never begun, in order; empty on an ordinary day. */
   starts: readonly Start[];
@@ -44,16 +48,18 @@ export interface NowEndProps {
   children: ReactNode;
 }
 
-export function NowEnd({ stage, title, earned, quote, starts, onLine, onLearn, armed, staying, onPick, log, goal, nextDay, children }: NowEndProps) {
+export function NowEnd({ stage, title, earned, reward, quote, starts, onLine, onLearn, armed, staying, onPick, log, goal, nextDay, children }: NowEndProps) {
   const begin = starts.length > 0;
   return (
     <>
       <div className="nw-scroll">
+        {reward && !begin && <EndSky level={reward.level} />}
         <div className={begin ? "nw-item nw-start" : "nw-item nw-end"} ref={stage} tabIndex={-1}>
           <div>
             <h1>{begin ? "Start with one small thing" : title}</h1>
             {earned && !begin && <p className="nw-earned">{earned}</p>}
           </div>
+          {reward && !begin && <EndReward {...reward} />}
           {quote && (
             <figure className="nw-quote">
               <blockquote>{quote.text}</blockquote>
@@ -69,12 +75,17 @@ export function NowEnd({ stage, title, earned, quote, starts, onLine, onLearn, a
               <Waits items={staying} onPick={onPick} />
             </div>
           )}
-          {log.length > 0 && (
-            <ul className="nw-log" aria-label="Done today">
-              {log.map((l) => (
-                <Logged key={l.id} row={l} />
-              ))}
-            </ul>
+          {log.length > LOG_OPEN ? (
+            <details className="nw-moves nw-what">
+              <summary className="nw-row">
+                <span className="nw-row-t">What you did</span>
+                <span className="nw-row-e">{log.length}</span>
+                <Icon name="chev" size={16} />
+              </summary>
+              <Log rows={log} />
+            </details>
+          ) : (
+            log.length > 0 && <Log rows={log} />
           )}
           {goal && (
             <Link className="nw-next nw-goal-end" href={goalHref(goal.id)} prefetch={false}>
@@ -88,6 +99,17 @@ export function NowEnd({ stage, title, earned, quote, starts, onLine, onLearn, a
     </>
   );
 }
+
+/** Past this many the day's list is folded: the screen is what they came to. */
+const LOG_OPEN = 4;
+
+const Log = ({ rows }: { rows: readonly AllRow[] }) => (
+  <ul className="nw-log" aria-label="Done today">
+    {rows.map((l) => (
+      <Logged key={l.id} row={l} />
+    ))}
+  </ul>
+);
 
 /** One thing done today; one with a page of its own is the way to it. */
 function Logged({ row }: { row: AllRow }) {

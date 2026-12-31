@@ -23,8 +23,10 @@ export interface Fixture {
 const TODAY = "2026-10-01";
 
 type FieldSpec = [id: string, name: string, level: number, domains?: [id: string, name: string, level: number][]];
-function levels(fields: FieldSpec[], ultimates = 0): LevelsPart {
+/** `total` is all XP: the level is level.ts levelOf(total). */
+function levels(fields: FieldSpec[], ultimates = 0, total = 0): LevelsPart {
   return {
+    total,
     fields: fields.map(([id, name, level]) => ({ id, name, level })),
     domains: fields.flatMap(([fid, , , ds]) => (ds ?? []).map(([id, name, level]) => ({ id, name, fieldId: fid, level }))),
     ultimates,
@@ -39,7 +41,7 @@ const apex = SKILL_POOL.find((s) => s.rank === "APEX")!;
 const ultimate = SKILL_POOL.find((s) => s.rank === "ULTIMATE")!;
 
 export function fixtures(): Fixture[] {
-  const character = (from: FieldSpec[], to: FieldSpec[]) => only("levels", levels(from), levels(to));
+  const character = (from: FieldSpec[], to: FieldSpec[], xp: [from: number, to: number] = [0, 0]) => only("levels", levels(from, 0, xp[0]), levels(to, 0, xp[1]));
   return [
     {
       name: "domain-level",
@@ -52,7 +54,7 @@ export function fixtures(): Fixture[] {
     },
     {
       name: "field-level",
-      note: "Probability 6 → 7 lifts Statistics 6 → 7 (the character stays 17): one Seal, the domain as a What-moved row.",
+      note: "Probability 6 → 7 lifts Statistics 6 → 7 (your level stays): one Seal, the domain as a What-moved row.",
       ...character(
         [["f-econ", "Economics", 16], ["f-stats", "Statistics", 6, [["d-prob", "Probability", 6], ["d-reg", "Regression", 1]]], ["f-phil", "Philosophy", 3]],
         [["f-econ", "Economics", 16], ["f-stats", "Statistics", 7, [["d-prob", "Probability", 7], ["d-reg", "Regression", 1]]], ["f-phil", "Philosophy", 3]]
@@ -61,28 +63,37 @@ export function fixtures(): Fixture[] {
     },
     {
       name: "character-level",
-      note: "Ethics 3 → 4 lifts Philosophy 4 → 5 and the character 15 → 16, inside the bronze band.",
+      note: "112 → 131 XP: level 5, with a new sky and a free emblem to pick. The answer also took Ethics 3 → 4 and Philosophy 4 → 5: one Seal.",
       ...character(
         [["f-econ", "Economics", 14], ["f-stats", "Statistics", 6], ["f-phil", "Philosophy", 4, [["d-eth", "Ethics", 3], ["d-log", "Logic", 2]]]],
-        [["f-econ", "Economics", 14], ["f-stats", "Statistics", 6], ["f-phil", "Philosophy", 5, [["d-eth", "Ethics", 4], ["d-log", "Logic", 2]]]]
+        [["f-econ", "Economics", 14], ["f-stats", "Statistics", 6], ["f-phil", "Philosophy", 5, [["d-eth", "Ethics", 4], ["d-log", "Logic", 2]]]],
+        [112, 131]
       ),
-      expect: ["level:16"],
+      expect: ["level:5"],
+    },
+    {
+      name: "level-up",
+      note: "71 → 89 XP: level 4. A chime where the bar is, no Seal.",
+      ...character([], [], [71, 89]),
+      expect: ["level:4"],
     },
     {
       name: "band",
-      note: "Ethics 3 → 4 lifts Philosophy 3 → 4 and the character 14 → 15: Practitioner and the bronze re-forge are one Ascension.",
+      note: "1,110 → 1,130 XP: level 15. Practitioner and the bronze re-forge are one Ascension, with Ethics and Philosophy folded in.",
       ...character(
         [["f-econ", "Economics", 13], ["f-stats", "Statistics", 6], ["f-phil", "Philosophy", 3, [["d-eth", "Ethics", 3], ["d-log", "Logic", 1]]]],
-        [["f-econ", "Economics", 13], ["f-stats", "Statistics", 6], ["f-phil", "Philosophy", 4, [["d-eth", "Ethics", 4], ["d-log", "Logic", 1]]]]
+        [["f-econ", "Economics", 13], ["f-stats", "Statistics", 6], ["f-phil", "Philosophy", 4, [["d-eth", "Ethics", 4], ["d-log", "Logic", 1]]]],
+        [1110, 1130]
       ),
       expect: ["band:bronze"],
     },
     {
       name: "title",
-      note: "Regression 3 → 4 lifts Statistics 9 → 10 and the character 9 → 10: Student becomes Adept (still iron).",
+      note: "490 → 505 XP: level 10. Student becomes Adept (still iron), under a new sky.",
       ...character(
         [["f-stats", "Statistics", 9, [["d-prob", "Probability", 6], ["d-inf", "Inference", 6], ["d-reg", "Regression", 3], ["d-sam", "Sampling", 1]]], ["f-econ", "Economics", 3]],
-        [["f-stats", "Statistics", 10, [["d-prob", "Probability", 6], ["d-inf", "Inference", 6], ["d-reg", "Regression", 4], ["d-sam", "Sampling", 1]]], ["f-econ", "Economics", 3]]
+        [["f-stats", "Statistics", 10, [["d-prob", "Probability", 6], ["d-inf", "Inference", 6], ["d-reg", "Regression", 4], ["d-sam", "Sampling", 1]]], ["f-econ", "Economics", 3]],
+        [490, 505]
       ),
       expect: ["title:Adept"],
     },
@@ -214,12 +225,12 @@ export function fixtures(): Fixture[] {
       before: {
         parts: ["skills", "levels"],
         skills: { owned: [], mp: ultimate.masteryCost + 40 },
-        levels: levels([["f-econ", "Economics", 16], ["f-stats", "Statistics", 9]], 0),
+        levels: levels([["f-econ", "Economics", 16], ["f-stats", "Statistics", 9]], 0, 3000),
       },
       after: {
         parts: ["skills", "levels"],
         skills: { owned: [{ code: ultimate.code, paid: ultimate.masteryCost }], mp: 40 },
-        levels: levels([["f-econ", "Economics", 16], ["f-stats", "Statistics", 9]], 1),
+        levels: levels([["f-econ", "Economics", 16], ["f-stats", "Statistics", 9]], 1, 3000),
       },
       expect: ["first-ultimate"],
     },
@@ -231,10 +242,11 @@ export function fixtures(): Fixture[] {
     },
     {
       name: "level-drop",
-      note: "A level that drops (degradation) never celebrates.",
+      note: "A level that drops (degradation, or a tick undone: 131 → 112 XP) never celebrates.",
       ...character(
         [["f-stats", "Statistics", 7, [["d-prob", "Probability", 7]]]],
-        [["f-stats", "Statistics", 6, [["d-prob", "Probability", 6]]]]
+        [["f-stats", "Statistics", 6, [["d-prob", "Probability", 6]]]],
+        [131, 112]
       ),
       expect: [],
     },

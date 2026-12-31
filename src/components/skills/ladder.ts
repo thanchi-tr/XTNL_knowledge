@@ -18,11 +18,12 @@ import type { Attribute } from "@prisma/client";
 import { ATTRIBUTES, ATTRIBUTE_META, type AttributeScores } from "@/lib/attributes";
 import { RANK_MATERIAL, emblemDepthMaterial, materialLabel, type Material } from "@/lib/materials";
 import { depthOf } from "@/lib/skill-form";
-import { effectiveScoreFactor, unlockBlockers, type ActiveModifiers } from "@/lib/skill-gates";
+import type { FreeLevels } from "@/lib/free-emblems";
+import { effectiveScoreFactor, needsTrait, unlockBlockers, type ActiveModifiers } from "@/lib/skill-gates";
 import { SKILL_POOL, getSkill, type Skill, type SkillRank } from "@/lib/skill-pool";
 import { RANK_META } from "@/lib/skill-visuals";
 
-export interface LadderContext {
+export interface LadderContext extends FreeLevels {
   scores: AttributeScores;
   ownedCodes: readonly string[];
   /** Mastery points (MP) on hand. */
@@ -75,7 +76,7 @@ export function requirementsOf(skill: Skill, ctx: LadderContext): Requirement[] 
       met: have >= need,
     });
   }
-  for (const a of skill.attributes) {
+  for (const a of needsTrait(skill) ? skill.attributes : []) {
     const have = scoreOf(a);
     out.push({
       key: `attr:${a}`,

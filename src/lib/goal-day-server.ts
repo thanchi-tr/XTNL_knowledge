@@ -9,6 +9,7 @@
  *                       over. Safe to run again at any time; each task is one row for good, by its captureKey
  *   afterGoalTick       a goal task was ticked or its tick undone: a passed test moves the milestone, then the sync. It
  *                       answers with where the goal stands now and the moment a passed test plays
+ *   passStep            the moment of a passed milestone, with what it pays (goal-pay.ts); goalStepMoments for the page
  *   passMilestone       "I passed the test" on the goal's page: its standing test is ticked, so it pays as it does on Today
  *   untickTest          "Not done after all" there: that tick is undone with its XP, while it still can be
  *   loadMainGoal        the main goal for /now, /today and /you: where it stands, how far its practice is, what comes next
@@ -21,17 +22,20 @@ import { prisma } from "./prisma";
 import { Prisma } from "@prisma/client";
 import { createOwnGoalCore, goalSaveFailed, GOAL_GONE, isMissingGoalTable, levelsOf, markMilestoneCore, ownStepsCore, type GoalResult } from "./goal-plan-server";
 import { captureSnapshot, detectCelebrations, hideMoment, keepMoments } from "./celebrations";
+import type { CelebrationDraft } from "./celebration-detect";
 import type { CelebrationEvent } from "./celebration-types";
 import { fieldNameOf, goalViewOf, isReady, placeOf, planOf, standingOf, type GoalPassed, type GoalTick, type GoalView, type MainGoal, type MainGoalView } from "./goal-view";
 import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf, milestoneNow, milestoneTasks, MIN_PRACTICE, practiceMinutes, practiceMinutesOf, rhythmStart, sessionOf, testEarned, wantedOf, type GoalDay, type GoalTask } from "./goal-day";
 import { changedOwn, cleanOwn, ownFormOf, sameOwn, type OwnForm } from "./goal-own";
+import { goalPaysOf, loadPayFacts, paidBefore, payMilestone } from "./goal-pay";
 import { goalMomentKey, goalMomentOf } from "./goal-words";
+import { momentsAround } from "./momentum-server";
+import type { GoalPay } from "./reward-types";
 import { invalidate } from "./cache";
 import { addDays, dateColumn, dayKeyOf, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
-import { sizeLexically } from "./life-lexicon";
 import type { ParsedCapture } from "./life-types";
 import { nextDue, parseRule } from "./recurrence";
-import { archiveCore, completeInstanceCore, createTemplateCore, unarchiveCore, undoCompletionCore } from "./tasks";
+import { archiveCore, completeInstanceCore, createTemplateCore, sizePricedAs, unarchiveCore, undoCompletionCore } from "./tasks";
 import { isDoneStatus, withMoments } from "./today-board";
 
 const TASK = { id: true, captureKey: true, archivedAt: true, completedAt: true, estMinutes: true, recurrence: true, startDay: true, dueDay: true, planDay: true, deferUntil: true } as const;
@@ -141,7 +145,7 @@ export async function syncGoalDay(userId: string, opts: { restore: boolean; now?
       await prisma.taskTemplate.updateMany({ where: { userId, id: { in: again.map((r) => r.id) } }, data: { completedAt: null, archivedAt: null, planDay: null, deferUntil: null, dueKind: "PLANNED", dueDay: dateColumn(from) } });
       invalidate("life", "activity");
     }
-    for (const w of missing) await createTemplateCore(userId, captureOf(w, from), { rawText: w.title, captureSource: "form", captureKey: w.key, now, link: { note: w.note, sizeAs: w.sizeAs, startDay: w.recurrence ? from : today } });
+    for (const w of missing) await createTemplateCore(userId, captureOf(w, from), { rawText: w.title, captureSource: "form", captureKey: w.key, now, link: { note: w.note, sizeAs: w.sizeAs, priceAs: w.priceAs, startDay: w.recurrence ? from : today } });
   }
   if (opts.restore) {
     for (const w of wanted) {
@@ -281,7 +285,7 @@ async function retellTasks(tx: Prisma.TransactionClient, g: GoalView, userId: st
     const start = t.recurrence && t.recurrence !== r.recurrence ? { startDay: dateColumn(rhythmStart(t.recurrence, keyOfDateColumn(r.startDay), todayKey(now))) } : {};
     await tx.taskTemplate.updateMany({ where: { id: r.id, userId }, data: { title: t.title.slice(0, TASK_TITLE_MAX), note: t.note, estMinutes: t.minutes, recurrence: t.recurrence, ...start } });
     // What it is worth is frozen by its first tick; until then it is priced as what the goal is now.
-    const s = sizeLexically(t.sizeAs, { tagTrack: t.track, minutes: t.minutes });
+    const s = sizePricedAs(t.sizeAs, t.priceAs, { tagTrack: t.track, minutes: t.minutes });
     await tx.taskTemplate.updateMany({
       where: { id: r.id, userId, gradeFrozenAt: null },
       data: { track: s.track, category: s.category, band: s.band, lexicalBand: s.band, machineMinutes: s.machineMinutes, composition: s.composition as Prisma.InputJsonValue, gradeConfidence: s.confidence, gradeBasis: s.basis.slice(0, 200) },
@@ -296,7 +300,7 @@ export interface AfterGoalTick {
 }
 
 /** The figures of the milestone under way, after a tick of `kind` on `ref`; null when they are not that milestone's. */
-function tickOf(ref: { goalId: string; milestone: string; kind: "p" | "t" }, s: SyncedGoal, passed: boolean): GoalTick | null {
+function tickOf(ref: { goalId: string; milestone: string; kind: "p" | "t" }, s: SyncedGoal, passed: boolean, pay: GoalPay | null): GoalTick | null {
   const g = s.view;
   const here = placeOf(g);
   const at = placeOf(g, ref.milestone);
@@ -309,6 +313,7 @@ function tickOf(ref: { goalId: string; milestone: string; kind: "p" | "t" }, s: 
         next: here ? { name: here.m.name, practice: s.practice, cards: here.m.planned, added: here.m.hasCards } : null,
         planStage: g.nextStage === null ? null : g.nextStage + 1,
         finished: g.finished,
+        pay,
       }
     : null;
   return {
@@ -337,42 +342,77 @@ export async function afterGoalTick(userId: string, templateId: string, now = ne
     const ref = goalTaskOf(t?.captureKey);
     if (!t || !ref) return null;
     let passed = false;
+    let pay: GoalPay | null = null;
     if (ref.kind === "t") {
       const r = await markMilestoneCore(userId, ref.goalId, ref.milestone, t.completedAt ? "passed" : "undo", now);
       passed = r.ok && t.completedAt !== null;
       if (!r.ok) console.warn(`goal day: a ticked test did not move its milestone: ${r.error}`);
-      else celebrations.push(...(await goalStepMoments(userId, ref.goalId, ref.milestone, passed, now)));
+      else if (passed) {
+        const step = await passStep(userId, ref.goalId, ref.milestone, now);
+        pay = step.pay;
+        celebrations.push(...step.celebrations);
+      } else await goalStepMoments(userId, ref.goalId, ref.milestone, false, now);
     }
     const synced = await syncGoalDay(userId, { restore: ref.kind === "t", now });
     const kind = ref.kind;
-    return { goal: synced && kind !== "n" ? tickOf({ ...ref, kind }, synced, passed) : null, celebrations };
+    return { goal: synced && kind !== "n" ? tickOf({ ...ref, kind }, synced, passed, pay) : null, celebrations };
   } catch (err) {
     if (!isMissingGoalTable(err)) console.error("goal day: a tick did not reach its goal.", err);
     return celebrations.length > 0 ? { goal: null, celebrations } : null;
   }
 }
 
-/**
- * The moment of a passed milestone (`passed`), stored once under its own key, or the end of one that was taken back.
- * Passed twice, it plays once (celebrations.ts keepMoments). Never throws.
- */
+/** The end of a moment whose milestone was taken back, or, `passed`, passStep's moments. What it paid stays paid. Never throws. */
 export async function goalStepMoments(userId: string, goalId: string, key: string, passed: boolean, now = new Date()): Promise<CelebrationEvent[]> {
+  if (passed) return (await passStep(userId, goalId, key, now)).celebrations;
+  await hideMoment(userId, goalMomentKey(goalId, key));
+  // And those of the same place under other words (ownWords).
+  const others = await prisma.celebrationEvent.findMany({ where: { userId, dedupeKey: { startsWith: `${goalMomentKey(goalId, key)}:` } }, select: { dedupeKey: true } }).catch(() => []);
+  for (const m of others) await hideMoment(userId, m.dedupeKey);
+  return [];
+}
+
+/**
+ * A milestone just passed: it is paid (goal-pay.ts), then its moment is stored once under its own key, saying what it
+ * paid, with whatever the pay moved after it (a level). Passed twice, it is paid once and plays once (celebrations.ts
+ * keepMoments). Never throws: the pass stands, and one that could not be paid is paid when it is passed again.
+ */
+export async function passStep(userId: string, goalId: string, key: string, now = new Date()): Promise<{ pay: GoalPay | null; celebrations: CelebrationEvent[] }> {
   try {
-    if (!passed) {
-      await hideMoment(userId, goalMomentKey(goalId, key));
-      return [];
-    }
     const [row, practice] = await Promise.all([
       prisma.goalPlan.findFirst({ where: { id: goalId, userId } }),
       prisma.taskTemplate.findFirst({ where: { userId, captureKey: goalTaskKey(goalId, key, "p") }, select: TASK }),
     ]);
-    if (!row) return [];
+    if (!row) return { pay: null, celebrations: [] };
     const [levels, practised] = await Promise.all([levelsOf([row]), practisedOf(userId, practice ?? undefined, now)]);
-    const draft = goalMomentOf(goalViewOf(row, levels, now), key, practised.minutes);
-    return draft ? await keepMoments(userId, [draft], now) : [];
+    const goal = goalViewOf(row, levels, now);
+    const paid = await payWithMoments(userId, { goal, key, practised: practised.minutes }, now);
+    const draft = goalMomentOf(goal, key, practised.minutes, paid.pay);
+    if (draft) await ownWords(userId, goalId, key, draft);
+    return { pay: paid.pay, celebrations: [...(draft ? await keepMoments(userId, [draft], now) : []), ...paid.celebrations] };
   } catch (err) {
     console.error("goal day: a passed milestone has no moment.", err);
-    return [];
+    return { pay: null, celebrations: [] };
+  }
+}
+
+/**
+ * A step taken back and written anew is another step at the same place: its moment is its own and plays, though the
+ * place was paid once and pays no more. The same words again keep the one key, which plays once. Changes `draft`.
+ */
+async function ownWords(userId: string, goalId: string, key: string, draft: CelebrationDraft): Promise<void> {
+  const had = await prisma.celebrationEvent.findFirst({ where: { userId, dedupeKey: draft.dedupeKey }, select: { facts: true } }).catch(() => null);
+  const title = (had?.facts as { title?: unknown } | null | undefined)?.title;
+  if (typeof title === "string" && title !== draft.facts.title) draft.dedupeKey = goalMomentKey(goalId, key, draft.facts.title);
+}
+
+async function payWithMoments(userId: string, p: Parameters<typeof payMilestone>[1], now: Date): Promise<{ pay: GoalPay | null; celebrations: CelebrationEvent[] }> {
+  try {
+    const r = await momentsAround(userId, p.goal.own ? "finished step" : "passed milestone", async () => ({ ok: true, value: { pay: await payMilestone(userId, p, now) } }), (v) => (v.pay?.xp ?? 0) > 0, { now });
+    return r.ok ? r.value : { pay: null, celebrations: [] };
+  } catch (err) {
+    console.error("goal day: a passed milestone was not paid; passing it again pays it.", err);
+    return { pay: null, celebrations: [] };
   }
 }
 
@@ -380,9 +420,9 @@ export async function goalStepMoments(userId: string, goalId: string, key: strin
  * "I passed the test" on the goal's page while that test stands on Today: the task is ticked, so it pays there what it
  * pays on Today, and the tick moves the milestone. Null when there is no such task or it could not be ticked or did not
  * move the milestone: the caller marks it then. Null too when an earlier tick of it stands (untickTest came too late):
- * one milestone is not paid twice from here. Never throws.
+ * one milestone is not paid twice from here. `tick`: the XP the test's own tick paid. Never throws.
  */
-export async function passMilestone(userId: string, goalId: string, key: string, now = new Date()): Promise<{ celebrations: CelebrationEvent[] } | null> {
+export async function passMilestone(userId: string, goalId: string, key: string, now = new Date()): Promise<{ celebrations: CelebrationEvent[]; pay: GoalPay | null; tick: number } | null> {
   try {
     const t = await prisma.taskTemplate.findFirst({ where: { userId, captureKey: goalTaskKey(goalId, key, "t"), archivedAt: null, completedAt: null }, select: { id: true } });
     if (!t || (await doneTickOf(userId, t.id))) return null;
@@ -396,7 +436,7 @@ export async function passMilestone(userId: string, goalId: string, key: string,
     if (!ticked.ok) return null;
     const after = await afterGoalTick(userId, t.id, now);
     const celebrations = [...ticked.value.celebrations, ...(after?.celebrations ?? [])];
-    return after?.goal?.passed ? { celebrations } : null;
+    return after?.goal?.passed ? { celebrations, pay: after.goal.passed.pay, tick: ticked.value.receipt?.xp ?? 0 } : null;
   } catch (err) {
     console.error("goal day: a test was not ticked from the goal's page; its milestone is only marked.", err);
     return null;
@@ -428,7 +468,7 @@ export async function untickTest(userId: string, goalId: string, key: string, no
 async function readGoalDay(userId: string, g: GoalView, now: Date): Promise<{ day: GoalDay; last: DayKey | null }> {
   const today = todayKey(now);
   const m = milestoneNow(g);
-  const rows = await tasksOf(userId, `${GOAL_TASK_PREFIX}${g.id}:`);
+  const [rows, facts] = await Promise.all([tasksOf(userId, `${GOAL_TASK_PREFIX}${g.id}:`), loadPayFacts(userId, now)]);
   const of = (key: string) => rows.find((r) => r.captureKey === key);
   const p = await practisedOf(userId, m ? of(goalTaskKey(g.id, m.key, "p")) : undefined, now);
   const { minutes: practised, last } = p;
@@ -442,7 +482,7 @@ async function readGoalDay(userId: string, g: GoalView, now: Date): Promise<{ da
   const its = test && of(test.key);
   // A ticked one is on its way to passing the milestone, and one put away by hand stays away: nothing is owed for them.
   const testOwed = g.main && test !== undefined && (!its || takenOffBySync(its));
-  return { day: { practised, session: m ? sessionOf(g, m) : null, practice: dayOf("p"), test: dayOf("t"), testOwed, today }, last };
+  return { day: { practised, session: m ? sessionOf(g, m) : null, practice: dayOf("p"), test: dayOf("t"), testOwed, pays: goalPaysOf(g, practised, facts), ...(paidBefore(g, facts) ? { paidBefore: true as const } : {}), today }, last };
 }
 
 export async function loadGoalDay(userId: string, g: GoalView, now = new Date()): Promise<GoalDay> {
@@ -469,6 +509,12 @@ export async function loadMainGoal(userId: string, now = new Date()): Promise<Ma
   }
 }
 
+/** The names on either side of the milestone `key`. */
+function nearOf(all: readonly { key: string; name: string }[], key: string | undefined): { before: string | null; after: string | null } {
+  const i = all.findIndex((m) => m.key === key);
+  return i < 0 ? { before: null, after: null } : { before: all[i - 1]?.name ?? null, after: all[i + 1]?.name ?? null };
+}
+
 async function mainGoalOf(userId: string, g: GoalView, now: Date): Promise<MainGoal> {
   const { day, last } = await readGoalDay(userId, g, now);
   const at = placeOf(g);
@@ -493,6 +539,8 @@ async function mainGoalOf(userId: string, g: GoalView, now: Date): Promise<MainG
     test: day.test,
     practisedToday: last === day.today,
     testOwed: day.testOwed,
+    pays: day.pays,
+    near: nearOf(all, at?.m.key),
     today: day.today,
     finished: g.finished,
   };

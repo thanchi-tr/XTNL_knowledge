@@ -322,7 +322,7 @@ export function deferLineOf(shape: DeferShape, opts: { recurring?: boolean; dueL
         ? "It leaves the board until then. Today, and each day it is due before then, counts as not kept: nothing is skipped."
         : "It leaves the board until then. Today counts as not kept: nothing is skipped.";
     case "repeating":
-      return opts.work ? "Skipped until then; its streak holds." : "Skipped until then: 0 XP, and its streak holds.";
+      return opts.work ? "Skipped until then." : "Skipped until then: 0 XP, and it costs nothing.";
     case "deadline":
       return `It leaves the board until then. Its deadline stays${opts.dueLabel ? ` (${opts.dueLabel})` : ""}: done after it, it is late.`;
     case "one-off":
@@ -337,7 +337,7 @@ export function abortLineOf(p: { recurring: boolean; must: boolean; scope: Abort
     return p.recurring ? "The series ends. It is archived with your reason; Undo brings it back." : "It is archived with your reason; Undo brings it back.";
   }
   if (p.must && !p.work) return "Off the board for the rest of today. Today still counts as not kept.";
-  return p.work ? "Today is skipped; its streak holds." : "Today is skipped: 0 XP, and its streak holds.";
+  return p.work ? "Today is skipped." : "Today is skipped: 0 XP, and it costs nothing.";
 }
 
 // ── Counts and the nudge ──────────────────────────────────────────────────
@@ -789,11 +789,11 @@ export function decisionToastOf(out: DecisionOutcome, nowMs: number, tz: string 
   if (out.kind === "DEFER") {
     title = "Deferred";
     if (out.untilAt) parts.push(`back ${untilLabelOf(out.untilAt, nowMs, tz)}`);
-    if (out.skipped > 0) parts.push(`${out.skipped} skipped, streak holds`);
+    if (out.skipped > 0) parts.push(`${out.skipped} skipped`);
     if (out.notKept) parts.push("today not kept");
   } else if (out.scope === "ONCE") {
     title = "Aborted just this time";
-    parts.push(out.notKept ? "back tomorrow, today not kept" : out.work ? "skipped today" : "skipped today, streak holds");
+    parts.push(out.notKept ? "back tomorrow, today not kept" : "skipped today");
   } else if (out.archive?.effect === "deferred" && out.archive.effectiveDay) {
     title = "Aborted for good";
     parts.push(`leaves Today on ${dayWord(out.archive.effectiveDay)}`);

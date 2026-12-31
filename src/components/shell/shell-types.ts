@@ -13,7 +13,7 @@ import { characterLevel } from "@/lib/character";
 import { TRACKS } from "@/lib/life-types";
 
 export interface ShellCharacter {
-  /** Character level: depth first over the Field levels and, once life is launched (M5), the four track levels (character.ts). */
+  /** The one level (level-server.ts loadLevel). */
   level: number | null;
   /** 0..1 toward level + 1. */
   progress: number | null;
@@ -89,6 +89,7 @@ export function owedOf(feed: Pick<NotificationFeed, "counts"> | null | undefined
 /** "86% to Practitioner at 15" when the next level is a new title, else "86% to level 15". */
 export function levelCaption(c: Pick<ShellCharacter, "level" | "progress" | "nextTitle" | "nextTitleAt">): string | null {
   if (c.level == null || c.progress == null) return null;
+  if (c.level === 0 && c.progress <= 0) return "Level 1 is one thing away";
   const pct = Math.floor(Math.max(0, Math.min(0.999, c.progress)) * 100);
   const next = c.level + 1;
   if (c.nextTitle && c.nextTitleAt === next) return `${pct}% to ${c.nextTitle} at ${next}`;
@@ -103,13 +104,13 @@ export function levelCaption(c: Pick<ShellCharacter, "level" | "progress" | "nex
 export function crestLabel(c: ShellCharacter | null | undefined): string {
   if (!c || c.level == null) return "You";
   const who = [c.title, c.epithet].filter(Boolean).join(" ");
-  return `You: character level ${c.level}${who ? `, ${who}` : ""}`;
+  if (c.level === 0) return who ? `You: ${who}` : "You";
+  return `You: level ${c.level}${who ? `, ${who}` : ""}`;
 }
 
 /**
- * The character level and its fraction toward the next: depth first over the
- * Field levels and the track levels together (M5; a compatible extension of
- * this frozen contract), each as L^0.95, the best counting fully, the next
+ * The depth-first level over several levels and its fraction toward the next: Knowledge's (the level a person is at is
+ * level.ts's). Field levels and track levels together, each as L^0.95, the best counting fully, the next
  * half, the next a quarter …, and the remainder. Delegates to
  * lib/character.ts, the one formula; tracks at level 0 change nothing. Track
  * levels are the plain levels (trackLevelsOf), never the bonus-scaled ones

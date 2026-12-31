@@ -1533,7 +1533,7 @@ function walkRegionOf(src: string): string {
   const card = read("src/components/train/ExerciseCard.tsx");
   const at = card.indexOf("function submit(e: FormEvent<HTMLFormElement>) {");
   const submit = at < 0 ? "" : card.slice(at, card.indexOf("\n  }\n", at) + 4);
-  check("ExerciseCard's walk submit (logWalk, the pay line, its one mark, its T2/T3 queue, the record line) is as pinned, byte for byte", sha(submit) === "bf12ff96e49bf7c4", sha(submit));
+  check("ExerciseCard's walk submit (logWalk, the pay line, its one mark, a new level, its T2/T3 queue, the record line) is as pinned, byte for byte", sha(submit) === "09c6577c2ce168b0", sha(submit));
   // tasks.ts: with the record branch taken out (asTick, its manual refusals, its plain-tick arguments; countedBy), the walk's
   // completeLinkedCore and settleOnce read exactly as on HEAD.
   const tasks = read("src/lib/tasks.ts");
@@ -2358,6 +2358,10 @@ function uiChecks() {
   const weekSrc = codeOf(read("src/components/train/ExerciseWeek.tsx"));
   const cardSrc = codeOf(read("src/components/train/ExerciseCard.tsx"));
   check("SessionForm and ExerciseWeek never mark, chime, celebrate or queue (a record has no XP and no moments of its own)", ![formSrc, weekSrc].some((s) => /\b(mark|enqueue|chime|celebrate)\(/.test(s)) && /import \{ announce \} from "@\/lib\/celebrate";/.test(formSrc));
+  check(
+    "a record or a lift that counted as a habit has its level played by the card, once, after the form's own line",
+    /logSession=\{logRecord\}/.test(cardSrc) && /actions=\{liftWrites\} initial/.test(cardSrc) && (cardSrc.match(/\.then\(withLevel\)/g) ?? []).length === 2 && /if \(res\.ok\) playLevel\(res\.value\.celebrations\);/.test(cardSrc) && /e\.kind === "level-up" && e\.tier === 1/.test(codeOf(read("src/components/reward/moments.ts")))
+  );
   check("ExerciseCard still marks and queues once each, for the walk (H12)", (cardSrc.match(/\bmark\(/g) ?? []).length === 1 && (cardSrc.match(/\benqueue\(/g) ?? []).length === 1);
   check("the record form states only the server's answer (sessionLoggedLineOf of what came back) and prices nothing", /const line = sessionLoggedLineOf\(res\.value, res\.value\.refusal, res\.value\.link\);/.test(formSrc) && !/sessionMetOf|SESSION_MET|sessionEffortOf|priceWalk|xpText/.test(formSrc));
   check("each save carries its own clientId and gets a new one once it lands (a retried tap answers the first row)", /const res = await reach\(\(\) => logSession\(\{ \.\.\.raw, clientId, \.\.\.\(countsAsId \? \{ countsAs: countsAsId \} : \{\}\) \}\)\);/.test(formSrc) && /setClientId\(newClientId\(\)\);/.test(formSrc));

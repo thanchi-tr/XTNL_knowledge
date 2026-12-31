@@ -133,7 +133,7 @@
   .rv-q:has(h2[data-quiet]) + .rv-form { margin-bottom: auto; }
   .rv-q.asked { flex: none; padding: 28px 4px 0; }
   .rv-q.asked h2, .rv-q.asked h2[data-len] { font: 400 17px/25px var(--font-ui); letter-spacing: 0; color: var(--ink-2); }
-  .rv-gap { display: inline-block; min-width: 2.2em; padding: 0 .3em; border-radius: 0; box-shadow: inset 0 -2px 0 var(--line-ctl); color: var(--ink-2); text-align: center; line-height: 1.05; }
+  .rv-gap { display: inline-block; min-width: 2.2em; min-height: 1em; padding: 0 .3em; border-radius: 0; box-shadow: inset 0 -2px 0 var(--line-ctl); color: var(--ink-2); text-align: center; line-height: 1.05; }
 
   /* answered in the head */
   .rv-recall { flex: 1; display: flex; flex-direction: column; min-width: 0; }

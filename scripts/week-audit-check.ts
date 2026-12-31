@@ -403,7 +403,7 @@ check(
     card.includes('<p class="wa-rate">85% · 12 of 14 kept</p>') &&
     card.includes("Provisional: the week as it stands now.") &&
     card.includes("Target 85% · met") &&
-    card.includes("<b>Daily quests</b>") &&
+    card.includes("<b>Musts</b>") &&
     card.includes("5 of 8 kept · 1 at minimum · 1 still open · not in the rate") &&
     card.includes('<span class="wa-weak-title">gym</span><span class="wa-weak-count">4 of 6</span>'),
   card.slice(card.indexOf('<ul class="wa-lanes"'))

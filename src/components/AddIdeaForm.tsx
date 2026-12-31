@@ -59,6 +59,7 @@ import { useDayTurn } from "@/components/ui/useDayTurn";
 import { XP_BASE } from "@/lib/xp";
 import { announce, chime, mark, signedFigure } from "@/lib/celebrate";
 import { needsPeople } from "@/lib/mind-support";
+import { broughtWords, playBrought, type Brought } from "@/components/card-reward";
 import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { useAutocorrect } from "@/components/useAutocorrect";
 import { useWordComplete, WordHintBar } from "@/components/WordComplete";
@@ -218,6 +219,8 @@ interface CreatedInfo {
   /** The card's question, as filed. */
   prompt: string;
   points: number;
+  /** What it added to the level, and its moments; `quiet`: its words ask for people. */
+  brought: Brought & { quiet: boolean };
   focus: { fieldName: string; multiplier: number } | null;
   domainName: string;
   newDomain: boolean;
@@ -700,6 +703,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           domainId: res.domainId,
           prompt: res.decision.verdict.candidate.prompt,
           points: res.points,
+          brought: { xp: res.xp, celebrations: res.celebrations, quiet: heavy },
           focus: res.focus,
           domainName: res.domainName,
           newDomain: res.classification === "NOVELTY",
@@ -794,26 +798,30 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
     }
   }
 
-  // The celebration, once per created idea: a T0 mark always; a new domain adds a T1 chime.
+  // The celebration, once per created idea: a T0 mark always, and one T1 chime: the new level's, else a new domain's.
   useEffect(() => {
     if (!created || celebrated.current === created.ideaId) return;
     celebrated.current = created.ideaId;
-    const paid = `${signedFigure(created.points)} review points`;
-    const text = `Created. ${paid}${created.focus ? `, with today's focus on ${created.focus.fieldName}` : ""}.`;
+    const { brought } = created;
+    const paid = [broughtWords(brought), `${signedFigure(created.points)} review points`].filter(Boolean).join(", ");
+    const made = `Created. ${paid}${created.focus ? `, with today's focus on ${created.focus.fieldName}` : ""}.`;
+    const text = created.newDomain ? `${made} It opened a new topic, ${created.domainName}.` : made;
+    const levelled = !brought.quiet && brought.celebrations.some((e) => e.kind === "level-up");
+    playBrought(brought, brought.quiet);
     void mark({
       kind: "idea-created",
       id: `idea:${created.ideaId}`,
       text,
       amount: { kind: "pts", value: created.points },
       from: createRef.current,
-      say: !created.newDomain,
+      say: levelled || !created.newDomain,
     });
-    if (created.newDomain) {
+    if (created.newDomain && !levelled) {
       chime({
         kind: "domain-created",
         id: `domain:${created.domainId}`,
         text: `New topic · ${created.domainName}`,
-        say: `${text} It opened a new topic, ${created.domainName}.`,
+        say: text,
         sweepEl: bannerRef.current,
         burstEl: badgeRef.current,
       });
@@ -844,6 +852,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           domainId: res.domainId,
           prompt,
           points: res.points,
+          brought: { xp: res.xp, celebrations: res.celebrations, quiet: heavy },
           focus: null,
           domainName: res.domainName,
           newDomain: false,
@@ -1142,6 +1151,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           <div className="cf-done-t">
             <p>{created.prompt || "Created"}</p>
             <p className="t-meta">
+              {broughtWords(created.brought) && `${broughtWords(created.brought)} · `}
               <Amount kind="pts" value={created.points} />
               {created.focus && ` (focus ×${formatNumber(created.focus.multiplier, 2)})`} · {created.placement} · due now
             </p>

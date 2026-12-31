@@ -27,7 +27,7 @@
  *   Keys            critKey · excritKey · chestKey · summitChestRollKey · questTieKey (roll keys)
  *                   questSetKey · questSwapKey · chestRowKey · summitChestRowKey · milestoneRowKey
  *                   checkpointRowKey · planWeekRowKey · perkRowKey · respecRowKey · nudgeRowKey
- *                   workoutRowKey · prRowKey · undoRowKey (ledger keys)
+ *                   workoutRowKey · prRowKey · undoRowKey · AWAY_KEY_PREFIX · awayRowKey · GOAL_LINEAGE (ledger keys)
  *                   chestMintKey · summitChestMintKey · milestoneMintKey · checkpointMintKey
  *                   planWeekMintKey (mint keys) · MOMENT_KEYS (celebration dedupe keys)
  *   Exercise        Intensity · WalkLike · walkMet · intensityOf · sessionWeights · walkRefusal
@@ -44,8 +44,8 @@
  *                   respecEpochOf · nextRespecDay · respecAllowed · LifeMods · lifeModsOf · DEFAULT_LIFE_MODS
  *                   rawWorstCaseMomentum · RAW_WORST_CASE_MOMENTUM
  *   Today's three   QuestSlot · QUEST_PICK_ORDER · Quest · QuestSizes · QuestSet · QuestSwap · questIdentity
- *                   isQuestSet · isQuestSwap · questsInForce · taskQuestScore · TaskQuestCandidate
- *                   rankTaskQuests · swapsAllowed · bodyMoveMinutes
+ *                   isQuestSet · isQuestSwap · autoSwapNo · questsInForce · taskQuestScore · TaskQuestCandidate
+ *                   rankTaskQuests · swapsAllowed · bodyMoveMinutes · questLabelOf
  *   The nudge       nudgeOn(pref) · inNudgeWindow(localHour)
  */
 import { BAND_BASE, RAW_WORST_CASE, roundTo } from "./life-grade";
@@ -227,6 +227,8 @@ export const QUEST = {
    */
   MOVE_SIZES: [10, 20, 30],
   ANY_SIZES: [2, 3],
+  /** Small to begin with (days.ts smallStart): apart from the lists above, which a calibration reads by position. */
+  SMALL: { MOVE: 10, ANY: 1 },
   /** PLAN 'Review min(10, due) cards', the count frozen in the set. */
   REVIEWS_MAX: 10,
   /** The big one: score = priceTask(projected, rawBefore 0).raw × 1.5 (compulsory) × 1.3 (DEADLINE ≤ today). */
@@ -270,6 +272,11 @@ export const workoutRowKey = (sessionId: string): string => `workout:${sessionId
 export const prRowKey = (metric: PrMetric, weekKey: string): string => `pr:WALK:${metric}:${weekKey}`;
 /** Every reversal, whatever its source (reversalSourceOf): one per undone row. */
 export const undoRowKey = (eventId: string): string => `undo:${eventId}`;
+/** A missed day set aside ("I was ill or away"): a REPAIR row. Settlement's own repairs are keyed 'repair:<day>'. */
+export const AWAY_KEY_PREFIX = "away:";
+export const awayRowKey = (day: DayKey): string => `${AWAY_KEY_PREFIX}${day}`;
+/** What a goal's milestones are paid under (goal-pay.ts): 'cp:goal.<goalId>.<key>' and 'ms:goal.…'. No roadmap has such a lineage. */
+export const GOAL_LINEAGE = "goal.";
 
 // Mint keys (§A.10): the MP_MINT decision row of each momentum mint.
 export const chestMintKey = (day: DayKey): string => momentumMintKey("LIFE_CHEST", day);
@@ -523,11 +530,11 @@ export function chestPayout(drop: Pick<ChestDrop, "xp" | "mp">, chestMpUsedThisW
   return { xp: drop.xp + overflowMp * MOMENTUM.CHEST_MP_OVERFLOW_XP, mp, overflowMp };
 }
 
-/** Chests opened since the last RARE, oldest first in `chests`. A Summit chest neither counts nor resets it. */
-export function sinceRareOf(chests: readonly { tier: ChestTier; summit?: boolean }[]): number {
+/** Chests opened since the last RARE, oldest first in `chests`. A Summit chest or a gift neither counts nor resets it. */
+export function sinceRareOf(chests: readonly { tier: ChestTier; summit?: boolean; gift?: ChestReceipt["gift"] }[]): number {
   let n = 0;
   for (const c of chests) {
-    if (c.summit) continue;
+    if (c.summit || c.gift) continue;
     n = c.tier === "RARE" ? 0 : n + 1;
   }
   return n;
@@ -551,7 +558,12 @@ export interface ChestReceipt {
   auto?: boolean;
   /** A Summit chest (chest:ms:<lineageId>). */
   summit?: boolean;
+  /** Not rolled: the first chest ever (all of it fixed), or the first after a gold week (the tier; its item is rolled). */
+  gift?: "first" | "gold";
 }
+
+/** What the first chest ever holds, known before it is opened. */
+export const FIRST_CHEST = { xp: 20, mp: 8, flame: "flame-ember" } as const;
 
 export function isChestReceipt(x: unknown): x is ChestReceipt {
   if (!x || typeof x !== "object" || Array.isArray(x)) return false;
@@ -620,13 +632,16 @@ export function flameSkinOf(pref: string | null | undefined, owned: ReadonlySet<
 // The momentum run and its freezes (§A.3)
 // ════════════════════════════════════════════════════════════════════════════
 
-/** Sources whose counting rows keep the run: a personal tick, a walk of ≥ 10 min, a checkpoint taken. Reviews alone never do. */
-export const MOMENTUM_STREAK_SOURCES: readonly string[] = ["TASK", "WORKOUT", "CHECKPOINT"];
+/**
+ * A deed: a personal tick, a walk of ≥ 10 min, a checkpoint taken, a goal finished, a card answered, a new card. A day
+ * with one counts, for the run, the week's dots and the day number alike: every query of it builds its IN (…) from this
+ * list. A roadmap's milestone is written later, by settlement, and says so itself (countsForStreak false).
+ */
+export const MOMENTUM_STREAK_SOURCES: readonly string[] = ["TASK", "WORKOUT", "CHECKPOINT", "MILESTONE", "REVIEW", "IDEA_CREATE"];
 
 /**
- * One row's momentum units (§A.3): +1 for a counting TASK, WORKOUT or
- * CHECKPOINT row, −1 for an UNDO, else 0 — streak.ts's CASE restricted to those
- * sources. A day is a momentum day when its units sum above 0.
+ * One row's momentum units (§A.3): +1 for a counting row of those sources,
+ * −1 for an UNDO, else 0 — streak.ts's CASE restricted to them. A day is a momentum day when its units sum above 0.
  */
 export function momentumUnitsOf(row: { source: string; countsForStreak: boolean }): number {
   if (row.countsForStreak && MOMENTUM_STREAK_SOURCES.includes(row.source)) return 1;
@@ -836,33 +851,33 @@ export interface Perk {
 export const TIER_GATE: Record<1 | 2 | 3 | 4, number> = { 1: 0, 2: 2, 3: 6, 4: 12 };
 
 export const PERKS: readonly Perk[] = [
-  { code: "D_STEADY", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Steady hand", effect: "Full task completions pay ×1.04" },
-  { code: "D_LINK", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Quick link", effect: "A chain holds for 60 min instead of 45" },
-  { code: "D_SWAP", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Second look", effect: "Swap the task quest twice a day instead of once" },
-  { code: "D_SPARE", branch: "DISCIPLINE", tier: 2, cost: 2, name: "Spare flame", effect: "Hold 3 freezes instead of 2" },
-  { code: "D_LUCK", branch: "DISCIPLINE", tier: 2, cost: 2, name: "Lucky strike", effect: "Crit chance 10% instead of 8%" },
-  { code: "D_CHAIN", branch: "DISCIPLINE", tier: 2, cost: 2, name: "Long chain", effect: "A chain counts 7 links instead of 5 (×1.21 instead of ×1.15)" },
-  { code: "D_FROG", branch: "DISCIPLINE", tier: 3, cost: 3, name: "Frog eater", effect: "The task quest pays ×1.15 when you finish it" },
-  { code: "D_DEEP", branch: "DISCIPLINE", tier: 3, cost: 3, name: "Deep work", effect: "Demanding and Severe tasks pay ×1.08" },
-  { code: "D_MASS", branch: "DISCIPLINE", tier: 4, cost: 5, name: "Critical mass", effect: "Crits pay ×2.5 instead of ×2" },
-  { code: "P_PRACTICE", branch: "PATHFINDER", tier: 1, cost: 1, name: "Practice makes", effect: "Roadmap practice and step tasks pay ×1.06" },
-  { code: "P_WAYMARK", branch: "PATHFINDER", tier: 1, cost: 1, name: "Waymarker", effect: "A checkpoint taken pays 60 XP instead of 40" },
-  { code: "P_SCOUT", branch: "PATHFINDER", tier: 1, cost: 1, name: "Scout", effect: "Swap the plan quest once a day" },
-  { code: "P_SURVEY", branch: "PATHFINDER", tier: 2, cost: 2, name: "Surveyor", effect: "A kept plan week pays 37.5 XP instead of 30" },
-  { code: "P_RATIONS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Trail rations", effect: "A kept plan week pays 12 MP instead of 10" },
-  { code: "P_WINDS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Fair winds", effect: "On a day the plan quest is done, a rare chest is 16% instead of 12%" },
-  { code: "P_CAMP", branch: "PATHFINDER", tier: 3, cost: 3, name: "Forward camp", effect: "A plan week with 80% of its quests done counts as kept" },
-  { code: "P_SUMMIT", branch: "PATHFINDER", tier: 3, cost: 3, name: "Summit fire", effect: "A milestone pays 150 XP instead of 120" },
-  { code: "P_CHEST", branch: "PATHFINDER", tier: 4, cost: 5, name: "Summit chest", effect: "Each paid milestone also opens a rare chest" },
-  { code: "V_WARM", branch: "VITALITY", tier: 1, cost: 1, name: "Warm-up", effect: "Light walking counts ×0.75 instead of ×0.5" },
-  { code: "V_STRIDE", branch: "VITALITY", tier: 1, cost: 1, name: "Stride", effect: "Walks pay ×1.05" },
+  { code: "D_STEADY", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Steady hand", effect: "Tasks done in full pay 4% more" },
+  { code: "D_LINK", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Quick link", effect: "Tasks done one after another pay more: up to 60 min apart instead of 45" },
+  { code: "D_SWAP", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Second look", effect: "Swap today's task twice a day instead of once" },
+  { code: "D_SPARE", branch: "DISCIPLINE", tier: 2, cost: 2, name: "Spare flame", effect: "Hold 3 rest days instead of 2" },
+  { code: "D_LUCK", branch: "DISCIPLINE", tier: 2, cost: 2, name: "Lucky strike", effect: "A task pays double 10% of the time instead of 8%" },
+  { code: "D_CHAIN", branch: "DISCIPLINE", tier: 2, cost: 2, name: "Long chain", effect: "Tasks in a row pay up to 21% more instead of 15%" },
+  { code: "D_FROG", branch: "DISCIPLINE", tier: 3, cost: 3, name: "Frog eater", effect: "When one task is named in today's three, it pays 15% more" },
+  { code: "D_DEEP", branch: "DISCIPLINE", tier: 3, cost: 3, name: "Deep work", effect: "Demanding and Severe tasks pay 8% more" },
+  { code: "D_MASS", branch: "DISCIPLINE", tier: 4, cost: 5, name: "Critical mass", effect: "A double pays two and a half times instead of twice" },
+  { code: "P_PRACTICE", branch: "PATHFINDER", tier: 1, cost: 1, name: "Practice makes", effect: "Practice for a goal pays 6% more" },
+  { code: "P_WAYMARK", branch: "PATHFINDER", tier: 1, cost: 1, name: "Waymarker", effect: "A goal's milestone, or a checkpoint, pays 60 XP instead of 40" },
+  { code: "P_SCOUT", branch: "PATHFINDER", tier: 1, cost: 1, name: "Scout", effect: "Swap the first of the three once a day" },
+  { code: "P_SURVEY", branch: "PATHFINDER", tier: 2, cost: 2, name: "Surveyor", effect: "A kept week of a roadmap pays 37.5 XP instead of 30" },
+  { code: "P_RATIONS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Trail rations", effect: "A kept week of a roadmap pays 12 MP instead of 10" },
+  { code: "P_WINDS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Fair winds", effect: "On a day the first of the three is done, a rare chest is 16% instead of 12%" },
+  { code: "P_CAMP", branch: "PATHFINDER", tier: 3, cost: 3, name: "Forward camp", effect: "A roadmap week with 80% of it done counts as kept" },
+  { code: "P_SUMMIT", branch: "PATHFINDER", tier: 3, cost: 3, name: "Summit fire", effect: "Finishing a goal, or a roadmap milestone, pays 150 XP instead of 120" },
+  { code: "P_CHEST", branch: "PATHFINDER", tier: 4, cost: 5, name: "Summit chest", effect: "Finishing a goal, or a roadmap milestone, also opens a rare chest" },
+  { code: "V_WARM", branch: "VITALITY", tier: 1, cost: 1, name: "Warm-up", effect: "An easy walk counts for three quarters of its time, not half" },
+  { code: "V_STRIDE", branch: "VITALITY", tier: 1, cost: 1, name: "Stride", effect: "Walks pay 5% more" },
   { code: "V_PACER", branch: "VITALITY", tier: 1, cost: 1, name: "Pacer", effect: "A personal best pays 22 XP instead of 15" },
-  { code: "V_BREATH", branch: "VITALITY", tier: 2, cost: 2, name: "Quick breath", effect: "The day's walking curve fills faster (a 30-min moderate walk: 12.2 → 13.8)" },
-  { code: "V_SPARK", branch: "VITALITY", tier: 2, cost: 2, name: "Body spark", effect: "Walks can crit: 8%, ×2" },
+  { code: "V_BREATH", branch: "VITALITY", tier: 2, cost: 2, name: "Quick breath", effect: "A 30-minute walk pays 13.8 XP instead of 12.2" },
+  { code: "V_SPARK", branch: "VITALITY", tier: 2, cost: 2, name: "Body spark", effect: "A walk pays double 8% of the time" },
   { code: "V_IRON", branch: "VITALITY", tier: 2, cost: 2, name: "Iron lungs", effect: "A kept Body week pays 21 MP instead of 18" },
-  { code: "V_RECOVER", branch: "VITALITY", tier: 3, cost: 3, name: "Recovery", effect: "A kept Body week earns a freeze" },
-  { code: "V_ENDURE", branch: "VITALITY", tier: 3, cost: 3, name: "Endurance", effect: "The day's walking pays up to 38.7 instead of 33.9" },
-  { code: "V_PEAK", branch: "VITALITY", tier: 4, cost: 5, name: "Peak", effect: "Walks pay ×1.2 on a day the body quest is done" },
+  { code: "V_RECOVER", branch: "VITALITY", tier: 3, cost: 3, name: "Recovery", effect: "A kept Body week earns a rest day" },
+  { code: "V_ENDURE", branch: "VITALITY", tier: 3, cost: 3, name: "Endurance", effect: "A day's walking can pay up to 38.7 XP instead of 33.9" },
+  { code: "V_PEAK", branch: "VITALITY", tier: 4, cost: 5, name: "Peak", effect: "Walks pay 20% more on a day the Body one of the three is done" },
 ];
 
 export function perkOf(code: string | null | undefined): Perk | null {
@@ -1048,13 +1063,18 @@ export interface QuestSet {
   sizes?: QuestSizes;
 }
 
-/** A swap row's receipt ('quests:<day>:swap:<SLOT>:<n>'): the replacement. The latest swap of a slot wins. */
+/**
+ * A swap row's receipt ('quests:<day>:swap:<SLOT>:<n>'): the replacement. The latest swap of a slot wins. One by hand is
+ * numbered 1, 2, …; the app's own (auto: a main goal set later that day, or a lock that could not be closed any more)
+ * comes just after the one before it (autoSwapNo), so it uses none of the user's and the next one by hand wins over it.
+ */
 export interface QuestSwap {
   v: "quest-swap-1";
   day: DayKey;
   slot: QuestSlot;
   n: number;
   quest: Quest;
+  auto?: true;
 }
 
 /** A quest's identity, for "skip every quest already shown today" and for the quest-done key. */
@@ -1092,6 +1112,12 @@ export function isQuestSwap(x: unknown): x is QuestSwap {
   return r.v === "quest-swap-1" && isSlot(r.slot) && typeof r.n === "number" && isQuestLike(r.quest);
 }
 
+/** The number of the app's next swap of a slot: 0 with none before it, else the latest one's and a hundredth. */
+export function autoSwapNo(swaps: readonly QuestSwap[], slot: QuestSlot): number {
+  const n = swaps.filter((s) => s.slot === slot).map((s) => s.n);
+  return n.length === 0 ? 0 : roundTo(Math.max(...n) + 0.01, 2);
+}
+
 /** The quests in force: the frozen set with each slot's latest swap (highest n) applied, in QUEST_PICK_ORDER. */
 export function questsInForce(set: QuestSet, swaps: readonly QuestSwap[]): Quest[] {
   return QUEST_PICK_ORDER.flatMap((slot) => {
@@ -1120,6 +1146,12 @@ export function rankTaskQuests<T extends TaskQuestCandidate>(cands: readonly T[]
   const scored = cands.map((c) => ({ c, s: taskQuestScore(c.raw, c) }));
   scored.sort((a, b) => b.s - a.s || a.c.tie - b.c.tie || (a.c.templateId < b.c.templateId ? -1 : a.c.templateId > b.c.templateId ? 1 : 0));
   return scored.map((x) => x.c);
+}
+
+/** What a quest is called on screen: the first one is the Goal's only while it moves a goal, else the Mind's (cards and ideas). */
+export function questLabelOf(q: Pick<Quest, "slot" | "kind">): "Goal" | "Mind" | "Body" | "Task" {
+  if (q.slot !== "PLAN") return q.slot === "BODY" ? "Body" : "Task";
+  return q.kind === "REVIEWS" || q.kind === "IDEA" || q.kind === "ADD" ? "Mind" : "Goal";
 }
 
 /** Swaps a slot allows a day: TASK 1 (2 with Second look), PLAN 0 (1 with Scout), BODY 0. A done quest cannot be swapped. */

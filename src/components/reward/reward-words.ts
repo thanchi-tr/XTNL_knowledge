@@ -1,0 +1,100 @@
+/**
+ * What the reward screens say, as pure rules (scripts/now-check.ts runs them): the bar, the days, the chest.
+ *
+ *   barWords(view)          the level bar's value: "62% to level 6, 21 XP to go"; toGoWords(view) its visible line on You
+ *   dayWords(days, plain)   "Day 12" and the week beside it: "Bronze week. One more day makes silver."
+ *   paidXp(xp)              "+18 XP": the one way an amount paid is written, on Now and Today; paidFigure(xp) its number
+ *   chestDayWords(day, t)   whose chest one opened by the app is: "Yesterday's chest", "Wednesday's chest"
+ *   weekWords(days)         the seven dots for a screen reader; a missed day is never named
+ *   chestLines(receipt)     what an opened chest held, a line each; giftWords() what the first one holds, said before
+ *   chestOddsWords(chest)   the odds, a line each
+ *
+ * Nothing here counts days in a row, and a missed day has no word of its own.
+ */
+import type { ChestView } from "@/lib/momentum-server";
+import { FIRST_CHEST, MOMENTUM, cosmeticById, type ChestReceipt } from "@/lib/momentum";
+import type { DaysView, LevelView, Medal } from "@/lib/reward-types";
+import { xpToGo } from "@/lib/level";
+import { addDays, daysBetween, weekStartKeyOf, type DayKey } from "@/lib/life-day";
+
+/** What an amount paid reads as: whole, half up; under one to a tenth, and never nothing. The receipt alone keeps the exact figure. */
+export const paidFigure = (xp: number): number => (xp > 0 ? (xp < 1 ? Math.max(0.1, Math.round(xp * 10) / 10) : Math.round(xp)) : 0);
+/** "+18 XP", "+0.3 XP"; nothing when nothing was paid. */
+export function paidXp(xp: number): string {
+  return xp > 0 ? `+${figure(paidFigure(xp))} XP` : "";
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const figure = (n: number) => (Math.round(n * 100) / 100).toLocaleString("en-GB");
+
+// ── The bar ───────────────────────────────────────────────────────────────
+
+export const barPercent = (v: Pick<LevelView, "progress">): number => Math.min(99, Math.floor(v.progress * 100));
+export const barWords = (v: LevelView): string => `${barPercent(v)}% to level ${v.level + 1}, ${figure(xpToGo(v))} XP to go`;
+export const toGoWords = (v: LevelView): string => `${figure(xpToGo(v))} XP to level ${v.level + 1}`;
+
+// ── The days ──────────────────────────────────────────────────────────────
+
+const MEDALS: readonly Medal[] = ["bronze", "silver", "gold"];
+export const medalRank = (m: Medal | null): number => (m === null ? -1 : MEDALS.indexOf(m));
+export const medalName = (m: Medal): string => `${cap(m)} week`;
+const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+
+/** Null before the first deed. `plain`: only the day's number, on a day that asks for no more than that. */
+export function dayWords(d: DaysView, plain = false): { day: string; week: string | null } | null {
+  if (d.total === 0) return null;
+  const day = `Day ${figure(d.total)}`;
+  if (plain || !d.need) return { day, week: null };
+  const next = MEDALS[medalRank(d.medal) + 1] ?? null;
+  const more = next === null ? 0 : d.need[next] - d.count;
+  // Only what this week still has room for.
+  const room = d.dots.filter((x) => x.state === "open" || x.state === "ahead").length;
+  const ahead = next !== null && more > 0 && more <= room && (d.medal !== null || more === 1) ? `${COUNT[more]} more ${more === 1 ? "day makes" : "days make"} ${next}.` : null;
+  return { day, week: [d.medal && `${medalName(d.medal)}.`, ahead].filter(Boolean).join(" ") || null };
+}
+
+export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+const list = (xs: readonly string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+
+export function weekWords(d: DaysView): string {
+  const at = (state: string) => list(d.dots.flatMap((x, i) => (x.state === state ? [DAY_NAMES[i]] : [])));
+  const said = [at("done") && `${at("done")} done`, at("rest") && `${at("rest")} rest`, at("away") && `${at("away")} away`, at("open") && "today still open"].filter(Boolean);
+  return `This week: ${said.join(", ") || "nothing yet"}`;
+}
+
+// ── The chest ─────────────────────────────────────────────────────────────
+
+export type ChestLine = { kind: "xp" | "mp" | "rest" | "trim"; text: string } | { kind: "flame"; text: string; id: string };
+
+export const chestTier = (r: ChestReceipt): string => cap(r.tier.toLowerCase());
+
+/** Whose chest it is, when the app opened it at that day's end: yesterday's, or an earlier day's by its name. */
+export const chestDayWords = (day: DayKey, today: DayKey): string => `${day === addDays(today, -1) ? "Yesterday" : DAY_NAMES[daysBetween(weekStartKeyOf(day), day)]}'s chest`;
+
+export function chestLines(r: ChestReceipt): ChestLine[] {
+  const out: ChestLine[] = [];
+  if (r.xp > 0) out.push({ kind: "xp", text: `+${figure(r.xp)} XP` });
+  const inPlace = r.item === "FREEZE" && !r.freeze ? "Rest days are full" : r.item === "COSMETIC" && !r.cosmetic ? "You have every look" : null;
+  if (r.mp > 0) out.push({ kind: "mp", text: inPlace ? `${inPlace}, so ${figure(r.mp)} MP` : `+${figure(r.mp)} MP` });
+  else if (inPlace && r.xp > 0) out[0] = { kind: "xp", text: `${inPlace}, so ${figure(r.xp)} XP` };
+  if (r.freeze) out.push({ kind: "rest", text: "One rest day" });
+  const look = cosmeticById(r.cosmetic);
+  if (look) out.push(look.kind === "FLAME" ? { kind: "flame", text: `${look.name} flame`, id: look.id } : { kind: "trim", text: `${look.name} chest` });
+  return out;
+}
+
+/** The first chest of all is the only one said beforehand: it is not a matter of luck. */
+export const giftWords = (): string => `${cosmeticById(FIRST_CHEST.flame)?.name ?? "Ember"} flame, ${FIRST_CHEST.xp} XP and ${FIRST_CHEST.mp} MP inside`;
+
+const pct = (n: number) => `${Math.round(n * 10) / 10}%`;
+export function chestOddsWords({ odds, pityIn, gift }: Pick<ChestView, "odds" | "pityIn" | "gift">): string[] {
+  const C = MOMENTUM.CHEST;
+  if (gift === "first") return [`This one is not luck: ${giftWords()}. The next ones are drawn.`];
+  return [
+    ...(gift === "gold" ? ["This one is rare for sure: last week was gold."] : []),
+    `${pct(odds.common)}: ${C.COMMON.xp} XP`,
+    `${pct(odds.uncommon)}: ${C.UNCOMMON.mp} MP`,
+    `${pct(odds.rare)}, rare: ${C.HOARD.xp} XP with ${C.HOARD.mp} MP (${pct(odds.hoard)}), a rest day (${pct(odds.freeze)}) or a new look (${pct(odds.cosmetic)})`,
+    pityIn <= 1 ? "The next one drawn is rare for sure." : `A rare one within ${pityIn} chests, for sure.`,
+  ];
+}

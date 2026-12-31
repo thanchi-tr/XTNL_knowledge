@@ -175,7 +175,7 @@ is("recap: a card goes by its label, else its question", [cardTitle(card("Early 
   check("prompt: the synthesis call asks for 2 to 4 words, never the answer, in the text and the schema", (gemini.match(/- \$\{LABEL_RULE\}/g) ?? []).length === 1 && (gemini.match(/title: LABEL_SCHEMA/g) ?? []).length === 1 && /2 to 4 words/.test(gemini) && /never the answer/i.test(gemini) && !/under 8 words/.test(gemini));
   check("write: every new title goes through labelFor", (actions.match(/labelFor\(\[/g) ?? []).length === 5 && !/title: (?:node\??|made)\.title/.test(actions));
   check("edit: the server checks a typed label, and a rewording keeps the one it was sent", /labelProblem\(input\.label\)/.test(actions) && actions.indexOf("title: ruled ?") > 0 && actions.indexOf("title: ruled ?") < actions.indexOf("...(label ? { title: label } : {})"));
-  check("review: a label that leaks never leaves the server", /label: idea \? cueOf\(\{ \.\.\.idea, prompt: idea\.atomicPrompt \}, card\.question\) : null/.test(page));
+  check("review: a label that leaks never leaves the server, and a topic that does is not shown", [page, read("src/lib/now-server.ts")].every((s) => /label: cueOf\(of\), \.\.\.\(labelLeaks\(card\.domainName, of\) \? \{ topicLeaks: true \} : \{\}\)/.test(s)) && /!card\.topicLeaks &&/.test(read("src/components/workspace/SessionCard.tsx")));
   check("recap: its three lists carry the question under the label", (recap.match(/className="rv-ask"/g) ?? []).length === 3);
   const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
   check("enrolled: ui:suite runs this", pkg.scripts["ui:suite"].includes("tsx scripts/idea-label-check.ts") && pkg.scripts["idea-label:check"] === "tsx scripts/idea-label-check.ts");

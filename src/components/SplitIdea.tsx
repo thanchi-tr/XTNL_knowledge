@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation";
 import type { CollectionLabel } from "@prisma/client";
 import { saveIdeaCards } from "@/app/actions/ideas";
 import { useKeyboardInset, wordsOf, type AddFormField } from "@/components/AddIdeaForm";
+import { broughtWords, playBrought } from "@/components/card-reward";
 import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { useAutocorrect } from "@/components/useAutocorrect";
 import { WordHintBar, useWordComplete } from "@/components/WordComplete";
@@ -89,6 +90,8 @@ interface Props {
 
 interface Saved {
   count: number;
+  /** "+5 XP · Level 1": what they added to the level. */
+  brought: string;
   points: number;
   focus: { multiplier: number } | null;
   place: { fieldName: string; domainName: string; made: boolean } | null;
@@ -355,7 +358,10 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
       const rest = rows.filter((r) => !done.has(r.id)).map((r): SplitEdit => ({ ...editOf(r, r.state), at: null }));
       const next: SplitDraft = { text: [...left, beyond].filter(Boolean).join("\n\n"), edits: rest, sheetText: null, place: rest.length > 0 && res.place ? { fieldId: res.place.fieldId, domainId: res.place.domainId } : null };
       const n = `${done.size} card${done.size === 1 ? "" : "s"}`;
-      const told = `${n} saved${res.place ? ` in ${res.place.domainName}` : ""}, ${signedFigure(res.points)} review points`;
+      const brought = broughtWords(res);
+      const told = `${n} saved${res.place ? ` in ${res.place.domainName}` : ""}, ${[brought, `${signedFigure(res.points)} review points`].filter(Boolean).join(", ")}`;
+      // Before the line is said, which names the new level too.
+      playBrought(res, people);
       if (draft.sheetText) clearSheetDraftIf(draft.sheetText);
       if (!here()) {
         // Left and changed since: what is there now is newer, and a card saved already is only marked as one you have.
@@ -376,7 +382,7 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
       setEditing(null);
       setBack(Boolean(other));
       autocorrect.clearRecent();
-      setSaved({ count: done.size, points: res.points, focus: res.focus, place: res.place, ideaId: done.size === 1 ? first : null });
+      setSaved({ count: done.size, brought, points: res.points, focus: res.focus, place: res.place, ideaId: done.size === 1 ? first : null });
       announce(told);
       requestAnimationFrame(() => {
         // Already in the next card's answer: left there.
@@ -427,6 +433,7 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
               {saved.count} card{saved.count === 1 ? "" : "s"} saved
             </p>
             <p className="t-meta">
+              {saved.brought && `${saved.brought} · `}
               <Amount kind="pts" value={saved.points} />
               {saved.focus && ` (focus ×${formatNumber(saved.focus.multiplier, 2)})`}
               {saved.place && ` · ${saved.place.fieldName} › ${saved.place.domainName}${saved.place.made ? " (new)" : ""}`} · due now

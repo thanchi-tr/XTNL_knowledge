@@ -651,7 +651,9 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const action = code(read("src/app/actions/review.ts"));
   const boss = code(read("src/app/actions/bosses.ts"));
   const calls = (src: string) => [...src.matchAll(/captureSnapshot\(([^)]*)\)/g)].map((m) => m[1].replace(/\s+/g, " ").trim());
-  check("snapshot: both review snapshots take { scope: \"review\" }", eq(calls(action), ['userId, { scope: "review" }', 'userId, { scope: "review" }']), calls(action).join(" | "));
+  check("snapshot: every review snapshot takes { scope: \"review\" }: an answer's two and an override's two", eq(calls(action), Array.from({ length: 4 }, () => 'userId, { scope: "review" }')), calls(action).join(" | "));
+  const overrideSrc = action.slice(action.indexOf("export async function overrideReview"));
+  check("override: a level it reaches is read and answered, as an answer's is", /detectCelebrations\(before, [^\n]*cause: "review"/.test(overrideSrc) && /\bcelebrations\b/.test(overrideSrc.slice(overrideSrc.indexOf("detectCelebrations("))));
   check("snapshot: both boss snapshots take { scope: \"boss\" }", eq(calls(boss), ['userId, { scope: "boss" }', 'userId, { scope: "boss" }']), calls(boss).join(" | "));
 
   // In-run Seals: one implementation (L3's SealCard, which marks itself seen), and the recap marks the merged ones seen.
@@ -681,8 +683,8 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     celebrationRoute(t1) === "ignore" && celebrationRoute(t2) === "enqueue" && celebrationRoute(t3) === "enqueue"
   );
   check(
-    "t1: the review page never chimes a returned T1 (answers and the boss verdict both route through celebrationRoute)",
-    !/\bchime\(/.test(view) && !/ev\.tier === 1/.test(view) && (view.match(/celebrationRoute\(ev\) === "enqueue"/g) ?? []).length === 2
+    "t1: of the returned T1 the review page plays a new level only (an answer, an override and the boss verdict all go through queueMoments)",
+    !/\bchime\(/.test(view) && !/ev\.tier === 1/.test(view) && (view.match(/celebrationRoute\(ev\) === "enqueue"/g) ?? []).length === 1 && /playSmall\(celebrations\.filter\(\(ev\) => ev\.kind === "level-up"\)\)/.test(view) && (view.match(/queueMoments\(/g) ?? []).length >= 3
   );
   const fx = reviewFixtures();
   const withT1 = (i: number, evs: CelebrationEvent[]): CardResult => ({ ...fx.results[i], result: { ...fx.results[i].result, streakSecured: i === 0, celebrations: evs } });
@@ -875,6 +877,7 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const low = dayKeyOf(passPlanOf({ ...edge, ...degradeDataOf(edge, now, 0) }, now, 1, 0).dueDate);
   const again = returnsOf(edge, [], now, rules).againDay;
   check("return: a Not yet that may cost a level or spend a ward gives a day only when both agree", again === null || again === low);
+  check("return: a Not yet is judged with the emblem's extra day of grace, as the write judges it", /missKindOf\(idea, now, [^;]*, runs, rules\.graceExtraDays\);/.test(code(read("src/app/review/next-return.ts"))) && /missKindOf\(idea, now, [^;]*, modifiers\.graceExtraDays\);/.test(code(read("src/lib/srs.ts"))));
   const fell = idea({ level: 1, dueDate: at("2026-10-20") });
   const keys = [3, 2].map((l) => forgetDedupeKey(fell.id, fell.dueDate, l));
   check("return: levels the nightly job took come back first and rise no further, as the write gives them back", returnsOf(fell, keys, now, rules).gotDay === dayKeyOf(passPlanOf({ ...fell, level: 3 }, now, 1, 0, true).dueDate));

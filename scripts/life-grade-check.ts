@@ -701,6 +701,7 @@ console.log("— momentum: S, the perks (§B.3) —");
   check("…but not Again (slot 1), not a record of yesterday, not another task", factor(frog({ slot: 1 }), "S") === undefined && factor(frog({ day: "2026-10-18" }), "S") === undefined && factor(mPlan({ template: mTpl({ id: "other" }), momentum: mom({ perks: ["D_FROG"], frogTemplateId: "t-frog", roll: null }) }).receipt, "S") === undefined);
   const practice = (captureKey: string) => mPlan({ template: mTpl({ captureKey }), momentum: mom({ perks: ["P_PRACTICE"], roll: null }) }).receipt;
   check("Practice makes: a roadmap practice or step ('rm:<id>:p0', ':s1') pays ×1.06; the goal ('rm:<id>') and a plain task do not", practice("rm:ms2:p0").raw === 10.6 && practice("rm:ms2:s1").raw === 10.6 && factor(practice("rm:ms2"), "S") === undefined && factor(practice("q:abc"), "S") === undefined);
+  check("Practice makes: a goal's practice too ('gl:<goal>:<milestone>:p'), not its test", practice("gl:g1:0-1:p").raw === 10.6 && factor(practice("gl:g1:0-1:t"), "S") === undefined);
   const mvvS = mPlan({ template: mTpl({ mvv: "5 min" }), mvv: true, momentum: mom({ perks: ["D_STEADY"] }) }).receipt;
   check("S never reaches the minimum version, #play or a study-linked task", factor(mvvS, "S") === undefined && mvvS.v === "life-1" && factor(mPlan({ template: mTpl({ intrinsic: true }), momentum: mom({ perks: ["D_STEADY"] }) }).receipt, "S") === undefined && factor(mPlan({ template: mTpl({ autoMetric: "REVIEWS" }), momentum: mom({ perks: ["D_STEADY"] }) }).receipt, "S") === undefined);
 }

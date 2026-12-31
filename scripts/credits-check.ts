@@ -532,17 +532,16 @@ async function p16(): Promise<void> {
 
   console.log("— P16: the wallet on the web —");
   const { QuestRows, questCreditTagOf, questCreditFootOf } = await import("../src/components/today/QuestSheet");
-  const { CharacterHero } = await import("../src/components/home/CharacterHero");
-  const { titleDistance } = await import("../src/components/home/sheet-math");
+  const { YouPurse } = await import("../src/components/home/CharacterHero");
   const views = [
     { slot: "PLAN" as const, quest: quest.plan, identity: "PLAN:TEMPLATE:t-plan", done: true, swapsLeft: 0 },
     { slot: "TASK" as const, quest: { ...quest.task, why: "Your biggest due task" }, identity: "TASK:TEMPLATE:t-task", done: false, swapsLeft: 1 },
   ];
   const tags = C.creditTagsOn(L, L);
-  const rowsOff = renderToStaticMarkup(createElement(QuestRows, { quests: views, prices: { "t-task": 23.4 } }));
-  const rowsNull = renderToStaticMarkup(createElement(QuestRows, { quests: views, prices: { "t-task": 23.4 }, credits: C.creditTagsOn(L) }));
-  const rowsOn = renderToStaticMarkup(createElement(QuestRows, { quests: views, prices: { "t-task": 23.4 }, credits: tags, frozen: true })).replace(/<!-- -->/g, "");
-  const rowsPreview = renderToStaticMarkup(createElement(QuestRows, { quests: views, prices: { "t-task": 23.4 }, credits: tags, frozen: false })).replace(/<!-- -->/g, "");
+  const rowsOff = renderToStaticMarkup(createElement(QuestRows, { quests: views }));
+  const rowsNull = renderToStaticMarkup(createElement(QuestRows, { quests: views, credits: C.creditTagsOn(L) }));
+  const rowsOn = renderToStaticMarkup(createElement(QuestRows, { quests: views, credits: tags, frozen: true })).replace(/<!-- -->/g, "");
+  const rowsPreview = renderToStaticMarkup(createElement(QuestRows, { quests: views, credits: tags, frozen: false })).replace(/<!-- -->/g, "");
   check(
     "the Quest sheet's rows: no tag while credits are off (the markup is exactly as before); '+10 cr' on an open row and '+10 cr earned' on a done one once they count",
     C.creditTagsOn(L) === null && rowsNull === rowsOff && !/mo-cr|\bcr\b/.test(rowsOff) && tags != null && rowsOn.includes(">+10 cr<") && rowsOn.includes(">+10 cr earned<") &&
@@ -559,7 +558,7 @@ async function p16(): Promise<void> {
       /frozen=\{view\.frozen\}/.test(code("src/components/today/MomentumCard.tsx"))
   );
   const hero = (credits: { balance: number; today: number } | null) =>
-    renderToStaticMarkup(createElement(CharacterHero, { level: 14, progress: 0.5, title: "Adept", epithet: "of the Deep Archive", transcendent: false, dominant: null, distance: titleDistance(14.5), tracks: null, balance: 100, credits, mastered: 3, owned: 3, poolSize: 10, seenKey: "check:credits" }));
+    renderToStaticMarkup(createElement(YouPurse, { balance: 100, credits, owned: 3 }));
   const heroOff = hero(null).replace(/<!-- -->/g, "");
   const heroOn = hero({ balance: 1240, today: 40 }).replace(/<!-- -->/g, "");
   check(
@@ -571,7 +570,7 @@ async function p16(): Promise<void> {
   const card = code("src/components/today/MomentumCard.tsx");
   check(
     "Today passes creditTagsOn(day) (no read) through TodayBoard and the Momentum card to the Quest sheet",
-    /const credits = creditTagsOn\(day\);/.test(page) && /credits=\{credits\}/.test(page) && /settled=\{momentumSettled\} credits=\{credits\} \/>/.test(board) && /credits=\{credits\}\s*\/>/.test(card)
+    /const credits = creditTagsOn\(day\);/.test(page) && /credits=\{credits\}/.test(page) && /settled=\{momentumSettled\}\s*credits=\{credits\}\s*\/>/.test(board) && /credits=\{credits\}\s*\/>/.test(card)
   );
   const rules = code("src/app/today/rules/page.tsx");
   check(

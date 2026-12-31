@@ -2,15 +2,15 @@
 
 import type { TaskStyle } from "@/lib/task-style";
 import { TaskIcon } from "@/components/task-style/TaskIcon";
-import { useLayoutEffect, useRef, type PointerEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { BoardRow } from "@/lib/today-board";
-import type { Receipt } from "@/lib/life-types";
 import { Icon, Sigil } from "@/components/ui/Icon";
 import { PricePill } from "@/components/ui/PricePill";
 import { Tick, type TickState } from "@/components/ui/Tick";
 import { cx } from "@/components/ui/cx";
 import { TRACK_LABEL, TRACK_SIGIL, fmtMinutes } from "./format";
 import { hhmmOf, pendingMetaOf, rowAccentOf, runKeptOf, tickNameOf, type RowMotion } from "./board-ui";
+import { paidFigure, paidXp } from "@/components/reward/reward-words";
 import { NamedTitle } from "./NamedTitle";
 import type { RestKind } from "@/lib/duty-economy";
 import { stepsLine } from "@/lib/subtasks";
@@ -20,8 +20,6 @@ import { TimerChip } from "./TimerChip";
 
 interface Props {
   row: BoardRow;
-  /** What a tick pays now: the row's projection, re-priced live when the drawer's minutes change. */
-  projection: Receipt;
   drawerOpen: boolean;
   undoable: boolean;
   /** A write for this row is in flight: the tick waits for it rather than queueing a second. */
@@ -32,7 +30,7 @@ interface Props {
   receiptId: string;
   /** A rename on its way to the server: shown in place of the title until the answer lands. */
   pendingTitle?: string | null;
-  /** Completes at the estimate; `from` is the price pill, where the "+N" token starts. */
+  /** Completes at the estimate; `from` is the button tapped, where its check starts. */
   onTick: (from: Element | null) => void;
   onUndo: () => void;
   onToggleDrawer: () => void;
@@ -57,7 +55,7 @@ interface Props {
   /** The row's tick sent every step: it waits for the answer, as it does for its own write. */
   tickBusy?: boolean;
   /**
-   * A work tab's row (work-boards.ts): work pays no XP, so no price pill, and no track or run (game words). Absent:
+   * A work tab's row (work-boards.ts): work pays no XP, so no pay pill, and no track or run (game words). Absent:
    * the personal Board's row.
    */
   work?: boolean;
@@ -87,17 +85,16 @@ function pressOff(e: PointerEvent<HTMLButtonElement>) {
 
 /**
  * One line on the board (redesign "Sigil & Slate"): a 64 px grid of
- * [tick][title + one meta line][price pill]. Everything else lives in the
+ * [tick][title + one meta line][what it paid]. Everything else lives in the
  * drawer, which the title opens.
  *
  * The Tick is a checkbox: a circle for todos and habits, a diamond for
  * musts, half-filled for "Minimum kept". A must and a habit also wear their
  * colour code (data-accent: a leading rail and the open ring, --must or
- * --habit); a done tick rests kept whatever the row. The pill on the right is the
- * price, not a guess: "≈ 3.6" is the same `planCompletion` the server pays
- * with, against the same day's ledger, and once ticked it reads "+3.6" on
- * the life-XP wash (its name says "Paid 3.6 life XP exactly"). Tapping it
- * opens the receipt. Unchecking a done row inside its ten-minute window is the undo,
+ * --habit); a done tick rests kept whatever the row. An open row says no price
+ * (what a tick would pay is in its drawer); just ticked, it says "+18 XP" on
+ * its meta line, so nothing moves, and in Done today the pill on the right
+ * says the same figure and opens the receipt, which has the exact one. Unchecking a done row inside its ten-minute window is the undo,
  * which nets to zero.
  *
  * The tick's flourish (board-ui TICK_MOTION; ui-motion D10 as revised): the
@@ -108,13 +105,13 @@ function pressOff(e: PointerEvent<HTMLButtonElement>) {
  * one row track); Still shows the finished row in Done today at once.
  */
 export function TaskRow(props: Props) {
-  const { row, projection, drawerOpen, undoable, busy } = props;
-  const pillRef = useRef<HTMLButtonElement | null>(null);
+  const { row, drawerOpen, undoable, busy } = props;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const t = row.template;
   const done = row.state === "done";
   const paid = done && row.paid && !row.paid.undone ? row.paid : null;
-  const shownXp = paid ? paid.xp : projection.xp;
+  /** Still in its lane, with the tick on it. */
+  const moving = props.motion === "hold" || props.motion === "out";
   const study = !!row.auto;
   const title = props.pendingTitle ?? t.title;
   // The colour code (a must's warm rail and ring, a habit's cool one) and the tick's shape are one answer. The work
@@ -126,7 +123,7 @@ export function TaskRow(props: Props) {
   const drawerId = `drawer-${row.key.replace(/[^A-Za-z0-9_-]/g, "-")}`;
   const pile = props.variant === "pile";
   // The Undo's own line waits for Done today: added while the row still shows its result, it would move the lane. (The tick takes it back meanwhile.)
-  const undoHere = done && undoable && props.motion !== "hold" && props.motion !== "out";
+  const undoHere = done && undoable && !moving;
   // Proof of work (P23): an open proof row's timer, on the row itself (one tap to start, one to stop); never on a
   // Record yesterday row, whose "Start timer" could only time today.
   const timer = props.timer && row.proof && row.state === "open" && !pile && row.lane !== "yesterday" ? props.timer : null;
@@ -168,7 +165,7 @@ export function TaskRow(props: Props) {
             label={tickNameOf(row)}
             disabled={busy || !!props.tickBusy || row.state === "locked" || (done && !undoable)}
             aria-busy={props.tickBusy || undefined}
-            onClick={done ? props.onUndo : () => props.onTick(pillRef.current)}
+            onClick={done ? props.onUndo : (e: MouseEvent<HTMLButtonElement>) => props.onTick(e.currentTarget)}
             onPointerDown={pressOn}
             onPointerUp={pressOff}
             onPointerCancel={pressOff}
@@ -185,14 +182,14 @@ export function TaskRow(props: Props) {
                 {props.justAdded && <span className="sr-only">, just added</span>}
               </span>
               <span className="r-meta">
-                {done ? <DoneMeta row={row} study={study} work={props.work} /> : <OpenMeta row={row} restToday={props.restToday ?? null} work={props.work} />}
+                {done ? <DoneMeta row={row} study={study} work={props.work} pay={moving && !props.work && paid ? paidXp(paid.xp) : null} /> : <OpenMeta row={row} restToday={props.restToday ?? null} work={props.work} />}
               </span>
             </button>
             {(minimum || undoHere || timer) && (
               <div className="r-acts">
                 {timer && <TimerChip title={t.title} timer={row.proof?.timer ?? null} busy={busy || !!timer.busy} onStart={timer.onStart} onStop={timer.onStop} onDiscard={timer.onDiscard} />}
                 {minimum && (
-                  <button type="button" className="r-act" onClick={() => minimum(pillRef.current)} disabled={busy}>
+                  <button type="button" className="r-act" onClick={(e) => minimum(e.currentTarget)} disabled={busy}>
                     Minimum: {t.mvv}
                   </button>
                 )}
@@ -206,11 +203,11 @@ export function TaskRow(props: Props) {
             )}
           </div>
 
-          {!props.work && (
+          {!props.work && paid && !moving && (
             <PricePill
-              ref={pillRef}
-              value={shownXp}
-              paid={!!paid}
+              value={paidFigure(paid.xp)}
+              dp={Number.isInteger(paidFigure(paid.xp)) ? 0 : 1}
+              paid
               kind="xp"
               subject={t.title}
               expanded={props.receiptOpen}
@@ -254,7 +251,7 @@ function OpenMeta({ row, restToday, work }: { row: BoardRow; restToday: RestKind
   // M2: a weakening still pending keeps the row, and says until when ('must · ends Thu 8 Oct').
   if (row.pendingNext) bits.push(pendingMetaOf(row.pendingNext));
   else if (t.compulsory && row.lane !== "must") bits.push("must");
-  if (row.heldToday && restToday) bits.push(`${HELD_WORD[restToday]} · ${t.compulsory ? "nothing owed" : "streak holds"}`);
+  if (row.heldToday && restToday) bits.push(`${HELD_WORD[restToday]} · ${t.compulsory ? "nothing owed" : "it counts as kept"}`);
   else if (restToday && t.compulsory && t.compulsoryOnRest && row.lane === "must") bits.push("must · even on rest days");
   if (t.intrinsic && !work) bits.push("#play");
   // Proof of work (P23): a proof row says its tick takes its minutes.
@@ -283,8 +280,8 @@ function OpenMeta({ row, restToday, work }: { row: BoardRow; restToday: RestKind
   );
 }
 
-/** "Done 08:05 · 4 days kept": when, and the run with this tick in it (what it paid is the pill's). A work row: "Done 08:05". */
-function DoneMeta({ row, study, work }: { row: BoardRow; study: boolean; work?: boolean }) {
+/** "Done 08:05 · 4 days kept": when, and the run with this tick in it (what it paid is the pill's; `pay` until that is there). A work row: "Done 08:05". */
+function DoneMeta({ row, study, work, pay }: { row: BoardRow; study: boolean; work?: boolean; pay?: string | null }) {
   const at = row.paid ? Date.parse(row.paid.occurredAt) : Number.NaN;
   const time = Number.isFinite(at) ? ` ${hhmmOf(at)}` : "";
   // The run a done row carries has today in it (today-board streak.ifDone). A minimum holds a run and adds nothing to
@@ -299,6 +296,7 @@ function DoneMeta({ row, study, work }: { row: BoardRow; study: boolean; work?: 
         {time}
         {run && ` · ${run}`}
       </span>
+      {pay && <span className="r-bit r-paid">{pay}</span>}
       {study && <span className="r-bit">paid by reviews</span>}
       {pages != null && !work && <span className="r-bit">{pagesLabelOf(pages)}</span>}
       {row.timesDone > 1 && <span className="r-bit">×{row.timesDone} today</span>}

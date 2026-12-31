@@ -434,7 +434,7 @@ export function weekAuditOf(input: WeekAuditInput): WeekAudit {
 
 /** "87% · 26 of 30 kept", or "No daily quests were due" with none. */
 export function auditHeadline(a: Pick<WeekAudit, "rate" | "daily">): string {
-  return a.rate == null ? "No daily quests were due" : `${a.rate}% · ${a.daily.kept} of ${a.daily.due} kept`;
+  return a.rate == null ? "No musts were due" : `${a.rate}% · ${a.daily.kept} of ${a.daily.due} kept`;
 }
 
 /** 'Mon 04:00': the day turn a frozen copy follows (the card's header names the week). */
@@ -513,7 +513,7 @@ export function auditReadyNotice(week: AuditWeek): Notice {
     group: "Due",
     tone: "info",
     title: AUDIT_READY_TITLE,
-    detail: `The week of ${shortDate(week.monday)}: the daily quests kept, what was left out, and what is decaying.`,
+    detail: `The week of ${shortDate(week.monday)}: the musts kept, what was left out, and what is decaying.`,
     href: AUDIT_HREF,
     action: "Open",
   };

@@ -36,7 +36,7 @@ import { burst, center, motionLevel, play } from "@/lib/motion";
 import { ackShown } from "./stage";
 import { WhatMoved } from "./WhatMoved";
 
-const CURRENCY_WORD: Record<CurrencyKind, string> = { xp: "life XP", pts: "review pts", mp: "MP" };
+const CURRENCY_WORD: Record<CurrencyKind, string> = { xp: "XP", pts: "review pts", mp: "MP" };
 
 /** The sentence a Seal says in the live region: the queue's wording (a level-up never hides the payout). */
 export function sealSentence(ev: Pick<CelebrationEvent, "facts">): string {

@@ -1,35 +1,44 @@
 import type { Metadata } from "next";
+import "@/components/reward/reward.css";
+import "@/components/goals/goals.css";
 import { SectionHeader } from "@/components/ui/Tabs";
-import { CharacterHero } from "@/components/home/CharacterHero";
+import { CharacterHero, YouPurse } from "@/components/home/CharacterHero";
 import { GoalLadder } from "@/components/home/GoalLadder";
 import { LifeNote } from "@/components/home/LifeNote";
 import { type WeekPip } from "@/components/home/SheetSections";
 import { StatusPanel } from "@/components/home/StatusPanel";
 import { KeptWeeks, TrackLines } from "@/components/home/TrackCharts";
-import { lifeMpCell, titleDistance } from "@/components/home/sheet-math";
+import { GoalNow } from "@/components/home/GoalNow";
+import { YouDays } from "@/components/home/YouDays";
+import { titleDistance } from "@/components/home/sheet-math";
 import { LoadoutStrip } from "@/components/skills/LoadoutStrip";
 import { statedPayoutCopy, type GoalLadder as GoalLadderData, type GoalLadderItem, type GoalPayout } from "@/lib/goals";
 import { todayKey, type DayKey } from "@/lib/life-day";
 import { GOAL_RULES, PRE_CURVE_TRACK_CURVE, xpForLevel } from "@/lib/life-economy";
 import type { LifeTrackRow } from "@/lib/life-tracks";
 import type { KnowledgeRow } from "@/components/home/sheet-math";
-import { capitalPanelOf, statusPanelOf, type CapitalDeal } from "@/lib/status-panel";
+import { statusPanelOf } from "@/lib/status-panel";
+import { levelOf } from "@/lib/level";
+import type { MainGoalView } from "@/lib/goal-view";
+import { daysOf } from "../../reward/fixtures";
 import type { Horizon, Track } from "@/lib/life-types";
 import { SKILL_POOL } from "@/lib/skill-pool";
 import { AimCard, type AimCardProps } from "@/components/roadmap/AimCard";
 import { FixtureRoadmapProvider } from "@/components/roadmap/roadmap-runtime";
 import { aimPromptOf } from "@/lib/roadmap-invite";
+import { OffersFixture } from "./OffersFixture";
 import { aimCardFixtures, buildAimFixture, type AimFixture } from "./aim-fixtures";
 
 export const metadata: Metadata = { title: "You fixtures" };
 
 /**
  * The life parts of the You sheet and Stats, drawn from FIXTURES (the
- * numbers are made up; no real page ever shows them): the hero's purse with
- * life MP last week and the crest's track edges, the life note, the Status
+ * numbers are made up; no real page ever shows them): the hero (its sky, the
+ * crest's track edges, the level, the offers), the main goal with its road,
+ * the days, the purse, the life note, the Status
  * card (blueprint P1: the five attributes, the four tracks with their
- * kept-week pips, one capped, one untouched, and Knowledge as Intellect,
- * then Capital's reading; its meters keep fixture last-seen keys), the
+ * kept-week pips, one capped, one untouched, and Knowledge as Intellect;
+ * its meters keep fixture last-seen keys), the
  * goal ladder with open, carried and closed goals, track levels over 12
  * judged weeks, the kept-weeks heatmap, and the loadout strip L2 puts on the
  * Study hub and the runner footer. The copy is the real copy.
@@ -116,16 +125,18 @@ const TRACKS: LifeTrackRow[] = [
 // Knowledge as Intellect: "6 Fields, the best counts fully · Statistics grew most this week".
 const KNOWLEDGE: KnowledgeRow = { level: 17, banked: 0.44, now: 0.52, gained: 0.08, grewMost: "Statistics", fields: 6 };
 const STATUS_FIXTURE = statusPanelOf({ launched: true, rows: TRACKS }, KNOWLEDGE);
-// Capital's reading (D1): one deal won this month (the fixture's 1 October), two in September, none in August.
-const FIXTURE_DEALS: CapitalDeal[] = [
-  { stage: "WON", valueCents: 1_240_000, closedAt: "2026-10-01T03:00:00.000Z" },
-  { stage: "WON", valueCents: 500_000, closedAt: "2026-09-10T03:00:00.000Z" },
-  { stage: "WON", valueCents: 320_000, closedAt: "2026-09-24T03:00:00.000Z" },
-  { stage: "LOST", valueCents: 900_000, closedAt: "2026-09-25T03:00:00.000Z" },
-];
 
 const TODAY = "2026-10-01";
-const CAPITAL_FIXTURE = capitalPanelOf(FIXTURE_DEALS, TODAY);
+const LEVEL = levelOf(1234);
+const GOAL_FIXTURE: MainGoalView = {
+  main: {
+    id: "fixture-goal", goal: "Speak in front of people without notes", standing: "Milestone 2 of 3: Hold a two minute talk", milestone: { key: "1.2", name: "Hold a two minute talk", n: 2, of: 3 }, stage: { n: 1, of: 1 },
+    passed: 1, known: 0, planned: 3, practised: 200, needed: 360, cards: { added: 12, learned: 8, planned: 12 }, earned: false, practice: TODAY, test: null, practisedToday: false, testOwed: false,
+    pays: { xp: 40, mp: 12, after: 0 }, near: { before: "Say one line to a mirror", after: "Speak to five people" }, today: TODAY, finished: false,
+  },
+  ready: 0,
+  any: true,
+};
 
 function payout(h: Horizon, track: Track, g: number, pays: number, why: string | null, depth = 0): GoalPayout {
   const r = GOAL_RULES[h];
@@ -169,27 +180,23 @@ export default function YouFixturesPage() {
       <p className="t-meta" style={{ margin: "4px 0 16px" }}>
         Fixtures: every figure on this page is made up, to show the life parts of the sheet and Stats before their data exists.
       </p>
+      <div className="you-sheet" style={{ marginBottom: 48 }}>
+        <CharacterHero level={LEVEL} title="Adept" epithet="of the Deep Archive" transcendent={false} distance={titleDistance(LEVEL.level + LEVEL.progress)} tracks={{ body: 6 / 9, duty: 1, craft: 6 / 7, care: 0 }}>
+          <OffersFixture />
+        </CharacterHero>
+        <div className="you-col">
+          <GoalNow view={GOAL_FIXTURE} />
+          <YouDays days={daysOf("ddrd...")} growth={null} />
+          <YouPurse balance={1346} owned={38} />
+        </div>
+        <div className="you-col">
+          <StatusPanel panel={STATUS_FIXTURE} seenPrefix="fixture" />
+        </div>
+      </div>
       <div className="you-grid">
         <div className="you-stack">
-          <CharacterHero
-            level={14}
-            progress={0.86}
-            title="Adept"
-            epithet="of the Deep Archive"
-            transcendent={false}
-            dominant="MIND"
-            distance={titleDistance(14.86)}
-            tracks={{ body: 6 / 9, duty: 1, craft: 6 / 7, care: 0 }}
-            lifeMp={lifeMpCell({ used: 5.5, cap: 8, weekKey: "2026-W39" }, TODAY)}
-            balance={1346}
-            mastered={38}
-            owned={38}
-            poolSize={SKILL_POOL.length}
-            seenKey="fixture:level"
-          />
           {activeAim && <AimFixtureCard fixture={activeAim} today={aimToday} slot="under-hero" />}
           <LifeNote storageKey="xtnl:dev:life-note:v1" />
-          <StatusPanel panel={STATUS_FIXTURE} capital={CAPITAL_FIXTURE} seenPrefix="fixture" />
           <div>
             <SectionHeader title="Loadout strip" aside="fixture" />
             <LoadoutStrip slots={strip} />

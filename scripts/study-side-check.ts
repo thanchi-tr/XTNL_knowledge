@@ -429,11 +429,11 @@ for (const r of ROUTES) {
 }
 {
   const actions = code(read("src/app/actions/ideas.ts"));
-  check("ledger: a new idea still writes one IDEA_CREATE row keyed idea:<id>", /source: "IDEA_CREATE"/.test(actions) && /dedupeKey: `idea:\$\{ideaId\}`/.test(actions) && (actions.match(/recordIdeaCreated\(userId, idea\.id/g) ?? []).length === 2);
+  check("ledger: a new idea still writes one IDEA_CREATE row keyed idea:<id>", /source: "IDEA_CREATE"/.test(actions) && /dedupeKey: `idea:\$\{ideaId\}`/.test(actions) && (actions.match(/await recordIdeasCreated\(tx, userId, /g) ?? []).length === 2);
   check("ideas: the created result states the exact points", /points: yieldPoints,/.test(actions));
   check("ideas: an edit pays nothing and writes no ledger row", (() => {
     const edit = actions.slice(actions.indexOf("export async function editIdea"), actions.indexOf("export async function ideaHistory"));
-    return edit.length > 0 && !/recordActivity|recordIdeaCreated|totalPoints/.test(edit);
+    return edit.length > 0 && !/recordActivity|recordIdeasCreated|totalPoints/.test(edit);
   })());
   const form = code(read("src/components/AddIdeaForm.tsx"));
   check("celebrate: a created idea is a T0 mark with the exact points", /mark\(\{\s*kind: "idea-created"[\s\S]*amount: \{ kind: "pts", value: created\.points \}/.test(form));

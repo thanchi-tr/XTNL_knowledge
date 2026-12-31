@@ -29,7 +29,7 @@ import { loadNightlyRuns, runsAfter } from "./nightly-runs";
  *      invents a rule). Rate-limited to once per life day (04:00 local,
  *      life-day.ts).
  *
- *   4. **Decay** debits idle points — see `decayStaleMastery`.
+ *   4. **Decay** debited idle points — off (MASTERY_IDLE_DECAY): unspent MP is kept.
  *
  * Life (M5) mints through `mintLifeMasteryOps`: 1.5 per kept track-week and
  * what a closed goal states, within the 8 MP life-week cap (life-economy.ts),
@@ -258,6 +258,11 @@ export function mintLifeMasteryOps(userId: string, mint: LifeMint): Prisma.Prism
 // Idle-point decay
 // ============================================================================
 
+/**
+ * Off: MP you have not spent is kept, for ever. Nothing you earned is taken for being away. Turned on, the rule below
+ * runs as it did, and so do its words.
+ */
+export const MASTERY_IDLE_DECAY: boolean = false;
 /** Days without an unlock before idle points erode; each charge starts the same count again. */
 export const MASTERY_IDLE_GRACE_DAYS = 10;
 /** Fraction of the balance one charge takes: one charge every MASTERY_IDLE_GRACE_DAYS days at most (the Cron only looks nightly). */
@@ -299,13 +304,16 @@ export function masteryDecayNotice(day: string): string {
 }
 
 /** The rule in words, for the rules page. */
-export const MASTERY_DECAY_RULE = `Unspent MP goes down only while there is an emblem you could buy. ${DECAY_PERCENT} of the balance goes once ${MASTERY_IDLE_GRACE_DAYS} days have passed since your last unlock, then ${DECAY_PERCENT} every ${MASTERY_IDLE_GRACE_DAYS} days until you unlock one. While you save for something you can't buy yet, nothing goes.`;
+export const MASTERY_DECAY_RULE = MASTERY_IDLE_DECAY
+  ? `Unspent MP goes down only while there is an emblem you could buy. ${DECAY_PERCENT} of the balance goes once ${MASTERY_IDLE_GRACE_DAYS} days have passed since your last unlock, then ${DECAY_PERCENT} every ${MASTERY_IDLE_GRACE_DAYS} days until you unlock one. While you save for something you can't buy yet, nothing goes.`
+  : "Unspent MP is kept: it never goes down by itself.";
 
 /**
  * The life day the next charge falls on if nothing is unlocked, for a balance that can already buy an emblem (the
- * caller checks that). Null when it can't be read: the page then says nothing rather than guess.
+ * caller checks that). Null while nothing goes, and when it can't be read: the page then says nothing rather than guess.
  */
 export async function loadNextDecayDay(userId: string, now: Date = new Date()): Promise<DayKey | null> {
+  if (!MASTERY_IDLE_DECAY) return null;
   try {
     const [since, runs] = await Promise.all([
       cached(`masteryIdleSince:${userId}`, ["progress"], async () => (await idleSince(userId, now)).getTime()),
@@ -320,7 +328,7 @@ export async function loadNextDecayDay(userId: string, now: Date = new Date()): 
 
 export type DecayResult =
   | { status: "decayed"; amount: number; balanceAfter: number; idleDays: number }
-  | { status: "skipped"; why: "no_balance" | "within_grace" | "already_today" | "saving_toward_locked" };
+  | { status: "skipped"; why: "off" | "no_balance" | "within_grace" | "already_today" | "saving_toward_locked" };
 
 /**
  * Erodes hoarded mastery points — but only points that are genuinely idle.
@@ -341,6 +349,7 @@ export type DecayResult =
  * not idle days.
  */
 export async function decayStaleMastery(userId: string, now: Date = new Date(), runs?: readonly Date[] | null): Promise<DecayResult> {
+  if (!MASTERY_IDLE_DECAY) return { status: "skipped", why: "off" };
   // Fresh throughout: this debits real points, so it must not price the
   // decision off a cached balance or a cached skill list.
   const balance = await getMasteryBalanceFresh(userId);

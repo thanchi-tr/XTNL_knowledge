@@ -134,7 +134,7 @@ export function CardAsk({ card, recall = false, asked = false, label = card.labe
       {!asked && (
         <p className="rv-ctx">
           {label && <span className="lb">{label}</span>}
-          <span>{card.domainGeminiNamed ? <DomainName name={card.domainName} geminiNamed /> : card.domainName}</span>
+          {!card.topicLeaks && <span>{card.domainGeminiNamed ? <DomainName name={card.domainName} geminiNamed /> : card.domainName}</span>}
           {size && <span>{size}</span>}
         </p>
       )}

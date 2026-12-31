@@ -1,4 +1,6 @@
 import "@/components/now/now.css";
+import "@/components/reward/reward.css";
+import { LevelBarFrame } from "@/components/reward/LevelBar";
 import { FocusMode } from "@/components/shell/FocusMode";
 import { Skeleton } from "@/components/ui/Tabs";
 
@@ -12,9 +14,7 @@ export default function NowLoading() {
       </p>
       <div className="nw-main" aria-hidden="true">
         <div className="nw-top">
-          <div className="nw-segs">
-            <i />
-          </div>
+          <LevelBarFrame />
           <Skeleton w={150} h={14} />
         </div>
         <div className="nw-scroll">

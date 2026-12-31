@@ -1,6 +1,6 @@
 /**
  * The main goal in the day, end to end on a real Postgres: a planned goal, then one in the user's own steps from the form
- * to the day it is finished, and which goal is made the main one by itself. LOCAL ONLY: it refuses any database but the throwaway copy
+ * to the day it is finished, what each milestone pays, and which goal is made the main one by itself. LOCAL ONLY: it refuses any database but the throwaway copy
  * "brain" in the rehearsal container, makes its own goal, and takes away what it made. No model.
  *
  *   npx tsx scripts/goal-day-rehearse.ts
@@ -30,6 +30,7 @@ async function main() {
   const { parseCapture } = await import("../src/lib/capture-parse");
   const W = await import("../src/lib/goal-words");
   const { MIN_PRACTICE } = await import("../src/lib/goal-day");
+  const { goalLineage, loadPayFacts } = await import("../src/lib/goal-pay");
   const U = getCurrentUserId();
   const today = todayKey(new Date());
   const milestone = (n: string) => ({ name: n, topics: [], buildsOn: [], hours: 2, cards: 0, practice: { hours: 0.5, task: `Do ${n}.`, check: "It is clean." }, test: { task: `Show ${n}.`, pass: "Once" } });
@@ -40,6 +41,15 @@ async function main() {
   const goal = await prisma.goalPlan.create({ data: { userId: U, goal: "Rehearsal goal", hoursPerWeek: 7, phase: "READY", plan } });
   const other = await prisma.goalPlan.create({ data: { userId: U, goal: "Rehearsal other", hoursPerWeek: 7, phase: "READY", plan } });
   const ids = [goal.id, other.id];
+  /** The ledger rows of a goal's pay, as "SOURCE amount key", and the moments kept for them. */
+  const payRows = async (id: string) => (await prisma.activityEvent.findMany({ where: { userId: U, dedupeKey: { contains: `:goal.${id}.` } }, })).map((r) => `${r.source} ${r.source === "MP_MINT" ? r.qty : r.xp} ${r.dedupeKey!.split(":").pop()!.slice(`goal.${id}.`.length)}`).sort();
+  const momentsOf = async (id: string) => (await prisma.celebrationEvent.findMany({ where: { userId: U, dedupeKey: { contains: id } }, orderBy: { createdAt: "asc" } })).map((c) => c.dedupeKey);
+  /** What a milestone pays in this copy: its perks, and the MP left this month, count. */
+  const pays = await loadPayFacts(U);
+  if (!pays) throw new Error("momentum has not started here, so nothing is paid");
+  const paid = { xp: pays.xp.LIFE_CHECKPOINT, mp: pays.mp.LIFE_CHECKPOINT, early: false };
+  const lastPay = { xp: pays.xp.LIFE_MILESTONE, mp: pays.mp.LIFE_MILESTONE, early: false };
+  const startedAt = new Date();
   const notes: string[] = [];
   const live = async (id = goal.id) =>
     (await prisma.taskTemplate.findMany({ where: { userId: U, captureKey: { startsWith: `gl:${id}:` }, archivedAt: null, completedAt: null }, orderBy: { captureKey: "asc" } })).map((t) => `${t.captureKey!.split(":").slice(2).join(":")} ${t.recurrence ? keyOfDateColumn(t.startDay) : keyOfDateColumn(t.dueDay!)}`);
@@ -66,7 +76,7 @@ async function main() {
     eq("a practice tick pays XP", tick.value.receipt !== null && Number((tick.value.receipt as { xp?: number }).xp ?? 1) > 0, true);
     await S.afterGoalTick(U, p);
     eq("the hours are in: the test comes tomorrow", await live(), [`0-0:p ${today}`, `0-0:t ${addDays(today, 1)}`]);
-    eq("…the page knows", await S.loadGoalDay(U, await view()), { practised: 30, session: { minutes: 15, recurrence: "DAILY" }, practice: addDays(today, 1), test: addDays(today, 1), testOwed: false, today });
+    eq("…the page knows", await S.loadGoalDay(U, await view()), { practised: 30, session: { minutes: 15, recurrence: "DAILY" }, practice: addDays(today, 1), test: addDays(today, 1), testOwed: false, pays: { xp: paid.xp, mp: paid.mp, after: 0 }, today });
     const back = await T.undoCompletionCore(U, tick.value.instanceId);
     if (!back.ok) throw new Error(back.error);
     await S.afterGoalTick(U, p);
@@ -89,7 +99,10 @@ async function main() {
     const t = await idOf("0-0:t");
     const pass = await T.completeInstanceCore(U, t, {});
     if (!pass.ok) throw new Error(pass.error);
-    await S.afterGoalTick(U, t);
+    const passedNow = await S.afterGoalTick(U, t);
+    const paidRows = await payRows(goal.id);
+    eq("pay: the half hour it asks for is in, so it is paid: one checkpoint, one mint", [passedNow?.goal?.passed?.pay, paidRows], [paid, [`CHECKPOINT ${paid.xp} 0.0`, `MP_MINT ${paid.mp} 0.0`]]);
+    eq("pay: …one moment for it, the goal's own, which says so", [passedNow?.celebrations.filter((c) => ["checkpoint", "milestone"].includes(c.kind)).length, passedNow && W.paidIn(passedNow.celebrations), await momentsOf(goal.id)], [1, W.payLine(paid), [`goal-step:${goal.id}:0.0`]]);
     eq("the test ticked: the milestone is passed, the next practice starts tomorrow", [await states(), await live()], ["done,now", [`0-1:p ${addDays(today, 1)}`]]);
     eq("the practice done today stays in what was done", (await T.loadTodayBoard(U, today)).templates.filter((x) => x.id === p).map((x) => [x.recurrence, x.completedAt !== null]), [[null, true]]);
     await P.markMilestoneCore(U, goal.id, "0.0", "undo");
@@ -115,7 +128,9 @@ async function main() {
     eq("passed on the page: its test is ticked and pays", [(await S.passMilestone(U, goal.id, "0.0")) !== null, await states(), (await xpOf()) > 0], [true, "done,now", true]);
     await takeBack();
     eq("…taken back: no XP and no tick are left, and the test stands", [await states(), await names(), await xpOf(), await prisma.taskInstance.count({ where: { templateId: t, status: { startsWith: "DONE" } } })], ["now,later", ["0-0:p", "0-0:t"], 0, 0]);
-    eq("passed again", (await S.passMilestone(U, goal.id, "0.0")) !== null, true);
+    const passedAgain = await S.passMilestone(U, goal.id, "0.0");
+    eq("passed again", passedAgain !== null, true);
+    eq("pay: taken back and passed again, it is not paid twice, and what it paid was not taken", [passedAgain?.pay, await payRows(goal.id), (await S.loadGoalDay(U, await view())).pays?.xp], [null, paidRows, paid.xp]);
     const once = await xpOf();
     await takeBack(new Date(Date.now() + 11 * 60_000));
     eq("…taken back too late to undo: open again, its XP stays", [await states(), await names(), once > 0, (await xpOf()) === once], ["now,later", ["0-0:p", "0-0:t"], true, true]);
@@ -124,6 +139,7 @@ async function main() {
     await S.syncGoalDay(U, { restore: true });
     eq("…so nothing is paid a second time", [await states(), (await xpOf()) === once], ["done,now", true]);
     await takeBack();
+    eq("pay: the page promises nothing for one that was paid", (await S.loadGoalDay(U, await view())).pays, null);
 
     // A page load runs the sync only for a test that is owed (today, now and the goal's page).
     const pageLoad = async () => {
@@ -242,12 +258,27 @@ async function main() {
     const did = await T.completeInstanceCore(U, ot.id, {});
     if (!did.ok) throw new Error(did.error);
     const step = await S.afterGoalTick(U, ot.id);
-    eq("…ticked, the step is done and the next one's practice starts tomorrow", [step?.goal && W.passedWords(step.goal)?.title, step?.celebrations.map((c) => c.facts.title), await live(oid)], ["Step 1 of 2 done", ["Rehearse the start"], [`0-1:p ${addDays(today, 1)}`]]);
+    eq("pay: 100 minutes of 100: paid", [step?.goal?.passed?.pay?.xp, step?.goal?.passed?.pay?.early], [paid.xp, false]);
+    eq("…ticked, the step is done and the next one's practice starts tomorrow", [step?.goal && W.passedWords(step.goal)?.title, step?.celebrations.slice(0, 1).map((c) => c.facts.title), await live(oid)], ["Step 1 of 2 done", ["Rehearse the start"], [`0-1:p ${addDays(today, 1)}`]]);
     // "I can do this now", before its hours are in: no test stands, so it is only marked (actions/goals.ts markMilestone).
     eq("…the last step done early, on the goal's page", [await S.passMilestone(U, oid, "0.1"), (await P.markMilestoneCore(U, oid, "0.1", "passed")).ok], [null, true]);
+    const tooEarly = await S.passStep(U, oid, "0.1");
+    eq("pay: passed with no practice: done, but no extra pay and no row for it", [tooEarly.pay, W.paidIn(tooEarly.celebrations), (await payRows(oid)).filter((r) => r.endsWith(" 0.1"))], [{ xp: 0, mp: 0, early: true }, "Passed early, so no extra pay.", []]);
     await S.syncGoalDay(U, { restore: true });
     const end = await mainNow();
     eq("…the goal is reached, and nothing of it is on Today", [end?.finished, end?.standing, end && W.passedCountWords(end), await live(oid)], [true, "Done", "2 of 2 steps done.", []]);
+
+    // …taken back, practised and done again: the goal's last step pays as the goal, once, from two tabs at once.
+    await P.markMilestoneCore(U, oid, "0.1", "undo");
+    await S.goalStepMoments(U, oid, "0.1", false);
+    await S.syncGoalDay(U, { restore: true });
+    const lastPractice = (await taskOf("0-1:p")).id;
+    await prisma.taskInstance.createMany({ data: Array.from({ length: 6 }, (_, i) => ({ userId: U, templateId: lastPractice, day: new Date(`${addDays(today, -i - 1)}T00:00:00Z`), status: "DONE", minutes: 10 })) });
+    await P.markMilestoneCore(U, oid, "0.1", "passed");
+    const ends = await Promise.all([S.passStep(U, oid, "0.1"), S.passStep(U, oid, "0.1")]);
+    eq("pay: the last step pays as the goal, once", [ends.flatMap((e) => (e.pay ? [e.pay] : [])), (await payRows(oid)).filter((r) => r.endsWith(" 0.1"))], [[lastPay], [`MILESTONE ${lastPay.xp} 0.1`, `MP_MINT ${lastPay.mp} 0.1`]]);
+    eq("pay: …no roadmap moment is kept for it", (await momentsOf(oid)).filter((k) => !k.startsWith("goal-step:")), []);
+    await S.syncGoalDay(U, { restore: true });
 
     // Which goal is the main one, by itself.
     const typed = await P.createGoalCore(U, { goal: "Rehearsal typed", level: "", hoursPerWeek: "5", weeks: "" });
@@ -266,6 +297,11 @@ async function main() {
     const mine = { userId: U, OR: ids.map((id) => ({ captureKey: { startsWith: `gl:${id}:` } })) };
     const made = (await prisma.taskTemplate.findMany({ where: mine, select: { id: true } })).map((x) => x.id);
     await prisma.activityEvent.deleteMany({ where: { userId: U, templateId: { in: made } } });
+    // The pay of these goals, its MP, and the levels it caused.
+    const lineages = ids.map((id) => goalLineage(id, ""));
+    await prisma.activityEvent.deleteMany({ where: { userId: U, OR: lineages.flatMap((l) => ["cp:", "ms:", "mp:LIFE_CHECKPOINT:", "mp:LIFE_MILESTONE:"].map((k) => ({ dedupeKey: { startsWith: `${k}${l}` } }))) } });
+    await prisma.masteryLedgerEntry.deleteMany({ where: { userId: U, reason: { in: ["LIFE_CHECKPOINT", "LIFE_MILESTONE"] }, createdAt: { gte: startedAt } } });
+    await prisma.celebrationEvent.deleteMany({ where: { userId: U, createdAt: { gte: startedAt } } });
     await prisma.taskDecision.deleteMany({ where: { userId: U, templateId: { in: made } } });
     await prisma.taskInstance.deleteMany({ where: { templateId: { in: made } } });
     await prisma.taskTemplate.deleteMany({ where: { id: { in: [...made, ...notes] } } });

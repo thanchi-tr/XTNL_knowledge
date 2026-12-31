@@ -531,6 +531,11 @@
   animation-duration: 13s;
 }
 
+/* In a band (reward/SkyBand) the vignette is far off: the curtains run on, and the band's own mask fades them. */
+.rw-sky [data-motif="aurora"].sky-mid::before,
+.rw-sky [data-motif="aurora"].sky-mid::after,
+.rw-sky [data-motif="aurora"].sky-near::before { bottom: -20%; }
+
 @keyframes sky-curtain {
   0%, 100% { transform: translateX(-5%) skewX(-6deg) scaleY(1); }
   33%      { transform: translateX(6%)  skewX(7deg)  scaleY(1.18); }

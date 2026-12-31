@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { loadFieldTree } from "@/lib/queries";
 import { isDue, daysUntilDue } from "@/lib/due";
 import { displayQuestion } from "@/lib/idea-display";
-import { cueOf, labelOf } from "@/lib/idea-label";
+import { cueOf, labelLeaks, labelOf } from "@/lib/idea-label";
 import { pickCardWording } from "@/lib/idea-variants";
 import { loadVariants } from "@/lib/idea-variants-server";
 import { loadBossStates } from "@/lib/bosses";
@@ -120,7 +120,9 @@ export default async function ReviewPage() {
   const asked = (c: WorkspaceField["cards"][number]) => {
     const card = pickCardWording(c, variants.get(c.id), displayQuestion);
     const idea = stored.get(c.id);
-    return { ...card, label: idea ? cueOf({ ...idea, prompt: idea.atomicPrompt }, card.question) : null };
+    if (!idea) return { ...card, label: null };
+    const of = { ...idea, prompt: idea.atomicPrompt, question: card.question };
+    return { ...card, label: cueOf(of), ...(labelLeaks(card.domainName, of) ? { topicLeaks: true } : {}) };
   };
   const fields: WorkspaceField[] = dueFields.map((f) => ({ ...f, cards: f.cards.map(asked) }));
   const retries = missed.map(asked);

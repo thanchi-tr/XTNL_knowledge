@@ -2,7 +2,7 @@ import "./rules.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { DAY_START_HOUR, keyOfDateColumn, todayKey, type DayKey } from "@/lib/life-day";
+import { DAY_START_HOUR, addDays, keyOfDateColumn, todayKey, type DayKey } from "@/lib/life-day";
 import { cached } from "@/lib/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/user";
@@ -71,7 +71,9 @@ import {
 import { keptWeekBonusPercent } from "@/lib/life-tracks";
 import { BREADTH_EXPONENT, DEPTH_FIRST_SHARE, EASE_DEFAULT, GRACE_FLOOR_DAYS, MAX_LEVEL, RELEARN_PAY_SHARE, fieldLevel, HELD_BY_IDEAS } from "@/lib/xp";
 import { DESIGN_DECAY, DESIGN_RETENTION, FORGET_BAND, stabilityOf } from "@/lib/forgetting";
-import { CHARACTER_EXPONENT, characterLevel } from "@/lib/character";
+import { CARD_DAY_MAX, CARD_SHARE, LEVELS_PER_PICK, LEVEL_XP, levelStart } from "@/lib/level";
+import { SKY_LADDER } from "@/lib/sky";
+import { AWAY_BACK_DAYS, needOf, smallStart } from "@/lib/days";
 import { longDayLabel, mpFigure } from "@/components/home/sheet-math";
 import { CurrencyGlyph } from "@/components/ui/Icon";
 import { SectionHeader } from "@/components/ui/Tabs";
@@ -144,6 +146,7 @@ import {
   COSMETICS,
   EX_PAY_BACK_DAYS,
   EX_SESSION_MIN_MINUTES,
+  FIRST_CHEST,
   MOMENTUM,
   MOMENTUM_NUDGE,
   MOMENTUM_START_FREEZES,
@@ -397,7 +400,7 @@ function GroundRules({ momentumOn }: { momentumOn: boolean }) {
         <li>
           Chance is limited to the chest and crits.{" "}
           {momentumOn
-            ? "They are the only rolls that decide a payout, each sealed to the row it paid (Momentum, below). Other draws never set a price: they pick a card's wording, a boss's cards, a tie between task quests of equal score, the spread of a mid-level card's next review, and the points a typed formula is tested at."
+            ? "They are the only rolls that decide a payout, each sealed to the row it paid (Days, chests and perks, below). Other draws never set a price: they pick a card's wording, a boss's cards, a tie between task quests of equal score, the spread of a mid-level card's next review, and the points a typed formula is tested at."
             : "Neither is in force yet, so nothing that pays is random. Other draws never set a price: they pick a card's wording, a boss's cards, the spread of a mid-level card's next review, and the points a typed formula is tested at."}
         </li>
         <li>
@@ -821,45 +824,87 @@ function TracksRules() {
   );
 }
 
-// ─── Field and character levels ─────────────────────────────────────────────
+// ─── The rewards in eight lines, and the level ──────────────────────────────
+
+/** One line for each thing the screens show, in their words. level-check holds the figures to the code that pays. */
+const REWARD_LINES: readonly (readonly [name: string, line: string])[] = [
+  ["Level", "Tasks, walks, cards and milestones add XP. XP fills your level, and a level is never lost for a missed day."],
+  ["Chest", "Three things a day open the chest: your goal, your body, one task."],
+  ["Week medal", "3 days with something done is bronze, 5 silver, 6 gold."],
+  ["Skill points", "Each level gives one skill point. Spend it on a perk."],
+  ["MP", "MP buys emblems. It comes from chests, kept weeks, milestones and cards you master."],
+  ["Goal progress", "Practise the hours, learn the cards, then take the test."],
+  ["Day number", "The days with something done. It only goes up."],
+  ["Rest day", "A rest day covers a missed day by itself, so your week still counts it. You get one for every 10 days, and hold two."],
+];
+const LEVEL_SAMPLES = [1, 2, 3, 5, 10, 20, 30];
+/** How many days with something done it takes until the day's three are full size: counted off the rule itself (days.ts). */
+const FIRST_DAYS = (() => {
+  const done = new Set<DayKey>();
+  const today = "2026-01-31";
+  while (smallStart(done, today)) done.add(addDays(today, -1 - done.size));
+  return done.size;
+})();
+
+function RewardRules() {
+  return (
+    <>
+      <Card id="rewards" title="What you earn" sub="Each thing the screens show, in a line" wide>
+        <ul className="rules-bullets">
+          {REWARD_LINES.map(([name, line]) => (
+            <li key={name}>
+              <b className="ink-0">{name}.</b> {line}
+            </li>
+          ))}
+        </ul>
+        {/* What is different while an account is new, in one place. */}
+        <p>
+          <b className="ink-0">Your first days ask for less.</b> Until {FIRST_DAYS} days have something done, two of the three can be
+          small: Move {QUEST.SMALL.MOVE} min, and any {QUEST.SMALL.ANY}{" "}task. Your first week counts from the day you begin, so
+          its medal can ask for fewer days. Your first chest is set, not drawn, and you start with {MOMENTUM_START_FREEZES} rest day.
+        </p>
+      </Card>
+
+      <Card title="Your level" sub="One number for everything you do" wide>
+        <Formula>level n starts at {LEVEL_XP} · n² XP</Formula>
+        <Samples head={["level", "XP"]} rows={LEVEL_SAMPLES.map((n) => [String(n), levelStart(n).toLocaleString("en-GB")])} />
+        <ul className="rules-bullets">
+          <li>
+            Tasks, habits, practice, walks, milestones and chests add their XP in full. Cards add{" "}
+            {CARD_SHARE === 0.5 ? "half" : pct(CARD_SHARE)} of their points, at most {CARD_DAY_MAX} XP a day.
+          </li>
+          <li>
+            Each day is summed on its own and is never below zero, so a slipped card or a debt takes nothing from another
+            day. Beyond that, your level goes down only when you undo something or reset your data.
+          </li>
+          <li>
+            Every {LEVELS_PER_PICK} levels bring a free emblem to pick, while there are any left to take, and a new sky, up to the last
+            one at level {(SKY_LADDER.length - 1) * LEVELS_PER_PICK}. Your title and your crest follow your level.
+          </li>
+        </ul>
+      </Card>
+    </>
+  );
+}
+
+// ─── Field levels ───────────────────────────────────────────────────────────
 
 /** Domain levels for the Field samples: the inputs are examples, every result is xp.ts fieldLevel's. */
 const FIELD_LEVEL_SAMPLES: readonly (readonly number[])[] = [[8], [8, 2], [5, 5, 5, 5], Array.from({ length: 30 }, () => 1)];
-
-/** Field and track levels for the character samples, every result character.ts characterLevel's. */
-const CHARACTER_LEVEL_SAMPLES: readonly { fields: readonly number[]; tracks: readonly number[] }[] = [
-  { fields: [9], tracks: [] },
-  { fields: [9, 9, 9], tracks: [] },
-  { fields: [], tracks: [5, 5, 5, 5] },
-  { fields: [9], tracks: [5, 5, 4, 4] },
-];
 
 /** "30 × 1" for a long run of one level, "5, 5, 5, 5" otherwise. */
 function levelsLabel(levels: readonly number[]): string {
   return levels.length > 4 && levels.every((l) => l === levels[0]) ? `${levels.length} × ${levels[0]}` : levels.join(", ");
 }
 
-/** "Fields 9, 9, 9 · tracks 5, 5, 4, 4". */
-function characterSampleLabel(s: { fields: readonly number[]; tracks: readonly number[] }): string {
-  const fields = s.fields.length ? `${s.fields.length === 1 ? "Field" : "Fields"} ${levelsLabel(s.fields)}` : "";
-  const tracks = s.tracks.length ? `tracks ${levelsLabel(s.tracks)}` : "";
-  return [fields, tracks].filter(Boolean).join(" · ");
-}
-
-/**
- * Field and character levels, depth first. The rule's numbers are read from
- * xp.ts and character.ts, and every sample is computed by them as the page loads.
- */
+/** Field levels, depth first: the numbers and every sample are xp.ts's. */
 function LevelsRules() {
   const share = DEPTH_FIRST_SHARE;
   const many = FIELD_LEVEL_SAMPLES[FIELD_LEVEL_SAMPLES.length - 1];
   return (
-    <Card title="Field and character levels" sub="Depth first: your best counts fully, the next half, the next a quarter" wide>
+    <Card title="Field levels" sub="Depth first: your best counts fully, the next half, the next a quarter" wide>
       <Formula>
         Field level = ⌊best Topic + {share} × next + {share * share} × next + …⌋
-      </Formula>
-      <Formula>
-        character level = ⌊best + {share} × next + {share * share} × next + …⌋ over every Field and track, each as level^{CHARACTER_EXPONENT}
       </Formula>
       <p>
         A Topic&apos;s level is the lowest of three: what its points reach, how deep its best idea has gone, and the level of
@@ -872,16 +917,7 @@ function LevelsRules() {
         each extra Topic adds less than the one before: {many.length} Topics at level {many[0]} make a Field of level{" "}
         {fieldLevel([...many])}.
       </p>
-      <p>
-        Your character level is the same rule over your Fields and your life tracks together, each level first taken to the
-        power {CHARACTER_EXPONENT}: the highest counts fully, the next half, the next a quarter. One deep Field or track
-        carries you further than many shallow ones. Your title and crest follow the character level.
-      </p>
       <Samples head={["Topics", "Field"]} rows={FIELD_LEVEL_SAMPLES.map((d) => [levelsLabel(d), String(fieldLevel([...d]))])} />
-      <Samples
-        head={["levels", "character"]}
-        rows={CHARACTER_LEVEL_SAMPLES.map((s) => [characterSampleLabel(s), String(characterLevel(s.fields, s.tracks).level)])}
-      />
       <p>
         Traits still count breadth: each Field gives them ⌊Σ Topic level^{BREADTH_EXPONENT}⌋ over all its Topics, so
         working many Topics opens emblems at the same pace as before.
@@ -896,50 +932,50 @@ const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 const pctOf = (share: number) => `${Number((share * 100).toFixed(1))}%`;
 const pctFig = (n: number) => `${Number(n.toFixed(1))}%`;
 const BRANCH_WORD: Record<Branch, string> = { DISCIPLINE: "Discipline", PATHFINDER: "Pathfinder", VITALITY: "Vitality" };
-const BRANCH_SOURCE: Record<Branch, string> = {
-  DISCIPLINE: "the XP your tasks pay, except exercise and roadmap tasks",
-  PATHFINDER: "roadmap practice and step tasks, milestones, checkpoints and kept plan weeks",
-  VITALITY: "walks, personal bests and exercise tasks",
+const BRANCH_FOR: Record<Branch, string> = {
+  DISCIPLINE: "tasks, chains and rest days",
+  PATHFINDER: "goals and roadmaps",
+  VITALITY: "walks and exercise",
 };
 const TIER_WORD: Record<1 | 2 | 3 | 4, string> = { 1: "Tier I", 2: "Tier II", 3: "Tier III", 4: "Capstone" };
 /** One perk's mods, to publish what a perk changes from the code that applies it. */
 const withPerk = (code: PerkCode) => lifeModsOf(new Set<PerkCode>([code]));
 
 /**
- * The one Rest Token bank (blueprint P21; decision D19): the momentum freezes under their published name. Every
+ * The one bank of rest days (blueprint P21; decision D19): the momentum freezes under their published name. Every
  * number is momentum.ts's, rest-tokens.ts's or duty-economy's; what a token does for musts is said only once Duty is
  * live (before, it says when that starts, if a day is set).
  */
 function RestTokenRules({ duty }: { duty: { live: boolean; launchDay: DayKey | null } }) {
   const spare = withPerk("D_SPARE").freezeMax;
   return (
-    <Card id="rest-tokens" title={`${REST_TOKENS_WORD}: one bank`} sub="The momentum freezes, under one name; Today shows them on the Daily quests" wide>
+    <Card id="rest-tokens" title={`${REST_TOKENS_WORD}: one bank`} sub="Each covers one missed day; the same number everywhere" wide>
       <ul className="rules-bullets">
         <li>
-          One bank: the freezes above. You start with {MOMENTUM_START_FREEZES}, earn one every {MOMENTUM.FREEZE_EVERY}{" "}momentum
-          days, and a chest&apos;s rare freeze or a kept Body week with Recovery adds one. At most {MOMENTUM.FREEZE_MAX} are
-          banked ({spare} with Spare flame). They are never bought.
+          You start with {MOMENTUM_START_FREEZES} and earn one for every {MOMENTUM.FREEZE_EVERY}{" "}days with something done. A
+          rare chest, or a kept Body week with Recovery, adds one. You hold at most {MOMENTUM.FREEZE_MAX} ({spare} with Spare
+          flame). They are never bought.
         </li>
         <li>
-          A day spends at most {REST_TOKENS_PER_DAY}. A past day with no momentum, while a run is alive, spends it by itself
-          and holds the run.
+          A missed day uses at most {REST_TOKENS_PER_DAY}, by itself, while your days in a row are alive: they hold, and the
+          week still counts that day. It adds nothing to the day number.
         </li>
         {duty.live ? (
           <li>
-            A settled day with a must still open that would owe a debt spends one too, whether or not you did other things
-            that day, while the token is still free: your run comes first, so a token already holding a later empty day
-            stays there and those musts are owed. It excuses every must that day, and nothing is owed. Today&apos;s Record
-            yesterday can spend one by hand for a day with nothing on it.
+            A settled day with a must still open that would owe a debt uses one too, whether or not you did other things
+            that day, while the rest day is still free: your days in a row come first, so one already covering a later empty
+            day stays there and those musts are owed. It excuses every must that day, and nothing is owed. Today&apos;s
+            Record yesterday can use one by hand for a day with nothing on it.
           </li>
         ) : (
           <li>
-            Once Duty starts{duty.launchDay ? ` (${longDayLabel(duty.launchDay)})` : ""}, a token may also excuse a day&apos;s
-            missed musts, one a day. Until then nothing is owed, so a token only holds the run.
+            Once Duty starts{duty.launchDay ? ` (${longDayLabel(duty.launchDay)})` : ""}, a rest day may also excuse a
+            day&apos;s missed musts, one a day. Until then nothing is owed, so it only covers a missed day.
           </li>
         )}
         <li>
           The minimum version, make-ups and rest days work as before: a minimum keeps a must, a make-up repays a debt, and a
-          declared rest, sick or vacation day holds the run and spends no token.
+          declared rest, sick or vacation day holds your days in a row and uses none of these.
         </li>
       </ul>
     </Card>
@@ -947,7 +983,7 @@ function RestTokenRules({ duty }: { duty: { live: boolean; launchDay: DayKey | n
 }
 
 /**
- * Momentum's published rules (momentum.md §A–§B): the run and its freezes, Today's three and the chest
+ * Momentum's published rules (momentum.md §A–§B): the days and their rest days, Today's three and the chest
  * (its odds from chestOdds, the one function the server's drop table publishes), crits and chains, walks,
  * the roadmap's pay and Life perks (the Life tree; D6). Every number is read from momentum.ts and the modules that
  * pay; nothing below is typed by hand. Rendered only once momentum is live (momentumLive), so before
@@ -962,33 +998,35 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
   const flames = COSMETICS.filter((c) => c.kind === "FLAME").length;
   const trims = COSMETICS.length - flames;
   const longChain = withPerk("D_CHAIN").chainCap;
+  const week = needOf(7)!;
+  const firstFlame = COSMETICS.find((c) => c.id === FIRST_CHEST.flame)?.name;
   return (
     <>
-      <Card id="momentum" title="Momentum: the run and its freezes" sub={`In force since ${longDayLabel(launchDay)}`} wide>
-        <Formula>run = momentum days in a row, ending today (or yesterday, while today is still empty)</Formula>
+      <Card id="momentum" title="Days with something done" sub={`In force since ${longDayLabel(launchDay)}`} wide>
         <ul className="rules-bullets">
           <li>
-            A momentum day is a life day with any task of your own ticked (the minimum and #play count), a walk of{" "}
-            {MOMENTUM.EX_STREAK_MIN}{" "}minutes or more, or a checkpoint taken; an undo takes its tick back. Reviews alone never
-            count: this run is life&apos;s, and the day streak on Character is unchanged. A work tab is never part of it.
+            A day counts with any task of your own ticked (the minimum and #play count), a walk of {MOMENTUM.EX_STREAK_MIN}{" "}
+            minutes or more, a card answered, a new card, a checkpoint taken, or a milestone of your goal that pays. An undo takes
+            its tick back. A work tab is never part of it, and neither is a card the app files from an older note. A
+            run, ride, swim or gym session is a record: it can close your Body one, but is no such day by itself.
           </li>
           <li>
-            A freeze is earned every {MOMENTUM.FREEZE_EVERY}{" "}momentum days (a held day doesn&apos;t count toward them), and you
-            start with {MOMENTUM_START_FREEZES}. At most {MOMENTUM.FREEZE_MAX} are held ({withPerk("D_SPARE").freezeMax} with
-            Spare flame); an earn beyond that is lost. Freezes are never bought.
+            The day number is every such day since {longDayLabel(launchDay)}. A missed day takes nothing from it.
           </li>
           <li>
-            A past day with no momentum, while a run is alive and a freeze is banked, is held: one freeze bridges it, and the
-            day itself doesn&apos;t count. Recording yesterday before today ends gives that freeze back.
+            A week&apos;s medal counts its days with something done and its rest days: {week.bronze} is bronze, {week.silver}{" "}
+            silver, {week.gold}{" "}gold. The days before your first one are left out, and so are days set aside as ill or away, up
+            to {AWAY_BACK_DAYS}{" "}days back. The week then asks for fewer, and with fewer than three days left it has no medal.
           </li>
           <li>
-            These freezes are your <a href="#rest-tokens">{REST_TOKENS_WORD.toLowerCase()}</a>: one bank, the same number on
-            Today, on Character and on the phone.
+            Days in a row end today, or yesterday while today is still empty. A <a href="#rest-tokens">rest day</a>{" "}covers a
+            missed day between them by itself; the day it covers doesn&apos;t count. Recording yesterday before today ends gives
+            that rest day back.
           </li>
-          <li>A run of {RUN_MILESTONES.join(", ")} days is a Seal, once ever each.</li>
+          <li>{RUN_MILESTONES.join(", ")} days in a row is a Seal, once ever each.</li>
           <li>
-            From {hh(MOMENTUM_NUDGE.BELL_FROM_HOUR)} the bell says when a run of {MOMENTUM_NUDGE.MIN_RUN} days or more has nothing
-            yet today. At {hh(MOMENTUM_NUDGE.PUSH_FROM_HOUR)} one push may follow, at most once a day and never after{" "}
+            From {hh(MOMENTUM_NUDGE.BELL_FROM_HOUR)} the bell says when {MOMENTUM_NUDGE.MIN_RUN} days in a row or more have
+            nothing yet today. At {hh(MOMENTUM_NUDGE.PUSH_FROM_HOUR)} one push may follow, at most once a day and never after{" "}
             {hh(MOMENTUM_NUDGE.PUSH_UNTIL_HOUR)}; it can be turned off in Settings › Notifications.
           </li>
         </ul>
@@ -999,21 +1037,31 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
       <Card title="Today's three and the chest" sub="Three named actions, picked once a day from your own due list" wide>
         <ul className="rules-bullets">
           <li>
-            Plan: today&apos;s roadmap practice, step or checkpoint, or else this week&apos;s card to add, reviews (at most{" "}
-            {QUEST.REVIEWS_MAX}) or one idea.
+            Goal: your main goal&apos;s practice, or today&apos;s roadmap practice, step or checkpoint, or else this week&apos;s card to add, reviews (at most{" "}
+            {QUEST.REVIEWS_MAX}) or one idea. The last three show as Mind. A practice that is exercise is your Body one instead.
           </li>
           <li>
             Body: an exercise task due today, else Move {QUEST.MOVE_MINUTES} min ({QUEST.MOVE_EASY_MINUTES}{" "}once the
-            week&apos;s {BODY_EFFORT_MINUTES} effort minutes are met).
+            week&apos;s {BODY_EFFORT_MINUTES} effort minutes are met). One walk, run, ride, swim or gym
+            session of that length is enough, or an exercise task.
           </li>
           <li>
             Task: your biggest due task by its price, × {QUEST.COMPULSORY_MULT} for a must and × {QUEST.DEADLINE_MULT} when its
-            deadline is today or past; with none, any {QUEST.ANY_TASKS} tasks. It can be swapped {D.taskSwaps}× a day
-            ({withPerk("D_SWAP").taskSwaps}× with Second look); the plan quest {withPerk("P_SCOUT").planSwaps}× with Scout.
+            deadline is today or past; with none, any {QUEST.ANY_TASKS} tasks done in full. It can be swapped {D.taskSwaps}× a day
+            ({withPerk("D_SWAP").taskSwaps}× with Second look); the first of the three {withPerk("P_SCOUT").planSwaps}× with Scout.
           </li>
           <li>
-            One of them keeps the run; all three open the day&apos;s chest. Missing the chest costs nothing, and a chest left
-            unopened opens itself at the day&apos;s end. There is no XP total and no bar: the knee shows only on receipts.
+            In your first {FIRST_DAYS} days with something done, and the first two days back after two or more missed days, these are
+            smaller: Move {QUEST.SMALL.MOVE} min, and any {QUEST.SMALL.ANY}{" "}task.
+          </li>
+          <li>
+            Nothing is asked until there is a task, a habit or a goal, or something is done. A task done at its minimum closes its
+            own of the three, but is not one of the any {QUEST.ANY_TASKS}, and neither is #play. One that can no longer be done, as when
+            its task is put away, gives way to another by itself.
+          </li>
+          <li>
+            All three open the day&apos;s chest. Missing it costs nothing, and a chest left unopened opens by itself once the day
+            is over.
           </li>
         </ul>
         <div className="rules-scroll">
@@ -1041,9 +1089,9 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
                 <td className="ink-1">+{C.UNCOMMON.mp} MP</td>
               </tr>
               <tr>
-                <td className="b">Rare · freeze</td>
+                <td className="b">Rare · rest day</td>
                 <td className="num">{pctFig(odds.freeze)}</td>
-                <td className="ink-1">a freeze; with a full bank, +{C.DUPLICATE_MP} MP</td>
+                <td className="ink-1">a rest day; when you hold all you can, +{C.DUPLICATE_MP} MP</td>
               </tr>
               <tr>
                 <td className="b">Rare · hoard</td>
@@ -1053,7 +1101,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
                 </td>
               </tr>
               <tr>
-                <td className="b">Rare · cosmetic</td>
+                <td className="b">Rare · look</td>
                 <td className="num">{pctFig(odds.cosmetic)}</td>
                 <td className="ink-1">
                   one of {flames} flame skins and {trims}{" "}chest trims you don&apos;t own; with all owned, +{C.DUPLICATE_MP} MP
@@ -1064,13 +1112,17 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
         </div>
         <ul className="rules-bullets">
           <li>
-            A rare at least every {C.PITY_AFTER} chests. Fair winds: on a day the plan quest is done, a rare is{" "}
+            Your first chest is set: {FIRST_CHEST.xp} XP, {FIRST_CHEST.mp} MP and the {firstFlame} flame. The first chest after a gold
+            week is a rare one. Neither counts toward the line below.
+          </li>
+          <li>
+            A rare at least every {C.PITY_AFTER} chests. Fair winds: on a day the first of the three is done, a rare is{" "}
             {pctFig(winds.rare)} instead of {pctFig(odds.rare)} (the points come from Common).
           </li>
           <li>
             At most {MOMENTUM.CHEST_POOL_CAP} MP a life week come from chests; beyond that each MP pays{" "}
-            {MOMENTUM.CHEST_MP_OVERFLOW_XP}{" "}XP, so a chest is never empty. A chest&apos;s XP goes to the task quest&apos;s track
-            and counts for no skill branch: luck buys no skill.
+            {MOMENTUM.CHEST_MP_OVERFLOW_XP}{" "}XP, so a chest is never empty. A chest&apos;s XP goes to the track of
+            that day&apos;s task and to your level.
           </li>
           <li>
             Every chance here is a sealed roll: a keyed hash of your account, the day and the item, stored on the row it paid.
@@ -1079,13 +1131,13 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
         </ul>
       </Card>
 
-      <Card title="Crits and chains" sub="The one published surprise, and a nudge to start the next thing" wide>
+      <Card title="Doubles and chains" sub="A tick that pays double, and a nudge to start the next thing" wide>
         <Formula>raw = B × E × T × C × D × V × K × S × M × X</Formula>
         <ul className="rules-bullets">
           <li>
             S: your perks that apply to the tick: Steady hand × {withPerk("D_STEADY").taskFullMult}, Deep work ×{" "}
-            {withPerk("D_DEEP").deepMult} on Demanding and Severe, Frog eater × {withPerk("D_FROG").frogMult} on the task quest,
-            Practice makes × {withPerk("P_PRACTICE").practiceMult} on a roadmap task.
+            {withPerk("D_DEEP").deepMult} on Demanding and Severe, Frog eater × {withPerk("D_FROG").frogMult}{" "}on the one task
+            named in today&apos;s three, Practice makes × {withPerk("P_PRACTICE").practiceMult} on goal and roadmap practice.
           </li>
           <li>
             M, the chain: a full tick links to the one before when it was started within {MOMENTUM.CHAIN_WINDOW_MIN} minutes of
@@ -1095,14 +1147,14 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             {f2(chainMult(longChain, longChain))}, with Long chain).
           </li>
           <li>
-            X, the crit: a full, paying tick of your own (a manual tick, Again, the step that finishes it, or yesterday
-            recorded) crits {pctOf(MOMENTUM.CRIT_P)} of the time ({pctOf(withPerk("D_LUCK").critP)} with Lucky strike) and pays
+            X, the double: a full, paying tick of your own (a manual tick, Again, the step that finishes it, or yesterday
+            recorded) doubles {pctOf(MOMENTUM.CRIT_P)} of the time ({pctOf(withPerk("D_LUCK").critP)} with Lucky strike) and pays
             × {MOMENTUM.CRIT_MULT} (× {withPerk("D_MASS").critMult} with Critical mass), at most {MOMENTUM.CRIT_DAY_MAX} a day.
             Never the minimum, #play, a study task, a make-up, an automatic tick or a work tab. The roll is sealed per task per
             day, so undoing and ticking again gives the same answer.
           </li>
           <li>
-            A row&apos;s ≈ includes S and M, never X: a crit is announced when it lands, and its receipt shows the sealed roll.
+            A row&apos;s ≈ includes S and M, never X: a double is announced when it lands, and its receipt shows the sealed roll.
             Everything stays inside the daily knee; the most one completion can now be priced at is{" "}
             <span className="t-mono">{f1(RAW_WORST_CASE_MOMENTUM)}</span>.
           </li>
@@ -1133,12 +1185,12 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
         </ul>
       </Card>
 
-      <Card title="What the roadmap pays" sub="Outside the daily knee; counts limit it, not the knee">
+      <Card title="What goals and the roadmap pay" sub="Outside the daily knee; counts limit it, not the knee">
         <div className="rules-scroll">
           <table className="rules-table">
             <tbody>
               <tr>
-                <td className="b">Milestone reached</td>
+                <td className="b">Goal finished, or a roadmap milestone reached</td>
                 <td className="num">+{MOMENTUM.MILESTONE_XP} XP</td>
                 <td className="num">
                   <span className="cur">
@@ -1149,7 +1201,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
                 </td>
               </tr>
               <tr>
-                <td className="b">Checkpoint taken</td>
+                <td className="b">Goal milestone passed, or a checkpoint taken</td>
                 <td className="num">+{MOMENTUM.CHECKPOINT_XP} XP</td>
                 <td className="num">
                   <span className="cur">
@@ -1179,37 +1231,33 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             days each. A plan week&apos;s MP shares the weekly cap, after the kept tracks.
           </li>
           <li>
-            A milestone held when you began never pays. A checkpoint pays for taking it, never for its score. A plan week is
+            A goal&apos;s milestone pays once, and only after half the practice it asks for (at least an hour when it asks for
+            more than that). Passed sooner, it is done and pays nothing extra.
+          </li>
+          <li>
+            A roadmap milestone held when you began never pays. A checkpoint pays for taking it, never for its score. A plan week is
             kept when every one of its week quests is done ({pctOf(withPerk("P_CAMP").planKeepShare)} with Forward camp).
           </li>
         </ul>
       </Card>
 
-      <Card id="life-tree" title="Life perks" sub="Discipline, Pathfinder and Vitality: points from doing the thing" wide>
-        <Formula>the n-th point of a branch needs S · n(n + 1) / 2 of its XP, counted up to a weekly cap</Formula>
+      <Card id="life-tree" title="Life perks" sub="One skill point a level, for any of the three groups" wide>
+        <Formula>skill points = your level − the points you spent</Formula>
         <div className="rules-scroll">
           <table className="rules-table">
             <tbody>
               <tr>
                 <th scope="col" className="t-eyebrow">
-                  Branch
+                  Group
                 </th>
                 <th scope="col" className="t-eyebrow">
-                  S
-                </th>
-                <th scope="col" className="t-eyebrow">
-                  Counted a week
-                </th>
-                <th scope="col" className="t-eyebrow">
-                  From
+                  Perks for
                 </th>
               </tr>
               {BRANCHES.map((b) => (
                 <tr key={b}>
                   <td className="b">{BRANCH_WORD[b]}</td>
-                  <td className="num">{MOMENTUM.LSP_STEP[b]}</td>
-                  <td className="num">{MOMENTUM.LSP_WEEK_XP_CAP[b]}</td>
-                  <td className="ink-1">{BRANCH_SOURCE[b]}</td>
+                  <td className="ink-1">{BRANCH_FOR[b]}</td>
                 </tr>
               ))}
             </tbody>
@@ -1218,11 +1266,11 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
         <ul className="rules-bullets">
           {tiers.map((x) => (
             <li key={x.t}>
-              {TIER_WORD[x.t]}: {x.cost} {x.cost === 1 ? "point" : "points"} a perk, {x.gate > 0 ? `once ${x.gate} are spent in the branch` : "open from the start"}.
+              {TIER_WORD[x.t]}: {x.cost} {x.cost === 1 ? "point" : "points"} a perk, {x.gate > 0 ? `once ${x.gate} are spent in that group` : "open from the start"}.
             </li>
           ))}
           <li>
-            Points are never lost. A respec is free once every {MOMENTUM.RESPEC_EVERY_DAYS}{" "}days and gives every point back at
+            A missed day never takes a point. A respec is free once every {MOMENTUM.RESPEC_EVERY_DAYS}{" "}days and gives every point back at
             once. Each perk&apos;s effect is in exact numbers on the Life tab, and the caps above hold whatever you learn.
           </li>
         </ul>
@@ -1241,7 +1289,7 @@ function WeekQuestPayLine({ live }: { live: boolean }) {
   return (
     <li>
       A single week quest pays nothing. A fully kept plan week pays {MOMENTUM.PLAN_WEEK_XP} XP and{" "}
-      {mpFigure(MOMENTUM.PLAN_WEEK_MP)}{" "}MP (What the roadmap pays, above). One plan quest a day is on Today, in Today&apos;s
+      {mpFigure(MOMENTUM.PLAN_WEEK_MP)}{" "}MP (What goals and the roadmap pay, above). One plan quest a day is on Today, in Today&apos;s
       three; week quests add nothing to Today&apos;s counts or the bell, never read red, and never link to Review.
     </li>
   );
@@ -2005,13 +2053,13 @@ function DutyRules({ edge, streakLive = false }: { edge: string; streakLive?: bo
         </ul>
       </Card>
 
-      <Card title="Freezes, rest and repair" sub="Held days owe nothing and hold every streak">
+      <Card title="Rest and repair" sub="Held days owe nothing and hold every streak">
         <p>
-          A freeze is a rest token: one bank, the momentum freezes (<a href="#rest-tokens">{REST_TOKENS_WORD}</a>), at most{" "}
-          {REST_TOKENS_PER_DAY}{" "}a day. A settled day spends one by itself when the run would break without it, or when a must
-          that would owe is still open and the token isn&apos;t already holding your run on a later day; it excuses every
-          must that day. None is spent on a rest, sick or vacation day. On Today, an unsettled yesterday with nothing on it
-          can spend one by hand.
+          Your <a href="#rest-tokens">{REST_TOKENS_WORD.toLowerCase()}</a>{" "}cover a day, at most{" "}
+          {REST_TOKENS_PER_DAY}{" "}a day. A settled day uses one by itself when your days in a row would end without it, or when a must
+          that would owe is still open and it isn&apos;t already covering a later day; it excuses every
+          must that day. None is used on a declared rest, sick or vacation day. On Today, an unsettled yesterday with nothing on it
+          can use one by hand.
         </p>
         <ul className="rules-bullets">
           <li>Rest: declared before the day starts, at most {REST_PER_WEEK} a week.</li>
@@ -2020,7 +2068,7 @@ function DutyRules({ edge, streakLive = false }: { edge: string; streakLive?: bo
             Vacation: {VACATION_MIN_DAYS} to {VACATION_MAX_DAYS} days in a row, from tomorrow, at most {VACATION_DAYS_PER_365} days
             in any {VACATION_BUDGET_SPAN_DAYS}. A cancelled day is given back.
           </li>
-          <li>A must marked Even on rest days stays owed on rest, sick and vacation days; no rest token is spent on those days, so do it or make it up.</li>
+          <li>A must marked Even on rest days stays owed on rest, sick and vacation days; none of the above is used on those days, so do it or make it up.</li>
           <li>A Full day straight after a broken day repairs it, once every {REPAIR_EVERY_DAYS} days.</li>
         </ul>
         <p>
@@ -2028,7 +2076,7 @@ function DutyRules({ edge, streakLive = false }: { edge: string; streakLive?: bo
           needs {floors.days} days and {f1(floors.raw)} raw XP, {TRACK_LABEL.BODY} {f1(floors.effortMinutes)} effort minutes and{" "}
           {TRACK_LABEL.DUTY}&apos;s fallback {floors.dutyCompletions} completions. A week whose pro-rated floors are not met is
           held, not missed, when {HELD_WEEK_REST_DAYS} or more of its days were rest: it bridges the kept-week streak and pays
-          nothing. Freeze days never pro-rate.
+          nothing. Days covered that way never pro-rate.
         </p>
       </Card>
 
@@ -2091,7 +2139,7 @@ export default async function RulesPage() {
           <p className="t-body">
             How a day is judged, and how a task is sized once and priced every time. Every number here is read from the code
             that pays, and every example is priced by it as the page loads. Two things are chance, both published below and
-            sealed to the row they pay: a crit and the daily chest. A row&apos;s ≈ never includes a crit; everything else it
+            sealed to the row they pay: a double and the daily chest. A row&apos;s ≈ never includes a double; everything else it
             says is what a tick pays.
           </p>
         ) : (
@@ -2113,19 +2161,21 @@ export default async function RulesPage() {
       </div>
 
       <div className="rules-grid">
+        <RewardRules />
+
         <Card title="How a day is judged" sub="What keeps the streak and what makes a Full day" wide>
           <ol className="rules-list">
             <li>
               A life day runs from {edge} to {edge}. Any tick or any review keeps the day streak; an empty day ends it only
               once the whole next day has passed.
-              {dutyLive && " A rest, sick or vacation day, a spent freeze and a repaired day hold it instead."}
+              {dutyLive && " A rest, sick or vacation day, a used rest day and a repaired day hold it instead."}
             </li>
             <li>
               Yesterday stays open until today ends: anything done yesterday can be ticked today at the full rate. A tick can
               be undone for {UNDO_WINDOW_MINUTES} minutes on the same day, and the undo nets to zero, streak included.
             </li>
             <li>
-              Life XP and review points are two ledgers and are never added together. Reviews pay review points and no life
+              Life XP and review points are two ledgers; only your level reads both. Reviews pay review points and no life
               XP; a study task (&apos;review 20&apos;) is paid by the reviews, never twice.
             </li>
             <li>
@@ -2199,7 +2249,7 @@ export default async function RulesPage() {
           )}
           {momentumOn && (
             <p>
-              With momentum a price also takes S, M and X (Crits and chains, below), and the most one completion can be priced at
+              With momentum a price also takes S, M and X (Doubles and chains, below), and the most one completion can be priced at
               is <span className="t-mono">{f1(RAW_WORST_CASE_MOMENTUM)}</span>.
             </p>
           )}
@@ -2447,7 +2497,7 @@ export default async function RulesPage() {
 
       {momentumOn && momentumLaunch && (
         <section aria-labelledby="rules-momentum" style={{ marginTop: 28 }}>
-          <SectionHeader id="rules-momentum" title="Momentum" aside="chance, stakes and Life perks · read from the code that pays" />
+          <SectionHeader id="rules-momentum" title="Days, chests and perks" aside="chance, stakes and Life perks · read from the code that pays" />
           <div className="rules-grid">
             <MomentumRules launchDay={momentumLaunch} duty={{ live: dutyLive, launchDay: dutyLaunch }} />
           </div>

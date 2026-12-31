@@ -114,7 +114,6 @@ export function SideFixtures() {
     <TaskRow
       key={r.key}
       row={r}
-      projection={r.projection}
       drawerOpen={!!drawer}
       undoable={false}
       busy={false}

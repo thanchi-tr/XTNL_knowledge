@@ -152,7 +152,7 @@ for (let d = 1; d <= 8; d++) {
 const MONTH = { month: "2026-10", days: MONTH_DAYS };
 const GROWTH: GrowthView = {
   lines: [
-    { key: "days", text: "12 days with something done", last: "9 before" },
+    { key: "days", text: "12 days with something logged", last: "9 before" },
     { key: "cards", text: "48 new cards", last: "0 before" },
     { key: "checks", text: "6 days checked in", last: null },
   ],

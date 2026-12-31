@@ -7,7 +7,7 @@ import { DONE_PILE_FOLDED, type DonePile as DonePileView } from "./board-ui";
 
 /**
  * Done today: where a ticked row rests once it has left its lane (board-ui
- * donePileOf). The heading says "Done today · 5 · +23.4 XP" (a work tab
+ * donePileOf). The heading says "Done today · 5 · +23 XP" (a work tab
  * "Done today · 3": work pays no XP); folded, it shows the latest three as
  * compact rows (title, the time it was kept, what it paid, Undo while its
  * window is open), and "Show n more" opens the rest. Presentation only:

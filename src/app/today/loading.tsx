@@ -1,4 +1,7 @@
 import "@/components/today/today.css";
+import "@/components/reward/reward.css";
+import "@/components/today/momentum.css";
+import { LevelBarFrame } from "@/components/reward/LevelBar";
 import { Skeleton } from "@/components/ui/Tabs";
 
 /**
@@ -13,6 +16,27 @@ export default function TodayLoading() {
         Loading today&apos;s board
       </p>
       <div className="board" aria-hidden="true">
+        {/* The level, the days, the three things and the chest: their places, and no figure. */}
+        <div className="strip o3">
+          <div className="mo-strip">
+            <div className="mo-bar">
+              <LevelBarFrame />
+            </div>
+            <div className="mo-day">
+              <Skeleton w={180} h={14} />
+            </div>
+            <div className="mo-locks">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="mo-lock">
+                  <span className="mo-ring" />
+                  <Skeleton w={40} h={14} />
+                </div>
+              ))}
+            </div>
+            <div className="mo-chest" />
+          </div>
+        </div>
+
         <div className="c2">
           {[3, 3].map((rows, lane) => (
             <div key={lane} className={`today-lane o${5 + lane}`}>
@@ -30,7 +54,6 @@ export default function TodayLoading() {
                         <Skeleton w="65%" h={15} />
                         <Skeleton w="45%" h={12} />
                       </div>
-                      <Skeleton w={64} h={30} r={15} />
                     </div>
                   </div>
                 ))}

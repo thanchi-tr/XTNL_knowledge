@@ -6,7 +6,8 @@
  *
  * Every day here is a life day (04:00, life-day.ts). A thing undone or skipped is never counted, a task of a work tab
  * neither. Counts only: no score, no arrow, no judgement. A day checked in is said on its own line and compared with
- * nothing: it is a record (mind.ts), so it is no "day with something done", and nobody has to keep it up.
+ * nothing: it is a record (mind.ts), so it is no "day with something logged", and nobody has to keep it up. That line
+ * takes in every record, a logged session too, so it is not the day number (days.ts), which counts deeds alone.
  */
 import { goalTaskOf, practiceMinutesOf } from "./goal-day";
 import type { Mark } from "./goal-view";
@@ -168,7 +169,7 @@ export function growthOf(facts: GrowthFacts, today: DayKey): GrowthView {
   if (!any(now)) return { lines: checks, note: null };
   const compare = any(was);
   const all: { key: GrowthKey; n: number; before: number; text: string; last: string; extra?: true }[] = [
-    { key: "days", n: now.days, before: was.days, text: `${plural(now.days, "day")} with something done`, last: String(was.days) },
+    { key: "days", n: now.days, before: was.days, text: `${plural(now.days, "day")} with something logged`, last: String(was.days) },
     { key: "time", n: now.minutes, before: was.minutes, text: `${timeLabel(now).replace(/^a/, "A")} practised`, last: timeLabel(was) },
     { key: "reviews", n: now.reviews, before: was.reviews, text: reviewsLine(now), last: String(was.reviews) },
     { key: "cards", n: now.cards, before: was.cards, text: plural(now.cards, "new card"), last: String(was.cards) },

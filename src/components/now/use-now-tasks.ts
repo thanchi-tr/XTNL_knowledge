@@ -7,45 +7,38 @@
 import { startTransition, useMemo, useRef, useState } from "react";
 import { completeTask, rescheduleTask, skipTask, tickStep, undoCompletion, undoMoveTask, type TaskActionResult } from "@/app/actions/tasks";
 import { doneScheduledTask, reopenScheduledTask, snoozeScheduledTask, unsnoozeScheduledTask } from "@/app/actions/scheduled-tasks";
-import { chime, mark, type MomentumT1Kind } from "@/lib/celebrate";
+import { mark } from "@/lib/celebrate";
 import { addDays, type DayKey } from "@/lib/life-day";
+import { goalTaskOf } from "@/lib/goal-day";
 import { UNDO_WINDOW_MS, applyOps, buildBoard, reflected, type Board, type BoardData, type BoardOp, type BoardRow } from "@/lib/today-board";
-import type { CelebrationEvent } from "@/lib/celebration-types";
 import { receiptCritOf } from "@/lib/life-grade";
 import type { Receipt } from "@/lib/life-types";
 import { goalTickLine, passedWords, type PassedWords } from "@/lib/goal-words";
+import { DUR } from "@/lib/motion";
+import { spanOf } from "@/lib/now-box";
 import type { GoalTick } from "@/lib/goal-view";
 import { reach } from "@/lib/reach";
 import { presentAll } from "@/components/celebrate/stage";
-import { fmtXp } from "@/components/today/format";
+import { playSmall } from "@/components/reward/moments";
+import { paidXp } from "@/components/reward/reward-words";
 import { tellTasksChanged } from "@/components/work/tasks-changed";
 import { noUndo, taskId, type DueWork, type Undoable } from "./now-model";
 import { newKey } from "./use-now-cards";
 
 const REFRESH = { refresh: true } as const;
-/** The small moments a tap plays in place, the loudest first (TodayBoard's own list). */
-const SMALL: readonly MomentumT1Kind[] = ["momentum-kept", "quest-done", "freeze-held"];
 
-/** A tick that paid double, in the board's words. */
+/** A tick that paid more, in words: "Double". */
 function luckOf(receipt: Receipt | null | undefined): string | null {
   const crit = receipt ? receiptCritOf(receipt) : null;
-  return crit?.crit ? `Crit ×${crit.mult % 1 === 0 ? crit.mult : crit.mult.toFixed(1)}` : null;
+  return !crit?.crit ? null : crit.mult === 2 ? "Double" : crit.mult === 3 ? "Triple" : `${crit.mult % 1 === 0 ? crit.mult : crit.mult.toFixed(1)} times as much`;
 }
 
-/** What the line says after a tick: how far the goal is when it was the main goal's, else the task and what it paid. */
-function toldOf(title: string, xp: number, luck: string | null, goal: GoalTick | null): string {
-  const paid = [xp > 0 && `+${fmtXp(xp)} XP`, luck].filter(Boolean).join(", ");
+/** What the line says after a tick: what it paid, and how far the goal is when it was the main goal's. */
+export function toldOf(title: string, xp: number, luck: string | null, goal: GoalTick | null): string {
+  const paid = [luck, paidXp(xp)].filter(Boolean).join(", ");
   if (goal?.passed) return ["Test passed", paid].filter(Boolean).join(", ");
-  return goal ? goalTickLine(goal, paid || null) : [title, paid || "done"].join(", ");
-}
-
-/** The day's first deed, a quest done, a freeze that held: one small sound a tap, the loudest, as on the board. */
-export function playSmall(evs: readonly CelebrationEvent[] | null | undefined) {
-  const kinds: readonly string[] = SMALL;
-  const ones = (evs ?? []).filter((e) => e.tier === 1 && kinds.includes(e.kind)).sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind));
-  if (!ones[0]) return;
-  const words = (e: CelebrationEvent) => [e.facts.eyebrow, e.facts.title].filter(Boolean).join(", ");
-  chime({ kind: ones[0].kind as MomentumT1Kind, id: ones[0].id, text: words(ones[0]), say: ones.map((e) => e.facts.say ?? words(e)).join(" ") });
+  if (goal && goal.practised < goal.needed) return `${paid || "Practised"}. ${spanOf(goal.practised)} of ${spanOf(goal.needed)}`;
+  return goal ? goalTickLine(goal, paid || null) : paid || `${title}, done`;
 }
 
 export interface TasksIn {
@@ -70,7 +63,8 @@ export interface NowTasks {
   /** A write is on its way. */
   busy: boolean;
   /** `joined`: its Undo belongs to something else that was saved with it, so it is handed back and not listed. */
-  tick: (row: BoardRow, opts?: { mvv?: boolean; minutes?: number | null; joined?: boolean }) => Undoable;
+  /** `from`: the box of the button that was tapped, for the check that flies from it. */
+  tick: (row: BoardRow, opts?: { mvv?: boolean; minutes?: number | null; joined?: boolean; from?: DOMRect | null }) => Undoable;
   step: (row: BoardRow, stepId: string, done: boolean) => void;
   /** A row's steps as tapped, before the page has them. */
   stepsDone: (row: BoardRow) => ReadonlySet<string>;
@@ -125,17 +119,22 @@ export function useNowTasks({ data, work, workDone: workDoneAtRead, clock, say, 
   const settle = (id: string, patch?: Partial<BoardOp>) =>
     setPending((prev) => prev.map((p) => (p.op.id === id ? { op: { ...p.op, ...patch } as BoardOp, settled: true } : p)));
 
-  function tick(row: BoardRow, opts: { mvv?: boolean; minutes?: number | null; joined?: boolean } = {}): Undoable {
+  function tick(row: BoardRow, opts: { mvv?: boolean; minutes?: number | null; joined?: boolean; from?: DOMRect | null } = {}): Undoable {
     const op: BoardOp = { id: opId(), kind: "complete", templateId: row.template.id, day: row.day, slot: row.slot, minutes: opts.minutes ?? null, mvv: opts.mvv, at: new Date(serverNow()).toISOString() };
     add(op);
     const title = row.template.title;
-    void mark({ kind: "tick", id: `tick:${row.key}:${row.slot}:${op.id}`, text: `Done: ${title}` });
+    void mark({ kind: "tick", id: `tick:${row.key}:${row.slot}:${op.id}`, text: `Done: ${title}`, fromRect: opts.from });
+    // What it is expected to pay, as its check lands; the answer's own words take its place.
+    let answered = false;
+    const expected = opts.mvv || goalTaskOf(row.template.captureKey) ? "" : paidXp(row.projection?.xp ?? 0);
+    if (expected && opts.from) window.setTimeout(() => !answered && say(expected), DUR.slow);
     // Steps that are paid one by one are finished together; a checklist, or none, is one tick.
     const viaSteps = !!row.steps && !row.steps.checklist && !opts.mvv && row.lane !== "yesterday" && !row.proof && !row.pages;
     const landed = viaSteps
       ? send(() => tickStep(row.template.id, null, true, REFRESH))
       : send(() => completeTask(row.template.id, { day: row.day, minutes: opts.minutes ?? null, mvv: opts.mvv }, REFRESH));
     const done = landed.then((res) => {
+      answered = true;
       if (!res.ok) {
         remove(op.id);
         onAnswered(op.id, null, taskId(row));
@@ -200,7 +199,7 @@ export function useNowTasks({ data, work, workDone: workDoneAtRead, clock, say, 
       playSmall(res.value.celebrations);
       const { instanceId, full, goal, delta } = res.value;
       if (goal && full && done) say(toldOf(row.template.title, delta, null, goal));
-      else if (delta > 0) say(`+${fmtXp(delta)} XP`);
+      else if (delta > 0) say(paidXp(delta));
       if (full && instanceId)
         addUndo({ id: newKey(), what: row.template.title, brings: taskId(row), until: serverNow() + UNDO_WINDOW_MS, run: () => send(() => undoCompletion(instanceId, REFRESH)).then((r) => (r.ok ? null : r.error)) });
     });
@@ -238,7 +237,7 @@ export function useNowTasks({ data, work, workDone: workDoneAtRead, clock, say, 
     const op: BoardOp = { id: opId(), kind: "skip", templateId: row.template.id, day: row.day };
     add(op);
     addUndo(noUndo(op.id));
-    say("Skipped today. Its streak holds");
+    say("Skipped today. That costs nothing");
     void send(() => skipTask(row.template.id, REFRESH)).then((res) => {
       if (res.ok) settle(op.id);
       else {

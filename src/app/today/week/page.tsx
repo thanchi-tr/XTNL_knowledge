@@ -255,7 +255,7 @@ function FirstWeekCard({ epochDay, today }: { epochDay: DayKey | null; today: Da
 
 /** What each step covers, by its number: once Duty is live, and before it (when Owed does not run). */
 const STEP_LINES: Record<number, readonly [live: string, before: string]> = {
-  1: ["Days shown up, musts kept, freezes used and Duty XP, as far as each day is settled; the last judged week.", "The last judged week, kept or not per track with the reason; each daily quest's streak."],
+  1: ["Days shown up, musts kept, freezes used and Duty XP, as far as each day is settled; the last judged week.", "The last judged week, kept or not per track with the reason; each must's streak."],
   2: ["Sort what is left to zero, one tap each.", "Sort what is left to zero, one tap each."],
   3: ["Check in on each open goal.", "Check in on each open goal."],
   4: ["Make up, or leave it: it never grows.", ""],
@@ -492,8 +492,8 @@ function StepOne({
 function DutyStandings({ duties, live }: { duties: { id: string; title: string; line: string }[]; live: boolean }) {
   if (duties.length === 0) return null;
   return (
-    <section aria-label={live ? "Each duty's streak" : "Each daily quest's streak"}>
-      <p className="t-eyebrow">{live ? "Each duty, as of today" : "Each daily quest, as of today"}</p>
+    <section aria-label={live ? "Each duty's streak" : "Each must's streak"}>
+      <p className="t-eyebrow">{live ? "Each duty, as of today" : "Each must, as of today"}</p>
       <div className="card">
         <ul className="lw-rows">
           {duties.map((d) => (

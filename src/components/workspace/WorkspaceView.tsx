@@ -36,7 +36,7 @@
  */
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { loadBacks, overrideReview, reviewCard, type CardBack, type SubmitReviewResult } from "@/app/actions/review";
+import { loadBacks, overrideReview, reviewCard, type CardBack } from "@/app/actions/review";
 import { chooseBossBoon, resolveBossEncounter, startBossEncounter } from "@/app/actions/bosses";
 import type { BossResolution, BossState } from "@/lib/bosses";
 import { BOON_KINDS, BOON_META, type BoonKind } from "@/lib/boon-meta";
@@ -54,6 +54,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { pushToast } from "@/components/ui/toast-store";
 import { useDayTurn } from "@/components/ui/useDayTurn";
 import { ackShown } from "@/components/celebrate/stage";
+import { playSmall } from "@/components/reward/moments";
 import { BossPanel } from "./BossPanel";
 import { BossResult, BoonChoice } from "./BossResult";
 import { EffectsCard, FatigueNote, RecentIdeas, hasEffects, type RecentIdea, type ReviewEffects } from "./ReviewHub";
@@ -300,9 +301,10 @@ function answerKeyOf(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** A result's Seals and titles join the run. T1s are the runner's own (one "Today kept", not two). */
-function queueMoments(result: SubmitReviewResult): void {
-  for (const ev of result.celebrations) if (celebrationRoute(ev) === "enqueue") enqueue(ev);
+/** A result's Seals and titles join the run. T1s are the runner's own (one "Today kept", not two), but for a new level. */
+function queueMoments(celebrations: readonly CelebrationEvent[]): void {
+  for (const ev of celebrations) if (celebrationRoute(ev) === "enqueue") enqueue(ev);
+  playSmall(celebrations.filter((ev) => ev.kind === "level-up"));
 }
 
 export function WorkspaceView(props: Props) {
@@ -387,7 +389,7 @@ export function WorkspaceView(props: Props) {
         const card = cur?.marks.some((m) => m.key === grade.key) ? cur.queue.find((c) => c.id === grade.ideaId) : undefined;
         return cur && card ? { ...cur, results: [...cur.results, { card, result: value, answer: grade.self === "got" ? "Got it" : "Not yet" }] } : cur;
       });
-      queueMoments(value);
+      queueMoments(value.celebrations);
     },
     // Nothing changed for it on the server, so it is neither recalled nor missed, and it isn't asked again.
     onRefused(grade, code) {
@@ -682,7 +684,7 @@ export function WorkspaceView(props: Props) {
           return { ...cur, ...line, before: { key, line: lineIn(cur) }, marks, results: [...cur.results, { card, result, answer: display }], phase: { kind: "answered", result, answer: display, picked } };
         });
         // T2 merges into this run; T3 waits for it to close.
-        queueMoments(result);
+        queueMoments(result.celebrations);
       } catch {
         setPhase({ kind: "error", message: "No reply from the server for that answer. Check the connection and try again." });
       } finally {
@@ -839,7 +841,7 @@ export function WorkspaceView(props: Props) {
       if (again) verdictRef.current?.focus({ preventScroll: true });
       patch({ bossResolution: res.value.resolution as Settled, bossNote: null, verdict: null });
       // The run is closed: a "boss won" Seal plays at the dock through L3's presenter.
-      for (const ev of res.value.celebrations) if (celebrationRoute(ev) === "enqueue") enqueue(ev);
+      queueMoments(res.value.celebrations);
     });
   }
 

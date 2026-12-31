@@ -67,7 +67,8 @@ interface Props {
 /** Deterministic pseudo-random in [0,1) — never `Math.random()`, which would desync SSR from hydration. */
 function rand(i: number, salt: number): number {
   const h = Math.sin((i + 1) * 91.7 + salt * 47.13) * 39113.77;
-  return h - Math.floor(h);
+  // Rounded: Math.sin differs in its last digits between the server and a browser.
+  return Math.round((h - Math.floor(h)) * 1e4) / 1e4;
 }
 
 /**

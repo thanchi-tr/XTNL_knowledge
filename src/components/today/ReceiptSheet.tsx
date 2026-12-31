@@ -28,7 +28,7 @@ const FACTOR_NAME: Record<Exclude<LifeFactor["key"], "B">, string> = {
 function zeroNote(kLabel: string): string {
   if (kLabel === "paid by reviews") return "Paid by reviews, not twice.";
   if (kLabel === "paid by the walk") return "Paid by the walk, not twice.";
-  return "Play: logged and kept in the streak, unpaid.";
+  return "Play: logged, and it counts for the day, unpaid.";
 }
 
 /**

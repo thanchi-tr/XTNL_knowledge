@@ -21,7 +21,17 @@ import {
   askedAgain,
   broughtBack,
   cardMovesOf,
+  cardRoomOf,
+  cardXpOf,
   cardsDoneLine,
+  chestReady,
+  closesThree,
+  doneInFull,
+  doneLineOf,
+  HARD_DAY,
+  sealLines,
+  shareOf,
+  welcomeDays,
   currentOf,
   daysOffered,
   endOfferOf,
@@ -56,11 +66,15 @@ import {
   type NowItem,
   type Undoable,
 } from "../src/components/now/now-model";
+import { NO_DRAFT, asksForPeople, closed, gaveBack, isLookUp, landed, openedWith, unsent, type Draft, type Held } from "../src/components/now/now-draft";
 import { bestPassOf } from "../src/lib/brain-search";
 import type { CardResult } from "../src/components/workspace/review-model";
 import type { NowData } from "../src/components/now/NowScreen";
 import { fixtureBoardData } from "../src/app/dev/style/today/fixtures";
 import type { BoardRow } from "../src/lib/today-board";
+import { EMBLEMS, PERK_OFFERS, RECEIPTS, THREE, chestOf, daysOf } from "../src/app/dev/style/reward/fixtures";
+import { levelOf, levelStart } from "../src/lib/level";
+import { barWords, chestLines, chestOddsWords, chestDayWords, dayWords, giftWords, paidXp, toGoWords, weekWords } from "../src/components/reward/reward-words";
 
 let passed = 0;
 let failed = 0;
@@ -72,6 +86,7 @@ function check(name: string, ok: boolean, got?: unknown) {
 const same = (name: string, got: unknown, want: unknown) => check(name, JSON.stringify(got) === JSON.stringify(want), got);
 
 const today = "2026-12-29";
+const dayBefore = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
 const ctx: BoxContext = {
   today,
   unit: "kg",
@@ -445,6 +460,7 @@ same("snoozed: it waits while its time is to come", queueOf(jobAt("2026-12-29T05
 same("…and is first when it has come", [queueOf(jobAt("2026-12-29T00:30:00Z"), snoozed).queue[0].id, queueOf(jobAt("2026-12-29T00:30:00Z"), snoozed).waiting.length], ["w:x", 0]);
 same("put off after that, it waits until it is asked for", queueOf(jobAt("2026-12-29T00:30:00Z"), putOff(snoozed, "w:x")).waiting.map((i) => i.id), ["w:x"]);
 same("asked again, its snooze goes too", askedAgain(snoozed, ["w:x"]).later, []);
+check("what was put off is kept for every path: a cookie of /now alone reads as empty after an in-app link, and was written over", /putText\(today, put\)\)\}; path=\/; max-age/.test(readFileSync("src/components/now/NowScreen.tsx", "utf8")));
 same("a snooze is kept over a reload", parsePut(putText("2026-12-29", snoozed), "2026-12-29").later, ["s:x"]);
 same("the thing on screen stays while others land", currentOf(q.queue, "t:plan")?.id, "t:plan");
 same("gone: the next one comes", currentOf(q.queue, "gone")?.id, "mood");
@@ -470,8 +486,8 @@ const mixed = [task, habit, must, cardsItem, yItem];
 const after = afterTomorrow(stopped(NOTHING_PUT, mixed), mixed, today);
 same("a must stays put off, so it isn't asked again at once; the cards and yesterday are left out for today", after, { later: ["t:m"], skip: ["cards", "yesterday"] });
 same("what Tomorrow does is said first, only what applies", [tomorrowLine(mixed, today), tomorrowLine([habit], today), tomorrowLine([task, work], today), tomorrowLine([work], today), tomorrowLine([yItem, any], today)], [
-  "One-off tasks move to tomorrow. Habits are skipped for today and keep their streak. Musts stay. Cards stay due.",
-  "Habits are skipped for today and keep their streak.",
+  "One-off tasks move to tomorrow. Habits are skipped for today, and that costs nothing. Musts stay. Cards stay due.",
+  "Habits are skipped for today, and that costs nothing.",
   "One-off tasks and work move to tomorrow.",
   "Work moves to tomorrow.",
   "",
@@ -549,16 +565,52 @@ same("when it was asked", ["2026-12-29", "2026-12-28", "2026-12-27", "2026-12-22
 
 // What the cards rated here did to their levels.
 const outcomeOf = (id: string, from: number, to: number, label: string | null = null, outcome = to > from ? "advanced" : "strike"): CardResult =>
-  ({ card: { id, level: from, questionType: "SHORT", question: "q", preview: `Q ${id}`, prompt: null, domainName: "D", fieldName: "F", lastSeenDay: null, overdue: false, label }, result: { correct: to > from, outcome: { outcome, previousLevel: from, newLevel: to, level: from, failedAttempts: 1, strikeLimit: 3 }, nextDueDay: "2027-01-04" }, answer: "" }) as unknown as CardResult;
+  ({ card: { id, level: from, questionType: "SHORT", question: "q", preview: `Q ${id}`, prompt: null, domainName: "D", fieldName: "F", lastSeenDay: null, overdue: false, label }, result: { correct: to > from, outcome: { outcome, previousLevel: from, newLevel: to, level: from, failedAttempts: 1, strikeLimit: 3, pointsAwarded: 6 }, nextDueDay: "2027-01-04" }, answer: "" }) as unknown as CardResult;
 same("a level gained is named by its card, or as that card when the name is long or missing", [roseLine(outcomeOf("a", 3, 4, "Yield curve")), roseLine(outcomeOf("a", 3, 4, "A label that runs well past the line")), roseLine(outcomeOf("a", 3, 4)), roseLine(outcomeOf("a", 3, 3))], ["Yield curve: level 3 to 4", "That card went from level 3 to 4", "That card went from level 3 to 4", null]);
 check("that line fits a phone", [roseLine(outcomeOf("a", 11, 12, "x".repeat(26))), roseLine(outcomeOf("a", 11, 12))].every((l) => l !== null && l.length <= 44));
 const upTwo = [outcomeOf("a", 3, 4), outcomeOf("b", 1, 2)];
 same("while an answer is on its way it says Saving; one whose reply was lost is counted, one with nothing to do is not", [cardMovesOf({ results: upTwo, today, done: 3, unchanged: 0, saving: true })?.line, cardMovesOf({ results: upTwo, today, done: 3, unchanged: 1, saving: true })?.line.includes("Saving"), cardMovesOf({ results: upTwo, today, done: 3, unchanged: 0, saving: false })?.line.endsWith(", 1 not shown"), cardMovesOf({ results: [], today, done: 0, unchanged: 0, saving: false })], ["Saving", false, true, null]);
 same("two searches in one list keep to the closest reading either found", [bestPassOf(["close", "exact"]), bestPassOf([null, "some"]), bestPassOf(["some", "close"]), bestPassOf([null, null])], ["exact", "some", "close", "exact"]);
 
+// §6b The words in the box: the user's own are in it or put by, never in neither and never twice.
+const words = (text: string, answers: Record<string, string> = {}): Draft => ({ text, edits: { cut: [], drop: [], saved: [], answers } });
+const texts = (h: Held) => [h.box.text, h.by?.text ?? null];
+const NOTE = "Ask Lan about the visa";
+const box0: Held = { box: words(NOTE), by: null };
+same("a button's line takes the box, and the words that were in it are put by", texts(openedWith(box0, STARTERS[0].line)), [STARTERS[0].line, NOTE]);
+same("...they are back once it closes: alone after a button's line, a search or nothing, else under what was typed", [STARTERS[0].line, "find mum", "", "Water the plants"].map((t) => texts(closed({ box: words(t), by: words(NOTE) }))), [[NOTE, null], [NOTE, null], [NOTE, null], [`Water the plants\n${NOTE}`, null]]);
+same("a search by itself stays in the box, and one read as something else by hand is a line like any other", [texts(closed({ box: words("find mum"), by: null })), texts(closed({ box: words("find a plumber"), by: words(NOTE) }, false))], [["find mum", null], [`find a plumber\n${NOTE}`, null]]);
+check("...only one line is ever a search", isLookUp("? mum") && !isLookUp("find a plumber\ncall mum") && !isLookUp("I want to find a job"));
+check("a page read again drops a search over the user's words only when it is known to be one: a card may begin with Find", openedWith(box0, "find ").look === true && openedWith(box0, "").look === undefined && /closed\(h, h\.look === true && isLookUp\(h\.box\.text\)\)/.test(readFileSync("src/components/now/now-draft.ts", "utf8")));
+check("people to talk to take a chest or a choice off the screen, and a draft from another day marks nothing", /clearPrizes\(\);\s*\}, \[clearPrizes\]\)/.test(readFileSync("src/components/now/NowScreen.tsx", "utf8")) && /if \(open !== "box"\) return;\s*const t = window\.setTimeout\(\(\) => hardDay\(draft\), 2000\)/.test(readFileSync("src/components/now/NowScreen.tsx", "utf8")));
+same("a second button puts by what was typed over the first one's line too", texts(openedWith({ box: words("Water the plants"), by: words(NOTE) }, "find ")), ["find ", `Water the plants\n${NOTE}`]);
+const sentLine = words("Water the plants", { a: "typed for it" });
+same("a save that lands takes its own words and no others: in the box, in it with others, or put by", [
+  landed({ box: sentLine, by: words(NOTE) }, sentLine, NO_DRAFT),
+  landed(closed({ box: sentLine, by: words(NOTE, { b: "typed for the note" }) }), sentLine, NO_DRAFT),
+  landed(openedWith(closed({ box: sentLine, by: words(NOTE) }), "find "), sentLine, NO_DRAFT),
+  landed({ box: words(NOTE), by: null }, words(STARTERS[1].line), NO_DRAFT),
+  landed(closed({ box: words("one\ntwo"), by: words(NOTE) }), words("one\ntwo"), words("two")),
+  landed({ box: words(`${NOTE}\nWater the plants\nand this`), by: null }, sentLine, NO_DRAFT),
+].map((h) => [...texts(h), JSON.stringify(h.box.edits.answers)]), [["", NOTE, "{}"], [NOTE, null, '{"b":"typed for the note"}'], ["find ", NOTE, "{}"], [NOTE, null, "{}"], [`two\n${NOTE}`, null, "{}"], [`${NOTE}\nand this`, null, "{}"]]);
+same("a save that wasn't made keeps its words once, and a button's line is not brought back", [
+  unsent({ box: words(NOTE), by: null }, words("find a plumber"), false),
+  unsent(closed({ box: sentLine, by: words(NOTE) }), sentLine, false),
+  unsent({ box: words(NOTE), by: null }, words(STARTERS[1].line), false),
+].map(texts), [[`${NOTE}\nfind a plumber`, null], [`Water the plants\n${NOTE}`, null], [NOTE, null]]);
+same("words an Undo gives back wait while the box is open, and are in it once it is closed", [gaveBack({ box: words("find mum"), by: null }, words("I feel tired"), true), gaveBack({ box: words("find mum"), by: null }, words("I feel tired"), false), gaveBack(box0, words(NOTE), false)].map(texts), [["find mum", "I feel tired"], ["I feel tired", null], [NOTE, null]]);
+check("a line that asks for people is known by its words or by a card's answer", asksForPeople(words("I want to die")) && asksForPeople(words("what is wrong with me", { a: "i want to die" })) && !asksForPeople(words("die hard is a film")));
+
+// §6c What cards add to the level, and what "any two tasks" counts.
+const paidAt = (points: number, over: object = {}): CardResult => { const r = outcomeOf("p", 3, 4); return { ...r, card: { ...r.card, ...over }, result: { ...r.result, outcome: { ...r.result.outcome, pointsAwarded: points } } } as CardResult; };
+same("a card adds half of what it was paid, one answered again after a miss its third of that, another try and a miss nothing", [cardXpOf([paidAt(6)]), cardXpOf([paidAt(0.6)]), cardXpOf([paidAt(6, { retry: true }), outcomeOf("m", 3, 3)])], [3, 0.3, 0]);
+same("...and no more than the day has room for", [cardRoomOf({}, 0), cardRoomOf({ today: 70 }, 20), cardRoomOf({ today: 80 }, 20), cardRoomOf({ today: 12 }, -4)], [60, 10, 0, 48]);
+same("only a task done in full is one of any two", doneInFull([{ state: "done", minimum: false, paid: { xp: 5 } }, { state: "done", minimum: true, paid: { xp: 1 } }, { state: "done", minimum: false, paid: { xp: 0 } }, { state: "done", minimum: false, paid: null }, { state: "open", minimum: false, paid: null }] as never), 1);
+same("a hard day is one short mark in the cookie", [parsePut(putText(today, skipped(NOTHING_PUT, HARD_DAY)), today).skip, putText(today, skipped(NOTHING_PUT, HARD_DAY)).length < 20], [["hard"], true]);
+
 // §7 The guards: no model on this path, and the app opens here.
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-const FILES = ["src/lib/now-box.ts", "src/lib/now-server.ts", "src/app/actions/now.ts", "src/components/now/NowBox.tsx", "src/components/now/NowScreen.tsx", "src/components/now/NowEnd.tsx", "src/components/now/pieces.tsx", "src/components/now/now-model.ts", "src/components/now/now-saves.ts"];
+const FILES = ["src/lib/now-box.ts", "src/lib/now-server.ts", "src/app/actions/now.ts", "src/components/now/NowBox.tsx", "src/components/now/NowScreen.tsx", "src/components/now/NowEnd.tsx", "src/components/now/pieces.tsx", "src/components/now/now-model.ts", "src/components/now/now-draft.ts", "src/components/now/now-saves.ts"];
 check("the box asks no language model", FILES.every((f) => !/lib\/gemini|google.*genai|embedText|autoClassify/i.test(read(f))), FILES.filter((f) => /lib\/gemini|google.*genai|embedText|autoClassify/i.test(read(f))));
 const cards = read("src/lib/now-server.ts");
 check("a card goes to the page without its answer", !/answer:\s*(?:true|i\.|idea\.)/.test(cards));
@@ -630,10 +682,10 @@ async function screenChecks() {
     ({
       board: { ...board, templates: over.templates ?? [], instances: [], subtasks: {} },
       cards: { due: (over.cards ?? []).map(card), retries: [], dueTotal: over.cards?.length ?? 0, tomorrow: 0, total: 5, today: 1 },
-      cardsFailed: false, streak: 3, mainGoal: { main: { ...main, ...over.main }, ready: 0, any: true },
+      cardsFailed: false, level: levelOf(176), days: daysOf("ddrd..."), three: [], chest: null, trim: null, points: { total: 5, spent: 5, left: 0 }, perkOffer: [], emblemOffer: [], lastWeekMp: null, heavy: false, mainGoal: { main: { ...main, ...over.main }, ready: 0, any: true },
       mood: { ask: false, done: false, goal: main.goal }, weight: { ask: false, done: false, unit: "kg", kg: null, startKg: null },
       work: [], workDone: [], moves: [], asks: [], weekReview: null, question: null,
-      visited: true, unplanned: null, quote: null, chest: false, ...over.more,
+      visited: true, unplanned: null, quote: null, ...over.more,
     }) as unknown as NowData;
   const nowIso = `${board.today}T02:00:00.000Z`;
   const propsOf = (data: NowData, lead: string | null = null) => ({ data, nowIso, put: { ...NOTHING_PUT, day: board.today }, settled: false, lead });
@@ -648,7 +700,7 @@ async function screenChecks() {
 
   // The practice, and the end of the day.
   const practice = html(dataOf({ templates: [goalRow("p")] }));
-  check("the practice says which goal, how far, and what is left", practice.includes("Ten strict pull-ups") && /role="(?:meter|progressbar)"/.test(practice) && practice.includes("Milestone 2 of 3. 1 h 40 min of 6 h practised"), practice.slice(0, 1500));
+  check("the practice says which goal, how far, and what is left", practice.includes("Ten strict pull-ups") && /role="(?:meter|progressbar)"/.test(practice) && /1 h 40 min of 6 h\. This adds \d+ min\./.test(practice) && practice.includes('class="gain"'), practice.slice(0, 2500));
   check("any other task says nothing of it", !html(dataOf({ templates: [{ ...goalRow("p"), captureKey: null }] })).includes("nw-far"));
   const ended = html(dataOf({ main: { practisedToday: true } }));
   check("the finished day has one line for the goal, a way to it, only when it was practised today", ended.includes(`href="/library/goals/${GOAL}"`) && ended.includes("Your goal: 1 h 40 min of 6 h practised") && !html(dataOf()).includes("Your goal:"), ended.slice(0, 1500));
@@ -709,7 +761,7 @@ async function screenChecks() {
   check("that row opens to its ideas, each a way to its page", /^<details class="nw-moves"><summary/.test(row) && (row.match(/href="\/library\/[ab]"/g) ?? []).length === 2);
 
   // A passed test: Saving until it is saved, then its own screen; and back to the task when it isn't.
-  const goalTick = { id: GOAL, goal: main.goal, kind: "t", practised: 0, needed: 240, cardsLeft: 0, testReady: false, testDay: null, today: board.today, passed: { milestone: { n: 2, of: 3, name: "Hang" }, stage: { n: 1, of: 1 }, next: { name: "Pull", practice: null, cards: 0, added: true }, planStage: null, finished: false } };
+  const goalTick = { id: GOAL, goal: main.goal, kind: "t", practised: 0, needed: 240, cardsLeft: 0, testReady: false, testDay: null, today: board.today, passed: { milestone: { n: 2, of: 3, name: "Hang" }, stage: { n: 1, of: 1 }, next: { name: "Pull", practice: null, cards: 0, added: true }, planStage: null, finished: false, pay: null } };
   let land: (a: Answer) => void = () => undefined;
   replies.completeTask = () => new Promise<Answer>((r) => (land = r));
   const run = async (reply: Answer, leaveFirst = false) => {
@@ -730,26 +782,26 @@ async function screenChecks() {
   };
   const good = { ok: true, value: { instanceId: "i1", receipt: { xp: 20 }, celebrations: [], goal: goalTick } };
   const pass = await run(good);
-  check("a passed test gets a screen of its own, once it is saved", pass.waited && pass.words !== null && pass.line === "Test passed, +20.0 XP", JSON.stringify(pass));
+  check("a passed test gets a screen of its own, once it is saved", pass.waited && pass.words !== null && pass.line === "Test passed, +20 XP", JSON.stringify(pass));
   const lost = await run({ ok: false, error: "Not saved. Try again." });
   check("one that wasn't saved says so, and the test is back", lost.waited && !lost.shown && lost.task && lost.line === "Not saved. Try again.", JSON.stringify(lost));
   const left = await run(good, true);
-  check("left before its answer, nothing comes up later", left.waited && !left.shown && left.line === "Test passed, +20.0 XP", JSON.stringify(left));
+  check("left before its answer, nothing comes up later", left.waited && !left.shown && left.line === "Test passed, +20 XP", JSON.stringify(left));
 
   // The start of an account.
   const none0 = { main: null, ready: 0, any: false };
   const cards0 = { due: [], retries: [], dueTotal: 0, tomorrow: 0, total: 0, today: 0 };
-  const fresh = (more: Partial<Record<keyof NowData, unknown>> = {}) => dataOf({ more: { streak: 1, mainGoal: none0, cards: cards0, visited: false, mood: { ask: false, done: true, goal: null }, ...more } });
+  const fresh = (more: Partial<Record<keyof NowData, unknown>> = {}) => dataOf({ more: { level: levelOf(0), days: daysOf("o......", { total: 0 }), mainGoal: none0, cards: cards0, visited: false, mood: { ask: false, done: true, goal: null }, ...more } });
   const said = { text: "Begin anywhere.", author: "Someone" };
   const first = html(fresh({ quote: said }));
   const order = ["Start with one small thing", "Begin anywhere.", "Someone", 'href="/library/goals"', "Set a goal", "Walk", "Read", "Practise", "Stretch", "Write down one thing you learned"].map((w) => first.indexOf(w));
   check("an account with nothing in it starts: the title, the quote, then the first rows in order", order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])), JSON.stringify(order));
-  check("...with nothing else asked of it: no streak, no offer, nothing left", !/day streak|class="nw-offer"|That&#x27;s today| left/.test(first) && first.includes("Nothing due"));
+  check("...with nothing else asked of it: no zeros, no level, no week, no offer, nothing left", !/rw-week|rw-day|nw-reward|role="meter"|class="nw-offer"|That&#x27;s today| left/.test(first) && first.includes('class="rw-lv" data-size="bar" data-none=""') && first.includes("Nothing due"));
   check("a goal read that failed is not called no goal", !html(fresh({ mainGoal: null })).includes("Set a goal") && html(fresh({ mainGoal: null })).includes("Save a place you like"));
   check("a goal that isn't in the day yet is the one thing offered instead", ((h) => h.includes("Finish setting up your goal") && !h.includes("Start with one small thing"))(html(fresh({ mainGoal: { ...none0, any: true }, unplanned: GOAL }))));
   check("a card written today is a real day", ((h) => !h.includes("Start with one small thing") && !h.includes("What did you learn today?</b>"))(html(fresh({ cards: { ...cards0, total: 1, today: 1 } }))));
 
-  // Its rows open the box with a line in it; the user's own words are never written over.
+  // Its rows open the box with a line in it; the user's own words are put by, and are back once it closes.
   type Box = { open: boolean; learn: boolean; draft: { text: string }; onDraft: (d: unknown) => void; onClose: () => void; onSaved: (r: unknown, s: unknown, more: boolean) => void };
   type End = { onLine: (l: string) => void; onLearn: () => void; quote: unknown; starts: string[]; log: { name: string; href?: string }[] };
   const begin = open(fresh());
@@ -766,15 +818,23 @@ async function screenChecks() {
   await tick(5);
   end().onLine(STARTERS[2].line);
   await tick(5);
-  same("a first habit opens the box with its line, and gives way to the next one but not the other way round", [walk.open, walk.draft.text, second, box().draft.text], [true, STARTERS[0].line, STARTERS[1].line, "my own words"]);
+  const third = box().draft.text;
+  box().onClose();
+  await tick(5);
+  same("a first habit opens the box with its line, whatever was typed, which is back once the box closes", [walk.open, walk.draft.text, second, third, box().draft.text], [true, STARTERS[0].line, STARTERS[1].line, STARTERS[2].line, "my own words"]);
   end().onLearn();
   await tick(5);
   const kept1 = [box().learn, box().draft.text];
+  box().onDraft({ ...box().draft, text: "a card half typed" });
+  await tick(5);
+  box().onClose();
+  await tick(5);
+  same("...a half typed line and the words put by are both kept", box().draft.text, "a card half typed\nmy own words");
   box().onDraft({ ...box().draft, text: STARTERS[0].line });
   await tick(5);
   end().onLearn();
   await tick(5);
-  same("asked for a card, the box asks for one, unless it holds words of the user's own", [...kept1, box().learn, box().draft.text], [false, "my own words", true, ""]);
+  same("asked for a card, the box asks for one, with nothing in it", [...kept1, box().learn, box().draft.text], [true, "", true, ""]);
 
   // A place saved from the box: a photo is one tap away while its line is up, and its row leads to it.
   box().onSaved({ kind: "place" }, { ok: true, said: "Cafe saved in Places", link: { label: "Add a photo", href: "/places/p1/edit" }, log: { name: "Cafe", what: "Place", href: "/places/p1" } }, false);
@@ -973,9 +1033,493 @@ async function screenChecks() {
   same("nor does a practice with no small form", (await stuck(1, null))[1], false);
 
   // The day's three are done: their chest is the one thing offered.
-  const chest = html(fresh({ chest: true }));
-  check("a day well done offers its chest, and nothing beside it", chest.includes("Open today&#x27;s chest") && (chest.match(/class="nw-offer"/g) ?? []).length === 1, chest.slice(-2500));
+  const waiting = { chest: chestOf(), emblemOffer: EMBLEMS, perkOffer: PERK_OFFERS };
+  const later = (more: Partial<Record<keyof NowData, unknown>>, skip: string[] = ["chest"]) =>
+    renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router as never }, createElement(SearchParamsContext.Provider, { value: new URLSearchParams() as never }, createElement(StreakProvider, null, createElement(NowScreen, { ...propsOf(dataOf({ more })), put: { later: [], skip } } as never))))).replace(/<!-- -->|<svg.*?<\/svg>/g, "");
+  const offersIn = (h: string) => [...h.matchAll(/class="nw-offer"[^>]*><span>.*?<\/span><b>(.*?)<\/b>/g)].map((m) => m[1].replace("&#x27;", "'"));
+  same("the finished screen offers two things at most: the chest, then a choice, then what it offered before", [offersIn(later(waiting)), offersIn(later({ chest: chestOf() })).length <= 2, offersIn(later({ emblemOffer: EMBLEMS }, []))[0], offersIn(later({ perkOffer: PERK_OFFERS, points: { total: 5, spent: 3, left: 2 } }, []))[0], offersIn(later({ perkOffer: PERK_OFFERS }, ["perk:5"])).includes("Pick a perk")], [["Open today's chest", "Pick an emblem"], true, "Pick an emblem", "Pick a perk", false]);
+  await rewardChecks();
   check("a day with no card written asks what was learned", html(dataOf({ templates: [{ ...plain, captureKey: null, kind: "HABIT", recurrence: "DAILY", dueDay: null, planDay: null, dueKind: null, startDay: "2099-01-01", archivedAt: null, completedAt: null }], more: { cards: { ...cards0, total: 5 } } })).includes("<b>What did you learn today?</b>"));
+
+  // What a day earns: the bar, the chest, the week, and coming back.
+  async function rewardChecks() {
+    (g.document as { cookie: string }).cookie = "";
+    const row1 = (id: string, more: object = {}) => ({ ...plain, id, title: `Task ${id}`, captureKey: null, recurrence: null, kind: "TODO", mvv: null, dueDay: board.today, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null, ...more });
+    const two = [row1("one"), row1("two")];
+    const task = html(dataOf({ templates: two }));
+    check("the level bar is at the top, in the place of the pieces: its level, how far, and what is left", task.includes('role="meter" aria-label="Level 5"') && task.includes(`aria-valuetext="${barWords(levelOf(176))}"`) && task.includes('data-ledger-target="xp"') && !task.includes("nw-segs"), task.slice(0, 1200));
+    check("...with the words under it as before", / left/.test(task));
+    check("no word of a day streak anywhere on the screen's own files", !/streak/i.test(["NowEnd.tsx", "NowRewards.tsx", "NowAll.tsx", "pieces.tsx"].map((f) => readFileSync(join("src/components/now", f), "utf8")).join("")) && !/-day streak|Its streak|keep their streak/.test(screen));
+
+    // The bar moves with the tap, and back when it isn't saved.
+    let answerTick: (a: Answer) => void = () => undefined;
+    replies.completeTask = () => new Promise<Answer>((res) => (answerTick = res));
+    const bar = (s: ReturnType<typeof open>) => (propsIn(s, "LevelBar") as unknown as { xp: number } | undefined)?.xp ?? -1;
+    const s1 = open(dataOf({ templates: two }));
+    await tick(400);
+    const at0 = bar(s1);
+    (propsIn(s1, "Task") as unknown as { onDone: () => void }).onDone();
+    await tick(5);
+    const up1 = bar(s1);
+    answerTick({ ok: false, error: "Not saved. Try again." });
+    await tick(30);
+    same("a tick moves the bar at once, and a save that is refused puts it back and says so", [at0, up1 > at0, bar(s1), line(s1)], [176, true, 176, "Not saved. Try again."]);
+    s1.unmount();
+
+    // The last of the three: said before the tap, a moment to be seen, then the chest.
+    const three = THREE.map((q) => (q.slot === "TASK" ? { ...q, quest: { slot: "TASK", kind: "TEMPLATE", templateId: "one", track: "CRAFT", raw: 1, score: 1, title: "Task one" } } : q));
+    const locked = { three, chest: chestOf({ state: "locked", done: 2 }) };
+    const last = dataOf({ templates: two, more: locked });
+    const s2 = open(last);
+    await tick(400);
+    const t2 = () => propsIn(s2, "Task") as unknown as { yesLine: string | null; done?: string; onDone: () => void; item: { id: string } } | undefined;
+    const said2 = t2()?.yesLine;
+    t2()!.onDone();
+    await tick(5);
+    const shown2 = [t2()?.item.id, t2()?.done];
+    answerTick({ ok: true, value: { instanceId: "i1", receipt: { xp: 18 }, celebrations: [], goal: null } });
+    await tick(5);
+    s2.render(propsOf(dataOf({ templates: [two[1]], more: { ...locked, three: three.map((q) => ({ ...q, done: true })), chest: chestOf() } })));
+    await tick(1000);
+    const chest2 = propsIn(s2, "ChestStage") as unknown as { of: string; onLater: () => void } | undefined;
+    same("the tick that closes the three says so first, stays a moment, and its chest is the next thing", [said2, shown2, chest2?.of, line(s2)], ["Opens the chest", ["t:one", "all"], "today", "+18 XP"]);
+    await tick(400);
+    chest2?.onLater();
+    await tick(5);
+    check("Later puts the chest at the end, and it does not come up again by itself", propsIn(s2, "ChestStage") === undefined && t2()?.item.id === "t:two");
+    s2.unmount();
+
+    // One that was ready for another reason does not take away what is on screen.
+    (g.document as { cookie: string }).cookie = "";
+    const s3 = open(dataOf({ templates: two, more: locked }));
+    await tick(400);
+    s3.render(propsOf(dataOf({ templates: two, more: { ...locked, chest: chestOf() } })));
+    await tick(5);
+    const held3 = propsIn(s3, "ChestStage") === undefined && propsIn(s3, "Task") !== undefined;
+    (propsIn(s3, "Task") as unknown as { onLater: () => void }).onLater();
+    await tick(5);
+    check("a chest that turns ready while a task is up waits until that task is behind you", held3 && propsIn(s3, "ChestStage") !== undefined);
+    s3.unmount();
+
+    // The chest as it is drawn.
+    const { ChestStage } = await import("../src/components/reward/ChestStage");
+    const { PickStage } = await import("../src/components/reward/PickStage");
+    const { LevelBar } = await import("../src/components/reward/LevelBar");
+    const stageOf = (more: object) => renderToStaticMarkup(createElement(ChestStage, { chest: chestOf({ gift: "first" }), trim: null, open: async () => ({ ok: false as const, error: "" }), onNext: () => undefined, onLater: () => undefined, ...more } as never)).replace(/<!-- -->/g, "");
+    const closed = stageOf({});
+    check("the first chest says what it holds, with Later and Open", ["Today&#x27;s three are done", "Your first chest", "Ember flame, 20 XP and 8 MP inside", "What can be inside", ">Later<", ">Open<"].every((w) => closed.includes(w)), closed.slice(0, 600));
+    const opened = stageOf({ opened: RECEIPTS.first });
+    check("open, it has its lines and one Next, all there with nothing moving", ["Rare", "+20 XP", "+8 MP", "Ember flame", ">Next<"].every((w) => opened.includes(w)) && !opened.includes(">Later<") && !/opacity:0/.test(opened));
+    check("yesterday's is named so, and has no odds to look at", ((h) => h.includes("Yesterday&#x27;s chest") && !h.includes("What can be inside"))(stageOf({ of: "yesterday", chest: chestOf() })));
+    same("what a chest held, in plain words", [RECEIPTS.rest, RECEIPTS.full, RECEIPTS.look, RECEIPTS.uncommon].map((x) => chestLines(x).map((l) => l.text)), [["One rest day"], ["Rest days are full, so 8 MP"], ["Star chest"], ["+8 MP"]]);
+    check("the odds are published, and no word of a freeze, a hoard or a crit", ((w) => w.length >= 4 && /%/.test(w.join()) && !/freeze|hoard|crit/i.test(w.join()))(chestOddsWords(chestOf())) && giftWords().startsWith("Ember flame"));
+    const picks = renderToStaticMarkup(createElement(PickStage, { kind: "perk", level: 5, offers: PERK_OFFERS, onPick: async () => ({ ok: true as const }), onKeep: () => undefined }));
+    check("a choice: the level, its rows with their price, and Keep it for later", ["Level 5", "Pick a perk", PERK_OFFERS[0].name, "2 points", "1 point", "Keep it for later"].every((w) => picks.includes(w)) && !picks.includes("Take it"));
+    const still = renderToStaticMarkup(createElement(LevelBar, { view: levelOf(176), xp: levelStart(6) + 10, from: 176 }));
+    check("a bar is drawn at its end value; only Full moves it there", still.includes('aria-label="Level 6"') && still.includes(`scaleX(${levelOf(levelStart(6) + 10).progress})`) && /motionLevel\(\) !== "full"/.test(readFileSync("src/components/reward/LevelBar.tsx", "utf8")));
+
+    // The end of the day.
+    (g.document as { cookie: string }).cookie = "";
+    const end1 = html(dataOf({ more: { lastWeekMp: 36 } }));
+    check("the day's end is its reward: the bar, the week, the day", ["That&#x27;s today.", 'aria-label="Level 5"', "This week: Monday, Tuesday and Thursday done, Wednesday rest", "Day 12.", "Bronze week. One more day makes silver.", "Last week paid 36 MP"].every((w) => end1.includes(w)) && (end1.match(/role="meter"/g) ?? []).length === 1, end1.slice(0, 3000));
+    const hard = html(dataOf({ more: { heavy: true, lastWeekMp: 36 } }));
+    check("...on a hard day its number alone: no medal, nothing more asked for", hard.includes("Day 12") && !/week\.|makes silver|paid 36/.test(hard));
+    const toPick = { points: { total: 5, spent: 4, left: 1 }, perkOffer: PERK_OFFERS };
+    check("...and no perk to pick is put in front of them", html(dataOf({ more: toPick })).includes("1 point to spend") && !html(dataOf({ more: { ...toPick, heavy: true } })).includes("to spend"));
+    check("a week not begun, and one with too few free days, name no medal", dayWords(daysOf("o......"))?.week === null && dayWords(daysOf("ddd....", { need: null, medal: null }))?.week === null && dayWords(daysOf("o......", { total: 0 })) === null);
+    same("only a medal still in reach is named, and a missed day never is", [dayWords(daysOf("mmdd..."))?.week, dayWords(daysOf("mmmmddo"))?.week, dayWords(daysOf("mmmmmmd"))?.week, dayWords(daysOf("ddddddd"))?.week, weekWords(daysOf("dmaro.."))], ["One more day makes bronze.", "One more day makes bronze.", null, "Gold week.", "This week: Monday done, Thursday rest, Wednesday away, today still open"]);
+
+    // Coming back after days away.
+    const gone = { days: daysOf("mmo....", { missedBefore: ["2026-12-28", "2026-12-29"] }) };
+    const calls0 = calls.length;
+    replies.markAway = () => ({ ok: true, value: {} });
+    const s4 = open(dataOf({ templates: two, more: { ...gone, chest: chestOf() } }));
+    await tick(400);
+    const wel = () => propsIn(s4, "Welcome") as unknown as { total: number; level: number; set: boolean; onAway: () => void; onStart: () => void } | undefined;
+    const first4 = [wel()?.total, wel()?.level, propsIn(s4, "Task") === undefined, propsIn(s4, "ChestStage") === undefined];
+    wel()!.onAway();
+    await tick(400);
+    const set4 = wel()?.set;
+    wel()!.onStart();
+    await tick(5);
+    same("two days missed: Welcome back comes before everything, sets them aside on one tap, and Start goes on", [first4, set4, calls.slice(calls0).filter((c) => c === "markAway").length, wel() === undefined, propsIn(s4, "ChestStage") !== undefined], [[12, 5, true, true], true, 1, true, true]);
+    s4.unmount();
+    same("...once a day, and never for one day, on a day with something done, or before the first", [welcomeDays(gone.days, { later: [], skip: ["welcome"] }), welcomeDays(daysOf("mo.....", { missedBefore: ["2026-12-28"] }), NOTHING_PUT), welcomeDays({ ...gone.days, todayDone: true }, NOTHING_PUT), welcomeDays({ ...gone.days, total: 0 }, NOTHING_PUT), welcomeDays(gone.days, NOTHING_PUT)?.length], [null, null, null, null, 2]);
+    (g.document as { cookie: string }).cookie = "";
+    const back4 = html(dataOf({ more: gone }));
+    check("its words take nothing away", ["Welcome back", "Day 12 is still yours, and so is level 5.", "Start with something small.", "I was ill or away"].every((w) => back4.includes(w)) && !/lost|missed|failed|broken/i.test(back4.slice(0, back4.indexOf("nw-foot"))));
+
+    // The rules under it.
+    const asRow = (id: string) => ({ template: { id }, lane: "today" }) as unknown as BoardRow;
+    same("the last of the three is promised only when this tap surely closes it", [closesThree(THREE, asRow("x"), 1), closesThree(THREE, asRow("x"), 0), closesThree(THREE.map((q) => ({ ...q, done: false })), asRow("x"), 1), closesThree([], asRow("x"), 5)], [true, false, false, false]);
+    same("under Done: the test, else the chest, else the level, else nothing", [doneLineOf({ test: true, chest: true, level: 5, levelAfter: 6 }), doneLineOf({ test: false, chest: true, level: 5, levelAfter: 6 }), doneLineOf({ test: false, chest: false, level: 5, levelAfter: 6 }), doneLineOf({ test: false, chest: false, level: 5, levelAfter: 5 })], ["Then your test", "Opens the chest", "Level 6", null]);
+    same("seals become three lines at most, the level first, each once", sealLines([["perk", "Steady hand"], ["character-level", "Level 5"], ["habit-rung", "Read is Established"], ["perk", "Steady hand"], ["plan-week", "Every plan quest done"]].map(([kind, title]) => ({ kind, facts: { title } })) as never), ["Level 5", "Every plan quest done", "Steady hand"]);
+    same("XP in whole figures; a chest is ready only when it is", [paidXp(17.6), paidXp(0.4), paidXp(0), toGoWords(levelOf(176)), chestReady(chestOf()), chestReady(null), shareOf({ done: 1, of: 4, part: 0.5 }), shareOf({ done: 0, of: 0, part: 0 })], ["+18 XP", "+0.4 XP", "", "4 XP to level 6", true, false, 0.375, 0]);
+    same("what was kept for later today is in the cookie", parsePut(putText(today, { later: [], skip: ["chest", "chest-y", "welcome", "emblem:5", "perk:12"] }), today).skip, ["chest", "chest-y", "welcome", "emblem:5", "perk:12"]);
+
+    // A batch of cards has an end of its own.
+    replies.reviewCard = (v: { ideaId: string; self: string }) => ({ ok: true, value: { ...outcomeOf(v.ideaId, 3, 4).result, correct: v.self === "got", celebrations: [], combo: { next: 1 }, trueFact: { text: "" }, quest: { done: 1, target: 15 }, streakSecured: false, expected: "x", explanation: null, judged: null } });
+    const s5 = open(dataOf({ templates: two, cards: ["q1", "q2", "q3"] }));
+    await tick(450);
+    const card5 = () => propsIn(s5, "Card") as unknown as { cards: { show: () => void }; onRate: (x: string) => void; onShow: () => void } | undefined;
+    const lines5: string[] = [];
+    for (let i = 0; i < 9 && card5(); i++) {
+      card5()!.onShow();
+      card5()!.cards.show();
+      await tick(450);
+      card5()!.onRate(i < 2 ? "not-yet" : "got");
+      await tick(5);
+      lines5.push(line(s5));
+    }
+    const done5 = propsIn(s5, "CardsDone") as unknown as { right: number; of: number; onNext: () => void } | undefined;
+    same("the first miss of a batch is said to come back, the next one is not, and the batch ends on its own screen", [lines5.slice(0, 2), done5?.of, done5?.right], [["Back soon. That is how it sticks.", ""], 3, 1]);
+    await tick(400);
+    done5?.onNext();
+    await tick(5);
+    check("...and Next goes on to the tasks", propsIn(s5, "CardsDone") === undefined && propsIn(s5, "Task") !== undefined);
+    releaseGrades();
+    await tick(30);
+    check("cards move the bar once they are saved, by the half of their points that counts", bar(s5) === 179, bar(s5));
+    s5.unmount();
+  }
+
+  await boxChecks();
+  await hardAndLateChecks();
+
+  // The box and the screen together: the user's own words come through every way it opens and closes, once.
+  async function boxChecks() {
+    type Held2 = Box & { onClose: (lookUp?: boolean) => void };
+    const WORDS = "Ask Lan about the visa";
+    const kept = () => ["xtnl:now:draft", "xtnl:now:draft:aside"].map((k) => (JSON.parse(store.get(k) ?? "null") as { text: string } | null)?.text ?? null);
+    const start = (more: Partial<Record<keyof NowData, unknown>> = {}) => {
+      (g.document as { cookie: string }).cookie = "";
+      store.clear();
+      return page(more);
+    };
+    // The page and its box, each drawn again as the other changes.
+    const page = (more: Partial<Record<keyof NowData, unknown>> = {}) => {
+      const s = open(fresh(more));
+      const its = () => propsIn(s, "NowBox") as unknown as Held2;
+      const b = mountHooks(NowBox as unknown as (p: Held2) => unknown, its(), contextOf as never);
+      const sync = async (ms = 5) => {
+        await tick(ms);
+        b.render(its());
+      };
+      const field = () => elementWhere(b.tree(), (e) => e.type === "textarea")?.props as { onChange: (e: unknown) => void } | undefined;
+      return {
+        s,
+        sync,
+        text: () => its().draft.text,
+        isOpen: () => its().open,
+        plus: async () => {
+          (elementWhere(s.tree(), (e) => e.props.className === "nw-plus")?.props.onClick as () => void)();
+          await sync();
+        },
+        button: async (what: "read" | "learn" | "find") => {
+          if (what === "find") (propsIn(s, "NowAll") as unknown as { onFind: () => void }).onFind();
+          else if (what === "learn") (propsIn(s, "NowEnd") as unknown as End).onLearn();
+          else (propsIn(s, "NowEnd") as unknown as End).onLine(STARTERS[1].line);
+          await sync();
+        },
+        type: async (t: string) => {
+          field()!.onChange({ target: { value: t } });
+          await sync();
+        },
+        save: async () => {
+          (elementWhere(b.tree(), (e) => e.props["aria-label"] === "Save")?.props.onClick as () => void)();
+          await sync();
+        },
+        pick: async (name: string) => {
+          (elementWhere(b.tree(), (e) => e.type === "button" && e.props.children === name)?.props.onClick as () => void)();
+          await sync();
+        },
+        close: async () => {
+          (elementOf(b.tree(), "Sheet")!.props.onClose as () => void)();
+          await sync();
+        },
+        found: () => elementOf(b.tree(), "Results")!.props as unknown as { onFront: (id: string) => void },
+        leave: () => {
+          b.unmount();
+          s.unmount();
+        },
+      };
+    };
+    const withNote = async (more: Partial<Record<keyof NowData, unknown>> = {}) => {
+      const p = start(more);
+      await p.sync();
+      await p.plus();
+      await p.type(WORDS);
+      await p.close();
+      return p;
+    };
+    let answer: (a: Answer) => void = () => undefined;
+    replies.createFromCapture = () => new Promise<Answer>((r) => (answer = r));
+    const added = { ok: true, value: { id: "t1", title: "Read", duplicate: false, projectedXp: 0, celebrations: [] } };
+
+    const a = await withNote();
+    await a.button("read");
+    const aside = kept();
+    await a.save();
+    await a.close();
+    const closedAt = [a.isOpen(), a.text()];
+    answer(added);
+    await a.sync(20);
+    same("closed while a button's line is on its way: the note is back at once, and stays when the save lands", [aside, closedAt, a.text(), kept(), line(a.s)], [[null, WORDS], [false, WORDS], WORDS, [WORDS, null], "Added Read"]);
+    a.leave();
+
+    const b = await withNote();
+    await b.button("learn");
+    await b.type("Water the plants every day");
+    await b.pick("Task");
+    await b.save();
+    await b.close();
+    const both = b.text();
+    answer({ ok: false, error: "Not saved. Try again." });
+    await b.sync(20);
+    const refused = b.text();
+    b.leave();
+    const b2 = await withNote();
+    await b2.button("learn");
+    await b2.type("Water the plants every day");
+    await b2.pick("Task");
+    await b2.save();
+    await b2.close();
+    answer({ ok: true, value: { ...added.value, title: "Water the plants" } });
+    await b2.sync(20);
+    same("...a line of the user's own is there with it until it is saved, and then the note alone", [both, refused, b2.text(), kept()], [`Water the plants every day\n${WORDS}`, `Water the plants every day\n${WORDS}`, WORDS, [WORDS, null]]);
+    b2.leave();
+
+    const c = await withNote();
+    await c.button("find");
+    await c.type("find mum");
+    const typing = kept();
+    // A result is a link: the page is left with the box open.
+    c.leave();
+    const c2 = page();
+    await c2.sync();
+    same("a search left by its result: the note is on the device all the while, and in the box when the page is back", [typing, c2.text(), kept()], [["find mum", WORDS], WORDS, [WORDS, null]]);
+    await c2.button("learn");
+    await c2.type("What is a bond? A loan to a company");
+    c2.leave();
+    const c3 = page();
+    await c3.sync();
+    same("...read again with a card half typed, both are there", c3.text(), `What is a bond? A loan to a company\n${WORDS}`);
+    await c3.button("find");
+    await c3.type("find mum");
+    await c3.close();
+    same("...and a search that is closed is not written over them", [c3.text(), kept()], [`What is a bond? A loan to a company\n${WORDS}`, [`What is a bond? A loan to a company\n${WORDS}`, null]]);
+    c3.leave();
+
+    const d = await withNote({ board: { ...board, templates: [{ ...plain, id: "bank", title: "Call the bank", captureKey: null, recurrence: null, kind: "TODO", dueDay: board.today, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null }], instances: [], subtasks: {} } });
+    await d.button("find");
+    await d.type("find bank");
+    d.found().onFront("bank");
+    await d.sync();
+    same("\"Do it now\" closes the box with the note in it, on the device too", [d.isOpen(), d.text(), kept()], [false, WORDS, [WORDS, null]]);
+    d.leave();
+
+    // Left while its save is on its way: what the next page typed since is not touched.
+    const e = await withNote();
+    await e.plus();
+    await e.pick("Task");
+    await e.save();
+    e.leave();
+    const e2 = page();
+    await e2.sync();
+    await e2.plus();
+    await e2.type(`${WORDS}\nand about the flat`);
+    answer(added);
+    await tick(20);
+    same("a save that lands after its page was left takes only its own words off the device", kept(), ["and about the flat", null]);
+    e2.leave();
+    store.clear();
+    delete replies.createFromCapture;
+
+    // A card written: what it paid and what that brought, said at once; Undo takes the pay back with it.
+    const card = readBox("What is a bond? A loan to a company", "card", ctx);
+    g.HTMLElement ??= class {};
+    const level1 = { id: "level:1", kind: "level-up", tier: 1, facts: { title: "Level 1" } };
+    replies.saveIdeaCards = (v: { cards: { id: string }[] }) => ({ status: "done", cards: v.cards.map((x) => ({ id: x.id, status: "saved", ideaId: x.id })), points: 10, xp: 5, celebrations: [level1], focus: null, place: null }) as never;
+    const saved = await saveBox(card, withKeys);
+    const before = calls.length;
+    replies.undoNewCard = () => ({ ok: true });
+    const undone = saved.ok ? await saved.undo?.run() : "not saved";
+    same("a card says what it paid, and its Undo takes that back, not only the card", [saved.ok && saved.said, undone, calls.slice(before)], ["Saved the card, +5 XP, Level 1", null, ["undoNewCard"]]);
+    const dark = await saveBox(readBox("what is wrong with me? i want to die", "card", ctx), withKeys);
+    check("...one that asks for people is kept with no amount", dark.ok && dark.said === "Saved the card", dark.ok ? dark.said : dark.error);
+    check("...and brings no moment either", /if \(!quiet\) \{\s*xp = res\.xp;[\s\S]{0,120}presentAll\(res\.celebrations\);\s*playSmall\(res\.celebrations\);/.test(read("src/components/now/now-saves.ts")));
+  }
+
+  // A hard day makes no noise; an older chest is kept until it is opened; what is promised is what comes.
+  async function hardAndLateChecks() {
+    const clean = () => {
+      (g.document as { cookie: string }).cookie = "";
+      store.clear();
+    };
+    const row1 = (id: string, more: object = {}) => ({ ...plain, id, title: `Task ${id}`, captureKey: null, recurrence: null, kind: "TODO", mvv: null, dueDay: board.today, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null, ...more });
+    const offersOf = (s: ReturnType<typeof open>) => {
+      const all: { name?: string; onClick?: () => void }[] = [];
+      const walk = (n: unknown): void => {
+        if (Array.isArray(n)) return n.forEach(walk);
+        const e = n as ReactElement<Record<string, unknown>> | null;
+        if (!e || typeof e !== "object" || !("props" in e)) return;
+        if ((e.type as { name?: string }).name === "Offer") all.push(e.props as never);
+        walk(e.props.children);
+      };
+      walk(s.tree());
+      return all;
+    };
+    const quiet = (s: ReturnType<typeof open>) => (propsIn(s, "LevelBar") as unknown as { quiet: boolean } | undefined)?.quiet;
+    const plainEnd = (s: ReturnType<typeof open>) => (propsIn(s, "NowEnd") as unknown as { reward: { plain: boolean } | null } | undefined)?.reward?.plain;
+
+    // Typed and closed again: a mark for the day, none of the words.
+    clean();
+    const s1 = open(dataOf({ more: { emblemOffer: EMBLEMS } }));
+    await tick(5);
+    const before = [plainEnd(s1), offersOf(s1).some((o) => o.name === "Pick an emblem")];
+    (elementWhere(s1.tree(), (e) => e.props.className === "nw-plus")?.props.onClick as () => void)();
+    const box1 = () => propsIn(s1, "NowBox") as unknown as Box;
+    box1().onDraft({ ...NO_DRAFT, text: "I want to die" });
+    await tick(5);
+    const typing = plainEnd(s1);
+    box1().onClose();
+    await tick(5);
+    const cookie = decodeURIComponent((g.document as { cookie: string }).cookie);
+    same("a line that asks for people makes the day a quiet one once its box closes", [before, typing, plainEnd(s1), offersOf(s1).some((o) => o.name === "Pick an emblem")], [[false, true], false, true, false]);
+    check("...by a mark in the cookie that holds none of the words", cookie.includes("|hard;") && !/want|die/.test(cookie), cookie);
+    s1.unmount();
+
+    const THREE2 = THREE.map((q) => (q.slot === "TASK" ? { ...q, quest: { slot: "TASK", kind: "TEMPLATE", templateId: "one", track: "CRAFT", raw: 1, score: 1, title: "Task one" } } : q));
+    clean();
+    const s2 = open(dataOf({ templates: [row1("one")], more: { heavy: true, three: THREE2, chest: chestOf({ state: "locked", done: 2 }) } }));
+    const promised = (propsIn(s2, "Task") as unknown as { yesLine: string | null }).yesLine;
+    s2.render(propsOf(dataOf({ more: { heavy: true, three: THREE2.map((q) => ({ ...q, done: true })), chest: chestOf() } })));
+    await tick(5);
+    const rowsOf = (s: ReturnType<typeof open>) => (propsIn(s, "NowAll") as unknown as { sections: { rows: { id: string; name: string; go?: () => void }[] }[] }).sections.flatMap((x) => x.rows);
+    const byItself = [propsIn(s2, "ChestStage") !== undefined, offersOf(s2).some((o) => /chest/.test(o.name ?? ""))];
+    rowsOf(s2).find((r) => r.id === "chest")?.go?.();
+    await tick(5);
+    same("on a hard day no chest is promised, comes up or is offered; See all still opens it", [promised, byItself, propsIn(s2, "ChestStage") !== undefined], [null, [false, false], true]);
+    s2.unmount();
+    const s2b = open(dataOf({ templates: [row1("one")], more: { heavy: true } }));
+    check("...and the bar gives no light", quiet(s2b) === true);
+    s2b.unmount();
+
+    // A chest the app opened: Later is later.
+    const old = (day: string) => ({ chest: chestOf({ state: "locked", done: 0, yesterday: { day, receipt: RECEIPTS.common } }) });
+    const yDay = dayBefore(board.today, 1);
+    clean();
+    const s3 = open(dataOf({ more: old(yDay) }));
+    await tick(400);
+    const stage3 = () => propsIn(s3, "ChestStage") as unknown as { of: string; name: string; open: () => Promise<unknown>; onNext: () => void; onLater: () => void } | undefined;
+    const name3 = stage3()?.name;
+    stage3()!.onLater();
+    await tick(5);
+    const waits = [stage3() === undefined, offersOf(s3)[0]?.name, store.has(`xtnl:chest-revealed:${yDay}`)];
+    await tick(400);
+    offersOf(s3)[0]!.onClick!();
+    await tick(400);
+    await stage3()!.open();
+    stage3()!.onNext();
+    await tick(5);
+    same("Later on yesterday's chest keeps it at the end, and only opening it marks it seen", [name3, waits, stage3() === undefined, offersOf(s3).some((o) => /chest/.test(o.name ?? "")), store.has(`xtnl:chest-revealed:${yDay}`)], ["Yesterday's chest", [true, "Open yesterday's chest", false], true, false, true]);
+    s3.unmount();
+    same("an older one is called by its day", [chestDayWords(yDay, board.today), chestDayWords("2026-12-30", "2027-01-01")], ["Yesterday's chest", "Wednesday's chest"]);
+
+    // One that comes with a page read again, after a late tick.
+    clean();
+    const s4 = open(dataOf({ templates: [row1("one"), row1("two")] }));
+    await tick(400);
+    s4.render(propsOf(dataOf({ templates: [row1("one"), row1("two")], more: old(yDay) })));
+    await tick(5);
+    const waited = propsIn(s4, "ChestStage") === undefined;
+    (propsIn(s4, "Task") as unknown as { onLater: () => void }).onLater();
+    await tick(5);
+    check("yesterday's chest that a late tick opened comes up once what is on screen is behind you", waited && (propsIn(s4, "ChestStage") as { of?: string } | undefined)?.of === "yesterday");
+    s4.unmount();
+
+    // Back to a page the browser kept: what was answered on it stays answered.
+    clean();
+    const gone = { days: daysOf("mmo....", { missedBefore: ["2026-12-28", "2026-12-29"] }), chest: chestOf() };
+    (g.document as { cookie: string }).cookie = `xtnl_put=${encodeURIComponent(putText(board.today, { later: [], skip: ["welcome", "chest"] }))}`;
+    const s5 = open(dataOf({ templates: [row1("one")], more: gone }));
+    const flash = propsIn(s5, "Welcome") !== undefined;
+    await tick(5);
+    check("Back brings neither Welcome back nor a chest left for later up again", flash && propsIn(s5, "Welcome") === undefined && propsIn(s5, "ChestStage") === undefined && propsIn(s5, "Task") !== undefined);
+    s5.unmount();
+
+    // "Any two tasks": the server's count of full ones, and no minimum.
+    clean();
+    const any = (n: number) => { const s = open(dataOf({ templates: [row1("one")], more: { three: THREE, chest: chestOf({ state: "locked", done: 2 }), fullTasks: n } })); const got = (propsIn(s, "Task") as unknown as { yesLine: string | null }).yesLine; s.unmount(); return got; };
+    same("\"Opens the chest\" is said only when this tap is the last one the server needs", [any(0), any(1)], [null, "Opens the chest"]);
+    const asRow = { template: { id: "x" }, lane: "today" } as unknown as BoardRow;
+    same("...and never of a minimum, unless the thing is that very task", [closesThree(THREE, asRow, 1, true), closesThree([{ done: false, quest: { slot: "TASK", kind: "TEMPLATE", templateId: "x", track: "CRAFT", raw: 1, score: 1, title: "x" } }] as never, asRow, 0, true)], [false, true]);
+
+    // The day's XP is what it added to the level, cards and all.
+    const earned = (level: object) => { const s = open(dataOf({ more: { level: { ...levelOf(176), ...level } } })); const got = (propsIn(s, "NowEnd") as unknown as { earned: string }).earned; s.unmount(); return got; };
+    same("the finished screen says what the day added to the level, after cards alone too", [earned({ today: 7.5 }), earned({ today: 0 }), earned({})], ["+8 XP", "", ""]);
+
+    // Something taken for good: Undo stops there, and an undo that brings a task back shows it.
+    clean();
+    replies.pickFreeEmblem = () => ({ ok: true, value: {} });
+    let nth = 0;
+    replies.completeTask = () => ({ ok: true, value: { instanceId: `n${++nth}`, receipt: { xp: 5 }, celebrations: [], goal: null } });
+    replies.undoCompletion = () => ({ ok: true });
+    const s6 = open(dataOf({ templates: [row1("one")], more: { emblemOffer: EMBLEMS } }));
+    await tick(400);
+    (propsIn(s6, "Task") as unknown as { onDone: () => void }).onDone();
+    await tick(400);
+    const undo6 = () => elementWhere(s6.tree(), (e) => e.type === "button" && String(e.props["aria-label"] ?? "").startsWith("Undo"))?.props as { "aria-label": string; onClick: () => void };
+    offersOf(s6).find((o) => o.name === "Pick an emblem")!.onClick!();
+    await tick(5);
+    const pick6 = () => propsIn(s6, "PickStage") as unknown as { onPick: (c: string) => Promise<unknown> } | undefined;
+    const label6 = undo6()["aria-label"];
+    undo6().onClick();
+    await tick(20);
+    const shown6 = [pick6() === undefined, propsIn(s6, "Task") !== undefined];
+    await tick(400);
+    (propsIn(s6, "Task") as unknown as { onDone: () => void }).onDone();
+    await tick(400);
+    offersOf(s6).find((o) => o.name === "Pick an emblem")!.onClick!();
+    await tick(5);
+    await pick6()!.onPick(EMBLEMS[0].code);
+    await tick(5);
+    same("Undo on the way to an emblem shows the task again; once one is taken, Undo is off", [label6, shown6, undo6()["aria-label"]], ["Undo Task one", [true, true], "Undo, nothing to take back"]);
+    s6.unmount();
+
+    // The bar: a corrected amount moves the moment of a new level, and never drops it.
+    const { LevelBar } = await import("../src/components/reward/LevelBar");
+    const g1 = globalThis as unknown as { getComputedStyle?: unknown };
+    g1.getComputedStyle = () => ({ transform: "none" });
+    const rolls: string[] = [];
+    const barOf = async (first: number, rest: [number, number][]) => {
+      rolls.length = 0;
+      const view = levelOf(first);
+      const m = mountHooks(LevelBar as unknown as (p: { view: unknown; xp: number }) => unknown, { view, xp: first }, contextOf as never);
+      const fake = (name: string) => ({ textContent: "", dataset: {}, parentElement: null, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), animate: (f: { transform?: string }[]) => { if (/scale\(3\.4\)/.test(f[0]?.transform ?? "")) rolls.push(name); return { finished: Promise.resolve() }; } });
+      const seen = new Map<unknown, ReturnType<typeof fake>>();
+      const give = (n: unknown): void => {
+        if (Array.isArray(n)) return n.forEach(give);
+        const e = n as ReactElement<Record<string, unknown>> | null;
+        if (!e || typeof e !== "object" || !("props" in e)) return;
+        const ref = e.props.ref as { current: unknown } | undefined;
+        if (ref && typeof ref === "object") seen.set(ref, (ref.current ??= fake(String(e.type))) as never);
+        give(e.props.children);
+      };
+      give(m.tree());
+      const left = [...seen.values()][0];
+      for (const [xp, ms] of rest) {
+        m.render({ view, xp });
+        await tick(ms);
+      }
+      const out = [rolls.length, left.textContent];
+      m.unmount();
+      return out;
+    };
+    const top = levelStart(6);
+    same("a level gained plays once: as it is, when the answer corrects the amount, when only its last digits differ", [await barOf(176, [[top + 14, 900]]), await barOf(176, [[top + 14, 150], [top + 14.4, 900]]), await barOf(176, [[top + 14, 150], [top + 14 + 3e-14, 900]])], [[1, "6"], [1, "6"], [1, "6"]]);
+    same("...not at all when the save was refused, and not again when more comes later", [await barOf(176, [[top + 14, 150], [176, 900]]), await barOf(176, [[top + 14, 900], [top + 20, 900]])], [[0, "5"], [1, "6"]]);
+  }
 
   // The last card of a batch, with a task still to come.
   // What an earlier screen here put off is not this one's.

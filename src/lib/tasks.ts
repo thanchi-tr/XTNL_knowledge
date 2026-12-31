@@ -50,7 +50,7 @@ import {
   selfRatingOpensOn,
   toBand,
 } from "./life-grade";
-import { critKey, momentumLaunchDay, momentumLive } from "./momentum";
+import { AWAY_KEY_PREFIX, critKey, momentumLaunchDay, momentumLive } from "./momentum";
 import { momentumRoll } from "./momentum-roll";
 import { loadNotes } from "./brain-server";
 import { wantsAnswer } from "./note-card";
@@ -743,17 +743,20 @@ async function readBoardCore(userId: string, today: DayKey, now: Date): Promise<
     // settlement rows of the last settled days. The balance is the Rest Token
     // bank's (blueprint P21, below).
     dutyOn
-      ? prisma.activityEvent.findMany({
-          where: {
-            userId,
-            OR: [
-              { source: { in: FREEZE_SOURCES } },
-              { source: "REPAIR" },
-              { source: { in: SETTLED_SOURCES }, day: { gte: dateColumn(addDays(today, -4)), lte: dateColumn(yesterday) } },
-            ],
-          },
-          select: { source: true, day: true, xp: true, qty: true, templateId: true, dedupeKey: true },
-        })
+      ? prisma.activityEvent
+          .findMany({
+            where: {
+              userId,
+              OR: [
+                { source: { in: FREEZE_SOURCES } },
+                { source: "REPAIR" },
+                { source: { in: SETTLED_SOURCES }, day: { gte: dateColumn(addDays(today, -4)), lte: dateColumn(yesterday) } },
+              ],
+            },
+            select: { source: true, day: true, xp: true, qty: true, templateId: true, dedupeKey: true },
+          })
+          // A day set aside as away holds the run, but no Full day repaired it.
+          .then((rows) => rows.filter((r) => !(r.source === "REPAIR" && r.dedupeKey?.startsWith(AWAY_KEY_PREFIX))))
       : Promise.resolve([]),
     momentumOn ? readMomentumFacts(userId, today, now) : Promise.resolve(null),
     // Defer and abort (task-decisions.ts): each open task's defers and its latest decision (fails soft: none).
@@ -1336,10 +1339,19 @@ export async function createTemplateCore(
 export interface CaptureLink {
   parentId?: string;
   goal?: { krMetric: KrMetric; krTarget: number | null; krUnit: string | null; goalMp: number };
-  /** A goal plan's task (goal-day-server.ts): its note as given, the plain words it is sized as (its title names a milestone), and the first day it asks for. */
+  /** A goal plan's task (goal-day-server.ts): its note as given, the plain words it is sized as (its title names a milestone), the words only its price goes by, and the first day it asks for. */
   note?: string;
   sizeAs?: string;
+  priceAs?: string;
   startDay?: DayKey;
+}
+
+/** `words` sized as they are, with the band and minutes `priceAs` has when it is given: the two parts of a grade that make its price. */
+export function sizePricedAs(words: string, priceAs: string | undefined, hints: Parameters<typeof sizeLexically>[1]): ReturnType<typeof sizeLexically> {
+  const own = sizeLexically(words, hints);
+  if (!priceAs) return own;
+  const { band, durationBand, machineMinutes, basis } = sizeLexically(priceAs, hints);
+  return { ...own, band, durationBand, machineMinutes, basis };
 }
 
 /**
@@ -1550,7 +1562,7 @@ async function insertCapture(
   const shaped: ParsedCapture = parsed.side && !(sideAsked && !sideCapped) ? { ...parsed, side: false } : parsed;
 
   const typed = typeof parsed.estMinutes === "number" && Number.isFinite(parsed.estMinutes) ? parsed.estMinutes : null;
-  const sizing = sizeLexically(opts.trigger?.sizeAs ?? opts.link?.sizeAs ?? title, { tagTrack: parsed.track, minutes: typed });
+  const sizing = sizePricedAs(opts.trigger?.sizeAs ?? opts.link?.sizeAs ?? title, opts.link?.priceAs, { tagTrack: parsed.track, minutes: typed });
   const machineMinutes = Math.max(1, Math.round(sizing.machineMinutes));
   const estMinutes = typed != null ? Math.max(1, Math.min(EST_MINUTES_MAX, Math.round(typed))) : machineMinutes;
 

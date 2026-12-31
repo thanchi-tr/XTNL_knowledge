@@ -95,6 +95,10 @@ import {
   momentumLaunchDay,
   momentumLive,
   momentumUnitsOf,
+  questLabelOf,
+  FIRST_CHEST,
+  cosmeticById,
+  MOMENTUM_STREAK_SOURCES,
   nudgeRowKey,
   ownedPerksOf,
   perkRowKey,
@@ -430,14 +434,17 @@ console.log("\n§8 the vocabulary");
   const oldRule = (s: string, r?: boolean | null) => (OLD_NEVER.has(s) ? false : (r ?? OLD_STREAK.has(s)));
   const changed = (Object.keys(BEFORE) as Exclude<ActivitySource, MomentumActivitySource | "AUDIT" | "MALL_BUY" | "MALL_REFUND" | "INGEST">[]).filter((s) => [undefined, null, true, false].some((r) => countsForStreakOf(s, r) !== oldRule(s, r)));
   check("every pre-momentum source counts for the streak exactly as before (the new entries are reached only by momentum's writers)", changed.length === 0, changed.join(", "));
-  check("NEVER_STREAK_SOURCES gains QUEST_SET, CHEST, MILESTONE, PLAN_WEEK, PERK, RESPEC, NUDGE; a writer cannot override it", ["QUEST_SET", "CHEST", "MILESTONE", "PLAN_WEEK", "PERK", "RESPEC", "NUDGE"].every((s) => NEVER_STREAK_SOURCES.has(s as never) && countsForStreakOf(s as never, true) === false));
+  check("NEVER_STREAK_SOURCES gains QUEST_SET, CHEST, PLAN_WEEK, PERK, RESPEC, NUDGE; a writer cannot override it", ["QUEST_SET", "CHEST", "PLAN_WEEK", "PERK", "RESPEC", "NUDGE"].every((s) => NEVER_STREAK_SOURCES.has(s as never) && countsForStreakOf(s as never, true) === false));
   check("STREAK_SOURCES gains CHECKPOINT (an action); PR is in neither list, so it counts only if asked (its writer never asks)", STREAK_SOURCES.has("CHECKPOINT") && countsForStreakOf("CHECKPOINT") && !STREAK_SOURCES.has("PR") && !NEVER_STREAK_SOURCES.has("PR") && countsForStreakOf("PR") === false);
+  // Re-pinned 2027-01: a goal's last milestone is a deed of its day, so the writer decides (planMilestone; a roadmap's never asks).
+  check("MILESTONE is in neither list: it counts only when its writer asks", !NEVER_STREAK_SOURCES.has("MILESTONE") && !STREAK_SOURCES.has("MILESTONE") && countsForStreakOf("MILESTONE", true) && !countsForStreakOf("MILESTONE") && !countsForStreakOf("MILESTONE", false));
   eq("MOMENTUM_DEFAULT_SINK is §D.2", MOMENTUM_ACTIVITY_SOURCES.map((s) => `${s}:${MOMENTUM_DEFAULT_SINK[s]}`), ["QUEST_SET:NONE", "CHEST:TRACK", "MILESTONE:TRACK", "CHECKPOINT:TRACK", "PLAN_WEEK:TRACK", "PERK:NONE", "RESPEC:NONE", "NUDGE:NONE"]);
   check("no momentum source collides with an existing one", MOMENTUM_ACTIVITY_SOURCES.every((s) => !(s in BEFORE)));
 
   check(
-    "momentum units: +1 for a counting TASK, WORKOUT or CHECKPOINT; −1 for an UNDO; a review alone never keeps the run",
-    momentumUnitsOf({ source: "TASK", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "WORKOUT", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "CHECKPOINT", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "UNDO", countsForStreak: false }) === -1 && momentumUnitsOf({ source: "REVIEW", countsForStreak: true }) === 0 && momentumUnitsOf({ source: "WORKOUT", countsForStreak: false }) === 0,
+    // Re-pinned 2027-01 (the reward system, 3.5): a day of cards alone counts like any other.
+    "momentum units: +1 for a counting TASK, WORKOUT, CHECKPOINT, MILESTONE, REVIEW or IDEA_CREATE; −1 for an UNDO; a row that doesn't count, or a lapse, is 0",
+    momentumUnitsOf({ source: "TASK", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "WORKOUT", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "CHECKPOINT", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "UNDO", countsForStreak: false }) === -1 && momentumUnitsOf({ source: "REVIEW", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "IDEA_CREATE", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "IDEA_CREATE", countsForStreak: false }) === 0 && momentumUnitsOf({ source: "FORGET", countsForStreak: false }) === 0 && momentumUnitsOf({ source: "MILESTONE", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "MILESTONE", countsForStreak: false }) === 0 && MOMENTUM_STREAK_SOURCES.join() === "TASK,WORKOUT,CHECKPOINT,MILESTONE,REVIEW,IDEA_CREATE" && momentumUnitsOf({ source: "WORKOUT", countsForStreak: false }) === 0,
   );
   check("a reversal is an UNDO only for a row that counted; a PR or a short walk is reversed by its own source", reversalSourceOf({ source: "TASK", countsForStreak: true }) === "UNDO" && reversalSourceOf({ source: "PR", countsForStreak: false }) === "PR" && reversalSourceOf({ source: "WORKOUT", countsForStreak: false }) === "WORKOUT");
   check(
@@ -465,6 +472,14 @@ console.log("\n§8 the vocabulary");
   ]);
   check("a day's chain: started within the window links; a batch tick 3 min later breaks it", chain.join() === "0,1,0", chain.join());
   check("sinceRareOf: counts back to the last RARE; a Summit chest neither counts nor resets", sinceRareOf([{ tier: "RARE" }, { tier: "COMMON" }, { tier: "RARE", summit: true }, { tier: "UNCOMMON" }]) === 2);
+  check("sinceRareOf: nor does a gift (the first chest ever, the one after a gold week)", sinceRareOf([{ tier: "COMMON" }, { tier: "RARE", gift: "gold" }, { tier: "COMMON" }]) === 2 && sinceRareOf([{ tier: "RARE", gift: "first" }]) === 0);
+  check("the first chest's gift is a flame of the twelve", cosmeticById(FIRST_CHEST.flame)?.kind === "FLAME" && FIRST_CHEST.xp === 20 && FIRST_CHEST.mp === 8);
+  check("small to begin with is Move 10 and any 1, kept out of the lists a calibration reads by position", QUEST.SMALL.MOVE === 10 && QUEST.SMALL.ANY === 1 && !(QUEST.ANY_SIZES as readonly number[]).includes(QUEST.SMALL.ANY));
+  check(
+    "the three's names: Goal while the first moves a goal, Mind for cards and ideas, Body, Task",
+    [questLabelOf({ slot: "PLAN", kind: "TEMPLATE" }), questLabelOf({ slot: "PLAN", kind: "CHECKPOINT" }), questLabelOf({ slot: "PLAN", kind: "REVIEWS" }), questLabelOf({ slot: "PLAN", kind: "IDEA" }), questLabelOf({ slot: "BODY", kind: "MOVE" }), questLabelOf({ slot: "TASK", kind: "ANY" })].join() === "Goal,Goal,Mind,Mind,Body,Task"
+  );
+  check("no perk says quest, crit, freeze or momentum: the screens don't use those words", PERKS.every((p) => !/quest|crit|freeze|momentum/i.test(p.effect)), PERKS.filter((p) => /quest|crit|freeze|momentum/i.test(p.effect)).map((p) => p.code).join());
   check("BODY's fallback quest: Move 20 under 150 effort minutes, then Move 10", BODY_EFFORT_MINUTES === 150 && bodyMoveMinutes(149) === 20 && bodyMoveMinutes(150) === 10);
   // Blueprint P32 (D36): a calibrated week passes its size (10, 20 or 30); without one it is exactly the line above.
   check(

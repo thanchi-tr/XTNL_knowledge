@@ -66,7 +66,7 @@ export function NextUp({ next, focus, bosses, quota, mustPrice, onKeepMust, busy
         </h2>
         <p className="t-meta">
           {done > 0 ? `${done} of ${next.cards} done · ` : ""}
-          {next.cards} card{next.cards === 1 ? "" : "s"} of {Math.max(next.dueAtOpen, next.cards)} due · paid in review points, 0 life XP
+          {next.cards} card{next.cards === 1 ? "" : "s"} of {Math.max(next.dueAtOpen, next.cards)} due · paid in review points
         </p>
         <SegmentStrip segs={segs} label={`Quest: ${done} of ${next.cards} reviewed`} className="hero-segs" />
         {side}

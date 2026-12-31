@@ -52,7 +52,7 @@ export function ReadyCallout({ ready, balance }: { ready: { code: string; name: 
         <SkillLogo skill={skill} size={26} animated={false} />
       </EmblemCoin>
       <div className="t">
-        <b>{ready.more > 0 ? `${ready.more + 1} emblems are ready` : "An emblem is ready"}</b>
+        <b>{ready.more > 0 ? "You can buy an emblem" : "An emblem is ready"}</b>
         <span className="t-meta">
           {skill.name} · {RANK_META[skill.rank].label} · {mpFigure(ready.cost)} of your {mpFigure(balance)} MP
         </span>

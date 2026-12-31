@@ -4,10 +4,10 @@
  * The Life tab's tree (/skills/life; docs/life-plan/momentum.md §B.5; lane E). Phones first: at 344 px
  * the content box is 278 px.
  *
+ *   - One number at the top: "3 skill points", and when the next comes ("1 more at level 6"). One pool for
+ *     the three branches: a level gives one point.
  *   - Branch switch: Discipline · Pathfinder · Vitality, a 3-way segmented control (each segment ≥ 44 px
- *     tall, 10 px apart), a badge with the points to spend.
- *   - Branch header: "5 to spend · 12 earned", "Next point: 1,712 of 1,890 task XP" with one thin bar
- *     toward that point (the branch's lifetime, never a daily meter), and "This week counts 640 of 700".
+ *     tall, 10 px apart).
  *   - Tier ladder: I, II, III and the Capstone, each perk a full-width card (≥ 64 px): its name, its
  *     effect in exact numbers, its cost; learned ✓, Learn · n (a 44 px button, ≥ 88 px wide, with a
  *     confirm), or locked with the reason ("Spend 2 in Discipline first", "3 more points").
@@ -21,7 +21,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { CelebrationEvent } from "@/lib/celebration-types";
 import type { LifeTreeView, PerkBuyResult, PerkView, RespecResult } from "@/lib/momentum-server";
-import { BRANCHES, MOMENTUM, TIER_GATE, lspThreshold, type Branch, type Perk } from "@/lib/momentum";
+import { BRANCHES, MOMENTUM, TIER_GATE, type Branch, type Perk } from "@/lib/momentum";
 import { presentAll } from "@/components/celebrate/stage";
 import { MomentsPull } from "@/components/today/MomentumCard";
 import { Button } from "@/components/ui/Button";
@@ -38,34 +38,32 @@ export interface LifeTreeActions {
 export type LiveTree = Extract<LifeTreeView, { live: true }>;
 
 export const BRANCH_NAME: Readonly<Record<Branch, string>> = { DISCIPLINE: "Discipline", PATHFINDER: "Pathfinder", VITALITY: "Vitality" };
-/** What each branch's XP is made of (§B.1), for "Next point: 1,712 of 1,890 task XP". */
-export const BRANCH_XP_WORD: Readonly<Record<Branch, string>> = { DISCIPLINE: "task XP", PATHFINDER: "plan XP", VITALITY: "body XP" };
 export const TIER_NAME: Readonly<Record<Perk["tier"], string>> = { 1: "Tier I", 2: "Tier II", 3: "Tier III", 4: "Capstone" };
 
-const n0 = (n: number) => Math.round(n).toLocaleString("en-GB");
+const pointsWord = (n: number) => `${n} skill ${n === 1 ? "point" : "points"}`;
+const ownedIn = (b: LiveTree["branches"][Branch]) => b.perks.filter((p) => p.state === "owned");
 
-/** The header's words for one branch (§B.5). */
-export function branchLinesOf(branch: Branch, b: LiveTree["branches"][Branch]): { spend: string; next: string; week: string; share: number } {
-  const prev = lspThreshold(branch, b.earned);
-  const span = Math.max(1, b.nextAt - prev);
-  return {
-    spend: `${b.available} to spend · ${b.earned} earned`,
-    next: `Next point: ${n0(b.countedXp)} of ${n0(b.nextAt)} ${BRANCH_XP_WORD[branch]}`,
-    week: `This week counts ${n0(b.weekCounted)} of ${n0(b.weekCap)}`,
-    share: Math.min(1, Math.max(0, (b.countedXp - prev) / span)),
-  };
+/** The top of the page. Every branch's `available` is the one pool's; a point more comes at the level past all of them. */
+export function pointLinesOf(tree: LiveTree): { left: number; have: string; next: string } {
+  const left = Math.max(...BRANCHES.map((b) => tree.branches[b].available));
+  const spent = BRANCHES.flatMap((b) => ownedIn(tree.branches[b])).reduce((sum, p) => sum + p.perk.cost, 0);
+  const all = BRANCHES.every((b) => ownedIn(tree.branches[b]).length === tree.branches[b].perks.length);
+  return { left, have: pointsWord(left), next: all ? "Every perk is yours." : `1 more at level ${spent + left + 1}` };
 }
 
-/** A tier's heading: 'Tier II · 2 points each · after 2 spent'. */
+/** A tier's heading: 'Tier II · 2 points each · after 2 spent here'. */
 export function tierLineOf(tier: Perk["tier"], perks: readonly PerkView[]): string {
   const cost = perks[0]?.perk.cost ?? 0;
   const gate = TIER_GATE[tier];
-  return [`${cost} ${cost === 1 ? "point" : "points"}${perks.length > 1 ? " each" : ""}`, gate > 0 ? `after ${gate} spent` : "open"].join(" · ");
+  return [`${cost} ${cost === 1 ? "point" : "points"}${perks.length > 1 ? " each" : ""}`, gate > 0 ? `after ${gate} spent here` : "open"].join(" · ");
 }
 
 export function LifeTree({ tree, learn, respec, settled = false }: { tree: LiveTree; settled?: boolean } & LifeTreeActions) {
-  // Open on the branch with the most to spend (Discipline when none has any).
-  const first = useMemo(() => BRANCHES.reduce((best, b) => (tree.branches[b].available > tree.branches[best].available ? b : best), "DISCIPLINE" as Branch), [tree]);
+  // Open on a branch with a perk to learn now, the one with the most perks first (Discipline when all are equal).
+  const first = useMemo(() => {
+    const rank = (b: Branch) => (tree.branches[b].perks.some((p) => p.state === "learnable") ? 100 : 0) + ownedIn(tree.branches[b]).length;
+    return BRANCHES.reduce((best, b) => (rank(b) > rank(best) ? b : best), "DISCIPLINE" as Branch);
+  }, [tree]);
   const [branch, setBranch] = useState<Branch>(first);
   const [confirm, setConfirm] = useState<PerkView | null>(null);
   const [respecOpen, setRespecOpen] = useState(false);
@@ -73,7 +71,7 @@ export function LifeTree({ tree, learn, respec, settled = false }: { tree: LiveT
   const [error, setError] = useState<string | null>(null);
 
   const b = tree.branches[branch];
-  const lines = branchLinesOf(branch, b);
+  const points = pointLinesOf(tree);
   const tiers = ([1, 2, 3, 4] as const).map((tier) => ({ tier, perks: b.perks.filter((p) => p.perk.tier === tier) }));
   const ownedCount = tree.owned.length;
 
@@ -122,34 +120,18 @@ export function LifeTree({ tree, learn, respec, settled = false }: { tree: LiveT
   return (
     <div className="lt-wrap">
       <MomentsPull when={settled} />
+      <section className="lt-head" aria-label="Skill points">
+        <p className="lt-spend">{points.have}</p>
+        <p className="t-meta">{points.next}</p>
+      </section>
+
       <div className="lt-switch" role="group" aria-label="Branch">
         {BRANCHES.map((x) => (
-          <button
-            key={x}
-            type="button"
-            className="lt-seg"
-            aria-pressed={x === branch}
-            aria-label={`${BRANCH_NAME[x]}${tree.branches[x].available > 0 ? `, ${tree.branches[x].available} to spend` : ""}`}
-            onClick={() => setBranch(x)}
-          >
+          <button key={x} type="button" className="lt-seg" aria-pressed={x === branch} onClick={() => setBranch(x)}>
             {BRANCH_NAME[x]}
-            {tree.branches[x].available > 0 && (
-              <span className="lt-badge" aria-hidden="true">
-                {tree.branches[x].available}
-              </span>
-            )}
           </button>
         ))}
       </div>
-
-      <section className="card lt-head" aria-label={`${BRANCH_NAME[branch]} points`}>
-        <p className="lt-spend">{lines.spend}</p>
-        <p className="t-meta">{lines.next}</p>
-        <div className="lt-bar" aria-hidden="true">
-          <span style={{ width: `${Math.round(lines.share * 100)}%` }} />
-        </div>
-        <p className="t-meta">{lines.week}</p>
-      </section>
 
       {error && !confirm && !respecOpen && (
         <p role="alert" className="t-meta mo-error">
@@ -207,8 +189,8 @@ export function LifeTree({ tree, learn, respec, settled = false }: { tree: LiveT
           </>
         )}
         <p className="t-meta">
-          Points come from doing the thing and are never lost. A respec is free once every {MOMENTUM.RESPEC_EVERY_DAYS} days and gives every point back at once.{" "}
-          <Link className="link" href="/today/rules#life-tree">
+          Each level gives one skill point, and a point never runs out. A respec is free once every {MOMENTUM.RESPEC_EVERY_DAYS} days and gives every point back at once.{" "}
+          <Link className="link" href="/today/rules#rewards">
             How points are earned
           </Link>
         </p>
@@ -231,8 +213,7 @@ export function LifeTree({ tree, learn, respec, settled = false }: { tree: LiveT
           <>
             <p>{confirm.perk.effect}.</p>
             <p className="t-meta">
-              It costs {confirm.perk.cost} of your {tree.branches[confirm.perk.branch].available} {BRANCH_NAME[confirm.perk.branch]} points to spend. Points come back only with a
-              respec, free once every {MOMENTUM.RESPEC_EVERY_DAYS} days.
+              It costs {confirm.perk.cost} of your {pointsWord(points.left)}. Points come back only with a respec, free once every {MOMENTUM.RESPEC_EVERY_DAYS} days.
             </p>
             {error && (
               <p role="alert" className="t-meta mo-error">

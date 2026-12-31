@@ -4,8 +4,9 @@
  * function of real field levels, track levels, attribute scores and
  * snapshots, and a missing input yields null rather than a placeholder.
  *
- *   characterRaw(fields, tracks = [])    depth first over Field and life-track levels (character.ts)
- *   titleDistance(raw, transcendent)     the next title, its level, and the fraction of the
+ *   characterRaw(fields, tracks = [])    depth first over Field and life-track levels (character.ts): Knowledge's
+ *   titleDistance(at, transcendent)      from the level + its progress (level.ts levelsAt): the next title, its level,
+ *                                        and the fraction of the
  *                                        way through the current title band (never drops on success)
  *   knowledgeRow(now, weekAgo)           the Knowledge track: level, banked, this week's gain, who grew most
  *   knowledgeLine(row)                   its honest line
@@ -22,8 +23,7 @@
  *   weekdayDayLabel                      from the day key's own calendar date (no clock, no zone)
  *   lifeNoteDue(launched, launchDay, d)  the 'Life now counts' note: launch day + 13 days
  *   firstWeekJudgement(epochDay, today)  before any judged week: which week is first, and when
- *   lifeMpCell(mpLastWeek, today)        the hero's life MP cell: the last judged week, named
- *                                        honestly ('last week', 'week of 21 Sep', none judged yet)
+
  *   pendingWeek(lastSunday, today)       the week that just ended, while it is not judged yet
  */
 import type { Attribute } from "@prisma/client";
@@ -31,17 +31,17 @@ import { ATTRIBUTES, COMPOSITION_TOTAL, type AttributeScores, type Composition, 
 import { characterRaw as characterRawOf } from "@/lib/character";
 import { breadthAsOf, wholeLevel } from "@/lib/xp";
 import { round2 } from "@/lib/life-economy";
-import { addDays, daysBetween, weekKeyOf, weekStartKeyOf, type DayKey } from "@/lib/life-day";
+import { addDays, daysBetween, weekStartKeyOf, type DayKey } from "@/lib/life-day";
 import { judgeDayOf, lastJudgeableSunday } from "@/lib/life-weeks";
 import { TITLE_BANDS } from "@/lib/titles";
 
-// ─── Character level and titles ─────────────────────────────────────────────
+// ─── Titles, and Knowledge's raw level ─────────────────────────────────────────────
 
 /**
  * Depth first over the Field levels and the life-track levels together (each
  * as L^0.95, the best counting fully, the next half, the next a quarter …):
- * its whole part is the character level (xp.ts wholeLevel), the remainder the
- * way to the next. A delegate of character.ts, the one formula.
+ * its whole part is a level (xp.ts wholeLevel), the remainder the way to the
+ * next. The Knowledge row reads it over the Fields; your own level is level.ts's.
  */
 export function characterRaw(fieldLevels: readonly number[], trackLevels: readonly number[] = []): number {
   return characterRawOf(fieldLevels, trackLevels);
@@ -60,14 +60,15 @@ export interface TitleDistance {
   levelsToGo: number | null;
 }
 
-export function titleDistance(raw: number, transcendent = false): TitleDistance {
-  const level = wholeLevel(raw);
+/** `at` is the level plus its progress (level.ts levelsAt). */
+export function titleDistance(at: number, transcendent = false): TitleDistance {
+  const level = wholeLevel(at);
   let i = 0;
   for (let k = 0; k < TITLE_BANDS.length; k++) if (level >= TITLE_BANDS[k].min) i = k;
   const band = TITLE_BANDS[i];
   const next = transcendent ? null : TITLE_BANDS[i + 1] ?? null;
   if (!next) return { current: band.name, next: null, nextAt: null, nextBlurb: null, fraction: 1, levelsToGo: null };
-  const fraction = Math.max(0, Math.min(1, (raw - band.min) / (next.min - band.min)));
+  const fraction = Math.max(0, Math.min(1, (at - band.min) / (next.min - band.min)));
   return {
     current: band.name,
     next: next.name,
@@ -99,7 +100,7 @@ export interface KnowledgeRow {
 }
 
 /**
- * Knowledge is the character level of the Fields alone (characterRaw with no
+ * Knowledge is the depth-first level of the Fields alone (characterRaw with no
  * tracks: the best Field counts fully, the next half, the next a quarter …).
  * `weekAgo` is the FieldSnapshot from 7 days ago (empty until a week of
  * snapshots exists: then there is no gain to show).
@@ -393,44 +394,7 @@ export function firstWeekJudgement(epochDay: DayKey, today: DayKey): { monday: D
   return { monday, sunday, judgeDay: judgeDayOf(sunday), due: sunday <= lastJudgeableSunday(today) };
 }
 
-// ─── Life: the last judged week (the hero's cell and /today/week) ───────────
-
-/** The Monday of an ISO week key ('2026-W40' → '2026-09-28'); null when the key is not one. */
-export function mondayOfWeekKey(weekKey: string): DayKey | null {
-  const m = /^(\d{4})-W(\d{2})$/.exec(weekKey);
-  if (!m) return null;
-  // ISO 8601: week 1 is the week holding 4 January.
-  const monday = addDays(weekStartKeyOf(`${m[1]}-01-04`), 7 * (Number(m[2]) - 1));
-  return weekKeyOf(monday) === weekKey ? monday : null;
-}
-
-/** The hero's life MP cell: a figure (null: no week judged, nothing to show) against the cap, and its label. */
-export interface LifeMpCell {
-  used: number | null;
-  cap: number;
-  label: string;
-}
-
-/**
- * The hero's life MP cell, from LifeTracksView.mpLastWeek (lifeMpInWeek of
- * the last judged week: the figure /today/week's footer states). Kept weeks
- * are paid when their week is judged (from the Wednesday after), so 'this
- * week' would read near 0 every week. Named for what it is: 'life MP last
- * week' when the last judged week is the one that just ended; on Monday and
- * Tuesday (that week not judged yet) 'life MP, week of 21 Sep'; before any
- * week is judged no figure at all, rather than a 0 that reads as a verdict.
- * The same while the last judged week is a backfill week (it closed before
- * launch and paid nothing by rule): '—', 'life MP · first paid week not
- * judged yet', until the first week that can pay is judged.
- */
-export function lifeMpCell(mp: { used: number; cap: number; weekKey: string | null; backfill?: boolean }, today: DayKey): LifeMpCell {
-  if (!mp.weekKey) return { used: null, cap: mp.cap, label: "life MP · no week judged yet" };
-  if (mp.backfill) return { used: null, cap: mp.cap, label: "life MP · first paid week not judged yet" };
-  const lastMonday = addDays(weekStartKeyOf(today), -7);
-  if (weekKeyOf(lastMonday) === mp.weekKey) return { used: mp.used, cap: mp.cap, label: "life MP last week" };
-  const monday = mondayOfWeekKey(mp.weekKey);
-  return { used: mp.used, cap: mp.cap, label: monday ? `life MP, week of ${shortDayLabel(monday, today)}` : "life MP, last judged week" };
-}
+// ─── Life: the last judged week (/today/week) ───────────────────────────────
 
 /**
  * The week that just ended, while the last judged week is older (every

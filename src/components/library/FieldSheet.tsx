@@ -121,8 +121,8 @@ export function FieldSummaryView({ summary: s, now, headingLevel = "h3" }: { sum
           </div>
         </dl>
         {/* The rule is field-quota.ts's (QUOTA_MIN_CARDS, and no goal's Field). */}
-        {!s.maintained && !s.quota && <p className="st-note fld-line">A field owes new ideas from the Monday after it reaches 10 cards. One made for a goal never does.</p>}
-        {s.maintained && <p className="st-note fld-line">In maintenance: its ideas keep reviewing, with no weekly quota and no Boss.</p>}
+        {!s.maintained && !s.quota && <p className="st-note fld-line">From the Monday after it reaches 10 cards, a field asks for a few new ideas a week. One made for a goal never does.</p>}
+        {s.maintained && <p className="st-note fld-line">In maintenance: its ideas keep reviewing, with no new ideas asked for and no Boss.</p>}
       </section>
     </div>
   );

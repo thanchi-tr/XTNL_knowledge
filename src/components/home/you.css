@@ -16,50 +16,69 @@
   .you-grid { display: grid; gap: 40px; }
   @container main (min-width: 760px) { .you-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
   .you-stack { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
-  /* The sheet's order of weight: the level (the hero, across the grid, first), then the attributes, then the aim. */
-  .you-hero { grid-column: 1 / -1; min-width: 0; }
-  .you-hero .hero-c {
-    padding: 8px 14px;
-  }
-  .you-hero .hc-top h2 { font-size: 36px; line-height: 42px; }
-  /* The crest carries the level: larger. */
-  .you-hero .hc-top > .crest { width: 112px; height: auto; }
-  @container main (min-width: 760px) { .you-hero .hc-top > .crest { width: 132px; } }
-  .you-hero .lvl-line b { font-size: 15px; }
-  .you-hero .purse .v { font-size: 24px; }
 
-  /* ---------- hero ---------- */
-  .hero-c { padding: 14px; }
-  .hc-top { display: flex; gap: 16px; align-items: center; }
-  .hc-top .crest { flex: none; }
-  .hc-top h2 { font: 300 32px/38px var(--font-display); letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
-  .lvl-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; margin: 16px 0 8px; }
-  .lvl-line b { font-weight: 600; }
-  .lvl-line .nx { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
-  .blurb { font: 400 14px/20px var(--font-ui); color: var(--ink-2); margin: 8px 0 0; }
-  .purse { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; padding-top: 12px; }
-  .purse > div + div { padding-left: 12px; }
-  .purse .v { font: 350 22px/1 var(--font-display); letter-spacing: -.01em; display: flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
-  .purse .v small { font: 500 14px var(--font-ui); color: var(--ink-2); }
-  .purse .v svg.g { width: 16px; height: 16px; }
-  .purse .k { font-size: 12px; color: var(--ink-2); margin-top: 5px; }
-  /* Four cells once life counts (life MP this week): two by two in a narrow
-     hero, one row from 440 px of hero (the hero is its own container). */
-  .hero-c { container: hero / inline-size; }
-  .purse.p4 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
-  .purse.p4 > div:nth-child(3) { border-left: 0; padding-left: 0; }
-  @container hero (min-width: 440px) {
-    .purse.p4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .purse.p4 > div:nth-child(3) { padding-left: 12px; }
+  /* ---------- the sheet ----------
+     On a phone one column: what is in the two columns is laid out as one list, with the month and mastery after the
+     attributes. From 760 the hero spans both; the goal, the days and the month stand left, what you are made of right. */
+  .you-sheet { display: flex; flex-direction: column; gap: 40px; min-width: 0; reading-flow: flex-visual; }
+  .you-sheet > *, .you-col > * { min-width: 0; }
+  .you-col { display: contents; }
+  .you-month { order: 1; }
+  .you-after { order: 2; display: flex; flex-direction: column; gap: 40px; }
+  .you-month:empty { display: none; }
+  @container main (min-width: 760px) {
+    .you-sheet { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px 56px; align-items: start; }
+    .you-col { display: flex; flex-direction: column; gap: 48px; min-width: 0; }
   }
-  /* The Credits line under the purse (blueprint P16): drawn only once credits count. */
-  .purse-cr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 12px 0 0; padding-top: 10px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
-  .purse-cr .k { font-size: 12px; color: var(--ink-2); }
+
+  /* ---------- hero: the sky, the crest on it, the level ---------- */
+  .you-hero { position: relative; grid-column: 1 / -1; min-width: 0; display: grid; gap: 24px; padding-top: 28px; }
+  .you-hero > * { min-width: 0; }
+  .you-sky { position: absolute; inset: -8px calc(-1 * var(--gutter)) auto; height: 200px; pointer-events: none; }
+  .yh-who { position: relative; display: flex; align-items: center; gap: 16px; }
+  .yh-who > .crest { flex: none; }
+  .yh-who > div { min-width: 0; }
+  .yh-who h2 { margin: 0; font: 300 32px/38px var(--font-display); letter-spacing: -.02em; color: var(--ink-0); overflow-wrap: anywhere; }
+  .yh-ep { margin: 4px 0 0; font: 400 16px/24px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
+  .yh-level { position: relative; }
+  .yh-next { margin: 2px 0 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); text-wrap: pretty; }
+  @container main (min-width: 760px) {
+    .you-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 56px; align-items: center; min-height: 208px; padding: 16px 0; }
+    .you-sky { inset: -24px -32px auto; height: 264px; }
+    .yh-who { gap: 24px; }
+    .yh-who > .crest { width: 128px; height: auto; }
+    .yh-who h2 { font-size: 44px; line-height: 52px; }
+  }
+  /* What there is to choose: one or two, each the size of a thumb. */
+  .you-offers { display: grid; gap: 8px; margin-top: 20px; }
+  .you-offer { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 18px; border: 0; border-radius: 28px; background: var(--tonal); color: var(--ink-0); font: 600 16px/22px var(--font-ui); text-align: left; cursor: pointer; }
+  .you-offer:hover { background: var(--tonal-hi); }
+  .you-offer:active { transform: scale(.985); }
+  .you-offer:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .you-offer > span { flex: 1; min-width: 0; }
+  .you-offer > svg { flex: none; }
+  .you-offer > svg:last-child { color: var(--ink-2); }
+
+  /* ---------- the days ---------- */
+  .you-days > h2 { margin: 0 0 14px; font: 300 28px/34px var(--font-display); letter-spacing: -.02em; color: var(--ink-0); font-variant-numeric: tabular-nums; }
+  .you-medal { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; font: 400 16px/24px var(--font-ui); color: var(--ink-1); }
+  .you-medal > .rw-medal { margin-top: 2px; }
+  .you-days > .tsk-grow { margin-top: 20px; }
+  .you-days > .tsk-grow:first-child { margin-top: 0; }
+
+  /* ---------- what you hold, one line ---------- */
+  .purse { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 20px; min-height: 44px; margin: -10px -12px; padding: 0 12px; border-radius: 22px; color: var(--ink-1); font: 400 16px/24px var(--font-ui); font-variant-numeric: tabular-nums; text-decoration: none; }
+  .purse:hover { background: var(--tonal); }
+  .purse:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .purse > span { display: inline-flex; align-items: center; gap: 6px; }
+  .purse b { font-weight: 600; color: var(--ink-0); }
+  /* The Credits line (blueprint P16): drawn only once credits count. */
+  .purse-cr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 12px 0 0; font-size: 14px; line-height: 20px; color: var(--ink-2); }
   .purse-cr b { font: 400 20px/1 var(--font-display); color: var(--ink-0); font-variant-numeric: tabular-nums; }
   .purse-cr .t { color: var(--ink-1); }
 
-  /* The main goal, straight under the crest (GoalNow): the largest words of the sheet, one link across the hero. */
-  .you-goal { display: block; min-height: 44px; margin: 20px -14px 24px; padding: 10px 14px; border-radius: var(--r-card); color: inherit; text-decoration: none; }
+  /* ---------- the main goal (GoalNow): one link, the road around it, what passing pays ---------- */
+  .you-goal { display: block; min-height: 44px; margin: -10px -14px 0; padding: 10px 14px; border-radius: var(--r-card); color: inherit; text-decoration: none; }
   .you-goal:hover { background: var(--tonal); }
   .you-goal:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .you-goal > * { display: block; overflow-wrap: anywhere; }
@@ -67,6 +86,9 @@
   .you-goal > span { font: 400 16px/22px var(--font-ui); color: var(--ink-1); }
   .you-goal > .t-eyebrow, .you-goal > .t-meta { font-size: 14px; line-height: 20px; color: var(--ink-2); }
   .you-goal > .you-goal-m { margin: 12px 0 8px; }
+  .you-main > .gl-road { margin-top: 10px; }
+  .you-pays { margin: 6px 0 0; font: 400 16px/24px var(--font-ui); color: var(--ink-0); text-wrap: pretty; }
+  .status-rest { margin: 0; padding: 8px 14px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); text-wrap: pretty; }
 
   /* A part folded away until asked for (How levels work, an empty month's Calendar). */
   .you-fold { padding: 0 14px; }
@@ -94,10 +116,8 @@
   .wk i.h { background: var(--hatch); border-color: var(--held); }
   .trk-row .meter { margin: 8px 0 6px; }
   .trk-row .t-meta b { color: var(--ink-1); font-weight: 600; }
-  /* The Status card (blueprint P1): the blueprint's word beside a track's name, and Capital's reading (no meter). */
+  /* The Status card (blueprint P1): the blueprint's word beside a track's name. */
   .trk-sub { font-size: 14px; line-height: 20px; color: var(--ink-2); }
-  .status-cap-v { margin-left: auto; font: 500 16px var(--font-ui); font-variant-numeric: tabular-nums; }
-  .status-cap .t-meta + .t-meta { margin-top: 2px; }
   /* Avatar targets (blueprint P4): one line each under the attribute's line (a record: no meter, no level), the row
      that holds a track's targets before life counts, and the Edit avatar button closing the card. */
   .av-targets { list-style: none; margin: 6px 0 0; padding: 6px 0 0; display: grid; gap: 2px; }
@@ -215,6 +235,10 @@
   .mo .art > svg.i { width: 22px; height: 22px; }
 
   /* ---------- the goal ladder (Goals and mastery) ---------- */
+  /* goals.css names its own list the same: here it is a row with art. */
+  .mo.gl-row { display: flex; margin-inline: 0; padding: 12px 14px; border-radius: 0; min-height: 64px; }
+  .mo.gl-row:hover { background: none; }
+  .mo.gl-row b { font: inherit; font-weight: 600; }
   .gl-line { display: block; }
   .gl-title { overflow-wrap: anywhere; }
   .gl-closed .gl-title { color: var(--ink-1); }
@@ -292,7 +316,7 @@
   .hbars li .meter { grid-column: 1 / -1; }
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
   @container main (min-width: 760px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @container main (min-width: 1100px) { .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @container main (min-width: 1100px) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   .tile { padding: 14px; min-width: 0; }
   .tile .v { font: 300 32px/1.1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .tile .v small { font: 500 14px var(--font-ui); color: var(--ink-2); margin-left: 4px; }

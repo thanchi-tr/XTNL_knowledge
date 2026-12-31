@@ -145,7 +145,7 @@ export const CREDIT_KIND_LABEL: Readonly<Record<CreditKind, string>> = {
   KEPT_WEEK: "Kept week, per track",
   PLAN_WEEK: "Plan week kept",
   CHECKPOINT: "Checkpoint taken",
-  MILESTONE: "Roadmap milestone reached",
+  MILESTONE: "Milestone reached",
   GOAL: "Goal closed",
 };
 

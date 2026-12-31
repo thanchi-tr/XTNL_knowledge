@@ -2108,7 +2108,7 @@ const serverDecls = declsOf(serverSrc);
   const card = read("src/components/train/ExerciseCard.tsx");
   const atSubmit = card.indexOf("function submit(e: FormEvent<HTMLFormElement>) {");
   const submit = atSubmit < 0 ? "" : card.slice(atSubmit, card.indexOf("\n  }\n", atSubmit) + 4);
-  check("…and ExerciseCard's walk submit (its one mark, its T2/T3 queue) as it was, with the logger beside it", sha(submit) === "bf12ff96e49bf7c4", sha(submit));
+  check("…and ExerciseCard's walk submit (its one mark, a new level, its T2/T3 queue) as training-check pins it, with the logger beside it", sha(submit) === "09c6577c2ce168b0", sha(submit));
 }
 
 // ── §15 The UI ────────────────────────────────────────────────────────────

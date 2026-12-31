@@ -6,7 +6,7 @@ export default function Loading() {
     <div aria-busy="true">
       <span className="sr-only">Loading your stats</span>
       <div className="tiles" style={{ marginBottom: 16 }}>
-        {Array.from({ length: 6 }, (_, i) => (
+        {Array.from({ length: 5 }, (_, i) => (
           <SkeletonCard key={i} lines={1} height={84} />
         ))}
       </div>
