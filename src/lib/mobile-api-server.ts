@@ -208,7 +208,7 @@ import type { LiftView, LoggedSet, RawLogSetInput, TrainingResult } from "./trai
 
 /** Everything a route reads or writes, bound to the web's own functions in mobile-api-cores.ts. */
 export interface MobileDeps {
-  /** process.env.MOBILE_API_TOKEN (unset or blank: the routes are open). */
+  /** process.env.MOBILE_API_TOKEN (unset or blank: nothing is asked here; in production src/proxy.ts has asked for the phone key). */
   token: () => string | undefined;
   userId: () => string;
   now: () => Date;

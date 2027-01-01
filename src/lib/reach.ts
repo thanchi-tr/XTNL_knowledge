@@ -1,3 +1,5 @@
+import { SIGNED_OUT_LINE } from "./login-words";
+
 /**
  * A server action called from the page, with a lost connection turned into an answer. An action that throws inside a
  * transition replaces the whole screen with the error page, and whatever was typed goes with it: call it through this.
@@ -17,7 +19,7 @@ export async function reach<T>(call: () => Promise<T>, error: string = UNREACHAB
     return await call();
   } catch (e) {
     if (isRouterSignal(e)) throw e;
-    return { ok: false, error, unreached: true };
+    return { ok: false, error: e instanceof Error && e.message === SIGNED_OUT_LINE ? SIGNED_OUT_LINE : error, unreached: true };
   }
 }
 

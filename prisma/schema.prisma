@@ -2531,3 +2531,22 @@ model GoalPlanCall {
   @@index([goalId])
   @@schema("public")
 }
+
+/// The site's one login (migration 20270110000000_site_login; src/lib/login.ts). No row: the next visit sets the password.
+/// Row level security is on with no policy, which Prisma 6 cannot declare.
+model SiteLogin {
+  userId       String    @id
+  /// scrypt$N$r$p$salt$hash. CHECK SiteLogin_hash_check.
+  passwordHash String
+  /// What a signed-in browser's cookie names: a new one signs them all out.
+  epoch        String
+  /// What the Android app's key names. Null: no key.
+  phoneEpoch   String?
+  phoneAt      DateTime? @db.Timestamptz(3)
+  /// login.ts Tries: wrong passwords by hashed address.
+  tries        Json      @default("{}")
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@schema("public")
+}

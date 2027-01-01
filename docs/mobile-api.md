@@ -8,7 +8,10 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 - **Auth:**
   - When the server has `MOBILE_API_TOKEN` set, every request must send `Authorization: Bearer <token>` (the scheme
     in any case). A missing or wrong token gets `401 {ok:false, code:"auth"}`. The comparison is constant-time.
-  - With no token set (or a blank one), the routes are open, the same as the web app (single user, `DEFAULT_USER_ID`).
+  - With no token set (or a blank one), production asks for a phone key (src/lib/login.ts): made on the web in Settings ›
+    Login › Android app, shown once, and sent the same way (`Authorization: Bearer xtnl-...`). The gate (src/proxy.ts)
+    checks it before any route runs: none, a made-up one or a removed one gets the same `401 {ok:false, code:"auth"}`. A
+    browser's cookie is not a phone key. A dev server has no gate, and its routes are open.
 - **Responses:**
   - Always `application/json`, never cached (`Cache-Control: no-store`), but for `GET /places/image`'s bytes.
   - Success is `{ "ok": true, "data": … }`. Failure is `{ "ok": false, "error": "<a line the app can show as is>", "code": "auth" | "bad" | "gone" | "conflict" | "recorded" | "server" }`, with status 401 / 400 / 404 / 409 / 409 / 500.
@@ -66,8 +69,8 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
 - **Check-in values (health phase 2; decision D9):** a check-in's values (its valence, energy, stress, word and tags)
   travel only in `POST /checkin`'s body, and come back only in that answer's `words`. They are never in a URL or a
   query string, in `/check` (its `checkin` block is a switch and counts), on the cover widget, the tile, a notification
-  or the lock screen, in a push payload or a log line, and never reach Gemini. Production has no login: set
-  `MOBILE_API_TOKEN` so these routes are not open.
+  or the lock screen, in a push payload or a log line, and never reach Gemini. In production they
+  need the phone key above.
 
 ## Endpoints
 

@@ -703,8 +703,12 @@ See `.env.example`:
 | `DEFAULT_USER_ID` | This is a single-tenant personal instance — `UnlockedSkill` is still keyed by `userId` for forward-compatibility, but nothing else in the schema is user-scoped yet |
 | `CRON_SECRET` | Gates both crons — required in production, made with `openssl rand -hex 32`. Unset there, `/api/cron/degrade` answers 503 and runs nothing (no idea forgets, no Domain or Field level is recomputed, no mastery decays); set, a missing or wrong `Authorization: Bearer` header gets 401. Only outside production does an unset secret let the degrade route run without the check, and it still writes the shared live database. `/api/cron/life` (Duty settlement, then the week judge) never skips it: unset or wrong, it answers 401 and writes nothing |
 | `MOMENTUM_SEED_SECRET` | The HMAC secret behind momentum's rolls (crits and the daily chest, `src/lib/momentum-roll.ts`): at least 16 characters, the same value on every deployment. Unset, it is derived from `CRON_SECRET` (when that has 16+ characters), else a public salt: rolls stay reproducible but guessable, and production logs a warning |
-| `MOBILE_API_TOKEN` | Bearer token for `/api/mobile/v1` (`docs/mobile-api.md`), the same value as in the Android app's settings. Unset or blank, every mobile route is open, the paying ones included; set it in production and in the app together, then check that `GET /api/mobile/v1/check` with no header gets 401 |
-| `PRISMA_COUNT_QUERIES` | `1` turns on the Prisma round-trip counter behind `/api/debug/queries`. In production that route is a 404 unless this is `1`; while it is, the route is open with no login and its log names every table each request touched, so set it only for a profiling session |
+| `MOBILE_API_TOKEN` | Bearer token for `/api/mobile/v1` (`docs/mobile-api.md`), the same value as in the Android app's settings. Unset or blank, the app uses a phone key made in Settings › Login; set it in production and in the app together, then check that `GET /api/mobile/v1/check` with no header gets 401 |
+| `PRISMA_COUNT_QUERIES` | `1` turns on the Prisma round-trip counter behind `/api/debug/queries`. In production that route is a 404 unless this is `1`; while it is, its log names every table each request touched, so set it only for a profiling session |
+
+## Login
+
+In production one password stands in front of every page, photo, action and route: `src/proxy.ts` asks `src/lib/login.ts` about each request before anything runs. The first visit sets the password; Settings › Login changes it, makes the Android app's key and signs devices out. The cookie is signed with a key derived from `DATABASE_URL`, so changing that signs every browser and the phone out. Forgotten: `npx tsx scripts/login-reset.ts`. A dev server has no gate unless `XTNL_LOGIN=1`. Checks: `scripts/login-check.ts` (in `life:suite`) and, against a local build, `scripts/login-e2e.ts`.
 
 ## Commands
 

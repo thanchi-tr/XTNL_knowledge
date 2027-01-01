@@ -15,6 +15,8 @@ import { getCurrentUserId } from "@/lib/user";
 import { ShellDataBridge } from "./ShellDataBridge";
 
 async function load() {
+  // The build makes the "not found" page once, for everyone: none of the user's words may be in it.
+  if (process.env.NEXT_PHASE === "phase-production-build") return null;
   try {
     const data = await loadShellData(getCurrentUserId());
     return data && { ...data, mall: creditsOn(todayKey()) };

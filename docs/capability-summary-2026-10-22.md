@@ -8,7 +8,7 @@ XTNL is a single-user app that turns your life into a game. It is a Next.js app 
 - body tracking
 - AI-planned learning roadmaps
 
-A native Android app for the Fold 8 handles quick checks, review and logging through a JSON API. There is no login. The app always acts as one fixed user.
+A native Android app for the Fold 8 handles quick checks, review and logging through a JSON API. There was no login then (one came on 2027-01-02: src/lib/login.ts). The app always acts as one fixed user.
 
 ## Ideas & review
 - **Create ideas in 7 formats.** Base points: Short 10, Cloze 12, Numeric 15, Multiple choice 20, List 25, Order 28, Formula 30. Each idea can have up to 6 other wordings. Gemini can suggest wrong options for multiple choice. *Needs GEMINI_API_KEY: if the embedding call fails, nothing is filed and your text is kept.*
@@ -182,7 +182,7 @@ A native Android app for the Fold 8 handles quick checks, review and logging thr
 | ROADMAP_GEMINI_LIVE / ROADMAP_GAPS_LIVE | false |
 | TOPIC_* (topic maps, Break it down) | true |
 
-1. **Production is open.** There is no login, and anyone with the URL can read and write.
+1. **Production was open** until 2027-01-02. A login now stands in front of every page, photo, action and route (src/proxy.ts).
    - MOBILE_API_TOKEN is reportedly unset, so /api/mobile/v1 is open too.
    - /api/debug/queries is open.
    - /api/cron/degrade has no protection unless CRON_SECRET is set. Whether it is set can't be confirmed from the code.

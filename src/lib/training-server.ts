@@ -165,7 +165,7 @@ export type TrainingResult<T> = { ok: true; value: T } | { ok: false; error: str
 export const TRAINING_NOT_READY = "The lift logger needs a one-time database update first.";
 const SAVE_FAILED = "Couldn't save that. Try again.";
 
-/** Live movements a user keeps (production has no login: a flood stops here). */
+/** Live movements a user keeps (a flood stops here). */
 export const MOVEMENTS_MAX = 200;
 /** Repeat's choices: the newest finished lift of each name, at most this many. */
 export const RECENT_LIFTS = 5;

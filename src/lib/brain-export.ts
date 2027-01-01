@@ -17,8 +17,8 @@ export const EXPORT_SCHEMA_VERSION = 1;
 export const EXPORT_SECTIONS = ["ideas", "notes", "tasks", "goals", "roadmap", "places"] as const;
 export type ExportSection = (typeof EXPORT_SECTIONS)[number];
 /**
- * Off on the live site: the app has no login, so anyone with its address could take a full copy in one tap. Turn it on
- * once there is one.
+ * Off on the live site. It was kept off while the app had no login, since anyone with its address could take a full copy
+ * in one tap; the login (src/lib/login.ts) came on 2027-01-02, so it can be turned on when the user says so.
  */
 export const EXPORT_LIVE: boolean = process.env.NODE_ENV !== "production";
 

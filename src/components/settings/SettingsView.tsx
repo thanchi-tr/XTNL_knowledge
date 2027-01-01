@@ -29,6 +29,7 @@
  *              Today's focus (a fact) · Fields of interest (a sheet) ·
  *              Health Connect (a fact: its switch is in the Android app) · Download a copy (ExportRow) · Data (Recompute attribution and the resets,
  *              typed-phrase confirm) · How it works
+ *   Login      Change password · the Android app's key · Sign out, here or everywhere (LoginSection.tsx; lib/login.ts)
  *
  * Honest numbers only: nothing here shows a setting that does nothing yet as
  * if it worked. Rows for later milestones say when they arrive.
@@ -60,6 +61,7 @@ import { useDayTurn } from "@/components/ui/useDayTurn";
 import { AcceptLossRow } from "./DaysControls";
 import { EXPORT_LIVE } from "@/lib/brain-export";
 import { ExportRow } from "./ExportRow";
+import { LoginSection, type LoginFacts } from "./LoginSection";
 import { WorkTabsSection, type WorkTabsData } from "./WorkTabsSection";
 import { NotificationsSection } from "./NotificationsSection";
 import { CAPACITY_PRESETS, clampCapacity, formatCapacity } from "./settings-model";
@@ -92,6 +94,8 @@ export interface SettingsData {
    * (the page's momentumLive). Absent: Notifications is exactly as before, with no nudge row.
    */
   momentum?: { nudge: boolean };
+  /** The site's login (lib/login.ts). Absent: this server has none (a dev server), and no section. */
+  login?: LoginFacts;
   /** Whether the server can send notifications at all (push-server.ts vapidOf). Absent: yes. */
   pushReady?: boolean;
 }
@@ -131,6 +135,7 @@ export function SettingsView({ data }: { data: SettingsData }) {
         <DaysSection capacity={data.capacity} duty={data.duty ?? null} aimSuggestions={data.aimSuggestions} open={capacityOpen} setOpen={setCapacityOpen} />
         {data.workTabs && <WorkTabsSection data={data.workTabs} />}
         <StudyDataSection data={data} hold={capacityOpen} />
+        {data.login && <LoginSection facts={data.login} />}
       </div>
     </div>
   );

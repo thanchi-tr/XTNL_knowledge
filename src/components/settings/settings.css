@@ -38,6 +38,12 @@
   .set-presets { display: flex; flex-wrap: wrap; gap: 6px; }
   .set-custom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
   .set-custom .st-input { width: 120px; }
+  /* Login: one column of fields, and the phone's key where it can be selected whole. */
+  .set-pass { display: flex; flex-direction: column; gap: 16px; }
+  .set-pass .st-input { width: 100%; }
+  .set-pass p { margin: 0; }
+  .set-one-line { font: 400 16px/24px var(--font-ui); color: var(--ink-1); }
+  .set-key { padding: 16px; border-radius: 16px; background: var(--tonal); font: 400 15px/24px var(--font-mono, monospace); color: var(--ink-0); overflow-wrap: anywhere; user-select: all; }
 
   /* fields of interest */
   .foc-list { list-style: none; margin: 0; padding: 0; }

@@ -14,6 +14,7 @@ import { listArchivedWorkBoards, listOpenWorkBoards } from "@/lib/work-boards-se
 import { momentumLive, nudgeOn } from "@/lib/momentum";
 import { prismaMomentumStore } from "@/lib/momentum-server";
 import { vapidOf } from "@/lib/push-server";
+import { loadLoginFacts } from "@/lib/login-server";
 import type { WorkTabsData } from "@/components/settings/WorkTabsSection";
 
 export const dynamic = "force-dynamic";
@@ -61,8 +62,10 @@ export default async function SettingsPage() {
   const userId = getCurrentUserId();
   // Work tabs (work-boards.ts): started with the wave, awaited after it (it fails soft to no section).
   const workTabsLoad = loadWorkTabs(userId);
+  const loginLoad = loadLoginFacts();
   const [life, fields, progression, jar] = await Promise.all([loadLifeSettings(userId), loadFieldFocus(userId), loadProgression(userId), cookies()]);
   const workTabs = await workTabsLoad;
+  const login = await loginLoad;
   const focus = await loadDailyFocus(userId, progression.activeSkills);
   const today = todayKey();
   // Momentum (momentum.md §E.7): the evening nudge's row only once momentum is live. The read fails soft
@@ -71,6 +74,7 @@ export default async function SettingsPage() {
   const prefs = momentumOn ? await prismaMomentumStore.prefs(userId).catch(() => null) : null;
 
   const data: SettingsData = {
+    ...(login ? { login } : {}),
     capacity: { minutes: life?.dailyCapacityMin ?? DEFAULT_CAPACITY_MIN, set: Boolean(life?.capacitySetAt) },
     focus: focus && focus.multiplier > 1 ? { fieldName: focus.fieldName, multiplier: focus.multiplier } : null,
     fields,

@@ -93,7 +93,7 @@ const NOT_A_CURSOR = "Those check-ins aren't here.";
 
 /**
  * At most this many rows a view (the shown weeks at three a day are about 250). The cap keeps the NEWEST rows: a flood
- * (production has no login) can crowd out the oldest weeks' baseline, never today's check-ins, their Deletes or the
+ * can crowd out the oldest weeks' baseline, never today's check-ins, their Deletes or the
  * low pattern's last 7 days.
  */
 const READ_MAX = 2000;
