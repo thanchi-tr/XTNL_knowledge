@@ -74,6 +74,11 @@ import { DESIGN_DECAY, DESIGN_RETENTION, FORGET_BAND, stabilityOf } from "@/lib/
 import { CARD_DAY_MAX, CARD_SHARE, LEVELS_PER_PICK, LEVEL_XP, levelStart } from "@/lib/level";
 import { SKY_LADDER } from "@/lib/sky";
 import { AWAY_BACK_DAYS, needOf, smallStart } from "@/lib/days";
+import { BACK_AFTER, BOOST_GAP, BOOST_XP, FIND_WEIGHTS, MAIN_WEIGHT, NEAR_FROM, NEAR_SHARE, NEAR_SHARE_FULL, RECENT_DAYS, TREATS_OPEN } from "@/lib/finds";
+import { BOOSTS_A_WEEK, WOODS } from "@/lib/collection";
+import { DOING_AT, SHELF_SIZE, TOPIC_IDS } from "@/lib/topics";
+import { deedWords } from "@/components/collection/collection-words";
+import { COLLECTION_PATH } from "@/components/shell/nav";
 import { longDayLabel, mpFigure } from "@/components/home/sheet-math";
 import { CurrencyGlyph } from "@/components/ui/Icon";
 import { SectionHeader } from "@/components/ui/Tabs";
@@ -151,6 +156,7 @@ import {
   MOMENTUM_NUDGE,
   MOMENTUM_START_FREEZES,
   PERKS,
+  CHEST_NEED,
   QUEST,
   RAW_WORST_CASE_MOMENTUM,
   RUN_MILESTONES,
@@ -833,7 +839,7 @@ function TracksRules() {
 /** One line for each thing the screens show, in their words. level-check holds the figures to the code that pays. */
 const REWARD_LINES: readonly (readonly [name: string, line: string])[] = [
   ["Level", "Tasks, walks, cards and milestones add XP. XP fills your level, and a level is never lost for a missed day."],
-  ["Chest", "Three things a day open the chest: your goal, your body, one task."],
+  ["Chest", "Two of three things open the day's chest: your goal, your body, one task."],
   ["Week medal", "3 days with something done is bronze, 5 silver, 6 gold."],
   ["Skill points", "Each level gives one skill point. Spend it on a perk."],
   ["MP", "MP buys emblems. It comes from chests, kept weeks, milestones and cards you master."],
@@ -993,6 +999,97 @@ function RestTokenRules({ duty }: { duty: { live: boolean; launchDay: DayKey | n
  * pay; nothing below is typed by hand. Rendered only once momentum is live (momentumLive), so before
  * MOMENTUM_LAUNCH_DAY this page is exactly what it was.
  */
+/**
+ * What a chest holds beside its amount, and what is won by doing: the chances by the weights the draw itself uses, each
+ * chest and each threshold from the lists that win them.
+ */
+function FindRules() {
+  const { object, objectNew, line, treat, back, boost } = FIND_WEIGHTS;
+  const all = object + line + treat + back + boost;
+  const share = (w: number) => pctOf(w / all);
+  const finds: readonly { name: string; w: number; what: ReactNode }[] = [
+    { name: "An object", w: object, what: <>for one of {TOPIC_IDS.length} shelves, a topic each, with {SHELF_SIZE} on it</> },
+    { name: "A quote", w: line, what: <>to keep, so it comes back after a check-up it fits</> },
+    { name: "A treat", w: treat, what: <>small, or one of your own; while {TREATS_OPEN} are not taken yet, no more come</> },
+    { name: "A look back", w: back, what: <>a place you liked or a step you passed, at least {BACK_AFTER} days ago</> },
+    { name: "A boost", w: boost, what: <>+{BOOST_XP} XP from the next day on, with your next practice or the next time you move for ten minutes</> },
+  ];
+  return (
+    <Card id="collection" title="Something to keep" sub="What a chest holds beside its amount, and what is won by doing" wide>
+      <div className="rules-scroll">
+        <table className="rules-table">
+          <tbody>
+            <tr>
+              <th scope="col" className="t-eyebrow">
+                Find
+              </th>
+              <th scope="col" className="t-eyebrow">
+                Chance
+              </th>
+              <th scope="col" className="t-eyebrow">
+                What it is
+              </th>
+            </tr>
+            {finds.map((f) => (
+              <tr key={f.name}>
+                <td className="b">{f.name}</td>
+                <td className="num">{share(f.w)}</td>
+                <td className="ink-1">{f.what}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="rules-bullets">
+        <li>
+          These are the chances when all five can come. One that can&apos;t is left out and the others share its part; the chest
+          itself shows the chances of that day. Only an object comes twice running while anything else is left. A boost comes at
+          least {BOOST_GAP}{" "}chests after the last, and at most {BOOSTS_A_WEEK} are paid a week.
+        </li>
+        <li>
+          Your first find is an object, for sure. A rare chest holds two finds and you pick one, except your first chest. The
+          other can still come later.
+        </li>
+        <li>
+          An object is of a topic you did that day, your main goal&apos;s × {MAIN_WEIGHT}, else of the last {RECENT_DAYS} days,
+          else of any you ever did. With none of its objects left to find, one you have comes again in polished stone, and after
+          that in gold. From chest {NEAR_FROM} on, at most {pctOf(NEAR_SHARE)} of objects are of a topic close to
+          yours, and {pctOf(NEAR_SHARE_FULL)} once your own have only finishes left. With only
+          topics left that you never did, an object weighs {objectNew}{" "}in place of {object}.
+        </li>
+        <li>
+          {DOING_AT.length} objects of each topic are won by doing, at {DOING_AT.join(", ")} things done in it.{" "}
+          {deedWords("places")}
+        </li>
+        <li>
+          What you have stays, whatever you undo, rename or delete. But for the boost none of it pays XP, MP or a day. All of it is
+          in <Link href={COLLECTION_PATH}>your collection</Link>.
+        </li>
+      </ul>
+      <div className="rules-scroll">
+        <table className="rules-table">
+          <tbody>
+            <tr>
+              <th scope="col" className="t-eyebrow">
+                Chest
+              </th>
+              <th scope="col" className="t-eyebrow">
+                Won with
+              </th>
+            </tr>
+            {WOODS.map((w) => (
+              <tr key={w.id}>
+                <td className="b">{w.name}</td>
+                <td className="ink-1">{w.how}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
 function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: boolean; launchDay: DayKey | null } }) {
   const C = MOMENTUM.CHEST;
   const odds = chestOdds();
@@ -1057,7 +1154,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
           </li>
           <li>
             In your first {FIRST_DAYS} days with something done, and the first two days back after two or more missed days, these are
-            smaller: Move {QUEST.SMALL.MOVE} min, and any {QUEST.SMALL.ANY}{" "}task.
+            smaller: Move {QUEST.SMALL.MOVE} min, and any {QUEST.SMALL.ANY}{" "}task that is not itself one of the three.
           </li>
           <li>
             Nothing is asked until there is a task, a habit or a goal, or something is done. A task done at its minimum closes its
@@ -1065,7 +1162,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             its task is put away, gives way to another by itself.
           </li>
           <li>
-            All three open the day&apos;s chest. Missing it costs nothing, and a chest left unopened opens by itself once the day
+            Any {CHEST_NEED}{" "}of them open the day&apos;s chest. Missing it costs nothing, and a chest left unopened opens by itself once the day
             is over.
           </li>
         </ul>
@@ -1121,7 +1218,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             week is a rare one. Neither counts toward the line below.
           </li>
           <li>
-            A rare at least every {C.PITY_AFTER} chests. Fair winds: on a day the first of the three is done, a rare is{" "}
+            A rare at least every {C.PITY_AFTER} chests. With Fair winds a rare is{" "}
             {pctFig(winds.rare)} instead of {pctFig(odds.rare)} (the points come from Common).
           </li>
           <li>
@@ -1135,6 +1232,8 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
           </li>
         </ul>
       </Card>
+
+      <FindRules />
 
       <Card title="Doubles and chains" sub="A tick that pays double, and a nudge to start the next thing" wide>
         <Formula>raw = B × E × T × C × D × V × K × S × M × X</Formula>

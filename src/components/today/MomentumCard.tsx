@@ -31,12 +31,15 @@ import { COSMETICS, MOMENTUM, questLabelOf, type QuestSlot } from "@/lib/momentu
 import { kneePay, receiptCritOf, roundTo } from "@/lib/life-grade";
 import { levelOf } from "@/lib/level";
 import { refreshPending } from "@/components/celebrate/stage";
+import type { CollectionActions } from "@/components/collection/actions";
+import { collectionWords } from "@/components/collection/collection-words";
 import { ChestArt } from "@/components/reward/ChestArt";
 import { FlameLook } from "@/components/reward/ChestStage";
 import { LevelBar } from "@/components/reward/LevelBar";
 import { MedalGlyph, WeekDots } from "@/components/reward/WeekDots";
 import { readRevealed, writeRevealed } from "@/components/reward/revealed";
 import { barWords, chestDayWords, chestTier, dayWords, paidXp, weekWords } from "@/components/reward/reward-words";
+import { COLLECTION_PATH } from "@/components/shell/nav";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { ChestSheet } from "./ChestSheet";
@@ -47,8 +50,11 @@ import { QuestSheet } from "./QuestSheet";
 /** An action's answer, as actions/momentum returns it. */
 export type MomentumActionAnswer<T> = { ok: true; value: T } | { ok: false; error: string };
 
-/** The strip's writes: actions/momentum's, passed down by TodayBoard (fixtures pass recorders). */
-export interface MomentumCardActions {
+/**
+ * The strip's writes: actions/momentum's, passed down by TodayBoard (fixtures pass recorders). pickFind takes one of a rare
+ * chest's two, keepLine keeps a quote a chest held.
+ */
+export interface MomentumCardActions extends Pick<CollectionActions, "pickFind" | "keepLine"> {
   openChest: (opts?: { refresh?: boolean; day?: DayKey }) => Promise<MomentumActionAnswer<ChestOpenResult & { celebrations: CelebrationEvent[] }>>;
   swapQuest: (slot: QuestSlot, opts?: { refresh?: boolean }) => Promise<MomentumActionAnswer<SwapResult>>;
   setFlameSkin: (id: string | null, opts?: { refresh?: boolean }) => Promise<MomentumActionAnswer<{ flameSkin: string | null }>>;
@@ -132,17 +138,22 @@ export function chestButtonOf(chest: ChestView, yesterdayRevealed: boolean): Che
   return chest.state;
 }
 
-const listOf = (xs: readonly string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
-/** What is still to do for the chest: "Goal and Task". */
-export const leftWords = (quests: readonly QuestView[]): string => listOf(questsInStripOrder(quests).filter((q) => !q.done).map((q) => questLabelOf(q.quest)));
+const listOf = (xs: readonly string[], and = "and") => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${and} ${xs.at(-1)}`);
+/** What is still to do for the chest: "One more opens it: Goal or Task", "Two of Goal, Body and Task open it". Empty with nothing left. */
+export function leftWords(quests: readonly QuestView[], need: number): string {
+  const open = questsInStripOrder(quests).filter((q) => !q.done).map((q) => questLabelOf(q.quest));
+  const left = need - (quests.length - open.length);
+  if (left <= 0) return "";
+  return left === 1 ? `One more opens it: ${listOf(open, "or")}` : open.length > left ? `Two of ${listOf(open)} open it` : `Still to do: ${listOf(open)}`;
+}
 
 /** The chest button's accessible name. */
 export function chestLabelOf(state: ChestButtonState, chest: ChestView, quests: readonly QuestView[], today: DayKey): string {
   if (state === "ready") return "Today's chest is ready. Open it";
   if (state === "yesterday" && chest.yesterday) return `${chestDayWords(chest.yesterday.day, today)} is waiting. Open it`;
   if (state === "opened") return `Today's chest, opened${chest.receipt ? `: ${chestTier(chest.receipt).toLowerCase()}` : ""}`;
-  const left = leftWords(quests);
-  return left ? `Today's chest. Still to do: ${left}` : "Today's chest";
+  const left = leftWords(quests, chest.need);
+  return left ? `Today's chest. ${left}` : "Today's chest";
 }
 
 /** Only the bar and the days are left: every one of the three done and the chest opened. */
@@ -233,10 +244,10 @@ function LiveStrip({ view, actions, level = null, xp, doneNow = null, activeNow 
           <WeekDots days={days} />
         </button>
       ) : (
-        <p className="mo-day mo-first">Three things open the chest</p>
+        <p className="mo-day mo-first">Two things open the chest</p>
       )}
       {quests.length > 0 && !collapsed && (
-        <ul className="mo-locks" aria-label="Three things open the chest">
+        <ul className="mo-locks" aria-label="Two of these open the chest">
           {quests.map((q) => (
             <li key={q.slot}>
               <button type="button" className="mo-lock" data-done={q.done ? "" : undefined} aria-haspopup="dialog" aria-label={`${questLabelOf(q.quest)}: ${q.quest.title}. ${q.done ? "Done" : "Not done yet"}`} onClick={() => setQuestSlot(q.slot)}>
@@ -268,7 +279,10 @@ function LiveStrip({ view, actions, level = null, xp, doneNow = null, activeNow 
           writeRevealed(yesterdayDay);
           setRevealed(true);
         }}
+        finds={view.collect?.odds ?? null}
         openChest={actions.openChest}
+        pickFind={actions.pickFind}
+        keepLine={actions.keepLine}
       />
     </section>
   );
@@ -311,7 +325,7 @@ const COUNT = ["none", "one", "two", "three"];
 export const restWords = (run: Pick<RunView, "freezeMax">): string =>
   `A rest day covers a missed day by itself, so your week still counts it. You get one for every ${MOMENTUM.FREEZE_EVERY} days, and hold ${COUNT[run.freezeMax] ?? run.freezeMax}.`;
 
-/** The week and its medal, the last 35 days, the rest days and the flames. */
+/** The week and its medal, the last 35 days, the rest days, the flames, and the way to what was found and won. */
 export function DayBody({ view, days, busy, away = false, aside = [], onAway, onSkin }: { view: LiveMomentum; days: DaysView; busy?: boolean; away?: boolean; aside?: readonly DayKey[]; onAway?: () => void; onSkin?: (id: string | null) => void }) {
   const run = view.run;
   const owned = FLAME_SKINS.filter((c) => view.cosmetics.includes(c.id));
@@ -381,6 +395,13 @@ export function DayBody({ view, days, busy, away = false, aside = [], onAway, on
           </div>
         </div>
       )}
+      <Link className="mo-coll" href={COLLECTION_PATH}>
+        <span>
+          Your collection
+          {view.collect && view.collect.objects > 0 && <small>{collectionWords(view.collect)}</small>}
+        </span>
+        <Icon name="chev" size={16} />
+      </Link>
       <p className="t-meta">
         <Link className="link" href="/today/rules#rewards">
           How days are counted

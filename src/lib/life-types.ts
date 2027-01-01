@@ -175,15 +175,19 @@ export type ActivitySource =
  *   PERK        NONE            'perk:<code>:<epoch>' (qty = cost, detail = code)
  *   RESPEC      NONE            'respec:<day>'
  *   NUDGE       NONE            'nudge:<day>' (the evening push's claim)
+ *   COLLECT     NONE            the collection (collection-types.ts), xp 0: 'got:<id>' won by doing, once and for good ·
+ *                               'pick:<day>' · 'took:<day>' · 'treat:<uuid>' · written over: 'wear:chest' ·
+ *                               'topic:goal:<id>' · 'topic:field:<id>' (detail = the look or the topic)
+ *   BOOST       TRACK           'boost:<chest day>' (15 XP, rawXp NULL, dated the day it was earned)
  *
  * Kept as its own union until activity.ts DEFAULT_SINK (a Record over
  * ActivitySource) spreads MOMENTUM_DEFAULT_SINK: then ActivitySource becomes
  * `CoreActivitySource | MomentumActivitySource` in one edit (the L0 report
  * names it). WORKOUT, PR and UNDO already exist.
  */
-export type MomentumActivitySource = "QUEST_SET" | "CHEST" | "MILESTONE" | "CHECKPOINT" | "PLAN_WEEK" | "PERK" | "RESPEC" | "NUDGE";
+export type MomentumActivitySource = "QUEST_SET" | "CHEST" | "MILESTONE" | "CHECKPOINT" | "PLAN_WEEK" | "PERK" | "RESPEC" | "NUDGE" | "COLLECT" | "BOOST";
 export const MOMENTUM_ACTIVITY_SOURCES: readonly MomentumActivitySource[] = [
-  "QUEST_SET", "CHEST", "MILESTONE", "CHECKPOINT", "PLAN_WEEK", "PERK", "RESPEC", "NUDGE",
+  "QUEST_SET", "CHEST", "MILESTONE", "CHECKPOINT", "PLAN_WEEK", "PERK", "RESPEC", "NUDGE", "COLLECT", "BOOST",
 ];
 /** Any source a ledger row may carry, momentum's included (the streak lists are typed over this). */
 export type AnyActivitySource = ActivitySource | MomentumActivitySource;
@@ -202,6 +206,8 @@ export const MOMENTUM_DEFAULT_SINK: Readonly<Record<MomentumActivitySource, Sink
   PERK: "NONE",
   RESPEC: "NONE",
   NUDGE: "NONE",
+  COLLECT: "NONE",
+  BOOST: "TRACK",
 };
 
 /**

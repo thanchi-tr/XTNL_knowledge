@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The three things that open the chest, opened from the strip's rings.
+ * The three things, two of which open the chest, opened from the strip's rings.
  *
  * Three rows (≥ 56 px), each with its ring, its name, the full title, why it was picked, Go (seeks the task's row on the
  * board, opens Train › Exercise, the roadmap, Review or capture) and Swap with the count left (the task once a day, twice
@@ -55,8 +55,8 @@ export function questGoOf(q: QuestView): QuestGo {
   }
 }
 
-export const QUEST_TITLE = "Three things open the chest";
-export const QUEST_FOOTER = "One of them is enough for the day to count. All three open the chest.";
+export const QUEST_TITLE = "Two of these open the chest";
+export const QUEST_FOOTER = "One of them is enough for the day to count. Two open the chest.";
 
 /**
  * A quest row's price tag once credits count (blueprint P16): '+10 cr' while open, '+10 cr earned' once done on a day

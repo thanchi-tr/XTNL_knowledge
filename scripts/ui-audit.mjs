@@ -156,6 +156,7 @@ const REAL_ROUTES = [
   "/skills",
   "/you/loadout",
   "/you/moments",
+  "/you/collection",
   "/you/stats",
   "/settings",
   "/train",
@@ -210,6 +211,9 @@ const FIXTURE_ROUTES = [
   "/dev/style/today",
   ...["hub", "hub-part", "empty", "front", "back", "undo", "question", "correct", "seal", "miss", "miss-cloze", "miss-math", "retry", "relearned", "boss", "recap", "boss-won"].map((s) => `/dev/style/review?state=${s}`),
   "/dev/style/celebrate",
+  "/dev/style/reward",
+  // The collection and the topic row, every state together.
+  "/dev/style/collection",
   "/dev/style/art",
   "/dev/style/art/you",
   "/dev/style/settings",

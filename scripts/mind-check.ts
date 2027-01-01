@@ -904,6 +904,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
     "src/components/goals/OwnGoalForm.tsx",
     "src/components/goals/GoalPage.tsx",
     "src/components/home/WeekNote.tsx",
+    "src/components/collection/Treats.tsx",
   ];
   const ALLOWED = [
     ...MIND_MODULES,

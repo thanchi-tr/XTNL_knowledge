@@ -90,6 +90,7 @@ import { addDays, weekKeyOf, weekStartKeyOf, type DayKey } from "./life-day";
 import { GOAL_RULES, PRE_CURVE_TRACK_CURVE, isBackfillDetail, parseWeekRowKey, type GoalRule, type TrackCurve } from "./life-economy";
 import {
   MOMENT_KEYS,
+  chestNeed,
   RUN_MILESTONES,
   TIER_GATE,
   cosmeticById,
@@ -487,6 +488,8 @@ export interface CelebrationDraft {
   claims: string[];
   facts: CelebrationFacts;
   what: WhatMoved[];
+  /** It has a screen of its own still to come (a chest opened for you, closed until you tap it): kept for Moments, never played. */
+  silent?: true;
 }
 
 function draft(kind: CelebrationKind, dedupeKey: string, facts: CelebrationFacts, what: WhatMoved[], claims: string[] = []): CelebrationDraft {
@@ -1362,6 +1365,7 @@ function detectMomentum(b: MomentumPart, a: MomentumPart): CelebrationDraft[] {
     });
     const total = a.quests.length;
     const doneNow = a.quests.filter((q) => q.done).length;
+    const need = chestNeed(a.today, total);
     for (const q of newlyDone) {
       out.push(
         draft(
@@ -1371,7 +1375,7 @@ function detectMomentum(b: MomentumPart, a: MomentumPart): CelebrationDraft[] {
             eyebrow: "One of the three",
             title: q.title,
             numeral: { from: doneNow - newlyDone.length, to: doneNow },
-            lines: [doneNow >= total && !a.chestOpen ? "All three are done. The chest is ready." : `${doneNow} of ${total} done for the chest.`],
+            lines: a.chestOpen ? [] : [doneNow >= need ? "The chest is ready." : `${doneNow} of ${need} done for the chest.`],
             href: MOMENTUM_HREF,
           },
           [{ label: "Three things", value: `${doneNow} of ${total}` }]
@@ -1452,7 +1456,7 @@ function chestFacts(c: ChestRow, all: readonly ChestRow[]): { title: string; lin
     else if (r.pity) lines.push("Ten chests without a rare: this one was sure to be.");
   } else what.push({ label: "Chest", value: r.tier === "COMMON" ? "Common" : "Uncommon" });
   if ((r.overflowMp ?? 0) > 0) lines.push(`This week's chest MP is full, so ${fmtMp(r.overflowMp ?? 0)} MP came as ${fmtAuto(round2((r.overflowMp ?? 0) * 4))} XP.`);
-  if (r.auto) lines.push(`Opened for you: ${weekdayWord(c.day)}'s three things were done.`);
+  if (r.auto) lines.push(`Opened for you: ${weekdayWord(c.day)}'s chest was ready.`);
   return { title: title || "Chest opened", lines, amounts, numeral, what };
 }
 
@@ -1465,7 +1469,7 @@ function chestDraft(c: ChestRow, all: readonly ChestRow[], today: DayKey | null)
   const when = c.receipt.auto ? (today != null && c.day === addDays(today, -1) ? "Yesterday's chest" : `${weekdayWord(c.day)}'s chest`) : null;
   const rare = c.receipt.tier === "RARE" || summit;
   const key = summit ? c.key : rare ? MOMENT_KEYS.chestRare(c.day) : MOMENT_KEYS.chest(c.day);
-  return draft(
+  const d = draft(
     rare ? "chest-rare" : "chest",
     key,
     {
@@ -1479,6 +1483,8 @@ function chestDraft(c: ChestRow, all: readonly ChestRow[], today: DayKey | null)
     },
     f.what
   );
+  // Its own day's chest stands closed on Now and on Today until it is tapped: a seal before that would say what it holds.
+  return c.receipt.auto && !summit ? { ...d, silent: true } : d;
 }
 
 /** §A.8's ceremony: kicker, the milestone, its aim, stage and days, the readings' date, and what it paid. */
@@ -1830,7 +1836,7 @@ export function rowsFor(drafts: readonly CelebrationDraft[], now: Date): NewCele
   const rows = new Map<string, NewCelebrationRow>();
   for (const d of drafts) {
     if (!isStored(d)) continue;
-    rows.set(d.dedupeKey, { tier: d.tier, kind: d.kind, dedupeKey: d.dedupeKey, facts: d.facts, what: d.what, mergedInto: null, shownAt: d.tier >= 2 ? null : now });
+    rows.set(d.dedupeKey, { tier: d.tier, kind: d.kind, dedupeKey: d.dedupeKey, facts: d.facts, what: d.what, mergedInto: null, shownAt: d.tier >= 2 && !d.silent ? null : now });
   }
   for (const d of drafts) {
     if (!isStored(d)) continue;
@@ -1868,7 +1874,7 @@ export async function persistDrafts(store: CelebrationStore, userId: string, dra
   const missing = mains.map((d) => d.dedupeKey).filter((k) => !insertedKeys.has(k));
   const existing = missing.length ? await store.findByKeys(userId, missing) : [];
   const rows = [
-    ...inserted.filter((r) => r.mergedInto == null),
+    ...inserted.filter((r) => r.mergedInto == null && r.shownAt == null),
     ...existing.filter((r) => r.mergedInto == null && r.shownAt == null),
   ];
   const order = new Map(mains.map((d, i) => [d.dedupeKey, i]));

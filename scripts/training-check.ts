@@ -1678,9 +1678,11 @@ console.log("— readers");
   );
   const raw = srcFiles().filter((f) => /"ExerciseSession"/.test(readCode(f)));
   const comp = code("src/lib/competency-server.ts");
+  const shelf = code("src/lib/collect-server.ts");
   check(
-    "raw SQL reads of ExerciseSession: competency-server's two alone, each walks only, so a record adds no skill hours (as before; phase 5 widens them)",
-    json(raw) === json(["src/lib/competency-server.ts"]) && (comp.match(/"kind" = 'WALK'/g) ?? []).length === 2 && /FROM "ExerciseSession" WHERE "userId" = \$\{userId\} AND "kind" = 'WALK'/.test(comp) && /JOIN "ExerciseSession" s ON s\."id" = w\."sourceId" AND s\."userId" = w\."userId" AND s\."kind" = 'WALK'/.test(comp)
+    "raw SQL reads of ExerciseSession: competency-server's two, each walks only, so a record adds no skill hours (as before; phase 5 widens them), and the collection's count, without a deleted session or an open lift",
+    json([...raw].sort()) === json(["src/lib/collect-server.ts", "src/lib/competency-server.ts"]) &&
+      (shelf.match(/"ExerciseSession"/g) ?? []).length === 1 && /"kind" <> 'DELETED' AND "durationMin" > 0\s+AND NOT \("kind" = 'LIFT' AND "startedAt" IS NOT NULL AND "endedAt" IS NULL\)/.test(shelf) && (comp.match(/"kind" = 'WALK'/g) ?? []).length === 2 && /FROM "ExerciseSession" WHERE "userId" = \$\{userId\} AND "kind" = 'WALK'/.test(comp) && /JOIN "ExerciseSession" s ON s\."id" = w\."sourceId" AND s\."userId" = w\."userId" AND s\."kind" = 'WALK'/.test(comp)
   );
   check(
     "the PR readers stay walks only (a record writes no PR row; strength Seals are phase 4): celebration-detect's WALK_PR_KEY and snapshot.ts's 'pr:WALK:'",

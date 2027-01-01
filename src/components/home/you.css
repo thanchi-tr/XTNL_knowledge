@@ -353,5 +353,12 @@
   /* ---------- the one link to the aim and its roadmap (Brain › Roadmap) ---------- */
   .you-aim-link { overflow: hidden; }
   .you-aim-link .collapsed svg { flex: none; }
+  /* The chest in use, at a size that shows its wood. */
+  .you-coll { min-height: 72px; }
+  /* Its picture keeps room over it for the open lid. */
+  .you-coll > .rw-chest { margin-top: -10px; }
+  .you-coll > span:not(.rw-chest) { flex: 1; min-width: 0; display: grid; }
+  .you-coll b { font-size: 16px; line-height: 24px; color: var(--ink-0); }
+  .you-coll small { font: 400 14px/20px var(--font-ui); color: var(--ink-1); font-variant-numeric: tabular-nums; text-wrap: balance; }
   .you-row-n { margin-left: auto; font: 400 14px/20px var(--font-ui); color: var(--ink-1); font-variant-numeric: tabular-nums; }
 }

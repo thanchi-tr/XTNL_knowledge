@@ -104,7 +104,7 @@ async function server() {
   const page = src("src/app/today/rules/page.tsx");
   const lines = [
     "Tasks, walks, cards and milestones add XP. XP fills your level, and a level is never lost for a missed day.",
-    "Three things a day open the chest: your goal, your body, one task.",
+    "Two of three things open the day's chest: your goal, your body, one task.",
     "3 days with something done is bronze, 5 silver, 6 gold.",
     "Each level gives one skill point. Spend it on a perk.",
     "MP buys emblems. It comes from chests, kept weeks, milestones and cards you master.",

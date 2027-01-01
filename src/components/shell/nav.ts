@@ -51,6 +51,10 @@
  * (profileSubs(true)); its address and title work before that. Only what the
  * user lists is priced; #play stays free.
  *
+ * Collection (2027-01-01): /you/collection (COLLECTION_PATH) is reached from
+ * Character, which it lights, from the day's end on Now and from the chest on
+ * Today. What was found and won; no tab, and no count on one.
+ *
  * Places (the user's request of 2026-11-01, "a completely different tab"; a
  * compatible addition): the fourth section, after Body, /places (Visits: every
  * check-in as a photo journal, newest first, a place visited again grouped).
@@ -154,8 +158,8 @@ export const PROFILE: NavGroup<"you"> = {
   icon: "sheet",
   prefixes: ["/you", "/skills", "/overview", "/dashboard", "/settings"],
   subs: [
-    // Skills (the real ones, by hours) sits under Character, and Loadout under Emblems: pages with a way back, not tabs.
-    { href: "/you", label: "Character", also: ["/overview", "/you/skills"], icon: "sheet" },
+    // Skills (the real ones, by hours) and the collection sit under Character, and Loadout under Emblems: pages with a way back, not tabs.
+    { href: "/you", label: "Character", also: ["/overview", "/you/skills", "/you/collection"], icon: "sheet" },
     { href: "/skills", label: "Emblems", also: ["/you/loadout"], icon: "tree" },
     { href: "/you/moments", label: "Moments", icon: "star" },
     { href: "/you/stats", label: "Stats", also: ["/dashboard"], icon: "chart" },
@@ -165,6 +169,8 @@ export const PROFILE: NavGroup<"you"> = {
 
 /** Character › Skills (blueprint P5): the named competencies by hours, and the Fields by level and Field tier. */
 export const SKILLS_PATH = "/you/skills";
+/** Character › Collection: the shelves of what was found in chests and won by doing, and the chest in use. */
+export const COLLECTION_PATH = "/you/collection";
 /** "How it works", at what a day earns: where Settings and the '?' sheet send you. */
 export const HOW_IT_WORKS_HREF = "/today/rules#rewards";
 
@@ -360,6 +366,8 @@ export const DEV_STYLE_PAGES: readonly SubPage[] = [
   // Places (2026-11-01): the list, the form, a visit and the not-ready line on fixtures.
   { href: "/dev/style/places", label: "Places fixtures" },
   { href: "/dev/style/reward", label: "Reward fixtures" },
+  // The collection (2027-01-01): its page and the topic row of a goal and a field on fixtures.
+  { href: "/dev/style/collection", label: "Collection fixtures" },
 ];
 
 /**
@@ -393,6 +401,7 @@ export function titleFor(pathname: string | null | undefined, dayKey?: string): 
   if (under(path, "/train/mind/quotes")) return { eyebrow: "Mind", title: "Quotes" };
   // Pages of the profile that are no tab of their own keep their own title.
   if (under(path, SKILLS_PATH)) return { eyebrow: PROFILE.label, title: "Skills" };
+  if (under(path, COLLECTION_PATH)) return { eyebrow: PROFILE.label, title: "Collection" };
   if (under(path, LOADOUT_PATH)) return { eyebrow: PROFILE.label, title: "Loadout" };
   if (under(path, MALL_PATH)) return { eyebrow: PROFILE.label, title: MALL_SUB.label };
   // The Life tree lights the Emblems tab (activeSub /skills) but is titled by its own name since D6: 'You · Life perks'.

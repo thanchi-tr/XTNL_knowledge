@@ -410,12 +410,12 @@ for (const r of ROUTES) {
       /work tab's Tasks page/.test(RESET_SCOPES.life.blurb) &&
       !/completely new account/i.test(RESET_SCOPES.everything.blurb) &&
       /every idea and note/.test(RESET_SCOPES.everything.blurb) &&
-      /Places, body records, check-ins, moments, avatar targets, skills and mall rewards stay\./.test(RESET_SCOPES.everything.blurb) &&
+      /Places, body records, check-ins, moments, avatar targets, skills, kept quotes and mall rewards stay, and a run, a place or a kept quote can win its piece of the collection again\./.test(RESET_SCOPES.everything.blurb) &&
       /work tabs with their customers and scheduled tasks/.test(RESET_SCOPES.everything.blurb) &&
       Object.values(RESET_SCOPES).every((s) => !/—/.test(s.blurb))
   );
   // What 'Everything' says stays must really be in no delete here.
-  const kept = ["locationCheckin", "locationPhoto", "bodyWeight", "weightGoal", "exerciseSession", "moodCheck", "celebrationEvent", "avatarTarget", "competency", "mallReward", "workBoard", "customer", "scheduledTask", "userPrefs", "pushSubscription"].filter((m) => new RegExp(`prisma\\.${m}\\b`).test(resetAll));
+  const kept = ["locationCheckin", "locationPhoto", "bodyWeight", "weightGoal", "exerciseSession", "moodCheck", "celebrationEvent", "avatarTarget", "competency", "mallReward", "quote", "workBoard", "customer", "scheduledTask", "userPrefs", "pushSubscription"].filter((m) => new RegExp(`prisma\\.${m}\\b`).test(resetAll));
   check("Data: …and nothing the words say stays is touched by any reset", kept.length === 0, kept.join(", "));
   check(
     "Data: the preview counts the waiting notes apart from the tasks",

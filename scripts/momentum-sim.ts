@@ -921,7 +921,8 @@ function simulateUser(seed: number): UserResult {
 
     // The chest (§A.2).
     let chestFreeze = 0;
-    const allThree = taskQuestDone && planQuestDone && bodyQuestDone;
+    // Two of the three open it (momentum.ts CHEST_NEED, from 2027-01-01).
+    const chestDue = Number(taskQuestDone) + Number(planQuestDone) + Number(bodyQuestDone) >= 2;
     const openChest = (rareOnly: boolean) => {
       const u1 = rareOnly ? 0.999999 : roll(SECRET, chestKey(userId, day, 1));
       const u2 = roll(SECRET, chestKey(userId, day, 2) + (rareOnly ? "|summit" : ""));
@@ -950,9 +951,9 @@ function simulateUser(seed: number): UserResult {
       addXp(xpTrack, xp);
       dayXp += xp;
     };
-    if (allThree) openChest(false);
+    if (chestDue) openChest(false);
     earn("QUEST", CR.quest * ((taskQuestDone ? 1 : 0) + (planQuestDone ? 1 : 0) + (bodyQuestDone ? 1 : 0)), false);
-    if (allThree) earn("THREE_OF_THREE", CR.threeOfThree, false);
+    if (chestDue) earn("THREE_OF_THREE", CR.threeOfThree, false);
 
     // The roadmap (§A.8): milestone, its checkpoint, MID goal close.
     if (dayIdx >= nextMilestoneDay - 7 && !checkpointTakenThisMilestone && rng() < PERSONA.checkpointTaken / 7) {
@@ -998,7 +999,7 @@ function simulateUser(seed: number): UserResult {
       heldOn.push(false);
       if (!blank && taskQuestDone) fullStreak.fullDays += 1;
     }
-    const rec: DayRecord = { day, active: anyAction, chestOpened: allThree, chestFreeze, recoverFreeze: 0 };
+    const rec: DayRecord = { day, active: anyAction, chestOpened: chestDue, chestFreeze, recoverFreeze: 0 };
     records.push(rec);
     byDay.set(day, rec);
     lifeXpPerDay.push(dayXp);
@@ -1434,7 +1435,7 @@ function creditsMain() {
   const table = [CR.quest, CR.threeOfThree, CR.keptWeek, CR.planWeek, CR.checkpoint, CR.milestone, CR.goal.SHORT, CR.goal.MID, CR.goal.LONG];
   console.log("\n── Pins ──");
   check("CR1 the plan's table (D29): 10 a quest, 10 for 3 of 3, 15 a kept track week, 25 a plan week, 25 a checkpoint, 100 a milestone, goals 10 / 40 / 120", JSON.stringify(table) === JSON.stringify([10, 10, 15, 25, 25, 100, 10, 40, 120]), table.join(", "));
-  check("CR2 realistic, Today's three, their chest, kept weeks and Shorts: about 200 cr a week, in [170, 230]", core >= 170 && core <= 230, `${f(core)} cr/week`);
+  check("CR2 realistic, Today's three, their chest, kept weeks and Shorts: about 230 cr a week since two of the three open the chest, in [170, 250]", core >= 170 && core <= 250, `${f(core)} cr/week`);
   check("CR3 realistic with the roadmap's pay: about 260 cr a week, in [220, 300]", all >= 220 && all <= 300, `${f(all)} cr/week`);
   check(
     "CR4 the worst case: about 520 cr a week, in [440, 560] (a plan week paid for each of the 3 roadmap seats, not one), and above every seed's realistic year",

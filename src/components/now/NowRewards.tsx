@@ -5,9 +5,15 @@
  * part of the finished screen that is the reward itself. The chest and the choices are components/reward's own.
  */
 import type { RefObject } from "react";
-import { PrizeArt } from "@/components/reward/ChestArt";
+import Link from "next/link";
+import { COLLECTION_PATH } from "@/components/shell/nav";
+import { ChestArt, PrizeArt } from "@/components/reward/ChestArt";
+import { FindArt } from "@/components/reward/FindArt";
 import { DayLine, WeekDots } from "@/components/reward/WeekDots";
 import { LevelBar } from "@/components/reward/LevelBar";
+import { quoteOf } from "@/components/reward/reward-words";
+import { Icon } from "@/components/ui/Icon";
+import type { FindShow, FreshView } from "@/lib/collection-types";
 import { many } from "@/lib/now-box";
 import type { DaysView, LevelView } from "@/lib/reward-types";
 
@@ -108,5 +114,62 @@ export function EndReward({ level, xp, from, days, plain, seals, lastWeek }: Day
         </ul>
       )}
     </div>
+  );
+}
+
+const FRESH_SHOWN = 1;
+/** What was won today by doing, with its picture: the rarest alone, and how many more wait in the collection. */
+export function EndFresh({ won }: { won: readonly FreshView[] }) {
+  // XP that came on top stands in no collection: beside a thing won it is a line of its own.
+  const things = won.filter((x) => !x.id.startsWith("boost"));
+  const extra = things.length > 0 ? won.filter((x) => x.id.startsWith("boost")) : [];
+  const shown = (things.length > 0 ? things : won).slice(0, FRESH_SHOWN);
+  const more = things.length - FRESH_SHOWN;
+  return (
+    <ul className="nw-fresh" aria-label="Won today">
+      {shown.map((x) => (
+        <li key={x.id}>
+          <Link className="nw-found" href={COLLECTION_PATH} prefetch={false}>
+            {x.wood ? <ChestArt trim={x.wood} size={72} /> : <span className="rw-solid nw-fresh-art" style={{ backgroundImage: `url(${x.art})` }} aria-hidden="true" />}
+            <span className="nw-row-w">
+              <span className="nw-row-t">{x.title}</span>
+              <span className="nw-row-s">{x.sub}</span>
+            </span>
+            <Icon name="chev" size={16} />
+          </Link>
+        </li>
+      ))}
+      {more > 0 && <li className="nw-fresh-more">And {more} more in your collection</li>}
+      {extra.map((x) => (
+        <li key={x.id} className="nw-fresh-more">
+          {x.title}. {x.sub}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * What today's chest held to keep, and the way to where it stands. A quote is set as the day's quote when the check-up
+ * brought none (`quoted`); beside one it is a row like any other, so the screen never ends on two.
+ */
+export function EndFind({ show, quoted }: { show: FindShow; quoted: boolean }) {
+  if (show.k === "line" && !quoted)
+    return (
+      <figure className="nw-quote">
+        <blockquote>{quoteOf(show)}</blockquote>
+        {show.author && <figcaption>{show.author}</figcaption>}
+      </figure>
+    );
+  const under = show.sub ?? (show.k === "boost" || show.k === "treat" ? show.text : null);
+  return (
+    <Link className="nw-found" href={COLLECTION_PATH} prefetch={false}>
+      <FindArt show={show} size={72} />
+      <span className="nw-row-w">
+        <span className="nw-row-t">{show.title}</span>
+        {under && <span className="nw-row-s">{under}</span>}
+      </span>
+      <Icon name="chev" size={16} />
+    </Link>
   );
 }

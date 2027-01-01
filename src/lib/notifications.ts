@@ -17,7 +17,7 @@ import { isDutyLaunched, weekReviewKey } from "./duty-economy";
 import { dutyNoticesOf, owedFromLine, reviewedWeek, type OwedTotals, type ReviewedWeek } from "./rituals";
 import { scheduledNotices } from "./scheduled-tasks";
 import { loadScheduledBellRows } from "./scheduled-tasks-server";
-import { MOMENTUM_NUDGE, NUDGE_BODY, chestRowKey, momentumLive, nudgeTitleOf } from "./momentum";
+import { MOMENTUM_NUDGE, NUDGE_BODY, chestNeed, chestRowKey, momentumLive, nudgeTitleOf } from "./momentum";
 import { emptyDayFacts, loadNudgeFacts, prismaMomentumStore, questDone, questRowsOf, type MomentumStore } from "./momentum-server";
 import { ideaOutlook } from "./forgetting";
 import { auditReadyNotices } from "./week-audit";
@@ -150,13 +150,13 @@ async function loadMomentumNotices(userId: string, now: Date): Promise<Notice[]>
     const { inForce } = questRowsOf(setRows, day);
     if (inForce.length > 0 && !chestRows.some((r) => r.dedupeKey === chestRowKey(day))) {
       const facts = (await prismaMomentumStore.dayFacts(userId, [day])).get(day) ?? emptyDayFacts(day);
-      if (inForce.every((q) => questDone(q, facts))) {
+      if (inForce.filter((q) => questDone(q, facts)).length >= chestNeed(day, inForce.length)) {
         out.push({
           id: MOMENTUM_CHEST_NOTICE_ID,
           group: "Due",
           tone: "good",
           title: "Chest ready",
-          detail: "Today's three are done: open it on Today.",
+          detail: "You did enough for it: open it on Today.",
           href: "/today#momentum",
           action: "Open",
         });

@@ -78,6 +78,7 @@ import {
   type StoredCelebration,
 } from "../src/lib/celebration-detect";
 import { MOMENTUM_LAUNCH_DAY, momentumLaunchDay, momentumLive, perkOf, type ChestReceipt } from "../src/lib/momentum";
+import { keepsakeDraft } from "../src/lib/collection";
 import { levelStart } from "../src/lib/level";
 import { emptyLifeLedger, lifeTracksView, type LifeLedger } from "../src/lib/life-tracks";
 import type { TrackCurve } from "../src/lib/life-economy";
@@ -175,6 +176,9 @@ for (const f of momentumFixtures()) {
 }
 const momentumKinds = new Set(momentumFixtures().flatMap((f) => diffProgress(f.before, f.after).map((d) => d.kind)));
 const kindsShown = new Set([...moments.flatMap((m) => m.events.map((e) => e.kind)), ...momentumKinds]);
+// A keepsake is no difference between two snapshots: collection.ts makes it from what was just won (collection-check.ts §6).
+const keepsake = keepsakeDraft([{ id: "music-violin", kind: "object", day: "2027-01-02", title: "Violin", qty: 10 }]);
+if (keepsake) kindsShown.add(keepsake.kind);
 for (const k of [...T2_KINDS, ...T3_KINDS, ...MOMENTUM_T2_KINDS, ...MOMENTUM_T3_KINDS]) {
   if (k === "pr" || k === "week-kept" || k === "track-level") {
     check(`coverage: ${k} has a detector and a fixture (data arrives in M4/M5)`, kindsShown.has(k));
@@ -390,6 +394,15 @@ async function persistence() {
   const xpAt = (total: number): ProgressData => ({ parts: ["levels"], levels: { total, fields: [], domains: [], ultimates: 0 } });
   const up = await persistDrafts(store, "u3", diffProgress(xpAt(71), xpAt(89)), new Date(1_000));
   check("level-up: played the first time, with a client id", up.length === 1 && up[0].id === "t1:level:4" && up[0].tier === 1);
+  {
+    const none = { chests: [], milestones: [], checkpoints: [], planWeeks: [], perks: [] };
+    const receipt = { v: "chest-1" as const, u1: 0.95, u2: 0.1, tier: "RARE" as const, item: "FREEZE" as const, xp: 0, mp: 8, freeze: false, cosmetic: null, pity: true, sinceRare: 9 };
+    const chestOf = (auto: boolean) => diffProgress({ parts: ["momentumRows"], momentumRows: none }, { parts: ["momentumRows"], momentumRows: { ...none, chests: [{ key: "chest:2026-10-19", day: "2026-10-19", track: "DUTY", receipt: { ...receipt, auto } }] } });
+    const at = new MemoryStore();
+    const own = await persistDrafts(at, "u-auto", chestOf(true), new Date(1_000));
+    const tapped = await persistDrafts(at, "u-tap", chestOf(false), new Date(1_000));
+    check("a rare chest opened for you plays no seal before you open it, and is kept in Moments; one you open plays", own.length === 0 && at.pending("u-auto").length === 0 && at.moments("u-auto").length === 1 && tapped.length === 1 && at.pending("u-tap").length === 1);
+  }
   check("level-up: its row is shown at once, so it is never pending and never a Moment", store.rows.some((r) => r.userId === "u3" && r.dedupeKey === "level:4" && r.shownAt != null) && store.pending("u3").length === 0 && store.moments("u3").length === 0);
   check("level-up: undone (nothing) and done again (nothing)", diffProgress(xpAt(89), xpAt(71)).length === 0 && (await persistDrafts(store, "u3", diffProgress(xpAt(71), xpAt(89)), new Date(2_000))).length === 0);
   const jumped = await persistDrafts(store, "u4", diffProgress(xpAt(levelStart(6)), xpAt(levelStart(8))), new Date(3_000));
@@ -1230,7 +1243,7 @@ function momentum() {
     { parts: ["momentum"], momentum: { ...(both(false, true).momentum as MomentumPart), quests: [{ slot: "PLAN", identity: "p", title: "P", done: true }, { slot: "BODY", identity: "b", title: "B", done: false }] } },
     { parts: ["momentum"], momentum: { ...(both(false, true).momentum as MomentumPart), quests: [{ slot: "PLAN", identity: "p", title: "P", done: true }, { slot: "BODY", identity: "b", title: "B", done: true }] } }
   );
-  check("quest-done: the last of the three says the chest is ready", (ready[0]?.facts.lines ?? [])[0] === "All three are done. The chest is ready.", JSON.stringify(ready[0]?.facts.lines));
+  check("quest-done: the one that is enough says the chest is ready", (ready[0]?.facts.lines ?? [])[0] === "The chest is ready.", JSON.stringify(ready[0]?.facts.lines));
   const run30 = diffProgress({ parts: ["momentum"], momentum: { ...(both(false, false).momentum as MomentumPart), run: 6 } }, { parts: ["momentum"], momentum: { ...(both(false, false).momentum as MomentumPart), run: 31, todayKept: true } });
   check("momentum-run: a stale before crossing 7 and 30 plays 30, claiming 7", keys(run30).includes("momentum:30") && !keys(run30).includes("momentum:7") && run30.find((d) => d.kind === "momentum-run")!.claims.includes("momentum:7"), keys(run30).join());
   check("momentum-run: it is about days one after another, never 'Days done', the total's name", run30.find((d) => d.kind === "momentum-run")!.facts.eyebrow === "One after another");
@@ -1247,7 +1260,7 @@ function momentum() {
   )[0];
   check(
     "chest-rare: full rest days say so, and 8 MP; pity and the auto-open are said",
-    full?.facts.title === "+8 MP" && (full.facts.lines ?? []).includes("Rest days are full, so 8 MP.") && (full.facts.lines ?? []).some((l) => /sure to be/.test(l)) && (full.facts.lines ?? []).includes("Opened for you: Mon's three things were done.") && honestyProblem(draftToEvent(full, "x")) === null,
+    full?.facts.title === "+8 MP" && (full.facts.lines ?? []).includes("Rest days are full, so 8 MP.") && (full.facts.lines ?? []).some((l) => /sure to be/.test(l)) && (full.facts.lines ?? []).includes("Opened for you: Mon's chest was ready.") && honestyProblem(draftToEvent(full, "x")) === null,
     JSON.stringify(full?.facts)
   );
   const overflow = diffProgress(

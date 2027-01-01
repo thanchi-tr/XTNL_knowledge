@@ -264,7 +264,7 @@ async function reads(): Promise<void> {
   check("the units query is momentum-server's own (the same CASE, the one list of sources)", unitsSql(server) && unitsSql(own));
   check(
     "every fold reads the spends: momentum-server's readLedger and snapshot's read FREEZE_USE, the rest days and the away days; rest-tokens-server CHEST, PERK, RESPEC, FREEZE_USE",
-    /sources: \["CHEST", "PERK", "RESPEC", "MILESTONE", "CHECKPOINT", "FREEZE_USE", "REPAIR"\]/.test(server) &&
+    /sources: \["CHEST", "PERK", "RESPEC", "MILESTONE", "CHECKPOINT", "FREEZE_USE", "REPAIR", "COLLECT", "BOOST"\]/.test(server) &&
       /readDeclaredRest\(ctx\.store, userId, launch, through\)/.test(server) &&
       /sources: \["CHEST", "PERK", "RESPEC", "FREEZE_USE"\]/.test(read("src/lib/snapshot.ts")) &&
       /m\.readRestHeld\(store, userId, launch, today\)/.test(read("src/lib/snapshot.ts")) &&

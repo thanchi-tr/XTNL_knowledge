@@ -144,12 +144,12 @@ export const RESET_SCOPES: Record<ResetScope, { label: string; phrase: string; b
     label: "Life only",
     phrase: "DELETE LIFE",
     blurb:
-      "Removes every task, habit and goal, their completions and XP, your rest and vacation days, the whole activity history (so your level and your days start again) and your life settings. It deletes your roadmap and its history. It also deletes the notes still waiting in Brain, and the tasks on each work tab's Tasks page. Ideas, fields and topics, emblems and mastery points are untouched, and so are your customers and scheduled tasks.",
+      "Removes every task, habit and goal, their completions and XP, your rest and vacation days, the whole activity history (so your level, your days and your collection start again; what the records kept here still show, like a run, a place or a kept quote, can win its piece again) and your life settings. It deletes your roadmap and its history. It also deletes the notes still waiting in Brain, and the tasks on each work tab's Tasks page. Ideas, fields and topics, emblems and mastery points are untouched, and so are your customers and scheduled tasks.",
   },
   everything: {
     label: "Everything, including progression",
     phrase: "DELETE EVERYTHING",
     blurb:
-      "Removes every field and topic, every idea and note, every task and habit (those on work tabs too), your rest days, the activity history your level is counted from, and all progression: unlocked emblems, the mastery ledger, capital and augments, boss encounters, boons and debuffs. It deletes your roadmap, your learning goals and your life settings too. Places, body records, check-ins, moments, avatar targets, skills and mall rewards stay. So do work tabs with their customers and scheduled tasks, and your theme, sound and notification settings.",
+      "Removes every field and topic, every idea and note, every task and habit (those on work tabs too), your rest days, the activity history your level, your days and your collection are counted from, and all progression: unlocked emblems, the mastery ledger, capital and augments, boss encounters, boons and debuffs. It deletes your roadmap, your learning goals and your life settings too. Places, body records, check-ins, moments, avatar targets, skills, kept quotes and mall rewards stay, and a run, a place or a kept quote can win its piece of the collection again. So do work tabs with their customers and scheduled tasks, and your theme, sound and notification settings.",
   },
 };

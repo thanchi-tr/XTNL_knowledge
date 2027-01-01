@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * The finished screen, which is the day's reward: what the day came to in light, the level and the week, then the day's
- * quote and what was done. On an account where something basic was never begun,
+ * The finished screen, which is the day's reward: what the day came to in light, the level and the week, what the chest
+ * held to keep, then the day's quote and what was done. On an account where something basic was never begun,
  * and nothing was done today, it is a start instead (now-model startsOf): a goal in one field (GoalStart.tsx), and a few
  * smaller rows, each the first of its kind.
  * What it still offers under that is the screen's own (NowScreen), handed in as `children`.
@@ -10,13 +10,14 @@
 import { useId, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { goalHref } from "@/lib/goal-view";
+import type { FindShow, FreshView } from "@/lib/collection-types";
 import { STARTERS } from "@/lib/starters";
 import { many } from "@/lib/now-box";
 import { Icon } from "@/components/ui/Icon";
 import { GoalStart, type GoalStartProps } from "./GoalStart";
 import { MovesRow, type AllRow } from "./NowAll";
 import type { NowItem, Start } from "./now-model";
-import { DayWon, EndLight, EndReward, type DayReward } from "./NowRewards";
+import { DayWon, EndFind, EndFresh, EndLight, EndReward, type DayReward } from "./NowRewards";
 import { Waits, settled } from "./pieces";
 
 /** The day's quote as it stays here: its words and who said them. */
@@ -32,6 +33,10 @@ export interface NowEndProps {
   earned: string;
   /** Null before the first XP of all, and on the start of an account. */
   reward: DayReward | null;
+  /** What today's chest held to keep; null for nothing, and on a hard day. */
+  find?: FindShow | null;
+  /** What was won today without a chest; empty on a hard day. */
+  fresh?: readonly FreshView[];
   quote: EndQuote | null;
   /** Never begun, in order; empty on an ordinary day. */
   starts: readonly Start[];
@@ -54,7 +59,7 @@ export interface NowEndProps {
   children: ReactNode;
 }
 
-export function NowEnd({ stage, title, earned, reward, quote, starts, ask, since, onLine, onLearn, armed, staying, onPick, log, goal, nextDay, children }: NowEndProps) {
+export function NowEnd({ stage, title, earned, reward, find = null, fresh = [], quote, starts, ask, since, onLine, onLearn, armed, staying, onPick, log, goal, nextDay, children }: NowEndProps) {
   const begin = starts.length > 0;
   /** The amount is the day's headline, but on a hard day, which is not about amounts. */
   const big = earned !== "" && !begin && !reward?.plain;
@@ -75,6 +80,8 @@ export function NowEnd({ stage, title, earned, reward, quote, starts, ask, since
             </div>
           )}
           {reward && !begin && <EndReward {...reward} />}
+          {fresh.length > 0 && !begin && <EndFresh won={fresh} />}
+          {find && !begin && <EndFind show={find} quoted={quote !== null} />}
           {quote && (
             <figure className="nw-quote">
               <blockquote>{quote.text}</blockquote>

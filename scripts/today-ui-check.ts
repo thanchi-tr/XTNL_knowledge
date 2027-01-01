@@ -348,7 +348,7 @@ import { NextWeekBody } from "../src/components/home/NextWeekBody";
 import { calibrationOf, nextWeekViewOf, type CalibrationWeek } from "../src/lib/week-calibration";
 import { Lane } from "../src/components/today/Lane";
 import { rowAccentOf } from "../src/components/today/board-ui";
-import { paidFigure, paidXp } from "../src/components/reward/reward-words";
+import { chestOddsWords, paidFigure, paidXp } from "../src/components/reward/reward-words";
 import { SEEK_TEMPLATE_EVENT, onSeekTemplate, seekTemplate } from "../src/components/roadmap/roadmap-events";
 import { AIM_INVITE_SINCE, AIM_LATER_DAYS, AIM_STEP_COOKIE, aimPromptOf, hideCookieValue, laterCookieValue, stepCookieValue } from "../src/lib/roadmap-invite";
 import {
@@ -4813,14 +4813,14 @@ asyncChecks.push(
     const { TONES, TICK_LADDER } = await import("../src/lib/celebrate");
     const { kneePay } = await import("../src/lib/life-grade");
     const { levelOf } = await import("../src/lib/level");
-    const { daysOf } = await import("../src/app/dev/style/reward/fixtures");
+    const { daysOf, FIND_ODDS, FINDS, showOne } = await import("../src/app/dev/style/reward/fixtures");
     type View = import("../src/lib/momentum-server").MomentumView;
     type Live = Extract<View, { live: true }>;
     const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
     const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     const DAY = "2026-10-19" as DayKey;
     const noop = async () => ({ ok: false as const, error: "fixture" });
-    const actions = { openChest: noop, swapQuest: noop, setFlameSkin: noop, markAway: noop };
+    const actions = { openChest: noop, swapQuest: noop, setFlameSkin: noop, markAway: noop, pickFind: noop, keepLine: noop };
     const grid = Array.from({ length: 35 }, (_, i) => ({ day: addDays(DAY, i - 34), mark: (i === 34 ? "active" : i === 33 ? "held" : i < 10 ? "before" : "active") as "active" | "held" | "before" }));
     const live = (over: Partial<Live> = {}): Live => ({
       live: true,
@@ -4834,7 +4834,7 @@ asyncChecks.push(
         { slot: "BODY", quest: { slot: "BODY", kind: "MOVE", minutes: 20, title: "Move 20 min", why: "60 of 150 effort min this week" }, identity: "BODY:MOVE:20", done: true, swapsLeft: 0 },
         { slot: "TASK", quest: { slot: "TASK", kind: "TEMPLATE", templateId: "t1", track: "CRAFT", raw: 23, score: 34.5, title: "Write the report", why: "Your biggest due task" }, identity: "TASK:TEMPLATE:t1", done: false, swapsLeft: 1 },
       ],
-      chest: { state: "locked", done: 1, of: 3, receipt: null, track: "CRAFT", sinceRare: 3, pityIn: 7, rareBonus: 0, odds: M.chestOdds(0), yesterday: null, gift: null },
+      chest: { state: "locked", done: 1, of: 3, need: 2, receipt: null, track: "CRAFT", sinceRare: 3, pityIn: 7, rareBonus: 0, odds: M.chestOdds(0), yesterday: null, gift: null },
       run: { current: 12, longest: 41, bank: 2, freezeMax: 2, nextFreezeIn: 4, earned: 3, used: 2, heldInRun: 1, heldYesterday: true, todayKept: true, atRisk: false, grid },
       chain: { links: 2, mult: 1.06, nextMult: 1.09, lastAt: "2026-10-19T02:40:00.000Z", until: "2026-10-19T03:25:00.000Z", windowMin: 45 },
       days: daysOf("ddrd..."),
@@ -4878,9 +4878,9 @@ asyncChecks.push(
     );
     check(
       "momentum: the page settles momentum (awaited, before the wave) and reads it in the board's one wave (a failure reads as no card)",
-      /const settled = await settleMomentum\(userId, day, \{ now \}\);/.test(pageSrc) &&
+      /const settled = await settleMomentum\(userId, day, \{ now, collect: true \}\);/.test(pageSrc) &&
         pageSrc.indexOf("await settleMomentum(") < pageSrc.indexOf("await Promise.all([") &&
-        /loadMomentum\(userId, day, \{ now \}\)\.catch\(\(\) => null\)/.test(/await Promise\.all\(\[([\s\S]*?)\]\);/.exec(pageSrc)?.[1] ?? "") &&
+        /loadMomentum\(userId, day, \{ now, collect: true \}\)\.catch\(\(\) => null\)/.test(/await Promise\.all\(\[([\s\S]*?)\]\);/.exec(pageSrc)?.[1] ?? "") &&
         /momentumSettled=\{settled\.wrote\}/.test(pageSrc)
     );
     check(
@@ -4912,14 +4912,14 @@ asyncChecks.push(
       const at = ['class="mo-bar"', 'class="mo-day"', 'class="mo-locks"', 'class="mo-chest"'].map((w) => htmls[0].indexOf(w));
       check("strip: the level, then 'Day 12' and its week, then Mind, Body, Task, then the chest; nothing else is said", at.every((n, i) => n > 0 && (i === 0 || n > at[i - 1])) && text(htmls[0]).replace(/\b[MTWFS] /g, "") === "5 6 Day 12 Mind Body Task", text(htmls[0]));
       const names = [...htmls[0].matchAll(/<(?:a|button)[^>]* aria-label="([^"]*)"/g)].map((m) => m[1]);
-      check("strip names: the bar, the day with its week, each thing with what it is and whether it is done, the chest with what is left", names.length === 6 && /^Level 5, .*Open You$/.test(names[0]) && /^Day 12\. .*Open your days$/.test(names[1]) && names[2] === "Mind: Review 10 cards. Not done yet" && names[3] === "Body: Move 20 min. Done" && names[4] === "Task: Write the report. Not done yet" && names[5] === "Today&#x27;s chest. Still to do: Mind and Task", names.join(" | "));
+      check("strip names: the bar, the day with its week, each thing with what it is and whether it is done, the chest with what is left", names.length === 6 && /^Level 5, .*Open You$/.test(names[0]) && /^Day 12\. .*Open your days$/.test(names[1]) && names[2] === "Mind: Review 10 cards. Not done yet" && names[3] === "Body: Move 20 min. Done" && names[4] === "Task: Write the report. Not done yet" && names[5] === "Today&#x27;s chest. One more opens it: Mind or Task", names.join(" | "));
     }
     check("strip: no price, no run, no chain, no rest day bank, and none of the old words", htmls.every((h) => !/XP|Chain|streak|run|momentum|quest|freeze|token|of 3/i.test(text(h))), htmls.map(text).join(" | "));
     check("strip: a done thing's ring is filled with a check, an open one is empty", (htmls[0].match(/class="mo-ring" data-on=""/g) ?? []).length === 1 && (htmls[1].match(/class="mo-ring" data-on=""/g) ?? []).length === 3);
     check("strip: all done and the chest opened, only the bar, the days and the open chest are left", htmls[2].includes("data-collapsed") && !htmls[2].includes("mo-lock") && htmls[2].includes('class="mo-day"') && htmls[1].includes('class="mo-lock"'));
     check("strip: the chest is locked, ready (a still light behind it) or opened, and yesterday's waits its turn", htmls[0].includes('data-state="locked"') && htmls[1].includes('data-state="ready"') && htmls[1].includes("Today&#x27;s chest is ready. Open it") && htmls[2].includes('data-state="opened"') && /\.mo-chest:is\(\[data-state="ready"\], \[data-state="yesterday"\]\) \{ background: radial-gradient/.test(css) && mc.chestButtonOf({ ...live().chest, yesterday: { day: addDays(DAY, -1), receipt } as never }, false) === "yesterday" && mc.chestButtonOf({ ...live().chest, state: "ready", yesterday: { day: addDays(DAY, -1), receipt } as never }, false) === "ready");
     const first = card(live({ quests: live().quests.map((q) => ({ ...q, done: false })), days: daysOf("...o...", { total: 0, count: 0, medal: null, todayDone: false }) }), { level: levelOf(0) });
-    check("strip: before the first deed no day, no dots and no number: 'Three things open the chest' and the empty bar", text(first) .replace(/^0 1 /, "") === "Three things open the chest Mind Body Task" && !first.includes("rw-week") && !/role="meter"/.test(first), text(first));
+    check("strip: before the first deed no day, no dots and no number: 'Two things open the chest' and the empty bar", text(first) .replace(/^0 1 /, "") === "Two things open the chest Mind Body Task" && !first.includes("rw-week") && !/role="meter"/.test(first), text(first));
     check("strip: an account with nothing planned and nothing done draws nothing at all", card(live({ quests: [], days: daysOf("...o...", { total: 0, count: 0, medal: null }) })) === "");
     check("strip: a task ticked here fills its ring, its day and the bar at once, before the server's page", (() => {
       const h = card(live({ days: daysOf("ddro...") }), { doneNow: new Set(["t1"]), activeNow: true, xp: 165 + 23 });
@@ -4949,18 +4949,33 @@ asyncChecks.push(
     }
     check("day sheet: a day before you started is not drawn and says so to a screen reader; a missed one is a small point, never red", day.includes("before you started") && /\.mo-grid li\[data-mark="missed"\]::before \{[^}]*background: var\(--ink-2\); \}/.test(css));
     const lockedHtml = renderToStaticMarkup(createElement(ChestLocked, { chest: live().chest, quests: live().quests, trim: null })).replace(/<!-- -->/g, "");
-    check("chest sheet: locked, it says what opens it and what is still to do, and keeps what can be inside a tap away", text(lockedHtml).includes("Three things open it: your goal, your body, one task") && text(lockedHtml).includes("Still to do: Mind and Task") && lockedHtml.includes('aria-expanded="false"') && !/%/.test(text(lockedHtml)), text(lockedHtml));
-    const readyHtml = renderToStaticMarkup(createElement(ChestBody, { chest: { ...live().chest, state: "ready", done: 3 }, today: DAY, quests: allDone, trim: null, state: "ready", onDone: () => {}, onRevealYesterday: () => {}, openChest: noop }));
+    check("chest sheet: locked, it says what opens it and what is still to do, and keeps what can be inside a tap away", text(lockedHtml).includes("Your goal, your body, one task") && text(lockedHtml).includes("One more opens it: Mind or Task") && mc.leftWords(live().quests.map((q) => ({ ...q, done: false })), 2) === "Two of Mind, Body and Task open it" && mc.leftWords(live().quests, 3) === "Still to do: Mind and Task" && mc.leftWords(live().quests, 1) === "" && lockedHtml.includes('aria-expanded="false"') && !/%/.test(text(lockedHtml)), text(lockedHtml));
+    const chestActs = { openChest: noop, pickFind: noop, keepLine: noop };
+    const readyHtml = renderToStaticMarkup(createElement(ChestBody, { chest: { ...live().chest, state: "ready", done: 3 }, today: DAY, quests: allDone, trim: null, state: "ready", onDone: () => {}, onRevealYesterday: () => {}, ...chestActs }));
     const sheetSrc = code(read("src/components/today/ChestSheet.tsx"));
-    check("chest sheet: ready, it is the opening screen's own stage with Open; it opens on a tap alone, never on arrival", />Open<\/button>/.test(readyHtml) && /open=\{\(\) => openChest\(\{ refresh: true \}\)\}/.test(sheetSrc) && !/useEffect/.test(sheetSrc) && (sheetSrc.match(/<ChestStage\b/g) ?? []).length === 2);
-    check("chest sheet: yesterday's is shown on a tap, remembered on this device, and today's follows it", /onRevealYesterday\(\);/.test(sheetSrc) && /chest\.state === "ready" \? setAt\("ready"\) : onDone\(\)/.test(sheetSrc) && /writeRevealed\(yesterdayDay\);/.test(code(read("src/components/today/MomentumCard.tsx"))));
-    const older = (day: string) => renderToStaticMarkup(createElement(ChestBody, { chest: { ...live().chest, yesterday: { day, receipt } }, today: "2027-01-01", quests: allDone, trim: null, state: "yesterday", onDone: () => {}, onRevealYesterday: () => {}, openChest: noop }));
+    check("chest sheet: ready, it is the opening screen's own stage with Open; it opens on a tap alone, never on arrival", />Open<\/button>/.test(readyHtml) && /open=\{async \(\) => \{\s*const res = await openChest\(\{ refresh: true \}\);/.test(sheetSrc) && !/useEffect/.test(sheetSrc) && (sheetSrc.match(/<ChestStage\b/g) ?? []).length === 2);
+    check("chest sheet: yesterday's is shown on a tap, remembered on this device, and today's follows it", /onRevealYesterday\(\);/.test(sheetSrc) && /goOn\(yesterday\.show, chest\.state === "ready" \? "ready" : null\)/.test(sheetSrc) && /if \(to\) setAt\(to\);\s*else onDone\(\);/.test(sheetSrc) && /writeRevealed\(yesterdayDay\);/.test(code(read("src/components/today/MomentumCard.tsx"))));
+    const older = (day: string) => renderToStaticMarkup(createElement(ChestBody, { chest: { ...live().chest, yesterday: { day, receipt } }, today: "2027-01-01", quests: allDone, trim: null, state: "yesterday", onDone: () => {}, onRevealYesterday: () => {}, ...chestActs }));
     check("chest sheet: one the app opened is named by its own day there too", older("2026-12-31").includes("Yesterday&#x27;s chest") && older("2026-12-30").includes("Wednesday&#x27;s chest") && !older("2026-12-30").includes("Yesterday"));
+    {
+      // The collection: what a chest held, what it can hold, and the way to all of it.
+      const body = (chest: object, state: "opened" | "yesterday" | "ready", more: object = {}) => text(renderToStaticMarkup(createElement(ChestBody, { chest: { ...live().chest, ...chest }, today: DAY, quests: allDone, trim: null, state, onDone: () => {}, onRevealYesterday: () => {}, ...chestActs, ...more })).replace(/<!-- -->/g, ""));
+      const one = showOne(FINDS.fork);
+      const held = body({ state: "opened", receipt, show: one }, "opened");
+      check("chest sheet: opened, it says what was found and its fact; one opened before finds says its amount alone", held.includes("Tuning fork") && held.includes("Music, 3 of 8") && held.includes("invented in 1711") && !body({ state: "opened", receipt }, "opened").includes("Tuning fork"), held);
+      const locked = (finds: typeof FIND_ODDS | null) => chestOddsWords(live().chest, finds).join(" ");
+      check("chest sheet: what can be inside names the finds and their chances; unread, the amounts alone and no guess", /60%/.test(locked(FIND_ODDS)) && locked(null).length > 0 && !/Object|object/.test(locked(null)) && /chestOddsWords\(chest, finds\)/.test(sheetSrc) && /finds=\{view\.collect\?\.odds \?\? null\}/.test(code(read("src/components/today/MomentumCard.tsx"))), locked(FIND_ODDS));
+      check("chest sheet: a rare one's two are asked right after it, in this sheet, and then what was to follow follows", /if \(choice && choice\.picked === null\) setTwo\(\{ choice, to \}\);\s*else go\(to\);/.test(sheetSrc) && /if \(two\) return <PickFind key=\{two\.choice\.day\} heading="h2"[^>]*onKeep=\{\(\) => go\(two\.to\)\}/.test(sheetSrc));
+      check("chest sheet: yesterday's find comes with its receipt, or its amount would be all it held", /show: yesterday\.show, duplicate: false/.test(sheetSrc));
+      const way = (collect: object | null) => text(renderToStaticMarkup(createElement(mc.DayBody, { view: live({ collect } as never), days: live().days })).replace(/<!-- -->/g, ""));
+      check("day sheet: the way to the collection, with its count once there is one; unread or empty, the way alone", way({ objects: 14, topics: 5 }).includes("14 objects on 5 shelves") && [way({ objects: 0, topics: 0 }), way(null)].every((w) => w.includes("Your collection") && !/object/.test(w)), way(null).slice(-60));
+      check("collection links: 44 px or more on the day sheet and under the chest", (v(".mo-coll", "min-height") ?? 0) >= 44 && (v(".mo-more > .link", "min-height") ?? 0) >= 44 && /<Link className="link" href=\{COLLECTION_PATH\}>/.test(sheetSrc));
+    }
     const rows = renderToStaticMarkup(createElement(QuestRows, { quests: mc.questsInStripOrder(live().quests), onSwap: () => {}, onGo: () => {} })).replace(/<!-- -->/g, "");
     check(
       "three things sheet: each with its ring, name, title and why, Go while open, Swap with the count left, no price anywhere, and the footer",
       questWhyOf(live().quests[2]) === "Your biggest due task" && questWhyOf({ ...live().quests[2], quest: { slot: "TASK", kind: "ANY", count: 2, title: "Finish any 2 tasks" } }) === "A minimum doesn't count here." && rows.includes("Swap · 1 left") && (rows.match(/>Go</g) ?? []).length === 2 && !/XP|≈/.test(text(rows)) &&
-        QUEST_TITLE === "Three things open the chest" && QUEST_FOOTER === "One of them is enough for the day to count. All three open the chest." && /\.mo-qrow \{[^}]*min-height: 56px;/.test(css),
+        QUEST_TITLE === "Two of these open the chest" && QUEST_FOOTER === "One of them is enough for the day to count. Two open the chest." && /\.mo-qrow \{[^}]*min-height: 56px;/.test(css),
       text(rows)
     );
 

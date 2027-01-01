@@ -88,9 +88,9 @@ import type { CardResult } from "../src/components/workspace/review-model";
 import type { NowData } from "../src/components/now/NowScreen";
 import { fixtureBoardData } from "../src/app/dev/style/today/fixtures";
 import type { BoardRow } from "../src/lib/today-board";
-import { EMBLEMS, PERK_OFFERS, RECEIPTS, THREE, chestOf, daysOf } from "../src/app/dev/style/reward/fixtures";
+import { CHOICES, EMBLEMS, FINDS, FIND_ODDS, PERK_OFFERS, RECEIPTS, THREE, chestOf, daysOf, receiptOf, showOne } from "../src/app/dev/style/reward/fixtures";
 import { levelOf, levelStart } from "../src/lib/level";
-import { barWords, chestHero, chestLines, chestOddsWords, chestDayWords, dayWords, giftWords, paidXp, toGoWords, weekWords } from "../src/components/reward/reward-words";
+import { barWords, chestHero, chestFind, chestLines, chestOddsWords, chestDayWords, findLines, dayWords, giftWords, paidXp, toGoWords, weekWords } from "../src/components/reward/reward-words";
 
 let passed = 0;
 let failed = 0;
@@ -562,11 +562,28 @@ same("a hard day is offered nothing, whatever there is", [endOfferOf({ ...end0, 
 same("Undo of \"Stop for today\" gives the list back, and keeps a hard day's mark and what was put away since", listBack(putOff(NOTHING_PUT, "t:a"), skipped(putAway(NOTHING_PUT, "goal", today), HARD_CHECK)), { ...putAway(NOTHING_PUT, "goal", today), later: ["t:a"], skip: [HARD_CHECK] });
 
 // The last of the day's three.
+{
+  const q = (kind: string, done: boolean, more: object = {}) => ({ done, quest: { kind, title: kind, ...more } }) as never;
+  const any2 = q("ANY", false, { count: 2 });
+  const left = (three: never[], tasks = 0) => (threeLeft(three as never[], 2, tasks) as { quest: { kind: string } } | null)?.quest.kind ?? null;
+  same(
+    "two of the three are enough: with one done the shortest of the two left is named, a walk before two tasks, one task before a walk; with two done, or none, nothing",
+    [left([q("TEMPLATE", true), q("MOVE", false), any2]), left([q("TEMPLATE", true), q("MOVE", false), any2], 1), left([q("IDEA", false), q("MOVE", true), any2], 1), left([q("IDEA", true), q("MOVE", true), any2]), left([q("IDEA", false), q("MOVE", false), any2])],
+    ["MOVE", "ANY", "IDEA", null, null]
+  );
+  const row = { template: { id: "x" }, lane: "today" } as unknown as BoardRow;
+  const own = q("TEMPLATE", false, { templateId: "x" });
+  same(
+    "a tap opens the chest with one done and one it closes, or when it closes two; never with two already done",
+    [closesThree([own, q("MOVE", true), any2] as never, row, 0, false, 2), closesThree([own, q("MOVE", false), any2] as never, row, 1, false, 2), closesThree([own, q("MOVE", false), any2] as never, row, 0, false, 2), closesThree([own, q("MOVE", true), q("ANY", true, { count: 2 })] as never, row, 2, false, 2)],
+    [true, true, false, false]
+  );
+}
 const q3 = (done: boolean, quest: object = { kind: "IDEA", title: "Capture one idea" }) => ({ done, quest }) as never;
 same("with two of the three done the third is the one thing left; with two open, or none, there is none", [threeLeft([q3(true), q3(false), q3(true)]) !== null, threeLeft([q3(true), q3(false), q3(false)]), threeLeft([q3(true), q3(true), q3(true)]), threeLeft([]), threeLeft([q3(false)])], [true, null, null, null, null]);
 same("an idea to capture is called what it is here; the others keep their name", [threeName({ kind: "IDEA", title: "Capture one idea" } as never), threeName({ kind: "MOVE", title: "Move for 10 minutes" } as never)], ["Write down one thing", "Move for 10 minutes"]);
 
-same("any two tasks with none done: one more doesn't open the chest, and isn't said to; with one done it does", [threeLead({ kind: "ANY", count: 2, title: "" } as never, 0), threeLead({ kind: "ANY", count: 2, title: "" } as never, 1), threeLead({ kind: "MOVE", minutes: 10, title: "" } as never, 0)], ["The last of your three", "One more opens the chest", "One more opens the chest"]);
+same("any two tasks with none done: one more doesn't open the chest, and isn't said to; with one done it does", [threeLead({ kind: "ANY", count: 2, title: "" } as never, 0), threeLead({ kind: "ANY", count: 2, title: "" } as never, 1), threeLead({ kind: "MOVE", minutes: 10, title: "" } as never, 0)], ["2 more tasks open the chest", "This opens the chest", "This opens the chest"]);
 
 // The week put away: until it can't be looked back at any more, beside what else is put away.
 const wk = "2026-12-28";
@@ -1135,6 +1152,124 @@ async function screenChecks() {
   await rewardChecks();
   check("a day with no card written asks what was learned", html(dataOf({ templates: [{ ...plain, captureKey: null, kind: "HABIT", recurrence: "DAILY", dueDay: null, planDay: null, dueKind: null, startDay: "2099-01-01", archivedAt: null, completedAt: null }], more: { cards: { ...cards0, total: 5 } } })).includes("<b>What did you learn today?</b>"));
 
+  // What a chest held to keep: shown in it, one of two picked after it, and named at the day's end.
+  async function collectChecks() {
+    const { CHOICES, FIND_ODDS, FINDS, showOne } = await import("../src/app/dev/style/reward/fixtures");
+    const clean = () => {
+      (g.document as { cookie: string }).cookie = "";
+      store.clear();
+    };
+    const collectOf = (over: object = {}) => ({ odds: FIND_ODDS, lastFind: null, choice: null, boost: null, fresh: [], objects: 14, topics: 5, ...over });
+    const task = { ...plain, id: "one", title: "Task one", captureKey: null, recurrence: null, kind: "TODO", mvv: null, dueDay: board.today, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null };
+    type S = ReturnType<typeof open>;
+    const rowsOf = (s: S) => (propsIn(s, "NowAll") as unknown as { sections: { rows: { id: string; name: string; sub?: string | null; href?: string; go?: () => void }[] }[] }).sections.flatMap((x) => x.rows);
+    const OLIVE = { id: "wood-olive", title: "Olive wood", sub: "A new chest · Day 3", wood: "wood-olive", art: "/chest/v2/wood-olive-s.webp" };
+    const endOf = (s: S) => propsIn(s, "NowEnd") as unknown as { find: { title: string } | null; fresh?: { title: string }[]; reward: { seals: string[] } | null } | undefined;
+    const stageOf = (s: S) => propsIn(s, "ChestStage") as unknown as { finds: unknown; open: () => Promise<unknown>; onNext: () => void; onLater: () => void } | undefined;
+    const pickOf = (s: S) => propsIn(s, "PickFind") as unknown as { choice: { day: string }; onPick: (day: string, which: 0 | 1) => Promise<unknown>; onKeep: () => void; onDone: () => void } | undefined;
+    const offered = (more: object) => offersIn(later(more, []));
+
+    same("seals: the level first; a thing won is a line only when it has no picture beside them", [
+      sealLines([{ kind: "keepsake", facts: { title: "Olive wood" } }, { kind: "character-level", facts: { title: "Level 5" } }] as never, ["Olive wood"]),
+      sealLines([{ kind: "keepsake", facts: { title: "Olive wood" } }] as never),
+      sealLines([["character-level", "Level 5"], ["habit-rung", "Read is Established"], ["plan-week", "Every plan quest done"], ["perk", "Steady hand"]].map(([kind, title]) => ({ kind, facts: { title } })) as never, ["Agarwood"]).length,
+    ], [["Level 5"], ["New: Olive wood"], 3]);
+
+    same("a pick that waits is offered at the end, after the emblem or perk, never beside today's own chest, and not once it was kept for later", [
+      offered({ collect: collectOf({ choice: CHOICES.two }) })[0],
+      offered({ emblemOffer: EMBLEMS, collect: collectOf({ choice: CHOICES.two }) }),
+      offersIn(later({ chest: chestOf(), collect: collectOf({ choice: CHOICES.two }) })).includes("Pick one of two"),
+      offersIn(later({ collect: collectOf({ choice: CHOICES.two }) }, [`pick:${CHOICES.two.day}`])).includes("Pick one of two"),
+    ], ["Pick one of two", ["Pick an emblem", "Pick one of two"], false, false]);
+
+    // A rare chest: opened, then its two, then the day.
+    clean();
+    const openedOnce = (show: object) => {
+      replies.openChest = () => ({ ok: true, value: { receipt: RECEIPTS.common, show, duplicate: false } });
+    };
+    const pickedAs: unknown[] = [];
+    replies.pickFind = (...a: never[]) => {
+      pickedAs.push(a);
+      return { ok: true, value: { find: FINDS.fork, which: 0, duplicate: false } };
+    };
+    openedOnce({ find: null, choice: CHOICES.two });
+    const s1 = open(dataOf({ templates: [task], more: { chest: chestOf(), collect: collectOf() } }));
+    await tick(400);
+    const odds = stageOf(s1)?.finds === FIND_ODDS;
+    await stageOf(s1)!.open();
+    await tick(5);
+    stageOf(s1)!.onNext();
+    await tick(5);
+    const asked = pickOf(s1)?.choice.day;
+    await pickOf(s1)!.onPick(CHOICES.two.day, 0);
+    await tick(400);
+    pickOf(s1)!.onDone();
+    await tick(5);
+    same("a rare chest's two are asked right after it, and then the day goes on", [odds, asked, pickedAs, pickOf(s1) === undefined, propsIn(s1, "Task") !== undefined], [true, CHOICES.two.day, [[CHOICES.two.day, 0, { refresh: true }]], true, true]);
+    s1.unmount();
+
+    clean();
+    openedOnce(showOne(FINDS.fork));
+    const s2 = open(dataOf({ templates: [task], more: { chest: chestOf(), collect: collectOf() } }));
+    await tick(400);
+    await stageOf(s2)!.open();
+    await tick(5);
+    stageOf(s2)!.onNext();
+    await tick(5);
+    check("a chest with one find asks nothing after it", pickOf(s2) === undefined && propsIn(s2, "Task") !== undefined);
+    s2.unmount();
+
+    clean();
+    openedOnce({ find: null, choice: CHOICES.two });
+    const s3 = open(dataOf({ templates: [task], more: { chest: chestOf(), collect: collectOf() } }));
+    await tick(400);
+    stageOf(s3)!.onLater();
+    await tick(5);
+    check("a chest left closed asks nothing", pickOf(s3) === undefined && propsIn(s3, "Task") !== undefined);
+    s3.unmount();
+
+    // The day's end: what was found today, and the way to all of it.
+    clean();
+    const paid = { id: "boost:2026-12-30", title: "15 XP more", sub: "For your practice", wood: null, art: "/chest/v2/boost.webp" };
+    const wonHtml = html(dataOf({ more: { collect: collectOf({ fresh: [OLIVE, paid] }) } }));
+    check("XP that came on top is said beside a thing won, never counted as one in the collection; alone it has the picture", wonHtml.includes("15 XP more. For your practice") && !/more in your collection/.test(wonHtml) && html(dataOf({ more: { collect: collectOf({ fresh: [paid] }) } })).includes("boost.webp"));
+    const e1 = open(dataOf({ more: { collect: collectOf({ lastFind: FINDS.fork, fresh: [OLIVE] }) } }));
+    await tick(5);
+    const row = rowsOf(e1).find((r) => r.id === "collection");
+    same("the end shows today's find and what was won, each with its picture; See all leads to the collection", [endOf(e1)?.find?.title, endOf(e1)?.fresh?.map((x) => x.title), row?.sub, row?.href], ["Tuning fork", ["Olive wood"], "14 objects on 5 shelves", "/you/collection"]);
+    e1.unmount();
+
+    // Not read, momentum off, an empty account: nothing of it, and nothing breaks.
+    clean();
+    const e2 = open(dataOf({ more: { collect: null } }));
+    await tick(5);
+    const none = [endOf(e2)?.find ?? null, rowsOf(e2).some((r) => r.id === "collection" || r.id === "pick"), offered({ collect: null }).includes("Pick one of two")];
+    e2.unmount();
+    const e3 = open(dataOf({ more: { collect: null, chest: null, three: [], days: null } }));
+    await tick(5);
+    const off = [endOf(e3)?.find ?? null, stageOf(e3) === undefined];
+    e3.unmount();
+    const e4 = open(dataOf({ more: { collect: collectOf({ objects: 0, topics: 0 }) } }));
+    await tick(5);
+    const empty = rowsOf(e4).some((r) => r.id === "collection");
+    e4.unmount();
+    same("counts that could not be read, momentum off and an empty account show no find, no pick and no row", [none, off, empty], [[null, false, false], [null, true], false]);
+
+    // A hard day.
+    clean();
+    const h = open(dataOf({ more: { heavy: true, collect: collectOf({ lastFind: FINDS.fork, fresh: [OLIVE], choice: CHOICES.two }) } }));
+    await tick(5);
+    const hard = [endOf(h)?.find ?? null, (endOf(h)?.fresh ?? []).length > 0 || (endOf(h)?.reward?.seals ?? []).some((x) => x.startsWith("New")), pickOf(h) === undefined];
+    rowsOf(h).find((r) => r.id === "pick")?.go?.();
+    await tick(5);
+    same("on a hard day nothing of it is said or asked; See all still leads to the pick", [hard, pickOf(h) !== undefined], [[null, false, true], true]);
+    h.unmount();
+    check("on a hard day no pick is offered at the end", !offersIn(later({ heavy: true, collect: collectOf({ choice: CHOICES.two }) }, [])).includes("Pick one of two"));
+    clean();
+    delete replies.openChest;
+    delete replies.pickFind;
+  }
+
   // What a day earns: the bar, the chest, the week, and coming back.
   async function rewardChecks() {
     (g.document as { cookie: string }).cookie = "";
@@ -1162,7 +1297,7 @@ async function screenChecks() {
 
     // The last of the three: said before the tap, a moment to be seen, then the chest.
     const three = THREE.map((q) => (q.slot === "TASK" ? { ...q, quest: { slot: "TASK", kind: "TEMPLATE", templateId: "one", track: "CRAFT", raw: 1, score: 1, title: "Task one" } } : q));
-    const locked = { three, chest: chestOf({ state: "locked", done: 2 }) };
+    const locked = { three: three.map((q) => (q.slot === "BODY" ? { ...q, done: false } : q)), chest: chestOf({ state: "locked", done: 1 }) };
     const last = dataOf({ templates: two, more: locked });
     const s2 = open(last);
     await tick(400);
@@ -1201,7 +1336,7 @@ async function screenChecks() {
     const { LevelBar } = await import("../src/components/reward/LevelBar");
     const stageOf = (more: object) => renderToStaticMarkup(createElement(ChestStage, { chest: chestOf({ gift: "first" }), trim: null, open: async () => ({ ok: false as const, error: "" }), onNext: () => undefined, onLater: () => undefined, ...more } as never)).replace(/<!-- -->/g, "");
     const closed = stageOf({});
-    check("the first chest says what it holds, with Later and Open", ["Today&#x27;s three are done", "Your first chest", "Ember flame, 20 XP and 8 MP inside", "What can be inside", ">Later<", ">Open<"].every((w) => closed.includes(w)), closed.slice(0, 600));
+    check("the first chest says what it holds, with Later and Open", ["You did enough for it", "Your first chest", "Ember flame, 20 XP and 8 MP inside", "What can be inside", ">Later<", ">Open<"].every((w) => closed.includes(w)), closed.slice(0, 600));
     const opened = stageOf({ opened: RECEIPTS.first });
     check("open, it has its lines and one Next, all there with nothing moving", ["Rare", "+20 XP", "+8 MP", "Ember flame", ">Next<"].every((w) => opened.includes(w)) && !opened.includes(">Later<") && !/opacity:0/.test(opened));
     check("yesterday's is named so, and has no odds to look at", ((h) => h.includes("Yesterday&#x27;s chest") && !h.includes("What can be inside"))(stageOf({ of: "yesterday", chest: chestOf() })));
@@ -1216,6 +1351,42 @@ async function screenChecks() {
     check("an amount is set large, said whole to a screen reader, and an ordinary chest is not called common", /<span class="sr-only">\+20 XP<\/span>/.test(common) && /<b data-n="20">20<\/b>/.test(common) && !/Common/.test(common) && /Rare/.test(stageOf({ chest: chestOf(), opened: RECEIPTS.rest })));
     same("what a chest held, in plain words", [RECEIPTS.rest, RECEIPTS.full, RECEIPTS.look, RECEIPTS.uncommon].map((x) => chestLines(x).map((l) => l.text)), [["One rest day"], ["Rest days are full, so 8 MP"], ["Star chest"], ["+8 MP"]]);
     check("the odds are published, and no word of a freeze, a hoard or a crit", ((w) => w.length >= 4 && /%/.test(w.join()) && !/freeze|hoard|crit/i.test(w.join()))(chestOddsWords(chestOf())) && giftWords().startsWith("Ember flame"));
+    // What there is to keep.
+    const { WOOD_LOOKS, chestSmall } = await import("../src/components/reward/ChestArt");
+    check("every wood has its large and small pictures; a look this build does not know is plain", WOOD_LOOKS.length === 18 && WOOD_LOOKS.every((t) => there(chestSheet(t)) && there(chestSmall(t)) && chestSheet(t).includes(t)) && /plain/.test(chestSheet("wood-not-yet")));
+    const kept = (find: (typeof FINDS)[keyof typeof FINDS], more: object = {}) => stageOf({ chest: chestOf(), opened: RECEIPTS.common, show: showOne(find), ...more });
+    const fork = kept(FINDS.fork);
+    check("an object is the hero of an ordinary chest: its name, its shelf and its fact, and the amount beside it, not large", ["Tuning fork", "Music, 3 of 8", "John Shore", "+20 XP", "music-tuning-fork.webp"].every((w) => fork.includes(w)) && fork.indexOf("Tuning fork") < fork.indexOf("+20 XP") && !fork.includes("rw-won") && !/opacity:0/.test(fork));
+    same("where a find is shown: at once, after a rare thing, or picked first", [chestFind(RECEIPTS.common, showOne(FINDS.fork)), chestFind(RECEIPTS.first, showOne(FINDS.boot)), chestFind(RECEIPTS.rest, { find: null, choice: CHOICES.two }), chestFind(RECEIPTS.rest, { find: null, choice: { ...CHOICES.two, picked: 1 } }), chestFind(RECEIPTS.common, null)].map((x) => [x.now?.id ?? null, x.then?.id ?? null, x.pick]), [["music-tuning-fork", null, false], [null, "running-boot", false], [null, null, true], [null, "running-boot", false], [null, null, false]]);
+    const firstKept = stageOf({ opened: RECEIPTS.first, show: showOne(FINDS.boot) });
+    check("the first chest shows its flame as before; the object waits for Next", firstKept.includes("Ember flame") && !firstKept.includes("Walking boot"));
+    check("a quote is set as a quote, with Keep it only when it can be kept", ((h, no) => h.includes("we do not dare") && h.includes("Seneca") && h.includes("Keep it") && !no.includes("Keep it"))(kept(FINDS.quote, { onKeepLine: async () => ({ ok: true as const }) }), kept(FINDS.quote)));
+    same("a find as it is read out", [FINDS.stone, FINDS.quote, FINDS.treat].map((x) => findLines(x)[0]), ["Metronome, now in blue agate", "A quote", "Ten minutes in the sun"]);
+    check("a full shelf shows its crest", kept(FINDS.full).includes("crest-music.webp") && kept(FINDS.full).includes("Music is full"));
+    same("the odds of what there is to keep, after the amount's own", [chestOddsWords(chestOf(), FIND_ODDS).slice(4), chestOddsWords(chestOf({ gift: "first" }), { ...FIND_ODDS, first: true }).at(-1), chestOddsWords(chestOf(), null).length], [["And something to keep:", "60%: an object. Music 48%, Running and walking 27%, Home 16%, others 9%", "14%: a quote worth keeping", "10%: a small treat", "8%: a look back", "8%: a boost, 15 XP more on another day", "In a rare one you pick one of two."], "And your first object, for sure.", 4]);
+    const errs: string[] = [];
+    const wasError = console.error;
+    console.error = (...a: unknown[]) => void errs.push(a.join(" "));
+    const twice = stageOf({ chest: chestOf(), opened: receiptOf({ xp: 20, mp: 8 }), show: showOne(FINDS.fork) });
+    console.error = wasError;
+    check("two amounts in one chest have a row each", twice.includes("+20 XP") && twice.includes("+8 MP") && errs.length === 0, errs.join());
+    const stageCode = readFileSync("src/components/reward/ChestStage.tsx", "utf8");
+    check("on a hard day the chest does not sound, buzz or burst", /if \(!quietDay\(\)\) haptic\("mark"\)/.test(stageCode) && /if \(!quietDay\(\)\) \{\s+sound\("seal"\);\s+haptic\("seal"\);/.test(stageCode) && /if \(!quietDay\(\)\)\s+timers\.push\([\s\S]{0,200}burst\(/.test(stageCode) && stageCode.match(/\b(?:sound|haptic|burst)\(/g)?.length === 4);
+    const { PickFind } = await import("../src/components/reward/PickFind");
+    const twoUp = renderToStaticMarkup(createElement(PickFind, { choice: CHOICES.two, onPick: async () => ({ ok: false as const, error: "" }), onKeep: () => undefined }));
+    check("one of two: both named, Take it waits for a tap, and it can be kept for later", ["Pick one of two", "Tuning fork", "Walking boot", "The other one can still come later.", "Keep it for later"].every((w) => twoUp.includes(w)) && /aria-disabled="true">Take it</.test(twoUp));
+
+    // The collection, on its fixtures.
+    const { CollectionPage } = await import("../src/components/collection/CollectionPage");
+    const { COLLECTION_VIEWS } = await import("../src/app/dev/style/collection/fixtures");
+    const no = async () => ({ ok: false as const, error: "" });
+    const page = (v: keyof typeof COLLECTION_VIEWS) => renderToStaticMarkup(createElement(CollectionPage, { view: COLLECTION_VIEWS[v], actions: { pickFind: no, wearChest: no, addTreat: no, removeTreat: no, tookTreat: no, keepLine: no } })).replace(/<!-- -->/g, "");
+    const pages = { full: page("months-in"), partial: page("partial"), empty: page("empty") };
+    check("a shelf draws each piece from its own finish's sheet, and one still to come as a shape", ["background-image:url(/chest/v2/shelf-music.webp)", "background-image:url(/chest/v2/shelf-music-s.webp)", "mask-image:url(/chest/v2/shelf-music.webp)", 'aria-label="Tuning fork, from Music. Polished stone. Found 5 October 2026."', 'aria-label="Concert harp, from Music. Not here yet. Won by doing."'].every((w) => pages.full.includes(w)));
+    check("the counts unread: what is won, no rank and no count of deeds", pages.partial.includes("The counts didn&#x27;t load.") && !/Soloist|Now 58|Next at/.test(pages.partial) && /Soloist/.test(pages.full));
+    check("nothing yet: what comes first, and every topic by name", ["No objects yet", "24 shelves", "Running and walking"].every((w) => pages.empty.includes(w)));
+    check("no word of anything missed, lost or lucky", !/missed|\blost\b|streak|rare drop|loot|jackpot/i.test(Object.values(pages).join().replace(/<[^>]+>/g, " ")));
+
     const picks = renderToStaticMarkup(createElement(PickStage, { kind: "perk", level: 5, offers: PERK_OFFERS, onPick: async () => ({ ok: true as const }), onKeep: () => undefined }));
     check("a choice: the level, its rows with their price, and Keep it for later", ["Level 5", "Pick a perk", PERK_OFFERS[0].name, "2 points", "1 point", "Keep it for later"].every((w) => picks.includes(w)) && !picks.includes("Take it"));
     const still = renderToStaticMarkup(createElement(LevelBar, { view: levelOf(176), xp: levelStart(6) + 10, from: 176 }));
@@ -1258,7 +1429,8 @@ async function screenChecks() {
     same("under Done: the test, else the chest, else the level, else nothing", [doneLineOf({ test: true, chest: true, level: 5, levelAfter: 6 }), doneLineOf({ test: false, chest: true, level: 5, levelAfter: 6 }), doneLineOf({ test: false, chest: false, level: 5, levelAfter: 6 }), doneLineOf({ test: false, chest: false, level: 5, levelAfter: 5 })], ["Then your test", "Opens the chest", "Level 6", null]);
     same("seals become three lines at most, the level first, each once", sealLines([["perk", "Steady hand"], ["character-level", "Level 5"], ["habit-rung", "Read is Established"], ["perk", "Steady hand"], ["plan-week", "Every plan quest done"]].map(([kind, title]) => ({ kind, facts: { title } })) as never), ["Level 5", "Every plan quest done", "Steady hand"]);
     same("XP in whole figures; a chest is ready only when it is", [paidXp(17.6), paidXp(0.4), paidXp(0), toGoWords(levelOf(176)), chestReady(chestOf()), chestReady(null), shareOf({ done: 1, of: 4, part: 0.5 }), shareOf({ done: 0, of: 0, part: 0 })], ["+18 XP", "+0.4 XP", "", "4 XP to level 6", true, false, 0.375, 0]);
-    same("what was kept for later today is in the cookie", parsePut(putText(today, { later: [], skip: ["chest", "chest-y", "welcome", "emblem:5", "perk:12"] }), today).skip, ["chest", "chest-y", "welcome", "emblem:5", "perk:12"]);
+    same("what was kept for later today is in the cookie", parsePut(putText(today, { later: [], skip: ["chest", "chest-y", "welcome", "emblem:5", "perk:12", "pick:2026-12-30", "pick:nonsense"] }), today).skip, ["chest", "chest-y", "welcome", "emblem:5", "perk:12", "pick:2026-12-30"]);
+    await collectChecks();
 
     // A batch of cards has an end of its own.
     replies.reviewCard = (v: { ideaId: string; self: string }) => ({ ok: true, value: { ...outcomeOf(v.ideaId, 3, 4).result, correct: v.self === "got", celebrations: [], combo: { next: 1 }, trueFact: { text: "" }, quest: { done: 1, target: 15 }, streakSecured: false, expected: "x", explanation: null, judged: null } });
@@ -1515,7 +1687,7 @@ async function screenChecks() {
     const three = (quests: object[], done = 0) => quests.map((q, i) => ({ slot: ["PLAN", "BODY", "TASK"][i], quest: { ...q, slot: ["PLAN", "BODY", "TASK"][i] }, done: i < done })) as unknown as NowData["three"];
     const rowsOf = (more: Partial<Record<keyof NowData, unknown>>, templates: unknown[] = [], cards: string[] = []) => {
       const s6 = open(dataOf({ templates, cards, more }));
-      const rows = ((propsIn(s6, "NowAll") as unknown as { sections: { title: string; rows: { name: string; check?: boolean; go?: () => void; href?: string }[] }[] }).sections.find((x) => x.title === "Three things open the chest")?.rows ?? []).map((r) => [r.name, r.href ?? (r.go ? "goes" : null)]);
+      const rows = ((propsIn(s6, "NowAll") as unknown as { sections: { title: string; rows: { name: string; check?: boolean; go?: () => void; href?: string }[] }[] }).sections.find((x) => x.title === "Two of these open the chest")?.rows ?? []).map((r) => [r.name, r.href ?? (r.go ? "goes" : null)]);
       s6.unmount();
       return rows;
     };
@@ -1525,12 +1697,12 @@ async function screenChecks() {
       rowsOf({ three: three([quest("REVIEWS", "Review 5 cards", { count: 5 }), quest("TEMPLATE", "Task one", { templateId: "one" }), quest("ANY", "Any two tasks", { count: 2 })]) }, [one], ["r1"]),
       rowsOf({ three: three([quest("REVIEWS", "Review 5 cards", { count: 5 }), quest("TEMPLATE", "Gone", { templateId: "gone" })]) }),
     ], [[["Write down one thing", "goes"], ["Move for 10 minutes", "/train/exercise"], ["Any two tasks", "goes"]], [["Review 5 cards", "goes"], ["Task one", "goes"], ["Any two tasks", "goes"]], [["Review 5 cards", "/review"], ["Gone", null]]]);
-    const twoOf = { three: three([quest("REVIEWS", "Review 5 cards", { count: 5 }), quest("ANY", "Any two tasks", { count: 2 }), quest("MOVE", "Move for 10 minutes", { minutes: 10 })], 2), chest: chestOf({ state: "locked", done: 2 }) };
+    const twoOf = { three: three([quest("REVIEWS", "Review 5 cards", { count: 5 }), quest("ANY", "Any two tasks", { count: 2 }), quest("MOVE", "Move for 10 minutes", { minutes: 10 })], 1), fullTasks: 0, chest: chestOf({ state: "locked", done: 1 }) };
     const third = html(dataOf({ more: twoOf }));
-    check("two of the three done: the third is the one thing offered, and what it brings", /href="\/train\/exercise"[^>]*><span>One more opens the chest<\/span><b>Move for 10 minutes<\/b>/.test(third) && !third.includes("What did you learn today?</b>"));
-    const two0 = { three: three([quest("REVIEWS", "Review 5 cards", { count: 5 }), quest("MOVE", "Move for 10 minutes", { minutes: 10 }), quest("ANY", "Finish any 2 tasks", { count: 2 })], 2), chest: chestOf({ state: "locked", done: 2 }) };
-    const lead2 = (fullTasks: number) => /<span>([^<]*)<\/span><b>Finish any 2 tasks/.exec(html(dataOf({ more: { ...two0, fullTasks } })))?.[1];
-    same("two tasks to go are not called one", [lead2(0), lead2(1)], ["The last of your three", "One more opens the chest"]);
+    check("one of the three done: the shorter of the two left is the one thing offered, and what it brings", /href="\/train\/exercise"[^>]*><span>This opens the chest<\/span><b>Move for 10 minutes<\/b>/.test(third) && !third.includes("What did you learn today?</b>"));
+    const two0 = { three: three([quest("REVIEWS", "Review 5 cards", { count: 5 }), quest("MOVE", "Move for 10 minutes", { minutes: 10 }), quest("ANY", "Finish any 2 tasks", { count: 2 })].filter((q) => (q as { kind: string }).kind !== "MOVE"), 1), chest: chestOf({ state: "locked", done: 1 }) };
+    const lead2 = (fullTasks: number) => /<span>([^<]*)<\/span><b>(?:Finish any 2 tasks|Do one more task)/.exec(html(dataOf({ more: { ...two0, fullTasks } })))?.[1];
+    same("two tasks to go are not called one", [lead2(0), lead2(1)], ["2 more tasks open the chest", "This opens the chest"]);
     const hardEnd = html(dataOf({ more: { ...twoOf, heavy: true, since: "Yesterday: low. Today: calm.", weekReview: { monday: "2026-12-28" } } }));
     check("...never on a hard day, which has no offer at all, and nothing said of yesterday", !/class="nw-offer"|nw-since/.test(hardEnd));
 
@@ -1808,7 +1980,7 @@ async function screenChecks() {
 
     const THREE2 = THREE.map((q) => (q.slot === "TASK" ? { ...q, quest: { slot: "TASK", kind: "TEMPLATE", templateId: "one", track: "CRAFT", raw: 1, score: 1, title: "Task one" } } : q));
     clean();
-    const s2 = open(dataOf({ templates: [row1("one")], more: { heavy: true, three: THREE2, chest: chestOf({ state: "locked", done: 2 }) } }));
+    const s2 = open(dataOf({ templates: [row1("one")], more: { heavy: true, three: THREE2.map((q) => (q.slot === "BODY" ? { ...q, done: false } : q)), chest: chestOf({ state: "locked", done: 1 }) } }));
     const promised = (propsIn(s2, "Task") as unknown as { yesLine: string | null }).yesLine;
     s2.render(propsOf(dataOf({ more: { heavy: true, three: THREE2.map((q) => ({ ...q, done: true })), chest: chestOf() } })));
     await tick(5);
@@ -1867,7 +2039,7 @@ async function screenChecks() {
 
     // "Any two tasks": the server's count of full ones, and no minimum.
     clean();
-    const any = (n: number) => { const s = open(dataOf({ templates: [row1("one")], more: { three: THREE, chest: chestOf({ state: "locked", done: 2 }), fullTasks: n } })); const got = (propsIn(s, "Task") as unknown as { yesLine: string | null }).yesLine; s.unmount(); return got; };
+    const any = (n: number) => { const s = open(dataOf({ templates: [row1("one")], more: { three: THREE.map((q) => (q.slot === "BODY" ? { ...q, done: false } : q)), chest: chestOf({ state: "locked", done: 1 }), fullTasks: n } })); const got = (propsIn(s, "Task") as unknown as { yesLine: string | null }).yesLine; s.unmount(); return got; };
     same("\"Opens the chest\" is said only when this tap is the last one the server needs", [any(0), any(1)], [null, "Opens the chest"]);
     const asRow = { template: { id: "x" }, lane: "today" } as unknown as BoardRow;
     same("...and never of a minimum, unless the thing is that very task", [closesThree(THREE, asRow, 1, true), closesThree([{ done: false, quest: { slot: "TASK", kind: "TEMPLATE", templateId: "x", track: "CRAFT", raw: 1, score: 1, title: "x" } }] as never, asRow, 0, true)], [false, true]);

@@ -189,10 +189,10 @@ eq("nav: profileSubs: the five while credits are off, and Mall after Emblems wit
 ]);
 eq(
   "nav: every address a profile page ever had still lights a tab, with the Mall there and without it",
-  [false, true].map((mall) => ["/you", "/overview", "/you/skills", "/skills", "/skills/logic", "/skills/life", "/you/loadout", "/you/mall", "/you/moments", "/you/stats", "/dashboard", "/settings"].map((p) => activeSub(p, mall))),
+  [false, true].map((mall) => ["/you", "/overview", "/you/skills", "/skills", "/skills/logic", "/skills/life", "/you/loadout", "/you/mall", "/you/moments", "/you/stats", "/dashboard", "/settings", "/you/collection"].map((p) => activeSub(p, mall))),
   [
-    ["/you", "/you", "/you", "/skills", "/skills", "/skills", "/skills", "/you", "/you/moments", "/you/stats", "/you/stats", "/settings"],
-    ["/you", "/you", "/you", "/skills", "/skills", "/skills", "/skills", "/you/mall", "/you/moments", "/you/stats", "/you/stats", "/settings"],
+    ["/you", "/you", "/you", "/skills", "/skills", "/skills", "/skills", "/you", "/you/moments", "/you/stats", "/you/stats", "/settings", "/you"],
+    ["/you", "/you", "/you", "/skills", "/skills", "/skills", "/skills", "/you/mall", "/you/moments", "/you/stats", "/you/stats", "/settings", "/you"],
   ]
 );
 check("nav: sectionById('you') is the profile menu (YouTabs reads it on compact)", sectionById("you") === PROFILE);
@@ -204,7 +204,7 @@ eq(
 );
 eq("nav: /train, /train/exercise and /train/mind are Body", ["/train", "/train/exercise", "/train/mind"].map(sectionOf), ["body", "body", "body"]);
 {
-  const profilePaths = ["/you", "/you/loadout", "/you/moments", "/you/stats", "/skills", "/skills/mind", "/settings", "/overview", "/dashboard"];
+  const profilePaths = ["/you", "/you/collection", "/you/loadout", "/you/moments", "/you/stats", "/skills", "/skills/mind", "/settings", "/overview", "/dashboard"];
   eq("nav: the profile pages light no tab (sectionOf null)", profilePaths.map(sectionOf), profilePaths.map(() => null));
   eq("nav: … they are profile pages (isProfilePath), in the 'you' group", profilePaths.map((p) => [isProfilePath(p), groupOf(p)]), profilePaths.map(() => [true, "you"]));
   eq("nav: /you/roadmap and its intake are Ideas, never the profile (the longer prefix wins)", ["/you/roadmap", "/you/roadmap/new"].map((p) => [isProfilePath(p), groupOf(p)]), [[false, "ideas"], [false, "ideas"]]);
@@ -278,7 +278,8 @@ eq("nav: each /dev/style fixture route has its own title (no ShellTitle swap)", 
   "Settings fixtures",
 ]);
 eq("nav: /you is the Character on first paint (the server-rendered title)", titleFor("/you"), { eyebrow: "You", title: "Character" });
-eq("nav: the profile pages keep their titles under 'You'", ["/you/loadout", "/skills", "/you/moments", "/you/stats", "/settings"].map((p) => titleFor(p)), [
+eq("nav: the profile pages keep their titles under 'You'", ["/you/collection", "/you/loadout", "/skills", "/you/moments", "/you/stats", "/settings"].map((p) => titleFor(p)), [
+  { eyebrow: "You", title: "Collection" },
   { eyebrow: "You", title: "Loadout" },
   { eyebrow: "You", title: "Emblems" },
   { eyebrow: "You", title: "Moments" },

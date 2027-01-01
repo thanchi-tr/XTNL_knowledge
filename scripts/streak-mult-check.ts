@@ -340,7 +340,7 @@ check(
 const todayPage = src("src/app/today/page.tsx");
 check(
   "Today awaits settleForStreak after momentum's lazy writes and before the board's read",
-  /await settleMomentum\(userId, day, \{ now \}\);[\s\S]*await settleForStreak\(userId, now\);[\s\S]*loadTodayBoard\(userId, day, now\)/.test(todayPage)
+  /await settleMomentum\(userId, day, \{ now, collect: true \}\);[\s\S]*await settleForStreak\(userId, now\);[\s\S]*loadTodayBoard\(userId, day, now\)/.test(todayPage)
 );
 const handleCheckSrc = src("src/lib/mobile-api-server.ts").slice(src("src/lib/mobile-api-server.ts").indexOf("export async function handleCheck("));
 check(

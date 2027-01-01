@@ -100,8 +100,8 @@ export const T3_KINDS = [
 export const MOMENTUM_T0_KINDS = ["crit", "chain"] as const;
 /** T1 · Chime: the day's first momentum action (replaces day-kept when both fire on one tick), a quest done, a freeze that held, a common chest. */
 export const MOMENTUM_T1_KINDS = ["momentum-kept", "quest-done", "freeze-held", "chest"] as const;
-/** T2 · Seal: a rare chest, a checkpoint taken, a plan week kept, a perk learned, a run of 7 / 30 / 100 / 365. */
-export const MOMENTUM_T2_KINDS = ["chest-rare", "checkpoint", "plan-week", "perk", "momentum-run"] as const;
+/** T2 · Seal: a rare chest, a checkpoint taken, a plan week kept, a perk learned, a run of 7 / 30 / 100 / 365, an object or a chest wood won by doing. */
+export const MOMENTUM_T2_KINDS = ["chest-rare", "checkpoint", "plan-week", "perk", "momentum-run", "keepsake"] as const;
 /** T3 · Ascension: a roadmap milestone reached; a capstone perk learned (at most 3 ever). */
 export const MOMENTUM_T3_KINDS = ["milestone", "capstone"] as const;
 

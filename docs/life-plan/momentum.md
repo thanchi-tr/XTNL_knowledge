@@ -46,7 +46,7 @@ The user asked: "Rework the skill system, add more gamify mechanism to ensure co
 | **Trigger** | Today's three names the day's biggest due task ("the big one"). The chain chip reads "Chain 2 · keep it within 45 min". The bell from 18:00 and the push at 20:00 fire when nothing is done yet that day (§F). | The Plan pip names today's practice, step or checkpoint. The roadmap card counts down to the milestone's due day. | The Body pip says "Move 20 min" or names the exercise habit. Train shows the week's effort minutes ("112 of 150") and the best to beat ("best 8.4 km"). |
 | **Action** | Tick (manual, Again or a step) | Tick the practice or step, log the checkpoint, reach the milestone | Log a walk on Train › Exercise |
 | **Immediate feedback** | T0 mark "+12". On a crit, a gold "Crit ×2 · +24"; on a link, "Chain 3". T1 `momentum-kept` on the day's first momentum action; T1 `quest-done` for each of Today's three. | T0 on the tick. T2 `checkpoint` Seal. T2 `plan-week` Seal on Wednesday. T3 `milestone` Ascension. | T0 "+17 XP · moderate 45 min". T2 `pr` Seal on a personal best. T1 `quest-done`. |
-| **Variable reward** | A crit (8%). The chest at 3 of 3: XP, MP, a freeze or a cosmetic. | Fair winds improves chest odds. Summit chest opens a rare chest on each milestone. | A PB moment (about 1 a month). Body spark gives walks a crit chance. |
+| **Variable reward** | A crit (8%). The chest at 2 of 3 (at 3 of 3 before 2027-01-01): XP, MP, a freeze or a cosmetic. | Fair winds improves chest odds. Summit chest opens a rare chest on each milestone. | A PB moment (about 1 a month). Body spark gives walks a crit chance. |
 | **Investment** | Discipline XP toward Life Skill Points (§B) | Pathfinder XP toward Life Skill Points | Vitality XP toward Life Skill Points |
 | **Next-day hook** | The run is +1 and the freeze counter moves ("freeze in 4 days"). Tomorrow brings new quests. | The next milestone's countdown. The next week's quest set freezes Monday. | BODY's kept week (18 MP). The PB to beat. |
 
@@ -106,7 +106,7 @@ The highest score wins. Ties go to the smaller `roll(secret, "quest:v1|<user>|<d
 
 **States**
 - *locked* ("n of 3")
-- *ready* (3 of 3 done, no `CHEST` row for the day)
+- *ready* (`chestNeed`: 2 of 3 done, 3 of 3 on days before 2027-01-01; no `CHEST` row for the day)
 - *opened*
 
 **Opening.**
@@ -530,6 +530,8 @@ Perk ownership, LSP, the freeze bank, the chest pity count and the cosmetics own
 
 | Source | Sink / track | xp, rawXp | Counts for streak | Dedupe key | Written by |
 |---|---|---|---|---|---|
+| `COLLECT` | NONE | 0, 0 | never | `got:<id>` · `pick:<day>` · `wear:chest` · `treat:<uuid>` · `took:<day>` · `topic:goal:<id>` · `topic:field:<id>` | momentum-server · collection-server |
+| `BOOST` | TRACK | 15 | never | `boost:<day of the chest>` | momentum-server |
 | `QUEST_SET` | NONE | 0, NULL | never | `quests:<day>` · `quests:<day>:swap:<SLOT>:<n>` | momentum-server |
 | `CHEST` | TRACK (XP) or NONE | drop XP, NULL | never | `chest:<day>` · `chest:ms:<lineageId>` | momentum-server |
 | `WORKOUT` (exists) | TRACK / BODY | kneed, raw | minutes ≥ 10 | `workout:<sessionId>` | exercise-server |

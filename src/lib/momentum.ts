@@ -27,7 +27,8 @@
  *   Keys            critKey · excritKey · chestKey · summitChestRollKey · questTieKey (roll keys)
  *                   questSetKey · questSwapKey · chestRowKey · summitChestRowKey · milestoneRowKey
  *                   checkpointRowKey · planWeekRowKey · perkRowKey · respecRowKey · nudgeRowKey
- *                   workoutRowKey · prRowKey · undoRowKey · AWAY_KEY_PREFIX · awayRowKey · GOAL_LINEAGE (ledger keys)
+ *                   workoutRowKey · prRowKey · undoRowKey · AWAY_KEY_PREFIX · awayRowKey · GOAL_LINEAGE
+ *                   boostRowKey · gotKey · pickKey · tookKey · treatKey · topicKey · WEAR_KEY (ledger keys)
  *                   chestMintKey · summitChestMintKey · milestoneMintKey · checkpointMintKey
  *                   planWeekMintKey (mint keys) · MOMENT_KEYS (celebration dedupe keys)
  *   Exercise        Intensity · WalkLike · walkMet · intensityOf · sessionWeights · walkRefusal
@@ -62,6 +63,7 @@ import {
   type LifeMpModel,
 } from "./life-economy";
 import { addDays, daysBetween, weekStartKeyOf, type DayKey } from "./life-day";
+import type { Find, TopicTarget } from "./collection-types";
 import type { Track } from "./life-types";
 import { needsPeople } from "./mind-support";
 
@@ -219,6 +221,14 @@ export const RUN_MILESTONES: readonly number[] = [7, 30, 100, 365];
  */
 export const MOMENTUM_NUDGE = { BELL_FROM_HOUR: 18, PUSH_FROM_HOUR: 20, PUSH_UNTIL_HOUR: 22, STOP_AFTER: 3, MIN_RUN: 2 } as const;
 
+/**
+ * How many of the day's three open its chest. All of them did until CHEST_TWO_FROM: then one goal practised every day never
+ * opened one, because the two others ask for a walk and for other tasks. Days before it keep the rule they were lived under.
+ */
+export const CHEST_NEED = 2;
+export const CHEST_TWO_FROM: DayKey = "2027-01-01";
+export const chestNeed = (day: DayKey, of: number): number => (day < CHEST_TWO_FROM ? of : Math.min(CHEST_NEED, of));
+
 /** Today's three (§A.1). */
 export const QUEST = {
   /** BODY 'Move 20 min' while the week's effort minutes are under BODY_EFFORT_MINUTES, else 'Move 10 min'. */
@@ -253,8 +263,8 @@ const keyPart = (s: string): string => String(s).replace(/\|/g, "/");
 export const critKey = (userId: string, day: DayKey, normTitle: string, k: number): string => `crit:v1|${userId}|${day}|${keyPart(normTitle)}|${k}`;
 /** A walk crit (Body spark): k = 1 + the day's earlier paid sessions. */
 export const excritKey = (userId: string, day: DayKey, k: number): string => `excrit:v1|${userId}|${day}|${k}`;
-/** The daily chest: part 1 picks the tier (u1), part 2 the rare item (u2). */
-export const chestKey = (userId: string, day: DayKey, part: 1 | 2): string => `chest:v1|${userId}|${day}|${part}`;
+/** The daily chest: part 1 picks the tier (u1), 2 the rare item (u2), 3 the find's kind (u3), 4 which one (u4), 5 the other of a rare chest's two (u5). */
+export const chestKey = (userId: string, day: DayKey, part: 1 | 2 | 3 | 4 | 5): string => `chest:v1|${userId}|${day}|${part}`;
 /** A Summit chest's u2 (its u1 is forced RARE, SUMMIT_CHEST_U1): keyed by the milestone, so two on one day differ. */
 export const summitChestRollKey = (userId: string, lineageId: string): string => `chest:v1|${userId}|ms:${keyPart(lineageId)}|2`;
 /** The TASK quest's tie-break between equal scores: the smaller roll wins. */
@@ -283,6 +293,21 @@ export const awayRowKey = (day: DayKey): string => `${AWAY_KEY_PREFIX}${day}`;
 /** What a goal's milestones are paid under (goal-pay.ts): 'cp:goal.<goalId>.<key>' and 'ms:goal.…'. No roadmap has such a lineage. */
 export const GOAL_LINEAGE = "goal.";
 
+// The collection's (collection-types.ts): a BOOST row, and the COLLECT rows.
+/** The XP a chest's boost paid, by that chest's day. */
+export const boostRowKey = (chestDay: DayKey): string => `boost:${chestDay}`;
+/** Won by doing, once and for good: an object, a wood, "mark-<id>-<step>" or "month-<YYYY-MM>". */
+export const gotKey = (id: string): string => `got:${id}`;
+/** Which of a rare chest's two was taken, and whether a chest's treat was: by the chest's day. */
+export const pickKey = (chestDay: DayKey): string => `pick:${chestDay}`;
+export const tookKey = (chestDay: DayKey): string => `took:${chestDay}`;
+/** A treat of the user's own. */
+export const treatKey = (uuid: string): string => `treat:${uuid}`;
+/** The topic the user set for a goal or a field: written over, like WEAR_KEY. */
+export const topicKey = (t: TopicTarget): string => `topic:${t.of}:${t.id}`;
+/** The chest look in use. */
+export const WEAR_KEY = "wear:chest";
+
 // Mint keys (§A.10): the MP_MINT decision row of each momentum mint.
 export const chestMintKey = (day: DayKey): string => momentumMintKey("LIFE_CHEST", day);
 /** A Summit chest's MP comes out of the chest pool too, under its own key (a daily chest may share its day). */
@@ -304,6 +329,8 @@ export const MOMENT_KEYS = {
   momentumRun: (n: number) => `momentum:${n}`,
   milestone: (lineageId: string) => `milestone:${lineageId}`,
   capstone: (code: string) => `capstone:${code}`,
+  /** An object or a wood won by doing. The same words as its COLLECT row: one claim, one moment. */
+  keepsake: (id: string) => gotKey(id),
 } as const;
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -565,6 +592,14 @@ export interface ChestReceipt {
   summit?: boolean;
   /** Not rolled: the first chest ever (all of it fixed), or the first after a gold week (the tier; its item is rolled). */
   gift?: "first" | "gold";
+  /** The find's rolls: its kind, which one, and the other of a rare chest's two. */
+  u3?: number;
+  u4?: number;
+  u5?: number;
+  /** What it holds to keep. Absent: a chest from before there were finds, a Summit chest, one with nothing left to find, or a choice. */
+  find?: Find;
+  /** A rare chest's two. `find` is absent then: the COLLECT row pickKey(day) says which one was taken. */
+  choice?: [Find, Find];
 }
 
 /** What the first chest ever holds, known before it is opened. */
@@ -870,7 +905,7 @@ export const PERKS: readonly Perk[] = [
   { code: "P_SCOUT", branch: "PATHFINDER", tier: 1, cost: 1, name: "Scout", effect: "Swap the first of the three once a day" },
   { code: "P_SURVEY", branch: "PATHFINDER", tier: 2, cost: 2, name: "Surveyor", effect: "A kept week of a roadmap pays 37.5 XP instead of 30" },
   { code: "P_RATIONS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Trail rations", effect: "A kept week of a roadmap pays 12 MP instead of 10" },
-  { code: "P_WINDS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Fair winds", effect: "On a day the first of the three is done, a rare chest is 16% instead of 12%" },
+  { code: "P_WINDS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Fair winds", effect: "A rare chest is 16% instead of 12%" },
   { code: "P_CAMP", branch: "PATHFINDER", tier: 3, cost: 3, name: "Forward camp", effect: "A roadmap week with 80% of it done counts as kept" },
   { code: "P_SUMMIT", branch: "PATHFINDER", tier: 3, cost: 3, name: "Summit fire", effect: "Finishing a goal, or a roadmap milestone, pays 150 XP instead of 120" },
   { code: "P_CHEST", branch: "PATHFINDER", tier: 4, cost: 5, name: "Summit chest", effect: "Finishing a goal, or a roadmap milestone, also opens a rare chest" },
@@ -1043,7 +1078,8 @@ export type Quest =
   | { slot: "BODY"; kind: "TEMPLATE"; templateId: string; title: string; why?: string }
   | { slot: "BODY"; kind: "MOVE"; minutes: number; title: string; why?: string }
   | { slot: "TASK"; kind: "TEMPLATE"; templateId: string; track: Track; raw: number; score: number; title: string; why?: string }
-  | { slot: "TASK"; kind: "ANY"; count: number; title: string; why?: string };
+  /** `not`: the tasks that are another of the three, which a small day does not count again. Worked out on every read (apart), never stored. */
+  | { slot: "TASK"; kind: "ANY"; count: number; title: string; why?: string; not?: readonly string[] };
 
 /** The sizes a calibrated week's sets are picked with (blueprint P32, D36): its frozen calibration's (week-calibration.ts). */
 export interface QuestSizes {
@@ -1125,11 +1161,21 @@ export function autoSwapNo(swaps: readonly QuestSwap[], slot: QuestSlot): number
 
 /** The quests in force: the frozen set with each slot's latest swap (highest n) applied, in QUEST_PICK_ORDER. */
 export function questsInForce(set: QuestSet, swaps: readonly QuestSwap[]): Quest[] {
-  return QUEST_PICK_ORDER.flatMap((slot) => {
+  const three = QUEST_PICK_ORDER.flatMap((slot) => {
     const latest = swaps.filter((s) => s.slot === slot).sort((a, b) => b.n - a.n)[0];
     const q = latest?.quest ?? set.quests.find((x) => x.slot === slot);
     return q ? [q] : [];
   });
+  return apart(set.day, three);
+}
+/**
+ * A small day asks for any 1 task. Beside a task that is itself one of the three that one tap would close two of them, and two
+ * open the chest: so it asks for another one. Whatever closed the other, a walk or a minimum, one more task closes this.
+ */
+export function apart(day: DayKey, three: readonly Quest[]): Quest[] {
+  const not = three.flatMap((q) => (q.kind === "TEMPLATE" ? [q.templateId] : []));
+  if (day < CHEST_TWO_FROM || not.length === 0) return [...three];
+  return three.map((q) => (q.kind === "ANY" && q.count === QUEST.SMALL.ANY ? { ...q, title: "Finish 1 other task", not } : q));
 }
 
 /** The big one's score: priceTask(projected, rawBefore 0).raw × 1.5 when compulsory × 1.3 when its DEADLINE is today or past. */

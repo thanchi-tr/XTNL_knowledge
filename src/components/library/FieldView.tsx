@@ -13,7 +13,7 @@
  * pushed, so Back closes it); a modifier-click opens /library/[id].
  */
 import "./study.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -38,7 +38,7 @@ import { STATUS_NAME, URL_KEYS, dueTodayOf, ideaHeadline, matchesStatus, plural,
 /** Rows shown per Topic before "Show all". */
 const DOMAIN_CAP = 40;
 
-export function FieldView({ summary, domains, now }: { summary: FieldSummary; domains: DomainSection[]; now: number }) {
+export function FieldView({ summary, domains, now, topic = null }: { summary: FieldSummary; domains: DomainSection[]; now: number; /** Which shelf of the collection its cards count on, as a row. */ topic?: ReactNode }) {
   const params = useSearchParams();
   const hydrated = useHydrated();
   const status = fieldStatusOf(params.get(URL_KEYS.status));
@@ -119,6 +119,7 @@ export function FieldView({ summary, domains, now }: { summary: FieldSummary; do
       )}
       <header className="card fld-head" aria-label={`${summary.name} at a glance`}>
         <FieldSummaryView summary={summary} now={now} headingLevel="h2" />
+        {topic}
         <RenameField key={summary.name} id={summary.id} name={summary.name} onSaid={(text) => setSaid({ text })} />
       </header>
 

@@ -4262,7 +4262,7 @@ function wiring() {
   check("the cloze's blanks are its [n] markers (splitOnBlanks)", /text\.split\(\/\(\\\[\\d\+\\\]\)\/g\)/.test(fa));
   check("math spans are latex.ts's $…$ and $$…$$ (MATH_SPAN)", /const MATH_SPAN = \/\\\$\\\$\(\[\\s\\S\]\+\?\)\\\$\\\$\|\\\$\(\[\^\$\\n\]\+\?\)\\\$\/g;/.test(read("src/lib/latex.ts")));
   const today = code("src/app/today/page.tsx");
-  check("the Today page's board read is loadTodayBoard(userId, day, now), and it owes maybeMaintainLife and settleMomentum", /loadTodayBoard\(userId, day, now\),/.test(today) && /after\(\(\) => maybeMaintainLife\(userId\)\);/.test(today) && /settleMomentum\(userId, day, \{ now \}\)/.test(today) && /if \(studyToRecord\) await autoCompleteStudyTasks\(userId, now\);/.test(today));
+  check("the Today page's board read is loadTodayBoard(userId, day, now), and it owes maybeMaintainLife and settleMomentum", /loadTodayBoard\(userId, day, now\),/.test(today) && /after\(\(\) => maybeMaintainLife\(userId\)\);/.test(today) && /settleMomentum\(userId, day, \{ now, collect: true \}\)/.test(today) && /if \(studyToRecord\) await autoCompleteStudyTasks\(userId, now\);/.test(today));
   // Review fix: Today awaits momentum's settle before its board read (the day's quest set prices the frog), and so does /check.
   const checkSrc = (() => {
     const s = code("src/lib/mobile-api-server.ts");
@@ -4270,7 +4270,7 @@ function wiring() {
   })();
   check(
     "Today awaits settleMomentum before loadTodayBoard; /check awaits it before its board read and no longer owes it after the reply",
-    /const settled = await settleMomentum\(userId, day, \{ now \}\);/.test(today) &&
+    /const settled = await settleMomentum\(userId, day, \{ now, collect: true \}\);/.test(today) &&
       today.indexOf("await settleMomentum(") < today.indexOf("loadTodayBoard(userId, day, now)") &&
       /await deps\.settleMomentum\(userId, day, now\)/.test(checkSrc) &&
       checkSrc.indexOf("await deps.settleMomentum(") < checkSrc.indexOf("deps.loadBoard(userId, day, now)") &&

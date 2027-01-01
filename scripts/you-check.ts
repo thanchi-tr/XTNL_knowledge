@@ -896,7 +896,7 @@ async function redirects() {
     check(`art: /dev/style/art/${leaf} exists`, existsSync(join(ROOT, `src/app/dev/style/art/${leaf}/page.tsx`)));
   }
   check("routes: /overview and /dashboard have no page (the handler owns them)", !existsSync(join(ROOT, "src/app/overview/page.tsx")) && !existsSync(join(ROOT, "src/app/dashboard/page.tsx")));
-  for (const p of ["you", "you/loadout", "you/moments", "you/stats", "skills", "skills/[attribute]"]) {
+  for (const p of ["you", "you/collection", "you/loadout", "you/moments", "you/stats", "skills", "skills/[attribute]"]) {
     check(`routes: /${p} has a page and a loading skeleton`, existsSync(join(ROOT, `src/app/${p}/page.tsx`)) && existsSync(join(ROOT, `src/app/${p}/loading.tsx`)));
     check(`routes: /${p} states a metadata title`, /metadata|generateMetadata/.test(read(`src/app/${p}/page.tsx`)));
   }
@@ -1362,7 +1362,7 @@ function literalText(body: string): string {
     check("hero: an Ultimate says so in place of a next title", heroOf(165, { transcendent: true }).includes("Beyond the level ladder: an Ultimate emblem is yours."));
 
     const page = codeOf(read("src/app/you/page.tsx"));
-    const order2 = ["<CharacterHero ", "<YouOffers ", "<GoalNow ", "<YouDays ", "<YouPurse ", "<ReadyCallout ", "<StatusPanel ", "<AttributeRadar ", "<LifeNote ", "<MasteryCard", "you-aim-link"].map((w) => page.indexOf(w));
+    const order2 = ["<CharacterHero ", "<YouOffers ", "<GoalNow ", "<YouDays ", "<YouPurse ", "<ReadyCallout ", "<StatusPanel ", "<AttributeRadar ", "<LifeNote ", "<MasteryCard"].map((w) => page.indexOf(w)).concat(page.lastIndexOf("you-aim-link"));
     check("order: the hero with its offers, the goal, the days, what you hold; then the attributes, the traits, and goals and mastery", order2.every((n, i) => n > 0 && (i === 0 || n > order2[i - 1])), order2.join(", "));
     const css = read("src/components/home/you.css");
     check(
@@ -1377,7 +1377,7 @@ function literalText(body: string): string {
     check("offers: points with nothing to buy offer nothing", !renderToStaticMarkup(createElement(YouOffers, { points: 2, perks: [], picks: 0, emblems: [], ...inert })).includes("you-offer"));
     const offersSrc = codeOf(read("src/components/home/YouOffers.tsx"));
     check("offers: the choice is PickStage, writing through learnPerk and pickFreeEmblem with a refresh; what it offers holds still while it is open", /<PickStage key=\{up\.kind\} \{\.\.\.up\}/.test(offersSrc) && /pickFreeEmblem\(code, REFRESH\) : learnPerk\(code, REFRESH\)/.test(offersSrc) && /REFRESH = \{ refresh: true \}/.test(offersSrc));
-    check("offers: they come from loadMomentum's own days, points and offer, and loadEmblemPicks at the one level", /<YouOffers points=\{live\?\.points\.left \?\? 0\} perks=\{live\?\.perkOffer \?\? \[\]\} picks=\{picks\?\.left \?\? 0\} emblems=\{picks\?\.offer \?\? \[\]\} \{\.\.\.OFFER_ACTIONS\} \/>/.test(page) && /loadMomentum\(userId, today, \{ now \}\)\.catch\(\(\) => null\)/.test(page) && /loadLevel\(userId\)\s*\.then\(\(l\) => loadEmblemPicks\(userId, l\.level\)\)/.test(page));
+    check("offers: they come from loadMomentum's own days, points and offer, and loadEmblemPicks at the one level", /<YouOffers points=\{live\?\.points\.left \?\? 0\} perks=\{live\?\.perkOffer \?\? \[\]\} picks=\{picks\?\.left \?\? 0\} emblems=\{picks\?\.offer \?\? \[\]\} \{\.\.\.OFFER_ACTIONS\} \/>/.test(page) && /loadMomentum\(userId, today, \{ now, collect: true \}\)\.catch\(\(\) => null\)/.test(page) && /loadLevel\(userId\)\s*\.then\(\(l\) => loadEmblemPicks\(userId, l\.level\)\)/.test(page));
 
     const counts = { lines: [{ key: "tasks", text: "9 tasks done", last: null }], note: null } as never;
     const days = (d: Parameters<typeof YouDays>[0]["days"], g: Parameters<typeof YouDays>[0]["growth"] = null) => renderToStaticMarkup(createElement(YouDays, { days: d, growth: g })).replace(/<!-- -->/g, "");
@@ -2685,6 +2685,15 @@ async function momentumChecks() {
       (flat.match(/QUEST\.SMALL\.MOVE\}/g) ?? []).length === 2 && (flat.match(/QUEST\.SMALL\.ANY\}/g) ?? []).length === 2 && /while \(smallStart\(done, today\)\)/.test(flat) && /Your first days ask for less\./.test(flat) && /with fewer than three days left it has no medal/.test(flat) && needOf(2) === null && needOf(3) !== null && !smallStart(new Set([1, 2, 3, 4, 5, 6, 7].map((n) => addDays("2026-01-31", -n))), "2026-01-31") && smallStart(new Set([4, 5, 6, 7, 8, 9, 10].map((n) => addDays("2026-01-31", -n))), "2026-01-31")
     );
   }
+  {
+    const fr = fnSrc("FindRules");
+    const frTyped = [...literalText(fr.slice(fr.indexOf("return ("))).replace(/className="[^"]*"/g, "").matchAll(/\d+/g)].map((m) => m[0]);
+    check(
+      "rules collection: what a chest can hold, its chances, the woods and the thresholds come from the code that draws and wins them; none is typed",
+      fr.length > 1500 && frTyped.length === 0 && /<FindRules \/>/.test(mr) && /FIND_WEIGHTS/.test(fr) && /WOODS\.map/.test(fr) && /DOING_AT\.join/.test(fr) && ["BOOST_GAP", "BOOSTS_A_WEEK", "BOOST_XP", "NEAR_FROM", "NEAR_SHARE", "RECENT_DAYS", "SHELF_SIZE", "MAIN_WEIGHT", "BACK_AFTER", "TREATS_OPEN"].every((n) => fr.includes(`{${n}}`) || fr.includes(`(${n})`)),
+      frTyped.join(", ")
+    );
+  }
   check("rules momentum: the Momentum cards type no number by hand (outside their formulas)", mr.length > 3000 && typed.length === 0, typed.join(", "));
   check(
     "rules momentum: crit odds, chain and chest odds are published from the code (critP, CRIT_MULT, CRIT_DAY_MAX, chestOdds, PITY_AFTER, the pools)",
@@ -2744,7 +2753,7 @@ async function momentumChecks() {
   const you = codeOf(read("src/app/you/page.tsx"));
   check(
     "you: the sheet awaits settleMomentum before its one wave (nothing before launch) and pulls the moments it wrote",
-    /const settled = await settleMomentum\(userId, today, \{ now \}\);/.test(you) &&
+    /const settled = await settleMomentum\(userId, today, \{ now, collect: true \}\);/.test(you) &&
       you.indexOf("await settleMomentum(") < you.indexOf("await Promise.all([") &&
       /<MomentsPull when=\{settled\.wrote\} \/>/.test(you)
   );
@@ -3222,12 +3231,28 @@ async function statsChecks() {
   check("moments: an empty shelf is one line; only what can be played again has a button, 'Play again'; no paragraph on Seals and Ascensions", /Nothing here yet\. Levels, passed steps and finished goals are kept here\./.test(moments) && /\{ev\.tier === 3 && <PlayAgain event=\{ev\} \/>\}/.test(moments) && !/<Chip|Ascension you earned|Seal</.test(moments) && />\s*Play again\s*</.test(codeOf(read("src/app/you/moments/PlayAgain.tsx"))) && /moments === null\) return <PartFailed \/>/.test(moments));
   const you = codeOf(read("src/app/you/page.tsx"));
   // Re-pinned 2027-01-01: also with neither, once something was done. That page is where the first skill is named, and it is no tab.
-  const { mallRowOf, skillsRowOf } = await import("../src/app/you/_lib/rows");
+  const { collectionRowOf, mallRowOf, skillsRowOf } = await import("../src/app/you/_lib/rows");
   eq(
     "character: the Skills row's words: what there is; with nothing yet the way to name one, once something was done; nothing for an untouched account or a failed read",
     [skillsRowOf(3, 12, true), skillsRowOf(1, 0, true), skillsRowOf(0, 1, false), skillsRowOf(0, 0, true), skillsRowOf(0, 0, false), skillsRowOf(null, 0, true), skillsRowOf(null, 2, true)],
     ["3 skills, 12 fields", "1 skill", "1 field", "Name one", null, null, "2 fields"]
   );
+  eq(
+    "character: the Collection row: its count; before the first object what brings it; no words when it could not be read; no row on an empty account",
+    [collectionRowOf({ objects: 14, topics: 5 }, true), collectionRowOf({ objects: 1, topics: 1 }, false), collectionRowOf({ objects: 0, topics: 0 }, true), collectionRowOf(null, true), collectionRowOf({ objects: 0, topics: 0 }, false), collectionRowOf(null, false)],
+    [{ words: "14 objects on 5 shelves" }, { words: "1 object on 1 shelf" }, { words: "Your next chest has the first object" }, { words: null }, null, null]
+  );
+  check(
+    "character: the Collection row stands under the days with the chest in use, and only while momentum is live",
+    /const collectionRow = live \? collectionRowOf\(live\.collect, s\.levelView\.xp > 0\) : null;/.test(you) && /<YouDays [^>]*\/>\s*\{collectionRow && \([\s\S]*?href=\{COLLECTION_PATH\}[\s\S]*?<ChestArt size=\{44\} trim=\{live\?\.trim \?\? null\}/.test(you)
+  );
+  const collPage = codeOf(read("src/app/you/collection/page.tsx"));
+  check("collection: the page only reads; a ledger that can't be read says so and is never an empty collection", /loadCollection\(getCurrentUserId\(\)\)\.catch\(/.test(collPage) && /\{view \? <LiveCollection view=\{view\} \/> : <PartFailed \/>\}/.test(collPage) && !/settleMomentum/.test(collPage));
+  for (const [p, of] of [["src/app/library/goals/[id]/page.tsx", '{ of: "goal", id }'], ["src/app/library/field/[fieldId]/page.tsx", '{ of: "field", id, name }']] as const) {
+    const src = codeOf(read(p));
+    check(`collection: ${p} has the topic row, and nothing in its place when it can't be read`, src.includes(`, ${of})`) && /(topic|row) && <LiveTopicRow /.test(src) && src.includes("@/components/collection/collection.css"));
+  }
+  check("collection: a goal's topic row only on a planned goal that is not put away", /\{!goal\.archived && goal\.phase === "READY" && topic\}/.test(codeOf(read("src/components/goals/GoalPage.tsx"))));
   eq("character: the Mall row's words, none while no reward was ever listed", [mallRowOf(2, 1), mallRowOf(1, 0), mallRowOf(0, 1), mallRowOf(0, 0)], ["2 rewards", "1 reward", "1 archived", null]);
   check(
     "character: a row to the Mall while credits don't count (it is no tab then), with no read once they do, and the way back on that page",

@@ -11,7 +11,7 @@
  *   doneLineOf(…)             the line under Done: what this tap is about to bring; closesThree(…) whether it is the chest
  *   cardXpOf / cardRoomOf     what the cards answered here added to the level, and how much of that today still takes
  *   chestReady(…)             whether today's chest waits; welcomeDays(…) the days missed, for the first screen after them
- *   sealLines(evs)            what the day brought that waited for its end, a line each
+ *   sealLines(evs, shown)     what the day brought that waited for its end, a line each, without what is shown beside it
  *   startsOf(…)               what was never begun, offered in place of that on a day with nothing in it
  *   sinceLine(…)              "Yesterday: low and tired. Today: calm.", and nothing on a hard day
  *   roseLine / cardMovesOf    what the cards rated here did to their levels: one card's line, and the whole of it
@@ -154,7 +154,7 @@ export const isHardDay = (p: Put): boolean => p.skip.some((x) => HARD.includes(x
 /** The list as it was, for the Undo of "Stop for today": what the day has been marked with since, and what was put away, stay. */
 export const listBack = (was: Put, now: Put): Put => ({ ...now, later: was.later, skip: [...new Set([...was.skip, ...now.skip.filter((x) => HARD.includes(x))])] });
 const PUT_MAX = 60;
-const ID = /^(?:mood|weigh|yesterday|cards|chest|chest-y|welcome|hard(?:-c)?|(?:emblem|perk):\d{1,4}|[tyws]:[A-Za-z0-9_-]{1,64})$/;
+const ID = /^(?:mood|weigh|yesterday|cards|chest|chest-y|welcome|hard(?:-c)?|(?:emblem|perk):\d{1,4}|pick:\d{4}-\d{2}-\d{2}|[tyws]:[A-Za-z0-9_-]{1,64})$/;
 /** What the end offers and can put away: a first goal and a first place for AWAY_DAYS, the week to look back at until it closes. */
 const AWAYS = ["goal", "place", "review"] as const;
 export type Away = (typeof AWAYS)[number];
@@ -260,13 +260,14 @@ export { cardRoomOf, cardXpOf } from "@/lib/level";
 export const chestReady = (chest: Pick<ChestView, "state"> | null | undefined): boolean => chest?.state === "ready";
 
 /**
- * This row's tick closes the last of the day's three. `tasksDone`: the tasks done in full today, for "any two tasks", which a
+ * This row's tick closes what the chest still needs of the day's three (`need` of them). `tasksDone`: the tasks done in full today, for "any two tasks", which a
  * `minimum` is none of. What only the server can tell (minutes moved, cards reviewed) is never promised.
  */
-export function closesThree(three: readonly Pick<QuestView, "quest" | "done">[], row: Pick<BoardRow, "template" | "lane">, tasksDone: number, minimum = false): boolean {
-  const open = three.filter((q) => !q.done);
-  if (open.length === 0 || row.lane === "yesterday") return false;
-  return open.every(({ quest: q }) => (q.kind === "TEMPLATE" ? q.templateId === row.template.id : q.kind === "ANY" && !minimum && tasksDone + 1 >= q.count));
+export function closesThree(three: readonly Pick<QuestView, "quest" | "done">[], row: Pick<BoardRow, "template" | "lane">, tasksDone: number, minimum = false, need = three.length): boolean {
+  const left = need - three.filter((q) => q.done).length;
+  if (left <= 0 || row.lane === "yesterday") return false;
+  const closed = three.filter(({ quest: q, done }) => !done && (q.kind === "TEMPLATE" ? q.templateId === row.template.id : q.kind === "ANY" && !minimum && !q.not?.includes(row.template.id) && tasksDone + 1 >= q.count));
+  return closed.length >= left;
 }
 /** Done in full: not the minimum, and paid by itself. A habit a logged walk ticked is not one of "any two tasks". */
 export const doneInFull = (rows: readonly Pick<BoardRow, "state" | "minimum" | "paid">[]): number => rows.filter((r) => r.state === "done" && !r.minimum && (r.paid?.xp ?? 0) > 0).length;
@@ -281,11 +282,14 @@ export const WELCOME_AFTER = 2;
 export const welcomeDays = (days: DaysView | null, put: Put): DayKey[] | null => (days && days.total > 0 && !days.todayDone && days.missedBefore.length >= WELCOME_AFTER && !put.skip.includes("welcome") ? days.missedBefore : null);
 
 export const SEALS_SHOWN = 3;
-/** A level first, then the newest: up to three, each once. */
-export function sealLines(evs: readonly Pick<CelebrationEvent, "kind" | "facts">[]): string[] {
+/** A level first, then the newest: up to three, each once. `shown`: what has a picture of its own beside them (EndFresh). */
+export function sealLines(evs: readonly Pick<CelebrationEvent, "kind" | "facts">[], shown: readonly string[] = []): string[] {
   const level = (e: Pick<CelebrationEvent, "kind">) => Number(e.kind === "character-level");
-  const words = [...evs].reverse().sort((a, b) => level(b) - level(a)).map((e) => (e.kind === "habit-rung" ? e.facts.title.replace(/ is ([A-Z])/, (w) => w.toLowerCase()) : e.facts.title));
-  return [...new Set(words)].slice(0, SEALS_SHOWN);
+  const words = evs.filter((e) => e.kind !== "keepsake").reverse().sort((a, b) => level(b) - level(a)).map((e) => (e.kind === "habit-rung" ? e.facts.title.replace(/ is ([A-Z])/, (w) => w.toLowerCase()) : e.facts.title));
+  // The same thing is often in both: its moment waited, and the collection shows it.
+  const fresh = [...new Set(evs.filter((e) => e.kind === "keepsake" && !shown.includes(e.facts.title)).map((e) => `New: ${e.facts.title}`))];
+  const first = [...new Set(words)].slice(0, SEALS_SHOWN - Number(fresh.length > 0));
+  return [...first, ...fresh].slice(0, SEALS_SHOWN);
 }
 
 // ── The finished screen ───────────────────────────────────────────────────
@@ -336,13 +340,14 @@ export function endOfferOf(h: { failed: boolean; cardsMore: number; /** Musts pu
   return h.goal ? "goal" : h.question ? "question" : h.three ? "three" : h.review ? "review" : h.learn ? "learn" : h.spare ? "spare" : null;
 }
 
-/** The one thing between the day and its chest; null while two are open, or none. */
-export function threeLeft<T extends Pick<QuestView, "done">>(three: readonly T[]): T | null {
-  const open = three.filter((q) => !q.done);
-  return three.length > 1 && open.length === 1 ? open[0] : null;
+/** The one thing between the day and its chest, the shortest of those that would do; null while two are still needed, or none. */
+export function threeLeft<T extends Pick<QuestView, "done" | "quest">>(three: readonly T[], need = three.length, tasksDone = 0): T | null {
+  if (three.length < 2 || need - three.filter((q) => q.done).length !== 1) return null;
+  const long = ({ quest: q }: T): number => (q.kind === "IDEA" || q.kind === "ADD" ? 0 : q.kind === "ANY" ? (tasksDone + 1 >= q.count ? 1 : 4) : q.kind === "MOVE" ? 3 : 2);
+  return three.filter((q) => !q.done).sort((a, b) => long(a) - long(b))[0];
 }
 /** Said over it: that one more opens the chest only when one more does. `tasksDone`: as closesThree counts them. */
-export const threeLead = (q: QuestView["quest"], tasksDone: number): string => (q.kind === "ANY" && tasksDone + 1 < q.count ? "The last of your three" : "One more opens the chest");
+export const threeLead = (q: QuestView["quest"], tasksDone: number): string => (q.kind === "ANY" && tasksDone + 1 < q.count ? `${q.count - tasksDone} more tasks open the chest` : "This opens the chest");
 /** Where one of them starts from this screen: a page, something in the list, a task from "Anytime", or the box. */
 export type ThreeWay = { href: string } | { bring: string } | { pick: BoardRow } | { open: "cards" | "learn" | "box" };
 /** Every kind has one; null only for a task that is gone from the day. `anytime`: the open ones, the first of them the next to do. */
@@ -367,8 +372,8 @@ export function threeWay(q: QuestView["quest"], day: { asked: readonly NowItem[]
       return { open: "learn" };
   }
 }
-/** What one of the three is called on this screen. The day's own row keeps the title it was stored with. */
-export const threeName = (q: QuestView["quest"]): string => (q.kind === "IDEA" ? "Write down one thing" : q.title);
+/** What one of the three is called on this screen. The day's own row keeps the title it was stored with. `tasksDone`: where it is offered, "any 2 tasks" with one of them done is one more. */
+export const threeName = (q: QuestView["quest"], tasksDone = 0): string => (q.kind === "IDEA" ? "Write down one thing" : q.kind === "ANY" && tasksDone > 0 && tasksDone + 1 >= q.count ? "Do one more task" : q.title);
 
 export interface GoalOffer {
   lead: string;

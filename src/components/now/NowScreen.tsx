@@ -7,7 +7,8 @@
  *   the item on screen     its own small component below, keyed by the item, so nothing typed leaks into the next
  *   the finished screen    NowEnd.tsx, which is the start of an account while something basic was never begun
  *   what a tap earns       the level bar at the top, moved at once and put back when the save is refused; today's chest,
- *                          raised as the third of the day's three closes; seals wait for the day's end (celebrate openRun)
+ *                          raised as the third of the day's three closes, then the pick a rare one holds; seals wait for the
+ *                          day's end (celebrate openRun)
  *   put off, skipped       a cookie for today (now-model Put), so a reload carries on where it was
  *   Undo                   the newest thing that can still be taken back, whatever it was
  *   the day's end          at 04:00 the page is read again; a tap that would land on the wrong day is not sent
@@ -18,10 +19,12 @@ import { useSearchParams } from "next/navigation";
 import { deleteCheck, dismissLowPattern } from "@/app/actions/mind";
 import { checkUp, markQuote } from "@/app/actions/quotes";
 import { deleteWeight, logWeight } from "@/app/actions/weight";
+import { pickFind } from "@/app/actions/collection";
 import { markAway, learnPerk, openChest } from "@/app/actions/momentum";
 import { pickFreeEmblem } from "@/app/actions/skills";
 import { announce, chime, closeRun, haptic, openRun, sound } from "@/lib/celebrate";
 import { autoAdvances, type CelebrationEvent } from "@/lib/celebration-types";
+import type { ChoiceShow, CollectView } from "@/lib/collection-types";
 import { levelOf } from "@/lib/level";
 import { landsIn, motionLevel } from "@/lib/motion";
 import type { ChestView, QuestView } from "@/lib/momentum-server";
@@ -30,6 +33,8 @@ import type { DaysView, EmblemOffer, LevelView, PerkOffer, PointsView } from "@/
 import { fetchChest } from "@/components/reward/ChestArt";
 import { CHEST_FAILED, ChestStage } from "@/components/reward/ChestStage";
 import { LevelBar } from "@/components/reward/LevelBar";
+import type { KeepLine } from "@/components/reward/FindArt";
+import { PICK_FIND_TITLE, PickFind } from "@/components/reward/PickFind";
 import { PickStage, pickTitle } from "@/components/reward/PickStage";
 import { chestDayWords, medalName, medalRank, paidXp } from "@/components/reward/reward-words";
 import { ackShown } from "@/components/celebrate/stage";
@@ -56,6 +61,8 @@ import { Contacts } from "@/components/mind/Contacts";
 import { SafetyLine, newClientId } from "@/components/mind/CheckInSheet";
 import { useCheckReply } from "@/components/mind/use-check-reply";
 import { MindGrid, useOpenClock, type GridCell } from "@/components/mind/MindGrid";
+import { collectionWords } from "@/components/collection/collection-words";
+import { COLLECTION_PATH } from "@/components/shell/nav";
 import type { ShellAsk } from "@/components/shell/shell-types";
 import { WEEK_REVIEW_NOTICE, boardDayEnded, closeDayProminent, mergeSkew, upcomingOf } from "@/components/today/board-ui";
 import { parseFigure } from "@/components/train/weight-copy";
@@ -164,8 +171,10 @@ export interface NowData {
   /** Tasks done in full today, as "any two tasks" counts them; absent when it could not be read. */
   fullTasks?: number;
   chest: ChestView | null;
-  /** The chest's look: a COSMETICS trim id. */
+  /** The chest's look: a COSMETICS trim id, or a wood's. */
   trim: string | null;
+  /** What the chest can hold to keep, what today's did, a pick that waits and what was won today; null when it could not be read. */
+  collect: CollectView | null;
   points: PointsView;
   perkOffer: PerkOffer[];
   emblemOffer: EmblemOffer[];
@@ -218,6 +227,10 @@ const STAY_MAX_MS = 2_600;
 /** A chest this soon after the tap that earned it comes up by itself; later, once what is on screen is done. */
 const CHEST_SOON_MS = 5_000;
 const SAVING_CHECK = "Saving the check-up";
+
+/** A quote the chest held, kept: it comes back after a check-up it fits. */
+const keepLine: KeepLine = (key) => reach(() => markQuote(key, "keep"));
+const pickId = (c: Pick<ChoiceShow, "day">) => `pick:${c.day}`;
 
 /** The button that was tapped: it is gone by the next render. */
 const doneBox = (): DOMRect | null => document.querySelector(".nw-acts .nw-act.yes")?.getBoundingClientRect() ?? null;
@@ -298,10 +311,16 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     return () => keeper.here(false);
   }, [keeper]);
   const [choice, setChoice] = useState<Choice | null>(null);
+  /** A rare chest's two, one of them to be picked: on screen until it is, or until it is kept for later. */
+  const [two, setTwo] = useState<ChoiceShow | null>(null);
+  /** The same, held by the chest that is up: it comes after it. */
+  const [heldTwo, setHeldTwo] = useState<ChoiceShow | null>(null);
   /** A chest or a choice that is up when people to talk to are: it goes. The chest can still be opened from See all. */
   const clearPrizes = useCallback(() => {
     setChestUp(null);
     setChoice(null);
+    setTwo(null);
+    setHeldTwo(null);
   }, []);
   /** The day is a hard one: a mark for the day, never why. */
   const markHard = useCallback((mark: string) => {
@@ -472,7 +491,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     return () => holdQuiet(false);
   }, [heavy]);
   const tasksDone = data.fullTasks === undefined ? inFull : Math.max(0, data.fullTasks + inFull - fresh.inFull);
-  const closesLast = (row: BoardRow, minimum: boolean) => !heavy && data.chest?.state === "locked" && closesThree(data.three, row, tasksDone, minimum);
+  const closesLast = (row: BoardRow, minimum: boolean) => !heavy && data.chest?.state === "locked" && closesThree(data.three, row, tasksDone, minimum, data.chest.need);
 
   /** The day of a chest the app opened by itself, until it has been seen on this device, here or on Today. */
   const oldChest = data.chest?.yesterday?.day ?? null;
@@ -498,7 +517,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const [met, setMet] = useState<readonly string[]>([]);
   const dueKey = (i: NowItem | null) => (i?.kind === "work" && new Date(i.work.dueAt).getTime() <= clock + CLOCK_MS ? `${i.work.id}@${i.work.dueAt}` : null);
   // A quote or a passed test over it: it is up next, not up.
-  const covered = welcome !== null || passed !== null || reply !== null || cardsDone !== null || chestUp !== null || choice !== null || stay !== null;
+  const covered = welcome !== null || passed !== null || reply !== null || cardsDone !== null || two !== null || chestUp !== null || choice !== null || stay !== null;
   const visible = covered ? null : current;
   const onScreen = dueKey(visible);
   if (onScreen !== null && !met.includes(onScreen)) setMet([...met, onScreen]);
@@ -513,13 +532,13 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const ended = !current && !resting;
 
   // One thing short of the chest, or it is waiting: its pictures are on their way before it comes up.
-  const nearChest = !heavy && data.chest !== null && (data.chest.yesterday !== null || (data.chest.state !== "opened" && data.chest.done >= data.chest.of - 1));
+  const nearChest = !heavy && data.chest !== null && (data.chest.yesterday !== null || (data.chest.state !== "opened" && data.chest.done >= data.chest.need - 1));
   useEffect(() => {
     if (nearChest) fetchChest(data.trim);
   }, [nearChest, data.trim]);
 
   // Today's chest: straight after the tap that earned it, else once the thing on screen is behind you. Never twice by itself.
-  // One the app opened comes the same way, when a late tick of yesterday's was its third. On a hard day neither does.
+  // One the app opened comes the same way, when a late tick of yesterday's was its last one. On a hard day neither does.
   const itemUp = current?.id ?? "none";
   const todays = chestReady(data.chest) && !put.skip.includes("chest");
   const chestNext: ChestUp["of"] | null = heavy || chestUp !== null ? null : todays && chestSoon ? "today" : !oldSeen && !put.skip.includes("chest-y") ? "yesterday" : todays ? "today" : null;
@@ -551,6 +570,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     setPassed(null);
     setCardsDone(null);
     setChoice(null);
+    setTwo(null);
+    setHeldTwo(null);
     setStay(null);
     if (chestUp) {
       setAside(chestUp.of === "yesterday" ? "chest-y" : "chest");
@@ -604,6 +625,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     if (why === null) setStay(null);
     // What it brought back is under these.
     if (why === null) setChoice(null);
+    if (why === null) setTwo(null);
     if (why === null) setCardsDone(null);
     if (why === null) setUndos((prev) => prev.filter((u) => u.id !== what.id));
     else if (/nothing to undo/i.test(why)) setUndos((prev) => prev.filter((u) => u.id !== what.id));
@@ -828,6 +850,9 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   function leaveChest() {
     if (!chestUp) return;
     setAside(chestUp.of === "yesterday" ? "chest-y" : "chest");
+    // A rare one held two: which of them is asked next, before anything else. A hard day's was opened by hand, so its pick is too.
+    setTwo(heldTwo);
+    setHeldTwo(null);
     // Today's own may be next.
     setChestUp(chestUp.of === "yesterday" && todays && !heavy ? { of: "today", view: data.chest! } : null);
   }
@@ -848,6 +873,19 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     closeBox();
     setToStage((n) => n + 1);
     say("");
+  };
+  const waitingTwo = data.collect?.choice ?? null;
+  const showTwo = (c: ChoiceShow) => {
+    clearOver();
+    setTwo(c);
+    closeBox();
+    setToStage((n) => n + 1);
+    say("");
+  };
+  /** Taken, or kept for later: either way it is not offered again today. */
+  const leaveTwo = () => {
+    if (two) setAside(pickId(two));
+    setTwo(null);
   };
   function startAgain() {
     setAside("welcome");
@@ -887,9 +925,11 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     };
   }, [inRun]);
   const sealed = useRef(new Set<string>());
+  // What was won by doing waits for an easier day: nothing of it is said here, so its moment is not behind you either.
+  const sealsNow = useMemo(() => (heavy ? seals.filter((e) => e.kind !== "keepsake") : seals), [seals, heavy]);
   useEffect(() => {
     if (!atEnd) return;
-    const fresh = seals.filter((e) => !sealed.current.has(e.id));
+    const fresh = sealsNow.filter((e) => !sealed.current.has(e.id));
     if (fresh.length === 0) return;
     for (const e of fresh) sealed.current.add(e.id);
     ackShown(fresh);
@@ -897,7 +937,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     if (heavy || !fresh.some((e) => e.kind === "character-level")) return;
     sound("seal");
     haptic("seal");
-  }, [atEnd, seals, heavy]);
+  }, [atEnd, sealsNow, heavy]);
   // The week's medal, as the deed that earned it is counted.
   const medal = data.days?.medal ?? null;
   const monday = data.days?.dots[0]?.day ?? null;
@@ -1148,7 +1188,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     else if ("pick" in way) pick(way.pick);
     else if ("open" in way) ({ cards: moreCards, learn: openLearn, box: () => openBox() })[way.open]();
   };
-  const last = data.chest?.state === "locked" ? threeLeft(data.three) : null;
+  const last = data.chest?.state === "locked" ? threeLeft(data.three, data.chest.need, tasksDone) : null;
   const lastWay = last && wayOf(last.quest);
   // A first place is offered once in a week: on the day it was, it stays.
   const placeAway = awayUntil(put, "place");
@@ -1175,8 +1215,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   };
   // On a hard day they are under "See all" alone.
   const oldName = oldChest === null ? undefined : chestDayWords(oldChest, today);
-  const oldOffer = !oldSeen && !heavy && oldName && <Offer lead="Its three were done" name={`Open ${oldName.replace(/^Y/, "y")}`} onClick={() => armed(() => showChest("yesterday"))} />;
-  const chestOffer = chestReady(data.chest) && !heavy && <Offer lead="Your three are done" name="Open today's chest" onClick={() => armed(() => showChest("today"))} />;
+  const oldOffer = !oldSeen && !heavy && oldName && <Offer lead="It waited for you" name={`Open ${oldName.replace(/^Y/, "y")}`} onClick={() => armed(() => showChest("yesterday"))} />;
+  const chestOffer = chestReady(data.chest) && !heavy && <Offer lead="You did enough for it" name="Open today's chest" onClick={() => armed(() => showChest("today"))} />;
   const choiceOffer = next && !begin && !heavy && (
     <Offer
       lead={next.kind === "emblem" ? `Level ${next.level} gives you one` : `${data.points.left} ${data.points.left === 1 ? "point" : "points"} to spend`}
@@ -1189,6 +1229,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
       }
     />
   );
+  // A pick that waits, once today's own chest is open: never the two of them together.
+  const twoOffer = waitingTwo && !begin && !heavy && !chestReady(data.chest) && !put.skip.includes(pickId(waitingTwo)) && <Offer lead="From a rare chest" name={PICK_FIND_TITLE} onClick={() => armed(() => showTwo(waitingTwo))} />;
   const at = (id: string, offer: ReactNode) => (offer ? [<Fragment key={id}>{offer}</Fragment>] : []);
   const offers: ReactNode[] = [
     ...at("failed", data.cardsFailed && <Offer lead="Check the connection" name={loading ? "Loading" : "Try again"} onClick={refresh} />),
@@ -1196,9 +1238,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     ...at("chest-y", oldOffer),
     ...at("chest", chestOffer),
     ...at("choice", choiceOffer),
+    ...at("pick", twoOffer),
     ...at("goal", endOffer === "goal" && goalOffer && <Offer lead={goalOffer.lead} name={goalOffer.name} href={goalOffer.href} armed={armed} onAway={goalOffer.first && (() => armed(() => notNow("goal")))} />),
     ...at("question", endOffer === "question" && question && questionHref && <Offer lead={`You ${question.asks ? "asked" : "wrote"} this ${whenAsked(question.day, today)}`} name={question.text} href={questionHref} armed={armed} />),
-    ...at("three", endOffer === "three" && last && lastWay && <Offer lead={threeLead(last.quest, tasksDone)} name={threeName(last.quest)} {...("href" in lastWay ? { ...lastWay, armed } : { onClick: () => armed(() => goWay(lastWay)) })} />),
+    ...at("three", endOffer === "three" && last && lastWay && <Offer lead={threeLead(last.quest, tasksDone)} name={threeName(last.quest, tasksDone)} {...("href" in lastWay ? { ...lastWay, armed } : { onClick: () => armed(() => goWay(lastWay)) })} />),
     ...at("review", endOffer === "review" && weekTo && <Offer lead={REVIEW_SUB} name={REVIEW_NAME} href={weekTo} armed={armed} onGo={weekOpened} onAway={() => armed(() => notNow("review"))} />),
     ...at("learn", endOffer === "learn" && <Offer lead="One sentence is enough" name={LEARN_TITLE} onClick={() => armed(openLearn)} />),
     ...at("spare", endOffer === "spare" && (place ? <Offer lead="Somewhere worth going back to" name="Save a place you like" href="/places/new" armed={armed} /> : spare && <Offer lead="Time for one more?" name={spare.template.title} onClick={() => armed(() => pick(spare))} />)),
@@ -1213,7 +1256,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const cardsRow: AllRow[] = cardsMore > 0 ? [{ id: "more", name: `${many(cardsMore, "more card")} to review`, sub: spanOf(cardsMore / 3), go: moreCards }] : [];
   const sections: AllSection[] = [
     {
-      title: "Three things open the chest",
+      title: "Two of these open the chest",
       rows: [
         ...data.three.map(({ quest, done, slot }): AllRow => {
           const way = done ? null : wayOf(quest);
@@ -1221,6 +1264,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
         }),
         ...(!oldSeen && oldName ? [{ id: "chest-y", name: oldName, sub: "Ready to open", go: () => showChest("yesterday") }] : []),
         ...(data.three.length > 0 && chestReady(data.chest) ? [{ id: "chest", name: "Today's chest", sub: "Ready to open", go: () => showChest("today") }] : []),
+        ...(waitingTwo ? [{ id: "pick", name: PICK_FIND_TITLE, sub: "From a rare chest", go: () => showTwo(waitingTwo) }] : []),
       ],
     },
     {
@@ -1283,6 +1327,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
         { id: "body", name: "Body", sub: data.weight.kg === null ? "Weight, training and mood" : `${formatWeight(typeof weighDone === "number" ? weighDone : data.weight.kg, data.weight.unit)}, training and mood`, href: "/train" },
         { id: "quotes", name: "Quotes", sub: "Kept, your own and all of them", href: "/train/mind/quotes" },
         { id: "places", name: "Places", sub: "Where you've been", href: "/places" },
+        ...(data.collect && data.collect.objects > 0 ? [{ id: "collection", name: "Collection", sub: collectionWords(data.collect), href: COLLECTION_PATH }] : []),
         { id: "you", name: "You", sub: "Level, skills and settings", href: "/you" },
       ],
     },
@@ -1291,7 +1336,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
 
   // ── Focus, and the double tap ──────────────────────────────────────────
   // In the order they are drawn: what is over the list, then the thing itself.
-  const shownKey = welcome ? `welcome:${welcome.set}` : stay ? stay.item.id : passed !== null ? (passed.words ? "passed" : "passed:wait") : reply !== null ? (reply === "wait" ? "reply:wait" : "reply") : cardsDone ? "cards:done" : chestUp ? `chest:${chestUp.of}` : choice ? `choice:${choice.kind}` : current ? (current.kind === "cards" && cards.card ? `cards:${cards.at}:${cards.card.id}` : current.id) : resting ? "waiting" : "end";
+  const shownKey = welcome ? `welcome:${welcome.set}` : stay ? stay.item.id : passed !== null ? (passed.words ? "passed" : "passed:wait") : reply !== null ? (reply === "wait" ? "reply:wait" : "reply") : cardsDone ? "cards:done" : two ? pickId(two) : chestUp ? `chest:${chestUp.of}` : choice ? `choice:${choice.kind}` : current ? (current.kind === "cards" && cards.card ? `cards:${cards.at}:${cards.card.id}` : current.id) : resting ? "waiting" : "end";
   const stage = useRef<HTMLDivElement | null>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -1363,6 +1408,21 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
           <Reply {...frame} reply={reply} onNext={(quote) => armed(() => afterReply(quote))} say={say} />
         ) : cardsDone !== null ? (
           <CardsDone stage={stage} right={cardsDone.right} of={cardsDone.of} onNext={() => armed(() => setCardsDone(null))} />
+        ) : two !== null ? (
+          <PickFind
+            key={two.day}
+            stage={stage}
+            choice={two}
+            onPick={async (day, which) => {
+              const res = await reach(() => pickFind(day, which, REFRESH));
+              // For good: Undo must not reach past it.
+              if (res.ok) addUndo(noUndo(pickId(two)));
+              return res;
+            }}
+            onKeep={() => armed(leaveTwo)}
+            onDone={() => armed(leaveTwo)}
+            onKeepLine={keepLine}
+          />
         ) : chestUp !== null ? (
           <ChestStage
             key={chestUp.of}
@@ -1371,13 +1431,16 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
             of={chestUp.of}
             name={chestUp.of === "yesterday" && chestUp.view.yesterday ? chestDayWords(chestUp.view.yesterday.day, today) : undefined}
             trim={data.trim}
-            open={() => {
+            finds={data.collect?.odds ?? null}
+            onKeepLine={keepLine}
+            open={async () => {
               const was = chestUp.view.yesterday;
-              if (chestUp.of === "yesterday" && was) {
-                writeRevealed(was.day);
-                return Promise.resolve({ ok: true, value: { receipt: was.receipt, duplicate: false } });
-              }
-              return reach(() => openChest(REFRESH), CHEST_FAILED);
+              const old = chestUp.of === "yesterday" ? was : null;
+              if (old) writeRevealed(old.day);
+              const res = old ? { ok: true as const, value: { receipt: old.receipt, show: old.show, duplicate: false } } : await reach(() => openChest(REFRESH), CHEST_FAILED);
+              const both = res.ok ? res.value.show?.choice : null;
+              setHeldTwo(both && both.picked === null ? both : null);
+              return res;
             }}
             onNext={() => armed(leaveChest)}
             onLater={() => armed(leaveChest)}
@@ -1463,7 +1526,9 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
                 stage={stage}
                 title={data.cardsFailed ? "Your cards didn't load." : staying.length > 0 || cardsMore > 0 ? "That's the list." : "That's today."}
                 earned={paidXp(xpToday)}
-                reward={xp > 0 ? { level, xp, from: bar.from, days: data.days, plain: heavy, seals: sealLines(seals), lastWeek: data.lastWeekMp === null || heavy ? null : `Last week paid ${data.lastWeekMp} MP` } : null}
+                reward={xp > 0 ? { level, xp, from: bar.from, days: data.days, plain: heavy, seals: sealLines(sealsNow, heavy ? [] : data.collect?.fresh.map((x) => x.title)), lastWeek: data.lastWeekMp === null || heavy ? null : `Last week paid ${data.lastWeekMp} MP` } : null}
+                find={heavy ? null : (data.collect?.lastFind ?? null)}
+                fresh={heavy ? [] : data.collect?.fresh}
                 quote={moodIs ? (endQuote === undefined ? data.quote : endQuote) : null}
                 starts={starts}
                 ask={{ turn: asking, onStart: startGoal, onHard: typedHard, people: <People /> }}

@@ -31,11 +31,12 @@ import { DayCards } from "@/components/home/DayCards";
 import { dayCardsOf, type DayCardsView } from "@/components/home/day-cards";
 import { Glyph } from "@/components/glyph/Glyph";
 import { Icon } from "@/components/ui/Icon";
-import { MALL_PATH, SKILLS_PATH } from "@/components/shell/nav";
+import { ChestArt } from "@/components/reward/ChestArt";
+import { COLLECTION_PATH, MALL_PATH, SKILLS_PATH } from "@/components/shell/nav";
 import { ROADMAP_HREF } from "@/components/roadmap/roadmap-links";
 import { creditsOn } from "@/lib/credits";
 import { loadMall } from "@/lib/mall-server";
-import { mallRowOf, skillsRowOf } from "./_lib/rows";
+import { collectionRowOf, mallRowOf, skillsRowOf } from "./_lib/rows";
 import { loadSheet } from "./_lib/sheet";
 import { loadMonthDoneCore } from "@/lib/task-style-server";
 import { monthKeyOf } from "@/lib/task-style";
@@ -71,7 +72,7 @@ function dayCardsOrNull(board: BoardData | null, streak: DailyStreak | null): Da
 /**
  * You › Character: what you have become, the level first. From the top: the sky of your level behind the Crest with your
  * title, the level bar with the XP to the next, and what there is to choose; the main goal with the road just around it;
- * the days (the week, its medal, what the last 30 days really held); what you hold; then the attributes, the traits, the
+ * the days (the week, its medal, what the last 30 days really held); the collection, by the chest in use; what you hold; then the attributes, the traits, the
  * month's done, the goals and mastery, one way to the skills once something is done, one to the Mall while it is no tab and
  * holds a reward, and one quiet link to the roadmap.
  *
@@ -104,12 +105,12 @@ export default async function YouSheetPage() {
   // Momentum's lazy writes (momentum.md §A.1: the day's quest set, a past day's ready chest, a milestone or a
   // checkpoint reached) before the sheet reads its XP and MP; their persisted moments are pulled once on arrival.
   // Before MOMENTUM_LAUNCH_DAY, or on a server that only reads, it returns at once and writes nothing; it never throws.
-  const settled = await settleMomentum(userId, today, { now });
+  const settled = await settleMomentum(userId, today, { now, collect: true });
   // One wave: the sheet (cached) and the Full day's reads (Today's cached board and its streak; a failure reads as none).
   // The rest load beside it, each a failed read of its own: the month's done tasks (the card reads them again), the
   // days with the skill points, the free emblems left to pick, and the avatar's targets.
   const monthRead = loadMonthDoneCore(userId, monthKeyOf(today)).catch(() => null);
-  const momentumRead = loadMomentum(userId, today, { now }).catch(() => null);
+  const momentumRead = loadMomentum(userId, today, { now, collect: true }).catch(() => null);
   const picksRead = loadLevel(userId)
     .then((l) => loadEmblemPicks(userId, l.level))
     .catch(() => null);
@@ -152,6 +153,8 @@ export default async function YouSheetPage() {
   const traitsLine = traitsConditionLineOf(basis ? attributeConditionsOf(basis) : null);
   const launched = s.life.launched;
   const skillsRow = skillsRowOf(skills ? skills.skills.length : null, s.fieldsInUse, s.levelView.xp > 0);
+  // No row while momentum is off or unread: without it there is no chest.
+  const collectionRow = live ? collectionRowOf(live.collect, s.levelView.xp > 0) : null;
   const mallRow = mall ? mallRowOf(mall.rewards.length, mall.archived.length) : null;
 
   return (
@@ -165,6 +168,18 @@ export default async function YouSheetPage() {
         <div className="you-col">
           <GoalNow view={goal} />
           <YouDays days={live?.days ?? null} growth={growth} />
+          {collectionRow && (
+            <div className="card you-aim-link">
+              <Link className="collapsed you-coll" href={COLLECTION_PATH}>
+                <ChestArt size={44} trim={live?.trim ?? null} />
+                <span>
+                  <b>Collection</b>
+                  {collectionRow.words && <small>{collectionRow.words}</small>}
+                </span>
+                <Icon name="chev" size={16} className="ink-2" />
+              </Link>
+            </div>
+          )}
           <YouPurse balance={s.balance} owned={s.owned} credits={wallet?.live ? { balance: wallet.balance, today: wallet.today } : null} />
           {s.ready && <ReadyCallout ready={s.ready} balance={s.balance} />}
           <div className="you-month">

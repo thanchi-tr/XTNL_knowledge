@@ -7,26 +7,35 @@
  *   <ChestStage chest trim open={() => openChest({ refresh: true })} onNext onLater/>
  *   of="yesterday"   the one the app opened at the day's end; `open` answers with chest.yesterday's receipt
  *   name             that one's, when it is an earlier day's: "Wednesday's chest" (reward-words chestDayWords)
+ *   show             what there was to keep in one opened before; for one opened here it comes with the answer
+ *   finds            what there can be to keep, for "What can be inside"; onKeepLine keeps a quote it held
  *
  * The tap: the lid strains and light leaks from under it until the answer is here (600 ms at least). Then it swings up,
  * what was inside rises out of it as a solid thing, its amount counts up large, and the XP flies to the level bar. Next
  * can be used from the moment it opens. Under Calm and Still, and for a chest that was opened before (`duplicate`), it is
  * simply open. The large pictures of the lid are fetched as the screen shows; until they are here the small ones stand in.
+ *
+ * What there is to keep is the hero of an ordinary chest: large, alone, the box standing back under it, its name and one
+ * fact below, and the amount last. A rare chest and the first one show their own thing first, and it comes on Next, on the
+ * same screen. One of two is picked after this screen (PickFind). On a hard day nothing sounds, buzzes or bursts.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { announce, barEnd, chime, haptic, sound } from "@/lib/celebrate";
 import { EASE, burst, center, expectLanding, fly, motionLevel, play } from "@/lib/motion";
 import type { CelebrationEvent } from "@/lib/celebration-types";
+import type { ChestShow, FindOdds } from "@/lib/collection-types";
+import { quietDay } from "@/lib/hard-day";
 import type { ChestReceipt } from "@/lib/momentum";
 import type { ChestView } from "@/lib/momentum-server";
 import { ackShown, presentAll } from "@/components/celebrate/stage";
 import { FLAME_PATH } from "@/components/glyph/paths/flame";
 import { ChestArt, FRAMES, PrizeArt, chestLook, chestSheet, prizeSrc, setFrame } from "./ChestArt";
+import { FindArt, FindWords, findReady, type KeepLine } from "./FindArt";
 import { Stage, type StageProps } from "./Stage";
 import { playSmall } from "./moments";
-import { chestHero, chestLines, chestOddsWords, chestTier, giftWords, type ChestLine } from "./reward-words";
+import { chestFind, chestHero, chestLines, chestOddsWords, chestTier, findLines, giftWords, thenTitle, type ChestLine } from "./reward-words";
 
-export type OpenChest = () => Promise<{ ok: true; value: { receipt: ChestReceipt; duplicate: boolean; celebrations?: CelebrationEvent[] } } | { ok: false; error: string }>;
+export type OpenChest = () => Promise<{ ok: true; value: { receipt: ChestReceipt; duplicate: boolean; show?: ChestShow | null; celebrations?: CelebrationEvent[] } } | { ok: false; error: string }>;
 
 export interface ChestStageProps extends StageProps {
   chest: Pick<ChestView, "gift" | "odds" | "pityIn">;
@@ -39,6 +48,9 @@ export interface ChestStageProps extends StageProps {
   name?: string;
   /** Shown already open, for a chest that was opened before. */
   opened?: ChestReceipt | null;
+  show?: ChestShow | null;
+  finds?: FindOdds | null;
+  onKeepLine?: KeepLine;
 }
 
 export const CHEST_FAILED = "Couldn't reach the server. It opens by itself at the end of the day.";
@@ -67,7 +79,7 @@ function LineArt({ line, size }: { line: ChestLine; size?: number }) {
 }
 
 /** The large pictures of this look are fetched and ready to turn. */
-function useSheet(trim: string | null): boolean {
+export function useSheet(trim: string | null): boolean {
   const [ready, setReady] = useState<string | null>(null);
   const src = chestSheet(trim);
   useEffect(() => {
@@ -100,10 +112,28 @@ function over(ms: number, step: (t: number) => void): () => void {
 }
 const eased = (t: number) => 1 - (1 - t) ** 3;
 
+/** What was inside comes up out of the box after `delay`, its light with it, and its words under it one by one. */
+function rises(box: HTMLElement, words: HTMLElement | null, delay: number, rare: boolean, seed: string, timers: number[]): void {
+  void play(box.querySelector(".rw-ch-light"), [{ transform: "scale(.9)", opacity: 0.5 }, { transform: "scale(1.12)", opacity: 1, offset: 0.4 }, { transform: "scale(1)", opacity: 0.62 }], { duration: 1100, fill: "backwards" });
+  void play(box.querySelector(".rw-prize"), [{ transform: "translateY(78%) scale(.3) rotate(-14deg)", opacity: 0 }, { transform: "translateY(40%) scale(.6) rotate(-8deg)", opacity: 1, offset: 0.25 }, { transform: "translateY(-7%) scale(1.06) rotate(2deg)", opacity: 1, offset: 0.72 }, { transform: "none", opacity: 1 }], { duration: 820, delay, easing: EASE.out, fill: "backwards" });
+  // The words are there all the same: only what flies about stays away on a hard day.
+  if (!quietDay())
+    timers.push(
+      window.setTimeout(() => {
+        const [x, y] = center(box);
+        burst(x, y - 30, rare ? 28 : 12, seed, { color: rare ? "var(--gold-m)" : "var(--light)", spread: rare ? 150 : 100 });
+      }, delay + 330)
+    );
+  words?.querySelectorAll("li").forEach((li, i) => void play(li, [{ transform: "translateY(16px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, delay: delay + 260 + i * 150, easing: EASE.out, fill: "backwards" }));
+}
+
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 
-export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", name = "Yesterday's chest", opened = null, stage, heading }: ChestStageProps) {
+export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", name = "Yesterday's chest", opened = null, show: shown = null, finds = null, onKeepLine, stage, heading }: ChestStageProps) {
   const [receipt, setReceipt] = useState<ChestReceipt | null>(opened);
+  const [show, setShow] = useState<ChestShow | null>(shown);
+  /** Past the rare thing, on to what there is to keep. */
+  const [onThen, setOnThen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [odds, setOdds] = useState(false);
@@ -127,7 +157,7 @@ export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", n
     if (busy) return;
     setBusy(true);
     setError(null);
-    haptic("mark");
+    if (!quietDay()) haptic("mark");
     // The page comes back with the XP in it: the bar keeps still until it lands there.
     expectLanding(ROCKS_MIN + FOCUS + 600);
     let answered = false;
@@ -144,6 +174,9 @@ export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", n
       }
     })();
     const res = await open().catch(() => ({ ok: false as const, error: CHEST_FAILED }));
+    const held = res.ok ? (res.value.show ?? null) : null;
+    // The lid holds a moment longer for its picture.
+    if (res.ok) await findReady(chestFind(res.value.receipt, held).now);
     answered = true;
     await rocks;
     if (!live.current) return;
@@ -161,16 +194,20 @@ export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", n
     ackShown(evs.filter((e) => e.kind === "chest-rare"));
     presentAll(evs.filter((e) => e.kind !== "chest-rare"));
     fresh.current = !value.duplicate;
-    const said = chestLines(value.receipt).map((l) => l.text);
+    const up = chestFind(value.receipt, held).now;
+    const said = [...(up ? findLines(up) : []), ...chestLines(value.receipt).map((l) => l.text)];
     announce([chestTier(value.receipt), ...said].join(". "));
     if (fresh.current) {
       if (value.receipt.tier === "RARE") {
-        sound("seal");
-        haptic("seal");
+        if (!quietDay()) {
+          sound("seal");
+          haptic("seal");
+        }
       } else chime({ kind: "chest", id: `chest-open:${value.receipt.u1}:${value.receipt.u2}`, text: said.join(", "), say: [chestTier(value.receipt), ...said].join(". ") });
       expectLanding(FLIES + 600);
       window.setTimeout(() => playSmall(evs), FOCUS);
     }
+    setShow(held);
     setReceipt(value.receipt);
   }
 
@@ -183,22 +220,13 @@ export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", n
     const timers: number[] = [];
     const stops: (() => void)[] = [];
     if (fresh.current && motionLevel() === "full" && el) {
-      const rare = receipt.tier === "RARE";
       const art = part(".rw-chest") as HTMLElement | null;
       if (big) {
         setFrame(art, 2);
         stops.push(over(LID, (t) => setFrame(art, 2 + Math.round(eased(t) * (FRAMES - 3)))));
       }
-      void play(part(".rw-ch-light"), [{ transform: "scale(.9)", opacity: 0.5 }, { transform: "scale(1.12)", opacity: 1, offset: 0.4 }, { transform: "scale(1)", opacity: 0.62 }], { duration: 1100, fill: "backwards" });
-      void play(part(".rw-prize"), [{ transform: "translateY(78%) scale(.3) rotate(-14deg)", opacity: 0 }, { transform: "translateY(40%) scale(.6) rotate(-8deg)", opacity: 1, offset: 0.25 }, { transform: "translateY(-7%) scale(1.06) rotate(2deg)", opacity: 1, offset: 0.72 }, { transform: "none", opacity: 1 }], { duration: 820, delay: RISE, easing: EASE.out, fill: "backwards" });
       void play(part(".rw-ch-rays"), [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: RISE + 250, fill: "backwards" });
-      timers.push(
-        window.setTimeout(() => {
-          const [x, y] = center(el);
-          burst(x, y - 30, rare ? 28 : 12, `chest:${receipt.u1}:${receipt.u2}`, { color: rare ? "var(--gold-m)" : "var(--light)", spread: rare ? 150 : 100 });
-        }, RISE + 330)
-      );
-      lines.current?.querySelectorAll("li").forEach((li, i) => void play(li, [{ transform: "translateY(16px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, delay: RISE + 260 + i * 150, easing: EASE.out, fill: "backwards" }));
+      rises(el, lines.current, RISE, receipt.tier === "RARE", `chest:${receipt.u1}:${receipt.u2}`, timers);
       const n = lines.current?.querySelector<HTMLElement>("[data-n]");
       const to = Number(n?.dataset.n ?? 0);
       if (n && Number.isInteger(to)) {
@@ -222,21 +250,41 @@ export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", n
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
+  // The second thing rises out of the same box.
+  useEffect(() => {
+    if (!onThen) return;
+    const el = box.current;
+    const timers: number[] = [];
+    if (el && motionLevel() === "full") rises(el, lines.current, 60, false, "chest-then", timers);
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [onThen]);
+
+  const { now, then, pick } = receipt ? chestFind(receipt, show) : { now: null, then: null, pick: false };
+  const find = onThen ? then : now;
   const first = of === "today" && chest.gift === "first";
-  const rare = receipt?.tier === "RARE";
-  const { hero, rest: beside } = chestHero(receipt ? chestLines(receipt) : []);
-  const title = first || receipt?.gift === "first" ? "Your first chest" : of === "yesterday" ? name : "Today's chest";
+  const rare = receipt?.tier === "RARE" && !onThen;
+  const held = receipt && !onThen ? chestLines(receipt) : [];
+  const { hero, rest: beside } = find ? { hero: null, rest: held } : chestHero(held);
+  const title = receipt && onThen && then ? thenTitle(receipt, then) : first || receipt?.gift === "first" ? "Your first chest" : of === "yesterday" ? name : "Today's chest";
+  const goOn = () => {
+    if (!then || onThen) return onNext();
+    void findReady(then).then(() => {
+      if (!live.current) return;
+      setOnThen(true);
+      announce([receipt ? thenTitle(receipt, then) : "", ...findLines(then)].filter(Boolean).join(". "));
+    });
+  };
   return (
     <Stage
       stage={at}
       heading={heading}
       className={isOpen ? "rw-chest-stage rw-opened" : "rw-chest-stage"}
-      note={receipt ? (rare ? chestTier(receipt) : null) : of === "yesterday" ? name.replace(/chest$/, "three were done") : "Today's three are done"}
+      note={receipt ? (rare ? chestTier(receipt) : null) : of === "yesterday" ? "It waited for you" : "You did enough for it"}
       tone={rare ? "rare" : undefined}
       title={title}
       acts={
         isOpen ? (
-          <button ref={next} type="button" className="rw-act yes" onClick={onNext}>
+          <button ref={next} type="button" className="rw-act yes" onClick={goOn}>
             Next
           </button>
         ) : (
@@ -254,7 +302,7 @@ export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", n
         )
       }
     >
-      <div className="rw-ch-box" ref={box} data-look={chestLook(trim)} data-rare={rare ? "" : undefined} data-open={isOpen ? "" : undefined}>
+      <div className="rw-ch-box" ref={box} data-look={chestLook(trim)} data-rare={rare ? "" : undefined} data-open={isOpen ? "" : undefined} data-find={find ? find.k : undefined}>
         <i className="rw-ch-light" />
         {rare && <i className="rw-ch-rays" />}
         <i className="rw-ch-floor" />
@@ -264,10 +312,20 @@ export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", n
             <LineArt line={hero} />
           </span>
         )}
+        {find && (
+          <span className="rw-prize" key={find.id} data-find="">
+            <FindArt show={find} glow />
+          </span>
+        )}
       </div>
-      <div className="rw-ch-under">
+      <div className="rw-ch-under" data-finds={find || (!receipt && finds) ? "" : undefined}>
         {receipt ? (
           <ul className="rw-ch-lines" ref={lines} aria-label="Inside">
+            {find && (
+              <li key={find.id} data-line="find" data-hero="">
+                <FindWords show={find} onKeepLine={onKeepLine} />
+              </li>
+            )}
             {hero && (
               <li data-line={hero.kind} data-hero="">
                 {"n" in hero ? (
@@ -289,11 +347,13 @@ export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", n
               </li>
             )}
             {beside.map((l, i) => (
-              <li key={l.kind} data-line={l.kind} style={{ "--i": i } as CSSProperties}>
+              // A chest can hold the same kind twice: XP of its own, and XP in place of a look you have.
+              <li key={`${l.kind}:${i}`} data-line={l.kind} style={{ "--i": i } as CSSProperties}>
                 <LineArt line={l} size={26} />
                 <span>{l.text}</span>
               </li>
             ))}
+            {pick && <li className="rw-ch-pick">Then you pick one of two</li>}
           </ul>
         ) : (
           <>
@@ -305,7 +365,7 @@ export function ChestStage({ chest, trim, open, onNext, onLater, of = "today", n
             )}
             {odds && (
               <ul className="rw-odds">
-                {chestOddsWords(chest).map((l) => (
+                {chestOddsWords(chest, finds).map((l) => (
                   <li key={l}>{l}</li>
                 ))}
               </ul>

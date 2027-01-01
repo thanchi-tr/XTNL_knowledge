@@ -104,7 +104,7 @@ export interface CreditModel {
   v: "credits-1";
   /** Each of Today's three done. */
   quest: number;
-  /** All three done: the day's chest opened. */
+  /** The day's chest opened (two of its three done). */
   threeOfThree: number;
   /** A kept week, per track. */
   keptWeek: number;
@@ -141,7 +141,7 @@ export const CREDIT_KINDS: readonly CreditKind[] = ["QUEST", "THREE_OF_THREE", "
 /** How each line reads in the published rules. */
 export const CREDIT_KIND_LABEL: Readonly<Record<CreditKind, string>> = {
   QUEST: "Each of Today's three done",
-  THREE_OF_THREE: "All three done (the day's chest opened)",
+  THREE_OF_THREE: "The day's chest opened",
   KEPT_WEEK: "Kept week, per track",
   PLAN_WEEK: "Plan week kept",
   CHECKPOINT: "Checkpoint taken",

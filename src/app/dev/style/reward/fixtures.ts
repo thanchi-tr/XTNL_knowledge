@@ -2,6 +2,7 @@
 import { FIRST_CHEST, PERKS, chestOdds, type ChestReceipt } from "@/lib/momentum";
 import type { ChestView, QuestView } from "@/lib/momentum-server";
 import { emblemOffer } from "@/lib/free-emblems";
+import type { ChestShow, ChoiceShow, FindOdds, FindShow } from "@/lib/collection-types";
 import { addDays, type DayKey } from "@/lib/life-day";
 import type { DaysView, DotState, EmblemOffer, Medal, PerkOffer } from "@/lib/reward-types";
 
@@ -9,6 +10,7 @@ export const REWARD_FIXTURE_STATES = [
   "bar",
   "week",
   "looks",
+  "woods",
   "skies",
   "chest-first",
   "chest-ready",
@@ -17,6 +19,22 @@ export const REWARD_FIXTURE_STATES = [
   "chest-full",
   "chest-yesterday",
   "chest-fails",
+  "chest-find",
+  "chest-wood",
+  "chest-stone",
+  "chest-gold",
+  "chest-full-shelf",
+  "chest-quote",
+  "chest-photo",
+  "chest-step",
+  "chest-boost",
+  "chest-treat",
+  "chest-first-object",
+  "chest-rare-pick",
+  "pick-find",
+  "pick-find-quote",
+  "pick-find-fails",
+  "pick-find-before",
   "pick-emblem",
   "pick-perk",
   "end",
@@ -53,8 +71,50 @@ export const RECEIPTS = {
   look: receiptOf({ tier: "RARE", item: "COSMETIC", xp: 0, cosmetic: "trim-star" }),
 } as const;
 
+// ── What a chest holds to keep ──
+
+const V2 = "/chest/v2";
+const objectOf = (id: string, title: string, sub: string, text: string, over: Partial<FindShow> = {}): FindShow => ({ k: "object", id, title, sub, text, art: `${V2}/${id}.webp`, ...over });
+/** A lake at dusk, drawn here: a fixture fetches no photo. */
+const LAKE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#27406b"/><stop offset=".6" stop-color="#e98f5f"/><stop offset="1" stop-color="#f7cf8f"/></linearGradient></defs><rect width="480" height="480" fill="url(#a)"/><path d="M0 300 110 190l80 70 90-120 200 170v30H0z" fill="#1c2b45"/><rect y="320" width="480" height="160" fill="#35507a"/><path d="M150 360h190M90 400h320M180 440h140" stroke="#f3b27c" stroke-width="6" stroke-linecap="round" opacity=".7"/></svg>')}`;
+
+export const FINDS = {
+  fork: objectOf("music-tuning-fork", "Tuning fork", "Music, 3 of 8", "The tuning fork was invented in 1711 by John Shore, an English trumpeter.", { material: "Fragrant rosewood" }),
+  boot: objectOf("running-boot", "Walking boot", "Running and walking, 2 of 8", "In walking the body swings over each straight leg like an upside-down pendulum, which saves energy.", { material: "Snakewood" }),
+  stone: objectOf("music-metronome", "Metronome, now in blue agate", "Music, 5 of 8", "Beethoven was one of the first major composers to put metronome speeds in his scores.", { finish: 2, art: `${V2}/music-metronome-s.webp` }),
+  gold: objectOf("home-tap", "Water tap, now in gold", "Home, 8 of 8", "A tap that drips once a second wastes thousands of litres of water in a year.", { finish: 3, art: `${V2}/home-tap-g.webp` }),
+  full: objectOf("music-trumpet", "Trumpet", "Music is full", "Each valve on a trumpet opens extra tubing, and the longer tube gives a lower note.", { crest: `${V2}/crest-music.webp` }),
+  quote: { k: "line", id: "seneca-1", key: "seneca-1", title: "A quote", sub: null, art: `${V2}/line.webp`, text: "It is not because things are difficult that we do not dare; it is because we do not dare that they are difficult.", author: "Seneca", kept: false },
+  photo: { k: "back", id: "fx-lake", title: "Lake Parramatta", sub: "You liked it, 12 November", art: null, photo: LAKE, text: null, href: "/places" },
+  step: { k: "back", id: "g1:0.2", title: "Play the whole of a slow song from memory, without a stop", sub: "You passed it on 3 December", art: `${V2}/back.webp`, text: null, href: "/library/goals" },
+  boost: { k: "boost", id: "boost", title: "15 XP more", sub: null, art: `${V2}/boost.webp`, text: "From tomorrow, with your next practice." },
+  treat: { k: "treat", id: "sun", title: "Ten minutes in the sun", sub: "A treat for today, or any day.", art: `${V2}/treat.webp`, text: null },
+} satisfies Record<string, FindShow>;
+export const showOne = (find: FindShow): ChestShow => ({ find, choice: null });
+export const CHOICES = {
+  two: { day: "2026-12-30", two: [FINDS.fork, FINDS.boot], picked: null },
+  quote: { day: "2026-12-29", two: [FINDS.stone, FINDS.quote], picked: null },
+} satisfies Record<string, ChoiceShow>;
+export const FIND_ODDS: FindOdds = {
+  kinds: [
+    { k: "object", p: 60 },
+    { k: "line", p: 14 },
+    { k: "treat", p: 10 },
+    { k: "back", p: 8 },
+    { k: "boost", p: 8 },
+  ],
+  topics: [
+    { id: "music", name: "Music", p: 48 },
+    { id: "running", name: "Running and walking", p: 27 },
+    { id: "home", name: "Home", p: 16 },
+    { id: "mind", name: "Mind and people", p: 6 },
+    { id: "cooking", name: "Cooking and food", p: 3 },
+  ],
+  first: false,
+};
+
 export function chestOf(over: Partial<ChestView> = {}): ChestView {
-  return { state: "ready", done: 3, of: 3, receipt: null, track: "CRAFT", sinceRare: 2, pityIn: 8, rareBonus: 0, odds: chestOdds(), yesterday: null, gift: null, ...over };
+  return { state: "ready", done: 2, of: 3, need: 2, receipt: null, track: "CRAFT", sinceRare: 2, pityIn: 8, rareBonus: 0, odds: chestOdds(), yesterday: null, gift: null, ...over };
 }
 
 export const THREE: QuestView[] = [

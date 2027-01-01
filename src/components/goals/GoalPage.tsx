@@ -10,7 +10,7 @@
  *              steps for milestones, no cards and no topics; with none written it is one practice, then the goal itself.
  *              Its words and steps can be changed until the last one is done
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { archiveGoal, changeOwnSteps, confirmGoal, markMilestone, openStage, pickGoal, reviseGoal, setMainGoal, writeOwnSteps } from "@/app/actions/goals";
 import type { GoalResult } from "@/lib/goal-plan-server";
@@ -53,7 +53,7 @@ interface InDayProps {
 /** The other goals that could be the main one, once this one is reached; null when that is not asked or didn't load. */
 type Others = { id: string; goal: string }[] | null;
 
-export function GoalPage({ goal, usd, day, main, others, canPlan = true }: { goal: GoalView; usd: number; others?: Others; /** This server can plan a goal. */ canPlan?: boolean } & InDayProps) {
+export function GoalPage({ goal, usd, day, main, others, canPlan = true, topic = null }: { goal: GoalView; usd: number; others?: Others; /** This server can plan a goal. */ canPlan?: boolean; /** Which shelf of the collection its finds come from, as a row. */ topic?: ReactNode } & InDayProps) {
   // Read from the address and not handed down by the page: on Back the page's old payload is drawn again.
   const planAsked = useSearchParams()?.get("plan") === "1";
   // A plan that stopped waits for a tap; any other unfinished one carries on by itself. One that was never begun starts
@@ -90,6 +90,7 @@ export function GoalPage({ goal, usd, day, main, others, canPlan = true }: { goa
         {goal.size?.status === "OK" && <p className="gl-meta" style={{ marginTop: 6 }}>{kindLine(goal.size)}</p>}
       </header>
       {goal.archived ? <PutAway goal={goal} /> : unbegun ? <Unbegun goal={goal} runner={runner} canPlan={canPlan} /> : isRunning(goal.phase) ? <Planning goal={goal} runner={runner} /> : goal.phase === "ASK" ? <Ask goal={goal} runner={runner} /> : goal.phase === "CONFIRM" ? <Confirm goal={goal} runner={runner} main={main} /> : <Ready goal={goal} runner={runner} day={day} main={main} others={others ?? null} />}
+      {!goal.archived && goal.phase === "READY" && topic}
       {!goal.archived && <Foot goal={goal} usd={usd} onChange={form ? () => setChanging(true) : undefined} />}
     </>
   );

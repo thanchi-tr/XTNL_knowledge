@@ -3,23 +3,26 @@
 /** The reward pieces on fixtures, each in a phone's own frame, with fake actions that save nothing. */
 import { useRef, useState } from "react";
 import { levelOf, levelStart } from "@/lib/level";
-import { ChestArt } from "@/components/reward/ChestArt";
+import { ChestArt, WOOD_LOOKS } from "@/components/reward/ChestArt";
 import { CHEST_FAILED, ChestStage, type OpenChest } from "@/components/reward/ChestStage";
 import { LevelBar } from "@/components/reward/LevelBar";
-import { PickStage } from "@/components/reward/PickStage";
+import { PickFind } from "@/components/reward/PickFind";
+import { PICK_FAILED, PickStage } from "@/components/reward/PickStage";
 import { SkyBand } from "@/components/reward/SkyBand";
 import { DayLine, WeekDots } from "@/components/reward/WeekDots";
 import { NowEnd } from "@/components/now/NowEnd";
 import { CardsDone, Welcome, type DayReward } from "@/components/now/NowRewards";
 import { Offer } from "@/components/now/pieces";
+import type { ChestShow, ChoiceShow } from "@/lib/collection-types";
 import type { ChestReceipt } from "@/lib/momentum";
 import type { ChestView } from "@/lib/momentum-server";
-import { EMBLEMS, PERK_OFFERS, RECEIPTS, REWARD_FIXTURE_STATES, chestOf, daysOf, type RewardFixtureState } from "./fixtures";
+import { CHOICES, EMBLEMS, FINDS, FIND_ODDS, PERK_OFFERS, RECEIPTS, REWARD_FIXTURE_STATES, chestOf, daysOf, showOne, type RewardFixtureState } from "./fixtures";
 
 const TITLES: Record<RewardFixtureState, string> = {
   bar: "The level bar: tap to add XP",
   week: "The week, and the line under it",
   looks: "The chest in every look",
+  woods: "The chest in every wood",
   skies: "The sky at levels 5, 20 and 45",
   "chest-first": "The first chest",
   "chest-ready": "Today's chest",
@@ -28,6 +31,22 @@ const TITLES: Record<RewardFixtureState, string> = {
   "chest-full": "Rest days full",
   "chest-yesterday": "Yesterday's chest",
   "chest-fails": "No answer",
+  "chest-find": "A chest with an object in it",
+  "chest-wood": "Agarwood, open with an object",
+  "chest-stone": "An object again, in stone",
+  "chest-gold": "An object again, in gold",
+  "chest-full-shelf": "The object that fills its shelf",
+  "chest-quote": "A quote",
+  "chest-photo": "A place to look back on",
+  "chest-step": "A step to look back on",
+  "chest-boost": "A boost",
+  "chest-treat": "A treat",
+  "chest-first-object": "The first chest, with its object after it",
+  "chest-rare-pick": "A rare one, before the pick",
+  "pick-find": "One of two",
+  "pick-find-quote": "One of two, one a quote",
+  "pick-find-fails": "One of two, no answer",
+  "pick-find-before": "Picked before, on another device",
   "pick-emblem": "A free emblem",
   "pick-perk": "A perk",
   end: "The end of a day",
@@ -74,14 +93,14 @@ function Bar() {
 
 const WEEKS = ["o......", "dmao...", "ddrd...", "ddddr..", "ddrdddd", "maaao.."];
 
-function ChestFixture({ chest, trim = null, receipt, of, fails, opened }: { chest: ChestView; trim?: string | null; receipt: ChestReceipt; of?: "today" | "yesterday"; fails?: boolean; opened?: boolean }) {
+function ChestFixture({ chest, trim = null, receipt, of, fails, opened, show = null }: { chest: ChestView; trim?: string | null; receipt: ChestReceipt; of?: "today" | "yesterday"; fails?: boolean; opened?: boolean; show?: ChestShow | null }) {
   const [xp, setXp] = useState(176);
   const open: OpenChest = async () => {
     await wait(700);
     if (fails) return { ok: false, error: CHEST_FAILED };
     setXp(176 + receipt.xp);
     // A new roll each time: the same one would keep quiet.
-    return { ok: true, value: { receipt: { ...receipt, u2: Math.floor(performance.now()) / 1e7 }, duplicate: false } };
+    return { ok: true, value: { receipt: { ...receipt, u2: Math.floor(performance.now()) / 1e7 }, duplicate: false, show } };
   };
   return (
     <Again>
@@ -94,6 +113,9 @@ function ChestFixture({ chest, trim = null, receipt, of, fails, opened }: { ches
             of={of}
             open={open}
             opened={opened ? receipt : null}
+            show={show}
+            finds={show ? { ...FIND_ODDS, first: chest.gift === "first" } : null}
+            onKeepLine={keepLine}
             onNext={() => {
               setXp(176);
               again();
@@ -110,6 +132,29 @@ const pick = async (code: string) => {
   await wait(500);
   return code === "" ? { ok: false as const, error: "" } : { ok: true as const, value: {} };
 };
+
+const keepLine = async () => {
+  await wait(400);
+  return { ok: true as const };
+};
+
+function PickFindFixture({ choice, fails, before }: { choice: ChoiceShow; fails?: boolean; before?: boolean }) {
+  return (
+    <Again>
+      {(again) => (
+        <PickFind
+          choice={choice}
+          onPick={async (_day, which) => {
+            await wait(500);
+            return fails ? { ok: false, error: PICK_FAILED } : { ok: true, value: { find: choice.two[before ? 0 : which], duplicate: before === true } };
+          }}
+          onKeep={again}
+          onKeepLine={keepLine}
+        />
+      )}
+    </Again>
+  );
+}
 
 const LOG = ["Practise: hold a talk", "Walk", "Read", "Call the bank", "Water the plants", "Stretch"].map((name, i) => ({ id: String(i), name, end: i === 1 ? "done" : `+${18 - i} XP` }));
 
@@ -147,7 +192,7 @@ function End({ state }: { state: RewardFixtureState }) {
           goal={start || first ? null : { id: "x", line: "Your goal: 3 h 40 min of 6 h practised" }}
           nextDay={start ? "" : "12 cards and 2 tasks"}
         >
-          {big && <Offer lead="Your three are done" name="Open today's chest" onClick={again} />}
+          {big && <Offer lead="You did enough for it" name="Open today's chest" onClick={again} />}
           {(big || state === "end") && <Offer lead="Level 5 gives you one" name="Pick an emblem" onClick={again} />}
         </NowEnd>
       )}
@@ -188,6 +233,15 @@ function One({ state }: { state: RewardFixtureState }) {
           <ChestArt size={88} dim />
         </div>
       );
+    case "woods":
+      return (
+        <div className="rwfx-looks">
+          {WOOD_LOOKS.map((t) => (
+            <ChestArt key={t} trim={t} size={96} />
+          ))}
+          <ChestArt trim="wood-of-a-later-build" size={96} />
+        </div>
+      );
     case "skies":
       return (
         <div>
@@ -210,6 +264,38 @@ function One({ state }: { state: RewardFixtureState }) {
       return <ChestFixture chest={chestOf()} of="yesterday" receipt={RECEIPTS.uncommon} />;
     case "chest-fails":
       return <ChestFixture chest={chestOf()} receipt={RECEIPTS.common} fails />;
+    case "chest-find":
+      return <ChestFixture chest={chestOf()} receipt={RECEIPTS.common} show={showOne(FINDS.fork)} />;
+    case "chest-wood":
+      return <ChestFixture chest={chestOf()} trim="wood-agar" receipt={RECEIPTS.uncommon} show={showOne(FINDS.boot)} opened />;
+    case "chest-stone":
+      return <ChestFixture chest={chestOf()} trim="wood-greensandal" receipt={RECEIPTS.common} show={showOne(FINDS.stone)} opened />;
+    case "chest-gold":
+      return <ChestFixture chest={chestOf()} trim="wood-mysore" receipt={RECEIPTS.common} show={showOne(FINDS.gold)} opened />;
+    case "chest-full-shelf":
+      return <ChestFixture chest={chestOf()} trim="wood-purple" receipt={RECEIPTS.common} show={showOne(FINDS.full)} opened />;
+    case "chest-quote":
+      return <ChestFixture chest={chestOf()} receipt={RECEIPTS.common} show={showOne(FINDS.quote)} opened />;
+    case "chest-photo":
+      return <ChestFixture chest={chestOf()} trim="wood-koa" receipt={RECEIPTS.common} show={showOne(FINDS.photo)} opened />;
+    case "chest-step":
+      return <ChestFixture chest={chestOf()} receipt={RECEIPTS.uncommon} show={showOne(FINDS.step)} opened />;
+    case "chest-boost":
+      return <ChestFixture chest={chestOf()} receipt={RECEIPTS.common} show={showOne(FINDS.boost)} opened />;
+    case "chest-treat":
+      return <ChestFixture chest={chestOf()} receipt={RECEIPTS.common} show={showOne(FINDS.treat)} opened />;
+    case "chest-first-object":
+      return <ChestFixture chest={chestOf({ gift: "first" })} receipt={RECEIPTS.first} show={showOne(FINDS.boot)} />;
+    case "chest-rare-pick":
+      return <ChestFixture chest={chestOf()} trim="wood-huon" receipt={RECEIPTS.rest} show={{ find: null, choice: CHOICES.two }} opened />;
+    case "pick-find":
+      return <PickFindFixture choice={CHOICES.two} />;
+    case "pick-find-quote":
+      return <PickFindFixture choice={CHOICES.quote} />;
+    case "pick-find-fails":
+      return <PickFindFixture choice={CHOICES.two} fails />;
+    case "pick-find-before":
+      return <PickFindFixture choice={CHOICES.two} before />;
     case "pick-emblem":
       return <Again>{(again) => <PickStage kind="emblem" level={5} offers={EMBLEMS} onPick={pick} onKeep={again} />}</Again>;
     case "pick-perk":

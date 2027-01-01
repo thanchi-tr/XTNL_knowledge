@@ -5,10 +5,10 @@ import "@/components/reward/reward.css";
 import "@/components/today/momentum.css";
 import { MomentumCard, type LiveMomentum, type MomentumCardActions } from "@/components/today/MomentumCard";
 import { levelOf } from "@/lib/level";
-import { THREE, chestOf, daysOf } from "../reward/fixtures";
+import { FIND_ODDS, THREE, chestOf, daysOf } from "../reward/fixtures";
 
 const nothing = async () => ({ ok: false as const, error: "Nothing is saved on this page." });
-const ACTIONS: MomentumCardActions = { openChest: nothing, swapQuest: nothing, setFlameSkin: nothing, markAway: nothing };
+const ACTIONS: MomentumCardActions = { openChest: nothing, swapQuest: nothing, setFlameSkin: nothing, markAway: nothing, pickFind: nothing, keepLine: nothing };
 const TODAY = "2026-12-31";
 const RUN: LiveMomentum["run"] = { current: 5, longest: 12, bank: 1, freezeMax: 2, nextFreezeIn: 4, earned: 2, used: 1, heldInRun: 1, heldYesterday: false, todayKept: true, atRisk: false, grid: [] };
 
@@ -20,7 +20,7 @@ const view = (over: Partial<LiveMomentum> = {}): LiveMomentum => ({
   writesOff: false,
   done: 2,
   fullTasks: 2,
-  chest: chestOf({ state: "locked", done: 2 }),
+  chest: chestOf({ state: "locked", done: 1 }),
   run: RUN,
   days: daysOf("ddrd..."),
   lastWeekDays: daysOf("ddrddad"),
@@ -31,6 +31,7 @@ const view = (over: Partial<LiveMomentum> = {}): LiveMomentum => ({
   flameSkin: null,
   trim: null,
   cosmetics: [],
+  collect: { odds: FIND_ODDS, lastFind: null, choice: null, boost: null, fresh: [], objects: 14, topics: 5 },
   ...over,
 });
 

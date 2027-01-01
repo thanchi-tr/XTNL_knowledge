@@ -86,7 +86,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   // Momentum (momentum.md §A.1, §E.1): its lazy writes first (the day's quest set, a past day's ready chest, a
   // milestone or checkpoint reached), so the board's read below prices today's frog and the card reads them.
   // Before MOMENTUM_LAUNCH_DAY, or on a server that only reads, it returns at once and writes nothing; it never throws.
-  const settled = await settleMomentum(userId, day, { now });
+  const settled = await settleMomentum(userId, day, { now, collect: true });
   // The streak multiplier (blueprint P29): while it is in force, Duty's lazy settle too, before the board's read, so the
   // rows project the d their ticks pay (it is counted back from the settlement cursor). Before the user's go, and once
   // the day is settled, it returns at once; it never throws.
@@ -119,7 +119,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     loadWeekQuests(userId, now).catch(() => null),
     loadWeightView(userId, now).catch(() => null),
     // {live: false} before launch (no read at all); a failure reads as no card.
-    loadMomentum(userId, day, { now }).catch(() => null),
+    loadMomentum(userId, day, { now, collect: true }).catch(() => null),
     // The Main quest (P15): its Aim card (loadAimCards, cached per life day; it writes nothing); a failure reads as no card.
     loadMainQuestCard(userId, now).catch(() => null),
     // The one level (cached until the next deed); a failure reads as no bar.

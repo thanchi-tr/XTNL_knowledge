@@ -1,0 +1,174 @@
+@layer theme, base, components, art, effects, utilities;
+/* =====================================================================
+   THE COLLECTION (src/components/collection): shelves of what was found and won, the chest, totals, months, quotes,
+   memories, treats, and the quiet "Shelf" row of a goal's and a field's page. Imported by those pages, over reward.css
+   (the chest, a find, a choice). Namespaced co-. Laid out at 344 first: 296 px of content. Floors: 12 px text, 44 px
+   targets, 16 px inputs. The colour here is in the pictures alone: words and marks are ink.
+   ===================================================================== */
+@layer components {
+  :is(.co-page, .co-piece, .co-topics) :is(p, h2, h3, ul, li) { margin: 0; padding: 0; }
+  :is(.co-page, .co-piece) ul, .co-topics { list-style: none; margin: 0; padding: 0; }
+  .co-page { display: flex; flex-direction: column; gap: 56px; max-width: 640px; padding: 12px 0 24px; }
+  .co-page > section > h2 { margin-bottom: 16px; font: 350 22px/28px var(--font-ui); letter-spacing: -.012em; color: var(--ink-0); }
+  .co-page :is(button, a, summary, input):focus-visible, .co-topic:focus-visible, .co-topics button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .co-top { display: grid; gap: 8px; }
+  .co-head { font: 300 32px/40px var(--font-ui); letter-spacing: -.02em; color: var(--ink-0); text-wrap: balance; font-variant-numeric: tabular-nums; }
+  .co-head span { color: var(--ink-2); }
+  .co-text { font: 400 16px/24px var(--font-ui); color: var(--ink-1); text-wrap: pretty; }
+  .co-meta { font: 400 14px/20px var(--font-ui); color: var(--ink-2); text-wrap: pretty; font-variant-numeric: tabular-nums; }
+  .co-page .co-h3 { margin-top: 28px; font: 600 16px/24px var(--font-ui); color: var(--ink-0); }
+
+  /* ── one of two, waiting ── */
+  .co-choice { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 96px; padding: 16px; border: 0; border-radius: 28px; background: var(--tonal); color: var(--ink-0); text-align: left; cursor: pointer; }
+  .co-choice:hover { background: var(--tonal-hi); }
+  .co-choice-art { flex: none; display: flex; }
+  .co-choice-art > * + * { margin-left: -8px; }
+  .co-choice b { display: block; font: 600 17px/24px var(--font-ui); }
+  .co-choice small { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+
+  /* ── a piece: its cell of the sheet, or its shape ── */
+  .co-cell { display: block; flex: none; width: 100%; aspect-ratio: 1; background: var(--px) var(--py) / 400% 200% no-repeat; }
+  .co-cell[data-gone] { mask: var(--px) var(--py) / 400% 200% no-repeat; }
+  .co-flat { display: block; width: 100%; height: 100%; mask: center / contain no-repeat; }
+  /* Which picture cuts it is set inline. */
+  .co-cell[data-gone], .co-flat, .co-chest-flat { background: color-mix(in srgb, var(--ink-0) 13%, transparent); }
+
+  /* ── the shelves ── */
+  .co-shelves { display: grid; gap: 4px; }
+  .co-shelf[data-open] { padding-bottom: 28px; }
+  .co-shelf[data-open]:not(:first-child) { padding-top: 12px; }
+  .co-shelf-h { font: inherit; }
+  .co-fold { display: flex; align-items: center; gap: 14px; width: calc(100% + 16px); min-height: 72px; margin: 0 -8px; padding: 8px; border: 0; border-radius: 20px; background: none; color: var(--ink-0); text-align: left; }
+  button.co-fold { cursor: pointer; }
+  @media (hover: hover) { button.co-fold:hover { background: color-mix(in srgb, var(--tonal) 60%, transparent); } }
+  .co-face, .co-crest { width: 56px; height: 56px; }
+  .co-name { flex: 1; min-width: 0; display: grid; }
+  .co-name b { font: 400 17px/24px var(--font-ui); overflow-wrap: anywhere; }
+  .co-name small { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .co-n { flex: none; font: 400 14px/20px var(--font-ui); color: var(--ink-1); font-variant-numeric: tabular-nums; }
+  .co-chev { flex: none; color: var(--ink-2); rotate: 90deg; }
+  .co-shelf[data-open] .co-chev { rotate: -90deg; }
+  .co-shelf[data-open] .co-name b { font: 350 22px/28px var(--font-ui); letter-spacing: -.012em; }
+  html[data-motion="full"] .co-chev { transition: rotate .25s var(--ease-out); }
+
+  /* Two boards, four pieces on each. The board is one line of light across all four; a piece stands on it. */
+  .co-page .co-boards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 8px; margin-top: 18px; }
+  .co-boards > li { min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .co-stand { position: relative; display: block; width: 100%; padding: 0 0 7px; border: 0; background: none; cursor: pointer; }
+  .co-stand::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: 1px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); }
+  .co-stand:has([data-gone])::before { content: none; }
+  .co-stand::after { content: ""; position: absolute; left: -4px; right: -4px; bottom: 0; height: 1px; background: color-mix(in srgb, var(--ink-0) 26%, transparent); }
+  .co-boards > li:nth-child(4n + 1) .co-stand::after { left: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink-0) 26%, transparent) 60%); }
+  .co-boards > li:nth-child(4n) .co-stand::after { right: 0; background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--ink-0) 26%, transparent) 60%); }
+  .co-stand > .co-cell { position: relative; }
+  .co-stand:active > .co-cell { transform: scale(.96); }
+  .co-tag { margin-top: 8px; padding-inline: 1px; font: 400 12px/16px var(--font-ui); color: var(--ink-2); text-align: center; text-wrap: balance; overflow-wrap: break-word; hyphens: manual; }
+  .co-page .co-rank { margin-top: 20px; }
+
+  .co-others summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; list-style: none; cursor: pointer; font: 400 17px/24px var(--font-ui); color: var(--ink-0); }
+  .co-others summary::-webkit-details-marker { display: none; }
+  .co-others summary::after { content: ""; width: 8px; height: 8px; margin-right: 4px; border: solid var(--ink-2); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+  .co-others[open] summary::after { rotate: -135deg; }
+  .co-page .co-others ul { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px 16px; }
+  .co-others li { font: 400 15px/22px var(--font-ui); color: var(--ink-1); }
+
+  /* ── a piece, large, in the sheet ── */
+  .co-piece { display: grid; justify-items: center; gap: 8px; padding-bottom: 12px; text-align: center; }
+  .co-large { position: relative; display: block; width: min(76%, 264px, 40vh); aspect-ratio: 1; margin: 22px 0 26px; }
+  .co-large > .rw-solid { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .45)); }
+  .co-lead { font: 400 17px/25px var(--font-ui); color: var(--ink-0); text-wrap: balance; }
+  .co-fact { max-width: 320px; font: 400 16px/25px var(--font-ui); color: var(--ink-1); text-wrap: pretty; }
+  .co-piece .co-meta { max-width: 320px; }
+  .co-piece .co-finishes { display: grid; grid-template-columns: repeat(3, 88px); justify-content: center; gap: 8px; margin: 26px 0 14px; }
+  .co-finishes li { display: grid; justify-items: center; gap: 8px; font: 400 12px/16px var(--font-ui); color: var(--ink-2); }
+  .co-finishes li[data-has] { color: var(--ink-0); }
+  .co-finishes .co-cell { width: 60px; }
+
+  /* ── the chest ── */
+  .co-looks { display: flex; flex-direction: column; align-items: center; }
+  /* reward.css's box of light, without the room a lid needs over it. */
+  .co-look.rw-ch-box { width: 248px; margin: -30px 0 -6px; }
+  .co-look > .co-chest-flat { inset: 0; translate: 0 -12%; }
+  .co-chest-flat { display: block; flex: none; aspect-ratio: 1; mask: 0 0 / 200% 100% no-repeat; }
+  .co-looks > .rw-err { margin: -8px 0 16px; text-align: center; }
+  .co-look-say { min-height: 60px; text-align: center; }
+  .co-look-name { font: 350 22px/28px var(--font-ui); letter-spacing: -.012em; color: var(--ink-0); }
+  .co-look-say .co-meta { margin-top: 4px; }
+  .co-look-act { min-height: 44px; margin: 12px 0 20px; }
+  .co-page .co-strip { position: relative; align-self: stretch; display: flex; gap: 6px; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: var(--gutter); }
+  .co-strip::-webkit-scrollbar { display: none; }
+  .co-strip li { flex: none; display: grid; justify-items: center; gap: 6px; }
+  .co-strip button { display: grid; place-items: center; width: 88px; height: 88px; padding: 0; border: 0; border-radius: 24px; background: none; cursor: pointer; }
+  .co-strip button > * { translate: 0 -12%; }
+  .co-strip button[aria-pressed="true"] { background: var(--tonal); }
+  .co-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-0); }
+
+  .co-act { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--tonal); color: var(--ink-0); font: 600 15px/20px var(--font-ui); cursor: pointer; white-space: nowrap; }
+  .co-act:hover:not(:disabled, [aria-disabled="true"]) { background: var(--tonal-hi); }
+  .co-act[data-quiet] { background: none; color: var(--ink-1); font-weight: 400; margin-right: -18px; }
+  .co-look-act .co-act[aria-disabled="true"] { background: none; color: var(--ink-1); cursor: default; }
+  .co-act[aria-pressed="true"] { background: var(--ink-0); color: var(--page); }
+  .co-act:disabled { color: var(--ink-2); cursor: default; }
+
+  /* ── totals and months ── */
+  .co-coin { display: block; flex: none; width: 64px; height: 64px; }
+  .co-page .co-marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 24px 12px; }
+  .co-marks li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .co-marks li > span:last-child { min-width: 0; display: grid; }
+  .co-marks b { font: 300 26px/30px var(--font-ui); letter-spacing: -.02em; color: var(--ink-0); font-variant-numeric: tabular-nums; }
+  .co-marks span > span { font: 400 14px/18px var(--font-ui); color: var(--ink-1); }
+  .co-marks small { margin-top: 2px; font: 400 12px/16px var(--font-ui); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .co-page .co-months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 8px; }
+  .co-months li { display: grid; justify-items: center; font: 400 12px/16px var(--font-ui); color: var(--ink-2); text-align: center; }
+  .co-months li[data-has] { color: var(--ink-0); }
+  .co-months .co-coin { margin-bottom: 8px; }
+  .co-months small { font: inherit; color: var(--ink-2); }
+
+  /* ── quotes, memories, treats ── */
+  .co-page .co-quotes { display: grid; gap: 28px; }
+  .co-quote { font: 350 19px/28px var(--font-ui); letter-spacing: -.006em; color: var(--ink-0); text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
+  .co-quote-by { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; }
+  .co-quote-by .rw-keepit { margin: 0; }
+  .co-page .co-backs { display: grid; gap: 4px; }
+  .co-back { display: flex; align-items: center; gap: 16px; min-height: 88px; padding: 8px; margin: 0 -8px; border-radius: 20px; color: inherit; text-decoration: none; }
+  a.co-back:hover { background: var(--tonal); }
+  .co-back > .rw-find { width: 72px; height: 72px; }
+  .co-back > .rw-find[data-photo] { transform: none; }
+  .co-back .rw-photo { border-width: 3px; border-radius: 4px; }
+  .co-page .co-lines { display: grid; gap: 4px; }
+  .co-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+  .co-line-t { min-width: 0; display: grid; gap: 1px; }
+  .co-line-t b { font: 400 17px/24px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; text-wrap: pretty; }
+  .co-line-t small { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .co-more { min-height: 44px; margin: 12px 0 0 -12px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--ink-1); font: 400 15px/20px var(--font-ui); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line-ctl); text-underline-offset: 4px; }
+  .co-more:hover { color: var(--ink-0); }
+  .co-add { display: flex; gap: 8px; margin: 12px 0 8px; }
+  .co-add input { flex: 1; min-width: 0; min-height: 52px; padding: 8px 18px; border: 0; border-radius: 26px; background: var(--tonal); color: var(--ink-0); font: 400 16px/24px var(--font-ui); }
+  .co-add input::placeholder { color: var(--ink-2); }
+  .co-add .co-act { min-height: 52px; border-radius: 26px; }
+
+  /* ── the topic of a goal or a field ── */
+  .co-topic { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-radius: 12px; background: none; color: var(--ink-2); font: 400 16px/22px var(--font-ui); text-align: left; cursor: pointer; }
+  .fld-head > .co-topic { margin-top: 12px; }
+  .co-topic b { font-weight: 400; color: var(--ink-0); }
+  .co-topic:hover { color: var(--ink-1); }
+  .sheet .rw-err { margin: 0 0 8px; }
+  .co-topics button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% + 24px); min-height: 48px; margin: 0 -12px; padding: 8px 12px; border: 0; border-radius: 16px; background: none; color: var(--ink-0); font: 400 17px/24px var(--font-ui); text-align: left; cursor: pointer; }
+  .co-topics button:hover { background: var(--tonal); }
+  .co-topics button[aria-pressed="true"] { font-weight: 600; }
+  .co-topics small { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+
+  @container main (min-width: 600px) {
+    .co-page .co-boards { gap: 32px 16px; }
+    .co-stand::after { left: -8px; right: -8px; }
+    .co-page .co-months { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .co-page .co-strip { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { html[data-motion="full"] .co-chev { transition: none; } }
+  @media (forced-colors: active) {
+    .co-cell, .co-flat, .co-chest-flat, .co-coin, .co-crest { forced-color-adjust: none; }
+    .co-cell[data-gone], .co-flat, .co-chest-flat { background: GrayText; }
+    .co-dot { background: CanvasText; }
+  }
+}

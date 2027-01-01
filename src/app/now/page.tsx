@@ -126,7 +126,8 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
   const jar = await cookies();
   const lead = leadCardOf((await searchParams)[LEAD_PARAM]);
 
-  const settled = await settleMomentum(userId, day, { now });
+  // With the collection: what was won by doing is written here, before the read below names it.
+  const settled = await settleMomentum(userId, day, { now, collect: true });
   await settleForStreak(userId, now);
 
   const [board, cards, { level, emblemOffer }, feed, weight, mind, work, workDone, moves, mainGoal, weekReview, notes, visited, goals, quotes, momentum, lastWeekMp, goalStands] = await Promise.all([
@@ -149,7 +150,7 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
     loadVisited(userId),
     loadGoalsBegun(userId),
     loadQuotes(userId).catch(() => []),
-    loadMomentum(userId, day, { now }).catch(() => null),
+    loadMomentum(userId, day, { now, collect: true }).catch(() => null),
     loadLastWeekMp(userId, day),
     loadGoalStands(userId),
   ]);
@@ -205,6 +206,7 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
     fullTasks: reward?.fullTasks,
     chest: reward?.chest ?? null,
     trim: reward?.trim ?? null,
+    collect: reward?.collect ?? null,
     points: reward?.points ?? { total: 0, spent: 0, left: 0 },
     perkOffer: reward?.perkOffer ?? [],
     emblemOffer,

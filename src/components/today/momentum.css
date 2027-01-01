@@ -45,7 +45,7 @@ html[data-motion="full"] .mo-ring[data-on] > svg { animation: mo-check .24s var(
 /* Ready, or yesterday's waiting: a light behind it, still. */
 .mo-chest:is([data-state="ready"], [data-state="yesterday"]) { background: radial-gradient(closest-side, color-mix(in srgb, var(--gold-m) 42%, transparent), transparent); }
 :is(button.mo-day, .mo-lock, .mo-bar):hover { color: var(--ink-0); }
-:is(.mo-bar, .mo-day, .mo-lock, .mo-chest, .mo-skin):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:is(.mo-bar, .mo-day, .mo-lock, .mo-chest, .mo-skin, .mo-coll):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .mo-error { color: var(--must); }
 
 @container main (min-width: 640px) {
@@ -81,6 +81,10 @@ html[data-motion="full"] .mo-ring[data-on] > svg { animation: mo-check .24s var(
 .mo-skins { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-left: -10px; }
 .mo-skins > .t-meta { margin-left: 8px; }
 .mo-skin { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+/* The way to the chest in use and everything found: a row, as wide as the sheet. */
+.mo-coll { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-radius: var(--r-ctl); font: 400 16px/24px var(--font-ui); color: var(--ink-0); text-decoration: none; }
+.mo-coll small { display: block; font: 400 14px/20px var(--font-ui); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mo-coll > svg { flex: none; color: var(--ink-2); }
 .mo-skin[aria-pressed="true"] { background: var(--tonal); box-shadow: inset 0 0 0 2px var(--ink-0); }
 
 /* ── The three things ──────────────────────────────────────────────────── */
@@ -99,7 +103,8 @@ html[data-motion="full"] .mo-ring[data-on] > svg { animation: mo-check .24s var(
 .mo-cr[data-done] { border-color: var(--kept); color: var(--ink-0); }
 
 /* ── The chest sheet: reward.css's stage ───────────────────────────────── */
-.mo-more { margin: 12px 0 0; text-align: center; }
+.mo-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; margin: 12px 0 0; }
+.mo-more > .link { display: inline-flex; align-items: center; min-height: 44px; }
 .mo-chestsheet .rw-note { text-wrap: balance; }
 
 @media (prefers-reduced-motion: reduce) { html[data-motion="full"] .mo-ring { transition: none; } html[data-motion="full"] .mo-ring[data-on] > svg { animation: none; } }

@@ -7,11 +7,14 @@
  *   chestDayWords(day, t)   whose chest one opened by the app is: "Yesterday's chest", "Wednesday's chest"
  *   weekWords(days)         the seven dots for a screen reader; a missed day is never named
  *   chestLines(receipt)     what an opened chest held, a line each (chestHero: the one that rises out of it); giftWords() what the first one holds, said before
- *   chestOddsWords(chest)   the odds, a line each
+ *   chestOddsWords(chest, finds)   the odds, a line each: the amount's, then what there is to keep
+ *   chestFind(receipt, show)   where a find is shown: `now`, it is what rises out of the chest; `then`, after a rare thing, on a step of its own; `pick`, one of two is still to be picked
+ *   findLines(show)         a find's words, a line each, as they are read out; thenTitle(receipt, find) the heading of its own step
  *
  * Nothing here counts days in a row, and a missed day has no word of its own.
  */
 import type { ChestView } from "@/lib/momentum-server";
+import type { ChestShow, Find, FindKind, FindOdds, FindShow } from "@/lib/collection-types";
 import { FIRST_CHEST, MOMENTUM, cosmeticById, type ChestReceipt } from "@/lib/momentum";
 import type { DaysView, LevelView, Medal } from "@/lib/reward-types";
 import { xpToGo } from "@/lib/level";
@@ -95,14 +98,53 @@ export function chestHero(lines: readonly ChestLine[]): { hero: ChestLine | null
 export const giftWords = (): string => `${cosmeticById(FIRST_CHEST.flame)?.name ?? "Ember"} flame, ${FIRST_CHEST.xp} XP and ${FIRST_CHEST.mp} MP inside`;
 
 const pct = (n: number) => `${Math.round(n * 10) / 10}%`;
-export function chestOddsWords({ odds, pityIn, gift }: Pick<ChestView, "odds" | "pityIn" | "gift">): string[] {
+export function chestOddsWords({ odds, pityIn, gift }: Pick<ChestView, "odds" | "pityIn" | "gift">, finds: FindOdds | null = null): string[] {
   const C = MOMENTUM.CHEST;
-  if (gift === "first") return [`This one is not luck: ${giftWords()}. The next ones are drawn.`];
+  if (gift === "first") return [`This one is not luck: ${giftWords()}. The next ones are drawn.`, ...findOddsWords(finds)];
   return [
     ...(gift === "gold" ? ["This one is rare for sure: last week was gold."] : []),
     `${pct(odds.common)}: ${C.COMMON.xp} XP`,
     `${pct(odds.uncommon)}: ${C.UNCOMMON.mp} MP`,
     `${pct(odds.rare)}, rare: ${C.HOARD.xp} XP with ${C.HOARD.mp} MP (${pct(odds.hoard)}), a rest day (${pct(odds.freeze)}) or a new look (${pct(odds.cosmetic)})`,
     pityIn <= 1 ? "The next one drawn is rare for sure." : `A rare one within ${pityIn} chests, for sure.`,
+    ...findOddsWords(finds),
   ];
 }
+
+// ── What it holds to keep ─────────────────────────────────────────────────
+
+/** Its type allows no other figure. */
+const BOOST_XP: Extract<Find, { k: "boost" }>["xp"] = 15;
+const FIND_WORDS: Record<FindKind, string> = { object: "an object", line: "a quote worth keeping", treat: "a small treat", back: "a look back", boost: `a boost, ${BOOST_XP} XP more on another day` };
+/** The topics named in the odds; the rest are one figure. */
+const TOPICS_NAMED = 3;
+
+function findOddsWords(finds: FindOdds | null): string[] {
+  if (!finds || finds.kinds.length === 0) return [];
+  if (finds.first) return ["And your first object, for sure."];
+  const named = finds.topics.slice(0, TOPICS_NAMED);
+  const others = finds.topics.slice(TOPICS_NAMED).reduce((n, t) => n + t.p, 0);
+  const from = [...named.map((t) => `${t.name} ${pct(t.p)}`), ...(others > 0 ? [`others ${pct(others)}`] : [])].join(", ");
+  return ["And something to keep:", ...finds.kinds.map((x) => `${pct(x.p)}: ${FIND_WORDS[x.k]}${x.k === "object" && from ? `. ${from}` : ""}`), "In a rare one you pick one of two."];
+}
+
+/** A quote's own words. */
+export const quoteOf = (show: Pick<FindShow, "text" | "title">): string => show.text ?? show.title;
+/** Under its name: what it is made of and where it belongs. In stone or gold its name says so already. */
+export const findUnder = (show: FindShow): string | null => [show.finish ? null : show.material, show.sub].filter(Boolean).join(" · ") || null;
+/** A milestone or a place can have a long name: it is set smaller, never cut. */
+export const isLongTitle = (title: string): boolean => title.length > 34;
+
+export const findLines = (show: FindShow): string[] => (show.k === "line" ? ["A quote", quoteOf(show), show.author] : [show.title, findUnder(show), show.text]).filter((x): x is string => Boolean(x));
+
+/**
+ * A rare chest has its rare thing to show first, and the first chest its flame: the find comes after it. One of two is not
+ * picked here (PickFind); picked before, it is shown as any other.
+ */
+export function chestFind(r: ChestReceipt, show: ChestShow | null | undefined): { now: FindShow | null; then: FindShow | null; pick: boolean } {
+  const choice = show?.choice ?? null;
+  const find = show?.find ?? (choice && choice.picked !== null ? choice.two[choice.picked] : null);
+  const late = r.tier === "RARE";
+  return { now: late ? null : find, then: late ? find : null, pick: find === null && choice !== null };
+}
+export const thenTitle = (r: Pick<ChestReceipt, "gift">, find: Pick<FindShow, "k">): string => (r.gift === "first" && find.k === "object" ? "And your first object" : "And something to keep");

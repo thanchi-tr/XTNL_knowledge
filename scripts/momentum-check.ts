@@ -64,8 +64,10 @@ import {
   QUEST,
   RAW_WORST_CASE_MOMENTUM,
   TIER_GATE,
+  WEAR_KEY,
   WALK_B_OF_INTENSITY,
   bodyMoveMinutes,
+  boostRowKey,
   chainLinks,
   chainLinksOfDay,
   chainMult,
@@ -82,6 +84,8 @@ import {
   excritKey,
   exerciseDayRaw,
   foldMomentum,
+  gotKey,
+  isChestReceipt,
   isQuestSet,
   learnCheck,
   lifeModsOf,
@@ -102,6 +106,7 @@ import {
   nudgeRowKey,
   ownedPerksOf,
   perkRowKey,
+  pickKey,
   planWeekMintKey,
   planWeekRowKey,
   prRowKey,
@@ -118,11 +123,15 @@ import {
   summitChestMintKey,
   summitChestRollKey,
   summitChestRowKey,
+  tookKey,
+  topicKey,
+  treatKey,
   undoRowKey,
   walkMet,
   walkRefusal,
   walkSessionRaw,
   workoutRowKey,
+  type ChestReceipt,
   type Intensity,
 } from "../src/lib/momentum";
 import { restTokenFold, restTokenInputsOf } from "../src/lib/rest-tokens";
@@ -335,6 +344,19 @@ console.log("\n§4 key formats");
     "chest:v1|u|ms:L1|2",
     "quest:v1|u|2026-11-02|t1",
   ]);
+  // The find in a chest (collection-types.ts): three more parts in the same format, so the goldens of 1 and 2 stand.
+  eq("a chest's five rolls are five keys", ([1, 2, 3, 4, 5] as const).map((p) => chestKey("u", "2027-01-02", p)), ["chest:v1|u|2027-01-02|1", "chest:v1|u|2027-01-02|2", "chest:v1|u|2027-01-02|3", "chest:v1|u|2027-01-02|4", "chest:v1|u|2027-01-02|5"]);
+  eq(
+    "the collection's ledger keys: got, pick, took, treat, topic, wear, boost",
+    [gotKey("music-violin"), gotKey("wood-huon"), pickKey("2027-01-02"), tookKey("2027-01-02"), treatKey("U1"), topicKey({ of: "goal", id: "G1" }), topicKey({ of: "field", id: "F1" }), WEAR_KEY, boostRowKey("2027-01-02")],
+    ["got:music-violin", "got:wood-huon", "pick:2027-01-02", "took:2027-01-02", "treat:U1", "topic:goal:G1", "topic:field:F1", "wear:chest", "boost:2027-01-02"],
+  );
+  eq("a keepsake's moment is keyed as its COLLECT row: one claim, one moment", MOMENT_KEYS.keepsake("music-violin"), gotKey("music-violin"));
+  {
+    const row: ChestReceipt = { v: "chest-1", u1: 0.1, u2: 0.2, tier: "COMMON", item: null, xp: 20, mp: 0, freeze: false, cosmetic: null, pity: false, sinceRare: 0 };
+    const found: ChestReceipt = { ...row, u3: 0.3, u4: 0.4, find: { k: "object", id: "money-piggy-bank", n: 3, f: 2 } };
+    check("a chest from before there were finds is still a chest, and so is one with a find or a choice", isChestReceipt(row) && isChestReceipt(found) && isChestReceipt({ ...row, choice: [{ k: "line", key: "b:seneca-1" }, { k: "back", of: "step", id: "G1:0.2" }] }));
+  }
   eq("a '|' in a free-text part cannot shift the fields", critKey("u", "2026-11-02", "a|b", 1), "crit:v1|u|2026-11-02|a/b|1");
   eq(
     "ledger keys",
@@ -434,11 +456,13 @@ console.log("\n§8 the vocabulary");
   const oldRule = (s: string, r?: boolean | null) => (OLD_NEVER.has(s) ? false : (r ?? OLD_STREAK.has(s)));
   const changed = (Object.keys(BEFORE) as Exclude<ActivitySource, MomentumActivitySource | "AUDIT" | "MALL_BUY" | "MALL_REFUND" | "INGEST">[]).filter((s) => [undefined, null, true, false].some((r) => countsForStreakOf(s, r) !== oldRule(s, r)));
   check("every pre-momentum source counts for the streak exactly as before (the new entries are reached only by momentum's writers)", changed.length === 0, changed.join(", "));
-  check("NEVER_STREAK_SOURCES gains QUEST_SET, CHEST, PLAN_WEEK, PERK, RESPEC, NUDGE; a writer cannot override it", ["QUEST_SET", "CHEST", "PLAN_WEEK", "PERK", "RESPEC", "NUDGE"].every((s) => NEVER_STREAK_SOURCES.has(s as never) && countsForStreakOf(s as never, true) === false));
+  check("NEVER_STREAK_SOURCES gains QUEST_SET, CHEST, PLAN_WEEK, PERK, RESPEC, NUDGE, COLLECT, BOOST; a writer cannot override it", ["QUEST_SET", "CHEST", "PLAN_WEEK", "PERK", "RESPEC", "NUDGE", "COLLECT", "BOOST"].every((s) => NEVER_STREAK_SOURCES.has(s as never) && countsForStreakOf(s as never, true) === false));
   check("STREAK_SOURCES gains CHECKPOINT (an action); PR is in neither list, so it counts only if asked (its writer never asks)", STREAK_SOURCES.has("CHECKPOINT") && countsForStreakOf("CHECKPOINT") && !STREAK_SOURCES.has("PR") && !NEVER_STREAK_SOURCES.has("PR") && countsForStreakOf("PR") === false);
   // Re-pinned 2027-01: a goal's last milestone is a deed of its day, so the writer decides (planMilestone; a roadmap's never asks).
   check("MILESTONE is in neither list: it counts only when its writer asks", !NEVER_STREAK_SOURCES.has("MILESTONE") && !STREAK_SOURCES.has("MILESTONE") && countsForStreakOf("MILESTONE", true) && !countsForStreakOf("MILESTONE") && !countsForStreakOf("MILESTONE", false));
-  eq("MOMENTUM_DEFAULT_SINK is §D.2", MOMENTUM_ACTIVITY_SOURCES.map((s) => `${s}:${MOMENTUM_DEFAULT_SINK[s]}`), ["QUEST_SET:NONE", "CHEST:TRACK", "MILESTONE:TRACK", "CHECKPOINT:TRACK", "PLAN_WEEK:TRACK", "PERK:NONE", "RESPEC:NONE", "NUDGE:NONE"]);
+  // Re-pinned 2027-01 (the collection): COLLECT is a record, BOOST pays 15 XP to a track.
+  eq("MOMENTUM_DEFAULT_SINK is §D.2 and the collection's two", MOMENTUM_ACTIVITY_SOURCES.map((s) => `${s}:${MOMENTUM_DEFAULT_SINK[s]}`), ["QUEST_SET:NONE", "CHEST:TRACK", "MILESTONE:TRACK", "CHECKPOINT:TRACK", "PLAN_WEEK:TRACK", "PERK:NONE", "RESPEC:NONE", "NUDGE:NONE", "COLLECT:NONE", "BOOST:TRACK"]);
+  check("neither is a day of the run: a boost adds XP to a day, never the day itself", momentumUnitsOf({ source: "COLLECT", countsForStreak: true }) === 0 && momentumUnitsOf({ source: "BOOST", countsForStreak: true }) === 0);
   check("no momentum source collides with an existing one", MOMENTUM_ACTIVITY_SOURCES.every((s) => !(s in BEFORE)));
 
   check(
@@ -456,7 +480,7 @@ console.log("\n§8 the vocabulary");
   const mk = [MOMENTUM_T0_KINDS, MOMENTUM_T1_KINDS, MOMENTUM_T2_KINDS, MOMENTUM_T3_KINDS] as const;
   const core = [...T0_KINDS, ...T1_KINDS, ...T2_KINDS, ...T3_KINDS] as readonly string[];
   const momentumKinds = mk.flat() as readonly string[];
-  check("celebration kinds: crit, chain T0 · momentum-kept, quest-done, freeze-held, chest T1 · chest-rare, checkpoint, plan-week, perk, momentum-run T2 · milestone, capstone T3", mk.every((list, tier) => list.every((k) => KIND_TIER[k] === tier)) && momentumKinds.length === 13);
+  check("celebration kinds: crit, chain T0 · momentum-kept, quest-done, freeze-held, chest T1 · chest-rare, checkpoint, plan-week, perk, momentum-run, keepsake T2 · milestone, capstone T3", mk.every((list, tier) => list.every((k) => KIND_TIER[k] === tier)) && momentumKinds.length === 14);
   check("no momentum kind collides with an existing kind or sits twice", momentumKinds.every((k) => !core.includes(k)) && new Set(momentumKinds).size === momentumKinds.length);
 
   const ranked = rankTaskQuests([

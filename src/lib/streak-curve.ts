@@ -111,7 +111,7 @@ export const STREAK_SOURCES: ReadonlySet<AnyActivitySource> = new Set<AnyActivit
  *
  * Momentum's decision rows join them (momentum.md §D.2): a frozen quest set, a
  * chest, a plan week (dated its Sunday), a perk, a respec and the nudge's claim
- * are bookkeeping or after the fact. PR and MILESTONE stay out of both lists,
+ * are bookkeeping or after the fact, and so are the collection's rows. PR and MILESTONE stay out of both lists,
  * so their writers decide: a PR never counts, a milestone only when it is a
  * goal's last one, paid as it is passed (momentum-server planMilestone). The
  * weekly audit's frozen copy (AUDIT, dated its Sunday, written on the Monday)
@@ -140,6 +140,9 @@ export const NEVER_STREAK_SOURCES: ReadonlySet<AnyActivitySource> = new Set<AnyA
   "PERK",
   "RESPEC",
   "NUDGE",
+  // The collection: a thing kept, and the XP a chest's boost adds to a day already counted by its own practice.
+  "COLLECT",
+  "BOOST",
   // The weekly audit's frozen copy (week-audit.ts; blueprint P11): written after the week, never an action.
   "AUDIT",
   // The Mall's rows (mall-server.ts; blueprint P19): spending credits, or a purchase undone, is never a day's work.

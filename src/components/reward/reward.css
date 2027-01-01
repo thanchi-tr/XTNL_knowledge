@@ -82,6 +82,25 @@
   .rw-ch-box[data-look="trim-ivory"] { --glow: #ffdca6; }
   .rw-ch-box[data-look="trim-coral"] { --glow: #ffab8c; }
   .rw-ch-box[data-look="trim-star"] { --glow: #a9b8ff; }
+  /* The woods: the light each one gives back, warm in most, cool in the grey and the silver one. */
+  .rw-ch-box[data-look="wood-olive"] { --glow: #f0cf86; }
+  .rw-ch-box[data-look="wood-birch"] { --glow: #ffdf9e; }
+  .rw-ch-box[data-look="wood-bog"] { --glow: #b9c6e6; }
+  .rw-ch-box[data-look="wood-ziricote"] { --glow: #e6b9a6; }
+  .rw-ch-box[data-look="wood-ebony"] { --glow: #ffb27a; }
+  .rw-ch-box[data-look="wood-amboyna"] { --glow: #ff9d63; }
+  .rw-ch-box[data-look="wood-snakewood"] { --glow: #ff8d6e; }
+  .rw-ch-box[data-look="wood-rosewood"] { --glow: #ffab5c; }
+  .rw-ch-box[data-look="wood-redsandal"] { --glow: #ff8a80; }
+  .rw-ch-box[data-look="wood-greensandal"] { --glow: #bfe07c; }
+  .rw-ch-box[data-look="wood-mysore"] { --glow: #ffcb7d; }
+  .rw-ch-box[data-look="wood-agar"] { --glow: #ffc27a; }
+  .rw-ch-box[data-look="wood-huon"] { --glow: #fff0b8; }
+  .rw-ch-box[data-look="wood-zebra"] { --glow: #ffdc98; }
+  .rw-ch-box[data-look="wood-purple"] { --glow: #e69cff; }
+  .rw-ch-box[data-look="wood-hare"] { --glow: #cfe0ff; }
+  .rw-ch-box[data-look="wood-padauk"] { --glow: #ff8f66; }
+  .rw-ch-box[data-look="wood-koa"] { --glow: #ffba6b; }
   .rw-ch-box[data-rare] { --glow: var(--gold-m); }
   .rw-ch-box > * { position: absolute; display: block; }
   .rw-ch-box > .rw-chest { inset: 0; width: 100%; height: 100%; }
@@ -103,8 +122,40 @@
   html[data-motion="full"] .rw-prize > * { animation: rw-float 5s ease-in-out 1.2s infinite; animation-play-state: var(--ambient-play, running); }
   @keyframes rw-float { 50% { translate: 0 -5px; } }
   .rw-solid { display: block; flex: none; background: center / contain no-repeat; }
+  /* ── what there is to keep: large and alone; the box stands back under it ── */
+  .rw-opened .rw-ch-box[data-find] { width: min(100%, 288px, 36vh); margin: 44px 0 22px; }
+  .rw-ch-box[data-find] > .rw-chest { transform: scale(.74); transform-origin: 48% 100%; filter: brightness(.62) saturate(.9); }
+  .rw-ch-box[data-find] > .rw-ch-floor { transform: scale(.76); }
+  html[data-motion="full"] .rw-ch-box > .rw-chest { transition: translate .5s cubic-bezier(.16, 1, .3, 1), transform .9s cubic-bezier(.16, 1, .3, 1), filter .9s var(--ease-out); }
+  /* The shadow is the picture's own, so what floats is drawn once and only moved. */
+  .rw-prize[data-find] { left: 13%; top: -11%; width: 74%; filter: none; }
+  .rw-prize[data-find] .rw-find > :is(.rw-solid, .rw-photo) { filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .5)); }
+  .rw-find { position: relative; display: block; flex: none; aspect-ratio: 1; }
+  .rw-find > .rw-solid { position: relative; width: 100%; height: 100%; }
+  /* Its own picture, blurred to a light. */
+  .rw-find-glow { position: absolute; inset: -14%; background: center / contain no-repeat; filter: blur(26px) saturate(1.5); opacity: .6; pointer-events: none; }
+  .rw-photo { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; box-sizing: border-box; border: 6px solid #f6f1e6; border-radius: 6px; box-shadow: 0 0 0 1px var(--gold-b); }
+  .rw-find[data-photo] { transform: scale(.82) rotate(-2deg); }
+  .rw-find[data-k="line"] { transform: scale(.62); }
+
+  .rw-found { display: grid; justify-items: center; gap: 4px; width: 100%; max-width: 320px; text-align: center; }
+  .rw-found-name { font: 300 32px/40px var(--font-ui); letter-spacing: -.02em; color: var(--ink-0); text-wrap: balance; overflow-wrap: anywhere; }
+  .rw-found-name[data-long] { font: 350 22px/30px var(--font-ui); letter-spacing: -.012em; }
+  .rw-found-sub { font: 400 16px/24px var(--font-ui); color: var(--ink-1); font-variant-numeric: tabular-nums; text-wrap: balance; }
+  .rw-found-sub[data-full] { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink-0); }
+  .rw-crest { width: 40px; height: 40px; }
+  .rw-fact { font: 400 15px/23px var(--font-ui); color: var(--ink-2); text-wrap: pretty; }
+  .rw-found > .rw-fact { margin-top: 8px; max-width: 300px; }
+  .rw-quote { font: 350 20px/29px var(--font-ui); letter-spacing: -.008em; color: var(--ink-0); text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
+  .rw-keepit { min-height: 44px; margin-top: 4px; padding: 0 22px; border: 0; border-radius: 22px; background: var(--tonal); color: var(--ink-0); font: 600 15px/20px var(--font-ui); cursor: pointer; }
+  .rw-keepit:hover { background: var(--tonal-hi); }
+  .rw-keepit[aria-disabled="true"] { background: none; color: var(--ink-1); cursor: default; }
+  .rw-ch-lines .rw-ch-pick { flex: 0 0 100%; justify-content: center; font: 400 15px/22px var(--font-ui); color: var(--ink-1); }
+  .rw-ch-lines li[data-line="find"] + li { margin-top: 10px; }
+
   /* As high closed as with two lines in it: opening moves nothing. */
   .rw-ch-under { width: 100%; min-height: 116px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .rw-ch-under[data-finds] { min-height: 196px; }
   .rw-ch-lines { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; max-width: 320px; }
   .rw-ch-lines li { display: flex; align-items: center; gap: 8px; font: 500 17px/26px var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink-0); }
   .rw-ch-lines li[data-hero] { flex: 0 0 100%; flex-direction: column; justify-content: center; gap: 2px; }
@@ -152,6 +203,22 @@
   .rw-coin[data-branch="DISCIPLINE"] { color: var(--kept); }
   .rw-coin[data-branch="PATHFINDER"] { color: var(--pts); }
   .rw-coin[data-branch="VITALITY"] { color: var(--xp); }
+  /* One of two: side by side, no box around either; the one tapped comes forward and the other steps back. */
+  .rw-pickfind .rw-item { width: 100%; }
+  .rw-pickfind:not(.rw-opened) .rw-item { text-align: center; align-items: center; gap: 0; }
+  .rw-pickfind .rw-t { margin-top: 4px; }
+  .rw-two { width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 32px 0 0 !important; }
+  .rw-one { width: 100%; height: 100%; padding: 14px 6px 16px; border: 0; border-radius: 28px; background: none; color: var(--ink-0); display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .rw-one > .rw-find { width: min(100%, 144px); margin-bottom: 18px; }
+  .rw-one > b { font: 400 18px/24px var(--font-ui); letter-spacing: -.008em; text-wrap: balance; overflow-wrap: anywhere; }
+  .rw-one > small { margin-top: 2px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); text-wrap: balance; }
+  @media (hover: hover) { .rw-one:hover:not(:disabled) { background: color-mix(in srgb, var(--tonal) 50%, transparent); } }
+  .rw-one[aria-pressed="true"] { background: var(--tonal); }
+  .rw-two[data-chosen] .rw-one[aria-pressed="false"] { opacity: .45; }
+  html[data-motion="full"] .rw-one { transition: opacity .25s var(--ease-out), background-color .25s var(--ease-out); }
+  .rw-two-say { min-height: 87px; max-width: 312px; margin-top: 20px; display: grid; align-content: start; justify-items: center; text-align: center; }
+  .rw-yours { width: min(76%, 240px, 34vh); margin: 34px 0 34px; }
+  .rw-pickfind .rw-acts > .rw-act + .rw-text { margin-top: 4px; }
   .rw-took { align-self: flex-start; margin: 8px 0 4px; }
 
   /* ── the sky you stand under ── */
@@ -161,16 +228,29 @@
   html[data-motion="full"] .rw-sky { animation: rw-sky .7s var(--ease-out) both; }
   @keyframes rw-sky { from { opacity: 0; } }
 
-  @media (min-width: 1280px) { .rw-ch-box { width: min(100%, 340px, 42vh); } }
+  @media (min-width: 1280px) { .rw-ch-box, .rw-opened .rw-ch-box[data-find] { width: min(100%, 340px, 42vh); } }
   @media (prefers-reduced-motion: reduce) { html[data-motion="full"] :is(.rw-item, .rw-sky, .rw-ch-rays, .rw-prize > *) { animation: none; } html[data-motion="full"] .rw-picks > li { transition: none; } }
-  @media (forced-colors: active) { .rw-lv-bar, .rw-week i, .rw-chest, .rw-solid { forced-color-adjust: none; } .rw-sky, .rw-ch-light, .rw-ch-rays { display: none; } }
+  @media (forced-colors: active) { .rw-lv-bar, .rw-week i, .rw-chest, .rw-solid, .rw-photo { forced-color-adjust: none; } .rw-sky, .rw-ch-light, .rw-ch-rays, .rw-find-glow { display: none; } }
+  /* A browser with its bars showing: the fact stays above the button. */
+  @media (max-height: 800px) {
+    .rw-opened .rw-ch-box[data-find] { width: min(100%, 28vh); margin: 26px 0 12px; }
+    .rw-yours { width: min(66%, 27vh); margin: 20px 0 20px; }
+    .rw-two { margin-top: 16px !important; }
+    .rw-one { padding-top: 8px; padding-bottom: 12px; }
+    .rw-one > .rw-find { width: min(100%, 124px); margin-bottom: 12px; }
+    .rw-two-say { margin-top: 12px; }
+  }
   /* A phone on its side. */
   @media (max-height: 440px) {
     .rw-item { padding: 6px 0; gap: 8px; }
     .rw-t { font-size: 22px; line-height: 29px; }
     .rw-ch-box { width: 150px; margin: -10px 0 4px; }
     .rw-won { font-size: 40px; line-height: 44px; }
-    .rw-ch-under { min-height: 0; }
+    .rw-ch-under, .rw-ch-under[data-finds], .rw-two-say { min-height: 0; }
+    .rw-opened .rw-ch-box[data-find] { margin: 14px 0 8px; }
+    .rw-found-name { font-size: 22px; line-height: 28px; }
+    .rw-two { margin-top: 8px !important; }
+    .rw-one > .rw-find { width: 84px; margin-bottom: 6px; }
     .rw-acts { padding-top: 4px; }
     .rw-act { min-height: 48px; padding-block: 4px; }
   }

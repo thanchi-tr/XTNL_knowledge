@@ -203,6 +203,8 @@ import {
   type DutyActionResult,
   type MakeUpResult,
 } from "@/app/actions/duty";
+import { pickFind } from "@/app/actions/collection";
+import { markQuote } from "@/app/actions/quotes";
 import { saveReflection } from "@/app/actions/rituals";
 import { markAway, openChest, setFlameSkin, swapQuest } from "@/app/actions/momentum";
 import { MomentumCard, momentumMarkOf, paidDiffersFromShown, type MomentumCardActions } from "./MomentumCard";
@@ -299,8 +301,8 @@ interface Props {
   credits?: CreditTags | null;
 }
 
-/** The strip's writes (actions/momentum), passed down so it imports no server code. */
-const MOMENTUM_ACTIONS: MomentumCardActions = { openChest, swapQuest, setFlameSkin, markAway };
+/** The strip's writes (actions/momentum, and the two a find can ask for), passed down so it imports no server code. */
+const MOMENTUM_ACTIONS: MomentumCardActions = { openChest, swapQuest, setFlameSkin, markAway, pickFind: (day, which) => pickFind(day, which, { refresh: true }), keepLine: (key) => markQuote(key, "keep") };
 
 /** The Full day and its rings are drawn only while Duty counts: without it they have no moment either. */
 const DUTY_MOMENTS: ReadonlySet<DayMoment> = new Set<DayMoment>(["ring-musts", "ring-quest", "ring-life", "full-day"]);

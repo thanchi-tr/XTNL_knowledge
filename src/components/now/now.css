@@ -163,6 +163,17 @@
   .nw-reward .rw-day { margin-top: -6px; }
   .nw-seals { display: grid; gap: 4px; font: 400 16px/24px var(--font-ui); color: var(--ink-0); }
   .nw-seals [data-tone="plain"] { color: var(--ink-1); }
+  /* What the chest held: its picture stands over the edge of the text, as the amount's own does. */
+  .nw-found { display: flex; align-items: center; gap: 14px; min-height: 72px; margin: -6px 0 -6px -8px; color: var(--ink-0); text-decoration: none; border-radius: 20px; }
+  .nw-fresh { display: grid; gap: 14px; }
+  .nw-fresh-art { width: 72px; height: 72px; padding: 4px; background-origin: content-box; }
+  .nw-fresh-more { font: 400 14px/20px var(--font-ui); color: var(--ink-1); }
+  .nw-found > svg { flex: none; color: var(--ink-2); }
+  .nw-found > .nw-row-w { flex: 1; }
+  /* A name is read whole here. */
+  .nw-found .nw-row-t { font: 400 17px/24px var(--font-ui); white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+  .nw-found .nw-row-s { white-space: normal; }
+  .nw-found .rw-photo { border-width: 3px; border-radius: 4px; }
   :is(.nw-end, .nw-big) h1:not(.sr-only) { font-size: 44px; line-height: 50px; letter-spacing: -.025em; }
   /* The amount leads, the words are over it. */
   .nw-end [data-won] > h1:not(.sr-only) { font: 400 20px/28px var(--font-ui); letter-spacing: 0; color: var(--ink-1); }

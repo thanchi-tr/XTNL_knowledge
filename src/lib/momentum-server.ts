@@ -21,6 +21,7 @@
  *     settleMomentum(userId, today?, opts?)   → auto-opens past ready chests, pays milestones and
  *                                               checkpoints (writes on read: lifeWritesEnabled() or
  *                                               force), inside the snapshot → write → detect pattern.
+ *                                               With `collect` also what was won by doing (settleCollect).
  *     commitGoalPay(userId, fact, deps?)      → a goal's milestone paid (goal-pay.ts), once by its key.
  *     markAwayCore(userId, days, deps?)       → a REPAIR row 'away:<day>' per missed day set aside.
  *     buyPerkCore(userId, code, deps?)        → lifeLockOp + a PERK/RESPEC count guard + the PERK row.
@@ -51,7 +52,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { invalidate } from "./cache";
-import { activityOp, invalidateActivity, isDuplicateActivity } from "./activity";
+import { activityData, activityOp, invalidateActivity, isDuplicateActivity } from "./activity";
 import { lifeMintData, mintLifeMasteryOps, type LifeMint } from "./mastery";
 import { checkedOn } from "./checked-day";
 import { LIFE_TZ, addDays, dateColumn, dayEndOf, dayKeyOf, daysBetween, keyOfDateColumn, todayKey, weekStartKeyOf, type DayKey } from "./life-day";
@@ -83,6 +84,7 @@ import {
   autoSwapNo,
   awayRowKey,
   bodyMoveMinutes,
+  boostRowKey,
   branchOfRow,
   chainMult,
   chainLinksOfDay,
@@ -91,6 +93,8 @@ import {
   chestMintKey,
   chestOdds,
   chestPayout,
+  apart,
+  chestNeed,
   chestRowKey,
   chestTrackOf,
   checkpointMintKey,
@@ -99,6 +103,7 @@ import {
   cosmeticById,
   countedBranchXp,
   flameSkinOf,
+  gotKey,
   inNudgeWindow,
   isChestReceipt,
   isQuestSet,
@@ -160,6 +165,11 @@ import { loadLevel, readLevelXp } from "./level-server";
 import type { ChestGift, DaysView, GoalPay, PerkOffer, PointsView, WeekDays } from "./reward-types";
 import { readQuestSizes } from "./week-calibration-server";
 import type { CelebrationEvent, ProgressSnapshot } from "./celebration-types";
+import { ALWAYS_SAID, NO_TALLY, boostDue, chestShow, claimable, collectView, goldWeeksOf, keepsakeDraft, lookOf, tallyOf, wonOf, findState, type Won } from "./collection";
+import type { ChestShow, Claim, CollectFacts, CollectView, Tally } from "./collection-types";
+import { readCollectFacts } from "./collect-server";
+import { drawFind, drawOther } from "./finds";
+import type { CelebrationDraft } from "./celebration-detect";
 
 // ════════════════════════════════════════════════════════════════════════════
 // Results, views and constants
@@ -209,9 +219,10 @@ export type ChestState = "locked" | "ready" | "opened";
 /** `gift`: today's chest is not rolled, or the opened one was not: the first ever, or the first after a gold week. */
 export interface ChestView extends ChestGift {
   state: ChestState;
-  /** Quests done of `of` (3). */
+  /** Quests done of `of` (3), and how many of them open it. */
   done: number;
   of: number;
+  need: number;
   /** The opened chest's receipt (state 'opened'). */
   receipt: ChestReceipt | null;
   /** Where its XP goes: the TASK quest's track, or CRAFT for 'Finish any 2 tasks'. */
@@ -220,7 +231,7 @@ export interface ChestView extends ChestGift {
   sinceRare: number;
   /** Chests until the guaranteed RARE (1 = the next one). */
   pityIn: number;
-  /** Fair winds today: the weight points moved to RARE (0 or 4). */
+  /** Fair winds: the weight points moved to RARE (0 or 4). */
   rareBonus: number;
   /** The published odds, in percent, with today's Fair winds. */
   odds: ReturnType<typeof chestOdds>;
@@ -228,7 +239,9 @@ export interface ChestView extends ChestGift {
    * The newest earlier day's chest that settleMomentum opened today (receipt.auto), with the day it belongs to: yesterday,
    * or longer ago when the app was not opened in between. The screens reveal it once.
    */
-  yesterday: { day: DayKey; receipt: ChestReceipt } | null;
+  yesterday: { day: DayKey; receipt: ChestReceipt; show?: ChestShow } | null;
+  /** What the opened chest holds to keep, ready to draw. Absent or null: nothing, or not read. */
+  show?: ChestShow | null;
 }
 
 /** A day of the Momentum sheet's grid. 'open': today with nothing yet; 'before': before the launch day; 'rest': a declared rest, sick or vacation day (blueprint P21: held with no token). */
@@ -317,6 +330,8 @@ export type MomentumView =
       trim: string | null;
       /** Every cosmetic owned (COSMETICS ids), for the flame-skin picker. */
       cosmetics: string[];
+      /** The collection's part. Absent: not asked for (MomentumDeps.collect). Null: the counts could not be read. */
+      collect?: CollectView | null;
     };
 
 export type PerkState = "owned" | "learnable" | "locked";
@@ -375,6 +390,8 @@ export interface ChestOpenResult {
   track: Track;
   /** Opened before (a double tap, another device): the stored chest. */
   duplicate: boolean;
+  /** What it holds to keep, ready to draw. */
+  show?: ChestShow;
 }
 
 export interface SwapResult {
@@ -474,8 +491,9 @@ export interface DayFacts {
   walkLinked: ReadonlySet<string>;
   /** Each live WORKOUT row's session minutes, each live EXERCISE TASK row's receipt minutes, and any other session's own. */
   moveMinutes: readonly number[];
-  /** Live FULL TASK rows (K = 1). */
+  /** Live FULL TASK rows (K = 1), and the template of each. */
   fullTasks: number;
+  fullTemplates?: readonly string[];
   reviews: number;
   /** New cards that count for the day: one the app made of an older note does not. */
   ideas: number;
@@ -649,6 +667,10 @@ export interface MomentumStore {
   movedDays?(userId: string, from: DayKey, to: DayKey): Promise<ReadonlySet<DayKey>>;
   /** Whether any day in [from, to] has a check-up: never what it said. Absent: none. */
   checkedIn?(userId: string, from: DayKey, to: DayKey): Promise<boolean>;
+  /** What was done, counted per thing for the collection. Null: it could not be read. Absent: no chest holds a find. */
+  collectFacts?(userId: string, today: DayKey): Promise<CollectFacts | null>;
+  /** Writes each claim once, ever, and answers the ids that were new. Absent: nothing is won by doing. */
+  claim?(userId: string, claims: readonly Claim[], now: Date): Promise<string[]>;
   /** Fail soft: null when the row or the columns are missing. */
   prefs(userId: string): Promise<MomentumPrefs | null>;
   savePrefs(userId: string, patch: Partial<MomentumPrefs>): Promise<void>;
@@ -660,6 +682,8 @@ export interface MomentumStore {
 export interface MomentsDeps {
   capture: (userId: string, now: Date) => Promise<unknown>;
   detect: (before: unknown, after: unknown, now: Date, cause: string) => Promise<CelebrationEvent[]>;
+  /** Stores a moment no snapshot sees: something won by doing. Absent: it is won without a word. */
+  keep?: (userId: string, drafts: readonly CelebrationDraft[], now: Date) => Promise<CelebrationEvent[]>;
 }
 
 export interface MomentumDeps {
@@ -672,9 +696,14 @@ export interface MomentumDeps {
   moments?: MomentsDeps | false;
   /** The launch day in force (default momentum.ts momentumLaunchDay()); the checks pass their own, null included. */
   launchDay?: DayKey | null;
+  /**
+   * The collection is asked for (Now, Today and You; never the phone): loadMomentum fills `collect` and the finds' `show`, and
+   * settleMomentum writes what was won by doing. A chest opened late still gets its find without it.
+   */
+  collect?: boolean;
 }
 
-interface Ctx {
+export interface Ctx {
   now: Date;
   launch: DayKey | null;
   store: MomentumStore;
@@ -683,7 +712,7 @@ interface Ctx {
   moments: MomentsDeps | false;
 }
 
-function ctxOf(deps: MomentumDeps = {}): Ctx {
+export function ctxOf(deps: MomentumDeps = {}): Ctx {
   return {
     now: deps.now ?? new Date(),
     launch: deps.launchDay === undefined ? momentumLaunchDay() : deps.launchDay,
@@ -735,7 +764,7 @@ export function questDone(q: Quest, f: DayFacts | null | undefined): boolean {
     case "MOVE":
       return f.moveMinutes.some((m) => m >= q.minutes);
     case "ANY":
-      return f.fullTasks >= q.count;
+      return f.fullTasks - (q.not ? (f.fullTemplates ?? []).filter((id) => q.not!.includes(id)).length : 0) >= q.count;
   }
 }
 
@@ -1016,6 +1045,9 @@ export interface MomentumLedger {
   away?: ReadonlySet<DayKey>;
   /** The days a run or a lift counts for (movesDay). They are days done (daysInputOf) and nothing else: no XP, no pay, no rest day. */
   moved?: ReadonlySet<DayKey>;
+  /** COLLECT rows (what was won, picked, set and taken) and BOOST rows. Absent: not read. */
+  collect?: LedgerRow[];
+  boosts?: LedgerRow[];
 }
 
 const byDayThenTime = (a: LedgerRow, b: LedgerRow): number => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.occurredAt.getTime() - b.occurredAt.getTime() || a.id.localeCompare(b.id));
@@ -1037,9 +1069,23 @@ export function runOf(L: MomentumLedger, through: DayKey): MomentumFold {
   return restTokenFold(restTokenInputsOf({ launch: L.launch, through, units: L.units, chests: L.chests, perkRows: L.perkRows, bodyKept: L.bodyKept, spent: L.spent, rest: L.rest }), through);
 }
 
-function chestReceiptsOf(L: MomentumLedger): { row: LedgerRow; r: ChestReceipt }[] {
+function chestReceiptsOf(L: Pick<MomentumLedger, "chests">): { row: LedgerRow; r: ChestReceipt }[] {
   return [...L.chests].sort(byDayThenTime).flatMap((row) => (isChestReceipt(row.receipt) ? [{ row, r: row.receipt }] : []));
 }
+
+/** Everything found and won so far. */
+export const wonIn = (L: Pick<MomentumLedger, "chests" | "collect">): Won => wonOf(chestReceiptsOf(L).map(({ row, r }) => ({ day: row.day, receipt: r })), L.collect ?? []);
+
+/** What was done, by topic. `facts` null: it could not be read, and a chest then still holds something. */
+export interface Counted {
+  facts: CollectFacts | null;
+  tally: Tally;
+}
+/** With the user's own topics in it. Undefined in, undefined out: nobody counts here. */
+export const countedOf = (facts: CollectFacts | null | undefined, won: Won, today: DayKey): Counted | undefined =>
+  facts === undefined ? undefined : { facts, tally: facts ? tallyOf(facts, today, won.topics) : NO_TALLY };
+/** What the chest of `day` holds to keep, ready to draw; `L` with that chest in it. */
+const showIn = (L: MomentumLedger, day: DayKey, receipt: ChestReceipt, c: Counted, today: DayKey): ChestShow => chestShow(day, receipt, wonIn(L), c.facts, c.facts ? c.tally : null, today);
 
 /** Chests opened since the last RARE (sinceRareOf over the stored receipts). */
 export function sinceRareIn(L: MomentumLedger): number {
@@ -1112,7 +1158,8 @@ function absorb(L: MomentumLedger, userId: string, w: MomentumWrite, now: Date):
     else if (e.source === "MILESTONE" || e.source === "CHECKPOINT") {
       L.paid.push(row);
       if (e.countsForStreak) L.units.set(row.day, (L.units.get(row.day) ?? 0) + 1);
-    }
+    } else if (e.source === "COLLECT") (L.collect ??= []).push(row);
+    else if (e.source === "BOOST") (L.boosts ??= []).push(row);
   }
   for (const m of w.mints) L.mints.push(rowOfInput(lifeMintData(userId, m).event, now));
 }
@@ -1211,6 +1258,8 @@ function chestDetail(r: ChestReceipt): string {
   if (r.mp > 0) parts.push(`+${r.mp} MP`);
   if (r.freeze) parts.push("+1 rest day");
   if (r.cosmetic) parts.push(cosmeticById(r.cosmetic)?.name ?? r.cosmetic);
+  if (r.find) parts.push(`Find: ${r.find.k}`);
+  if (r.choice) parts.push("Find: one of two");
   if (r.auto) parts.push("auto");
   return parts.join(" · ");
 }
@@ -1223,16 +1272,34 @@ interface ChestPlanInput {
   L: MomentumLedger;
   /** The quests in force that day (a daily chest), for its track and Fair winds. */
   inForce: readonly Quest[];
-  planDone: boolean;
   auto: boolean;
   roll: (key: string) => number;
   /** A Summit chest (§A.8): u1 forced RARE, keyed by the milestone. */
   summit?: { lineageId: string; track: Track } | null;
+  /** What was done, for the find. Absent: no find. */
+  counted?: Counted;
+}
+
+/**
+ * What a daily chest holds to keep, by what its own day was (finds.ts). `two`: a rare chest holds two, and the user takes one.
+ * Empty when nothing is left to find: the chest then holds its amount alone.
+ */
+function findsOf(p: ChestPlanInput, c: Counted, two: boolean): Pick<ChestReceipt, "u3" | "u4" | "u5" | "find" | "choice"> {
+  const s = findState(p.day, wonIn(p.L), (p.L.boosts ?? []).flatMap((b) => b.dedupeKey ?? []), c.tally, c.facts);
+  const u3 = p.roll(chestKey(p.userId, p.day, 3));
+  const u4 = p.roll(chestKey(p.userId, p.day, 4));
+  const find = drawFind(s, u3, u4);
+  if (!find) return {};
+  if (!two) return { u3, u4, find };
+  const u5 = p.roll(chestKey(p.userId, p.day, 5));
+  const other = drawOther(s, find, u5);
+  return other ? { u3, u4, u5, choice: [find, other] } : { u3, u4, u5, find };
 }
 
 /**
  * A chest's rows: the CHEST row and, when the drop has MP, its LIFE_CHEST mint trimmed to the chest pool, guarded on that
- * pool. A gift (chestGiftOf) is not rolled, and is guarded on the count of chests too, so two at once give one.
+ * pool. A gift (chestGiftOf) is not rolled, and is guarded on the count of chests too, so two at once give one; so is a find,
+ * or two devices could draw the same object.
  */
 export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: ChestReceipt; track: Track } {
   const at = new Date(Math.min(p.now.getTime(), lastInstantOf(p.day).getTime()));
@@ -1252,13 +1319,14 @@ export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: C
           sinceRare: summit || gift ? 0 : sinceRare,
           freezeBankFull: run.bank >= mods.freezeMax,
           owned,
-          rareBonus: !summit && p.planDone ? mods.windsRareBonus : 0,
+          rareBonus: !summit ? mods.windsRareBonus : 0,
         });
   const monday = weekStartKeyOf(p.day);
   const sunday = addDays(monday, 6);
   const used = mintSum(p.L, "LIFE_CHEST", monday, sunday);
   const pay = chestPayout(drop, used, MOMENTUM.CHEST_POOL_CAP);
   const track = summit ? summit.track : chestTrackOf(p.inForce.find((q) => q.slot === "TASK"));
+  const found = summit || !p.counted ? {} : findsOf(p, p.counted, drop.tier === "RARE" && gift !== "first");
   const receipt: ChestReceipt = {
     v: "chest-1",
     u1,
@@ -1275,6 +1343,7 @@ export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: C
     ...(p.auto ? { auto: true } : {}),
     ...(summit ? { summit: true } : {}),
     ...(gift ? { gift } : {}),
+    ...found,
   };
   const key = summit ? summitChestRowKey(summit.lineageId) : chestRowKey(p.day);
   const event: ActivityInput = {
@@ -1306,7 +1375,7 @@ export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: C
         ]
       : [];
   const guards: MomentumGuard[] = [{ kind: "mintSum", reason: "LIFE_CHEST", from: monday, to: sunday, sum: used }];
-  if (gift) guards.push({ kind: "rows", sources: ["CHEST"], count: p.L.chests.length });
+  if (gift || found.find || found.choice) guards.push({ kind: "rows", sources: ["CHEST"], count: p.L.chests.length });
   return {
     write: { lock: true, guards, events: [event], mints },
     receipt,
@@ -1349,7 +1418,7 @@ export function planMilestone(userId: string, m: MilestoneFact, L: MomentumLedge
   const mp = windowMint(L, "LIFE_MILESTONE", m.reachedDay, milestoneMintKey(m.lineageId), m.track, now);
   const write: MomentumWrite = { lock: true, guards: [mp.guard], events: [event], mints: [mp.mint] };
   if (mods.summitChest) {
-    const chest = planChest({ userId, day: m.reachedDay, now, L, inForce: [], planDone: false, auto: false, roll, summit: { lineageId: m.lineageId, track: m.track } });
+    const chest = planChest({ userId, day: m.reachedDay, now, L, inForce: [], auto: false, roll, summit: { lineageId: m.lineageId, track: m.track } });
     write.guards.push(...chest.write.guards);
     write.events.push(...chest.write.events);
     write.mints.push(...chest.write.mints);
@@ -1416,13 +1485,24 @@ export function spentDaysOf(rows: readonly Pick<LedgerRow, "source" | "day">[], 
   return new Set(from == null ? [] : rows.filter((r) => r.source === "FREEZE_USE" && r.day >= from).map((r) => r.day));
 }
 
+/** What was done, for the collection. Undefined: this store doesn't count. Null: it could not be read. Never throws. */
+export async function readCounts(ctx: Ctx, userId: string, today: DayKey): Promise<CollectFacts | null | undefined> {
+  if (!ctx.store.collectFacts) return undefined;
+  try {
+    return await ctx.store.collectFacts(userId, today);
+  } catch (err) {
+    console.error("[momentum] the collection's counts were not read", err);
+    return null;
+  }
+}
+
 /** The fold's rows from the launch day through `through`, in one wave. */
-async function readLedger(ctx: Ctx, userId: string, launch: DayKey, through: DayKey): Promise<MomentumLedger> {
+export async function readLedger(ctx: Ctx, userId: string, launch: DayKey, through: DayKey): Promise<MomentumLedger> {
   const [units, rows, weeks, mints, rest, moved] = await Promise.all([
     ctx.store.units(userId, launch, through),
     // FREEZE_USE (blueprint P21): each is its day's one Rest Token, so the run and the bank read settlement's spends.
-    // REPAIR: the days set aside as away.
-    ctx.store.events(userId, { sources: ["CHEST", "PERK", "RESPEC", "MILESTONE", "CHECKPOINT", "FREEZE_USE", "REPAIR"], from: launch }),
+    // REPAIR: the days set aside as away. COLLECT and BOOST: the collection's, which no fold counts.
+    ctx.store.events(userId, { sources: ["CHEST", "PERK", "RESPEC", "MILESTONE", "CHECKPOINT", "FREEZE_USE", "REPAIR", "COLLECT", "BOOST"], from: launch }),
     ctx.store.events(userId, { sources: ["WEEK"], from: launch, to: through, keyPrefixes: ["week:BODY:"] }),
     ctx.store.events(userId, { sources: ["MP_MINT"], from: addDays(launch, -40), keyPrefixes: MOMENTUM_MINT_PREFIXES }),
     readDeclaredRest(ctx.store, userId, launch, through),
@@ -1441,6 +1521,8 @@ async function readLedger(ctx: Ctx, userId: string, launch: DayKey, through: Day
     rest: away.size > 0 ? new Set([...rest, ...away]) : rest,
     away,
     moved,
+    collect: rows.filter((r) => r.source === "COLLECT"),
+    boosts: rows.filter((r) => r.source === "BOOST"),
   };
 }
 
@@ -1673,28 +1755,37 @@ async function wearFirstFlame(ctx: Ctx, userId: string, r: ChestReceipt): Promis
 /** Opens a ready chest of `day` (shared by the tap and the auto-open). A stored chest comes back as a duplicate. */
 async function openChestOn(ctx: Ctx, userId: string, day: DayKey, auto: boolean): Promise<MomentumResult<ChestOpenResult>> {
   const launch = ctx.launch as DayKey;
+  const today = todayKey(ctx.now);
   for (let attempt = 0; attempt < 2; attempt++) {
-    const [rows, factsMap, L] = await Promise.all([readQuestRows(ctx, userId, day), ctx.store.dayFacts(userId, [day]), readLedger(ctx, userId, launch, day)]);
+    const [rows, factsMap, L, counts] = await Promise.all([readQuestRows(ctx, userId, day), ctx.store.dayFacts(userId, [day]), readLedger(ctx, userId, launch, day), readCounts(ctx, userId, today)]);
+    // Counts that could not be read leave a chest with a find all the same: its receipt is written once, and for good.
+    const counted = countedOf(counts, wonIn(L), today);
+    const shown = (res: ChestOpenResult): ChestOpenResult => (counted ? { ...res, show: showIn(L, day, res.receipt, counted, today) } : res);
     const stored = L.chests.find((r) => r.dedupeKey === chestRowKey(day));
     if (stored) {
       const res = storedChest(stored, day);
-      return res ? ok(res) : fail("That chest is already open.");
+      return res ? ok(shown(res)) : fail("That chest is already open.");
     }
     if (!rows.set || rows.inForce.length === 0) return fail("There were no three things that day, so there is no chest.");
     const facts = factsMap.get(day) ?? emptyDayFacts(day);
     const done = rows.inForce.filter((q) => questDone(q, facts)).length;
-    if (done < rows.inForce.length) return fail(`${done} of ${rows.inForce.length} done. All three open the chest.`);
-    const plan = planChest({ userId, day, now: ctx.now, L, inForce: rows.inForce, planDone: rows.inForce.some((q) => q.slot === "PLAN" && questDone(q, facts)), auto, roll: ctx.roll });
+    const need = chestNeed(day, rows.inForce.length);
+    if (done < need) return fail(`${done} of ${need} done for the chest.`);
+    const plan = planChest({ userId, day, now: ctx.now, L, inForce: rows.inForce, auto, roll: ctx.roll, counted });
     try {
       await ctx.store.commit(userId, plan.write);
+      absorb(L, userId, plan.write, ctx.now);
       await wearFirstFlame(ctx, userId, plan.receipt);
-      return ok({ day, receipt: plan.receipt, xp: plan.receipt.xp, mp: plan.receipt.mp, track: plan.track, duplicate: false });
+      return ok(shown({ day, receipt: plan.receipt, xp: plan.receipt.xp, mp: plan.receipt.mp, track: plan.track, duplicate: false }));
     } catch (err) {
       if (isDuplicateActivity(err) || isStaleGuard(err)) {
         // A double tap or another device: the stored chest wins. A stale chest pool: decide again once.
         const again = (await ctx.store.events(userId, { sources: ["CHEST"], from: day, to: day })).find((r) => r.dedupeKey === chestRowKey(day));
         const res = again ? storedChest(again, day) : null;
-        if (res) return ok(res);
+        if (again && res) {
+          L.chests.push(again);
+          return ok(shown(res));
+        }
         if (isStaleGuard(err) && attempt === 0) continue;
         return fail(MOMENTUM_STALE);
       }
@@ -1705,7 +1796,7 @@ async function openChestOn(ctx: Ctx, userId: string, day: DayKey, auto: boolean)
 }
 
 /**
- * Opens today's chest (§A.2) when all three quests are done: one $transaction of lifeLockOp, the
+ * Opens today's chest (§A.2) when enough of its three are done (chestNeed): one $transaction of lifeLockOp, the
  * chest-pool guard, the CHEST row ('chest:<day>') and, when the drop has MP, its LIFE_CHEST mint
  * trimmed to the pool ('mp:LIFE_CHEST:<day>'). A double tap returns the stored chest. `day` may be
  * yesterday (still inside the record window) for a chest not yet auto-opened.
@@ -1731,7 +1822,7 @@ export interface SettleOptions extends MomentumDeps {
 
 /** Past days already found not ready, by '<user>:<day>' (a day before yesterday can no longer change). */
 const notReadyFinal = new Set<string>();
-/** In-flight settles, one per user and day: two renders share one run. */
+/** In-flight settles, one per user and day, and one that collects: two renders share one run. */
 const settling = new Map<string, Promise<SettleResult>>();
 
 const NOTHING = (live: boolean): SettleResult => ({ live, wrote: false, questSet: false, chests: [], milestones: [], checkpoints: [], celebrations: [] });
@@ -1744,6 +1835,8 @@ const NOTHING = (live: boolean): SettleResult => ({ live, wrote: false, questSet
  *   3. each reached milestone (MILESTONE row, LIFE_MILESTONE mint, a Summit chest with the perk)
  *      and each checkpoint taken (CHECKPOINT row, LIFE_CHECKPOINT mint), never one held when you
  *      began, at most 2 paying per rolling 30 days each (beyond: a 0-MP decision row).
+ *   4. with `collect`, the boosts earned and what was won by doing (settleCollect). Without it a run reads the collection's
+ *      counts only when a past day may have a chest to open: the phone settles on every tick and never waits for them.
  * Steps 2 and 3 run inside the captureSnapshot → write → detectCelebrations pattern (scope
  * MOMENT_SCOPE, cause 'settle'), so lane D's detectors persist their moments and the page shows
  * them. Writes need momentumLive(today) and lifeWritesEnabled() (or force). Each write is its own
@@ -1755,8 +1848,10 @@ export function settleMomentum(userId: string, today?: DayKey, opts: SettleOptio
   const day = today ?? todayKey(ctx.now);
   const live = momentumLive(day, ctx.launch);
   if (!live || !(ctx.writesOn || opts.force === true)) return Promise.resolve(NOTHING(live));
-  const key = `${userId}:${day}`;
-  const running = settling.get(key);
+  // A run that collects does all the other does, so it serves both; the other way round something won would wait.
+  const collecting = `${userId}:${day}:collect`;
+  const key = opts.collect === true ? collecting : `${userId}:${day}`;
+  const running = settling.get(collecting) ?? settling.get(key);
   if (running) return running;
   const run = settleRun(ctx, userId, day, opts)
     .catch((err): SettleResult => {
@@ -1779,13 +1874,14 @@ async function settleRun(ctx: Ctx, userId: string, today: DayKey, opts: SettleOp
 
   const from = launch > addDays(today, -MOMENTUM_GRID_DAYS) ? launch : addDays(today, -MOMENTUM_GRID_DAYS);
   const yesterday = addDays(today, -1);
-  const [setRows, L, pay] = await Promise.all([
+  const [setRows, L, pay, early] = await Promise.all([
     from <= yesterday ? ctx.store.events(userId, { sources: ["QUEST_SET"], from, to: yesterday, keyPrefixes: ["quests:"] }) : Promise.resolve([]),
     readLedger(ctx, userId, launch, today),
     ctx.store.roadmapPay(userId, launch).catch((err: unknown): RoadmapPayFacts => {
       if (!isMissingRoadmapTable(err)) console.error("[momentum] roadmap pay facts failed; none paid this run", err);
       return { milestones: [], checkpoints: [] };
     }),
+    opts.collect ? readCounts(ctx, userId, today) : undefined,
   ]);
 
   // Past days with a quest set and no chest, not already found unready for good.
@@ -1793,59 +1889,134 @@ async function settleRun(ctx: Ctx, userId: string, today: DayKey, opts: SettleOp
   const candidateDays = [...new Set(setRows.filter((r) => r.dedupeKey === questSetKey(r.day)).map((r) => r.day))]
     .filter((d) => d < today && !opened.has(chestRowKey(d)) && !notReadyFinal.has(`${userId}:${d}`))
     .sort();
-  const factsMap = candidateDays.length > 0 ? await ctx.store.dayFacts(userId, candidateDays) : new Map<DayKey, DayFacts>();
+  const [factsMap, counts] =
+    candidateDays.length > 0 ? await Promise.all([ctx.store.dayFacts(userId, candidateDays), opts.collect ? early : readCounts(ctx, userId, today)]) : [new Map<DayKey, DayFacts>(), early];
+  const counted = countedOf(counts, wonIn(L), today);
   const items: SettleItem[] = [];
   for (const d of candidateDays) {
     const q = questRowsOf(setRows, d);
     const f = factsMap.get(d) ?? emptyDayFacts(d);
-    const ready = q.set != null && q.inForce.length > 0 && q.inForce.every((x) => questDone(x, f));
+    const ready = q.set != null && q.inForce.length > 0 && q.inForce.filter((x) => questDone(x, f)).length >= chestNeed(d, q.inForce.length);
+    // A find follows what was done. Counts that could not be read: the chest waits for the next run, though not past the days a screen still shows it.
+    if (ready && counts === null && d >= addDays(today, -AWAY_BACK_DAYS)) continue;
     if (ready) items.push({ day: d, order: 0, kind: "chest", chestDay: d });
     else if (d < yesterday) notReadyFinal.add(`${userId}:${d}`);
   }
   const paidKeys = new Set(L.paid.map((r) => r.dedupeKey ?? ""));
   for (const c of checkpointsToPay(pay.checkpoints, paidKeys, launch, today)) items.push({ day: c.firstLogDay, order: 1, kind: "checkpoint", fact: c });
   for (const m of milestonesToPay(pay.milestones, paidKeys, launch, today)) items.push({ day: m.reachedDay, order: 2, kind: "milestone", fact: m });
-  if (items.length === 0) return out;
-  items.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.order - b.order));
+  if (items.length > 0) {
+    items.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.order - b.order));
 
-  const write = async (): Promise<MomentumResult<{ count: number }>> => {
-    let count = 0;
-    for (const item of items) {
-      try {
-        if (item.kind === "chest") {
-          const rows = questRowsOf(setRows, item.chestDay);
-          const f = factsMap.get(item.chestDay) ?? emptyDayFacts(item.chestDay);
-          const plan = planChest({ userId, day: item.chestDay, now: ctx.now, L, inForce: rows.inForce, planDone: rows.inForce.some((q) => q.slot === "PLAN" && questDone(q, f)), auto: true, roll: ctx.roll });
-          await ctx.store.commit(userId, plan.write);
-          absorb(L, userId, plan.write, ctx.now);
-          await wearFirstFlame(ctx, userId, plan.receipt);
-          out.chests.push(item.chestDay);
-        } else if (item.kind === "checkpoint") {
-          const w = planCheckpoint(item.fact, L, ctx.now);
-          await ctx.store.commit(userId, w);
-          absorb(L, userId, w, ctx.now);
-          out.checkpoints.push(item.fact.itemLineageId);
-        } else {
-          const w = planMilestone(userId, item.fact, L, ctx.now, ctx.roll);
-          await ctx.store.commit(userId, w);
-          absorb(L, userId, w, ctx.now);
-          out.milestones.push(item.fact.lineageId);
+    const write = async (): Promise<MomentumResult<{ count: number }>> => {
+      let count = 0;
+      for (const item of items) {
+        try {
+          if (item.kind === "chest") {
+            const rows = questRowsOf(setRows, item.chestDay);
+            const plan = planChest({ userId, day: item.chestDay, now: ctx.now, L, inForce: rows.inForce, auto: true, roll: ctx.roll, counted });
+            await ctx.store.commit(userId, plan.write);
+            absorb(L, userId, plan.write, ctx.now);
+            await wearFirstFlame(ctx, userId, plan.receipt);
+            out.chests.push(item.chestDay);
+          } else if (item.kind === "checkpoint") {
+            const w = planCheckpoint(item.fact, L, ctx.now);
+            await ctx.store.commit(userId, w);
+            absorb(L, userId, w, ctx.now);
+            out.checkpoints.push(item.fact.itemLineageId);
+          } else {
+            const w = planMilestone(userId, item.fact, L, ctx.now, ctx.roll);
+            await ctx.store.commit(userId, w);
+            absorb(L, userId, w, ctx.now);
+            out.milestones.push(item.fact.lineageId);
+          }
+          count += 1;
+        } catch (err) {
+          if (isDuplicateActivity(err) || isStaleGuard(err)) break;
+          throw err;
         }
-        count += 1;
-      } catch (err) {
-        if (isDuplicateActivity(err) || isStaleGuard(err)) break;
-        throw err;
+      }
+      if (count > 0) invalidate("progress", "life", "activity");
+      return ok({ count });
+    };
+    const res = await momentsAround(userId, "settle", write, (v) => v.count > 0, { ...opts, now: ctx.now, moments: ctx.moments, store: ctx.store });
+    if (res.ok) {
+      out.celebrations = res.value.celebrations;
+      out.wrote = out.wrote || res.value.count > 0;
+    }
+  }
+  if (opts.collect && counted) await settleCollect(ctx, userId, today, L, counted, opts, out);
+  return out;
+}
+
+/**
+ * What was won without a chest: each boost whose day came, then every claim that holds and has no row (collection.ts). The
+ * rarest of them has one moment, but not in a run that has a bigger one already; its row is written all the same, and the
+ * day's end names it. The three rarest woods are always said. Fails soft: whatever was not written is written next time.
+ */
+async function settleCollect(ctx: Ctx, userId: string, today: DayKey, L: MomentumLedger, c: Counted, opts: SettleOptions, out: SettleResult): Promise<void> {
+  if (!ctx.store.claim) return;
+  try {
+    const won = wonIn(L);
+    const due = c.facts ? boostDue(won, L.boosts ?? [], c.tally, today) : [];
+    if (due.length > 0) {
+      const pay = async (): Promise<MomentumResult<{ count: number }>> => {
+        let count = 0;
+        for (const b of due) {
+          const event: ActivityInput = {
+            source: "BOOST",
+            sink: "TRACK",
+            track: trackOr(L.chests.find((r) => r.dedupeKey === chestRowKey(b.chestDay))?.track, "CRAFT"),
+            day: b.day,
+            occurredAt: ctx.now,
+            xp: b.xp,
+            rawXp: null,
+            countsForStreak: false,
+            detail: "Boost",
+            dedupeKey: boostRowKey(b.chestDay),
+          };
+          // The count keeps two runs at once inside the week's limit.
+          const w: MomentumWrite = { lock: true, guards: [{ kind: "rows", sources: ["BOOST"], count: L.boosts?.length ?? 0 }], events: [event], mints: [] };
+          try {
+            await ctx.store.commit(userId, w);
+          } catch (err) {
+            if (isDuplicateActivity(err) || isStaleGuard(err)) break;
+            throw err;
+          }
+          absorb(L, userId, w, ctx.now);
+          count += 1;
+        }
+        return ok({ count });
+      };
+      // Its XP can reach a level, which only a snapshot sees.
+      const res = await momentsAround(userId, "settle", pay, (v) => v.count > 0, { ...opts, now: ctx.now, moments: ctx.moments, store: ctx.store });
+      if (res.ok && res.value.count > 0) {
+        out.wrote = true;
+        out.celebrations = [...out.celebrations, ...res.value.celebrations];
       }
     }
-    if (count > 0) invalidate("progress", "life", "activity");
-    return ok({ count });
-  };
-  const res = await momentsAround(userId, "settle", write, (v) => v.count > 0, { ...opts, now: ctx.now, moments: ctx.moments, store: ctx.store });
-  if (res.ok) {
-    out.celebrations = res.value.celebrations;
-    out.wrote = out.wrote || res.value.count > 0;
+
+    const days = daysInputOf(L, today, runOf(L, today));
+    const claims = claimable({
+      today,
+      launch: L.launch,
+      tally: c.facts ? c.tally : null,
+      days,
+      total: weekOf(days).total,
+      goldWeeks: goldWeeksOf(days),
+      paid: L.paid.flatMap((r) => r.dedupeKey ?? []),
+      won,
+    });
+    if (claims.length === 0) return;
+    const fresh = new Set(await ctx.store.claim(userId, claims, ctx.now));
+    if (fresh.size === 0) return;
+    out.wrote = true;
+    const draft = keepsakeDraft(claims.filter((x) => fresh.has(x.id)));
+    if (!draft || ctx.moments === false || !ctx.moments.keep) return;
+    if (ALWAYS_SAID.has(draft.dedupeKey) || !out.celebrations.some((e) => e.tier >= 2)) out.celebrations = [...out.celebrations, ...(await ctx.moments.keep(userId, [draft], ctx.now))];
+  } catch (err) {
+    console.error("[momentum] what was won by doing was not all written", err);
   }
-  return out;
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -2109,19 +2280,20 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
   if (!momentumLive(today, ctx.launch)) return { live: false, day: today };
   const launch = ctx.launch as DayKey;
   const yesterday = addDays(today, -1);
-  const [rows, factsMap, L, level, prefs] = await Promise.all([
+  const [rows, factsMap, L, level, prefs, counts] = await Promise.all([
     readQuestRows(ctx, userId, today),
     ctx.store.dayFacts(userId, [today]),
     readLedger(ctx, userId, launch, today),
     ctx.store.level?.(userId, ctx.now, false) ?? 0,
     ctx.store.prefs(userId).catch(() => null),
+    deps.collect ? readCounts(ctx, userId, today) : undefined,
   ]);
   let inForce = rows.inForce;
   let swaps = rows.swaps;
   const frozen = rows.set != null;
   if (!frozen) {
     const { sources, hold } = await readSources(ctx, userId, today, L.units);
-    inForce = hold ? [] : pickQuests(sources, tieOf(ctx, userId, today));
+    inForce = hold ? [] : apart(today, pickQuests(sources, tieOf(ctx, userId, today)));
     swaps = [];
   }
   const facts = factsMap.get(today) ?? emptyDayFacts(today);
@@ -2133,18 +2305,21 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
   });
   const done = quests.filter((q) => q.done).length;
   const chestRow = L.chests.find((r) => r.dedupeKey === chestRowKey(today));
-  const planDone = quests.some((q) => q.slot === "PLAN" && q.done);
-  const rareBonus = planDone ? mods.windsRareBonus : 0;
+  const rareBonus = mods.windsRareBonus;
   const sinceRare = sinceRareIn(L);
   const fold = runOf(L, today);
   const daysIn = daysInputOf(L, today, fold);
   const opened = chestRow && isChestReceipt(chestRow.receipt) ? chestRow.receipt : null;
   // The newest first: L.chests is oldest first.
   const yRow = [...L.chests].reverse().find((r) => r.day <= yesterday && r.day >= addDays(today, -AWAY_BACK_DAYS) && r.dedupeKey === chestRowKey(r.day) && isChestReceipt(r.receipt) && r.receipt.auto && dayKeyOf(r.occurredAt) === today);
+  const won = wonIn(L);
+  const counted = countedOf(counts, won, today);
+  const showOn = (d: DayKey, r: ChestReceipt) => (counted ? { show: showIn(L, d, r, counted, today) } : {});
   const chest: ChestView = {
-    state: chestRow ? "opened" : frozen && quests.length > 0 && done === quests.length ? "ready" : "locked",
+    state: chestRow ? "opened" : frozen && quests.length > 0 && done >= chestNeed(today, quests.length) ? "ready" : "locked",
     done,
     of: quests.length,
+    need: chestNeed(today, quests.length),
     receipt: opened,
     gift: chestRow ? (opened?.gift ?? null) : chestGiftOf(L, today, fold),
     track: chestTrackOf(inForce.find((q) => q.slot === "TASK")),
@@ -2152,11 +2327,11 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
     pityIn: Math.max(1, MOMENTUM.CHEST.PITY_AFTER - sinceRare),
     rareBonus,
     odds: chestOdds(rareBonus),
-    yesterday: yRow && isChestReceipt(yRow.receipt) ? { day: yRow.day, receipt: yRow.receipt } : null,
+    yesterday: yRow && isChestReceipt(yRow.receipt) ? { day: yRow.day, receipt: yRow.receipt, ...showOn(yRow.day, yRow.receipt) } : null,
+    ...(opened ? showOn(today, opened) : {}),
   };
   const receipts = chestReceiptsOf(L);
   const ownedCos = ownedCosmeticIndexes(receipts.map((x) => x.r.cosmetic));
-  const trims = receipts.map((x) => cosmeticById(x.r.cosmetic)).filter((c) => c?.kind === "TRIM");
   // Whether a roadmap is active is read only when it would change what is on offer.
   let perkOffer = perkOfferOf(owned, level, false);
   if (ctx.store.hasRoadmap && JSON.stringify(perkOffer) !== JSON.stringify(perkOfferOf(owned, level, true)) && (await ctx.store.hasRoadmap(userId))) perkOffer = perkOfferOf(owned, level, true);
@@ -2177,8 +2352,9 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
     chain: chainViewOf(facts, mods, ctx.now),
     perks: [...owned].sort(),
     flameSkin: flameSkinOf(prefs?.flameSkin ?? null, ownedCos),
-    trim: trims.length > 0 ? (trims[trims.length - 1]?.id ?? null) : null,
+    trim: lookOf(won),
     cosmetics: COSMETICS.filter((c) => ownedCos.has(c.index)).map((c) => c.id),
+    ...(deps.collect ? { collect: counted?.facts ? collectView({ today, w: won, t: counted.tally, f: counted.facts, boosts: L.boosts ?? [] }) : null } : {}),
   };
 }
 
@@ -2290,6 +2466,10 @@ const defaultMoments: MomentsDeps = {
   detect: async (before, after, now, cause) => {
     const { detectCelebrations } = await import("./celebrations");
     return detectCelebrations(before as ProgressSnapshot, after as ProgressSnapshot, { cause, now });
+  },
+  keep: async (userId, drafts, now) => {
+    const { keepMoments } = await import("./celebrations");
+    return keepMoments(userId, drafts, now);
   },
 };
 
@@ -2436,6 +2616,7 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
     const insts = instances.filter((i) => keyOfDateColumn(i.day) === day);
     const moveMinutes: number[] = records.flatMap((r) => (keyOfDateColumn(r.day) === day && sessionMoves(r) ? [Math.min(MOMENTUM.EX_SESSION_MINUTES_CAP, r.durationMin)] : []));
     let fullTasks = 0;
+    const fullTemplates: string[] = [];
     const links: { at: Date; estEff: number }[] = [];
     for (const e of evs) {
       if (e.source === "WORKOUT") {
@@ -2453,6 +2634,7 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
       const full = e.sink === "TRACK" && kOf(e.receipt) >= 1 - 1e-9;
       if (!full) continue;
       fullTasks += 1;
+      if (e.templateId) fullTemplates.push(e.templateId);
       const inst = e.sourceId ? instOf.get(e.sourceId) : undefined;
       if (t && inst && LINK_SOURCES.has(inst.source)) links.push({ at: e.occurredAt, estEff: estEff(t.estMinutes, t.machineMinutes) });
     }
@@ -2463,6 +2645,7 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
       walkLinked: new Set(insts.filter((i) => i.source === "auto:workout" && ANY_DONE.has(i.status)).map((i) => i.templateId)),
       moveMinutes,
       fullTasks,
+      fullTemplates,
       reviews: reviewsOn(
         day,
         reviews.filter((r) => keyOfDateColumn(r.day) === day).map((r) => ({ sourceId: r.sourceId, answers: r._count._all }))
@@ -2783,6 +2966,20 @@ export const prismaMomentumStore: MomentumStore = {
       }),
       checkpoints: [...byItem.values()],
     };
+  },
+
+  collectFacts: readCollectFacts,
+
+  async claim(userId, claims, now) {
+    if (claims.length === 0) return [];
+    const data = claims.map((c) => activityData(userId, { source: "COLLECT", sink: "NONE", day: c.day, occurredAt: now, xp: 0, qty: c.qty, countsForStreak: false, detail: c.title, dedupeKey: gotKey(c.id) }) as Prisma.ActivityEventCreateManyInput);
+    try {
+      const rows = await prisma.activityEvent.createManyAndReturn({ data, skipDuplicates: true, select: { dedupeKey: true } });
+      const fresh = new Set(rows.map((r) => r.dedupeKey));
+      return claims.filter((c) => fresh.has(gotKey(c.id))).map((c) => c.id);
+    } finally {
+      invalidate("activity");
+    }
   },
 
   async prefs(userId) {

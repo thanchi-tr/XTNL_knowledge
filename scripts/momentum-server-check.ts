@@ -25,6 +25,8 @@
  *   §10 the loaders, live: the run, the chest view, the nudge facts
  *   §12 to §17 the reward system: when the three are written, a goal set later the day, the chest's gifts, one pool of
  *      points, a goal's milestone, days set aside
+ *   §21 the collection: a find in a chest, once whoever taps; what is won by doing, only in a run that collects; counts that
+ *      could not be read; the boost; a pick, the chest in use, treats and topics; what the count never selects
  */
 import "./_no-model";
 import { readFileSync } from "node:fs";
@@ -38,9 +40,13 @@ import { mintDetail, parseMintDetail, round2 } from "../src/lib/life-economy";
 import { closeDecision, type GoalInput } from "../src/lib/goals";
 import { cappedSum } from "../src/lib/goals-server";
 import { emptyLifeLedger, lifeMpInWeek, lifeTracksView, notLaunchedView } from "../src/lib/life-tracks";
-import { MOMENTUM_LAUNCH_DAY, MOMENTUM_STREAK_SOURCES, isChestReceipt, momentumLaunchDay, momentumActiveDays, momentumUnitsOf, questIdentity, questSwapKey, type Quest, type QuestSet, type QuestSlot } from "../src/lib/momentum";
+import { MOMENTUM_LAUNCH_DAY, MOMENTUM_STREAK_SOURCES, isChestReceipt, momentumLaunchDay, momentumActiveDays, momentumUnitsOf, apart, questIdentity, questsInForce, questSwapKey, type Quest, type QuestSet, type QuestSlot } from "../src/lib/momentum";
 import type { BoardRow, DayLedger } from "../src/lib/today-board";
 import type { ActivityInput } from "../src/lib/life-types";
+import { ALWAYS_SAID } from "../src/lib/collection";
+import type { Claim, CollectFacts, Find } from "../src/lib/collection-types";
+import { collectFactsOf, collectFactsSql, type CollectRaw } from "../src/lib/collect-server";
+import { addTreatCore, loadCollection, loadTopicRow, pickFindCore, removeTreatCore, setTopicCore, tookTreatCore, wearChestCore, type CollectDeps, type CollectStore } from "../src/lib/collection-server";
 import {
   MOMENTUM_NOT_LIVE,
   MOMENTUM_STALE,
@@ -605,6 +611,43 @@ async function main(): Promise<void> {
     check("only today's or yesterday's chest can be opened by tap", !old.ok);
   }
 
+  // ════ §5b two of the three, from CHEST_TWO_FROM ════
+  console.log("\n§5b two of the three open it");
+  {
+    gateOpen();
+    const DAY: DayKey = "2027-02-10";
+    const s = new FakeStore();
+    openedBefore(s);
+    const d = depsOf(s, { now: nowOn(DAY) });
+    s.facts = (day) => ({ ...emptyDayFacts(day), doneTemplates: new Set(["t-practice"]) });
+    const one = await openChestCore(USER, d);
+    check("one of the three is not enough, and says how many are needed", !one.ok && one.error === "1 of 2 done for the chest." && s.of("CHEST", `chest:${DAY}`).length === 0, j(one));
+    s.facts = (day) => ({ ...emptyDayFacts(day), doneTemplates: new Set(["t-practice", "t-big"]) });
+    const seen = await loadMomentum(USER, DAY, d);
+    check("two are: the screen shows it ready, 2 done of 3 and 2 needed", seen.live && seen.chest.state === "ready" && seen.chest.done === 2 && seen.chest.of === 3 && seen.chest.need === 2, j(seen.live && seen.chest));
+    const two = await openChestCore(USER, d);
+    check("...and it opens, once", two.ok && !two.value.duplicate && s.of("CHEST", `chest:${DAY}`).length === 1, j(two));
+    s.facts = (day) => allDone(day);
+    const three = await openChestCore(USER, d);
+    check("the third done later opens no second one", three.ok && three.value.duplicate && s.of("CHEST", `chest:${DAY}`).length === 1, j(three));
+    // The app opens it by itself, by the rule of the day it belongs to.
+    const auto = async (today: DayKey) => {
+      const a = new FakeStore();
+      openedBefore(a);
+      const day = addDays(today, -2);
+      const quests = [
+        { slot: "PLAN", kind: "IDEA", title: "Capture one idea" },
+        { slot: "BODY", kind: "MOVE", minutes: 20, title: "Move 20 min" },
+        { slot: "TASK", kind: "ANY", count: 2, title: "Finish any 2 tasks" },
+      ];
+      a.insert(USER, { source: "QUEST_SET", sink: "NONE", day, occurredAt: nowOn(day, 6), receipt: { v: "quests-1", day, quests } as never, dedupeKey: `quests:${day}` });
+      a.facts = (x) => (x === day ? { ...emptyDayFacts(x), ideas: 1, fullTasks: 2 } : emptyDayFacts(x));
+      await settleMomentum(USER, today, depsOf(a, { now: nowOn(today) }));
+      return a.of("CHEST", `chest:${day}`).length;
+    };
+    check("a past day opens by the rule it was lived under: two from 1 January 2027, all three before", (await auto("2027-01-03")) === 1 && (await auto("2027-01-02")) === 0);
+  }
+
   // ════ §6 auto-open ════
   console.log("\n§6 settleMomentum auto-opens a past ready chest");
   {
@@ -868,6 +911,15 @@ async function rewards(): Promise<void> {
     old.sources = nothing();
     check("from the eighth day on: Move 20 min and any 2", (await ensureQuestSet(USER, TODAY, depsOf(old)))?.quests.slice(1).map((q) => q.title).join() === "Move 20 min,Finish any 2 tasks");
     check("small wins over a calibration's larger sizes", pickQuests(nothing({ small: true, sizes: { move: 30, any: 3, from: "2026-W43" } }), () => 0.5).slice(1).map((q) => q.title).join() === "Move 10 min,Finish any 1 task");
+    const withGoal = (day: DayKey) => apart(day, pickQuests(nothing({ day, small: true, candidates: [goalCand] }), () => 0.5));
+    const count = (day: DayKey, f: Partial<DayFacts>) => withGoal(day).filter((q) => questDone(q, { ...emptyDayFacts(day), ...f })).length;
+    const [NEW, OLD] = ["2027-01-05", "2026-12-31"] as const;
+    const practised = { doneTemplates: new Set(["t-goal"]), fullTasks: 1, fullTemplates: ["t-goal"] };
+    check("a practice is a task too: beside one a small day asks for another, so one tap never closes two; days before keep their rule", withGoal(NEW).at(-1)?.title === "Finish 1 other task" && withGoal(OLD).at(-1)?.title === "Finish any 1 task" && count(NEW, practised) === 1 && count(OLD, practised) === 2);
+    check("...and one more task closes it, whether the practice was in full, at its minimum, or not at all", count(NEW, { ...practised, fullTasks: 2, fullTemplates: ["t-goal", "x"] }) === 2 && count(NEW, { doneTemplates: new Set(["t-goal"]), fullTasks: 1, fullTemplates: ["x"] }) === 2 && count(NEW, { fullTasks: 1, fullTemplates: ["x"] }) === 1);
+    const late: QuestSet = { v: "quests-1", day: NEW, quests: [{ slot: "PLAN", kind: "IDEA", title: "Capture one idea" }, { slot: "BODY", kind: "MOVE", minutes: 10, title: "Move 10 min" }, { slot: "TASK", kind: "ANY", count: 1, title: "Finish any 1 task" }] };
+    const swapped = questsInForce(late, [{ v: "quest-swap-1", day: NEW, slot: "PLAN", n: 0, auto: true, quest: { slot: "PLAN", kind: "TEMPLATE", role: "PRACTICE", templateId: "t-goal", roadmapId: "", title: "Practise" } }]);
+    check("...also when the goal was set after the day's three were fixed", swapped.filter((q) => questDone(q, { ...emptyDayFacts(NEW), ...practised })).length === 1, j(swapped));
   }
 
   console.log("\n§13 a main goal set later the same day");
@@ -1042,6 +1094,7 @@ async function rewards(): Promise<void> {
   await chests();
   await locks();
   await facts();
+  await collection();
 }
 
 const setOf = (day: DayKey, quests: Quest[]): QuestSet => ({ v: "quests-1", day, quests });
@@ -1269,6 +1322,225 @@ async function facts(): Promise<void> {
   const enough = await ask([Q.reviews, Q.move, Q.any]);
   due = 1;
   check("suspects: fewer cards left than asked; a checkpoint or a card no roadmap asks for", enough === "" && (await ask([Q.reviews, Q.move, Q.any])) === "PLAN" && (await ask([Q.checkpoint])) === "PLAN" && (await ask([Q.add])) === "PLAN" && (await ask([Q.idea, Q.move, Q.any])) === "");
+}
+
+// ════ §21 the collection ════
+
+const noFacts = (o: Partial<CollectFacts> = {}): CollectFacts => ({ tasks: [], cards: [], sessions: [], goals: [], places: { n: 0, deeds: 0, days: null }, backs: [], checks: [], quotes: [], ...o });
+/** A store that counts too. */
+class CollectFake extends FakeStore implements CollectStore {
+  /** Null: it could not be read. */
+  done: CollectFacts | null = noFacts();
+  doneReads = 0;
+  claims = 0;
+  async collectFacts(): Promise<CollectFacts | null> {
+    await tick();
+    this.doneReads++;
+    return this.done;
+  }
+  async claim(userId: string, claims: readonly Claim[], now: Date): Promise<string[]> {
+    await tick();
+    this.claims++;
+    const fresh = claims.filter((c) => !this.rows.some((r) => r.dedupeKey === `got:${c.id}`));
+    for (const c of fresh) this.insert(userId, { source: "COLLECT", sink: "NONE", day: c.day, occurredAt: now, xp: 0, qty: c.qty, countsForStreak: false, detail: c.title, dedupeKey: `got:${c.id}` });
+    return fresh.map((c) => c.id);
+  }
+  async put(userId: string, e: ActivityInput & { dedupeKey: string }): Promise<void> {
+    await this.drop(userId, e.dedupeKey);
+    this.insert(userId, e);
+  }
+  async drop(_userId: string, key: string): Promise<void> {
+    await tick();
+    this.rows = this.rows.filter((r) => r.dedupeKey !== key);
+  }
+  async goalFacts(): Promise<CollectFacts["goals"]> {
+    return this.done?.goals ?? [];
+  }
+}
+const receiptOf = (r: LedgerRow | undefined) => r?.receipt as { find?: Find; choice?: [Find, Find]; u3?: number; u4?: number; u5?: number } | undefined;
+const sheet = (find: object) => ({ v: "chest-1", u1: 0.1, u2: 0.1, tier: "COMMON", item: null, xp: 10, mp: 0, freeze: false, cosmetic: null, pity: false, sinceRare: 0, u3: 0.5, u4: 0.5, ...find });
+const putChest = (s: FakeStore, day: DayKey, find: object) => s.insert(USER, { source: "CHEST", sink: "TRACK", track: "CRAFT", day, occurredAt: nowOn(day, 12), xp: 10, receipt: sheet(find) as never, dedupeKey: `chest:${day}` });
+
+async function collection(): Promise<void> {
+  console.log("\n§21 the collection");
+  gateOpen();
+  const yesterday = addDays(TODAY, -1);
+  const two = addDays(TODAY, -2);
+  const music = (o: Partial<CollectFacts["tasks"][number]> = {}) => ({ title: "Practise guitar", category: "LEARNING", key: null, n: 4, deeds: 4, minutes: 80, days: { [TODAY]: 1, [yesterday]: 1 }, ...o });
+
+  {
+    const s = new CollectFake();
+    openedBefore(s);
+    s.facts = (day) => allDone(day);
+    s.done = noFacts({ tasks: [music()] });
+    const [a, b] = await Promise.all([openChestCore(USER, depsOf(s)), openChestCore(USER, depsOf(s))]);
+    const row = s.of("CHEST", `chest:${TODAY}`);
+    const r = receiptOf(row[0]);
+    check("a chest holds a find by what was done: the first is an object, of music; its rolls are in the receipt", row.length === 1 && r?.find?.k === "object" && r.find.id.startsWith("music-") && r.u3 === 0.5 && r.u4 === 0.5 && /Find: object/.test(row[0].detail ?? ""), j([r, row[0]?.detail]));
+    check("two devices at once: one chest, one object, both show it", a.ok && b.ok && !!a.value.show?.find && j(a.value.show) === j(b.value.show) && a.value.duplicate !== b.value.duplicate, j([a, b]));
+    const v = await loadMomentum(USER, TODAY, depsOf(s, { collect: true }));
+    const plain = await loadMomentum(USER, TODAY, depsOf(s));
+    check("the view has the collection and what the chest held, only when asked", v.live && !!v.collect?.lastFind && v.collect.objects === 1 && !!v.chest.show?.find && plain.live && !("collect" in plain) && !("show" in plain.chest), v.live ? j(v.collect) : "");
+    const old = new FakeStore();
+    openedBefore(old);
+    old.facts = (day) => allDone(day);
+    const before = await openChestCore(USER, depsOf(old));
+    check("a store that doesn't count gives the chest of before: no find, nothing to show", before.ok && !receiptOf(old.of("CHEST", `chest:${TODAY}`)[0])?.find && !("show" in before.value));
+
+    const rare = new CollectFake();
+    putChest(rare, addDays(TODAY, -5), { find: { k: "object", id: "music-1", n: 1 } });
+    rare.facts = (day) => allDone(day);
+    rare.done = noFacts({ tasks: [music()], sessions: [{ kind: "WALK", n: 3, deeds: 9, days: { [TODAY]: 3 } }] });
+    const roll = (key: string) => (key.endsWith("|1") ? 0.99 : key.endsWith("|3") ? 0.01 : 0.5);
+    const at = depsOf(rare, { roll });
+    const res = await openChestCore(USER, at);
+    const c = receiptOf(rare.of("CHEST", `chest:${TODAY}`)[0]);
+    check("a rare chest holds two to choose from, and no find yet", res.ok && res.value.receipt.tier === "RARE" && c?.choice?.length === 2 && !c.find && c.u5 === 0.5 && j(c.choice[0]) !== j(c.choice[1]) && res.value.show?.choice?.picked === null && res.value.show.find === null, j([c, res]));
+    const cd: CollectDeps = { now: NOW, store: rare };
+    const [p, q] = await Promise.all([pickFindCore(USER, TODAY, 1, cd), pickFindCore(USER, TODAY, 0, cd)]);
+    const later = await pickFindCore(USER, TODAY, 0, cd);
+    const rows = rare.of("COLLECT", "pick:");
+    check("picked twice: one row, and everyone hears the one that stands", rows.length === 1 && p.ok && q.ok && later.ok && j(p.value.find) === j(q.value.find) && later.value.duplicate && j(later.value.find) === j(p.value.find) && p.value.duplicate !== q.value.duplicate && rows[0].sink === "NONE" && rows[0].xp === 0, j([p, q, later, rows]));
+    check("a day with no choice has nothing to pick", !(await pickFindCore(USER, addDays(TODAY, -5), 0, cd)).ok && !(await pickFindCore(USER, yesterday, 0, cd)).ok);
+  }
+
+  {
+    const s = new CollectFake();
+    settled(s);
+    openedBefore(s);
+    s.done = noFacts({ places: { n: 12, deeds: 30, days: null } });
+    await settleMomentum(USER, TODAY, depsOf(s));
+    check("without `collect` a settle with no past chest reads no counts and wins nothing", s.doneReads === 0 && s.claims === 0 && s.of("COLLECT").length === 0);
+    const said: { dedupeKey: string; tier?: number }[][] = [];
+    const moments = { before: async () => null, detect: async () => [], keep: async (_u: string, drafts: readonly { dedupeKey: string }[]) => (said.push([...drafts]), drafts.map((d) => ({ ...d, tier: 2 }))) } as unknown as MomentsDeps;
+    const [run, tick2] = await Promise.all([settleMomentum(USER, TODAY, depsOf(s, { collect: true, moments })), settleMomentum(USER, TODAY, depsOf(s, { moments }))]);
+    const got = s.of("COLLECT", "got:");
+    check("with it, a run with nothing else to do wins what the days and the places proved", run.wrote && got.some((r) => r.dedupeKey === "got:wood-olive") && got.some((r) => r.dedupeKey === "got:wood-birch") && got.length >= 3 && got.every((r) => r.sink === "NONE" && r.xp === 0 && !r.countsForStreak), j(got.map((r) => r.dedupeKey)));
+    check("…said once, whatever the number", said.length === 1 && said[0].length === 1 && run.celebrations.length === 1, j(said));
+    check("…and a tick's settle at the same moment shares the run", tick2 === run && s.claims === 1);
+    const again = await settleMomentum(USER, TODAY, depsOf(s, { collect: true, moments }));
+    check("…won once, ever", !again.wrote && s.of("COLLECT", "got:").length === got.length && said.length === 1);
+    check("the three rarest woods are always said", ALWAYS_SAID.size === 3 && [...ALWAYS_SAID].every((k) => k.startsWith("got:wood-")));
+    const broken = new CollectFake();
+    settled(broken);
+    broken.claim = async () => {
+      throw new Error("down");
+    };
+    const log = console.error;
+    console.error = () => {};
+    const fine = await settleMomentum(USER, TODAY, depsOf(broken, { collect: true }));
+    console.error = log;
+    check("a claim that fails never fails the settle", fine.questSet);
+  }
+
+  {
+    const s = new CollectFake();
+    s.done = null;
+    openedBefore(s);
+    s.facts = (day) => allDone(day);
+    const res = await openChestCore(USER, depsOf(s));
+    check("counts that can't be read: a tapped chest still holds something", res.ok && !!receiptOf(s.of("CHEST", `chest:${TODAY}`)[0])?.find, j(res));
+    const v = await loadMomentum(USER, TODAY, depsOf(s, { collect: true }));
+    check("…and the page has no collection, which is not an empty one", v.live && v.collect === null);
+
+    const past = new CollectFake();
+    openedBefore(past);
+    past.done = null;
+    past.facts = (day) => (day === two ? allDone(day) : emptyDayFacts(day));
+    putSet(past, setOf(two, [Q.idea, Q.move, Q.any]));
+    await settleMomentum(USER, TODAY, depsOf(past, { collect: true }));
+    const waits = past.of("CHEST", `chest:${two}`).length === 0;
+    past.done = noFacts({ tasks: [music({ days: { [two]: 2 } })] });
+    past.doneReads = 0;
+    await settleMomentum(USER, TODAY, depsOf(past));
+    const r = receiptOf(past.of("CHEST", `chest:${two}`)[0]);
+    check("a past chest waits for the next run, and then reads the counts without `collect` too", waits && past.doneReads === 1 && r?.find?.k === "object", j([waits, past.doneReads, r]));
+
+    const long = new CollectFake();
+    openedBefore(long, "2026-10-05");
+    long.done = null;
+    const far = addDays(TODAY, 1);
+    putSet(long, setOf("2026-10-06", [Q.idea, Q.move, Q.any]));
+    long.facts = (day) => (day === "2026-10-06" ? allDone(day) : emptyDayFacts(day));
+    await settleMomentum(USER, far, depsOf(long, { now: nowOn(far) }));
+    check("…but not past two weeks: a chest is never lost", long.of("CHEST", "chest:2026-10-06").length === 1);
+  }
+
+  {
+    const s = new CollectFake();
+    const key = "gl:g1:1-1:p";
+    const goal = { id: "g1", fieldId: "f1", goal: "Play guitar", field: "Guitar", family: null, theme: null, own: null, main: true, marks: null };
+    const boost = (on: "practice" | "move" = "practice") => ({ find: { k: "boost", xp: 15, on } });
+    putChest(s, TODAY, boost());
+    s.done = noFacts({ goals: [goal], tasks: [music({ key, days: { [TODAY]: 1 } })] });
+    await settleMomentum(USER, TODAY, depsOf(s, { collect: true }));
+    const same = s.of("BOOST").length;
+    const next = addDays(TODAY, 1);
+    s.done = noFacts({ goals: [goal], tasks: [music({ key, days: { [TODAY]: 1, [next]: 1 } })] });
+    const tomorrow = depsOf(s, { now: nowOn(next), collect: true });
+    await settleMomentum(USER, next, tomorrow);
+    await settleMomentum(USER, next, tomorrow);
+    const paid = s.of("BOOST");
+    check("a boost is not paid on the chest's own day", same === 0);
+    check("…and once by the next practice: 15 XP to the chest's track, no day of its own", paid.length === 1 && paid[0].day === next && paid[0].xp === 15 && paid[0].sink === "TRACK" && paid[0].track === "CRAFT" && paid[0].rawXp === null && !paid[0].countsForStreak && paid[0].dedupeKey === `boost:${TODAY}`, j(paid));
+    const many = new CollectFake();
+    for (const d of ["2026-10-12", "2026-10-14", "2026-10-16"]) putChest(many, d, boost());
+    const wk = ["2026-10-19", "2026-10-20"];
+    many.done = noFacts({ goals: [goal], tasks: [music({ key, days: Object.fromEntries(wk.map((d) => [d, 1])) })] });
+    await settleMomentum(USER, TODAY, depsOf(many, { collect: true }));
+    check("…at most two in a week", many.of("BOOST").length === 2, j(many.of("BOOST").map((r) => [r.dedupeKey, r.day])));
+  }
+
+  {
+    const s = new CollectFake();
+    const d: CollectDeps = { now: NOW, store: s };
+    putChest(s, yesterday, { find: { k: "treat", id: "cup" } });
+    const wear = await wearChestCore(USER, "wood-olive", d);
+    s.insert(USER, { source: "COLLECT", sink: "NONE", day: TODAY, occurredAt: NOW, xp: 0, qty: 1, detail: "Olive wood", dedupeKey: "got:wood-olive" });
+    const worn = await wearChestCore(USER, "wood-olive", d);
+    const plain = await wearChestCore(USER, null, d);
+    check("a chest look not won can't be used; a won one can, and the plain one again: one row", !wear.ok && worn.ok && plain.ok && s.of("COLLECT", "wear:").length === 1 && s.of("COLLECT", "wear:")[0].detail === "plain", j([wear, worn, plain]));
+    const id = "7d9f1c1e-3c55-4b1e-8a51-0d7f3f1f2a10";
+    const add = await addTreatCore(USER, id, "  A long   bath ", d);
+    await addTreatCore(USER, id, "A long bath", d);
+    const bad = [await addTreatCore(USER, "x", "Tea", d), await addTreatCore(USER, id, "a", d), await addTreatCore(USER, id, "x".repeat(61), d)];
+    const hard = await addTreatCore(USER, "7d9f1c1e-3c55-4b1e-8a51-0d7f3f1f2a11", "I want to kill myself", d);
+    check("a treat is added once however often it is sent, tidied; a wrong one is refused", add.ok && s.of("COLLECT", "treat:").length === 1 && s.of("COLLECT", "treat:")[0].detail === "A long bath" && bad.every((r) => !r.ok), j(s.of("COLLECT", "treat:")));
+    check("words that ask for people are not stored", !hard.ok && /isn't saved/.test(hard.ok ? "" : hard.error) && s.of("COLLECT", "treat:").length === 1);
+    await removeTreatCore(USER, id, d);
+    check("…and removed", s.of("COLLECT", "treat:").length === 0);
+    const took = await tookTreatCore(USER, yesterday, true, d);
+    const on = s.of("COLLECT", "took:").length;
+    await tookTreatCore(USER, yesterday, false, d);
+    check("a treat is taken, or not yet, only on a day that had one", took.ok && on === 1 && s.of("COLLECT", "took:").length === 0 && !(await tookTreatCore(USER, two, true, d)).ok);
+    s.done = noFacts({ goals: [{ id: "g1", fieldId: "f1", goal: "Play guitar", field: "Guitar", family: null, theme: null, own: null, main: true, marks: null }], tasks: [music()] });
+    const was = await loadTopicRow(USER, { of: "goal", id: "g1" }, d);
+    const set = await setTopicCore(USER, { of: "goal", id: "g1" }, "cooking", d);
+    await setTopicCore(USER, { of: "goal", id: "g1" }, "language", d);
+    const is = await loadTopicRow(USER, { of: "goal", id: "g1" }, d);
+    check("a goal's topic set by the user wins, in one row", was?.topic === "music" && set.ok && is?.topic === "language" && s.of("COLLECT", "topic:").length === 1, j([was, set, is]));
+    check("…and only a real one", !(await setTopicCore(USER, { of: "goal", id: "g1" }, "nope" as never, d)).ok && !(await setTopicCore(USER, { of: "goal", id: "a b" }, "music", d)).ok && !(await setTopicCore(USER, { of: "x" as never, id: "g1" }, "music", d)).ok);
+    check("a goal that isn't there has no row", (await loadTopicRow(USER, { of: "goal", id: "gone" }, d)) === null);
+    const page = await loadCollection(USER, NOW, d);
+    s.done = null;
+    const half = await loadCollection(USER, NOW, d);
+    check("the page loads, also when the counts can't be read", !!page && !!half);
+    const ahead = { ...d, launchDay: LATER };
+    const n = s.rows.length;
+    const shut = [await pickFindCore(USER, TODAY, 0, ahead), await wearChestCore(USER, null, ahead), await addTreatCore(USER, id, "Tea", ahead), await removeTreatCore(USER, id, ahead), await tookTreatCore(USER, yesterday, true, ahead), await setTopicCore(USER, { of: "goal", id: "g1" }, "music", ahead)];
+    await loadCollection(USER, NOW, ahead);
+    check("before the launch day every save is refused and writes nothing", shut.every((r) => !r.ok) && s.rows.length === n);
+  }
+
+  {
+    const sql = collectFactsSql(USER, TODAY);
+    const text = sql.sql;
+    check("one statement: every part once, the user and the days only as values", (text.match(/json_build_object\(\s*'tasks'/g) ?? []).length === 1 && !text.includes(USER) && !text.includes(TODAY) && sql.values.filter((v) => v === USER).length === 8, j([text.length, sql.values]));
+    check("its brackets close", (text.match(/\(/g) ?? []).length === (text.match(/\)/g) ?? []).length);
+    check("it never selects a photo's bytes, a rating's or a check-up's words, or how a day felt", !/"(bytes|data|summary|note|address|lat|lng|valence|energy|stress|word|tags|trigger|life|text|author)"/.test(text) && !/SELECT \*/.test(text));
+    const facts = collectFactsOf({ ...noFacts(), quotes: [{ key: "a", kept: true, hidden: false, seen: "2026-10-20T16:30:00+00:00" }, { key: "b", kept: false, hidden: true, seen: null }] } as CollectRaw);
+    check("a quote seen at half past three at night was seen the day before", facts.quotes[0].seenDay === todayKey(new Date("2026-10-20T16:30:00Z")) && facts.quotes[0].seenDay === "2026-10-20" && facts.quotes[1].seenDay === null, j(facts.quotes));
+  }
 }
 
 main().catch((err) => {

@@ -59,14 +59,15 @@ const RESET_KEY_MARK = ":before-";
 
 /**
  * The level starts from 0 again, so each level, title and crest can be reached and said again: the moments kept so far
- * stay in the list (You, Moments) under a key of their own. A failure is logged: the reset stands, and those are silent.
+ * stay in the list (You, Moments) under a key of their own. So can a wood or an object, which is won by doing ('got:'): what
+ * it was won with may still be there, and is counted again. A failure is logged: the reset stands, and those are silent.
  */
 async function freeLevelMoments(userId: string, now: Date): Promise<void> {
   const mark = `${RESET_KEY_MARK}${now.toISOString()}`;
   try {
     await prisma.$executeRaw`
       UPDATE "public"."CelebrationEvent" SET "dedupeKey" = "dedupeKey" || ${mark}::text
-      WHERE "userId" = ${userId} AND ("dedupeKey" LIKE 'level:%' OR "dedupeKey" LIKE 'title:%' OR "dedupeKey" LIKE 'band:%')
+      WHERE "userId" = ${userId} AND ("dedupeKey" LIKE 'level:%' OR "dedupeKey" LIKE 'title:%' OR "dedupeKey" LIKE 'band:%' OR "dedupeKey" LIKE 'got:%')
         AND "dedupeKey" NOT LIKE '%:before-%'`;
   } catch (err) {
     console.error("reset: the levels reached before stay silent the second time.", err);
